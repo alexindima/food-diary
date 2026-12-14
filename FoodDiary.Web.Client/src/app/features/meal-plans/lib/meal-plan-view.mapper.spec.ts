@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 const TEST_PLAN_DURATION_DAYS = 7;
 
+import { requiredItem } from '../../../../testing/required-item';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { MealPlan, MealPlanSummary } from '../models/meal-plan.data';
 import { plannedServingsFromStored } from '../models/meal-plan-values';
@@ -41,7 +42,7 @@ describe('meal plan view mapper', () => {
             description: null,
             isCurated: true,
         });
-        expect(view?.days[0].meals[0]).toMatchObject({
+        expect(requiredItem(view?.days, 0).meals[0]).toMatchObject({
             mealTypeKey: 'MEAL_PLANS.MEAL_TYPE.BREAKFAST',
             nutritionItems: [
                 { unitKey: 'GENERAL.UNITS.KCAL', value: 450, prefix: '' },

@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { FavoritesSectionComponent } from './favorites-section';
 
 const FAVORITES_COUNT = 3;
@@ -23,7 +24,7 @@ describe('FavoritesSectionComponent', () => {
         const loadMore = vi.fn();
         fixture.componentInstance['loadMore'].subscribe(loadMore);
 
-        getHost(fixture).querySelectorAll<HTMLButtonElement>('button')[1].click();
+        requiredItem(getHost(fixture).querySelectorAll<HTMLButtonElement>('button'), 1).click();
 
         expect(loadMore).toHaveBeenCalledOnce();
     });

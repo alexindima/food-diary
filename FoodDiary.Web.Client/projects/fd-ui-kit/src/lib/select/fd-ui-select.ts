@@ -66,7 +66,7 @@ export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | nu
     public readonly touch = output();
     public readonly disabled = input(false);
 
-    protected readonly internalValue = computed(() => this.value());
+    protected readonly internalValue = this.value.asReadonly();
     protected readonly isFocused = signal(false);
     protected readonly isOpen = signal(false);
     protected readonly overlayMinWidth = signal(0);

@@ -3,8 +3,9 @@ import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { firstValueFrom, type Observable, of, Subject } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { recipeFromSdk } from '../../../../../shared/api/sdk/recipe-sdk.mapper';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../../../../shared/development/development-tools';
@@ -874,18 +875,20 @@ describe('RecipeManageComponent steps and ingredients', () => {
         component['addStep']();
         component['toggleStepExpanded'](1);
         const [first, second] = component['stepListItems']();
+        assert.isDefined(first);
+        assert.isDefined(second);
         expect(first.key).not.toBe(second.key);
 
         component['onStepDescriptionChange']({ stepIndex: 0, value: 'Mix' });
-        expect(component['stepListItems']()[0].key).toBe(first.key);
+        expect(requiredItem(component['stepListItems'](), 0).key).toBe(first.key);
 
         component['onStepDrop']({ previousIndex: 0, currentIndex: 1 });
-        expect(component['stepListItems']()[0].key).toBe(second.key);
-        expect(component['stepListItems']()[1].key).toBe(first.key);
+        expect(requiredItem(component['stepListItems'](), 0).key).toBe(second.key);
+        expect(requiredItem(component['stepListItems'](), 1).key).toBe(first.key);
         expect([...component['expandedStepsSet']()]).toEqual([1]);
 
         component['removeStep'](0);
-        expect(component['stepListItems']()[0].key).toBe(first.key);
+        expect(requiredItem(component['stepListItems'](), 0).key).toBe(first.key);
         expect([...component['expandedStepsSet']()]).toEqual([0]);
     });
 
@@ -975,17 +978,17 @@ describe('recipe development capability', () => {
             },
         );
         const recipe = createRecipe();
-        screens[0].fillDraft?.(
+        requiredItem(screens, 0).fillDraft?.(
             new RecipeDevelopmentDraft('Nested draft', 1, [{ description: 'Combine', ingredients: [{ recipe, amount: 0.5 }] }]),
         );
-        expect(component['recipeFormModel']().steps[0].ingredients[0]).toMatchObject({
+        expect(requiredItem(component['recipeFormModel']().steps, 0).ingredients[0]).toMatchObject({
             productId: null,
             nestedRecipeId: recipe.id,
             foodName: recipe.name,
             amount: 0.5,
         });
-        expect(screens[0].read()).toMatchObject({ valid: true, validation: { stepsValid: true } });
-        expect(screens[0].isDirty?.()).toBe(true);
+        expect(requiredItem(screens, 0).read()).toMatchObject({ valid: true, validation: { stepsValid: true } });
+        expect(requiredItem(screens, 0).isDirty?.()).toBe(true);
         expect(facade.addRecipe).not.toHaveBeenCalled();
     });
     it('fills existing ingredient quantities into the live form without submitting', async () => {
@@ -1000,7 +1003,7 @@ describe('recipe development capability', () => {
             },
         );
         const product = createProduct();
-        const screen = screens[0];
+        const screen = requiredItem(screens, 0);
         screen.fillDraft?.(
             new RecipeDevelopmentDraft('Draft recipe', DEFAULT_SERVINGS, [
                 { description: 'Slice', ingredients: [{ product, amount: SELECTED_PRODUCT_DEFAULT_AMOUNT }] },
@@ -1008,8 +1011,10 @@ describe('recipe development capability', () => {
         );
         fixture.detectChanges();
         expect(component['recipeFormModel']().name).toBe('Draft recipe');
-        expect(component['recipeFormModel']().steps[0].ingredients[0].productId).toBe(product.id);
-        expect(component['recipeFormModel']().steps[0].ingredients[0].amount).toBe(SELECTED_PRODUCT_DEFAULT_AMOUNT);
+        expect(requiredItem(requiredItem(component['recipeFormModel']().steps, 0).ingredients, 0).productId).toBe(product.id);
+        expect(requiredItem(requiredItem(component['recipeFormModel']().steps, 0).ingredients, 0).amount).toBe(
+            SELECTED_PRODUCT_DEFAULT_AMOUNT,
+        );
         expect(screen.isDirty?.()).toBe(true);
         expect(facade.addRecipe).not.toHaveBeenCalled();
         expect(() => screen.fillDraft?.({})).toThrow();
@@ -1182,7 +1187,7 @@ function patchFirstStep(component: RecipeManageComponent, value: Partial<RecipeF
 }
 
 function patchFirstIngredient(component: RecipeManageComponent, value: Partial<IngredientFormValues>): void {
-    if (component['steps'][0].ingredients.length === 0) {
+    if (requiredItem(component['steps'], 0).ingredients.length === 0) {
         component['addIngredientToStep'](0);
     }
     component['recipeFormModel'].update(current => ({
@@ -1289,7 +1294,7 @@ describe('Recipe ingredient amount limits', () => {
             component['onSubmit']();
             await fixture.whenStable();
             expect(facade.addRecipe).not.toHaveBeenCalled();
-            expect(component['stepListItems']()[0].state.ingredients[0].amount.error).not.toBeNull();
+            expect(requiredItem(requiredItem(component['stepListItems'](), 0).state.ingredients, 0).amount.error).not.toBeNull();
         },
     );
 
@@ -1323,17 +1328,17 @@ describe('Recipe step validation timing', () => {
         component['addIngredientToStep'](0);
         component['onStepPhotosChange']({ stepIndex: 0, value: [] });
         component['onStepDescriptionChange']({ stepIndex: 0, value: '' });
-        expect(component['stepListItems']()[0].state.description.error).toBeNull();
+        expect(requiredItem(component['stepListItems'](), 0).state.description.error).toBeNull();
         component['onStepFieldBlur']({ stepIndex: 0, field: 'description' });
-        expect(component['stepListItems']()[0].state.description.error).not.toBeNull();
-        expect(component['stepListItems']()[0].state.ingredients[0].foodName.error).toBeNull();
-        expect(component['stepListItems']()[0].state.ingredients[0].amount.error).toBeNull();
+        expect(requiredItem(component['stepListItems'](), 0).state.description.error).not.toBeNull();
+        expect(requiredItem(requiredItem(component['stepListItems'](), 0).state.ingredients, 0).foodName.error).toBeNull();
+        expect(requiredItem(requiredItem(component['stepListItems'](), 0).state.ingredients, 0).amount.error).toBeNull();
         component['onStepFieldBlur']({ stepIndex: 0, field: 'amount', ingredientIndex: 0 });
-        expect(component['stepListItems']()[0].state.ingredients[0].amount.error).not.toBeNull();
+        expect(requiredItem(requiredItem(component['stepListItems'](), 0).state.ingredients, 0).amount.error).not.toBeNull();
         component['onStepDescriptionChange']({ stepIndex: 0, value: 'Mix ingredients' });
-        expect(component['stepListItems']()[0].state.description.error).toBeNull();
+        expect(requiredItem(component['stepListItems'](), 0).state.description.error).toBeNull();
         component['onSubmit']();
-        expect(component['stepListItems']()[0].state.ingredients[0].foodName.error).not.toBeNull();
+        expect(requiredItem(requiredItem(component['stepListItems'](), 0).state.ingredients, 0).foodName.error).not.toBeNull();
     });
 });
 
@@ -1357,7 +1362,7 @@ describe('optional step ingredients', () => {
         expect(component['areStepsValid']()).toBe(true);
         component['onStepDescriptionChange']({ stepIndex: 0, value: 'S'.repeat(RECIPE_INSTRUCTION_LIMIT + 1) });
         expect(component['areStepsValid']()).toBe(false);
-        expect(component['stepListItems']()[0].state.description.error).not.toBeNull();
+        expect(requiredItem(component['stepListItems'](), 0).state.description.error).not.toBeNull();
         component['onSubmit']();
         await fixture.whenStable();
         expect(facade.addRecipe).not.toHaveBeenCalled();

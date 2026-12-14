@@ -6,6 +6,7 @@ import { NEVER, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
+import { requiredItem } from '../../../../testing/required-item';
 import { MeasurementUnit } from '../../../shared/models/product.data';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
@@ -59,10 +60,10 @@ describe('ShoppingListFacade navigation and consolidation', () => {
         expect(facade.navigationLists()[0]).toMatchObject({ remainingCount: 0, completed: false });
         addMilk(facade);
         expect(facade.navigationLists()[0]).toMatchObject({ remainingCount: 1, completed: false });
-        facade.toggleItemChecked(facade.items()[0].id, true);
+        facade.toggleItemChecked(requiredItem(facade.items(), 0).id, true);
         expect(facade.navigationLists()[0]).toMatchObject({ remainingCount: 0, completed: true });
-        facade.toggleItemChecked(facade.items()[0].id, false);
-        expect(facade.navigationLists()[0].remainingCount).toBe(1);
+        facade.toggleItemChecked(requiredItem(facade.items(), 0).id, false);
+        expect(requiredItem(facade.navigationLists(), 0).remainingCount).toBe(1);
     });
     it('rejects a stale merge preview without overwriting newer edits', () => {
         const { facade } = setupShoppingListFacade();
@@ -393,9 +394,12 @@ describe('ShoppingListFacade saves queued edits before leaving', () => {
         TestBed.tick();
         addMilk(facade);
         vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
-        facade.toggleItemChecked(facade.items()[0].id, true);
+        facade.toggleItemChecked(requiredItem(facade.items(), 0).id, true);
         const navigation = facade.saveBeforeLeaveAsync();
-        first.next({ ...list, items: [{ ...facade.items()[0], id: entityId<'shopping-list-item'>('saved-item'), isChecked: false }] });
+        first.next({
+            ...list,
+            items: [{ ...requiredItem(facade.items(), 0), id: entityId<'shopping-list-item'>('saved-item'), isChecked: false }],
+        });
         await waitForAsyncTasksAsync();
         expect(shoppingListService.update).toHaveBeenCalledTimes(2);
         second.next({ ...list, items: facade.items() });
@@ -409,7 +413,7 @@ describe('ShoppingListFacade saves queued edits before leaving', () => {
         facade.initialize();
         TestBed.tick();
         addMilk(facade);
-        const [draft] = facade.items();
+        const draft = requiredItem(facade.items(), 0);
 
         const firstCheck = facade.saveBeforeLeaveAsync();
         const secondCheck = facade.saveBeforeLeaveAsync();
@@ -437,7 +441,7 @@ describe('ShoppingListFacade item persistence and errors', () => {
         facade.initialize();
         TestBed.tick();
         addMilk(facade);
-        const draft = facade.items()[0];
+        const draft = requiredItem(facade.items(), 0);
         vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
         expect(shoppingListService.update).toHaveBeenCalledWith('list-1', expect.objectContaining({ expectedRevision: list.revision }));
         facade.toggleItemChecked(draft.id, true);
@@ -521,7 +525,7 @@ describe('ShoppingListFacade failed save recovery', () => {
         shoppingListService.update.mockReturnValueOnce(response);
         addMilk(facade);
         vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
-        facade.toggleItemChecked(facade.items()[0].id, true);
+        facade.toggleItemChecked(requiredItem(facade.items(), 0).id, true);
         facade.createNewList('Next list');
         TestBed.tick();
         response.error(new Error('offline'));
@@ -697,7 +701,7 @@ describe('ShoppingListFacade item editing and deletion', () => {
         facade.editItem(milk.id, { name: '  Oat milk ', category: 'Dairy', note: ' Unsweetened ', unit: null, amount: 2 });
         expect(facade.items()[0]).toMatchObject({ name: 'Oat milk', aisle: milk.aisle, note: 'Unsweetened' });
         facade.editItem(milk.id, { name: '  ', category: null, note: null, unit: null, amount: null });
-        expect(facade.items()[0].name).toBe('Oat milk');
+        expect(requiredItem(facade.items(), 0).name).toBe('Oat milk');
         facade.editItem(rice.id, { name: 'Brown rice', category: ' Organic ', note: null, unit: null, amount: null });
         facade.removeItem(milk.id);
 
@@ -727,7 +731,7 @@ describe('ShoppingListFacade item editing and deletion', () => {
 
         deletion.error(new Error('offline'));
         expect(facade.selectedListId()).toBe(list.id);
-        expect(facade.items()[0].name).toBe('Milk');
+        expect(requiredItem(facade.items(), 0).name).toBe('Milk');
         expect(toastService.error).toHaveBeenCalledWith('SHOPPING_LIST.DELETE_ERROR');
         vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
 
@@ -1308,7 +1312,7 @@ describe('ShoppingListFacade revision conflict recovery', () => {
         shoppingListService.update.mockReturnValueOnce(response);
         addMilk(facade);
         vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
-        facade.toggleItemChecked(facade.items()[0].id, true);
+        facade.toggleItemChecked(requiredItem(facade.items(), 0).id, true);
         facade.createNewList('Next');
         TestBed.tick();
         response.error(new HttpErrorResponse({ status: HttpStatusCode.Conflict }));

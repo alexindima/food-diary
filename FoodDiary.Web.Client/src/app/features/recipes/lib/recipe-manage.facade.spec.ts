@@ -9,6 +9,7 @@ import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
+import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { NavigationService } from '../../../services/navigation.service';
 import { ItemSelectDialogComponent } from '../../../shared/dialogs/item-select-dialog/item-select-dialog';
 import { DEFAULT_NUTRITION_BASE_AMOUNT } from '../../../shared/lib/nutrition.constants';
@@ -80,12 +81,7 @@ beforeEach(() => {
             { provide: RecipeService, useValue: recipeService },
             { provide: NavigationService, useValue: navigationService },
             { provide: FdUiDialogService, useValue: dialogService },
-            {
-                provide: TranslateService,
-                useValue: {
-                    instant: vi.fn((key: string) => key),
-                },
-            },
+            provideTranslateTesting(),
         ],
     });
 
@@ -486,6 +482,29 @@ describe('RecipeManageFacade create retry', () => {
         expect(committed).toHaveBeenCalledOnce();
         expect(navigationService.navigateToRecipeListAsync).toHaveBeenCalledOnce();
         subscription.unsubscribe();
+    });
+});
+
+describe('RecipeManageFacade error translations', () => {
+    it('retranslates a rejected photo message and preserves verbatim server errors', async () => {
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { RECIPE_PUBLICATION: { REPLACE_IMAGE: 'Replace photo' } });
+        translate.setTranslation('ru', { RECIPE_PUBLICATION: { REPLACE_IMAGE: 'Замените фото' } });
+        await firstValueFrom(translate.use('en'));
+        recipeService.create
+            .mockReturnValueOnce(throwError(() => ({ error: { error: 'Recipe.PublicationImageRequiresPrivateUpload' } })))
+            .mockReturnValueOnce(throwError(() => ({ error: { message: 'RECIPE_PUBLICATION.REPLACE_IMAGE' } })));
+
+        facade.addRecipe(recoveryRecipe);
+        expect(facade.globalError()).toBe('Replace photo');
+        await firstValueFrom(translate.use('ru'));
+        expect(facade.globalError()).toBe('Замените фото');
+        expect(recipeService.create).toHaveBeenCalledOnce();
+
+        facade.addRecipe(recoveryRecipe);
+        expect(facade.globalError()).toBe('RECIPE_PUBLICATION.REPLACE_IMAGE');
+        await firstValueFrom(translate.use('en'));
+        expect(facade.globalError()).toBe('RECIPE_PUBLICATION.REPLACE_IMAGE');
     });
 });
 

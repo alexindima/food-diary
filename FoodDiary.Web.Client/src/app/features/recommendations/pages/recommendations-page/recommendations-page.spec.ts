@@ -4,6 +4,7 @@ import { type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import type { ClientTask, DietologistRecommendation } from '../../../../shared/models/dietologist.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
@@ -90,7 +91,7 @@ describe('RecommendationsPageComponent mark read', () => {
         component['markRecommendationAsRead'](recommendation);
 
         expect(facade.markAsRead).toHaveBeenCalledWith(recommendation.id);
-        expect(component['recommendationItems']()[0].isRead).toBe(true);
+        expect(requiredItem(component['recommendationItems'](), 0).isRead).toBe(true);
     });
 
     it('does not mark already read recommendations again', () => {
@@ -111,7 +112,7 @@ describe('RecommendationsPageComponent mark read', () => {
         component['markRecommendationAsRead'](recommendation);
 
         expect(facade.markAsRead).toHaveBeenCalledTimes(1);
-        expect(component['recommendationItems']()[0].isMarkingRead).toBe(true);
+        expect(requiredItem(component['recommendationItems'](), 0).isMarkingRead).toBe(true);
 
         markRead$.next();
         markRead$.complete();
@@ -227,7 +228,7 @@ describe('RecommendationsPageComponent task action recovery', () => {
         facade.changeTaskStatus.mockReturnValueOnce(of({ ...task, status: 'Completed' }));
         component['changeTaskStatus'](task, 'Completed');
         expect(component['taskActionErrorKey']()).toBeNull();
-        expect(component['tasks']()[0].status).toBe('Completed');
+        expect(requiredItem(component['tasks'](), 0).status).toBe('Completed');
     });
 });
 

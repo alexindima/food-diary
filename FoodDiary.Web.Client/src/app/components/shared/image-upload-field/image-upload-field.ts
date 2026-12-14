@@ -25,17 +25,13 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { finalize, firstValueFrom, Subject, takeUntil } from 'rxjs';
 
 import { FrontendLoggerService } from '../../../services/frontend-logger.service';
+import { type MessageWithParams, translatedMessage } from '../../../shared/i18n/translated-message';
 import { injectImagePreviews } from '../../../shared/lib/image-owner-preview';
 import { ImageUploadFacade } from '../../../shared/lib/image-upload.facade';
 import type { ImageSelection } from '../../../shared/models/image-upload.data';
 import { imageSelection } from '../../../shared/models/image-upload.data';
 import { PrivacyConsentFacade } from '../../../shared/privacy/privacy-consent.facade';
-import {
-    calculateImageResizeDimensions,
-    canResizeImageType,
-    createImageUploadId,
-    getMaxImageUploadBytes,
-} from './image-upload-field.utils';
+import { createImageUploadId, getMaxImageUploadBytes, resizeUploadImageAsync } from './image-upload-field.utils';
 import {
     calculateContainedImageBounds,
     createCroppedCanvas,
@@ -144,7 +140,8 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
         source: this.isInputBlocked,
         computation: () => false,
     });
-    protected readonly error = signal<string | null>(null);
+    private readonly errorSource = signal<string | MessageWithParams | null>(null);
+    protected readonly error = translatedMessage(this.translateService, this.errorSource);
     protected readonly isCropping = signal(false);
     protected readonly isProcessingCrop = signal(false);
     protected readonly cropPreviewUrl = signal<string | null>(null);
@@ -169,7 +166,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
 
     public constructor() {
         effect(() => {
-            this.hasErrorChange.emit(this.error() !== null);
+            this.hasErrorChange.emit(this.errorSource() !== null);
         });
         this.destroyRef.onDestroy(() => {
             this.cancelUpload();
@@ -247,7 +244,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
             return;
         }
         if (files.length > this.maxFiles()) {
-            this.error.set(this.translateService.instant('IMAGE_UPLOAD_FIELD.ERRORS.TOO_MANY_FILES', { count: this.maxFiles() }));
+            this.errorSource.set({ key: 'IMAGE_UPLOAD_FIELD.ERRORS.TOO_MANY_FILES', params: { count: this.maxFiles() } });
             return;
         }
         void this.uploadBatchAsync(files);
@@ -255,13 +252,13 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
 
     private reportUploadConsentFailure(privacy: PrivacyConsentFacade): void {
         if (privacy.failed()) {
-            this.error.set(this.translateService.instant(privacy.needsReload() ? 'PRIVACY_CHOICES.RELOAD' : 'PRIVACY_CHOICES.ERROR'));
+            this.errorSource.set(privacy.needsReload() ? 'PRIVACY_CHOICES.RELOAD' : 'PRIVACY_CHOICES.ERROR');
         }
     }
 
     private async uploadBatchAsync(files: File[]): Promise<void> {
         const revision = ++this.uploadRevision;
-        this.error.set(null);
+        this.errorSource.set(null);
         this.isUploading.set(true);
         this.batchActive = true;
         this.batchUploading.emit(true);
@@ -289,7 +286,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
             }
         } catch {
             if (this.isCurrentUpload(revision)) {
-                this.error.set(this.translateService.instant('IMAGE_UPLOAD_FIELD.ERRORS.UPLOAD_FAILED'));
+                this.errorSource.set('IMAGE_UPLOAD_FIELD.ERRORS.UPLOAD_FAILED');
             }
         } finally {
             this.completeBatch(uploaded, revision);
@@ -307,7 +304,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
 
     private validateUploadType(file: File): boolean {
         if (!this.acceptedTypes().split(',').includes(file.type)) {
-            this.error.set(this.translateService.instant('IMAGE_UPLOAD_FIELD.ERRORS.ONLY_IMAGES'));
+            this.errorSource.set('IMAGE_UPLOAD_FIELD.ERRORS.ONLY_IMAGES');
             return false;
         }
         return true;
@@ -315,7 +312,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
 
     private validateUploadSize(file: File): boolean {
         if (file.size > getMaxImageUploadBytes(this.maxSizeMb())) {
-            this.error.set(this.translateService.instant('IMAGE_UPLOAD_FIELD.ERRORS.FILE_TOO_LARGE', { maxSizeMb: this.maxSizeMb() }));
+            this.errorSource.set({ key: 'IMAGE_UPLOAD_FIELD.ERRORS.FILE_TOO_LARGE', params: { maxSizeMb: this.maxSizeMb() } });
             return false;
         }
         return true;
@@ -338,7 +335,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
         this.cancelUpload();
         const assetId = this.selection().assetId;
         const selection: ImageSelection = imageSelection(null, null);
-        this.error.set(null);
+        this.errorSource.set(null);
         this.value.set(selection);
         this.touched.set(true);
         this.imageChanged.emit(selection);
@@ -518,7 +515,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
     }
 
     private async handleIncomingFileAsync(file: File): Promise<void> {
-        this.error.set(null);
+        this.errorSource.set(null);
         if (!this.validateUploadType(file)) {
             return;
         }
@@ -535,74 +532,16 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
     }
 
     private async resizeFileIfNeededAsync(file: File): Promise<File> {
-        const maxDimension = this.resizeMaxDimension();
-        if (maxDimension === null || maxDimension <= 0 || !this.canResizeFile(file)) {
-            return file;
-        }
-
         try {
-            const image = await this.loadImageAsync(file);
-            const dimensions = calculateImageResizeDimensions(image.naturalWidth, image.naturalHeight, maxDimension);
-            if (dimensions === null) {
-                return file;
-            }
-
-            const canvas = this.document.createElement('canvas');
-            canvas.width = dimensions.width;
-            canvas.height = dimensions.height;
-            const ctx = canvas.getContext('2d');
-            if (ctx === null) {
-                return file;
-            }
-
-            if (file.type === 'image/jpeg') {
-                ctx.fillStyle = '#fff';
-                ctx.fillRect(0, 0, dimensions.width, dimensions.height);
-            }
-
-            ctx.drawImage(image, 0, 0, dimensions.width, dimensions.height);
-            const blob = await this.canvasToBlobAsync(canvas, file.type, this.resizeQuality());
-            return new File([blob], file.name, { type: file.type, lastModified: file.lastModified });
+            return await resizeUploadImageAsync(file, {
+                ownerDocument: this.document,
+                maxDimension: this.resizeMaxDimension(),
+                quality: this.resizeQuality(),
+            });
         } catch (error) {
             this.logger.warn('Failed to resize image before upload', error);
             return file;
         }
-    }
-
-    private canResizeFile(file: File): boolean {
-        return canResizeImageType(file.type);
-    }
-
-    private async loadImageAsync(file: File): Promise<HTMLImageElement> {
-        return new Promise((resolve, reject) => {
-            const url = URL.createObjectURL(file);
-            const image = new Image();
-            image.onload = (): void => {
-                URL.revokeObjectURL(url);
-                resolve(image);
-            };
-            image.onerror = (): void => {
-                URL.revokeObjectURL(url);
-                reject(new Error('Image load failed'));
-            };
-            image.src = url;
-        });
-    }
-
-    private async canvasToBlobAsync(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob> {
-        return new Promise((resolve, reject) => {
-            canvas.toBlob(
-                blob => {
-                    if (blob !== null) {
-                        resolve(blob);
-                    } else {
-                        reject(new Error('Canvas export failed'));
-                    }
-                },
-                type,
-                quality,
-            );
-        });
     }
 
     private startCropping(preparation: CropPreparation): void {
@@ -640,7 +579,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
             return;
         }
 
-        this.error.set(null);
+        this.errorSource.set(null);
         if (!this.validateUploadSize(file)) {
             this.imagePreparationFailed.emit();
             this.clearPreparationPreview();
@@ -662,7 +601,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
             .subscribe({
                 next: this.applyUploadedSelection.bind(this),
                 error: () => {
-                    this.error.set(this.translateService.instant('IMAGE_UPLOAD_FIELD.ERRORS.UPLOAD_FAILED'));
+                    this.errorSource.set('IMAGE_UPLOAD_FIELD.ERRORS.UPLOAD_FAILED');
                     this.imagePreparationFailed.emit();
                     this.clearPreparationPreview();
                 },
@@ -751,7 +690,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
 
     private failCrop(errorKey: 'READ_FAILED' | 'PROCESSING_FAILED'): void {
         this.cancelCrop();
-        this.error.set(this.translateService.instant(`IMAGE_UPLOAD_FIELD.ERRORS.${errorKey}`));
+        this.errorSource.set(`IMAGE_UPLOAD_FIELD.ERRORS.${errorKey}`);
     }
 
     private observeCropSurface(): void {

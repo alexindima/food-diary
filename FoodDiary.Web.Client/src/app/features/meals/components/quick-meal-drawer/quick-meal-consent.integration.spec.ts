@@ -12,6 +12,7 @@ import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { SessionEventsService } from '../../../../shared/auth/session-events.service';
@@ -110,7 +111,7 @@ describe('Quick meal recipe serving limit', () => {
             ],
             errors: [],
         });
-        completeMeal(requests[0]);
+        completeMeal(requiredItem(requests, 0));
         fixture.detectChanges();
         expect(host.querySelector('.quick-meal__item')).toBeNull();
     });

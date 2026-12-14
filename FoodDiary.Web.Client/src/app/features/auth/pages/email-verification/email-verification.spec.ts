@@ -1,8 +1,10 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
@@ -68,6 +70,22 @@ describe('EmailVerificationComponent backup email', () => {
 });
 
 describe('EmailVerificationComponent', () => {
+    it('updates a rejected link message when the language changes without repeating verification', async () => {
+        authServiceMock.verifyEmail.mockReturnValueOnce(throwError(() => ({ error: { error: 'Authentication.InvalidToken' } })));
+        const { root, fixture } = createComponent({ userId: 'user-1', token: 'invalid' });
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { AUTH: { VERIFY: { ERROR_INVALID: 'Invalid link' } } });
+        translate.setTranslation('ru', { AUTH: { VERIFY: { ERROR_INVALID: 'Ссылка недействительна' } } });
+
+        await firstValueFrom(translate.use('en'));
+        fixture.detectChanges();
+        expect(root.querySelector('[role="status"]')?.textContent).toContain('Invalid link');
+        await firstValueFrom(translate.use('ru'));
+        fixture.detectChanges();
+        expect(root.querySelector('[role="status"]')?.textContent).toContain('Ссылка недействительна');
+        expect(authServiceMock.verifyEmail).toHaveBeenCalledOnce();
+    });
+
     it('should verify email when token is present', () => {
         const { component, root } = createComponent({ userId: 'user-1', token: 'token-1' });
 
@@ -161,7 +179,7 @@ describe('Telegram diary transfer review', () => {
 
         expect(radios).toHaveLength(2);
         expect(confirm.disabled).toBe(true);
-        radios[1].click();
+        requiredItem(radios, 1).click();
         fixture.detectChanges();
         expect(confirm.disabled).toBe(false);
         confirm.click();
@@ -202,6 +220,7 @@ function openTransferReview(canUseTelegramGoals: boolean): {
 
 function createComponent(queryParams: Record<string, string>): {
     root: HTMLElement;
+    fixture: ComponentFixture<EmailVerificationComponent>;
     component: EmailVerificationComponent;
     click: (text: string) => void;
 } {
@@ -235,5 +254,5 @@ function createComponent(queryParams: Record<string, string>): {
         button.click();
         fixture.detectChanges();
     }
-    return { root, component: fixture.componentInstance, click };
+    return { root, fixture, component: fixture.componentInstance, click };
 }

@@ -1,0 +1,15 @@
+@let result = creation();
+<p>
+    {{ 'ADMIN_USER.CREATE.CREATED' | translate: { email: result.user.email } }}
+</p>
+<div class="admin-user-create-dialog__credentials">
+    <span>{{ 'ADMIN_USER.CREATE.TEMP_PASSWORD' | translate }}</span>
+    <code>{{ result.temporaryPassword }}</code>
+</div>
+<p>
+    @if (result.credentialsEmailQueued) {
+        {{ 'ADMIN_USER.CREATE.CREDENTIALS_QUEUED' | translate }}
+    } @else {
+        {{ 'ADMIN_USER.CREATE.SHARE_PASSWORD' | translate }}
+    }
+</p>

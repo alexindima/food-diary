@@ -6,6 +6,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { Subject } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { FrontendLoggerService } from '../../../services/frontend-logger.service';
 import { ImageUploadFacade } from '../../../shared/lib/image-upload.facade';
@@ -131,7 +132,7 @@ describe('ImageGalleryEditorComponent preview focus', () => {
             fixture.componentRef.setInput('disabled', true);
             fixture.detectChanges();
             const host = fixture.nativeElement as HTMLElement;
-            const trigger = host.querySelectorAll<HTMLButtonElement>('.recognition-photos__preview button')[index];
+            const trigger = requiredItem(host.querySelectorAll<HTMLButtonElement>('.recognition-photos__preview button'), index);
             expect(trigger).toBeInstanceOf(HTMLButtonElement);
             trigger.click();
 

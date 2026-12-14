@@ -46,7 +46,7 @@ export class WaistHistoryGoalDialogComponent {
     }));
 
     public constructor() {
-        this.facade.goalActionError.set(null);
+        this.facade.clearGoalActionError();
         effect(() => {
             this.dialogRef.disableClose = this.isSaving();
         });

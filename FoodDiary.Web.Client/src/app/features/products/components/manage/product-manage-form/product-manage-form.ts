@@ -32,6 +32,7 @@ import { PageHeaderComponent } from '../../../../../components/shared/page-heade
 import { NavigationService } from '../../../../../services/navigation.service';
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../../../shared/development/development-tools';
 import type { UnsavedEditor } from '../../../../../shared/forms/unsaved-editor';
+import { translatedMessage } from '../../../../../shared/i18n/translated-message';
 import { scaleNutrientInput } from '../../../../../shared/lib/nutrition-form.utils';
 import { patchSignalFormModel } from '../../../../../shared/lib/signal-form-model.utils';
 import { getRecordProperty, getStringProperty } from '../../../../../shared/lib/unknown-value.utils';
@@ -127,7 +128,8 @@ export class ProductManageFormComponent implements UnsavedEditor {
     public readonly mode = input<ProductManageMode>('page');
     public readonly saved = output<Product>();
     public readonly cancelled = output();
-    protected readonly globalError = signal<string | null>(null);
+    private readonly globalErrorKey = signal<string | null>(null);
+    protected readonly globalError = translatedMessage(this.translateService, this.globalErrorKey);
     protected readonly barcodeScanRejected = linkedSignal({
         source: () => this.productForm.barcode().value(),
         computation: () => false,
@@ -687,11 +689,11 @@ export class ProductManageFormComponent implements UnsavedEditor {
     }
 
     private setGlobalError(errorKey: string): void {
-        this.globalError.set(this.translateService.instant(errorKey));
+        this.globalErrorKey.set(errorKey);
     }
 
     private clearGlobalError(): void {
-        this.globalError.set(null);
+        this.globalErrorKey.set(null);
     }
 
     private async syncUsdaLinkAsync(savedProduct: Product, nextFdcId: number | null, previousFdcId: number | null): Promise<void> {

@@ -4,6 +4,7 @@ import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { distinctUntilChanged, tap } from 'rxjs';
 
 import { hasInvalidPaginationPage } from '../../../../shared/navigation/pagination-query.utils';
+import { removeRecipeFilter, resetRecipeFilters } from './recipe-list-filter-chips';
 import { readRecipeListQuery, type RecipeListQuery, recipeListQueryKey, writeRecipeListQuery } from './recipe-list-query';
 import type { RecipeListQueryState } from './recipe-list-query-state';
 
@@ -30,6 +31,24 @@ export class RecipeListRouteStateFacade implements RecipeListQueryState {
 
     public bind(query: Signal<RecipeListQuery>): void {
         this.boundQuery.set(query);
+    }
+
+    public applyFilters(filters: Omit<RecipeListQuery, 'page' | 'search'>): boolean {
+        const current = this.current();
+        const updated = { ...current, ...filters };
+        if (recipeListQueryKey(current) === recipeListQueryKey(updated)) {
+            return false;
+        }
+        this.current.set({ ...updated, page: 1 });
+        return true;
+    }
+
+    public removeFilter(id: string): void {
+        this.current.update(query => removeRecipeFilter(query, id));
+    }
+
+    public resetFilters(): void {
+        this.current.update(resetRecipeFilters);
     }
 
     public isCurrent(query: RecipeListQuery): boolean {

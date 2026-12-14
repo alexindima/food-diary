@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import type { MealResponseDto } from '../../../../../shared/models/meal.data';
 import { calendarDate, utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
+import { getClientTitle } from '../../../lib/client-title';
 import { createClientValueFormatting } from '../../../lib/client-value-formatting';
 import type { DietologistDashboardSnapshot } from '../../../lib/dietologist-dashboard.data';
 import { createClient } from '../../clients/dietologist-clients-lib/dietologist-clients.test-data';
@@ -19,7 +21,6 @@ import {
     buildRecommendationViews,
     buildWaistView,
     buildWeightView,
-    getClientDashboardTitle,
 } from './client-dashboard.mapper';
 
 const EXPECTED_METRIC_TILE_COUNT = 4;
@@ -30,15 +31,13 @@ const AI_FRACTION = 37.51234;
 describe('client dashboard mapper', () => {
     it('handles a Telegram-only profile without name or email', () => {
         const client = createClient({ firstName: null, lastName: null, email: null });
-        expect(getClientDashboardTitle(client)).toBeNull();
+        expect(getClientTitle(client)).toBeNull();
         expect(buildClientProfileDetails(client).find(detail => detail.labelKey.endsWith('.EMAIL'))?.value).toBe('-');
     });
 
     it('resolves title from full name or email fallback', () => {
-        expect(getClientDashboardTitle(createClient({ firstName: 'Alex', lastName: 'Ivanov' }))).toBe('Alex Ivanov');
-        expect(getClientDashboardTitle(createClient({ firstName: null, lastName: null, email: 'client@example.com' }))).toBe(
-            'client@example.com',
-        );
+        expect(getClientTitle(createClient({ firstName: 'Alex', lastName: 'Ivanov' }))).toBe('Alex Ivanov');
+        expect(getClientTitle(createClient({ firstName: null, lastName: null, email: 'client@example.com' }))).toBe('client@example.com');
     });
 
     it('returns profile chips only when profile sharing is enabled', () => {
@@ -136,7 +135,10 @@ describe('client dashboard wire projection', () => {
             },
         };
         const formatting = createClientValueFormatting(language, key => key);
-        const view = buildMealViews(snapshot as never, formatting, key => key, language)[0];
+        const view = requiredItem(
+            buildMealViews(snapshot as never, formatting, key => key, language),
+            0,
+        );
         const separator = language === 'ru' ? ',' : '.';
         expect(view.itemSummary).toContain(`0${separator}25`);
         expect(view.itemSummary).toContain(`0${separator}75`);
@@ -164,7 +166,10 @@ describe('client dashboard wire projection', () => {
             },
         };
         const labels: Record<string, string> = { 'MEAL_TYPES.LUNCH': 'Обед', 'GENERAL.UNITS.G': 'г', 'QUICK_MEAL.SERVINGS_FEW': 'порции' };
-        const view = buildMealViews(snapshot as never, undefined, key => labels[key] ?? key, 'ru')[0];
+        const view = requiredItem(
+            buildMealViews(snapshot as never, undefined, key => labels[key] ?? key, 'ru'),
+            0,
+        );
         expect(view.title).toBe('Обед');
         expect(view.itemSummary).toBe('Рис — 150 г, Салат — 2 порции');
     });

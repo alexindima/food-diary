@@ -15,7 +15,7 @@ import { AdminCatalogFilterComponent, matchesAdminCatalog } from '../../../share
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
-import { restoreAdminPage } from '../../../shared/period/admin-pagination';
+import { navigateToAdminPage, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
 import {
     AdminDataTableComponent,
@@ -106,7 +106,7 @@ export class AdminLessonsComponent {
     protected readonly isLoading = this.lessonsResource.isLoading;
     protected readonly loadFailed = computed(() => this.lessonsResource.error() !== undefined);
     protected readonly isImporting = signal(false);
-    protected readonly importMessage = signal<string | null>(null);
+    protected readonly importMessage = signal<{ key: string; params?: { count: number } } | null>(null);
     protected readonly deleteError = signal<string | null>(null);
     protected readonly appliedFilters = computed(() =>
         convertToParamMap({
@@ -141,7 +141,7 @@ export class AdminLessonsComponent {
     protected readonly rangeEnd = computed(() => Math.min((this.pageIndex() + 1) * this.pageSize, this.filteredItems().length));
 
     protected goToPage(pageIndex: number): void {
-        void this.router.navigate([], { relativeTo: this.route, queryParams: { page: pageIndex + 1 }, queryParamsHandling: 'merge' });
+        navigateToAdminPage(this.router, this.route, pageIndex + 1);
     }
 
     public constructor() {
@@ -272,7 +272,7 @@ export class AdminLessonsComponent {
         try {
             const payload = JSON.parse(await file.text()) as unknown;
             if (!this.isImportPayload(payload)) {
-                this.importMessage.set(String(this.translate.instant('ADMIN_LESSONS.IMPORT_INVALID_FORMAT')));
+                this.importMessage.set({ key: 'ADMIN_LESSONS.IMPORT_INVALID_FORMAT' });
                 this.isImporting.set(false);
                 fileInput.value = '';
                 return;
@@ -283,19 +283,19 @@ export class AdminLessonsComponent {
                 .pipe(takeUntilDestroyed(this.destroyRef))
                 .subscribe({
                     next: response => {
-                        this.importMessage.set(String(this.translate.instant('ADMIN_LESSONS.IMPORTED', { count: response.importedCount })));
+                        this.importMessage.set({ key: 'ADMIN_LESSONS.IMPORTED', params: { count: response.importedCount } });
                         this.isImporting.set(false);
                         fileInput.value = '';
                         this.loadLessons();
                     },
                     error: () => {
-                        this.importMessage.set(String(this.translate.instant('ADMIN_LESSONS.IMPORT_FAILED')));
+                        this.importMessage.set({ key: 'ADMIN_LESSONS.IMPORT_FAILED' });
                         this.isImporting.set(false);
                         fileInput.value = '';
                     },
                 });
         } catch {
-            this.importMessage.set(String(this.translate.instant('ADMIN_LESSONS.IMPORT_INVALID_JSON')));
+            this.importMessage.set({ key: 'ADMIN_LESSONS.IMPORT_INVALID_JSON' });
             this.isImporting.set(false);
             fileInput.value = '';
         }

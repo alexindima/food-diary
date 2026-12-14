@@ -31,6 +31,7 @@ public sealed class RedisIdempotencyConcurrencyIntegrationTests {
             reservations.Where(static reservation => reservation is not IdempotencyReservation.Acquired),
             static reservation => Assert.Equal(IdempotencyReservationStatus.InProgress, reservation.Status));
 
+        DateTimeOffset replayDeadline = DateTimeOffset.UnixEpoch.AddMinutes(15);
         bool completed = await store.CompleteAsync(
             "atomic-reservation",
             "same-hash",
@@ -38,13 +39,14 @@ public sealed class RedisIdempotencyConcurrencyIntegrationTests {
             StatusCodes.Status201Created,
             """{"id":1}""",
             "/api/v1/items/1",
-            responseTtl).ConfigureAwait(false);
+            responseTtl, replayDeadline).ConfigureAwait(false);
         Assert.True(completed);
 
         IdempotencyReservation[] replays = await Task.WhenAll(Enumerable.Range(0, 16).Select(_ =>
             store.ReserveAsync("atomic-reservation", "same-hash", responseTtl, processingTtl))).ConfigureAwait(false);
 
-        Assert.All(replays, static replay => {
+        Assert.All(replays, replay => {
+            Assert.True(replay is IdempotencyReservation.Replay stored && stored.ReplayUntilUtc == replayDeadline);
             Assert.Equal(IdempotencyReservationStatus.Replay, replay.Status);
             Assert.Equal(StatusCodes.Status201Created, replay.StatusCode);
             Assert.Equal("/api/v1/items/1", replay.Location);

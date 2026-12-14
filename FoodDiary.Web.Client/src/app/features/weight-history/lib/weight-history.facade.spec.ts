@@ -1,9 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { submit } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { UserService } from '../../../shared/api/user.service';
 import { MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import { optionalCalendarDate } from '../../../shared/models/semantics/date-value';
@@ -11,6 +13,7 @@ import { calendarDate, utcInstant } from '../../../shared/models/semantics/date-
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { WeightGoalHistoryItem } from '../../../shared/models/user.data';
 import type { WeightHistoryPageSummary } from '../../../shared/models/weight-entry.data';
+import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
 import { WeightEntriesService } from '../api/weight-entries.service';
 import { WeightHistoryFacade } from './weight-history.facade';
 
@@ -25,6 +28,7 @@ const UPDATED_ENTRY_WEIGHT = 73.8;
 const LATEST_WEIGHT = 74.2;
 const INDEPENDENT_LATEST_WEIGHT = 72.6;
 
+const today = signal(new Date());
 let facade: WeightHistoryFacade;
 let measurements: MeasurementSystemService;
 let weightEntriesService: {
@@ -46,6 +50,7 @@ let userService: {
 };
 
 beforeEach(() => {
+    today.set(new Date());
     weightEntriesService = createWeightEntriesServiceMock();
     userService = {
         getWeightGoal: vi
@@ -61,6 +66,7 @@ beforeEach(() => {
 
     TestBed.configureTestingModule({
         providers: [
+            { provide: CurrentLocalDayService, useValue: { today } },
             WeightHistoryFacade,
             { provide: WeightEntriesService, useValue: weightEntriesService },
             { provide: UserService, useValue: userService },
@@ -79,6 +85,27 @@ beforeEach(() => {
     measurements.setSystem('metric');
 });
 
+describe('WeightHistoryFacade calendar rollover', () => {
+    it('updates the monthly trend as well as the selected week after midnight', () => {
+        today.set(new Date('2026-12-13T23:59:59'));
+        facade.initialize();
+        TestBed.tick();
+        facade.changeRange('week');
+        TestBed.tick();
+        weightEntriesService.getSummary.mockClear();
+        today.set(new Date('2026-12-14T00:00:00'));
+        TestBed.tick();
+        expect(weightEntriesService.getSummary).toHaveBeenCalledTimes(2);
+        for (const dateFrom of ['2026-11-14', '2026-12-08']) {
+            expect(weightEntriesService.getSummary).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    dateFrom: `${dateFrom}T00:00:00.000Z`,
+                    dateTo: '2026-12-14T23:59:59.999Z',
+                }),
+            );
+        }
+    });
+});
 describe('WeightHistoryFacade entry history pagination', () => {
     it.each([undefined, '2026-03-29'])('loads entry history only on demand with date cursor %s', dateTo => {
         facade.initialize();
@@ -836,7 +863,7 @@ describe('WeightHistoryFacade loading recovery', () => {
         TestBed.tick();
         facade.changeRange('year');
         TestBed.tick();
-        const entry = facade.entries()[0];
+        const entry = requiredItem(facade.entries(), 0);
         const recoveredPoints = [
             { startDate: calendarDate('2026-04-02T00:00:00Z'), endDate: calendarDate('2026-04-02T23:59:59Z'), averageWeightKg: 75 },
         ];
@@ -942,7 +969,7 @@ describe('WeightHistoryFacade page request ownership', () => {
         weightEntriesService.getPageSummary.mockReturnValueOnce(refreshed);
         facade.retryPageLoad();
         TestBed.tick();
-        facade.startEdit(original.entries[0]);
+        facade.startEdit(requiredItem(original.entries, 0));
         facade.formModel.update(form => ({ ...form, weight: '76.25' }));
         const draft = facade.formModel();
 
@@ -964,8 +991,8 @@ describe('WeightHistoryFacade page request ownership', () => {
         TestBed.tick();
         expect(earlier.observed).toBe(true);
 
-        facade.deleteEntry(original.entries[0]);
-        expect(weightEntriesService.remove).toHaveBeenCalledWith(original.entries[0].id);
+        facade.deleteEntry(requiredItem(original.entries, 0));
+        expect(weightEntriesService.remove).toHaveBeenCalledWith(requiredItem(original.entries, 0).id);
         if (outcome === 'success') {
             earlier.next(original);
             earlier.complete();

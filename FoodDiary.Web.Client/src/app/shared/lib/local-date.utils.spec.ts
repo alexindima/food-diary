@@ -1,3 +1,4 @@
+import { fdUiParseLocalDateTime } from 'fd-ui-kit/date/fd-ui-date.utils';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -14,7 +15,6 @@ import {
     parseCalendarDateUtc,
     parseDateValue,
     parseLocalDateInputValue,
-    parseLocalDateTimeInputValue,
     toLocalDayEndIso,
     toLocalDayStartIso,
     toUtcDayEndIso,
@@ -97,10 +97,10 @@ describe('local-date.utils', () => {
     });
 
     it('parses date-time input values as local dates', () => {
-        const parsed = parseLocalDateTimeInputValue('2026-05-05T07:05');
+        const parsed = fdUiParseLocalDateTime('2026-05-05T07:05');
 
         expect(parsed).toEqual(new Date(YEAR, MAY, DAY, EARLY_HOURS, EARLY_MINUTES));
-        expect(parseLocalDateTimeInputValue('invalid')).toBeNull();
+        expect(fdUiParseLocalDateTime('invalid')).toBeNull();
     });
 
     it('returns nullable timestamps and date comparisons', () => {
@@ -120,23 +120,23 @@ describe('date inputs from restored forms', () => {
 
         expect(parseDateValue(invalid)).toBeNull();
         expect(parseLocalDateInputValue(invalid)).toBeNull();
-        expect(parseLocalDateTimeInputValue(invalid)).toBeNull();
+        expect(fdUiParseLocalDateTime(invalid)).toBeNull();
     });
 
     it.each([null, undefined, ''])('recognizes a cleared date-time field represented by %j', value => {
-        expect(parseLocalDateTimeInputValue(value)).toBeNull();
+        expect(fdUiParseLocalDateTime(value)).toBeNull();
     });
 
     it('preserves the time of a Date object restored by the date-time picker', () => {
         const selected = createInputDate();
 
-        expect(parseLocalDateTimeInputValue(selected)).toEqual(selected);
+        expect(fdUiParseLocalDateTime(selected)).toEqual(selected);
     });
 
     it('preserves the instant of a legacy timestamp and uses its local day for a date-only field', () => {
         const legacyTimestamp = 'Tue, 05 May 2026 15:30:00 GMT';
 
-        expect(parseLocalDateTimeInputValue(legacyTimestamp)?.toISOString()).toBe('2026-05-05T15:30:00.000Z');
+        expect(fdUiParseLocalDateTime(legacyTimestamp)?.toISOString()).toBe('2026-05-05T15:30:00.000Z');
         expect(parseLocalDateInputValue(legacyTimestamp)).toEqual(createStartOfDayDate());
     });
 

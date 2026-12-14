@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, type Signal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, type Signal } from '@angular/core';
 import { disabled, form, FormField, maxLength, validate } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiDialogComponent, FdUiInputComponent, FdUiSelectComponent } from 'fd-ui-kit';
@@ -37,14 +37,23 @@ export class ShoppingItemEditComponent {
     private readonly translate = inject(TranslateService);
     protected readonly isProductLinked = Boolean(this.data.productId);
     protected readonly saveBlocked = this.data.saveBlocked;
-    private readonly originalCategoryLabel = shoppingListCategoryLabel(this.data.initial.category, this.data.productId, key =>
-        this.translate.instant(key),
-    );
-    protected readonly draft = signal<ShoppingListDraftItem & { category: string; note: string }>({
-        ...this.data.initial,
-        unit: normalizeShoppingListUnit(this.data.initial.unit),
-        category: this.originalCategoryLabel,
-        note: this.data.initial.note ?? '',
+    private readonly originalCategoryLabel = computed(() => {
+        this.translate.currentLang();
+        return shoppingListCategoryLabel(this.data.initial.category, this.data.productId, key => this.translate.instant(key));
+    });
+    protected readonly draft = linkedSignal<string, ShoppingListDraftItem & { category: string; note: string }>({
+        source: this.originalCategoryLabel,
+        computation: (category, previous) => {
+            if (previous !== undefined) {
+                return previous.value.category === previous.source ? { ...previous.value, category } : previous.value;
+            }
+            return {
+                ...this.data.initial,
+                unit: normalizeShoppingListUnit(this.data.initial.unit),
+                category,
+                note: this.data.initial.note ?? '',
+            };
+        },
     });
     protected readonly fields = form(this.draft, path => {
         validate(path.name, ({ value }) => (value().trim().length === 0 ? { kind: 'required' } : undefined));
@@ -58,7 +67,10 @@ export class ShoppingItemEditComponent {
                 : { kind: 'amount', message: this.translate.instant('SHOPPING_LIST.AMOUNT_ERROR') },
         );
     });
-    protected readonly units = buildShoppingListUnitOptions(key => this.translate.instant(key));
+    protected readonly units = computed(() => {
+        this.translate.currentLang();
+        return buildShoppingListUnitOptions(key => this.translate.instant(key));
+    });
     protected readonly valid = computed(() => {
         return !this.saveBlocked() && this.draft().name.trim().length > 0 && !this.fields().invalid();
     });
@@ -71,7 +83,7 @@ export class ShoppingItemEditComponent {
             const draft = this.draft();
             this.ref.close({
                 ...draft,
-                category: draft.category === this.originalCategoryLabel ? this.data.initial.category : draft.category,
+                category: draft.category === this.originalCategoryLabel() ? this.data.initial.category : draft.category,
             });
         }
     }

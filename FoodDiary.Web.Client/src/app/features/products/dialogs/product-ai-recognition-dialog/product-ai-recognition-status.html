@@ -1,0 +1,18 @@
+<div class="product-ai-dialog__status" role="status" [hidden]="!statusKey() && !notices().length && !reviewHint()">
+    @if (statusKey(); as status) {
+        <p class="fd-ui-helper-text">{{ status | translate }}</p>
+    }
+    @for (notice of notices(); track notice) {
+        <p class="fd-ui-helper-text">{{ notice | translate }}</p>
+    }
+    @if (reviewHint(); as hint) {
+        <p class="fd-ui-helper-text">{{ hint | translate }}</p>
+    }
+</div>
+<ng-content />
+@if (notes(); as text) {
+    <details class="product-ai-dialog__details">
+        <summary class="fd-ui-body-sm">{{ 'PRODUCT_AI_DIALOG.DETAILS' | translate }}</summary>
+        <p class="product-ai-dialog__note fd-ui-body-sm">{{ text }}</p>
+    </details>
+}

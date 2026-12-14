@@ -1,8 +1,9 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from './fd-ui-segmented-toggle';
 
 const OPTION_COUNT = 3;
@@ -62,7 +63,7 @@ describe('FdUiSegmentedToggleComponent changing inputs', () => {
         await firstValueFrom(translate.use('ru'));
         fixture.detectChanges();
         expect(radioButtons().map(button => button.textContent.trim())).toEqual(['Сегодня', 'Pinned caption', '']);
-        expect(radioButtons()[0].getAttribute('aria-checked')).toBe('true');
+        expect(requiredItem(radioButtons(), 0).getAttribute('aria-checked')).toBe('true');
     });
 
     it('applies full-width and shrink behavior to the rendered control and removes both on reset', () => {
@@ -87,14 +88,14 @@ describe('FdUiSegmentedToggleComponent changing inputs', () => {
         const changed = vi.fn<(value: string) => void>();
         component.selectedValue.subscribe(changed);
         const buttons = radioButtons();
-        buttons[0].click();
+        requiredItem(buttons, 0).click();
         expect(changed).not.toHaveBeenCalled();
 
-        buttons[1].click();
-        buttons[1].click();
+        requiredItem(buttons, 1).click();
+        requiredItem(buttons, 1).click();
         fixture.detectChanges();
         expect(changed).toHaveBeenCalledExactlyOnceWith('week');
-        expect(buttons[1].getAttribute('aria-checked')).toBe('true');
+        expect(requiredItem(buttons, 1).getAttribute('aria-checked')).toBe('true');
     });
 });
 
@@ -103,6 +104,9 @@ describe('FdUiSegmentedToggleComponent keyboard navigation', () => {
         const changed = vi.fn<(value: string) => void>();
         component.selectedValue.subscribe(changed);
         const [day, week, month] = radioButtons();
+        assert.isDefined(day);
+        assert.isDefined(week);
+        assert.isDefined(month);
         expect([day.tabIndex, week.tabIndex, month.tabIndex]).toEqual([0, -1, -1]);
         day.focus();
 
@@ -134,7 +138,7 @@ describe('FdUiSegmentedToggleComponent keyboard navigation', () => {
     });
 
     it('leaves Tab to the browser without selecting another radio', () => {
-        const [day] = radioButtons();
+        const day = requiredItem(radioButtons(), 0);
         day.focus();
         expect(pressKey(day, 'Tab').defaultPrevented).toBe(false);
         expect(document.activeElement).toBe(day);
@@ -144,7 +148,7 @@ describe('FdUiSegmentedToggleComponent keyboard navigation', () => {
     it('ignores navigation from the focused option if an update has removed it before rendering', () => {
         const changed = vi.fn<(value: string) => void>();
         component.selectedValue.subscribe(changed);
-        const [day] = radioButtons();
+        const day = requiredItem(radioButtons(), 0);
         day.focus();
         fixture.componentRef.setInput('options', testOptions.slice(1));
 
@@ -152,14 +156,14 @@ describe('FdUiSegmentedToggleComponent keyboard navigation', () => {
         fixture.detectChanges();
 
         expect(day.isConnected).toBe(false);
-        expect(radioButtons()[0].tabIndex).toBe(0);
+        expect(requiredItem(radioButtons(), 0).tabIndex).toBe(0);
         expect(changed).not.toHaveBeenCalled();
     });
 
     it('waits to select a newly added option until its radio can receive focus', () => {
         const changed = vi.fn<(value: string) => void>();
         component.selectedValue.subscribe(changed);
-        const [day] = radioButtons();
+        const day = requiredItem(radioButtons(), 0);
         day.focus();
         fixture.componentRef.setInput('options', [testOptions[0], { value: 'year', label: 'Year' }]);
 
@@ -190,26 +194,26 @@ describe('FdUiSegmentedToggleComponent', () => {
     it('should render all options', () => {
         const buttons = radioButtons();
         expect(buttons.length).toBe(OPTION_COUNT);
-        expect(buttons[0].textContent.trim()).toBe('Day');
-        expect(buttons[1].textContent.trim()).toBe('Week');
-        expect(buttons[2].textContent.trim()).toBe('Month');
+        expect(requiredItem(buttons, 0).textContent.trim()).toBe('Day');
+        expect(requiredItem(buttons, 1).textContent.trim()).toBe('Week');
+        expect(requiredItem(buttons, 2).textContent.trim()).toBe('Month');
     });
 
     it('should mark selected option with aria-checked="true"', () => {
         const buttons = radioButtons();
-        expect(buttons[0].getAttribute('aria-checked')).toBe('true');
-        expect(buttons[1].getAttribute('aria-checked')).toBe('false');
-        expect(buttons[2].getAttribute('aria-checked')).toBe('false');
+        expect(requiredItem(buttons, 0).getAttribute('aria-checked')).toBe('true');
+        expect(requiredItem(buttons, 1).getAttribute('aria-checked')).toBe('false');
+        expect(requiredItem(buttons, 2).getAttribute('aria-checked')).toBe('false');
     });
 
     it('should update selection on click', () => {
         const buttons = radioButtons();
-        buttons[1].click();
+        requiredItem(buttons, 1).click();
         fixture.detectChanges();
 
         expect(component['selectedValue']()).toBe('week');
-        expect(buttons[1].getAttribute('aria-checked')).toBe('true');
-        expect(buttons[0].getAttribute('aria-checked')).toBe('false');
+        expect(requiredItem(buttons, 1).getAttribute('aria-checked')).toBe('true');
+        expect(requiredItem(buttons, 0).getAttribute('aria-checked')).toBe('false');
     });
 
     it('should apply selected option class', () => {
@@ -258,7 +262,7 @@ describe('FdUiSegmentedToggleComponent', () => {
         });
 
         const buttons = radioButtons();
-        buttons[2].click();
+        requiredItem(buttons, 2).click();
         fixture.detectChanges();
 
         expect(emittedValue).toBe('month');

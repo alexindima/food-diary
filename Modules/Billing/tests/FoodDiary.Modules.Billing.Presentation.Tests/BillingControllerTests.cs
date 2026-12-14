@@ -56,6 +56,16 @@ public sealed class BillingControllerTests {
     }
 
     [Fact]
+    public void CreateCheckoutSession_RequiresKeyAndServerDeadlineEvenForLegacyReplay() {
+        MethodInfo action = typeof(BillingController).GetMethod(nameof(BillingController.CreateCheckoutSession))!;
+        EnableIdempotencyAttribute policy = Assert.IsType<EnableIdempotencyAttribute>(action.GetCustomAttribute<EnableIdempotencyAttribute>());
+        Assert.Multiple(() => {
+            Assert.True(policy.RequireKey);
+            Assert.True(policy.RequireReplayDeadline);
+        });
+    }
+
+    [Fact]
     public async Task CreateCheckoutSession_SendsCommandAndReturnsSession() {
         var model = new BillingCheckoutSessionModel("session-1", "https://checkout.example", "customer-1", "price-1", "premium");
         IRequest<Result<BillingCheckoutSessionModel>>? sentRequest = null;

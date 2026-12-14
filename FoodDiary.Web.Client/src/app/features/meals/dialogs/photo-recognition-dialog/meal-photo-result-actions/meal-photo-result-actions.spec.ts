@@ -3,6 +3,7 @@ import { By } from '@angular/platform-browser';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { MealPhotoResultActionsComponent } from './meal-photo-result-actions';
 
@@ -34,7 +35,7 @@ describe('MealPhotoResultActionsComponent', () => {
         fixture.detectChanges();
         const buttons = fixture.debugElement.queryAll(By.directive(FdUiButtonComponent));
 
-        expect((buttons[0].componentInstance as FdUiButtonComponent).disabled()).toBe(true);
+        expect((requiredItem(buttons, 0).componentInstance as FdUiButtonComponent).disabled()).toBe(true);
     });
 
     it('should emit result actions from buttons', async () => {
@@ -46,8 +47,8 @@ describe('MealPhotoResultActionsComponent', () => {
 
         fixture.detectChanges();
         const buttons = fixture.debugElement.queryAll(By.directive(FdUiButtonComponent));
-        buttons[0].triggerEventHandler('click');
-        buttons[1].triggerEventHandler('click');
+        requiredItem(buttons, 0).triggerEventHandler('click');
+        requiredItem(buttons, 1).triggerEventHandler('click');
 
         expect(reanalyzeSpy).toHaveBeenCalledOnce();
         expect(editActionSpy).toHaveBeenCalledOnce();

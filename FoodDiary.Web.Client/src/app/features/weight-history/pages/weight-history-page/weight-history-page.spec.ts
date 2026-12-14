@@ -7,6 +7,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { ConfirmDeleteDialogComponent } from '../../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
 import { NavigationService } from '../../../../services/navigation.service';
@@ -126,7 +127,7 @@ describe('Weight entry navigation action', () => {
 describe('Weight history WebMCP screen', () => {
     it('exposes entry identities without measurement values and opens the owner editor', () => {
         const { fixture, facade, open, attach } = context;
-        const screen = attach.mock.calls[0][0];
+        const screen = requiredItem(attach.mock.calls, 0)[0];
         expect(screen.kind).toBe('weight-history');
         expect(screen.read()).toEqual({
             range: facade.currentRange(),
@@ -142,7 +143,7 @@ describe('Weight history WebMCP screen', () => {
             }),
         );
         fixture.destroy();
-        expect(attach.mock.results[0].value).toHaveBeenCalledOnce();
+        expect(requiredItem(attach.mock.results, 0).value).toHaveBeenCalledOnce();
     });
 });
 describe('Weight history page retry actions', () => {
@@ -213,7 +214,7 @@ describe('Weight history page composition', () => {
     it('keeps the history tour target present while entries are deferred', async () => {
         TestBed.resetTestingModule();
         const { fixture } = await setupAsync(false);
-        const [block] = await fixture.getDeferBlocks();
+        const block = requiredItem(await fixture.getDeferBlocks(), 0);
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
         const target = root.querySelector('[data-tour-id="weight-history-entries"]');
@@ -388,11 +389,15 @@ describe('History page periods and KPI states', () => {
     ])('interprets monthly %s to %s toward %s', (first, last, goal, tone) => {
         const { component, facade } = context;
         facade.weightGoal.set({ desiredWeightKg: goal, startWeightKg: 100, startedAtUtc: null });
-        facade.rollingMonthSummaryPoints.set([
-            { startDate: calendarDate('2026-06-01'), endDate: calendarDate('2026-06-01'), averageWeightKg: first },
-            { startDate: calendarDate('2026-06-02'), endDate: calendarDate('2026-06-02'), averageWeightKg: 0 },
-            { startDate: calendarDate('2026-06-03'), endDate: calendarDate('2026-06-03'), averageWeightKg: last },
-        ]);
+        vi.spyOn(TestBed.inject(WeightEntriesService), 'getSummary').mockReturnValueOnce(
+            of([
+                { startDate: calendarDate('2026-06-01'), endDate: calendarDate('2026-06-01'), averageWeightKg: first },
+                { startDate: calendarDate('2026-06-02'), endDate: calendarDate('2026-06-02'), averageWeightKg: 0 },
+                { startDate: calendarDate('2026-06-03'), endDate: calendarDate('2026-06-03'), averageWeightKg: last },
+            ]),
+        );
+        facade.retrySummaryLoad();
+        TestBed.tick();
         expect(component['weightChange']()).toEqual({ value: last - first, tone });
     });
     it('does not show remaining amount without current, start or goal', () => {

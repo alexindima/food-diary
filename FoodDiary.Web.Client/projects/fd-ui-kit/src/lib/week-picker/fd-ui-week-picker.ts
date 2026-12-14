@@ -20,6 +20,7 @@ import { FdUiButtonComponent } from '../button/fd-ui-button';
 import { CurrentLocalDayService } from '../calendar/current-local-day.service';
 import { FdUiCalendarComponent } from '../calendar/fd-ui-calendar';
 import { fdUiAddLocalDays, fdUiStartOfLocalDay, fdUiStartOfLocalWeek } from '../date/fd-ui-date.utils';
+import { consumePickerEscape } from '../date/fd-ui-picker-events';
 import { FdUiIconComponent } from '../icon/fd-ui-icon';
 
 const WEEK_LAST_DAY_OFFSET = 6;
@@ -127,9 +128,7 @@ export class FdUiWeekPickerComponent {
     }
 
     protected onOverlayKeydown(event: KeyboardEvent): void {
-        if (event.key === 'Escape' && this.isOpen()) {
-            event.preventDefault();
-            event.stopPropagation();
+        if (consumePickerEscape(event, this.isOpen())) {
             this.close();
         }
     }

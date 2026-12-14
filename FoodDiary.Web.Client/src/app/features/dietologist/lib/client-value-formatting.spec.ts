@@ -31,7 +31,7 @@ const values = {
 
 describe('client value formatting', () => {
     it('uses Russian decimal separators and translated units', () => {
-        const formatting = createClientValueFormatting('ru', key => russianLabels[key]);
+        const formatting = createClientValueFormatting('ru', key => russianLabels[key] ?? key);
 
         expect(formatting.number(values.waist, 'cm', 1)).toBe('80,5 см');
         expect(formatting.number(values.delta, 'kg', 1)).toBe('−0,5 кг');
@@ -41,7 +41,7 @@ describe('client value formatting', () => {
     });
 
     it('keeps height conversion and absent values intact', () => {
-        const formatting = createClientValueFormatting('ru', key => russianLabels[key]);
+        const formatting = createClientValueFormatting('ru', key => russianLabels[key] ?? key);
 
         expect(formatClientHeight(values.height, 'metric', formatting)).toBe('170 см');
         expect(formatClientHeight(values.height, 'imperial', formatting)).toBe('5 фут 6,9 дюйм');

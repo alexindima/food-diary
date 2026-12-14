@@ -4,6 +4,7 @@ import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
+import { requiredItem } from '../../../testing/required-item';
 import type { MealDevelopmentScreen } from '../../features/meals/contracts/meal-development-tools';
 import { ProductService } from '../../features/products/api/product.service';
 import { AuthService } from '../../services/auth.service';
@@ -217,7 +218,7 @@ describe('local WebMCP draft preparation', () => {
 
     it.each(['unit', 'ambiguous', 'missing'])('rejects %s product matches before navigation', async reason => {
         if (reason === 'unit') {
-            draft.items[0].unit = 'ML';
+            requiredItem(draft.items, 0).unit = 'ML';
         }
         if (reason === 'ambiguous') {
             catalog.query.mockReturnValue(of({ ...page, data: [product, product] }));
@@ -228,7 +229,7 @@ describe('local WebMCP draft preparation', () => {
         try {
             expectToolError(await callAsync(service, 'fooddiary_fill_meal_draft', draft));
         } finally {
-            draft.items[0].unit = 'G';
+            requiredItem(draft.items, 0).unit = 'G';
         }
         expect(router.navigate).not.toHaveBeenCalled();
     });

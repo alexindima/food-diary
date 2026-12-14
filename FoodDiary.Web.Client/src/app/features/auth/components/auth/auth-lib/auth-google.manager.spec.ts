@@ -5,6 +5,7 @@ import { firstValueFrom, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../../../../environments/environment';
+import { requiredItem } from '../../../../../../testing/required-item';
 import { GoogleIdentityService } from '../../../../../shared/auth/google-identity.service';
 import { AuthGoogleManager } from './auth-google.manager';
 
@@ -224,7 +225,7 @@ describe('AuthGoogleManager native buttons', () => {
             await manager.initializeAsync(callback);
             expect(initialize).toHaveBeenCalledTimes(Number(reason === 'native initialization failure'));
             expect(googleIdentityServiceSpy.initializeAsync).toHaveBeenCalledOnce();
-            expect(googleIdentityServiceSpy.initializeAsync.mock.calls[0][0].clientId).toBe('google-client-id');
+            expect(requiredItem(googleIdentityServiceSpy.initializeAsync.mock.calls, 0)[0].clientId).toBe('google-client-id');
             expect(googleIdentityServiceSpy.prompt).toHaveBeenCalledOnce();
             expect(login).not.toHaveBeenCalled();
         },
@@ -259,7 +260,7 @@ describe('AuthGoogleManager component lifetime', () => {
         const manager = TestBed.inject(AuthGoogleManager);
         const callback = vi.fn<(credential: string) => void>();
         await manager.initializeAsync(callback);
-        const browserCallback = googleIdentityServiceSpy.initializeAsync.mock.calls[0][0].callback;
+        const browserCallback = requiredItem(googleIdentityServiceSpy.initializeAsync.mock.calls, 0)[0].callback;
         browserCallback('current-browser-fixture');
         TestBed.resetTestingModule();
         browserCallback('late-browser-fixture');

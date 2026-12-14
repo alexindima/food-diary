@@ -53,10 +53,15 @@ public sealed class ProcessTelegramStarsUpdateCommandHandler(IBillingPaymentWrit
                     result = await ApproveAsync(update, order, current, user, eventId, now, token);
                     return;
                 }
+                bool ownsCurrent = current is { Provider: Provider } && string.Equals(current.ExternalSubscriptionId, update.InvoicePayload, StringComparison.Ordinal);
                 if (await events.ExistsAsync(Provider, eventId, token)) {
+                    if (ownsCurrent && current is { ExternalPaymentMethodId: null } && update.Kind is "payment" &&
+                        update.IsFirstRecurring && update.PaymentChargeId is { Length: > 0 and <= 255 } charge) {
+                        BillingPayment? saved = await payments.GetByExternalPaymentIdAsync(Provider, charge, token);
+                        await RestoreFirstChargeAsync(current, saved, now, token);
+                    }
                     return;
                 }
-                bool ownsCurrent = current is { Provider: Provider } && string.Equals(current.ExternalSubscriptionId, update.InvoicePayload, StringComparison.Ordinal);
                 if (update.Kind is "payment" or "refund") {
                     if (update.Currency is not "XTR" || update.TotalAmount is not > 0 || update.TotalAmount != order.Amount ||
                         string.IsNullOrWhiteSpace(update.PaymentChargeId) || update.PaymentChargeId.Length > 255 ||
@@ -65,17 +70,25 @@ public sealed class ProcessTelegramStarsUpdateCommandHandler(IBillingPaymentWrit
                         return;
                     }
                     result = await RecordPaymentAsync(update, order, ownsCurrent ? current : null, user, eventId, now, token);
-                } else if (ownsCurrent && current is not null && IsNewerState(update, current, now)) {
-                    if (update.SubscriptionState is not ("canceled" or "active" or "failed")) {
-                        result = Failure("Unknown Telegram subscription state.");
+                } else if (ownsCurrent && current is not null) {
+                    if (!TelegramStarsInvoiceMetadata.TryReadCursor(order.ProviderMetadataJson, out TelegramStarsInvoiceMetadata.StateCursor? cursor)) {
+                        result = Failure("Invalid saved Telegram subscription cursor.");
                         return;
                     }
-                    Apply(current, update.SubscriptionState is "failed" ? "past_due" : current.Status,
-                        current.CurrentPeriodStartUtc, current.CurrentPeriodEndUtc,
-                        update.SubscriptionState is "canceled" || (update.SubscriptionState is "failed" && current.CancelAtPeriodEnd),
-                        current.ExternalPaymentMethodId, eventId, now);
-                    await subscriptions.UpdateAsync(current, token);
-                    await SynchronizeAccessAsync(current, user, token);
+                    cursor ??= TelegramStarsInvoiceMetadata.StateCursor.FromLegacySubscription(current);
+                    if (cursor?.Accepts(update.UpdateId, now) is not false) {
+                        if (update.SubscriptionState is not ("canceled" or "active" or "failed")) {
+                            result = Failure("Unknown Telegram subscription state.");
+                            return;
+                        }
+                        Apply(current, update.SubscriptionState is "failed" ? "past_due" : current.Status,
+                            current.CurrentPeriodStartUtc, current.CurrentPeriodEndUtc,
+                            update.SubscriptionState is "canceled" || (update.SubscriptionState is "failed" && current.CancelAtPeriodEnd),
+                            current.ExternalPaymentMethodId, eventId, now);
+                        await subscriptions.UpdateAsync(current, token);
+                        await SynchronizeAccessAsync(current, user, token);
+                        await SaveCursorAsync(order, new TelegramStarsInvoiceMetadata.StateCursor(update.UpdateId, now), now, token);
+                    }
                 }
                 if (result.IsSuccess) {
                     // Persist only the bounded financial envelope, never raw Telegram messages or credentials.
@@ -109,10 +122,13 @@ public sealed class ProcessTelegramStarsUpdateCommandHandler(IBillingPaymentWrit
             current is not { Provider: Provider, Status: BillingSubscription.PendingCheckoutStatus } ||
             (current.ExternalSubscriptionId is { } selected && !string.Equals(selected, update.InvoicePayload, StringComparison.Ordinal)) ||
             (current.ExternalSubscriptionId is not null && !string.Equals(current.LastWebhookEventId, eventId, StringComparison.Ordinal)) ||
-            order.CreatedOnUtc <= now.AddMinutes(-15) || update.Currency is not "XTR" || order.Currency is not "XTR" ||
+            TelegramStarsInvoiceMetadata.ExpiresAt(order).UtcDateTime <= now || update.Currency is not "XTR" || order.Currency is not "XTR" ||
             update.TotalAmount is not > 0 || update.TotalAmount != order.Amount ||
             !config.GetPublicConfig().AvailableProviders.Contains(Provider, StringComparer.OrdinalIgnoreCase)) {
             return Reject();
+        }
+        if (current.ExternalSubscriptionId is null) {
+            await SaveCursorAsync(order, new TelegramStarsInvoiceMetadata.StateCursor(update.UpdateId, now), now, token);
         }
         // Reserve exactly one invoice under the same per-user lock used by checkout and payments.
         current.ApplyProviderSnapshot(Provider, update.InvoicePayload, externalPaymentMethodId: null, order.ExternalPriceId, "monthly",
@@ -129,10 +145,13 @@ public sealed class ProcessTelegramStarsUpdateCommandHandler(IBillingPaymentWrit
         string charge = update.PaymentChargeId!;
         string refundId = "refund:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(charge)));
         string paymentId = update.Kind is "refund" ? refundId : charge;
-        if (await payments.GetByExternalPaymentIdAsync(Provider, paymentId, token) is not null) {
+        if (await payments.GetByExternalPaymentIdAsync(Provider, paymentId, token) is { } saved) {
+            if (current is not null && update.Kind is "payment" && update.IsFirstRecurring) {
+                await RestoreFirstChargeAsync(current, saved, now, token);
+            }
             return Result.Success(TelegramStarsUpdateResultModel.UpdateProcessed);
         }
-        BillingPayment? original = await payments.GetByExternalPaymentIdAsync(Provider, charge, token);
+        BillingPayment? original = update.Kind is "refund" ? await payments.GetByExternalPaymentIdAsync(Provider, charge, token) : null;
         BillingPayment? refund = await payments.GetByExternalPaymentIdAsync(Provider, refundId, token);
         DateTime? end = update.Kind is "payment" ? update.SubscriptionExpirationUtc : original?.CurrentPeriodEndUtc;
         if (update.Kind is "payment" && (!update.IsRecurring || end is not { Kind: DateTimeKind.Utc } ||
@@ -152,21 +171,43 @@ public sealed class ProcessTelegramStarsUpdateCommandHandler(IBillingPaymentWrit
         if (current is null) {
             return Result.Success(TelegramStarsUpdateResultModel.UpdateProcessed);
         }
+        // A legacy invoice has no independent cursor yet. Preserve its previous ordering floor before a
+        // financial observation overwrites LastWebhookEventId, including an out-of-order renewal.
+        if (TelegramStarsInvoiceMetadata.TryReadCursor(order.ProviderMetadataJson, out TelegramStarsInvoiceMetadata.StateCursor? cursor) && cursor is null &&
+            TelegramStarsInvoiceMetadata.StateCursor.FromLegacySubscription(current) is { } legacy) {
+            await SaveCursorAsync(order, legacy, now, token);
+        }
+        bool remembered = update.Kind is "payment" && update.IsFirstRecurring &&
+            current.TryRememberFirstStarsCharge(update.InvoicePayload, charge, now);
         if (update.Kind is "payment" && refund is null && end > (current.CurrentPeriodEndUtc ?? DateTime.MinValue)) {
             // A confirmed provider expiration wins over server time and calendar arithmetic.
             Apply(current, "active", start, end, current.CancelAtPeriodEnd,
-                current.ExternalPaymentMethodId ?? (update.IsFirstRecurring ? charge : null), eventId, now);
+                current.ExternalPaymentMethodId, eventId, now);
         } else if (update.Kind is "refund" && (original?.CurrentPeriodEndUtc == current.CurrentPeriodEndUtc ||
             (original is null && string.Equals(current.ExternalPaymentMethodId, charge, StringComparison.Ordinal)))) {
             Apply(current, "refunded", current.CurrentPeriodStartUtc, current.CurrentPeriodEndUtc, current.CancelAtPeriodEnd,
                 current.ExternalPaymentMethodId ?? (current.Status is BillingSubscription.PendingCheckoutStatus ? charge : null),
                 eventId, now, TelegramStarsBillingState.RefundCancellationPending);
         } else {
+            if (remembered) {
+                // Late first payment identifies the agreement but must not rewind the paid period or state.
+                await subscriptions.UpdateAsync(current, token);
+            }
             return Result.Success(TelegramStarsUpdateResultModel.UpdateProcessed);
         }
         await subscriptions.UpdateAsync(current, token);
         await SynchronizeAccessAsync(current, user, token);
         return Result.Success(TelegramStarsUpdateResultModel.UpdateProcessed);
+    }
+
+    private async Task RestoreFirstChargeAsync(BillingSubscription current, BillingPayment? payment, DateTime now, CancellationToken token) {
+        // Repair a pre-upgrade missing agreement only from a committed first charge belonging to this invoice.
+        if (payment is { Provider: Provider, Kind: BillingPaymentKinds.Transaction, ExternalSubscriptionId: { } invoice } &&
+            payment.UserId == current.UserId && payment.BillingSubscriptionId == current.Id &&
+            string.Equals(payment.ExternalCustomerId, current.ExternalCustomerId, StringComparison.Ordinal) &&
+            current.TryRememberFirstStarsCharge(invoice, payment.ExternalPaymentId, now)) {
+            await subscriptions.UpdateAsync(current, token);
+        }
     }
 
     private async Task SynchronizeAccessAsync(BillingSubscription current, UserBillingProfileModel? user, CancellationToken token) {
@@ -185,10 +226,11 @@ public sealed class ProcessTelegramStarsUpdateCommandHandler(IBillingPaymentWrit
             status, start, end, canceled, status is "canceled" ? now : null, trialStartUtc: null, trialEndUtc: null,
             eventId, now, metadata ?? current.ProviderMetadataJson, webhookOccurredAtUtc: now);
 
-    private static bool IsNewerState(TelegramStarsUpdateModel update, BillingSubscription current, DateTime now) =>
-        current.LastSyncedAtUtc < now.AddDays(-7) ||
-        current.LastWebhookEventId is not { } id || !id.StartsWith("stars-update:", StringComparison.Ordinal) ||
-        !long.TryParse(id.AsSpan("stars-update:".Length), CultureInfo.InvariantCulture, out long previous) || update.UpdateId > previous;
+    private Task SaveCursorAsync(BillingPayment order, TelegramStarsInvoiceMetadata.StateCursor cursor,
+        DateTime now, CancellationToken token) {
+        order.UpdateStarsInvoiceMetadata(TelegramStarsInvoiceMetadata.WithCursor(order.ProviderMetadataJson, cursor), now);
+        return payments.UpdateAsync(order, token);
+    }
 
     private static Result<TelegramStarsUpdateResultModel> Reject() => Result.Success<TelegramStarsUpdateResultModel>(
         new TelegramStarsUpdateResultModel.Rejected("This invoice is unavailable. Open FoodDiary and create a new checkout."));

@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import enCore from '../../../../../assets/i18n/en/core.json';
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
@@ -60,6 +60,8 @@ describe('Table columns dialog', () => {
         const { fixture, close } = openColumnsDialog();
         const toggles = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
         const [label, category] = toggles;
+        assert.isDefined(label);
+        assert.isDefined(category);
         expect(label.disabled).toBe(true);
         category.click();
         byButton(fixture, 'Move Date up').click();

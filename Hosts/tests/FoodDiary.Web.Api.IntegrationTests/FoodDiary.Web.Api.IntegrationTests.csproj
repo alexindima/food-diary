@@ -66,6 +66,8 @@
     <ProjectReference Include="../../../Modules/Fasting/Domain/FoodDiary.Modules.Fasting.Domain.csproj" />
     <ProjectReference Include="../../../Modules/Fasting/Presentation/FoodDiary.Modules.Fasting.Presentation.csproj" />
     <ProjectReference Include="../../../Modules/Favorites/Presentation/FoodDiary.Modules.Favorites.Presentation.csproj" />
+    <ProjectReference Include="../../../Modules/Gamification/Application.Abstractions/FoodDiary.Modules.Gamification.Application.Abstractions.csproj" />
+    <ProjectReference Include="../../../Modules/Gamification/Domain/FoodDiary.Modules.Gamification.Domain.csproj" />
     <ProjectReference Include="../../../Modules/Gamification/Presentation/FoodDiary.Modules.Gamification.Presentation.csproj" />
     <ProjectReference Include="../../../Modules/Hydration/Presentation/FoodDiary.Modules.Hydration.Presentation.csproj" />
     <ProjectReference Include="../../../Modules/Identity/Application.Abstractions/FoodDiary.Modules.Identity.Application.Abstractions.csproj" />

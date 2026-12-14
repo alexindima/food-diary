@@ -5,6 +5,7 @@ import { type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
+import { requiredItem } from '../../../testing/required-item';
 import { AuthService } from '../../services/auth.service';
 import { SessionEventsService } from '../auth/session-events.service';
 import { entityId, type NotificationId } from '../models/semantics/entity-id';
@@ -97,7 +98,7 @@ describe('PushNotificationReadSyncService', () => {
         await startAsync();
 
         expect(notifications.getReadNotificationIds).toHaveBeenCalledExactlyOnceWith([firstId, secondId]);
-        expect(displayed[0].close).toHaveBeenCalledOnce();
+        expect(requiredItem(displayed, 0).close).toHaveBeenCalledOnce();
         for (const notification of displayed.slice(1)) {
             expect(notification.close).not.toHaveBeenCalled();
         }
@@ -113,8 +114,8 @@ describe('PushNotificationReadSyncService', () => {
 
         expect(notifications.getReadNotificationIds).toHaveBeenCalledExactlyOnceWith([firstId, secondId]);
         expect(otherPush.close).not.toHaveBeenCalled();
-        expect(displayed[0].close).toHaveBeenCalledOnce();
-        expect(displayed[1].close).not.toHaveBeenCalled();
+        expect(requiredItem(displayed, 0).close).toHaveBeenCalledOnce();
+        expect(requiredItem(displayed, 1).close).not.toHaveBeenCalled();
     });
 
     it('rechecks remote reads after realtime or polling hints even if the unread count is unchanged', async () => {
@@ -125,8 +126,8 @@ describe('PushNotificationReadSyncService', () => {
         changes.next();
         await settleAsync();
 
-        expect(displayed[0].close).not.toHaveBeenCalled();
-        expect(displayed[1].close).toHaveBeenCalledOnce();
+        expect(requiredItem(displayed, 0).close).not.toHaveBeenCalled();
+        expect(requiredItem(displayed, 1).close).toHaveBeenCalledOnce();
     });
 
     it.each(['visibilitychange', 'focus', 'online'])('reconciles when the browser resumes through %s', async event => {
@@ -135,7 +136,7 @@ describe('PushNotificationReadSyncService', () => {
         readIds.add(firstId);
         (event === 'visibilitychange' ? document : document.defaultView).dispatchEvent(new Event(event));
         await settleAsync();
-        expect(displayed[0].close).toHaveBeenCalledOnce();
+        expect(requiredItem(displayed, 0).close).toHaveBeenCalledOnce();
     });
 
     it('defers hidden-tab resume events and reconciles once the tab is visible', async () => {
@@ -149,13 +150,13 @@ describe('PushNotificationReadSyncService', () => {
         document.defaultView.dispatchEvent(new Event('online'));
         await settleAsync();
         expect(notifications.getReadNotificationIds).toHaveBeenCalledOnce();
-        expect(displayed[0].close).not.toHaveBeenCalled();
+        expect(requiredItem(displayed, 0).close).not.toHaveBeenCalled();
 
         document.visibilityState = 'visible';
         document.dispatchEvent(new Event('visibilitychange'));
         await settleAsync();
         expect(notifications.getReadNotificationIds).toHaveBeenCalledTimes(2);
-        expect(displayed[0].close).toHaveBeenCalledOnce();
+        expect(requiredItem(displayed, 0).close).toHaveBeenCalledOnce();
     });
     it('does not make status requests without displayed pushes', async () => {
         displayed = [];
@@ -166,14 +167,14 @@ describe('PushNotificationReadSyncService', () => {
     it('keeps pushes on API or browser errors and retries after the next hint', async () => {
         notifications.getReadNotificationIds.mockReturnValueOnce(throwError(() => new Error('offline')));
         await startAsync();
-        expect(displayed[0].close).not.toHaveBeenCalled();
+        expect(requiredItem(displayed, 0).close).not.toHaveBeenCalled();
         browser.getDisplayedNotificationsAsync.mockRejectedValueOnce(new Error('worker unavailable'));
         changes.next();
         await settleAsync();
-        expect(displayed[0].close).not.toHaveBeenCalled();
+        expect(requiredItem(displayed, 0).close).not.toHaveBeenCalled();
         changes.next();
         await settleAsync();
-        expect(displayed[0].close).toHaveBeenCalledOnce();
+        expect(requiredItem(displayed, 0).close).toHaveBeenCalledOnce();
     });
 });
 
@@ -212,14 +213,14 @@ describe('PushNotificationReadSyncService session isolation', () => {
                 await waitForAsyncTasksAsync();
             }
 
-            expect(displayed[0].close).not.toHaveBeenCalled();
+            expect(requiredItem(displayed, 0).close).not.toHaveBeenCalled();
         },
     );
 
     it('drops the remaining old-account batch after the first status reply becomes stale', async () => {
         displayed = createDisplayedPushBatch();
-        const oldPush = displayed[0];
-        const oldTail = displayed[BATCH_SIZE];
+        const oldPush = requiredItem(displayed, 0);
+        const oldTail = requiredItem(displayed, BATCH_SIZE);
         const currentPush = push(secondId, 'user-b');
         displayed.push(currentPush);
         readIds.add(secondId);
@@ -227,7 +228,7 @@ describe('PushNotificationReadSyncService session isolation', () => {
         notifications.getReadNotificationIds.mockReturnValueOnce(pending);
         await startAsync();
         expect(notifications.getReadNotificationIds).toHaveBeenCalledOnce();
-        expect(notifications.getReadNotificationIds.mock.calls[0][0]).toHaveLength(BATCH_SIZE);
+        expect(requiredItem(notifications.getReadNotificationIds.mock.calls, 0)[0]).toHaveLength(BATCH_SIZE);
 
         userId.set('user-b');
         TestBed.inject(SessionEventsService).notifyAuthenticated();
@@ -248,7 +249,7 @@ describe('PushNotificationReadSyncService session isolation', () => {
         impersonating.set(false);
         TestBed.inject(SessionEventsService).notifyAuthenticated();
         await settleAsync();
-        expect(displayed[0].close).toHaveBeenCalledOnce();
+        expect(requiredItem(displayed, 0).close).toHaveBeenCalledOnce();
     });
 });
 
@@ -264,23 +265,23 @@ describe('PushNotificationReadSyncService concurrent changes and failures', () =
         pending.complete();
         await settleAsync();
         expect(notifications.getReadNotificationIds).toHaveBeenCalledTimes(2);
-        expect(displayed[0].close).toHaveBeenCalledOnce();
+        expect(requiredItem(displayed, 0).close).toHaveBeenCalledOnce();
     });
 
     it('deduplicates and batches more than 100 displayed notifications', async () => {
         displayed = createDisplayedPushBatch();
-        displayed.push(displayed[0]);
+        displayed.push(requiredItem(displayed, 0));
         await startAsync();
         expect(notifications.getReadNotificationIds.mock.calls.map(call => call[0].length)).toEqual([BATCH_SIZE, 1]);
     });
 
     it('continues after one OS dismissal fails', async () => {
         readIds.add(secondId);
-        displayed[0].close.mockImplementation(() => {
+        requiredItem(displayed, 0).close.mockImplementation(() => {
             throw new Error('OS failure');
         });
         await startAsync();
-        expect(displayed[1].close).toHaveBeenCalledOnce();
+        expect(requiredItem(displayed, 1).close).toHaveBeenCalledOnce();
     });
 
     it('times out a stuck request so the next resume can retry', async () => {
@@ -290,6 +291,6 @@ describe('PushNotificationReadSyncService concurrent changes and failures', () =
         await vi.advanceTimersByTimeAsync(STATUS_TIMEOUT_MS);
         document.defaultView.dispatchEvent(new Event('online'));
         await settleAsync();
-        expect(displayed[0].close).toHaveBeenCalledOnce();
+        expect(requiredItem(displayed, 0).close).toHaveBeenCalledOnce();
     });
 });

@@ -14,6 +14,7 @@ import { TelegramBackupEmailFlowService } from '../../../shared/auth/telegram-ba
 import { TelegramUnlinkFlowService } from '../../../shared/auth/telegram-unlink-flow.service';
 import { TelegramWebAppService } from '../../../shared/auth/telegram-web-app.service';
 import { LocalizationService } from '../../../shared/i18n/localization.service';
+import { translatedMessage } from '../../../shared/i18n/translated-message';
 import { getStringProperty } from '../../../shared/lib/unknown-value.utils';
 import type { DietologistRelationship } from '../../../shared/models/dietologist.data';
 import type { UpdateUserDto, User } from '../../../shared/models/user.data';
@@ -52,7 +53,8 @@ export class ProfileManageFacade {
     private lastNotificationPreferenceSave: NotificationPreferences | null = null;
 
     public readonly user = signal<User | null>(null);
-    public readonly globalError = signal<string | null>(null);
+    private readonly globalErrorKey = signal<string | null>(null);
+    public readonly globalError = translatedMessage(this.translateService, this.globalErrorKey);
     public readonly isSavingProfile = signal(false);
     public readonly profileSavedVersion = signal(0);
     public readonly isLinkingGoogle = signal(false);
@@ -317,7 +319,7 @@ export class ProfileManageFacade {
     }
 
     public clearGlobalError(): void {
-        this.globalError.set(null);
+        this.globalErrorKey.set(null);
     }
 
     public async saveProfileAsync(updateData: UpdateUserDto): Promise<boolean> {
@@ -408,7 +410,7 @@ export class ProfileManageFacade {
     }
 
     private setGlobalError(errorKey: string): void {
-        this.globalError.set(this.translateService.instant(errorKey));
+        this.globalErrorKey.set(errorKey);
     }
 
     private applyNotificationPreferences(preferences: NotificationPreferences): void {

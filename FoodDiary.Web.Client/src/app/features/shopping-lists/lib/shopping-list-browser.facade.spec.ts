@@ -6,6 +6,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
+import { requiredItem } from '../../../../testing/required-item';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { ShoppingListSummary } from '../../../shared/models/shopping-list.data';
@@ -29,7 +30,7 @@ describe('Shopping list lazy loading', () => {
         });
         await settlePageAsync();
         expect(service.getPage).not.toHaveBeenCalled();
-        expect(facade.lists()[0].id).toBe('first');
+        expect(requiredItem(facade.lists(), 0).id).toBe('first');
         facade.loadMore();
         await settlePageAsync();
         expect(service.getPage).toHaveBeenCalledExactlyOnceWith(2, '');

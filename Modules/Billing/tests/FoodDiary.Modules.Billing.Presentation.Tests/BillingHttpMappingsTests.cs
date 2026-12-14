@@ -1,3 +1,5 @@
+using System.Text.Json;
+using FoodDiary.Presentation.Api.Filters;
 using FoodDiary.Modules.Billing.Presentation.Mappings;
 using FoodDiary.Modules.Billing.Application.Abstractions.Models;
 using FoodDiary.Modules.Billing.Application.Commands.CreateCheckoutSession;
@@ -11,6 +13,21 @@ namespace FoodDiary.Modules.Billing.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class BillingHttpMappingsTests {
+    [Fact]
+    public void CheckoutSession_PropagatesDeadlineOnlyToTheReplayStore() {
+        var model = new BillingCheckoutSessionModel("invoice", "https://t.me/$slug", "customer", "price", "monthly") {
+            ReplayUntilUtc = DateTimeOffset.UnixEpoch.AddMinutes(15),
+        };
+
+        CheckoutSessionHttpResponse response = model.ToHttpResponse();
+        IIdempotencyReplayDeadline replay = response;
+        JsonElement json = JsonSerializer.SerializeToElement(response, JsonSerializerOptions.Web);
+        Assert.Multiple(() => {
+            Assert.Equal(model.ReplayUntilUtc, replay.ReplayUntilUtc);
+            Assert.Equal(["sessionId", "url", "plan"], json.EnumerateObject().Select(property => property.Name), StringComparer.Ordinal);
+        });
+    }
+
     [Fact]
     public void CreateCheckoutSessionHttpRequest_ToCommand_MapsAllFields() {
         var userId = Guid.NewGuid();

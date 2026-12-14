@@ -7,6 +7,7 @@ import { utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
 const RECIPE_DETAIL_INGREDIENT_PREVIEW_LIMIT = 5;
 const RECIPE_DETAIL_MACRO_SUMMARY_LIMIT = 4;
+import { requiredItem } from '../../../../../../testing/required-item';
 import { buildRecipeDetailViewModel } from './recipe-detail-nutrition.mapper';
 
 const TOTAL_CALORIES = 500;
@@ -132,7 +133,7 @@ describe('buildRecipeDetailViewModel preview', () => {
             amount: 1,
             unitKey: `GENERAL.UNITS.${MeasurementUnit.G}`,
         });
-        expect(viewModel.ingredientPreview[1].unitKey).toBeNull();
+        expect(requiredItem(viewModel.ingredientPreview, 1).unitKey).toBeNull();
         expect(viewModel.ingredientCount).toBe(RECIPE_DETAIL_INGREDIENT_PREVIEW_LIMIT + 1);
     });
 
@@ -194,7 +195,7 @@ describe('Recipe detail nutrition for stored drafts and partial recipes', () => 
             servings: 3,
             totalFiber: null,
             totalAlcohol: null,
-            steps: [{ ...storedSteps[0], ingredients: [known, absentBase, zeroBase] }],
+            steps: [{ ...requiredItem(storedSteps, 0), ingredients: [known, absentBase, zeroBase] }],
         });
 
         const model = buildRecipeDetailViewModel(recipe, 'Unknown');
@@ -226,7 +227,7 @@ describe('Recipe detail nutrition for stored drafts and partial recipes', () => 
 describe('Recipe detail ingredient and duration display', () => {
     it('preserves a fractional nested portion and leaves unknown text quantities blank', () => {
         const recipe = createRecipe();
-        recipe.steps[0].ingredients = [
+        requiredItem(recipe.steps, 0).ingredients = [
             recipeIngredientFromStored({ id: 'herbs', amount: 0, textName: 'Fresh herbs' }),
             recipeIngredientFromStored({ id: 'salt', amount: 0, textName: 'Salt', amountText: 'To taste' }),
             recipeIngredientFromStored({ id: 'sauce', amount: 0.5, nestedRecipeId: 'sauce-1', nestedRecipeName: 'Tomato sauce' }),

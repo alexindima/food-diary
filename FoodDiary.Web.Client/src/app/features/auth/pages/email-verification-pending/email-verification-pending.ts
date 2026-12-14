@@ -9,6 +9,7 @@ import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
 import { EmailVerificationCooldownService } from '../../../../shared/auth/email-verification-cooldown.service';
 import { SessionEventsService } from '../../../../shared/auth/session-events.service';
+import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { MS_PER_SECOND } from '../../../../shared/lib/time.constants';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
 import { UserFacade } from '../../../../shared/lib/user.facade';
@@ -43,7 +44,8 @@ export class EmailVerificationPendingComponent {
     });
 
     protected readonly email = signal<string | null>(null);
-    protected readonly statusMessage = signal<string | null>(null);
+    private readonly statusMessageKey = signal<string | null>(null);
+    protected readonly statusMessage = translatedMessage(this.translateService, this.statusMessageKey);
     protected readonly isChecking = signal(false);
     protected readonly isSending = signal(false);
     protected readonly resendCooldownSeconds = signal(0);
@@ -89,7 +91,7 @@ export class EmailVerificationPendingComponent {
                         return;
                     }
                     if (user === null) {
-                        this.statusMessage.set(this.translateService.instant('AUTH.VERIFY_PENDING.ERROR'));
+                        this.statusMessageKey.set('AUTH.VERIFY_PENDING.ERROR');
                         return;
                     }
                     if (user.id !== this.userId) {
@@ -99,10 +101,10 @@ export class EmailVerificationPendingComponent {
                     this.verificationCompleted = user.isEmailConfirmed;
                     this.authService.setEmailConfirmed(user.isEmailConfirmed);
                     if (user.isEmailConfirmed) {
-                        this.statusMessage.set(this.translateService.instant('AUTH.VERIFY_PENDING.SUCCESS'));
+                        this.statusMessageKey.set('AUTH.VERIFY_PENDING.SUCCESS');
                         void this.navigationService.navigateToHomeAsync();
                     } else {
-                        this.statusMessage.set(this.translateService.instant('AUTH.VERIFY_PENDING.NOT_CONFIRMED'));
+                        this.statusMessageKey.set('AUTH.VERIFY_PENDING.NOT_CONFIRMED');
                     }
                 }),
         );
@@ -126,7 +128,7 @@ export class EmailVerificationPendingComponent {
         }
         this.isSending.set(true);
         if (!isAutomatic) {
-            this.statusMessage.set(null);
+            this.statusMessageKey.set(null);
         }
         this.pageWork.add(
             this.authService
@@ -138,7 +140,7 @@ export class EmailVerificationPendingComponent {
                         if (!this.ensureCurrentOwner() || this.verificationCompleted) {
                             return;
                         }
-                        this.statusMessage.set(this.translateService.instant('AUTH.VERIFY_PENDING.RESENT'));
+                        this.statusMessageKey.set('AUTH.VERIFY_PENDING.RESENT');
                         this.startResendCooldown();
                     },
                     error: (error: unknown) => {
@@ -158,13 +160,13 @@ export class EmailVerificationPendingComponent {
         if (getStringProperty(body, 'error') === 'Validation.Invalid' && Array.isArray(fields)) {
             this.cooldown.markSent(this.userId);
             this.startResendCooldown();
-            this.statusMessage.set(null);
+            this.statusMessageKey.set(null);
             return;
         }
         if (isAutomatic) {
             return;
         }
-        this.statusMessage.set(this.translateService.instant('AUTH.VERIFY_PENDING.RESEND_ERROR'));
+        this.statusMessageKey.set('AUTH.VERIFY_PENDING.RESEND_ERROR');
     }
 
     private tryAutoResendEmail(shouldAutoResend: boolean): void {
@@ -212,7 +214,7 @@ export class EmailVerificationPendingComponent {
                     if (user.isEmailConfirmed) {
                         void this.navigationService.navigateToHomeAsync();
                     } else {
-                        this.statusMessage.set(this.translateService.instant('AUTH.VERIFY_PENDING.INITIAL'));
+                        this.statusMessageKey.set('AUTH.VERIFY_PENDING.INITIAL');
                         this.tryAutoResendEmail(shouldAutoResend);
                     }
                 }),
@@ -233,7 +235,7 @@ export class EmailVerificationPendingComponent {
                 this.verificationCompleted = true;
                 this.isChecking.set(false);
                 this.authService.setEmailConfirmed(true);
-                this.statusMessage.set(this.translateService.instant('AUTH.VERIFY_PENDING.SUCCESS'));
+                this.statusMessageKey.set('AUTH.VERIFY_PENDING.SUCCESS');
                 void this.navigationService.navigateToHomeAsync();
             })
             .catch(() => {
@@ -263,7 +265,7 @@ export class EmailVerificationPendingComponent {
         this.browserWindow.clearInterval(this.cooldownIntervalId);
         this.cooldownIntervalId = null;
         this.email.set(null);
-        this.statusMessage.set(null);
+        this.statusMessageKey.set(null);
         this.isChecking.set(false);
         this.isSending.set(false);
         this.resendCooldownSeconds.set(0);

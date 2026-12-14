@@ -16,6 +16,7 @@ import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
+import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import type { AiInputBarResult } from '../../components/shared/ai-input-bar/ai-input-bar.types';
 import { AuthService } from '../../services/auth.service';
@@ -670,7 +671,7 @@ describe('Dashboard snapshot recovery', () => {
         expect(dashboard.querySelector(HYDRATION_TILE)).not.toBeNull();
         expect(dashboard.textContent).not.toContain('DASHBOARD.LOAD_ERROR');
         expect(readSnapshot).toHaveBeenCalledTimes(2);
-        expect(readSnapshot.mock.calls[0][0].date).toEqual(readSnapshot.mock.calls[1][0].date);
+        expect(requiredItem(readSnapshot.mock.calls, 0)[0].date).toEqual(requiredItem(readSnapshot.mock.calls, 1)[0].date);
     });
 });
 
@@ -705,7 +706,7 @@ describe('Dashboard hydration undo during snapshot retry', () => {
         retryButton.click();
         redraw(harness);
         expect(retry.observed).toBe(true);
-        expect(readSnapshot.mock.lastCall?.[0].date).toEqual(readSnapshot.mock.calls[0][0].date);
+        expect(readSnapshot.mock.lastCall?.[0].date).toEqual(requiredItem(readSnapshot.mock.calls, 0)[0].date);
         expect(element(harness, '.dashboard__refresh-overlay').getAttribute('role')).toBe('status');
         const undo = button(toastRoot, 'HYDRATION_CARD.UNDO');
         expect(undo.disabled).toBe(false);
@@ -724,7 +725,7 @@ describe('Dashboard hydration undo during snapshot retry', () => {
         redraw(harness);
         expect(restored.observed).toBe(true);
         expect(refreshSnapshot).toHaveBeenCalledTimes(2);
-        expect(refreshSnapshot.mock.lastCall?.[0].date).toEqual(readSnapshot.mock.calls[0][0].date);
+        expect(refreshSnapshot.mock.lastCall?.[0].date).toEqual(requiredItem(readSnapshot.mock.calls, 0)[0].date);
         restored.next(initial);
         restored.complete();
         redraw(harness);
@@ -1078,7 +1079,7 @@ async function findLazyDialogAsync(
         redraw(harness);
         const mounted = document.querySelectorAll<HTMLElement>(dialog.selector);
         expect(mounted).toHaveLength(1);
-        return mounted[0];
+        return requiredItem(mounted, 0);
     });
 }
 
@@ -1163,7 +1164,7 @@ describe('Dashboard nutrition detail from the day summary', () => {
         expect(dialog.textContent).toContain('DASHBOARD.NUTRITION_DETAILS.EMPTY');
         expect(dialog.querySelector('.nutrition-details__summary')).not.toBeNull();
         expect(refreshSnapshot).toHaveBeenLastCalledWith(originalRequest);
-        expect(originalRequest?.date).toEqual(readSnapshot.mock.calls[0][0].date);
+        expect(originalRequest?.date).toEqual(requiredItem(readSnapshot.mock.calls, 0)[0].date);
 
         button(dialog, 'COMMON.CLOSE').click();
         redraw(harness);
@@ -1643,7 +1644,7 @@ describe('Dashboard native meal navigation', () => {
         const mealCards = mealPreview.querySelectorAll('fd-meal-card');
 
         expect(mealCards).toHaveLength(1);
-        expect(mealCards[0].textContent).toContain('Imported lunch note');
+        expect(requiredItem(mealCards, 0).textContent).toContain('Imported lunch note');
         expect(mealPreview.querySelector('.meals-preview__placeholder')).toBeNull();
         expect(router.url).toBe(`/dashboard?date=${historicalDate}`);
         expect(readSnapshot).toHaveBeenCalledOnce();
@@ -1666,7 +1667,7 @@ describe('Dashboard native meal navigation', () => {
         button(element(harness, '.meals-preview__placeholder--expanded'), 'MEALS_PREVIEW.MANUAL_ACTION').click();
         await vi.waitFor(() => {
             const url = router.parseUrl(router.url);
-            expect(url.root.children['primary'].segments.map(segment => segment.path)).toEqual(['meals', 'add']);
+            expect(url.root.children['primary']?.segments.map(segment => segment.path)).toEqual(['meals', 'add']);
             expect(url.queryParams).toEqual({ mealType: 'BREAKFAST', manual: '1' });
         });
     });

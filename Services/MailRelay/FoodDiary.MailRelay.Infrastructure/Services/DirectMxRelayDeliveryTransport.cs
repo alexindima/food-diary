@@ -44,43 +44,58 @@ public sealed class DirectMxRelayDeliveryTransport(
         Exception? lastError = null;
 
         foreach (MxRecord mxRecord in mxRecords) {
+            cancellationToken.ThrowIfCancellationRequested();
+            IDirectMxSmtpClient client = _smtpClientFactory.Create();
+            await using var session = new SmtpDeliverySession(client, logger);
             try {
-                await SendToMxAsync(request, recipients, mxRecord.Host, cancellationToken);
-                return;
-            } catch (Exception ex) when (ex is not OperationCanceledException) {
+                await ConnectAsync(client, mxRecord.Host, cancellationToken);
+            } catch (Exception ex) {
+                // A local connection deadline can use the next MX. Caller cancellation cannot.
+                cancellationToken.ThrowIfCancellationRequested();
                 lastError = ex;
                 logger.LogWarning(
                     "Direct MX delivery to {Domain} via {MxHost} failed. ErrorType={ErrorType}",
                     domain,
                     mxRecord.Host,
                     ex.GetType().Name);
+                continue;
             }
+
+            // Once submission starts the outcome can be ambiguous. Only the durable queue
+            // may retry with its stable Message-Id and remaining attempt budget.
+            using MimeMessage message = CreateMessage(request, recipients);
+            await session.SendAsync(
+                token => client.SendAsync(message, token),
+                token => client.DisconnectAsync(quit: true, token),
+                cancellationToken);
+            return;
         }
 
         throw new InvalidOperationException($"Direct MX delivery to '{domain}' failed for every MX host.", lastError);
     }
 
-    private async Task SendToMxAsync(
-        RelayEmailMessageRequest request,
-        IReadOnlyList<MailboxAddress> recipients,
+    private async Task ConnectAsync(
+        IDirectMxSmtpClient client,
         string mxHost,
         CancellationToken cancellationToken) {
         SecureSocketOptions secureSocketOptions = _options.UseStartTlsWhenAvailable
             ? SecureSocketOptions.StartTlsWhenAvailable
             : SecureSocketOptions.None;
 
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(_options.ConnectTimeoutSeconds));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(_options.ConnectTimeoutSeconds), timeProvider);
         using var linkedToken = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
-        using IDirectMxSmtpClient client = _smtpClientFactory.Create();
 
         if (!string.IsNullOrWhiteSpace(_options.LocalDomain)) {
             client.LocalDomain = _options.LocalDomain;
         }
 
         Socket socket = await _endpointConnector.ConnectAsync(mxHost, _options.Port, linkedToken.Token);
-        await client.ConnectAsync(socket, mxHost, _options.Port, secureSocketOptions, linkedToken.Token);
-        await client.SendAsync(CreateMessage(request, recipients), linkedToken.Token);
-        await client.DisconnectAsync(quit: true, linkedToken.Token);
+        try {
+            await client.ConnectAsync(socket, mxHost, _options.Port, secureSocketOptions, linkedToken.Token);
+        } catch {
+            socket.Dispose();
+            throw;
+        }
     }
 
     private MimeMessage CreateMessage(RelayEmailMessageRequest request, IReadOnlyList<MailboxAddress> recipients) {

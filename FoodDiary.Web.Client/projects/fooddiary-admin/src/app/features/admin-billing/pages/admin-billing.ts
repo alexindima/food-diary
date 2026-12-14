@@ -75,16 +75,9 @@ export class AdminBillingComponent {
 
     public constructor() {
         effect(() => {
-            const { search, provider, status, kind, tab, page } = this.appliedFilters();
+            const filters = this.appliedFilters();
             untracked(() => {
-                this.billing.search.set(search);
-                this.billing.provider.set(provider);
-                this.billing.status.set(status);
-                this.billing.kind.set(kind);
-                this.billing.activeTab.set(
-                    tab === 'payments' || tab === 'webhook-events' || tab === 'cancellations' ? tab : 'subscriptions',
-                );
-                this.billing.page.set(page);
+                this.billing.restoreFilters(filters);
                 this.loadPeriod();
             });
         });

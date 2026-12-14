@@ -10,6 +10,7 @@ import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../../../shared/development/development-tools';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
@@ -28,6 +29,9 @@ const createFacade = (): {
     isDesiredWeightSaving: WritableSignal<boolean>;
     isEditing: WritableSignal<boolean>;
     entryError: WritableSignal<string | null>;
+    fillEntryDraft: (date: string, value: string) => void;
+    clearEntryDraft: () => void;
+    clearEntryError: () => void;
     entrySaveVersion: WritableSignal<number>;
     desiredWeightSaveVersion: WritableSignal<number>;
     desiredWeightKg: WritableSignal<number | null>;
@@ -45,6 +49,16 @@ const createFacade = (): {
         isDesiredWeightSaving: signal(false),
         isEditing: signal(false),
         entryError: signal<string | null>(null),
+        fillEntryDraft(date, value): void {
+            this.formModel.set({ date, weight: value });
+            this.form().markAsDirty();
+        },
+        clearEntryDraft(): void {
+            this.form().reset({ date: this.formModel().date, weight: '' });
+        },
+        clearEntryError(): void {
+            this.entryError.set(null);
+        },
         entrySaveVersion: signal(FIXTURE_INITIAL_VERSION),
         desiredWeightSaveVersion: signal(FIXTURE_INITIAL_VERSION),
         desiredWeightKg: signal<number | null>(FIXTURE_TARGET_MEASUREMENT),
@@ -89,7 +103,7 @@ describe('Weight entry WebMCP drafts', () => {
         const previousSystem = measurements.system();
         measurements.setSystem(system);
         try {
-            const screen = attach.mock.calls[0][0];
+            const screen = requiredItem(attach.mock.calls, 0)[0];
             expect(screen.kind).toBe('weight-editor');
             expect(screen.read()).toMatchObject({ unit, editing: false, loading: false, error: null });
             expect(screen.isDirty?.()).toBe(false);
@@ -107,14 +121,14 @@ describe('Weight entry WebMCP drafts', () => {
             measurements.setSystem(previousSystem);
             fixture.destroy();
         }
-        expect(attach.mock.results[0].value).toHaveBeenCalledOnce();
+        expect(requiredItem(attach.mock.results, 0).value).toHaveBeenCalledOnce();
     });
 
     it('does not let a local draft fill replace the weight entered in the open dialog', () => {
         const { fixture, facade, close, attach } = setup();
         const host = fixture.nativeElement as HTMLElement;
         const input = host.querySelector<HTMLInputElement>('fd-ui-input input');
-        const screen = attach.mock.calls[0][0];
+        const screen = requiredItem(attach.mock.calls, 0)[0];
         const fillDraft = screen.fillDraft;
         if (input === null || fillDraft === undefined) {
             throw new Error('Expected the rendered weight input and its registered draft action');
@@ -140,7 +154,7 @@ describe('Weight entry WebMCP drafts', () => {
 
     it('preserves the owner draft while editing or saving and prevents navigation during save', () => {
         const { facade, close, attach } = setup();
-        const screen = attach.mock.calls[0][0];
+        const screen = requiredItem(attach.mock.calls, 0)[0];
         const baseline = facade.formModel();
         facade.isEditing.set(true);
         expect(() => screen.fillDraft?.({ date: '2026-06-21', value: 75, unit: 'kg' })).toThrow('NEW');

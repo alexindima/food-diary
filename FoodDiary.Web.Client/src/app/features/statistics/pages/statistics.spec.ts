@@ -8,6 +8,7 @@ import { FdTourService } from 'fd-tour';
 import { firstValueFrom, of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { ExportService } from '../../../shared/api/export.service';
 import { UserService } from '../../../shared/api/user.service';
@@ -267,7 +268,7 @@ describe('Statistics report retry and download', () => {
         harness.detectChanges();
 
         expect(api.getSummary).toHaveBeenCalledTimes(2);
-        expect(api.getSummary.mock.calls[1][0]).toMatchObject({ bodyDateFrom: REPORT_START, bodyDateTo: REPORT_END });
+        expect(requiredItem(api.getSummary.mock.calls, 1)[0]).toMatchObject({ bodyDateFrom: REPORT_START, bodyDateTo: REPORT_END });
         expect(host.querySelector('fd-error-state')).toBeNull();
         expect(host.querySelector('fd-statistics-overview-card')?.textContent).toContain('2,200');
 
@@ -281,7 +282,7 @@ describe('Statistics report retry and download', () => {
         harness.detectChanges();
 
         expect(api.exportDiary).toHaveBeenCalledOnce();
-        expect(api.exportDiary.mock.calls[0][0]).toMatchObject({
+        expect(requiredItem(api.exportDiary.mock.calls, 0)[0]).toMatchObject({
             format: 'pdf',
             dateFrom: new Date(`${REPORT_START}T00:00:00.000`).toISOString(),
             dateTo: new Date('2026-11-02T00:00:00').toISOString(),

@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import type { RecipeId } from '../../../../shared/models/semantics/entity-id';
@@ -452,7 +453,7 @@ describe('Public recipe QR dialog ownership', () => {
 describe('public recipe account actions', () => {
     it('copies the recipe URL without catalog filters', async () => {
         const harness = await RouterTestingHarness.create('/explore/recipe?page=2&category=salads');
-        harness.routeNativeElement?.querySelectorAll<HTMLButtonElement>('.recipe-actions button')[2].click();
+        requiredItem(harness.routeNativeElement?.querySelectorAll<HTMLButtonElement>('.recipe-actions button'), 2).click();
         await harness.fixture.whenStable();
         harness.detectChanges();
         expect(browser.copyTextAsync).toHaveBeenCalledWith('https://fooddiary.test/explore/recipe');
@@ -462,7 +463,7 @@ describe('public recipe account actions', () => {
     it('shows a selectable link when clipboard access fails', async () => {
         browser.copyTextAsync.mockRejectedValue(new Error('Clipboard unavailable'));
         const harness = await RouterTestingHarness.create('/explore/recipe');
-        harness.routeNativeElement?.querySelectorAll<HTMLButtonElement>('.recipe-actions button')[2].click();
+        requiredItem(harness.routeNativeElement?.querySelectorAll<HTMLButtonElement>('.recipe-actions button'), 2).click();
         await harness.fixture.whenStable();
         harness.detectChanges();
         expect(harness.routeNativeElement?.querySelector('a[href="https://fooddiary.test/explore/recipe"]')?.textContent).toContain(
@@ -472,7 +473,7 @@ describe('public recipe account actions', () => {
     it('does not copy a URL when the browser origin is unavailable', async () => {
         browser.getOrigin.mockReturnValue(undefined);
         const harness = await RouterTestingHarness.create('/explore/recipe');
-        harness.routeNativeElement?.querySelectorAll<HTMLButtonElement>('.recipe-actions button')[2].click();
+        requiredItem(harness.routeNativeElement?.querySelectorAll<HTMLButtonElement>('.recipe-actions button'), 2).click();
         await harness.fixture.whenStable();
         expect(browser.copyTextAsync).not.toHaveBeenCalled();
     });
@@ -486,7 +487,7 @@ describe('public recipe account actions', () => {
     it('prompts guests and retains the recipe URL without writing favorites', async () => {
         dialog.openAsync.mockResolvedValue(null);
         const harness = await RouterTestingHarness.create('/explore/recipe');
-        harness.routeNativeElement?.querySelectorAll<HTMLButtonElement>('.recipe-actions button')[1].click();
+        requiredItem(harness.routeNativeElement?.querySelectorAll<HTMLButtonElement>('.recipe-actions button'), 1).click();
         await waitForAsyncTasksAsync();
         expect(dialog.openAsync).toHaveBeenCalledWith(expect.objectContaining({ returnUrl: '/explore/recipe', mode: 'login' }));
         expect(facade.saveAsync).not.toHaveBeenCalled();
@@ -495,7 +496,7 @@ describe('public recipe account actions', () => {
         const closed = new Subject<unknown>();
         dialog.openAsync.mockResolvedValue({ afterClosed: () => closed.asObservable() });
         const harness = await RouterTestingHarness.create('/explore/recipe');
-        harness.routeNativeElement?.querySelectorAll<HTMLButtonElement>('.recipe-actions button')[1].click();
+        requiredItem(harness.routeNativeElement?.querySelectorAll<HTMLButtonElement>('.recipe-actions button'), 1).click();
         await waitForAsyncTasksAsync();
         authenticated.set(true);
         closed.next(undefined);

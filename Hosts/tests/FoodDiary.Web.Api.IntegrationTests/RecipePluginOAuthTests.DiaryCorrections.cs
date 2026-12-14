@@ -5,12 +5,16 @@ using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.Presentation.Api.Policies;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
+using FoodDiary.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodDiary.Web.Api.IntegrationTests;
 
 public sealed partial class RecipePluginOAuthTests {
     [RequiresDockerFact]
+    [WriteGuarantee("FoodDiary.Modules.Meals.Application.Commands.CorrectMeal.CorrectMealCommand")]
     public async Task DiaryEntriesCanBeReadAndCorrectedWithoutOverwritingOtherData() {
         await using WebApplicationFactory<Program> app = factory.WithWebHostBuilder(builder =>
             builder.UseSetting("RecipePlugin:EnableDiaryTools", "true"));
@@ -120,6 +124,16 @@ public sealed partial class RecipePluginOAuthTests {
         Assert.False(IsToolSuccess(await CallAsync(oauth, owner, RecipePluginAccess.CorrectMealTool, mealEdit)));
         Assert.False(IsToolSuccess(await CallAsync(oauth, owner, RecipePluginAccess.CorrectWaterTool, waterEdit)));
 
+        async Task<long> ReadEvaluationRevisionAsync() {
+            await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
+            FoodDiaryDbContext db = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+            return await db.Database.SqlQuery<long>($"""
+                SELECT o."Revision" AS "Value" FROM "AchievementEvaluationOutbox" o
+                JOIN "Meals" m ON m."UserId" = o."UserId" WHERE m."Id" = {mealId}
+                """).SingleAsync();
+        }
+
+        long previousRevision = await ReadEvaluationRevisionAsync();
         var estimateEdit = new {
             mealId,
             mealEdit.expectedTimestamp,
@@ -130,8 +144,10 @@ public sealed partial class RecipePluginOAuthTests {
         };
         await SetDiaryAiConsentAsync(browser, granted: false);
         Assert.False(IsToolSuccess(await CallAsync(oauth, owner, RecipePluginAccess.CorrectMealTool, estimateEdit)));
+        Assert.Equal(previousRevision, await ReadEvaluationRevisionAsync());
         await SetDiaryAiConsentAsync(browser, granted: true);
         JsonElement corrected = Payload(await CallAsync(oauth, owner, RecipePluginAccess.CorrectMealTool, estimateEdit));
+        Assert.Equal(previousRevision + 1, await ReadEvaluationRevisionAsync());
         Assert.Equal(140, corrected.GetProperty("caloriesKcal").GetDouble(), precision: 5);
 
         JsonElement again = Payload(await CallAsync(oauth, readOnly, RecipePluginAccess.ListDiaryEntriesTool, day));

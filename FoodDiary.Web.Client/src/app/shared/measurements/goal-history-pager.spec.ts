@@ -4,6 +4,7 @@ import { of, Subject } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
+import { requiredItem } from '../../../testing/required-item';
 import type { GoalHistoryPage } from '../models/user.data';
 import { GoalHistoryPager } from './goal-history-pager';
 
@@ -38,14 +39,14 @@ describe('GoalHistoryPager', () => {
 
     it('appends in server order, deduplicates ids and stops at the last page', async () => {
         const { pager, fetchPage, responses } = setup();
-        responses[0].next({ items: [{ id: 'a' }, { id: 'b' }], nextCursor: 'next' });
-        responses[0].complete();
+        requiredItem(responses, 0).next({ items: [{ id: 'a' }, { id: 'b' }], nextCursor: 'next' });
+        requiredItem(responses, 0).complete();
         await waitForAsyncTasksAsync();
         pager.loadMore();
         TestBed.tick();
         expect(fetchPage).toHaveBeenLastCalledWith('next');
-        responses[1].next({ items: [{ id: 'b', value: 1 }, { id: 'c' }], nextCursor: null });
-        responses[1].complete();
+        requiredItem(responses, 1).next({ items: [{ id: 'b', value: 1 }, { id: 'c' }], nextCursor: null });
+        requiredItem(responses, 1).complete();
         await waitForAsyncTasksAsync();
         expect(pager.items()).toEqual([{ id: 'a' }, { id: 'b', value: 1 }, { id: 'c' }]);
         expect(pager.hasMore()).toBe(false);
@@ -56,12 +57,12 @@ describe('GoalHistoryPager', () => {
 
     it('retains rows and retries the same cursor after a failed later page', async () => {
         const { pager, fetchPage, responses } = setup();
-        responses[0].next({ items: [{ id: 'a' }], nextCursor: 'next' });
-        responses[0].complete();
+        requiredItem(responses, 0).next({ items: [{ id: 'a' }], nextCursor: 'next' });
+        requiredItem(responses, 0).complete();
         await waitForAsyncTasksAsync();
         pager.loadMore();
         TestBed.tick();
-        responses[1].error(new Error('offline'));
+        requiredItem(responses, 1).error(new Error('offline'));
         await waitForAsyncTasksAsync();
         expect(pager.failed()).toBe(true);
         expect(pager.loading()).toBe(false);
@@ -70,23 +71,23 @@ describe('GoalHistoryPager', () => {
         TestBed.tick();
         expect(fetchPage).toHaveBeenLastCalledWith('next');
         expect(pager.failed()).toBe(false);
-        responses[2].next({ items: [{ id: 'b' }], nextCursor: null });
-        responses[2].complete();
+        requiredItem(responses, 2).next({ items: [{ id: 'b' }], nextCursor: null });
+        requiredItem(responses, 2).complete();
         await waitForAsyncTasksAsync();
         expect(pager.items()).toEqual([{ id: 'a' }, { id: 'b' }]);
     });
 
     it('distinguishes a failed first request from an empty history', async () => {
         const { pager, fetchPage, responses } = setup();
-        responses[0].error(new Error('offline'));
+        requiredItem(responses, 0).error(new Error('offline'));
         await waitForAsyncTasksAsync();
         expect(pager.loaded()).toBe(false);
         expect(pager.hasMore()).toBe(true);
         pager.loadMore();
         TestBed.tick();
         expect(fetchPage).toHaveBeenLastCalledWith(undefined);
-        responses[1].next({ items: [], nextCursor: null });
-        responses[1].complete();
+        requiredItem(responses, 1).next({ items: [], nextCursor: null });
+        requiredItem(responses, 1).complete();
         await waitForAsyncTasksAsync();
         expect(pager.loaded()).toBe(true);
         expect(pager.items()).toEqual([]);
@@ -97,19 +98,19 @@ describe('GoalHistoryPager', () => {
 describe('GoalHistoryPager lifecycle', () => {
     it('invalidates pages and cancels stale requests when a goal changes', async () => {
         const { pager, revision, fetchPage, responses } = setup();
-        responses[0].next({ items: [{ id: 'old' }], nextCursor: 'old-cursor' });
-        responses[0].complete();
+        requiredItem(responses, 0).next({ items: [{ id: 'old' }], nextCursor: 'old-cursor' });
+        requiredItem(responses, 0).complete();
         await waitForAsyncTasksAsync();
         pager.loadMore();
         TestBed.tick();
         revision.update(value => value + 1);
         TestBed.tick();
-        expect(responses[1].observed).toBe(false);
+        expect(requiredItem(responses, 1).observed).toBe(false);
         expect(fetchPage).toHaveBeenLastCalledWith(undefined);
         expect(pager.items()).toEqual([]);
-        responses[1].next({ items: [{ id: 'stale' }], nextCursor: null });
-        responses[2].next({ items: [{ id: 'fresh' }], nextCursor: null });
-        responses[2].complete();
+        requiredItem(responses, 1).next({ items: [{ id: 'stale' }], nextCursor: null });
+        requiredItem(responses, 2).next({ items: [{ id: 'fresh' }], nextCursor: null });
+        requiredItem(responses, 2).complete();
         await waitForAsyncTasksAsync();
         expect(pager.items()).toEqual([{ id: 'fresh' }]);
     });
@@ -117,7 +118,7 @@ describe('GoalHistoryPager lifecycle', () => {
     it('cancels an in-flight request when the dialog injector is destroyed', () => {
         const { pager, responses } = setup();
         TestBed.resetTestingModule();
-        expect(responses[0].observed).toBe(false);
+        expect(requiredItem(responses, 0).observed).toBe(false);
         expect(pager.loading()).toBe(false);
     });
 

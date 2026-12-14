@@ -150,7 +150,7 @@ export class FastingControlsComponent {
         this.getCurrentCyclicOccurrenceKind() === 'EatDay' ? 'FASTING.START_FAST_NOW' : 'FASTING.SKIP_FASTING_PERIOD',
     );
     protected readonly postponeCycleActionLabelKey = 'FASTING.SKIP_DAY';
-    protected readonly isCustomCyclicPresetSelected = computed(() => this.cyclicUsesCustomPreset());
+    protected readonly isCustomCyclicPresetSelected = this.cyclicUsesCustomPreset.asReadonly();
     protected readonly modeOptions = computed(() =>
         this.buildSegmentedToggleOptions<FastingMode>([
             { labelKey: 'FASTING.MODE_INTERMITTENT', value: 'intermittent' },

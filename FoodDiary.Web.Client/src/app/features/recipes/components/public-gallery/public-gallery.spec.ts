@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { FdUiDialogService, FdUiImagePreviewDialogComponent } from 'fd-ui-kit';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { PublicRecipeGalleryComponent } from './public-gallery';
 
@@ -18,10 +19,10 @@ describe('PublicRecipeGalleryComponent', () => {
         fixture.detectChanges();
         const element = fixture.nativeElement as HTMLElement;
         expect(element.querySelector('.gallery-cover-wide')).not.toBeNull();
-        element.querySelectorAll<HTMLButtonElement>('.gallery-thumbs button')[1].click();
+        requiredItem(element.querySelectorAll<HTMLButtonElement>('.gallery-thumbs button'), 1).click();
         fixture.detectChanges();
         expect(element.querySelector('.gallery-cover img')?.getAttribute('src')).toBe('/second.jpg');
-        expect(element.querySelectorAll('.gallery-thumbs button')[1].getAttribute('aria-pressed')).toBe('true');
+        expect(requiredItem(element.querySelectorAll('.gallery-thumbs button'), 1).getAttribute('aria-pressed')).toBe('true');
         element.querySelector<HTMLButtonElement>('.gallery-cover')?.click();
         expect(dialogs.open).toHaveBeenCalledWith(FdUiImagePreviewDialogComponent, {
             size: 'lg',
@@ -61,7 +62,7 @@ describe('Public recipe gallery preview integration', () => {
             fixture.componentRef.setInput('name', 'Soup');
             fixture.detectChanges();
             const host = fixture.nativeElement as HTMLElement;
-            host.querySelectorAll<HTMLButtonElement>('.gallery-thumbs button')[1].click();
+            requiredItem(host.querySelectorAll<HTMLButtonElement>('.gallery-thumbs button'), 1).click();
             fixture.detectChanges();
             host.querySelector<HTMLButtonElement>('.gallery-cover')?.click();
             fixture.detectChanges();

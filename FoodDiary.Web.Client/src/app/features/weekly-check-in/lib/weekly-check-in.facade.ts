@@ -62,8 +62,8 @@ export class WeeklyCheckInFacade {
     public readonly selectedWeekGoal = computed(() =>
         this.selectedWeekGoalResource.hasValue() ? this.selectedWeekGoalResource.value() : null,
     );
-    public readonly isGoalLoading = computed(() => this.goalResource.isLoading());
-    public readonly isSelectedWeekGoalLoading = computed(() => this.selectedWeekGoalResource.isLoading());
+    public readonly isGoalLoading = this.goalResource.isLoading;
+    public readonly isSelectedWeekGoalLoading = this.selectedWeekGoalResource.isLoading;
     public readonly hasGoalError = computed(() => this.goalResource.error() !== undefined);
     public readonly hasSelectedWeekGoalError = computed(() => this.selectedWeekGoalResource.error() !== undefined);
 

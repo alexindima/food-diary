@@ -10,6 +10,7 @@ import { defer, firstValueFrom, type Observable, of, ReplaySubject, Subject, thr
 import { describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { unsavedChangesGuard } from '../../../../guards/unsaved-changes.guard';
 import { AuthService } from '../../../../services/auth.service';
@@ -666,7 +667,9 @@ describe('Profile connected notification device discovery', () => {
             expect(element(fixture, 'fd-user-manage-connected-devices').textContent).not.toContain('Chrome / Windows');
         });
 
-        expect(unsubscribe.mock.invocationCallOrder[0]).toBeLessThan(account.removeWebPushSubscription.mock.invocationCallOrder[0]);
+        expect(unsubscribe.mock.invocationCallOrder[0]).toBeLessThan(
+            requiredItem(account.removeWebPushSubscription.mock.invocationCallOrder, 0),
+        );
         expect(removeButton(fixture, 'Firefox / Linux').disabled).toBe(false);
         expect(worker.requestSubscription).not.toHaveBeenCalled();
         expect(account.upsertWebPushSubscription).not.toHaveBeenCalled();

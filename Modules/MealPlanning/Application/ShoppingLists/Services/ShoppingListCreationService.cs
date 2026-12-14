@@ -14,6 +14,10 @@ internal sealed class ShoppingListCreationService(IShoppingListWriteRepository s
     public async Task<Result<ShoppingListModel>> CreateAsync(
         ShoppingListCreationRequest request,
         CancellationToken cancellationToken) {
+        if (request.Items.Count > ShoppingListInputLimits.ItemsMaxCount) {
+            return Result.Failure<ShoppingListModel>(ShoppingListInputLimits.TooManyItems);
+        }
+
         var shoppingList = ShoppingList.CreateForPlan(request.UserId, request.Name);
         foreach (ShoppingListCreationItem item in request.Items.OrderBy(static item => item.SortOrder)) {
             if (item.Amount is double amount && (!double.IsFinite(amount) || amount is <= 0 or > ShoppingQuantity.MaximumAmount)) {

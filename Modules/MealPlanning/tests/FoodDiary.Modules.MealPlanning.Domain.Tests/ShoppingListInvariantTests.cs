@@ -17,6 +17,19 @@ public class ShoppingListInvariantTests {
     }
 
     [Fact]
+    public void AddItem_WhenFull_RejectsTheNextRowWithoutChangingItems() {
+        var list = ShoppingList.Create(UserId.New(), "Weekly");
+        for (int index = 0; index < ShoppingList.MaximumItemCount; index++) {
+            list.AddItem("Milk", productId: null, 1, unit: null, category: null, isChecked: false, index);
+        }
+
+        Assert.Throws<InvalidOperationException>(() =>
+            list.AddItem("Bread", productId: null, 1, unit: null, category: null, isChecked: false, ShoppingList.MaximumItemCount));
+
+        Assert.Equal(ShoppingList.MaximumItemCount, list.Items.Count);
+    }
+
+    [Fact]
     public void AddItem_WithNegativeSortOrder_Throws() {
         var list = ShoppingList.Create(UserId.New(), "Weekly");
 

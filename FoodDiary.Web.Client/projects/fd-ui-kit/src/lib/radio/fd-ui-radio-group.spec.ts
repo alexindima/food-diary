@@ -2,6 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { FdUiRadioGroupComponent, type FdUiRadioOption } from './fd-ui-radio-group';
 
 const OPTION_COUNT = 3;
@@ -63,9 +64,9 @@ describe('FdUiRadioGroupComponent', () => {
         setRadioOptions(fixture);
         const radioButtons = Array.from(host().querySelectorAll<HTMLElement>('.fd-ui-radio'));
         expect(radioButtons.length).toBe(OPTION_COUNT);
-        expect(radioButtons[0].textContent).toContain('Option A');
-        expect(radioButtons[1].textContent).toContain('Option B');
-        expect(radioButtons[2].textContent).toContain('Option C');
+        expect(requiredItem(radioButtons, 0).textContent).toContain('Option A');
+        expect(requiredItem(radioButtons, 1).textContent).toContain('Option B');
+        expect(requiredItem(radioButtons, 2).textContent).toContain('Option C');
     });
 });
 
@@ -85,7 +86,7 @@ describe('FdUiRadioGroupComponent signal form control', () => {
 
         setRadioOptions(fixture);
 
-        component['selectOption'](TEST_OPTIONS[0]);
+        component['selectOption'](requiredItem(TEST_OPTIONS, 0));
         fixture.detectChanges();
 
         expect(component.value()).toBe('a');

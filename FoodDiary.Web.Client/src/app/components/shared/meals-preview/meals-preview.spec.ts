@@ -5,6 +5,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { AuthService } from '../../../services/auth.service';
 import { FrontendLoggerService } from '../../../services/frontend-logger.service';
@@ -73,36 +74,39 @@ describe('MealsPreviewComponent contextual composer', () => {
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
         const rows = host.querySelectorAll<HTMLButtonElement>('.meals-preview__placeholder-main');
+        const lunchButton = requiredItem(rows, 0);
+        const dinnerButton = requiredItem(rows, 1);
         const add = vi.fn();
         fixture.componentInstance.add.subscribe(add);
 
-        rows[0].focus();
-        rows[0].click();
+        lunchButton.focus();
+        lunchButton.click();
         fixture.detectChanges();
         const lunch = host.querySelector<HTMLInputElement>('fd-ai-input-bar input[type="text"]');
         expect(lunch).not.toBeNull();
         if (lunch === null) {
             return;
         }
-        expect(rows[0].getAttribute('aria-expanded')).toBe('true');
-        expect(rows[0].ownerDocument.activeElement).toBe(rows[0]);
-        const panelId = rows[0].getAttribute('aria-controls');
+        expect(lunchButton.getAttribute('aria-expanded')).toBe('true');
+        expect(lunchButton.ownerDocument.activeElement).toBe(lunchButton);
+        const panelId = lunchButton.getAttribute('aria-controls');
         expect(lunch.closest('.meals-preview__ai-panel')?.id).toBe(panelId);
         lunch.value = 'Rice and chicken';
         lunch.dispatchEvent(new Event('input'));
 
-        rows[1].click();
+        dinnerButton.click();
         fixture.detectChanges();
         const panels = host.querySelectorAll<HTMLElement>('.meals-preview__ai-panel');
         expect(Array.from(panels).filter(panel => panel.hidden === false)).toHaveLength(1);
-        expect(rows[0].getAttribute('aria-expanded')).toBe('false');
-        const dinnerComposer = fixture.debugElement.queryAll(By.directive(AiInputBarComponent))[1].componentInstance as AiInputBarComponent;
+        expect(lunchButton.getAttribute('aria-expanded')).toBe('false');
+        const dinnerComposer = requiredItem(fixture.debugElement.queryAll(By.directive(AiInputBarComponent)), 1)
+            .componentInstance as AiInputBarComponent;
         expect(dinnerComposer.mealType()).toBe('dinner');
 
-        rows[1].click();
+        dinnerButton.click();
         fixture.detectChanges();
         expect(Array.from(panels).every(panel => panel.hidden === true)).toBe(true);
-        rows[0].click();
+        lunchButton.click();
         fixture.detectChanges();
         expect(host.querySelector('fd-ai-input-bar input[type="text"]')).toBe(lunch);
         expect(lunch.value).toBe('Rice and chicken');
@@ -118,35 +122,38 @@ describe('MealsPreviewComponent saved drafts', () => {
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
         const rows = host.querySelectorAll<HTMLButtonElement>('.meals-preview__placeholder-main');
+        const lunchButton = requiredItem(rows, 0);
+        const dinnerButton = requiredItem(rows, 1);
         for (const [index, row] of Array.from(rows).entries()) {
             row.click();
             fixture.detectChanges();
-            const input = host.querySelectorAll<HTMLInputElement>('fd-ai-input-bar input[type="text"]')[index];
+            const input = requiredItem(host.querySelectorAll<HTMLInputElement>('fd-ai-input-bar input[type="text"]'), index);
             input.value = index === 0 ? 'Lunch draft' : 'Dinner draft';
             input.dispatchEvent(new Event('input'));
         }
 
-        const dinnerComposer = fixture.debugElement.queryAll(By.directive(AiInputBarComponent))[1].componentInstance as AiInputBarComponent;
+        const dinnerComposer = requiredItem(fixture.debugElement.queryAll(By.directive(AiInputBarComponent)), 1)
+            .componentInstance as AiInputBarComponent;
         dinnerComposer.mealCreateRequested.emit({ source: 'Text', recognizedAtUtc: '2026-05-17T00:00:00Z', items: [] });
         fixture.componentRef.setInput('isAiMealSaving', true);
-        expect(rows[0].isConnected).toBe(true);
-        expect(rows[0].disabled).toBe(false);
-        rows[0].click();
+        expect(lunchButton.isConnected).toBe(true);
+        expect(lunchButton.disabled).toBe(false);
+        lunchButton.click();
         fixture.detectChanges();
-        expect(rows[0].disabled).toBe(true);
-        rows[0].click();
-        expect(rows[0].getAttribute('aria-expanded')).toBe('false');
-        expect(rows[1].getAttribute('aria-expanded')).toBe('true');
+        expect(lunchButton.disabled).toBe(true);
+        lunchButton.click();
+        expect(lunchButton.getAttribute('aria-expanded')).toBe('false');
+        expect(dinnerButton.getAttribute('aria-expanded')).toBe('true');
 
         fixture.componentRef.setInput('isAiMealSaving', false);
         fixture.componentRef.setInput('aiMealClearToken', 1);
         fixture.detectChanges();
-        expect(rows[1].getAttribute('aria-expanded')).toBe('false');
+        expect(dinnerButton.getAttribute('aria-expanded')).toBe('false');
         const inputs = host.querySelectorAll<HTMLInputElement>('fd-ai-input-bar input[type="text"]');
-        expect(inputs[1].value).toBe('');
-        rows[0].click();
+        expect(requiredItem(inputs, 1).value).toBe('');
+        lunchButton.click();
         fixture.detectChanges();
-        expect(inputs[0].value).toBe('Lunch draft');
+        expect(requiredItem(inputs, 0).value).toBe('Lunch draft');
     });
 });
 

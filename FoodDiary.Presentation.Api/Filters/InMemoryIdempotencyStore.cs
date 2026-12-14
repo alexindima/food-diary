@@ -33,7 +33,8 @@ public sealed class InMemoryIdempotencyStore(TimeProvider timeProvider) : IIdemp
                     return Task.FromResult<IdempotencyReservation>(new IdempotencyReservation.Replay(
                         entry.StatusCode,
                         entry.Body,
-                        entry.Location));
+                        entry.Location,
+                        entry.ReplayUntilUtc));
                 }
 
                 return Task.FromResult<IdempotencyReservation>(new IdempotencyReservation.InProgress());
@@ -85,6 +86,7 @@ public sealed class InMemoryIdempotencyStore(TimeProvider timeProvider) : IIdemp
         string? body,
         string? location,
         TimeSpan responseTtl,
+        DateTimeOffset? replayUntilUtc = null,
         CancellationToken cancellationToken = default) {
         cancellationToken.ThrowIfCancellationRequested();
         DateTime nowUtc = timeProvider.GetUtcNow().UtcDateTime;
@@ -101,7 +103,8 @@ public sealed class InMemoryIdempotencyStore(TimeProvider timeProvider) : IIdemp
                     statusCode,
                     body,
                     location,
-                    expiresAtUtc);
+                    expiresAtUtc,
+                    replayUntilUtc);
                 _expirations.Enqueue(new Expiration(key, expiresAtUtc), expiresAtUtc);
                 CompactExpirationQueueIfNeeded();
                 return Task.FromResult(true);
@@ -163,7 +166,8 @@ public sealed class InMemoryIdempotencyStore(TimeProvider timeProvider) : IIdemp
         int? StatusCode,
         string? Body,
         string? Location,
-        DateTime ExpiresAtUtc) {
+        DateTime ExpiresAtUtc,
+        DateTimeOffset? ReplayUntilUtc = null) {
         public static Entry InProgress(string requestHash, string ownerToken, DateTime expiresAtUtc) =>
             new(requestHash, ownerToken, Completed: false, StatusCode: null, Body: null, Location: null, expiresAtUtc);
 
@@ -172,7 +176,8 @@ public sealed class InMemoryIdempotencyStore(TimeProvider timeProvider) : IIdemp
             int statusCode,
             string? body,
             string? location,
-            DateTime expiresAtUtc) =>
-            new(requestHash, OwnerToken: null, Completed: true, statusCode, body, location, expiresAtUtc);
+            DateTime expiresAtUtc,
+            DateTimeOffset? replayUntilUtc) =>
+            new(requestHash, OwnerToken: null, Completed: true, statusCode, body, location, expiresAtUtc, replayUntilUtc);
     }
 }

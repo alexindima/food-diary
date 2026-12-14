@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { map } from 'rxjs';
@@ -14,9 +14,9 @@ import { TelegramDiaryTransferComponent } from './telegram-diary-transfer';
 
 type VerificationLink = Readonly<{ userId: string; token: string }>;
 type VerificationState =
-    | { kind: 'pending' | 'success' | 'cancelled'; errorMessage: null }
-    | { kind: 'invalid'; errorMessage: string }
-    | { kind: 'error'; errorMessage: string; link: VerificationLink };
+    | { kind: 'pending' | 'success' | 'cancelled' }
+    | { kind: 'invalid'; errorKey: string }
+    | { kind: 'error'; errorKey: string; link: VerificationLink };
 
 @Component({
     selector: 'fd-email-verification',
@@ -30,14 +30,16 @@ export class EmailVerificationComponent {
     private readonly navigationService = inject(NavigationService);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
-    private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly location = inject(Location);
 
-    private readonly status = signal<VerificationState>({ kind: 'pending', errorMessage: null });
+    private readonly status = signal<VerificationState>({ kind: 'pending' });
     protected readonly state = computed(() => this.status().kind);
     protected readonly isBusy = computed(() => this.state() === 'pending');
-    protected readonly errorMessage = computed(() => this.status().errorMessage);
+    protected readonly errorKey = computed(() => {
+        const status = this.status();
+        return 'errorKey' in status ? status.errorKey : 'AUTH.VERIFY.ERROR_GENERIC';
+    });
     protected readonly transferTicket = signal<string | null>(null);
     protected readonly emailToken = signal<{ userId: string | null; token: string | null }>({ userId: null, token: null });
     protected readonly isBackupEmail = computed(() => this.emailToken().token?.startsWith('telegram-backup.') === true);
@@ -79,7 +81,7 @@ export class EmailVerificationComponent {
 
     protected onKeepDiariesSeparate(): void {
         this.transferTicket.set(null);
-        this.status.set({ kind: 'cancelled', errorMessage: null });
+        this.status.set({ kind: 'cancelled' });
     }
 
     protected async onUseAnotherEmailAsync(): Promise<void> {
@@ -102,7 +104,7 @@ export class EmailVerificationComponent {
         this.emailToken.set({ userId, token });
 
         if (userId === null || token === null || userId.length === 0 || token.length === 0) {
-            this.status.set({ kind: 'invalid', errorMessage: this.translateService.instant('AUTH.VERIFY.ERROR_INVALID') });
+            this.status.set({ kind: 'invalid', errorKey: 'AUTH.VERIFY.ERROR_INVALID' });
             return;
         }
         if (this.isBackupEmail()) {
@@ -116,7 +118,7 @@ export class EmailVerificationComponent {
     }
 
     private verify(link: VerificationLink): void {
-        this.status.set({ kind: 'pending', errorMessage: null });
+        this.status.set({ kind: 'pending' });
         const { userId, token } = link;
 
         const verification = this.isBackupEmail()
@@ -124,21 +126,19 @@ export class EmailVerificationComponent {
             : this.authService.verifyEmail(userId, token).pipe(map(() => null));
         verification.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: ticket => {
-                this.status.set({ kind: 'success', errorMessage: null });
+                this.status.set({ kind: 'success' });
                 if (ticket !== null) {
                     this.transferTicket.set(ticket);
                 }
             },
             error: (error: unknown) => {
                 const invalidToken = getStringProperty(getRecordProperty(error, 'error'), 'error') === 'Authentication.InvalidToken';
-                const errorMessage = this.translateService.instant(
-                    this.isBackupEmail()
-                        ? 'USER_MANAGE.BACKUP_EMAIL_VERIFY_ERROR'
-                        : invalidToken
-                          ? 'AUTH.VERIFY.ERROR_INVALID'
-                          : 'AUTH.VERIFY.ERROR_GENERIC',
-                );
-                this.status.set(invalidToken ? { kind: 'invalid', errorMessage } : { kind: 'error', errorMessage, link });
+                const errorKey = this.isBackupEmail()
+                    ? 'USER_MANAGE.BACKUP_EMAIL_VERIFY_ERROR'
+                    : invalidToken
+                      ? 'AUTH.VERIFY.ERROR_INVALID'
+                      : 'AUTH.VERIFY.ERROR_GENERIC';
+                this.status.set(invalidToken ? { kind: 'invalid', errorKey } : { kind: 'error', errorKey, link });
             },
         });
     }

@@ -12,6 +12,7 @@ import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit/segmented-toggle/fd-ui-segmented-toggle';
 
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
+import { parseCalorieBound } from '../../../../../shared/lib/calorie-filter';
 import { MEAL_TYPE_OPTIONS, type MealTypeOption, normalizeMealType } from '../../../../../shared/lib/meal-type.util';
 
 export type MealListFiltersDialogData = {
@@ -108,8 +109,8 @@ export class MealListFiltersDialogComponent {
     }
 
     protected onApply(): void {
-        const caloriesFrom = this.toNumberOrNull(this.caloriesFromValue());
-        const caloriesTo = this.toNumberOrNull(this.caloriesToValue());
+        const caloriesFrom = parseCalorieBound(this.caloriesFromValue());
+        const caloriesTo = parseCalorieBound(this.caloriesToValue());
         if (caloriesFrom === undefined || caloriesTo === undefined) {
             this.caloriesError.set('MEAL_LIST.FILTER_CALORIES_INVALID');
             return;
@@ -148,15 +149,6 @@ export class MealListFiltersDialogComponent {
 
     protected onAiChange(value: string): void {
         this.aiValue.set(this.normalizeBinaryValue(value));
-    }
-
-    private toNumberOrNull(value: number | string | null): number | null | undefined {
-        if (value === null || (typeof value === 'string' && value.trim() === '')) {
-            return null;
-        }
-
-        const numericValue = typeof value === 'number' ? value : Number(value);
-        return Number.isFinite(numericValue) && numericValue >= 0 ? numericValue : undefined;
     }
 
     private toBinaryValue(value: boolean | null): 'any' | 'yes' | 'no' {

@@ -48,37 +48,25 @@
         color: var(--fd-color-text-strong);
     }
 
-    &__segments,
-    &__focus-progress {
+    &__segments {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
         gap: var(--fd-space-xs);
     }
 
-    &__segment,
-    &__focus-progress span {
+    &__segment {
         height: var(--fd-space-sm);
         border-radius: var(--fd-radius-pill);
         background: var(--fd-bg-progress-track-strong);
     }
 
-    &__segment--filled,
-    &__focus-progress &__focus-segment--filled {
+    &__segment--filled {
         background: var(--fd-color-primary-500);
     }
 
-    &__coverage-copy,
-    &__focus-copy {
-        margin: var(--fd-space-sm) 0 0;
-        color: var(--fd-color-text-muted);
-    }
-
     &__coverage-copy {
-        margin-top: var(--fd-space-xxs);
-    }
-
-    &__focus-copy {
-        margin-top: var(--fd-space-xxs);
+        margin: var(--fd-space-xxs) 0 0;
+        color: var(--fd-color-text-muted);
     }
 
     &__goals-grid {
@@ -148,25 +136,6 @@
     &__focus {
         border-color: var(--fd-color-primary-500);
         box-shadow: var(--fd-shadow-lg);
-    }
-
-    &__focus-title {
-        display: block;
-        margin-top: var(--fd-space-sm);
-        color: var(--fd-color-text-strong);
-        font-size: var(--fd-text-title-md-size);
-        line-height: var(--fd-text-title-md-line-height);
-    }
-
-    &__focus-progress {
-        margin-top: var(--fd-space-lg);
-    }
-
-    &__focus-count {
-        display: block;
-        margin: var(--fd-space-xs) 0 var(--fd-space-lg);
-        text-align: center;
-        color: var(--fd-color-text-muted);
     }
 
     &__metrics {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { buildMealManageDtoFromAiResult } from './ai-meal-result.mapper';
 
 describe('buildMealManageDtoFromAiResult', () => {
@@ -35,8 +36,8 @@ describe('buildMealManageDtoFromAiResult', () => {
         expect(dto.manualCalories).toBeUndefined();
         expect(dto.preMealSatietyLevel).toBeNull();
         expect(dto.postMealSatietyLevel).toBeNull();
-        expect(dto.aiSessions?.[0].imageAssetId).toBe('asset-1');
-        expect(dto.aiSessions?.[0].imageUrl).toBe('https://example.com/photo.jpg');
+        expect(requiredItem(dto.aiSessions, 0).imageAssetId).toBe('asset-1');
+        expect(requiredItem(dto.aiSessions, 0).imageUrl).toBe('https://example.com/photo.jpg');
     });
 
     it('uses current meal date time to resolve meal type when AI bar has no preset type', () => {

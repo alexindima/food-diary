@@ -4,6 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../testing/translate-testing.module';
 import { type Recipe, RecipeVisibility } from '../../../../../../shared/models/recipe.data';
 import { utcInstant } from '../../../../../../shared/models/semantics/date-value';
@@ -126,7 +127,7 @@ describe('Recipe catalog photo preview', () => {
             stepCover.imageUrl,
             stepPhoto.imageUrl,
         ]);
-        thumbnails[2].click();
+        requiredItem(thumbnails, 2).click();
         fixture.detectChanges();
         expect(dialog.querySelector(imageSelector)?.getAttribute('src')).toBe(stepCover.imageUrl);
         expect(opened).not.toHaveBeenCalled();

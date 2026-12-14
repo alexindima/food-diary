@@ -8,6 +8,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { type Recipe, RecipeVisibility } from '../../../../../shared/models/recipe.data';
 import { recipeIngredientFromStored } from '../../../../../shared/models/recipe-ingredient';
@@ -160,26 +161,26 @@ beforeEach(async () => {
 
 describe('RecipeDetailComponent summary state', () => {
     it('should extract nutrition from recipe', () => {
-        expect(component['calories']).toBe(TOTAL_CALORIES / SERVINGS_COUNT);
-        expect(component['proteins']).toBe(TOTAL_PROTEINS / SERVINGS_COUNT);
-        expect(component['fats']).toBe(TOTAL_FATS / SERVINGS_COUNT);
-        expect(component['carbs']).toBe(TOTAL_CARBS / SERVINGS_COUNT);
-        expect(component['fiber']).toBe(TOTAL_FIBER / SERVINGS_COUNT);
-        expect(component['alcohol']).toBe(0);
+        expect(component['viewModel']().calories).toBe(TOTAL_CALORIES / SERVINGS_COUNT);
+        expect(component['viewModel']().proteins).toBe(TOTAL_PROTEINS / SERVINGS_COUNT);
+        expect(component['viewModel']().fats).toBe(TOTAL_FATS / SERVINGS_COUNT);
+        expect(component['viewModel']().carbs).toBe(TOTAL_CARBS / SERVINGS_COUNT);
+        expect(component['viewModel']().fiber).toBe(TOTAL_FIBER / SERVINGS_COUNT);
+        expect(component['viewModel']().alcohol).toBe(0);
     });
 
     it('should calculate total time', () => {
-        expect(component['totalTime']).toBe(TOTAL_TIME_MINUTES);
+        expect(component['viewModel']().totalTime).toBe(TOTAL_TIME_MINUTES);
     });
 
     it('should count ingredients across steps', () => {
-        expect(component['ingredientCount']).toBe(INGREDIENT_COUNT);
+        expect(component['viewModel']().ingredientCount).toBe(INGREDIENT_COUNT);
     });
 
     it('should have summary and cooking tabs', () => {
         expect(component['tabs'].length).toBe(EXPECTED_TAB_COUNT);
-        expect(component['tabs'][0].value).toBe('summary');
-        expect(component['tabs'][1].value).toBe('cook');
+        expect(requiredItem(component['tabs'], 0).value).toBe('summary');
+        expect(requiredItem(component['tabs'], 1).value).toBe('cook');
     });
 
     it('links tabs to their panels and selects exactly one with click and keyboard', () => {
@@ -192,20 +193,20 @@ describe('RecipeDetailComponent summary state', () => {
             expect(panel?.getAttribute('aria-labelledby')).toBe(tab.id);
             expect(panel?.hidden).toBe(tab.getAttribute('aria-selected') !== 'true');
         }
-        tabs[1].click();
+        requiredItem(tabs, 1).click();
         fixture.detectChanges();
         expect(host.querySelectorAll('[role="tabpanel"]:not([hidden])')).toHaveLength(1);
-        expect(activePanel()?.getAttribute('aria-labelledby')).toBe(tabs[1].id);
+        expect(activePanel()?.getAttribute('aria-labelledby')).toBe(requiredItem(tabs, 1).id);
         expect(activePanel()?.querySelector('fd-recipe-cook-mode')).toBeInstanceOf(Element);
 
-        tabs[1].focus();
-        tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+        requiredItem(tabs, 1).focus();
+        requiredItem(tabs, 1).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
         fixture.detectChanges();
 
         expect(document.activeElement).toBe(tabs[0]);
-        expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+        expect(requiredItem(tabs, 0).getAttribute('aria-selected')).toBe('true');
         expect(host.querySelectorAll('[role="tabpanel"]:not([hidden])')).toHaveLength(1);
-        expect(activePanel()?.getAttribute('aria-labelledby')).toBe(tabs[0].id);
+        expect(activePanel()?.getAttribute('aria-labelledby')).toBe(requiredItem(tabs, 0).id);
         expect(activePanel()?.querySelector('fd-recipe-detail-summary')).toBeInstanceOf(Element);
     });
 });
@@ -294,6 +295,6 @@ describe('RecipeDetailComponent actions', () => {
     });
 
     it('should build macro blocks', () => {
-        expect(component['macroBlocks'].length).toBe(EXPECTED_MACRO_BLOCK_COUNT);
+        expect(component['viewModel']().macroBlocks.length).toBe(EXPECTED_MACRO_BLOCK_COUNT);
     });
 });

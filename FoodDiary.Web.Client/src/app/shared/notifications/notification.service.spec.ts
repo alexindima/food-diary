@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
+import { requiredItem } from '../../../testing/required-item';
 import { SKIP_GLOBAL_LOADING } from '../../constants/global-loading-context.tokens';
 import { SKIP_AUTH } from '../../constants/http-context.tokens';
 import { authInterceptor } from '../../interceptor/auth.interceptor';
@@ -170,7 +171,7 @@ describe('NotificationService loading', () => {
         const requests = httpMock.match(`${baseUrl}/unread-count`);
         expect(requests).toHaveLength(1);
 
-        requests[0].flush({ count: UNREAD_COUNT_CONCURRENT });
+        requiredItem(requests, 0).flush({ count: UNREAD_COUNT_CONCURRENT });
 
         expect(service.unreadCount()).toBe(UNREAD_COUNT_CONCURRENT);
     });
@@ -248,7 +249,7 @@ describe('NotificationService acknowledgement refresh', () => {
         TestBed.tick();
         const fresh = httpMock.match(`${baseUrl}/unread-count`);
         expect(fresh, 'acknowledgement must replace pending count reads').toHaveLength(1);
-        fresh[0].flush({ count: 0 });
+        requiredItem(fresh, 0).flush({ count: 0 });
         expect(stale.cancelled).toBe(true);
         expect(service.unreadCount()).toBe(0);
     });
@@ -265,7 +266,7 @@ describe('NotificationService acknowledgement refresh', () => {
         service.fetchUnreadCount();
         TestBed.tick();
         httpMock.expectNone(`${baseUrl}/unread-count`);
-        fresh[0].flush({ count: 0 });
+        requiredItem(fresh, 0).flush({ count: 0 });
         expect(service.unreadCount()).toBe(0);
     });
 
@@ -280,7 +281,7 @@ describe('NotificationService acknowledgement refresh', () => {
         TestBed.tick();
         const fresh = httpMock.expectOne(baseUrl);
         fresh.flush([{ ...notificationForSession('Clicked notification'), isRead: true }]);
-        expect(service.notifications()[0].isRead).toBe(true);
+        expect(requiredItem(service.notifications(), 0).isRead).toBe(true);
     });
 });
 
@@ -333,7 +334,7 @@ describe('NotificationService session ownership', () => {
         currentList.flush([notificationForSession('Current session')]);
 
         expect(service.unreadCount()).toBe(UNREAD_COUNT_FORCED);
-        expect(service.notifications()[0].title).toBe('Current session');
+        expect(requiredItem(service.notifications(), 0).title).toBe('Current session');
         expect(service.notificationsLoaded()).toBe(true);
         expect(service.notificationsLoading()).toBe(false);
     });
@@ -357,7 +358,7 @@ describe('NotificationService session ownership', () => {
         expect(oldList.cancelled).toBe(true);
 
         expect(service.unreadCount()).toBe(UNREAD_COUNT_FORCED);
-        expect(service.notifications()[0].title).toBe('Relogged-in session');
+        expect(requiredItem(service.notifications(), 0).title).toBe('Relogged-in session');
         service.fetchUnreadCount();
         TestBed.tick();
         httpMock.expectNone(`${baseUrl}/unread-count`);
@@ -377,7 +378,7 @@ describe('NotificationService mutation session ownership', () => {
         pending.flush(null);
 
         expect(service.unreadCount()).toBe(UNREAD_COUNT_FORCED);
-        expect(service.notifications()[0].isRead).toBe(false);
+        expect(requiredItem(service.notifications(), 0).isRead).toBe(false);
     });
 
     it('clears all loaded state and ignores in-flight results after logout', () => {
@@ -489,7 +490,7 @@ describe('NotificationService read state', () => {
         req.flush(null);
 
         expect(service.unreadCount()).toBe(0);
-        expect(service.notifications()[0].isRead).toBe(true);
+        expect(requiredItem(service.notifications(), 0).isRead).toBe(true);
     });
 
     it('should not decrement unread count when notification is already read locally', () => {
@@ -514,7 +515,7 @@ describe('NotificationService read state', () => {
         req.flush(null);
 
         expect(service.unreadCount()).toBe(UNREAD_COUNT_ALREADY_READ);
-        expect(service.notifications()[0].isRead).toBe(true);
+        expect(requiredItem(service.notifications(), 0).isRead).toBe(true);
     });
 
     it('should mark all notifications as read and clear unread count', () => {

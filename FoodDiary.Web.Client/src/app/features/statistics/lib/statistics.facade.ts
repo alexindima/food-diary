@@ -14,6 +14,7 @@ import { capitalizeFirstLetter } from '../../../shared/lib/text-display.utils';
 import type { ExportFormat } from '../../../shared/models/export.models';
 import type { WaistEntrySummaryPoint } from '../../../shared/models/waist-entry.data';
 import type { WeightEntrySummaryPoint } from '../../../shared/models/weight-entry.data';
+import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
 import { StatisticsService } from '../api/statistics.service';
 import type {
     GetStatisticsSummaryDto,
@@ -46,6 +47,7 @@ type LoadedMeasurements = { id: number; values: StatisticsMeasurements };
 
 @Injectable()
 export class StatisticsFacade {
+    private readonly localDay = inject(CurrentLocalDayService);
     private readonly statisticsService = inject(StatisticsService);
     private readonly userService = inject(UserService);
     private readonly exportService = inject(ExportService);
@@ -113,7 +115,9 @@ export class StatisticsFacade {
     public readonly currentRange = computed<DateRange>(() => {
         const selectedRange = this.selectedRange();
 
-        return getCurrentDateRange(selectedRange, selectedRange === 'custom' ? this.customRangeModel().range : null);
+        return selectedRange === 'custom'
+            ? getCurrentDateRange('custom', this.customRangeModel().range)
+            : getCurrentDateRange(selectedRange, null, this.localDay.today());
     });
     public readonly periodValidationError = computed(() =>
         getDateRangeDayCount(this.currentRange()) > MAX_STATISTICS_PERIOD_DAYS ? 'STATISTICS.PERIOD_TOO_LONG' : null,
@@ -170,7 +174,7 @@ export class StatisticsFacade {
                             });
                         },
                         error: () => {
-                            this.statisticsRequest.fail(id, 'STATISTICS.LOAD_ERROR');
+                            this.statisticsRequest.fail(id, 'STATISTICS.LOAD_ERROR', { preserveData: false });
                         },
                     }),
                 ),
@@ -193,7 +197,7 @@ export class StatisticsFacade {
             }
 
             const customRange = this.customRangeModel().range;
-            if (customRange?.start !== null && customRange?.end !== null) {
+            if (customRange?.start instanceof Date && customRange.end instanceof Date) {
                 this.loadAllData();
             }
         });
@@ -216,13 +220,7 @@ export class StatisticsFacade {
 
         this.selectedRange.set(value);
 
-        const current = this.customRangeModel().range;
-        if (current?.start === undefined || current.start === null || current.end === null) {
-            const end = new Date();
-            const start = new Date(end);
-            start.setMonth(start.getMonth() - 1);
-            this.customRangeModel.set({ range: { start, end } });
-        }
+        this.initializeCustomRange();
     }
 
     public changeNutritionTab(value: NutritionChartTab): void {
@@ -248,7 +246,7 @@ export class StatisticsFacade {
         this.exportService
             .exportDiary(
                 buildStatisticsExportRequest({
-                    range: this.currentRange(),
+                    range: this.displayedRange(),
                     format,
                     currentLang: resolveTranslateLanguage(this.translateService),
                     fallbackLang: this.translateService.getFallbackLang(),
@@ -273,7 +271,7 @@ export class StatisticsFacade {
             this.lastLoadedRangeKey = null;
             return;
         }
-        const range = getCurrentDateRange(this.selectedRange(), this.customRangeModel().range);
+        const range = this.currentRange();
         const normalizedStart = normalizeStartOfDay(range.start);
         const normalizedEnd = normalizeEndOfDay(range.end);
         const rangeKey = `${normalizedStart.toISOString()}_${normalizedEnd.toISOString()}`;
@@ -292,13 +290,11 @@ export class StatisticsFacade {
     }
 
     private initializeCustomRange(): void {
-        if (this.customRangeModel().range !== null) {
+        const range = this.customRangeModel().range;
+        if (range?.start instanceof Date && range.end instanceof Date) {
             return;
         }
-        const end = new Date();
-        const start = new Date(end);
-        start.setMonth(start.getMonth() - 1);
-        this.customRangeModel.set({ range: { start, end } });
+        this.customRangeModel.set({ range: getCurrentDateRange('month', null, this.localDay.today()) });
     }
 
     private formatDateLabel(date: Date, basis: 'local' | 'calendar' = 'local'): string {

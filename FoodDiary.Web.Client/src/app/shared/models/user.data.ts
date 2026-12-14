@@ -109,19 +109,13 @@ export class UpdateUserDto {
         this.heightCm = formValues.heightCm === null ? null : normalizeNumber(formValues.heightCm);
         this.activityLevel = normalizeActivityLevel(formValues.activityLevel);
         this.stepGoal = normalizeInteger(formValues.stepGoal);
-        this.hydrationGoal = normalizeNumber((formValues as { hydrationGoal?: number | null }).hydrationGoal);
-        this.language = normalizeLanguage((formValues as { language?: string | null }).language);
-        this.theme = normalizeTheme((formValues as { theme?: string | null }).theme);
-        this.uiStyle = normalizeUiStyle((formValues as { uiStyle?: UiStyleOption | null }).uiStyle);
-        this.pushNotificationsEnabled = normalizeBoolean(
-            (formValues as { pushNotificationsEnabled?: boolean | null }).pushNotificationsEnabled,
-        );
-        this.fastingPushNotificationsEnabled = normalizeBoolean(
-            (formValues as { fastingPushNotificationsEnabled?: boolean | null }).fastingPushNotificationsEnabled,
-        );
-        this.socialPushNotificationsEnabled = normalizeBoolean(
-            (formValues as { socialPushNotificationsEnabled?: boolean | null }).socialPushNotificationsEnabled,
-        );
+        this.hydrationGoal = normalizeNumber(formValues.hydrationGoal);
+        this.language = normalizeLanguage(formValues.language);
+        this.theme = normalizeTheme(formValues.theme);
+        this.uiStyle = normalizeUiStyle(formValues.uiStyle);
+        this.pushNotificationsEnabled = normalizeBoolean(formValues.pushNotificationsEnabled);
+        this.fastingPushNotificationsEnabled = normalizeBoolean(formValues.fastingPushNotificationsEnabled);
+        this.socialPushNotificationsEnabled = normalizeBoolean(formValues.socialPushNotificationsEnabled);
         const normalizedImage = normalizeProfileImage(formValues.profileImage);
         this.profileImage = normalizedImage === null ? null : normalizedImage?.url;
         this.profileImageAssetId = normalizedImage === null ? null : normalizedImage?.assetId;

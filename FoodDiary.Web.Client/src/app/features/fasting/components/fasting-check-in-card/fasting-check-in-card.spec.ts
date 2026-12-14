@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { FastingCheckInCardComponent } from './fasting-check-in-card';
 
@@ -73,7 +74,7 @@ describe('FastingCheckInCardComponent', () => {
     it('provides descriptive hints for emoji scales and symptom chips', () => {
         const fixture = createComponent();
         const emojiPicker = fixture.debugElement.query(By.css('fd-ui-emoji-picker')).componentInstance as OptionsHost;
-        const symptomChips = fixture.debugElement.queryAll(By.css('fd-ui-chip-select'))[1].componentInstance as OptionsHost;
+        const symptomChips = requiredItem(fixture.debugElement.queryAll(By.css('fd-ui-chip-select')), 1).componentInstance as OptionsHost;
 
         expect(emojiPicker.options()[0]).toMatchObject({
             ariaLabel: 'FASTING.CHECK_IN.HUNGER_LEVEL_1. FASTING.CHECK_IN.HUNGER_LEVEL_1_DESCRIPTION',

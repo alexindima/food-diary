@@ -10,7 +10,7 @@ import { map } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
-import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/admin-pagination';
+import { adminRouteInputsMatch, navigateToAdminPage, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { ADMIN_DATE_TEXT_LENGTH, adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
@@ -286,7 +286,7 @@ export class AdminAcquisitionComponent {
     }
 
     protected goToPage(page: number): void {
-        void this.router.navigate([], { relativeTo: this.route, queryParamsHandling: 'merge', queryParams: { page } });
+        navigateToAdminPage(this.router, this.route, page);
     }
 
     protected setEventSearch(value: string | number | null): void {

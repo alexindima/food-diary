@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { entityId, optionalEntityId } from '../../../shared/models/semantics/entity-id';
 import type { ShoppingListItem } from '../../../shared/models/shopping-list.data';
 import { planShoppingConsolidation } from './shopping-list-consolidation';
@@ -23,7 +24,7 @@ describe('explicit shopping consolidation', () => {
         const plan = planShoppingConsolidation([ITEM, next]);
         expect(plan.items).toHaveLength(1);
         expect(plan.items[0]).toMatchObject({ id: 'a', amount: 500 });
-        expect(plan.groups[0].before).toEqual([ITEM, next]);
+        expect(requiredItem(plan.groups, 0).before).toEqual([ITEM, next]);
         expect(ITEM.amount).toBe(ORIGINAL_AMOUNT);
     });
     it('collapses matching text quantities while preserving whether the first row had an amount field', () => {

@@ -1,10 +1,6 @@
 import { formatDateInputValue, normalizeEndOfUtcDay, normalizeStartOfUtcDay } from './local-date.utils';
+import { reportingPeriodStart } from './reporting-period';
 import { MS_PER_DAY } from './time.constants';
-
-const DEFAULT_MONTH_OFFSET = 1;
-const WEEK_DAYS = 7;
-const QUARTER_MONTHS = 3;
-const HALF_YEAR_MONTHS = 6;
 
 export type HistoryRange = 'week' | 'month' | 'quarter' | 'halfYear' | 'year' | 'custom';
 
@@ -48,42 +44,24 @@ export function calculateHistoryRangeDates(
     customRange: HistoryCustomRange | null | undefined,
     now = new Date(),
 ): HistoryDateRange {
-    switch (range) {
-        case 'week': {
-            return buildOffsetRange(now, date => date.setDate(date.getDate() - WEEK_DAYS));
-        }
-        case 'month': {
-            return buildOffsetRange(now, date => date.setMonth(date.getMonth() - DEFAULT_MONTH_OFFSET));
-        }
-        case 'quarter': {
-            return buildOffsetRange(now, date => date.setMonth(date.getMonth() - QUARTER_MONTHS));
-        }
-        case 'halfYear': {
-            return buildOffsetRange(now, date => date.setMonth(date.getMonth() - HALF_YEAR_MONTHS));
-        }
-        case 'year': {
-            return buildOffsetRange(now, date => date.setFullYear(date.getFullYear() - DEFAULT_MONTH_OFFSET));
-        }
-        case 'custom': {
-            return buildCustomRange(customRange, now);
-        }
-    }
+    return range === 'custom' ? buildCustomRange(customRange, now) : { start: reportingPeriodStart(range, now), end: new Date(now) };
 }
 
 export function buildDefaultHistoryCustomRange(now = new Date()): HistoryDateRange {
-    return buildOffsetRange(now, date => date.setMonth(date.getMonth() - DEFAULT_MONTH_OFFSET));
+    return calculateHistoryRangeDates('month', null, now);
 }
 
 export function buildHistoryFiltersForRange(
     range: HistoryRange,
     customRange: HistoryCustomRange | null | undefined,
     config: HistoryFilterConfig,
+    now = new Date(),
 ): {
     entriesParams: HistoryEntryFilters;
     summaryParams: HistorySummaryFilters;
     rangeKey: string;
 } {
-    const { start, end } = calculateHistoryRangeDates(range, customRange);
+    const { start, end } = calculateHistoryRangeDates(range, customRange, now);
     const normalizedStart = normalizeStartOfHistoryDay(start);
     const normalizedEnd = normalizeEndOfHistoryDay(end);
     const dateFrom = normalizedStart.toISOString();
@@ -103,7 +81,7 @@ export function buildHistoryFiltersForRange(
             dateTo,
             quantizationDays,
         },
-        rangeKey: `${dateFrom}_${dateTo}`,
+        rangeKey: `${dateFrom}_${dateTo}_${quantizationDays}`,
     };
 }
 
@@ -117,13 +95,6 @@ export function normalizeEndOfHistoryDay(date: Date): Date {
 
 export function formatHistoryDateInput(date: Date): string {
     return formatDateInputValue(date);
-}
-
-function buildOffsetRange(now: Date, applyOffset: (date: Date) => void): HistoryDateRange {
-    const end = new Date(now);
-    const start = new Date(now);
-    applyOffset(start);
-    return { start, end };
 }
 
 function buildCustomRange(customRange: HistoryCustomRange | null | undefined, now: Date): HistoryDateRange {

@@ -394,13 +394,13 @@ public sealed partial class RecipePluginOAuthTests {
             _inner.RenewAsync(key, requestHash, ownerToken, processingTtl, cancellationToken);
 
         public async Task<bool> CompleteAsync(string key, string requestHash, string ownerToken,
-            int statusCode, string? body, string? location, TimeSpan responseTtl, CancellationToken cancellationToken = default) {
+            int statusCode, string? body, string? location, TimeSpan responseTtl, DateTimeOffset? replayUntilUtc = null, CancellationToken cancellationToken = default) {
             if (key.StartsWith("recipe-plugin:", StringComparison.Ordinal) && body is not null) {
                 using var saved = JsonDocument.Parse(body);
                 _saved.TrySetResult(SavedId(saved.RootElement));
                 await _continue.Task.WaitAsync(TimeSpan.FromSeconds(30), TimeProvider.System, cancellationToken);
             }
-            return await _inner.CompleteAsync(key, requestHash, ownerToken, statusCode, body, location, responseTtl, cancellationToken);
+            return await _inner.CompleteAsync(key, requestHash, ownerToken, statusCode, body, location, responseTtl, replayUntilUtc, cancellationToken);
         }
 
         public Task ReleaseAsync(string key, string requestHash, string ownerToken, CancellationToken cancellationToken = default) =>

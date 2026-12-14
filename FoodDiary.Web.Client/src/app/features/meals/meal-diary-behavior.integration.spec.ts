@@ -15,6 +15,7 @@ import { filter, firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../testing/dom-testing';
+import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { AiInputActionBarComponent } from '../../components/shared/ai-input-bar/ai-input-action-bar';
 import type { AiInputBarResult } from '../../components/shared/ai-input-bar/ai-input-bar.types';
@@ -415,7 +416,7 @@ it('keeps retry actionable when a late diary result follows a rejected filter Hi
         redraw(harness);
         expect(pending.observed).toBe(true);
     });
-    expect(router.parseUrl(writeHistory.mock.calls[0][2]).queryParams).toEqual(expectedQuery);
+    expect(router.parseUrl(requiredItem(writeHistory.mock.calls, 0)[2]).queryParams).toEqual(expectedQuery);
     expect(router.url).toBe(originalUrl);
 
     pending.next(filtered);
@@ -510,7 +511,12 @@ describe('Routed meal diary development controls', () => {
         if (screen?.setFiltersAsync === undefined || screen.openEntityAsync === undefined) {
             throw new Error('Expected the diary filter and open actions to be registered');
         }
-        expect(legacyScreens[0].read()).toMatchObject({ kind: 'meal-diary', dateFrom: null, dateTo: null, visibleMealCount: 1 });
+        expect(requiredItem(legacyScreens, 0).read()).toMatchObject({
+            kind: 'meal-diary',
+            dateFrom: null,
+            dateTo: null,
+            visibleMealCount: 1,
+        });
         expect(screen.read()).toMatchObject({ page: 1, totalItems: 1, items: [{ id: MEAL.id, date: MEAL.date }], loading: false });
 
         await screen.setFiltersAsync({ dateFrom: FILTER_FROM, dateTo: FILTER_TO, mealTypes: 'dinner', hasAiSession: false });
@@ -531,7 +537,7 @@ describe('Routed meal diary development controls', () => {
             mealTypes: 'DINNER',
             hasAiSession: false,
         });
-        expect(legacyScreens[0].read()).toMatchObject({ dateFrom: FILTER_FROM, dateTo: FILTER_TO });
+        expect(requiredItem(legacyScreens, 0).read()).toMatchObject({ dateFrom: FILTER_FROM, dateTo: FILTER_TO });
         await expect(screen.openEntityAsync('not-in-the-list')).rejects.toThrow('ID is not in the current diary list.');
 
         await screen.openEntityAsync(MEAL.id);

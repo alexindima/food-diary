@@ -14,12 +14,12 @@ import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
+import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { FrontendObservabilityService } from '../../services/frontend-observability.service';
 import { UserService } from '../../shared/api/user.service';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../shared/development/development-tools';
 import { LocalizationService } from '../../shared/i18n/localization.service';
-import { requiredAt } from '../../shared/lib/required-at';
 import type { FastingCheckIn, FastingMessage, FastingOverview, FastingSession } from '../../shared/models/fasting.data';
 import { utcInstant } from '../../shared/models/semantics/date-value';
 import { entityId } from '../../shared/models/semantics/entity-id';
@@ -469,7 +469,7 @@ describe('Rendered fasting check-in lifecycle', () => {
         expectCheckInFieldsDisabled(dialog, true);
         save.click();
         expect(api.updateCheckIn).toHaveBeenCalledOnce();
-        expect(api.updateCheckIn.mock.calls[0][0].checkInNotes).toBe(SAVED_NOTE);
+        expect(requiredItem(api.updateCheckIn.mock.calls, 0)[0].checkInNotes).toBe(SAVED_NOTE);
 
         firstSave.error(new Error('Check-in unavailable'));
         redraw(harness);
@@ -479,8 +479,8 @@ describe('Rendered fasting check-in lifecycle', () => {
         expect(save.disabled).toBe(false);
         expectCheckInFieldsDisabled(dialog, false);
         save.click();
-        const payload = api.updateCheckIn.mock.calls[1][0];
-        expect(payload).toEqual(api.updateCheckIn.mock.calls[0][0]);
+        const payload = requiredItem(api.updateCheckIn.mock.calls, 1)[0];
+        expect(payload).toEqual(requiredItem(api.updateCheckIn.mock.calls, 0)[0]);
         const saved: FastingSession = {
             ...session,
             checkInAtUtc: utcInstant(FIXTURE_TIME),
@@ -1450,7 +1450,7 @@ describe('Routed fasting cycle setup', () => {
         redraw(harness);
 
         expect(api.start).toHaveBeenCalledOnce();
-        const [intent] = requiredAt(api.start.mock.calls, 0);
+        const [intent] = requiredItem(api.start.mock.calls, 0);
         if (intent.planType !== 'Cyclic') {
             throw new Error('Expected to start a cyclic fasting plan');
         }
@@ -1488,7 +1488,7 @@ describe('Routed fasting cycle setup', () => {
 
         getButton(dialog, 'FASTING.START_FAST').click();
         expect(api.start).toHaveBeenCalledOnce();
-        const [intent] = requiredAt(api.start.mock.calls, 0);
+        const [intent] = requiredItem(api.start.mock.calls, 0);
         if (intent.planType !== 'Cyclic') {
             throw new Error('Expected to start a cyclic fasting plan');
         }
@@ -1669,7 +1669,7 @@ describe('Routed fasting history', () => {
         expect(details.querySelector('fd-fasting-check-in-chart')).toBeNull();
         const checkIns = details.querySelectorAll('fd-fasting-history-check-in-entry');
         expect(checkIns).toHaveLength(1);
-        expect(checkIns[0].textContent).toContain('Older entry without separate ratings');
+        expect(requiredItem(checkIns, 0).textContent).toContain('Older entry without separate ratings');
     });
 });
 
@@ -1852,7 +1852,7 @@ describe('Routed fasting development controls', () => {
 
         getButton(dialog, 'FASTING.START_FAST').click();
         expect(api.start).toHaveBeenCalledOnce();
-        const [intent] = requiredAt(api.start.mock.calls, 0);
+        const [intent] = requiredItem(api.start.mock.calls, 0);
         if (intent.planType !== 'Cyclic') {
             throw new Error('Expected to start a cyclic fasting plan');
         }
@@ -1995,8 +1995,8 @@ describe('Fasting history pagination during a concurrent history change', () => 
         const details = getDialog(FASTING_DETAILS_DIALOG);
         expect(details.querySelector('fd-fasting-check-in-chart')).not.toBeNull();
         expect(details.querySelectorAll('fd-fasting-history-check-in-entry')).toHaveLength(checkIns.length);
-        expect(details.textContent).toContain(checkIns[0].notes);
-        expect(details.textContent).toContain(checkIns[1].notes);
+        expect(details.textContent).toContain(requiredItem(checkIns, 0).notes);
+        expect(details.textContent).toContain(requiredItem(checkIns, 1).notes);
         getButton(details, 'COMMON.CLOSE').click();
         redraw(harness);
         expect(document.querySelector(FASTING_DETAILS_DIALOG)).toBeNull();

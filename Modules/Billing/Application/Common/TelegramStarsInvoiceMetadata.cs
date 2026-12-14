@@ -1,9 +1,59 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using FoodDiary.Modules.Billing.Domain.Entities;
 using System.Text.Json;
 
 namespace FoodDiary.Modules.Billing.Application.Common;
 
 internal static class TelegramStarsInvoiceMetadata {
     internal const int ProductionPeriodSeconds = 2592000;
+    internal static readonly TimeSpan ApprovalWindow = TimeSpan.FromMinutes(15);
+    private const string CursorProperty = "subscriptionState";
+
+    internal static DateTimeOffset ExpiresAt(BillingPayment order) {
+        // PostgreSQL persists timestamps at microsecond precision. Use the same deadline before and after reload.
+        long ticks = order.CreatedOnUtc.Ticks;
+        return new DateTimeOffset(ticks - (ticks % TimeSpan.TicksPerMicrosecond), TimeSpan.Zero).Add(ApprovalWindow);
+    }
+
+    internal sealed record StateCursor(long UpdateId, DateTime ObservedAtUtc) {
+        internal bool Accepts(long updateId, DateTime now) => updateId > UpdateId || ObservedAtUtc < now.AddDays(-7);
+
+        internal static StateCursor? FromLegacySubscription(BillingSubscription subscription) {
+            const string prefix = "stars-update:";
+            return subscription.LastWebhookEventId is { } id && id.StartsWith(prefix, StringComparison.Ordinal) &&
+                long.TryParse(id.AsSpan(prefix.Length), CultureInfo.InvariantCulture, out long previous) &&
+                subscription.LastSyncedAtUtc is { } observed ? new(previous, observed) : null;
+        }
+    }
+
+    internal static bool TryReadCursor(string? metadata, out StateCursor? cursor) {
+        cursor = null;
+        if (!TryReadPeriod(metadata, out _)) {
+            return false;
+        }
+        if (metadata is null) {
+            return true;
+        }
+        using var document = JsonDocument.Parse(metadata);
+        if (!document.RootElement.TryGetProperty(CursorProperty, out JsonElement value)) {
+            return true;
+        }
+        try {
+            cursor = value.Deserialize<StateCursor>();
+            return cursor is { UpdateId: >= 0, ObservedAtUtc.Kind: DateTimeKind.Utc };
+        } catch (JsonException) {
+            return false;
+        }
+    }
+
+    internal static string WithCursor(string? metadata, StateCursor cursor) {
+        JsonObject envelope = metadata is null
+            ? new JsonObject { ["subscriptionPeriodSeconds"] = ProductionPeriodSeconds }
+            : JsonNode.Parse(metadata)!.AsObject();
+        envelope[CursorProperty] = JsonSerializer.SerializeToNode(cursor);
+        return envelope.ToJsonString();
+    }
 
     internal static bool IsSupportedPeriod(int? seconds) => seconds is null or 300 or ProductionPeriodSeconds;
 

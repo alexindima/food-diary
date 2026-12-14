@@ -41,16 +41,9 @@ import { resolvePaginationPage } from '../../../../shared/navigation/pagination-
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { QuickMealService } from '../../../meals/contracts/quick-meal';
 import { FavoriteProductService } from '../../api/favorite-product.service';
-import { OpenFoodFactsService } from '../../api/open-food-facts.service';
 import { ProductService } from '../../api/product.service';
 import { ProductDetailActionResult } from '../../components/detail/product-detail-lib/product-detail.types';
-import {
-    PRODUCT_LIST_FAVORITE_LIMIT,
-    PRODUCT_LIST_OFF_SEARCH_LIMIT,
-    PRODUCT_LIST_OFF_SEARCH_MIN_LENGTH,
-    PRODUCT_LIST_PAGE_SIZE,
-    PRODUCT_LIST_RECENT_LIMIT,
-} from '../../components/list/product-list.config';
+import { PRODUCT_LIST_FAVORITE_LIMIT, PRODUCT_LIST_PAGE_SIZE, PRODUCT_LIST_RECENT_LIMIT } from '../../components/list/product-list.config';
 import type { ProductCardViewModel } from '../../components/list/product-list.types';
 import { ProductListFiltersDialogComponent } from '../../components/list/product-list-filters-dialog/product-list-filters-dialog';
 import type { ProductListFiltersDialogResult } from '../../components/list/product-list-filters-dialog/product-list-filters-dialog.types';
@@ -59,6 +52,7 @@ import {
     type ProductFavoritesPickerData,
 } from '../../dialogs/product-favorites-picker/product-favorites-picker';
 import type { OpenFoodFactsProduct } from '../../models/open-food-facts.data';
+import { OpenFoodFactsSearch } from './open-food-facts-search';
 import { getProductListActiveFilterCount, resolveProductListFilterChanges } from './product-list.state';
 import { productFilterChips, removeProductFilter, resetProductFilters } from './product-list-filter-chips';
 import { normalizeProductListSearch, type ProductListQuery, productListQueryKey } from './product-list-query';
@@ -81,7 +75,6 @@ export class ProductListFacade {
     private readonly viewportService = inject(ViewportService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly injector = inject(Injector);
-    private readonly openFoodFactsService = inject(OpenFoodFactsService);
     private readonly searchDebounceMs = inject(APP_SEARCH_DEBOUNCE_MS);
     private readonly toastService = inject(FdUiToastService);
     private readonly translateService = inject(TranslateService);
@@ -137,7 +130,7 @@ export class ProductListFacade {
             imageUrl: this.resolveImage(product),
         }));
     });
-    public readonly allProductsSectionItems = computed(() => this.productData.items());
+    public readonly allProductsSectionItems = this.productData.items;
     public readonly allProductItems = computed<ProductCardViewModel[]>(() =>
         this.allProductsSectionItems().map(product => ({
             product,
@@ -170,15 +163,10 @@ export class ProductListFacade {
         this.hasSearchValue() ? 'PRODUCT_LIST.SEARCH_RESULTS' : 'PRODUCT_LIST.ALL_PRODUCTS',
     );
     public readonly isMobileSearchVisible = computed(() => this.isMobileSearchOpen() || this.hasSearchValue());
-    private readonly offQuery = signal<string | undefined>(undefined);
-    private readonly offRequest = rxResource({
-        params: this.offQuery,
-        stream: ({ params }) => this.openFoodFactsService.search(params, PRODUCT_LIST_OFF_SEARCH_LIMIT),
-        defaultValue: [],
-    });
-    public readonly offProducts = computed(() => (this.offRequest.hasValue() ? this.offRequest.value() : []));
-    public readonly offLoading = this.offRequest.isLoading;
-    public readonly offError = computed(() => this.offRequest.error() !== undefined);
+    private readonly externalSearch = new OpenFoodFactsSearch();
+    public readonly offProducts = this.externalSearch.products;
+    public readonly offLoading = this.externalSearch.loading;
+    public readonly offError = this.externalSearch.failed;
     private readonly isMobileSearchOpen = signal(false);
 
     public clearSearch(): void {
@@ -240,7 +228,7 @@ export class ProductListFacade {
     }
 
     public retryOffSearch(): void {
-        this.offRequest.reload();
+        this.externalSearch.retry();
     }
 
     public onPageChange(pageIndex: number): void {
@@ -380,7 +368,7 @@ export class ProductListFacade {
         this.cancelCommandRead.next();
         const id = this.productData.begin();
         this.navigationError.set(null);
-        this.searchOpenFoodFacts(search);
+        this.externalSearch.search(search);
         return { id, query, filters: this.currentFilters(search), overview };
     }
 
@@ -651,11 +639,6 @@ export class ProductListFacade {
                     this.requestProducts(1, search);
                 }
             });
-    }
-
-    private searchOpenFoodFacts(search: string | null): void {
-        const trimmed = search?.trim();
-        this.offQuery.set(trimmed === undefined || trimmed.length < PRODUCT_LIST_OFF_SEARCH_MIN_LENGTH ? undefined : trimmed);
     }
 
     private currentFilters(search: string | null): ProductFilters {

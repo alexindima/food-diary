@@ -3,6 +3,7 @@ import { of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
+import { requiredItem } from '../../../testing/required-item';
 import { type CalendarDate, calendarDate } from '../models/semantics/date-value';
 import { MeasurementHistoryPager, previousMeasurementDay } from './measurement-history-pager';
 
@@ -47,16 +48,16 @@ describe('MeasurementHistoryPager', () => {
     it('hides lookahead but preserves its value for delta and refetches it on the next page', async () => {
         const { pager, fetch, responses } = setup();
         const first = entries(FETCH_SIZE);
-        respond(responses[0], first);
+        respond(requiredItem(responses, 0), first);
         expect(pager.visibleCount()).toBe(PAGE_SIZE);
         expect(pager.entries().at(-1)).toEqual(first.at(-1));
         await waitForAsyncTasksAsync();
         pager.loadMore();
         TestBed.tick();
-        expect(fetch).toHaveBeenLastCalledWith(previousMeasurementDay(first[PAGE_SIZE - 1].date));
+        expect(fetch).toHaveBeenLastCalledWith(previousMeasurementDay(requiredItem(first, PAGE_SIZE - 1).date));
         const final = entries(LAST_PAGE_SIZE, PAGE_SIZE);
-        final[0].value = 99;
-        respond(responses[1], final);
+        requiredItem(final, 0).value = 99;
+        respond(requiredItem(responses, 1), final);
         expect(pager.entries()).toEqual([...first.slice(0, PAGE_SIZE), ...final]);
         expect(pager.visibleCount()).toBe(PAGE_SIZE + LAST_PAGE_SIZE);
         expect(pager.hasMore()).toBe(false);
@@ -66,17 +67,17 @@ describe('MeasurementHistoryPager', () => {
     });
     it('handles deletion of the hidden lookahead without retaining a phantom record', async () => {
         const { pager, responses } = setup();
-        respond(responses[0], entries(FETCH_SIZE));
+        respond(requiredItem(responses, 0), entries(FETCH_SIZE));
         await waitForAsyncTasksAsync();
         pager.loadMore();
         TestBed.tick();
-        respond(responses[1], entries(2, FETCH_SIZE));
+        respond(requiredItem(responses, 1), entries(2, FETCH_SIZE));
         expect(pager.entries().some(entry => entry.id === String(PAGE_SIZE))).toBe(false);
         expect(pager.visibleCount()).toBe(PAGE_SIZE + 2);
     });
     it.each([0, 1, PAGE_SIZE])('stops immediately for a terminal page of %s rows', count => {
         const { pager, fetch, responses } = setup();
-        respond(responses[0], entries(count));
+        respond(requiredItem(responses, 0), entries(count));
         expect(pager.visibleCount()).toBe(count);
         expect(pager.hasMore()).toBe(false);
         pager.loadMore();
@@ -90,11 +91,11 @@ describe('Measurement history errors and lifecycle', () => {
     it('keeps loaded rows and retries the same date after errors', async () => {
         const { pager, fetch, responses } = setup();
         const first = entries(FETCH_SIZE);
-        respond(responses[0], first);
+        respond(requiredItem(responses, 0), first);
         await waitForAsyncTasksAsync();
         pager.loadMore();
         TestBed.tick();
-        responses[1].error(new Error('offline'));
+        requiredItem(responses, 1).error(new Error('offline'));
         await waitForAsyncTasksAsync();
         expect(pager.entries()).toEqual(first);
         expect(pager.visibleCount()).toBe(PAGE_SIZE);
@@ -104,31 +105,31 @@ describe('Measurement history errors and lifecycle', () => {
         TestBed.tick();
         expect(fetch.mock.calls[2]).toEqual(fetch.mock.calls[1]);
         expect(pager.failed()).toBe(false);
-        respond(responses[2], []);
+        respond(requiredItem(responses, 2), []);
         expect(pager.visibleCount()).toBe(PAGE_SIZE);
         expect(pager.hasMore()).toBe(false);
     });
     it('distinguishes initial failure from empty history and supports retry', async () => {
         const { pager, responses } = setup();
-        responses[0].error(new Error('offline'));
+        requiredItem(responses, 0).error(new Error('offline'));
         await waitForAsyncTasksAsync();
         expect(pager.loaded()).toBe(false);
         expect(pager.message()).toBe('MEASUREMENT_HISTORY_PAGING.ERROR');
         pager.loadMore();
         TestBed.tick();
-        respond(responses[1], []);
+        respond(requiredItem(responses, 1), []);
         expect(pager.message()).toBe('MEASUREMENT_HISTORY_PAGING.EMPTY');
     });
     it('cancels HTTP work on close and ignores late responses', () => {
         const { pager, responses } = setup();
         TestBed.resetTestingModule();
-        expect(responses[0].observed).toBe(false);
-        responses[0].next(entries(1));
+        expect(requiredItem(responses, 0).observed).toBe(false);
+        requiredItem(responses, 0).next(entries(1));
         expect(pager.entries()).toEqual([]);
     });
     it('a reopened dialog starts fresh without sharing cached rows or cursors', () => {
         const first = setup();
-        respond(first.responses[0], entries(FETCH_SIZE));
+        respond(requiredItem(first.responses, 0), entries(FETCH_SIZE));
         const second = setup();
         expect(second.fetch).toHaveBeenCalledExactlyOnceWith(undefined);
         expect(second.pager.entries()).toEqual([]);

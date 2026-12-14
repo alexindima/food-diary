@@ -2,6 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideChildTranslateService, TranslateService } from '@ngx-translate/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { optimizeAiPhotoAnnotationLayout } from '../ai-photo-result-lib/ai-photo-annotation-layout';
 import type { AiPhotoAnnotation } from '../ai-photo-result-lib/ai-photo-result.types';
@@ -22,7 +23,7 @@ const CARD_WIDTH = 28;
 const CARD_HEIGHT = 15;
 const IMAGE_LONG_SIDE = 1536;
 const IMAGE_SHORT_SIDE = 1024;
-const IMAGE_DIMENSIONS = [
+const IMAGE_DIMENSIONS: Array<[number, number]> = [
     [IMAGE_LONG_SIDE, IMAGE_SHORT_SIDE],
     [IMAGE_SHORT_SIDE, IMAGE_LONG_SIDE],
     [IMAGE_SHORT_SIDE, IMAGE_SHORT_SIDE],
@@ -108,7 +109,7 @@ describe('AiPhotoPreviewComponent image geometry', () => {
             return this.classList.contains('ai-photo-result__annotation-frame') ? frame : card;
         });
         const annotation: AiPhotoAnnotation = {
-            ...createAnnotations(1)[0],
+            ...requiredItem(createAnnotations(1), 0),
             centerX: 50,
             centerY: 18,
             cardX: -32,
@@ -201,7 +202,7 @@ describe('AiPhotoPreviewComponent with local translations', () => {
         const fixture = createAiPhotoPreview();
         const localTranslations = fixture.debugElement.injector.get(TranslateService);
         localTranslations.setTranslation('en', { MEAL_MANAGE: { PHOTO_AI_DIALOG: { ANNOTATIONS_LABEL: 'Photo ingredients' } } });
-        const annotation: AiPhotoAnnotation = { ...createAnnotations(1)[0], centerX: 50, centerY: 18 };
+        const annotation: AiPhotoAnnotation = { ...requiredItem(createAnnotations(1), 0), centerX: 50, centerY: 18 };
         fixture.componentRef.setInput('imageUrl', 'blob:local-preview');
         fixture.componentRef.setInput('annotations', [annotation]);
         fixture.detectChanges();
@@ -359,7 +360,7 @@ describe('AiPhotoPreviewComponent', () => {
         const host = fixture.nativeElement as HTMLElement;
         const mobileCards = host.querySelectorAll('.ai-photo-result__annotation-card--mobile');
         expect(mobileCards).toHaveLength(MOBILE_CARD_COUNT);
-        expect(mobileCards[0].textContent).toContain('Food 1');
+        expect(requiredItem(mobileCards, 0).textContent).toContain('Food 1');
         expect(host.querySelectorAll('.ai-photo-result__annotation-marker.ai-photo-result__annotation-mobile')).toHaveLength(
             MOBILE_MARKER_COUNT,
         );
@@ -394,8 +395,8 @@ describe('AiPhotoPreviewComponent dense layout', () => {
         const annotations = optimizeAiPhotoAnnotationLayout(
             createAnnotations(SIX_PRODUCTS).map((annotation, index) => ({
                 ...annotation,
-                centerX: centers[index][0],
-                centerY: centers[index][1],
+                centerX: requiredItem(requiredItem(centers, index), 0),
+                centerY: requiredItem(requiredItem(centers, index), 1),
             })),
         );
         const fixture = await setupAiPhotoPreviewAsync();
@@ -416,7 +417,7 @@ describe('AiPhotoPreviewComponent dense layout', () => {
             const x = Number.parseFloat(card.style.left);
             const y = Number.parseFloat(card.style.top);
             const width = Number.parseFloat(card.style.width);
-            const height = annotations[0].cardHeight;
+            const height = requiredItem(annotations, 0).cardHeight;
             for (const other of cards.slice(index + 1)) {
                 const otherX = Number.parseFloat(other.style.left);
                 const otherY = Number.parseFloat(other.style.top);
@@ -436,16 +437,16 @@ describe('AiPhotoPreviewComponent changing recognition results', () => {
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
         const desktopCardSelector = '.ai-photo-result__annotation-card.ai-photo-result__annotation-desktop';
-        expect(host.querySelector(desktopCardSelector)?.getAttribute('aria-label')).toBe(annotations[0].name);
+        expect(host.querySelector(desktopCardSelector)?.getAttribute('aria-label')).toBe(requiredItem(annotations, 0).name);
 
         const selected: string[] = [];
         fixture.componentInstance.annotationSelected.subscribe(value => selected.push(value));
         const marker = host.querySelector<HTMLButtonElement>('.ai-photo-result__annotation-marker.ai-photo-result__annotation-desktop');
         marker?.click();
-        expect(selected).toEqual([annotations[1].id]);
+        expect(selected).toEqual([requiredItem(annotations, 1).id]);
 
         fixture.componentRef.setInput('activeAnnotationId', selected[0]);
         fixture.detectChanges();
-        expect(host.querySelector(desktopCardSelector)?.getAttribute('aria-label')).toBe(annotations[1].name);
+        expect(host.querySelector(desktopCardSelector)?.getAttribute('aria-label')).toBe(requiredItem(annotations, 1).name);
     });
 });

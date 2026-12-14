@@ -6,8 +6,7 @@ import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
 import { FdUiModalDirective } from 'fd-ui-kit/dialog/fd-ui-modal.directive';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
-import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
-import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
+import type { FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 
 import {
@@ -23,6 +22,7 @@ import {
 import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { CYCLE_SYMPTOM_FIELDS, type CycleSymptomField } from '../../lib/cycle-tracking.config';
 import type { CycleDayFormModel } from '../../lib/cycle-tracking.facade';
+import { CycleDayFertilityFieldsComponent } from './cycle-day-fertility-fields';
 
 const SYMPTOM_SEVERITY_MILD = 3;
 const SYMPTOM_SEVERITY_MODERATE = 6;
@@ -41,8 +41,7 @@ const SYMPTOM_SEVERITY_SEVERE_VALUE = String(SYMPTOM_SEVERITY_SEVERE);
         FdUiButtonComponent,
         FdUiDateInputComponent,
         FdUiFormErrorComponent,
-        FdUiInputComponent,
-        FdUiSelectComponent,
+        CycleDayFertilityFieldsComponent,
         FdUiTextareaComponent,
     ],
     templateUrl: './cycle-day-editor-drawer.html',
@@ -64,15 +63,6 @@ export class CycleDayEditorDrawerComponent {
     protected readonly notesError = computed(() => {
         const field = this.dayForm().notes();
         return field.touched() && field.errors().some(error => error.kind === 'notesTooLong') ? 'CYCLE_TRACKING.DAY_NOTES_TOO_LONG' : null;
-    });
-
-    protected readonly temperatureError = computed(() => {
-        const field = this.dayForm().basalBodyTemperatureCelsius();
-        return field.touched() && field.invalid() ? 'CYCLE_TRACKING.TEMPERATURE_RANGE' : null;
-    });
-    protected readonly cervicalFluidError = computed(() => {
-        const field = this.dayForm().cervicalFluid();
-        return field.touched() && field.invalid() ? 'CYCLE_TRACKING.CERVICAL_FLUID_TOO_LONG' : null;
     });
 
     protected readonly selectedBleeding = computed(() => {

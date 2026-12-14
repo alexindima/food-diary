@@ -7,6 +7,7 @@ import {
     HttpParams,
     type HttpRequest,
 } from '@angular/common/http';
+import { httpEntries } from 'fd-api/http-entries';
 import type { Observable } from 'rxjs';
 
 import { Configuration } from './generated/configuration';
@@ -14,17 +15,6 @@ import { Configuration } from './generated/configuration';
 type SdkConstructor<T> = new (http: HttpClient, basePath: string | string[], configuration?: Configuration) => T;
 const SDK_EXTRA_HEADERS = new HttpContextToken<HttpHeaders | null>(() => null);
 type SdkConnectionOptions = Partial<Pick<HttpRequest<unknown>, 'keepalive' | 'priority' | 'withCredentials'>>;
-
-function* httpEntries(source: HttpHeaders | HttpParams | null): Iterable<readonly [key: string, values: string[]]> {
-    if (source === null) {
-        return;
-    }
-
-    for (const key of source.keys()) {
-        const values = source.getAll(key);
-        yield [key, values !== null && values.length > 0 ? values : []];
-    }
-}
 
 /** The generated client delegates to the application's existing interceptor chain. */
 export function createSdkConnection<T>(

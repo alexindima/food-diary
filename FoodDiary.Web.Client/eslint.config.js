@@ -15,7 +15,6 @@ import sonarjsPlugin from 'eslint-plugin-sonarjs';
 import storybook from 'eslint-plugin-storybook';
 import unicornPlugin from 'eslint-plugin-unicorn';
 
-import templateComplexityBaseline from './eslint.template-complexity-baseline.json' with { type: 'json' };
 import {
     angularFileName,
     componentTemplate,
@@ -25,7 +24,7 @@ import {
 import noDuplicateSuiteTitle from './eslint-rules/no-duplicate-suite-title.js';
 import noExpectInSubscribe from './eslint-rules/no-expect-in-subscribe.js';
 import noIndexTrackForEditableRows from './eslint-rules/no-index-track-for-editable-rows.js';
-import noStaticTranslatedOptions from './eslint-rules/no-static-translated-options.js';
+import noStaticTranslatedOptions, { noTranslatedSignalSnapshot } from './eslint-rules/no-static-translated-options.js';
 import noTemplateMethodCall from './eslint-rules/no-template-method-call.js';
 import noUnconditionalSmoothScroll from './eslint-rules/no-unconditional-smooth-scroll.js';
 import noUntrackedClockInComputed from './eslint-rules/no-untracked-clock-in-computed.js';
@@ -1364,6 +1363,7 @@ const localTsPlugin = {
         'no-nullable-dom-assertion': noNullableDomAssertion,
         'no-optional-dom-action-before-negative-assertion': noOptionalDomActionBeforeNegativeAssertion,
         'no-static-translated-options': noStaticTranslatedOptions,
+        'no-translated-signal-snapshot': noTranslatedSignalSnapshot,
         'no-unchecked-every-assertion': noUncheckedEveryAssertion,
         'no-untracked-clock-in-computed': noUntrackedClockInComputed,
         'no-unconditional-smooth-scroll': noUnconditionalSmoothScroll,
@@ -2086,6 +2086,12 @@ export default [
             'local/no-nullable-dom-assertion': 'error',
             'local/no-optional-dom-action-before-negative-assertion': 'error',
             'local/no-unchecked-every-assertion': 'error',
+            'sonarjs/no-incomplete-assertions': 'error',
+            'sonarjs/no-trivial-assertions': 'error',
+            'sonarjs/no-empty-parameterized-test-dataset': 'error',
+            'sonarjs/no-duplicate-parameterized-test-case': 'error',
+            'sonarjs/vitest-mock-at-module-scope': 'error',
+            'sonarjs/no-skipped-tests': 'error',
         },
     },
     {
@@ -2175,7 +2181,13 @@ export default [
         ignores: ['**/*.spec.ts', '**/*.stories.ts', '**/testing/**', '**/*.d.ts', '**/generated/**'],
         rules: {
             'local/no-static-translated-options': 'error',
+            'local/no-translated-signal-snapshot': 'error',
             'local/no-untracked-clock-in-computed': 'error',
+            '@angular-eslint/prefer-service-decorator': 'error',
+            'unicorn/no-boolean-sort-comparator': 'error',
+            'unicorn/no-impossible-length-comparison': 'error',
+            'unicorn/no-invalid-intl-options': 'error',
+            'unicorn/no-mismatched-map-key': 'error',
             'unicorn/no-late-event-control': 'error',
             'unicorn/no-late-current-target-access': 'error',
             'unicorn/no-unused-builtin-method-return': 'error',
@@ -2909,16 +2921,6 @@ export default [
         files: ['projects/fooddiary-admin/src/app/**/*.html'],
         rules: { 'local/require-date-display-pipe': ['error', 'admin'] },
     },
-    // Angular ESLint 22.2 exposes control-flow complexity that the previous
-    // duplicated compiler instances missed. Keep the default limit of five for
-    // other templates and prevent growth in these existing templates while they
-    // are split into smaller components. Reduce entries when simplifying them.
-    ...Object.entries(templateComplexityBaseline).map(([file, maxComplexity]) => ({
-        files: [file],
-        rules: {
-            '@angular-eslint/template/cyclomatic-complexity': ['error', { maxComplexity }],
-        },
-    })),
     {
         files: ['src/**/*.ts', 'projects/fooddiary-admin/src/**/*.ts'],
         rules: {

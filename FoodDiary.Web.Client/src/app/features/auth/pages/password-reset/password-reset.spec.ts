@@ -4,7 +4,7 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { firstValueFrom, of, throwError } from 'rxjs';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { assert, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
@@ -251,6 +251,18 @@ describe('PasswordResetComponent invalid states', () => {
         expect(component['errorMessage']()).toBe('AUTH.RESET.INVALID');
     });
 
+    it('retranslates the same invalid reset link without issuing a request', async () => {
+        const { component, authServiceSpy } = createComponent({ userId: '', token: '' });
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { AUTH: { RESET: { INVALID: 'Invalid link' } } });
+        translate.setTranslation('ru', { AUTH: { RESET: { INVALID: 'Неверная ссылка' } } });
+        await firstValueFrom(translate.use('en'));
+        expect(component['errorMessage']()).toBe('Invalid link');
+        await firstValueFrom(translate.use('ru'));
+        expect(component['errorMessage']()).toBe('Неверная ссылка');
+        expect(authServiceSpy.confirmPasswordReset).not.toHaveBeenCalled();
+    });
+
     it('should not submit when form is invalid', () => {
         const { authServiceSpy, component } = createComponent();
         component['form'].password().value.set('');
@@ -375,6 +387,8 @@ function enterResetPasswords(
         throw new Error('Expected both password reset inputs');
     }
     const [first, second] = inputs;
+    assert.isDefined(first);
+    assert.isDefined(second);
     first.value = password;
     first.dispatchEvent(new Event('input', { bubbles: true }));
     second.value = confirmation;

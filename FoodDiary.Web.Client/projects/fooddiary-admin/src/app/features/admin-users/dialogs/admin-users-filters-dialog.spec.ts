@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { FdUiDateInputComponent } from 'fd-ui-kit';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { DEFAULT_ADMIN_USERS_FILTERS } from '../models/admin-users-filters';
@@ -46,6 +46,8 @@ describe('AdminUsersFiltersDialogComponent', () => {
 
     it('rejects a reversed date range and applies it after one bound is cleared', () => {
         const [start, end] = fixture.debugElement.queryAll(By.directive(FdUiDateInputComponent));
+        assert.isDefined(start);
+        assert.isDefined(end);
         start.triggerEventHandler('valueChange', '2026-12-03');
         end.triggerEventHandler('valueChange', '2026-12-01');
         fixture.detectChanges();

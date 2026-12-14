@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
 import { HOURS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from '../../../../shared/lib/time.constants';
@@ -200,10 +201,10 @@ describe('Dashboard fasting card timing and older cyclic plans', () => {
 
         expect(cycle?.textContent).toContain('1:1');
         expect(days).toHaveLength(2);
-        expect(days[0].textContent).toContain('FASTING.REDESIGN.FAST_DAY_SHORT');
-        expect(days[0].getAttribute('aria-current')).toBe('step');
-        expect(days[1].textContent).toContain('FASTING.REDESIGN.EAT_DAY_SHORT');
-        expect(days[1].hasAttribute('aria-current')).toBe(false);
+        expect(requiredItem(days, 0).textContent).toContain('FASTING.REDESIGN.FAST_DAY_SHORT');
+        expect(requiredItem(days, 0).getAttribute('aria-current')).toBe('step');
+        expect(requiredItem(days, 1).textContent).toContain('FASTING.REDESIGN.EAT_DAY_SHORT');
+        expect(requiredItem(days, 1).hasAttribute('aria-current')).toBe(false);
     });
 });
 

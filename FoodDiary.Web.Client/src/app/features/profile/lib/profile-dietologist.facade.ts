@@ -9,6 +9,7 @@ import { FD_VALIDATION_ERRORS, type FdValidationErrors, resolveSignalFormFieldEr
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { finalize, tap } from 'rxjs';
 
+import { translatedMessage } from '../../../shared/i18n/translated-message';
 import type { DietologistPermissions, DietologistRelationship } from '../../../shared/models/dietologist.data';
 import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../dietologist/contracts/relationship-actions';
@@ -37,7 +38,8 @@ export class ProfileDietologistFacade {
 
     public readonly dietologistRelationship = this.facade.dietologistRelationship;
 
-    public readonly dietologistError = signal<string | null>(null);
+    private readonly dietologistErrorKey = signal<string | null>(null);
+    public readonly dietologistError = translatedMessage(this.translateService, this.dietologistErrorKey);
 
     public readonly dietologistPermissions = signal<DietologistPermissions>(DEFAULT_DIETOLOGIST_PERMISSIONS);
 
@@ -51,7 +53,7 @@ export class ProfileDietologistFacade {
                     next: acceptCurrentResourceResult({ params, abortSignal }, this.relationshipRequest, relationship => {
                         this.relationshipLoading.set(false);
                         this.facade.setDietologistRelationship(relationship);
-                        this.dietologistError.set(null);
+                        this.dietologistErrorKey.set(null);
                     }),
                     error: acceptCurrentResourceResult({ params, abortSignal }, this.relationshipRequest, () => {
                         this.relationshipLoading.set(false);
@@ -140,7 +142,7 @@ export class ProfileDietologistFacade {
 
     private persistDietologistPermissions(invitationId: DietologistRelationship['invitationId']): void {
         const nextPermissions = getDietologistPermissions(this.dietologistFormModel());
-        this.dietologistError.set(null);
+        this.dietologistErrorKey.set(null);
         this.cancelRelationshipRead();
         this.isSavingDietologistPermissions.set(true);
         this.dietologistFacade
@@ -158,7 +160,7 @@ export class ProfileDietologistFacade {
                         return;
                     }
 
-                    this.dietologistError.set(null);
+                    this.dietologistErrorKey.set(null);
                     this.facade.setDietologistRelationship({ ...relationship, permissions: nextPermissions });
                     this.refreshPendingRelationshipRead();
                 },
@@ -274,7 +276,7 @@ export class ProfileDietologistFacade {
     }
 
     public setDietologistError(errorKey: string): void {
-        this.dietologistError.set(this.translateService.instant(errorKey));
+        this.dietologistErrorKey.set(errorKey);
     }
 
     private executeDietologistRevoke(invitationId: DietologistRelationship['invitationId']): void {
@@ -296,7 +298,7 @@ export class ProfileDietologistFacade {
 
                     this.toastService.info(this.translateService.instant('USER_MANAGE.DIETOLOGIST_DISCONNECTED'));
                     this.facade.setDietologistRelationship(null);
-                    this.dietologistError.set(null);
+                    this.dietologistErrorKey.set(null);
                     this.refreshPendingRelationshipRead();
                 },
                 error: () => {

@@ -14,8 +14,8 @@ export class RequestPagedData<T> {
     public readonly items = computed(() => this.request.data()?.data ?? []);
     public readonly isLoading: Signal<boolean>;
 
-    public constructor(extraLoading: Signal<boolean>) {
-        this.isLoading = computed(() => this.request.isLoading() || extraLoading());
+    public constructor(extraLoading?: Signal<boolean>) {
+        this.isLoading = extraLoading === undefined ? this.request.isLoading : computed(() => this.request.isLoading() || extraLoading());
     }
 
     public get currentPage(): number {
@@ -36,6 +36,9 @@ export class RequestPagedData<T> {
     }
     public fail(requestId: number, error: string): boolean {
         return this.request.fail(requestId, error, { preserveData: false });
+    }
+    public cancelPending(requestId: number): void {
+        this.request.cancelPending(requestId);
     }
     public isCurrent(requestId: number): boolean {
         return this.request.isCurrent(requestId);

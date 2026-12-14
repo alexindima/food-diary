@@ -1,3 +1,4 @@
+using System.Globalization;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Contracts.Enums;
@@ -136,17 +137,51 @@ public sealed class DuplicateRecipeCommandHandler(
                 newStep.ReplaceImages(step.Images.OrderBy(image => image.Position).ToList());
             }
 
-            foreach (RecipeIngredient ingredient in step.Ingredients) {
-                if (ingredient.TextName is not null) {
-                    newStep.AddTextIngredient(ingredient.TextName, ingredient.AmountText);
-                } else if (ingredient.ProductId.HasValue &&
-                    (preserveManagedAssets || ingredient.ProductSnapshot?.Visibility == Visibility.Public)) {
-                    newStep.AddProductIngredient(ingredient.ProductId.Value, ProductUnitQuantity.FromUnits(ingredient.Amount));
-                } else if (ingredient.NestedRecipeId.HasValue &&
-                    (preserveManagedAssets || ingredient.NestedRecipe?.Visibility == Visibility.Public)) {
-                    newStep.AddNestedRecipeIngredient(ingredient.NestedRecipeId.Value, RecipeServingQuantity.FromServings(ingredient.Amount));
-                }
+            foreach (RecipeIngredient ingredient in step.Ingredients.OrderBy(item => item.Position)) {
+                CopyIngredient(ingredient, newStep, target.UserId, source.UserId == target.UserId);
             }
         }
+    }
+
+    private static void CopyIngredient(RecipeIngredient ingredient, RecipeStep step, UserId viewer, bool sameOwner) {
+        RecipeIngredient copy;
+        if (ingredient.TextName is not null) {
+            copy = step.AddTextIngredient(ingredient.TextName, ingredient.AmountText);
+        } else if (ingredient.ProductId is { } productId &&
+            (ingredient.ProductSnapshot is { } product ? RecipeIngredientAccess.CanRead(product, viewer) : sameOwner)) {
+            copy = step.AddProductIngredient(productId, ProductUnitQuantity.FromUnits(ingredient.Amount));
+        } else if (ingredient.NestedRecipeId is { } recipeId &&
+            (ingredient.NestedRecipe is { } nested ? RecipeIngredientAccess.CanRead(nested, viewer) : sameOwner)) {
+            copy = step.AddNestedRecipeIngredient(recipeId, RecipeServingQuantity.FromServings(ingredient.Amount));
+        } else if (ingredient.PublicName is { } name) {
+            // Published text is safe to copy. A text ingredient makes the automatic totals explicitly partial.
+            copy = step.AddTextIngredient(name, FormatPublishedAmount(ingredient));
+        } else {
+            return;
+        }
+        copy.SetPublicDescription(ingredient.PublicName, ingredient.PublicUnit);
+    }
+
+    private static string FormatPublishedAmount(RecipeIngredient ingredient) {
+        string amount = ingredient.Amount.ToString(CultureInfo.InvariantCulture);
+        if (ingredient.PublicUnit is not { } unit) {
+            return amount;
+        }
+
+        string text = $"{amount} {unit}";
+        if (text.Length <= RecipeIngredient.AmountTextMaxLength) {
+            return text;
+        }
+
+        // A valid public unit can fill the whole amount field. Retain the original on the ingredient.
+        int length = amount.Length;
+        while (length < RecipeIngredient.AmountTextMaxLength - 1) {
+            int next = length + StringInfo.GetNextTextElementLength(text.AsSpan(length));
+            if (next >= RecipeIngredient.AmountTextMaxLength) {
+                break;
+            }
+            length = next;
+        }
+        return text[..length] + "…";
     }
 }

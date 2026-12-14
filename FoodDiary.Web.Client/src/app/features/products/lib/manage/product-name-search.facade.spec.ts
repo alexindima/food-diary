@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { NAME_SEARCH_DEBOUNCE_MS } from '../../../../config/runtime-ui.tokens';
 import type { ProductSearchSuggestion } from '../../../../shared/models/product.data';
 import { ProductService } from '../../api/product.service';
@@ -194,7 +195,7 @@ describe('Product name search lifecycle', () => {
         current.next([{ source: 'usda', name: 'Banana', usdaFdcId: 7 }]);
         old.next([{ source: 'usda', name: 'Apple', usdaFdcId: 8 }]);
         await settleSearchAsync();
-        expect(facade.options()[0].label).toBe('Banana');
+        expect(requiredItem(facade.options(), 0).label).toBe('Banana');
         expect(facade.isLoading()).toBe(false);
     });
     it('cancels a pending lookup when the form scope is destroyed', async () => {

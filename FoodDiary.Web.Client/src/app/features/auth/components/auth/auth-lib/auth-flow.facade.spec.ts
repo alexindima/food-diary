@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { AuthService } from '../../../../../services/auth.service';
 import { LocalizationService } from '../../../../../shared/i18n/localization.service';
 import { MarketingAttributionService } from '../../../../../shared/marketing/marketing-attribution.service';
@@ -65,7 +66,7 @@ describe('AuthFlowFacade login', () => {
         expect(localizationServiceMock.applyLanguagePreferenceAsync).toHaveBeenCalledWith('ru');
         expect(localizationServiceMock.loadApplicationTranslationsAsync).toHaveBeenCalledOnce();
         expect(localizationServiceMock.applyLanguagePreferenceAsync.mock.invocationCallOrder[0]).toBeLessThan(
-            localizationServiceMock.loadApplicationTranslationsAsync.mock.invocationCallOrder[0],
+            requiredItem(localizationServiceMock.loadApplicationTranslationsAsync.mock.invocationCallOrder, 0),
         );
     });
 

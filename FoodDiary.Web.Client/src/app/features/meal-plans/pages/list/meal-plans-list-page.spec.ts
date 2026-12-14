@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 const TEST_PLAN_DURATION_DAYS = 7;
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { MealPlanListFacade } from '../../lib/list/meal-plan-list.facade';
@@ -31,7 +32,7 @@ describe('MealPlansListPageComponent', () => {
         fixture.componentRef.setInput('dietType', ['Vegan', 'Keto']);
 
         expect(bind).toHaveBeenCalledOnce();
-        expect(bind.mock.calls[0][0]()).toMatchObject({ dietType: 'Vegan' });
+        expect(requiredItem(bind.mock.calls, 0)[0]()).toMatchObject({ dietType: 'Vegan' });
     });
 
     it('maps the catalogue plans to cards', () => {

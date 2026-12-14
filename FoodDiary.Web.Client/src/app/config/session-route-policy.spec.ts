@@ -1,6 +1,7 @@
 import type { CanActivateFn, Routes } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../testing/required-item';
 import { requireSessionForGuardedRoutes } from './session-route-policy';
 
 describe('session route requirements', () => {
@@ -14,10 +15,10 @@ describe('session route requirements', () => {
             { path: 'dietologist', canActivate: [dietologist] },
         ];
         const routes = requireSessionForGuardedRoutes(source, [signedIn, dietologist]);
-        expect(routes[0].data).toEqual({ title: 'Workspace', requiresSession: true });
-        expect(routes[1].data?.['requiresSession']).toBe(true);
-        expect(routes[0].canActivate).toBe(source[0].canActivate);
-        expect(source[0].data).toEqual({ title: 'Workspace' });
+        expect(requiredItem(routes, 0).data).toEqual({ title: 'Workspace', requiresSession: true });
+        expect(requiredItem(routes, 1).data?.['requiresSession']).toBe(true);
+        expect(requiredItem(routes, 0).canActivate).toBe(requiredItem(source, 0).canActivate);
+        expect(requiredItem(source, 0).data).toEqual({ title: 'Workspace' });
     });
 
     it('preserves guest routes and explicitly authenticated pages with public shell chrome', () => {
@@ -27,8 +28,8 @@ describe('session route requirements', () => {
             { path: 'change-password-required', data: { shell: 'public', requiresSession: true } },
         ];
         const routes = requireSessionForGuardedRoutes(source, [signedIn, dietologist]);
-        expect(routes[0].data?.['requiresSession']).not.toBe(true);
-        expect(routes[1].data).toEqual({ shell: 'public' });
-        expect(routes[2].data).toEqual({ shell: 'public', requiresSession: true });
+        expect(requiredItem(routes, 0).data?.['requiresSession']).not.toBe(true);
+        expect(requiredItem(routes, 1).data).toEqual({ shell: 'public' });
+        expect(requiredItem(routes, 2).data).toEqual({ shell: 'public', requiresSession: true });
     });
 });

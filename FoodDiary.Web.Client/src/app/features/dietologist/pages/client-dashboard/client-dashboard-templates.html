@@ -1,0 +1,34 @@
+<section class="fd-stack fd-gap-sm" aria-labelledby="recommendation-templates-title">
+    <h3 id="recommendation-templates-title" class="fd-ui-body">
+        {{ 'RECOMMENDATION_TEMPLATES.TITLE' | translate }}
+    </h3>
+    <div class="fd-row fd-wrap fd-gap-xs">
+        @for (template of templates(); track template.id) {
+            <div class="client-dashboard__template fd-gap-xs">
+                <fd-ui-button
+                    type="button"
+                    variant="secondary"
+                    fill="outline"
+                    [disabled]="busy()"
+                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                    (click)="selected.emit(template)"
+                >
+                    <span class="client-dashboard__template-name">{{ template.name }}</span>
+                </fd-ui-button>
+                <fd-ui-button
+                    type="button"
+                    variant="danger"
+                    fill="outline"
+                    [disabled]="archivingIds().has(template.id)"
+                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                    [ariaLabel]="'RECOMMENDATION_TEMPLATES.ARCHIVE' | translate: { name: template.name }"
+                    (click)="archiveRequested.emit(template)"
+                >
+                    {{ 'RECOMMENDATION_TEMPLATES.ARCHIVE_SHORT' | translate }}
+                </fd-ui-button>
+            </div>
+        } @empty {
+            <span class="fd-ui-caption">{{ 'RECOMMENDATION_TEMPLATES.EMPTY' | translate }}</span>
+        }
+    </div>
+</section>

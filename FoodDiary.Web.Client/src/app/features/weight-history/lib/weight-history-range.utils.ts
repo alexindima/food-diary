@@ -43,12 +43,13 @@ export function buildDefaultWeightHistoryCustomRange(now = new Date()): WeightHi
 export function buildWeightHistoryFiltersForRange(
     range: WeightHistoryRange,
     customRange: WeightHistoryCustomRange | null | undefined,
+    now = new Date(),
 ): {
     entriesParams: WeightEntryFilters;
     summaryParams: WeightEntrySummaryFilters;
     rangeKey: string;
 } {
-    return buildHistoryFiltersForRange(range, customRange, WEIGHT_HISTORY_FILTER_CONFIG);
+    return buildHistoryFiltersForRange(range, customRange, WEIGHT_HISTORY_FILTER_CONFIG, now);
 }
 
 export function normalizeStartOfDay(date: Date): Date {

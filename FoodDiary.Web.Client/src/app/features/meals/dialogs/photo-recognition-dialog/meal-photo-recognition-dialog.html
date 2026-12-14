@@ -29,21 +29,21 @@
                 <div class="photo-ai-dialog__results fd-stack fd-gap-sm">
                     <fd-meal-photo-result-actions
                         [hasSelectionAsset]="hasSelectionAsset()"
-                        [isEditing]="isEditing()"
+                        [isEditing]="editor.isEditing()"
                         (reanalyze)="onReanalyzeAsync()"
                         (editAction)="applyEditAction()"
                     />
 
-                    @if (isEditing()) {
+                    @if (editor.isEditing()) {
                         <fd-meal-photo-edit-list
-                            [items]="editItems()"
-                            [showErrors]="editAttempted()"
+                            [items]="editor.items()"
+                            [showErrors]="editor.showErrors()"
                             [unitOptions]="unitOptions"
                             [resolutionOptions]="resolutionOptions"
-                            (itemDropped)="onEditItemDrop($event)"
-                            (itemUpdated)="updateEditItemFromView($event)"
-                            (itemRemoved)="removeEditItem($event)"
-                            (itemAdded)="addEditItem()"
+                            (itemDropped)="editor.move($event)"
+                            (itemUpdated)="editor.update($event)"
+                            (itemRemoved)="editor.remove($event)"
+                            (itemAdded)="editor.add()"
                         />
                     } @else {
                         <fd-meal-photo-result-table [resultViews]="resultViews()" />
@@ -61,7 +61,7 @@
 
     <div fdUiDialogFooter class="photo-ai-dialog__actions fd-ui-actions fd-ui-actions--end">
         <fd-ui-button fill="outline" variant="secondary" (click)="close()"> {{ 'COMMON.CANCEL' | translate }} </fd-ui-button>
-        @if (!isEditing()) {
+        @if (!editor.isEditing()) {
             <fd-ui-button
                 variant="primary"
                 fill="solid"

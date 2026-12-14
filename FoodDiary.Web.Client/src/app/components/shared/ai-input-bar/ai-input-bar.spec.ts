@@ -6,6 +6,7 @@ import { firstValueFrom, NEVER, type Observable, of, Subject, throwError } from 
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { AuthService } from '../../../services/auth.service';
 import { FrontendLoggerService } from '../../../services/frontend-logger.service';
@@ -305,7 +306,7 @@ describe('AiInputBarComponent speech recovery', () => {
         const { component, fixture, speechRecognition, aiFoodService } = await setupAiInputBarAsync('emit', { speechSupported: true });
         fixture.detectChanges();
         await component['toggleMicAsync']();
-        const onTranscript = speechRecognition.start.mock.calls[0][1];
+        const onTranscript = requiredItem(speechRecognition.start.mock.calls, 0)[1];
 
         onTranscript('two eggs');
         await fixture.whenStable();
@@ -316,18 +317,23 @@ describe('AiInputBarComponent speech recovery', () => {
     });
 });
 
+function createBrowserRecognition(): {
+    onresult: Mock<(event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void>;
+    onerror: Mock<(event: { error: string }) => void>;
+    onend: Mock<() => void>;
+    start: Mock;
+    stop: Mock;
+} {
+    return { onresult: vi.fn(), onerror: vi.fn(), onend: vi.fn(), start: vi.fn(), stop: vi.fn() };
+}
+
 describe('AiInputBarComponent browser speech takeover', () => {
     afterEach(() => {
         vi.unstubAllGlobals();
     });
 
     it('keeps manually typed text when its earlier recording delivers a final transcript', async () => {
-        const recognition = {
-            onresult: vi.fn<(event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void>(),
-            onend: vi.fn<() => void>(),
-            start: vi.fn(),
-            stop: vi.fn(),
-        };
+        const recognition = createBrowserRecognition();
         vi.stubGlobal('SpeechRecognition', function BrowserRecognition() {
             return recognition;
         });
@@ -362,12 +368,8 @@ describe('AiInputBarComponent browser speech takeover', () => {
     });
 
     it('keeps a replacement microphone active when the removed composer receives a late browser error', async () => {
-        const [previous, current] = Array.from({ length: 2 }, () => ({
-            onerror: vi.fn<(event: { error: string }) => void>(),
-            onend: vi.fn<() => void>(),
-            start: vi.fn(),
-            stop: vi.fn(),
-        }));
+        const previous = createBrowserRecognition();
+        const current = createBrowserRecognition();
         const construct = vi.fn<() => typeof previous>().mockReturnValueOnce(previous).mockReturnValueOnce(current);
         vi.stubGlobal('SpeechRecognition', function BrowserRecognition() {
             return construct();
@@ -414,12 +416,7 @@ describe('AiInputBarComponent native microphone Stop', () => {
         { typedAfterStop: false, outcome: 'accepts the final transcript without manual input' },
         { typedAfterStop: true, outcome: 'ignores its final transcript after manual input' },
     ])('$outcome after the user presses Stop', async ({ typedAfterStop }) => {
-        const recognition = {
-            onresult: vi.fn<(event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void>(),
-            onend: vi.fn<() => void>(),
-            start: vi.fn(),
-            stop: vi.fn(),
-        };
+        const recognition = createBrowserRecognition();
         vi.stubGlobal('SpeechRecognition', function BrowserRecognition() {
             return recognition;
         });
@@ -508,7 +505,7 @@ describe('AiInputBarComponent speech ownership', () => {
         fixture.detectChanges();
         otherInput.detectChanges();
         await component['toggleMicAsync']();
-        const owner = speechRecognition.start.mock.calls[0][3];
+        const owner = requiredItem(speechRecognition.start.mock.calls, 0)[3];
         otherInput.detectChanges();
         const otherHost = otherInput.nativeElement as HTMLElement;
         const microphone = otherHost.querySelector<HTMLButtonElement>('button[aria-label="MEAL_LIST.VOICE_MIC_TITLE"]');
@@ -648,7 +645,7 @@ describe('AiInputBarComponent text recognition', () => {
         component['onTextAddToMeal'](MEAL_DETAILS);
 
         expect(recognizedSpy).toHaveBeenCalledOnce();
-        const recognizedResult = recognizedSpy.mock.calls[0][0];
+        const recognizedResult = requiredItem(recognizedSpy.mock.calls, 0)[0];
         expect(recognizedResult.source).toBe('Text');
         expect(recognizedResult.notes).toBe('eggs');
         expect(recognizedResult.date).toBe('2026-05-17');
@@ -977,7 +974,7 @@ describe('AiInputBarComponent photo lifecycle', () => {
             if (stage !== 'preparation') {
                 component['onPhotoSelected'](imageSelection('https://example.com/private-photo.jpg', 'asset-1'));
             }
-            const dialogConfig = dialogService.open.mock.calls[0][1] as {
+            const dialogConfig = requiredItem(dialogService.open.mock.calls, 0)[1] as {
                 data: {
                     imageUrl: () => string | null;
                     results: () => FoodVisionItem[];
@@ -1068,7 +1065,7 @@ describe('AiInputBarComponent photo recognition', () => {
         fixture.detectChanges();
 
         component['onPhotoPreparationStarted']('blob:local-preview');
-        const dialogConfig = dialogService.open.mock.calls[0][1] as {
+        const dialogConfig = requiredItem(dialogService.open.mock.calls, 0)[1] as {
             data: { imageUrl: () => string | null; isPreparing: () => boolean };
         };
 
@@ -1097,7 +1094,7 @@ describe('AiInputBarComponent photo recognition', () => {
         component['onPhotoAddToMeal'](MEAL_DETAILS);
 
         expect(recognizedSpy).toHaveBeenCalledOnce();
-        const result = recognizedSpy.mock.calls[0][0];
+        const result = requiredItem(recognizedSpy.mock.calls, 0)[0];
         expect(result.source).toBe('Photo');
         expect(result.imageAssetId).toBe('asset-1');
         expect(result.imageUrl).toBe('https://example.com/photo.jpg');
@@ -1330,7 +1327,7 @@ it('discards the final transcript of a collapsed composer and accepts manual sto
     microphone.click();
     await fixture.whenStable();
     expect(speechRecognition.start).toHaveBeenCalledOnce();
-    const firstTranscript = speechRecognition.start.mock.calls[0][1];
+    const firstTranscript = requiredItem(speechRecognition.start.mock.calls, 0)[1];
 
     fixture.componentRef.setInput('active', false);
     fixture.detectChanges();
@@ -1350,7 +1347,7 @@ it('discards the final transcript of a collapsed composer and accepts manual sto
     expect(speechRecognition.start).toHaveBeenCalledTimes(2);
     microphone.click();
     expect(speechRecognition.isListening()).toBe(false);
-    speechRecognition.start.mock.calls[1][1]('two eggs');
+    requiredItem(speechRecognition.start.mock.calls, 1)[1]('two eggs');
     await vi.waitFor(() => {
         expect(aiFoodService.parseFoodText).toHaveBeenCalledExactlyOnceWith({ text: 'two eggs' });
     });
@@ -1841,7 +1838,7 @@ describe('AI input meal review before submission', () => {
         recalculation.next({
             ...NUTRITION,
             calories: correctedCalories,
-            items: [{ ...NUTRITION.items[0], name: 'oatmeal', calories: correctedCalories }],
+            items: [{ ...requiredItem(NUTRITION.items, 0), name: 'oatmeal', calories: correctedCalories }],
         });
         recalculation.complete();
         TestBed.tick();
@@ -1850,7 +1847,7 @@ describe('AI input meal review before submission', () => {
         expect(submit?.disabled).toBe(false);
         submit?.click();
         expect(recognized).toHaveBeenCalledOnce();
-        expect(recognized.mock.calls[0][0].items).toMatchObject([{ nameEn: 'oatmeal', calories: correctedCalories }]);
+        expect(requiredItem(recognized.mock.calls, 0)[0].items).toMatchObject([{ nameEn: 'oatmeal', calories: correctedCalories }]);
     });
 });
 

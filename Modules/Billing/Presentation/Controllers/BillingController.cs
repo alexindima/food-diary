@@ -40,7 +40,7 @@ public sealed class BillingController(ISender mediator) : AuthorizedController(m
     [ProducesApiErrorResponse(StatusCodes.Status429TooManyRequests)]
     [EnableRateLimiting(PresentationPolicyNames.BillingRateLimitPolicyName)]
     [BlockImpersonatedAccess]
-    [EnableIdempotency(requireKey: true)]
+    [EnableIdempotency(requireKey: true, RequireReplayDeadline = true)]
     public Task<IActionResult> CreateCheckoutSession(
         [FromCurrentUser] Guid userId,
         [FromBody] CreateCheckoutSessionHttpRequest request) =>

@@ -24,6 +24,7 @@ import { beforeAll, describe, expect, it, type Mock, onTestFinished, vi } from '
 
 import { environment } from '../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
+import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { BarcodeScannerComponent } from '../../components/shared/barcode-scanner/barcode-scanner';
 import { APP_SEARCH_DEBOUNCE_MS } from '../../config/runtime-ui.tokens';
@@ -136,7 +137,10 @@ function configureCatalog(realDialogs = false, queryGuard?: CanActivateFn): Cata
     const routes: Routes =
         queryGuard === undefined
             ? catalogRoutes
-            : [{ ...catalogRoutes[0], canActivate: [queryGuard], runGuardsAndResolvers: 'paramsOrQueryParamsChange' }, catalogRoutes[1]];
+            : [
+                  { ...requiredItem(catalogRoutes, 0), canActivate: [queryGuard], runGuardsAndResolvers: 'paramsOrQueryParamsChange' },
+                  requiredItem(catalogRoutes, 1),
+              ];
     TestBed.configureTestingModule({
         providers: [
             provideRouter(routes, withComponentInputBinding()),
@@ -297,7 +301,7 @@ describe('Routed product catalog state', () => {
         expect(searchInput(harness).value).toBe('olive');
         expect(host.querySelector('.active-filters__chip')).not.toBeNull();
         expect(host.textContent).not.toContain(RECENT_ITEM.name);
-        expect(products.queryOverview.mock.calls[0][0].includePublic).toBe(false);
+        expect(requiredItem(products.queryOverview.mock.calls, 0)[0].includePublic).toBe(false);
 
         button(host, '.active-filters__reset button').click();
         await vi.waitFor(() => {
@@ -333,7 +337,7 @@ describe('Routed product catalog state', () => {
 
         expect(router.parseUrl(router.url).queryParams).toEqual({ page: String(LAST_AVAILABLE_PAGE), campaign: 'summer' });
         expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ replaceUrl: true, queryParamsHandling: 'merge' }));
-        expect(products.query.mock.calls[0][0]).toBe(LAST_AVAILABLE_PAGE);
+        expect(requiredItem(products.query.mock.calls, 0)[0]).toBe(LAST_AVAILABLE_PAGE);
         expect(catalogRoot(harness).textContent).not.toContain(RECENT_ITEM.name);
     });
 });
@@ -1070,7 +1074,7 @@ describe('Catalog favorite undo pagination', () => {
         const favorites = Array.from({ length: PAGE_SIZE * 2 + 1 }, (_, index) =>
             favoriteFor(makeProduct(`saved-${index + 1}`, `Saved product ${index + 1}`)),
         );
-        const firstOnSecondPage = favorites[PAGE_SIZE];
+        const firstOnSecondPage = requiredItem(favorites, PAGE_SIZE);
         const originalId = firstOnSecondPage.id;
         const replacement = { ...firstOnSecondPage, id: entityId<'favorite-product'>('restored-page-two-favorite') };
         readFavorites.mockImplementation((current = 1, limit = PAGE_SIZE) => {

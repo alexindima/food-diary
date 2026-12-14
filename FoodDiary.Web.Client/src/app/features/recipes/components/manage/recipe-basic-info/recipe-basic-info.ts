@@ -15,9 +15,7 @@ import type { RecipeId } from '../../../../../shared/models/semantics/entity-id'
 import { injectRecipeCategoryOptions } from '../../../lib/recipe-category-options';
 import type { RecipeFormValues } from '../recipe-manage-lib/recipe-manage.types';
 
-const ERROR_FIELDS = ['name', 'cookTime', 'prepTime', 'servings', 'description', 'visibility', 'comment'] as const;
-type ErrorField = (typeof ERROR_FIELDS)[number];
-type FieldErrors = Record<ErrorField, string | null>;
+type ErrorField = 'name' | 'cookTime' | 'prepTime' | 'servings' | 'description' | 'visibility' | 'comment';
 
 @Component({
     selector: 'fd-recipe-basic-info',
@@ -53,10 +51,18 @@ export class RecipeBasicInfoComponent {
         this.languageChange();
         return Object.values(RecipeVisibility).map(value => ({ value, label: this.translateService.instant(this.visibilityKey(value)) }));
     });
-    protected readonly fieldErrors = computed<FieldErrors>(() => {
+    protected readonly fieldErrors = computed(() => {
         this.languageChange();
 
-        return this.buildFieldErrors();
+        return {
+            name: this.getControlError('name'),
+            cookTime: this.getControlError('cookTime'),
+            prepTime: this.getControlError('prepTime'),
+            servings: this.getControlError('servings'),
+            description: this.getControlError('description'),
+            visibility: this.getControlError('visibility'),
+            comment: this.getControlError('comment'),
+        };
     });
 
     protected setPhotos(images: ImageSelection[]): void {
@@ -74,25 +80,6 @@ export class RecipeBasicInfoComponent {
 
     private visibilityKey(visibility: RecipeVisibility): string {
         return `RECIPE_VISIBILITY.${visibility}`;
-    }
-
-    private buildFieldErrors(): FieldErrors {
-        return ERROR_FIELDS.reduce<FieldErrors>((errors, field) => {
-            errors[field] = this.getControlError(field);
-            return errors;
-        }, this.createEmptyFieldErrors());
-    }
-
-    private createEmptyFieldErrors(): FieldErrors {
-        return {
-            name: null,
-            cookTime: null,
-            prepTime: null,
-            servings: null,
-            description: null,
-            visibility: null,
-            comment: null,
-        };
     }
 
     private getControlError(controlName: ErrorField): string | null {

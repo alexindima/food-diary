@@ -6,6 +6,7 @@ import { finalize, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
+import { requiredItem } from '../../../../testing/required-item';
 import { ExportService } from '../../../shared/api/export.service';
 import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
 import {
@@ -544,7 +545,7 @@ describe('CycleTrackingFacade day saving', () => {
 
         facade.saveDay();
 
-        const payload = cyclesService.upsertDay.mock.calls[0][1];
+        const payload = requiredItem(cyclesService.upsertDay.mock.calls, 0)[1];
         expect(cyclesService.upsertDay).toHaveBeenCalledWith('cycle-1', expect.any(Object));
         expect(payload.date).toBe('2026-04-02');
         expect(payload.bleeding).toEqual({
@@ -569,7 +570,7 @@ describe('CycleTrackingFacade day saving', () => {
         await vi.waitFor(() => {
             expect(facade.bleedingEntries()).toHaveLength(1);
         });
-        expect(facade.bleedingEntries()[0].id).toBe('bleeding-1');
+        expect(requiredItem(facade.bleedingEntries(), 0).id).toBe('bleeding-1');
         expect(facade.daySaveRevision()).toBe(1);
         expect(cyclesService.getNutritionSummary).toHaveBeenCalledTimes(2);
     });
@@ -1135,7 +1136,7 @@ describe('CycleTrackingFacade bleeding editing', () => {
 
         facade.saveDay();
 
-        expect(cyclesService.upsertDay.mock.calls[0][1]).toMatchObject({
+        expect(requiredItem(cyclesService.upsertDay.mock.calls, 0)[1]).toMatchObject({
             bleeding: null,
             clearBleeding: true,
         });
@@ -1198,7 +1199,7 @@ describe('CycleTrackingFacade fertility editing', () => {
 
         facade.saveDay();
 
-        expect(cyclesService.upsertDay.mock.calls[0][1]).toMatchObject({
+        expect(requiredItem(cyclesService.upsertDay.mock.calls, 0)[1]).toMatchObject({
             fertilitySignal: null,
             clearFertilitySignal: true,
         });
@@ -1242,7 +1243,7 @@ describe('CycleTrackingFacade symptom values', () => {
 
         facade.saveDay();
 
-        const payload = cyclesService.upsertDay.mock.calls[0][1];
+        const payload = requiredItem(cyclesService.upsertDay.mock.calls, 0)[1];
         expect(payload.clearSymptomCategories).toEqual([1]);
         expect(payload.symptoms).toContainEqual(expect.objectContaining({ category: 2, intensity: 4 }));
     });
@@ -1275,7 +1276,7 @@ describe('CycleTrackingFacade symptom values', () => {
 
         facade.saveDay();
 
-        const payload = cyclesService.upsertDay.mock.calls[0][1];
+        const payload = requiredItem(cyclesService.upsertDay.mock.calls, 0)[1];
         expect(payload.bleeding?.painImpact).toBe(0);
         expect(payload.symptoms).toContainEqual({ category: 1, intensity: 10, tags: [], note: null, clearNote: false });
         expect(payload.symptoms).not.toContainEqual(expect.objectContaining({ category: 2 }));
@@ -1289,7 +1290,7 @@ describe('CycleTrackingFacade symptom values', () => {
 
         facade.saveDay();
 
-        const payload = cyclesService.upsertDay.mock.calls[0][1];
+        const payload = requiredItem(cyclesService.upsertDay.mock.calls, 0)[1];
         expect(payload.symptoms).toContainEqual({ category: 8, intensity: 6, tags: [], note: null, clearNote: false });
         expect(payload.symptoms).toContainEqual({ category: 10, intensity: 9, tags: [], note: null, clearNote: false });
     });
@@ -1315,7 +1316,7 @@ describe('CycleTrackingFacade factors', () => {
             clearNotes: false,
         });
         expect(facade.factors()).toHaveLength(1);
-        expect(facade.factors()[0].id).toBe('factor-1');
+        expect(requiredItem(facade.factors(), 0).id).toBe('factor-1');
     });
 
     it('submits the factor form through Signal Forms submission', async () => {
@@ -1356,7 +1357,7 @@ describe('CycleTrackingFacade factors', () => {
 
         facade.endFactorToday(entityId<'cycle-factor'>('factor-1'));
 
-        const payload = cyclesService.upsertFactor.mock.calls[0][1];
+        const payload = requiredItem(cyclesService.upsertFactor.mock.calls, 0)[1];
         expect(cyclesService.upsertFactor).toHaveBeenCalledWith('cycle-1', payload);
         expect(payload).toMatchObject({
             factorId: 'factor-1',
@@ -1525,7 +1526,9 @@ describe('CycleTrackingFacade ending factors', () => {
         const now = new Date();
         const tomorrow = formatDateInputValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
         const cycle = createCycleResponse();
-        cyclesService.getCurrent.mockReturnValue(of({ ...cycle, factors: [{ ...cycle.factors[0], startDate: calendarDate(tomorrow) }] }));
+        cyclesService.getCurrent.mockReturnValue(
+            of({ ...cycle, factors: [{ ...requiredItem(cycle.factors, 0), startDate: calendarDate(tomorrow) }] }),
+        );
         initializeFacade();
         await facade.endFactorTodayAsync(entityId<'cycle-factor'>('factor-1'));
         expect(cyclesService.upsertFactor).not.toHaveBeenCalled();
@@ -1535,7 +1538,7 @@ describe('CycleTrackingFacade ending factors', () => {
     it('does not repeat ending a factor that already ends today', async () => {
         const cycle = createCycleResponse();
         cyclesService.getCurrent.mockReturnValue(
-            of({ ...cycle, factors: [{ ...cycle.factors[0], endDate: calendarDate(formatDateInputValue(new Date())) }] }),
+            of({ ...cycle, factors: [{ ...requiredItem(cycle.factors, 0), endDate: calendarDate(formatDateInputValue(new Date())) }] }),
         );
         initializeFacade();
         await facade.endFactorTodayAsync(entityId<'cycle-factor'>('factor-1'));
@@ -1549,7 +1552,7 @@ describe('CycleTrackingFacade ending factors', () => {
         await facade.endFactorTodayAsync(entityId<'cycle-factor'>('factor-1'));
 
         expect(facade.factorError()).toBe('CYCLE_TRACKING.END_FACTOR_FAILED');
-        expect(facade.factors()[0].endDate).toBeNull();
+        expect(requiredItem(facade.factors(), 0).endDate).toBeNull();
         expect(facade.isSavingFactor()).toBe(false);
         await facade.endFactorTodayAsync(entityId<'cycle-factor'>('factor-1'));
         expect(cyclesService.upsertFactor).toHaveBeenCalledTimes(2);
@@ -1761,7 +1764,7 @@ describe('CycleTrackingFacade export', () => {
 
         facade.exportCycle();
 
-        const request = exportService.exportCycle.mock.calls[0][0];
+        const request = requiredItem(exportService.exportCycle.mock.calls, 0)[0];
         expect(request.dateFrom).toBe('2026-04-01');
         expect(typeof request.timeZoneOffsetMinutes).toBe('number');
         expect(facade.isExportingCycle()).toBe(false);
@@ -1871,7 +1874,7 @@ describe('CycleTrackingFacade optional fields and save lifecycle', () => {
 
     it('ends an existing factor without supplying a note or a clear-note instruction', async () => {
         const profile = createCycleResponse();
-        const factor = { ...profile.factors[0], notes: null };
+        const factor = { ...requiredItem(profile.factors, 0), notes: null };
         const today = calendarDate(formatDateInputValue(new Date()));
         cyclesService.getCurrent.mockReturnValueOnce(of({ ...profile, factors: [factor] }));
         cyclesService.upsertFactor.mockReturnValueOnce(of({ ...profile, factors: [{ ...factor, endDate: today }] }));

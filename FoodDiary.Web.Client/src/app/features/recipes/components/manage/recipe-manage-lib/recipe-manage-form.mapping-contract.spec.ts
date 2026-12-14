@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import type { RecipeStep, RecipeStepDto } from '../../../../../shared/models/recipe.data';
 import { recipeIngredientFromStored } from '../../../../../shared/models/recipe-ingredient';
 import { buildRecipeDto, createRecipeFormValue, mapRecipeStepToFormValue } from './recipe-manage-form.mapper';
@@ -8,7 +9,10 @@ const mappingLabels = { selectIngredient: 'Select ingredient', unknownProduct: '
 
 function saveRestoredStep(step: ReturnType<typeof mapRecipeStepToFormValue>): RecipeStepDto {
     const form = createRecipeFormValue('en');
-    return buildRecipeDto({ ...form, name: 'Blueberry pancakes', steps: [step] }, 'recipe', form.servings, value => value ?? 0).steps[0];
+    return requiredItem(
+        buildRecipeDto({ ...form, name: 'Blueberry pancakes', steps: [step] }, 'recipe', form.servings, value => value ?? 0).steps,
+        0,
+    );
 }
 
 describe('restoring saved recipe steps for editing', () => {

@@ -10,7 +10,7 @@ import { concatMap, filter, finalize, map, merge, Subject, switchMap, takeUntil,
 
 import { connectAdminDevelopmentScreen } from '../../../shared/development/admin-development-screen';
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
-import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/admin-pagination';
+import { adminRouteInputsMatch, navigateToAdminPage, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
@@ -273,7 +273,7 @@ export class AdminUsersComponent {
             return;
         }
 
-        void this.router.navigate([], { relativeTo: this.route, queryParamsHandling: 'merge', queryParams: { page } });
+        navigateToAdminPage(this.router, this.route, page);
     }
 
     protected openDetails(user: AdminUser): void {

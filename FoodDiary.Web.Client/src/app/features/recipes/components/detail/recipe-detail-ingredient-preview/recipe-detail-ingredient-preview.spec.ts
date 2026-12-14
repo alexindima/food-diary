@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import type { IngredientPreviewItem } from '../recipe-detail-lib/recipe-detail.types';
 import { RecipeDetailIngredientPreviewComponent } from './recipe-detail-ingredient-preview';
@@ -18,7 +19,7 @@ describe('RecipeDetailIngredientPreviewComponent', () => {
         expect(text).toContain('200');
         expect(text).toContain('GENERAL.UNITS.G');
         expect(text).toContain('Закваска');
-        expect(fixture.componentInstance.ingredients()[0].name).toBe('flour (GF)');
+        expect(requiredItem(fixture.componentInstance.ingredients(), 0).name).toBe('flour (GF)');
     });
 
     it('expands all ingredients and collapses back without losing the last item', async () => {

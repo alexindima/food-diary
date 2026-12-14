@@ -3,6 +3,7 @@ import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
@@ -45,9 +46,11 @@ describe('HydrationDetailsDialogComponent', () => {
             if (count > 0) {
                 const local = new Date(timestamp);
                 const expectedTime = `${String(local.getHours()).padStart(2, '0')}:${String(local.getMinutes()).padStart(2, '0')}`;
-                expect(rows[0].querySelector('time')?.textContent).toBe(expectedTime);
-                expect(rows[0].querySelector('time')?.getAttribute('datetime')).toBe(timestamp);
-                expect(rows[0].textContent).toContain('150');
+                const firstRow = requiredItem(rows, 0);
+                const time = firstRow.querySelector('time');
+                expect(time?.textContent).toBe(expectedTime);
+                expect(time?.getAttribute('datetime')).toBe(timestamp);
+                expect(firstRow.textContent).toContain('150');
             }
         },
     );
@@ -70,9 +73,9 @@ describe('HydrationDetailsDialogComponent', () => {
             expect(host.querySelector('dd')?.textContent).toContain(new Intl.NumberFormat('en').format(total));
             expect(host.querySelectorAll('dd')).toHaveLength(1);
             const buttons = host.querySelectorAll<HTMLButtonElement>('[fdUiDialogFooter] button');
-            buttons[0].click();
+            requiredItem(buttons, 0).click();
             expect(close).toHaveBeenCalledWith(true);
-            buttons[1].click();
+            requiredItem(buttons, 1).click();
             expect(close).toHaveBeenLastCalledWith();
         },
     );

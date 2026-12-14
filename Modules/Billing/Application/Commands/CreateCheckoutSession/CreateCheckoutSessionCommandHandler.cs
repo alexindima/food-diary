@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Billing.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfile;
 using FoodDiary.Modules.Billing.Domain.Contracts;
@@ -99,6 +100,7 @@ public sealed class CreateCheckoutSessionCommandHandler(
         }
 
         var result = Result.Success(session);
+        using CancellationTokenSource commit = ProviderCommitDeadline.Start();
         await transactionRunner.ExecuteSerializedAsync(BillingOperationLockKeys.ForUser(userId.Value), async token => {
             // The transaction resets tracking; never save the entity read before provider HTTP.
             Result<UserBillingProfileModel> currentUser = await billingUserContextService.Send(new GetUserBillingProfileQuery(UserId: userId), token);
@@ -131,22 +133,21 @@ public sealed class CreateCheckoutSessionCommandHandler(
                     string.Equals(savedCheckout.ExternalCustomerId, session.CustomerId, StringComparison.Ordinal) && string.Equals(current.ExternalCustomerId, session.CustomerId, StringComparison.Ordinal) &&
                     string.Equals(savedCheckout.ExternalPriceId, session.PriceId, StringComparison.Ordinal) && string.Equals(current.ExternalPriceId, session.PriceId, StringComparison.Ordinal) &&
                     string.Equals(savedCheckout.Plan, session.Plan, StringComparison.Ordinal) && string.Equals(current.Plan, session.Plan, StringComparison.Ordinal) &&
-                    (!stars || (TelegramStarsInvoiceMetadata.TryReadPeriod(savedCheckout.ProviderMetadataJson, out int savedPeriod) &&
+                    (!stars || (TelegramStarsInvoiceMetadata.ExpiresAt(savedCheckout) > dateTimeProvider.GetUtcNow() &&
+                        TelegramStarsInvoiceMetadata.TryReadPeriod(savedCheckout.ProviderMetadataJson, out int savedPeriod) &&
                         savedPeriod == (session.SubscriptionPeriodSeconds ?? TelegramStarsInvoiceMetadata.ProductionPeriodSeconds)));
-                result = matches ? Result.Success(session)
+                result = matches ? Result.Success(WithReplayLimit(session, savedCheckout))
                     : Result.Failure<BillingCheckoutSessionModel>(BillingErrors.CheckoutAlreadyInProgress);
                 return;
             }
-            result = Result.Success(session);
             if (current is null) {
-                var pendingSubscription = BillingSubscription.CreatePending(
+                current = BillingSubscription.CreatePending(
                     userId,
                     billingProvider.Provider,
                     session.CustomerId,
                     session.PriceId,
                     session.Plan);
-                await billingSubscriptionRepository.AddAsync(pendingSubscription, token);
-                await AddCheckoutPaymentAsync(pendingSubscription, billingProvider.Provider, session, token);
+                await billingSubscriptionRepository.AddAsync(current, token);
             } else {
                 current.UpdateCheckoutContext(
                     billingProvider.Provider,
@@ -154,9 +155,10 @@ public sealed class CreateCheckoutSessionCommandHandler(
                     session.PriceId,
                     session.Plan);
                 await billingSubscriptionRepository.UpdateAsync(current, token);
-                await AddCheckoutPaymentAsync(current, billingProvider.Provider, session, token);
             }
-        }, cancellationToken);
+            BillingPayment invoice = await AddCheckoutPaymentAsync(current, billingProvider.Provider, session, token);
+            result = Result.Success(WithReplayLimit(session, invoice));
+        }, commit.Token);
         return result;
     }
 
@@ -188,7 +190,7 @@ public sealed class CreateCheckoutSessionCommandHandler(
             string customer = payerId.ToString(CultureInfo.InvariantCulture) + ":" + userId.Value.ToString("N", CultureInfo.InvariantCulture);
             if (order is null || order.UserId != userId || order.BillingSubscriptionId != current.Id ||
                 order.Kind is not BillingPaymentKinds.Checkout || order.Status is not BillingSubscription.PendingCheckoutStatus ||
-                order.CreatedOnUtc <= now.AddMinutes(-15) || order.Currency is not "XTR" ||
+                TelegramStarsInvoiceMetadata.ExpiresAt(order).UtcDateTime <= now || order.Currency is not "XTR" ||
                 order.Amount is not (> 0 and <= 10000) || decimal.Truncate(order.Amount.Value) != order.Amount ||
                 !string.Equals(order.ExternalCustomerId, customer, StringComparison.Ordinal) ||
                 !string.Equals(current.ExternalCustomerId, customer, StringComparison.Ordinal) ||
@@ -199,8 +201,8 @@ public sealed class CreateCheckoutSessionCommandHandler(
                 return;
             }
             // Reopening the original contract is read-only: never extend its approval window or create another invoice.
-            result = Result.Success(new BillingCheckoutSessionModel(order.ExternalPaymentId, url, customer,
-                current.ExternalPriceId, plan, order.Amount, order.Currency, period));
+            result = Result.Success(WithReplayLimit(new BillingCheckoutSessionModel(order.ExternalPaymentId, url, customer,
+                current.ExternalPriceId, plan, order.Amount, order.Currency, period), order));
         }, cancellationToken);
         return result;
     }
@@ -243,10 +245,15 @@ public sealed class CreateCheckoutSessionCommandHandler(
         }
 
         DateTime lastChangedUtc = subscription.ModifiedOnUtc ?? subscription.CreatedOnUtc;
-        return lastChangedUtc > nowUtc.AddMinutes(-15);
+        return lastChangedUtc > nowUtc.Subtract(TelegramStarsInvoiceMetadata.ApprovalWindow);
     }
 
-    private async Task AddCheckoutPaymentAsync(
+    private static BillingCheckoutSessionModel WithReplayLimit(BillingCheckoutSessionModel session, BillingPayment order) =>
+        order.Provider is BillingProviderNames.TelegramStars
+            ? session with { ReplayUntilUtc = TelegramStarsInvoiceMetadata.ExpiresAt(order) }
+            : session;
+
+    private Task<BillingPayment> AddCheckoutPaymentAsync(
         BillingSubscription subscription,
         string provider,
         BillingCheckoutSessionModel session,
@@ -277,6 +284,6 @@ public sealed class CreateCheckoutSessionCommandHandler(
             providerMetadataJson: provider is BillingProviderNames.TelegramStars
                 ? TelegramStarsInvoiceMetadata.Serialize(session.SubscriptionPeriodSeconds, session.Url) : null,
             occurredAtUtc: null);
-        await billingPaymentRepository.AddAsync(payment, cancellationToken);
+        return billingPaymentRepository.AddAsync(payment, cancellationToken);
     }
 }

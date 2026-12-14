@@ -84,13 +84,32 @@ export const noNullableDomAssertion = {
     },
 };
 
-function followsWithNegativeMockCheck(source, statement) {
+function isFixtureUpdate(statement) {
+    const expression = statement?.expression;
+    const awaited = expression?.type === 'AwaitExpression';
+    const call = awaited ? expression.argument : expression;
+    return (
+        call?.type === 'CallExpression' &&
+        call.arguments.length === 0 &&
+        call.callee.type === 'MemberExpression' &&
+        call.callee.property.name === (awaited ? 'whenStable' : 'detectChanges')
+    );
+}
+
+function nextExpressionAfterFixtureUpdates(statement) {
     const body = statement.parent.body;
     if (!Array.isArray(body)) {
-        return false;
+        return;
     }
-    const next = body[body.indexOf(statement) + 1]?.expression;
-    const matcher = next?.callee;
+    let index = body.indexOf(statement) + 1;
+    while (isFixtureUpdate(body[index])) {
+        index++;
+    }
+    return body[index]?.expression;
+}
+
+function followsWithNegativeMockCheck(source, statement) {
+    const matcher = nextExpressionAfterFixtureUpdates(statement)?.callee;
     if (!['toHaveBeenCalled', 'toHaveBeenCalledWith'].includes(matcher?.property?.name)) {
         return false;
     }
@@ -111,10 +130,11 @@ export const noOptionalDomActionBeforeNegativeAssertion = {
         return {
             'ExpressionStatement > ChainExpression'(node) {
                 const action = node.expression.callee;
-                if (!action?.optional || !['click', 'dispatchEvent'].includes(action.property?.name)) {
+                if (!action?.optional || !['click', 'dispatchEvent', 'requestSubmit'].includes(action.property?.name)) {
                     return;
                 }
-                if (isDomQuery(action.object) && followsWithNegativeMockCheck(context.sourceCode, node.parent)) {
+                const formSubmit = action.property.name === 'requestSubmit' && action.object.property?.name === 'form';
+                if ((formSubmit || isDomQuery(action.object)) && followsWithNegativeMockCheck(context.sourceCode, node.parent)) {
                     context.report({ node, messageId: 'skipped' });
                 }
             },

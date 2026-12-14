@@ -10,6 +10,7 @@ import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../../../shared/development/development-tools';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
@@ -28,6 +29,9 @@ const createFacade = (): {
     isDesiredWaistSaving: WritableSignal<boolean>;
     isEditing: WritableSignal<boolean>;
     entryError: WritableSignal<string | null>;
+    fillEntryDraft: (date: string, value: string) => void;
+    clearEntryDraft: () => void;
+    clearEntryError: () => void;
     entrySaveVersion: WritableSignal<number>;
     desiredWaistSaveVersion: WritableSignal<number>;
     desiredWaistCm: WritableSignal<number | null>;
@@ -45,6 +49,16 @@ const createFacade = (): {
         isDesiredWaistSaving: signal(false),
         isEditing: signal(false),
         entryError: signal<string | null>(null),
+        fillEntryDraft(date, value): void {
+            this.formModel.set({ date, circumference: value });
+            this.form().markAsDirty();
+        },
+        clearEntryDraft(): void {
+            this.form().reset({ date: this.formModel().date, circumference: '' });
+        },
+        clearEntryError(): void {
+            this.entryError.set(null);
+        },
         entrySaveVersion: signal(FIXTURE_INITIAL_VERSION),
         desiredWaistSaveVersion: signal(FIXTURE_INITIAL_VERSION),
         desiredWaistCm: signal<number | null>(FIXTURE_TARGET_MEASUREMENT),
@@ -89,7 +103,7 @@ describe('Waist entry WebMCP drafts', () => {
         const previousSystem = measurements.system();
         measurements.setSystem(system);
         try {
-            const screen = attach.mock.calls[0][0];
+            const screen = requiredItem(attach.mock.calls, 0)[0];
             expect(screen.kind).toBe('waist-editor');
             expect(screen.read()).toMatchObject({ unit, editing: false, loading: false, error: null });
             expect(screen.isDirty?.()).toBe(false);
@@ -107,12 +121,12 @@ describe('Waist entry WebMCP drafts', () => {
             measurements.setSystem(previousSystem);
             fixture.destroy();
         }
-        expect(attach.mock.results[0].value).toHaveBeenCalledOnce();
+        expect(requiredItem(attach.mock.results, 0).value).toHaveBeenCalledOnce();
     });
 
     it('preserves the owner draft while editing or saving and prevents navigation during save', () => {
         const { facade, close, attach } = setup();
-        const screen = attach.mock.calls[0][0];
+        const screen = requiredItem(attach.mock.calls, 0)[0];
         const baseline = facade.formModel();
         facade.isEditing.set(true);
         expect(() => screen.fillDraft?.({ date: '2026-06-21', value: 75, unit: 'cm' })).toThrow('NEW');

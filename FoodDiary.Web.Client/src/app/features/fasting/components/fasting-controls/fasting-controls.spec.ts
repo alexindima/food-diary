@@ -7,6 +7,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { firstValueFrom, type Observable, of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
 import type { FastingMode, FastingProtocol, FastingSession } from '../../../../shared/models/fasting.data';
@@ -79,7 +80,7 @@ describe('FastingControlsComponent setup controls', () => {
 
     it('fits the mode selector to the available width', () => {
         const toggles = fixture.debugElement.queryAll(By.directive(FdUiSegmentedToggleComponent));
-        const modeToggle = toggles[0].componentInstance as FdUiSegmentedToggleComponent;
+        const modeToggle = requiredItem(toggles, 0).componentInstance as FdUiSegmentedToggleComponent;
 
         expect(modeToggle.fullWidth()).toBe(true);
         expect(modeToggle.shrinkItems()).toBe(false);

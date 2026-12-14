@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AUTH_PASSWORD_RESET_COOLDOWN_SECONDS } from '../../../../config/runtime-ui.tokens';
 import { AuthService } from '../../../../services/auth.service';
@@ -123,7 +124,7 @@ function createComponent(
     });
 
     const translateService = TestBed.inject(TranslateService);
-    vi.spyOn(translateService, 'instant').mockImplementation((key: string | string[]) => (Array.isArray(key) ? key[0] : key));
+    vi.spyOn(translateService, 'instant').mockImplementation((key: string | string[]) => (Array.isArray(key) ? requiredItem(key, 0) : key));
 
     const fixture = TestBed.createComponent(AuthComponent);
     fixture.componentRef.setInput('initialMode', mode);
@@ -305,7 +306,7 @@ describe('AuthComponent Google login', () => {
         const { authFlowFacadeSpy, component, fixture, initializeGoogle } = createComponent('register');
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(of('accountLinkRequired'));
 
-        initializeGoogle.mock.calls[0][0]('google-credential');
+        requiredItem(initializeGoogle.mock.calls, 0)[0]('google-credential');
         fixture.detectChanges();
         await fixture.whenStable();
 
@@ -319,7 +320,7 @@ describe('AuthComponent Google login', () => {
         const { authFlowFacadeSpy, component, fixture, initializeGoogle } = createComponent('register');
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(of('accountLinkRequired'));
 
-        initializeGoogle.mock.calls[0][0]('google-credential');
+        requiredItem(initializeGoogle.mock.calls, 0)[0]('google-credential');
         expect(component['authMode']()).toBe('login');
         component['changeAuthMode']('register');
         fixture.detectChanges();
@@ -339,7 +340,7 @@ describe('AuthComponent rendered Google confirmation', () => {
         });
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(of(result));
         const host = fixture.nativeElement as HTMLElement;
-        initializeGoogle.mock.calls[0][0]('google-fixture');
+        requiredItem(initializeGoogle.mock.calls, 0)[0]('google-fixture');
         fixture.detectChanges();
         await fixture.whenStable();
 
@@ -367,7 +368,7 @@ describe('AuthComponent rendered Google confirmation', () => {
             authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(of('success'));
             const signedIn = vi.fn<() => void>();
             fixture.componentInstance.signedIn.subscribe(signedIn);
-            initializeGoogle.mock.calls[0][0]('google-fixture');
+            requiredItem(initializeGoogle.mock.calls, 0)[0]('google-fixture');
             await fixture.whenStable();
             fixture.detectChanges();
 
@@ -390,7 +391,7 @@ describe('AuthComponent Google results after switching tabs', () => {
         const pending = new Subject<GoogleLoginResult>();
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(pending);
 
-        initializeGoogle.mock.calls[0][0]('google-fixture');
+        requiredItem(initializeGoogle.mock.calls, 0)[0]('google-fixture');
         expect(authFlowFacadeSpy.loginWithGoogle).toHaveBeenCalledOnce();
         authButton(host, 'button[role="tab"]', 'AUTH.REGISTER.TITLE').click();
         await fixture.whenStable();
@@ -410,7 +411,7 @@ describe('AuthComponent Google results after switching tabs', () => {
         const pending = new Subject<GoogleLoginResult>();
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(pending);
 
-        initializeGoogle.mock.calls[0][0]('google-fixture');
+        requiredItem(initializeGoogle.mock.calls, 0)[0]('google-fixture');
         expect(authFlowFacadeSpy.loginWithGoogle).toHaveBeenCalledOnce();
         authButton(host, 'button[role="tab"]', 'AUTH.LOGIN.TITLE').click();
         fixture.detectChanges();
@@ -436,7 +437,7 @@ describe('AuthComponent Google results after switching tabs', () => {
         const pending = new Subject<GoogleLoginResult>();
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(pending);
 
-        initializeGoogle.mock.calls[0][0]('google-fixture');
+        requiredItem(initializeGoogle.mock.calls, 0)[0]('google-fixture');
         authButton(host, 'button[role="tab"]', 'AUTH.REGISTER.TITLE').click();
         fixture.detectChanges();
         expect(host.querySelector('fd-auth-register-form')).not.toBeNull();
@@ -899,7 +900,7 @@ describe('rendered auth form ownership', () => {
         authFlowFacadeSpy.login.mockReturnValueOnce(of('success'));
         authFlowFacadeSpy.linkGoogle.mockReturnValueOnce(of(linked));
 
-        initializeGoogle.mock.calls[0][0]('google-fixture');
+        requiredItem(initializeGoogle.mock.calls, 0)[0]('google-fixture');
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain(
@@ -943,7 +944,7 @@ describe('rendered auth form ownership', () => {
         });
         const login = new Subject<GoogleLoginResult>();
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(login);
-        initializeGoogle.mock.calls[0][0]('google-fixture');
+        requiredItem(initializeGoogle.mock.calls, 0)[0]('google-fixture');
         expect(authFlowFacadeSpy.loginWithGoogle).toHaveBeenCalledOnce();
 
         fixture.destroy();
@@ -1235,7 +1236,7 @@ describe('Authentication controls during an in-flight Google result', () => {
         fillRenderedRegistration(fixture);
         const register = authButton(host, 'button[type="submit"]', 'AUTH.REGISTER.REGISTER');
 
-        initializeGoogle.mock.calls[0][0]('google-fixture');
+        requiredItem(initializeGoogle.mock.calls, 0)[0]('google-fixture');
         register.click();
         await waitForAsyncTasksAsync();
         fixture.detectChanges();
@@ -1546,7 +1547,7 @@ describe('AuthComponent additional request ownership', () => {
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(of('accountLinkRequired'));
         authFlowFacadeSpy.login.mockReturnValueOnce(of('success'));
         authFlowFacadeSpy.linkGoogle.mockReturnValueOnce(pending);
-        initializeGoogle.mock.calls[0][0]('google-fixture');
+        requiredItem(initializeGoogle.mock.calls, 0)[0]('google-fixture');
         fixture.detectChanges();
 
         submitRenderedLogin(fixture);
@@ -1637,7 +1638,7 @@ describe('Google response during a submitted password form', () => {
         const submitButton = host.querySelector<HTMLButtonElement>('button[type="submit"]');
         expect(submitButton?.disabled).toBe(true);
 
-        const receiveGoogleCredential = initializeGoogle.mock.calls[0][0];
+        const receiveGoogleCredential = requiredItem(initializeGoogle.mock.calls, 0)[0];
         receiveGoogleCredential('google-fixture-while-busy');
         fixture.detectChanges();
         expect(submitButton?.disabled).toBe(true);

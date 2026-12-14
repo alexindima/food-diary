@@ -22,7 +22,6 @@ export class ProductListFavoritesComponent {
     public readonly isLoadingMore = input.required<boolean>();
     public readonly favoriteLoadingIds = input<ReadonlySet<string>>(new Set<string>());
 
-    protected readonly count = computed(() => this.totalCount());
     protected readonly showLoadMore = computed(() => this.totalCount() > this.favorites().length);
 
     public readonly favoritesToggle = output();

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import type { MarketingAttributionSummary } from '../models/admin-acquisition.data';
 import type { MarketingAttributionRange } from '../models/admin-acquisition-range';
@@ -18,7 +19,7 @@ describe('acquisition calendar trend', () => {
             { date: '2024-03-01', visits: 5, signups: 2, premiumStarts: 1 },
             { date: '2024-03-02', visits: 0, signups: 0, premiumStarts: 0 },
         ]);
-        expect(report.byDay[0].date).toBe('2024-02-29T00:00:00Z');
+        expect(requiredItem(report.byDay, 0).date).toBe('2024-02-29T00:00:00Z');
     });
 
     it('starts all-time charts at the first retained day while preserving a midnight bucket', () => {

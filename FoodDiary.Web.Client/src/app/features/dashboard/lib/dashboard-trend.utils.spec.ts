@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { type CalendarDate, calendarDate } from '../../../shared/models/semantics/date-value';
 import { createWaistTrendSignals, createWeightTrendSignals } from './dashboard-trend.utils';
 
@@ -30,15 +31,15 @@ function registerWeightTrendTests(): void {
             const series = weightTrendSeries();
 
             expect(series).toHaveLength(2);
-            expect(series[0].date).toBe('2026-03-10');
-            expect(series[0].value).toBe(WEIGHT_75);
-            expect(series[1].value).toBe(WEIGHT_74_5);
+            expect(requiredItem(series, 0).date).toBe('2026-03-10');
+            expect(requiredItem(series, 0).value).toBe(WEIGHT_75);
+            expect(requiredItem(series, 1).value).toBe(WEIGHT_74_5);
         });
 
         it('should set value to null for zero averageWeightKg', () => {
             const points = signal([{ startDate: calendarDate('2026-03-10'), endDate: calendarDate('2026-03-10'), averageWeightKg: 0 }]);
             const { weightTrendSeries } = createWeightTrendSignals(points, signal(null));
-            expect(weightTrendSeries()[0].value).toBeNull();
+            expect(requiredItem(weightTrendSeries(), 0).value).toBeNull();
         });
 
         it('should not invent trend points from the latest measurement', () => {
@@ -94,7 +95,7 @@ function registerWaistTrendTests(): void {
                 { startDate: calendarDate('2026-03-10'), endDate: calendarDate('2026-03-10'), averageCircumferenceCm: WAIST_85 },
             ]);
             const { waistTrendSeries } = createWaistTrendSignals(points, signal(null));
-            expect(waistTrendSeries()[0].value).toBe(WAIST_85);
+            expect(requiredItem(waistTrendSeries(), 0).value).toBe(WAIST_85);
         });
 
         it('keeps empty waist buckets as gaps and still reports the latest known measurement', () => {

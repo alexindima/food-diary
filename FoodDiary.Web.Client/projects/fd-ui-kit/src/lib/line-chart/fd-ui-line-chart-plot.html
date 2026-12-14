@@ -1,0 +1,37 @@
+<svg class="fd-ui-line-chart__svg" aria-hidden="true" focusable="false" preserveAspectRatio="none" [attr.viewBox]="viewBox">
+    @for (gridLine of gridSegments(); track $index) {
+        <line
+            class="fd-ui-line-chart__grid-line"
+            [attr.x1]="gridLine.x1"
+            [attr.x2]="gridLine.x2"
+            [attr.y1]="gridLine.y1"
+            [attr.y2]="gridLine.y2"
+        />
+    }
+
+    <line
+        class="fd-ui-line-chart__axis"
+        [attr.x1]="bounds().left"
+        [attr.x2]="bounds().right"
+        [attr.y1]="bounds().bottom"
+        [attr.y2]="bounds().bottom"
+    />
+
+    @for (area of areaSegments(); track $index) {
+        <path class="fd-ui-line-chart__area" [attr.d]="area.path" [style.fill]="area.fill" />
+    }
+    @for (referenceLine of references(); track $index) {
+        <line
+            class="fd-ui-line-chart__reference-line"
+            [class.fd-ui-line-chart__reference-line--dashed]="referenceLine.lineStyle === 'dashed'"
+            [attr.x1]="bounds().left"
+            [attr.x2]="bounds().right"
+            [attr.y1]="referenceLine.y"
+            [attr.y2]="referenceLine.y"
+            [style.stroke]="referenceLine.color"
+        />
+    }
+    @for (line of lineSegments(); track $index) {
+        <path class="fd-ui-line-chart__line" [attr.d]="line.path" [style.stroke]="line.color" />
+    }
+</svg>

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { MARKETING_ATTRIBUTION_ENABLED } from '../../../shared/marketing/marketing-attribution-enabled';
 import { MarketingConsentService } from '../../../shared/marketing/marketing-consent.service';
@@ -38,7 +39,7 @@ describe('MarketingConsentComponent choices', () => {
         const root = fixture.nativeElement as HTMLElement;
         const buttons = root.querySelectorAll<HTMLButtonElement>('button');
         expect(buttons).toHaveLength(2);
-        buttons[allowed ? 1 : 0].click();
+        requiredItem(buttons, allowed ? 1 : 0).click();
         fixture.detectChanges();
         expect(TestBed.inject(MarketingConsentService).currentDecision()?.allowed).toBe(allowed);
         expect(root.querySelector('button'), 'A saved choice must leave no global consent settings button').toBeNull();

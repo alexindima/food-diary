@@ -2,6 +2,7 @@ import type { Location } from '@angular/common';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { FdUiDialogHistory } from './fd-ui-dialog-history';
 
 class TestDialog {
@@ -43,7 +44,7 @@ function setupHistory(): HistoryTestContext {
     ];
     let index = 1;
     let urlChanged: (() => void) | undefined;
-    const current = (): (typeof entries)[number] => entries[index];
+    const current = (): (typeof entries)[number] => requiredItem(entries, index);
     const traverse = (delta: number): void => {
         setTimeout(() => {
             const target = index + delta;

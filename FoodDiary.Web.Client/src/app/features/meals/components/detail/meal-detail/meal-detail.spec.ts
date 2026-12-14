@@ -1,10 +1,12 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { type Meal, MealSourceType } from '../../../../../shared/models/meal.data';
 import { MeasurementUnit, type Product, ProductVisibility } from '../../../../../shared/models/product.data';
@@ -107,24 +109,40 @@ beforeEach(async () => {
 });
 
 describe('MealDetailComponent summary state', () => {
+    it('updates the meal type and satiety labels in an open dialog', async () => {
+        const host = fixture.nativeElement as HTMLElement;
+        const translate = TestBed.inject(TranslateService);
+        expect(host.querySelector('.meal-detail__subtitle')?.textContent).toContain('MEAL_TYPES.BREAKFAST');
+        expect(host.querySelector('.meal-detail__satiety-value')?.textContent).toContain('HUNGER_SCALE.LEVEL_0.TITLE');
+        translate.setTranslation('ru', {
+            MEAL_TYPES: { BREAKFAST: 'Завтрак' },
+            HUNGER_SCALE: { LEVEL_0: { TITLE: 'Не указано' } },
+        });
+        await firstValueFrom(translate.use('ru'));
+        fixture.detectChanges();
+
+        expect(host.querySelector('.meal-detail__subtitle')?.textContent).toContain('Завтрак');
+        expect(host.querySelector('.meal-detail__satiety-value')?.textContent).toContain('Не указано');
+    });
+
     it('should extract nutrition values from meal', () => {
-        expect(component['calories']).toBe(TOTAL_CALORIES);
-        expect(component['proteins']).toBe(TOTAL_PROTEINS);
-        expect(component['fats']).toBe(TOTAL_FATS);
-        expect(component['carbs']).toBe(TOTAL_CARBS);
-        expect(component['fiber']).toBe(TOTAL_FIBER);
-        expect(component['alcohol']).toBe(0);
+        expect(component['viewModel']().calories).toBe(TOTAL_CALORIES);
+        expect(component['viewModel']().proteins).toBe(TOTAL_PROTEINS);
+        expect(component['viewModel']().fats).toBe(TOTAL_FATS);
+        expect(component['viewModel']().carbs).toBe(TOTAL_CARBS);
+        expect(component['viewModel']().fiber).toBe(TOTAL_FIBER);
+        expect(component['viewModel']().alcohol).toBe(0);
     });
 
     it('should show all core nutrients and omit zero alcohol', () => {
-        expect(component['macroSummaryBlocks']).toHaveLength(EXPECTED_SUMMARY_COUNT);
-        expect(component['macroSummaryBlocks'].map(macro => macro.value)).toEqual([TOTAL_PROTEINS, TOTAL_FATS, TOTAL_CARBS, TOTAL_FIBER]);
+        expect(component['macroSummaryBlocks']()).toHaveLength(EXPECTED_SUMMARY_COUNT);
+        expect(component['macroSummaryBlocks']().map(macro => macro.value)).toEqual([TOTAL_PROTEINS, TOTAL_FATS, TOTAL_CARBS, TOTAL_FIBER]);
     });
 
     it('should retain nonzero alcohol in the single summary', async () => {
         await createComponentAsync({ ...mockMeal, totalAlcohol: TOTAL_ALCOHOL });
-        expect(component['macroSummaryBlocks']).toHaveLength(EXPECTED_MACRO_BLOCK_COUNT);
-        expect(component['macroSummaryBlocks'].at(-1)).toMatchObject({
+        expect(component['macroSummaryBlocks']()).toHaveLength(EXPECTED_MACRO_BLOCK_COUNT);
+        expect(component['macroSummaryBlocks']().at(-1)).toMatchObject({
             labelKey: 'GENERAL.NUTRIENTS.ALCOHOL',
             value: TOTAL_ALCOHOL,
         });
@@ -150,7 +168,7 @@ describe('MealDetailComponent actions', () => {
     });
 
     it('should build an empty item preview', () => {
-        expect(component['itemPreview']).toEqual([]);
+        expect(component['viewModel']().itemPreview).toEqual([]);
     });
 });
 
@@ -197,17 +215,17 @@ describe('MealDetailComponent item previews', () => {
 
         const customComponent = await createComponentAsync(meal);
 
-        expect(customComponent['itemPreview']).toHaveLength(2);
-        expect(customComponent['itemPreview'].map(item => item.name)).toEqual(['Manual item', 'ИИ позиция']);
+        expect(customComponent['viewModel']().itemPreview).toHaveLength(2);
+        expect(customComponent['viewModel']().itemPreview.map(item => item.name)).toEqual(['Manual item', 'ИИ позиция']);
     });
 });
 
 describe('MealDetailComponent macro blocks and expanded preview', () => {
     it('should build macro blocks', () => {
-        expect(component['macroBlocks'].length).toBe(EXPECTED_MACRO_BLOCK_COUNT);
-        expect(component['macroBlocks'][0].value).toBe(TOTAL_PROTEINS);
-        expect(component['macroBlocks'][1].value).toBe(TOTAL_FATS);
-        expect(component['macroBlocks'][2].value).toBe(TOTAL_CARBS);
+        expect(component['viewModel']().macroBlocks.length).toBe(EXPECTED_MACRO_BLOCK_COUNT);
+        expect(requiredItem(component['viewModel']().macroBlocks, 0).value).toBe(TOTAL_PROTEINS);
+        expect(requiredItem(component['viewModel']().macroBlocks, 1).value).toBe(TOTAL_FATS);
+        expect(requiredItem(component['viewModel']().macroBlocks, 2).value).toBe(TOTAL_CARBS);
     });
 
     it('should collapse item preview and expand hidden items', async () => {
@@ -244,7 +262,11 @@ describe('MealDetailComponent macro blocks and expanded preview', () => {
 
         const customComponent = await createComponentAsync(meal);
 
-        expect(customComponent['itemPreview'].slice(0, 2).map(item => item.name)).toEqual(['First item', 'Second item']);
+        expect(
+            customComponent['viewModel']()
+                .itemPreview.slice(0, 2)
+                .map(item => item.name),
+        ).toEqual(['First item', 'Second item']);
 
         customComponent['toggleItemPreviewExpanded']();
 

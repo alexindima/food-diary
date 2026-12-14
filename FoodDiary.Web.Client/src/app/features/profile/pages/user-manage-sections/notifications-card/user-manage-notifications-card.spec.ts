@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { FASTING_REMINDER_PRESETS } from '../../../../../shared/lib/fasting-reminder-presets';
 import { UserManageNotificationsCardComponent } from './user-manage-notifications-card';
@@ -84,7 +85,7 @@ describe('UserManageNotificationsCardComponent status state', () => {
     });
 
     it('derives active fasting preset from reminder hours', async () => {
-        const preset = FASTING_REMINDER_PRESETS[0];
+        const preset = requiredItem(FASTING_REMINDER_PRESETS, 0);
         await createComponentAsync({
             fastingCheckInReminderHours: preset.firstReminderHours,
             fastingCheckInFollowUpReminderHours: preset.followUpReminderHours,
@@ -111,13 +112,13 @@ describe('Notification reminder draft protection', () => {
         expect(Array.from(presets).every(button => button.disabled)).toBe(true);
         const applied = vi.fn();
         component.fastingReminderPresetApply.subscribe(applied);
-        presets[0].click();
+        requiredItem(presets, 0).click();
         expect(applied).not.toHaveBeenCalled();
         fixture.componentRef.setInput('isUpdatingNotifications', false);
         fixture.detectChanges();
         expect(Array.from(inputs).every(input => !input.disabled)).toBe(true);
         expect(Array.from(presets).every(button => !button.disabled)).toBe(true);
-        presets[0].click();
+        requiredItem(presets, 0).click();
         expect(applied).toHaveBeenCalledExactlyOnceWith(FASTING_REMINDER_PRESETS[0]);
     });
 });

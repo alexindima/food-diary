@@ -331,13 +331,13 @@
       "contract": "ITelegramDiaryContentTransfer",
       "contractOwner": "Users",
       "provider": "Meals",
-      "implementation": "MealsUserDataPurgeParticipant",
-      "source": "Modules/Meals/Infrastructure/Persistence/MealsUserDataPurgeParticipant.cs",
+      "implementation": "MealsDiaryContentTransfer",
+      "source": "Modules/Meals/Infrastructure/Persistence/MealsDiaryContentTransfer.cs",
       "consumers": [
         "Users"
       ],
       "transaction": "caller-unit-of-work",
-      "reason": "Moves source meals by owner ID, preserving item, photo and AI session references. The authenticated diary-transfer command owns the encompassing transaction."
+      "reason": "Moves source meals by owner ID, preserving item, photo and AI session references. When at least one meal moves, the target evaluation joins the authenticated diary-transfer transaction."
     },
     {
       "contract": "ITelegramDiaryContentTransfer",

@@ -52,7 +52,7 @@ export function buildMealDetailViewModel(
         postMealSatietyMeta: buildSatietyMeta('after', meal.postMealSatietyLevel, translate),
         itemPreview: buildItemPreview(meal, translate, language),
         macroBlocks: buildMacroBlocks({ proteins, fats, carbs, fiber, alcohol }, datasetValues, colors),
-        nutritionModel: buildNutritionModel({ calories, proteins, fats, carbs, fiber, alcohol }),
+        nutritionModel: { calories, proteins, fats, carbs, fiber, alcohol },
         macroBarState: buildMacroBarState(datasetValues),
     };
 }
@@ -60,24 +60,6 @@ export function buildMealDetailViewModel(
 function buildMealTypeLabel(mealType: string | null | undefined, translate: (key: string) => string): string | null {
     const normalizedMealType = normalizeMealType(mealType);
     return normalizedMealType === null ? null : translate(`MEAL_TYPES.${normalizedMealType}`);
-}
-
-function buildNutritionModel(values: {
-    calories: number;
-    proteins: number;
-    fats: number;
-    carbs: number;
-    fiber: number;
-    alcohol: number;
-}): NutritionFormModel {
-    return {
-        calories: values.calories,
-        proteins: values.proteins,
-        fats: values.fats,
-        carbs: values.carbs,
-        fiber: values.fiber,
-        alcohol: values.alcohol,
-    };
 }
 
 function buildMacroBarState(values: [number, number, number]): NutritionMacroState {

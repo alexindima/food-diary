@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import type { PremiumPlanCardViewModel } from '../../premium-access/premium-access-lib/premium-access.types';
 import { buildPremiumPlanCards } from '../../premium-access/premium-access-lib/premium-access-view.mapper';
@@ -32,10 +33,10 @@ describe('PremiumPlansCardComponent', () => {
         });
         fixture.detectChanges();
         const prices = (fixture.nativeElement as HTMLElement).querySelectorAll('fd-premium-plan-price');
-        expect(prices[0].textContent).toContain('€9.49');
-        expect(prices[0].textContent).toContain('EUR PREMIUM_PAGE.PLANS.PRICE_MONTHLY_PERIOD');
-        expect(prices[1].textContent).toContain('€79.90');
-        expect(prices[1].textContent).toContain('EUR PREMIUM_PAGE.PLANS.PRICE_YEARLY_PERIOD');
+        expect(requiredItem(prices, 0).textContent).toContain('€9.49');
+        expect(requiredItem(prices, 0).textContent).toContain('EUR PREMIUM_PAGE.PLANS.PRICE_MONTHLY_PERIOD');
+        expect(requiredItem(prices, 1).textContent).toContain('€79.90');
+        expect(requiredItem(prices, 1).textContent).toContain('EUR PREMIUM_PAGE.PLANS.PRICE_YEARLY_PERIOD');
     });
 
     it('announces loading without inventing a price and offers retry when prices are unavailable', () => {

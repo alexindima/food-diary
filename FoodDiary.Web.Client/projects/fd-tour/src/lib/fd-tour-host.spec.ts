@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { afterEveryRender, Component, PLATFORM_ID, signal } from '@angular/core';
 import { type ComponentFixture, TestBed, TestComponentRenderer } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { FdTourService } from './fd-tour.service';
 import type { FdTourPlacement } from './fd-tour.types';
@@ -37,8 +37,8 @@ describe('FdTourHostComponent keyboard focus', () => {
         const buttons = host.querySelectorAll<HTMLButtonElement>('[role="dialog"] button:not(:disabled)');
         const first = buttons[0];
         const last = [...buttons].at(-1);
-        expect(first).toBeDefined();
-        expect(last).toBeDefined();
+        assert.isDefined(first);
+        assert.isDefined(last);
 
         await vi.waitFor(() => {
             fixture.detectChanges();
@@ -48,7 +48,7 @@ describe('FdTourHostComponent keyboard focus', () => {
         first.focus();
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, cancelable: true }));
         expect(document.activeElement).toBe(last);
-        last?.focus();
+        last.focus();
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', cancelable: true }));
         expect(document.activeElement).toBe(first);
 

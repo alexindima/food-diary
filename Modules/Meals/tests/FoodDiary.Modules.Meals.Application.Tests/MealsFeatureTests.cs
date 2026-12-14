@@ -49,7 +49,8 @@ public partial class MealsFeatureTests {
         IImageAssetCleanupService imageAssetCleanupService,
         ICurrentUserAccessService currentUserAccessService,
         TimeProvider dateTimeProvider,
-        IImageAssetAccessService imageAssetAccessService) =>
+        IImageAssetAccessService imageAssetAccessService,
+        IMealAchievementEvaluationRequest? achievementOutbox = null) =>
         new(
             repository,
             repository,
@@ -58,7 +59,8 @@ public partial class MealsFeatureTests {
             imageAssetCleanupService,
             currentUserAccessService,
             dateTimeProvider,
-            imageAssetAccessService);
+            imageAssetAccessService,
+            achievementOutbox ?? Substitute.For<IMealAchievementEvaluationRequest>());
 
     private static DeleteMealCommandHandler DeleteMealHandler(IMealRepository repository) =>
         new(repository, repository, Substitute.For<ICurrentUserAccessService>());

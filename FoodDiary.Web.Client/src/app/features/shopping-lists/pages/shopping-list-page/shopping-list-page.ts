@@ -88,7 +88,7 @@ export class ShoppingListPageComponent {
     protected readonly lists = this.facade.navigationLists;
     protected readonly renameRequestedListId = this.facade.renameRequestedListId;
     protected readonly isMobileView = this.viewportService.isMobile;
-    protected readonly isMobileManageVisible = computed(() => this.isMobileManageOpen());
+    protected readonly isMobileManageVisible = signal(false);
     protected readonly checkedItemsCount = computed(() => this.items().filter(item => item.isChecked).length);
     protected readonly hasLists = computed(() => this.lists().length > 0);
     protected readonly canDeleteList = computed(
@@ -118,8 +118,6 @@ export class ShoppingListPageComponent {
         );
     });
 
-    private readonly isMobileManageOpen = signal(false);
-
     // eslint-disable-next-line local/prefer-protected-template-members -- Router canDeactivate contract is called outside the component.
     public async saveBeforeLeaveAsync(): Promise<boolean> {
         const navigationId = this.router.currentNavigation()?.id;
@@ -133,7 +131,7 @@ export class ShoppingListPageComponent {
     public constructor() {
         effect(() => {
             if (!this.isMobileView()) {
-                this.isMobileManageOpen.set(false);
+                this.isMobileManageVisible.set(false);
             }
         });
 
@@ -230,7 +228,7 @@ export class ShoppingListPageComponent {
     }
 
     protected toggleMobileManage(): void {
-        this.isMobileManageOpen.update(value => !value);
+        this.isMobileManageVisible.update(value => !value);
     }
 
     protected deleteListById(listId: ShoppingListId): void {

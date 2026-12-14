@@ -2,6 +2,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../testing/translate-testing.module';
 import { LessonsListFiltersComponent } from './lessons-list-filters';
 
@@ -29,11 +30,11 @@ describe('LessonsListFiltersComponent', () => {
 
         expect(buttons).toHaveLength(categories.length + 1);
         expect(buttons.filter(button => button.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
-        expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+        expect(requiredItem(buttons, 1).getAttribute('aria-pressed')).toBe('true');
         expect(buttons.filter(button => button.classList.contains('fd-ui-button--solid'))).toHaveLength(1);
-        expect(buttons[1].classList).toContain('fd-ui-button--solid');
-        expect(buttons[0].classList).toContain('fd-ui-button--secondary');
-        expect(buttons[1].classList).toContain('fd-ui-button--primary');
+        expect(requiredItem(buttons, 1).classList).toContain('fd-ui-button--solid');
+        expect(requiredItem(buttons, 0).classList).toContain('fd-ui-button--secondary');
+        expect(requiredItem(buttons, 1).classList).toContain('fd-ui-button--primary');
     });
 
     it('emits selected category', () => {

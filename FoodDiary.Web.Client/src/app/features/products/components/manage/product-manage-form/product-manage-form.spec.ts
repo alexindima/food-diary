@@ -10,9 +10,10 @@ import type {
     FdUiImagePreviewDialogData,
 } from 'fd-ui-kit/image-preview-dialog/fd-ui-image-preview-dialog';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { assert, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../../../testing/dom-testing';
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { ImageGalleryEditorComponent } from '../../../../../components/shared/image-gallery-editor/image-gallery-editor';
 import { NAME_SEARCH_DEBOUNCE_MS } from '../../../../../config/runtime-ui.tokens';
@@ -734,7 +735,10 @@ describe('Product invalid portion mode transitions', () => {
         expect(productValues(component).caloriesPerBase).toBe(MILK_CALORIES_PER_BASE);
         component['productForm'].defaultPortionAmount().value.set(MILK_LARGE_PORTION_AMOUNT);
         await component['onSubmitAsync']();
-        expect(productManageFacade.submitProductAsync.mock.calls[0][1]).toMatchObject({ caloriesPerBase: 60, defaultPortionAmount: 500 });
+        expect(requiredItem(productManageFacade.submitProductAsync.mock.calls, 0)[1]).toMatchObject({
+            caloriesPerBase: 60,
+            defaultPortionAmount: 500,
+        });
     });
 
     it('rescales base nutrition when a valid amount is restored after entering portion mode with zero', async () => {
@@ -745,7 +749,10 @@ describe('Product invalid portion mode transitions', () => {
         fixture.detectChanges();
         expect(productValues(component)).toMatchObject({ caloriesPerBase: 300 });
         await component['onSubmitAsync']();
-        expect(productManageFacade.submitProductAsync.mock.calls[0][1]).toMatchObject({ caloriesPerBase: 60, defaultPortionAmount: 500 });
+        expect(requiredItem(productManageFacade.submitProductAsync.mock.calls, 0)[1]).toMatchObject({
+            caloriesPerBase: 60,
+            defaultPortionAmount: 500,
+        });
     });
 });
 
@@ -767,7 +774,7 @@ describe('Product portion edits', () => {
         fixture.detectChanges();
         expect(productValues(component)).toMatchObject({ caloriesPerBase: 300, proteinsPerBase: 15, fatsPerBase: 10, carbsPerBase: 35 });
         await component['onSubmitAsync']();
-        expect(productManageFacade.submitProductAsync.mock.calls[0][1]).toMatchObject({
+        expect(requiredItem(productManageFacade.submitProductAsync.mock.calls, 0)[1]).toMatchObject({
             defaultPortionAmount: 500,
             caloriesPerBase: 60,
             proteinsPerBase: 3,
@@ -807,7 +814,10 @@ describe('Product portion edits', () => {
         expect(productValues(component).caloriesPerBase).toBe(MILK_ORIGINAL_PORTION_CALORIES);
         component['productForm'].defaultPortionAmount().value.set(MILK_LARGE_PORTION_AMOUNT);
         await component['onSubmitAsync']();
-        expect(productManageFacade.submitProductAsync.mock.calls[0][1]).toMatchObject({ defaultPortionAmount: 500, caloriesPerBase: 60 });
+        expect(requiredItem(productManageFacade.submitProductAsync.mock.calls, 0)[1]).toMatchObject({
+            defaultPortionAmount: 500,
+            caloriesPerBase: 60,
+        });
     });
 });
 
@@ -983,7 +993,7 @@ describe('product development capability', () => {
                 return dispose;
             },
         });
-        const screen = screens[0];
+        const screen = requiredItem(screens, 0);
         screen.fillDraft?.({ name: 'Draft apple', baseUnit: 'G', defaultPortionAmount: 150, caloriesPerBase: 52 });
         fixture.detectChanges();
         expect(component['productFormModel']().name).toBe('Draft apple');
@@ -1010,7 +1020,7 @@ describe('Product editor capability snapshot', () => {
             },
         });
         editor.fixture.detectChanges();
-        const screen = screens[0];
+        const screen = requiredItem(screens, 0);
         const emptyDraft = screen.read();
         expect(emptyDraft).toMatchObject({
             isNew: true,
@@ -1074,7 +1084,7 @@ describe('Product editor capability privacy', () => {
         });
         editor.fixture.detectChanges();
         expect(editor.el.querySelector('fd-image-gallery-editor img[src*="product-gallery.jpg"]')).not.toBeNull();
-        const screen = screens[0];
+        const screen = requiredItem(screens, 0);
         const snapshot = screen.read();
 
         expect(snapshot).toMatchObject({ isNew: false, id: PRODUCT.id, valid: true, values: { name: PRODUCT.name } });
@@ -1159,7 +1169,7 @@ describe('Product editor rendered source prefill', () => {
         await fixture.whenStable();
 
         expect(productManageFacade.submitProductAsync).toHaveBeenCalledOnce();
-        const [existing, request] = productManageFacade.submitProductAsync.mock.calls[0];
+        const [existing, request] = requiredItem(productManageFacade.submitProductAsync.mock.calls, 0);
         expect(existing).toBeNull();
         expect(request).toMatchObject({ name: OFF_PRODUCT.name, barcode: OFF_PRODUCT.barcode, visibility: ProductVisibility.Private });
     });
@@ -2295,7 +2305,7 @@ describe('Product editor mixed gallery persistence', () => {
         await fixture.whenStable();
 
         expect(productManageFacade.submitProductAsync).toHaveBeenCalledOnce();
-        const payload = productManageFacade.submitProductAsync.mock.calls[0]?.[1];
+        const payload = requiredItem(productManageFacade.submitProductAsync.mock.calls, 0)[1];
         expect(payload).toMatchObject({ imageUrl: retainedUrl, imageAssetId: assetId });
         expect(payload.imageAssetIds).toEqual(galleryIds);
         expect(Object.hasOwn(payload, 'imageAssetIds')).toBe(galleryIds !== undefined);
@@ -2439,6 +2449,8 @@ it('restores focus to the cover preview button after changing the gallery order 
 
     const triggerSelector = 'fd-image-gallery-editor .recognition-photos__preview button';
     const [, removedTrigger, coverTrigger] = Array.from(el.querySelectorAll<HTMLButtonElement>(triggerSelector));
+    assert.isDefined(coverTrigger);
+    assert.isDefined(removedTrigger);
     const clickPhotoActionAsync = async (trigger: HTMLButtonElement, label: string): Promise<void> => {
         trigger.click();
         await vi.waitFor(() => {
@@ -2515,8 +2527,8 @@ it('views the selected recognized photo without changing a saved cover that has 
 
     const triggers = el.querySelectorAll<HTMLButtonElement>('fd-image-gallery-editor .recognition-photos__preview button');
     expect(triggers).toHaveLength(LEGACY_GALLERY_PHOTO_COUNT);
-    expect(triggers[1].querySelector('img')?.getAttribute('src')).toBe(front.url);
-    triggers[1].click();
+    expect(requiredItem(triggers, 1).querySelector('img')?.getAttribute('src')).toBe(front.url);
+    requiredItem(triggers, 1).click();
     await vi.waitFor(() => {
         fixture.detectChanges();
         expect(productGalleryMenuLabels()).toContain('PRODUCT_AI_DIALOG.VIEW_PHOTO');
@@ -2535,8 +2547,8 @@ it('views the selected recognized photo without changing a saved cover that has 
     );
     requiredFormButton(document.body, 'fd-ui-image-preview-dialog .fd-ui-dialog__close-button').click();
     await fixture.whenStable();
-    const legacyHadImage = triggers[0].querySelector('img:not([hidden])') !== null;
-    triggers[0].click();
+    const legacyHadImage = requiredItem(triggers, 0).querySelector('img:not([hidden])') !== null;
+    requiredItem(triggers, 0).click();
     await vi.waitFor(() => {
         fixture.detectChanges();
         expect(productGalleryMenuLabels()).toContain('IMAGE_UPLOAD_FIELD.REMOVE');

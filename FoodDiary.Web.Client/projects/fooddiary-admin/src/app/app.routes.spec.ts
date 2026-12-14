@@ -1,6 +1,7 @@
 import type { Route, Routes } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../src/testing/required-item';
 import { routes } from './app.routes';
 import { adminAchievementsRoutes } from './features/admin-achievements/admin-achievements.routes';
 import { adminAcquisitionRoutes } from './features/admin-acquisition/admin-acquisition.routes';
@@ -80,7 +81,7 @@ describe('admin routes', () => {
     it.each(publicPages)('keeps the public %s page lazy and before the wildcard', page => {
         const pageIndex = routes.findIndex(route => route.path === page);
         const wildcardIndex = routes.findIndex(route => route.path === '**');
-        const publicRoute = routes[pageIndex];
+        const publicRoute = requiredItem(routes, pageIndex);
 
         expect(publicRoute.loadComponent).toBeTypeOf('function');
         expect(publicRoute.component).toBeUndefined();

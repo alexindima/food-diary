@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../src/testing/async-testing';
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
 import { FdUiCalendarComponent } from './fd-ui-calendar';
 
@@ -143,7 +144,7 @@ function registerCalendarFallbackTests(): void {
             fixture.detectChanges();
             const options = [...document.querySelectorAll<HTMLButtonElement>('button[role="option"]')];
             expect(options.map(option => option.textContent.trim())).toEqual(['2189', '2190']);
-            options[0].click();
+            requiredItem(options, 0).click();
             fixture.detectChanges();
             expect(component.displayMonth()).toEqual(new Date('2189-03-01T00:00:00'));
         });
@@ -286,8 +287,8 @@ function registerRenderTests(): void {
         it('should render translated month navigation labels', () => {
             const controls = Array.from(host().querySelectorAll<HTMLButtonElement>('.fd-ui-calendar__header button'));
 
-            expect(controls[0].getAttribute('aria-label')).toBe('CALENDAR.PREVIOUS_MONTH');
-            expect(controls[1].getAttribute('aria-label')).toBe('CALENDAR.NEXT_MONTH');
+            expect(requiredItem(controls, 0).getAttribute('aria-label')).toBe('CALENDAR.PREVIOUS_MONTH');
+            expect(requiredItem(controls, 1).getAttribute('aria-label')).toBe('CALENDAR.NEXT_MONTH');
         });
 
         it('should render date markers and include their labels in the accessible date name', () => {

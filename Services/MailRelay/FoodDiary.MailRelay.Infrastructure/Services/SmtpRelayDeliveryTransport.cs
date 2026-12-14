@@ -12,12 +12,13 @@ namespace FoodDiary.MailRelay.Infrastructure.Services;
 public sealed class SmtpRelayDeliveryTransport(
     IOptions<MailRelaySmtpOptions> options,
     DkimSigningService dkimSigningService,
-    TimeProvider timeProvider) : IRelayDeliveryTransport {
+    TimeProvider timeProvider,
+    ILogger<SmtpRelayDeliveryTransport>? logger = null) : IRelayDeliveryTransport {
     private static readonly TimeSpan HtmlToTextRegexTimeout = TimeSpan.FromSeconds(1);
     private readonly MailRelaySmtpOptions _options = options.Value;
 
     public async Task SendAsync(RelayEmailMessageRequest request, CancellationToken cancellationToken) {
-        var message = new MimeMessage();
+        using var message = new MimeMessage();
         message.From.Add(new MailboxAddress(request.FromName, request.FromAddress));
         message.Subject = request.Subject;
         MailRelayReplyHeaders.Apply(message, request);
@@ -34,7 +35,8 @@ public sealed class SmtpRelayDeliveryTransport(
             dkimSigningService.Sign(message);
         }
 
-        await using var client = new SmtpClient();
+        var client = new SmtpClient();
+        await using var session = new SmtpDeliverySession(client, logger);
         SecureSocketOptions secureSocketOptions = _options.UseSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.None;
         await client.ConnectAsync(_options.Host, _options.Port, secureSocketOptions, cancellationToken);
 
@@ -42,8 +44,10 @@ public sealed class SmtpRelayDeliveryTransport(
             await client.AuthenticateAsync(_options.User, _options.Password, cancellationToken);
         }
 
-        await client.SendAsync(message, cancellationToken);
-        await client.DisconnectAsync(quit: true, cancellationToken);
+        await session.SendAsync(
+            token => client.SendAsync(message, token),
+            token => client.DisconnectAsync(quit: true, token),
+            cancellationToken);
     }
 
     private static MimeEntity CreateBody(RelayEmailMessageRequest request) {

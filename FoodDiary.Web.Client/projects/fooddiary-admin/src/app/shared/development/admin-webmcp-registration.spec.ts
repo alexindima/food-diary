@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import type { WebmcpModelContext, WebmcpTool } from 'fd-webmcp';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../src/testing/required-item';
 import { AdminAuthService } from '../../features/admin-auth/lib/admin-auth.service';
 import { provideAdminWebmcp } from './admin-webmcp.providers';
 import { AdminWebmcpService } from './admin-webmcp.service';
@@ -98,7 +99,7 @@ describe('Admin browser registration', () => {
         const context = registrationFixture();
         await registerAsync(context);
         const read = requireTool(context.tools, 'read_screen_context');
-        const first = context.browserSignals[0];
+        const first = requiredItem(context.browserSignals, 0);
 
         expect(first.aborted).toBe(false);
         expect(await read.execute({})).toMatchObject({ path: '/users', screen: null });

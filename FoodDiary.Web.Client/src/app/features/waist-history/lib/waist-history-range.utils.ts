@@ -43,12 +43,13 @@ export function buildDefaultWaistHistoryCustomRange(now = new Date()): WaistHist
 export function buildWaistHistoryFiltersForRange(
     range: WaistHistoryRange,
     customRange: WaistHistoryCustomRange | null,
+    now = new Date(),
 ): {
     entriesParams: WaistEntryFilters;
     summaryParams: WaistEntrySummaryFilters;
     rangeKey: string;
 } {
-    return buildHistoryFiltersForRange(range, customRange, WAIST_HISTORY_FILTER_CONFIG);
+    return buildHistoryFiltersForRange(range, customRange, WAIST_HISTORY_FILTER_CONFIG, now);
 }
 
 export function normalizeStartOfDay(date: Date): Date {

@@ -7,6 +7,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { of, Subject } from 'rxjs';
 import { assert, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { MeasurementUnit } from '../../../../shared/models/product.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
@@ -180,7 +181,7 @@ describe('ShoppingListPageComponent rendered shopping actions', () => {
 
         fixture.detectChanges();
         openShoppingMenu(fixture, 'COMMON.MORE_ACTIONS: Eggs', 'SHOPPING_LIST.EDIT_ITEM').click();
-        const party = SHOPPING_LISTS[1];
+        const party = requiredItem(SHOPPING_LISTS, 1);
         facade.selectList.mockImplementation((id: ShoppingList['id']) => {
             if (id === party.id) {
                 facade.list.set({ ...SHOPPING_LIST, ...party, items: [] });
@@ -513,7 +514,7 @@ describe('ShoppingListPageComponent browser navigation', () => {
 describe('ShoppingListPageComponent list management', () => {
     it('enables clearing purchased when the only list has a checked item', async () => {
         const { facade, fixture } = await setupShoppingListPageAsync();
-        facade.navigationLists.set([SHOPPING_LISTS[0]]);
+        facade.navigationLists.set([requiredItem(SHOPPING_LISTS, 0)]);
         await fixture.whenStable();
         fixture.detectChanges();
 
@@ -527,7 +528,7 @@ describe('ShoppingListPageComponent list management', () => {
 
     it('allows deleting the only list after confirmation from its menu', async () => {
         const { dialogService, facade, fixture } = await setupShoppingListPageAsync();
-        facade.navigationLists.set([SHOPPING_LISTS[0]]);
+        facade.navigationLists.set([requiredItem(SHOPPING_LISTS, 0)]);
         await fixture.whenStable();
         fixture.detectChanges();
 
@@ -551,7 +552,7 @@ describe('ShoppingListPageComponent list management', () => {
 
     it('confirms before clearing the only current list', async () => {
         const { dialogService, facade, fixture } = await setupShoppingListPageAsync();
-        facade.navigationLists.set([SHOPPING_LISTS[0]]);
+        facade.navigationLists.set([requiredItem(SHOPPING_LISTS, 0)]);
         await fixture.whenStable();
         fixture.detectChanges();
 

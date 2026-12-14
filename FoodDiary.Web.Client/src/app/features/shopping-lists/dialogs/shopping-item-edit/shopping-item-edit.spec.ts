@@ -1,7 +1,9 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
+import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -75,6 +77,62 @@ describe('shopping item editing', () => {
         fixture.componentInstance['draft'].update(value => ({ ...value, amount: 200, note: 'For breakfast' }));
         fixture.componentInstance['save'](new Event('submit'));
         expect(ref.close).toHaveBeenCalledWith(expect.objectContaining({ name: 'Oats', unit: 'G', amount: 200, note: 'For breakfast' }));
+    });
+});
+
+describe('Shopping item editor language changes', () => {
+    it.each([null, 'Custom category'])('refreshes unit and default category without losing edits (%s)', async customCategory => {
+        const ref = { close: vi.fn() };
+        TestBed.configureTestingModule({
+            imports: [ShoppingItemEditComponent],
+            providers: [
+                provideTranslateTesting(),
+                { provide: FdUiDialogRef, useValue: ref },
+                {
+                    provide: FD_UI_DIALOG_DATA,
+                    useValue: {
+                        initial: { name: 'Milk', amount: 150, unit: 'ML', category: 'Dairy', note: null },
+                        productId: 'milk',
+                        saveBlocked: signal(false),
+                    } satisfies ShoppingItemEditData,
+                },
+            ],
+        });
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', {
+            GENERAL: { UNITS: { ML: 'ml' } },
+            PRODUCT_MANAGE: { PRODUCT_TYPE_OPTIONS: { DAIRY: 'Dairy foods' } },
+        });
+        translate.setTranslation('ru', {
+            GENERAL: { UNITS: { ML: 'мл' } },
+            PRODUCT_MANAGE: { PRODUCT_TYPE_OPTIONS: { DAIRY: 'Молочные продукты' } },
+        });
+        await firstValueFrom(translate.use('en'));
+        const fixture = TestBed.createComponent(ShoppingItemEditComponent);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const host = fixture.nativeElement as HTMLElement;
+        const category = editorInput(host, 'SHOPPING_LIST.ADD_ITEM_CATEGORY');
+        expect(category.value).toBe('Dairy foods');
+        expect(host.querySelector('fd-ui-select button')?.textContent).toContain('ml');
+        if (customCategory !== null) {
+            enterValue(category, customCategory);
+        }
+        enterValue(editorInput(host, 'SHOPPING_LIST.ADD_ITEM_NOTE'), 'For breakfast');
+        await firstValueFrom(translate.use('ru'));
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(host.querySelector('fd-ui-select button')?.textContent).toContain('мл');
+        expect(category.value).toBe(customCategory ?? 'Молочные продукты');
+        fixture.componentInstance['save'](new Event('submit'));
+        expect(ref.close).toHaveBeenCalledExactlyOnceWith({
+            name: 'Milk',
+            amount: 150,
+            unit: 'ML',
+            category: customCategory ?? 'Dairy',
+            note: 'For breakfast',
+        });
     });
 });
 

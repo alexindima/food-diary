@@ -4,6 +4,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
@@ -76,10 +77,12 @@ describe('Waist measurement change semantics', () => {
         ]);
         const root = fixture.nativeElement as HTMLElement;
         const changes = root.querySelectorAll<HTMLElement>('.waist-history-page__entry-change');
-        expect(changes[0].textContent.trim()).toMatch(/^0\s/);
-        expect(changes[0].textContent).not.toContain('\u2014');
-        expect(changes[0].getAttribute('tabindex')).toBe('0');
-        expect(changes[1].textContent.trim()).toBe('\u2014');
-        expect(changes[1].hasAttribute('tabindex')).toBe(false);
+        const unchanged = requiredItem(changes, 0);
+        const initial = requiredItem(changes, 1);
+        expect(unchanged.textContent.trim()).toMatch(/^0\s/);
+        expect(unchanged.textContent).not.toContain('\u2014');
+        expect(unchanged.getAttribute('tabindex')).toBe('0');
+        expect(initial.textContent.trim()).toBe('\u2014');
+        expect(initial.hasAttribute('tabindex')).toBe(false);
     });
 });

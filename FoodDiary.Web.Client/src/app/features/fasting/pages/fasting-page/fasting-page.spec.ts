@@ -11,6 +11,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, type Observable, of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
 import type { FastingInsights, FastingProtocol, FastingSession, FastingStats } from '../../../../shared/models/fasting.data';
@@ -201,7 +202,7 @@ describe('FastingPageComponent rendered dialogs', () => {
         pageHost().querySelector<HTMLButtonElement>('button[aria-label="FASTING.REDESIGN.OPEN_SESSION_DETAILS"]')?.click();
 
         expect(dialogService.open).toHaveBeenCalledWith(FastingSessionDetailsDialogComponent, expect.any(Object));
-        dialogData = (dialogService.open.mock.calls[0][1] as { data: FastingSessionDetailsDialogData }).data;
+        dialogData = (requiredItem(dialogService.open.mock.calls, 0)[1] as { data: FastingSessionDetailsDialogData }).data;
         const dialog = TestBed.createComponent(FastingSessionDetailsDialogComponent);
         dialog.detectChanges();
         const dialogHost = dialog.nativeElement as HTMLElement;
@@ -236,15 +237,15 @@ describe('FastingPageComponent rendered legacy check-in', () => {
         fixture.detectChanges();
 
         pageHost().querySelector<HTMLButtonElement>('button[aria-label="FASTING.REDESIGN.OPEN_SESSION_DETAILS"]')?.click();
-        dialogData = (dialogService.open.mock.calls[0][1] as { data: FastingSessionDetailsDialogData }).data;
+        dialogData = (requiredItem(dialogService.open.mock.calls, 0)[1] as { data: FastingSessionDetailsDialogData }).data;
         const dialog = TestBed.createComponent(FastingSessionDetailsDialogComponent);
         dialog.detectChanges();
 
         const host = dialog.nativeElement as HTMLElement;
         const entries = host.querySelectorAll('fd-fasting-history-check-in-entry');
         expect(entries).toHaveLength(1);
-        expect(entries[0].textContent).toContain('— / ⚡ / —');
-        expect(entries[0].textContent).toContain('Recorded during the fast');
+        expect(requiredItem(entries, 0).textContent).toContain('— / ⚡ / —');
+        expect(requiredItem(entries, 0).textContent).toContain('Recorded during the fast');
         expect(host.querySelector('fd-fasting-check-in-chart')).toBeNull();
     });
 });
@@ -638,7 +639,7 @@ function pageButton(label: string, container = pageHost()): HTMLButtonElement {
 }
 
 function renderHistoryDialog(): HTMLElement {
-    const historyOptions = dialogService.open.mock.calls[0][1] as { data: FastingHistoryDialogData };
+    const historyOptions = requiredItem(dialogService.open.mock.calls, 0)[1] as { data: FastingHistoryDialogData };
     dialogData = historyOptions.data;
     const history = TestBed.createComponent(FastingHistoryDialogComponent);
     history.detectChanges();

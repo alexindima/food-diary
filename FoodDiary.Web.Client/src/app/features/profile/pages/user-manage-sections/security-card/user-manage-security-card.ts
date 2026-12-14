@@ -1,38 +1,18 @@
-import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    effect,
-    type ElementRef,
-    inject,
-    input,
-    output,
-    signal,
-    viewChild,
-} from '@angular/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
+import { ChangeDetectionStrategy, Component, effect, type ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { environment } from '../../../../../../environments/environment';
 import { GoogleIdentityService } from '../../../../../shared/auth/google-identity.service';
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
-import { UserDateTimePipe } from '../../../../../shared/i18n/user-date-time.pipe';
 import { ActiveSessionsFacade } from '../../../lib/active-sessions.facade';
 import type { PasswordActionState } from '../../../lib/user-manage.types';
+import { UserManageActiveSessionsComponent } from './user-manage-active-sessions';
 import { UserManagePasswordMethodComponent } from './user-manage-password-method';
 import { UserManageTelegramConnectionComponent } from './user-manage-telegram-connection';
 
 @Component({
     selector: 'fd-user-manage-security-card',
-    imports: [
-        UserDateTimePipe,
-        TranslatePipe,
-        FdUiButtonComponent,
-        FdUiIconComponent,
-        UserManageTelegramConnectionComponent,
-        UserManagePasswordMethodComponent,
-    ],
+    imports: [UserManageActiveSessionsComponent, TranslatePipe, UserManageTelegramConnectionComponent, UserManagePasswordMethodComponent],
     templateUrl: './user-manage-security-card.html',
     styleUrl: '../../user-manage/user-manage.scss',
     providers: [ActiveSessionsFacade],
@@ -40,20 +20,10 @@ import { UserManageTelegramConnectionComponent } from './user-manage-telegram-co
 })
 export class UserManageSecurityCardComponent {
     private readonly googleIdentityService = inject(GoogleIdentityService);
-    private readonly translateService = inject(TranslateService);
-    protected readonly activeSessions = inject(ActiveSessionsFacade);
 
     private readonly googleButton = viewChild<ElementRef<HTMLDivElement>>('googleButton');
-    private initializationStarted = false;
     protected readonly locale = injectCurrentLanguage();
-    protected readonly sessionErrorKey = computed(() =>
-        this.activeSessions.error() === 'revoke' ? 'USER_MANAGE.ACTIVE_SESSIONS_REVOKE_ERROR' : 'USER_MANAGE.ACTIVE_SESSIONS_ERROR',
-    );
-    protected readonly sessionBusyReason = computed(() => {
-        this.locale();
-        return this.activeSessions.isBusy() ? this.translateService.instant('DISABLED_HINTS.OPERATION_BUSY') : null;
-    });
-
+    private initializationStarted = false;
     public readonly email = input.required<string>();
     public readonly hasGoogleIdentity = input.required<boolean>();
     public readonly hasTelegramIdentity = input(false);
@@ -70,7 +40,6 @@ export class UserManageSecurityCardComponent {
     protected readonly isGoogleUnavailable = signal(false);
 
     public constructor() {
-        this.activeSessions.load();
         effect(() => {
             const target = this.googleButton()?.nativeElement;
             if (target === undefined || this.hasGoogleIdentity() || this.initializationStarted) {

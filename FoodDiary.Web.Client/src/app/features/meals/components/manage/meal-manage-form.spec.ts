@@ -7,9 +7,10 @@ import { TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { firstValueFrom, of, Subject } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { ImageUploadFieldComponent } from '../../../../components/shared/image-upload-field/image-upload-field';
 import { NavigationService } from '../../../../services/navigation.service';
@@ -80,6 +81,7 @@ type MealManageFacadeMock = {
 type MealManageFormSetup = {
     component: MealManageFormComponent;
     fixture: ComponentFixture<MealManageFormComponent>;
+    privacyFailed: WritableSignal<boolean>;
     privacyNeedsReload: WritableSignal<boolean>;
     openDialog: ReturnType<typeof vi.fn>;
     mealManageFacade: MealManageFacadeMock;
@@ -205,11 +207,11 @@ describe('MealManageFormComponent health consent', () => {
         { failed: true, reload: false, message: 'PRIVACY_CHOICES.ERROR' },
         { failed: true, reload: true, message: 'PRIVACY_CHOICES.RELOAD' },
     ])('preserves the draft when consent is unavailable, failed=$failed reload=$reload', async ({ failed, reload, message }) => {
-        const { component, fixture, mealManageFacade, privacyNeedsReload } = await setupComponentAsync();
+        const { component, fixture, mealManageFacade, privacyFailed, privacyNeedsReload } = await setupComponentAsync();
         setValidManualMeal(component);
         const privacy = TestBed.inject(PrivacyConsentFacade);
         vi.spyOn(privacy, 'ensureHealthConsentAsync').mockResolvedValue(false);
-        privacy.failed.set(failed);
+        privacyFailed.set(failed);
         privacyNeedsReload.set(reload);
         fixture.detectChanges();
 
@@ -528,21 +530,22 @@ describe('MealManageFormComponent create retry identity', () => {
         component['patchMealFormModel'](draft);
         mealManageFacade.submitMealAsync.mockRejectedValueOnce(new Error('Response lost'));
         await component['onSubmitAsync']();
-        const firstKey: unknown = mealManageFacade.submitMealAsync.mock.calls[0][2];
+        const firstKey: unknown = requiredItem(mealManageFacade.submitMealAsync.mock.calls, 0)[2];
         expect(firstKey).toEqual(expect.any(String));
         mealManageFacade.submitMealAsync.mockRejectedValueOnce(new Error('Still offline'));
         await component['onSubmitAsync']();
-        expect(mealManageFacade.submitMealAsync.mock.calls[1][2]).toBe(firstKey);
+        expect(requiredItem(mealManageFacade.submitMealAsync.mock.calls, 1)[2]).toBe(firstKey);
 
         component['patchMealFormModel']({ comment: 'Changed intent' });
         mealManageFacade.submitMealAsync.mockResolvedValueOnce(createMeal({ totalCalories: TOTAL_CALORIES }));
         await component['onSubmitAsync']();
-        const changedKey: unknown = mealManageFacade.submitMealAsync.mock.calls[2][2];
+        const changedKey: unknown = requiredItem(mealManageFacade.submitMealAsync.mock.calls, 2)[2];
         expect(changedKey).not.toBe(firstKey);
 
         component['patchMealFormModel']({ ...draft, comment: 'Changed intent' });
         await component['onSubmitAsync']();
-        expect(mealManageFacade.submitMealAsync.mock.calls[3][2]).not.toBe(changedKey);
+        const retryIndex = 3;
+        expect(requiredItem(mealManageFacade.submitMealAsync.mock.calls, retryIndex)[2]).not.toBe(changedKey);
     });
 });
 
@@ -721,6 +724,7 @@ async function setupComponentAsync(
     launch?: { openManualItem?: boolean; initialMealType?: MealTypeOption; picker: Subject<MealItemFormValues | null> },
 ): Promise<MealManageFormSetup> {
     const mealManageFacade = createMealManageFacadeMock();
+    const privacyFailed = signal(false);
     const privacyNeedsReload = signal(false);
     const openDialog = vi.fn().mockReturnValue({ afterClosed: () => launch?.picker ?? of(true) });
     const navigationService = {
@@ -738,7 +742,7 @@ async function setupComponentAsync(
                 provide: PrivacyConsentFacade,
                 useValue: {
                     ensureHealthConsentAsync: vi.fn().mockResolvedValue(true),
-                    failed: signal(false),
+                    failed: privacyFailed,
                     needsReload: privacyNeedsReload,
                     state: signal<ReturnType<PrivacyConsentFacade['state']>>(null),
                 },
@@ -763,6 +767,7 @@ async function setupComponentAsync(
     return {
         component: fixture.componentInstance,
         fixture,
+        privacyFailed,
         privacyNeedsReload,
         openDialog,
         mealManageFacade,
@@ -787,7 +792,7 @@ describe('Meal editor development capability', () => {
                     complete = resolve;
                 }),
         );
-        const pending = screens[0].fillDraft?.(
+        const pending = requiredItem(screens, 0).fillDraft?.(
             {
                 date: '2026-10-17',
                 time: '12:00',
@@ -813,7 +818,7 @@ describe('Meal editor development capability', () => {
             },
         });
         const recipe = createEmptyRecipeSnapshot();
-        await screens[0].fillDraft?.(
+        await requiredItem(screens, 0).fillDraft?.(
             {
                 date: '2026-10-17',
                 time: '12:00',
@@ -846,7 +851,7 @@ describe('Meal editor development draft guards', () => {
             },
         };
         const { component, fixture, mealManageFacade } = await setupComponentAsync(bridge);
-        const screen = screens[0];
+        const screen = requiredItem(screens, 0);
         const requireSession = vi.fn();
         await screen.fillDraft?.(
             {
@@ -999,7 +1004,7 @@ describe('MealManageForm recipe amount loading', () => {
         await waitForAsyncTasksAsync();
         fixture.detectChanges();
         expect(component['isLoadingRecipeAmounts']()).toBe(false);
-        expect(component['mealFormModel']().items[0].amount).toBe(PRODUCT_AMOUNT);
+        expect(requiredItem(component['mealFormModel']().items, 0).amount).toBe(PRODUCT_AMOUNT);
         expect(component['mealSignalForm']().dirty()).toBe(false);
         expect(formElement?.style.display).toBe('');
         await component['onCancelAsync']();
@@ -1091,7 +1096,7 @@ describe('MealManageForm existing meal editing', () => {
         );
         fixture.componentRef.setInput('meal', original);
         fixture.detectChanges();
-        expect(component['mealFormModel']().items[0].amount).toBe(PRODUCT_AMOUNT);
+        expect(requiredItem(component['mealFormModel']().items, 0).amount).toBe(PRODUCT_AMOUNT);
         mealManageFacade.submitMealAsync.mockResolvedValue(original);
         await component['onSubmitAsync']();
         expect(mealManageFacade.submitMealAsync).toHaveBeenCalledWith(
@@ -1208,7 +1213,7 @@ describe('Meal form manual nutrition validation', () => {
         expect(component['caloriesError']()).toBeNull();
         expect(component['macrosError']()).toBeNull();
         expect(mealManageFacade.submitMealAsync).toHaveBeenCalledOnce();
-        expect(mealManageFacade.submitMealAsync.mock.calls[0][1]).toMatchObject({
+        expect(requiredItem(mealManageFacade.submitMealAsync.mock.calls, 0)[1]).toMatchObject({
             manualCalories: 0,
             manualProteins: 0,
             manualFats: 0,
@@ -1228,7 +1233,7 @@ describe('Meal form selected amount validation', () => {
         });
         fixture.detectChanges();
         await component['onSubmitAsync']();
-        expect(component['itemListItems']()[0].amountError).not.toBeNull();
+        expect(requiredItem(component['itemListItems'](), 0).amountError).not.toBeNull();
         expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
     });
     it('allows an unused empty placeholder alongside valid items', async () => {
@@ -1390,7 +1395,10 @@ describe('Meal form local date and time validation', () => {
 
         await component['onSubmitAsync']();
 
-        expect(mealManageFacade.submitMealAsync.mock.calls[0][1]).toMatchObject({ date: original, comment: 'Changed comment' });
+        expect(requiredItem(mealManageFacade.submitMealAsync.mock.calls, 0)[1]).toMatchObject({
+            date: original,
+            comment: 'Changed comment',
+        });
     });
 
     it('blocks an unavailable local date/time and revalidates when only the date changes', async () => {
@@ -1604,14 +1612,14 @@ describe('Meal editor clears a recognized draft', () => {
         const host = fixture.nativeElement as HTMLElement;
         const save = requiredMealButton(host, 'button[aria-label="MEAL_MANAGE.ADD_BUTTON"]');
         expect(host.querySelector('fd-meal-ai-sessions')?.textContent).toContain('Grilled salmon');
-        expect(screens[0].read()).toMatchObject({ calories: TOTAL_CALORIES, dirty: true });
+        expect(requiredItem(screens, 0).read()).toMatchObject({ calories: TOTAL_CALORIES, dirty: true });
         expect(save.disabled).toBe(false);
 
-        screens[0].clearDraft?.();
+        requiredItem(screens, 0).clearDraft?.();
         fixture.detectChanges();
 
         expect(host.querySelector('fd-meal-ai-sessions')).toBeNull();
-        expect(screens[0].read()).toMatchObject({ calories: 0, dirty: false, valid: false, items: [] });
+        expect(requiredItem(screens, 0).read()).toMatchObject({ calories: 0, dirty: false, valid: false, items: [] });
         expect(save.disabled).toBe(true);
         expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
     });
@@ -1734,7 +1742,7 @@ describe('Meal editor development capability during photo preparation', () => {
         renderRecognizedMeal(fixture);
         const host = fixture.nativeElement as HTMLElement;
         const control = mealPhotoControl(fixture);
-        const clearDraft = screens[0].clearDraft;
+        const clearDraft = requiredItem(screens, 0).clearDraft;
         expect(clearDraft).toBeDefined();
 
         control.imagePreparationStarted.emit('blob:meal-draft-photo');
@@ -1749,7 +1757,7 @@ describe('Meal editor development capability during photo preparation', () => {
         fixture.detectChanges();
 
         expect(host.querySelector('fd-meal-ai-sessions')).toBeNull();
-        expect(screens[0].read()).toMatchObject({ dirty: false, valid: false });
+        expect(requiredItem(screens, 0).read()).toMatchObject({ dirty: false, valid: false });
         expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
     });
 
@@ -1770,15 +1778,15 @@ describe('Meal editor development capability during photo preparation', () => {
             comment: 'Imported serving',
             items: [{ recipe: createEmptyRecipeSnapshot(), servings: recipeServingsFromStored(FRACTIONAL_RECIPE_SERVINGS) }],
         };
-        const pending = screens[0].fillDraft?.(draft, vi.fn());
+        const pending = requiredItem(screens, 0).fillDraft?.(draft, vi.fn());
         expect(mealManageFacade.prepareRecipeItemAsync).toHaveBeenCalledTimes(1);
         control.imagePreparationStarted.emit('blob:meal-draft-photo');
         fixture.detectChanges();
-        resolveAmount?.(createRecipeEditorItem(draft.items[0].recipe, PRODUCT_AMOUNT));
+        resolveAmount?.(createRecipeEditorItem(requiredItem(draft.items, 0).recipe, PRODUCT_AMOUNT));
 
         await expect(pending).rejects.toThrow('Meal editor changed while resolving serving quantities.');
-        await expect(screens[0].fillDraft?.(draft, vi.fn())).rejects.toThrow('A clean new meal editor is required.');
-        expect(screens[0].read()).toMatchObject({ items: [], dirty: false });
+        await expect(requiredItem(screens, 0).fillDraft?.(draft, vi.fn())).rejects.toThrow('A clean new meal editor is required.');
+        expect(requiredItem(screens, 0).read()).toMatchObject({ items: [], dirty: false });
         expect(mealManageFacade.prepareRecipeItemAsync).toHaveBeenCalledTimes(1);
         expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
     });
@@ -1812,7 +1820,10 @@ describe('Meal editor visible language and development projection', () => {
         const meal = mealWithProduct('loaded-ingredients', 'Meal with recipe and product');
         const recipe = { ...createEmptyRecipeSnapshot(), id: entityId<'recipe'>('soup'), name: 'Soup' };
         mealManageFacade.prepareMealItems.mockReturnValueOnce(
-            of([createMealItemValue(meal.items[0].product, null, PRODUCT_AMOUNT), createRecipeEditorItem(recipe, PRODUCT_AMOUNT)]),
+            of([
+                createMealItemValue(requiredItem(meal.items, 0).product, null, PRODUCT_AMOUNT),
+                createRecipeEditorItem(recipe, PRODUCT_AMOUNT),
+            ]),
         );
         fixture.componentRef.setInput('meal', {
             ...meal,
@@ -1843,7 +1854,7 @@ describe('Meal editor visible language and development projection', () => {
         await waitForAsyncTasksAsync();
         fixture.detectChanges();
 
-        expect(screens[0].read()).toMatchObject({
+        expect(requiredItem(screens, 0).read()).toMatchObject({
             kind: 'edit-meal-editor',
             items: [
                 { name: 'Apple', productId: 'apple', recipeId: null, servings: null, amount: PRODUCT_AMOUNT },
@@ -1904,6 +1915,8 @@ describe('Meal editor rendered nutrition modes', () => {
         const host = fixture.nativeElement as HTMLElement;
         const options = Array.from(host.querySelectorAll<HTMLButtonElement>('.meal-manage__nutrition-toggle button'));
         const [automatic, manual] = options;
+        assert.isDefined(automatic);
+        assert.isDefined(manual);
         const calories = requiredMealInput(host, '.nutrition-editor__input--calories input');
         const fiber = requiredMealInput(host, '.nutrition-editor__input--fiber input');
         const alcohol = requiredMealInput(host, '.nutrition-editor__input--alcohol input');

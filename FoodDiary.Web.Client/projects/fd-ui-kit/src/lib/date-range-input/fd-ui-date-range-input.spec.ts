@@ -2,8 +2,9 @@ import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { disabled, form, FormField } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { FdUiDateInputComponent } from '../date-input/fd-ui-date-input';
 import { FdUiDateRangeInputComponent, type FdUiDateRangeValue } from './fd-ui-date-range-input';
 
@@ -41,6 +42,8 @@ function inputs(): FdUiDateInputComponent[] {
 describe('FdUiDateRangeInputComponent calendar boundaries', () => {
     it('bounds both endpoints and permits the same date', () => {
         const [start, end] = inputs();
+        assert.isDefined(start);
+        assert.isDefined(end);
         expect(start.latestDate()).toBe('2026-10-01');
         expect(end.earliestDate()).toBe('2026-09-15');
         fixture.componentRef.setInput('value', { start: START, end: START });
@@ -51,6 +54,8 @@ describe('FdUiDateRangeInputComponent calendar boundaries', () => {
 
     it('updates the opposite boundary after a user changes an endpoint', () => {
         const [start, end] = inputs();
+        assert.isDefined(end);
+        assert.isDefined(start);
         end['onDateSelect'](new Date('2026-09-20T00:00:00'));
         fixture.detectChanges();
         expect(start.latestDate()).toBe('2026-09-20');
@@ -64,6 +69,8 @@ describe('FdUiDateRangeInputComponent calendar boundaries', () => {
         fixture.componentRef.setInput('value', { start: null, end: END });
         fixture.detectChanges();
         const [start, end] = inputs();
+        assert.isDefined(end);
+        assert.isDefined(start);
         expect(end.earliestDate()).toBeUndefined();
         expect(start.latestDate()).toBe('2026-10-01');
         fixture.componentRef.setInput('value', { start: START, end: null });
@@ -78,7 +85,7 @@ describe('FdUiDateRangeInputComponent calendar boundaries', () => {
 
         fixture.componentRef.setInput('value', { start: END, end: null });
         fixture.detectChanges();
-        expect(inputs()[0].value()).toBe('2026-10-01');
+        expect(requiredItem(inputs(), 0).value()).toBe('2026-10-01');
 
         fixture.componentRef.setInput('value', null);
         fixture.detectChanges();
@@ -93,7 +100,7 @@ describe('FdUiDateRangeInputComponent calendar boundaries', () => {
         const changed = vi.fn();
         fixture.componentInstance.value.subscribe(changed);
 
-        inputs()[1]['onDateSelect'](new Date('2024-02-29T00:00:00'));
+        requiredItem(inputs(), 1)['onDateSelect'](new Date('2024-02-29T00:00:00'));
         fixture.detectChanges();
 
         expect(changed).toHaveBeenCalledExactlyOnceWith({ start: null, end: new Date('2024-02-29T00:00:00') });
@@ -120,7 +127,7 @@ describe('FdUiDateRangeInputComponent parent form', () => {
             .queryAll(By.directive(FdUiDateInputComponent))
             .map(element => element.componentInstance as FdUiDateInputComponent);
 
-        endpoints[0]['clearValue']();
+        requiredItem(endpoints, 0)['clearValue']();
         parent.detectChanges();
         expect(parent.componentInstance.model().range).toEqual({ start: null, end: END });
         expect(parent.componentInstance.rangeForm.range().touched()).toBe(true);
@@ -141,6 +148,8 @@ describe('FdUiDateRangeInputComponent stale endpoint updates', () => {
         fixture.componentRef.setInput('value', { start: new Date(Number.NaN), end: END });
         fixture.detectChanges();
         const [start, end] = inputs();
+        assert.isDefined(start);
+        assert.isDefined(end);
 
         expect(start.value()).toBeNull();
         expect(start.latestDate()).toBe('2026-10-01');
@@ -149,7 +158,7 @@ describe('FdUiDateRangeInputComponent stale endpoint updates', () => {
     });
 
     it('ignores an endpoint emission that arrives after the parent disables the range', () => {
-        const [start] = inputs();
+        const start = requiredItem(inputs(), 0);
         const changed = vi.fn();
         fixture.componentInstance.value.subscribe(changed);
 

@@ -7,7 +7,7 @@ public union IdempotencyReservation(
     IdempotencyReservation.InProgress,
     IdempotencyReservation.CapacityExceeded) {
     public sealed record Acquired(string Token);
-    public sealed record Replay(int? StatusCode, string? Body, string? Location);
+    public sealed record Replay(int? StatusCode, string? Body, string? Location, DateTimeOffset? ReplayUntilUtc = null);
     public sealed class Conflict;
     public sealed class InProgress;
     public sealed class CapacityExceeded;

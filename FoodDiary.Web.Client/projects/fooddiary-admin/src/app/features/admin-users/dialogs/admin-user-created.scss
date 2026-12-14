@@ -1,0 +1,12 @@
+.admin-user-create-dialog__credentials {
+    display: grid;
+    gap: var(--fd-space-xxs);
+    padding: var(--fd-space-sm);
+    background: var(--fd-color-surface-muted);
+    border-radius: var(--fd-radius-sm);
+
+    code {
+        overflow-wrap: anywhere;
+        user-select: all;
+    }
+}

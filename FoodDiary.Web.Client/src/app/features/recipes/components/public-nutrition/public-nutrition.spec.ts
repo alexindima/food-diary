@@ -5,6 +5,7 @@ import { FdUiHintDirective } from 'fd-ui-kit';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { publicRecipeFixture } from '../../lib/public-recipe.test-helper';
 import { PublicNutritionComponent } from './public-nutrition';
@@ -29,7 +30,7 @@ describe('public nutrition completeness hints', () => {
         const recipe = publicRecipeFixture();
         recipe.missingIngredientNames = names;
         recipe.missingIngredientCount = count;
-        recipe.steps[0].ingredients = ['Salt', 'Herbs'].map(name => ({
+        requiredItem(recipe.steps, 0).ingredients = ['Salt', 'Herbs'].map(name => ({
             name,
             amount: null,
             unit: null,

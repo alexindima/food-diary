@@ -6,6 +6,7 @@ import { firstValueFrom, Observable, of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../../services/auth.service';
 import { AiFoodService } from '../../../../../shared/api/ai-food.service';
@@ -116,7 +117,7 @@ describe('RecipeRecognitionComponent clipboard opt-out', () => {
         expect(clipboardRead).toHaveBeenCalledOnce();
 
         expect(onClipboardReturn).toHaveBeenCalledOnce();
-        onClipboardReturn.mock.calls[0][0]();
+        requiredItem(onClipboardReturn.mock.calls, 0)[0]();
         expect(clipboardPermission).toHaveBeenCalledOnce();
         checkbox.click();
         fixture.detectChanges();
@@ -206,7 +207,7 @@ describe('RecipeRecognitionComponent clipboard re-enablement', () => {
         fixture.detectChanges();
         expect(checkbox.checked).toBe(true);
         expect(clipboardRead).toHaveBeenCalledOnce();
-        onClipboardReturn.mock.calls[0][0]();
+        requiredItem(onClipboardReturn.mock.calls, 0)[0]();
         expect(clipboardPermission).toHaveBeenCalledOnce();
 
         if (action === 'leaving the editor') {
@@ -275,7 +276,7 @@ describe('RecipeRecognitionComponent clipboard return', () => {
         clipboardPermission.mockResolvedValue(true);
         clipboardCheckbox().click();
         fixture.detectChanges();
-        const onReturn = onClipboardReturn.mock.calls[0][0];
+        const onReturn = requiredItem(onClipboardReturn.mock.calls, 0)[0];
         onReturn();
         onReturn();
         await waitForAsyncTasksAsync();
@@ -303,7 +304,7 @@ describe('RecipeRecognitionComponent clipboard return', () => {
         expect(host.textContent).not.toContain('RECIPE_MANAGE.IMPORT.CLIPBOARD_FOUND');
 
         clipboardPermission.mockResolvedValueOnce(true);
-        onClipboardReturn.mock.calls[0][0]();
+        requiredItem(onClipboardReturn.mock.calls, 0)[0]();
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(host.textContent).toContain('RECIPE_MANAGE.IMPORT.CLIPBOARD_FOUND');

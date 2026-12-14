@@ -17,6 +17,7 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import { environment } from '../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
 import { stubScrollIntoView } from '../../../testing/dom-testing';
+import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { SKIP_AUTH } from '../../constants/http-context.tokens';
 import { AuthService } from '../../services/auth.service';
@@ -591,7 +592,7 @@ it('retries the chosen catalogue filter after the browser rejects its History wr
         expect(host?.querySelector('fd-error-state [role="alert"]')).toBeInstanceOf(Element);
     });
     expect(writeHistory).toHaveBeenCalledOnce();
-    expect(router.parseUrl(writeHistory.mock.calls[0][2]).queryParams).toEqual(finalQuery);
+    expect(router.parseUrl(requiredItem(writeHistory.mock.calls, 0)[2]).queryParams).toEqual(finalQuery);
     expect(router.url).toBe(originalUrl);
     expect(loadRecipes).toHaveBeenCalledTimes(initialReads);
 
@@ -882,7 +883,7 @@ it('keeps the selected language when saving a photo-led recipe with symbolic ins
         ...source,
         name: '🍲',
         languageConfirmed: false,
-        steps: [{ ...source.steps[0], instruction, imageUrl }],
+        steps: [{ ...requiredItem(source.steps, 0), instruction, imageUrl }],
     };
     const replacementName = '🍜';
     readRecipe.mockReturnValueOnce(of(stored));
@@ -1304,7 +1305,7 @@ it('closes the current ingredient picker when a pending browser Back opens anoth
         ...source,
         steps: [
             {
-                ...source.steps[0],
+                ...requiredItem(source.steps, 0),
                 ingredients: [recipeIngredientFromStored({ id: 'current-item', productId: 'rice', productName: 'Rice', amount: 100 })],
             },
         ],
@@ -1315,7 +1316,7 @@ it('closes the current ingredient picker when a pending browser Back opens anoth
         name: 'Earlier recipe',
         steps: [
             {
-                ...source.steps[0],
+                ...requiredItem(source.steps, 0),
                 ingredients: [recipeIngredientFromStored({ id: 'earlier-item', productId: 'basil', productName: 'Basil', amount: 100 })],
             },
         ],
@@ -1381,7 +1382,7 @@ it('keeps cover-only recipe and step photos after saving and reopening an unrela
         imageUrl,
         imageAssetId: null,
         images: [],
-        steps: [{ ...source.steps[0], imageUrl: stepImageUrl, imageAssetId: null, images: [] }],
+        steps: [{ ...requiredItem(source.steps, 0), imageUrl: stepImageUrl, imageAssetId: null, images: [] }],
     };
     readRecipe.mockImplementation(() => of(stored));
     updateRecipe.mockImplementationOnce((_id, data) => {
@@ -1389,7 +1390,13 @@ it('keeps cover-only recipe and step photos after saving and reopening an unrela
             ...stored,
             servings: data.servings,
             imageUrl: data.imageUrl,
-            steps: [{ ...stored.steps[0], imageUrl: data.steps[0].imageUrl, imageAssetId: data.steps[0].imageAssetId }],
+            steps: [
+                {
+                    ...requiredItem(stored.steps, 0),
+                    imageUrl: requiredItem(data.steps, 0).imageUrl,
+                    imageAssetId: requiredItem(data.steps, 0).imageAssetId,
+                },
+            ],
         };
         return of(stored);
     });
@@ -1420,7 +1427,7 @@ it('keeps cover-only recipe and step photos after saving and reopening an unrela
     const payload = updateRecipe.mock.lastCall?.[1];
     expect(payload?.imageAssetIds).toBeUndefined();
     expect(payload?.steps[0]).toMatchObject({ imageUrl: stepImageUrl, imageAssetId: null });
-    expect(payload?.steps[0].imageAssetIds).toBeUndefined();
+    expect(requiredItem(payload?.steps, 0).imageAssetIds).toBeUndefined();
     await harness.navigateByUrl(EDIT_RECIPE);
 
     expectRecipeGalleryImage(harness, galleryImage, imageUrl);
@@ -1529,7 +1536,7 @@ async function openRecipeWithHeldGalleryUploadAsync(owner: string): Promise<Held
         ...source,
         ...currentPhoto,
         images: [currentPhoto],
-        steps: [{ ...source.steps[0], ...currentPhoto, images: [currentPhoto] }],
+        steps: [{ ...requiredItem(source.steps, 0), ...currentPhoto, images: [currentPhoto] }],
     };
     const earlierId = entityId<'recipe'>('94c09c27-33c5-4b9a-9c60-3b5d15c05002');
     const cover = { imageAssetId: entityId<'image-asset'>('32510ca0-ae57-48d9-9063-a2f202600001'), imageUrl: '/photos/earlier-cover.jpg' };
@@ -1540,7 +1547,7 @@ async function openRecipeWithHeldGalleryUploadAsync(owner: string): Promise<Held
         id: earlierId,
         name: 'Earlier soup',
         images: [cover],
-        steps: [{ ...current.steps[0], ...step, images: [step] }],
+        steps: [{ ...requiredItem(current.steps, 0), ...step, images: [step] }],
     };
     readRecipe.mockReturnValueOnce(of(earlier)).mockReturnValueOnce(of(current)).mockReturnValueOnce(of(earlier));
     const transport = TestBed.runInInjectionContext(() => new RecipeService());
@@ -1606,7 +1613,7 @@ it.each([
     const cover = { imageUrl: '/recipes/legacy-cover.jpg', imageAssetId: null, images: [] };
     const step = { imageUrl: '/recipes/legacy-step-cover.jpg', imageAssetId: null, images: [] };
     const source = confirmedRecipe();
-    const legacy: Recipe = { ...source, ...cover, steps: [{ ...source.steps[0], ...step }] };
+    const legacy: Recipe = { ...source, ...cover, steps: [{ ...requiredItem(source.steps, 0), ...step }] };
     readRecipe.mockReturnValueOnce(of(legacy));
     const transport = TestBed.runInInjectionContext(() => new RecipeService());
     updateRecipe.mockImplementation((id, data) => transport.update(id, data));
@@ -1685,7 +1692,7 @@ it('saves reordered recipe and step galleries while preserving hydrated manual n
         isNutritionAutoCalculated: false,
         manualCalories: 210,
         manualProteins: 9.5,
-        steps: [{ ...source.steps[0], ...stepCover, images: [stepCover, alternateStep] }],
+        steps: [{ ...requiredItem(source.steps, 0), ...stepCover, images: [stepCover, alternateStep] }],
     };
     readRecipe.mockReturnValueOnce(of(stored));
     updateRecipe.mockReturnValueOnce(of(stored));
@@ -1738,7 +1745,7 @@ it('keeps known nutrition when a stored nested ingredient lacks calories', async
         nestedRecipeMissingIngredientCount: 1,
     });
     readRecipe.mockReturnValueOnce(
-        of({ ...source, missingIngredientCount: 1, steps: [{ ...source.steps[0], ingredients: [product, nested] }] }),
+        of({ ...source, missingIngredientCount: 1, steps: [{ ...requiredItem(source.steps, 0), ingredients: [product, nested] }] }),
     );
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
 
@@ -1772,7 +1779,7 @@ it('keeps known recipe nutrition when a stored product has zero base amount', as
         productBaseAmount: 0,
         productCaloriesPerBase: 40,
     });
-    readRecipe.mockReturnValueOnce(of({ ...source, steps: [{ ...source.steps[0], ingredients: [flour, legacyOil] }] }));
+    readRecipe.mockReturnValueOnce(of({ ...source, steps: [{ ...requiredItem(source.steps, 0), ingredients: [flour, legacyOil] }] }));
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
 
     const names = harness.routeNativeElement?.querySelectorAll<HTMLInputElement>('fd-recipe-step-card .recipe-ingredient__name input');
@@ -1834,7 +1841,7 @@ it('saves a mixed stored ingredient as a nested recipe while keeping text as the
 it('preserves a stored text ingredient with no amount and accepts explicit zero after missing macros', async () => {
     const source = confirmedRecipe();
     const ingredient = recipeIngredientFromStored({ id: 'salt-ingredient', amount: 0, textName: 'Salt', amountText: null });
-    const stored = { ...source, steps: [{ ...source.steps[0], ingredients: [ingredient] }], missingIngredientCount: 1 };
+    const stored = { ...source, steps: [{ ...requiredItem(source.steps, 0), ingredients: [ingredient] }], missingIngredientCount: 1 };
     readRecipe.mockReturnValueOnce(of(stored));
     updateRecipe.mockReturnValueOnce(of(stored));
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
@@ -2377,7 +2384,7 @@ function publicationRecipeFixture(): { stored: Recipe; privateFood: PublicationF
             amount: 40,
         }),
     ];
-    return { stored: { ...source, language: 'en', steps: [{ ...source.steps[0], ingredients }] }, privateFood, publicFood };
+    return { stored: { ...source, language: 'en', steps: [{ ...requiredItem(source.steps, 0), ingredients }] }, privateFood, publicFood };
 }
 
 function typeText(input: HTMLInputElement | HTMLTextAreaElement, value: string): void {

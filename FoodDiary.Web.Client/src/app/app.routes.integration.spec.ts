@@ -9,6 +9,7 @@ import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { environment } from '../environments/environment';
+import { requiredItem } from '../testing/required-item';
 import { provideTranslateTesting } from '../testing/translate-testing.module';
 import { routes } from './app.routes';
 import type { PublicSiteLocale } from './config/public-site-paths';
@@ -193,7 +194,7 @@ describe('Application router public pages', () => {
             expect(authDialog.openAsync).toHaveBeenCalledOnce();
         });
         expect(TestBed.inject(TranslateService).getCurrentLang()).toBe(language);
-        expect(authDialog.openAsync.mock.calls[0][0].mode).toBe('register');
+        expect(requiredItem(authDialog.openAsync.mock.calls, 0)[0].mode).toBe('register');
     });
 });
 

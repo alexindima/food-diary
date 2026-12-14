@@ -31,7 +31,7 @@ const fixtures = [
     ],
     [
         'line',
-        'projects/fd-ui-kit/src/lib/line-chart/fd-ui-line-chart.scss',
+        'projects/fd-ui-kit/src/lib/line-chart/fd-ui-line-chart-plot.scss',
         '<svg><path class="fd-ui-line-chart__line" d="M 0 0 L 30 30" /></svg>',
         '.fd-ui-line-chart__line',
     ],

@@ -197,7 +197,7 @@ export class DashboardFacade {
     public readonly loadError = this.snapshotRequest.error;
     public readonly cycleHidden = computed(() => this.snapshot()?.cycleHidden ?? false);
     public readonly cycle = computed<CycleResponse | null>(() => this.snapshot()?.currentCycle ?? null);
-    public readonly isCycleLoading = computed(() => this.isLoading());
+    public readonly isCycleLoading = this.isLoading;
     public readonly tdeeInsight = computed(() => this.snapshot()?.tdeeInsight ?? null);
 
     public readonly dailyGoal = computed(() => this.snapshot()?.dailyGoal ?? 0);
@@ -225,9 +225,9 @@ export class DashboardFacade {
     private readonly weightTrendPoints = computed(() => this.snapshot()?.weightTrend ?? []);
     private readonly waistTrendPoints = computed(() => this.snapshot()?.waistTrend ?? []);
     public readonly isHydrationLoading = computed(() => this.isLoading() || this.isHydrationMutationPending());
-    public readonly isWeightTrendLoading = computed(() => this.isLoading());
-    public readonly isWaistTrendLoading = computed(() => this.isLoading());
-    public readonly isAdviceLoading = computed(() => this.isLoading());
+    public readonly isWeightTrendLoading = this.isLoading;
+    public readonly isWaistTrendLoading = this.isLoading;
+    public readonly isAdviceLoading = this.isLoading;
 
     public readonly weightTrend = createWeightTrendSignals(this.weightTrendPoints, this.latestWeight);
     public readonly waistTrend = createWaistTrendSignals(this.waistTrendPoints, this.latestWaist);

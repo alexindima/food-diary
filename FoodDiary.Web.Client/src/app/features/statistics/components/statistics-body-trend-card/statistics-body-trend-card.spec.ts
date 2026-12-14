@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import { StatisticsBodyTrendCardComponent } from './statistics-body-trend-card';
@@ -46,10 +47,13 @@ describe('StatisticsBodyTrendCardComponent', () => {
 
         expect(root.querySelector('fd-ui-line-chart')).not.toBeNull();
         expect(root.querySelector('fd-ui-button')).not.toBeNull();
+        const measurementCountIndex = 3;
         expect(root.textContent).toContain('113');
         expect(root.textContent).toContain('−3');
         expect(root.querySelector('.statistics-body-trend-card__change--positive')).not.toBeNull();
-        expect(root.querySelectorAll('.statistics-body-trend-card__insight')[3].textContent).toContain('22');
+        expect(requiredItem(root.querySelectorAll('.statistics-body-trend-card__insight'), measurementCountIndex).textContent).toContain(
+            '22',
+        );
 
         const translateService = TestBed.inject(TranslateService);
         translateService.use('ru');
@@ -70,12 +74,14 @@ describe('StatisticsBodyTrendCardComponent', () => {
         expect(root.querySelector('.statistics-body-trend-card__change')?.textContent.trim()).toContain('+2');
         expect(root.querySelector('.statistics-body-trend-card__change')?.textContent.trim()).toContain('GENERAL.UNITS.CM');
         expect(root.querySelector('.statistics-body-trend-card__change--negative')).not.toBeNull();
-        expect(root.querySelectorAll('.statistics-body-trend-card__insight')[3].textContent).toContain('21');
+        expect(requiredItem(root.querySelectorAll('.statistics-body-trend-card__insight'), measurementCountIndex).textContent).toContain(
+            '21',
+        );
 
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
         buttonByLabel(root, 'STATISTICS.DASHBOARD.BODY.OPEN_WAIST_HISTORY').click();
         expect(navigate).toHaveBeenCalledOnce();
-        expect(navigate.mock.calls[0][0].toString()).toBe('/waist-history');
+        expect(requiredItem(navigate.mock.calls, 0)[0].toString()).toBe('/waist-history');
     });
 });
 

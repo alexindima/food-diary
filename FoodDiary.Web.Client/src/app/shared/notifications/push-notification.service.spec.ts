@@ -6,6 +6,7 @@ import { defer, firstValueFrom, from, type Observable, of, ReplaySubject, Subjec
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
+import { requiredItem } from '../../../testing/required-item';
 import { AuthService } from '../../services/auth.service';
 import { ACCOUNT_ACCESS_STORAGE_KEY, AuthMetadataStorageService } from '../auth/auth-metadata-storage.service';
 import { SessionEventsService } from '../auth/session-events.service';
@@ -637,7 +638,7 @@ describe('PushNotificationService offline account takeover', () => {
 
         expect(subscription.unsubscribeMock).toHaveBeenCalledOnce();
         expect(subscription.unsubscribeMock.mock.invocationCallOrder[0]).toBeLessThan(
-            notificationService.getWebPushConfiguration.mock.invocationCallOrder[0],
+            requiredItem(notificationService.getWebPushConfiguration.mock.invocationCallOrder, 0),
         );
         expect(notificationService.upsertWebPushSubscription).not.toHaveBeenCalled();
         expect(swPush.requestSubscription).not.toHaveBeenCalled();
@@ -1951,7 +1952,7 @@ describe('Push notification reconciliation after browser resume', () => {
         await vi.waitFor(() => {
             expect(mutation).toHaveBeenCalled();
         });
-        await mutation.mock.results[0].value;
+        await requiredItem(mutation.mock.results, 0).value;
 
         expect(notificationService.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(oldSubscription.endpoint);
         expect(localStorage.getItem(pushOwnerStorageKey)).toBeNull();
@@ -1968,7 +1969,7 @@ describe('Push notification reconciliation after browser resume', () => {
         await vi.waitFor(() => {
             expect(mutation).toHaveBeenCalled();
         });
-        await mutation.mock.results[0].value;
+        await requiredItem(mutation.mock.results, 0).value;
 
         expect(notificationService.removeWebPushSubscription).not.toHaveBeenCalled();
         expect(localStorage.getItem(pushOwnerStorageKey)).toContain('user-b');
@@ -1985,7 +1986,7 @@ describe('Push notification reconciliation after browser resume', () => {
         await vi.waitFor(() => {
             expect(mutation).toHaveBeenCalled();
         });
-        await expect(mutation.mock.results[0].value).rejects.toThrow('offline');
+        await expect(requiredItem(mutation.mock.results, 0).value).rejects.toThrow('offline');
 
         expect(notificationService.removeWebPushSubscription).toHaveBeenCalledWith(oldSubscription.endpoint);
         expect(localStorage.getItem(pushOwnerStorageKey)).toContain(oldSubscription.endpoint);

@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5141,
-    "symbols": 5122,
+    "sourceFiles": 5147,
+    "symbols": 5129,
     "interfaceImplementationLinks": 236,
     "dependencyInjectionRegistrations": 86,
     "kinds": {
-      "class": 2624,
+      "class": 2629,
       "enum": 85,
-      "interface": 471,
-      "record": 1782,
+      "interface": 472,
+      "record": 1783,
       "record class": 5,
       "record struct": 145,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2202,
+      "Other": 2209,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -1554,6 +1554,13 @@
       "role": "Other",
       "path": "FoodDiary.Presentation.Api/Filters/IdempotencyRoute.cs",
       "line": 9
+    },
+    {
+      "name": "IIdempotencyReplayDeadline",
+      "kind": "interface",
+      "role": "Other",
+      "path": "FoodDiary.Presentation.Api/Filters/IIdempotencyReplayDeadline.cs",
+      "line": 4
     },
     {
       "name": "IIdempotencyStore",
@@ -8287,7 +8294,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/CancelSubscription/CancelSubscriptionCommandHandler.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "CreateCheckoutSessionCommand",
@@ -8301,7 +8308,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/CreateCheckoutSession/CreateCheckoutSessionCommandHandler.cs",
-      "line": 19
+      "line": 20
     },
     {
       "name": "CreateCheckoutSessionCommandValidator",
@@ -8441,7 +8448,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/RecoverStarsRefundCancellation/RecoverStarsRefundCancellationCommandHandler.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "RenewDueSubscriptionsCommandHandler",
@@ -8546,7 +8553,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Application/Common/TelegramStarsInvoiceMetadata.cs",
-      "line": 5
+      "line": 8
+    },
+    {
+      "name": "StateCursor",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Billing/Application/Common/TelegramStarsInvoiceMetadata.cs",
+      "line": 19
     },
     {
       "name": "DependencyInjection",
@@ -9148,7 +9162,7 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Billing/Presentation/Responses/CheckoutSessionHttpResponse.cs",
-      "line": 3
+      "line": 6
     },
     {
       "name": "PortalSessionHttpResponse",
@@ -15210,7 +15224,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Fasting/Infrastructure/Persistence/FastingDbContext.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "FastingOccurrenceRepository",
@@ -21783,7 +21797,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Application/ShoppingLists/Common/ShoppingListInputLimits.cs",
-      "line": 3
+      "line": 7
     },
     {
       "name": "ShoppingListItemInput",
@@ -22504,7 +22518,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs",
-      "line": 19
+      "line": 20
     },
     {
       "name": "MealAmountCorrection",
@@ -22630,7 +22644,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/UpdateMeal/UpdateMealCommandHandler.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "UpdateMealCommandValidator",
@@ -22890,6 +22904,13 @@
       "role": "Other",
       "path": "Modules/Meals/Application/Services/MealAiSessionAppender.cs",
       "line": 14
+    },
+    {
+      "name": "MealDateChange",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Application/Services/MealDateChange.cs",
+      "line": 7
     },
     {
       "name": "MealItemValidator",
@@ -23268,6 +23289,13 @@
       "role": "Other",
       "path": "Modules/Meals/Infrastructure/Persistence/MealsDbContext.cs",
       "line": 7
+    },
+    {
+      "name": "MealsDiaryContentTransfer",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Infrastructure/Persistence/MealsDiaryContentTransfer.cs",
+      "line": 9
     },
     {
       "name": "MealsUserDataPurgeParticipant",
@@ -26501,7 +26529,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Recipes/Application/Commands/DuplicateRecipe/DuplicateRecipeCommandHandler.cs",
-      "line": 22
+      "line": 23
     },
     {
       "name": "DuplicateRecipeCommandValidator",
@@ -26641,7 +26669,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Application/Mappings/RecipeMappings.cs",
-      "line": 12
+      "line": 11
     },
     {
       "name": "RecipeOverviewReadMappings",
@@ -26901,6 +26929,13 @@
       "role": "Other",
       "path": "Modules/Recipes/Application/Services/RecentRecipeLoader.cs",
       "line": 11
+    },
+    {
+      "name": "RecipeIngredientAccess",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Application/Services/RecipeIngredientAccess.cs",
+      "line": 7
     },
     {
       "name": "RecipeIngredientAccessValidator",
@@ -34232,6 +34267,13 @@
       "line": 3
     },
     {
+      "name": "SmtpDeliverySession",
+      "kind": "class",
+      "role": "Other",
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/SmtpDeliverySession.cs",
+      "line": 5
+    },
+    {
       "name": "SmtpRelayDeliveryTransport",
       "kind": "class",
       "role": "Other",
@@ -34775,6 +34817,13 @@
       "kind": "interface",
       "role": "Other",
       "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IWriteCapability.cs",
+      "line": 4
+    },
+    {
+      "name": "ProviderCommitDeadline",
+      "kind": "class",
+      "role": "Other",
+      "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/ProviderCommitDeadline.cs",
       "line": 4
     },
     {

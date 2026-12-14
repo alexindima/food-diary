@@ -7,6 +7,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { NavigationService } from '../../../services/navigation.service';
 import { DEVELOPMENT_REQUEST_SCOPE } from '../../../shared/development/development-request-context';
 import { type FavoriteRecipe, type RecipeOverview, RecipeVisibility } from '../../../shared/models/recipe.data';
@@ -472,7 +473,7 @@ describe('RecipeListFacade favorite picker', () => {
     it('restores a favorite without a custom label and synchronizes the matching recipe only', async () => {
         const favorite = { ...createFavoriteRecipe(), name: null };
         const anotherRecipe = { ...recipe, id: entityId<'recipe'>('another-recipe') };
-        facade.recipeData.items.set([recipe, anotherRecipe]);
+        facade.recipeData.setData({ data: [recipe, anotherRecipe], page: 1, limit: PAGE_LIMIT, totalPages: 1, totalItems: 2 });
         facade.recentRecipes.set([anotherRecipe, recipe]);
 
         expect(await firstValueFrom(facade.restorePickerFavorite(favorite))).toBe(true);
@@ -604,7 +605,7 @@ describe('RecipeListFacade competing requests', () => {
         });
         search.complete();
         initial.next({ allRecipes: { data: [recipe] } });
-        expect(facade.recipeData.items()[0].name).toBe('Rice');
+        expect(requiredItem(facade.recipeData.items(), 0).name).toBe('Rice');
         expect(facade.favoriteTotalCount()).toBe(2);
     });
 
@@ -621,15 +622,15 @@ describe('RecipeListFacade competing requests', () => {
 describe('RecipeListFacade edge cases', () => {
     it.each([false, true])('reports favorite mutation errors without changing state and permits retry: %s', async isFavorite => {
         const item = { ...recipe, isFavorite, favoriteRecipeId: entityId<'favorite-recipe'>('favorite-1') };
-        facade.recipeData.items.set([item]);
+        facade.recipeData.setData({ data: [item], page: 1, limit: PAGE_LIMIT, totalPages: 1, totalItems: 1 });
         const mutation = isFavorite ? favoriteRecipeService.remove : favoriteRecipeService.add;
         mutation.mockReturnValueOnce(throwError(() => new Error('offline')));
         await firstValueFrom(facade.toggleRecipeFavorite(item));
-        expect(facade.recipeData.items()[0].isFavorite).toBe(isFavorite);
+        expect(requiredItem(facade.recipeData.items(), 0).isFavorite).toBe(isFavorite);
         expect(facade.favoriteLoadingIds().size).toBe(0);
         expect(toastService.error).toHaveBeenCalledTimes(1);
         await firstValueFrom(facade.toggleRecipeFavorite(item));
-        expect(facade.recipeData.items()[0].isFavorite).toBe(!isFavorite);
+        expect(requiredItem(facade.recipeData.items(), 0).isFavorite).toBe(!isFavorite);
     });
 
     it('blocks duplicate favorite mutations while one is pending', () => {
@@ -649,7 +650,9 @@ describe('RecipeListFacade edge cases', () => {
         );
         expect(recipeService.deleteById).not.toHaveBeenCalled();
     });
+});
 
+describe('RecipeListFacade catalogue and search', () => {
     it('preserves recent recipes in the catalogue and exposes search results after search', () => {
         facade.loadInitialOverview(1, PAGE_LIMIT, {}, false).subscribe();
         expect(facade.showRecentSection()).toBe(true);
@@ -664,7 +667,8 @@ describe('RecipeListFacade edge cases', () => {
 
     it('shows shortcuts only on the default first page and restores them after filtering', () => {
         facade.loadInitialOverview(1, PAGE_LIMIT, {}, false).subscribe();
-        facade.currentPageIndex.set(1);
+        recipeService.queryOverview.mockReturnValueOnce(new Subject<RecipeOverview>());
+        facade.loadRecipes(2, PAGE_LIMIT, {}, false).subscribe();
         expect(facade.showRecentSection()).toBe(false);
         facade.loadRecipes(1, PAGE_LIMIT, { hasImage: false }, false).subscribe();
         expect(facade.showRecentSection()).toBe(false);
@@ -754,7 +758,8 @@ describe('RecipeListFacade recovery and navigation', () => {
     });
 
     it.each([false, true])('resets the retry page when a new first-page query fails: filtered=%s', filtered => {
-        facade.currentPageIndex.set(1);
+        recipeService.queryOverview.mockReturnValueOnce(new Subject<RecipeOverview>());
+        facade.loadRecipes(2, PAGE_LIMIT, {}, false).subscribe();
         recipeService.queryOverview.mockReturnValueOnce(throwError(() => new Error('offline')));
 
         facade.loadRecipes(1, PAGE_LIMIT, filtered ? { search: 'Rice', hasImage: false } : {}, filtered).subscribe();

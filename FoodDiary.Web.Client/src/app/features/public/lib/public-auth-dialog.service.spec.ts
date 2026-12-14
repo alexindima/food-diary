@@ -4,6 +4,7 @@ import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { type PublicAuthDialogRef, PublicAuthDialogService } from './public-auth-dialog.service';
 
@@ -55,6 +56,6 @@ describe('Public account-access dialog', () => {
                 autoFocus: mode === 'login' ? '#auth-login-email' : '#auth-register-email',
             }),
         );
-        expect(open.mock.calls[0][1].data).toMatchObject({ mode, returnUrl: '/explore' });
+        expect(requiredItem(open.mock.calls, 0)[1].data).toMatchObject({ mode, returnUrl: '/explore' });
     });
 });

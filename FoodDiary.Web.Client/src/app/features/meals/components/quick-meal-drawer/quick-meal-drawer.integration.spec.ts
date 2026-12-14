@@ -6,10 +6,11 @@ import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
+import { assert, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { stubScrollIntoView } from '../../../../../testing/dom-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { RecipeLookupService } from '../../../../shared/api/recipe-lookup.service';
@@ -223,7 +224,7 @@ describe('Quick meal quantity editing with the real dialog', () => {
         expect(showError).toHaveBeenCalledWith('QUICK_MEAL.SAVE_ERROR');
         expect(host.querySelector('.quick-meal__meta')?.textContent).toContain(`${INITIAL_SERVINGS} servings`);
         expect(createMeal).toHaveBeenCalledTimes(1);
-        const originalCall = createMeal.mock.calls[0];
+        const originalCall = requiredItem(createMeal.mock.calls, 0);
         expect(originalCall[0].items).toEqual([{ recipeId: RECIPE.id, productId: null, amount: INITIAL_SERVINGS }]);
 
         draftSaveButton(host).click();
@@ -640,6 +641,8 @@ function selectQuickMealDate(drawer: HTMLElement, date: string): void {
 
 function selectQuickMealTime(drawer: HTMLElement, time: string): void {
     const [hour, minute] = time.split(':');
+    assert.isDefined(hour);
+    assert.isDefined(minute);
     quickMealTimeControl(drawer).click();
     TestBed.tick();
     timeOption('HOURS', hour).click();

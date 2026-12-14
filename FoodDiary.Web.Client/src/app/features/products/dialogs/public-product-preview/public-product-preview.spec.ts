@@ -4,6 +4,7 @@ import { FD_UI_DIALOG_DATA, FdUiDialogRef, FdUiDialogService } from 'fd-ui-kit';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { PublicProductDetailsFacade } from '../../lib/public-product-details.facade';
@@ -75,10 +76,10 @@ describe('PublicProductPreviewComponent', () => {
         });
         const buttons = element.querySelectorAll<HTMLButtonElement>('.thumbnails button');
         expect(buttons.length).toBe(['cover.webp', 'back.webp', 'side.webp'].length);
-        buttons[1].click();
+        requiredItem(buttons, 1).click();
         fixture.detectChanges();
         expect(element.querySelector('.cover img')?.getAttribute('src')).toBe('back.webp');
-        expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+        expect(requiredItem(buttons, 1).getAttribute('aria-pressed')).toBe('true');
         element.querySelector<HTMLButtonElement>('.cover')?.click();
         const config = dialogs.open.mock.calls[0]?.[1] as {
             data: { initialIndex: number; collageImages: Array<{ url: string; alt: string }> };

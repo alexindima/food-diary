@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../testing/required-item';
 import { BrowserWindowService } from '../platform/browser-window.service';
 import { TelegramWebAppService } from './telegram-web-app.service';
 
@@ -77,7 +78,7 @@ describe('TelegramWebAppService', () => {
         const scripts = document.head.querySelectorAll('script[src*="telegram-web-app"]');
         expect(scripts).toHaveLength(1);
         browser.getTelegramInitData.mockReturnValue('test-proof');
-        scripts[0].dispatchEvent(new Event('load'));
+        requiredItem(scripts, 0).dispatchEvent(new Event('load'));
         await Promise.all([first, second]);
     });
 

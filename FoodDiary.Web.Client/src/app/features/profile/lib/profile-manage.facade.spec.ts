@@ -8,6 +8,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
+import { requiredItem } from '../../../../testing/required-item';
 import { AuthService } from '../../../services/auth.service';
 import { type UserProfileOverview, UserService } from '../../../shared/api/user.service';
 import { SessionEventsService } from '../../../shared/auth/session-events.service';
@@ -447,7 +448,7 @@ describe('ProfileManageFacade password and deletion actions', () => {
         facade.openChangePasswordDialog();
 
         expect(dialogService.open).toHaveBeenCalledTimes(2);
-        expect(dialogService.open.mock.calls[0][1]).toEqual(
+        expect(requiredItem(dialogService.open.mock.calls, 0)[1]).toEqual(
             expect.objectContaining({
                 data: { hasPassword: false, ownerDestroyRef: TestBed.inject(DestroyRef) },
             }),
@@ -470,7 +471,7 @@ describe('ProfileManageFacade existing password lifecycle', () => {
         facade.openChangePasswordDialog();
 
         expect(dialogService.open).toHaveBeenCalledTimes(dialogCount);
-        expect(dialogService.open.mock.calls[0][1]).toEqual(
+        expect(requiredItem(dialogService.open.mock.calls, 0)[1]).toEqual(
             expect.objectContaining({ data: { hasPassword: true, ownerDestroyRef: TestBed.inject(DestroyRef) } }),
         );
         expect(authService.onLogoutAsync).toHaveBeenCalledTimes(logoutCount);
@@ -518,23 +519,23 @@ describe('ProfileManageFacade notification preferences', () => {
 
         firstRefresh.next([
             {
-                ...overview.webPushSubscriptions[0],
+                ...requiredItem(overview.webPushSubscriptions, 0),
                 endpoint: 'https://push.example.com/subscriptions/stale',
             },
         ]);
         firstRefresh.complete();
-        expect(facade.webPushSubscriptions()[0].endpoint).toBe('https://push.example.com/subscriptions/current');
+        expect(requiredItem(facade.webPushSubscriptions(), 0).endpoint).toBe('https://push.example.com/subscriptions/current');
 
         secondRefresh.next([
             {
-                ...overview.webPushSubscriptions[0],
+                ...requiredItem(overview.webPushSubscriptions, 0),
                 endpoint: 'https://push.example.com/subscriptions/latest',
             },
         ]);
         secondRefresh.complete();
         await waitForAsyncTasksAsync();
 
-        expect(facade.webPushSubscriptions()[0].endpoint).toBe('https://push.example.com/subscriptions/latest');
+        expect(requiredItem(facade.webPushSubscriptions(), 0).endpoint).toBe('https://push.example.com/subscriptions/latest');
         expect(facade.isLoadingWebPushSubscriptions()).toBe(false);
     });
 
@@ -653,7 +654,7 @@ describe('ProfileManageFacade explicit profile save', () => {
 
         expect(saved).toBe(true);
         expect(userService.update).toHaveBeenCalledTimes(1);
-        expect(userService.update.mock.calls[0][0]).toEqual(expect.objectContaining({ firstName: 'Alexa' }));
+        expect(requiredItem(userService.update.mock.calls, 0)[0]).toEqual(expect.objectContaining({ firstName: 'Alexa' }));
         expect(dialogService.open).not.toHaveBeenCalled();
         expect(facade.user()?.firstName).toBe('Alexa');
         expect(facade.profileSavedVersion()).toBe(1);
@@ -848,7 +849,7 @@ describe('ProfileManageFacade pending notification changes', () => {
     });
 
     it('keeps both devices after a pending removal fails and can remove the other device afterward', async () => {
-        const first = overview.webPushSubscriptions[0];
+        const first = requiredItem(overview.webPushSubscriptions, 0);
         const second = { ...first, endpoint: 'https://push.example.com/subscriptions/other' };
         userService.getOverview.mockReturnValueOnce(of({ ...overview, webPushSubscriptions: [first, second] }));
         const removal = new Subject<void>();

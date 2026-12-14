@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { STATISTICS_NUTRITION_TABS } from '../../lib/statistics-tabs.config';
 import type { StatisticsTrendInsight } from '../../models/statistics-dashboard-card.models';
@@ -30,7 +31,7 @@ describe('StatisticsNutritionTrendCardComponent colors', () => {
         fixture.componentRef.setInput('insights', []);
         fixture.detectChanges();
 
-        const barColors = fixture.componentInstance['barChartCategories']()[0].values.map(value => value.color);
+        const barColors = requiredItem(fixture.componentInstance['barChartCategories'](), 0).values.map(value => value.color);
         const lineColors = fixture.componentInstance['nutrientLineSeries']().map(series => series.color);
         expect(lineColors, 'Nutrient colors must stay the same between chart modes').toEqual(barColors);
     });
@@ -65,7 +66,7 @@ describe('StatisticsNutritionTrendCardComponent', () => {
         expect(root.querySelector('.statistics-nutrition-trend-card__missing')).toBeNull();
         const chartModeButtons = root.querySelectorAll<HTMLButtonElement>('.statistics-nutrition-trend-card__chart-mode button');
         expect(chartModeButtons).toHaveLength(2);
-        expect(chartModeButtons[0].getAttribute('aria-checked')).toBe('true');
+        expect(requiredItem(chartModeButtons, 0).getAttribute('aria-checked')).toBe('true');
         expect(root.querySelector('.statistics-nutrition-trend-card__chart-mode [role="radiogroup"]')?.getAttribute('aria-label')).toBe(
             'STATISTICS.DASHBOARD.TREND.CHART_TYPE_LABEL',
         );
@@ -94,10 +95,10 @@ describe('StatisticsNutritionTrendCardComponent', () => {
             root.querySelector('.fd-ui-bar-chart__categorical-bar')?.querySelectorAll('.fd-ui-bar-chart__categorical-segment'),
         ).toHaveLength(NUTRIENT_COUNT);
 
-        chartModeButtons[1].click();
+        requiredItem(chartModeButtons, 1).click();
         fixture.detectChanges();
         expect(root.querySelector('fd-ui-line-chart')).not.toBeNull();
-        expect(chartModeButtons[1].getAttribute('aria-checked')).toBe('true');
+        expect(requiredItem(chartModeButtons, 1).getAttribute('aria-checked')).toBe('true');
         expect(fixture.componentInstance['distributionLineSeries']()).toHaveLength(NUTRIENT_COUNT);
         expect(fixture.componentInstance['calorieLinePoints']()[0]?.label).toBe('2 Aug');
 
@@ -105,15 +106,15 @@ describe('StatisticsNutritionTrendCardComponent', () => {
         fixture.detectChanges();
         expect(fixture.componentInstance['calorieReferenceLines']()).toHaveLength(1);
 
-        root.querySelectorAll<HTMLButtonElement>('.statistics-nutrition-trend-card__data-toggle button')[1].click();
+        requiredItem(root.querySelectorAll<HTMLButtonElement>('.statistics-nutrition-trend-card__data-toggle button'), 1).click();
         fixture.detectChanges();
         expect(tabChange).toHaveBeenCalledWith('macros');
         expect(root.querySelector('fd-ui-line-chart')).not.toBeNull();
-        expect(chartModeButtons[1].getAttribute('aria-checked')).toBe('true');
+        expect(requiredItem(chartModeButtons, 1).getAttribute('aria-checked')).toBe('true');
 
-        chartModeButtons[0].click();
+        requiredItem(chartModeButtons, 0).click();
         fixture.detectChanges();
-        expect(chartModeButtons[0].getAttribute('aria-checked')).toBe('true');
+        expect(requiredItem(chartModeButtons, 0).getAttribute('aria-checked')).toBe('true');
         expect(root.querySelector('fd-ui-line-chart')).toBeNull();
         expect(root.querySelector('.fd-ui-bar-chart__categorical-bar--grouped')).not.toBeNull();
     });
@@ -163,19 +164,21 @@ describe('Statistics nutrient lines and insight rows', () => {
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
 
-        root.querySelectorAll<HTMLButtonElement>('.statistics-nutrition-trend-card__chart-mode button')[1].click();
+        requiredItem(root.querySelectorAll<HTMLButtonElement>('.statistics-nutrition-trend-card__chart-mode button'), 1).click();
         fixture.detectChanges();
         expect(root.querySelectorAll('.fd-ui-line-chart__line')).toHaveLength(1);
-        root.querySelectorAll<HTMLButtonElement>('.statistics-nutrition-trend-card__data-toggle button')[1].click();
+        requiredItem(root.querySelectorAll<HTMLButtonElement>('.statistics-nutrition-trend-card__data-toggle button'), 1).click();
         fixture.detectChanges();
 
         expect(root.querySelectorAll('.fd-ui-line-chart__line')).toHaveLength(NUTRIENT_COUNT);
         expect(root.querySelector('fd-ui-line-chart')?.textContent).toContain('GENERAL.UNITS.G');
         const rows = root.querySelectorAll('.statistics-nutrition-trend-card__insight');
-        expect(rows[0].querySelector('.statistics-nutrition-trend-card__insight-value--positive')?.textContent).toContain('+5');
-        expect(rows[1].querySelector('.fd-ui-stat-value')?.textContent).toBe('—');
-        expect(rows[2].textContent).toContain('STATISTICS.DASHBOARD.TREND.INCOMPLETE_DATA_HINT');
-        expect(rows[2].querySelector('.fd-ui-stat-value')).toBeNull();
+        expect(requiredItem(rows, 0).querySelector('.statistics-nutrition-trend-card__insight-value--positive')?.textContent).toContain(
+            '+5',
+        );
+        expect(requiredItem(rows, 1).querySelector('.fd-ui-stat-value')?.textContent).toBe('—');
+        expect(requiredItem(rows, 2).textContent).toContain('STATISTICS.DASHBOARD.TREND.INCOMPLETE_DATA_HINT');
+        expect(requiredItem(rows, 2).querySelector('.fd-ui-stat-value')).toBeNull();
     });
 });
 

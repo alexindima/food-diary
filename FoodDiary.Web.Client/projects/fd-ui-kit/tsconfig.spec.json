@@ -3,7 +3,7 @@
 {
     "extends": "../../tsconfig.json",
     "compilerOptions": {
-        "noUncheckedIndexedAccess": false,
+        "rootDir": "../..",
         "outDir": "../../out-tsc/spec"
     },
     "include": ["../../src/test-setup.ts", "**/*.ts"]

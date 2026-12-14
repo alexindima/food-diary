@@ -1,4 +1,3 @@
-import { UpperCasePipe } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -19,10 +18,12 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
+import { ClientTaskListComponent } from '../../../../components/shared/client-task-list/client-task-list';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
+import { withoutSetItem } from '../../../../shared/lib/without-set-item';
 import type { ClientTask, ClientTaskStatus, DietologistRecommendation } from '../../../../shared/models/dietologist.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
@@ -40,7 +41,7 @@ type RecommendationViewModel = DietologistRecommendation & {
 @Component({
     selector: 'fd-recommendations-page',
     imports: [
-        UpperCasePipe,
+        ClientTaskListComponent,
         UserDateTimePipe,
         TranslatePipe,
         FdUiHintDirective,
@@ -125,19 +126,11 @@ export class RecommendationsPageComponent {
                                 : item,
                         ),
                     );
-                    this.markingReadIds.update(ids => {
-                        const nextIds = new Set(ids);
-                        nextIds.delete(recommendation.id);
-                        return nextIds;
-                    });
+                    this.markingReadIds.update(ids => withoutSetItem(ids, recommendation.id));
                 },
                 error: () => {
                     this.readErrorKey.set('RECOMMENDATIONS.MARK_READ_ERROR');
-                    this.markingReadIds.update(ids => {
-                        const nextIds = new Set(ids);
-                        nextIds.delete(recommendation.id);
-                        return nextIds;
-                    });
+                    this.markingReadIds.update(ids => withoutSetItem(ids, recommendation.id));
                 },
             });
     }
@@ -164,11 +157,11 @@ export class RecommendationsPageComponent {
             .subscribe({
                 next: updated => {
                     this.tasks.update(tasks => tasks.map(item => (item.id === updated.id ? updated : item)));
-                    this.removeChangingTaskId(task.id);
+                    this.changingTaskIds.update(ids => withoutSetItem(ids, task.id));
                 },
                 error: () => {
                     this.taskActionErrorKey.set('CLIENT_TASKS.CHANGE_ERROR');
-                    this.removeChangingTaskId(task.id);
+                    this.changingTaskIds.update(ids => withoutSetItem(ids, task.id));
                 },
             });
     }
@@ -179,14 +172,6 @@ export class RecommendationsPageComponent {
 
     protected retryTasks(): void {
         this.tasksResource.reload();
-    }
-
-    private removeChangingTaskId(taskId: string): void {
-        this.changingTaskIds.update(ids => {
-            const next = new Set(ids);
-            next.delete(taskId);
-            return next;
-        });
     }
 
     private markRecommendationIdAsRead(selectedId: string | null): void {

@@ -5,6 +5,7 @@ import { SwUpdate, type UnrecoverableStateEvent, type VersionEvent } from '@angu
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { UnsavedChangesService } from '../../../services/unsaved-changes.service';
 import { AppUpdateService } from '../../../shared/service-worker/app-update.service';
@@ -124,7 +125,7 @@ describe('App update and recovery notice', () => {
         expect(root.textContent).toContain('PWA.UPDATE.TITLE');
         const buttons = root.querySelectorAll('button');
         expect(buttons).toHaveLength(2);
-        buttons[1].click();
+        requiredItem(buttons, 1).click();
         fixture.detectChanges();
         expect(root.querySelector('button')).toBeNull();
     });

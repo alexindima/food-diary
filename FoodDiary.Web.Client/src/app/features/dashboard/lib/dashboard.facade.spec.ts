@@ -6,6 +6,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { defer, type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { NavigationService } from '../../../services/navigation.service';
 import type { DashboardSnapshot } from '../../../shared/models/dashboard.data';
 import type { HydrationEntry } from '../../../shared/models/hydration.data';
@@ -345,11 +346,11 @@ describe('DashboardFacade favorites', () => {
             itemCount: 0,
         });
         pending.complete();
-        expect(facade.meals()[0].isFavorite).toBe(true);
+        expect(requiredItem(facade.meals(), 0).isFavorite).toBe(true);
         expect(facade.favoriteLoadingIds().size).toBe(0);
         facade.toggleMealFavorite(entityId<'meal'>('meal-1'));
         expect(remove).toHaveBeenCalledWith('favorite-1');
-        expect(facade.meals()[0].isFavorite).toBe(false);
+        expect(requiredItem(facade.meals(), 0).isFavorite).toBe(false);
     });
 });
 
@@ -716,11 +717,11 @@ describe('DashboardFacade meal mutations (2)', () => {
         TestBed.tick();
         vi.spyOn(TestBed.inject(FavoriteMealService), 'add').mockReturnValue(of(createFavorite()));
         facade.toggleMealFavorite(entityId<'meal'>('meal-1'));
-        expect(facade.meals()[0].isFavorite).toBe(true);
+        expect(requiredItem(facade.meals(), 0).isFavorite).toBe(true);
         mockMealDialog({ action: 'FavoriteChanged', id: 'meal-1' });
         await facade.openMealDetailsAsync('meal-1');
         TestBed.tick();
-        expect(facade.meals()[0].isFavorite).not.toBe(true);
+        expect(requiredItem(facade.meals(), 0).isFavorite).not.toBe(true);
         expect(dashboardService.getSnapshotSilentlyStrict).toHaveBeenCalledTimes(1);
         expect(vi.spyOn(TestBed.inject(MealService), 'deleteById')).not.toHaveBeenCalled();
     });
@@ -742,7 +743,7 @@ describe('DashboardFacade meal mutations (3)', () => {
         } else {
             expect(vi.spyOn(favorites, 'remove')).not.toHaveBeenCalled();
         }
-        expect(facade.meals()[0].isFavorite).toBe(false);
+        expect(requiredItem(facade.meals(), 0).isFavorite).toBe(false);
         expect(facade.favoriteLoadingIds().size).toBe(0);
     });
     it.each([false, true])('preserves favorite state and allows retry after an error (wasFavorite=%s)', wasFavorite => {
@@ -754,13 +755,13 @@ describe('DashboardFacade meal mutations (3)', () => {
         vi.mocked(vi.spyOn(favorites, 'add')).mockReturnValue(throwError(() => new Error('offline')));
         vi.mocked(vi.spyOn(favorites, 'remove')).mockReturnValue(throwError(() => new Error('offline')));
         facade.toggleMealFavorite(entityId<'meal'>('meal-1'));
-        expect(facade.meals()[0].isFavorite).toBe(wasFavorite);
+        expect(requiredItem(facade.meals(), 0).isFavorite).toBe(wasFavorite);
         expect(facade.favoriteLoadingIds().size).toBe(0);
         expect(vi.spyOn(TestBed.inject(FdUiToastService), 'error')).toHaveBeenCalledWith('MEAL_LIST.OPERATION_ERROR_MESSAGE');
         vi.mocked(vi.spyOn(favorites, 'add')).mockReturnValue(of(createFavorite()));
         vi.mocked(vi.spyOn(favorites, 'remove')).mockReturnValue(of(undefined));
         facade.toggleMealFavorite(entityId<'meal'>('meal-1'));
-        expect(facade.meals()[0].isFavorite).toBe(!wasFavorite);
+        expect(requiredItem(facade.meals(), 0).isFavorite).toBe(!wasFavorite);
     });
 });
 
@@ -776,7 +777,7 @@ describe('DashboardFacade meal mutations (4)', () => {
         TestBed.resetTestingModule();
         expect(pending.observed).toBe(false);
         expect(facade.favoriteLoadingIds().size).toBe(0);
-        expect(facade.meals()[0].isFavorite).not.toBe(true);
+        expect(requiredItem(facade.meals(), 0).isFavorite).not.toBe(true);
     });
 });
 
@@ -1056,7 +1057,7 @@ describe('Dashboard water snackbar', () => {
         facade.addHydration(HYDRATION_AMOUNT_ML);
         TestBed.tick();
         const toast = TestBed.inject(FdUiToastService);
-        const first = toast.toasts()[0];
+        const first = requiredItem(toast.toasts(), 0);
         const second = { ...CREATED_WATER_ENTRY, id: entityId<'hydration-entry'>('second-equal-portion') };
         hydrationService.addEntry.mockReturnValueOnce(of(second));
         facade.addHydration(HYDRATION_AMOUNT_ML);
@@ -1065,8 +1066,8 @@ describe('Dashboard water snackbar', () => {
         expect(active).toHaveLength(1);
         toast.triggerAction(first.id);
         expect(hydrationService.deleteEntry).not.toHaveBeenCalled();
-        toast.triggerAction(active[0].id);
-        toast.triggerAction(active[0].id);
+        toast.triggerAction(requiredItem(active, 0).id);
+        toast.triggerAction(requiredItem(active, 0).id);
         expect(hydrationService.deleteEntry).toHaveBeenCalledExactlyOnceWith(second.id);
     });
 
@@ -1078,7 +1079,7 @@ describe('Dashboard water snackbar', () => {
         TestBed.tick();
         const toast = TestBed.inject(FdUiToastService);
         hydrationService.deleteEntry.mockReturnValueOnce(throwError(() => new Error('offline')));
-        toast.triggerAction(toast.toasts()[0].id);
+        toast.triggerAction(requiredItem(toast.toasts(), 0).id);
         const retry = toast.toasts().find(item => !item.leaving);
         expect(retry).toMatchObject({ message: 'HYDRATION_CARD.UNDO_ERROR', action: 'HYDRATION_CARD.UNDO' });
         expect(facade.lastHydrationUndo()).toEqual(CREATED_WATER_ENTRY);
@@ -1130,12 +1131,12 @@ describe('Dashboard water snackbar lifetime', () => {
         facade.addHydration(HYDRATION_AMOUNT_ML);
         TestBed.tick();
         const toast = TestBed.inject(FdUiToastService);
-        const id = toast.toasts()[0].id;
+        const id = requiredItem(toast.toasts(), 0).id;
         const previousDay = new Date(facade.selectedDate());
         previousDay.setDate(previousDay.getDate() - 1);
         facade.setSelectedDate(previousDay);
         TestBed.tick();
-        expect(toast.toasts()[0].leaving).toBe(true);
+        expect(requiredItem(toast.toasts(), 0).leaving).toBe(true);
         toast.triggerAction(id);
         expect(hydrationService.deleteEntry).not.toHaveBeenCalled();
     });
@@ -1164,9 +1165,9 @@ describe('Dashboard water snackbar lifetime', () => {
         facade.addHydration(HYDRATION_AMOUNT_ML);
         TestBed.tick();
         const toast = TestBed.inject(FdUiToastService);
-        const id = toast.toasts()[0].id;
+        const id = requiredItem(toast.toasts(), 0).id;
         TestBed.resetTestingModule();
-        expect(toast.toasts()[0].leaving).toBe(true);
+        expect(requiredItem(toast.toasts(), 0).leaving).toBe(true);
         toast.triggerAction(id);
         expect(hydrationService.deleteEntry).not.toHaveBeenCalled();
     });

@@ -42,14 +42,13 @@ export class WeightHistoryEntryDialogComponent {
             }),
             dirty: () => this.form().dirty(),
             fill: (date, value) => {
-                this.facade.formModel.set({ date, weight: value });
-                this.form().markAsDirty();
+                this.facade.fillEntryDraft(date, value);
             },
             clear: () => {
-                this.form().reset({ date: this.facade.formModel().date, weight: '' });
+                this.facade.clearEntryDraft();
             },
         });
-        this.facade.entryError.set(null);
+        this.facade.clearEntryError();
         effect(() => {
             this.dialogRef.disableClose = this.isSaving();
         });

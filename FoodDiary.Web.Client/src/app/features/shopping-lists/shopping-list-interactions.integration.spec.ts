@@ -10,11 +10,11 @@ import { FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { filter, firstValueFrom, isObservable, type Observable, of, Subject, throwError } from 'rxjs';
-import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { afterEach, assert, describe, expect, it, type Mock, vi } from 'vitest';
 
+import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import type { ShoppingListOverviewHttpResponse } from '../../shared/api/sdk/generated/model/shopping-list-overview-http-response';
-import { requiredAt } from '../../shared/lib/required-at';
 import { MeasurementUnit, ProductType } from '../../shared/models/product.data';
 import { utcInstant } from '../../shared/models/semantics/date-value';
 import { entityId } from '../../shared/models/semantics/entity-id';
@@ -34,6 +34,7 @@ const FIRST_REVISION = 'a'.repeat(REVISION_LENGTH);
 const SAVED_REVISION = 'b'.repeat(REVISION_LENGTH);
 const CREATED_AT = utcInstant('2026-11-19T08:00:00Z');
 const GROCERIES = makeList('groceries', 'Groceries', ['Red apples']);
+const RED_APPLES = requiredItem(GROCERIES.items, 0);
 const TRAVEL = makeList('travel', 'Travel', ['Trail mix']);
 const REVIEW_BROWSER = 'fd-shopping-list-browser-dialog';
 const SHOPPING_AUTOSAVE_WAIT_MS = 3000;
@@ -237,7 +238,7 @@ describe('Shopping route list creation', () => {
         expect(create.disabled).toBe(true);
         create.click();
         expect(api.create).toHaveBeenCalledOnce();
-        expect(api.create.mock.calls[0][0].name).toContain('SHOPPING_LIST.NEW_LIST');
+        expect(requiredItem(api.create.mock.calls, 0)[0].name).toContain('SHOPPING_LIST.NEW_LIST');
         creation.next(created);
         creation.complete();
         harness.detectChanges();
@@ -317,7 +318,7 @@ describe('Shopping list creation without a cached overview', () => {
             new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
         );
         harness.detectChanges();
-        expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(api.create.mock.calls[1][0].name);
+        expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(requiredItem(api.create.mock.calls, 1)[0].name);
 
         chooseSummaryAction(harness, 'SHOPPING_LIST.DELETE_LIST_BUTTON');
         nativeButton(requiredElement(document, 'fd-confirm-delete-dialog'), 'CONFIRM_DELETE.CONFIRM').click();
@@ -450,7 +451,7 @@ describe('Shopping list rename while an item autosave is pending', () => {
         inputText(editor, draft);
         editor.focus();
         await waitForShoppingAutosaveAsync(harness, api.update, 1);
-        expect(api.update.mock.calls[0][1]).not.toHaveProperty('name');
+        expect(requiredItem(api.update.mock.calls, 0)[1]).not.toHaveProperty('name');
 
         if (finish === 'Enter') {
             editor.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
@@ -518,7 +519,7 @@ describe('Shopping item changes while a list name is saving', () => {
             () => {
                 expect(api.update).toHaveBeenNthCalledWith(2, GROCERIES.id, {
                     expectedRevision: resultingList.revision,
-                    items: [expect.objectContaining({ name: GROCERIES.items[0].name, isChecked: true })],
+                    items: [expect.objectContaining({ name: RED_APPLES.name, isChecked: true })],
                 });
             },
             { timeout: SHOPPING_AUTOSAVE_WAIT_MS },
@@ -562,7 +563,7 @@ describe('Shopping departure while a list name is saving', () => {
         expect(router.url).toBe(SHOPPING_URL);
         expect(api.update).toHaveBeenLastCalledWith(GROCERIES.id, {
             expectedRevision: SAVED_REVISION,
-            items: [expect.objectContaining({ id: GROCERIES.items[0].id, isChecked: true })],
+            items: [expect.objectContaining({ id: RED_APPLES.id, isChecked: true })],
         });
         saving.next({ ...renamed, items: renamed.items.map(item => ({ ...item, isChecked: true })) });
         saving.complete();
@@ -664,8 +665,11 @@ describe('Shopping list picker during autosave', () => {
             expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(TRAVEL.name);
         });
         expect(api.update).toHaveBeenCalledExactlyOnceWith(GROCERIES.id, expect.objectContaining({ expectedRevision: FIRST_REVISION }));
-        expect(api.update.mock.calls[0][1].items?.map(item => item.name)).toEqual([GROCERIES.items[0].name, CREATED_SHOPPING_ITEM_NAME]);
-        expect(host.textContent).toContain(TRAVEL.items[0].name);
+        expect(requiredItem(api.update.mock.calls, 0)[1].items?.map(item => item.name)).toEqual([
+            RED_APPLES.name,
+            CREATED_SHOPPING_ITEM_NAME,
+        ]);
+        expect(host.textContent).toContain(requiredItem(TRAVEL.items, 0).name);
     });
 });
 
@@ -713,7 +717,7 @@ describe('Shopping open picker during a revision conflict', () => {
         nativeButton(openConflictConfirmation(harness), 'SHOPPING_LIST.CONFLICT_RELOAD').click();
         harness.detectChanges();
         expect(host.querySelector('fd-ui-inline-alert')).toBeNull();
-        expect(host.textContent).toContain(reloaded.items[0].name);
+        expect(host.textContent).toContain(requiredItem(reloaded.items, 0).name);
         expect(host.textContent).not.toContain(CREATED_SHOPPING_ITEM_NAME);
         expect(allLists.disabled).toBe(false);
 
@@ -732,7 +736,7 @@ describe('Shopping open picker during a revision conflict', () => {
 describe('Shopping linked item editor', () => {
     it('validates the amount and saves the corrected amount without overwriting the product identity or aisle', async () => {
         const item = {
-            ...GROCERIES.items[0],
+            ...RED_APPLES,
             productId: entityId<'product'>('apple-product'),
             unit: MeasurementUnit.PCS,
             amount: 2,
@@ -956,7 +960,7 @@ describe('Shopping whole-clear confirmation during autosave', () => {
         const confirmation = requiredElement(document, 'fd-confirm-delete-dialog');
         await waitForShoppingAutosaveAsync(harness, api.update, 1);
         expect(api.update).toHaveBeenCalledExactlyOnceWith(GROCERIES.id, expect.objectContaining({ expectedRevision: FIRST_REVISION }));
-        expect(api.update.mock.calls[0][1].items?.map(item => item.name)).toEqual([GROCERIES.items[0].name, draftName]);
+        expect(requiredItem(api.update.mock.calls, 0)[1].items?.map(item => item.name)).toEqual([RED_APPLES.name, draftName]);
         nativeButton(confirmation, 'SHOPPING_LIST.CLEAR_LIST_BUTTON').click();
         harness.detectChanges();
         expect(api.update).toHaveBeenCalledOnce();
@@ -995,14 +999,14 @@ describe('Shopping whole-clear confirmation during autosave', () => {
             return requiredElement(host, 'fd-ui-inline-alert');
         });
         expect(alert.textContent).toContain('SHOPPING_LIST.SAVE_ERROR');
-        expect(host.textContent).toContain(GROCERIES.items[0].name);
+        expect(host.textContent).toContain(RED_APPLES.name);
         expect(host.textContent).toContain(draftName);
         expect(api.update).toHaveBeenCalledOnce();
 
         nativeButton(alert, 'ERRORS.RETRY').click();
         harness.detectChanges();
         expect(api.update).toHaveBeenCalledTimes(2);
-        expect(api.update).toHaveBeenLastCalledWith(GROCERIES.id, api.update.mock.calls[0][1]);
+        expect(api.update).toHaveBeenLastCalledWith(GROCERIES.id, requiredItem(api.update.mock.calls, 0)[1]);
         expect(host.textContent).toContain(draftName);
         expect(host.querySelector('fd-ui-inline-alert')).toBeNull();
     });
@@ -1062,7 +1066,7 @@ describe('Shopping list creation with a full first page', () => {
         const overview = pagedOverview();
         const { harness, api, toastError } = await renderShoppingAsync(overview, true);
         const created = { ...makeList('dinner-party', 'Dinner Party'), createdAt: utcInstant('2026-11-20T08:00:00Z') };
-        const displaced = overview.lists.items[FIRST_PAGE_SIZE - 1];
+        const displaced = requiredItem(overview.lists.items, FIRST_PAGE_SIZE - 1);
         const older = {
             ...TRAVEL,
             createdAt: utcInstant('2026-11-18T08:00:00Z'),
@@ -1243,7 +1247,7 @@ describe('Shopping list directory recovery', () => {
 
         expect(toastError).toHaveBeenCalledExactlyOnceWith('SHOPPING_LIST.LOAD_ERROR');
         expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(GROCERIES.name);
-        expect(host.textContent).toContain(GROCERIES.items[0].name);
+        expect(host.textContent).toContain(RED_APPLES.name);
         expect(travel.disabled).toBe(false);
 
         travel.click();
@@ -1251,7 +1255,7 @@ describe('Shopping list directory recovery', () => {
             harness.detectChanges();
             expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(TRAVEL.name);
         });
-        expect(host.textContent).toContain(TRAVEL.items[0].name);
+        expect(host.textContent).toContain(requiredItem(TRAVEL.items, 0).name);
         expect(api.getById.mock.calls).toEqual([[TRAVEL.id], [TRAVEL.id]]);
         expect(api.update).not.toHaveBeenCalled();
     });
@@ -1352,7 +1356,7 @@ describe('Shopping mobile picker dismissal', () => {
         harness.detectChanges();
         expect(document.querySelector(REVIEW_BROWSER)).toBeNull();
         expect(searchResult.observed).toBe(false);
-        expect(page(harness).textContent).toContain(GROCERIES.items[0].name);
+        expect(page(harness).textContent).toContain(RED_APPLES.name);
         expect(api.getById).not.toHaveBeenCalled();
         expect(api.create).not.toHaveBeenCalled();
 
@@ -1361,7 +1365,7 @@ describe('Shopping mobile picker dismissal', () => {
         nativeButton(reopened, TRAVEL.name).click();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(page(harness).textContent).toContain(TRAVEL.items[0].name);
+            expect(page(harness).textContent).toContain(requiredItem(TRAVEL.items, 0).name);
         });
         expect(document.querySelector(REVIEW_BROWSER)).toBeNull();
         expect(api.getById).toHaveBeenCalledExactlyOnceWith(TRAVEL.id);
@@ -1474,7 +1478,7 @@ describe('Shopping purchased items', () => {
             selected.id,
             expect.objectContaining({
                 expectedRevision: FIRST_REVISION,
-                items: [expect.objectContaining({ id: remaining[0].id, name: 'Unpurchased pears', isChecked: false })],
+                items: [expect.objectContaining({ id: requiredItem(remaining, 0).id, name: 'Unpurchased pears', isChecked: false })],
             }),
         );
     });
@@ -1498,7 +1502,7 @@ describe('Shopping purchased confirmation during the first item save', () => {
         openPurchasedConfirmation(harness);
         await waitForShoppingAutosaveAsync(harness, api.update, 1);
         expect(api.update).toHaveBeenCalledExactlyOnceWith(GROCERIES.id, expect.objectContaining({ expectedRevision: FIRST_REVISION }));
-        expect(api.update.mock.calls[0][1].items?.find(item => item.name === CREATED_SHOPPING_ITEM_NAME)).toMatchObject({
+        expect(requiredItem(api.update.mock.calls, 0)[1].items?.find(item => item.name === CREATED_SHOPPING_ITEM_NAME)).toMatchObject({
             id: null,
             isChecked: true,
         });
@@ -1510,7 +1514,7 @@ describe('Shopping purchased confirmation during the first item save', () => {
         harness.detectChanges();
 
         expect(page(harness).textContent.includes(CREATED_SHOPPING_ITEM_NAME)).toBe(!accept);
-        expect(page(harness).textContent).toContain(GROCERIES.items[0].name);
+        expect(page(harness).textContent).toContain(RED_APPLES.name);
         await expect(TestBed.inject(Router).navigateByUrl(HOME_URL)).resolves.toBe(true);
         expect(api.update).toHaveBeenCalledTimes(accept ? 2 : 1);
         if (accept) {
@@ -1518,7 +1522,7 @@ describe('Shopping purchased confirmation during the first item save', () => {
                 GROCERIES.id,
                 expect.objectContaining({
                     expectedRevision: SAVED_REVISION,
-                    items: [expect.objectContaining({ id: GROCERIES.items[0].id, isChecked: false })],
+                    items: [expect.objectContaining({ id: RED_APPLES.id, isChecked: false })],
                 }),
             );
         }
@@ -1544,7 +1548,7 @@ describe('Shopping purchased confirmation during the first item save', () => {
         nativeButton(dialog, 'CONFIRM_DELETE.CANCEL').click();
         harness.detectChanges();
         expect(api.update).toHaveBeenCalledTimes(2);
-        expect(api.update).toHaveBeenLastCalledWith(GROCERIES.id, api.update.mock.calls[0][1]);
+        expect(api.update).toHaveBeenLastCalledWith(GROCERIES.id, requiredItem(api.update.mock.calls, 0)[1]);
         expect(page(harness).textContent).toContain(CREATED_SHOPPING_ITEM_NAME);
     });
 });
@@ -1564,7 +1568,7 @@ describe('Shopping purchased confirmation after undoing the last check', () => {
         addAndCheckShoppingDraft(harness);
         openPurchasedConfirmation(harness);
         await waitForShoppingAutosaveAsync(harness, api.update, 1);
-        expect(api.update.mock.calls[0][1].items?.find(item => item.name === CREATED_SHOPPING_ITEM_NAME)).toMatchObject({
+        expect(requiredItem(api.update.mock.calls, 0)[1].items?.find(item => item.name === CREATED_SHOPPING_ITEM_NAME)).toMatchObject({
             isChecked: true,
         });
 
@@ -1579,11 +1583,11 @@ describe('Shopping purchased confirmation after undoing the last check', () => {
         firstWrite.next(checked);
         firstWrite.complete();
         await waitForShoppingAutosaveAsync(harness, api.update, 2);
-        const [listId, payload] = requiredAt(api.update.mock.calls, 1);
+        const [listId, payload] = requiredItem(api.update.mock.calls, 1);
         expect(listId).toBe(checked.id);
         expect(payload.expectedRevision).toBe(checked.revision);
         expect(payload.items?.find(item => item.name === CREATED_SHOPPING_ITEM_NAME)).toMatchObject({
-            id: checked.items[1].id,
+            id: requiredItem(checked.items, 1).id,
             isChecked: false,
         });
         expect(document.querySelector('fd-confirm-delete-dialog')).toBeNull();
@@ -1594,7 +1598,7 @@ describe('Shopping purchased confirmation after undoing the last check', () => {
         harness.detectChanges();
 
         expect(document.querySelector('fd-confirm-delete-dialog')).toBeNull();
-        expect(page(harness).textContent).toContain(GROCERIES.items[0].name);
+        expect(page(harness).textContent).toContain(RED_APPLES.name);
         expect(draftItemCheckbox(harness).checked).toBe(false);
         nativeButton(requiredElement(page(harness), '.shopping-list__summary'), 'COMMON.MORE_ACTIONS').click();
         harness.detectChanges();
@@ -1686,7 +1690,7 @@ describe('Shopping purchased confirmation while creating another list', () => {
             expect(activeList.textContent).toContain(created.name);
         });
         expect(api.update).toHaveBeenCalledOnce();
-        const [updatedListId, update] = requiredAt(api.update.mock.calls, 0);
+        const [updatedListId, update] = requiredItem(api.update.mock.calls, 0);
         expect(updatedListId).toBe(saved.id);
         expect(update.expectedRevision).toBe(FIRST_REVISION);
         expect(update.items?.find(item => item.name === CREATED_SHOPPING_ITEM_NAME)?.isChecked).toBe(true);
@@ -1811,10 +1815,7 @@ describe('Shopping list rename draft during conflict recovery', () => {
         await waitForShoppingAutosaveAsync(harness, api.update, 1);
         expect(api.update).toHaveBeenCalledExactlyOnceWith(GROCERIES.id, {
             expectedRevision: FIRST_REVISION,
-            items: [
-                expect.objectContaining({ name: GROCERIES.items[0].name }),
-                expect.objectContaining({ name: CREATED_SHOPPING_ITEM_NAME }),
-            ],
+            items: [expect.objectContaining({ name: RED_APPLES.name }), expect.objectContaining({ name: CREATED_SHOPPING_ITEM_NAME })],
         });
 
         saving.error(new HttpErrorResponse({ status: 409 }));
@@ -1846,7 +1847,7 @@ describe('Shopping list rename draft during conflict recovery', () => {
         expect(host.querySelector('fd-ui-inline-alert')).toBeNull();
         expect(host.querySelector(editorSelector)).toBeNull();
         expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(serverList.name);
-        expect(host.textContent).toContain(serverList.items[0].name);
+        expect(host.textContent).toContain(requiredItem(serverList.items, 0).name);
         expect(host.textContent).not.toContain(CREATED_SHOPPING_ITEM_NAME);
 
         chooseSummaryAction(harness, 'SHOPPING_LIST.RENAME_LIST_BUTTON');
@@ -1991,16 +1992,22 @@ describe('Shopping freeform entries through the native list', () => {
         submit.click();
         harness.detectChanges();
         expect(host.textContent).toContain(corrected);
-        const saved = { ...makeList(GROCERIES.id, GROCERIES.name, [GROCERIES.items[0].name, corrected]), revision: SAVED_REVISION };
+        const saved = {
+            ...makeList(GROCERIES.id, GROCERIES.name, [RED_APPLES.name, corrected]),
+            revision: SAVED_REVISION,
+        };
         api.update.mockReturnValueOnce(of(saved));
         await expect(TestBed.inject(Router).navigateByUrl(HOME_URL)).resolves.toBe(true);
         expect(api.update).toHaveBeenCalledOnce();
-        expect(api.update.mock.calls[0][1].items?.map(item => item.name)).toEqual([GROCERIES.items[0].name, corrected]);
+        expect(requiredItem(api.update.mock.calls, 0)[1].items?.map(item => item.name)).toEqual([RED_APPLES.name, corrected]);
     });
 
     it('merges duplicate text quantities without merging a different quantity note', async () => {
         const draft = makeList(GROCERIES.id, GROCERIES.name, ['Sea salt', 'Sea salt', 'Sea salt']);
         const [first, duplicate, different] = draft.items;
+        assert.isDefined(first);
+        assert.isDefined(duplicate);
+        assert.isDefined(different);
         const list = {
             ...draft,
             items: [
@@ -2016,14 +2023,14 @@ describe('Shopping freeform entries through the native list', () => {
         const preview = openMergePreview(harness);
         expect(preview.querySelectorAll('li')).toHaveLength(1);
         expect(requiredElement(preview, 'li').textContent).toContain('to taste + to taste → to taste');
-        const saved = { ...list, items: [list.items[0], list.items[2]], revision: SAVED_REVISION };
+        const saved = { ...list, items: [requiredItem(list.items, 0), requiredItem(list.items, 2)], revision: SAVED_REVISION };
         api.update.mockReturnValueOnce(of(saved));
         nativeButton(preview, 'SHOPPING_LIST.MERGE_CONFIRM').click();
         harness.detectChanges();
         expect(page(harness).querySelectorAll('.shopping-list__items > .shopping-list__item')).toHaveLength(2);
         await expect(TestBed.inject(Router).navigateByUrl(HOME_URL)).resolves.toBe(true);
         expect(api.update).toHaveBeenCalledOnce();
-        expect(api.update.mock.calls[0][1].items?.map(({ id, amount, note }) => ({ id, amount, note }))).toEqual([
+        expect(requiredItem(api.update.mock.calls, 0)[1].items?.map(({ id, amount, note }) => ({ id, amount, note }))).toEqual([
             { id: first.id, amount: null, note: 'to taste' },
             { id: different.id, amount: null, note: 'optional' },
         ]);
@@ -2081,8 +2088,8 @@ it('shows localized fractional quantities and persists a combined quantity only 
     const firstAmount = 1.25;
     const secondAmount = 2.5;
     const combinedAmount = 3.75;
-    const first = { ...source.items[0], amount: firstAmount, unit: MeasurementUnit.G };
-    const second = { ...source.items[1], amount: secondAmount, unit: MeasurementUnit.G };
+    const first = { ...requiredItem(source.items, 0), amount: firstAmount, unit: MeasurementUnit.G };
+    const second = { ...requiredItem(source.items, 1), amount: secondAmount, unit: MeasurementUnit.G };
     const list = { ...source, items: [first, second] };
     const { harness, api } = await renderShoppingAsync({
         selectedList: list,
@@ -2194,7 +2201,7 @@ describe('Shopping item workspace while deleting the selected list', () => {
             TRAVEL.id,
             expect.objectContaining({
                 items: [
-                    expect.objectContaining({ name: TRAVEL.items[0].name }),
+                    expect.objectContaining({ name: requiredItem(TRAVEL.items, 0).name }),
                     expect.objectContaining({ name: CREATED_SHOPPING_ITEM_NAME }),
                 ],
             }),
@@ -2229,7 +2236,7 @@ describe('Shopping item workspace while deleting the selected list', () => {
         harness.detectChanges();
         expect(toastError).toHaveBeenCalledExactlyOnceWith('SHOPPING_LIST.DELETE_ERROR');
         expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(GROCERIES.name);
-        expect(workspace.textContent).toContain(GROCERIES.items[0].name);
+        expect(workspace.textContent).toContain(RED_APPLES.name);
         expect(requiredInput(workspace, '.shopping-list__item input[type="checkbox"]').checked).toBe(false);
         expect(name.value).toBe(draft);
         expect([name, add].every(control => !control.matches(':disabled'))).toBe(true);
@@ -2322,10 +2329,10 @@ describe('Shopping list deletion confirmed during autosave', () => {
 
         addNativeItem(harness, nextName);
         await waitForShoppingAutosaveAsync(harness, api.update, 2);
-        const [id, update] = requiredAt(api.update.mock.calls, 1);
+        const [id, update] = requiredItem(api.update.mock.calls, 1);
         expect(id).toBe(GROCERIES.id);
         expect(update.expectedRevision).toBe(SAVED_REVISION);
-        expect(update.items?.find(item => item.name === draftName)?.id).toBe(saved.items[1].id);
+        expect(update.items?.find(item => item.name === draftName)?.id).toBe(requiredItem(saved.items, 1).id);
         expect(page(harness).textContent).toContain(nextName);
     });
 
@@ -2399,7 +2406,10 @@ function openMergePreview(harness: RouterTestingHarness): HTMLElement {
 
 function mergeableList(): ShoppingList {
     const list = makeList('produce', 'Produce', ['Pear', 'Pear', 'Oat milk']);
-    return { ...list, items: [{ ...list.items[0], amount: 2 }, { ...list.items[1], amount: 3 }, list.items[2]] };
+    return {
+        ...list,
+        items: [{ ...requiredItem(list.items, 0), amount: 2 }, { ...requiredItem(list.items, 1), amount: 3 }, requiredItem(list.items, 2)],
+    };
 }
 
 describe('Shopping operation dialogs after route departure', () => {
@@ -2444,7 +2454,7 @@ describe('Shopping operation dialogs after route departure', () => {
 it('saves a checked item when a server-accepted shopping list name trims to empty in the browser', async () => {
     const listId = entityId<'shopping-list'>('e43f58ec-e85f-49b3-bb40-d9ad2ea58143');
     const itemId = entityId<'shopping-list-item'>('3694b467-f893-4cdd-b367-993d5c40c31e');
-    const item = { ...GROCERIES.items[0], id: itemId, shoppingListId: listId };
+    const item = { ...RED_APPLES, id: itemId, shoppingListId: listId };
     const list = { ...GROCERIES, id: listId, name: '\uFEFF', items: [item] };
     const response = {
         selectedList: list,
@@ -2522,7 +2532,7 @@ describe('Shopping exits superseded during item autosave', () => {
             GROCERIES.id,
             expect.objectContaining({
                 expectedRevision: FIRST_REVISION,
-                items: [expect.objectContaining({ id: GROCERIES.items[0].id }), expect.objectContaining({ id: null, name: addedName })],
+                items: [expect.objectContaining({ id: RED_APPLES.id }), expect.objectContaining({ id: null, name: addedName })],
             }),
         );
         if (saves) {
@@ -2630,8 +2640,8 @@ describe('Shopping workspace after a departure is approved', () => {
         api.update.mockReturnValueOnce(of(saved));
         item.click();
         await waitForShoppingAutosaveAsync(harness, api.update, 1);
-        expect(api.update.mock.calls[0][0]).toBe(GROCERIES.id);
-        expect(api.update.mock.calls[0][1].items?.[0].isChecked).toBe(true);
+        expect(requiredItem(api.update.mock.calls, 0)[0]).toBe(GROCERIES.id);
+        expect(requiredItem(requiredItem(api.update.mock.calls, 0)[1].items, 0).isChecked).toBe(true);
     });
 });
 
@@ -2704,7 +2714,7 @@ describe('Shopping new item editor identity', () => {
             expect.objectContaining({
                 expectedRevision: FIRST_REVISION,
                 items: [
-                    expect.objectContaining({ id: GROCERIES.items[0].id, name: GROCERIES.items[0].name }),
+                    expect.objectContaining({ id: RED_APPLES.id, name: RED_APPLES.name }),
                     expect.objectContaining({ id: null, name: CREATED_SHOPPING_ITEM_NAME, note: null }),
                 ],
             }),
@@ -2726,7 +2736,7 @@ describe('Shopping new item editor identity', () => {
             expect.objectContaining({
                 expectedRevision: SAVED_REVISION,
                 items: [
-                    expect.objectContaining({ id: GROCERIES.items[0].id, name: GROCERIES.items[0].name }),
+                    expect.objectContaining({ id: RED_APPLES.id, name: RED_APPLES.name }),
                     expect.objectContaining({ id: permanentItem.id, name: CREATED_SHOPPING_ITEM_NAME, note }),
                 ],
             }),
@@ -2735,7 +2745,7 @@ describe('Shopping new item editor identity', () => {
 
     it('closes the rendered editor without applying changes when the user cancels', async () => {
         const { harness, api } = await renderShoppingAsync();
-        const originalName = GROCERIES.items[0].name;
+        const originalName = RED_APPLES.name;
         const editor = openShoppingRowEditor(harness, originalName);
         inputText(requiredInput(editor, 'input[aria-label="SHOPPING_LIST.ADD_ITEM_NAME"]'), 'An unsubmitted name');
         nativeButton(editor, 'PUBLIC_RECIPES.SHOPPING_CANCEL').click();
@@ -2770,7 +2780,7 @@ describe('Shopping removal of a new item during autosave', () => {
         initialWrite.complete();
         harness.detectChanges();
         expect(host.textContent).not.toContain(CREATED_SHOPPING_ITEM_NAME);
-        expect(host.textContent).toContain(GROCERIES.items[0].name);
+        expect(host.textContent).toContain(RED_APPLES.name);
 
         await expect(TestBed.inject(Router).navigateByUrl(HOME_URL)).resolves.toBe(true);
         expect(api.update).toHaveBeenCalledTimes(2);
@@ -2778,7 +2788,7 @@ describe('Shopping removal of a new item during autosave', () => {
             GROCERIES.id,
             expect.objectContaining({
                 expectedRevision: SAVED_REVISION,
-                items: [expect.objectContaining({ id: GROCERIES.items[0].id, name: GROCERIES.items[0].name })],
+                items: [expect.objectContaining({ id: RED_APPLES.id, name: RED_APPLES.name })],
             }),
         );
     });
@@ -2795,8 +2805,10 @@ describe('Shopping item editor during a queued list change', () => {
         expect(requiredElement(page(harness), '.shopping-list__summary-title').textContent).toBe(TRAVEL.name);
         expect(editor.isConnected).toBe(false);
         expect(document.querySelector(SHOPPING_ITEM_EDITOR)).toBeNull();
-        const currentEditor = openShoppingRowEditor(harness, TRAVEL.items[0].name);
-        expect(requiredInput(currentEditor, 'input[aria-label="SHOPPING_LIST.ADD_ITEM_NAME"]').value).toBe(TRAVEL.items[0].name);
+        const currentEditor = openShoppingRowEditor(harness, requiredItem(TRAVEL.items, 0).name);
+        expect(requiredInput(currentEditor, 'input[aria-label="SHOPPING_LIST.ADD_ITEM_NAME"]').value).toBe(
+            requiredItem(TRAVEL.items, 0).name,
+        );
         expect(api.update).toHaveBeenCalledOnce();
     });
 
@@ -2811,7 +2823,9 @@ describe('Shopping item editor during a queued list change', () => {
         expect(requiredElement(page(harness), '.shopping-list__summary-title').textContent).toBe(GROCERIES.name);
         expect(editor.isConnected).toBe(true);
         expect(requiredInput(editor, 'input[aria-label="SHOPPING_LIST.ADD_ITEM_NOTE"]').value).toBe(draft);
-        api.update.mockReturnValueOnce(of({ ...saved, items: [{ ...saved.items[0], note: draft }, ...saved.items.slice(1)] }));
+        api.update.mockReturnValueOnce(
+            of({ ...saved, items: [{ ...requiredItem(saved.items, 0), note: draft }, ...saved.items.slice(1)] }),
+        );
         expect(save.disabled).toBe(false);
         save.click();
         await expect(TestBed.inject(Router).navigateByUrl(HOME_URL)).resolves.toBe(true);
@@ -2821,10 +2835,7 @@ describe('Shopping item editor during a queued list change', () => {
             GROCERIES.id,
             expect.objectContaining({
                 expectedRevision: SAVED_REVISION,
-                items: [
-                    expect.objectContaining({ id: GROCERIES.items[0].id, note: draft }),
-                    expect.objectContaining({ id: 'server-beans' }),
-                ],
+                items: [expect.objectContaining({ id: RED_APPLES.id, note: draft }), expect.objectContaining({ id: 'server-beans' })],
             }),
         );
     });
@@ -2843,7 +2854,7 @@ it('does not open the outgoing item editor from a previously open row menu while
     nativeButton(host, TRAVEL.name).click();
     await waitForShoppingAutosaveAsync(harness, api.update, 1);
     expect(api.getById).not.toHaveBeenCalled();
-    const oldName = GROCERIES.items[0].name;
+    const oldName = RED_APPLES.name;
     const outgoingEdit = shoppingRowMenuAction(harness, oldName);
     expect(outgoingEdit.disabled).toBe(false);
 
@@ -2869,7 +2880,7 @@ it('does not open the outgoing item editor from a previously open row menu while
     incomingList.complete();
     await vi.waitFor(() => {
         harness.detectChanges();
-        expect(workspace.textContent).toContain(TRAVEL.items[0].name);
+        expect(workspace.textContent).toContain(requiredItem(TRAVEL.items, 0).name);
         expect(workspace.textContent).not.toContain(oldName);
         expect(document.querySelector(SHOPPING_ITEM_EDITOR)).toBeNull();
     });
@@ -2878,9 +2889,9 @@ it('does not open the outgoing item editor from a previously open row menu while
 });
 
 it.each([
-    { action: 'Edit', output: 'itemEdit', payload: GROCERIES.items[0].id },
-    { action: 'Remove', output: 'itemRemove', payload: GROCERIES.items[0].id },
-    { action: 'Check', output: 'itemCheckedChange', payload: { itemId: GROCERIES.items[0].id, checked: true } },
+    { action: 'Edit', output: 'itemEdit', payload: RED_APPLES.id },
+    { action: 'Remove', output: 'itemRemove', payload: RED_APPLES.id },
+    { action: 'Check', output: 'itemCheckedChange', payload: { itemId: RED_APPLES.id, checked: true } },
 ])('ignores a queued row $action after the selected list changes before redraw', async ({ output, payload }) => {
     const { harness, api } = await renderShoppingAsync();
     const saving = new Subject<ShoppingList>();
@@ -2907,7 +2918,7 @@ it.each([
     harness.detectChanges();
 
     expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(TRAVEL.name);
-    expect(host.textContent).toContain(TRAVEL.items[0].name);
+    expect(host.textContent).toContain(requiredItem(TRAVEL.items, 0).name);
     expect(document.querySelector(SHOPPING_ITEM_EDITOR)).toBeNull();
     await expect(TestBed.inject(Router).navigateByUrl(HOME_URL)).resolves.toBe(true);
     expect(api.update).toHaveBeenCalledExactlyOnceWith(GROCERIES.id, expect.objectContaining({ expectedRevision: FIRST_REVISION }));
@@ -2972,7 +2983,7 @@ async function prepareItemEditorDuringListSwitchAsync(): Promise<{
     await waitForShoppingAutosaveAsync(harness, api.update, 1);
     expect(api.getById).not.toHaveBeenCalled();
 
-    const editor = openShoppingRowEditor(harness, GROCERIES.items[0].name);
+    const editor = openShoppingRowEditor(harness, RED_APPLES.name);
     const draft = 'Unsaved item note during the list switch';
     inputText(requiredInput(editor, 'input[aria-label="SHOPPING_LIST.ADD_ITEM_NOTE"]'), draft);
     pendingSave.next(saved);
@@ -3015,7 +3026,7 @@ describe('Shopping saved edits before selecting another list', () => {
             expect.objectContaining({
                 expectedRevision: SAVED_REVISION,
                 items: [
-                    expect.objectContaining({ id: GROCERIES.items[0].id }),
+                    expect.objectContaining({ id: RED_APPLES.id }),
                     expect.objectContaining({ id: entityId<'shopping-list-item'>('server-beans'), name: CREATED_SHOPPING_ITEM_NAME }),
                     expect.objectContaining({ id: null, name: secondName }),
                 ],
@@ -3029,7 +3040,7 @@ describe('Shopping saved edits before selecting another list', () => {
         });
         expect(api.getById).toHaveBeenCalledExactlyOnceWith(TRAVEL.id);
         expect(host.textContent).not.toContain(secondName);
-        expect(host.textContent).toContain(TRAVEL.items[0].name);
+        expect(host.textContent).toContain(requiredItem(TRAVEL.items, 0).name);
 
         api.update.mockReturnValueOnce(of(TRAVEL));
         await expect(TestBed.inject(Router).navigateByUrl(HOME_URL)).resolves.toBe(true);
@@ -3060,7 +3071,7 @@ describe('Shopping list selection after deleting the previous list', () => {
         firstDetail.complete();
         harness.detectChanges();
         expect(toastError).toHaveBeenCalledExactlyOnceWith('SHOPPING_LIST.LOAD_ERROR');
-        expect(host.textContent).not.toContain(travel.items[0].name);
+        expect(host.textContent).not.toContain(requiredItem(travel.items, 0).name);
         expect(travelTab.disabled).toBe(false);
 
         addNativeItem(harness, 'Unassigned ingredient');
@@ -3071,7 +3082,7 @@ describe('Shopping list selection after deleting the previous list', () => {
             expect(api.getById.mock.calls).toEqual([[travel.id], [travel.id]]);
             expect(travelTab.getAttribute('aria-current')).toBe('true');
             expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(travel.name);
-            expect(host.textContent).toContain(travel.items[0].name);
+            expect(host.textContent).toContain(requiredItem(travel.items, 0).name);
         });
 
         const ingredient = 'Extra trail snacks';
@@ -3083,7 +3094,10 @@ describe('Shopping list selection after deleting the previous list', () => {
             travel.id,
             expect.objectContaining({
                 expectedRevision: SAVED_REVISION,
-                items: [expect.objectContaining({ name: travel.items[0].name }), expect.objectContaining({ name: ingredient })],
+                items: [
+                    expect.objectContaining({ name: requiredItem(travel.items, 0).name }),
+                    expect.objectContaining({ name: ingredient }),
+                ],
             }),
         );
     });

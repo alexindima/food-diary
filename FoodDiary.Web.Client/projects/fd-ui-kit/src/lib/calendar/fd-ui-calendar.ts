@@ -27,16 +27,13 @@ import {
 } from '../date/fd-ui-date.utils';
 import { FdUiSelectComponent, type FdUiSelectOption } from '../select/fd-ui-select';
 import { CurrentLocalDayService } from './current-local-day.service';
+import type { FdUiCalendarCell, FdUiCalendarMarker } from './fd-ui-calendar.types';
+import { FdUiCalendarWeekComponent } from './fd-ui-calendar-week';
+
+export type { FdUiCalendarMarker, FdUiCalendarMarkerTone } from './fd-ui-calendar.types';
 
 export type FdUiCalendarSelectionMode = 'date' | 'week';
 export type FdUiCalendarAppearance = 'standalone' | 'embedded';
-export type FdUiCalendarMarkerTone = 'brand' | 'danger' | 'warning';
-
-export type FdUiCalendarMarker = {
-    date: string;
-    tone: FdUiCalendarMarkerTone;
-    label: string;
-};
 
 const WEEK_DAYS_COUNT = 7;
 const CALENDAR_WEEKS_COUNT = 6;
@@ -54,23 +51,9 @@ const YEAR_PICKER_PAST_YEARS = 120;
 const YEAR_PICKER_FUTURE_YEARS = 10;
 const MONTHS_PER_YEAR = 12;
 
-type FdUiCalendarCell = {
-    date: Date;
-    iso: string;
-    label: string;
-    isCurrentMonth: boolean;
-    isToday: boolean;
-    isSelected: boolean;
-    isWeekSelected: boolean;
-    isActive: boolean;
-    isDisabled: boolean;
-    ariaLabel: string;
-    markers: readonly FdUiCalendarMarker[];
-};
-
 @Component({
     selector: 'fd-ui-calendar',
-    imports: [FdUiButtonComponent, FdUiSelectComponent, TranslatePipe],
+    imports: [FdUiButtonComponent, FdUiCalendarWeekComponent, FdUiSelectComponent, TranslatePipe],
     templateUrl: './fd-ui-calendar.html',
     styleUrl: './fd-ui-calendar.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

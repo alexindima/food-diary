@@ -1,0 +1,31 @@
+<div class="product-ai-dialog__footer fd-ui-actions fd-ui-actions--end">
+    <fd-ui-button class="product-ai-dialog__cancel" type="button" variant="secondary" fill="text" (click)="cancelled.emit()">
+        {{ (isBusy() ? 'COMMON.CLOSE' : 'PRODUCT_AI_DIALOG.CANCEL') | translate }}
+    </fd-ui-button>
+    @if (!isBusy()) {
+        <fd-ui-button
+            type="button"
+            variant="primary"
+            [fill]="hasResult() ? 'outline' : 'solid'"
+            [disabled]="isAnalyzeDisabled()"
+            [disabledReason]="analyzeDisabledReason() === null ? null : (analyzeDisabledReason() | translate)"
+            (click)="analyze.emit()"
+        >
+            {{
+                (hasResult() ? 'PRODUCT_AI_DIALOG.REFINE' : hasAnalyzed() ? 'PRODUCT_AI_DIALOG.REANALYZE' : 'PRODUCT_AI_DIALOG.ANALYZE')
+                    | translate
+            }}
+        </fd-ui-button>
+        @if (hasResult()) {
+            <fd-ui-button
+                type="button"
+                variant="primary"
+                [disabled]="!canApply()"
+                [disabledReason]="(photoUploading() ? 'DISABLED_HINTS.OPERATION_BUSY' : 'PRODUCT_AI_DIALOG.APPLY_DISABLED') | translate"
+                (click)="applied.emit()"
+            >
+                {{ 'PRODUCT_AI_DIALOG.APPLY' | translate }}
+            </fd-ui-button>
+        }
+    }
+</div>

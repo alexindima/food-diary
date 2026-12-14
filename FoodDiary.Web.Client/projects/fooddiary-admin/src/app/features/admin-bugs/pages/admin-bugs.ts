@@ -7,7 +7,7 @@ import { FdUiButtonComponent, FdUiInputComponent, FdUiPaginationComponent, FdUiS
 import { map } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
-import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/admin-pagination';
+import { adminRouteInputsMatch, navigateToAdminPage, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
@@ -154,7 +154,7 @@ export class AdminBugsPageComponent {
 
     protected goToPage(page: number): void {
         if (this.router.currentNavigation() === null && !this.loading()) {
-            void this.router.navigate([], { relativeTo: this.route, queryParams: { page }, queryParamsHandling: 'merge' });
+            navigateToAdminPage(this.router, this.route, page);
         }
     }
 

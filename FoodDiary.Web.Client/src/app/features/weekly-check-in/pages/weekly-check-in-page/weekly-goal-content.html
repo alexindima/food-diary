@@ -1,0 +1,39 @@
+@if (failed()) {
+    <fd-error-state (retry)="retry.emit()" />
+} @else {
+    @if (goal(); as active) {
+        <strong class="check-in__focus-title">{{
+            (active.targetDays === 3 ? 'WEEKLY_CHECK_IN.GOAL.ACTIVE_TITLE_THREE' : 'WEEKLY_CHECK_IN.GOAL.ACTIVE_TITLE_OTHER')
+                | translate: { target: active.targetDays }
+        }}</strong>
+        <p class="check-in__focus-copy fd-ui-body-sm">
+            {{
+                (closed() ? 'WEEKLY_CHECK_IN.GOAL.CLOSED_COPY' : 'WEEKLY_CHECK_IN.GOAL.ACTIVE_COPY')
+                    | translate: { progress: active.progressDays, target: active.targetDays }
+            }}
+        </p>
+    } @else {
+        <strong class="check-in__focus-title">{{ emptyTitle() | translate }}</strong>
+        <p class="check-in__focus-copy fd-ui-body-sm">{{ emptyCopy() | translate }}</p>
+    }
+    @if (suggestion() || goal()) {
+        <div [hidden]="closed() && !goal()">
+            <div class="check-in__focus-progress" aria-hidden="true">
+                @for (segment of [1, 2, 3, 4, 5, 6, 7]; track segment) {
+                    <span [class.check-in__focus-segment--filled]="segment <= progress()"></span>
+                }
+            </div>
+            <span class="check-in__focus-count fd-ui-helper-text">{{ progress() }} / {{ goal()?.targetDays ?? 7 }}</span>
+        </div>
+    }
+    <fd-ui-button
+        variant="primary"
+        [fullWidth]="true"
+        [loading]="loading()"
+        [disabled]="closed()"
+        [disabledReason]="'WEEKLY_CHECK_IN.GOAL.CLOSED_ACTION_HINT' | translate"
+        [icon]="!goal() || (closed() && !suggestion()) ? 'flag' : 'edit'"
+        (click)="editGoal.emit()"
+        >{{ action() | translate }}</fd-ui-button
+    >
+}

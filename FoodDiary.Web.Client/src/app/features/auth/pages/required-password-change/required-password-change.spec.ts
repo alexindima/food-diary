@@ -5,6 +5,7 @@ import { firstValueFrom, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
@@ -174,9 +175,9 @@ async function setupPasswordEndpointAsync(passwords = PASSWORD_FORM): Promise<Pa
     const inputs = host.querySelectorAll<HTMLInputElement>('input[type="password"]');
     expect(inputs).toHaveLength(values.length);
     values.forEach((value, index) => {
-        expect(inputs[index].maxLength).toBe(PASSWORD_CONTRACT_MAX_LENGTH);
-        inputs[index].value = value;
-        inputs[index].dispatchEvent(new Event('input', { bubbles: true }));
+        expect(requiredItem(inputs, index).maxLength).toBe(PASSWORD_CONTRACT_MAX_LENGTH);
+        requiredItem(inputs, index).value = value;
+        requiredItem(inputs, index).dispatchEvent(new Event('input', { bubbles: true }));
     });
     const submit = host.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (submit === null) {

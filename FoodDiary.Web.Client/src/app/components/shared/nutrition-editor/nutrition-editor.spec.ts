@@ -3,6 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { form, min, validate } from '@angular/forms/signals';
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { NutritionEditorComponent, type NutritionFormModel } from './nutrition-editor';
 
@@ -114,11 +115,11 @@ describe('NutritionEditorComponent', () => {
 
         const caloriesErrors = el.querySelectorAll('.nutrition-editor__errors');
         expect(caloriesErrors.length).toBe(1);
-        expect(caloriesErrors[0].textContent).toContain('Calories are required.');
+        expect(requiredItem(caloriesErrors, 0).textContent).toContain('Calories are required.');
 
         const macrosErrors = el.querySelectorAll('.nutrition-editor-messages__errors');
         expect(macrosErrors.length).toBe(1);
-        expect(macrosErrors[0].textContent).toContain('Macros do not match.');
+        expect(requiredItem(macrosErrors, 0).textContent).toContain('Macros do not match.');
     });
 
     it('should render field errors below the nutrient cards', async () => {
@@ -134,9 +135,10 @@ describe('NutritionEditorComponent', () => {
 
         const messagesErrors = el.querySelectorAll('.nutrition-editor-messages__errors');
         expect(messagesErrors.length).toBe(1);
-        expect(messagesErrors[0].textContent).toContain('NUTRITION_EDITOR.FIELD_LABELS.PROTEINS');
-        expect(messagesErrors[0].textContent).toContain('NUTRITION_EDITOR.FIELD_LABELS.FATS');
-        expect(messagesErrors[0].textContent).toContain('Value must be at most 100.');
+        const errors = requiredItem(messagesErrors, 0).textContent;
+        expect(errors).toContain('NUTRITION_EDITOR.FIELD_LABELS.PROTEINS');
+        expect(errors).toContain('NUTRITION_EDITOR.FIELD_LABELS.FATS');
+        expect(errors).toContain('Value must be at most 100.');
     });
 
     it('should use contrast-safe text tokens for nutrient inputs', async () => {

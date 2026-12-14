@@ -1,8 +1,9 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideChildTranslateService, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, assert, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import type { NutrientBar } from '../nutrition-summary/nutrition-summary.types';
 import { DayNutritionSummaryComponent } from './day-nutrition-summary';
@@ -277,6 +278,8 @@ describe('Day summary pulse navigation', () => {
             viewport.dispatchEvent(new Event('scroll'));
         });
         const [previous, next] = controls.querySelectorAll('button');
+        assert.isDefined(previous);
+        assert.isDefined(next);
 
         previous.click();
         fixture.detectChanges();
@@ -407,10 +410,10 @@ describe('Day summary nutrition and geometry fallbacks', () => {
         const pulse = getElement(fixture, '.day-summary__pulse-content');
         expect(getElement(fixture, '[aria-live="polite"]').textContent).toContain('DASHBOARD.DAY_SUMMARY.TARGET_REACHED');
         expect(pulse.children).toHaveLength(insightCount);
-        expect(pulse.children[1].textContent).toContain('Protein');
-        expect(pulse.children[1].textContent).toContain('DASHBOARD.DAY_SUMMARY.EXCEEDED_BY');
-        expect(pulse.children[2].textContent).toContain('Fiber');
-        expect(pulse.children[2].textContent).toContain('DASHBOARD.DAY_SUMMARY.REMAINING');
+        expect(requiredItem(pulse.children, 1).textContent).toContain('Protein');
+        expect(requiredItem(pulse.children, 1).textContent).toContain('DASHBOARD.DAY_SUMMARY.EXCEEDED_BY');
+        expect(requiredItem(pulse.children, 2).textContent).toContain('Fiber');
+        expect(requiredItem(pulse.children, 2).textContent).toContain('DASHBOARD.DAY_SUMMARY.REMAINING');
     });
 
     it('keeps the active announcement while a responsive pulse has no measurable width', async () => {

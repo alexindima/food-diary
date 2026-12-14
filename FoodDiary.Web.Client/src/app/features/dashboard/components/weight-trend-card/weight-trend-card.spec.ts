@@ -5,8 +5,9 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import { WeightTrendCardComponent, type WeightTrendPoint } from './weight-trend-card';
@@ -95,6 +96,9 @@ describe('WeightTrendCardComponent chart coordinates', () => {
         const markers = Array.from(host.querySelectorAll<HTMLElement>('.fd-ui-line-chart__point'));
         expect(markers).toHaveLength(MINIMUM_CHART_POINTS);
         const [first, intermediate, last] = markers.map(marker => Number.parseFloat(marker.style.left));
+        assert.isDefined(intermediate);
+        assert.isDefined(first);
+        assert.isDefined(last);
         expect((intermediate - first) / (last - first)).toBeCloseTo(EXPECTED_DAY_FRACTION);
     });
 
@@ -273,12 +277,12 @@ describe('Weight and waist rendered regression states', () => {
         measurements.setSystem('imperial');
         fixture.detectChanges();
         expect(component['displayCurrentValue']()).toBe(IMPERIAL_CURRENT);
-        expect(component['referenceLines']()[0].value).toBe(IMPERIAL_CURRENT);
+        expect(requiredItem(component['referenceLines'](), 0).value).toBe(IMPERIAL_CURRENT);
         expect((fixture.nativeElement as HTMLElement).querySelector('.weight-trend-card__unit')?.textContent).toContain('GENERAL.UNITS.LB');
         measurements.setSystem('metric');
         fixture.detectChanges();
         expect(component['displayCurrentValue']()).toBe(CURRENT_WEIGHT);
-        expect(component['referenceLines']()[0].value).toBe(CURRENT_WEIGHT);
+        expect(requiredItem(component['referenceLines'](), 0).value).toBe(CURRENT_WEIGHT);
     });
 });
 

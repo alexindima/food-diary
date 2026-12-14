@@ -15,7 +15,7 @@ import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 
 import { type ImageSelection, sameOrderedImageSelections } from '../../../../../shared/models/image-upload.data';
-import { MeasurementUnit, ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
+import { ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
 import type { ProductId } from '../../../../../shared/models/semantics/entity-id';
 import { ProductRecognitionPhotosComponent } from '../../../dialogs/product-ai-recognition-dialog/product-recognition-photos/product-recognition-photos';
 import {
@@ -26,22 +26,12 @@ import {
     PRODUCT_DESCRIPTION_MAX_LENGTH,
     PRODUCT_NAME_MAX_LENGTH,
 } from '../../../lib/product-manage.constants';
+import { productUnitOptions } from '../../../lib/product-unit-options';
 import type { ProductFormValues } from '../product-manage-lib/product-manage-form.types';
 import type { ProductNameAutocompleteOption, ProductNameSuggestion } from '../product-manage-lib/product-name-search.types';
 
-const ERROR_FIELDS = [
-    'name',
-    'barcode',
-    'brand',
-    'description',
-    'productType',
-    'defaultPortionAmount',
-    'baseUnit',
-    'visibility',
-    'comment',
-] as const;
-type ErrorField = (typeof ERROR_FIELDS)[number];
-type FieldErrors = Record<ErrorField, string | null>;
+type ErrorField =
+    'name' | 'barcode' | 'brand' | 'description' | 'productType' | 'defaultPortionAmount' | 'baseUnit' | 'visibility' | 'comment';
 
 @Component({
     selector: 'fd-product-basic-info',
@@ -82,23 +72,26 @@ export class ProductBasicInfoComponent {
     );
     public readonly nameOptions = input.required<ProductNameAutocompleteOption[]>();
     public readonly isNameSearchLoading = input.required<boolean>();
-    protected readonly fieldErrors = computed<FieldErrors>(() => {
+    protected readonly fieldErrors = computed(() => {
         this.languageChange();
 
-        return this.buildFieldErrors();
+        return {
+            name: this.getControlError('name'),
+            barcode: this.getControlError('barcode'),
+            brand: this.getControlError('brand'),
+            description: this.getControlError('description'),
+            productType: this.getControlError('productType'),
+            defaultPortionAmount: this.getControlError('defaultPortionAmount'),
+            baseUnit: this.getControlError('baseUnit'),
+            visibility: this.getControlError('visibility'),
+            comment: this.getControlError('comment'),
+        };
     });
-    protected readonly unitOptions = computed<Array<FdUiSelectOption<MeasurementUnit>>>(() => {
-        this.languageChange();
-
-        return (Object.values(MeasurementUnit) as MeasurementUnit[]).map(unit => ({
-            value: unit,
-            label: this.translateService.instant(`PRODUCT_AMOUNT_UNITS.${MeasurementUnit[unit]}`),
-        }));
-    });
+    protected readonly unitOptions = productUnitOptions(this.translateService);
     protected readonly productTypeOptions = computed<Array<FdUiSelectOption<ProductType>>>(() => {
         this.languageChange();
 
-        return (Object.values(ProductType) as ProductType[]).map(type => ({
+        return Object.values(ProductType).map(type => ({
             value: type,
             label: this.translateService.instant(`PRODUCT_MANAGE.PRODUCT_TYPE_OPTIONS.${type.toUpperCase()}`),
         }));
@@ -147,27 +140,6 @@ export class ProductBasicInfoComponent {
 
     private isProductNameSuggestion(value: unknown): value is ProductNameSuggestion {
         return typeof value === 'object' && value !== null && 'name' in value && typeof value.name === 'string';
-    }
-
-    private buildFieldErrors(): FieldErrors {
-        return ERROR_FIELDS.reduce<FieldErrors>((errors, field) => {
-            errors[field] = this.getControlError(field);
-            return errors;
-        }, this.createEmptyFieldErrors());
-    }
-
-    private createEmptyFieldErrors(): FieldErrors {
-        return {
-            name: null,
-            barcode: null,
-            brand: null,
-            description: null,
-            productType: null,
-            defaultPortionAmount: null,
-            baseUnit: null,
-            visibility: null,
-            comment: null,
-        };
     }
 
     private getControlError(controlName: ErrorField): string | null {

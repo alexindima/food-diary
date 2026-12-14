@@ -28,8 +28,8 @@ sources:
 | --- | --- | --- |
 | Billing | `Identity.Contracts` | `Modules/Billing/Application/Commands/SendCancellationConfirmations/SendCancellationConfirmationsCommandHandler.cs:8` |
 | Billing | `Marketing.Contracts` | `Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookPremiumRoleSyncer.cs:2` |
-| Billing | `Users.Contracts` | `Modules/Billing/Application/Commands/CancelSubscription/CancelSubscriptionCommandHandler.cs:10` |
-| Billing | `Users.Domain.Contracts` | `Modules/Billing/Application/Commands/CancelSubscription/CancelSubscriptionCommandHandler.cs:12` |
+| Billing | `Users.Contracts` | `Modules/Billing/Application/Commands/CancelSubscription/CancelSubscriptionCommandHandler.cs:11` |
+| Billing | `Users.Domain.Contracts` | `Modules/Billing/Application/Commands/CancelSubscription/CancelSubscriptionCommandHandler.cs:13` |
 | Admin | `Billing.Contracts` | `Modules/Admin/Application/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQueryHandler.cs:5` |
 | Admin | `Billing.Domain.Contracts` | `Modules/Admin/Application/Models/AdminUserPremiumAccessModel.cs:2` |
 
@@ -124,7 +124,7 @@ Source: `Modules/Billing/Presentation/Controllers/TelegramStarsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 85 matching test files across 7 layers.
+Showing 30 of 86 matching test files across 7 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/BillingCancellationEmailJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/BillingCancellationTransportTests.cs`
 - [application] `Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.AccessRevocationSecurityTests.cs`

@@ -22,7 +22,7 @@
                 } @else if (state() === 'cancelled') {
                     <p class="email-verify__description fd-ui-body-sm">{{ 'AUTH.TELEGRAM_DIARY.CANCELLED' | translate }}</p>
                 } @else {
-                    <p class="email-verify__description fd-ui-body-sm">{{ errorMessage() || ('AUTH.VERIFY.ERROR_GENERIC' | translate) }}</p>
+                    <p class="email-verify__description fd-ui-body-sm">{{ errorKey() | translate }}</p>
                 }
             </div>
 

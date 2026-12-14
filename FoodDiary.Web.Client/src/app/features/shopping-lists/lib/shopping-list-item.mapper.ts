@@ -25,7 +25,7 @@ export function shoppingListCategoryLabel(
 }
 
 export function buildShoppingListUnitOptions(translate: ShoppingListTranslateFn): Array<FdUiSelectOption<MeasurementUnit>> {
-    return (Object.values(MeasurementUnit) as MeasurementUnit[]).map(unit => ({
+    return Object.values(MeasurementUnit).map(unit => ({
         value: unit,
         label: translate(`GENERAL.UNITS.${unit}`),
     }));

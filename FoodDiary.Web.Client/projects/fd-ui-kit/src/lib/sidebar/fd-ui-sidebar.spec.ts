@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { FdUiSidebarComponent } from './fd-ui-sidebar';
 import type {
     FdUiSidebarActionRequest,
@@ -157,7 +158,7 @@ describe('FdUiSidebarComponent', () => {
     it('should render every item as an accessible icon control when collapsed', () => {
         const fixture = setup();
         fixture.componentInstance.collapsed.set(true);
-        fixture.componentInstance.sections[1].expanded = false;
+        requiredItem(fixture.componentInstance.sections, 1).expanded = false;
         fixture.detectChanges();
         const nativeEl = host(fixture);
         const controls = nativeEl.querySelectorAll<HTMLElement>('.fd-ui-sidebar__link--collapsed');
@@ -185,15 +186,15 @@ describe('FdUiSidebarComponent', () => {
 
     it('should emit route, action, and section toggle events', () => {
         const fixture = setup();
-        const reportsItem = fixture.componentInstance['bottomSections'][0].items[0];
-        const adminItem = fixture.componentInstance['sections'][0].items[1];
+        const reportsItem = requiredItem(fixture.componentInstance['bottomSections'], 0).items[0];
+        const adminItem = requiredItem(fixture.componentInstance['sections'], 0).items[1];
         const foodSection = fixture.componentInstance['sections'][1];
         const sidebarItems = fixture.debugElement.queryAll(By.directive(FdUiSidebarItemComponent));
         const sidebarSections = fixture.debugElement.queryAll(By.directive(FdUiSidebarSectionComponent));
 
-        sidebarItems[0].triggerEventHandler('routeSelected', reportsItem);
-        sidebarItems[1].triggerEventHandler('actionSelected', adminItem);
-        sidebarSections[1].triggerEventHandler('sectionToggled', { section: foodSection });
+        requiredItem(sidebarItems, 0).triggerEventHandler('routeSelected', reportsItem);
+        requiredItem(sidebarItems, 1).triggerEventHandler('actionSelected', adminItem);
+        requiredItem(sidebarSections, 1).triggerEventHandler('sectionToggled', { section: foodSection });
 
         expect(fixture.componentInstance['selectedRouteIds']).toContain('reports');
         expect(fixture.componentInstance['selectedActionIds']).toContain('admin');

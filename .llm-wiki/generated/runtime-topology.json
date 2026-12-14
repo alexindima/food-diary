@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "a1e3cc4e1c817d71668c96cbad770d19a5708d596976fca12263cb9c31322355",
-    "sourceFileCount": 5142
+    "sourceFingerprint": "c6a415be60855e1a7c546ad5f7e68024c85a3772d1ee5f5877a827e5ea030e2f",
+    "sourceFileCount": 5148
   },
   "summary": {
     "composeServices": 20,
@@ -10,7 +10,7 @@
     "httpClients": 27,
     "webhooks": 22,
     "recurringJobRegistrations": 21,
-    "networkPolicies": 55
+    "networkPolicies": 56
   },
   "semantics": {
     "declared": "Compose fields describe repository declarations, not effective production exposure or IAM.",
@@ -1569,6 +1569,7 @@
       ],
       "behaviorSignals": [
         "cancellation-propagation-candidate",
+        "retry-or-resilience",
         "timeout-or-delay"
       ],
       "behaviorSignalScope": "policy-file",
@@ -2122,6 +2123,24 @@
         "cancellation-propagation-candidate",
         "duplicate-or-replay-control",
         "retry-or-resilience"
+      ],
+      "behaviorSignalScope": "policy-file",
+      "evidenceStatus": "inferred-from-code",
+      "runtimeEvidenceRequired": [
+        "effective DNS result at connection time",
+        "effective proxy and redirect behavior"
+      ]
+    },
+    {
+      "name": "SmtpDeliverySession",
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/SmtpDeliverySession.cs",
+      "securitySignals": [
+        "ip-address-policy"
+      ],
+      "behaviorSignals": [
+        "cancellation-propagation-candidate",
+        "retry-or-resilience",
+        "timeout-or-delay"
       ],
       "behaviorSignalScope": "policy-file",
       "evidenceStatus": "inferred-from-code",

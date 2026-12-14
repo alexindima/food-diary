@@ -10,7 +10,7 @@ export class GamificationFacade {
         stream: () => this.gamificationService.getData(),
     });
 
-    public readonly isLoading = computed(() => this.dataResource.isLoading());
+    public readonly isLoading = this.dataResource.isLoading;
     public readonly hasError = computed(() => this.dataResource.error() !== undefined);
     public readonly data = computed(() => (this.dataResource.hasValue() ? this.dataResource.value() : null));
 

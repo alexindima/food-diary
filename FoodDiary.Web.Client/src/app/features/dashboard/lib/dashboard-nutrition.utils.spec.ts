@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import type { DashboardSnapshot, DashboardStatistics } from '../../../shared/models/dashboard.data';
 import type { Meal } from '../../../shared/models/meal.data';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
@@ -231,8 +232,8 @@ function registerMealPreviewTests(): void {
             const result = preview();
 
             expect(result).toHaveLength(PREVIEW_WITHOUT_SLOTS_COUNT);
-            expect(result[0].meal).toBeTruthy();
-            expect(result[0].slot).toBe('LUNCH');
+            expect(requiredItem(result, 0).meal).toBeTruthy();
+            expect(requiredItem(result, 0).slot).toBe('LUNCH');
         });
 
         it('should fill empty slots when today is selected', () => {

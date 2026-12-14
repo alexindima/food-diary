@@ -9,6 +9,7 @@ import { afterEach, expect, it, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
 import { stubScrollIntoView } from '../../../../../testing/dom-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import type { UserHttpResponse } from '../../../../shared/api/sdk/generated/model/user-http-response';
 import { UserFacade } from '../../../../shared/lib/user.facade';
@@ -66,7 +67,7 @@ function fillVisiblePasswords(host: HTMLElement, passwords: string[]): void {
     const fields = host.querySelectorAll<HTMLInputElement>('input[type="password"]');
     expect(fields).toHaveLength(passwords.length);
     fields.forEach((field, index) => {
-        field.value = passwords[index];
+        field.value = requiredItem(passwords, index);
         field.dispatchEvent(new Event('input', { bubbles: true }));
     });
 }

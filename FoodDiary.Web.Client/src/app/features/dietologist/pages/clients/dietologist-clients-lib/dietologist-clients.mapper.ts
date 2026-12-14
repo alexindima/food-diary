@@ -1,4 +1,5 @@
 import type { ClientSummary } from '../../../../../shared/models/dietologist.data';
+import { getClientTitle } from '../../../lib/client-title';
 import { formatDietologistDate } from '../../../lib/dietologist-date.utils';
 import type { ClientCardViewModel } from './dietologist-clients.types';
 
@@ -11,11 +12,6 @@ export function buildClientCardViewModels(clients: ClientSummary[], language: st
         initials: getClientInitials(client),
         connectedDateLabel: formatDietologistDate(client.acceptedAtUtc, language),
     }));
-}
-
-export function getClientTitle(client: ClientSummary): string | null {
-    const fullName = `${client.firstName ?? ''} ${client.lastName ?? ''}`.trim();
-    return fullName.length > 0 ? fullName : client.email;
 }
 
 export function getClientInitials(client: ClientSummary): string {

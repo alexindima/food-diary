@@ -5,9 +5,11 @@ import { TranslateService } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { ExportService } from '../../../shared/api/export.service';
 import { UserService } from '../../../shared/api/user.service';
 import { calendarDate } from '../../../shared/models/semantics/date-value';
+import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
 import { StatisticsService } from '../api/statistics.service';
 import type { AggregatedStatistics, StatisticsMeasurements, StatisticsSummary } from '../models/statistics.data';
 import { StatisticsFacade } from './statistics.facade';
@@ -20,6 +22,7 @@ const SECOND_WAIST_AVERAGE = 83.4;
 const DEFAULT_WEIGHT_AVERAGE = 75.3;
 const DEFAULT_WAIST_AVERAGE = 82.1;
 
+const today = signal(new Date());
 let facade: StatisticsFacade;
 let statisticsService: {
     getSummary: ReturnType<typeof vi.fn<StatisticsService['getSummary']>>;
@@ -37,6 +40,7 @@ let translateService: {
 };
 
 beforeEach(() => {
+    today.set(new Date());
     statisticsService = {
         getSummary: vi.fn<StatisticsService['getSummary']>().mockReturnValue(of(createStatisticsSummary(FIRST_TOTAL_CALORIES))),
         getBodyMeasurements: vi.fn<StatisticsService['getBodyMeasurements']>().mockReturnValue(of(createStatisticsMeasurements())),
@@ -59,6 +63,7 @@ beforeEach(() => {
     TestBed.configureTestingModule({
         providers: [
             StatisticsFacade,
+            { provide: CurrentLocalDayService, useValue: { today } },
             { provide: StatisticsService, useValue: statisticsService },
             { provide: UserService, useValue: userService },
             { provide: ExportService, useValue: exportService },
@@ -176,6 +181,60 @@ describe('StatisticsFacade stale requests', () => {
     });
 });
 
+describe('StatisticsFacade calendar rollover', () => {
+    it.each(['csv', 'pdf'] as const)('aligns the loaded week with %s export after local midnight', format => {
+        today.set(new Date('2026-12-13T23:59:59'));
+        facade.initialize();
+        TestBed.tick();
+        expect(facade.currentRange().end).toEqual(today());
+        today.set(new Date('2026-12-14T00:00:00'));
+        TestBed.tick();
+        expect(statisticsService.getSummary).toHaveBeenCalledTimes(2);
+        expect(facade.appliedRange()).toEqual(facade.currentRange());
+        facade.reload();
+        TestBed.tick();
+        facade.exportDiary(format);
+        expect(exportService.exportDiary).toHaveBeenCalledWith(
+            expect.objectContaining({
+                format,
+                dateFrom: new Date('2026-12-08T00:00:00').toISOString(),
+                dateTo: new Date('2026-12-15T00:00:00').toISOString(),
+                dateToExclusive: true,
+            }),
+        );
+    });
+    it('exports the visible report while the next day is still loading', () => {
+        today.set(new Date('2026-12-13T23:59:59'));
+        facade.initialize();
+        TestBed.tick();
+        statisticsService.getSummary.mockReturnValueOnce(new Subject<never>());
+        today.set(new Date('2026-12-14T00:00:00'));
+        TestBed.tick();
+
+        expect(statisticsService.getSummary).toHaveBeenCalledTimes(2);
+        facade.exportDiary('csv');
+        expect(exportService.exportDiary).toHaveBeenCalledWith(
+            expect.objectContaining({
+                dateFrom: new Date('2026-12-07T00:00:00').toISOString(),
+                dateTo: new Date('2026-12-14T00:00:00').toISOString(),
+                dateToExclusive: true,
+            }),
+        );
+    });
+
+    it('keeps a custom period fixed as the day changes', () => {
+        facade.selectedRange.set('custom');
+        const range = { start: new Date('2026-12-01T00:00:00'), end: new Date('2026-12-06T00:00:00') };
+        facade.customRangeModel.set({ range });
+        facade.initialize();
+        TestBed.tick();
+        today.set(new Date('2026-12-14T00:00:00'));
+        TestBed.tick();
+        expect(facade.currentRange()).toEqual(range);
+        expect(statisticsService.getSummary).toHaveBeenCalledTimes(1);
+    });
+});
+
 describe('StatisticsFacade export', () => {
     it('exports current date range and tracks exporting format', () => {
         facade.initialize();
@@ -228,7 +287,8 @@ describe('StatisticsFacade export', () => {
 });
 
 describe('StatisticsFacade errors', () => {
-    it('shows an error instead of presenting previous data as the newly selected period', () => {
+    it('exports the selected year after its report fails and discards a previously loaded week', () => {
+        today.set(new Date('2026-12-13T12:00:00'));
         facade.initialize();
         TestBed.tick();
         expect(facade.hasStatisticsResponse()).toBe(true);
@@ -239,6 +299,15 @@ describe('StatisticsFacade errors', () => {
 
         expect(facade.selectedRange()).toBe('year');
         expect(facade.hasLoadError()).toBe(true);
+        expect(facade.appliedRange()).toBeNull();
+        facade.exportDiary('pdf');
+        expect(exportService.exportDiary).toHaveBeenCalledWith(
+            expect.objectContaining({
+                dateFrom: new Date('2025-12-14T00:00:00').toISOString(),
+                dateTo: new Date('2026-12-14T00:00:00').toISOString(),
+                dateToExclusive: true,
+            }),
+        );
     });
 
     it('marks load error when aggregated statistics request fails', () => {
@@ -313,8 +382,8 @@ describe('StatisticsFacade chart projections', () => {
         const summary = createStatisticsSummary(FIRST_TOTAL_CALORIES);
         const date = new Date('2026-04-15T12:00:00Z');
         summary.nutrition = summary.nutrition.map(bucket => ({ ...bucket, dateFrom: date, dateTo: date }));
-        summary.weight = [{ ...summary.weight[0], startDate: calendarDate('2026-04-15') }];
-        summary.waist = [{ ...summary.waist[0], startDate: calendarDate('2026-04-15') }];
+        summary.weight = [{ ...requiredItem(summary.weight, 0), startDate: calendarDate('2026-04-15') }];
+        summary.waist = [{ ...requiredItem(summary.waist, 0), startDate: calendarDate('2026-04-15') }];
         statisticsService.getSummary.mockReturnValueOnce(of(summary));
         facade.selectedRange.set('year');
 
@@ -331,8 +400,8 @@ describe('StatisticsFacade chart projections', () => {
         languageChanges.next({ lang: currentLanguage });
         TestBed.tick();
 
-        expect(facade.dashboardCardsView().days[0].label).toMatch(/^Апр\.?$/u);
-        expect(facade.dashboardCardsView().body.waist.points[0].label).toMatch(/^Апр\.?$/u);
+        expect(requiredItem(facade.dashboardCardsView().days, 0).label).toMatch(/^Апр\.?$/u);
+        expect(requiredItem(facade.dashboardCardsView().body.waist.points, 0).label).toMatch(/^Апр\.?$/u);
         expect(statisticsService.getSummary).toHaveBeenCalledOnce();
     });
 });
@@ -444,12 +513,12 @@ function setupStaleRangeRequests(): StaleRangeRequests {
 function completeLatestRangeRequests(requests: StaleRangeRequests): void {
     const summary = createStatisticsSummary(RETRY_TOTAL_CALORIES, SECOND_WEIGHT_AVERAGE, SECOND_WAIST_AVERAGE);
     summary.weight[0] = {
-        ...summary.weight[0],
+        ...requiredItem(summary.weight, 0),
         startDate: calendarDate('2026-04-02T00:00:00Z'),
         endDate: calendarDate('2026-04-02T23:59:59Z'),
     };
     summary.waist[0] = {
-        ...summary.waist[0],
+        ...requiredItem(summary.waist, 0),
         startDate: calendarDate('2026-04-02T00:00:00Z'),
         endDate: calendarDate('2026-04-02T23:59:59Z'),
     };

@@ -67,6 +67,15 @@ export class RequestStateController<T, TError = string> {
         return true;
     }
 
+    public cancelPending(requestId: number): void {
+        if (!this.isCurrent(requestId) || !this.isLoading()) {
+            return;
+        }
+        this.requestVersion++;
+        const data = this.stateValue().data;
+        this.stateValue.set(data === null ? { status: 'idle', data, error: null } : { status: 'success', data, error: null });
+    }
+
     public reset(): void {
         this.requestVersion += 1;
         this.activeHttpRequestId = null;

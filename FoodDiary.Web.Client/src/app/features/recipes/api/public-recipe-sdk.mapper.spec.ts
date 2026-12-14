@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { publicRecipeFromSdk } from './public-recipe-sdk.mapper';
 
@@ -32,6 +33,11 @@ describe('Public recipe SDK ingredients', () => {
         });
         expect(recipe.totalCalories).toBeNull();
         expect(recipe.totalProteins).toBe(0);
-        expect(recipe.steps[0].ingredients[0]).toMatchObject({ amount: 0.5, unit: 'PCS', recipeId: 'nested', isAvailable: false });
+        expect(requiredItem(recipe.steps, 0).ingredients[0]).toMatchObject({
+            amount: 0.5,
+            unit: 'PCS',
+            recipeId: 'nested',
+            isAvailable: false,
+        });
     });
 });

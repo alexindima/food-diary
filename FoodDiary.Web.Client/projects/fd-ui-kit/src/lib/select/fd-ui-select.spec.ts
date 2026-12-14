@@ -2,6 +2,7 @@ import { afterNextRender } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { FdUiSelectComponent, type FdUiSelectOption } from './fd-ui-select';
 
 const originalScrollIntoView = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
@@ -370,7 +371,7 @@ describe('FdUiSelectComponent signal form control', () => {
         fixture.componentRef.setInput('options', TEST_OPTIONS);
         fixture.detectChanges();
 
-        component['onOptionSelect'](TEST_OPTIONS[1]);
+        component['onOptionSelect'](requiredItem(TEST_OPTIONS, 1));
         fixture.detectChanges();
 
         expect(component['internalValue']()).toBe('banana');
@@ -784,10 +785,10 @@ it.each([true, false])('owns keyboard activation by the visible option when it i
         throw new Error('Expected an open listbox');
     }
     const activeId = menu.getAttribute('aria-activedescendant');
-    expect(document.getElementById(activeId ?? '')?.textContent).toContain(TEST_OPTIONS[0].label);
+    expect(document.getElementById(activeId ?? '')?.textContent).toContain(requiredItem(TEST_OPTIONS, 0).label);
     const queuedOptions = staysAvailable ? [TEST_OPTIONS[1], TEST_OPTIONS[0]] : [TEST_OPTIONS[1]];
     fixture.componentRef.setInput('options', queuedOptions);
 
     menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-    expect(component.value()).toBe(staysAvailable ? TEST_OPTIONS[0].value : null);
+    expect(component.value()).toBe(staysAvailable ? requiredItem(TEST_OPTIONS, 0).value : null);
 });

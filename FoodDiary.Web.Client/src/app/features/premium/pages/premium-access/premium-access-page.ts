@@ -15,6 +15,7 @@ import { PageHeaderComponent } from '../../../../components/shared/page-header/p
 import { AuthService } from '../../../../services/auth.service';
 import { TelegramWebAppService } from '../../../../shared/auth/telegram-web-app.service';
 import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
+import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
 import type { BillingOverview, BillingPlan, BillingProvider } from '../../../../shared/models/billing.models';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
@@ -85,7 +86,8 @@ export class PremiumAccessPageComponent {
     protected readonly portalLoading = signal(false);
     protected readonly trialLoading = signal(false);
     private readonly accessActivationBusy = computed(() => this.checkoutLoadingPlan() !== null || this.trialLoading());
-    protected readonly errorMessage = signal<string | null>(null);
+    private readonly errorMessageKey = signal<string | null>(null);
+    protected readonly errorMessage = translatedMessage(this.translateService, this.errorMessageKey);
     protected readonly checkoutReturnState = signal<'success' | 'canceled' | null>(null);
     private readonly languageChange = toSignal(this.translateService.onLangChange);
     private overviewRevision = 0;
@@ -141,18 +143,18 @@ export class PremiumAccessPageComponent {
         }
         const selectedProvider = provider ?? this.availableProviders().at(0);
         if (selectedProvider === undefined || !this.availableProviders().includes(selectedProvider)) {
-            this.showErrorMessage(this.translateService.instant('PREMIUM_PAGE.ERROR_CHECKOUT'));
+            this.showErrorMessage('PREMIUM_PAGE.ERROR_CHECKOUT');
             return;
         }
 
-        this.errorMessage.set(null);
+        this.errorMessageKey.set(null);
         this.checkoutLoadingPlan.set(plan);
 
         try {
             const session = await this.readBillingResponseAsync(this.billingService.createCheckoutSession(plan, selectedProvider));
             await this.openCheckoutProviderAsync(session.url, selectedProvider);
         } catch (error) {
-            this.showErrorMessage(this.getErrorMessage(error, 'PREMIUM_PAGE.ERROR_CHECKOUT'));
+            this.showErrorMessage(this.getErrorKey(error, 'PREMIUM_PAGE.ERROR_CHECKOUT'));
         } finally {
             this.checkoutLoadingPlan.set(null);
         }
@@ -163,7 +165,7 @@ export class PremiumAccessPageComponent {
             return;
         }
         if (url.length === 0) {
-            this.showErrorMessage(this.translateService.instant('PREMIUM_PAGE.ERROR_CHECKOUT'));
+            this.showErrorMessage('PREMIUM_PAGE.ERROR_CHECKOUT');
             return;
         }
 
@@ -192,7 +194,7 @@ export class PremiumAccessPageComponent {
         } else if (state === 'cancelled') {
             this.checkoutReturnState.set('canceled');
         } else {
-            this.errorMessage.set(this.translateService.instant('PREMIUM_PAGE.ERROR_CHECKOUT'));
+            this.errorMessageKey.set('PREMIUM_PAGE.ERROR_CHECKOUT');
         }
     }
 
@@ -210,7 +212,7 @@ export class PremiumAccessPageComponent {
             return;
         }
 
-        this.errorMessage.set(null);
+        this.errorMessageKey.set(null);
         this.trialLoading.set(true);
 
         try {
@@ -225,7 +227,7 @@ export class PremiumAccessPageComponent {
             }
             this.toastService.success(this.translateService.instant('PREMIUM_PAGE.BANNERS.TRIAL_STARTED_MESSAGE'));
         } catch (error) {
-            this.showErrorMessage(this.getErrorMessage(error, 'PREMIUM_PAGE.ERROR_TRIAL'));
+            this.showErrorMessage(this.getErrorKey(error, 'PREMIUM_PAGE.ERROR_TRIAL'));
         } finally {
             this.trialLoading.set(false);
         }
@@ -236,7 +238,7 @@ export class PremiumAccessPageComponent {
             return;
         }
 
-        this.errorMessage.set(null);
+        this.errorMessageKey.set(null);
         this.portalLoading.set(true);
 
         try {
@@ -245,13 +247,13 @@ export class PremiumAccessPageComponent {
                 return;
             }
             if (session.url.length === 0) {
-                this.showErrorMessage(this.translateService.instant('PREMIUM_PAGE.ERROR_PORTAL'));
+                this.showErrorMessage('PREMIUM_PAGE.ERROR_PORTAL');
                 return;
             }
 
             this.document.location.href = session.url;
         } catch (error) {
-            this.showErrorMessage(this.getErrorMessage(error, 'PREMIUM_PAGE.ERROR_PORTAL'));
+            this.showErrorMessage(this.getErrorKey(error, 'PREMIUM_PAGE.ERROR_PORTAL'));
         } finally {
             this.portalLoading.set(false);
         }
@@ -276,7 +278,7 @@ export class PremiumAccessPageComponent {
         this.overviewRevision++;
         this.overview.set(overview);
         this.isLoading.set(false);
-        this.errorMessage.set(null);
+        this.errorMessageKey.set(null);
     }
 
     protected startPremiumTour(force = true): void {
@@ -333,7 +335,7 @@ export class PremiumAccessPageComponent {
     private async loadOverviewAsync(): Promise<boolean> {
         const revision = ++this.overviewRevision;
         this.isLoading.set(true);
-        this.errorMessage.set(null);
+        this.errorMessageKey.set(null);
 
         let overview: BillingOverview;
         try {
@@ -347,7 +349,7 @@ export class PremiumAccessPageComponent {
             }
         } catch (error) {
             if (this.isCurrentOverview(revision)) {
-                this.errorMessage.set(this.getErrorMessage(error));
+                this.errorMessageKey.set(this.getErrorKey(error));
             }
             return false;
         } finally {
@@ -374,7 +376,7 @@ export class PremiumAccessPageComponent {
     private async refreshAccountAccessAsync(revision: number): Promise<boolean> {
         const refreshedSession = await firstValueFrom(this.authService.refreshSession());
         if (!refreshedSession && this.isCurrentOverview(revision)) {
-            this.errorMessage.set(this.translateService.instant('PREMIUM_PAGE.ERROR_ACCESS_REFRESH'));
+            this.errorMessageKey.set('PREMIUM_PAGE.ERROR_ACCESS_REFRESH');
         }
         return refreshedSession;
     }
@@ -443,7 +445,7 @@ export class PremiumAccessPageComponent {
             });
         } catch (error) {
             if (this.isPageActive()) {
-                this.showErrorMessage(this.getErrorMessage(error, 'PREMIUM_PAGE.ERROR_CHECKOUT'));
+                this.showErrorMessage(this.getErrorKey(error, 'PREMIUM_PAGE.ERROR_CHECKOUT'));
             }
         } finally {
             this.openingPaddleTransaction = false;
@@ -456,15 +458,15 @@ export class PremiumAccessPageComponent {
     }
 
     private showPaddleClientTokenMissingError(): void {
-        this.showErrorMessage(this.translateService.instant('PREMIUM_PAGE.ERROR_CHECKOUT'));
+        this.showErrorMessage('PREMIUM_PAGE.ERROR_CHECKOUT');
     }
 
-    private showErrorMessage(message: string): void {
+    private showErrorMessage(key: string): void {
         if (!this.isPageActive()) {
             return;
         }
-        this.errorMessage.set(message);
-        this.toastService.error(message);
+        this.errorMessageKey.set(key);
+        this.toastService.error(this.translateService.instant(key));
     }
 
     private async ensurePaddleTransactionOpenAsync(transactionId: string): Promise<boolean> {
@@ -490,8 +492,8 @@ export class PremiumAccessPageComponent {
         return true;
     }
 
-    private getErrorMessage(error: unknown, fallbackKey = 'PREMIUM_PAGE.ERROR_GENERIC'): string {
-        return resolvePremiumErrorMessage(error, this.translateService.instant(fallbackKey));
+    private getErrorKey(error: unknown, fallbackKey = 'PREMIUM_PAGE.ERROR_GENERIC'): string {
+        return resolvePremiumErrorMessage(error, fallbackKey);
     }
 
     private resolveCheckoutLocale(): string {

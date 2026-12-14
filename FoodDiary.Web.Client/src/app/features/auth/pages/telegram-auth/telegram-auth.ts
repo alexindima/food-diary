@@ -125,7 +125,6 @@ export class TelegramAuthComponent {
     protected restart(): void {
         this.showExistingLogin.set(false);
         this.facade.clearIntent();
-        this.facade.errorKey.set(null);
     }
 
     private async initializeAsync(): Promise<void> {
@@ -166,7 +165,7 @@ export class TelegramAuthComponent {
 
     private async handleCallbackAsync(code: TelegramOAuthCode | null, state: TelegramOAuthState | null, denied: boolean): Promise<boolean> {
         if (!this.clearCallbackUrl()) {
-            this.facade.errorKey.set('AUTH.TELEGRAM.VERIFICATION_FAILED');
+            this.facade.reportCallbackFailure('verification');
             this.ready.set(true);
             return true;
         }
@@ -185,7 +184,7 @@ export class TelegramAuthComponent {
         if (code !== null && state !== null && !denied) {
             await this.facade.exchangeAsync(code, state);
         } else {
-            this.facade.errorKey.set('AUTH.TELEGRAM.CANCELLED');
+            this.facade.reportCallbackFailure('cancelled');
         }
         return false;
     }

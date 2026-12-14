@@ -3,8 +3,9 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { form } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import type { StepFormValues } from '../recipe-manage-lib/recipe-manage.types';
 import { createRecipeIngredientValue, createRecipeStepValue } from '../recipe-manage-lib/recipe-manage-form.mapper';
@@ -113,7 +114,7 @@ describe('Recipe step keyboard movement', () => {
         const movedCard = host.querySelectorAll('fd-recipe-step-card')[1];
         component.stepDrop.subscribe(({ previousIndex, currentIndex }) => {
             const reordered = [...component.steps()];
-            const [moved] = reordered.splice(previousIndex, 1);
+            const moved = requiredItem(reordered.splice(previousIndex, 1), 0);
             reordered.splice(currentIndex, 0, moved);
             fixture.componentRef.setInput(
                 'steps',
@@ -139,7 +140,7 @@ describe('Recipe step keyboard movement', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         const steps = (fixture.nativeElement as HTMLElement).querySelectorAll('fd-recipe-step-card');
-        expect(document.activeElement).toBe(steps[2].querySelector('textarea'));
+        expect(document.activeElement).toBe(requiredItem(steps, 2).querySelector('textarea'));
         expect(component['focusRequest']()).toBeNull();
     });
 
@@ -147,7 +148,8 @@ describe('Recipe step keyboard movement', () => {
         const { component, fixture } = setupComponent(new Set([0, 1]));
         const moved = vi.fn();
         component.stepDrop.subscribe(moved);
-        const second = fixture.debugElement.queryAll(By.directive(RecipeStepCardComponent))[1].componentInstance as RecipeStepCardComponent;
+        const second = requiredItem(fixture.debugElement.queryAll(By.directive(RecipeStepCardComponent)), 1)
+            .componentInstance as RecipeStepCardComponent;
         second.moveStep.emit(-1);
         expect(moved).toHaveBeenCalledWith({ previousIndex: 1, currentIndex: 0 });
     });
@@ -165,8 +167,10 @@ describe('Recipe step keyboard movement', () => {
 });
 
 function createRecipeStepListItem(step: StepFormValues = createRecipeStepValue()): RecipeStepListItem {
+    const key = TestBed.runInInjectionContext(() => form(signal([step]))[0]);
+    assert.isDefined(key);
     return {
-        key: TestBed.runInInjectionContext(() => form(signal([step]))[0]),
+        key,
         state: {
             title: { value: step.title, error: null },
             imageUrl: { value: step.imageUrl, error: null },
@@ -190,7 +194,7 @@ describe('RecipeStepsListComponent child event wiring', () => {
         fixture.detectChanges();
         const blurred = vi.fn();
         component.fieldBlur.subscribe(blurred);
-        const step = (fixture.nativeElement as HTMLElement).querySelectorAll('fd-recipe-step-card')[1];
+        const step = requiredItem((fixture.nativeElement as HTMLElement).querySelectorAll('fd-recipe-step-card'), 1);
 
         for (const selector of ['textarea', '.recipe-ingredient__name input', '.recipe-ingredient__amount input']) {
             const field = step.querySelector(selector);
@@ -211,9 +215,10 @@ describe('RecipeStepsListComponent child event wiring', () => {
 
     it('routes edited fields from the second step with its actual index', () => {
         const { component, fixture } = setupComponent(new Set([0, 1]));
-        const child: RecipeStepCardComponent = fixture.debugElement
-            .queryAll(By.directive(RecipeStepCardComponent))[1]
-            .injector.get(RecipeStepCardComponent);
+        const child: RecipeStepCardComponent = requiredItem(
+            fixture.debugElement.queryAll(By.directive(RecipeStepCardComponent)),
+            1,
+        ).injector.get(RecipeStepCardComponent);
         const title = vi.fn();
         const description = vi.fn();
         const amount = vi.fn();

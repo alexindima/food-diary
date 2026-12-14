@@ -6,8 +6,8 @@ import { firstValueFrom, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
+import { requiredItem } from '../../../testing/required-item';
 import { AuthService } from '../../services/auth.service';
-import { requiredAt } from '../lib/required-at';
 import type { FoodVisionResponse } from '../models/ai.data';
 import type { FoodRecognitionJob } from '../models/food-recognition.data';
 import { utcInstant } from '../models/semantics/date-value';
@@ -286,7 +286,7 @@ describe('saved product label recognition', () => {
 
         const result = await pending;
         expect(result.data).toHaveLength(1);
-        expect(result.data[0].vision?.productLabel).toEqual({
+        expect(requiredItem(result.data, 0).vision?.productLabel).toEqual({
             ...savedLabel,
             brand: null,
             protein: null,
@@ -428,7 +428,7 @@ describe('recognition hub lifecycle', () => {
         http.expectOne(`${url}/second-job`).flush(job('second-job'));
         expect(hub.start).toHaveBeenCalledOnce();
 
-        const reconnected = hub.onreconnected.mock.calls[0][0];
+        const reconnected = requiredItem(hub.onreconnected.mock.calls, 0)[0];
         reconnected();
         http.expectOne(`${url}/first-job`).flush(job('first-job', 'Succeeded'));
         http.expectOne(`${url}/second-job`).flush(job('second-job', 'Succeeded'));
@@ -436,8 +436,8 @@ describe('recognition hub lifecycle', () => {
 
         expect(first).toHaveBeenCalledOnce();
         expect(second).toHaveBeenCalledOnce();
-        expect(first.mock.calls[0][0].recognition?.id).toBe('first-job');
-        expect(second.mock.calls[0][0].recognition?.id).toBe('second-job');
+        expect(requiredItem(first.mock.calls, 0)[0].recognition?.id).toBe('first-job');
+        expect(requiredItem(second.mock.calls, 0)[0].recognition?.id).toBe('second-job');
     });
 
     it('stops the old connection once and ignores its late close after another account connects', async () => {
@@ -446,7 +446,7 @@ describe('recognition hub lifecycle', () => {
         service.resume(entityId<'food-recognition'>('old-job')).subscribe({ error });
         await vi.advanceTimersByTimeAsync(0);
         http.expectOne(`${url}/old-job`).flush(job('old-job'));
-        const oldClosed = hub.onclose.mock.calls[0][0];
+        const oldClosed = requiredItem(hub.onclose.mock.calls, 0)[0];
 
         user.set('user-2');
         TestBed.tick();
@@ -476,14 +476,14 @@ describe('recognition hub lifecycle', () => {
         await vi.advanceTimersByTimeAsync(0);
         const firstRead = http.expectOne(`${url}/cookie-job`);
         expect(hub.url).toHaveBeenCalledOnce();
-        const [hubUrl, options] = requiredAt(hub.url.mock.calls, 0);
+        const [hubUrl, options] = requiredItem(hub.url.mock.calls, 0);
         expect(hubUrl).toContain('/hubs/food-recognition');
         expect(options.accessTokenFactory()).toBe('');
         expect(options.headers).toEqual({ 'X-Requested-With': 'XMLHttpRequest' });
         first.unsubscribe();
         expect(firstRead.cancelled).toBe(true);
 
-        const closed = hub.onclose.mock.calls[0][0];
+        const closed = requiredItem(hub.onclose.mock.calls, 0)[0];
         closed();
         const next = service.resume(entityId<'food-recognition'>('next-job')).subscribe();
         await vi.advanceTimersByTimeAsync(0);
@@ -521,7 +521,7 @@ describe('recognition request recovery across browser and API changes', () => {
         await vi.advanceTimersByTimeAsync(0);
 
         expect(next).toHaveBeenCalledOnce();
-        expect(next.mock.calls[0][0].recognition?.id).toBe(availableId);
+        expect(requiredItem(next.mock.calls, 0)[0].recognition?.id).toBe(availableId);
         expect(error).toHaveBeenCalledOnce();
         http.expectNone({ method: 'POST', url });
     });
@@ -608,7 +608,7 @@ describe('recognition hub ownership during connection startup', () => {
 
         expect(hub.start).toHaveBeenCalledTimes(2);
         expect(activeResult).toHaveBeenCalledOnce();
-        expect(activeResult.mock.calls[0][0].recognition?.id).toBe(active);
+        expect(requiredItem(activeResult.mock.calls, 0)[0].recognition?.id).toBe(active);
     });
 });
 

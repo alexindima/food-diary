@@ -15,6 +15,21 @@ namespace FoodDiary.Modules.MealPlanning.Application.Tests.ShoppingLists;
 [ExcludeFromCodeCoverage]
 public sealed class ShoppingListCreationServiceTests {
     [Fact]
+    public async Task CreateAsync_WithTooManyRows_RejectsBeforePersisting() {
+        IShoppingListWriteRepository repository = Substitute.For<IShoppingListWriteRepository>();
+        var item = new ShoppingListCreationItem(ProductId: null, "Salt", 1, Unit: null, Category: null, 0, []);
+        var request = new ShoppingListCreationRequest(
+            UserId.New(), "Weekly", [.. Enumerable.Repeat(item, ShoppingList.MaximumItemCount + 1)]);
+
+        Result<ShoppingListModel> result = await new ShoppingListCreationService(repository)
+            .CreateAsync(request, CancellationToken.None);
+
+        ResultAssert.Failure(result);
+        Assert.Equal("Validation.Invalid", result.Error.Code);
+        await repository.DidNotReceive().AddAsync(Arg.Any<ShoppingList>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task CreateAsync_OrdersItemsAddsSourcesAndPersistsAggregate() {
         IShoppingListWriteRepository repository = Substitute.For<IShoppingListWriteRepository>();
         ShoppingList? persisted = null;

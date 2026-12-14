@@ -24,9 +24,8 @@ import {
 
 import { NavigationService } from '../../../services/navigation.service';
 import { developmentRequestContext } from '../../../shared/development/development-request-context';
-import { PagedData } from '../../../shared/lib/paged-data.data';
-import { RequestStateController } from '../../../shared/lib/request-state';
-import type { FavoriteRecipe, Recipe, RecipeFilters, RecipeOverview } from '../../../shared/models/recipe.data';
+import { RequestPagedData } from '../../../shared/lib/request-paged-data';
+import type { FavoriteRecipe, Recipe, RecipeFilters } from '../../../shared/models/recipe.data';
 import type { FavoriteRecipeId, RecipeId } from '../../../shared/models/semantics/entity-id';
 import { resolvePaginationPage } from '../../../shared/navigation/pagination-query.utils';
 import { QuickMealService } from '../../meals/contracts/quick-meal';
@@ -73,7 +72,8 @@ export class RecipeListFacade {
 
     private readonly cancelLoad = new Subject<void>();
     private activeRouteQuery: RecipeListQuery | null = null;
-    private readonly appliedRequest = new RequestStateController<void>();
+    private readonly navigationError = signal<string | null>(null);
+    private navigationVersion = 0;
     private favoriteCountRevision = 0;
     private favoriteOverviewReadId: number | null = null;
     private readonly requestedView = signal<RecipeOverviewRequest | undefined>(undefined);
@@ -81,18 +81,22 @@ export class RecipeListFacade {
         params: this.requestedView,
         stream: ({ params }) => this.readOverview(params).pipe(defaultIfEmpty(void 0)),
     });
-    public readonly requestProvenance = this.appliedRequest.provenance;
 
     public readonly pageSize = RECIPE_LIST_PAGE_SIZE;
-    public readonly recipeData = new PagedData<Recipe>();
-    public readonly currentPageIndex = signal(0);
+    private readonly isDeletingState = signal(false);
+    public readonly isDeleting = this.isDeletingState.asReadonly();
+    public readonly recipeData = new RequestPagedData<Recipe>(this.isDeleting);
+    public readonly requestProvenance = this.recipeData.provenance;
+    private readonly currentPageIndexState = signal(0);
+    public readonly currentPageIndex = this.currentPageIndexState.asReadonly();
     public readonly recentRecipes = signal<Recipe[]>([]);
     public readonly favoriteRecipes = signal<FavoriteRecipe[]>([]);
     public readonly favoriteTotalCount = signal(0);
-    public readonly errorKey = signal<string | null>(null);
-    public readonly isDeleting = signal(false);
-    public readonly isFavoritesLoadingMore = signal(false);
-    public readonly favoriteLoadingIds = signal<ReadonlySet<string>>(new Set<string>());
+    public readonly errorKey = computed(() => this.navigationError() ?? this.recipeData.error());
+    private readonly isFavoritesLoadingMoreState = signal(false);
+    public readonly isFavoritesLoadingMore = this.isFavoritesLoadingMoreState.asReadonly();
+    private readonly favoriteLoadingIdsState = signal<ReadonlySet<string>>(new Set<string>());
+    public readonly favoriteLoadingIds = this.favoriteLoadingIdsState.asReadonly();
 
     private readonly filtersActive = signal(false);
     public readonly showRecentSection = computed(
@@ -102,7 +106,7 @@ export class RecipeListFacade {
             !this.hasSearchValue(this.searchValue()) &&
             this.recentRecipes().length > 0,
     );
-    public readonly allRecipesSectionItems = computed(() => this.recipeData.items());
+    public readonly allRecipesSectionItems = this.recipeData.items;
     public readonly hasVisibleRecipes = computed(() => this.showRecentSection() || this.allRecipesSectionItems().length > 0);
     public readonly allRecipesSectionLabelKey = computed(() =>
         this.hasSearchValue(this.searchValue()) ? 'RECIPE_LIST.SEARCH_RESULTS' : 'RECIPE_LIST.ALL_RECIPES',
@@ -176,17 +180,18 @@ export class RecipeListFacade {
         const filtersActive = this.hasActiveFilters(onlyMine, filters);
         const includeInitialSections = initial || (page === 1 && !this.hasSearchValue(filters.search ?? null) && !filtersActive);
         this.filtersActive.set(filtersActive);
-        const requestId = this.appliedRequest.begin({ showLoading: false });
+        this.navigationVersion++;
+        this.navigationError.set(null);
+        const requestId = this.recipeData.begin();
         this.cancelLoad.next();
-        this.currentPageIndex.set(query.page - 1);
-        this.recipeData.setLoading(true);
+        this.currentPageIndexState.set(query.page - 1);
         this.searchValue.set(filters.search ?? null);
 
         return { query, limit, filters: { ...filters }, initial: includeInitialSections, requestId };
     }
 
     private readOverview({ query, limit, filters, initial, requestId }: RecipeOverviewRequest): Observable<void> {
-        if (!this.appliedRequest.isCurrent(requestId)) {
+        if (!this.recipeData.isCurrent(requestId)) {
             return EMPTY;
         }
 
@@ -203,7 +208,7 @@ export class RecipeListFacade {
                     recentLimit: initial ? RECIPE_LIST_OVERVIEW_RECENT_LIMIT : 1,
                     favoriteLimit: initial ? RECIPE_LIST_OVERVIEW_FAVORITE_LIMIT : 0,
                 },
-                developmentRequestContext(this.appliedRequest.bindRequest(requestId)),
+                developmentRequestContext(this.recipeData.bindRequest(requestId)),
             )
             .pipe(
                 tap(data => {
@@ -212,7 +217,7 @@ export class RecipeListFacade {
                     }
                     if (favoriteCountRevision === this.favoriteCountRevision) {
                         this.favoriteCountRevision++;
-                        this.isFavoritesLoadingMore.set(false);
+                        this.isFavoritesLoadingMoreState.set(false);
                         this.favoriteTotalCount.set(data.favoriteTotalCount);
                     }
                     if (initial) {
@@ -221,21 +226,22 @@ export class RecipeListFacade {
                     const page = resolvePaginationPage(data.allRecipes.page, data.allRecipes.totalPages);
                     if (page !== data.allRecipes.page) {
                         recovering = true;
-                        this.recoverPage({ ...query, page }, filters);
+                        this.recoverPage({ ...query, page }, filters, requestId);
                         return;
                     }
                     if (this.queryState !== null) {
                         this.writeRouteQuery(query, true);
                     }
-                    this.acceptOverview(data, initial);
-                    this.appliedRequest.succeed(requestId, undefined);
+                    this.recipeData.succeed(requestId, data.allRecipes);
+                    this.recentRecipes.set(initial ? data.recentItems : []);
+                    this.currentPageIndexState.set(data.allRecipes.page - 1);
                 }),
                 map(() => void 0),
                 catchError((_error: unknown) => {
                     if (!this.isCurrentRequest(requestId, query)) {
                         return of(void 0);
                     }
-                    this.recipeData.clearData();
+                    this.recipeData.fail(requestId, 'ERRORS.LOAD_FAILED_TITLE');
                     this.recentRecipes.set([]);
                     if (initial) {
                         this.favoriteRecipes.set([]);
@@ -243,7 +249,6 @@ export class RecipeListFacade {
                             this.favoriteTotalCount.set(0);
                         }
                     }
-                    this.errorKey.set('ERRORS.LOAD_FAILED_TITLE');
                     return of(void 0);
                 }),
                 takeUntil(this.cancelLoad),
@@ -252,42 +257,47 @@ export class RecipeListFacade {
                     if (this.favoriteOverviewReadId === requestId) {
                         this.favoriteOverviewReadId = null;
                     }
-                    if (!recovering && this.appliedRequest.isCurrent(requestId)) {
-                        this.recipeData.setLoading(false);
+                    if (!recovering) {
+                        this.recipeData.cancelPending(requestId);
                     }
                 }),
             );
     }
 
-    private acceptOverview(data: RecipeOverview, initial: boolean): void {
-        this.recipeData.setData(data.allRecipes);
-        this.recentRecipes.set(initial ? data.recentItems : []);
-        this.currentPageIndex.set(data.allRecipes.page - 1);
-        this.errorKey.set(null);
-    }
-
-    private recoverPage(query: RecipeListQuery, filters: RecipeFilters): void {
+    private recoverPage(query: RecipeListQuery, filters: RecipeFilters, requestId: number): void {
         if (this.queryState !== null) {
-            this.writeRouteQuery(query, true);
+            this.writeRouteQuery(query, true, requestId);
         } else {
             this.requestView({ page: query.page, limit: this.pageSize, filters, onlyMine: query.onlyMine });
         }
     }
 
     private isCurrentRequest(requestId: number, query: RecipeListQuery): boolean {
-        return this.appliedRequest.isCurrent(requestId) && (this.queryState === null || this.queryState.isCurrent(query));
+        return this.recipeData.isCurrent(requestId) && (this.queryState === null || this.queryState.isCurrent(query));
     }
 
-    private writeRouteQuery(query: RecipeListQuery, replaceUrl = false): void {
-        void this.queryState?.writeAsync(query, { replaceUrl }).catch(() => {
-            this.errorKey.set('ERRORS.LOAD_FAILED_TITLE');
-            this.recipeData.setLoading(false);
-        });
+    private writeRouteQuery(query: RecipeListQuery, replaceUrl = false, recoveryId?: number): void {
+        const version = ++this.navigationVersion;
+        void this.queryState?.writeAsync(query, { replaceUrl }).then(
+            navigated => {
+                if (!navigated && recoveryId !== undefined) {
+                    this.recipeData.cancelPending(recoveryId);
+                }
+            },
+            () => {
+                if (version === this.navigationVersion) {
+                    this.navigationError.set('ERRORS.LOAD_FAILED_TITLE');
+                }
+                if (recoveryId !== undefined) {
+                    this.recipeData.cancelPending(recoveryId);
+                }
+            },
+        );
     }
 
     private applyRouteQuery(query: RecipeListQuery): void {
         this.activeRouteQuery = query;
-        this.currentPageIndex.set(query.page - 1);
+        this.currentPageIndexState.set(query.page - 1);
     }
 
     private matchesActiveRouteQuery(query: RecipeListQuery): boolean {
@@ -333,8 +343,7 @@ export class RecipeListFacade {
             return of(void 0);
         }
 
-        this.isDeleting.set(true);
-        this.recipeData.setLoading(true);
+        this.isDeletingState.set(true);
 
         return this.recipeService.deleteById(recipe.id).pipe(
             switchMap(() => {
@@ -350,8 +359,7 @@ export class RecipeListFacade {
                 return of(void 0);
             }),
             finalize(() => {
-                this.isDeleting.set(false);
-                this.recipeData.setLoading(false);
+                this.isDeletingState.set(false);
             }),
         );
     }
@@ -363,7 +371,7 @@ export class RecipeListFacade {
     public loadFavorites(): Observable<void> {
         return defer(() => {
             const revision = ++this.favoriteCountRevision;
-            this.isFavoritesLoadingMore.set(true);
+            this.isFavoritesLoadingMoreState.set(true);
             return this.favoriteRecipeService.getPage(1, 1).pipe(
                 take(1),
                 tap(result => {
@@ -376,7 +384,7 @@ export class RecipeListFacade {
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => {
                     if (revision === this.favoriteCountRevision) {
-                        this.isFavoritesLoadingMore.set(false);
+                        this.isFavoritesLoadingMoreState.set(false);
                     }
                 }),
             );
@@ -490,7 +498,7 @@ export class RecipeListFacade {
     }
 
     private syncRecipeFavoriteState(recipeId: string, isFavorite: boolean, favoriteRecipeId: FavoriteRecipeId | null): void {
-        this.recipeData.items.update(items =>
+        this.recipeData.updateItems(items =>
             items.map(recipe => (recipe.id === recipeId ? { ...recipe, isFavorite, favoriteRecipeId } : recipe)),
         );
         this.recentRecipes.update(recipes =>
@@ -526,7 +534,7 @@ export class RecipeListFacade {
     }
 
     private setFavoriteLoading(recipeId: string, isLoading: boolean): void {
-        this.favoriteLoadingIds.update(current => {
+        this.favoriteLoadingIdsState.update(current => {
             const next = new Set(current);
             if (isLoading) {
                 next.add(recipeId);

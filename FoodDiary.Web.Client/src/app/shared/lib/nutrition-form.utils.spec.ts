@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../testing/required-item';
 import {
     calculateCalorieMismatchWarning,
     calculateCaloriesFromMacros,
@@ -252,12 +253,12 @@ function registerMacroBarStateTests(): void {
             const result = calculateMacroBarState(PROTEIN_10, FAT_10, CARBS_10);
             expect(result.isEmpty).toBe(false);
             expect(result.segments.length).toBe(MACRO_SEGMENT_COUNT);
-            expect(result.segments[0].key).toBe('proteins');
-            expect(result.segments[0].percent).toBeCloseTo(ONE_THIRD_PERCENT, 2);
-            expect(result.segments[1].key).toBe('fats');
-            expect(result.segments[1].percent).toBeCloseTo(ONE_THIRD_PERCENT, 2);
-            expect(result.segments[2].key).toBe('carbs');
-            expect(result.segments[2].percent).toBeCloseTo(ONE_THIRD_PERCENT, 2);
+            expect(requiredItem(result.segments, 0).key).toBe('proteins');
+            expect(requiredItem(result.segments, 0).percent).toBeCloseTo(ONE_THIRD_PERCENT, 2);
+            expect(requiredItem(result.segments, 1).key).toBe('fats');
+            expect(requiredItem(result.segments, 1).percent).toBeCloseTo(ONE_THIRD_PERCENT, 2);
+            expect(requiredItem(result.segments, 2).key).toBe('carbs');
+            expect(requiredItem(result.segments, 2).percent).toBeCloseTo(ONE_THIRD_PERCENT, 2);
         });
 
         registerAdditionalMacroBarStateTests();

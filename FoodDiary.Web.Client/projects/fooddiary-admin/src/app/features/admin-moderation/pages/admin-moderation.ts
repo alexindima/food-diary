@@ -11,7 +11,7 @@ import { map } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
-import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/admin-pagination';
+import { adminRouteInputsMatch, navigateToAdminPage, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
@@ -179,7 +179,7 @@ export class AdminModerationComponent {
             return;
         }
 
-        void this.router.navigate([], { relativeTo: this.route, queryParamsHandling: 'merge', queryParams: { page } });
+        navigateToAdminPage(this.router, this.route, page);
     }
 
     protected openAction(report: AdminContentReport, action: 'review' | 'dismiss'): void {

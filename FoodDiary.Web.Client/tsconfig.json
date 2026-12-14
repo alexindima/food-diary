@@ -8,6 +8,9 @@
         "noImplicitOverride": true,
         "noUncheckedIndexedAccess": true,
         "paths": {
+            "fd-api/sdk-response": ["./projects/fd-api/sdk-response"],
+            "fd-api/http-entries": ["./projects/fd-api/http-entries"],
+            "fd-api/load-paged-collection": ["./projects/fd-api/load-paged-collection"],
             "fd-api/http-status": ["./projects/fd-api/http-status"],
             "fd-api/replayable-create": ["./projects/fd-api/replayable-create"],
             "fd-webmcp": ["./projects/fd-webmcp/src/public-api", "./dist/fd-webmcp"],

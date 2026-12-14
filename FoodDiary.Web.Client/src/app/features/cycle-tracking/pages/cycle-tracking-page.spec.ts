@@ -13,10 +13,10 @@ import { afterEach, beforeEach, describe, expect, it, type Mock, onTestFinished,
 
 import { environment } from '../../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { ExportService } from '../../../shared/api/export.service';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../../shared/development/development-tools';
-import { requiredAt } from '../../../shared/lib/required-at';
 import {
     BLEEDING_TYPE_BLEEDING,
     BLEEDING_TYPE_SPOTTING,
@@ -1616,7 +1616,7 @@ describe('Cycle journal input validation', () => {
         await waitForDrawerCloseAsync('#cycle-day-editor-title');
 
         expect(upsertDay).toHaveBeenCalledOnce();
-        const [cycleId, payload] = upsertDay.mock.calls[0];
+        const [cycleId, payload] = requiredItem(upsertDay.mock.calls, 0);
         expect(cycleId).toBe(CYCLE_ID);
         expect(payload).toMatchObject({
             date: TODAY,
@@ -1937,7 +1937,7 @@ describe('Cycle advanced day editing', () => {
             expect(upsertDay).toHaveBeenCalledOnce();
         });
 
-        const [profileId, payload] = requiredAt(upsertDay.mock.calls, 0);
+        const [profileId, payload] = requiredItem(upsertDay.mock.calls, 0);
         expect(profileId).toBe(CYCLE_ID);
         expect(payload.date).toBe(todaySignal.date);
         expect(payload.notes).toBe(todayNote);

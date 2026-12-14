@@ -21,6 +21,7 @@ import { formatDateInputValue, getDateTimestamp, normalizeStartOfLocalDay } from
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
 import type { FavoriteMeal, Meal } from '../../../../shared/models/meal.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
@@ -65,6 +66,7 @@ export class MealListComponent {
     private readonly aiMealCreateFacade = inject(AiMealCreateFacade);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
+    private readonly localDay = inject(CurrentLocalDayService);
 
     public readonly page = input<string | string[]>();
     public readonly dateFrom = input<string | string[]>();
@@ -78,6 +80,7 @@ export class MealListComponent {
     private readonly routeWrites = new Subject<{ query: MealListQuery; replaceUrl: boolean }>();
     private readonly routeWriteFailed = signal(false);
     private readonly languageChange = toSignal(this.translateService.onLangChange);
+    private readonly todayStart = computed(() => normalizeStartOfLocalDay(this.localDay.today()).getTime());
 
     protected readonly searchModel = signal<SearchFormValues>(this.routeState.initial);
     protected readonly mealData = this.mealListFacade.mealData;
@@ -126,7 +129,7 @@ export class MealListComponent {
 
         return this.hasActiveFilters() ? 'no-results' : 'empty';
     });
-    protected readonly currentPageIndex = computed(() => this.mealListFacade.currentPageIndex());
+    protected readonly currentPageIndex = this.mealListFacade.currentPageIndex;
     private readonly requestedOverview = signal<MealOverviewRequest | undefined>(undefined);
     private readonly overview = rxResource({
         params: this.requestedOverview,
@@ -213,7 +216,7 @@ export class MealListComponent {
                 }),
             );
         }
-        this.mealListFacade.currentPageIndex.set(this.routeState.initial.page - 1);
+        this.mealListFacade.restorePage(this.routeState.initial.page);
         this.routeState.bind(this.routeQuery);
         this.routeState.changes
             .pipe(
@@ -451,13 +454,13 @@ export class MealListComponent {
     }
 
     private plannedMeals(): Meal[] {
-        const today = normalizeStartOfLocalDay(new Date());
-        return this.mealData.items().filter(item => normalizeStartOfLocalDay(new Date(item.date)).getTime() > today.getTime());
+        const today = this.todayStart();
+        return this.mealData.items().filter(item => normalizeStartOfLocalDay(new Date(item.date)).getTime() > today);
     }
 
     private currentMeals(): Meal[] {
-        const today = normalizeStartOfLocalDay(new Date());
-        return this.mealData.items().filter(item => normalizeStartOfLocalDay(new Date(item.date)).getTime() <= today.getTime());
+        const today = this.todayStart();
+        return this.mealData.items().filter(item => normalizeStartOfLocalDay(new Date(item.date)).getTime() <= today);
     }
 
     private groupByDate(items: Meal[], sortDirection: 'asc' | 'desc'): MealDateGroupView[] {
@@ -506,7 +509,7 @@ export class MealListComponent {
             .map(part => (part.type === 'literal' ? part.value.replace('г.', '') : part.value))
             .join('')
             .trim();
-        const isToday = normalizeStartOfLocalDay(date).getTime() === normalizeStartOfLocalDay(new Date()).getTime();
+        const isToday = date.getTime() === this.todayStart();
         return isToday ? `${this.translateService.instant('MEAL_LIST.TODAY')} · ${formatted}` : formatted;
     }
 }

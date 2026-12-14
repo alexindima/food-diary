@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { LocalizedTourDefinitionService } from './localized-tour-definition.service';
 
@@ -34,7 +35,7 @@ describe('LocalizedTourDefinitionService targets', () => {
             translationRoot: 'PAGE.TOUR',
             steps: [{ id: 'help', target, titleKey: 'HELP', descriptionKey: 'HELP_TEXT', placement: 'bottom' }],
         });
-        expect(definition.steps[0].target).toBe(target === 'page-help' ? '[data-tour-id="page-help"]' : target);
-        expect(definition.steps[0].title).toBe('PAGE.TOUR.HELP');
+        expect(requiredItem(definition.steps, 0).target).toBe(target === 'page-help' ? '[data-tour-id="page-help"]' : target);
+        expect(requiredItem(definition.steps, 0).title).toBe('PAGE.TOUR.HELP');
     });
 });

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { StatisticsOverviewCardComponent } from './statistics-overview-card';
 
@@ -51,11 +52,14 @@ describe('StatisticsOverviewCardComponent', () => {
 
         expect(rows).toHaveLength(COMPARISON_ROW_COUNT);
         expect(root.querySelectorAll('thead th[scope="col"]')).toHaveLength(COMPARISON_COLUMN_COUNT);
-        expect(rows[0].cells[1].textContent.trim()).toBe('485 kcal');
-        expect(rows[0].cells[2].textContent.trim()).toBe('2,000 kcal');
-        expect(rows[1].cells[1].textContent.trim()).toBe('180 g');
-        expect(rows[1].cells[2].textContent.trim()).toBe('150 g');
-        expect(rows[4].cells[2].textContent.trim()).toBe('Not set');
+        const calories = requiredItem(rows, 0);
+        const protein = requiredItem(rows, 1);
+        const lastRow = requiredItem(rows, COMPARISON_ROW_COUNT - 1);
+        expect(requiredItem(calories.cells, 1).textContent.trim()).toBe('485 kcal');
+        expect(requiredItem(calories.cells, 2).textContent.trim()).toBe('2,000 kcal');
+        expect(requiredItem(protein.cells, 1).textContent.trim()).toBe('180 g');
+        expect(requiredItem(protein.cells, 2).textContent.trim()).toBe('150 g');
+        expect(requiredItem(lastRow.cells, 2).textContent.trim()).toBe('Not set');
         expect(root.textContent).toContain('Nutrition overview');
         expect(root.textContent).toContain(
             `Averages use days with entries (${trackedDays} of 7); entries may be incomplete. Current base goals from your profile are shown, without weekday-specific settings.`,

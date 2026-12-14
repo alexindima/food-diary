@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
+import { requiredItem } from '../../../../testing/required-item';
 import type { DietologistRelationshipHttpResponse } from '../../../shared/api/sdk/generated/model/dietologist-relationship-http-response';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
@@ -287,7 +288,7 @@ describe('DietologistService client list and attention', () => {
         expect(read.request.method).toBe('GET');
         expect(Object.fromEntries(read.request.params.keys().map(key => [key, Number(read.request.params.get(key))]))).toEqual(settings);
         read.flush([response]);
-        const [signal] = await signals;
+        const signal = requiredItem(await signals, 0);
         expect(signal).toEqual({ ...response, clientDisplayName: null, snoozedUntilUtc: null });
 
         const ack = firstValueFrom(service.setAttentionSignalState(signal, 'Acknowledge'));

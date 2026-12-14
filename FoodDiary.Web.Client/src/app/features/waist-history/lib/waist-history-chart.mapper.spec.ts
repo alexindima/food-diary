@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { calendarDate } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { WaistEntrySummaryPoint } from '../../../shared/models/waist-entry.data';
@@ -61,7 +62,7 @@ describe('Chart date boundaries', () => {
             date: calendarDate('invalid'),
             circumferenceCm: 80,
         };
-        expect(buildWaistEntryViewModels([entry], 'ru')[0].dateLabel).toBe('invalid');
+        expect(requiredItem(buildWaistEntryViewModels([entry], 'ru'), 0).dateLabel).toBe('invalid');
         expect(
             buildWaistHistoryChartPoints(
                 [{ startDate: calendarDate('invalid'), endDate: calendarDate('invalid'), averageCircumferenceCm: 0 }],
@@ -77,11 +78,14 @@ describe('Chart date boundaries', () => {
         { locale: 'en', date: '2025-05-01', expected: '01\nMay\n2025' },
     ])('labels $locale dates from earlier years', ({ locale, date, expected }) => {
         expect(
-            buildWaistHistoryChartPoints(
-                [{ startDate: calendarDate(date), endDate: calendarDate(date), averageCircumferenceCm: 80 }],
-                locale,
-                CURRENT_YEAR,
-            )[0].label,
+            requiredItem(
+                buildWaistHistoryChartPoints(
+                    [{ startDate: calendarDate(date), endDate: calendarDate(date), averageCircumferenceCm: 80 }],
+                    locale,
+                    CURRENT_YEAR,
+                ),
+                0,
+            ).label,
         ).toBe(expected);
     });
 });
@@ -89,17 +93,20 @@ describe('Chart date boundaries', () => {
 describe('waist calendar date regressions', () => {
     it.each(['2026-09-30', '2026-09-30T00:00:00', '2026-09-30T00:00:00Z'])('preserves calendar day %s independently of timezone', date => {
         expect(
-            buildWaistEntryViewModels(
-                [
-                    {
-                        id: entityId<'waist-entry'>('entry'),
-                        userId: entityId<'user'>('user'),
-                        date: calendarDate(date),
-                        circumferenceCm: 68.5,
-                    },
-                ],
-                'ru',
-            )[0].dateLabel,
+            requiredItem(
+                buildWaistEntryViewModels(
+                    [
+                        {
+                            id: entityId<'waist-entry'>('entry'),
+                            userId: entityId<'user'>('user'),
+                            date: calendarDate(date),
+                            circumferenceCm: 68.5,
+                        },
+                    ],
+                    'ru',
+                ),
+                0,
+            ).dateLabel,
         ).toBe('30.09.2026');
     });
     it('labels both ends of an aggregate bucket', () => {
@@ -114,6 +121,6 @@ describe('waist calendar date regressions', () => {
             'ru',
             CURRENT_YEAR,
         );
-        expect(points[0].label).toBe('29\nсент. – 30\nсент.');
+        expect(requiredItem(points, 0).label).toBe('29\nсент. – 30\nсент.');
     });
 });

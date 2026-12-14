@@ -9,8 +9,7 @@ function imported(source, identifier, moduleName, name) {
     return binding?.parent?.source?.value === moduleName && binding.node.imported?.name === name;
 }
 
-function isTranslator(source, declaration) {
-    const initializer = declaration.value;
+function isTranslator(source, initializer) {
     return (
         initializer?.type === 'CallExpression' &&
         imported(source, initializer.callee, '@angular/core', 'inject') &&
@@ -28,18 +27,42 @@ function isArrayProjection(callback) {
     );
 }
 
-// Only eager option lists. Computed signals and callbacks such as event handlers
-// evaluate after construction and can read the current language.
-function optionsField(node) {
+function isPresentationBuilder(node) {
+    return (
+        node.type === 'CallExpression' &&
+        node.callee.type === 'Identifier' &&
+        /^(?:build|format)[A-Z]/u.test(node.callee.name) &&
+        /(?:Options|ViewModel|Items|Meta)$/u.test(node.callee.name)
+    );
+}
+
+function isConstructorBody(node) {
+    return node.type === 'FunctionExpression' && node.parent.type === 'MethodDefinition' && node.parent.kind === 'constructor';
+}
+
+function isEagerCallback(node) {
+    return node.type === 'ArrowFunctionExpression' && (isArrayProjection(node) || isPresentationBuilder(node.parent));
+}
+
+// Only follow eager projections and the synchronous presentation builders.
+// A computed value, subscription or event callback may evaluate later.
+function eagerPresentation(node) {
+    let builder;
     for (let parent = node.parent; parent; parent = parent.parent) {
-        if (parent.type === 'PropertyDefinition') {
-            return /Options$/iu.test(parent.key.name) ? parent : undefined;
+        if (isPresentationBuilder(parent)) {
+            builder = parent;
         }
-        if (parent.type === 'ArrowFunctionExpression' && isArrayProjection(parent)) {
+        if (parent.type === 'PropertyDefinition') {
+            return builder ?? (/Options$/iu.test(parent.key.name) ? parent.key : undefined);
+        }
+        if (isEagerCallback(parent)) {
             continue;
         }
-        if (parent.type.endsWith('FunctionExpression') || parent.type === 'MethodDefinition') {
-            break;
+        if (isConstructorBody(parent)) {
+            return builder;
+        }
+        if (parent.type.endsWith('FunctionExpression') || parent.type === 'FunctionDeclaration') {
+            return;
         }
     }
     return;
@@ -51,22 +74,81 @@ export default {
         schema: [],
         messages: {
             staticOptions:
-                'Translated options created once can retain the previous language. Build the options in computed() using the current language signal.',
+                'Translated labels created once can retain the previous language. Derive them in computed() using the current language signal.',
         },
     },
     create(context) {
         const seen = new WeakSet();
         return {
-            'CallExpression[callee.property.name="instant"][callee.object.object.type="ThisExpression"]'(node) {
-                const field = optionsField(node);
-                if (!field || seen.has(field)) {
+            'CallExpression[callee.property.name="instant"]'(node) {
+                const target = eagerPresentation(node);
+                if (!target || seen.has(target)) {
                     return;
                 }
-                const name = node.callee.object.property.name;
-                const translator = field.parent.body.find(member => member.type === 'PropertyDefinition' && member.key.name === name);
-                if (translator && isTranslator(context.sourceCode, translator)) {
-                    seen.add(field);
-                    context.report({ node: field.key, messageId: 'staticOptions' });
+                const receiver = node.callee.object;
+                const source = context.sourceCode;
+                const initializer =
+                    receiver.type === 'Identifier' ? bindingOf(source, receiver)?.node.init : fieldOf(source, receiver)?.value;
+                if (isTranslator(source, initializer)) {
+                    seen.add(target);
+                    context.report({ node: target, messageId: 'staticOptions' });
+                }
+            },
+        };
+    },
+};
+
+function fieldOf(source, expression) {
+    if (expression?.type !== 'MemberExpression' || expression.object.type !== 'ThisExpression' || expression.computed) {
+        return;
+    }
+    const body = source.getAncestors(expression).findLast(parent => parent.type === 'ClassBody');
+    return body?.body.find(member => member.type === 'PropertyDefinition' && member.key.name === expression.property.name);
+}
+
+function isStringConversion(node) {
+    return node.callee.type === 'Identifier' && node.callee.name === 'String' && node.arguments.length === 1;
+}
+
+// Inspect values evaluated now. Leave lazy callbacks and unrelated service methods alone.
+function translatedValue(source, node) {
+    if (node.type === 'ConditionalExpression') {
+        return translatedValue(source, node.consequent) || translatedValue(source, node.alternate);
+    }
+    if (node.type === 'ObjectExpression') {
+        return node.properties.some(property => property.type === 'Property' && translatedValue(source, property.value));
+    }
+    if (node.type !== 'CallExpression') {
+        return false;
+    }
+    if (isStringConversion(node)) {
+        return translatedValue(source, node.arguments[0]);
+    }
+    if (node.callee.property?.name !== 'instant') {
+        return false;
+    }
+    const translator = fieldOf(source, node.callee.object);
+    return isTranslator(source, translator?.value);
+}
+
+export const noTranslatedSignalSnapshot = {
+    meta: {
+        type: 'problem',
+        schema: [],
+        messages: { snapshot: 'Store the translation key and parameters in the signal, then translate in a computed value or template.' },
+    },
+    create(context) {
+        const source = context.sourceCode;
+        return {
+            'CallExpression[callee.property.name="set"][arguments.length=1]'(node) {
+                const value = node.arguments[0];
+                const target = fieldOf(source, node.callee.object)?.value;
+                if (
+                    translatedValue(source, value) &&
+                    target?.type === 'CallExpression' &&
+                    imported(source, target.callee, '@angular/core', 'signal')
+                ) {
+                    context.report({ node: value, messageId: 'snapshot' });
                 }
             },
         };

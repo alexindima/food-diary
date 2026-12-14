@@ -4,6 +4,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { SessionEventsService } from '../../../../shared/auth/session-events.service';
 import type { Meal } from '../../../../shared/models/meal.data';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../shared/models/product.data';
@@ -103,6 +104,23 @@ beforeEach(() => {
 });
 
 describe('QuickMealService date validation', () => {
+    it('bases an invalid date suggestion on the edit time and recalculates it once the date is valid', () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        try {
+            vi.setSystemTime(new Date('2026-03-01T08:00:00'));
+            service.updateDetails({ date: '2026-02-30', time: '13:00' });
+            vi.setSystemTime(new Date('2026-03-01T19:00:00'));
+
+            expect(service.details().mealType).toBe('BREAKFAST');
+            service.updateDetails({ date: '2026-03-01' });
+            expect(service.details().mealType).toBe('LUNCH');
+            service.updateDetails({ mealType: 'OTHER', time: '08:00' });
+            expect(service.details().mealType).toBe('OTHER');
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('keeps the draft editable and blocks saving a date that normalizes to another day', () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         try {
@@ -122,6 +140,26 @@ describe('QuickMealService date validation', () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+});
+
+describe('QuickMealService preview translations', () => {
+    it('updates translated preview names without resetting added, removed or increased portions', () => {
+        const initial: QuickMealItem[] = [{ key: 'product-product-1', type: 'product', product, amount: DEFAULT_PORTION_AMOUNT }];
+        service.syncPreview([product], [recipe], initial);
+        service.addProduct(product);
+        service.addRecipe(recipe);
+        const updatedProduct = { ...product, name: 'Updated salad' };
+        const updatedRecipe = { ...recipe, name: 'Updated bowl' };
+        service.syncPreview([updatedProduct], [updatedRecipe], initial);
+        expect(service.items()).toEqual([
+            expect.objectContaining({ product: updatedProduct, amount: DOUBLE_DEFAULT_PORTION_AMOUNT }),
+            expect.objectContaining({ recipe: updatedRecipe }),
+        ]);
+
+        service.removeItem('product-product-1');
+        service.syncPreview([product], [recipe], initial);
+        expect(service.items()).toEqual([expect.objectContaining({ recipe })]);
     });
 });
 
@@ -444,7 +482,7 @@ describe('QuickMealService draft boundaries', () => {
     });
     it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])('falls back from invalid preferred amount %s', amount => {
         service.addProduct(product, amount);
-        expect(service.items()[0].amount).toBe(DEFAULT_PORTION_AMOUNT);
+        expect(requiredItem(service.items(), 0).amount).toBe(DEFAULT_PORTION_AMOUNT);
     });
     it('ignores sources with empty IDs', () => {
         service.addProduct({ ...product, id: entityId<'product'>('') });
@@ -471,7 +509,7 @@ describe('QuickMealService pending draft replacements', () => {
         service.saveDraft();
         service.addProduct(product);
         pending.error(new Error('offline'));
-        expect(service.items()[0].amount).toBe(DEFAULT_PORTION_AMOUNT + DEFAULT_PORTION_AMOUNT);
+        expect(requiredItem(service.items(), 0).amount).toBe(DEFAULT_PORTION_AMOUNT + DEFAULT_PORTION_AMOUNT);
         expect(service.isSaving()).toBe(false);
     });
 });
@@ -479,13 +517,13 @@ describe('QuickMealService pending draft replacements', () => {
 describe('QuickMealService portion defaults and preview actions', () => {
     it('uses an explicit serving amount before the product default', () => {
         service.addProduct(product, CUSTOM_PRODUCT_AMOUNT);
-        expect(service.items()[0].amount).toBe(CUSTOM_PRODUCT_AMOUNT);
+        expect(requiredItem(service.items(), 0).amount).toBe(CUSTOM_PRODUCT_AMOUNT);
     });
 
     it('uses the base amount for a legacy product with no default portion', () => {
         const legacy = { ...product, defaultPortionAmount: 0 };
         service.addProduct(legacy);
-        expect(service.items()[0].amount).toBe(product.baseAmount);
+        expect(requiredItem(service.items(), 0).amount).toBe(product.baseAmount);
     });
 
     it('saves a positive fallback quantity when a legacy product has no base or default portion', () => {
@@ -524,6 +562,6 @@ describe('QuickMealService portion defaults and preview actions', () => {
         service.saveDraft();
 
         expect(mealService.create).toHaveBeenCalledOnce();
-        expect(mealService.create.mock.calls[0][0]).toMatchObject({ mealType: 'DINNER', comment: 'Dinner after work' });
+        expect(requiredItem(mealService.create.mock.calls, 0)[0]).toMatchObject({ mealType: 'DINNER', comment: 'Dinner after work' });
     });
 });

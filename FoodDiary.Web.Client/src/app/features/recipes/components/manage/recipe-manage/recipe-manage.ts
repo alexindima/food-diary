@@ -24,7 +24,6 @@ import { endWith, filter, takeUntil } from 'rxjs';
 
 import { PageBodyComponent } from '../../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../../components/shared/page-header/page-header';
-import { connectDevelopmentScreen, DevelopmentToolError } from '../../../../../shared/development/development-tools';
 import type { UnsavedEditor } from '../../../../../shared/forms/unsaved-editor';
 import { MANUAL_NUTRITION_MAX_CALORIES, MANUAL_NUTRITION_MAX_NUTRIENT } from '../../../../../shared/lib/nutrition.constants';
 import { patchSignalFormModel } from '../../../../../shared/lib/signal-form-model.utils';
@@ -32,18 +31,16 @@ import { type Recipe, type RecipeDto, RecipeVisibility } from '../../../../../sh
 import type { RecipeImportResult } from '../../../../../shared/models/recipe-import.data';
 import { LocalizedTourDefinitionService } from '../../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../../shared/ui/layout/page-container.directive';
-import { RecipeDevelopmentDraft, type RecipeDevelopmentIngredient } from '../../../contracts/recipe-development-draft';
 import { detectRecipeLanguage, hasSubstantiallyChangedRecipeText, recipeLanguageText } from '../../../lib/recipe-language.utils';
-import { RecipeManageFacade, type RecipeNutritionSummary } from '../../../lib/recipe-manage.facade';
+import { RecipeManageFacade } from '../../../lib/recipe-manage.facade';
 import { RecipeBasicInfoComponent } from '../recipe-basic-info/recipe-basic-info';
-import { RECIPE_DEVELOPMENT_SCHEMA } from '../recipe-manage-lib/recipe-development-schema';
+import { attachRecipeEditorDevelopmentTools } from '../recipe-manage-lib/recipe-editor-development';
 import { parseRecipeImportDraft } from '../recipe-manage-lib/recipe-import-draft.mapper';
 import type { IngredientFormValues, NutritionScaleMode, RecipeFormValues, StepFormValues } from '../recipe-manage-lib/recipe-manage.types';
 import {
     buildRecipeDto,
     buildRecipeFormPatchValue,
     createRecipeFormValue,
-    createRecipeIngredientValue,
     hasNoRecipeNutritionTotals,
     RECIPE_MAX_INGREDIENT_AMOUNT,
     RECIPE_MAX_INTEGER_VALUE,
@@ -55,7 +52,7 @@ import {
     RECIPE_TEXT_NAME_MAX_LENGTH,
     type RecipeFormSubmission,
 } from '../recipe-manage-lib/recipe-manage-form.mapper';
-import { RecipeNutritionFormManager } from '../recipe-manage-lib/recipe-nutrition-form.manager';
+import { createRecipeNutritionForm, RecipeNutritionFormManager } from '../recipe-manage-lib/recipe-nutrition-form.manager';
 import { mapRecognizedRecipe } from '../recipe-manage-lib/recipe-recognition.mapper';
 import { RecipeStepFormManager } from '../recipe-manage-lib/recipe-step-form.manager';
 import { RecipeNutritionEditorComponent } from '../recipe-nutrition-editor/recipe-nutrition-editor';
@@ -218,14 +215,10 @@ export class RecipeManageComponent implements UnsavedEditor {
                 unknownProduct: this.translateService.instant('RECIPE_MANAGE.UNKNOWN_PRODUCT'),
             }),
         );
-        this.nutritionFormManager = new RecipeNutritionFormManager(this.createNutritionFormAdapter(), {
-            calculateAutoSummary: (steps): RecipeNutritionSummary => this.recipeManageFacade.calculateAutoSummary(steps),
-            fromRecipeTotal: (value, scaleMode, servings): number => this.recipeManageFacade.fromRecipeTotal(value, scaleMode, servings),
-            getSummaryFromRecipe: (recipeData, fallback): RecipeNutritionSummary =>
-                this.recipeManageFacade.getSummaryFromRecipe(recipeData, fallback),
-            roundNutritionValue: (value): number => this.recipeManageFacade.roundNutritionValue(value),
-            toRecipeTotal: (value, scaleMode, servings): number => this.recipeManageFacade.toRecipeTotal(value, scaleMode, servings),
-        });
+        this.nutritionFormManager = new RecipeNutritionFormManager(
+            createRecipeNutritionForm(this.recipeFormModel),
+            this.recipeManageFacade,
+        );
         this.totalCalories = this.nutritionFormManager.totalCalories;
         this.totalFiber = this.nutritionFormManager.totalFiber;
         this.totalAlcohol = this.nutritionFormManager.totalAlcohol;
@@ -238,7 +231,20 @@ export class RecipeManageComponent implements UnsavedEditor {
         this.updateSummaryFromCurrentForm();
         this.watchSignalFormModelChanges();
         this.nutritionFormManager.initialize();
-        this.connectDevelopmentTools();
+        attachRecipeEditorDevelopmentTools({
+            recipe: this.recipe,
+            form: this.recipeSignalForm,
+            locked: this.isFormLocked,
+            uploading: this.anyPhotosUploading,
+            stepsValid: this.areStepsValid,
+            nutrition: this.nutritionFormManager,
+            error: this.globalError,
+            clearDraft: () => {
+                this.recipeSignalForm().reset(createRecipeFormValue(this.recipeManageFacade.preferredLanguage()));
+                this.stepFormManager.addStep();
+                this.updateSummaryFromCurrentForm();
+            },
+        });
         effect(() => {
             const recipe = this.recipe();
             untracked(() => {
@@ -661,41 +667,6 @@ export class RecipeManageComponent implements UnsavedEditor {
         patchSignalFormModel(this.recipeFormModel, value);
     }
 
-    private createNutritionFormAdapter(): RecipeNutritionFormAdapter {
-        const getSteps = (): readonly StepFormValues[] => this.recipeFormModel().steps;
-        return {
-            controls: {
-                calculateNutritionAutomatically: this.createNutritionControl('calculateNutritionAutomatically'),
-                manualAlcohol: this.createNutritionControl('manualAlcohol'),
-                manualCalories: this.createNutritionControl('manualCalories'),
-                manualCarbs: this.createNutritionControl('manualCarbs'),
-                manualFats: this.createNutritionControl('manualFats'),
-                manualFiber: this.createNutritionControl('manualFiber'),
-                manualProteins: this.createNutritionControl('manualProteins'),
-                servings: this.createNutritionControl('servings'),
-                get steps(): readonly StepFormValues[] {
-                    return getSteps();
-                },
-            },
-            patchValue: (value): void => {
-                this.patchRecipeFormModel(value);
-            },
-        };
-    }
-
-    private createNutritionControl<Field extends RecipeNutritionField>(field: Field): RecipeNutritionValueControl<RecipeFormValues[Field]> {
-        const getValue = (): RecipeFormValues[Field] => this.recipeFormModel()[field];
-        const setValue = (value: RecipeFormValues[Field]): void => {
-            this.patchRecipeFormModel({ [field]: value });
-        };
-        return {
-            get value(): RecipeFormValues[Field] {
-                return getValue();
-            },
-            setValue,
-        };
-    }
-
     private createStepCardState(step: StepFormValues, touched: boolean): RecipeStepListItem['state'] {
         return {
             title: {
@@ -817,132 +788,9 @@ export class RecipeManageComponent implements UnsavedEditor {
         });
         this.updateSummaryFromCurrentForm();
     }
-
-    private connectDevelopmentTools(): void {
-        const requireNewEditor = (): void => {
-            if (this.recipe() !== null || this.isFormLocked() || this.anyPhotosUploading()) {
-                throw new DevelopmentToolError('A ready NEW recipe editor is required.');
-            }
-        };
-        connectDevelopmentScreen({
-            kind: 'recipe-editor',
-            read: () => this.readDevelopmentContext(),
-            isDirty: () => this.recipeSignalForm().dirty(),
-            draftSchema: RECIPE_DEVELOPMENT_SCHEMA,
-            fillDraft: draftInput => {
-                requireNewEditor();
-                this.fillDevelopmentDraft(draftInput);
-            },
-            clearDraft: () => {
-                requireNewEditor();
-                this.recipeSignalForm().reset(createRecipeFormValue(this.recipeManageFacade.preferredLanguage()));
-                this.stepFormManager.addStep();
-                this.updateSummaryFromCurrentForm();
-            },
-        });
-    }
-
-    private fillDevelopmentDraft(draftInput: unknown): void {
-        if (this.recipeSignalForm().dirty() || !(draftInput instanceof RecipeDevelopmentDraft)) {
-            throw new DevelopmentToolError('A clean editor and resolved product ingredients are required.');
-        }
-        this.patchRecipeFormModel({
-            name: draftInput.name,
-            servings: draftInput.servings,
-            cookTime: draftInput.cookTime,
-            steps: draftInput.steps.map(step => ({
-                title: null,
-                imageUrl: null,
-                description: step.description,
-                ingredients: step.ingredients.map(item => this.developmentIngredientValue(item)),
-            })),
-        });
-        this.recipeSignalForm().markAsDirty();
-        this.updateSummaryFromCurrentForm();
-    }
-
-    private developmentIngredientValue(item: RecipeDevelopmentIngredient): IngredientFormValues {
-        if (item.product !== undefined) {
-            return createRecipeIngredientValue({ food: item.product, productId: item.product.id, amount: item.amount });
-        }
-        return createRecipeIngredientValue({
-            amount: item.amount,
-            nestedRecipe: item.recipe,
-            nestedRecipeId: item.recipe.id,
-            nestedRecipeName: item.recipe.name,
-        });
-    }
-
-    private readDevelopmentContext(): unknown {
-        return {
-            isNew: this.recipe() === null,
-            id: this.recipe()?.id ?? null,
-            name: this.recipeFormModel().name,
-            servings: this.recipeFormModel().servings,
-            steps: this.steps.map(step => ({
-                description: step.description,
-                ingredients: step.ingredients.map(item => ({
-                    productId: item.productId,
-                    recipeId: item.nestedRecipeId,
-                    amount: item.amount,
-                    unit: item.food?.baseUnit ?? 'servings',
-                })),
-            })),
-            nutrition: {
-                mode: this.nutritionMode(),
-                calories: this.totalCalories(),
-                fiber: this.totalFiber(),
-                alcohol: this.totalAlcohol(),
-            },
-            valid: this.recipeSignalForm().valid() && this.areStepsValid(),
-            loading: this.isFormLocked(),
-            error: this.globalError(),
-            validation: {
-                stepsValid: this.areStepsValid(),
-                name: this.recipeSignalForm
-                    .name()
-                    .errors()
-                    .map(error => error.kind),
-                cookTime: this.recipeSignalForm
-                    .cookTime()
-                    .errors()
-                    .map(error => error.kind),
-            },
-        };
-    }
 }
 
 type RecipeManageHeaderState = {
     titleKey: string;
     submitLabelKey: string;
-};
-
-type RecipeNutritionField =
-    | 'calculateNutritionAutomatically'
-    | 'manualAlcohol'
-    | 'manualCalories'
-    | 'manualCarbs'
-    | 'manualFats'
-    | 'manualFiber'
-    | 'manualProteins'
-    | 'servings';
-
-type RecipeNutritionValueControl<T> = {
-    readonly value: T;
-    setValue: (value: T) => void;
-};
-
-type RecipeNutritionFormAdapter = {
-    controls: {
-        calculateNutritionAutomatically: RecipeNutritionValueControl<boolean>;
-        manualAlcohol: RecipeNutritionValueControl<number | null>;
-        manualCalories: RecipeNutritionValueControl<number | null>;
-        manualCarbs: RecipeNutritionValueControl<number | null>;
-        manualFats: RecipeNutritionValueControl<number | null>;
-        manualFiber: RecipeNutritionValueControl<number | null>;
-        manualProteins: RecipeNutritionValueControl<number | null>;
-        servings: RecipeNutritionValueControl<number>;
-        readonly steps: readonly StepFormValues[];
-    };
-    patchValue: (value: Partial<RecipeFormValues>, options?: { emitEvent?: boolean }) => void;
 };

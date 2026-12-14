@@ -14,7 +14,6 @@ internal static class UpdateMealApplier {
         IImageAssetAccessService imageAssetAccessService,
         TimeProvider dateTimeProvider,
         CancellationToken cancellationToken) {
-        meal.UpdateDate(command.Date);
         meal.UpdateMealType(values.MealType);
         meal.UpdateComment(command.Comment);
         string? imageUrl = values.ImageAsset?.Url ?? command.ImageUrl;

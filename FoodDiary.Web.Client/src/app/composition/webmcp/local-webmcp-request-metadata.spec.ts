@@ -2,6 +2,7 @@ import { HttpStatusCode } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../testing/required-item';
 import { developmentOperation } from './local-webmcp-request-metadata';
 import { LocalWebmcpRequestsService } from './local-webmcp-requests.service';
 
@@ -21,7 +22,7 @@ describe('local request provenance', () => {
         second(HttpStatusCode.Ok);
         expect(second.requestId).toBe((first.requestId ?? 0) + 1);
         expect(service.read()).toHaveLength(1);
-        expect(service.read()[0].id).toBe(second.requestId);
+        expect(requiredItem(service.read(), 0).id).toBe(second.requestId);
     });
     it('identifies cycle and client operations without retaining IDs or query values', () => {
         expect(developmentOperation('GET', '/api/v1/cycles/current/nutrition-summary')).toBe(

@@ -1,22 +1,7 @@
 <!-- eslint-disable @angular-eslint/template/prefer-static-string-properties -- Bind control IDs to avoid duplicate host IDs and preserve label associations. -->
 <fd-ui-dialog size="sm" [title]="'ADMIN_USER.LIST.CREATE' | translate" [dismissible]="false" [disableClose]="isSubmitting()">
     @if (created(); as result) {
-        <div class="admin-user-create-dialog fd-grid fd-gap-md" role="status">
-            <p>
-                {{ 'ADMIN_USER.CREATE.CREATED' | translate: { email: result.user.email } }}
-            </p>
-            <div class="admin-user-create-dialog__credentials">
-                <span>{{ 'ADMIN_USER.CREATE.TEMP_PASSWORD' | translate }}</span>
-                <code>{{ result.temporaryPassword }}</code>
-            </div>
-            <p>
-                @if (result.credentialsEmailQueued) {
-                    {{ 'ADMIN_USER.CREATE.CREDENTIALS_QUEUED' | translate }}
-                } @else {
-                    {{ 'ADMIN_USER.CREATE.SHARE_PASSWORD' | translate }}
-                }
-            </p>
-        </div>
+        <fd-admin-user-created class="admin-user-create-dialog fd-grid fd-gap-md" [creation]="result" />
     } @else {
         <form method="post" class="admin-user-create-dialog fd-grid fd-gap-md" [formRoot]="form" (submit)="submit()">
             <fd-ui-input type="email" floatLabel="always" [label]="'AUTH.LOGIN.EMAIL' | translate" [formField]="form.email" />
@@ -65,10 +50,8 @@
                     floatLabel="always"
                     [label]="'ADMIN_USER.CREATE.TEMP_PASSWORD' | translate"
                     [formField]="form.temporaryPassword"
+                    [error]="passwordTooShort() ? ('ADMIN_USER.CREATE.PASSWORD_MIN' | translate) : null"
                 />
-                @if (formModel().temporaryPassword.length > 0 && formModel().temporaryPassword.length < 6) {
-                    <p class="admin-user-create-dialog__error">{{ 'ADMIN_USER.CREATE.PASSWORD_MIN' | translate }}</p>
-                }
             }
 
             <div>

@@ -175,7 +175,7 @@ public sealed class RedisIdempotencyStoreTests {
             """{"queued":true}""",
             "/api/v1/queued/7",
             ResponseTtl,
-            CancellationToken.None);
+            cancellationToken: CancellationToken.None);
 
         Assert.True(completed);
         await database.Received(1).ScriptEvaluateAsync(
@@ -240,7 +240,7 @@ public sealed class RedisIdempotencyStoreTests {
             body: null,
             location: null,
             ResponseTtl,
-            CancellationToken.None);
+            cancellationToken: CancellationToken.None);
 
         Assert.False(completed);
     }

@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
 using FoodDiary.Modules.Billing.Application.Abstractions.Models;
@@ -30,6 +31,7 @@ public sealed class RecoverStarsRefundCancellationCommandHandler(IBillingSubscri
         if (canceled.IsFailure) {
             return Result.Failure<Unit>(canceled.Error);
         }
+        using CancellationTokenSource commit = ProviderCommitDeadline.Start();
         await transactions.ExecuteSerializedAsync(BillingOperationLockKeys.ForUser(request.UserId.Value), async token => {
             BillingSubscription? current = await subscriptions.GetByUserIdAsync(request.UserId, token);
             if (!NeedsRecovery(current) || current!.Id != before.Id ||
@@ -49,7 +51,7 @@ public sealed class RecoverStarsRefundCancellationCommandHandler(IBillingSubscri
                 await access.RevokeManagedPremiumRoleAsync(current, token);
             }
             await cancellations.SynchronizeAsync(current, "telegram", token);
-        }, cancellationToken);
+        }, commit.Token);
         return Result.Success(Unit.Value);
     }
 

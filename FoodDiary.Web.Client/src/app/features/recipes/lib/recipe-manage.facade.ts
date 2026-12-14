@@ -14,8 +14,10 @@ import type {
     ItemSelectDialogData,
     ItemSelection,
 } from '../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
+import { type LiteralMessage, translatedMessage } from '../../../shared/i18n/translated-message';
 import { NUTRIENT_ROUNDING_FACTOR } from '../../../shared/lib/nutrition.constants';
 import { scaleNutrientInput } from '../../../shared/lib/nutrition-form.utils';
+import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknown-value.utils';
 import { UserFacade } from '../../../shared/lib/user.facade';
 import type { Recipe, RecipeDto } from '../../../shared/models/recipe.data';
 import type { RecipeId } from '../../../shared/models/semantics/entity-id';
@@ -70,15 +72,13 @@ export class RecipeManageFacade {
             this.dialogService
                 .open<RecipeLanguageDialogComponent, RecipeLanguageDialogData, RecipeLanguageChoice>(RecipeLanguageDialogComponent, {
                     size: 'md',
-                    data: {
-                        detected: this.translateService.instant(`RECIPE_LANGUAGE.${detected.toUpperCase()}`),
-                        selected: this.translateService.instant(`RECIPE_LANGUAGE.${selected.toUpperCase()}`),
-                    },
+                    data: { detected, selected },
                 })
                 .afterClosed(),
         );
     }
-    public readonly globalError = signal<string | null>(null);
+    private readonly errorMessage = signal<string | LiteralMessage | null>(null);
+    public readonly globalError = translatedMessage(this.translateService, this.errorMessage);
     public readonly isSubmitting = signal(false);
 
     public openItemSelectionDialog(
@@ -352,11 +352,11 @@ export class RecipeManageFacade {
     }
 
     public clearGlobalError(): void {
-        this.globalError.set(null);
+        this.errorMessage.set(null);
     }
 
-    public setGlobalError(message: string, translate = true): void {
-        this.globalError.set(translate ? this.translateService.instant(message) : message);
+    public setGlobalError(key: string): void {
+        this.errorMessage.set(key);
     }
 
     private async handleSubmitResponseAsync(response: Recipe): Promise<void> {
@@ -375,31 +375,17 @@ export class RecipeManageFacade {
     }
 
     private handleSubmitError(error?: unknown): void {
-        if (this.isRecord(error) && error['status'] === 0) {
+        if (getRecordProperty(error, 'status') === 0) {
             this.setGlobalError('FORM_ERRORS.SAVE_CONNECTION');
             return;
         }
-        const message = this.getErrorMessage(error) ?? this.translateService.instant('FORM_ERRORS.UNKNOWN');
-        this.setGlobalError(message, false);
-    }
-
-    private getErrorMessage(error: unknown): string | null {
-        if (!this.isRecord(error)) {
-            return null;
+        const responseBody = getRecordProperty(error, 'error');
+        if (getStringProperty(responseBody, 'error') === 'Recipe.PublicationImageRequiresPrivateUpload') {
+            this.setGlobalError('RECIPE_PUBLICATION.REPLACE_IMAGE');
+            return;
         }
-
-        const responseBody = error['error'];
-        if (!this.isRecord(responseBody)) {
-            return null;
-        }
-        if (responseBody['error'] === 'Recipe.PublicationImageRequiresPrivateUpload') {
-            return this.translateService.instant('RECIPE_PUBLICATION.REPLACE_IMAGE');
-        }
-        return typeof responseBody['message'] === 'string' ? responseBody['message'] : null;
-    }
-
-    private isRecord(value: unknown): value is Record<string, unknown> {
-        return typeof value === 'object' && value !== null && !Array.isArray(value);
+        const text = getStringProperty(responseBody, 'message');
+        this.errorMessage.set(text === undefined ? 'FORM_ERRORS.UNKNOWN' : { text });
     }
 
     private roundNutrient(value: number): number {

@@ -2,6 +2,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { createClient } from '../dietologist-clients-lib/dietologist-clients.test-data';
 import type { ClientCardViewModel } from '../dietologist-clients-lib/dietologist-clients.types';
@@ -26,7 +27,7 @@ describe('DietologistClientsListComponent', () => {
         getHost(fixture).querySelector<HTMLElement>('fd-ui-card')?.click();
 
         expect(getHost(fixture).textContent).toContain('Alex Ivanov');
-        expect(open).toHaveBeenCalledWith(fixture.componentInstance['items']()[0].client);
+        expect(open).toHaveBeenCalledWith(requiredItem(fixture.componentInstance['items'](), 0).client);
     });
 });
 

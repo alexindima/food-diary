@@ -34,7 +34,7 @@ export class LessonFacade {
 
         return this.markedReadIds().has(lesson.id) ? { ...lesson, isRead: true } : lesson;
     });
-    public readonly isDetailLoading = computed(() => this.selectedLessonResource.isLoading());
+    public readonly isDetailLoading = this.selectedLessonResource.isLoading;
     public readonly hasDetailError = computed(() => this.selectedLessonResource.error() !== undefined);
     public readonly isLessonMissing = computed(() => {
         if (this.selectedLessonId() === null) {

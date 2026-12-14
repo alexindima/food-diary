@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../testing/required-item';
 import type { FoodNutritionResponse } from '../models/ai.data';
 import { normalizeAiNutritionItemName, recalculateEditedAiNutrition } from './ai-nutrition-edit.utils';
 
@@ -81,7 +82,7 @@ describe('localized AI nutrition edits', () => {
     it.each(['Apple', 'Яблоко', ' ЯБЛОКО '])('matches stored nutrition under %s and preserves all macros', name => {
         const source = { id: '1', name: 'Яблоко', nameEn: 'Apple', amount: SOURCE_AMOUNT, unit: 'g' };
         const result = recalculateEditedAiNutrition(
-            { ...nutrition, items: [{ ...nutrition.items[0], name }] },
+            { ...nutrition, items: [{ ...requiredItem(nutrition.items, 0), name }] },
             [source],
             [{ ...source, amount: EDITED_AMOUNT }],
         );
@@ -107,7 +108,7 @@ describe('localized AI nutrition edits', () => {
         const portion = { id: 'remaining', name: 'Яблоко', nameEn: 'Apple', amount: EDITED_AMOUNT, unit: 'g' };
         const removed = { ...portion, id: 'removed', amount: SOURCE_AMOUNT };
         const ratio = EDITED_AMOUNT / SOURCE_AMOUNT;
-        const original = nutrition.items[0];
+        const original = requiredItem(nutrition.items, 0);
         const larger = {
             ...original,
             name: 'Яблоко',
@@ -144,9 +145,9 @@ describe('localized AI nutrition edits', () => {
         const original = { id: 'original', name: 'Apple', amount: SOURCE_AMOUNT, unit: 'g' };
         const addedAmount = 40;
         const added = { id: 'added', name: 'Banana', amount: addedAmount, unit: 'g' };
-        const resolved = { ...nutrition.items[0], name: added.name, amount: addedAmount, calories: 35, protein: 0.4 };
+        const resolved = { ...requiredItem(nutrition.items, 0), name: added.name, amount: addedAmount, calories: 35, protein: 0.4 };
         const result = recalculateEditedAiNutrition(
-            { ...nutrition, items: [nutrition.items[0], resolved] },
+            { ...nutrition, items: [requiredItem(nutrition.items, 0), resolved] },
             [original],
             [{ ...original, amount: EDITED_AMOUNT }, added],
         );

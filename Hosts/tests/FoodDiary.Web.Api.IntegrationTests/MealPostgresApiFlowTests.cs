@@ -1,7 +1,13 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Gamification.Application.Abstractions.Achievements.Common;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Requests;
+using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using FoodDiary.Modules.Meals.Presentation.Requests;
 using FoodDiary.Modules.Products.Presentation.Requests;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
@@ -70,6 +76,46 @@ public sealed class MealPostgresApiFlowTests(PostgresApiWebApplicationFactory fa
         await AssertMealDetailAsync(client, meal.Id, product.Id, updatedExpected);
         await AssertMealListAsync(client, meal.Id, product.Id, updatedExpected);
         await AssertMealOverviewAsync(client, meal.Id, product.Id, updatedExpected);
+    }
+
+    [RequiresDockerFact]
+    [WriteGuarantee("FoodDiary.Modules.Meals.Application.Commands.UpdateMeal.UpdateMealCommand")]
+    public async Task MovingAMealIntoAGap_ReconcilesTheThreeDayStreakOnceAsync() {
+        using HttpClient client = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));
+        ProductPayload product = await CreateMealProductAsync(client);
+        var firstDay = new DateTime(2026, 6, 1, 12, 0, 0, DateTimeKind.Utc);
+        var input = new ExpectedMeal(firstDay, "Lunch", "Streak", Amount: 180, PreMealSatietyLevel: 2,
+            PostMealSatietyLevel: 4, TotalCalories: 216, TotalProteins: 18, TotalFats: 9,
+            TotalCarbs: 36, TotalFiber: 5.4, TotalAlcohol: 0);
+        Guid lastId = Guid.Empty;
+        foreach (int offset in new[] { 0, 1, 3 }) {
+            using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/meals",
+                CreateMealRequest(input with { Date = firstDay.AddDays(offset), }, product.Id));
+            await AssertStatusCodeAsync(HttpStatusCode.Created, response);
+            MealPayload? saved = await response.Content.ReadFromJsonAsync<MealPayload>(JsonOptions);
+            Assert.NotNull(saved);
+            lastId = saved.Id;
+        }
+
+        await using AsyncServiceScope read = factory.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = read.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        var lastMealId = new MealId(lastId);
+        UserId owner = await db.Meals.Where(meal => meal.Id == lastMealId)
+            .Select(meal => meal.UserId).SingleAsync();
+        async Task<int> ReconcileAndCountAsync() {
+            await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<IAchievementEvaluationOutboxProcessor>().ProcessDueAsync(50);
+            return await db.UserAchievements.CountAsync(a => a.UserId == owner && a.AchievementKey == "streak_3");
+        }
+
+        Assert.Equal(0, await ReconcileAndCountAsync());
+        UpdateMealHttpRequest correction = UpdateMealRequest(input with { Date = firstDay.AddDays(2), }, product.Id);
+        using HttpResponseMessage update = await client.PatchAsJsonAsync($"/api/v1/meals/{lastId}", correction);
+        await AssertStatusCodeAsync(HttpStatusCode.OK, update);
+
+        Assert.Equal(1, await ReconcileAndCountAsync());
+        Assert.Equal(1, await ReconcileAndCountAsync());
     }
 
     private static CreateMealHttpRequest CreateMealRequest(ExpectedMeal expected, Guid productId) =>

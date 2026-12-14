@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261212132432_GuardDiaryOwnership";
+        public override string LastMigrationId => "20261213010000_EnforceSingleActiveFastingPlan";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -2110,6 +2110,10 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.HasIndex("UserId", "Status");
+
+                    b.HasIndex(new[] { "UserId" }, "IX_FastingPlans_OneActivePerUser")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'Active'");
 
                     b.ToTable("FastingPlans", (string)null);
                 });

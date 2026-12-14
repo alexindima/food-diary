@@ -11,6 +11,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
@@ -358,21 +359,24 @@ function registerGroupingTests(context: TestContext): void {
 
             const grouped = context.component()['groupedMeals']();
             expect(grouped.length).toBe(NEXT_PAGE_NUMBER);
-            expect(grouped[0].date.getFullYear()).toBe(CURRENT_YEAR);
-            expect(grouped[0].date.getMonth()).toBe(MAY_MONTH_INDEX);
-            expect(grouped[0].date.getDate()).toBe(MAY_5);
-            expect(grouped[0].items).toEqual([afterMidnightMeal]);
-            expect(grouped[1].date.getDate()).toBe(MAY_4);
-            expect(grouped[1].items).toEqual([lateMeal]);
+            const newerGroup = requiredItem(grouped, 0);
+            const olderGroup = requiredItem(grouped, 1);
+            expect(newerGroup.date.getFullYear()).toBe(CURRENT_YEAR);
+            expect(newerGroup.date.getMonth()).toBe(MAY_MONTH_INDEX);
+            expect(newerGroup.date.getDate()).toBe(MAY_5);
+            expect(newerGroup.items).toEqual([afterMidnightMeal]);
+            expect(olderGroup.date.getDate()).toBe(MAY_4);
+            expect(olderGroup.items).toEqual([lateMeal]);
         });
     });
 }
 
 function registerPlannedGroupingTests(context: TestContext): void {
     describe('planned grouping', () => {
-        it('should separate future meals from current diary groups', () => {
-            vi.useFakeTimers();
+        it('moves planned meals and the Today label into the new local day without reloading', () => {
+            vi.useFakeTimers({ toFake: ['Date'] });
             vi.setSystemTime(new Date(CURRENT_YEAR, MAY_MONTH_INDEX, MAY_5, MORNING_HOUR));
+            document.dispatchEvent(new Event('visibilitychange'));
             const currentMeal = createMockMeal({
                 id: entityId<'meal'>('current-meal'),
                 date: utcInstant(new Date(CURRENT_YEAR, MAY_MONTH_INDEX, MAY_5, AFTERNOON_HOUR).toISOString()),
@@ -391,9 +395,22 @@ function registerPlannedGroupingTests(context: TestContext): void {
             TestBed.tick();
 
             expect(context.component()['groupedMeals']()).toHaveLength(1);
-            expect(context.component()['groupedMeals']()[0].items).toEqual([currentMeal]);
+            expect(requiredItem(context.component()['groupedMeals'](), 0).items).toEqual([currentMeal]);
+            expect(requiredItem(context.component()['groupedMeals'](), 0).dateLabel).toContain('MEAL_LIST.TODAY');
             expect(context.component()['plannedGroups']()).toHaveLength(1);
-            expect(context.component()['plannedGroups']()[0].items).toEqual([nearerFutureMeal, laterFutureMeal]);
+            expect(requiredItem(context.component()['plannedGroups'](), 0).items).toEqual([nearerFutureMeal, laterFutureMeal]);
+
+            vi.setSystemTime(new Date(CURRENT_YEAR, MAY_MONTH_INDEX, MAY_6));
+            document.dispatchEvent(new Event('visibilitychange'));
+            TestBed.tick();
+
+            expect(context.component()['plannedGroups']()).toHaveLength(0);
+            const groups = context.component()['groupedMeals']();
+            expect(requiredItem(groups, 0).items).toEqual([laterFutureMeal, nearerFutureMeal]);
+            expect(requiredItem(groups, 0).dateLabel).toContain('MEAL_LIST.TODAY');
+            expect(requiredItem(groups, 1).dateLabel).not.toContain('MEAL_LIST.TODAY');
+            expect(context.mockMealService.queryOverview).toHaveBeenCalledOnce();
+            expect(context.mockMealService.query).not.toHaveBeenCalled();
         });
     });
 }
@@ -1013,7 +1030,7 @@ function registerFavoritesPickerWiringTests(context: TestContext): void {
 
 async function renderFavoritesButtonAsync(fixture: ComponentFixture<MealListComponent>): Promise<HTMLButtonElement> {
     fixture.detectChanges();
-    const [actions] = await fixture.getDeferBlocks();
+    const actions = requiredItem(await fixture.getDeferBlocks(), 0);
     await actions.render(DeferBlockState.Complete);
     const host = fixture.nativeElement as HTMLElement;
     const button = host.querySelector<HTMLButtonElement>('[data-tour-id="meal-list-favorites"] button');

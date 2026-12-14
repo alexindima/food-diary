@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { FeaturesComponent } from './features';
 import { FEATURE_CATEGORIES } from './features.config';
@@ -32,17 +33,17 @@ describe('Public feature category accessibility', () => {
     it('has one tab stop and a labelled, keyboard-reachable content panel', () => {
         expect(tabs().filter(tab => tab.tabIndex === 0)).toEqual([tabs()[0]]);
         expect(panel().tabIndex).toBe(0);
-        expect(panel().getAttribute('aria-labelledby')).toBe(tabs()[0].id);
+        expect(panel().getAttribute('aria-labelledby')).toBe(requiredItem(tabs(), 0).id);
     });
 
     it('retains pointer selection and updates the associated content', () => {
-        tabs()[2].click();
+        requiredItem(tabs(), 2).click();
         fixture.detectChanges();
 
-        expect(tabs()[2].getAttribute('aria-selected')).toBe('true');
+        expect(requiredItem(tabs(), 2).getAttribute('aria-selected')).toBe('true');
         expect(tabs().filter(tab => tab.tabIndex === 0)).toEqual([tabs()[2]]);
-        expect(panel().id).toBe(FEATURE_CATEGORIES[2].panelId);
-        expect(panel().textContent).toContain(FEATURE_CATEGORIES[2].itemKeys[0].titleKey);
+        expect(panel().id).toBe(requiredItem(FEATURE_CATEGORIES, 2).panelId);
+        expect(panel().textContent).toContain(requiredItem(requiredItem(FEATURE_CATEGORIES, 2).itemKeys, 0).titleKey);
     });
 });
 
@@ -55,31 +56,31 @@ describe('Public feature category keyboard navigation', () => {
         { key: 'Home', from: 3, to: 0 },
         { key: 'End', from: 1, to: 4 },
     ])('moves focus and the active panel for $key from $from to $to', ({ key, from, to }) => {
-        tabs()[from].click();
+        requiredItem(tabs(), from).click();
         fixture.detectChanges();
-        tabs()[from].focus();
+        requiredItem(tabs(), from).focus();
         const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
 
-        tabs()[from].dispatchEvent(event);
+        requiredItem(tabs(), from).dispatchEvent(event);
         fixture.detectChanges();
 
         expect(event.defaultPrevented).toBe(true);
         expect(document.activeElement).toBe(tabs()[to]);
         expect(tabs().filter(tab => tab.getAttribute('aria-selected') === 'true')).toEqual([tabs()[to]]);
         expect(tabs().filter(tab => tab.tabIndex === 0)).toEqual([tabs()[to]]);
-        expect(panel().getAttribute('aria-labelledby')).toBe(tabs()[to].id);
-        expect(panel().textContent).toContain(FEATURE_CATEGORIES[to].itemKeys[0].titleKey);
+        expect(panel().getAttribute('aria-labelledby')).toBe(requiredItem(tabs(), to).id);
+        expect(panel().textContent).toContain(requiredItem(requiredItem(FEATURE_CATEGORIES, to).itemKeys, 0).titleKey);
     });
 
     it.each(['ArrowDown', 'ArrowUp', 'Tab'])('retains browser behavior for %s in the horizontal tablist', key => {
-        tabs()[0].focus();
+        requiredItem(tabs(), 0).focus();
         const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
 
-        tabs()[0].dispatchEvent(event);
+        requiredItem(tabs(), 0).dispatchEvent(event);
         fixture.detectChanges();
 
         expect(event.defaultPrevented).toBe(false);
         expect(document.activeElement).toBe(tabs()[0]);
-        expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
+        expect(requiredItem(tabs(), 0).getAttribute('aria-selected')).toBe('true');
     });
 });

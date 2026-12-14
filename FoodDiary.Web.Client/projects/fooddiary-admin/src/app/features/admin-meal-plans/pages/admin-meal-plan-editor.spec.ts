@@ -4,6 +4,7 @@ import { FdUiButtonComponent } from 'fd-ui-kit';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { adminId } from '../../../shared/models/semantics/admin-meaning';
 import { AdminMealPlansFacade } from '../lib/admin-meal-plans.facade';
@@ -33,12 +34,12 @@ beforeEach(async () => {
 
 describe('Meal plan rows', () => {
     it('keeps the focused input for the second copy of a meal when the first is removed', () => {
-        const meal = plan.days[0].meals[0];
+        const meal = requiredItem(plan.days, 0).meals[0];
         const fixture = TestBed.createComponent(AdminMealPlanEditorComponent);
         fixture.componentRef.setInput('plan', { ...plan, days: [{ dayNumber: 1, meals: [meal, meal] }] });
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
-        const servings = host.querySelectorAll<HTMLInputElement>('.meal-fields input[type="number"]')[1];
+        const servings = requiredItem(host.querySelectorAll<HTMLInputElement>('.meal-fields input[type="number"]'), 1);
         servings.focus();
         enterValue(servings, '4');
         fixture.detectChanges();
@@ -62,14 +63,14 @@ describe('Meal plan rows', () => {
         fixture.componentRef.setInput('plan', { ...plan, days: [{ dayNumber: 1, meals }] });
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('.meal-fields')?.textContent).toContain(meals[0].recipeId);
+        expect(host.querySelector('.meal-fields')?.textContent).toContain(requiredItem(meals, 0).recipeId);
         expect(host.querySelectorAll('.meal-fields')).toHaveLength(dailyLimit);
 
         editorButton(host, 'ADD_RECIPE').click();
         fixture.detectChanges();
 
         expect(host.querySelectorAll('.meal-fields')).toHaveLength(dailyLimit);
-        expect(host.querySelector('.meal-fields')?.textContent).toContain(meals[0].recipeId);
+        expect(host.querySelector('.meal-fields')?.textContent).toContain(requiredItem(meals, 0).recipeId);
     });
 
     it('keeps a blank draft open and does not send a save request', () => {
@@ -233,12 +234,12 @@ describe('Meal plan draft editing', () => {
 
         const days = host.querySelectorAll<HTMLElement>('section.plan-day');
         expect(days).toHaveLength(2);
-        editorButton(days[1], 'ADD_RECIPE').click();
+        editorButton(requiredItem(days, 1), 'ADD_RECIPE').click();
         fixture.detectChanges();
-        expect(days[1].querySelectorAll('.meal-fields')).toHaveLength(1);
-        editorButton(days[1], 'REMOVE').click();
+        expect(requiredItem(days, 1).querySelectorAll('.meal-fields')).toHaveLength(1);
+        editorButton(requiredItem(days, 1), 'REMOVE').click();
         fixture.detectChanges();
-        expect(days[1].querySelectorAll('.meal-fields')).toHaveLength(0);
+        expect(requiredItem(days, 1).querySelectorAll('.meal-fields')).toHaveLength(0);
 
         editorButton(host, 'SAVE').click();
         expect(api.save).toHaveBeenCalledExactlyOnceWith(

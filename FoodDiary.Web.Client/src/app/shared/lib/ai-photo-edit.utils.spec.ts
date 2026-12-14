@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../testing/required-item';
 import type { FoodNutritionResponse, FoodVisionItem } from '../models/ai.data';
 import {
     type AiEditableFoodItem,
@@ -163,7 +164,7 @@ it('requires a nonblank unit before a named and measured draft item can be appli
     const incomplete = createEditableItem({ unit: ' ' });
     expect(aiEditableItemError(incomplete)).toBe('unit');
 
-    const [corrected] = updateAiEditableItem([incomplete], 0, 'unit', 'ml');
+    const corrected = requiredItem(updateAiEditableItem([incomplete], 0, 'unit', 'ml'), 0);
 
     expect(aiEditableItemError(corrected)).toBeNull();
     expect(normalizeAiEditableItems([corrected])).toEqual([

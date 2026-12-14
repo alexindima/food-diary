@@ -6,6 +6,7 @@ import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../../../../src/testing/dom-testing';
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { selectAdminTableSort } from '../../../../testing/select-admin-table-sort';
 import { adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
@@ -135,7 +136,7 @@ describe('Acquisition reporting boundaries', () => {
 
     it('retains filtered dates at the last page and shows a referral without UTM tags', async () => {
         const summary = createSummary();
-        const referral = { ...summary.recentEvents[1], eventType: 'premium_started', referrerHost: 'partner.example.test' };
+        const referral = { ...requiredItem(summary.recentEvents, 1), eventType: 'premium_started', referrerHost: 'partner.example.test' };
         const getRange = vi.fn((params: Record<string, string | number>) =>
             of({
                 ...createRange({ ...summary, recentEvents: params['page'] === 2 ? [referral] : summary.recentEvents }, params),
@@ -207,7 +208,7 @@ describe('Acquisition event selector', () => {
 
 it('sorts a campaign breakdown and uses a server sort for the event journal', async () => {
     const summary = createSummary();
-    const campaign = summary.topCampaigns[0];
+    const campaign = requiredItem(summary.topCampaigns, 0);
     const revised = { ...summary, topCampaigns: [campaign, { ...campaign, source: 'direct', medium: 'none' }] };
     const getRange = vi.fn((params: Record<string, string | number>) => of(createRange(revised, params)));
     const fixture = await createReportingFixtureAsync(getRange);
@@ -246,8 +247,8 @@ async function createReportingFixtureAsync(getRange: ReturnType<typeof vi.fn>): 
 function assertTiedJournalRows(element: HTMLElement): void {
     const rows = element.querySelectorAll('[aria-labelledby="acquisition-events-title"] tbody tr');
     expect(rows).toHaveLength(2);
-    expect(rows[0].textContent).toContain('/pricing');
-    expect(rows[1].textContent).toContain('/direct-only');
+    expect(requiredItem(rows, 0).textContent).toContain('/pricing');
+    expect(requiredItem(rows, 1).textContent).toContain('/direct-only');
 }
 
 function createTiedSummary(summary: MarketingAttributionSummary): MarketingAttributionSummary {

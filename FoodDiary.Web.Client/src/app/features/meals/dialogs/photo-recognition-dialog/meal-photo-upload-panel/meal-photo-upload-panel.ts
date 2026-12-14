@@ -4,10 +4,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ImageUploadFieldComponent } from '../../../../../components/shared/image-upload-field/image-upload-field';
 import type { ImageSelection } from '../../../../../shared/models/image-upload.data';
 import type { MealPhotoAnnotation } from '../meal-photo-recognition-dialog-lib/meal-photo-recognition-dialog.types';
+import { MealPhotoAnalysisStatusComponent } from './meal-photo-analysis-status';
 
 @Component({
     selector: 'fd-meal-photo-upload-panel',
-    imports: [TranslatePipe, ImageUploadFieldComponent],
+    imports: [TranslatePipe, ImageUploadFieldComponent, MealPhotoAnalysisStatusComponent],
     templateUrl: './meal-photo-upload-panel.html',
     styleUrl: '../meal-photo-recognition-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

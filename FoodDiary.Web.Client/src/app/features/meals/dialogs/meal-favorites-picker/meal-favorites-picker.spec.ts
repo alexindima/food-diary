@@ -4,6 +4,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import type { FavoriteMeal } from '../../../../shared/models/meal.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
@@ -299,8 +300,8 @@ function registerUndoRenderingTests(): void {
         fixture.detectChanges();
         await fixture.whenStable();
         const rows = element.querySelectorAll('fd-favorite-meal-row');
-        expect(rows[0].querySelector('.favorite-row__undo')).toBeNull();
-        expect(rows[1].querySelector('.favorite-row__undo')).not.toBeNull();
+        expect(requiredItem(rows, 0).querySelector('.favorite-row__undo')).toBeNull();
+        expect(requiredItem(rows, 1).querySelector('.favorite-row__undo')).not.toBeNull();
         expect(restore).toHaveBeenCalledExactlyOnceWith(favorite);
     });
 }

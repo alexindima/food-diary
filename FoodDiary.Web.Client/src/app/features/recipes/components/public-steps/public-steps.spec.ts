@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { publicRecipeFixture } from '../../lib/public-recipe.test-helper';
@@ -10,7 +11,7 @@ describe('public cooking mode', () => {
     beforeEach(() => TestBed.configureTestingModule({ imports: [PublicStepsComponent], providers: [provideTranslateTesting()] }));
     it('switches between all instructions and one step without losing the recipe', () => {
         const recipe = publicRecipeFixture();
-        recipe.steps[0].ingredients = [
+        requiredItem(recipe.steps, 0).ingredients = [
             { name: 'water (H2O)', amount: 200, unit: 'ml', amountText: null, recipeId: null, isAvailable: true },
             { name: null, amount: null, unit: null, amountText: null, recipeId: null, isAvailable: false },
         ];
@@ -24,20 +25,20 @@ describe('public cooking mode', () => {
         }
         expect(element.querySelectorAll('article')).toHaveLength(2);
         expect(element.querySelector('.step-ingredients')?.textContent).toContain('Water (H2O)');
-        expect(recipe.steps[0].ingredients[0].name).toBe('water (H2O)');
+        expect(requiredItem(requiredItem(recipe.steps, 0).ingredients, 0).name).toBe('water (H2O)');
         expect(element.querySelector('.step-ingredients')?.textContent).not.toContain('PUBLIC_RECIPES.PRIVATE_INGREDIENT');
         element.querySelector<HTMLButtonElement>('button')?.click();
         fixture.detectChanges();
         expect(element.querySelectorAll('article')).toHaveLength(1);
         expect(element.querySelector('article')?.textContent).toContain('Boil');
-        element.querySelectorAll<HTMLButtonElement>('.step-navigation button')[1].click();
+        requiredItem(element.querySelectorAll<HTMLButtonElement>('.step-navigation button'), 1).click();
         fixture.detectChanges();
         expect(element.querySelector('article')?.textContent).toContain('Serve');
-        expect(element.querySelectorAll<HTMLButtonElement>('.step-navigation button')[1].disabled).toBe(true);
+        expect(requiredItem(element.querySelectorAll<HTMLButtonElement>('.step-navigation button'), 1).disabled).toBe(true);
 
         const nested = publicRecipeFixture();
         nested.id = entityId<'recipe'>('nested-recipe');
-        nested.steps[0].instruction = 'Stir gently';
+        requiredItem(nested.steps, 0).instruction = 'Stir gently';
         fixture.componentRef.setInput('recipe', nested);
         fixture.detectChanges();
 

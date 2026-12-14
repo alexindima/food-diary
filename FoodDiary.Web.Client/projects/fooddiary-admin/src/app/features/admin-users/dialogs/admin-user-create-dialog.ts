@@ -12,6 +12,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { AdminUsersFacade } from '../lib/admin-users.facade';
 import type { AdminUserCreate, AdminUserCreation } from '../models/admin-user.models';
+import { AdminUserCreatedComponent } from './admin-user-created';
 
 const MIN_PASSWORD_LENGTH = 6;
 const MAX_PASSWORD_LENGTH = 256;
@@ -32,6 +33,7 @@ type AdminUserCreateFormModel = {
 @Component({
     selector: 'fd-admin-user-create-dialog',
     imports: [
+        AdminUserCreatedComponent,
         TranslatePipe,
         FdUiSelectComponent,
         FdUiCheckboxComponent,
@@ -82,6 +84,10 @@ export class AdminUserCreateDialogComponent {
                 );
             },
         );
+    });
+    protected readonly passwordTooShort = computed(() => {
+        const password = this.form.temporaryPassword();
+        return password.value().length > 0 && password.errors().some(error => error.kind === 'minLength');
     });
     protected readonly submitLabel = computed(() => (this.isSubmitting() ? 'ADMIN_USER.CREATE.CREATING' : 'ADMIN_USER.LIST.CREATE'));
 

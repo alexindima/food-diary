@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { adminId } from '../../../shared/models/semantics/admin-meaning';
 import { AdminDailyAdvicesService } from '../api/admin-daily-advices.service';
@@ -179,11 +180,13 @@ describe('daily advice mutation refresh', () => {
                 .queryAll(By.directive(DailyAdviceGroupCardComponent))
                 .map(node => node.componentInstance as DailyAdviceGroupCardComponent);
         const [first, second] = cards();
+        assert.isDefined(first);
+        assert.isDefined(second);
         first['edit']();
         const saving = first['saveAsync']();
         second['edit']();
         second['formModel'].update(value => ({ ...value, en: 'Newer unsaved draft' }));
-        mutation.next(items[0]);
+        mutation.next(requiredItem(items, 0));
         await saving;
         fixture.detectChanges();
         expect(cards()[1]).toBe(second);

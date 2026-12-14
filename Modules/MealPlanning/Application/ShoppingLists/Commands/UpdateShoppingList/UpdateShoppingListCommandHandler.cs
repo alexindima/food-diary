@@ -121,11 +121,15 @@ public sealed class UpdateShoppingListCommandHandler(
             return Result.Failure(itemsResult.Error);
         }
 
-        var retainedItemIds = new HashSet<ShoppingListItemId>();
+        // Free slots before adding replacements so a full list can still be edited.
+        HashSet<ShoppingListItemId> retainedItemIds = [.. itemsResult.Value
+            .Where(static item => item.Id.HasValue).Select(static item => item.Id!.Value)];
+        list.RemoveItemsExcept(retainedItemIds);
+
         foreach (ShoppingListItemData item in itemsResult.Value) {
             ShoppingListItem? existing = item.Id.HasValue ? list.FindItem(item.Id.Value) : null;
             if (existing is null) {
-                ShoppingListItem added = list.AddItemWithQuantity(
+                list.AddItemWithQuantity(
                     item.Name,
                     item.ProductId,
                     ShoppingQuantity.FromFields(item.Amount, item.Unit),
@@ -136,7 +140,6 @@ public sealed class UpdateShoppingListCommandHandler(
                     item.Note,
                     item.CheckedOnUtc,
                     item.Id);
-                retainedItemIds.Add(added.Id);
                 continue;
             }
 
@@ -150,10 +153,7 @@ public sealed class UpdateShoppingListCommandHandler(
                 item.IsChecked,
                 item.CheckedOnUtc,
                 item.SortOrder);
-            retainedItemIds.Add(existing.Id);
         }
-
-        list.RemoveItemsExcept(retainedItemIds);
 
         return Result.Success();
     }

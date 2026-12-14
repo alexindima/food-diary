@@ -49,17 +49,18 @@
                 <div [hidden]="coverImages().length === 0">
                     <fd-public-recipe-gallery aspect="wide" [images]="coverImages()" [name]="recipe.name" />
                 </div>
+                @let detail = viewModel();
                 <fd-recipe-detail-summary
                     [recipe]="recipe"
-                    [calories]="calories"
-                    [totalTime]="totalTime"
-                    [qualityGrade]="qualityGrade"
-                    [qualityScore]="qualityScore"
-                    [macroSummaryBlocks]="macroSummaryBlocks"
-                    [ingredientCount]="ingredientCount"
-                    [ingredientPreview]="ingredientPreview"
+                    [calories]="detail.calories"
+                    [totalTime]="detail.totalTime"
+                    [qualityGrade]="detail.qualityGrade"
+                    [qualityScore]="detail.qualityScore"
+                    [macroSummaryBlocks]="detail.macroSummaryBlocks"
+                    [ingredientCount]="detail.ingredientCount"
+                    [ingredientPreview]="detail.ingredientPreview"
                 >
-                    <div [hidden]="shoppingItems.length === 0">
+                    <div [hidden]="shoppingItems().length === 0">
                         <div class="fd-row fd-wrap fd-gap-sm">
                             <fd-ui-button
                                 size="sm"
@@ -69,7 +70,7 @@
                                 [loading]="shopping.busy()"
                                 [disabled]="shoppingItemsAdded()"
                                 [disabledReason]="'PUBLIC_RECIPES.SHOPPING_ALL_ADDED' | translate"
-                                (click)="shopping.addAllAsync(shoppingItems)"
+                                (click)="shopping.addAllAsync(shoppingItems())"
                             >
                                 {{ 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST' | translate }}
                             </fd-ui-button>

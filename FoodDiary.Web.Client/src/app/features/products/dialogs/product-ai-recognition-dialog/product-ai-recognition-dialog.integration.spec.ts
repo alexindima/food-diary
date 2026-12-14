@@ -9,6 +9,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { AiFoodService } from '../../../../shared/api/ai-food.service';
@@ -1020,12 +1021,12 @@ it('cancels a two-photo upload after the first photo finishes when the wizard cl
     Object.defineProperty(picker, 'files', { value: [firstFile, secondFile] });
     picker.dispatchEvent(new Event('change', { bubbles: true }));
     expect(decodedImages).toHaveLength(1);
-    decodedImages[0].dispatchEvent(new Event('load'));
+    requiredItem(decodedImages, 0).dispatchEvent(new Event('load'));
     await vi.waitFor(() => {
         expect(wizard.uploadImage).toHaveBeenNthCalledWith(1, firstFile);
         expect(decodedImages).toHaveLength(2);
     });
-    decodedImages[1].dispatchEvent(new Event('load'));
+    requiredItem(decodedImages, 1).dispatchEvent(new Event('load'));
     await vi.waitFor(() => {
         expect(wizard.uploadImage).toHaveBeenNthCalledWith(2, secondFile);
         expect(pending.observed).toBe(true);

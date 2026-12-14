@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { FdUiLineChartComponent, type FdUiLineChartPoint } from './fd-ui-line-chart';
 
 const TREND_POINT_COUNT = 3;
@@ -232,7 +233,7 @@ describe('FdUiLineChartComponent', () => {
         fixture.detectChanges();
 
         expect(component['pointViews']()[1]?.x).toBe(QUARTER_POSITION_X);
-        expect(host().querySelectorAll('.fd-ui-line-chart__point')[1].getAttribute('title')).toBe('Jul 14: 116 kg');
+        expect(requiredItem(host().querySelectorAll('.fd-ui-line-chart__point'), 1).getAttribute('title')).toBe('Jul 14: 116 kg');
         expect((host().querySelectorAll('.fd-ui-line-chart__x-axis span')[1] as HTMLElement).style.left).toBe('25%');
         expect(component['ariaLabel']()).toContain('Aug 4 113 kg');
     });

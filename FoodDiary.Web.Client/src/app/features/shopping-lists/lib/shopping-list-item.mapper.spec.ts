@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { MeasurementUnit } from '../../../shared/models/product.data';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { ShoppingListItem } from '../../../shared/models/shopping-list.data';
@@ -50,7 +51,7 @@ describe('shopping-list-item.mapper', () => {
     ])('formats fractional amounts in %s without discarding their precision', (language, expected) => {
         const item = { ...ITEM, amount: 2.51234, category: null };
         expect(formatShoppingListItemMeta(item, translate, language)).toBe(expected);
-        expect(buildShoppingListItemViewModels([item], translate, language)[0].quantity).toBe(expected);
+        expect(requiredItem(buildShoppingListItemViewModels([item], translate, language), 0).quantity).toBe(expected);
     });
 
     it('preserves custom and missing units when normalizing persisted values', () => {
@@ -68,8 +69,8 @@ describe('shopping-list-item.mapper', () => {
     it.each(['Ml', 'ml', ' ML '])('localizes persisted unit %s regardless of casing', unit => {
         const translateRu = (key: string): string => (key === 'GENERAL.UNITS.ML' ? 'мл' : key);
         const item = { ...ITEM, amount: 555, unit, category: null };
-        expect(buildShoppingListItemViewModels([item], translateRu)[0].quantity).toBe('555 мл');
-        expect(buildShoppingListItemViewModels([item], translate)[0].quantity).toBe('555 ml');
+        expect(requiredItem(buildShoppingListItemViewModels([item], translateRu), 0).quantity).toBe('555 мл');
+        expect(requiredItem(buildShoppingListItemViewModels([item], translate), 0).quantity).toBe('555 ml');
     });
 
     it('should build item view models with meta', () => {

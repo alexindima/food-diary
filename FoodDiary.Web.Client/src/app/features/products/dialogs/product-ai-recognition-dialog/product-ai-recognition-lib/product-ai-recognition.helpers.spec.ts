@@ -1,6 +1,7 @@
 import { HttpStatusCode } from '@angular/common/http';
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { DEFAULT_NUTRITION_BASE_AMOUNT } from '../../../../../shared/lib/nutrition.constants';
 import type { FoodNutritionResponse, FoodVisionItem } from '../../../../../shared/models/ai.data';
 import { imageSelection } from '../../../../../shared/models/image-upload.data';
@@ -66,10 +67,10 @@ describe('product AI recognition helpers', () => {
             },
         ]);
 
-        expect(normalized[0].unit).toBe('g');
-        expect(normalized[1].unit).toBe('ml');
-        expect(normalized[2].unit).toBe('pcs');
-        expect(normalized[2].amount).toBe(1);
+        expect(requiredItem(normalized, 0).unit).toBe('g');
+        expect(requiredItem(normalized, 1).unit).toBe('ml');
+        expect(requiredItem(normalized, 2).unit).toBe('pcs');
+        expect(requiredItem(normalized, 2).amount).toBe(1);
     });
 
     it('should calculate recognized amount for compatible units', () => {
@@ -140,8 +141,8 @@ describe('product recognition consent failures', () => {
 
 describe('product recognition quantities and review validation', () => {
     it('converts liters to milliliters consistently for provider input and reviewed quantity', () => {
-        const items = [{ ...ITEMS[1], amount: 0.5, unit: 'liter' }];
-        expect(normalizeItemsForNutrition(items)[0]).toEqual(expect.objectContaining({ amount: HALF_LITER_ML, unit: 'ml' }));
+        const items = [{ ...requiredItem(ITEMS, 1), amount: 0.5, unit: 'liter' }];
+        expect(requiredItem(normalizeItemsForNutrition(items), 0)).toEqual(expect.objectContaining({ amount: HALF_LITER_ML, unit: 'ml' }));
         expect(getRecognizedAmount(items, MeasurementUnit.ML)).toBe(HALF_LITER_ML);
         expect(buildProductAiRecognitionModelFromNutrition(items, NUTRITION).portionAmount).toBe(HALF_LITER_ML);
     });

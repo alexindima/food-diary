@@ -49,7 +49,7 @@
         <fd-ui-form-error [error]="error" />
     }
     @if (importMessage(); as message) {
-        <p class="import-message">{{ message }}</p>
+        <p class="import-message">{{ message.key | translate: message.params }}</p>
     }
     @if (isLoading()) {
         <p>{{ 'ADMIN_LESSONS.LOADING' | translate }}</p>

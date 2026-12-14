@@ -7,6 +7,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
@@ -166,7 +167,7 @@ function submitInlineLogin(harness: RouterTestingHarness): void {
     for (const [type, value] of [
         ['email', EMAIL],
         ['password', PASSWORD],
-    ]) {
+    ] satisfies Array<[string, string]>) {
         const input = form.querySelector<HTMLInputElement>(`input[type="${type}"]`);
         if (input === null) {
             throw new Error(`Expected the sign-in ${type} input`);
@@ -215,7 +216,7 @@ describe('Telegram diary transfer through the verification route', () => {
         expect(confirm.disabled).toBe(true);
         const radios = verificationPage(harness).querySelectorAll<HTMLInputElement>('input[type="radio"]');
         expect(radios).toHaveLength(2);
-        radios[1].click();
+        requiredItem(radios, 1).click();
         harness.detectChanges();
         expect(confirm.disabled).toBe(false);
         const confirmation = new Subject<TelegramDiaryPreview>();
@@ -254,7 +255,7 @@ describe('Telegram diary transfer decision ownership', () => {
 
         const radios = verificationPage(harness).querySelectorAll<HTMLInputElement>('input[type="radio"]');
         expect(radios).toHaveLength(2);
-        radios[0].click();
+        requiredItem(radios, 0).click();
         harness.detectChanges();
         const confirm = verificationControl(harness, 'AUTH.TELEGRAM_DIARY.MERGE');
         const keepSeparate = verificationControl(harness, 'AUTH.TELEGRAM_DIARY.KEEP_SEPARATE');
@@ -342,7 +343,7 @@ describe('Telegram diary transfer review', () => {
         expect(verificationPage(harness).textContent).toContain('Weight –, waist –');
         const choices = verificationPage(harness).querySelectorAll<HTMLInputElement>('input[type="radio"]');
         expect(choices).toHaveLength(2);
-        choices[0].click();
+        requiredItem(choices, 0).click();
         harness.detectChanges();
         verificationControl(harness, 'AUTH.TELEGRAM_DIARY.MERGE').click();
         await expectVerificationTextAsync(harness, 'AUTH.TELEGRAM_DIARY.DONE');
@@ -378,7 +379,7 @@ describe('Telegram diary transfer authorization errors', () => {
         await expectVerificationTextAsync(harness, 'AUTH.TELEGRAM_DIARY.RESTRICTED_ACCOUNT');
         const alerts = verificationPage(harness).querySelectorAll('fd-telegram-diary-transfer [role="alert"]:not([hidden])');
         expect(alerts).toHaveLength(1);
-        expect(alerts[0].textContent).toContain('AUTH.TELEGRAM_DIARY.RESTRICTED_ACCOUNT');
+        expect(requiredItem(alerts, 0).textContent).toContain('AUTH.TELEGRAM_DIARY.RESTRICTED_ACCOUNT');
         expect(verificationPage(harness).querySelectorAll('fd-telegram-diary-transfer fd-ui-button:not([hidden])')).toHaveLength(1);
         expect(verificationPage(harness).querySelector('fd-auth')).toBeNull();
         expect(verificationPage(harness).textContent).not.toContain('AUTH.TELEGRAM_DIARY.MERGE');

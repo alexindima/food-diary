@@ -9,7 +9,7 @@
 
             <div class="landing-preview__showcase-grid">
                 <div class="landing-preview__hero-card landing-preview__hero-card--embedded">
-                    <fd-day-nutrition-summary [data]="heroSummaryCard" />
+                    <fd-day-nutrition-summary [data]="preview().heroSummaryCard" />
                 </div>
 
                 <div class="landing-preview__meals-card">
@@ -17,7 +17,7 @@
                         titleKey="MEALS_PREVIEW.TITLE"
                         viewAllKey="MEALS_PREVIEW.VIEW_ALL"
                         emptyKey="MEALS_PREVIEW.PLACEHOLDER"
-                        [entries]="guestMealEntries"
+                        [entries]="preview().guestMealEntries"
                         [showAddButtons]="true"
                         (add)="navigateToAuthAsync('register')"
                         (viewAll)="navigateToAuthAsync('login')"
@@ -35,9 +35,9 @@
 
             <div class="landing-preview__trend-card">
                 <fd-nutrition-weekly-trend-card
-                    [points]="nutritionTrend.points"
-                    [dailyGoal]="nutritionTrend.dailyGoal"
-                    [insight]="nutritionTrend.insight"
+                    [points]="preview().nutritionTrend.points"
+                    [dailyGoal]="preview().nutritionTrend.dailyGoal"
+                    [insight]="preview().nutritionTrend.insight"
                     (details)="navigateToAuthAsync('register')"
                 />
             </div>
@@ -55,7 +55,7 @@
                     <p class="landing-tour-block__catalog-subtitle">{{ 'LANDING_PREVIEW_TOUR.TOUR.CATALOG_SUBTITLE' | translate }}</p>
                 </div>
                 <div class="landing-tour-block__cards">
-                    @for (product of previewProducts; track product.id) {
+                    @for (product of preview().previewProducts; track product.id) {
                         <fd-product-card
                             class="landing-tour__card"
                             [product]="product"
@@ -64,7 +64,7 @@
                             (open)="navigateToAuthAsync('login')"
                         />
                     }
-                    @for (recipe of previewRecipes; track recipe.id) {
+                    @for (recipe of preview().previewRecipes; track recipe.id) {
                         <fd-recipe-card
                             class="landing-tour__card"
                             [recipe]="recipe"

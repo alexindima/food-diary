@@ -60,7 +60,7 @@ describe('Lesson list and detail request lifetime', () => {
             .mockReturnValueOnce(of({ ...createDetail(), id: entityId<'lesson'>('lesson-2') }));
         facade.loadLesson(entityId<'lesson'>('lesson-1'));
         await waitForAsync(() => page.observed && detail.observed);
-        catalogue.categoryFilter.set('Micronutrients');
+        catalogue.updateFilters({ category: 'Micronutrients' });
         facade.loadLesson(entityId<'lesson'>('lesson-2'));
         await waitForAsync(() => facade.selectedLesson()?.id === 'lesson-2' && !catalogue.isLoading());
 
@@ -171,9 +171,7 @@ describe('LessonListFacade catalogue', () => {
 
     it('retries failed catalogue loading with the selected filters intact', async () => {
         lessonService.getAll.mockReturnValue(throwError(() => new Error('Unavailable')));
-        listFacade.categoryFilter.set('Macronutrients');
-        listFacade.difficultyFilter.set('Beginner');
-        listFacade.sortOrder.set('shortest');
+        listFacade.updateFilters({ category: 'Macronutrients', difficulty: 'Beginner', sort: 'shortest' });
         await waitForAsync(() => listFacade.hasLoadError());
         expect(listFacade.hasLoadError()).toBe(true);
 
@@ -191,7 +189,7 @@ describe('LessonListFacade catalogue', () => {
     });
 
     it('loads lessons with normalized current locale and category filter', async () => {
-        listFacade.categoryFilter.set('Macronutrients');
+        listFacade.updateFilters({ category: 'Macronutrients' });
 
         await waitForAsync(() => listFacade.lessons().length > 0);
 
@@ -273,7 +271,7 @@ describe('LessonListFacade refresh state', () => {
         const nextPage = new Subject<LessonPage>();
         lessonService.getAll.mockReturnValue(nextPage);
 
-        listFacade.categoryFilter.set('Micronutrients');
+        listFacade.updateFilters({ category: 'Micronutrients' });
         await waitForAsync(() => listFacade.isLoading());
 
         expect(listFacade.lessons()).toEqual([]);

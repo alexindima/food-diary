@@ -34,6 +34,8 @@ export type QuickMealDetails = {
     postMealSatietyLevel: number | null;
 };
 
+type QuickMealDraft = QuickMealDetails & { suggestedMealType: MealTypeOption };
+
 @Service()
 export class QuickMealService {
     private readonly destroyRef = inject(DestroyRef);
@@ -47,23 +49,20 @@ export class QuickMealService {
     private readonly resetDraft = new Subject<void>();
 
     private readonly itemsSignal = signal<QuickMealItem[]>([]);
-    private readonly detailsSignal = signal<QuickMealDetails>(this.createDefaultDetails());
+    private readonly detailsSignal = signal(this.createDefaultDetails());
     private readonly isSavingSignal = signal(false);
     private nextFlashId = 0;
     private submittedAmounts = new WeakMap<QuickMealItem, number>();
     private isPreviewMode = false;
     private createOperation: { fingerprint: string; key: string } | null = null;
 
-    public readonly items = computed(() => this.itemsSignal());
+    public readonly items = this.itemsSignal.asReadonly();
     public readonly details = computed<QuickMealDetails>(() => {
-        const draft = this.detailsSignal();
-        return {
-            ...draft,
-            mealType: draft.mealType ?? resolveMealTypeByTime(this.mealTypeClock(draft)),
-        };
+        const { suggestedMealType, ...draft } = this.detailsSignal();
+        return { ...draft, mealType: draft.mealType ?? suggestedMealType };
     });
     public readonly hasItems = computed(() => this.itemsSignal().length > 0);
-    public readonly isSaving = computed(() => this.isSavingSignal());
+    public readonly isSaving = this.isSavingSignal.asReadonly();
 
     public constructor() {
         this.sessionEvents.authenticated$.pipe(takeUntilDestroyed()).subscribe(() => {
@@ -155,10 +154,13 @@ export class QuickMealService {
     }
 
     public updateDetails(details: Partial<QuickMealDetails>): void {
-        this.detailsSignal.update(current => ({
-            ...current,
-            ...details,
-        }));
+        this.detailsSignal.update(current => {
+            const draft = { ...current, ...details };
+            if (draft.date !== current.date || draft.time !== current.time) {
+                draft.suggestedMealType = resolveMealTypeByTime(this.mealTypeClock(draft));
+            }
+            return draft;
+        });
     }
 
     public saveDraft(): void {
@@ -233,6 +235,25 @@ export class QuickMealService {
                     );
                 }
                 return EMPTY;
+            }),
+        );
+    }
+
+    public syncPreview(products: readonly Product[], recipes: readonly Recipe[], initialItems: QuickMealItem[]): void {
+        if (!this.isPreviewMode) {
+            this.setPreviewItems(initialItems);
+            return;
+        }
+
+        this.itemsSignal.update(items =>
+            items.map(item => {
+                if (item.type === 'product') {
+                    const product = products.find(candidate => candidate.id === item.product.id);
+                    return product === undefined ? item : { ...item, product };
+                }
+
+                const recipe = recipes.find(candidate => candidate.id === item.recipe.id);
+                return recipe === undefined ? item : { ...item, recipe };
             }),
         );
     }
@@ -340,9 +361,10 @@ export class QuickMealService {
         return isExistingMealLocalDateTime(date, time) ? new Date(`${date}T${time}`) : new Date();
     }
 
-    private createDefaultDetails(): QuickMealDetails {
+    private createDefaultDetails(): QuickMealDraft {
         const now = new Date();
         return {
+            suggestedMealType: resolveMealTypeByTime(now),
             date: getDateInputValue(now),
             time: getTimeInputValue(now),
             comment: '',

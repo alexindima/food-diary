@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
@@ -13,7 +13,6 @@ import type { Meal } from '../../../../../shared/models/meal.data';
 import { ChartColorsService } from '../../../../../shared/theme/chart-colors.service';
 import { MealDetailFacade } from '../../../lib/detail/meal-detail.facade';
 import { buildMealDetailViewModel } from '../meal-detail-lib/meal-detail.mapper';
-import type { MealDetailItemPreview, MealMacroBlock, MealSatietyMeta } from '../meal-detail-lib/meal-detail.types';
 import { MealDetailSummaryComponent } from '../meal-detail-summary/meal-detail-summary';
 
 @Component({
@@ -34,6 +33,8 @@ import { MealDetailSummaryComponent } from '../meal-detail-summary/meal-detail-s
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealDetailComponent {
+    protected readonly meal = inject<Meal>(FD_UI_DIALOG_DATA);
+    private readonly palette = inject(ChartColorsService).palette;
     private readonly translate = inject(TranslateService);
     private readonly mealDetailFacade = inject(MealDetailFacade);
 
@@ -42,28 +43,14 @@ export class MealDetailComponent {
     protected readonly favoriteIcon = this.mealDetailFacade.favoriteIcon;
     protected readonly favoriteAriaLabelKey = this.mealDetailFacade.favoriteAriaLabelKey;
 
-    protected readonly meal: Meal;
-    protected readonly calories: number;
-    protected readonly proteins: number;
-    protected readonly fats: number;
-    protected readonly carbs: number;
-    protected readonly fiber: number;
-    protected readonly alcohol: number;
-    protected readonly mealTypeLabel: string | null;
-    protected readonly preMealSatietyMeta: MealSatietyMeta;
-    protected readonly postMealSatietyMeta: MealSatietyMeta;
     protected readonly isItemPreviewExpanded = signal(false);
-    protected readonly macroBlocks: MealMacroBlock[];
-    protected readonly macroSummaryBlocks: MealMacroBlock[];
-    protected readonly itemPreview: MealDetailItemPreview[];
-
-    public constructor() {
-        const meal = inject<Meal>(FD_UI_DIALOG_DATA);
-        const viewModel = buildMealDetailViewModel(
-            meal,
+    protected readonly viewModel = computed(() => {
+        this.translate.currentLang();
+        return buildMealDetailViewModel(
+            this.meal,
             key => this.translate.instant(key),
             {
-                ...inject(ChartColorsService).palette,
+                ...this.palette,
                 proteins: 'var(--fd-color-primary-600)',
                 fats: 'var(--fd-color-orange-500)',
                 carbs: 'var(--fd-color-sky-500)',
@@ -71,22 +58,13 @@ export class MealDetailComponent {
             },
             resolveTranslateLanguage(this.translate),
         );
+    });
+    protected readonly macroSummaryBlocks = computed(() =>
+        this.viewModel().macroBlocks.filter(macro => macro.labelKey !== 'GENERAL.NUTRIENTS.ALCOHOL' || macro.value !== 0),
+    );
 
-        this.meal = meal;
-        this.calories = viewModel.calories;
-        this.proteins = viewModel.proteins;
-        this.fats = viewModel.fats;
-        this.carbs = viewModel.carbs;
-        this.fiber = viewModel.fiber;
-        this.alcohol = viewModel.alcohol;
-        this.mealTypeLabel = viewModel.mealTypeLabel;
-        this.preMealSatietyMeta = viewModel.preMealSatietyMeta;
-        this.postMealSatietyMeta = viewModel.postMealSatietyMeta;
-        this.itemPreview = viewModel.itemPreview;
-        this.macroBlocks = viewModel.macroBlocks;
-        this.macroSummaryBlocks = this.macroBlocks.filter(macro => macro.labelKey !== 'GENERAL.NUTRIENTS.ALCOHOL' || macro.value !== 0);
-
-        this.mealDetailFacade.initialize(meal);
+    public constructor() {
+        this.mealDetailFacade.initialize(this.meal);
     }
 
     protected close(): void {

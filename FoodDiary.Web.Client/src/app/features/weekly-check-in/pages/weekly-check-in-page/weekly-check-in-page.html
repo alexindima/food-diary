@@ -100,123 +100,27 @@
             <div class="check-in__goals-grid">
                 <fd-ui-card class="check-in__focus" data-tour-id="weekly-check-in-current-goal">
                     <h2 class="fd-ui-card-title">{{ 'WEEKLY_CHECK_IN.GOAL.CURRENT_WEEK_LABEL' | translate }}</h2>
-                    @if (hasSelectedWeekGoalError()) {
-                        <fd-error-state (retry)="retrySelectedWeekGoal()" />
-                    } @else {
-                        @if (selectedWeekGoal(); as goal) {
-                            <strong class="check-in__focus-title">
-                                {{
-                                    (goal.targetDays === 3
-                                        ? 'WEEKLY_CHECK_IN.GOAL.ACTIVE_TITLE_THREE'
-                                        : 'WEEKLY_CHECK_IN.GOAL.ACTIVE_TITLE_OTHER'
-                                    ) | translate: { target: goal.targetDays }
-                                }}
-                            </strong>
-                            <p class="check-in__focus-copy fd-ui-body-sm">
-                                {{
-                                    (isSelectedWeekPast() ? 'WEEKLY_CHECK_IN.GOAL.CLOSED_COPY' : 'WEEKLY_CHECK_IN.GOAL.ACTIVE_COPY')
-                                        | translate: { progress: goal.progressDays, target: goal.targetDays }
-                                }}
-                            </p>
-                            <div class="check-in__focus-progress" aria-hidden="true">
-                                @for (segment of [1, 2, 3, 4, 5, 6, 7]; track segment) {
-                                    <span [class.check-in__focus-segment--filled]="segment <= goal.progressDays"></span>
-                                }
-                            </div>
-                            <span class="check-in__focus-count fd-ui-helper-text">{{ goal.progressDays }} / {{ goal.targetDays }}</span>
-                        } @else {
-                            <strong class="check-in__focus-title">
-                                {{
-                                    (isSelectedWeekPast()
-                                        ? 'WEEKLY_CHECK_IN.GOAL.CLOSED_TITLE'
-                                        : 'WEEKLY_CHECK_IN.GOAL.CURRENT_EMPTY_TITLE'
-                                    ) | translate
-                                }}
-                            </strong>
-                            <p class="check-in__focus-copy fd-ui-body-sm">
-                                {{
-                                    (isSelectedWeekPast()
-                                        ? 'WEEKLY_CHECK_IN.GOAL.CLOSED_EMPTY_COPY'
-                                        : 'WEEKLY_CHECK_IN.GOAL.CURRENT_EMPTY_COPY'
-                                    ) | translate
-                                }}
-                            </p>
-                        }
-                        <fd-ui-button
-                            variant="primary"
-                            [fullWidth]="true"
-                            [loading]="isSelectedWeekGoalLoading()"
-                            [disabled]="isSelectedWeekPast()"
-                            [disabledReason]="'WEEKLY_CHECK_IN.GOAL.CLOSED_ACTION_HINT' | translate"
-                            [icon]="isSelectedWeekPast() || selectedWeekGoal() === null ? 'flag' : 'edit'"
-                            (click)="openSelectedWeekGoalDialog()"
-                        >
-                            {{
-                                (isSelectedWeekPast()
-                                    ? 'WEEKLY_CHECK_IN.GOAL.CLOSED_ACTION'
-                                    : selectedWeekGoal() === null
-                                      ? 'WEEKLY_CHECK_IN.GOAL.CREATE_CURRENT'
-                                      : 'WEEKLY_CHECK_IN.GOAL.EDIT'
-                                ) | translate
-                            }}
-                        </fd-ui-button>
-                    }
+                    <fd-weekly-goal-content
+                        [goal]="selectedWeekGoal()"
+                        [closed]="isSelectedWeekPast()"
+                        [loading]="isSelectedWeekGoalLoading()"
+                        [failed]="hasSelectedWeekGoalError()"
+                        (retry)="retrySelectedWeekGoal()"
+                        (editGoal)="openSelectedWeekGoalDialog()"
+                    />
                 </fd-ui-card>
 
                 <fd-ui-card class="check-in__focus" data-tour-id="weekly-check-in-suggestions">
                     <h2 class="fd-ui-card-title">{{ 'WEEKLY_CHECK_IN.FOCUS.TITLE' | translate }}</h2>
-                    @if (hasGoalError()) {
-                        <fd-error-state (retry)="retryNextWeekGoal()" />
-                    } @else {
-                        @if (weeklyGoal(); as goal) {
-                            <strong class="check-in__focus-title">
-                                {{
-                                    (goal.targetDays === 3
-                                        ? 'WEEKLY_CHECK_IN.GOAL.ACTIVE_TITLE_THREE'
-                                        : 'WEEKLY_CHECK_IN.GOAL.ACTIVE_TITLE_OTHER'
-                                    ) | translate: { target: goal.targetDays }
-                                }}
-                            </strong>
-                            <p class="check-in__focus-copy fd-ui-body-sm">
-                                {{ nextWeekGoalCopyKey() | translate: { progress: goal.progressDays, target: goal.targetDays } }}
-                            </p>
-                        } @else {
-                            <strong class="check-in__focus-title">{{ nextWeekEmptyTitleKey() | translate }}</strong>
-                            <p class="check-in__focus-copy fd-ui-body-sm">{{ nextWeekEmptyCopyKey() | translate }}</p>
-                        }
-                        <div [hidden]="!showNextWeekGoalProgress()">
-                            <div class="check-in__focus-progress" aria-hidden="true">
-                                @for (segment of [1, 2, 3, 4, 5, 6, 7]; track segment) {
-                                    <span
-                                        [class.check-in__focus-segment--filled]="
-                                            segment <= (weeklyGoal()?.progressDays ?? review.focusTarget)
-                                        "
-                                    ></span>
-                                }
-                            </div>
-                            <span class="check-in__focus-count fd-ui-helper-text">
-                                {{ weeklyGoal()?.progressDays ?? review.focusTarget }} / {{ weeklyGoal()?.targetDays ?? 7 }}
-                            </span>
-                        </div>
-                        <fd-ui-button
-                            variant="primary"
-                            [fullWidth]="true"
-                            [loading]="isGoalLoading()"
-                            [disabled]="isGoalPeriodClosed()"
-                            [disabledReason]="'WEEKLY_CHECK_IN.GOAL.CLOSED_ACTION_HINT' | translate"
-                            [icon]="weeklyGoal() === null ? 'flag' : 'edit'"
-                            (click)="openGoalDialog()"
-                        >
-                            {{
-                                (isGoalPeriodClosed()
-                                    ? 'WEEKLY_CHECK_IN.GOAL.CLOSED_ACTION'
-                                    : weeklyGoal() === null
-                                      ? 'WEEKLY_CHECK_IN.GOAL.CREATE_NEXT'
-                                      : 'WEEKLY_CHECK_IN.GOAL.EDIT'
-                                ) | translate
-                            }}
-                        </fd-ui-button>
-                    }
+                    <fd-weekly-goal-content
+                        [goal]="weeklyGoal()"
+                        [closed]="isGoalPeriodClosed()"
+                        [suggestion]="review"
+                        [loading]="isGoalLoading()"
+                        [failed]="hasGoalError()"
+                        (retry)="retryNextWeekGoal()"
+                        (editGoal)="openGoalDialog()"
+                    />
                 </fd-ui-card>
             </div>
 

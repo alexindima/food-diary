@@ -1,5 +1,6 @@
+import { formatHistoryDateLabel, formatHistoryNumericDate } from '../../../shared/lib/history-date-labels';
 import { compareDatesAsc, parseCalendarDateUtc } from '../../../shared/lib/local-date.utils';
-import { resolveAppLocale } from '../../../shared/lib/locale.constants';
+export { formatHistoryNumericDate as formatWaistHistoryNumericDate } from '../../../shared/lib/history-date-labels';
 import type { WaistEntry, WaistEntrySummaryPoint } from '../../../shared/models/waist-entry.data';
 import type { WaistEntryViewModel } from './waist-history.types';
 
@@ -23,8 +24,8 @@ export function buildWaistHistoryChartPoints(
     return ordered.map(point => ({
         label:
             point.startDate.slice(0, CALENDAR_DATE_LENGTH) === point.endDate.slice(0, CALENDAR_DATE_LENGTH)
-                ? formatWaistHistoryDateLabel(point.startDate, locale, showYear)
-                : `${formatWaistHistoryDateLabel(point.startDate, locale, showYear)} – ${formatWaistHistoryDateLabel(point.endDate, locale, showYear)}`,
+                ? formatHistoryDateLabel(point.startDate, locale, showYear)
+                : `${formatHistoryDateLabel(point.startDate, locale, showYear)} – ${formatHistoryDateLabel(point.endDate, locale, showYear)}`,
         value: point.averageCircumferenceCm > 0 ? point.averageCircumferenceCm : null,
     }));
 }
@@ -32,36 +33,6 @@ export function buildWaistHistoryChartPoints(
 export function buildWaistEntryViewModels(entries: WaistEntry[], locale: string): WaistEntryViewModel[] {
     return entries.map(entry => ({
         entry,
-        dateLabel: formatWaistHistoryNumericDate(entry.date, locale),
+        dateLabel: formatHistoryNumericDate(entry.date, locale),
     }));
-}
-
-export function formatWaistHistoryNumericDate(value: string, language: string): string {
-    const date = parseCalendarDateUtc(value);
-    if (date === null) {
-        return value;
-    }
-
-    return new Intl.DateTimeFormat(resolveAppLocale(language), {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        timeZone: 'UTC',
-    }).format(date);
-}
-
-function formatWaistHistoryDateLabel(dateString: string, locale: string, showYear: boolean): string {
-    const date = parseCalendarDateUtc(dateString);
-    if (date === null) {
-        return dateString;
-    }
-
-    const day = new Intl.DateTimeFormat(resolveAppLocale(locale), { day: '2-digit', timeZone: 'UTC' }).format(date);
-    const month = abbreviateMonth(new Intl.DateTimeFormat(resolveAppLocale(locale), { month: 'short', timeZone: 'UTC' }).format(date));
-    return showYear ? `${day}\n${month}\n${date.getUTCFullYear()}` : `${day}\n${month}`;
-}
-
-function abbreviateMonth(month: string): string {
-    const shortMonthLength = 3;
-    return month.endsWith('.') || month.length <= shortMonthLength ? month : `${month.slice(0, shortMonthLength)}.`;
 }

@@ -4,6 +4,7 @@ import { type Observable, of, Subject } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 // eslint-disable-next-line scope-imports/shared-ui -- shared card spec needs the concrete feature favorite service token
 import { FavoriteRecipeService } from '../../../features/recipes/api/favorite-recipe.service';
@@ -414,7 +415,7 @@ describe('RecipeCardComponent ingredients', () => {
 
         expect(el.textContent).toContain('Olive oil, Соль, Sauce (GF)');
         expect(component.recipe()).toBe(recipe);
-        expect(recipe.steps?.[0].ingredients?.[0].textName).toBe('olive oil');
+        expect(requiredItem(requiredItem(recipe.steps, 0).ingredients, 0).textName).toBe('olive oil');
     });
 
     it('should count ingredients across all steps', async () => {

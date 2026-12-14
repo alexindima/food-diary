@@ -120,23 +120,19 @@ export class LessonsListPageComponent {
     }
 
     protected filterByCategory(category: string | null): void {
-        this.selectedCategory.set(category);
-        this.facade.resetPage();
+        this.facade.updateFilters({ category });
     }
 
     protected updateSearch(value: FdUiInputValue): void {
-        this.searchQuery.set(fdUiCoerceInputTextValue(value));
-        this.facade.resetPage();
+        this.facade.updateFilters({ search: fdUiCoerceInputTextValue(value) });
     }
 
     protected updateDifficulty(value: string | null): void {
-        this.difficultyFilter.set(value);
-        this.facade.resetPage();
+        this.facade.updateFilters({ difficulty: value });
     }
 
     protected updateSortOrder(value: 'recommended' | 'shortest' | null): void {
-        this.sortOrder.set(value === 'shortest' ? 'shortest' : 'recommended');
-        this.facade.resetPage();
+        this.facade.updateFilters({ sort: value === 'shortest' ? 'shortest' : 'recommended' });
     }
 
     protected openLesson(id: LessonId): void {

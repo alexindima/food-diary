@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 const TEST_PLAN_DURATION_DAYS = 7;
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { MealPlanFacade } from '../../lib/meal-plan.facade';
@@ -67,7 +68,9 @@ describe('MealPlanDetailPageComponent', () => {
         const component = createComponent(facade, 'plan-1');
 
         expect(facade.loadPlan).toHaveBeenCalledWith('plan-1');
-        expect(component['selectedPlanView']()?.days[0].meals[0].mealTypeKey).toBe('MEAL_PLANS.MEAL_TYPE.LUNCH');
+        expect(requiredItem(requiredItem(component['selectedPlanView']()?.days, 0).meals, 0).mealTypeKey).toBe(
+            'MEAL_PLANS.MEAL_TYPE.LUNCH',
+        );
     });
 
     it('does not call actions when plan is missing', () => {
@@ -87,7 +90,7 @@ describe('MealPlanDetailPageComponent', () => {
         const component = createComponent(facade, 'plan-1', router);
 
         component['adopt']();
-        const onSuccess = facade.adopt.mock.calls[0][1];
+        const onSuccess = requiredItem(facade.adopt.mock.calls, 0)[1];
         onSuccess();
 
         expect(facade.adopt).toHaveBeenCalledWith('plan-1', expect.any(Function));
@@ -100,9 +103,9 @@ describe('MealPlanDetailPageComponent', () => {
         const router = createRouterStub();
         const component = createComponent(facade, 'plan-1', router);
 
-        component['addMealToDiary'](plan.days[0].meals[0]);
+        component['addMealToDiary'](requiredItem(requiredItem(plan.days, 0).meals, 0));
 
-        expect(facade.addMealToDiary).toHaveBeenCalledWith(plan.days[0].meals[0]);
+        expect(facade.addMealToDiary).toHaveBeenCalledWith(requiredItem(plan.days, 0).meals[0]);
         expect(router.navigate).not.toHaveBeenCalled();
     });
 
@@ -119,7 +122,7 @@ describe('MealPlanDetailPageComponent', () => {
         const component = createComponent(facade, 'plan-1', router);
 
         component['generateShoppingList']();
-        const onSuccess = facade.generateShoppingList.mock.calls[0][1];
+        const onSuccess = requiredItem(facade.generateShoppingList.mock.calls, 0)[1];
         onSuccess();
 
         expect(facade.generateShoppingList).toHaveBeenCalledWith('plan-1', expect.any(Function));
@@ -213,7 +216,7 @@ describe('Meal plan deletion confirmation', () => {
         closed.next(true);
         expect(facade.deletePlan).toHaveBeenCalledWith('plan-1', expect.any(Function));
         expect(router.navigate).not.toHaveBeenCalled();
-        facade.deletePlan.mock.calls[0][1]();
+        requiredItem(facade.deletePlan.mock.calls, 0)[1]();
         expect(router.navigate).toHaveBeenCalledWith(['/meal-plans'], { queryParamsHandling: 'preserve' });
         facade.selectedPlan.set(createMealPlan());
         facade.deletePlan.mockClear();

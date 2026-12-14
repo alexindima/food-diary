@@ -1097,6 +1097,18 @@
       ],
       "reason": "Owner meal persistence and projection use scalar source snapshot ports; no direct foreign aggregate reads."
     },
+    "Modules/Meals/Infrastructure/Persistence/MealsDiaryContentTransfer.cs": {
+      "module": "Meals",
+      "capabilities": [
+        "context:CurrentTransaction",
+        "context:Database",
+        "entity:Meal",
+        "tracked:Meal",
+        "write:Meal"
+      ],
+      "reason": "Transfer only source-owned meals to the confirmed target in the live Users transaction. The target evaluation uses the same transaction and is requested only when rows moved.",
+      "technicalSourceSha256": "5b69e8bf7471cddc865c3d65be2ac140248db6e307c96380ad276d52dd4d99e6"
+    },
     "Modules/Meals/Infrastructure/Persistence/MealsUserDataPurgeParticipant.cs": {
       "module": "Meals",
       "capabilities": [
@@ -1109,8 +1121,8 @@
         "write:Meal",
         "write:MealItem"
       ],
-      "reason": "Meals purge uses only owner tables and binds the live shared transaction on every invocation. Users retains save, rollback and commit ownership; preserve bulk predicates, child-first ordering and cancellation, verified with PostgreSQL scope-reuse and failed-user continuation tests. Diary transfer reassigns only source-owned rows to the authorized target in the shared transaction.",
-      "technicalSourceSha256": "717a32b0f0603b350ec4c35d76d90e0ee0d09cc5cba75031aa94a70bf5400e2c"
+      "reason": "Meals purge uses only owner tables and binds the live shared transaction on every invocation. Users retains save, rollback and commit ownership; preserve bulk predicates, child-first ordering and cancellation, verified with PostgreSQL scope-reuse and failed-user continuation tests.",
+      "technicalSourceSha256": "956e6b2a2b94913c88d1c92cefa632b89f3d5d73e09c172e47edc36edf65224b"
     },
     "Modules/Notifications/Infrastructure/ModuleRegistration.cs": {
       "module": "Notifications",
@@ -1822,7 +1834,7 @@
         "tracked:Meal"
       ],
       "reason": "Compose the owner context and narrow repositories; synchronize owner queries with the live IModuleTransactionCoordinator transaction, including after intermediate recognition flush.",
-      "technicalSourceSha256": "d3d337d4c48c2f6d5cf619ff6b517d62fa462cbcb00e677d60451a09474d2e43"
+      "technicalSourceSha256": "5557c598b3bb0d574a3fdb653880ea3e9ed7442e5b622af98292abfad16bfff8"
     },
     "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs": {
       "module": "ReadModelComposition",
@@ -1946,6 +1958,14 @@
       ],
       "reason": "Owner context delegates saving to EF and translates only the public ContentReports UserId/TargetType/TargetId unique constraint into a concurrency conflict. No retry or independent commit; caller unit of work retains rollback ownership.",
       "technicalSourceSha256": "9dd30e6a62e86f23867f16d0f9a5d30656aa2d66734eaf1eaffd95ca0eff1355"
+    },
+    "Modules/Fasting/Infrastructure/Persistence/FastingDbContext.cs": {
+      "module": "Fasting",
+      "capabilities": [
+        "context:SaveChangesAsync"
+      ],
+      "reason": "The owner delegates saving to EF and translates only the public FastingPlans active-slot uniqueness violation to a concurrency conflict. The shared unit of work retains rollback ownership.",
+      "technicalSourceSha256": "a36e7ee9f4bcdeee9728705adee35657d506708dce61fec53b20c37eea7ca626"
     },
     "Modules/BodyMetrics/Infrastructure/Persistence/BodyMetricsDbContext.cs": {
       "module": "BodyMetrics",

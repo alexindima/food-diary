@@ -8,6 +8,7 @@ import { filter, type Observable, of, Subject, take, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../../../../src/testing/dom-testing';
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { ADMIN_DEVELOPMENT_SCREENS, type AdminDevelopmentScreen } from '../../../shared/development/admin-development-screen';
 import { type AdminId, adminId, adminUtcInstant, optionalAdminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
@@ -299,7 +300,7 @@ describe('admin inbox requests', () => {
         expect(getMessagePage).toHaveBeenCalledTimes(2);
         element.querySelector<HTMLTableRowElement>('tbody tr')?.click();
         expect(open).toHaveBeenCalledOnce();
-        const data = open.mock.calls[0][1].data;
+        const data = requiredItem(open.mock.calls, 0)[1].data;
         expect(data.id).toBe(currentMail.id);
         expect(data.onRead).toBeTypeOf('function');
         data.onRead?.(currentMail.id, currentMail.receivedAtUtc);

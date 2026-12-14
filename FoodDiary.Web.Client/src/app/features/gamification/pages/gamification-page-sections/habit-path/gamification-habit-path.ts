@@ -1,5 +1,5 @@
 import { UpperCasePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiCardComponent, FdUiIconComponent, FdUiProgressRingComponent } from 'fd-ui-kit';
@@ -14,9 +14,7 @@ import {
 } from '../../../dialogs/gamification-achievements-dialog/gamification-achievements-dialog';
 import { buildBadgeView } from '../../../lib/gamification-badge-view';
 import type { Badge, WeeklyGoalProgress } from '../../../models/gamification.data';
-
-type RewardFilter = 'all' | 'habits' | 'nutrition' | 'academy';
-
+import { GamificationBadgeCollectionComponent, type RewardFilter } from './gamification-badge-collection';
 type ProgressGoal = {
     key: string;
     icon: string;
@@ -34,6 +32,7 @@ const RECENT_ACHIEVEMENT_LIMIT = 2;
 @Component({
     selector: 'fd-gamification-habit-path',
     imports: [
+        GamificationBadgeCollectionComponent,
         UpperCasePipe,
         TranslatePipe,
         UserDateTimePipe,
@@ -64,21 +63,12 @@ export class GamificationHabitPathComponent {
     public readonly weeklyGoalProgress = input<WeeklyGoalProgress | null>(null);
     public readonly badges = input.required<Badge[]>();
 
-    protected readonly activeFilter = signal<RewardFilter>('all');
-    protected readonly filters: RewardFilter[] = ['all', 'habits', 'nutrition', 'academy'];
     protected readonly earnedBadges = computed(() =>
         this.badges()
             .filter(badge => badge.isEarned)
             .sort((left, right) => Date.parse(right.earnedAtUtc ?? '') - Date.parse(left.earnedAtUtc ?? '')),
     );
     protected readonly recentBadges = computed(() => this.earnedBadges().slice(0, RECENT_ACHIEVEMENT_LIMIT).map(buildBadgeView));
-    protected readonly lockedBadges = computed(() => this.badges().filter(badge => !badge.isEarned));
-    protected readonly filteredBadges = computed(() => {
-        const activeFilter = this.activeFilter();
-        return this.badges()
-            .filter(badge => activeFilter === 'all' || this.badgeFilter(badge) === activeFilter)
-            .map(buildBadgeView);
-    });
     private readonly weeklyGoal = computed(() => {
         const progress = this.weeklyGoalProgress();
         if (progress === null || progress.goalDays === 0) {
@@ -122,10 +112,6 @@ export class GamificationHabitPathComponent {
                 .sort((a, b) => b.percent - a.percent)[0],
     );
 
-    protected setFilter(filter: RewardFilter): void {
-        this.activeFilter.set(filter);
-    }
-
     protected openAchievementsDialog(): void {
         const dialog = this.dialogService.open<GamificationAchievementsDialogComponent, GamificationAchievementsDialogData>(
             GamificationAchievementsDialogComponent,
@@ -138,14 +124,6 @@ export class GamificationHabitPathComponent {
             dialog.close();
         });
         dialog.afterClosed().subscribe({ complete: unregisterClose });
-    }
-
-    protected badgeFilter(badge: Badge): RewardFilter {
-        if (badge.category === 'streak') {
-            return 'habits';
-        }
-
-        return badge.category === 'academy' ? 'academy' : 'nutrition';
     }
 
     private nextBadge(category: string): Badge | undefined {

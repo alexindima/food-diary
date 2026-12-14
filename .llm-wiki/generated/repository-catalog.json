@@ -929,6 +929,8 @@
           "Modules/Fasting/Domain/FoodDiary.Modules.Fasting.Domain.csproj",
           "Modules/Fasting/Presentation/FoodDiary.Modules.Fasting.Presentation.csproj",
           "Modules/Favorites/Presentation/FoodDiary.Modules.Favorites.Presentation.csproj",
+          "Modules/Gamification/Application.Abstractions/FoodDiary.Modules.Gamification.Application.Abstractions.csproj",
+          "Modules/Gamification/Domain/FoodDiary.Modules.Gamification.Domain.csproj",
           "Modules/Gamification/Presentation/FoodDiary.Modules.Gamification.Presentation.csproj",
           "Modules/Hydration/Presentation/FoodDiary.Modules.Hydration.Presentation.csproj",
           "Modules/Identity/Application.Abstractions/FoodDiary.Modules.Identity.Application.Abstractions.csproj",
@@ -4843,6 +4845,10 @@
         "packageReferences": [
           {
             "name": "Microsoft.EntityFrameworkCore",
+            "version": null
+          },
+          {
+            "name": "Npgsql",
             "version": null
           }
         ]
@@ -12418,6 +12424,7 @@
           "Modules/Exercises/Domain/FoodDiary.Modules.Exercises.Domain.csproj",
           "Modules/Exercises/Infrastructure/FoodDiary.Modules.Exercises.Infrastructure.csproj",
           "Modules/Fasting/Application.Abstractions/FoodDiary.Modules.Fasting.Application.Abstractions.csproj",
+          "Modules/Fasting/Application/FoodDiary.Modules.Fasting.Application.csproj",
           "Modules/Fasting/Domain/FoodDiary.Modules.Fasting.Domain.csproj",
           "Modules/Fasting/Infrastructure/FoodDiary.Modules.Fasting.Infrastructure.csproj",
           "Modules/Favorites/Application.Abstractions/FoodDiary.Modules.Favorites.Application.Abstractions.csproj",

@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { environment } from '../../../../environments/environment';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import type { AdminBillingPayment } from '../models/admin-billing.models';
@@ -160,7 +161,7 @@ describe('AdminBillingService webhook events', () => {
             totalItems: 1,
         });
         const result = await pending;
-        expect(result.items[0].eventId).toBe('evt_1');
+        expect(requiredItem(result.items, 0).eventId).toBe('evt_1');
     });
 });
 

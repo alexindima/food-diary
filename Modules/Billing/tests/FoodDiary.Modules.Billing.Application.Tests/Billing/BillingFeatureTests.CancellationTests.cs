@@ -29,6 +29,7 @@ public partial class BillingFeatureTests {
 
         ResultAssert.Success(first);
         ResultAssert.Success(retry);
+        await fixture.Gateway.Received(1).CancelSubscriptionAsync(Arg.Any<BillingCancellationRequestModel>(), Arg.Any<CancellationToken>());
         BillingCancellation history = Assert.Single(fixture.History);
         Assert.Multiple(() => {
             Assert.Equal(first.Value.CancellationId, retry.Value.CancellationId);
@@ -114,6 +115,28 @@ public partial class BillingFeatureTests {
         Assert.Empty(fixture.History);
     }
 
+    [Fact]
+    public async Task CancelSubscription_ProviderConfirmsAsCallerLeaves_CommitsWithIndependentToken() {
+        var fixture = new CancellationFixture();
+        using var request = new CancellationTokenSource();
+        fixture.Gateway.CancelSubscriptionAsync(Arg.Any<BillingCancellationRequestModel>(), request.Token).Returns(_ => {
+            request.Cancel();
+            return Result.Success(fixture.Snapshot);
+        });
+
+        BillingCancellationModel canceled = ResultAssert.Success(await fixture.CancelAsync(request.Token));
+        BillingCancellation saved = Assert.Single(fixture.History);
+        await fixture.Cancellations.Received(1).AddAsync(saved,
+            Arg.Is<CancellationToken>(token => token.CanBeCanceled && !token.IsCancellationRequested && token != request.Token));
+        await fixture.Sender.Received(1).Send(Arg.Any<GetBillingOverviewQuery>(),
+            Arg.Is<CancellationToken>(token => token.CanBeCanceled && !token.IsCancellationRequested && token != request.Token));
+        Assert.Multiple(() => {
+            Assert.True(request.IsCancellationRequested);
+            Assert.True(fixture.Subscription.CancelAtPeriodEnd);
+            Assert.Equal(saved.Id, canceled.CancellationId);
+        });
+    }
+
     [ExcludeFromCodeCoverage]
     private sealed class CancellationFixture {
         public UserId UserId { get; } = UserId.New();
@@ -155,6 +178,7 @@ public partial class BillingFeatureTests {
                 new BillingAccessService(Sender, subscriptions, time), time);
         }
 
-        public Task<Result<BillingCancellationModel>> CancelAsync() => _handler.Handle(new CancelSubscriptionCommand(UserId.Value), CancellationToken.None);
+        public Task<Result<BillingCancellationModel>> CancelAsync(CancellationToken cancellationToken = default) =>
+            _handler.Handle(new CancelSubscriptionCommand(UserId.Value), cancellationToken);
     }
 }

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { AdminGoogleSignInService } from './admin-google-sign-in.service';
 
 const CLIENT_ID = 'test-google-client';
@@ -61,7 +62,7 @@ describe('AdminGoogleSignInService', () => {
 
         expect(matchMedia).toHaveBeenCalledExactlyOnceWith('(prefers-color-scheme: dark)');
         expect(initialize).toHaveBeenCalledOnce();
-        const [[{ callback, ...config }]] = initialize.mock.calls;
+        const [{ callback, ...config }] = requiredItem(initialize.mock.calls, 0);
         expect(config).toEqual({
             client_id: CLIENT_ID,
             ux_mode: 'popup',

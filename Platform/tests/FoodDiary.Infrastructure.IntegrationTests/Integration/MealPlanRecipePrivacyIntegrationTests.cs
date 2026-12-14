@@ -50,7 +50,7 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
-public sealed class MealPlanRecipePrivacyIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     [RequiresDockerFact]
     public async Task RecipeSnapshots_RejectForeignPrivateRootsButPreservePublicAndOwnedPrivateRecipes() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();

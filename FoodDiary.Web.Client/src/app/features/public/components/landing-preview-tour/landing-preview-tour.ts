@@ -1,10 +1,8 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { DayNutritionSummaryComponent } from '../../../../components/shared/day-nutrition-summary/day-nutrition-summary';
 import { MealsPreviewComponent } from '../../../../components/shared/meals-preview/meals-preview';
-import type { MealPreviewEntry } from '../../../../components/shared/meals-preview/meals-preview-lib/meals-preview.types';
 import { NutritionWeeklyTrendCardComponent } from '../../../../components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card';
 import { ProductCardComponent } from '../../../../components/shared/product-card/product-card';
 import { RecipeCardComponent } from '../../../../components/shared/recipe-card/recipe-card';
@@ -12,11 +10,11 @@ import { AuthService } from '../../../../services/auth.service';
 import type { Product } from '../../../../shared/models/product.data';
 import type { Recipe } from '../../../../shared/models/recipe.data';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
-import { type QuickMealItem, QuickMealService } from '../../../meals/contracts/quick-meal';
+import { QuickMealService } from '../../../meals/contracts/quick-meal';
 import { QuickMealDrawerComponent } from '../../../meals/contracts/quick-meal-drawer';
 import type { PublicAuthMode } from '../../lib/public-auth-dialog.service';
 import { PublicAuthNavigationService } from '../../lib/public-auth-navigation.service';
-import { buildLandingPreviewContent, type LandingPreviewContent } from './landing-preview-tour-data.mapper';
+import { buildLandingPreviewContent } from './landing-preview-tour-data.mapper';
 
 @Component({
     selector: 'fd-landing-preview-tour',
@@ -38,27 +36,25 @@ export class LandingPreviewTourComponent {
     private readonly authNavigationService = inject(PublicAuthNavigationService);
     private readonly quickMealService = inject(QuickMealService);
     private readonly translateService = inject(TranslateService);
-    private readonly destroyRef = inject(DestroyRef);
     private readonly browserWindow = inject(BrowserWindowService);
 
-    protected isAuthenticated = this.authService.isAuthenticated;
-    protected heroSummaryCard: LandingPreviewContent['heroSummaryCard'] = buildLandingPreviewContent(key => key).heroSummaryCard;
-    protected nutritionTrend: LandingPreviewContent['nutritionTrend'] = buildLandingPreviewContent(key => key).nutritionTrend;
-    protected guestMealEntries: MealPreviewEntry[] = [];
-    protected previewProducts: Product[] = [];
-    protected previewRecipes: Recipe[] = [];
-    protected previewQuickItems: QuickMealItem[] = [];
+    protected readonly preview = computed(() => {
+        this.translateService.currentLang();
+        return buildLandingPreviewContent(key => this.translateService.instant(key));
+    });
 
     public constructor() {
         effect(() => {
-            if (this.isAuthenticated()) {
-                this.quickMealService.exitPreview();
+            if (this.authService.isAuthenticated()) {
+                untracked(() => {
+                    this.quickMealService.exitPreview();
+                });
+                return;
             }
-        });
-
-        this.refreshPreviewContent();
-        this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            this.refreshPreviewContent();
+            const { previewProducts, previewRecipes, previewQuickItems } = this.preview();
+            untracked(() => {
+                this.quickMealService.syncPreview(previewProducts, previewRecipes, previewQuickItems);
+            });
         });
     }
 
@@ -74,22 +70,6 @@ export class LandingPreviewTourComponent {
 
     protected async navigateToAuthAsync(mode: PublicAuthMode): Promise<void> {
         await this.authNavigationService.navigateAsync(mode);
-    }
-
-    private refreshPreviewContent(): void {
-        const content = buildLandingPreviewContent(key => this.translateService.instant(key));
-        this.heroSummaryCard = content.heroSummaryCard;
-        this.nutritionTrend = content.nutritionTrend;
-        this.previewProducts = content.previewProducts;
-        this.previewRecipes = content.previewRecipes;
-        this.previewQuickItems = content.previewQuickItems;
-        this.guestMealEntries = content.guestMealEntries;
-
-        if (this.isAuthenticated()) {
-            return;
-        }
-
-        this.quickMealService.setPreviewItems(this.previewQuickItems);
     }
 
     private scrollDraftIntoView(draftBlock: HTMLElement): void {

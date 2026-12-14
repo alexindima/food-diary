@@ -5,6 +5,7 @@ import { firstValueFrom, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
+import { requiredItem } from '../../../testing/required-item';
 import type { FoodNutritionRequest, FoodTextRequest, FoodVisionRequest } from '../models/ai.data';
 import { entityId } from '../models/semantics/entity-id';
 import { AiFoodService } from './ai-food.service';
@@ -102,7 +103,7 @@ describe('AiFoodService analysis', () => {
         const recognitionStart = vi.spyOn(recognition, 'start').mockReturnValue(of(response));
         const result = await firstValueFrom(service.analyzeFoodImage(request));
         expect(result.items.length).toBe(VISION_ITEM_COUNT);
-        expect(result.items[0].nameEn).toBe('Lettuce');
+        expect(requiredItem(result.items, 0).nameEn).toBe('Lettuce');
         expect(result.notes).toBe(`Detected ${VISION_ITEM_COUNT} items`);
 
         expect(recognitionStart).toHaveBeenCalledWith(request);
@@ -142,7 +143,7 @@ describe('AiFoodService analysis', () => {
         expect(req.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/u);
         req.flush(response);
         const result = await pending;
-        expect(result.items[0].nameEn).toBe('Apple');
+        expect(requiredItem(result.items, 0).nameEn).toBe('Apple');
     });
 });
 

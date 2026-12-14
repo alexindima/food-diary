@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AiConsentDialogComponent } from '../../../../components/shared/ai-consent-dialog/ai-consent-dialog';
@@ -137,6 +137,8 @@ it('shows the two consent choices independently and keeps data actions available
     await setupAsync();
     const root = fixture.nativeElement as HTMLElement;
     const [health, ai] = Array.from(root.querySelectorAll('.privacy-settings__choices fd-ui-card'));
+    assert.isDefined(health);
+    assert.isDefined(ai);
     expect(health.textContent).toContain('PRIVACY_CHOICES.HEALTH_ALLOWED');
     expect(ai.textContent).toContain('PRIVACY_CHOICES.AI_OPTIONAL');
     expect(root.textContent).toContain('PRIVACY_CHOICES.DELETE_ACCOUNT');

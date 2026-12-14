@@ -10,7 +10,7 @@ import { AdminCatalogFilterComponent, matchesAdminCatalog } from '../../../share
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
-import { restoreAdminPage } from '../../../shared/period/admin-pagination';
+import { navigateToAdminPage, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
 import {
     AdminDataTableComponent,
@@ -120,7 +120,7 @@ export class AdminEmailTemplatesComponent {
     protected readonly rangeEnd = computed(() => Math.min((this.pageIndex() + 1) * this.pageSize, this.filteredItems().length));
 
     protected goToPage(pageIndex: number): void {
-        void this.router.navigate([], { relativeTo: this.route, queryParams: { page: pageIndex + 1 }, queryParamsHandling: 'merge' });
+        navigateToAdminPage(this.router, this.route, pageIndex + 1);
     }
 
     public constructor() {

@@ -1,0 +1,18 @@
+:host {
+    display: contents;
+}
+.cycle-drawer {
+    &__advanced-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__advanced {
+        padding-top: var(--fd-space-sm);
+        border-top: var(--fd-border-muted);
+        align-items: start;
+    }
+
+    &__native-check {
+        min-height: var(--fd-size-control-md);
+    }
+}

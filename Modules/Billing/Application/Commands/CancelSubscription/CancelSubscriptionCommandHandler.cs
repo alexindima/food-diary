@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
 using FoodDiary.Modules.Billing.Application.Abstractions.Models;
@@ -36,21 +37,26 @@ public sealed class CancelSubscriptionCommandHandler(
             string.IsNullOrWhiteSpace(externalId) || string.IsNullOrWhiteSpace(before.ExternalCustomerId)) {
             return Result.Failure<BillingCancellationModel>(BillingErrors.CancellationUnavailable);
         }
-        IBillingProviderGateway? gateway = gateways.GetProviderOrDefault(before.Provider);
-        if (gateway is null) {
-            return Result.Failure<BillingCancellationModel>(BillingErrors.CancellationUnavailable);
-        }
         Guid subscriptionId = before.Id;
         string? eventBeforeRequest = before.LastWebhookEventId;
         string customerId = before.ExternalCustomerId;
-        Result<BillingCancellationSnapshotModel> provider = await gateway.CancelSubscriptionAsync(
-            new BillingCancellationRequestModel(externalId, customerId, before.ExternalPaymentMethodId,
-                before.CurrentPeriodStartUtc, before.CurrentPeriodEndUtc), cancellationToken);
-        if (provider.IsFailure) {
-            return Result.Failure<BillingCancellationModel>(provider.Error);
+        BillingCancellationSnapshotModel? confirmation = null;
+        if (!IsCancellationConfirmed(before)) {
+            IBillingProviderGateway? gateway = gateways.GetProviderOrDefault(before.Provider);
+            if (gateway is null) {
+                return Result.Failure<BillingCancellationModel>(BillingErrors.CancellationUnavailable);
+            }
+            Result<BillingCancellationSnapshotModel> provider = await gateway.CancelSubscriptionAsync(
+                new BillingCancellationRequestModel(externalId, customerId, before.ExternalPaymentMethodId,
+                    before.CurrentPeriodStartUtc, before.CurrentPeriodEndUtc), cancellationToken);
+            if (provider.IsFailure) {
+                return Result.Failure<BillingCancellationModel>(provider.Error);
+            }
+            confirmation = provider.Value;
         }
         Guid? cancellationId = null;
         Error? error = null;
+        using CancellationTokenSource commit = ProviderCommitDeadline.Start();
         await transactionRunner.ExecuteSerializedAsync(BillingOperationLockKeys.ForUser(userId.Value), async token => {
             error = null;
             cancellationId = null;
@@ -65,9 +71,25 @@ public sealed class CancelSubscriptionCommandHandler(
                 error = BillingErrors.CancellationUnavailable;
                 return;
             }
-            BillingCancellationSnapshotModel snapshot = provider.Value;
-            if (current.Provider is BillingProviderNames.TelegramStars && current.Status is "refunded") {
-                snapshot = snapshot with { Status = "canceled", CanceledAtUtc = snapshot.ObservedAtUtc, EffectiveAtUtc = snapshot.ObservedAtUtc };
+            if (confirmation is null) {
+                // A previous commit may have succeeded even when its overview or HTTP response was lost.
+                if (IsCancellationConfirmed(current)) {
+                    cancellationId = (await recorder.SynchronizeAsync(current, "fooddiary", token))?.Id;
+                }
+                return;
+            }
+            BillingCancellationSnapshotModel snapshot = confirmation;
+            if (current.Provider is BillingProviderNames.TelegramStars) {
+                // Telegram confirms only the renewal switch. The echoed period predates HTTP and
+                // a signed payment or refund may have changed it while cancellation was in flight.
+                bool refunded = current.Status is "refunded";
+                snapshot = snapshot with {
+                    Status = refunded ? "canceled" : current.Status,
+                    CurrentPeriodStartUtc = current.CurrentPeriodStartUtc,
+                    CurrentPeriodEndUtc = current.CurrentPeriodEndUtc,
+                    CanceledAtUtc = refunded ? snapshot.ObservedAtUtc : current.CanceledAtUtc,
+                    EffectiveAtUtc = refunded ? snapshot.ObservedAtUtc : current.CurrentPeriodEndUtc ?? snapshot.EffectiveAtUtc,
+                };
             }
             if (current.LastWebhookOccurredAtUtc > snapshot.ObservedAtUtc ||
                 (current.LastWebhookOccurredAtUtc == snapshot.ObservedAtUtc &&
@@ -89,15 +111,19 @@ public sealed class CancelSubscriptionCommandHandler(
             }
             BillingCancellation? cancellation = await recorder.SynchronizeAsync(current, "fooddiary", token);
             cancellationId = cancellation?.Id;
-        }, cancellationToken);
+        }, commit.Token);
         if (error is not null || cancellationId is null) {
             return Result.Failure<BillingCancellationModel>(error ?? BillingErrors.CancellationUnavailable);
         }
-        Result<BillingOverviewModel> overview = await sender.Send(new GetBillingOverviewQuery(userId.Value), cancellationToken);
+        Result<BillingOverviewModel> overview = await sender.Send(new GetBillingOverviewQuery(userId.Value), commit.Token);
         return overview.IsFailure
             ? Result.Failure<BillingCancellationModel>(overview.Error)
             : Result.Success(new BillingCancellationModel(cancellationId.Value, overview.Value));
     }
+
+    private static bool IsCancellationConfirmed(BillingSubscription subscription) =>
+        subscription.Status is "canceled" || (subscription.CancelAtPeriodEnd && subscription.Status is not "refunded" &&
+            !string.Equals(subscription.ProviderMetadataJson, TelegramStarsBillingState.RefundCancellationPending, StringComparison.Ordinal));
 
     private static bool IsCancellationStateKnown(string status) =>
         status is "active" or "trialing" or "past_due" or "paused" or "canceled" or "refunded";

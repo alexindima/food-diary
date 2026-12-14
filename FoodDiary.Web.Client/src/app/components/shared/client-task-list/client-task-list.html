@@ -1,0 +1,14 @@
+<div class="fd-stack fd-gap-sm">
+    @for (task of tasks(); track task.id) {
+        @let pending = pendingIds().has(task.id);
+        @if (mode() === 'client') {
+            <fd-ui-card
+                ><fd-client-task-item mode="client" [task]="task" [pending]="pending" (actionRequested)="actionRequested.emit(task)"
+            /></fd-ui-card>
+        } @else {
+            <fd-client-task-item mode="dietologist" [task]="task" [pending]="pending" (actionRequested)="actionRequested.emit(task)" />
+        }
+    } @empty {
+        <p class="fd-ui-body-sm">{{ 'CLIENT_TASKS.EMPTY' | translate }}</p>
+    }
+</div>

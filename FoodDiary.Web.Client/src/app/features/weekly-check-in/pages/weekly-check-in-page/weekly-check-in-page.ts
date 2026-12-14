@@ -23,11 +23,13 @@ import { WeeklyCheckInFacade } from '../../lib/weekly-check-in.facade';
 import type { WeeklyReviewViewModel } from '../../lib/weekly-check-in.types';
 import type { WeeklyGoal } from '../../models/weekly-goal.data';
 import { WEEKLY_CHECK_IN_TOUR } from './weekly-check-in-tour';
+import { WeeklyGoalContentComponent } from './weekly-goal-content';
 
 @Component({
     selector: 'fd-weekly-check-in-page',
     imports: [
         TranslatePipe,
+        WeeklyGoalContentComponent,
         MeasurementUnitPipe,
         MeasurementValuePipe,
         LocalizedNumberPipe,
@@ -90,16 +92,6 @@ export class WeeklyCheckInPageComponent {
     protected readonly selectedWeek = this.facade.selectedWeek;
     protected readonly isSelectedWeekPast = this.facade.isSelectedWeekPast;
     protected readonly isGoalPeriodClosed = this.facade.isGoalPeriodClosed;
-    protected readonly showNextWeekGoalProgress = computed(() => !this.isGoalPeriodClosed() || this.weeklyGoal() !== null);
-    protected readonly nextWeekGoalCopyKey = computed(() =>
-        this.isGoalPeriodClosed() ? 'WEEKLY_CHECK_IN.GOAL.CLOSED_COPY' : 'WEEKLY_CHECK_IN.GOAL.ACTIVE_COPY',
-    );
-    protected readonly nextWeekEmptyTitleKey = computed(() =>
-        this.isGoalPeriodClosed() ? 'WEEKLY_CHECK_IN.GOAL.CLOSED_TITLE' : this.review()?.focusTitleKey,
-    );
-    protected readonly nextWeekEmptyCopyKey = computed(() =>
-        this.isGoalPeriodClosed() ? 'WEEKLY_CHECK_IN.GOAL.CLOSED_EMPTY_COPY' : this.review()?.focusDescriptionKey,
-    );
     protected readonly maximumWeek = this.localDay.today;
     protected readonly language = injectCurrentLanguage();
 

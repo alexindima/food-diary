@@ -2,6 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import type { FastingSession } from '../../../../shared/models/fasting.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
@@ -191,11 +192,11 @@ describe('FastingRedesignPreviewComponent', () => {
         fixture.componentRef.setInput('history', [session]);
         fixture.componentRef.setInput('now', new Date(TUESDAY_AFTERNOON));
         expect(component['protocolLabel']()).toBe('2 ч');
-        expect(component['rhythmDays']()[1].durationLabel).toBe('2 ч');
+        expect(requiredItem(component['rhythmDays'](), 1).durationLabel).toBe('2 ч');
         hoursLabel = 'h';
         translate.use('en');
         expect(component['protocolLabel']()).toBe('2 h');
-        expect(component['rhythmDays']()[1].durationLabel).toBe('2 h');
+        expect(requiredItem(component['rhythmDays'](), 1).durationLabel).toBe('2 h');
     });
 
     it('keeps intermittent fasting ratios in the hero and weekly rhythm', () => {
@@ -210,7 +211,7 @@ describe('FastingRedesignPreviewComponent', () => {
         fixture.componentRef.setInput('history', [session]);
         fixture.componentRef.setInput('now', new Date(TUESDAY_AFTERNOON));
         expect(component['protocolLabel']()).toBe('16:8');
-        expect(component['rhythmDays']()[1].durationLabel).toBe('16:8');
+        expect(requiredItem(component['rhythmDays'](), 1).durationLabel).toBe('16:8');
     });
 
     it.each([
@@ -295,7 +296,7 @@ describe('FastingRedesignPreviewComponent', () => {
 
         expect(days.map(day => day.durationLabel)).toEqual(['-', 'Сессий: 3', '-', '-', '-', '-', '-']);
         expect(days[1]).toMatchObject({ dayKey: 'FASTING.REDESIGN.DAY_2', completed: false });
-        expect(days[1].progress).toBeCloseTo(EXPECTED_TUESDAY_PROGRESS);
+        expect(requiredItem(days, 1).progress).toBeCloseTo(EXPECTED_TUESDAY_PROGRESS);
     });
 });
 
@@ -358,7 +359,10 @@ describe('FastingRedesignPreviewComponent notes', () => {
 
         const detailsRequested = vi.fn();
         fixture.componentInstance['sessionDetailsRequested'].subscribe(detailsRequested);
-        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.fasting-redesign__history-row')[1].click();
+        requiredItem(
+            (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.fasting-redesign__history-row'),
+            1,
+        ).click();
 
         const text = (fixture.nativeElement as HTMLElement).textContent;
         expect(text).toContain('Active session note');
@@ -424,7 +428,7 @@ describe('FastingRedesignPreviewComponent notes', () => {
         const dismissRequested = vi.fn();
         fixture.componentInstance['alertDismissRequested'].subscribe(dismissRequested);
         const alertButtons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.fasting-redesign__alert button');
-        alertButtons[1].click();
+        requiredItem(alertButtons, 1).click();
 
         const text = (fixture.nativeElement as HTMLElement).textContent;
         expect(text).toContain('Check how you feel');

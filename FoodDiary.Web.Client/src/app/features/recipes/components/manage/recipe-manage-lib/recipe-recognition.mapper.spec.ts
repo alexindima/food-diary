@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import type { RecipeImportResult } from '../../../../../shared/models/recipe-import.data';
 import { buildRecipeDto, createRecipeFormValue } from './recipe-manage-form.mapper';
 import { mapRecognizedRecipe } from './recipe-recognition.mapper';
@@ -56,7 +57,7 @@ describe('recognized recipe mapping', () => {
         ];
         expect(draft.steps?.[0]?.ingredients.map(item => [item.textName, item.amountText])).toEqual(expectedFields);
         const payload = buildRecipeDto({ ...createRecipeFormValue(), ...draft }, 'recipe', 1, value => value ?? 0);
-        expect(payload.steps[0].ingredients.map(item => [item.textName, item.amountText])).toEqual(expectedFields);
+        expect(requiredItem(payload.steps, 0).ingredients.map(item => [item.textName, item.amountText])).toEqual(expectedFields);
     });
 
     it('keeps quantities as text and attaches ingredients once', () => {

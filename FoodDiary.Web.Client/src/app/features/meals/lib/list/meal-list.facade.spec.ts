@@ -5,6 +5,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { defer, firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { NavigationService } from '../../../../services/navigation.service';
 import type { FavoriteMeal, Meal, MealOverview } from '../../../../shared/models/meal.data';
 import type { PageOf } from '../../../../shared/models/page-of.data';
@@ -237,7 +238,7 @@ function registerMutationTests(): void {
     describe('mutations', () => {
         it('repeats meal and reloads the current page', () => {
             mealService.queryOverview.mockReturnValue(of(createOverview([createMeal()], NEXT_PAGE)));
-            facade.currentPageIndex.set(1);
+            facade.restorePage(NEXT_PAGE);
             let result = false;
 
             facade
@@ -273,7 +274,7 @@ function registerMutationTests(): void {
         });
 
         it('deletes meal and reloads the current page', () => {
-            facade.currentPageIndex.set(1);
+            facade.restorePage(NEXT_PAGE);
             let result = false;
 
             facade.deleteMeal(entityId<'meal'>('meal-1'), emptyMealFilters()).subscribe(value => {
@@ -313,7 +314,7 @@ function registerUndoTests(): void {
         it('preserves the saved name and refreshes the count and meal favorite identifier', () => {
             const favorite = createFavorite({ name: 'My saved lunch' });
             const restored = favorite;
-            facade.mealData.items.set([createMeal({ id: favorite.mealId, isFavorite: false })]);
+            facade.mealData.setData(createPageOf([createMeal({ id: favorite.mealId, isFavorite: false })]));
             favoriteMealService.restore.mockReturnValue(of(restored));
             favoriteMealService.getPage.mockReturnValue(of({ totalItems: NEXT_PAGE }));
             let result: boolean | undefined;
@@ -333,7 +334,7 @@ function registerUndoTests(): void {
         it('keeps diary state unchanged when restoration fails', () => {
             const favorite = createFavorite();
             const meal = createMeal({ isFavorite: false });
-            facade.mealData.items.set([meal]);
+            facade.mealData.setData(createPageOf([meal]));
             facade.favoriteTotalCount.set(NEXT_PAGE);
             favoriteMealService.restore.mockReturnValue(throwError(() => new Error('offline')));
             let result: boolean | undefined;
@@ -352,7 +353,7 @@ function registerFavoriteMutationTests(): void {
     it('removes a known favorite and preserves other meal cards', () => {
         const meal = createMeal({ isFavorite: true, favoriteMealId: entityId<'favorite-meal'>('favorite-1') });
         const other = createMeal({ id: entityId<'meal'>('other') });
-        facade.mealData.items.set([meal, other]);
+        facade.mealData.setData(createPageOf([meal, other]));
         facade.toggleMealFavorite(meal);
         expect(favoriteMealService.remove).toHaveBeenCalledExactlyOnceWith('favorite-1');
         expect(facade.mealData.items()).toEqual([{ ...meal, isFavorite: false, favoriteMealId: null }, other]);
@@ -366,7 +367,7 @@ function registerFavoriteMutationTests(): void {
     });
     it.each([true, false])('preserves state and unlocks after favorite failure (was favorite %s)', isFavorite => {
         const meal = createMeal({ isFavorite, favoriteMealId: entityId<'favorite-meal'>('favorite-1') });
-        facade.mealData.items.set([meal]);
+        facade.mealData.setData(createPageOf([meal]));
         favoriteMealService.remove.mockReturnValue(throwError(() => new Error('offline')));
         favoriteMealService.add.mockReturnValue(throwError(() => new Error('offline')));
         facade.toggleMealFavorite(meal);
@@ -536,6 +537,19 @@ function registerListRaceTests(): void {
         );
     });
 
+    it('keeps the last successful page when a refresh is cancelled', () => {
+        const meal = createMeal();
+        mealService.queryOverview.mockReturnValueOnce(of(createOverview([meal]))).mockReturnValueOnce(new Subject<MealOverview>());
+        facade.loadInitialOverview(emptyMealFilters()).subscribe();
+        const refresh = facade.loadMeals(1, emptyMealFilters()).subscribe();
+        expect(facade.mealData.isLoading()).toBe(true);
+
+        refresh.unsubscribe();
+        expect(facade.mealData.isLoading()).toBe(false);
+        expect(facade.mealData.items()).toEqual([meal]);
+        expect(facade.errorKey()).toBeNull();
+    });
+
     it('cancels an initial overview when a newer filtered page is requested', () => {
         const old = new Subject<MealOverview>();
         const current = new Subject<MealOverview>();
@@ -546,7 +560,7 @@ function registerListRaceTests(): void {
         current.next(createOverview([createMeal({ id: entityId<'meal'>('new') })], 2));
         current.complete();
         old.next(createOverview([createMeal({ id: entityId<'meal'>('old') })]));
-        expect(facade.mealData.items()[0].id).toBe('new');
+        expect(requiredItem(facade.mealData.items(), 0).id).toBe('new');
         expect(facade.currentPageIndex()).toBe(1);
     });
 }
@@ -621,7 +635,7 @@ function registerDetailFavoriteRefreshTests(): void {
             await facade.handleMealDetailsAsync(createMeal(), emptyMealFilters());
 
             expect(facade.favoriteTotalCount()).toBe(1);
-            expect(facade.mealData.items()[0].isFavorite).toBe(true);
+            expect(requiredItem(facade.mealData.items(), 0).isFavorite).toBe(true);
             expect(mealService.queryOverview).toHaveBeenCalledExactlyOnceWith(
                 DEFAULT_PAGE,
                 MEAL_LIST_PAGE_SIZE,

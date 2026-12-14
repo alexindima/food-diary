@@ -9,6 +9,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AiFoodFacade } from '../../../../shared/lib/ai-food.facade';
 import type { FoodNutritionResponse, FoodVisionItem } from '../../../../shared/models/ai.data';
@@ -163,12 +164,12 @@ describe('MealPhotoRecognitionDialogComponent editing', () => {
         component['startEditing']();
         aiFoodService.calculateNutrition.mockClear();
 
-        component['updateEditItem'](0, 'amount', String(EDITED_AMOUNT));
+        component['editor'].update({ index: 0, field: 'amount', value: String(EDITED_AMOUNT) });
         component['applyEditing']();
 
         expect(aiFoodService.calculateNutrition).not.toHaveBeenCalled();
         expect(component['nutrition']()?.calories).toBe(EXPECTED_EDITED_CALORIES);
-        expect(component['nutrition']()?.items[0].amount).toBe(EDITED_AMOUNT);
+        expect(requiredItem(component['nutrition']()?.items, 0).amount).toBe(EDITED_AMOUNT);
     });
 
     it('should request nutrition again when edited name changes', async () => {
@@ -178,7 +179,7 @@ describe('MealPhotoRecognitionDialogComponent editing', () => {
         component['startEditing']();
         aiFoodService.calculateNutrition.mockClear();
 
-        component['updateEditItem'](0, 'name', 'Pear');
+        component['editor'].update({ index: 0, field: 'name', value: 'Pear' });
         component['applyEditing']();
 
         expect(aiFoodService.calculateNutrition).toHaveBeenCalledWith({
@@ -191,15 +192,15 @@ describe('MealPhotoRecognitionDialogComponent editing', () => {
         component['results'].set([visionItem, { ...visionItem, nameEn: 'Banana', nameLocal: null }]);
         component['startEditing']();
 
-        component['onEditItemDrop']({ previousIndex: 0, currentIndex: 1 });
-        expect(component['editItems']()[1].nameEn).toBe('Apple');
+        component['editor'].move({ previousIndex: 0, currentIndex: 1 });
+        expect(requiredItem(component['editor'].items(), 1).nameEn).toBe('Apple');
 
-        component['removeEditItem'](1);
-        expect(component['editItems']()).toHaveLength(1);
+        component['editor'].remove(1);
+        expect(component['editor'].items()).toHaveLength(1);
 
-        component['addEditItem']();
-        expect(component['editItems']()).toHaveLength(2);
-        expect(component['editItems']()[1].unit).toBe('g');
+        component['editor'].add();
+        expect(component['editor'].items()).toHaveLength(2);
+        expect(requiredItem(component['editor'].items(), 1).unit).toBe('g');
     });
 
     it('should exclude rejected edit items from recalculated nutrition', async () => {
@@ -208,7 +209,7 @@ describe('MealPhotoRecognitionDialogComponent editing', () => {
         component['nutrition'].set(nutrition);
         component['startEditing']();
 
-        component['updateEditItem'](0, 'resolution', 'Rejected');
+        component['editor'].update({ index: 0, field: 'resolution', value: 'Rejected' });
         component['applyEditing']();
 
         expect(component['nutrition']()?.calories).toBe(0);
@@ -281,25 +282,27 @@ describe('Meal AI edit invalid quantity', () => {
         component['nutrition'].set(nutrition);
         component['startEditing']();
         aiFoodService.calculateNutrition.mockClear();
-        component['updateEditItem'](0, 'amount', amount);
+        component['editor'].update({ index: 0, field: 'amount', value: amount });
         component['applyEditing']();
-        expect(component['isEditing']()).toBe(true);
-        expect(component['editItems']()).toHaveLength(1);
+        expect(component['editor'].isEditing()).toBe(true);
+        expect(component['editor'].items()).toHaveLength(1);
         expect(component['results']()).toEqual([visionItem]);
         expect(component['nutrition']()).toEqual(nutrition);
         expect(aiFoodService.calculateNutrition).not.toHaveBeenCalled();
-        component['updateEditItem'](0, 'amount', String(EDITED_AMOUNT));
+        component['editor'].update({ index: 0, field: 'amount', value: String(EDITED_AMOUNT) });
         component['applyEditing']();
-        expect(component['isEditing']()).toBe(false);
-        expect(component['nutrition']()?.items[0].amount).toBe(EDITED_AMOUNT);
+        expect(component['editor'].isEditing()).toBe(false);
+        expect(requiredItem(component['nutrition']()?.items, 0).amount).toBe(EDITED_AMOUNT);
     });
 });
 
 async function setupComponentAsync(data: Record<string, unknown> | null = null): Promise<{
     component: MealPhotoRecognitionDialogComponent;
     fixture: ComponentFixture<MealPhotoRecognitionDialogComponent>;
+    privacyFailed: WritableSignal<boolean>;
     privacyNeedsReload: WritableSignal<boolean>;
 }> {
+    const privacyFailed = signal(false);
     const privacyNeedsReload = signal(false);
     await TestBed.resetTestingModule()
         .configureTestingModule({
@@ -311,7 +314,7 @@ async function setupComponentAsync(data: Record<string, unknown> | null = null):
                     provide: PrivacyConsentFacade,
                     useValue: {
                         ensureHealthConsentAsync: vi.fn().mockResolvedValue(true),
-                        failed: signal(false),
+                        failed: privacyFailed,
                         needsReload: privacyNeedsReload,
                     },
                 },
@@ -327,6 +330,7 @@ async function setupComponentAsync(data: Record<string, unknown> | null = null):
     return {
         component: fixture.componentInstance,
         fixture,
+        privacyFailed,
         privacyNeedsReload,
     };
 }
@@ -487,10 +491,10 @@ describe('Meal photo consent and loading through uploaded selections', () => {
         { failed: true, reload: false, message: 'PRIVACY_CHOICES.ERROR' },
         { failed: true, reload: true, message: 'PRIVACY_CHOICES.RELOAD' },
     ])('blocks analysis when consent is unavailable, failed=$failed reload=$reload', async ({ failed, reload, message }) => {
-        const { fixture, privacyNeedsReload } = await setupComponentAsync();
+        const { fixture, privacyFailed, privacyNeedsReload } = await setupComponentAsync();
         const privacy = TestBed.inject(PrivacyConsentFacade);
         vi.spyOn(privacy, 'ensureHealthConsentAsync').mockResolvedValue(false);
-        privacy.failed.set(failed);
+        privacyFailed.set(failed);
         privacyNeedsReload.set(reload);
         const upload = fixture.debugElement.query(By.directive(MealPhotoUploadPanelComponent)).injector.get(MealPhotoUploadPanelComponent);
 
@@ -547,7 +551,7 @@ describe('Meal photo recovered jobs and editor controls', () => {
     it('applies editor events to the saved session and scales nutrition locally', async () => {
         const { component } = await setupComponentAsync({ initialSession: createSession(), mode: 'edit' });
         component['applyEditAction']();
-        component['updateEditItemFromView']({ index: 0, field: 'amount', value: String(EDITED_AMOUNT) });
+        component['editor'].update({ index: 0, field: 'amount', value: String(EDITED_AMOUNT) });
         component['applyEditAction']();
         component['addToMeal']();
         expect(dialogRef.close).toHaveBeenCalledWith(
@@ -575,7 +579,7 @@ describe('Meal photo nutrition-only session mapping', () => {
     it.each(['Apple', 'Яблоко', 'Unmatched', ''])('preserves nutrition and resolves the vision name %s', async name => {
         const { component } = await setupComponentAsync();
         component['results'].set([visionItem]);
-        component['nutrition'].set({ ...nutrition, items: [{ ...nutrition.items[0], name }] });
+        component['nutrition'].set({ ...nutrition, items: [{ ...requiredItem(nutrition.items, 0), name }] });
         component['addToMeal']();
         expect(dialogRef.close).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -623,7 +627,7 @@ describe('Meal photo rendered nutrition recovery', () => {
         calculation.next({
             ...nutrition,
             calories: EXPECTED_EDITED_CALORIES,
-            items: [{ ...nutrition.items[0], amount: EDITED_AMOUNT, calories: EXPECTED_EDITED_CALORIES }],
+            items: [{ ...requiredItem(nutrition.items, 0), amount: EDITED_AMOUNT, calories: EXPECTED_EDITED_CALORIES }],
         });
         calculation.complete();
         fixture.detectChanges();
@@ -688,7 +692,7 @@ describe('Meal photo rendered recognition order', () => {
         fixture.detectChanges();
 
         const container = fixture.debugElement.query(By.directive(CdkDropList)).injector.get<CdkDropList<unknown>>(CdkDropList);
-        const item = fixture.debugElement.queryAll(By.directive(CdkDrag))[1].injector.get<CdkDrag<unknown>>(CdkDrag);
+        const item = requiredItem(fixture.debugElement.queryAll(By.directive(CdkDrag)), 1).injector.get<CdkDrag<unknown>>(CdkDrag);
         container.dropped.emit({
             previousIndex: 1,
             currentIndex,
@@ -794,7 +798,7 @@ describe('Meal photo rendered saved history and annotations', () => {
             imageUrl: null,
             items: [
                 {
-                    ...original.items[0],
+                    ...requiredItem(original.items, 0),
                     nameEn: 'oat flakes',
                     nameLocal,
                     confidence: null,
@@ -846,7 +850,7 @@ describe('Meal photo rendered saved history and annotations', () => {
         expect(host.querySelector('.photo-ai-dialog__table-body')?.textContent).toContain('Tea');
         const cards = host.querySelectorAll('.photo-ai-dialog__annotation-card');
         expect(cards).toHaveLength(1);
-        expect(cards[0].textContent).toContain(visionItem.nameLocal);
+        expect(requiredItem(cards, 0).textContent).toContain(visionItem.nameLocal);
 
         photoButton(host, 'MEAL_MANAGE.PHOTO_AI_DIALOG.HIDE_ANNOTATIONS').click();
         fixture.detectChanges();
@@ -871,7 +875,7 @@ describe('Meal photo recognized title display', () => {
                 ...original,
                 imageAssetId: null,
                 imageUrl: null,
-                items: [{ ...original.items[0], nameEn, nameLocal }],
+                items: [{ ...requiredItem(original.items, 0), nameEn, nameLocal }],
             };
             const { fixture } = await setupComponentAsync({ initialSession: session, mode: 'edit' });
             const host = fixture.nativeElement as HTMLElement;
@@ -908,7 +912,7 @@ describe('Meal photo saving same-named portions', () => {
 
     it('adds separate amounts and nutrients even when the provider returns same-named portions in the reverse order', async () => {
         const largerPortionProtein = 15;
-        const first = nutrition.items[0];
+        const first = requiredItem(nutrition.items, 0);
         const second = { ...first, amount: EDITED_AMOUNT, calories: EXPECTED_EDITED_CALORIES, protein: largerPortionProtein };
         aiFoodService.analyzeFoodImage.mockReturnValueOnce(of({ items: [visionItem, { ...visionItem, amount: EDITED_AMOUNT }] }));
         aiFoodService.calculateNutrition.mockReturnValueOnce(
@@ -928,8 +932,8 @@ describe('Meal photo saving same-named portions', () => {
 
         const annotations = Array.from(host.querySelectorAll('.photo-ai-dialog__annotation-card'));
         expect(annotations).toHaveLength(2);
-        expect(annotations[0].textContent).toContain(String(EXPECTED_EDITED_CALORIES));
-        expect(annotations[1].textContent).toContain(String(BASE_CALORIES));
+        expect(requiredItem(annotations, 0).textContent).toContain(String(EXPECTED_EDITED_CALORIES));
+        expect(requiredItem(annotations, 1).textContent).toContain(String(BASE_CALORIES));
         photoButton(host, 'MEAL_MANAGE.PHOTO_AI_DIALOG.ADD_TO_MEAL').click();
 
         expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(

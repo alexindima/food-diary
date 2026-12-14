@@ -1,0 +1,32 @@
+@let item = task();
+<article class="client-task fd-stack fd-gap-sm" [class.client-task--outlined]="mode() === 'dietologist'">
+    <div class="fd-row fd-justify-between fd-gap-sm">
+        <strong>{{ item.title }}</strong>
+        <span class="fd-ui-pill fd-ui-caption fd-nowrap">
+            {{ `CLIENT_TASKS.STATUS.${(item.status | uppercase)}` | translate }}
+        </span>
+    </div>
+    @if (item.details) {
+        <p class="fd-ui-body-sm">{{ item.details }}</p>
+    }
+    @if (item.dueAtUtc) {
+        <span class="fd-ui-caption">
+            {{ 'CLIENT_TASKS.DUE' | translate }}
+            {{ item.dueAtUtc | userDateTime: 'mediumDate' : locale() }}
+            @if (item.isOverdue) {
+                · {{ 'CLIENT_TASKS.OVERDUE' | translate }}
+            }
+        </span>
+    }
+
+    @if (action(); as button) {
+        <fd-ui-button
+            type="button"
+            [variant]="button.variant"
+            [fill]="button.fill"
+            [loading]="pending()"
+            (click)="actionRequested.emit()"
+            >{{ button.label | translate }}</fd-ui-button
+        >
+    }
+</article>

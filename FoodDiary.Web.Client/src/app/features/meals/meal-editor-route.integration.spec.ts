@@ -9,14 +9,14 @@ import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, of, Subject, take, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, type Mock, type MockInstance, onTestFinished, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, type Mock, type MockInstance, onTestFinished, vi } from 'vitest';
 
+import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { AuthService } from '../../services/auth.service';
 import { RecipeLookupService } from '../../shared/api/recipe-lookup.service';
 import { FoodDiaryTranslationLoader } from '../../shared/i18n/food-diary-translation.loader';
 import { ImageUploadFacade } from '../../shared/lib/image-upload.facade';
-import { requiredAt } from '../../shared/lib/required-at';
 import { type ImageSelection, imageSelection } from '../../shared/models/image-upload.data';
 import {
     createEmptyProductSnapshot,
@@ -242,6 +242,7 @@ describe('Routed meal type after changing the local time', () => {
         await waitForDiaryAsync(harness);
         const expectedDate = new Date(savedMeal().date);
         const [hour, minute] = breakfastTime.split(':').map(Number);
+        assert.isDefined(hour);
         expectedDate.setHours(hour, minute, 0, 0);
         expect(api.update).toHaveBeenCalledExactlyOnceWith(
             MEAL_ID,
@@ -759,7 +760,7 @@ describe('Meal editor photo upload route ownership', () => {
         await vi.waitFor(() => {
             expect(api.update).toHaveBeenCalledOnce();
         });
-        const [savedId, firstPayload] = requiredAt(api.update.mock.calls, 0);
+        const [savedId, firstPayload] = requiredItem(api.update.mock.calls, 0);
         expect({ savedId, preview, imageAssetId: firstPayload.imageAssetId, imageUrl: firstPayload.imageUrl }).toEqual({
             savedId: nextMeal.id,
             preview: null,
@@ -1425,6 +1426,8 @@ function selectMealEditorTime(editor: ParentNode, time: string): void {
         throw new Error('Expected the rendered hours and minutes');
     }
     const [hour, minute] = time.split(':');
+    assert.isDefined(hour);
+    assert.isDefined(minute);
     nativeEditorButton(hours, hour).click();
     TestBed.tick();
     nativeEditorButton(minutes, minute).click();

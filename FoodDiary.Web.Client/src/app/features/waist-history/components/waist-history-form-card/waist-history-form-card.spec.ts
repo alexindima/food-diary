@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { form, required, validate } from '@angular/forms/signals';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -48,7 +48,9 @@ describe('WaistHistoryFormCardComponent', () => {
         fixture.componentRef.setInput('form', fields);
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
-        root.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        const formElement = root.querySelector('form');
+        assert.instanceOf(formElement, HTMLFormElement);
+        formElement.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         await fixture.whenStable();
         fixture.detectChanges();
 

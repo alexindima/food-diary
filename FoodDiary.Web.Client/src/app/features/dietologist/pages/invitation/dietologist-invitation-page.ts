@@ -45,7 +45,7 @@ export class DietologistInvitationPageComponent {
         source: this.invitationId,
         computation: () => null,
     });
-    private readonly actionError = linkedSignal<string | undefined, string | null>({
+    private readonly actionErrorKey = linkedSignal<string | undefined, string | null>({
         source: this.invitationId,
         computation: () => null,
     });
@@ -57,13 +57,15 @@ export class DietologistInvitationPageComponent {
         return this.actionState() ?? this.resolveState(invitation.status);
     });
     protected readonly errorMessage = computed(() => {
+        this.currentLanguage();
         if (this.invitationResource.status() === 'idle') {
             return this.translateService.instant('DIETOLOGIST_INVITATION.ERROR_INVALID');
         }
         if (this.invitationResource.error() !== undefined) {
             return this.translateService.instant('DIETOLOGIST_INVITATION.ERROR_LOAD');
         }
-        return this.actionError();
+        const key = this.actionErrorKey();
+        return key === null ? null : this.translateService.instant(key);
     });
     protected readonly isSubmitting = signal(false);
 
@@ -100,7 +102,7 @@ export class DietologistInvitationPageComponent {
             return;
         }
 
-        this.actionError.set(null);
+        this.actionErrorKey.set(null);
         this.isSubmitting.set(true);
         this.dietologistFacade
             .acceptInvitationForCurrentUser(invitationId)
@@ -117,7 +119,7 @@ export class DietologistInvitationPageComponent {
                     this.actionState.set('accepted');
                 },
                 error: () => {
-                    this.actionError.set(this.translateService.instant('DIETOLOGIST_INVITATION.ERROR_ACCEPT'));
+                    this.actionErrorKey.set('DIETOLOGIST_INVITATION.ERROR_ACCEPT');
                 },
             });
     }
@@ -128,7 +130,7 @@ export class DietologistInvitationPageComponent {
             return;
         }
 
-        this.actionError.set(null);
+        this.actionErrorKey.set(null);
         this.isSubmitting.set(true);
         this.dietologistFacade
             .declineInvitationForCurrentUser(invitationId)
@@ -144,7 +146,7 @@ export class DietologistInvitationPageComponent {
                     this.actionState.set('declined');
                 },
                 error: () => {
-                    this.actionError.set(this.translateService.instant('DIETOLOGIST_INVITATION.ERROR_DECLINE'));
+                    this.actionErrorKey.set('DIETOLOGIST_INVITATION.ERROR_DECLINE');
                 },
             });
     }

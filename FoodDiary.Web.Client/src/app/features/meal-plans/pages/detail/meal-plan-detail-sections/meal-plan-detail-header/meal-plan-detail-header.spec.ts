@@ -2,6 +2,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../testing/translate-testing.module';
 import type { MealPlanDetailHeaderViewModel } from '../../../../lib/meal-plan-view.mapper';
 import { MealPlanDetailHeaderComponent } from './meal-plan-detail-header';
@@ -32,8 +33,8 @@ describe('MealPlanDetailHeaderComponent', () => {
         fixture.componentInstance['generateShoppingList'].subscribe(generateShoppingList);
         const buttons = getElement(fixture).querySelectorAll<HTMLElement>('fd-ui-button');
 
-        buttons[0].click();
-        buttons[1].click();
+        requiredItem(buttons, 0).click();
+        requiredItem(buttons, 1).click();
 
         expect(adoptPlan).toHaveBeenCalled();
         expect(generateShoppingList).toHaveBeenCalled();

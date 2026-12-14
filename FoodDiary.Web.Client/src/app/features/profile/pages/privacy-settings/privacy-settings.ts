@@ -45,9 +45,7 @@ export class PrivacySettingsComponent {
     protected readonly policyPath = computed(() => localizedPublicPath('/privacy-policy', this.language() === 'ru' ? 'ru' : 'en'));
 
     public constructor() {
-        void this.privacy.loadAsync().catch(() => {
-            this.privacy.failed.set(true);
-        });
+        void this.privacy.loadAsync();
     }
 
     protected allowHealth(): void {

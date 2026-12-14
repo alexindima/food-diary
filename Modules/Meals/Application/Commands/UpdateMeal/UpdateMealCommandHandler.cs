@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Meals.Application.Mappings;
+using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
@@ -19,7 +20,8 @@ public sealed class UpdateMealCommandHandler(
     IImageAssetCleanupService imageAssetCleanupService,
     ICurrentUserAccessService currentUserAccessService,
     TimeProvider dateTimeProvider,
-    IImageAssetAccessService imageAssetAccessService)
+    IImageAssetAccessService imageAssetAccessService,
+    IMealAchievementEvaluationRequest achievementEvaluationOutbox)
     : ICommandHandler<UpdateMealCommand, Result<MealModel>> {
     public async Task<Result<MealModel>> Handle(UpdateMealCommand command, CancellationToken cancellationToken) {
         Result<UpdateMealValues> valuesResult = await UpdateMealValuePreparer.PrepareAsync(
@@ -45,6 +47,7 @@ public sealed class UpdateMealCommandHandler(
             return Result.Failure<MealModel>(updateResult.Error);
         }
 
+        await MealDateChange.ApplyAsync(values.Meal, command.Date, achievementEvaluationOutbox, cancellationToken);
         await mealWriteRepository.UpdateAsync(values.Meal, cancellationToken);
         await recentItemUsageRecorder.RegisterUsageAsync(
             values.UserId,

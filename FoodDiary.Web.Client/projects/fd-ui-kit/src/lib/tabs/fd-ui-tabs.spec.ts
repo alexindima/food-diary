@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { beforeEach, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
 import { type FdUiTab, FdUiTabsComponent } from './fd-ui-tabs';
 
@@ -42,13 +43,13 @@ it('should render tabs', () => {
 
 it('should set selected tab based on selectedValue', () => {
     let tabLabels = tabs();
-    expect(tabLabels[0].getAttribute('aria-selected')).toBe('true');
+    expect(requiredItem(tabLabels, 0).getAttribute('aria-selected')).toBe('true');
 
     fixture.componentRef.setInput('selectedValue', 'recipes');
     fixture.detectChanges();
 
     tabLabels = tabs();
-    expect(tabLabels[1].getAttribute('aria-selected')).toBe('true');
+    expect(requiredItem(tabLabels, 1).getAttribute('aria-selected')).toBe('true');
 });
 
 it('should emit selected value when clicking a tab', () => {
@@ -56,7 +57,7 @@ it('should emit selected value when clicking a tab', () => {
     component['selectedValue'].subscribe(value => emitted.push(value));
 
     const tabButtons = tabs();
-    tabButtons[1].click();
+    requiredItem(tabButtons, 1).click();
     fixture.detectChanges();
 
     expect(component['selectedValue']()).toBe('recipes');
@@ -67,7 +68,7 @@ it('should support keyboard navigation', () => {
     const tabButtons = fixture.debugElement.queryAll(By.css('.fd-ui-tabs__tab'));
     const secondTab = tabs()[1];
 
-    tabButtons[0].triggerEventHandler('keydown', new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    requiredItem(tabButtons, 0).triggerEventHandler('keydown', new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     fixture.detectChanges();
 
     expect(component['selectedValue']()).toBe('recipes');
@@ -76,7 +77,7 @@ it('should support keyboard navigation', () => {
 
 it.each(['ArrowUp', 'ArrowDown'])('leaves %s available for page scrolling', key => {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-    tabs()[0].dispatchEvent(event);
+    requiredItem(tabs(), 0).dispatchEvent(event);
     fixture.detectChanges();
     expect(event.defaultPrevented).toBe(false);
     expect(component.selectedValue()).toBe('products');
@@ -89,23 +90,23 @@ it.each([
     { key: 'End', from: 1, to: 2 },
 ])('moves focus and selection with $key from tab $from to tab $to', ({ key, from, to }) => {
     const buttons = tabs();
-    fixture.componentRef.setInput('selectedValue', testTabs[from].value);
+    fixture.componentRef.setInput('selectedValue', requiredItem(testTabs, from).value);
     fixture.detectChanges();
-    buttons[from].focus();
+    requiredItem(buttons, from).focus();
 
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-    buttons[from].dispatchEvent(event);
+    requiredItem(buttons, from).dispatchEvent(event);
     fixture.detectChanges();
 
     expect(event.defaultPrevented).toBe(true);
-    expect(component.selectedValue()).toBe(testTabs[to].value);
+    expect(component.selectedValue()).toBe(requiredItem(testTabs, to).value);
     expect(document.activeElement).toBe(buttons[to]);
-    expect(buttons[to].getAttribute('aria-selected')).toBe('true');
-    expect(buttons[from].tabIndex).toBe(-1);
+    expect(requiredItem(buttons, to).getAttribute('aria-selected')).toBe('true');
+    expect(requiredItem(buttons, from).tabIndex).toBe(-1);
 });
 
 it.each(['Enter', ' '])('activates the focused tab with %j without the native button action', key => {
-    const [, recipes] = tabs();
+    const recipes = requiredItem(tabs(), 1);
     recipes.focus();
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
     recipes.dispatchEvent(event);
@@ -125,13 +126,13 @@ it('updates translated tab names after switching language while preserving selec
     fixture.componentRef.setInput('tabs', [{ value: 'recipes', labelKey: 'RECIPES' }]);
     fixture.componentRef.setInput('selectedValue', 'recipes');
     fixture.detectChanges();
-    expect(tabs()[0].textContent.trim()).toBe('Recipes');
+    expect(requiredItem(tabs(), 0).textContent.trim()).toBe('Recipes');
 
     translate.use('fr');
     fixture.detectChanges();
 
-    expect(tabs()[0].textContent.trim()).toBe('Recettes');
-    expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
+    expect(requiredItem(tabs(), 0).textContent.trim()).toBe('Recettes');
+    expect(requiredItem(tabs(), 0).getAttribute('aria-selected')).toBe('true');
 });
 
 it('names a tablist and points each tab at its associated panel', () => {
@@ -149,20 +150,20 @@ it('uses pressed buttons for selection without claiming tab panels', () => {
     fixture.detectChanges();
     expect(host().querySelector('[role="tablist"]')).toBeNull();
     expect(host().querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Period');
-    expect(tabs()[0].getAttribute('aria-pressed')).toBe('true');
-    expect(tabs()[1].tabIndex).toBe(0);
+    expect(requiredItem(tabs(), 0).getAttribute('aria-pressed')).toBe('true');
+    expect(requiredItem(tabs(), 1).tabIndex).toBe(0);
     const arrow = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
-    tabs()[0].dispatchEvent(arrow);
+    requiredItem(tabs(), 0).dispatchEvent(arrow);
     expect(arrow.defaultPrevented).toBe(false);
     expect(component.selectedValue()).toBe('products');
-    tabs()[1].click();
+    requiredItem(tabs(), 1).click();
     fixture.detectChanges();
-    expect(tabs()[1].getAttribute('aria-pressed')).toBe('true');
-    expect(tabs()[1].hasAttribute('aria-controls')).toBe(false);
+    expect(requiredItem(tabs(), 1).getAttribute('aria-pressed')).toBe('true');
+    expect(requiredItem(tabs(), 1).hasAttribute('aria-controls')).toBe(false);
 });
 
 it('ignores outstanding interactions from rendered tabs when the source list is cleared', () => {
-    const [, staleTab] = tabs();
+    const staleTab = requiredItem(tabs(), 1);
     fixture.componentRef.setInput('tabs', []);
 
     const key = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
@@ -180,7 +181,7 @@ it('keeps stable panel associations while an option waits for its label', () => 
     fixture.componentRef.setInput('tabs', [{ value }]);
     fixture.componentRef.setInput('selectedValue', value);
     fixture.detectChanges();
-    const [tab] = tabs();
+    const tab = requiredItem(tabs(), 0);
     expect(tab.id).toBe(component.tabId(value));
     expect(component.tabIds().get(value)).toBe(tab.id);
     expect(component.panelIds().get(value)).toBe(tab.getAttribute('aria-controls'));
@@ -207,8 +208,8 @@ it('exposes real route links and identifies the current page', () => {
     fixture.componentRef.setInput('selectedValue', '/inbox');
     fixture.detectChanges();
     const links = host().querySelectorAll('a');
-    expect(links[0].getAttribute('href')).toBe('/inbox');
-    expect(links[0].getAttribute('aria-current')).toBe('page');
-    expect(links[1].hasAttribute('aria-current')).toBe(false);
+    expect(requiredItem(links, 0).getAttribute('href')).toBe('/inbox');
+    expect(requiredItem(links, 0).getAttribute('aria-current')).toBe('page');
+    expect(requiredItem(links, 1).hasAttribute('aria-current')).toBe(false);
     expect(host().querySelector('[role="tab"]')).toBeNull();
 });

@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import { WeightHistoryGoalCardComponent } from './weight-history-goal-card';
@@ -57,7 +58,7 @@ describe('Weight goal progress', () => {
             'WEIGHT_HISTORY.GOAL_CURRENT_WEIGHT',
         ]);
         const stats = root.querySelectorAll('.weight-history-page__goal-stat');
-        expect(stats[1].textContent).toContain(change < 0 ? '−' : change > 0 ? '+' : '0');
+        expect(requiredItem(stats, 1).textContent).toContain(change < 0 ? '−' : change > 0 ? '+' : '0');
     });
     it.each([
         [null, FIXTURE_TARGET_MEASUREMENT, FIXTURE_UPPER_MEASUREMENT],

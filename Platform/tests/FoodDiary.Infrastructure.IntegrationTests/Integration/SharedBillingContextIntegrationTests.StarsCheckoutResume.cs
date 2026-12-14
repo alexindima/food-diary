@@ -43,7 +43,7 @@ public sealed partial class SharedBillingContextIntegrationTests {
             provider.GetRequiredService<IBillingSubscriptionWriteRepository>(), provider.GetRequiredService<IBillingPaymentWriteRepository>(),
             gateways, TimeProvider.System, provider.GetRequiredService<IBillingCheckoutLock>(), provider.GetRequiredService<IBillingTransactionRunner>());
 
-        ResultAssert.Success(await Handler(firstProvider).Handle(
+        BillingCheckoutSessionModel created = ResultAssert.Success(await Handler(firstProvider).Handle(
             new CreateCheckoutSessionCommand(user.Id.Value, "monthly", BillingProviderNames.TelegramStars, "first"), CancellationToken.None));
         BillingSubscription before = await context.BillingSubscriptions.AsNoTracking().SingleAsync();
         context.BillingPayments.AddRange(
@@ -65,7 +65,9 @@ public sealed partial class SharedBillingContextIntegrationTests {
         BillingPayment saved = await second.BillingPayments.AsNoTracking().SingleAsync(payment => payment.ExternalPaymentId == quoted.SessionId);
         using var metadata = JsonDocument.Parse(Assert.IsType<string>(saved.ProviderMetadataJson));
         Assert.Multiple(() => {
-            Assert.Equal(quoted, resumed);
+            DateTimeOffset deadline = new DateTimeOffset(saved.CreatedOnUtc, TimeSpan.Zero).AddMinutes(15);
+            Assert.Equal(quoted with { ReplayUntilUtc = deadline, }, created);
+            Assert.Equal(created, resumed);
             Assert.Equal(before.ModifiedOnUtc, after.ModifiedOnUtc);
             Assert.Equal(quoted.Url, metadata.RootElement.GetProperty("invoiceUrl").GetString());
             Assert.Equal(3, second.BillingPayments.Count());

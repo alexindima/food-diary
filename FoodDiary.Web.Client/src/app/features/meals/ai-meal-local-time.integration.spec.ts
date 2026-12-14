@@ -6,7 +6,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { assert, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../testing/dom-testing';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
@@ -156,6 +156,8 @@ function selectMealDate(review: HTMLElement): void {
 
 function selectMealTime(review: HTMLElement, time: string): void {
     const [hour, minute] = time.split(':');
+    assert.isDefined(hour);
+    assert.isDefined(minute);
     timeInput(review).click();
     TestBed.tick();
     timeOption('HOURS', hour).click();

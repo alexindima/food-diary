@@ -17,7 +17,6 @@ import { RecipeDetailFacade } from '../../../lib/detail/recipe-detail.facade';
 import { buildRecipeShoppingItems } from '../../../lib/detail/recipe-shopping-items';
 import { PublicRecipeGalleryComponent } from '../../public-gallery/public-gallery';
 import { RecipeCookModeComponent } from '../recipe-cook-mode/recipe-cook-mode';
-import type { IngredientPreviewItem, MacroBlock } from '../recipe-detail-lib/recipe-detail.types';
 import { buildRecipeDetailViewModel } from '../recipe-detail-lib/recipe-detail-nutrition.mapper';
 import { RecipeDetailSummaryComponent } from '../recipe-detail-summary/recipe-detail-summary';
 import { RecipePublicationNoticeComponent } from '../recipe-publication-notice/recipe-publication-notice';
@@ -43,10 +42,16 @@ import { RecipePublicationNoticeComponent } from '../recipe-publication-notice/r
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeDetailComponent {
+    protected readonly recipe = inject<Recipe>(FD_UI_DIALOG_DATA);
+    private readonly palette = inject(ChartColorsService).palette;
+    private readonly translate = inject(TranslateService);
     private readonly recipeDetailFacade = inject(RecipeDetailFacade);
     protected readonly shopping = inject(ShoppingListAddFacade);
-    protected readonly shoppingItems: ReturnType<typeof buildRecipeShoppingItems>;
-    protected readonly shoppingItemsAdded = computed(() => this.shoppingItems.every(({ index }) => this.shopping.isAdded(index)));
+    protected readonly shoppingItems = computed(() => {
+        this.translate.currentLang();
+        return buildRecipeShoppingItems(this.recipe, key => this.translate.instant(key));
+    });
+    protected readonly shoppingItemsAdded = computed(() => this.shoppingItems().every(({ index }) => this.shopping.isAdded(index)));
 
     protected readonly isFavorite = this.recipeDetailFacade.isFavorite;
     protected readonly isFavoriteLoading = this.recipeDetailFacade.isFavoriteLoading;
@@ -60,7 +65,6 @@ export class RecipeDetailComponent {
         this.isFavorite() ? 'RECIPE_DETAIL.REMOVE_FAVORITE' : 'RECIPE_DETAIL.ADD_FAVORITE',
     );
 
-    protected readonly recipe: Recipe;
     protected readonly mediaRecipe = computed(() => this.recipeDetailFacade.refreshedRecipe() ?? this.recipe);
     private readonly coverPreviews = injectImagePreviews(
         computed(() => {
@@ -69,64 +73,36 @@ export class RecipeDetailComponent {
         }),
     );
     protected readonly coverImages = computed(() => this.coverPreviews.urls().filter((url): url is string => url !== null));
-    protected readonly calories: number;
-    protected readonly proteins: number;
-    protected readonly fats: number;
-    protected readonly carbs: number;
-    protected readonly fiber: number;
-    protected readonly alcohol: number;
-    protected readonly qualityScore: number;
-    protected readonly qualityGrade: string;
-    protected readonly macroBlocks: MacroBlock[];
-    protected readonly macroSummaryBlocks: MacroBlock[];
-    protected readonly ingredientPreview: IngredientPreviewItem[];
-    protected readonly tabs: FdUiTab[] = [
-        { value: 'summary', labelKey: 'RECIPE_DETAIL.TABS.SUMMARY' },
-        { value: 'cook', labelKey: 'RECIPE_DETAIL.TABS.COOK' },
-    ];
-    protected activeTab = 'summary';
-    protected readonly totalTime: number | null;
-    protected readonly ingredientCount: number;
-    protected readonly isDeleteDisabled: boolean;
-    protected readonly isEditDisabled: boolean;
-    protected readonly canModify: boolean;
-    protected readonly warningMessage: string | null;
-
-    protected readonly isDuplicateInProgress = computed(() => this.recipeDetailFacade.isDuplicateInProgress());
-
-    public constructor() {
-        const recipe = inject<Recipe>(FD_UI_DIALOG_DATA);
-        const translateService = inject(TranslateService);
-        const viewModel = buildRecipeDetailViewModel(recipe, translateService.instant('RECIPE_DETAIL.UNKNOWN_INGREDIENT'), {
-            ...inject(ChartColorsService).palette,
+    protected readonly viewModel = computed(() => {
+        this.translate.currentLang();
+        return buildRecipeDetailViewModel(this.recipe, this.translate.instant('RECIPE_DETAIL.UNKNOWN_INGREDIENT'), {
+            ...this.palette,
             proteins: 'var(--fd-color-primary-600)',
             fats: 'var(--fd-color-orange-500)',
             carbs: 'var(--fd-color-sky-500)',
             fiber: 'var(--fd-color-rose-500)',
         });
+    });
+    protected readonly tabs: FdUiTab[] = [
+        { value: 'summary', labelKey: 'RECIPE_DETAIL.TABS.SUMMARY' },
+        { value: 'cook', labelKey: 'RECIPE_DETAIL.TABS.COOK' },
+    ];
+    protected activeTab = 'summary';
+    protected readonly isDeleteDisabled: boolean;
+    protected readonly isEditDisabled: boolean;
+    protected readonly canModify: boolean;
+    protected readonly warningMessage: string | null;
 
-        this.recipe = recipe;
-        this.shoppingItems = buildRecipeShoppingItems(recipe, key => translateService.instant(key));
-        this.shopping.setScope(recipe.id, recipe.name);
-        this.calories = viewModel.calories;
-        this.proteins = viewModel.proteins;
-        this.fats = viewModel.fats;
-        this.carbs = viewModel.carbs;
-        this.fiber = viewModel.fiber;
-        this.alcohol = viewModel.alcohol;
-        this.qualityScore = viewModel.qualityScore;
-        this.qualityGrade = viewModel.qualityGrade;
-        this.macroBlocks = viewModel.macroBlocks;
-        this.macroSummaryBlocks = viewModel.macroSummaryBlocks;
-        this.ingredientPreview = viewModel.ingredientPreview;
-        this.totalTime = viewModel.totalTime;
-        this.ingredientCount = viewModel.ingredientCount;
-        this.isDeleteDisabled = !recipe.isOwnedByCurrentUser || recipe.usageCount > 0;
-        this.isEditDisabled = !recipe.isOwnedByCurrentUser || recipe.usageCount > 0;
+    protected readonly isDuplicateInProgress = this.recipeDetailFacade.isDuplicateInProgress.asReadonly();
+
+    public constructor() {
+        this.shopping.setScope(this.recipe.id, this.recipe.name);
+        this.isDeleteDisabled = !this.recipe.isOwnedByCurrentUser || this.recipe.usageCount > 0;
+        this.isEditDisabled = !this.recipe.isOwnedByCurrentUser || this.recipe.usageCount > 0;
         this.canModify = !this.isEditDisabled;
         this.warningMessage = this.resolveWarningMessage();
 
-        this.recipeDetailFacade.initialize(recipe);
+        this.recipeDetailFacade.initialize(this.recipe);
     }
 
     protected close(): void {

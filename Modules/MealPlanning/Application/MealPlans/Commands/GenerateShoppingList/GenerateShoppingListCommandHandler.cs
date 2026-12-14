@@ -54,16 +54,22 @@ public sealed class GenerateShoppingListCommandHandler(
             return Result.Failure<ShoppingListModel>(MealPlanErrors.NotFound(command.PlanId));
         }
 
+        Result<IReadOnlyList<AggregatedIngredient>> ingredients = AggregateIngredients(plan);
+        if (ingredients.IsFailure) {
+            return Result.Failure<ShoppingListModel>(ingredients.Error);
+        }
+
         return await shoppingListCreationService.CreateAsync(
-            CreateShoppingListRequest(userIdResult.Value, plan),
+            CreateShoppingListRequest(userIdResult.Value, plan, ingredients.Value),
             cancellationToken);
     }
 
-    private static ShoppingListCreationRequest CreateShoppingListRequest(UserId userId, MealPlan plan) =>
+    private static ShoppingListCreationRequest CreateShoppingListRequest(
+        UserId userId, MealPlan plan, IReadOnlyList<AggregatedIngredient> ingredients) =>
         new(
             userId,
             plan.Name,
-            [.. AggregateIngredients(plan)
+            [.. ingredients
                 .OrderBy(static item => item.SortOrder)
                 .Select(item => new ShoppingListCreationItem(
                     item.ProductId,
@@ -90,7 +96,7 @@ public sealed class GenerateShoppingListCommandHandler(
         return rounded == 0 ? amount : rounded;
     }
 
-    private static IReadOnlyList<AggregatedIngredient> AggregateIngredients(MealPlan plan) {
+    private static Result<IReadOnlyList<AggregatedIngredient>> AggregateIngredients(MealPlan plan) {
         var aggregated = new Dictionary<(ProductId?, string?, string?), AggregatedIngredient>();
         var textItems = new List<AggregatedIngredient>();
         int sortOrder = 0;
@@ -109,6 +115,9 @@ public sealed class GenerateShoppingListCommandHandler(
                 foreach (MealPlanRecipeIngredientSnapshot ingredient in recipe.Ingredients) {
                     if (ingredient.IsText) {
                         // Literal amounts have no numeric basis; preserve each use without scaling or summing it.
+                        if (sortOrder >= ShoppingListInputLimits.ItemsMaxCount) {
+                            return Result.Failure<IReadOnlyList<AggregatedIngredient>>(ShoppingListInputLimits.TooManyItems);
+                        }
                         textItems.Add(new AggregatedIngredient {
                             ProductId = null,
                             Name = ingredient.Name,
@@ -138,6 +147,9 @@ public sealed class GenerateShoppingListCommandHandler(
                         existing.TotalAmount += scaledAmount;
                         existing.Sources.Add(source);
                     } else {
+                        if (sortOrder >= ShoppingListInputLimits.ItemsMaxCount) {
+                            return Result.Failure<IReadOnlyList<AggregatedIngredient>>(ShoppingListInputLimits.TooManyItems);
+                        }
                         aggregated[key] = new AggregatedIngredient {
                             ProductId = productId,
                             Name = ingredient.Name,
@@ -153,7 +165,7 @@ public sealed class GenerateShoppingListCommandHandler(
             }
         }
 
-        return [.. aggregated.Values, .. textItems];
+        return Result.Success<IReadOnlyList<AggregatedIngredient>>([.. aggregated.Values, .. textItems]);
     }
 
     private sealed class AggregatedIngredient {

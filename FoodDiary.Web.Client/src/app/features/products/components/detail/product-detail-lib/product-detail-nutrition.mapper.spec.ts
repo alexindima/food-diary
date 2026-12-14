@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { CHART_COLORS } from '../../../../../constants/chart-colors';
 import { DEFAULT_NUTRITION_BASE_AMOUNT, PERCENT_MULTIPLIER } from '../../../../../shared/lib/nutrition.constants';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
@@ -63,7 +64,7 @@ describe('buildProductDetailNutritionViewModel', () => {
     it('should keep tiny macro block percentages visible', () => {
         const viewModel = buildProductDetailNutritionViewModel(createProduct({ proteinsPerBase: 0 }));
 
-        expect(viewModel.macroBlocks[0].percent).toBe(MIN_MACRO_BAR_PERCENT);
+        expect(requiredItem(viewModel.macroBlocks, 0).percent).toBe(MIN_MACRO_BAR_PERCENT);
     });
 });
 

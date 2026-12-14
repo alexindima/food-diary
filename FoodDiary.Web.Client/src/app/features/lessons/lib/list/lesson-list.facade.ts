@@ -13,6 +13,8 @@ import { LESSON_LIST_QUERY_STATE } from './lesson-list-query-state';
 const LESSON_PAGE_SIZE = 18;
 const SEARCH_DEBOUNCE_MS = 300;
 
+type LessonListFilters = Omit<LessonListQuery, 'page'>;
+
 @Injectable()
 export class LessonListFacade {
     private readonly destroyRef = inject(DestroyRef);
@@ -22,10 +24,11 @@ export class LessonListFacade {
     private readonly initialQuery = this.queryState.initial;
     private readonly lastLoadedPage = signal<{ key: string; page: LessonPage } | null>(null);
 
-    public readonly categoryFilter = signal(this.initialQuery.category);
-    public readonly difficultyFilter = signal(this.initialQuery.difficulty);
-    public readonly searchQuery = signal(this.initialQuery.search);
-    public readonly sortOrder = signal(this.initialQuery.sort);
+    private readonly filters = signal<LessonListFilters>(this.initialQuery);
+    public readonly categoryFilter = computed(() => this.filters().category);
+    public readonly difficultyFilter = computed(() => this.filters().difficulty);
+    public readonly searchQuery = computed(() => this.filters().search);
+    public readonly sortOrder = computed(() => this.filters().sort);
     public readonly pageIndex = signal(this.initialQuery.page - 1);
     private readonly debouncedSearchQuery = toSignal(
         toObservable(this.searchQuery).pipe(debounceTime(SEARCH_DEBOUNCE_MS), distinctUntilChanged()),
@@ -51,7 +54,7 @@ export class LessonListFacade {
             },
     );
     public readonly lessons = computed(() => this.page().items);
-    public readonly isLoading = computed(() => this.lessonsResource.isLoading());
+    public readonly isLoading = this.lessonsResource.isLoading;
     public readonly hasLoadError = computed(() => this.lessonsResource.error() !== undefined);
 
     public constructor() {
@@ -64,7 +67,8 @@ export class LessonListFacade {
         });
     }
 
-    public resetPage(): void {
+    public updateFilters(changes: Partial<LessonListFilters>): void {
+        this.filters.update(filters => ({ ...filters, ...changes }));
         this.pageIndex.set(0);
     }
 
@@ -142,10 +146,7 @@ export class LessonListFacade {
     }
 
     private applyListQuery(query: LessonListQuery): void {
-        this.categoryFilter.set(query.category);
-        this.difficultyFilter.set(query.difficulty);
-        this.searchQuery.set(query.search);
-        this.sortOrder.set(query.sort);
+        this.filters.set(query);
         this.pageIndex.set(query.page - 1);
     }
 

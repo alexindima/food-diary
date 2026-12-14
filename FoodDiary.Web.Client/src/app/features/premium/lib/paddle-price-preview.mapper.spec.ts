@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { mapPaddlePlanPrices } from './paddle-price-preview.mapper';
 
 const PRICE_IDS = { monthly: 'pri_month', yearly: 'pri_year' };
@@ -18,7 +19,7 @@ describe('mapPaddlePlanPrices', () => {
         'rejects an incomplete or mismatched %s preview',
         problem => {
             const response = createPreview();
-            const monthly = response.data.details.lineItems[1];
+            const monthly = requiredItem(response.data.details.lineItems, 1);
             if (problem === 'currency') {
                 response.data.currencyCode = '';
             }

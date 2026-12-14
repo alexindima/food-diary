@@ -70,7 +70,7 @@ function button(root: ParentNode, text: string): HTMLButtonElement {
 }
 
 function taskRow(root: HTMLElement, title: string): HTMLElement {
-    const task = Array.from(root.querySelectorAll<HTMLElement>('.recommendations-page__task')).find(candidate =>
+    const task = Array.from(root.querySelectorAll<HTMLElement>('fd-client-task-list article')).find(candidate =>
         candidate.textContent.includes(title),
     );
     if (task === undefined) {

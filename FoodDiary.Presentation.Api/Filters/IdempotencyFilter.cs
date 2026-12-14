@@ -101,7 +101,9 @@ public sealed class IdempotencyFilter(
                 context.Result = CreateIdempotencyCapacityExceeded(context);
                 break;
             case IdempotencyReservation.Replay replay:
-                if (attribute.ReplayExpiryProperty is { } property && !IsReplayCurrent(replay.Body, property)) {
+                if (replay.ReplayUntilUtc <= _clock.GetUtcNow() ||
+                    (attribute.RequireReplayDeadline && replay.ReplayUntilUtc is null) ||
+                    (attribute.ReplayExpiryProperty is { } property && !IsReplayCurrent(replay.Body, property))) {
                     context.Result = new ObjectResult(new ApiErrorHttpResponse(
                         "Idempotency.ResponseExpired",
                         "The original response has expired. Start a new request with a new idempotency key.",
@@ -179,6 +181,9 @@ public sealed class IdempotencyFilter(
         string? location,
         CancellationTokenSource leaseMaintenanceCancellation,
         Task<LeaseMaintenanceStatus> leaseMaintenance) {
+        DateTimeOffset? replayUntilUtc = executedContext.Result is ObjectResult { Value: IIdempotencyReplayDeadline response }
+            ? response.ReplayUntilUtc ?? _clock.GetUtcNow().Add(_options.ResponseTtl)
+            : null;
         if (location is not null) {
             executedContext.Result = NormalizeLocationResult(executedContext.Result, location);
         }
@@ -202,6 +207,7 @@ public sealed class IdempotencyFilter(
                 body,
                 location,
                 _options.ResponseTtl,
+                replayUntilUtc,
                 completionTimeout.Token);
             if (!completed) {
                 PresentationApiTelemetry.IdempotencyCompletionCasFailureCounter.Add(1);

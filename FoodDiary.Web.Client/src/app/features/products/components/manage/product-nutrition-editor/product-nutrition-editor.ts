@@ -94,8 +94,8 @@ export class ProductNutritionEditorComponent {
             return null;
         }
 
-        const control = this.getControlState('caloriesPerBase');
-        return (control.touched || control.dirty) && control.value === null
+        const control = this.form().caloriesPerBase();
+        return (control.touched() || control.dirty()) && control.value() === null
             ? this.translateService.instant('PRODUCT_MANAGE.NUTRITION_ERRORS.CALORIES_REQUIRED')
             : null;
     });
@@ -195,21 +195,6 @@ export class ProductNutritionEditorComponent {
         }
 
         return Number.isFinite(value) ? Math.max(0, value) : 0;
-    }
-
-    private getControlState(
-        field: keyof Pick<ProductFormValues, 'caloriesPerBase' | 'proteinsPerBase' | 'fatsPerBase' | 'carbsPerBase' | 'alcoholPerBase'>,
-    ): {
-        value: number | null;
-        touched: boolean;
-        dirty: boolean;
-    } {
-        const state = this.form()[field]();
-        return {
-            value: state.value(),
-            touched: state.touched(),
-            dirty: state.dirty(),
-        };
     }
 
     private getFieldError(field: NutritionEditorSignalForm[keyof NutritionEditorSignalForm]): string | null {

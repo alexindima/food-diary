@@ -1,9 +1,10 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { FrontendLoggerService } from '../../../services/frontend-logger.service';
 import { ImageUploadFacade } from '../../../shared/lib/image-upload.facade';
@@ -215,6 +216,24 @@ describe('ImageUploadFieldComponent upload', () => {
         await fixture.whenStable();
 
         expect(component['error']()).toBe('Too large');
+        expect(imageUploadService.upload).not.toHaveBeenCalled();
+    });
+
+    it('translates a displayed size error with the original limit without requesting another upload', async () => {
+        const { fixture, imageUploadService, translateService } = await setupImageUploadFieldAsync();
+        translateService.setTranslation('en', { IMAGE_UPLOAD_FIELD: { ERRORS: { FILE_TOO_LARGE: 'Limit {{maxSizeMb}} MB' } } });
+        translateService.setTranslation('ru', { IMAGE_UPLOAD_FIELD: { ERRORS: { FILE_TOO_LARGE: 'Лимит {{maxSizeMb}} МБ' } } });
+        await firstValueFrom(translateService.use('en'));
+        fixture.componentRef.setInput('maxSizeMb', TINY_MAX_SIZE_MB);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        selectFiles(host, new File(['image-data'], 'photo.png', { type: 'image/png' }));
+        await fixture.whenStable();
+        expect(host.querySelector('[role="alert"]')?.textContent.trim()).toBe(`Limit ${TINY_MAX_SIZE_MB} MB`);
+
+        await firstValueFrom(translateService.use('ru'));
+        fixture.detectChanges();
+        expect(host.querySelector('[role="alert"]')?.textContent.trim()).toBe(`Лимит ${TINY_MAX_SIZE_MB} МБ`);
         expect(imageUploadService.upload).not.toHaveBeenCalled();
     });
 
@@ -430,7 +449,7 @@ describe('ImageUploadFieldComponent disabled actions', () => {
         );
         expect(buttons).toHaveLength(2);
         expect(buttons.every(button => button.disabled)).toBe(true);
-        buttons[1].click();
+        requiredItem(buttons, 1).click();
         component['onDeleteClick'](new Event('click'));
         expect(component.value()).toEqual(saved);
         fixture.componentRef.setInput('clearRequest', 1);
@@ -912,7 +931,7 @@ describe('ImageUploadFieldComponent multiple uploads', () => {
         });
         expect(imageUploadService.upload).toHaveBeenNthCalledWith(1, files[0]);
         expect(imageUploadService.upload).toHaveBeenNthCalledWith(2, files[1]);
-        expect(added.mock.calls[0][0]).toHaveLength(2);
+        expect(requiredItem(added.mock.calls, 0)[0]).toHaveLength(2);
         expect(busy.mock.calls).toEqual([[true], [false]]);
     });
     it('rejects an oversized batch without uploading or silently discarding files', async () => {
@@ -1438,7 +1457,7 @@ describe('ImageUploadFieldComponent rendered cropper dismissal', () => {
         const cancel = new Event('cancel', { cancelable: true });
         dialog.dispatchEvent(cancel);
         fixture.detectChanges();
-        toBlob.mock.calls[0][0](new Blob(['finished late'], { type: 'image/png' }));
+        requiredItem(toBlob.mock.calls, 0)[0](new Blob(['finished late'], { type: 'image/png' }));
 
         expect(cancel.defaultPrevented).toBe(true);
         expect(dialog.open).toBe(false);
@@ -1464,7 +1483,7 @@ describe('ImageUploadFieldComponent rendered cropper dismissal', () => {
 
         fixture.componentRef.setInput('disabled', true);
         fixture.detectChanges();
-        toBlob.mock.calls[0][0](new Blob(['finished after disabling'], { type: 'image/png' }));
+        requiredItem(toBlob.mock.calls, 0)[0](new Blob(['finished after disabling'], { type: 'image/png' }));
         fixture.detectChanges();
 
         expect(dialog.open).toBe(false);
@@ -1515,7 +1534,7 @@ describe('ImageUploadFieldComponent crop selection during export', () => {
 
         cancel.click();
         fixture.detectChanges();
-        toBlob.mock.calls[0][0](new Blob(['cancelled crop'], { type: 'image/png' }));
+        requiredItem(toBlob.mock.calls, 0)[0](new Blob(['cancelled crop'], { type: 'image/png' }));
 
         expect(dialog.open).toBe(false);
         expect(imageUploadService.upload).not.toHaveBeenCalled();
@@ -1584,6 +1603,8 @@ describe('ImageUploadFieldComponent reading crop files', () => {
         selectFiles(host, new File(['first photo'], 'first.png', { type: 'image/png' }));
         selectFiles(host, new File(['second photo'], 'second.png', { type: 'image/png' }));
         const [first, second] = readers;
+        assert.isDefined(second);
+        assert.isDefined(first);
         expect(readers).toHaveLength(2);
 
         completeCropRead(second, 'c2Vjb25k');
@@ -1621,7 +1642,7 @@ describe('ImageUploadFieldComponent crop preparation after disabling', () => {
         expect(readers).toHaveLength(1);
         fixture.componentRef.setInput('disabled', true);
         fixture.detectChanges();
-        completeCropRead(readers[0], 'b2xk');
+        completeCropRead(requiredItem(readers, 0), 'b2xk');
         await fixture.whenStable();
         fixture.detectChanges();
 
@@ -1636,7 +1657,7 @@ describe('ImageUploadFieldComponent crop preparation after disabling', () => {
         fixture.detectChanges();
         selectFiles(host, new File(['new'], 'new.png', { type: 'image/png' }));
         expect(readers).toHaveLength(2);
-        completeCropRead(readers[1], 'bmV3');
+        completeCropRead(requiredItem(readers, 1), 'bmV3');
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(host.querySelector('dialog[open] img')?.getAttribute('src')).toBe('data:image/png;base64,bmV3');
@@ -1651,7 +1672,7 @@ describe('ImageUploadFieldComponent replaced crop preview', () => {
         const { fixture, imageUploadService } = await setupImageUploadFieldAsync();
         const { host, readers } = captureCropReads(fixture);
         selectFiles(host, new File(['old'], 'old.png', { type: 'image/png' }));
-        completeCropRead(readers[0], 'b2xk');
+        completeCropRead(requiredItem(readers, 0), 'b2xk');
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(host.querySelector('dialog[open] img')).not.toBeNull();
@@ -1667,7 +1688,7 @@ describe('ImageUploadFieldComponent replaced crop preview', () => {
         selectFiles(host, new File(['new'], 'new.png', { type: 'image/png' }));
         expect(readers).toHaveLength(2);
         oldImage.dispatchEvent(new Event('load'));
-        completeCropRead(readers[1], 'bmV3');
+        completeCropRead(requiredItem(readers, 1), 'bmV3');
         fixture.detectChanges();
 
         const dialog = requireElement(host, 'dialog[open]', HTMLDialogElement);
@@ -1692,7 +1713,7 @@ describe('ImageUploadFieldComponent crop decode after cancel', () => {
         fixture.detectChanges();
 
         selectFiles(host, new File(['first photo'], 'first.png', { type: 'image/png' }));
-        completeCropRead(readers[0], 'Zmlyc3Q=');
+        completeCropRead(requiredItem(readers, 0), 'Zmlyc3Q=');
         const first = await vi.waitFor(() => {
             fixture.detectChanges();
             return requireElement(host, 'dialog[open]', HTMLDialogElement);
@@ -1708,7 +1729,7 @@ describe('ImageUploadFieldComponent crop decode after cancel', () => {
         expect(host.querySelector('[role="alert"]')).toBeNull();
 
         selectFiles(host, new File(['second photo'], 'second.png', { type: 'image/png' }));
-        completeCropRead(readers[1], 'c2Vjb25k');
+        completeCropRead(requiredItem(readers, 1), 'c2Vjb25k');
         fixture.detectChanges();
         const current = requireElement(host, 'dialog[open]', HTMLDialogElement);
         const apply = requireElement(current, '.image-upload-field__cropper-actions fd-ui-button:last-child button', HTMLButtonElement);
@@ -1815,7 +1836,7 @@ describe('ImageUploadFieldComponent crop preview without layout', () => {
         fixture.detectChanges();
         selectFiles(host, new File(['source photo'], 'source.png', { type: 'image/png' }));
         expect(readers).toHaveLength(1);
-        const [reader] = readers;
+        const reader = requiredItem(readers, 0);
         Object.defineProperty(reader, 'result', { value: 'data:image/png;base64,c291cmNl' });
         reader.dispatchEvent(new ProgressEvent('load'));
         await vi.waitFor(() => {

@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { finalize } from 'rxjs';
 
+import { translatedMessage } from '../../../shared/i18n/translated-message';
 import { UserFacade } from '../../../shared/lib/user.facade';
 import { UpdateUserAppearanceDto } from '../../../shared/models/user.data';
 import { ThemeService } from '../../../shared/theme/theme.service';
@@ -60,7 +61,8 @@ export class AppearanceFacade {
     public readonly persistedTheme = signal<AppThemeName>(this.initialTheme);
     public readonly persistedUiStyle = signal<AppUiStyleName>(this.initialUiStyle);
     public readonly isSaving = signal(false);
-    public readonly submitError = signal<string | null>(null);
+    private readonly submitErrorKey = signal<string | null>(null);
+    public readonly submitError = translatedMessage(this.translateService, this.submitErrorKey);
     public readonly hasChanges = computed(
         () =>
             this.selectedTheme() !== this.persistedTheme() ||
@@ -75,7 +77,7 @@ export class AppearanceFacade {
 
         this.selectedSurfaceStyle.set(value);
         this.themeService.setSurfaceStyle(value);
-        this.submitError.set(null);
+        this.submitErrorKey.set(null);
         this.persistSelection();
     }
 
@@ -86,7 +88,7 @@ export class AppearanceFacade {
 
         this.selectedTheme.set(theme);
         this.themeService.setTheme(theme);
-        this.submitError.set(null);
+        this.submitErrorKey.set(null);
         this.persistSelection();
     }
 
@@ -97,7 +99,7 @@ export class AppearanceFacade {
 
         this.selectedUiStyle.set(uiStyle);
         this.themeService.setUiStyle(uiStyle);
-        this.submitError.set(null);
+        this.submitErrorKey.set(null);
         this.persistSelection();
     }
 
@@ -170,6 +172,6 @@ export class AppearanceFacade {
         this.selectedUiStyle.set(this.persistedUiStyle());
         this.selectedSurfaceStyle.set(this.persistedSurfaceStyle());
         this.themeService.syncWithUserPreferences(this.persistedTheme(), this.persistedUiStyle(), this.persistedSurfaceStyle());
-        this.submitError.set(this.translateService.instant('DASHBOARD.APPEARANCE.ERROR'));
+        this.submitErrorKey.set('DASHBOARD.APPEARANCE.ERROR');
     }
 }

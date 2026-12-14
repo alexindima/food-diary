@@ -5,12 +5,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { finalize, firstValueFrom, forkJoin, map, type Observable, of } from 'rxjs';
 
-import {
-    ConfirmDeleteDialogComponent,
-    type ConfirmDeleteDialogData,
-} from '../../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
-import { PremiumRequiredDialogComponent } from '../../../../components/shared/premium-required-dialog/premium-required-dialog';
-import { AuthService } from '../../../../services/auth.service';
+import type { ConfirmDeleteDialogData } from '../../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
 import { NavigationService } from '../../../../services/navigation.service';
 import { calculateCalorieMismatchWarning, roundNutrient } from '../../../../shared/lib/nutrition-form.utils';
 import type { ImageSelection } from '../../../../shared/models/image-upload.data';
@@ -27,6 +22,7 @@ import type { Recipe } from '../../../../shared/models/recipe.data';
 import type { RecipeServings } from '../../../../shared/models/semantics/meal-quantity';
 import { MEAL_FEEDBACK_TOAST_KEY } from '../../../../shared/notifications/meal-feedback.config';
 import { NutritionDataInvalidationService } from '../../../../shared/state/nutrition-data-invalidation.service';
+import { EditorDialogsService } from '../../../../shared/ui/editor-dialogs.service';
 import { MealService } from '../../api/meal.service';
 import type {
     CalorieMismatchWarning,
@@ -44,7 +40,7 @@ import { RecipeServingWeightService } from '../recipe-serving/recipe-serving-wei
 @Service()
 export class MealManageFacade {
     private readonly mealService = inject(MealService);
-    private readonly authService = inject(AuthService);
+    private readonly editorDialogs = inject(EditorDialogsService);
     private readonly navigationService = inject(NavigationService);
     private readonly fdDialogService = inject(FdUiDialogService);
     private readonly recipeWeight = inject(RecipeServingWeightService);
@@ -53,32 +49,11 @@ export class MealManageFacade {
     private readonly invalidation = inject(NutritionDataInvalidationService);
 
     public async confirmDiscardChangesAsync(data: ConfirmDeleteDialogData): Promise<boolean> {
-        const confirmed = await firstValueFrom(
-            this.fdDialogService
-                .open<ConfirmDeleteDialogComponent, ConfirmDeleteDialogData, boolean>(ConfirmDeleteDialogComponent, {
-                    preset: 'confirm',
-                    data,
-                })
-                .afterClosed(),
-        );
-
-        return confirmed === true;
+        return this.editorDialogs.confirmDiscardChangesAsync(data);
     }
 
     public ensurePremiumAccess(): boolean {
-        if (this.authService.isPremium()) {
-            return true;
-        }
-
-        this.fdDialogService
-            .open<PremiumRequiredDialogComponent, never, boolean>(PremiumRequiredDialogComponent, { preset: 'confirm' })
-            .afterClosed()
-            .subscribe(confirmed => {
-                if (confirmed === true) {
-                    void this.navigationService.navigateToPremiumAccessAsync();
-                }
-            });
-        return false;
+        return this.editorDialogs.ensurePremiumAccess();
     }
 
     public async submitMealAsync(meal: Meal | null, mealData: MealManageDto, idempotencyKey?: string): Promise<Meal> {

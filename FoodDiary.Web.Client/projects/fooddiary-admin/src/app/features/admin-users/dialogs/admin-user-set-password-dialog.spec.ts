@@ -3,8 +3,9 @@ import { TranslateService } from '@ngx-translate/core';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { AdminUsersService } from '../api/admin-users.service';
 import { AdminUserSetPasswordDialogComponent } from './admin-user-set-password-dialog';
@@ -59,11 +60,13 @@ describe('Admin password validation through the form', () => {
         const element = fixture.nativeElement as HTMLElement;
         const inputs = element.querySelectorAll<HTMLInputElement>('input[type="password"]');
         for (const [index, value] of [password, confirmation].entries()) {
-            inputs[index].value = value;
-            inputs[index].dispatchEvent(new Event('input', { bubbles: true }));
+            requiredItem(inputs, index).value = value;
+            requiredItem(inputs, index).dispatchEvent(new Event('input', { bubbles: true }));
         }
         fixture.detectChanges();
-        element.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+        const submit = element.querySelector('button[type="submit"]');
+        assert.instanceOf(submit, HTMLButtonElement);
+        submit.click();
         await fixture.whenStable();
         fixture.detectChanges();
 

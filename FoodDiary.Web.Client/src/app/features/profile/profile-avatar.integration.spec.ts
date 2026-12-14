@@ -12,6 +12,7 @@ import { defer, firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
+import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { FEATURE_ACTION_PROVIDERS } from '../../composition/feature-action.providers';
 import { AuthService } from '../../services/auth.service';
@@ -343,8 +344,8 @@ describe('Profile avatar ownership', () => {
         router.detectChanges();
 
         expect(update).toHaveBeenCalledOnce();
-        expect(update.mock.calls[0][0].profileImage).toBeNull();
-        expect(update.mock.calls[0][0].profileImageAssetId).toBeNull();
+        expect(requiredItem(update.mock.calls, 0)[0].profileImage).toBeNull();
+        expect(requiredItem(update.mock.calls, 0)[0].profileImageAssetId).toBeNull();
         expect(pending.observed).toBe(true);
         const saved = profileOverview().user;
         delete saved.profileImage;
@@ -1224,7 +1225,7 @@ describe('Profile password setup and replacement', () => {
             const inputs = Array.from(dialog.querySelectorAll<HTMLInputElement>('input[type="password"]'));
             expect(inputs).toHaveLength(fields.length);
             for (const [index, input] of inputs.entries()) {
-                typeIntoProfile(input, fields[index], router);
+                typeIntoProfile(input, requiredItem(fields, index), router);
             }
             const submitButton = dialog.querySelector('button[type="submit"]');
             if (!(submitButton instanceof HTMLButtonElement)) {
@@ -1311,7 +1312,7 @@ describe('Profile password submission after leaving', () => {
         const fields = ['current-fixture-password', 'new-fixture-password', 'new-fixture-password'];
         expect(inputs).toHaveLength(fields.length);
         for (const [index, field] of inputs.entries()) {
-            typeIntoProfile(field, fields[index], router);
+            typeIntoProfile(field, requiredItem(fields, index), router);
         }
         const submit = dialog.querySelector<HTMLButtonElement>('button[type="submit"]');
         if (submit === null) {

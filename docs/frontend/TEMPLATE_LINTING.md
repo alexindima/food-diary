@@ -5,13 +5,14 @@ report a known-invalid template. Separate bundled compiler instances can cause
 rules that use `instanceof` to silently miss parser nodes; a successful lint run
 must not depend on that installation accident.
 
-The Angular ESLint 22.2 upgrade exposed existing template complexity. The
-`FoodDiary.Web.Client/eslint.template-complexity-baseline.json` file records the
-measured limits for 27 existing templates on September 7, 2026. Each entry caps
-that template at its existing complexity; the default limit remains five for
-all other templates. Reduce or remove entries as components are simplified.
-Do not add entries or increase limits merely to pass CI.
+Every template has a cyclomatic complexity limit of five. The lint probe
+checks that the installed parser and rule count Angular control flow correctly.
+Move independently useful sections into components and derive display values
+in computed signals. Keep signal reads, tracking expressions and event handlers
+in the template. Use typed template references, built-in uppercase pipes,
+template literals and simple expressions.
 
-Other reported violations are fixed in source: use typed template references
-instead of `$any`, built-in uppercase pipes, template literals, and simple
-expressions. The baseline applies only to cyclomatic complexity.
+For translated labels, use the translate pipe or derive the text from the
+active language. The local `no-translated-signal-snapshot` rule catches direct
+writes of `TranslateService.instant()` results into signals. Check that switching
+languages updates labels on the same page.

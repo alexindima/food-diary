@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { environment } from '../../../../environments/environment';
 import type { RecipeModerationItem } from '../../../shared/api/sdk/generated/model/recipe-moderation-item';
 import type { RecipeModerationPolicyView } from '../../../shared/api/sdk/generated/model/recipe-moderation-policy-view';
@@ -106,7 +107,7 @@ describe('Admin recipe moderation revision reads', () => {
         expect(detail).toMatchObject({ revisionId: secondRevision, summary: 'Vegetable stew', images: selectedItem.images });
         expect(previousResult).not.toHaveBeenCalled();
 
-        const preview = firstValueFrom(facade.getImage(detail.revisionId, detail.images[0].assetId));
+        const preview = firstValueFrom(facade.getImage(detail.revisionId, requiredItem(detail.images, 0).assetId));
         const payload = { error: 'RecipeModeration.ImageNotFound', message: 'The checked image is no longer available.' };
         http.expectOne({ method: 'GET', url: `${queueUrl}/${secondRevision}/images/${asset}` }).flush(payload, {
             status: HttpStatusCode.NotFound,

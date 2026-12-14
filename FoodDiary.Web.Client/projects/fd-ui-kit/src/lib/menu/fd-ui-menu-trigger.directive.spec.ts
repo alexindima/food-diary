@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../src/testing/async-testing';
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { FdUiButtonComponent } from '../button/fd-ui-button';
 import { FdUiMenuComponent } from './fd-ui-menu';
 import { FdUiMenuDividerComponent } from './fd-ui-menu-divider';
@@ -125,15 +126,15 @@ describe.each([false, true])('FdUiMenuTriggerDirective with UI kit trigger %s', 
         await flushOverlayFocusAsync(fixture);
         const items = getMenuItems();
         expect(document.activeElement).toBe(items[0]);
-        items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        requiredItem(items, 0).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
         expect(document.activeElement).toBe(items[2]);
-        items[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        requiredItem(items, 2).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
         expect(document.activeElement).toBe(items[0]);
-        items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+        requiredItem(items, 0).dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
         expect(document.activeElement).toBe(items[2]);
-        items[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+        requiredItem(items, 2).dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
         expect(document.activeElement).toBe(items[0]);
-        items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+        requiredItem(items, 0).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
         expect(document.activeElement).toBe(items[2]);
         expect(overlayRoot.querySelector('.fd-ui-menu__divider')).not.toBeNull();
     });
@@ -141,7 +142,7 @@ describe.each([false, true])('FdUiMenuTriggerDirective with UI kit trigger %s', 
     it('restores trigger focus after selecting an item', async () => {
         dispatchTriggerKey(trigger, 'ArrowDown');
         await flushOverlayFocusAsync(fixture);
-        getMenuItems()[0].click();
+        requiredItem(getMenuItems(), 0).click();
         await flushOverlayFocusAsync(fixture);
         expect(getMenuItems()).toHaveLength(0);
         expect(document.activeElement).toBe(trigger);
@@ -151,7 +152,7 @@ describe.each([false, true])('FdUiMenuTriggerDirective with UI kit trigger %s', 
         dispatchTriggerKey(trigger, 'ArrowDown');
         await flushOverlayFocusAsync(fixture);
 
-        const firstItem = getMenuItems()[0];
+        const firstItem = requiredItem(getMenuItems(), 0);
         firstItem.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         await flushOverlayFocusAsync(fixture);
 
@@ -265,7 +266,7 @@ describe('FdUiMenuComponent interactions without a selectable option', () => {
         dispatchTriggerKey(trigger, 'ArrowDown');
         await flushOverlayFocusAsync(fixture);
 
-        const [firstItem] = menuItems(overlayRoot);
+        const firstItem = requiredItem(menuItems(overlayRoot), 0);
         firstItem.click();
         await flushOverlayFocusAsync(fixture);
         expect(menuItems(overlayRoot)).toHaveLength(MENU_ITEM_COUNT);

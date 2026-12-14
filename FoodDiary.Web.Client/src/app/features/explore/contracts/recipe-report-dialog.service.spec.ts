@@ -4,6 +4,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { Subject } from 'rxjs';
 import { expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { RecipeReportDialogService } from './recipe-report-dialog.service';
 
@@ -55,7 +56,7 @@ it('closes the recipe report when its page is destroyed and unregisters cleanup'
         data: { target: { kind: 'recipe', recipeId: RECIPE } },
     });
 
-    onDestroy.mock.calls[0][0]();
+    requiredItem(onDestroy.mock.calls, 0)[0]();
     await completion;
 
     expect(close).toHaveBeenCalledOnce();

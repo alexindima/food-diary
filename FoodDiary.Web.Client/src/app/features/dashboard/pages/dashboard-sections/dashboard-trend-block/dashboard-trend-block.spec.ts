@@ -2,6 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it, type MockInstance, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { buildDashboardBlockState } from '../../dashboard-lib/dashboard-view-state.mapper';
 import { DashboardTrendBlockComponent } from './dashboard-trend-block';
@@ -27,14 +28,14 @@ describe('Dashboard trend navigation', () => {
         const { fixture, navigate } = await setupAsync(false, route);
         (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a')?.click();
         expect(navigate).toHaveBeenCalledOnce();
-        expect(navigate.mock.calls[0][0].toString()).toBe(route);
+        expect(requiredItem(navigate.mock.calls, 0)[0].toString()).toBe(route);
     });
 
     it.each(['/weight-history', '/waist-history'])('opens the add editor for %s without also opening history', async route => {
         const { fixture, navigate } = await setupAsync(false, route);
         (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button')?.click();
         expect(navigate).toHaveBeenCalledOnce();
-        expect(navigate.mock.calls[0][0].toString()).toBe(`${route}?addEntry=true`);
+        expect(requiredItem(navigate.mock.calls, 0)[0].toString()).toBe(`${route}?addEntry=true`);
     });
 
     it('only toggles visibility while editing the dashboard', async () => {

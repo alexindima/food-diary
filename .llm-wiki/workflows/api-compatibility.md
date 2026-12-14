@@ -61,17 +61,13 @@ different baseline, either changed snapshot, changed identity, missing payload
 or stale change list cannot inherit the acceptance; malformed records fail closed.
 Synthetic comparisons never load a repository release decision.
 
-The current acceptance records exactly two nullable `accessToken` DTO changes
-for authentication and impersonation under
-[ADR 0058](../../docs/adr/0058-browser-sessions-in-the-existing-api.md). Ordinary
-browser responses omit JWTs and use HttpOnly sessions; explicit Mini App and bot
-transports retain bearer responses. The user authorized the coordinated migration
-without existing external browser clients to preserve.
-It binds both snapshot pairs to `311e21be57522f05c62cd691b100d461df9b3b89`, the
-latest successful ancestral master push observed during verification. Release the
-migration, API, user/admin bundles and admin proxy together; old browser bundles
-must reload and reauthenticate. This record performs no deployment and accepts
-no other breaks. A new baseline or snapshot pair requires a fresh exact review.
+The approved transition from `81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7`
+covers the required `AdminAiPromptHttpResponse.revision` property in the
+OpenAPI schema and the serialized response DTO. Release the API and admin
+bundle together. Reload open editors before editing an existing template so
+the client can send its current revision as `expectedRevision`. Creation
+allows a null revision. After a conflict, fetch the current template before
+retrying. A new baseline or snapshot pair requires a fresh review.
 The required shopping-list revisions from ADR 0056 are already in this baseline
 and remain mandatory without an active compatibility exception.
 

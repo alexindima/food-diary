@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import type { PublicRecipeIngredient } from '../models/public-recipe.data';
 import { publicRecipeFixture } from './public-recipe.test-helper';
 import { publicRecipeSeo, recipeImages, scaleIngredient } from './public-recipe.utils';
@@ -27,7 +28,9 @@ describe('public recipe presentation', () => {
     });
     it('omits unavailable ingredients and incomplete nutrition from structured data', () => {
         const recipe = publicRecipeFixture();
-        recipe.steps[0].ingredients = [{ name: null, amount: null, unit: null, amountText: null, recipeId: null, isAvailable: false }];
+        requiredItem(recipe.steps, 0).ingredients = [
+            { name: null, amount: null, unit: null, amountText: null, recipeId: null, isAvailable: false },
+        ];
         const seo = publicRecipeSeo(recipe);
         expect(seo.title).toBe('Soup');
         expect(seo.recipeStructuredData?.['recipeIngredient']).toEqual([]);
@@ -68,7 +71,7 @@ describe('public recipe search metadata', () => {
     it('preserves free-text amounts, numeric units and named steps when publishing recipe schema', () => {
         const recipe = publicRecipeFixture();
         recipe.steps[0] = {
-            ...recipe.steps[0],
+            ...requiredItem(recipe.steps, 0),
             title: 'Prepare the vegetables',
             images: ['prep.jpg'],
             ingredients: [

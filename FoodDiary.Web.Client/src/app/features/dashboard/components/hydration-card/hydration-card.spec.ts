@@ -3,6 +3,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { type Observable, of, Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { HydrationDetailsDialogComponent } from '../../dialogs/hydration-details-dialog/hydration-details-dialog';
 import { HydrationCardComponent } from './hydration-card';
@@ -22,7 +23,7 @@ describe('HydrationCardComponent saved feedback', () => {
         fixture.detectChanges();
         vi.useFakeTimers();
         const host = fixture.nativeElement as HTMLElement;
-        host.querySelectorAll<HTMLButtonElement>('.hydration-card__quick-action button')[1].click();
+        requiredItem(host.querySelectorAll<HTMLButtonElement>('.hydration-card__quick-action button'), 1).click();
         fixture.componentRef.setInput('isLoading', true);
         fixture.detectChanges();
         expect(host.querySelector('.hydration-card__added-volume')).toBeNull();

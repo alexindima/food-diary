@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import type { CatalogRecipe } from '../models/catalog-transfer';
 import { orderCatalogRecipes, parseCatalogFile } from './catalog-file';
 
@@ -44,9 +45,11 @@ function serialize(recipes: CatalogRecipe[]): string {
 describe('catalog transfer files', () => {
     it('preserves Russian text and normalizes GUID references', () => {
         const parsed = parseCatalogFile(serialize([recipe(firstId.toUpperCase(), secondId.toUpperCase())]));
-        expect(parsed.recipes[0].name).toBe('Каша');
-        expect(parsed.recipes[0].id).toBe(firstId);
-        expect(parsed.recipes[0].steps[0].ingredients[0].nestedRecipeId).toBe(secondId);
+        const parsedRecipe = requiredItem(parsed.recipes, 0);
+        const firstStep = requiredItem(parsedRecipe.steps, 0);
+        expect(parsedRecipe.name).toBe('Каша');
+        expect(parsedRecipe.id).toBe(firstId);
+        expect(requiredItem(firstStep.ingredients, 0).nestedRecipeId).toBe(secondId);
     });
 
     it('rejects unsupported versions and malformed nested collections', () => {
@@ -66,10 +69,10 @@ describe('catalog transfer files', () => {
 
     it('accepts an empty asset list but rejects asset references from a different installation', () => {
         const portable = recipe(firstId);
-        const steps = [{ ...portable.steps[0], imageAssetIds: [] }];
+        const steps = [{ ...requiredItem(portable.steps, 0), imageAssetIds: [] }];
         expect(parseCatalogFile(serialize([{ ...portable, steps }])).recipes).toHaveLength(1);
 
-        const withAsset = { ...portable, steps: [{ ...portable.steps[0], imageAssetIds: [secondId] }] };
+        const withAsset = { ...portable, steps: [{ ...requiredItem(portable.steps, 0), imageAssetIds: [secondId] }] };
         expect(() => parseCatalogFile(serialize([withAsset]))).toThrow('ADMIN_CATALOG_TRANSFER.INVALID_FILE');
     });
 

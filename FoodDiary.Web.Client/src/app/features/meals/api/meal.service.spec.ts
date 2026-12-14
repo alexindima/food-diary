@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import type { MealHttpResponse } from '../../../shared/api/sdk/generated/model/meal-http-response';
 import {
     type MealFilters,
@@ -95,7 +96,7 @@ describe('MealService query', () => {
         expect(result.page).toBe(DEFAULT_PAGE);
         expect(result.limit).toBe(DEFAULT_LIMIT);
         expect(result.data.length).toBe(1);
-        expect(result.data[0].id).toBe('m1');
+        expect(requiredItem(result.data, 0).id).toBe('m1');
     });
 
     it('should map meal response to meal on query', async () => {
@@ -104,7 +105,7 @@ describe('MealService query', () => {
         const req = httpMock.expectOne(r => r.url === BASE_URL && r.method === 'GET');
         req.flush(MOCK_PAGE_DTO);
         const result = await pending;
-        const meal = result.data[0];
+        const meal = requiredItem(result.data, 0);
         expect(meal.totalCalories).toBe(TOTAL_CALORIES);
         expect(meal.totalAlcohol).toBe(0);
         expect(meal.isNutritionAutoCalculated).toBe(true);
@@ -167,7 +168,7 @@ describe('MealService AI nutrition mapping', () => {
 
     it('recognizes matching nutrition across multiple saved sessions even when the first session found no items', async () => {
         const baseMeal = createAiOnlyMeal(AI_TOTAL_CALORIES);
-        const [session] = baseMeal.aiSessions;
+        const session = requiredItem(baseMeal.aiSessions, 0);
         const toppingCalories = 32.5;
         const toppingCarbs = 7.25;
         const savedCalories = 351.7;
@@ -486,7 +487,7 @@ describe('MealService daily overview', () => {
         req.flush({ allMeals: MOCK_PAGE_DTO, favoriteItems: [], favoriteTotalCount: 0, daySummaries: summaries });
         const result = await pending;
         expect(result.daySummaries).toEqual(summaries);
-        expect(result.allMeals.data[0].id).toBe('m1');
+        expect(requiredItem(result.allMeals.data, 0).id).toBe('m1');
     });
     it('requests favorites by default and tolerates older responses without totals', async () => {
         const pending = firstValueFrom(service.queryOverview(1, DEFAULT_LIMIT, {}));
@@ -504,14 +505,14 @@ describe('MealService real item snapshots', () => {
         const pending = firstValueFrom(service.getById(entityId<'meal'>('m1')));
         httpMock.expectOne(`${BASE_URL}/m1`).flush({ ...MOCK_MEAL_DTO, items: [item] });
         const meal = await pending;
-        expect(meal?.items[0].sourceType).toBe(MealSourceType.Product);
-        expect(meal?.items[0].product).toMatchObject({
+        expect(requiredItem(meal?.items, 0).sourceType).toBe(MealSourceType.Product);
+        expect(requiredItem(meal?.items, 0).product).toMatchObject({
             id: 'p',
             baseUnit: ['ml', 'ML'].includes(unit ?? '') ? 'ML' : ['pcs', 'PCS'].includes(unit ?? '') ? 'PCS' : 'G',
             baseAmount: 1,
             caloriesPerBase: 0,
         });
-        expect(meal?.items[0].recipe).toBeNull();
+        expect(requiredItem(meal?.items, 0).recipe).toBeNull();
     });
 });
 
@@ -636,7 +637,7 @@ describe('MealService missing snapshot fields', () => {
             ],
         });
         const meal = await pending;
-        expect(meal?.items[0].recipe).toMatchObject({
+        expect(requiredItem(meal?.items, 0).recipe).toMatchObject({
             id: 'r',
             name: '',
             imageUrl: null,

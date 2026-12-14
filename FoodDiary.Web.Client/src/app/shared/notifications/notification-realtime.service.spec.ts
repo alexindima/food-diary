@@ -5,10 +5,10 @@ import { firstValueFrom, of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
+import { requiredItem } from '../../../testing/required-item';
 import { AuthService } from '../../services/auth.service';
 import { FrontendLoggerService } from '../../services/frontend-logger.service';
 import { JwtDecoderService } from '../../services/jwt-decoder.service';
-import { requiredAt } from '../lib/required-at';
 import { NotificationService } from './notification.service';
 import { NotificationRealtimeService } from './notification-realtime.service';
 
@@ -428,7 +428,7 @@ describe('NotificationRealtimeService stale connection outcomes', () => {
         signalrMock.builder.build.mockReturnValueOnce({ ...signalrMock.connection });
         const { account, logger, service } = setup(true, AUTH_TOKEN);
         await waitForAsync(() => service.connected());
-        const [closePrevious] = requiredAt(signalrMock.connection.onclose.mock.calls, 0);
+        const [closePrevious] = requiredItem(signalrMock.connection.onclose.mock.calls, 0);
         account.set('user-b');
         await waitForAsync(() => service.connected() && signalrMock.connection.start.mock.calls.length === 2);
 

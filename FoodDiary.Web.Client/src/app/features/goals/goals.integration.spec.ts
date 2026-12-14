@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, type Mock, onTestFinished, vi } from 
 
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
 import { stubScrollIntoView } from '../../../testing/dom-testing';
+import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { MeasurementSystemService } from '../../shared/measurements/measurement-system.service';
 import { type DayCalorieKey, DAYS_OF_WEEK, type GoalsResponse } from '../../shared/models/goals.data';
@@ -390,7 +391,7 @@ describe('Routed goal preset catalog', () => {
             redraw(harness);
             const menu = [...document.querySelectorAll<HTMLButtonElement>('[role="listbox"] [role="option"]')];
             expect(menu.map(option => option.textContent.trim())).toEqual(labels);
-            menu[index].click();
+            requiredItem(menu, index).click();
             redraw(harness);
             expect(control.textContent).toContain(labels[index]);
         };

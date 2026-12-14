@@ -6,6 +6,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { decodeNotificationKind } from '../../../shared/models/notification-kind';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
@@ -113,7 +114,7 @@ describe('NotificationsDialogComponent invitations', () => {
             referenceId: 'inv-1',
         };
         const { component, fixture, notificationService, router } = setupNotificationsDialog([notification]);
-        expect((component as NotificationsDialogComponentTestApi).notificationItems()[0].icon).toBe('notifications');
+        expect(requiredItem((component as NotificationsDialogComponentTestApi).notificationItems(), 0).icon).toBe('notifications');
         const host = fixture.nativeElement as HTMLElement;
         host.querySelector<HTMLButtonElement>('.notifications-dialog__item')?.click();
         expect(notificationService.markAsRead).toHaveBeenCalledWith('n1');
@@ -128,7 +129,7 @@ describe('NotificationsDialogComponent invitations', () => {
         expect(card).toBeTruthy();
         expect(host.textContent).toContain('NOTIFICATIONS.DIETOLOGIST_INVITATION_BADGE');
         expect(host.textContent).toContain('NOTIFICATIONS.DIETOLOGIST_INVITATION_ACTION');
-        expect((component as NotificationsDialogComponentTestApi).notificationItems()[0].icon).toBe('medical_information');
+        expect(requiredItem((component as NotificationsDialogComponentTestApi).notificationItems(), 0).icon).toBe('medical_information');
     });
 
     it('marks unread invitation as read before navigation', () => {
@@ -158,7 +159,7 @@ describe('NotificationsDialogComponent password reminders', () => {
         expect(card).toBeTruthy();
         expect(host.textContent).toContain('NOTIFICATIONS.PASSWORD_SETUP_BADGE');
         expect(host.textContent).toContain('NOTIFICATIONS.PASSWORD_SETUP_ACTION');
-        expect((component as NotificationsDialogComponentTestApi).notificationItems()[0].icon).toBe('password');
+        expect(requiredItem((component as NotificationsDialogComponentTestApi).notificationItems(), 0).icon).toBe('password');
     });
 });
 
@@ -171,7 +172,7 @@ describe('NotificationsDialogComponent recommendations', () => {
         expect(card).toBeTruthy();
         expect(host.textContent).toContain('NOTIFICATIONS.RECOMMENDATION_BADGE');
         expect(host.textContent).toContain('NOTIFICATIONS.RECOMMENDATION_ACTION');
-        expect((component as NotificationsDialogComponentTestApi).notificationItems()[0].icon).toBe('medical_information');
+        expect(requiredItem((component as NotificationsDialogComponentTestApi).notificationItems(), 0).icon).toBe('medical_information');
     });
 });
 

@@ -1,0 +1,21 @@
+<header class="ai-photo-result__products-header">
+    <div>
+        <h2 class="ai-photo-result__products-title fd-ui-card-title">
+            {{ 'MEAL_MANAGE.PHOTO_AI_DIALOG.RESULTS_TITLE' | translate }}
+        </h2>
+        @if (count() > 0) {
+            <span class="ai-photo-result__products-count fd-ui-caption">
+                {{ 'MEAL_MANAGE.PHOTO_AI_DIALOG.PRODUCT_COUNT' | translate: { count: count() } }}
+            </span>
+        } @else if (analyzing()) {
+            <span class="ai-photo-result__products-count fd-ui-caption" role="status" aria-live="polite">
+                {{ 'MEAL_MANAGE.PHOTO_AI_DIALOG.STATUS_ANALYZING' | translate }}
+            </span>
+        }
+    </div>
+    @if (nutrition(); as currentNutrition) {
+        <strong class="ai-photo-result__products-calories fd-ui-body-sm">
+            {{ currentNutrition.calories | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}
+        </strong>
+    }
+</header>

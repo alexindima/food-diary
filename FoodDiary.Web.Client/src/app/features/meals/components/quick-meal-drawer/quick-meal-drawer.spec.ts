@@ -6,6 +6,7 @@ import { firstValueFrom, of, Subject } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { MealSourceType } from '../../../../shared/models/meal.data';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../shared/models/product.data';
@@ -115,14 +116,14 @@ describe('QuickMealDrawerComponent state', () => {
         });
         translate.use('ru');
         fixture.detectChanges();
-        expect(component['itemViews']()[0].unitKey).toBe(`QUICK_MEAL.SERVINGS_${category}`);
+        expect(requiredItem(component['itemViews'](), 0).unitKey).toBe(`QUICK_MEAL.SERVINGS_${category}`);
         expect((fixture.nativeElement as HTMLElement).textContent).toContain(`${formatted} ${label}`);
 
         translate.setTranslation('en', { QUICK_MEAL: { SERVINGS_ONE: 'serving', SERVINGS_OTHER: 'servings' } });
         translate.use('en');
         fixture.detectChanges();
         const englishCategory = amount === 1 ? 'ONE' : 'OTHER';
-        expect(component['itemViews']()[0].unitKey).toBe(`QUICK_MEAL.SERVINGS_${englishCategory}`);
+        expect(requiredItem(component['itemViews'](), 0).unitKey).toBe(`QUICK_MEAL.SERVINGS_${englishCategory}`);
         expect((fixture.nativeElement as HTMLElement).textContent).toContain(`${amount} ${amount === 1 ? 'serving' : 'servings'}`);
     });
 
@@ -178,7 +179,7 @@ describe('QuickMealDrawerComponent edit', () => {
             recipeMass: UNKNOWN_SERVING_MASS,
         });
 
-        component['edit'](quickService.items()[0]);
+        component['edit'](requiredItem(quickService.items(), 0));
         await flushPromisesAsync();
 
         expect(quickService.updateItem).toHaveBeenCalledWith('product-product-1', {
@@ -196,7 +197,7 @@ describe('QuickMealDrawerComponent edit', () => {
         mealManageFacade.prepareRecipeItemAsync.mockResolvedValue(createPreparedRecipeItem());
         mockEditDialogResult(createRecipeDialogResult(RECIPE_GRAMS));
 
-        component['edit'](quickService.items()[0]);
+        component['edit'](requiredItem(quickService.items(), 0));
         await flushPromisesAsync();
 
         expect(mealManageFacade.prepareRecipeItemAsync).toHaveBeenCalledWith(recipe, RECIPE_SERVINGS);
@@ -213,7 +214,7 @@ describe('QuickMealDrawerComponent pending edits', () => {
     it('blocks duplicate preparation and saving while keeping draft cancellation available', async () => {
         const { component, fixture, mealManageFacade, quickService } = await setupComponentAsync([createRecipeDraftItem()]);
         const weight = deferRecipeWeight(mealManageFacade);
-        const item = quickService.items()[0];
+        const item = requiredItem(quickService.items(), 0);
         component['edit'](item);
         component['edit'](item);
         component['save']();
@@ -222,11 +223,11 @@ describe('QuickMealDrawerComponent pending edits', () => {
         const root = fixture.nativeElement as HTMLElement;
         expect(root.querySelector<HTMLButtonElement>('.quick-meal__item-action button')?.disabled).toBe(true);
         expect(root.querySelector<HTMLButtonElement>('.quick-meal__save button')?.disabled).toBe(true);
-        expect(root.querySelectorAll<HTMLButtonElement>('.quick-meal__header-action button')[1].disabled).toBe(false);
+        expect(requiredItem(root.querySelectorAll<HTMLButtonElement>('.quick-meal__header-action button'), 1).disabled).toBe(false);
         expect(mealManageFacade.prepareRecipeItemAsync).toHaveBeenCalledTimes(1);
         expect(quickService.saveDraft).not.toHaveBeenCalled();
 
-        root.querySelectorAll<HTMLButtonElement>('.quick-meal__header-action button')[1].click();
+        requiredItem(root.querySelectorAll<HTMLButtonElement>('.quick-meal__header-action button'), 1).click();
         weight.next(createPreparedRecipeItem());
         await flushPromisesAsync();
         expect(vi.spyOn(TestBed.inject(FdUiDialogService), 'open')).not.toHaveBeenCalled();
@@ -236,7 +237,7 @@ describe('QuickMealDrawerComponent pending edits', () => {
     it('keeps one edit operation until its dialog closes and allows another afterward', async () => {
         const { component, quickService, mealManageFacade } = await setupComponentAsync([createRecipeDraftItem()]);
         const { closed } = mockPendingEditDialog();
-        const item = quickService.items()[0];
+        const item = requiredItem(quickService.items(), 0);
         component['edit'](item);
         await flushPromisesAsync();
         component['edit'](item);
@@ -255,7 +256,7 @@ describe('QuickMealDrawerComponent pending edits', () => {
     it('does not open a prepared editor after its item was removed', async () => {
         const { component, quickService, mealManageFacade } = await setupComponentAsync([createRecipeDraftItem()]);
         const weight = deferRecipeWeight(mealManageFacade);
-        const item = quickService.items()[0];
+        const item = requiredItem(quickService.items(), 0);
         component['edit'](item);
         component['remove'](item.key);
         weight.next(createPreparedRecipeItem());
@@ -271,7 +272,7 @@ describe('QuickMealDrawerComponent draft changes during editing', () => {
     it('rejects preparation for an item replaced with the same key', async () => {
         const { component, quickService, mealManageFacade } = await setupComponentAsync([createRecipeDraftItem()]);
         const weight = deferRecipeWeight(mealManageFacade);
-        const item = quickService.items()[0];
+        const item = requiredItem(quickService.items(), 0);
         component['edit'](item);
         quickService.items.set([{ ...item, amount: item.amount + 1 }]);
         weight.next(createPreparedRecipeItem());
@@ -279,7 +280,7 @@ describe('QuickMealDrawerComponent draft changes during editing', () => {
 
         expect(vi.spyOn(TestBed.inject(FdUiDialogService), 'open')).not.toHaveBeenCalled();
         expect(quickService.updateItem).not.toHaveBeenCalled();
-        expect(quickService.items()[0].amount).toBe(item.amount + 1);
+        expect(requiredItem(quickService.items(), 0).amount).toBe(item.amount + 1);
     });
 
     it('does not let a canceled preparation release a newer edit operation', async () => {
@@ -287,7 +288,7 @@ describe('QuickMealDrawerComponent draft changes during editing', () => {
         const first = new Subject<CommittedMealItemFormValues>();
         const second = new Subject<CommittedMealItemFormValues>();
         mealManageFacade.prepareRecipeItemAsync.mockReturnValueOnce(firstValueFrom(first)).mockReturnValueOnce(firstValueFrom(second));
-        component['edit'](quickService.items()[0]);
+        component['edit'](requiredItem(quickService.items(), 0));
         component['clear']();
         const replacement = createRecipeDraftItem();
         quickService.items.set([replacement]);
@@ -307,7 +308,7 @@ describe('QuickMealDrawerComponent draft changes during editing', () => {
     it('cancels pending preparation when the shared draft is reset', async () => {
         const { component, fixture, quickService, mealManageFacade } = await setupComponentAsync([createRecipeDraftItem()]);
         const weight = deferRecipeWeight(mealManageFacade);
-        component['edit'](quickService.items()[0]);
+        component['edit'](requiredItem(quickService.items(), 0));
         quickService.items.set([]);
         fixture.detectChanges();
         weight.next(createPreparedRecipeItem());
@@ -322,7 +323,7 @@ describe('QuickMealDrawerComponent edit ownership', () => {
     it('does not open a pending editor after the drawer is destroyed', async () => {
         const { component, fixture, quickService, mealManageFacade } = await setupComponentAsync([createRecipeDraftItem()]);
         const weight = deferRecipeWeight(mealManageFacade);
-        component['edit'](quickService.items()[0]);
+        component['edit'](requiredItem(quickService.items(), 0));
         fixture.destroy();
         weight.next(createPreparedRecipeItem());
         await flushPromisesAsync();
@@ -334,7 +335,7 @@ describe('QuickMealDrawerComponent edit ownership', () => {
     it('closes an active editor when its drawer is destroyed', async () => {
         const { component, fixture, quickService } = await setupComponentAsync([createRecipeDraftItem()]);
         const { close } = mockPendingEditDialog();
-        component['edit'](quickService.items()[0]);
+        component['edit'](requiredItem(quickService.items(), 0));
         await flushPromisesAsync();
         fixture.destroy();
         await flushPromisesAsync();
@@ -346,7 +347,7 @@ describe('QuickMealDrawerComponent edit ownership', () => {
     it('does not apply a dialog result to a replaced draft item', async () => {
         const { component, quickService } = await setupComponentAsync([createRecipeDraftItem()]);
         const { closed } = mockPendingEditDialog();
-        const original = quickService.items()[0];
+        const original = requiredItem(quickService.items(), 0);
         component['edit'](original);
         await flushPromisesAsync();
         quickService.items.set([{ ...original, amount: UPDATED_RECIPE_SERVINGS }]);
@@ -354,13 +355,13 @@ describe('QuickMealDrawerComponent edit ownership', () => {
         await flushPromisesAsync();
 
         expect(quickService.updateItem).not.toHaveBeenCalled();
-        expect(quickService.items()[0].amount).toBe(UPDATED_RECIPE_SERVINGS);
+        expect(requiredItem(quickService.items(), 0).amount).toBe(UPDATED_RECIPE_SERVINGS);
     });
 
     it('blocks editing while the draft is saving', async () => {
         const { component, fixture, quickService, mealManageFacade } = await setupComponentAsync([createRecipeDraftItem()]);
         quickService.isSaving.set(true);
-        component['edit'](quickService.items()[0]);
+        component['edit'](requiredItem(quickService.items(), 0));
         fixture.detectChanges();
         await flushPromisesAsync();
 
@@ -467,8 +468,8 @@ it('keeps a pending recipe edit when the user removes a different draft row', as
     const host = fixture.nativeElement as HTMLElement;
     const rows = host.querySelectorAll<HTMLElement>('.quick-meal__item');
     expect(rows).toHaveLength(2);
-    const edit = quickAction(rows[0], 'QUICK_MEAL.EDIT_ITEM_NAMED');
-    const remove = quickAction(rows[1], 'QUICK_MEAL.REMOVE_ITEM_NAMED');
+    const edit = quickAction(requiredItem(rows, 0), 'QUICK_MEAL.EDIT_ITEM_NAMED');
+    const remove = quickAction(requiredItem(rows, 1), 'QUICK_MEAL.REMOVE_ITEM_NAMED');
     const save = quickAction(host, 'QUICK_MEAL.SAVE_ARIA');
 
     edit.click();

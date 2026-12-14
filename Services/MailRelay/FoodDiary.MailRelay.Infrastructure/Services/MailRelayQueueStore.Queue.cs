@@ -1,6 +1,6 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Npgsql;
+using NpgsqlTypes;
 
 namespace FoodDiary.MailRelay.Infrastructure.Services;
 
@@ -70,39 +70,36 @@ public sealed partial class MailRelayQueueStore {
                                                @createdAtUtc
                                            );
                                            """;
-    private const string ClaimDueBatchSql = """
-                                            with next_batch as (
-                                                select id
-                                                from mailrelay_outbound_emails
-                                                where (
-                                                    status in ('pending', 'retry') and available_at_utc <= now()
-                                                ) or (
-                                                    status = 'processing' and locked_at_utc is not null and locked_at_utc <= now() - make_interval(secs => @lockTimeoutSeconds)
-                                                )
-                                                order by available_at_utc asc, created_at_utc asc
-                                                limit @batchSize
-                                                for update skip locked
-                                            )
-                                            update mailrelay_outbound_emails queue
-                                            set status = 'processing',
-                                                locked_at_utc = now(),
-                                                attempt_count = queue.attempt_count + 1
-                                            from next_batch
-                                            where queue.id = next_batch.id
-                                            returning
-                                                queue.id,
-                                                queue.from_address,
-                                                queue.from_name,
-                                                queue.to_recipients_json::text,
-                                                queue.subject,
-                                                queue.html_body,
-                                                queue.text_body,
-                                                queue.correlation_id,
-                                                queue.attempt_count,
-                                                queue.max_attempts,
-                                                queue.created_at_utc,
-                                                null::timestamp with time zone as modified_at_utc, purpose, reply_to, in_reply_to, auto_submitted;
-                                            """;
+    // The polling worker and broker must apply the same attempt budget under the row lock.
+    // Keep the last attempt number when its lease expires. A failed row here can already
+    // have been accepted by SMTP, so operators need the outcome before deciding to resend.
+    private const string ClaimDueSql = """
+        with due as (
+            select id, attempt_count >= max_attempts as exhausted
+            from mailrelay_outbound_emails
+            where (@id is null or id = @id)
+              and ((status in ('pending', 'retry') and available_at_utc <= now())
+                or (status = 'processing' and locked_at_utc <= now() - make_interval(secs => @lockTimeoutSeconds)))
+            order by available_at_utc, created_at_utc, id
+            limit @batchSize
+            for update skip locked
+        ), transitioned as (
+            update mailrelay_outbound_emails queue
+            set status = case when due.exhausted then 'failed' else 'processing' end,
+                locked_at_utc = case when due.exhausted then null else now() end,
+                attempt_count = case when due.exhausted then queue.attempt_count else queue.attempt_count + 1 end,
+                last_error = case when due.exhausted then 'Attempt limit reached. Delivery outcome unknown. Verify before resending.'
+                                  else queue.last_error end
+            from due
+            where queue.id = due.id
+            returning queue.*
+        )
+        select id, from_address, from_name, to_recipients_json::text,
+               subject, html_body, text_body, correlation_id, attempt_count, max_attempts, created_at_utc,
+               null::timestamp with time zone as modified_at_utc, purpose, reply_to, in_reply_to, auto_submitted
+        from transitioned
+        where status = 'processing';
+        """;
 
     public async Task<QueuedEmailId> EnqueueAsync(RelayEmailMessageRequest request, CancellationToken cancellationToken) {
         ValidateRequest(request);
@@ -195,11 +192,18 @@ public sealed partial class MailRelayQueueStore {
         }
     }
 
-    public async Task<IReadOnlyList<QueuedEmailMessage>> ClaimDueBatchAsync(CancellationToken cancellationToken) {
-        return await _executor.QueryAsync(
-            ClaimDueBatchSql,
+    public Task<IReadOnlyList<QueuedEmailMessage>> ClaimDueBatchAsync(CancellationToken cancellationToken) =>
+        ClaimDueAsync(id: null, Math.Min(_queueOptions.BatchSize, _queueOptions.MaxConcurrentDeliveries), cancellationToken);
+
+    public async Task<QueuedEmailMessage?> TryClaimMessageByIdAsync(QueuedEmailId id, CancellationToken cancellationToken) =>
+        (await ClaimDueAsync(id, 1, cancellationToken)).SingleOrDefault();
+
+    private Task<IReadOnlyList<QueuedEmailMessage>> ClaimDueAsync(QueuedEmailId? id, int batchSize, CancellationToken cancellationToken) =>
+        _executor.QueryAsync<IReadOnlyList<QueuedEmailMessage>>(
+            ClaimDueSql,
             command => {
-                command.Parameters.AddWithValue("batchSize", Math.Min(_queueOptions.BatchSize, _queueOptions.MaxConcurrentDeliveries));
+                command.Parameters.Add("id", NpgsqlDbType.Uuid).Value = (object?)id?.Value ?? DBNull.Value;
+                command.Parameters.AddWithValue("batchSize", batchSize);
                 command.Parameters.AddWithValue("lockTimeoutSeconds", _queueOptions.LockTimeoutSeconds);
             },
             async (reader, token) => {
@@ -211,50 +215,6 @@ public sealed partial class MailRelayQueueStore {
                 return result;
             },
             cancellationToken);
-    }
-
-    [ExcludeFromCodeCoverage]
-    public async Task<QueuedEmailMessage?> TryClaimMessageByIdAsync(QueuedEmailId id, CancellationToken cancellationToken) {
-        const string sql = """
-                           update mailrelay_outbound_emails
-                           set status = 'processing',
-                               locked_at_utc = now(),
-                               attempt_count = attempt_count + 1
-                           where id = @id
-                             and (
-                                 (status in ('pending', 'retry') and available_at_utc <= now()) or
-                                 (status = 'processing' and locked_at_utc is not null and locked_at_utc <= now() - make_interval(secs => @lockTimeoutSeconds))
-                             )
-                           returning
-                               id,
-                               from_address,
-                               from_name,
-                               to_recipients_json::text,
-                               subject,
-                               html_body,
-                               text_body,
-                               correlation_id,
-                               attempt_count,
-                               max_attempts,
-                               created_at_utc,
-                               null::timestamp with time zone as modified_at_utc, purpose, reply_to, in_reply_to, auto_submitted;
-                           """;
-
-        return await _executor.QueryAsync(
-            sql,
-            command => {
-                command.Parameters.AddWithValue("id", id.Value);
-                command.Parameters.AddWithValue("lockTimeoutSeconds", _queueOptions.LockTimeoutSeconds);
-            },
-            async (reader, token) => {
-                if (!await reader.ReadAsync(token)) {
-                    return null;
-                }
-
-                return MailRelayQueueRowMapper.ReadQueuedEmailMessage(reader);
-            },
-            cancellationToken);
-    }
 
     public TimeSpan ClaimRenewalInterval => TimeSpan.FromSeconds(_queueOptions.LockTimeoutSeconds / 3d);
 

@@ -147,8 +147,12 @@ transaction tests complement the project-reference matrix.
 
 ITransactionalCommand retains save-after-handler semantics. IAtomicCommand opts a
 top-level retry-safe handler into one transaction with its coordinated save through
-IAtomicCommandExecutor. Meals Create/Repeat use this mode; recognition creation
-retains its own serialized transaction and local handler call. Post-commit actions
+IAtomicCommandExecutor. CreateMeal, RepeatMeal, UpdateMeal and CorrectMeal pair
+meal writes with achievement evaluation in this mode. Date edits go through
+MealDateChange so even same-UTC-day changes can update a local streak. Diary
+transfer queues one evaluation for the target in the caller transaction when
+meals move. Recognition creation retains its own serialized transaction and local
+handler call. Post-commit actions
 flush only after commit. See ADR 0048.
 
 Recipes Domain owns the scalar RecipeNutritionPolicy used by application and read
@@ -169,7 +173,11 @@ defines verified COMMIT outcomes, durable CreateMeal/RepeatMeal receipts, outer
 command cleanup, explicit save priorities and rejection of enlistment during save.
 Users owns separate account, preferences and nutrition records with independent
 concurrency versions. Dashboard reads share a read-only repeatable snapshot with
-a deadline, query budget and exported measurements. MailRelay fences and renews
-delivery attempts; WebPush persists completed subscriptions before retries.
+a deadline, query budget and exported measurements. A filtered unique index
+enforces one active fasting plan per user. Checkout replay uses the original
+invoice deadline. Stars subscription state ordering is scoped to the invoice,
+independent of payments extending the paid period. MailRelay counts expired
+leases toward the attempt limit and allows MX failover only before sending.
+WebPush persists completed subscriptions before retries.
 Remote delivery retains crash windows with at-least-once semantics. The two schema
 migrations require a coordinated release with writers stopped.

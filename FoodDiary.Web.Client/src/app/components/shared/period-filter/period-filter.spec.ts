@@ -4,6 +4,7 @@ import { form } from '@angular/forms/signals';
 import type { FdUiTab } from 'fd-ui-kit/tabs/fd-ui-tabs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { PeriodFilterComponent } from './period-filter';
 
@@ -70,7 +71,7 @@ describe('PeriodFilterComponent', () => {
     });
 
     it('should not emit for non-string values', () => {
-        const periodFilter = hostFixture.debugElement.children[0].componentInstance as PeriodFilterComponent;
+        const periodFilter = requiredItem(hostFixture.debugElement.children, 0).componentInstance as PeriodFilterComponent;
 
         periodFilter['onRangeChange'](NON_STRING_RANGE_VALUE);
 

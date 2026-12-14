@@ -1,6 +1,7 @@
-import { signal } from '@angular/core';
+import { signal, type WritableSignal } from '@angular/core';
 
 import { isMissingOrInvalidMacroValue, scaleNutrientInput } from '../../../../../shared/lib/nutrition-form.utils';
+import { patchSignalFormModel } from '../../../../../shared/lib/signal-form-model.utils';
 import type { NutrientData } from '../../../../../shared/models/charts.data';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
 import type { RecipeNutritionSummary, RecipeStepsNutritionState } from '../../../lib/recipe-manage.facade';
@@ -25,6 +26,40 @@ type RecipeNutritionFormState = {
     };
     patchValue: (value: Partial<RecipeFormValues>, options?: { emitEvent?: boolean }) => void;
 };
+
+type NutritionField = Exclude<keyof RecipeNutritionFormState['controls'], 'steps'>;
+
+export function createRecipeNutritionForm(model: WritableSignal<RecipeFormValues>): RecipeNutritionFormState {
+    function control<Field extends NutritionField>(field: Field): RecipeNutritionControl<RecipeFormValues[Field]> {
+        return {
+            get value(): RecipeFormValues[Field] {
+                return model()[field];
+            },
+            setValue(value): void {
+                patchSignalFormModel(model, { [field]: value });
+            },
+        };
+    }
+
+    return {
+        controls: {
+            calculateNutritionAutomatically: control('calculateNutritionAutomatically'),
+            manualAlcohol: control('manualAlcohol'),
+            manualCalories: control('manualCalories'),
+            manualCarbs: control('manualCarbs'),
+            manualFats: control('manualFats'),
+            manualFiber: control('manualFiber'),
+            manualProteins: control('manualProteins'),
+            servings: control('servings'),
+            get steps(): RecipeStepsNutritionState {
+                return model().steps;
+            },
+        },
+        patchValue(value): void {
+            patchSignalFormModel(model, value);
+        },
+    };
+}
 
 export type RecipeNutritionFormOperations = {
     calculateAutoSummary: (steps: RecipeStepsNutritionState) => RecipeNutritionSummary;

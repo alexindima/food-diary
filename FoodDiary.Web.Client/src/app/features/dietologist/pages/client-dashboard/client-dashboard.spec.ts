@@ -7,9 +7,10 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import type { Observable } from 'rxjs';
 import { of, Subject, throwError } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { nutritionMealFixture, nutritionSnapshotFixture } from '../../../../../testing/nutrition-details.fixtures';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { fastingSessionFromSdk } from '../../../../shared/api/sdk/fasting-sdk.mapper';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../../../shared/development/development-tools';
@@ -438,20 +439,20 @@ describe('ClientDashboardComponent rendered help and discussions', () => {
         const host = fixture.nativeElement as HTMLElement;
         const controls = host.querySelectorAll<HTMLButtonElement>('.client-dashboard__recommendation-list button');
 
-        controls[0].click();
+        requiredItem(controls, 0).click();
         fixture.detectChanges();
         expect(getComments).toHaveBeenCalledExactlyOnceWith(first.id);
         expect(host.querySelectorAll('fd-recommendation-thread')).toHaveLength(1);
-        expect(controls[0].getAttribute('aria-expanded')).toBe('true');
+        expect(requiredItem(controls, 0).getAttribute('aria-expanded')).toBe('true');
 
-        controls[1].click();
+        requiredItem(controls, 1).click();
         fixture.detectChanges();
         expect(getComments).toHaveBeenLastCalledWith(second.id);
         expect(host.querySelectorAll('fd-recommendation-thread')).toHaveLength(1);
-        expect(controls[0].getAttribute('aria-expanded')).toBe('false');
-        expect(controls[1].getAttribute('aria-expanded')).toBe('true');
+        expect(requiredItem(controls, 0).getAttribute('aria-expanded')).toBe('false');
+        expect(requiredItem(controls, 1).getAttribute('aria-expanded')).toBe('true');
 
-        controls[1].click();
+        requiredItem(controls, 1).click();
         fixture.detectChanges();
         expect(host.querySelector('fd-recommendation-thread')).toBeNull();
         expect(getComments).toHaveBeenCalledTimes(2);
@@ -822,7 +823,7 @@ function createDevelopmentDashboard(fullAccess = true): { screen: DevelopmentScr
     TestBed.configureTestingModule({ providers: [{ provide: DEVELOPMENT_SCREENS, useValue: { attach } }] });
     createComponent('client-1', fullAccess);
     expect(attach).toHaveBeenCalledOnce();
-    return { screen: attach.mock.calls[0][0], detach };
+    return { screen: requiredItem(attach.mock.calls, 0)[0], detach };
 }
 
 function dashboardButton(label: string): HTMLButtonElement {
@@ -836,7 +837,7 @@ function dashboardButton(label: string): HTMLButtonElement {
 
 describe('ClientDashboardComponent remaining meals', () => {
     it('loads remaining rows once, deduplicates IDs and preserves the period statistics', async () => {
-        const { initial, next } = prepareMealPaging();
+        const { initial, next, screen } = prepareMealPaging();
         const pending = new Subject<DietologistDashboardSnapshot>();
         dietologistService.getClientDashboard.mockReturnValueOnce(pending);
         const host = fixture.nativeElement as HTMLElement;
@@ -853,7 +854,7 @@ describe('ClientDashboardComponent remaining meals', () => {
         expect(dietologistService.getClientDashboard).toHaveBeenLastCalledWith('client-1', expect.objectContaining({ page: 2 }));
         expect(button.disabled).toBe(true);
         expect(component['dashboard']()?.meals.items).toEqual(initial.meals.items);
-        expect(component['readDevelopmentContext']()).toMatchObject({
+        expect(screen.read()).toMatchObject({
             meals: {
                 available: true,
                 total: PAGED_MEAL_TOTAL,
@@ -875,7 +876,7 @@ describe('ClientDashboardComponent remaining meals', () => {
         expect(component['dashboard']()?.statistics.totalCalories).toBe(initial.statistics.totalCalories);
         expect(host.querySelectorAll('fd-client-dashboard-meals-card article')).toHaveLength(PAGED_MEAL_TOTAL);
         expect(host.querySelector('fd-client-dashboard-meals-card button')).toBeNull();
-        expect(component['readDevelopmentContext']()).toMatchObject({
+        expect(screen.read()).toMatchObject({
             meals: {
                 loadedCount: PAGED_MEAL_TOTAL,
                 loadedPage: 2,
@@ -887,7 +888,7 @@ describe('ClientDashboardComponent remaining meals', () => {
     });
 
     it('keeps loaded rows after a failure and retries the same next page', async () => {
-        const { initial, next } = prepareMealPaging();
+        const { initial, next, screen } = prepareMealPaging();
         dietologistService.getClientDashboard
             .mockReturnValueOnce(throwError(() => new Error('Connection failed')))
             .mockReturnValueOnce(of(next(['meal-2', 'meal-3'])));
@@ -897,7 +898,7 @@ describe('ClientDashboardComponent remaining meals', () => {
 
         expect(component['dashboard']()).toEqual(initial);
         expect(component['moreMealsError']()).toBe(true);
-        expect(component['readDevelopmentContext']()).toMatchObject({ meals: { loadedPage: 1, loadedCount: 1, loadMoreError: true } });
+        expect(screen.read()).toMatchObject({ meals: { loadedPage: 1, loadedCount: 1, loadMoreError: true } });
         expect((fixture.nativeElement as HTMLElement).querySelector('fd-client-dashboard-meals-card [role="alert"]')).not.toBeNull();
 
         await component['loadMoreMealsAsync']();
@@ -1038,7 +1039,7 @@ async function chooseDraftPeriodAsync(): Promise<void> {
     const triggers = root.querySelectorAll<HTMLButtonElement>('.client-dashboard__date-filter button[aria-haspopup="dialog"]');
     let index = 0;
     for (const day of ['2026-05-05', '2026-05-08']) {
-        const trigger = triggers[index++];
+        const trigger = requiredItem(triggers, index++);
         trigger.click();
         const dayButton = await vi.waitFor(() => {
             fixture.detectChanges();
@@ -1066,7 +1067,7 @@ describe('ClientDashboardComponent meal page transitions', () => {
         component['showPreviousPeriod']();
         expect(pending.observed).toBe(false);
         await vi.waitFor(() => {
-            expect(component['dashboard']()?.meals.items[0].id).toBe('new-period-meal');
+            expect(requiredItem(component['dashboard']()?.meals.items, 0).id).toBe('new-period-meal');
         });
 
         if (outcome === 'success') {
@@ -1098,11 +1099,11 @@ describe('ClientDashboardComponent meal page transitions', () => {
     });
 
     it('hides meal rows when sharing is disabled or the selected period is reloading', async () => {
-        const { next } = prepareMealPaging();
+        const { next, screen } = prepareMealPaging();
         component['client'].update(client =>
             client === null ? null : { ...client, permissions: { ...client.permissions, shareMeals: false } },
         );
-        expect(component['readDevelopmentContext']()).toMatchObject({
+        expect(screen.read()).toMatchObject({
             meals: {
                 permissionGranted: false,
                 available: false,
@@ -1119,13 +1120,13 @@ describe('ClientDashboardComponent meal page transitions', () => {
         dietologistService.getClientDashboard.mockReturnValueOnce(pending);
         component['showPreviousPeriod']();
         fixture.detectChanges();
-        expect(component['readDevelopmentContext']()).toMatchObject({ meals: { loading: true, available: false, items: [], total: null } });
+        expect(screen.read()).toMatchObject({ meals: { loading: true, available: false, items: [], total: null } });
         pending.next(next(['new-period-meal']));
         pending.complete();
         await vi.waitFor(() => {
             expect(component['detailsLoading']()).toBe(false);
         });
-        expect(component['readDevelopmentContext']()).toMatchObject({
+        expect(screen.read()).toMatchObject({
             meals: {
                 loading: false,
                 available: true,
@@ -1137,20 +1138,22 @@ describe('ClientDashboardComponent meal page transitions', () => {
 });
 
 function prepareMealPaging(): {
+    screen: DevelopmentScreen;
     initial: DietologistDashboardSnapshot;
     next: (ids: string[]) => DietologistDashboardSnapshot;
 } {
-    createComponent('client-1');
+    const { screen } = createDevelopmentDashboard();
     const snapshot = component['dashboard']();
     if (snapshot === null) {
         throw new Error('Expected initial dashboard');
     }
-    const meal = snapshot.meals.items[0];
+    const meal = requiredItem(snapshot.meals.items, 0);
     const initial = { ...snapshot, meals: { items: [meal], total: PAGED_MEAL_TOTAL } };
     component['dashboard'].set(initial);
     fixture.detectChanges();
     return {
         initial,
+        screen,
         next: ids => ({ ...snapshot, meals: { items: ids.map(id => ({ ...meal, id: entityId<'meal'>(id) })), total: PAGED_MEAL_TOTAL } }),
     };
 }
@@ -1203,6 +1206,8 @@ describe('ClientDashboardComponent task deadlines', () => {
         await component['submitTaskAsync']();
 
         const [year, month, day] = dueDate.split('-').map(Number);
+        assert.isDefined(year);
+        assert.isDefined(month);
         expect(dietologistService.createTask).toHaveBeenCalledWith('client-1', {
             title: 'Daily task',
             details: null,

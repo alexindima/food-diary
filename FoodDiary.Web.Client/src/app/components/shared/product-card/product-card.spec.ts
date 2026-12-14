@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiImagePreviewDialogComponent } from 'fd-ui-kit/image-preview-dialog/fd-ui-image-preview-dialog';
 import { type Observable, of } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 // eslint-disable-next-line scope-imports/shared-ui -- shared card spec needs the concrete feature favorite service token
@@ -268,7 +268,9 @@ describe('ProductCardComponent events', () => {
         const opened = vi.fn();
         component.open.subscribe(opened);
 
-        el.querySelector<HTMLButtonElement>('.nutrient-badges__quality-help button')?.click();
+        const help = el.querySelector('.nutrient-badges__quality-help button');
+        assert.instanceOf(help, HTMLButtonElement);
+        help.click();
         fixture.detectChanges();
 
         expect(opened).not.toHaveBeenCalled();

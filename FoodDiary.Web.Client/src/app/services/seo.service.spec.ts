@@ -5,6 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../environments/environment';
+import { requiredItem } from '../../testing/required-item';
 import { isRecord } from '../shared/lib/unknown-value.utils';
 import { SeoService } from './seo.service';
 
@@ -129,7 +130,7 @@ describe('SeoService canonical urls', () => {
 
         const links = document.querySelectorAll('link[rel="canonical"]');
         expect(links.length).toBe(1);
-        expect(links[0].getAttribute('href')).toBe('https://fooddiary.club/second');
+        expect(requiredItem(links, 0).getAttribute('href')).toBe('https://fooddiary.club/second');
     });
 
     it('should strip query params and fragments from canonical urls', () => {

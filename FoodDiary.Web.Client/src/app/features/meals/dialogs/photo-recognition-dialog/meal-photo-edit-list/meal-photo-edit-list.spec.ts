@@ -5,6 +5,7 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { updateAiEditableItem } from '../../../../../shared/lib/ai-photo-edit.utils';
 import type {
@@ -13,6 +14,7 @@ import type {
     UnitOptionView,
 } from '../meal-photo-recognition-dialog-lib/meal-photo-recognition-dialog.types';
 import { MealPhotoEditListComponent } from './meal-photo-edit-list';
+
 const NATIVE_FIELD_COUNT = 4;
 
 describe('MealPhotoEditListComponent rendering and validation', () => {
@@ -102,8 +104,8 @@ describe('MealPhotoEditListComponent editing controls', () => {
 
         fixture.detectChanges();
         const buttons = fixture.debugElement.queryAll(By.directive(FdUiButtonComponent));
-        buttons[0].triggerEventHandler('click');
-        buttons[1].triggerEventHandler('click');
+        requiredItem(buttons, 0).triggerEventHandler('click');
+        requiredItem(buttons, 1).triggerEventHandler('click');
 
         expect(removedSpy).toHaveBeenCalledWith(0);
         expect(addedSpy).toHaveBeenCalledOnce();

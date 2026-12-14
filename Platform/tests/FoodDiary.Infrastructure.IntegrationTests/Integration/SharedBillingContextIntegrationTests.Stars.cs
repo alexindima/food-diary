@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Globalization;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Infrastructure.Persistence;
@@ -78,6 +79,55 @@ public sealed partial class SharedBillingContextIntegrationTests {
             Assert.Contains(RoleNames.Premium, before.Value.Roles, StringComparer.Ordinal);
             Assert.Equal(ends, before.Value.AccessTokenCapUtc);
             Assert.DoesNotContain(RoleNames.Premium, after.Value.Roles, StringComparer.Ordinal);
+        });
+    }
+
+    [RequiresDockerFact]
+    public async Task Stars_StateCursorSurvivesFinancialWritesAndFreshScopesAsync() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.CreateTelegram(123, "synthetic");
+        if (!await context.Roles.AnyAsync(role => role.Name == RoleNames.Premium)) {
+            context.Roles.Add(Role.Create(RoleNames.Premium));
+        }
+        context.Users.Add(user);
+        await using ServiceProvider first = CreateProvider(context, includeUsers: true);
+        string customer = "123:" + user.Id.Value.ToString("N", CultureInfo.InvariantCulture);
+        var subscription = BillingSubscription.CreatePending(user.Id, BillingProviderNames.TelegramStars, customer, "price", "monthly");
+        await first.GetRequiredService<IBillingSubscriptionWriteRepository>().AddAsync(subscription);
+        const string metadata = """{"invoiceUrl":"https://t.me/$original","subscriptionPeriodSeconds":2592000,"extra":7}""";
+        await first.GetRequiredService<IBillingPaymentWriteRepository>().AddAsync(BillingPayment.CreateWithFinancials(user.Id,
+            subscription.TypedId, BillingProviderNames.TelegramStars, "invoice", customer, externalSubscriptionId: null,
+            externalPaymentMethodId: null, "price", "monthly", BillingSubscription.PendingCheckoutStatus, BillingPaymentKinds.Checkout,
+            BillingPaymentFinancials.FromFields(500, "XTR"), currentPeriodStartUtc: null, currentPeriodEndUtc: null,
+            webhookEventId: null, providerMetadataJson: metadata));
+        await first.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+
+        DateTime paid = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds()).UtcDateTime;
+        var initial = new TelegramStarsUpdateModel(20, 123, "payment", "invoice", "XTR", 500, "first",
+            paid.AddDays(30), paid, IsRecurring: true, IsFirstRecurring: true);
+        TelegramStarsUpdateModel[] updates = [
+            new(10, 123, "pre_checkout", "invoice", "XTR", 500),
+            initial with { UpdateId = 30, PaymentChargeId = "renewal_1", IsFirstRecurring = false, SubscriptionExpirationUtc = paid.AddDays(45) },
+            new(40, 123, "subscription", "invoice", SubscriptionState: "canceled"),
+            initial with { UpdateId = 31, PaymentChargeId = "renewal", IsFirstRecurring = false, SubscriptionExpirationUtc = paid.AddDays(60) },
+            initial,
+            new(39, 123, "subscription", "invoice", SubscriptionState: "active"),
+        ];
+        foreach (TelegramStarsUpdateModel update in updates) {
+            await using FoodDiaryDbContext scope = databaseFixture.CreateDbContext(context.Database.GetConnectionString()!);
+            await using ServiceProvider provider = CreateProvider(scope, includeUsers: true);
+            ResultAssert.Success(await CreateStarsHandler(provider).Handle(new ProcessTelegramStarsUpdateCommand(update), CancellationToken.None));
+        }
+        BillingSubscription saved = await context.BillingSubscriptions.AsNoTracking().SingleAsync();
+        BillingPayment invoice = await context.BillingPayments.AsNoTracking().SingleAsync(payment => payment.ExternalPaymentId == "invoice");
+        using var envelope = JsonDocument.Parse(invoice.ProviderMetadataJson!);
+        Assert.Multiple(() => {
+            Assert.True(saved.CancelAtPeriodEnd);
+            Assert.Equal("first", saved.ExternalPaymentMethodId);
+            Assert.Equal(paid.AddDays(60), saved.CurrentPeriodEndUtc);
+            Assert.Equal("https://t.me/$original", envelope.RootElement.GetProperty("invoiceUrl").GetString());
+            Assert.Equal(7, envelope.RootElement.GetProperty("extra").GetInt32());
+            Assert.Equal(40, envelope.RootElement.GetProperty("subscriptionState").GetProperty("UpdateId").GetInt64());
         });
     }
 

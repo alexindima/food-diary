@@ -43,8 +43,8 @@ describe('Server application providers', () => {
             expect(injector.get(PUBLIC_RECIPE_API_URL)).toBe(`${expectedOrigin}/api/v1/recipes/public`);
             expect(injector.get(SwRegistrationOptions, null)).toBeNull();
             const bundles = injector.get(SERVER_TRANSLATIONS);
-            expect(bundles['en'].core).toHaveProperty(['COMMON', 'SAVE'], 'Save');
-            expect(bundles['ru'].core).toHaveProperty(['COMMON', 'SAVE'], 'Сохранить');
+            expect(bundles).toHaveProperty(['en', 'core', 'COMMON', 'SAVE'], 'Save');
+            expect(bundles).toHaveProperty(['ru', 'core', 'COMMON', 'SAVE'], 'Сохранить');
         } finally {
             injector.destroy();
             parent.destroy();

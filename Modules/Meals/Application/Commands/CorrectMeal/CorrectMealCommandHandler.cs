@@ -4,6 +4,7 @@ using FoodDiary.Modules.Meals.Application.Abstractions.Common;
 using FoodDiary.Modules.Meals.Application.Common.Validation;
 using FoodDiary.Modules.Meals.Application.Mappings;
 using FoodDiary.Modules.Meals.Application.Services;
+using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Entities;
@@ -20,7 +21,8 @@ public sealed class CorrectMealCommandHandler(
     IMealReadRepository reads,
     IMealWriteRepository writes,
     ICurrentUserAccessService access,
-    IMealNutritionService nutrition) : ICommandHandler<CorrectMealCommand, Result<MealModel>> {
+    IMealNutritionService nutrition,
+    IMealAchievementEvaluationRequest achievementEvaluationOutbox) : ICommandHandler<CorrectMealCommand, Result<MealModel>> {
     public async Task<Result<MealModel>> Handle(CorrectMealCommand command, CancellationToken cancellationToken) {
         if (command.ExpectedDate.Kind != DateTimeKind.Utc ||
             command.Date is { Kind: not DateTimeKind.Utc } ||
@@ -63,7 +65,7 @@ public sealed class CorrectMealCommandHandler(
             }
         }
         if (command.Date is { } date) {
-            meal.UpdateDate(date);
+            await MealDateChange.ApplyAsync(meal, date, achievementEvaluationOutbox, cancellationToken);
         }
         if (command.MealType is { } type) {
             meal.UpdateMealType(type);

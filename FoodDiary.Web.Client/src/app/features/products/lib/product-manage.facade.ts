@@ -9,11 +9,10 @@ import {
     ConfirmDeleteDialogComponent,
     type ConfirmDeleteDialogData,
 } from '../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
-import { PremiumRequiredDialogComponent } from '../../../components/shared/premium-required-dialog/premium-required-dialog';
-import { AuthService } from '../../../services/auth.service';
 import { NavigationService } from '../../../services/navigation.service';
 import { getNumberProperty, getRecordProperty } from '../../../shared/lib/unknown-value.utils';
 import type { CreateProductRequest, Product, UpdateProductRequest } from '../../../shared/models/product.data';
+import { EditorDialogsService } from '../../../shared/ui/editor-dialogs.service';
 import { ProductService } from '../api/product.service';
 import type { ProductDeleteResult } from './product-manage.types';
 
@@ -23,7 +22,7 @@ export class ProductManageFacade {
     private readonly productService = inject(ProductService);
     private readonly navigationService = inject(NavigationService);
     private readonly fdDialogService = inject(FdUiDialogService);
-    private readonly authService = inject(AuthService);
+    private readonly editorDialogs = inject(EditorDialogsService);
     private readonly translateService = inject(TranslateService);
     private readonly toastService = inject(FdUiToastService);
 
@@ -38,32 +37,11 @@ export class ProductManageFacade {
     }
 
     public async confirmDiscardChangesAsync(data: ConfirmDeleteDialogData): Promise<boolean> {
-        const confirmed = await firstValueFrom(
-            this.fdDialogService
-                .open<ConfirmDeleteDialogComponent, ConfirmDeleteDialogData, boolean>(ConfirmDeleteDialogComponent, {
-                    preset: 'confirm',
-                    data,
-                })
-                .afterClosed(),
-        );
-
-        return confirmed === true;
+        return this.editorDialogs.confirmDiscardChangesAsync(data);
     }
 
     public ensurePremiumAccess(): boolean {
-        if (this.authService.isPremium()) {
-            return true;
-        }
-
-        this.fdDialogService
-            .open<PremiumRequiredDialogComponent, never, boolean>(PremiumRequiredDialogComponent, { preset: 'confirm' })
-            .afterClosed()
-            .subscribe(confirmed => {
-                if (confirmed === true) {
-                    void this.navigationService.navigateToPremiumAccessAsync();
-                }
-            });
-        return false;
+        return this.editorDialogs.ensurePremiumAccess();
     }
 
     public async deleteProductAsync(product: Product, confirmData: ConfirmDeleteDialogData): Promise<ProductDeleteResult> {

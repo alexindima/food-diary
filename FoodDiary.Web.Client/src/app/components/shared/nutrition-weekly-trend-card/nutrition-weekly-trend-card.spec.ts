@@ -4,6 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { type NutritionTrendInsight, NutritionWeeklyTrendCardComponent } from './nutrition-weekly-trend-card';
 
@@ -76,20 +77,20 @@ describe('NutritionWeeklyTrendCardComponent', () => {
         const options = range?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
 
         expect(options).toHaveLength(2);
-        expect(options?.[0].textContent).toContain('NUTRITION_TREND.THREE_DAYS');
-        expect(options?.[1].textContent).toContain('NUTRITION_TREND.SEVEN_DAYS');
-        expect(options?.[1].getAttribute('aria-checked')).toBe('true');
+        expect(requiredItem(options, 0).textContent).toContain('NUTRITION_TREND.THREE_DAYS');
+        expect(requiredItem(options, 1).textContent).toContain('NUTRITION_TREND.SEVEN_DAYS');
+        expect(requiredItem(options, 1).getAttribute('aria-checked')).toBe('true');
         expect(range?.getAttribute('aria-label')).toBe('NUTRITION_TREND.RANGE_LABEL');
         expect(element.querySelectorAll('.fd-ui-bar-chart__categorical-bar')).toHaveLength(TREND_DAYS);
 
-        options?.[0].click();
+        requiredItem(options, 0).click();
         fixture.detectChanges();
 
         expect(element.querySelectorAll('.fd-ui-bar-chart__categorical-bar')).toHaveLength(SHORT_TREND_DAYS);
-        expect(options?.[0].getAttribute('aria-checked')).toBe('true');
-        expect(options?.[1].getAttribute('aria-checked')).toBe('false');
+        expect(requiredItem(options, 0).getAttribute('aria-checked')).toBe('true');
+        expect(requiredItem(options, 1).getAttribute('aria-checked')).toBe('false');
 
-        options?.[1].click();
+        requiredItem(options, 1).click();
         fixture.detectChanges();
 
         expect(element.querySelectorAll('.fd-ui-bar-chart__categorical-bar')).toHaveLength(TREND_DAYS);
@@ -121,16 +122,16 @@ it('selects a day without navigating and scales the stack to recorded calories',
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const bars = element.querySelectorAll<HTMLElement>('.fd-ui-bar-chart__categorical-bar');
-    bars[0].click();
+    requiredItem(bars, 0).click();
     fixture.detectChanges();
-    expect(bars[0].getAttribute('aria-pressed')).toBe('true');
+    expect(requiredItem(bars, 0).getAttribute('aria-pressed')).toBe('true');
     expect(element.querySelector('.nutrition-trend__day')?.textContent).toContain('May');
     const categories = fixture.componentInstance['barChartCategories']();
-    const total = categories[0].values.reduce((sum, segment) => sum + (segment.value ?? 0), 0);
+    const total = requiredItem(categories, 0).values.reduce((sum, segment) => sum + (segment.value ?? 0), 0);
     expect(total).toBeCloseTo(BASE_CALORIES);
-    bars[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    requiredItem(bars, 1).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
-    expect(bars[1].getAttribute('aria-pressed')).toBe('true');
+    expect(requiredItem(bars, 1).getAttribute('aria-pressed')).toBe('true');
 });
 
 describe('Rendered trend selections', () => {
@@ -295,8 +296,8 @@ describe('Static weekly nutrition chart', () => {
         const root = fixture.nativeElement as HTMLElement;
         const bars = Array.from(root.querySelectorAll<HTMLElement>(BAR));
         expect(bars).toHaveLength(2);
-        expect(bars[0].getAttribute('aria-label')).toBe(`18 May: ${BASE_CALORIES}`);
-        expect(bars[1].getAttribute('aria-label')).toBe(`24 May: ${DAILY_GOAL}`);
+        expect(requiredItem(bars, 0).getAttribute('aria-label')).toBe(`18 May: ${BASE_CALORIES}`);
+        expect(requiredItem(bars, 1).getAttribute('aria-label')).toBe(`24 May: ${DAILY_GOAL}`);
         const visibleSegments = bars.map(bar =>
             Array.from(bar.querySelectorAll<HTMLElement>('.fd-ui-bar-chart__categorical-segment')).flatMap((segment, index) =>
                 Number.parseFloat(segment.style.height) > 0 ? [index] : [],

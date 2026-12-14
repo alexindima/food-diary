@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { utcInstant } from '../../models/semantics/date-value';
 import { entityId } from '../../models/semantics/entity-id';
 import { dashboardSnapshotFromSdk } from './dashboard-sdk.mapper';
@@ -14,7 +15,8 @@ describe('Dashboard SDK snapshots', () => {
 
     it.each(['id', 'timestampUtc', 'amountMl'] as const)('rejects a water entry missing %s', field => {
         const response = waterSnapshot();
-        delete response.hydrationHistory?.entries?.[0][field];
+        const entry = requiredItem(response.hydrationHistory?.entries, 0);
+        expect(Reflect.deleteProperty(entry, field)).toBe(true);
         expect(() => dashboardSnapshotFromSdk(response)).toThrow();
     });
 
@@ -60,11 +62,11 @@ describe('Dashboard SDK snapshots', () => {
                 ],
             },
         };
-        const meal = dashboardSnapshotFromSdk(response).meals.items[0];
+        const meal = requiredItem(dashboardSnapshotFromSdk(response).meals.items, 0);
         expect(meal.date).toBe(instant);
         expect(meal.totalCalories).toBe(mealCalories);
-        expect(meal.items[0].amount).toBe(itemAmount);
-        expect(meal.items[0].product).toMatchObject({
+        expect(requiredItem(meal.items, 0).amount).toBe(itemAmount);
+        expect(requiredItem(meal.items, 0).product).toMatchObject({
             id: 'product',
             name: 'Saved product',
             baseUnit: 'ML',

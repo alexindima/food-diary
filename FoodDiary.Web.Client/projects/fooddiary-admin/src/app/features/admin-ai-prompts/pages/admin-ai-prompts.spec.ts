@@ -6,9 +6,10 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit';
 import { type Observable, of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../../../../src/testing/dom-testing';
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminTemplateHistoryService } from '../../admin-template-history/api/admin-template-history.service';
@@ -175,7 +176,7 @@ it('keeps scenario navigation usable when the service returns no scenarios', asy
 });
 
 it('verifies the inherited prompt after disabling a custom draft and removes the editor for a missing scenario', async () => {
-    const [vision] = scenarios;
+    const vision = requiredItem(scenarios, 0);
     const custom = savedPrompt('Saved custom instructions');
     const preview = vi.fn<AdminAiPromptsService['preview']>().mockReturnValue(of({ text: 'Inherited preview' }));
     const save = vi.fn<AdminAiPromptsService['save']>();
@@ -274,15 +275,14 @@ describe('AdminAiPromptsPageComponent saves through the prompt editor', () => {
         api.save.mockReturnValueOnce(saving).mockReturnValueOnce(of(saved));
         root.querySelector<HTMLInputElement>('form input[type="checkbox"]')?.click();
         fixture.detectChanges();
-        const draft = root.querySelector<HTMLTextAreaElement>('form textarea');
-        if (draft === null) {
-            throw new Error('Missing editable prompt');
-        }
+        const draft = root.querySelector('form textarea');
+        assert.instanceOf(draft, HTMLTextAreaElement);
         draft.value = promptText;
         draft.dispatchEvent(new Event('input', { bubbles: true }));
         fixture.detectChanges();
         expect(button(root, 'ADMIN_PROMPTS.APPLY').disabled).toBe(true);
-        draft.form?.requestSubmit();
+        assert.instanceOf(draft.form, HTMLFormElement);
+        draft.form.requestSubmit();
         await fixture.whenStable();
         expect(api.save).not.toHaveBeenCalled();
         button(root, 'ADMIN_PROMPTS.PREVIEW').click();

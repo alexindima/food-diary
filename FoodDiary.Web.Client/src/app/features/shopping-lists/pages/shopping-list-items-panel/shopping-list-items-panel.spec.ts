@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import type { ShoppingListItem } from '../../../../shared/models/shopping-list.data';
@@ -88,7 +89,7 @@ describe('ShoppingListItemsPanelComponent', () => {
         fixture.componentRef.setInput('items', [{ ...CHECKED_ITEM, isChecked: false }]);
         fixture.detectChanges();
         expect(component['purchasedItems']()).toEqual([]);
-        expect(component['pendingItems']()[0].id).toBe('item-1');
+        expect(requiredItem(component['pendingItems'](), 0).id).toBe('item-1');
     });
 
     it('exposes purchased group expansion on the focusable toggle', async () => {
@@ -115,7 +116,7 @@ describe('ShoppingListItemsPanelComponent', () => {
             name: CHECKED_ITEM.name,
             isChecked: true,
         });
-        expect(component['itemViewModels']()[0].meta).toContain('2');
+        expect(requiredItem(component['itemViewModels'](), 0).meta).toContain('2');
     });
 
     it('emits add, remove, and checked change events', async () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { nutritionMealFixture, nutritionSnapshotFixture } from '../../../../testing/nutrition-details.fixtures';
+import { requiredItem } from '../../../../testing/required-item';
 import { createEmptyRecipeSnapshot, mealItemFromStored } from '../../../shared/models/meal.data';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import {
@@ -206,7 +207,7 @@ function registerFallbackTests(): void {
         });
         expect(buildNutritionSources([meal], 'protein', 'en')).toMatchObject([{ kind: 'unavailable', value: 12, name: null }]);
         expect(
-            buildNutritionSources([{ ...meal, items: [{ ...meal.items[0], product: null, recipe: null }] }], 'protein', 'en'),
+            buildNutritionSources([{ ...meal, items: [{ ...requiredItem(meal.items, 0), product: null, recipe: null }] }], 'protein', 'en'),
         ).toMatchObject([{ kind: 'unavailable', value: 12 }]);
     });
 

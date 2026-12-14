@@ -1,3 +1,4 @@
+using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.ChangeShoppingListItems;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Common;
@@ -12,6 +13,57 @@ using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Mappings;
 namespace FoodDiary.Modules.MealPlanning.Application.Tests.ShoppingLists;
 
 public partial class ShoppingListsFeatureTests {
+
+    [Fact]
+    public async Task ChangeShoppingListItems_WhenOnlyOneSlotRemains_RejectsWholeBatchAndAllowsOneItem() {
+        var user = User.Create("shopping-append-capacity@example.com", "hash");
+        var list = ShoppingList.Create(user.Id, "Weekly");
+        for (int index = 0; index < ShoppingList.MaximumItemCount - 1; index++) {
+            list.AddItem("Milk", productId: null, 1, unit: null, category: null, isChecked: false, index);
+        }
+        var repository = new SingleShoppingListRepository(list);
+        var handler = new ChangeShoppingListItemsCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var item = new ShoppingListItemChange.NewItem("Bread", "one loaf");
+        var batch = new ChangeShoppingListItemsCommand(
+            user.Id.Value, list.Id.Value, list.ToModel().Revision, new ShoppingListItemChange.Append([item, item]));
+
+        Result<ShoppingListModel> rejected = await handler.Handle(batch, CancellationToken.None);
+
+        ResultAssert.Failure(rejected);
+        Assert.Equal("Validation.Invalid", rejected.Error.Code);
+        Assert.Equal(ShoppingList.MaximumItemCount - 1, list.Items.Count);
+
+        Result<ShoppingListModel> accepted = await handler.Handle(
+            batch with { Change = new ShoppingListItemChange.Append([item]) }, CancellationToken.None);
+
+        ResultAssert.Success(accepted);
+        Assert.Equal(ShoppingList.MaximumItemCount, accepted.Value.Items.Count);
+    }
+
+    [Fact]
+    public async Task UpdateShoppingListCommandHandler_WhenFull_ReplacesItemsAtCapacity() {
+        var user = User.Create("shopping-capacity@example.com", "hash");
+        var list = ShoppingList.Create(user.Id, "Weekly");
+        for (int index = 0; index < ShoppingList.MaximumItemCount; index++) {
+            list.AddItem("Milk", productId: null, 1, unit: null, category: null, isChecked: false, index);
+        }
+        var repository = new SingleShoppingListRepository(list);
+        var handler = new UpdateShoppingListCommandHandler(
+            repository, new NoopProductLookupService(), CreateCurrentUserAccessService(user));
+        ShoppingListItemInput[] replacements = [.. Enumerable.Range(0, ShoppingList.MaximumItemCount)
+            .Select(index => new ShoppingListItemInput(
+                Id: null, ProductId: null, "Bread", 1, Unit: null, Category: null,
+                Aisle: null, Note: null, IsChecked: false, CheckedOnUtc: null, index))];
+
+        Result<ShoppingListModel> result = await handler.Handle(
+            new UpdateShoppingListCommand(user.Id.Value, list.Id.Value, "Weekly", replacements, list.ToModel().Revision),
+            CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.Equal(ShoppingList.MaximumItemCount, result.Value.Items.Count);
+        Assert.All(result.Value.Items, item => Assert.Equal("Bread", item.Name));
+        Assert.True(repository.UpdateCalled);
+    }
 
     [Fact]
     public async Task UpdateShoppingListCommandHandler_WithEmptyShoppingListId_ReturnsValidationFailure() {

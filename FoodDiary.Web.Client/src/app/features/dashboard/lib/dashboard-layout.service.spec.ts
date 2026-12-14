@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { DASHBOARD_LAYOUT_CONFIG } from '../../../config/runtime-ui.tokens';
 import { UserService } from '../../../shared/api/user.service';
-import { requiredAt } from '../../../shared/lib/required-at';
 import type { DashboardLayoutSettings } from '../../../shared/models/user.data';
 import { DashboardLayoutService } from './dashboard-layout.service';
 
@@ -38,7 +38,7 @@ describe('Dashboard Dynamics layout', () => {
         expect(service.shouldRenderBlock('nutrition')).toBe(true);
         expect(await service.saveAsync()).toBe(true);
         expect(service.shouldRenderBlock('nutrition')).toBe(false);
-        const saved = userService.updateDashboardLayout.mock.calls[0][0];
+        const saved = requiredItem(userService.updateDashboardLayout.mock.calls, 0)[0];
         const key = width === DESKTOP_WIDTH ? 'web' : 'mobile';
         const otherKey = key === 'web' ? 'mobile' : 'web';
         expect(saved[key]).toContain('nutrition-hidden');
@@ -126,7 +126,7 @@ describe('Dashboard layout for partial profiles', () => {
         await expect(service.saveAsync()).resolves.toBe(true);
 
         expect(userService.updateDashboardLayout).toHaveBeenCalledOnce();
-        const [saved] = requiredAt(userService.updateDashboardLayout.mock.calls, 0);
+        const [saved] = requiredItem(userService.updateDashboardLayout.mock.calls, 0);
         expect(saved.web).toEqual(['summary', 'meals', 'fasting', 'cycle', 'weight', 'waist', 'tdee', 'advice']);
         expect(saved.mobile).toEqual(mobile);
         expect(service.isBlockVisible('hydration')).toBe(false);

@@ -20,6 +20,14 @@ const CONFIG = {
 };
 
 describe('history-range.utils', () => {
+    it('distinguishes a custom interval from the same dates grouped as an annual chart', () => {
+        const dates = calculateHistoryRangeDates('year', null, NOW);
+        const year = buildHistoryFiltersForRange('year', null, CONFIG, NOW);
+        const custom = buildHistoryFiltersForRange('custom', dates, CONFIG, NOW);
+        expect(custom.entriesParams).toEqual(year.entriesParams);
+        expect(custom.summaryParams.quantizationDays).not.toBe(year.summaryParams.quantizationDays);
+        expect(custom.rangeKey).not.toBe(year.rangeKey);
+    });
     it('validates supported range values', () => {
         expect(isHistoryRange('week')).toBe(true);
         expect(isHistoryRange('month')).toBe(true);
@@ -31,9 +39,9 @@ describe('history-range.utils', () => {
     });
 
     it('calculates preset ranges from the current date', () => {
-        expect(calculateHistoryRangeDates('week', null, NOW).start.toISOString()).toBe('2026-05-08T12:00:00.000Z');
+        expect(calculateHistoryRangeDates('week', null, NOW).start.toISOString()).toBe('2026-05-09T12:00:00.000Z');
         expect(calculateHistoryRangeDates('month', null, NOW).start.toISOString()).toBe('2026-04-15T12:00:00.000Z');
-        expect(calculateHistoryRangeDates('year', null, NOW).start.toISOString()).toBe('2025-05-15T12:00:00.000Z');
+        expect(calculateHistoryRangeDates('year', null, NOW).start.toISOString()).toBe('2025-05-16T12:00:00.000Z');
     });
 
     it('uses custom dates when provided', () => {
@@ -78,7 +86,7 @@ describe('history-range.utils', () => {
             limit: 75,
         });
         expect(filters.summaryParams.quantizationDays).toBe(1);
-        expect(filters.rangeKey).toBe('2026-05-01T00:00:00.000Z_2026-05-15T23:59:59.999Z');
+        expect(filters.rangeKey).toBe('2026-05-01T00:00:00.000Z_2026-05-15T23:59:59.999Z_1');
     });
 
     it('normalizes day boundaries and date input format', () => {

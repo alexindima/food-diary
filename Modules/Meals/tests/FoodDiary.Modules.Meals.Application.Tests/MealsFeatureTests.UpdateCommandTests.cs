@@ -4,7 +4,9 @@ using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Application.Abstractions.Common;
 using FoodDiary.Results;
+using FoodDiary.Modules.Meals.Application.Commands.CorrectMeal;
 using FoodDiary.Modules.Meals.Application.Commands.UpdateMeal;
+using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Modules.Meals.Application.Common;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -14,6 +16,48 @@ using FoodDiary.Modules.Meals.Service.Contracts.Models;
 namespace FoodDiary.Modules.Meals.Application.Tests;
 
 public partial class MealsFeatureTests {
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(24, 1)]
+    public async Task UpdateMeal_OnlyRequestsEvaluationForChangedInstantsAsync(int hours, int expectedRequests) {
+        var user = User.Create("meal-update@example.test", "hash");
+        var meal = Meal.Create(user.Id, new DateTime(2026, 3, 26, 12, 0, 0, DateTimeKind.Utc), MealType.Lunch);
+        var repository = new SingleMealRepository(meal);
+        IMealAchievementEvaluationRequest outbox = Substitute.For<IMealAchievementEvaluationRequest>();
+        UpdateMealCommandHandler handler = UpdateMealHandler(
+            repository, new NoopMealNutritionService(), new RecordingRecentItemRepository(), new RecordingCleanupService(),
+            CreateCurrentUserAccessService(user), new StubDateTimeProvider(), AllowImageAssetAccessService.Instance, outbox);
+        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal.Id.Value, isNutritionAutoCalculated: false)
+            with { Date = meal.Date.AddHours(hours), };
+
+        ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
+
+        Assert.Equal(command.Date, meal.Date);
+        await outbox.Received(expectedRequests).EnqueueAsync(user.Id, Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData(0, false, 0)]
+    [InlineData(24, false, 1)]
+    [InlineData(24, true, 0)]
+    public async Task CorrectMeal_OnlyRequestsEvaluationForAppliedDateChangesAsync(int hours, bool stale, int expectedRequests) {
+        var user = User.Create("meal-correction@example.test", "hash");
+        var meal = Meal.Create(user.Id, new DateTime(2026, 3, 26, 12, 0, 0, DateTimeKind.Utc), MealType.Lunch);
+        var repository = new SingleMealRepository(meal);
+        IMealAchievementEvaluationRequest outbox = Substitute.For<IMealAchievementEvaluationRequest>();
+        var handler = new CorrectMealCommandHandler(repository, repository, CreateCurrentUserAccessService(user),
+            new NoopMealNutritionService(), outbox);
+        DateTime original = meal.Date;
+        var command = new CorrectMealCommand(user.Id.Value, meal.Id.Value, stale ? original.AddHours(-1) : original,
+            MealType.Lunch, original.AddHours(hours), MealType: null, Portion: null);
+
+        Result<MealModel> result = await handler.Handle(command, CancellationToken.None);
+
+        Assert.Equal(stale, result.IsFailure);
+        Assert.Equal(stale ? original : original.AddHours(hours), meal.Date);
+        await outbox.Received(expectedRequests).EnqueueAsync(user.Id, Arg.Any<CancellationToken>());
+    }
 
     [Fact]
     public async Task UpdateMealCommandHandler_WhenCleanupFails_StillReturnsSuccessAndUpdatesMeal() {

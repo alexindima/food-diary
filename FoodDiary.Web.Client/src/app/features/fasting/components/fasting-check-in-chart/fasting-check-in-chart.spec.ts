@@ -3,8 +3,9 @@ import { By } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiLineChartComponent } from 'fd-ui-kit';
 import { firstValueFrom } from 'rxjs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { assert, beforeEach, describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
 import type { FastingCheckIn } from '../../../../shared/models/fasting.data';
@@ -58,6 +59,9 @@ describe('FastingCheckInChartComponent', () => {
         const markers = Array.from(host.querySelectorAll<HTMLElement>('.fd-ui-line-chart__point'));
         expect(markers).toHaveLength(CHECK_IN_METRIC_COUNT * points.length);
         const [first, middle, last] = markers.slice(0, points.length).map(point => Number.parseFloat(point.style.left));
+        assert.isDefined(middle);
+        assert.isDefined(first);
+        assert.isDefined(last);
         expect((middle - first) / (last - first)).toBeCloseTo(QUARTER_POSITION);
     });
 
@@ -71,7 +75,7 @@ describe('FastingCheckInChartComponent', () => {
         const host = fixture.nativeElement as HTMLElement;
         const points = host.querySelectorAll<HTMLElement>('.fd-ui-line-chart__point');
         expect(points).toHaveLength(checkIns.length * CHECK_IN_METRIC_COUNT);
-        expect(points[0].title).toContain('Hunger');
+        expect(requiredItem(points, 0).title).toContain('Hunger');
         expect(host.querySelector('.fd-ui-line-chart__legend')?.textContent).toContain('Energy');
 
         await firstValueFrom(translate.use('ru'));
@@ -79,7 +83,7 @@ describe('FastingCheckInChartComponent', () => {
 
         const localized = host.querySelectorAll<HTMLElement>('.fd-ui-line-chart__point');
         expect(localized).toHaveLength(points.length);
-        expect(localized[0].title).toContain('Голод');
+        expect(requiredItem(localized, 0).title).toContain('Голод');
         expect(host.querySelector('.fd-ui-line-chart__legend')?.textContent).toContain('Энергия');
         expect(
             lineChart(fixture)

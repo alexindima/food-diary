@@ -58,6 +58,7 @@ public partial class BillingFeatureTests {
         BillingCheckoutSessionModel retry = ResultAssert.Success(await fixture.AttemptAsync("after_cancel"));
         Assert.Multiple(() => {
             Assert.Equal(first, retry);
+            Assert.InRange(first.ReplayUntilUtc!.Value.UtcDateTime, created.AddMinutes(15).AddTicks(-9), created.AddMinutes(15));
             Assert.Single(fixture.Payments.Payments);
             Assert.Equal(created, order.CreatedOnUtc);
             Assert.Equal(modified, fixture.Subscription.ModifiedOnUtc);

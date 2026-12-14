@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import type { FoodNutritionResponse, FoodVisionItem } from '../../../shared/models/ai.data';
 import { imageSelection } from '../../../shared/models/image-upload.data';
 import { buildPhotoAiInputBarResult, buildTextAiInputBarResult, mapNutritionItemsToAiInputBarItems } from './ai-input-bar.mapper';
@@ -77,7 +78,7 @@ describe('ai input bar mapper', () => {
         expect(result.imageAssetId).toBe('asset-1');
         expect(result.imageUrl).toBe('https://example.test/image.jpg');
         expect(result.notes).toBe('Looks like fruit');
-        expect(result.items[0].nameEn).toBe('Apple');
+        expect(requiredItem(result.items, 0).nameEn).toBe('Apple');
     });
 });
 

@@ -6,6 +6,7 @@ import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { FrontendObservabilityService } from '../../../../../services/frontend-observability.service';
 import { LocalizationService } from '../../../../../shared/i18n/localization.service';
@@ -34,13 +35,13 @@ describe('Reminder edits during preference persistence', () => {
         facade.isUpdatingNotifications.set(true);
         service.onFastingReminderHoursChange(MANUAL_FIRST_REMINDER_HOURS, 'first');
         service.onFastingReminderHoursChange(MANUAL_FOLLOW_UP_REMINDER_HOURS, 'followUp');
-        service.applyFastingReminderPreset(FASTING_REMINDER_PRESETS[0]);
+        service.applyFastingReminderPreset(requiredItem(FASTING_REMINDER_PRESETS, 0));
         expect(service.fastingCheckInReminderHours()).toBe(FIRST_REMINDER_HOURS);
         expect(service.fastingCheckInFollowUpReminderHours()).toBe(FOLLOW_UP_REMINDER_HOURS);
         expect(observability.recordFastingReminderPresetSelected).not.toHaveBeenCalled();
         facade.isUpdatingNotifications.set(false);
-        service.applyFastingReminderPreset(FASTING_REMINDER_PRESETS[0]);
-        expect(service.fastingCheckInReminderHours()).toBe(FASTING_REMINDER_PRESETS[0].firstReminderHours);
+        service.applyFastingReminderPreset(requiredItem(FASTING_REMINDER_PRESETS, 0));
+        expect(service.fastingCheckInReminderHours()).toBe(requiredItem(FASTING_REMINDER_PRESETS, 0).firstReminderHours);
         expect(observability.recordFastingReminderPresetSelected).toHaveBeenCalledOnce();
     });
 

@@ -17,7 +17,7 @@
     "com.openai": {
       "interface": {
         "displayName": "FoodDiary",
-        "shortDescription": "Products, recipes, and shopping lists",
+        "shortDescription": "Products, recipes & lists",
         "longDescription": "Find products and recipes in FoodDiary to plan meals. Save a private product from label values and use it as a recipe ingredient. Save private recipes with optional covers, then make or update shopping lists.",
         "developerName": "FoodDiary",
         "category": "Productivity",

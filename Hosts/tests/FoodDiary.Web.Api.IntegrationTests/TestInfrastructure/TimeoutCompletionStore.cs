@@ -29,7 +29,7 @@ internal sealed class TimeoutCompletionStore : IIdempotencyStore {
         _store.RenewAsync(key, requestHash, ownerToken, processingTtl, cancellationToken);
 
     public Task<bool> CompleteAsync(string key, string requestHash, string ownerToken, int statusCode, string? body, string? location,
-        TimeSpan responseTtl, CancellationToken cancellationToken = default) {
+        TimeSpan responseTtl, DateTimeOffset? replayUntilUtc = null, CancellationToken cancellationToken = default) {
         CompletionAttempts++;
         OriginalResponse = body;
         OriginalLocation = location;

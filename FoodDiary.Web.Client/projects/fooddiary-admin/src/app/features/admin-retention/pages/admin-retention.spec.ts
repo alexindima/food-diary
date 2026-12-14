@@ -4,6 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { selectAdminTableSort } from '../../../../testing/select-admin-table-sort';
 import { adminCalendarDate, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
@@ -79,7 +80,7 @@ describe('Admin retention display', () => {
             cohortTo: '2025-12-01',
         });
         expect(host.textContent).toContain('Jan 2, 2026');
-        expect(host.querySelectorAll('tbody')[0].rows[1].textContent).toMatch(/Jan 2, 2026\s*0\s*0/);
+        expect(requiredItem(requiredItem(host.querySelectorAll('tbody'), 0).rows, 1).textContent).toMatch(/Jan 2, 2026\s*0\s*0/);
         expect(host.querySelector('details')).toBeNull();
     });
 

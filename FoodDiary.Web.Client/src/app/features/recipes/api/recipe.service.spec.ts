@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import type { RecipeHttpResponse } from '../../../shared/api/sdk/generated/model/recipe-http-response';
 import type { PageOf } from '../../../shared/models/page-of.data';
 import { type Recipe, type RecipeDto, RecipeVisibility } from '../../../shared/models/recipe.data';
@@ -200,8 +201,8 @@ it('loads a private cooked recipe with ordered galleries and distinct ingredient
         id,
         category: 'salads',
         cookTime: NEW_RECIPE_COOK_MINUTES,
-        imageUrl: recipePhotos[0].imageUrl,
-        imageAssetId: recipePhotos[0].imageAssetId,
+        imageUrl: requiredItem(recipePhotos, 0).imageUrl,
+        imageAssetId: requiredItem(recipePhotos, 0).imageAssetId,
         images: recipePhotos,
         qualityGrade: 'yellow',
         qualityScore: 62,
@@ -211,8 +212,8 @@ it('loads a private cooked recipe with ordered galleries and distinct ingredient
                 stepNumber: 1,
                 title: 'Grill the chicken',
                 instruction: 'Grill the chicken, then toss with dressing and salt.',
-                imageUrl: stepPhotos[0].imageUrl,
-                imageAssetId: stepPhotos[0].imageAssetId,
+                imageUrl: requiredItem(stepPhotos, 0).imageUrl,
+                imageAssetId: requiredItem(stepPhotos, 0).imageAssetId,
                 images: stepPhotos,
                 ingredients: [
                     {
@@ -245,11 +246,11 @@ it('loads a private cooked recipe with ordered galleries and distinct ingredient
         visibility: RecipeVisibility.Private,
         qualityGrade: 'yellow',
         cookTime: NEW_RECIPE_COOK_MINUTES,
-        imageAssetId: recipePhotos[0].imageAssetId,
+        imageAssetId: requiredItem(recipePhotos, 0).imageAssetId,
         images: recipePhotos,
         steps: [
             {
-                imageAssetId: stepPhotos[0].imageAssetId,
+                imageAssetId: requiredItem(stepPhotos, 0).imageAssetId,
                 images: stepPhotos,
                 ingredients: [
                     { kind: 'product', productId, amount: 180, productBaseUnit: 'G' },

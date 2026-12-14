@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import { FdUiChipSelectComponent } from './fd-ui-chip-select';
 
@@ -21,6 +21,9 @@ describe('FdUiChipSelectComponent', () => {
         const host = fixture.nativeElement as HTMLElement;
         const group = host.querySelector('[role="group"]');
         const [breakfast, lunch, dinner] = host.querySelectorAll('button');
+        assert.isDefined(breakfast);
+        assert.isDefined(lunch);
+        assert.isDefined(dinner);
 
         expect(group?.getAttribute('aria-label')).toBe('Meal types');
         expect(group?.classList.contains('fd-ui-chip-select--size-sm')).toBe(true);

@@ -4,6 +4,7 @@ import { convertToParamMap, type NavigationExtras, Router } from '@angular/route
 import { describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { LessonListFacade } from '../../lib/list/lesson-list.facade';
@@ -28,7 +29,7 @@ describe('LessonsListPageComponent', () => {
         fixture.componentRef.setInput('search', ['iron', 'water']);
 
         expect(bind).toHaveBeenCalledOnce();
-        expect(bind.mock.calls[0][0]()).toMatchObject({ search: 'iron' });
+        expect(requiredItem(bind.mock.calls, 0)[0]()).toMatchObject({ search: 'iron' });
     });
 
     it('maps authoritative list progress and lesson metadata', () => {
@@ -49,8 +50,7 @@ describe('LessonsListPageComponent', () => {
 
         component['filterByCategory']('Hydration');
 
-        expect(facade.categoryFilter()).toBe('Hydration');
-        expect(facade.resetPage).toHaveBeenCalledOnce();
+        expect(facade.updateFilters).toHaveBeenCalledExactlyOnceWith({ category: 'Hydration' });
     });
 
     it('updates server search query', () => {
@@ -62,8 +62,7 @@ describe('LessonsListPageComponent', () => {
 
         component['updateSearch']('water');
 
-        expect(facade.searchQuery()).toBe('water');
-        expect(facade.resetPage).toHaveBeenCalledOnce();
+        expect(facade.updateFilters).toHaveBeenCalledExactlyOnceWith({ search: 'water' });
     });
 
     it('carries the committed filters and page into the selected lesson URL', () => {
@@ -98,7 +97,7 @@ type FacadeStub = {
     >;
     lessons: ReturnType<typeof signal<LessonSummary[]>>;
     isLoading: ReturnType<typeof signal<boolean>>;
-    resetPage: ReturnType<typeof vi.fn<() => void>>;
+    updateFilters: ReturnType<typeof vi.fn<LessonListFacade['updateFilters']>>;
 };
 
 function createComponent(
@@ -146,7 +145,7 @@ function createFacadeStub(lessons: LessonSummary[] = []): FacadeStub {
         }),
         lessons: signal(lessons),
         isLoading: signal(false),
-        resetPage: vi.fn(),
+        updateFilters: vi.fn<LessonListFacade['updateFilters']>(),
     };
 }
 

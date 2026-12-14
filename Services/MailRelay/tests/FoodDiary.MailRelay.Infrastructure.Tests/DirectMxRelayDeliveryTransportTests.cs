@@ -98,10 +98,90 @@ public sealed class DirectMxRelayDeliveryTransportTests {
         Assert.Equal("relay.example.com", smtpClient.LocalDomain);
         Assert.True(smtpClient.Connected);
         Assert.True(smtpClient.Disconnected);
-        Assert.NotNull(smtpClient.Message);
-        Assert.Equal(2, smtpClient.Message.To.Count);
-        Assert.Contains("Hello", smtpClient.Message.TextBody, StringComparison.Ordinal);
+        Assert.Equal(1, smtpClient.SendCount);
+        Assert.Equal(2, smtpClient.RecipientCount);
+        Assert.Contains("Hello", smtpClient.TextBody, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task SendAsync_WhenFirstConnectTimesOut_TriesSecondMxBeforeSending() {
+        var connector = new RecordingEndpointConnector((host, token) => {
+            if (string.Equals(host, "first.example.com", StringComparison.Ordinal)) {
+                throw new OperationCanceledException(token);
+            }
+        });
+        var first = new RecordingDirectMxSmtpClient();
+        var second = new RecordingDirectMxSmtpClient();
+        DirectMxRelayDeliveryTransport transport = CreateFailoverTransport(connector, first, second);
+
+        await transport.SendAsync(CreateRequest("test"), CancellationToken.None);
+
+        Assert.Multiple(
+            () => Assert.Collection(connector.Hosts,
+                host => Assert.Equal("first.example.com", host),
+                host => Assert.Equal("second.example.com", host)),
+            () => Assert.False(first.Connected),
+            () => Assert.Equal(0, first.SendCount),
+            () => Assert.Equal(1, second.SendCount));
+    }
+
+    [Fact]
+    public async Task SendAsync_WhenCallerCancelsDuringConnect_DoesNotTrySecondMx() {
+        using var caller = new CancellationTokenSource();
+        var connector = new RecordingEndpointConnector((_, token) => {
+            caller.Cancel();
+            token.ThrowIfCancellationRequested();
+        });
+        var first = new RecordingDirectMxSmtpClient();
+        var second = new RecordingDirectMxSmtpClient();
+        DirectMxRelayDeliveryTransport transport = CreateFailoverTransport(connector, first, second);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => transport.SendAsync(CreateRequest("test"), caller.Token));
+
+        Assert.Equal("first.example.com", Assert.Single(connector.Hosts));
+        Assert.Equal(0, first.SendCount);
+        Assert.Equal(0, second.SendCount);
+    }
+
+    [Fact]
+    public async Task SendAsync_WhenSubmissionOutcomeIsUnknown_LeavesRetriesToTheQueue() {
+        var connector = new RecordingEndpointConnector();
+        var first = new RecordingDirectMxSmtpClient { FailSend = true };
+        var second = new RecordingDirectMxSmtpClient();
+        DirectMxRelayDeliveryTransport transport = CreateFailoverTransport(connector, first, second);
+
+        await Assert.ThrowsAsync<IOException>(() => transport.SendAsync(CreateRequest("test"), CancellationToken.None));
+
+        Assert.Equal("first.example.com", Assert.Single(connector.Hosts));
+        Assert.Equal(1, first.SendCount);
+        Assert.Equal(0, second.SendCount);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task SendAsync_AfterAcceptance_CleanupCannotTriggerAnotherAttempt(bool failQuit, bool failDispose) {
+        var connector = new RecordingEndpointConnector();
+        var first = new RecordingDirectMxSmtpClient { FailQuit = failQuit, FailDispose = failDispose };
+        var second = new RecordingDirectMxSmtpClient();
+        DirectMxRelayDeliveryTransport transport = CreateFailoverTransport(connector, first, second);
+
+        await transport.SendAsync(CreateRequest("test"), CancellationToken.None);
+
+        Assert.Equal("first.example.com", Assert.Single(connector.Hosts));
+        Assert.Multiple(
+            () => Assert.Equal(1, first.SendCount),
+            () => Assert.True(first.Disconnected),
+            () => Assert.True(first.Disposed),
+            () => Assert.Equal(0, second.SendCount));
+    }
+
+    private static DirectMxRelayDeliveryTransport CreateFailoverTransport(
+        RecordingEndpointConnector connector, RecordingDirectMxSmtpClient first, RecordingDirectMxSmtpClient second) =>
+        new(MsOptions.Create(new DirectMxOptions { Port = 2525, ConnectTimeoutSeconds = 5 }),
+            new StubMxResolver([new MxRecord("first.example.com", 10), new MxRecord("second.example.com", 20)]),
+            CreateDkimSigningService(), FixedTime, NullLogger<DirectMxRelayDeliveryTransport>.Instance,
+            connector, new StubDirectMxSmtpClientFactory(first, second));
 
     [Theory]
     [InlineData("127.0.0.1", false)]
@@ -346,20 +426,24 @@ public sealed class DirectMxRelayDeliveryTransportTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class RecordingEndpointConnector : IDirectMxEndpointConnector {
+    private sealed class RecordingEndpointConnector(Action<string, CancellationToken>? onConnect = null) : IDirectMxEndpointConnector {
+        public List<string> Hosts { get; } = [];
         public string? Host { get; private set; }
         public int Port { get; private set; }
 
         public Task<Socket> ConnectAsync(string mxHost, int port, CancellationToken cancellationToken) {
             Host = mxHost;
             Port = port;
+            Hosts.Add(mxHost);
+            onConnect?.Invoke(mxHost, cancellationToken);
             return Task.FromResult(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp));
         }
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class StubDirectMxSmtpClientFactory(IDirectMxSmtpClient client) : IDirectMxSmtpClientFactory {
-        public IDirectMxSmtpClient Create() => client;
+    private sealed class StubDirectMxSmtpClientFactory(params IDirectMxSmtpClient[] clients) : IDirectMxSmtpClientFactory {
+        private readonly Queue<IDirectMxSmtpClient> _clients = new(clients);
+        public IDirectMxSmtpClient Create() => _clients.Dequeue();
     }
 
     [ExcludeFromCodeCoverage]
@@ -367,7 +451,13 @@ public sealed class DirectMxRelayDeliveryTransportTests {
         public string LocalDomain { get; set; } = string.Empty;
         public bool Connected { get; private set; }
         public bool Disconnected { get; private set; }
-        public MimeMessage? Message { get; private set; }
+        public bool Disposed { get; private set; }
+        public bool FailSend { get; init; }
+        public bool FailQuit { get; init; }
+        public bool FailDispose { get; init; }
+        public int SendCount { get; private set; }
+        public int RecipientCount { get; private set; }
+        public string? TextBody { get; private set; }
 
         public Task ConnectAsync(
             Socket socket,
@@ -381,16 +471,22 @@ public sealed class DirectMxRelayDeliveryTransportTests {
         }
 
         public Task SendAsync(MimeMessage message, CancellationToken cancellationToken) {
-            Message = message;
-            return Task.CompletedTask;
+            SendCount++;
+            RecipientCount = message.To.Count;
+            TextBody = message.TextBody;
+            return FailSend ? Task.FromException(new IOException("SMTP reply missing")) : Task.CompletedTask;
         }
 
         public Task DisconnectAsync(bool quit, CancellationToken cancellationToken) {
             Disconnected = quit;
-            return Task.CompletedTask;
+            return FailQuit ? Task.FromException(new IOException("QUIT failed")) : Task.CompletedTask;
         }
 
         public void Dispose() {
+            Disposed = true;
+            if (FailDispose) {
+                throw new IOException("SMTP cleanup failed");
+            }
         }
     }
 }

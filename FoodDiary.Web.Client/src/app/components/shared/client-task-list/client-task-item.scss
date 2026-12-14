@@ -1,0 +1,17 @@
+.client-task {
+    overflow-wrap: anywhere;
+    &--outlined {
+        display: grid;
+        gap: var(--fd-space-xs);
+        min-width: 0;
+        padding: var(--fd-space-sm);
+        border: var(--fd-border-default);
+        border-radius: var(--fd-radius-sm);
+        background: var(--fd-bg-surface);
+
+        p {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+    }
+}

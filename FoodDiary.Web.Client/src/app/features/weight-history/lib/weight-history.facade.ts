@@ -1,4 +1,4 @@
-import { computed, DestroyRef, effect, inject, Injectable, type ResourceLoaderParams, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, form, required, validate } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
@@ -6,8 +6,9 @@ import { finalize, firstValueFrom, tap } from 'rxjs';
 
 import { UserService } from '../../../shared/api/user.service';
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
+import { translatedMessage } from '../../../shared/i18n/translated-message';
 import { compareDatesDesc } from '../../../shared/lib/local-date.utils';
-import { measurementDateInputValue, toMeasurementDateIso } from '../../../shared/lib/measurement-date.utils';
+import { measurementDateInputValue, measurementMonthRange, toMeasurementDateIso } from '../../../shared/lib/measurement-date.utils';
 import { parseDecimalInput } from '../../../shared/lib/number.utils';
 import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknown-value.utils';
 import { RECENT_MEASUREMENT_FETCH_LIMIT } from '../../../shared/measurements/measurement-history.constants';
@@ -21,8 +22,9 @@ import type {
     WeightEntrySummaryFilters,
     WeightEntrySummaryPoint,
 } from '../../../shared/models/weight-entry.data';
+import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
+import { createHistorySummary, type HistorySummaryRequest } from '../../../shared/state/history-summary';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
-import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { WeightEntriesService } from '../api/weight-entries.service';
 import { MAX_WEIGHT_KG, MIN_WEIGHT_KG, WEIGHT_INPUT_FRACTION_DIGITS } from './weight-history.constants';
 import type { WeightHistoryCustomRange, WeightHistoryDateRange, WeightHistoryRange } from './weight-history.types';
@@ -49,14 +51,7 @@ type WeightCustomRangeFormModel = {
     range: WeightHistoryCustomRange | null;
 };
 
-type SummaryRead = {
-    filters: WeightEntrySummaryFilters;
-    summaryVersion: number;
-    rollingMonthVersion: number | null;
-};
-
-type PageRead = SummaryRead & { pageVersion: number };
-type RollingMonthRead = { filters: WeightEntrySummaryFilters; version: number };
+type PageRead = HistorySummaryRequest<WeightEntrySummaryFilters> & { pageVersion: number };
 
 @Injectable()
 export class WeightHistoryFacade {
@@ -66,6 +61,7 @@ export class WeightHistoryFacade {
     private readonly translate = inject(TranslateService);
     private readonly measurements = inject(MeasurementSystemService);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly localDay = inject(CurrentLocalDayService);
 
     private readonly userHeightCm = signal<number | null>(null);
     private readonly defaultRange: WeightHistoryRange = 'month';
@@ -74,43 +70,29 @@ export class WeightHistoryFacade {
     private readonly initialized = signal(false);
     private lastLoadedRangeKey: string | null = null;
     private pageRequestVersion = 0;
-    private summaryRequestVersion = 0;
-    private rollingMonthRequestVersion = 0;
-    private appliedRollingMonthVersion = 0;
     private readonly requestedPage = signal<PageRead | undefined>(undefined);
-    private readonly requestedSummary = signal<SummaryRead | undefined>(undefined);
-    private readonly selectedSummary = rxResource({
-        params: this.requestedSummary,
-        stream: resource => this.readSummary(resource),
-    });
-    private readonly requestedRollingMonth = signal<RollingMonthRead | undefined>(undefined);
-    private readonly rollingMonthSummary = rxResource({
-        params: this.requestedRollingMonth,
-        stream: ({ params, abortSignal }) =>
-            this.weightEntriesService.getSummary(params.filters).pipe(
-                tap({
-                    next: acceptCurrentResourceResult({ params, abortSignal }, this.requestedRollingMonth, points => {
-                        this.applyRollingMonth(params.version, points);
-                    }),
-                    error: acceptCurrentResourceResult({ params, abortSignal }, this.requestedRollingMonth, () => {
-                        this.pageLoadError.set(true);
-                    }),
-                }),
-            ),
-    });
+    private readonly summary = createHistorySummary<WeightEntrySummaryFilters, WeightEntrySummaryPoint>(
+        filters => this.weightEntriesService.getSummary(filters),
+        () => {
+            this.pageLoadError.set(true);
+        },
+    );
     private currentMeasurementSystem: MeasurementSystem = this.measurements.system();
 
     public readonly selectedRange = signal<WeightHistoryRange>(this.defaultRange);
     public readonly currentRange = computed<WeightHistoryDateRange>(() =>
-        calculateWeightHistoryRangeDates(this.selectedRange(), this.customRangeModel().range),
+        calculateWeightHistoryRangeDates(this.selectedRange(), this.customRangeModel().range, this.localDay.today()),
     );
     public readonly entries = signal<WeightEntry[]>([]);
     public readonly latestEntry = signal<WeightEntry | null>(null);
     public readonly isLoading = signal(false);
     public readonly isSaving = signal(false);
-    public readonly entryError = signal<string | null>(null);
-    public readonly deleteError = signal<string | null>(null);
-    public readonly goalActionError = signal<string | null>(null);
+    private readonly entryErrorKey = signal<string | null>(null);
+    public readonly entryError = translatedMessage(this.translate, this.entryErrorKey);
+    private readonly deleteErrorKey = signal<string | null>(null);
+    public readonly deleteError = translatedMessage(this.translate, this.deleteErrorKey);
+    private readonly goalActionErrorKey = signal<string | null>(null);
+    public readonly goalActionError = translatedMessage(this.translate, this.goalActionErrorKey);
     public readonly entrySaveVersion = signal(0);
     public readonly isEditing = signal(false);
     public readonly weightGoal = signal<DesiredWeightResponse>({ desiredWeightKg: null, startWeightKg: null, startedAtUtc: null });
@@ -120,11 +102,11 @@ export class WeightHistoryFacade {
     public readonly lastCompletedWeightGoal = computed(() => this.weightGoalHistory().find(goal => goal.status !== 'Active') ?? null);
     public readonly isDesiredWeightSaving = signal(false);
     public readonly desiredWeightSaveVersion = signal(0);
-    public readonly summaryPoints = signal<WeightEntrySummaryPoint[]>([]);
-    public readonly rollingMonthSummaryPoints = signal<WeightEntrySummaryPoint[]>([]);
-    public readonly isSummaryLoading = signal(false);
+    public readonly summaryPoints = this.summary.points;
+    public readonly rollingMonthSummaryPoints = this.summary.monthPoints;
+    public readonly isSummaryLoading = this.summary.loading;
     public readonly pageLoadError = signal(false);
-    public readonly summaryLoadError = signal(false);
+    public readonly summaryLoadError = this.summary.failed;
     public readonly customRangeModel = signal<WeightCustomRangeFormModel>({ range: null });
     public readonly customRangeForm = form(this.customRangeModel);
 
@@ -179,7 +161,6 @@ export class WeightHistoryFacade {
     public constructor() {
         this.destroyRef.onDestroy(() => {
             this.isLoading.set(false);
-            this.isSummaryLoading.set(false);
         });
         rxResource({
             params: this.requestedPage,
@@ -195,11 +176,17 @@ export class WeightHistoryFacade {
             this.syncDisplayForms();
         });
 
+        let lastSummaryDay = this.localDay.today();
         effect(() => {
             if (!this.initialized()) {
                 return;
             }
 
+            const today = this.localDay.today();
+            if (today !== lastSummaryDay) {
+                lastSummaryDay = today;
+                this.loadRollingMonthSummaryIfNeeded();
+            }
             const range = this.selectedRange();
             const customRange = this.customRangeModel().range;
 
@@ -212,6 +199,23 @@ export class WeightHistoryFacade {
                 this.loadEntries();
             }
         });
+    }
+
+    public fillEntryDraft(date: string, value: string): void {
+        this.formModel.set({ date, weight: value });
+        this.form().markAsDirty();
+    }
+
+    public clearEntryDraft(): void {
+        this.form().reset({ date: this.formModel().date, weight: '' });
+    }
+
+    public clearEntryError(): void {
+        this.entryErrorKey.set(null);
+    }
+
+    public clearGoalActionError(): void {
+        this.goalActionErrorKey.set(null);
     }
 
     public initialize(): void {
@@ -248,7 +252,7 @@ export class WeightHistoryFacade {
                 : this.weightEntriesService.create(payload);
 
         this.isSaving.set(true);
-        this.entryError.set(null);
+        this.entryErrorKey.set(null);
         try {
             await firstValueFrom(
                 request$.pipe(
@@ -296,7 +300,7 @@ export class WeightHistoryFacade {
             return;
         }
         this.isSaving.set(true);
-        this.deleteError.set(null);
+        this.deleteErrorKey.set(null);
         this.weightEntriesService
             .remove(entry.id)
             .pipe(
@@ -315,7 +319,7 @@ export class WeightHistoryFacade {
                     }
                 },
                 error: () => {
-                    this.deleteError.set(this.translate.instant('WEIGHT_HISTORY.ERROR_DELETE_ENTRY'));
+                    this.deleteErrorKey.set('WEIGHT_HISTORY.ERROR_DELETE_ENTRY');
                 },
             });
     }
@@ -335,7 +339,7 @@ export class WeightHistoryFacade {
         }
 
         this.isDesiredWeightSaving.set(true);
-        this.goalActionError.set(null);
+        this.goalActionErrorKey.set(null);
         this.userService
             .updateWeightGoal(parsedValue)
             .pipe(
@@ -353,7 +357,7 @@ export class WeightHistoryFacade {
                     this.loadPageSummary();
                 },
                 error: () => {
-                    this.goalActionError.set(this.translate.instant('WEIGHT_HISTORY.ERROR_SAVE_GOAL'));
+                    this.goalActionErrorKey.set('WEIGHT_HISTORY.ERROR_SAVE_GOAL');
                 },
             });
     }
@@ -363,7 +367,7 @@ export class WeightHistoryFacade {
             return;
         }
         this.isDesiredWeightSaving.set(true);
-        this.goalActionError.set(null);
+        this.goalActionErrorKey.set(null);
         this.userService
             .updateWeightGoal(null)
             .pipe(
@@ -381,7 +385,7 @@ export class WeightHistoryFacade {
                     this.loadPageSummary();
                 },
                 error: () => {
-                    this.goalActionError.set(this.translate.instant('WEIGHT_HISTORY.ERROR_CANCEL_GOAL'));
+                    this.goalActionErrorKey.set('WEIGHT_HISTORY.ERROR_CANCEL_GOAL');
                 },
             });
     }
@@ -405,6 +409,15 @@ export class WeightHistoryFacade {
         const parsed = parseDecimalInput(value);
         const maximum = this.measurements.displayWeight(MAX_WEIGHT_KG, WEIGHT_INPUT_FRACTION_DIGITS);
         return parsed !== null && parsed <= maximum ? parsed : null;
+    }
+
+    public showLatestMeasurement(): void {
+        const date = this.latestWeightDate();
+        const range = date === null ? null : measurementMonthRange(date);
+        if (range !== null) {
+            this.customRangeModel.set({ range });
+            this.changeRange('custom');
+        }
     }
 
     public changeRange(value: string): void {
@@ -440,42 +453,38 @@ export class WeightHistoryFacade {
     }
 
     private loadEntries(force = false): void {
-        const { summaryParams, rangeKey } = buildWeightHistoryFiltersForRange(this.selectedRange(), this.customRangeModel().range);
+        const { summaryParams, rangeKey } = buildWeightHistoryFiltersForRange(
+            this.selectedRange(),
+            this.customRangeModel().range,
+            this.localDay.today(),
+        );
 
         if (!force && rangeKey === this.lastLoadedRangeKey) {
             return;
         }
 
         this.lastLoadedRangeKey = rangeKey;
-        this.loadSummary(summaryParams, this.selectedRange() === 'month');
+        this.summary.load(summaryParams, this.selectedRange() === 'month');
     }
 
     private loadPageSummary(): void {
-        const { summaryParams, rangeKey } = buildWeightHistoryFiltersForRange(this.selectedRange(), this.customRangeModel().range);
+        const { summaryParams, rangeKey } = buildWeightHistoryFiltersForRange(
+            this.selectedRange(),
+            this.customRangeModel().range,
+            this.localDay.today(),
+        );
         this.lastLoadedRangeKey = rangeKey;
         const pageRequestVersion = ++this.pageRequestVersion;
-        const summaryRequestVersion = ++this.summaryRequestVersion;
-        const rollingMonthVersion = this.selectedRange() === 'month' ? this.beginRollingMonthRead() : null;
-        this.requestedSummary.set(undefined);
-        this.selectedSummary.set(undefined);
         this.pageLoadError.set(false);
-        this.summaryLoadError.set(false);
         this.isLoading.set(true);
-        this.isSummaryLoading.set(true);
         this.requestedPage.set({
-            filters: summaryParams,
+            ...this.summary.beginPage(summaryParams, this.selectedRange() === 'month'),
             pageVersion: pageRequestVersion,
-            summaryVersion: summaryRequestVersion,
-            rollingMonthVersion,
         });
     }
 
-    private readPageSummary({
-        filters,
-        pageVersion: pageRequestVersion,
-        summaryVersion: summaryRequestVersion,
-        rollingMonthVersion,
-    }: PageRead): ReturnType<WeightEntriesService['getPageSummary']> {
+    private readPageSummary(request: PageRead): ReturnType<WeightEntriesService['getPageSummary']> {
+        const { filters, pageVersion: pageRequestVersion } = request;
         return this.weightEntriesService.getPageSummary({ ...filters, entriesLimit: RECENT_MEASUREMENT_FETCH_LIMIT }).pipe(
             tap({
                 next: page => {
@@ -485,10 +494,7 @@ export class WeightHistoryFacade {
                     const latestEntry = page.entries.at(0) ?? null;
                     this.entries.set(page.entries);
                     this.latestEntry.set(latestEntry);
-                    if (summaryRequestVersion === this.summaryRequestVersion) {
-                        this.summaryPoints.set(page.summary);
-                    }
-                    this.applyRollingMonth(rollingMonthVersion, page.summary);
+                    this.summary.accept(request, page.summary);
                     this.userHeightCm.set(page.heightCm);
                     this.weightGoal.set(page.goal);
                     this.weightGoalHistory.set(page.goalHistory);
@@ -510,9 +516,7 @@ export class WeightHistoryFacade {
                     return;
                 }
                 this.isLoading.set(false);
-                if (summaryRequestVersion === this.summaryRequestVersion) {
-                    this.isSummaryLoading.set(false);
-                }
+                this.summary.finish(request.summaryVersion);
             }),
         );
     }
@@ -525,55 +529,13 @@ export class WeightHistoryFacade {
         return this.userService.getWeightGoalHistoryPage(cursor);
     }
 
-    private loadSummary(filters: WeightEntrySummaryFilters, updateRollingMonth = false): void {
-        const summaryRequestVersion = ++this.summaryRequestVersion;
-        const rollingMonthVersion = updateRollingMonth ? this.beginRollingMonthRead() : null;
-        this.summaryLoadError.set(false);
-        this.isSummaryLoading.set(true);
-        this.requestedSummary.set({ filters, summaryVersion: summaryRequestVersion, rollingMonthVersion });
-    }
-
-    private readSummary(resource: ResourceLoaderParams<SummaryRead | undefined>): ReturnType<WeightEntriesService['getSummary']> {
-        const { filters, summaryVersion, rollingMonthVersion } = resource.params;
-        return this.weightEntriesService.getSummary(filters).pipe(
-            tap({
-                next: acceptCurrentResourceResult(resource, this.requestedSummary, points => {
-                    this.summaryPoints.set(points);
-                    this.applyRollingMonth(rollingMonthVersion, points);
-                }),
-                error: acceptCurrentResourceResult(resource, this.requestedSummary, () => {
-                    this.summaryPoints.set([]);
-                    this.summaryLoadError.set(true);
-                }),
-            }),
-            finalize(() => {
-                if (summaryVersion === this.summaryRequestVersion) {
-                    this.isSummaryLoading.set(false);
-                }
-            }),
-        );
-    }
-
     private loadRollingMonthSummaryIfNeeded(): void {
         if (this.selectedRange() === 'month') {
             return;
         }
 
-        const { summaryParams } = buildWeightHistoryFiltersForRange('month', null);
-        this.requestedRollingMonth.set({ filters: summaryParams, version: ++this.rollingMonthRequestVersion });
-    }
-
-    private beginRollingMonthRead(): number {
-        this.requestedRollingMonth.set(undefined);
-        this.rollingMonthSummary.set(undefined);
-        return ++this.rollingMonthRequestVersion;
-    }
-
-    private applyRollingMonth(version: number | null, points: WeightEntrySummaryPoint[]): void {
-        if (version !== null && version > this.appliedRollingMonthVersion) {
-            this.appliedRollingMonthVersion = version;
-            this.rollingMonthSummaryPoints.set(points);
-        }
+        const { summaryParams } = buildWeightHistoryFiltersForRange('month', null, this.localDay.today());
+        this.summary.loadMonth(summaryParams);
     }
 
     private buildPayload(): CreateWeightEntryPayload | null {
@@ -623,6 +585,6 @@ export class WeightHistoryFacade {
         const errorCode = getStringProperty(responseBody, 'error');
         const errorKey =
             errorCode === 'WeightEntry.AlreadyExists' ? 'WEIGHT_HISTORY.ERROR_DUPLICATE_DATE' : 'WEIGHT_HISTORY.ERROR_SAVE_ENTRY';
-        this.entryError.set(this.translate.instant(errorKey));
+        this.entryErrorKey.set(errorKey);
     }
 }

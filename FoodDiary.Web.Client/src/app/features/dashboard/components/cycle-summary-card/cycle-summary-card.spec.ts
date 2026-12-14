@@ -255,7 +255,7 @@ describe('CycleSummaryCard forecast across selected local days', () => {
             ['2026-03-09T00:10:00', 'Ovulation in 0 days'],
             ['2026-03-10T00:10:00', 'Next period in 1 days'],
             ['2026-03-11T00:10:00', 'Period expected today'],
-        ]) {
+        ] satisfies Array<[string, string]>) {
             fixture.componentRef.setInput('referenceDate', new Date(localDate));
             fixture.detectChanges();
             const card = fixture.nativeElement as HTMLElement;

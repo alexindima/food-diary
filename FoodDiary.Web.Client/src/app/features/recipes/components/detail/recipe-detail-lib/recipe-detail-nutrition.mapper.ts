@@ -55,7 +55,7 @@ export function buildRecipeDetailViewModel(
         macroBlocks,
         macroSummaryBlocks: macroBlocks.filter(macro => macro.labelKey !== 'GENERAL.NUTRIENTS.ALCOHOL' || macro.value !== 0),
         ingredientPreview: buildIngredientPreview(recipe, unknownIngredientName),
-        nutritionModel: buildNutritionModel({ calories, proteins, fats, carbs, fiber, alcohol }),
+        nutritionModel: { calories, proteins, fats, carbs, fiber, alcohol },
         macroBarState: calculateMacroBarState(proteins, fats, carbs),
         totalTime: calculateTotalPreparationTime(recipe),
         ingredientCount: computeIngredientCount(recipe),
@@ -83,24 +83,6 @@ function buildMacroBlock(labelKey: string, value: number, color: string, referen
         unitKey: 'GENERAL.UNITS.G',
         color,
         percent: resolveMacroPercent(value, referenceValues),
-    };
-}
-
-function buildNutritionModel(values: {
-    calories: number;
-    proteins: number;
-    fats: number;
-    carbs: number;
-    fiber: number;
-    alcohol: number;
-}): NutritionFormModel {
-    return {
-        calories: values.calories,
-        proteins: values.proteins,
-        fats: values.fats,
-        carbs: values.carbs,
-        fiber: values.fiber,
-        alcohol: values.alcohol,
     };
 }
 

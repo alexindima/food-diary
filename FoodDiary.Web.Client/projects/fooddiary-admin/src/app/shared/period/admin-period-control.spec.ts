@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDateInputComponent, FdUiSelectComponent } from 'fd-ui-kit';
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../../../src/testing/dom-testing';
 import { provideTranslateTesting } from '../../../../../../src/testing/translate-testing.module';
@@ -151,6 +151,8 @@ it('adapts date model values to calendar dates and clears them when the period m
         throw new Error('Missing custom period controls');
     }
     const [start, end] = dateControls.map(node => node.injector.get(FdUiDateInputComponent));
+    assert.isDefined(start);
+    assert.isDefined(end);
     start.value.set(new Date('2024-02-29T23:50:00'));
     end.value.set(new Date('2024-03-01T00:10:00'));
     fixture.detectChanges();
@@ -173,6 +175,8 @@ it('resets both custom date drafts when only one date changes in the URL', async
     const [start, end] = fixture.debugElement
         .queryAll(By.directive(FdUiDateInputComponent))
         .map(node => node.injector.get(FdUiDateInputComponent));
+    assert.isDefined(start);
+    assert.isDefined(end);
     start.value.set('2024-02-29');
     end.value.set('2024-03-01');
     fixture.detectChanges();

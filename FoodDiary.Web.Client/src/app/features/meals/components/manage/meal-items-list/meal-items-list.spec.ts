@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { recipeFromSdk } from '../../../../../shared/api/sdk/recipe-sdk.mapper';
 import { MealSourceType } from '../../../../../shared/models/meal.data';
@@ -276,15 +277,15 @@ describe('MealItemsListComponent archived sources without display names', () => 
         fixture.detectChanges();
         expect(sourceLabels()).toEqual(['Product', 'Recipe']);
 
-        const editButton = rows[0].querySelector<HTMLButtonElement>('button[aria-label="MEAL_MANAGE.MANUAL_ITEM_EDIT"]');
-        const removeButton = rows[1].querySelector<HTMLButtonElement>('button[aria-label="MEAL_MANAGE.REMOVE_ITEM"]');
+        const editButton = requiredItem(rows, 0).querySelector<HTMLButtonElement>('button[aria-label="MEAL_MANAGE.MANUAL_ITEM_EDIT"]');
+        const removeButton = requiredItem(rows, 1).querySelector<HTMLButtonElement>('button[aria-label="MEAL_MANAGE.REMOVE_ITEM"]');
         expect(editButton).not.toBeNull();
         expect(removeButton).not.toBeNull();
         editButton?.click();
         removeButton?.click();
         expect(edit).toHaveBeenCalledExactlyOnceWith(EDIT_ITEM_INDEX);
         expect(remove).toHaveBeenCalledOnce();
-        expect(remove.mock.calls[0][0]).toBe(recipeRow.formItem);
+        expect(requiredItem(remove.mock.calls, 0)[0]).toBe(recipeRow.formItem);
     });
 });
 type MealItemsListSetupOptions = {

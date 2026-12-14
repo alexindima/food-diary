@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import {
     canFitOutsideAiPhotoCards,
     evaluateAiPhotoAnnotationLayout,
@@ -135,7 +136,7 @@ describe('AI photo annotation layout', () => {
     });
 
     it('produces the same result for the same product coordinates', () => {
-        const annotations = createAnnotations(SCENARIOS[0]);
+        const annotations = createAnnotations(requiredItem(SCENARIOS, 0));
 
         expect(optimizeAiPhotoAnnotationLayout(annotations)).toEqual(optimizeAiPhotoAnnotationLayout(annotations));
     });
@@ -156,7 +157,7 @@ describe('AI photo annotation layout', () => {
     });
 
     it('places portrait annotation cards outside the photo bounds with stage padding', () => {
-        const layout = optimizeAiPhotoAnnotationLayout(createAnnotations(SCENARIOS[0]), true);
+        const layout = optimizeAiPhotoAnnotationLayout(createAnnotations(requiredItem(SCENARIOS, 0)), true);
 
         expect(layout.some(annotation => annotation.cardX < 0)).toBe(true);
         expect(layout.some(annotation => annotation.cardX >= FRAME_SIZE)).toBe(true);
@@ -169,7 +170,7 @@ describe('AI photo annotation layout', () => {
     });
 
     it('connects products to the center of the nearest card edge and allows angled lines', () => {
-        const layout = optimizeAiPhotoAnnotationLayout(createAnnotations(SCENARIOS[0]), true);
+        const layout = optimizeAiPhotoAnnotationLayout(createAnnotations(requiredItem(SCENARIOS, 0)), true);
 
         expect(
             layout.some(annotation => {
@@ -193,7 +194,7 @@ describe('AI photo annotation layout', () => {
     });
 
     it('keeps every mobile card when the full layout satisfies the safety constraints', () => {
-        const annotations = createAnnotations(SCENARIOS[0]);
+        const annotations = createAnnotations(requiredItem(SCENARIOS, 0));
 
         expect(fitAiPhotoAnnotationLayout(annotations, null)).toHaveLength(annotations.length);
     });
@@ -210,7 +211,7 @@ describe('AI photo annotation layout', () => {
 });
 describe('AI photo annotation search budget', () => {
     it('retains the existing geometry and order when no search states are requested', () => {
-        const placed = optimizeAiPhotoAnnotationLayout(createAnnotations(SCENARIOS[0]));
+        const placed = optimizeAiPhotoAnnotationLayout(createAnnotations(requiredItem(SCENARIOS, 0)));
         const original = structuredClone(placed);
 
         const layout = optimizeAiPhotoAnnotationLayout(placed, false, 0);
@@ -228,7 +229,7 @@ describe('AI photo connector geometry', () => {
         ['top', { x: 30, y: 20 }, '43,61 30,24'],
         ['bottom', { x: 30, y: 34 }, '43,61 30,44'],
     ] as const)('keeps the planned %s attachment when the card changes size', (_edge, plannedAnchor, expected) => {
-        const [annotation] = createAnnotations([[43, 61]]);
+        const annotation = requiredItem(createAnnotations([[43, 61]]), 0);
         const planned: AiPhotoAnnotation = {
             ...annotation,
             cardX: 15,

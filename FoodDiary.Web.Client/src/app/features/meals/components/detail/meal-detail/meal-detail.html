@@ -1,3 +1,4 @@
+@let detail = viewModel();
 <fd-ui-dialog size="lg">
     <header fdUiDialogHeader class="meal-detail__header">
         <div class="meal-detail__header-row">
@@ -21,9 +22,9 @@
                     @if (meal.date | userDateTime: 'dd.MM.yyyy, HH:mm'; as dateLabel) {
                         <p class="meal-detail__subtitle">
                             {{ dateLabel }}
-                            @if (mealTypeLabel) {
+                            @if (detail.mealTypeLabel) {
                                 <span aria-hidden="true"> &middot; </span>
-                                <span>{{ mealTypeLabel }}</span>
+                                <span>{{ detail.mealTypeLabel }}</span>
                             }
                         </p>
                     }
@@ -43,10 +44,10 @@
     <div class="meal-detail fd-stack fd-gap-lg">
         <fd-meal-detail-summary
             [meal]="meal"
-            [macroSummaryBlocks]="macroSummaryBlocks"
-            [preMealSatietyMeta]="preMealSatietyMeta"
-            [postMealSatietyMeta]="postMealSatietyMeta"
-            [itemPreview]="itemPreview"
+            [macroSummaryBlocks]="macroSummaryBlocks()"
+            [preMealSatietyMeta]="detail.preMealSatietyMeta"
+            [postMealSatietyMeta]="detail.postMealSatietyMeta"
+            [itemPreview]="detail.itemPreview"
             [isItemPreviewExpanded]="isItemPreviewExpanded()"
             (itemPreviewExpandedToggle)="toggleItemPreviewExpanded()"
         />

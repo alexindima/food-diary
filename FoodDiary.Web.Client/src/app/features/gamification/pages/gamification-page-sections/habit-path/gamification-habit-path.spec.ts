@@ -7,6 +7,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { utcInstant } from '../../../../../shared/models/semantics/date-value';
 import type { GamificationAchievementsDialogData } from '../../../dialogs/gamification-achievements-dialog/gamification-achievements-dialog';
@@ -105,7 +106,7 @@ describe('GamificationHabitPathComponent', () => {
         viewAll?.click();
 
         expect(openDialog).toHaveBeenCalledOnce();
-        const config = openDialog.mock.calls[0]?.[1];
+        const config = requiredItem(openDialog.mock.calls, 0)[1];
         expect(config.preset).toBe('form');
         expect(config.data.badges.some(badge => badge.key === 'academy_articles_1')).toBe(true);
     });

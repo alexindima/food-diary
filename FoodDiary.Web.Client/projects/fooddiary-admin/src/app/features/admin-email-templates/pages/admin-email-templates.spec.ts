@@ -5,6 +5,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { selectAdminTableSort } from '../../../../testing/select-admin-table-sort';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
@@ -12,19 +13,18 @@ import { AdminEmailTemplatesService } from '../api/admin-email-templates.service
 import type { AdminEmailTemplate } from '../models/admin-email-template.data';
 import { AdminEmailTemplatesComponent } from './admin-email-templates';
 
-const templates: AdminEmailTemplate[] = [
-    {
-        id: adminId<'email-template'>('t1'),
-        key: 'email_verification',
-        locale: 'en',
-        subject: 'Verify email',
-        htmlBody: '<p>Hello</p>',
-        textBody: 'Hello',
-        isActive: true,
-        createdOnUtc: adminUtcInstant('2026-01-01T00:00:00Z'),
-        updatedOnUtc: null,
-    },
-];
+const template: AdminEmailTemplate = {
+    id: adminId<'email-template'>('t1'),
+    key: 'email_verification',
+    locale: 'en',
+    subject: 'Verify email',
+    htmlBody: '<p>Hello</p>',
+    textBody: 'Hello',
+    isActive: true,
+    createdOnUtc: adminUtcInstant('2026-01-01T00:00:00Z'),
+    updatedOnUtc: null,
+};
+const templates = [template];
 
 describe('AdminEmailTemplatesComponent', () => {
     let component: AdminEmailTemplatesComponent;
@@ -70,8 +70,8 @@ describe('AdminEmailTemplatesComponent', () => {
             afterClosed: () => close$.asObservable(),
         });
 
-        component['openEdit'](templates[0]);
-        close$.next(templates[0]);
+        component['openEdit'](template);
+        close$.next(template);
         close$.complete();
         fixture.detectChanges();
 
@@ -86,7 +86,7 @@ describe('AdminEmailTemplatesComponent', () => {
         });
 
         component['openCreate']();
-        close$.next(templates[0]);
+        close$.next(template);
         close$.complete();
         fixture.detectChanges();
 
@@ -110,7 +110,7 @@ describe('AdminEmailTemplatesComponent rendered loading and recovery', () => {
 
     it('keeps the newly created template visible when the original load later fails', async () => {
         const oldRequest = new Subject<AdminEmailTemplate[]>();
-        const created = { ...templates[0], subject: 'New verification message' };
+        const created = { ...template, subject: 'New verification message' };
         const saved = new Subject<AdminEmailTemplate>();
         getAll.mockReturnValueOnce(oldRequest).mockReturnValueOnce(of([created]));
         closed.mockReturnValueOnce(saved);
@@ -153,15 +153,15 @@ describe('AdminEmailTemplatesComponent rendered loading and recovery', () => {
         await fixture.whenStable();
         fixture.detectChanges();
         expect(element.querySelector('fd-admin-load-error')).toBeNull();
-        expect(element.querySelector('tbody')?.textContent).toContain(templates[0].subject);
+        expect(element.querySelector('tbody')?.textContent).toContain(template.subject);
         expect(getAll).toHaveBeenCalledTimes(2);
     });
 });
 
 it.each(['created', 'edited'] as const)('keeps a %s template and the known rows if refresh fails', async action => {
-    const other = { ...templates[0], id: adminId<'email-template'>('other'), key: 'welcome', subject: 'Welcome' };
-    const saved = { ...templates[0], subject: 'Confirmed by server' };
-    const initial = action === 'created' ? [other] : [templates[0], other];
+    const other = { ...template, id: adminId<'email-template'>('other'), key: 'welcome', subject: 'Welcome' };
+    const saved = { ...template, subject: 'Confirmed by server' };
+    const initial = action === 'created' ? [other] : [template, other];
     const getAll = vi
         .fn<AdminEmailTemplatesService['getAll']>()
         .mockReturnValueOnce(of(initial))
@@ -184,7 +184,7 @@ it.each(['created', 'edited'] as const)('keeps a %s template and the known rows 
     expect(rows).toHaveLength(2);
     expect(rows.join(' ')).toContain(other.subject);
     expect(rows.join(' ')).toContain(saved.subject);
-    expect(rows.join(' ')).not.toContain(templates[0].subject);
+    expect(rows.join(' ')).not.toContain(template.subject);
     retry?.click();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -194,16 +194,16 @@ it.each(['created', 'edited'] as const)('keeps a %s template and the known rows 
 
 it('filters locally and clamps the last page after a reload removes records', async () => {
     const matchingTemplates = Array.from({ length: 21 }, (_, index) => ({
-        ...templates[0],
+        ...template,
         id: adminId<'email-template'>(`template-${index}`),
         subject: `Verify template ${index}`,
     }));
-    const other = { ...templates[0], id: adminId<'email-template'>('other'), subject: 'Subscription renewal' };
+    const other = { ...template, id: adminId<'email-template'>('other'), subject: 'Subscription renewal' };
     const getAll = vi
         .fn<AdminEmailTemplatesService['getAll']>()
         .mockReturnValueOnce(of([...matchingTemplates, other]))
         .mockReturnValueOnce(of(templates));
-    await configureRenderedTemplatesAsync(getAll, () => of(matchingTemplates[20]));
+    await configureRenderedTemplatesAsync(getAll, () => of(requiredItem(matchingTemplates, matchingTemplates.length - 1)));
     const harness = await RouterTestingHarness.create('/email-templates?page=2');
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -223,20 +223,20 @@ it('filters locally and clamps the last page after a reload removes records', as
     const router = TestBed.inject(Router);
     expect(router.parseUrl(router.url).queryParamMap.get('page')).toBe('1');
     expect(router.parseUrl(router.url).queryParamMap.get('search')).toBe('Verify');
-    expect(harness.routeNativeElement?.querySelector('tbody')?.textContent).toContain(templates[0].subject);
+    expect(harness.routeNativeElement?.querySelector('tbody')?.textContent).toContain(template.subject);
     expect(getAll).toHaveBeenCalledTimes(2);
 });
 
 it('orders the entire template catalog by update time before returning to page one', async () => {
     const items = Array.from({ length: 21 }, (_, index) => ({
-        ...templates[0],
+        ...template,
         id: adminId<'email-template'>(`template-${index}`),
         subject: `Template ${index + 1}`,
         updatedOnUtc: index === 0 ? adminUtcInstant('2026-12-01T00:00:00Z') : null,
         isActive: index !== 0,
     }));
     const getAll = vi.fn<AdminEmailTemplatesService['getAll']>().mockReturnValue(of(items));
-    await configureRenderedTemplatesAsync(getAll, () => of(items[0]));
+    await configureRenderedTemplatesAsync(getAll, () => of(requiredItem(items, 0)));
     const harness = await RouterTestingHarness.create('/email-templates?page=2');
     await harness.fixture.whenStable();
     harness.detectChanges();

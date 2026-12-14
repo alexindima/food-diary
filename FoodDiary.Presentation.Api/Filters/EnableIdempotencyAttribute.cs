@@ -11,4 +11,7 @@ public sealed class EnableIdempotencyAttribute(bool requireKey = false) : Attrib
 
     /// <summary>UTC deadline on a time-limited response. Keep the key reserved after the deadline.</summary>
     public string? ReplayExpiryProperty { get; init; }
+
+    /// <summary>Reject older cached responses without an explicit server-side replay deadline.</summary>
+    public bool RequireReplayDeadline { get; init; }
 }

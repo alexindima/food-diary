@@ -21,30 +21,39 @@ export class TelegramAuthFacade {
     private readonly storage = inject(BrowserStorageService);
     private readonly telegram = inject(TelegramWebAppService);
 
-    public readonly configuration = signal<TelegramConfiguration | null>(null);
-    public readonly intent = signal<TelegramIntent | null>(null);
-    public readonly busy = signal(false);
-    public readonly errorKey = signal<string | null>(null);
+    private readonly configurationState = signal<TelegramConfiguration | null>(null);
+    public readonly configuration = this.configurationState.asReadonly();
+    private readonly intentState = signal<TelegramIntent | null>(null);
+    public readonly intent = this.intentState.asReadonly();
+    private readonly busyState = signal(false);
+    public readonly busy = this.busyState.asReadonly();
+    private readonly errorKeyState = signal<string | null>(null);
+    public readonly errorKey = this.errorKeyState.asReadonly();
 
     public async loadConfigurationAsync(): Promise<void> {
         try {
-            this.configuration.set(await firstValueFrom(this.api.configuration()));
+            this.configurationState.set(await firstValueFrom(this.api.configuration()));
         } catch {
-            this.configuration.set(null);
+            this.configurationState.set(null);
         }
     }
 
     public restoreIntent(): void {
         const stored = telegramIntentFromStorage(this.storage.getJson('session', INTENT_STORAGE_KEY));
         if (stored !== null) {
-            this.intent.set(stored);
+            this.intentState.set(stored);
         } else {
             this.clearIntent();
         }
     }
 
+    public reportCallbackFailure(reason: 'verification' | 'cancelled'): void {
+        this.errorKeyState.set(reason === 'verification' ? 'AUTH.TELEGRAM.VERIFICATION_FAILED' : 'AUTH.TELEGRAM.CANCELLED');
+    }
+
     public clearIntent(): void {
-        this.intent.set(null);
+        this.errorKeyState.set(null);
+        this.intentState.set(null);
         this.storage.removeItem('session', INTENT_STORAGE_KEY);
     }
 
@@ -52,8 +61,7 @@ export class TelegramAuthFacade {
         if (this.busy()) {
             return;
         }
-        this.busy.set(true);
-        this.errorKey.set(null);
+        this.busyState.set(true);
         this.clearIntent();
         try {
             await this.telegram.initializeAsync();
@@ -64,39 +72,38 @@ export class TelegramAuthFacade {
                 const response = await firstValueFrom(this.api.startOidc(link));
                 const url = new URL(response.authorizationUrl);
                 if (url.origin !== 'https://oauth.telegram.org' || url.pathname !== '/auth') {
-                    this.errorKey.set('AUTH.TELEGRAM.ERROR');
+                    this.errorKeyState.set('AUTH.TELEGRAM.ERROR');
                     return;
                 }
                 this.browser.open(url.href, '_self');
             }
         } catch {
-            this.errorKey.set('AUTH.TELEGRAM.ERROR');
+            this.errorKeyState.set('AUTH.TELEGRAM.ERROR');
         } finally {
-            this.busy.set(false);
+            this.busyState.set(false);
         }
     }
 
     public async exchangeAsync(code: TelegramOAuthCode, state: TelegramOAuthState): Promise<void> {
-        this.busy.set(true);
-        this.errorKey.set(null);
+        this.busyState.set(true);
         this.clearIntent();
         try {
             this.saveIntent(await firstValueFrom(this.api.exchange(code, state)));
         } catch {
-            this.errorKey.set('AUTH.TELEGRAM.VERIFICATION_FAILED');
+            this.reportCallbackFailure('verification');
         } finally {
-            this.busy.set(false);
+            this.busyState.set(false);
         }
     }
 
     public async completeAsync(action: 'login' | 'register' | 'link', language?: string, timeZoneId?: string): Promise<boolean> {
         const intent = this.intent();
         if (intent === null || this.busy() || !isTelegramIntent(intent)) {
-            this.errorKey.set('AUTH.TELEGRAM.EXPIRED');
+            this.errorKeyState.set('AUTH.TELEGRAM.EXPIRED');
             return false;
         }
-        this.busy.set(true);
-        this.errorKey.set(null);
+        this.busyState.set(true);
+        this.errorKeyState.set(null);
         try {
             await firstValueFrom(
                 this.cookieSessions.run(() =>
@@ -110,15 +117,15 @@ export class TelegramAuthFacade {
             this.clearIntent();
             return true;
         } catch {
-            this.errorKey.set('AUTH.TELEGRAM.ERROR');
+            this.errorKeyState.set('AUTH.TELEGRAM.ERROR');
             return false;
         } finally {
-            this.busy.set(false);
+            this.busyState.set(false);
         }
     }
 
     private saveIntent(intent: TelegramIntent): void {
-        this.intent.set(intent);
+        this.intentState.set(intent);
         this.storage.setJson('session', INTENT_STORAGE_KEY, intent);
     }
 }

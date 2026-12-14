@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
 import { DEFAULT_SATIETY_LEVELS, FdUiSatietyScaleComponent } from './fd-ui-satiety-scale';
 
@@ -63,7 +64,7 @@ function registerValueAccessorTests(): void {
             expect(component.value()).toBe(HIGH_LEVEL);
 
             const levelButtons = buttons();
-            const selectedButton = levelButtons[HIGH_LEVEL_INDEX];
+            const selectedButton = requiredItem(levelButtons, HIGH_LEVEL_INDEX);
             expect(selectedButton.classList).toContain('satiety-scale__option--selected');
         });
 
@@ -75,9 +76,9 @@ function registerValueAccessorTests(): void {
             expect(levelButtons).toHaveLength(LEVEL_COUNT);
             for (let i = 0; i < levelButtons.length; i++) {
                 if (i === SELECTED_LEVEL_INDEX) {
-                    expect(levelButtons[i].classList).toContain('satiety-scale__option--selected');
+                    expect(requiredItem(levelButtons, i).classList).toContain('satiety-scale__option--selected');
                 } else {
-                    expect(levelButtons[i].classList).not.toContain('satiety-scale__option--selected');
+                    expect(requiredItem(levelButtons, i).classList).not.toContain('satiety-scale__option--selected');
                 }
             }
         });
@@ -101,14 +102,14 @@ function registerInteractionTests(): void {
     describe('interaction', () => {
         it('should select level on click', () => {
             const levelButtons = buttons();
-            levelButtons[SELECTED_LEVEL_INDEX].click();
+            requiredItem(levelButtons, SELECTED_LEVEL_INDEX).click();
             fixture.detectChanges();
 
             expect(component.value()).toBe(SELECTED_LEVEL);
         });
 
         it('should not select when disabled', () => {
-            const button = buttons()[DISABLED_LEVEL_INDEX];
+            const button = requiredItem(buttons(), DISABLED_LEVEL_INDEX);
             fixture.componentRef.setInput('disabled', true);
             button.click();
             expect(component.value()).toBeNull();
@@ -121,7 +122,7 @@ function registerInteractionTests(): void {
 
         it('should mark touched when level is selected', () => {
             const levelButtons = buttons();
-            levelButtons[LOW_LEVEL_INDEX].click();
+            requiredItem(levelButtons, LOW_LEVEL_INDEX).click();
 
             expect(component.touched()).toBe(true);
         });
@@ -131,7 +132,7 @@ function registerInteractionTests(): void {
             const selected = vi.fn<(level: number) => void>();
             component.touch.subscribe(touch);
             component.levelSelected.subscribe(selected);
-            const button = buttons()[LOW_LEVEL_INDEX];
+            const button = requiredItem(buttons(), LOW_LEVEL_INDEX);
             button.focus();
             expect(document.activeElement).toBe(button);
             expect(component.touched()).toBe(false);
@@ -147,7 +148,7 @@ function registerInteractionTests(): void {
             const emitSpy = vi.spyOn(component['levelSelected'], 'emit');
 
             const levelButtons = buttons();
-            levelButtons[HIGH_LEVEL_INDEX].click();
+            requiredItem(levelButtons, HIGH_LEVEL_INDEX).click();
 
             expect(emitSpy).toHaveBeenCalledWith(HIGH_LEVEL);
         });

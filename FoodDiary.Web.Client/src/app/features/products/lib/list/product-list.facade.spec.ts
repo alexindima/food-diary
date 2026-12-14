@@ -8,6 +8,7 @@ import type { Observable } from 'rxjs';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { APP_SEARCH_DEBOUNCE_MS } from '../../../../config/runtime-ui.tokens';
 import { NavigationService } from '../../../../services/navigation.service';
 import type { PageOf } from '../../../../shared/models/page-of.data';
@@ -618,7 +619,7 @@ describe('ProductListFacade request lifecycle', () => {
         facade.productData.setData(createPage([product]));
         favoriteProductService.add.mockReturnValue(throwError(() => new Error('offline')));
         facade.onProductFavoriteToggle(product);
-        expect(facade.productData.items()[0].isFavorite).toBe(false);
+        expect(requiredItem(facade.productData.items(), 0).isFavorite).toBe(false);
         expect(facade.favoriteLoadingIds().size).toBe(0);
         expect(toastService.error).toHaveBeenCalledWith('PRODUCT_FAVORITES.ADD_ERROR');
     });
@@ -626,7 +627,7 @@ describe('ProductListFacade request lifecycle', () => {
         facade.openFavorites();
         expect(favoriteProductService.getLookupPage).not.toHaveBeenCalled();
         expect(favoriteProductService.getPage).not.toHaveBeenCalled();
-        const options = dialogService.open.mock.calls[0][1] as {
+        const options = requiredItem(dialogService.open.mock.calls, 0)[1] as {
             size: string;
             data: { repeat: unknown; remove: unknown; restore: unknown };
         };
@@ -685,12 +686,12 @@ describe('Product favorites picker callbacks', () => {
         const callbacks = actions();
         callbacks.remove(favorite).subscribe();
         expect(facade.favoriteTotalCount()).toBe(0);
-        expect(facade.productData.items()[0].isFavorite).toBe(false);
+        expect(requiredItem(facade.productData.items(), 0).isFavorite).toBe(false);
         favoriteProductService.add.mockReturnValue(of(createFavoriteProduct({ id: entityId<'favorite-product'>('restored-id') })));
         callbacks.restore(favorite).subscribe();
         expect(facade.favoriteTotalCount()).toBe(1);
         expect(favorite.id).toBe('restored-id');
-        expect(facade.productData.items()[0].favoriteProductId).toBe('restored-id');
+        expect(requiredItem(facade.productData.items(), 0).favoriteProductId).toBe('restored-id');
         callbacks.remove(favorite).subscribe();
         expect(favoriteProductService.remove).toHaveBeenLastCalledWith('restored-id');
     });

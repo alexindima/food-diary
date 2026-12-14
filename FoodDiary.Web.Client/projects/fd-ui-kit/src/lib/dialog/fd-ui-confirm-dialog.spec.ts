@@ -3,6 +3,7 @@ import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
 import { FdUiConfirmDialogComponent, type FdUiConfirmDialogData } from './fd-ui-confirm-dialog';
 
@@ -69,8 +70,8 @@ describe('FdUiConfirmDialogComponent', () => {
         });
         const nativeEl = fixture.nativeElement as HTMLElement;
         const buttons = nativeEl.querySelectorAll('fd-ui-button');
-        expect(buttons[0].textContent).toContain('No, go back');
-        expect(buttons[1].textContent).toContain('Yes, do it');
+        expect(requiredItem(buttons, 0).textContent).toContain('No, go back');
+        expect(requiredItem(buttons, 1).textContent).toContain('Yes, do it');
     });
 
     it('should group footer actions with the confirm dialog footer class', () => {

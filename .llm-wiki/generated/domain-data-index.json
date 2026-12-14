@@ -4,9 +4,9 @@
     "domainTypes": 313,
     "entities": 103,
     "valueObjects": 143,
-    "invariants": 837,
+    "invariants": 841,
     "persistenceMappings": 108,
-    "indexes": 199,
+    "indexes": 200,
     "relationships": 44
   },
   "domainTypes": [
@@ -2422,185 +2422,206 @@
     },
     {
       "area": "FoodDiary",
+      "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException(\"Only a Telegram Stars invoice can track subscription updates.\")",
+      "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
+      "line": 65
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException.ThrowIfNullOrWhiteSpace",
+      "message": "ArgumentException.ThrowIfNullOrWhiteSpace(metadata)",
+      "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
+      "line": 67
+    },
+    {
+      "area": "FoodDiary",
+      "type": "DomainGuard.OptionalJson",
+      "message": "DomainGuard.OptionalJson(metadata, JsonMaxLength, nameof(metadata))",
+      "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
+      "line": 68
+    },
+    {
+      "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(financials)",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 68
+      "line": 77
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 102
+      "line": 111
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Billing subscription id cannot be empty.\", nameof(billingSubscriptionId))",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 106
+      "line": 115
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(amount, nameof(amount)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 126
+      "line": 135
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalCurrencyCode",
       "message": "BillingDomainGuard.OptionalCurrencyCode(currency, nameof(currency)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 127
+      "line": 136
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(tax, nameof(tax)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 128
+      "line": 137
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(fee, nameof(fee)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 129
+      "line": 138
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(earnings, nameof(earnings)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 130
+      "line": 139
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalCurrencyCode",
       "message": "BillingDomainGuard.OptionalCurrencyCode(payoutCurrency, nameof(payoutCurrency)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 131
+      "line": 140
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(payoutEarnings, nameof(payoutEarnings)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 132
+      "line": 141
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.OptionalJson",
       "message": "DomainGuard.OptionalJson(providerMetadataJson, JsonMaxLength, nameof(providerMetadataJson)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 137
+      "line": 146
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Billing subscription id cannot be empty.\", nameof(billingSubscriptionId))",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 165
+      "line": 174
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalCurrencyCode",
       "message": "BillingDomainGuard.OptionalCurrencyCode(currency, nameof(currency)) ?? Currency",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 177
+      "line": 186
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalCurrencyCode",
       "message": "BillingDomainGuard.OptionalCurrencyCode(payoutCurrency, nameof(payoutCurrency)) ?? PayoutCurrency",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 178
+      "line": 187
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.OptionalJson",
       "message": "DomainGuard.OptionalJson(providerMetadataJson, JsonMaxLength, nameof(providerMetadataJson)) ?? ProviderMetadataJson",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 184
+      "line": 193
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(amount, nameof(amount)) ?? Amount,",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 215
+      "line": 224
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(tax, nameof(tax)) ?? Tax,",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 216
+      "line": 225
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(fee, nameof(fee)) ?? Fee,",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 217
+      "line": 226
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(earnings, nameof(earnings)) ?? Earnings,",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 218
+      "line": 227
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(payoutEarnings, nameof(payoutEarnings)) ?? PayoutEarnings)",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 219
+      "line": 228
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Unsupported billing provider.\", nameof(provider))",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 240
+      "line": 249
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Value is required.\", paramName)",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 256
+      "line": 265
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 259
+      "line": 268
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 270
+      "line": 279
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"UTC timestamp kind must be specified.\") : value.ToUniversalTime()",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 275
+      "line": 284
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Start timestamp cannot be after end timestamp.\", paramName)",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 286
+      "line": 295
     },
     {
       "area": "FoodDiary",
@@ -2614,63 +2635,63 @@
       "type": "DomainGuard.OptionalJson",
       "message": "DomainGuard.OptionalJson(providerMetadataJson, JsonMaxLength, nameof(providerMetadataJson))",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 128
+      "line": 138
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.OptionalJson",
       "message": "DomainGuard.OptionalJson(providerMetadataJson, JsonMaxLength, nameof(providerMetadataJson))",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 171
+      "line": 181
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.OptionalJson",
       "message": "DomainGuard.OptionalJson(providerMetadataJson, JsonMaxLength, nameof(providerMetadataJson))",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 187
+      "line": 197
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Unsupported billing provider.\", nameof(provider))",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 205
+      "line": 215
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Value is required.\", paramName)",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 221
+      "line": 231
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 224
+      "line": 234
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 239
+      "line": 249
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"UTC timestamp kind must be specified.\")",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 245
+      "line": 255
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Start timestamp cannot be after end timestamp.\", paramName)",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 273
+      "line": 283
     },
     {
       "area": "FoodDiary",
@@ -4994,42 +5015,49 @@
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(planName)",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 25
+      "line": 26
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(itemIdsToKeep)",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 93
+      "line": 94
+    },
+    {
+      "area": "FoodDiary",
+      "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException($\"A shopping list must contain at most {MaximumItemCount} items.\")",
+      "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
+      "line": 117
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(quantity)",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 149
+      "line": 154
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Shopping list name is required.\", nameof(value))",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 155
+      "line": 160
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Shopping list name must be at most {NameMaxLength} characters.\")",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 160
+      "line": 165
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 166
+      "line": 171
     },
     {
       "area": "FoodDiary",
@@ -8509,6 +8537,7 @@
       "table": "FastingPlans",
       "indexes": [
         "plan => new { plan.UserId, plan.Status })",
+        "plan => plan.UserId, \"IX_FastingPlans_OneActivePerUser\")",
         "plan => plan.UserId)"
       ],
       "relationships": [],

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { FdUiToastService } from './fd-ui-toast.service';
 
 const DEFAULT_DURATION_MS = 5000;
@@ -128,7 +129,7 @@ describe('FdUiToastService dismissal', () => {
         ref.onAction().subscribe(actionSpy);
         ref.afterDismissed().subscribe(dismissedSpy);
 
-        service.triggerAction(service.toasts()[0].id);
+        service.triggerAction(requiredItem(service.toasts(), 0).id);
         vi.advanceTimersByTime(EXIT_ANIMATION_MS);
 
         expect(actionSpy).toHaveBeenCalledTimes(1);
@@ -148,7 +149,7 @@ describe('FdUiToastService dismissal', () => {
         const ref = service.open('Added 250 ml', { action: 'Undo', duration: 0 });
         const action = vi.fn();
         ref.onAction().subscribe(action);
-        const id = service.toasts()[0].id;
+        const id = requiredItem(service.toasts(), 0).id;
         ref.dismiss();
         service.triggerAction(id);
         expect(action).not.toHaveBeenCalled();
@@ -302,9 +303,9 @@ describe('FdUiToastService synchronous feedback observers', () => {
         reference.onAction().subscribe(callback);
         reference.afterDismissed().subscribe(dismissed);
 
-        service.triggerAction(service.toasts()[0].id);
+        service.triggerAction(requiredItem(service.toasts(), 0).id);
         expect(callback).toHaveBeenCalledOnce();
-        expect(callback.mock.results[0].value).not.toBe(reference);
+        expect(requiredItem(callback.mock.results, 0).value).not.toBe(reference);
         expect(service.toasts()).toMatchObject([
             { message: 'Draft deleted', leaving: true },
             { message: 'Draft restored', leaving: false },
@@ -325,6 +326,6 @@ describe('FdUiToastService synchronous feedback observers', () => {
         vi.advanceTimersByTime(EXIT_ANIMATION_MS);
         expect(reopened).toHaveBeenCalledExactlyOnceWith({ dismissedByAction: false });
         expect(service.toasts()).toMatchObject([{ message: 'Upload restarted', leaving: false }]);
-        expect(service.open('Upload complete', { key, duration: 0 })).toBe(reopened.mock.results[0].value);
+        expect(service.open('Upload complete', { key, duration: 0 })).toBe(requiredItem(reopened.mock.results, 0).value);
     });
 });

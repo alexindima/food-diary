@@ -5,6 +5,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { MeasurementUnit, type Product, ProductVisibility } from '../../../../../shared/models/product.data';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
@@ -134,9 +135,9 @@ describe('ProductDetailComponent summary state', () => {
     it('should build macro blocks and macro bar state with positive segments only', () => {
         expect(component['macroBlocks'].length).toBe(USED_PRODUCT_USAGE_COUNT);
         expect(component['macroSummaryBlocks'].length).toBe(MACRO_SUMMARY_BLOCK_COUNT);
-        expect(component['macroBlocks'][0].value).toBe(PRODUCT_PROTEINS);
-        expect(component['macroBlocks'][1].value).toBe(PRODUCT_FATS);
-        expect(component['macroBlocks'][2].value).toBe(0);
+        expect(requiredItem(component['macroBlocks'], 0).value).toBe(PRODUCT_PROTEINS);
+        expect(requiredItem(component['macroBlocks'], 1).value).toBe(PRODUCT_FATS);
+        expect(requiredItem(component['macroBlocks'], 2).value).toBe(0);
         expect(component['macroBarState'].isEmpty).toBe(false);
         expect(component['macroBarState'].segments.map(segment => segment.key)).toEqual(['proteins', 'fats']);
     });

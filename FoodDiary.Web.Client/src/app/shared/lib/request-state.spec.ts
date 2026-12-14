@@ -69,6 +69,25 @@ describe('RequestStateController', () => {
         expect(request.data()).toBe('current');
     });
 
+    it('cancels only the pending refresh and preserves confirmed changes', () => {
+        const request = new RequestStateController<string>();
+        const initial = request.begin();
+        request.cancelPending(initial);
+        expect(request.state().status).toBe('idle');
+        expect(request.succeed(initial, 'late')).toBe(false);
+
+        request.succeed(request.begin(), 'cached');
+        const previous = request.begin();
+        const current = request.begin();
+        request.cancelPending(previous);
+        expect(request.isLoading()).toBe(true);
+
+        request.updateData(value => `${value} and edited`);
+        request.cancelPending(current);
+        expect(request.state()).toEqual({ status: 'success', data: 'cached and edited', error: null });
+        expect(request.fail(current, 'late')).toBe(false);
+    });
+
     it('invalidates in-flight responses when reset', () => {
         const request = new RequestStateController<string>();
         const requestId = request.begin();

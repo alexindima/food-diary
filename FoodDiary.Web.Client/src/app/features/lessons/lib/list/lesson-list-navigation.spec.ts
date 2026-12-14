@@ -103,12 +103,12 @@ it('keeps the catalogue usable when restoring or updating the browser URL fails'
 
     commitAsync.mockRejectedValueOnce(new Error('Cannot write the new browser history entry'));
     getAll.mockReturnValueOnce(of(cachedPage()));
-    facade.sortOrder.set('recommended');
+    facade.updateFilters({ sort: 'recommended' });
     await settleAsync();
     expect(getAll).toHaveBeenLastCalledWith(expect.objectContaining({ search: initial.search, sort: 'recommended' }));
     expect(facade.lessons()).toEqual(cachedPage().items);
 
-    facade.sortOrder.set(initial.sort);
+    facade.updateFilters({ sort: initial.sort });
     await settleAsync();
     expect(getAll).toHaveBeenLastCalledWith(expect.objectContaining({ search: initial.search, sort: initial.sort }));
     expect(facade.hasLoadError()).toBe(false);
@@ -222,8 +222,7 @@ describe('LessonListFacade route list state', () => {
         getAll.mockReturnValueOnce(old);
         const facade = TestBed.inject(LessonListFacade);
         await settleAsync();
-        facade.searchQuery.set('new draft');
-        facade.resetPage();
+        facade.updateFilters({ search: 'new draft' });
         TestBed.tick();
         writeAsync.mockClear();
         old.next(response(2, 0));

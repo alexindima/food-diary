@@ -88,11 +88,6 @@ export type ClientRecommendationView = {
     statusKey: string;
 };
 
-export function getClientDashboardTitle(client: ClientSummary): string | null {
-    const fullName = `${client.firstName ?? ''} ${client.lastName ?? ''}`.trim();
-    return fullName.length > 0 ? fullName : client.email;
-}
-
 export function buildClientProfileChips(
     client: ClientSummary | null,
     system: MeasurementSystem = 'metric',

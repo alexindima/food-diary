@@ -21,12 +21,33 @@ function isAngularComputed(source, callee) {
     return importedName(source, callee, '@angular/core') === 'computed';
 }
 
-function computedCallback(source, node) {
+function isPrivateHelper(owner) {
+    return (
+        owner?.type === 'MethodDefinition' &&
+        owner.kind === 'method' &&
+        owner.accessibility === 'private' &&
+        !owner.computed &&
+        !owner.static &&
+        !owner.value.async &&
+        !owner.value.generator
+    );
+}
+
+// A direct call to a synchronous private method runs in the same reactive
+// context. A nested callback may run later, so stop at its function boundary.
+function computedRead(source, node, visited = new Set()) {
     const callback = source
         .getAncestors(node)
         .findLast(ancestor => ['ArrowFunctionExpression', 'FunctionExpression', 'FunctionDeclaration'].includes(ancestor.type));
-    const call = callback?.parent;
-    return call?.type === 'CallExpression' && call.arguments[0] === callback && isAngularComputed(source, call.callee);
+    const owner = callback?.parent;
+    if (owner?.type === 'CallExpression') {
+        return owner.arguments[0] === callback && isAngularComputed(source, owner.callee);
+    }
+    if (!isPrivateHelper(owner) || visited.has(owner)) {
+        return false;
+    }
+    visited.add(owner);
+    return readsMember(source, owner.parent, owner, visited);
 }
 
 // A readonly date captured outside computed is just as stale when read through
@@ -53,25 +74,28 @@ function isSignalInitializer(source, callee) {
     );
 }
 
-function readsField(source, node, name) {
-    if (node.type === 'MemberExpression' && !node.computed && node.object.type === 'ThisExpression' && node.property.name === name) {
-        return computedCallback(source, node);
+function readsMember(source, node, member, visited) {
+    if (
+        node.type === 'MemberExpression' &&
+        !node.computed &&
+        node.object.type === 'ThisExpression' &&
+        node.property.name === member.key.name
+    ) {
+        const isCall = node.parent.type === 'CallExpression' && node.parent.callee === node;
+        return (member.type === 'PropertyDefinition' || isCall) && computedRead(source, node, visited);
+    }
+    function readsChild(child) {
+        return child && child.type !== 'ClassBody' && readsMember(source, child, member, visited);
     }
     return source.visitorKeys[node.type].some(key => {
         const child = node[key];
-        return Array.isArray(child) ? child.some(item => item && readsField(source, item, name)) : child && readsField(source, child, name);
+        return Array.isArray(child) ? child.some(readsChild) : readsChild(child);
     });
 }
 
 function readsSnapshot(source, node) {
     const field = snapshotField(source, node);
-    return field?.parent.body.some(
-        member =>
-            member.type === 'PropertyDefinition' &&
-            member.value?.type === 'CallExpression' &&
-            isAngularComputed(source, member.value.callee) &&
-            readsField(source, member.value, field.key.name),
-    );
+    return field && readsMember(source, field.parent, field, new Set());
 }
 
 export default {
@@ -90,7 +114,7 @@ export default {
                 return;
             }
 
-            if (computedCallback(source, node) || readsSnapshot(source, node)) {
+            if (computedRead(source, node) || readsSnapshot(source, node)) {
                 context.report({ node, messageId: 'clock' });
             }
         }

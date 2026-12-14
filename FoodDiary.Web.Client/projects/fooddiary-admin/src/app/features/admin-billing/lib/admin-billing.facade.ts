@@ -33,6 +33,15 @@ const SHORT_ID_SUFFIX_START = -6;
 const PAYMENT_DECIMAL_PLACES = 3;
 const BILLING_QUERY_FIELDS = ['tab', 'page', 'search', 'provider', 'status', 'kind', 'period', 'from', 'to'] as const;
 
+type BillingRouteFilters = {
+    search: string;
+    provider: string;
+    status: string;
+    kind: string;
+    tab: string | undefined;
+    page: number;
+};
+
 type BillingRequest = {
     tab: AdminBillingTab;
     page: number;
@@ -90,7 +99,8 @@ export class AdminBillingFacade {
     public readonly cancellations = computed(() => this.cancellationReport()?.items ?? []);
     public readonly cancellationReasons = computed(() => this.cancellationReport()?.reasons ?? []);
     public readonly cancellationFeedbackCount = computed(() => this.cancellationReport()?.feedbackCount ?? 0);
-    public readonly activeTab = signal<AdminBillingTab>('subscriptions');
+    private readonly activeTabState = signal<AdminBillingTab>('subscriptions');
+    public readonly activeTab = this.activeTabState.asReadonly();
     public readonly subscriptions = computed(() => {
         const records = this.records();
         return records?.tab === 'subscriptions' ? records.data.items : [];
@@ -139,7 +149,8 @@ export class AdminBillingFacade {
         return total > 0 ? total : 1;
     });
     public readonly totalItems = computed(() => this.records()?.data.totalItems ?? 0);
-    public readonly page = signal(1);
+    private readonly pageState = signal(1);
+    public readonly page = this.pageState.asReadonly();
     public readonly limit = DEFAULT_PAGE_SIZE;
     // A corrected page stays loading until its URL triggers the next request.
     public readonly isLoading = computed(
@@ -169,18 +180,27 @@ export class AdminBillingFacade {
         }
     }
 
+    public restoreFilters({ search, provider, status, kind, tab, page }: BillingRouteFilters): void {
+        this.search.set(search);
+        this.provider.set(provider);
+        this.status.set(status);
+        this.kind.set(kind);
+        this.activeTabState.set(tab === 'payments' || tab === 'webhook-events' || tab === 'cancellations' ? tab : 'subscriptions');
+        this.pageState.set(page);
+    }
+
     public setTab(tab: AdminBillingTab): void {
         if (tab !== this.activeTab() && (tab === 'cancellations' || this.activeTab() === 'cancellations')) {
             this.status.set('');
         }
-        this.activeTab.set(tab);
-        this.page.set(1);
+        this.activeTabState.set(tab);
+        this.pageState.set(1);
         this.selectedMetadata.set(null);
         this.syncUrl();
     }
 
     public applyFilters(): void {
-        this.page.set(1);
+        this.pageState.set(1);
         this.selectedMetadata.set(null);
         this.syncUrl();
     }
@@ -198,7 +218,7 @@ export class AdminBillingFacade {
         this.search.set('');
         this.fromDate.set('');
         this.toDate.set('');
-        this.page.set(1);
+        this.pageState.set(1);
         this.selectedMetadata.set(null);
         this.syncUrl(true);
     }
@@ -208,7 +228,7 @@ export class AdminBillingFacade {
             return;
         }
 
-        this.page.set(page);
+        this.pageState.set(page);
         this.syncUrl();
     }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { emptyMealFilters, mealFilterChips, removeMealFilter } from './meal-list-filter-chips';
 
 const TEST_YEAR = 2026;
@@ -28,7 +29,7 @@ describe('meal filter chips', () => {
         ]);
         expect(chips.find(chip => chip.id === 'caloriesFrom')?.label).toContain('0');
         expect(chips.find(chip => chip.id === 'hasImage')?.label).toBe('MEAL_LIST.FILTER_IMAGE_WITHOUT');
-        expect(chips[0].label).toContain('2026-01-01');
+        expect(requiredItem(chips, 0).label).toContain('2026-01-01');
         for (const chip of chips) {
             expect(mealFilterChips(removeMealFilter(filters, chip.id), key => key, 'en-US').map(item => item.id)).toEqual(
                 chips.filter(item => item.id !== chip.id).map(item => item.id),

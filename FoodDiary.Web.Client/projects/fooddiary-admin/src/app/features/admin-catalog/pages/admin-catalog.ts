@@ -1,9 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, PLATFORM_ID, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiPaginationComponent } from 'fd-ui-kit';
-import { firstValueFrom } from 'rxjs';
 
 import { AdminCatalogFacade } from '../lib/admin-catalog.facade';
 
@@ -15,20 +13,19 @@ import { AdminCatalogFacade } from '../lib/admin-catalog.facade';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminCatalogComponent {
-    private readonly api = inject(AdminCatalogFacade);
-    private readonly destroyRef = inject(DestroyRef);
+    private readonly facade = inject(AdminCatalogFacade);
     private readonly document = inject(DOCUMENT);
     private readonly platformId = inject(PLATFORM_ID);
 
-    protected readonly busy = this.api.busy;
-    protected readonly error = this.api.error;
-    protected readonly report = this.api.report;
-    protected readonly completed = this.api.completed;
-    protected readonly total = this.api.total;
+    protected readonly busy = this.facade.busy;
+    protected readonly error = this.facade.error;
+    protected readonly report = this.facade.report;
+    protected readonly completed = this.facade.completed;
+    protected readonly total = this.facade.total;
     protected readonly page = signal(0);
     protected readonly pageSize = 20;
     protected readonly rows = computed(() => this.report().slice(this.page() * this.pageSize, (this.page() + 1) * this.pageSize));
-    protected readonly canImport = this.api.canImport;
+    protected readonly canImport = this.facade.canImport;
     protected readonly counts = computed(() => ({
         ready: this.report().filter(row => row.status === 'ready').length,
         skipped: this.report().filter(row => row.status === 'skipped').length,
@@ -38,19 +35,9 @@ export class AdminCatalogComponent {
     }));
 
     protected async exportAsync(): Promise<void> {
-        if (this.busy()) {
-            return;
-        }
-        this.busy.set(true);
-        this.error.set(null);
-        try {
-            const catalog = await firstValueFrom(this.api.exportCatalog().pipe(takeUntilDestroyed(this.destroyRef)));
-            this.download({ format: 'fooddiary-catalog', version: 1, ...catalog }, 'fooddiary-catalog.json');
-        } catch {
-            this.error.set('ADMIN_CATALOG_TRANSFER.EXPORT_FAILED');
-        } finally {
-            this.busy.set(false);
-        }
+        await this.facade.exportAsync(file => {
+            this.download(file, 'fooddiary-catalog.json');
+        });
     }
 
     protected async previewFileAsync(event: Event): Promise<void> {
@@ -62,12 +49,12 @@ export class AdminCatalogComponent {
         input.value = '';
         if (selected !== undefined) {
             this.page.set(0);
-            await this.api.previewFileAsync(selected);
+            await this.facade.previewFileAsync(selected);
         }
     }
 
     protected async importAsync(): Promise<void> {
-        await this.api.importAsync();
+        await this.facade.importAsync();
     }
 
     protected downloadReport(): void {

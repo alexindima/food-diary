@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { catalogProductFromSdk, catalogRecipeExportFromSdk, catalogRecipeImportFromSdk } from './admin-catalog-sdk.mapper';
 
 const manualProtein = 1.23456789;
@@ -63,9 +64,8 @@ describe('Admin catalog wire mapping', () => {
         expect(recipe.manualProteins).toBe(manualProtein);
         expect(recipe.manualFats).toBeNull();
         expect(recipe.calculateNutritionAutomatically).toBe(false);
-        expect(recipe.steps[0].ingredients[0].amount).toBe(ingredientAmount);
-        expect(recipe.steps[0].ingredients[0].nestedRecipeId).toBeNull();
-        expect(recipe.steps[0].ingredients[0].amountText).toBeNull();
+        const step = requiredItem(recipe.steps, 0);
+        expect(requiredItem(step.ingredients, 0)).toMatchObject({ amount: ingredientAmount, nestedRecipeId: null, amountText: null });
     });
 
     it('keeps recipe import errors associated with the corresponding item', () => {

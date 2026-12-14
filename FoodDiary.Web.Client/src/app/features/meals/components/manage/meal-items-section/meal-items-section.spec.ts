@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { createEmptyProductSnapshot, type MealAiSessionManageDto, MealSourceType } from '../../../../../shared/models/meal.data';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
@@ -50,7 +51,7 @@ describe('MealItemsSectionComponent', () => {
 
         expect(editHandler).toHaveBeenCalledWith(0);
         expect(removeHandler).toHaveBeenCalledOnce();
-        expect(removeHandler.mock.calls[0][0]).toBe(selected.formItem);
+        expect(requiredItem(removeHandler.mock.calls, 0)[0]).toBe(selected.formItem);
         expect(openHandler).toHaveBeenCalledWith(ITEM_INDEX);
     });
 
@@ -76,9 +77,9 @@ describe('MealItemsSectionComponent', () => {
         remove.click();
 
         expect(editHandler).toHaveBeenCalledOnce();
-        expect(editHandler.mock.calls[0][0]).toBe(session);
+        expect(requiredItem(editHandler.mock.calls, 0)[0]).toBe(session);
         expect(deleteHandler).toHaveBeenCalledOnce();
-        expect(deleteHandler.mock.calls[0][0]).toBe(session);
+        expect(requiredItem(deleteHandler.mock.calls, 0)[0]).toBe(session);
     });
 });
 

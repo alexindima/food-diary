@@ -6,6 +6,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { AuthService } from '../../../services/auth.service';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
@@ -71,7 +72,7 @@ describe('recipe shopping additions', () => {
                 { name: 'Water', amount: 600, unit: 'Ml', sortOrder: 3 },
             ],
         });
-        const options = dialogs.open.mock.calls[1][1] as { data: { count: number } };
+        const options = requiredItem(dialogs.open.mock.calls, 1)[1] as { data: { count: number } };
         expect(options.data.count).toBe(2);
         expect(facade.isAdded(1)).toBe(true);
         expect(facade.isAdded(2)).toBe(true);
@@ -228,7 +229,7 @@ describe('shopping list selection and request lifetime', () => {
         response.complete();
         await choosing;
 
-        const options = dialogs.open.mock.calls[0][1] as { data: ShoppingListPickerData };
+        const options = requiredItem(dialogs.open.mock.calls, 0)[1] as { data: ShoppingListPickerData };
         expect(options.data.name).toBe('Winter soup');
         expect(facade.target()).toEqual({ id: list.id, name: list.name });
         expect(facade.busy()).toBe(false);
@@ -413,7 +414,7 @@ describe('shopping list additions across recipe changes', () => {
         await facade.addAsync(0, { name: 'Lettuce' });
 
         expect(dialogs.open).toHaveBeenCalledOnce();
-        const options = dialogs.open.mock.calls[0][1] as { data: ShoppingListPickerData };
+        const options = requiredItem(dialogs.open.mock.calls, 0)[1] as { data: ShoppingListPickerData };
         expect(options.data).toMatchObject({ name: 'Salad', item: { name: 'Lettuce' } });
         expect(api.create).toHaveBeenCalledExactlyOnceWith({ name: 'Salad', items: [{ name: 'Lettuce', sortOrder: 1 }] });
         expect(facade.isAdded(0)).toBe(true);

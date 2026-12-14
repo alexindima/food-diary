@@ -1,32 +1,32 @@
 {
   "schemaVersion": 1,
-  "id": "browser-sessions-2026-10-26",
-  "baseCommit": "ab972d2e5a146f3a5a569102e10f629411c37f14",
-  "decision": "Accept only the two exact accessToken nullability changes below. The user explicitly authorized opaque HttpOnly browser/admin/impersonation sessions in the existing API and stated there are no existing external clients to preserve. ADR 0058 records removal of browser JWTs; bot and explicit Telegram Mini App bearer contracts remain supported. No unrelated compatibility exception is granted.",
-  "clientRollout": "Apply the nullable BrowserSecurityVersion migration first, then release matching API, user/admin SDK bundles and the admin same-origin API proxy together. Ordinary browser and impersonation responses omit JWTs and restore through POST auth/session. Reauthenticate older browser bundles; do not add a legacy browser JWT fallback. Verify independent devices, scoped logout, SSO, isolated support tabs and Telegram on the test stand. This record performs no deployment. Re-reviewed on 2026-10-26 against the latest successful ancestral master push selected by CI run 40328326603: ab972d2e5a146f3a5a569102e10f629411c37f14. Both baseline snapshot fingerprints are unchanged; the current OpenAPI fingerprint includes session hardening. The same two approved change identities remain the complete breaking-change list, and the user/admin/bot contract-generation job passed for cf30f8696696df3bc40ae7c45d3dbfb45f137840. Changed baseline or snapshots require a fresh exact review.",
+  "id": "admin-ai-prompt-revision-2026-12-14",
+  "baseCommit": "81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7",
+  "decision": "The user explicitly approved the coordinated API and admin client update on 2026-12-14. Accept only the two representations of the required AdminAiPromptHttpResponse.revision property in the OpenAPI schema and serialized response DTO. The revision identifies the version of an existing template used for optimistic concurrency.",
+  "clientRollout": "Release the API and updated admin bundle together. Reload open editors to fetch a current revision before editing. Send the revision as expectedRevision for updates and allow null for creation. On a conflict, reload the template before retrying. This approval covers only the exact transition from the successful master push in CI Tests run 48898013362.",
   "snapshots": [
     {
       "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-      "beforeSha256": "8aa1f29b3f39cc4330845b25f4fbc6bde89db376601d19498f55cc9f949205fd",
-      "afterSha256": "7b3bbbc1c68b313875544182272689952358f3cfb29e20169f5898a273ff3f19"
+      "beforeSha256": "52d260e7e9c416480977cae744ab74a3e3cfa42f079157b09e2af6e338f8b118",
+      "afterSha256": "366a57cf6c0acb16c45dc9ffb3e1b3b040ba2ef4fe8bf0de56a0ea31d1c3552c"
     },
     {
       "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/payload-contract-snapshots.json",
-      "beforeSha256": "2a57a2cf3da9cf0418ddc619d2c1e453c646ef3ff2da65415e66e3f5fece35a1",
-      "afterSha256": "2a57a2cf3da9cf0418ddc619d2c1e453c646ef3ff2da65415e66e3f5fece35a1"
+      "beforeSha256": "b7d519925a54627d36f8477e903f479c08588fa66b1dd85926612898410f0b51",
+      "afterSha256": "b7d519925a54627d36f8477e903f479c08588fa66b1dd85926612898410f0b51"
     }
   ],
   "acceptedChanges": [
     {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Identity/Presentation/Features/Auth/Responses/AuthenticationHttpResponse.cs::AuthenticationHttpResponse.accessToken",
-      "description": "HTTP DTO property type changed from 'string' to 'string?'.",
+      "kind": "added-required-property",
+      "location": "AdminAiPromptHttpResponse.revision",
+      "description": "Schema property became required.",
       "dimension": "structural"
     },
     {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Identity/Presentation/Features/Auth/Responses/ExchangeImpersonationHttpResponse.cs::ExchangeImpersonationHttpResponse.accessToken",
-      "description": "HTTP DTO property type changed from 'string' to 'string?'.",
+      "kind": "added-required-http-dto-property",
+      "location": "Modules/Admin/Presentation/Responses/AdminAiPromptHttpResponse.cs::AdminAiPromptHttpResponse.revision",
+      "description": "Required serialized HTTP DTO property was added.",
       "dimension": "structural"
     }
   ]

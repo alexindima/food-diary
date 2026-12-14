@@ -23,6 +23,7 @@ public interface IIdempotencyStore {
         string? body,
         string? location,
         TimeSpan responseTtl,
+        DateTimeOffset? replayUntilUtc = null,
         CancellationToken cancellationToken = default);
 
     Task ReleaseAsync(

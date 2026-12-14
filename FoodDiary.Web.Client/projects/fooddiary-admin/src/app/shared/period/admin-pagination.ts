@@ -15,6 +15,10 @@ export function adminPageWithinTotal(page: number, totalItems: number, pageSize:
     return Math.min(adminPage(String(page)), Math.max(1, Math.ceil(total / size)));
 }
 
+export function navigateToAdminPage(router: Router, route: ActivatedRoute, page: number): void {
+    void router.navigate([], { relativeTo: route, queryParams: { page }, queryParamsHandling: 'merge' });
+}
+
 export function restoreAdminPage(
     router: Router,
     route: ActivatedRoute,

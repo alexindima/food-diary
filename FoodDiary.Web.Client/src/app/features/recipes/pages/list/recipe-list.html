@@ -128,7 +128,7 @@
                 [allRecipesSectionLabelKey]="allRecipesSectionLabelKey()"
                 [emptyState]="emptyState()"
                 [favoriteLoadingIds]="favoriteLoadingIds()"
-                (recipeOpen)="onRecipeClick($event)"
+                (recipeOpen)="openRecipeAsync($event)"
                 (recipeAddToMeal)="onAddToMeal($event)"
                 (recipeFavoriteToggle)="onRecipeFavoriteToggle($event)"
                 (recipeAdd)="onAddRecipeClickAsync()"

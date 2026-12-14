@@ -12,6 +12,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
 import { AUTH_PASSWORD_MAX_LENGTH, AUTH_PASSWORD_MIN_LENGTH } from '../../../../shared/auth/auth.constants';
+import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { UserFacade } from '../../../../shared/lib/user.facade';
 
 type RequiredPasswordChangeFormModel = {
@@ -38,7 +39,8 @@ export class RequiredPasswordChangeComponent {
     private logoutRequested = false;
     protected readonly passwordMaximumLength = AUTH_PASSWORD_MAX_LENGTH;
     protected readonly isSubmitting = signal(false);
-    protected readonly errorMessage = signal<string | null>(null);
+    private readonly errorMessageKey = signal<string | null>(null);
+    protected readonly errorMessage = translatedMessage(this.translateService, this.errorMessageKey);
     protected readonly formModel = signal<RequiredPasswordChangeFormModel>({
         currentPassword: '',
         newPassword: '',
@@ -72,7 +74,7 @@ export class RequiredPasswordChangeComponent {
         }
 
         this.isSubmitting.set(true);
-        this.errorMessage.set(null);
+        this.errorMessageKey.set(null);
         try {
             const password = this.changedPassword ?? (await this.persistPasswordAsync(this.formModel()));
             if (password === null || !this.isPageActive()) {
@@ -101,7 +103,7 @@ export class RequiredPasswordChangeComponent {
                 return null;
             }
             if (!success) {
-                this.errorMessage.set(this.translateService.instant('AUTH.REQUIRED_PASSWORD_CHANGE.ERROR'));
+                this.errorMessageKey.set('AUTH.REQUIRED_PASSWORD_CHANGE.ERROR');
                 return null;
             }
             this.changedPassword = value.newPassword;
@@ -118,7 +120,7 @@ export class RequiredPasswordChangeComponent {
         }
         const key =
             error instanceof HttpErrorResponse && error.status === HTTP_STATUS.TooManyRequests ? 'FORM_ERRORS.RATE_LIMITED' : fallbackKey;
-        this.errorMessage.set(this.translateService.instant(key));
+        this.errorMessageKey.set(key);
     }
 
     private isPageActive(): boolean {

@@ -4,6 +4,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { of } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { optionalUtcInstant, utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
@@ -87,7 +88,7 @@ describe('Waist goal history dialog', () => {
         [FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_LOWER_MEASUREMENT, 0],
         [FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_UPPER_MEASUREMENT, 0],
     ])('bounds progress for start %s goal %s current %s', (start, target, current, percent) => {
-        expect(setup({ current, start, target }).component['goals']()[0].progress).toBe(percent);
+        expect(requiredItem(setup({ current, start, target }).component['goals'](), 0).progress).toBe(percent);
     });
     it('renders empty history and closes', () => {
         const { fixture, component, history, close } = setup();
@@ -101,21 +102,23 @@ describe('Waist goal history dialog', () => {
         const { fixture, component, history } = setup();
         history.update(goals => goals.map(g => ({ ...g, startedAtUtc: utcInstant('invalid') })));
         fixture.detectChanges();
-        expect(component['goals']()[0].startDateLabel).toBe('');
+        expect(requiredItem(component['goals'](), 0).startDateLabel).toBe('');
     });
 });
 
 it('places the active goal first without mutating source order and labels historical change', () => {
     const { fixture, history, revision } = setup();
-    const active = history()[0];
+    const active = requiredItem(history(), 0);
     history.set([{ ...active, id: entityId<'waist-goal'>('cancelled'), status: 'Cancelled', endedAtUtc: active.startedAtUtc }, active]);
     revision.update(value => value + 1);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     const entries = root.querySelectorAll('article');
-    expect(entries[0].textContent).toContain('WAIST_HISTORY.GOAL_STATUS_ACTIVE');
-    expect(entries[1].textContent).toContain('WAIST_HISTORY.GOAL_CHANGE_LABEL');
-    expect(entries[1].querySelector('[role="progressbar"]')).toBeNull();
-    expect(entries[0].querySelector('[role="progressbar"]')?.getAttribute('aria-label')).toBe('WAIST_HISTORY.GOAL_CARD_TITLE');
-    expect(history()[0].id).toBe('cancelled');
+    expect(requiredItem(entries, 0).textContent).toContain('WAIST_HISTORY.GOAL_STATUS_ACTIVE');
+    expect(requiredItem(entries, 1).textContent).toContain('WAIST_HISTORY.GOAL_CHANGE_LABEL');
+    expect(requiredItem(entries, 1).querySelector('[role="progressbar"]')).toBeNull();
+    expect(requiredItem(entries, 0).querySelector('[role="progressbar"]')?.getAttribute('aria-label')).toBe(
+        'WAIST_HISTORY.GOAL_CARD_TITLE',
+    );
+    expect(requiredItem(history(), 0).id).toBe('cancelled');
 });

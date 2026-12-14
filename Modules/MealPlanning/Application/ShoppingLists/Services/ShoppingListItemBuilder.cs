@@ -18,8 +18,7 @@ public static class ShoppingListItemBuilder {
         IProductLookupService productLookupService,
         CancellationToken cancellationToken) {
         if (items.Count > ShoppingListInputLimits.ItemsMaxCount) {
-            return Result.Failure<IReadOnlyList<ShoppingListItemData>>(
-                Errors.Validation.Invalid(nameof(items), $"A shopping list must contain at most {ShoppingListInputLimits.ItemsMaxCount} items."));
+            return Result.Failure<IReadOnlyList<ShoppingListItemData>>(ShoppingListInputLimits.TooManyItems);
         }
 
         if (items.Count == 0) {
@@ -169,7 +168,7 @@ public static class ShoppingListItemBuilder {
             item.Note,
             item.IsChecked,
             item.CheckedOnUtc,
-            ResolveSortOrder(item.SortOrder, index)));
+            ResolveSortOrder(item, index)));
     }
 
     private static Result<ShoppingListItemData> BuildCustomItem(ShoppingListItemInput item, int index) {
@@ -193,7 +192,7 @@ public static class ShoppingListItemBuilder {
             item.Note,
             item.IsChecked,
             item.CheckedOnUtc,
-            ResolveSortOrder(item.SortOrder, index)));
+            ResolveSortOrder(item, index)));
     }
 
     private static Result<MeasurementUnit?> ParseUnit(string? value) {
@@ -203,8 +202,14 @@ public static class ShoppingListItemBuilder {
             "Unknown measurement unit value.");
     }
 
-    private static int ResolveSortOrder(int? sortOrder, int index) =>
-        sortOrder is > 0 ? sortOrder.Value : index + 1;
+    private static int ResolveSortOrder(ShoppingListItemInput item, int index) {
+        // Generated lists start at zero. Reposting an existing row must keep its position and revision.
+        if (item.Id.HasValue && item.SortOrder == 0) {
+            return 0;
+        }
+
+        return item.SortOrder is > 0 ? item.SortOrder.Value : index + 1;
+    }
 
     private static ShoppingListItemId? ToItemId(Guid? id) =>
         id.HasValue ? new ShoppingListItemId(id.Value) : null;

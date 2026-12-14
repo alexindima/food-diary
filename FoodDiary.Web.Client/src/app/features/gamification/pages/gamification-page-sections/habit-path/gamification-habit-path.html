@@ -124,42 +124,5 @@
         </fd-ui-card>
     </div>
 
-    <fd-ui-card
-        class="habit-path__collection"
-        data-tour-id="gamification-badges"
-        [title]="'GAMIFICATION.HABIT_PATH.COLLECTION' | translate"
-    >
-        <div class="habit-path__collection-toolbar">
-            <div class="habit-path__filters" role="group" [attr.aria-label]="'GAMIFICATION.HABIT_PATH.FILTERS' | translate">
-                @for (filter of filters; track filter) {
-                    <button
-                        type="button"
-                        [class.habit-path__filter--active]="activeFilter() === filter"
-                        [attr.aria-pressed]="activeFilter() === filter"
-                        (click)="setFilter(filter)"
-                    >
-                        {{ `GAMIFICATION.HABIT_PATH.FILTER_${(filter | uppercase)}` | translate }}
-                    </button>
-                }
-            </div>
-            <span class="habit-path__collection-count">
-                <strong>{{ earnedBadges().length }}</strong> {{ 'GAMIFICATION.HABIT_PATH.RECEIVED_SHORT' | translate }} ·
-                <strong>{{ lockedBadges().length }}</strong> {{ 'GAMIFICATION.HABIT_PATH.AHEAD' | translate }}
-            </span>
-        </div>
-        <div class="habit-path__badge-grid">
-            @for (badge of filteredBadges(); track badge.key) {
-                <article class="habit-path__badge" [class.habit-path__badge--earned]="badge.isEarned">
-                    <span class="habit-path__badge-mark">
-                        <fd-ui-icon [name]="badge.iconName" />
-                        <strong>{{ badge.threshold }}</strong>
-                        @if (!badge.isEarned) {
-                            <fd-ui-icon class="habit-path__lock" name="lock" />
-                        }
-                    </span>
-                    <span class="habit-path__badge-title fd-ui-body-sm">{{ badge.title || (badge.nameKey | translate) }}</span>
-                </article>
-            }
-        </div>
-    </fd-ui-card>
+    <fd-gamification-badge-collection [badges]="badges()" [earnedCount]="earnedBadges().length" />
 </section>

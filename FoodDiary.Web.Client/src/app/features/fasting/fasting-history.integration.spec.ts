@@ -7,7 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { firstValueFrom } from 'rxjs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
@@ -144,6 +144,8 @@ describe('Fasting wellbeing history', () => {
         const points = Array.from(chart.querySelectorAll<HTMLElement>('.fd-ui-line-chart__point'));
         expect(points).toHaveLength(entries.length * WELLBEING_METRIC_COUNT);
         const [firstHunger, secondHunger] = points;
+        assert.isDefined(firstHunger);
+        assert.isDefined(secondHunger);
         expect(firstHunger.style.left).not.toBe(secondHunger.style.left);
         expect(firstHunger.style.top).not.toBe(secondHunger.style.top);
     });

@@ -29,7 +29,7 @@ export class MealPlanListFacade {
 
     public readonly plans = computed(() => this.currentLoadedPage()?.data ?? []);
     public readonly totalItems = computed(() => this.currentLoadedPage()?.totalItems ?? this.cachedListPage()?.totalItems ?? 0);
-    public readonly isLoading = computed(() => this.plansResource.isLoading());
+    public readonly isLoading = this.plansResource.isLoading;
     public readonly hasLoadError = computed(() => this.plansResource.error() !== undefined);
 
     public constructor() {

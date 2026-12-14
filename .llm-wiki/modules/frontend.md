@@ -73,11 +73,11 @@ Signal reads are valid calls. Use `node scripts/verify-template-lint.mjs` in
 the client workspace to check this distinction after compiler upgrades.
 For local calendar dates, follow the shared `CurrentLocalDayService` in the
 UI kit. Check translated option labels after a language change in the same view.
-Production TypeScript builds enable `noUncheckedIndexedAccess`. Verify how a
+Application and test TypeScript builds enable `noUncheckedIndexedAccess`. Verify how a
 missing entry is handled at the input boundary. For editable rows, trace the
-field or ID used for tracking. After reducing template
-branches, run `npm run lint:templates:tighten` in the client workspace to
-remove stale complexity exceptions. The focused lint rule tests run through
+field or ID used for tracking. Every Angular template has the same cyclomatic
+complexity limit of five. Keep translated signal values reactive when the user
+changes languages. The focused lint rule tests run through
 `npm run test:tooling`.
 
 Before editing, read the root frontend guide and the nearest applicable scoped

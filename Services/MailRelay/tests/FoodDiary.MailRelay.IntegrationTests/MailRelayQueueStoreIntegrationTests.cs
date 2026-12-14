@@ -42,6 +42,52 @@ public sealed class MailRelayQueueStoreIntegrationTests(MailRelayEnvironmentFixt
         Assert.Equal(outboxCount, await CountRowsAsync(dataSource, "mailrelay_outbox_messages"));
     }
 
+    [RequiresDockerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ExpiredFinalAttempt_IsClosedWithoutAnotherDeliveryAsync(bool recoverById) {
+        fixture.EnsureAvailable();
+        await using NpgsqlDataSource dataSource = await CreateDataSourceAsync();
+        MailRelayQueueStore store = CreateStore(dataSource, maxAttempts: 1);
+        QueuedEmailId id = await store.EnqueueAsync(CreateRequest(), CancellationToken.None);
+        QueuedEmailMessage? first = await store.TryClaimMessageByIdAsync(id, CancellationToken.None);
+        Assert.NotNull(first);
+        Assert.Equal(1, first.AttemptCount);
+        Assert.Null(await store.TryClaimMessageByIdAsync(id, CancellationToken.None));
+        Assert.True(await store.RenewClaimAsync(id, first.AttemptCount, CancellationToken.None));
+
+        await using (NpgsqlCommand expire = dataSource.CreateCommand("update mailrelay_outbound_emails set locked_at_utc = now() - interval '1 hour' where id = @id")) {
+            expire.Parameters.AddWithValue("id", id.Value);
+            await expire.ExecuteNonQueryAsync();
+        }
+
+        // Persisted budgets survive changes to the current worker configuration.
+        MailRelayQueueStore replacement = CreateStore(dataSource, maxAttempts: 5);
+        QueuedEmailId other = await replacement.EnqueueAsync(CreateRequest(), CancellationToken.None);
+        if (recoverById) {
+            Assert.Null(await replacement.TryClaimMessageByIdAsync(id, CancellationToken.None));
+            Assert.Equal(QueuedEmailStatus.Pending, (await replacement.GetMessageDetailsAsync(other, CancellationToken.None))!.Status);
+        } else {
+            QueuedEmailMessage eligible = Assert.Single(await replacement.ClaimDueBatchAsync(CancellationToken.None));
+            Assert.Equal(other, eligible.Id);
+        }
+
+        MailRelayMessageDetails? final = await replacement.GetMessageDetailsAsync(id, CancellationToken.None);
+        Assert.NotNull(final);
+        Assert.Multiple(
+            () => Assert.Equal(QueuedEmailStatus.Failed, final.Status),
+            () => Assert.Equal(1, final.AttemptCount),
+            () => Assert.Null(final.LockedAtUtc),
+            () => Assert.Null(final.SentAtUtc),
+            () => Assert.Contains("outcome unknown", final.LastError, StringComparison.Ordinal));
+        Assert.Null(await replacement.TryClaimMessageByIdAsync(id, CancellationToken.None));
+        Assert.False(await store.RenewClaimAsync(id, first.AttemptCount, CancellationToken.None));
+        await Assert.ThrowsAsync<MailRelayClaimLostException>(() => store.MarkSentAsync(id, first.AttemptCount, CancellationToken.None));
+        await Assert.ThrowsAsync<MailRelayClaimLostException>(() => store.MarkFailedAttemptAsync(
+            new QueuedEmailFailureDecision(id, first.AttemptCount, QueuedEmailProcessingState.Retry, "late retry"), CancellationToken.None));
+        Assert.Equal(2, await CountRowsAsync(dataSource, "mailrelay_outbox_messages"));
+    }
+
     [RequiresDockerFact]
     public async Task EnqueueClaimAndMarkSentAsync_UpdatesMessageLifecycle() {
         fixture.EnsureAvailable();
@@ -405,10 +451,10 @@ public sealed class MailRelayQueueStoreIntegrationTests(MailRelayEnvironmentFixt
         return dataSource;
     }
 
-    private static MailRelayQueueStore CreateStore(NpgsqlDataSource dataSource) =>
+    private static MailRelayQueueStore CreateStore(NpgsqlDataSource dataSource, int maxAttempts = 2) =>
         new(dataSource, MsOptions.Create(new MailRelayQueueOptions {
             BatchSize = 10,
-            MaxAttempts = 2,
+            MaxAttempts = maxAttempts,
             BaseRetryDelaySeconds = 1,
             MaxRetryDelaySeconds = 1,
             LockTimeoutSeconds = 1,

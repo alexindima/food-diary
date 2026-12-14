@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { imageSelection } from '../../../../../shared/models/image-upload.data';
 import { MeasurementUnit, ProductVisibility } from '../../../../../shared/models/product.data';
 import { type Recipe, RecipeVisibility } from '../../../../../shared/models/recipe.data';
@@ -34,9 +35,9 @@ describe('text ingredient persistence', () => {
             },
             { selectIngredient: 'Select', unknownProduct: 'Unknown' },
         );
-        expect(step.ingredients[0].textName).toBe('Salt');
+        expect(requiredItem(step.ingredients, 0).textName).toBe('Salt');
         const dto = buildRecipeDto({ ...createRecipeFormValue(), steps: [step] }, 'recipe', 1, value => value ?? 0);
-        expect(dto.steps[0].ingredients).toEqual([
+        expect(requiredItem(dto.steps, 0).ingredients).toEqual([
             { productId: undefined, nestedRecipeId: undefined, amount: 0, textName: 'Salt', amountText: 'to taste' },
         ]);
     });
@@ -49,7 +50,7 @@ describe('text ingredient persistence', () => {
             1,
             value => value ?? 0,
         );
-        expect(dto.steps[0].ingredients[0]).toMatchObject({ textName: 'Salt', amountText: null, amount: 0 });
+        expect(requiredItem(dto.steps, 0).ingredients[0]).toMatchObject({ textName: 'Salt', amountText: null, amount: 0 });
     });
 });
 
@@ -206,7 +207,7 @@ describe('recipe manage DTO mapping', () => {
 
     it('should preserve selected product id when product object is not available', () => {
         const formValue = createManualRecipeFormValue();
-        formValue.steps[0].ingredients[0] = {
+        requiredItem(formValue.steps, 0).ingredients[0] = {
             food: null,
             productId: 'product-1',
             amount: PRODUCT_AMOUNT,
@@ -443,11 +444,12 @@ describe('step gallery mapping', () => {
             images: [imageSelection('/2.jpg', 'second'), imageSelection('/1.jpg', 'first')],
         });
         const values = createManualRecipeFormValue();
-        step.ingredients = values.steps[0].ingredients;
+        step.ingredients = requiredItem(values.steps, 0).ingredients;
         const dto = buildRecipeDto({ ...values, steps: [step] }, 'recipe', 1, value => value ?? 0);
-        expect(dto.steps[0].imageAssetIds).toEqual(['second', 'first']);
+        expect(requiredItem(dto.steps, 0).imageAssetIds).toEqual(['second', 'first']);
         expect(
-            buildRecipeDto({ ...values, steps: [{ ...step, images: [] }] }, 'recipe', 1, value => value ?? 0).steps[0].imageAssetIds,
+            requiredItem(buildRecipeDto({ ...values, steps: [{ ...step, images: [] }] }, 'recipe', 1, value => value ?? 0).steps, 0)
+                .imageAssetIds,
         ).toEqual([]);
     });
 });
@@ -458,7 +460,7 @@ describe('instruction-only step mapping', () => {
         value.steps.unshift(createRecipeStepValue({ title: null, imageUrl: null, description: 'Preheat oven', ingredients: [] }));
         const dto = buildRecipeDto(value, 'recipe', DEFAULT_SERVINGS, scaleValue);
         expect(dto.steps.map(step => step.description)).toEqual(['Preheat oven', 'Cook']);
-        expect(dto.steps[0].ingredients).toEqual([]);
+        expect(requiredItem(dto.steps, 0).ingredients).toEqual([]);
     });
 });
 
@@ -466,7 +468,11 @@ it('publishes ingredient descriptions only when the author saves a public recipe
     const ingredient = createRecipeIngredientValue({ nestedRecipeId: 'nested', nestedRecipeName: 'Private sauce', amount: 2 });
     const form = { ...createRecipeFormValue(), steps: [{ ...createRecipeStepValue(), ingredients: [ingredient] }] };
     const privateDto = buildRecipeDto(form, 'recipe', 1, value => value ?? 0);
-    expect(privateDto.steps[0].ingredients[0].publicName).toBeUndefined();
+    expect(requiredItem(requiredItem(privateDto.steps, 0).ingredients, 0).publicName).toBeUndefined();
     const publicDto = buildRecipeDto({ ...form, visibility: RecipeVisibility.Public }, 'recipe', 1, value => value ?? 0);
-    expect(publicDto.steps[0].ingredients[0]).toMatchObject({ publicName: 'Private sauce', publicUnit: 'serving', amount: 2 });
+    expect(requiredItem(publicDto.steps, 0).ingredients[0]).toMatchObject({
+        publicName: 'Private sauce',
+        publicUnit: 'serving',
+        amount: 2,
+    });
 });

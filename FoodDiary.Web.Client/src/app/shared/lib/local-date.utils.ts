@@ -12,8 +12,6 @@ const DATE_INPUT_MONTH_OFFSET = 1;
 const DATE_INPUT_YEAR_INDEX = 1;
 const DATE_INPUT_MONTH_INDEX = 2;
 const DATE_INPUT_DAY_INDEX = 3;
-const DATE_TIME_INPUT_HOUR_INDEX = 4;
-const DATE_TIME_INPUT_MINUTE_INDEX = 5;
 
 export type DateInputValue = Date | string | null | undefined;
 
@@ -61,29 +59,6 @@ export function parseLocalDateInputValue(value: DateInputValue): Date | null {
 
     const parsed = new Date(value);
     return Number.isNaN(parsed.getTime()) ? null : normalizeStartOfLocalDay(parsed);
-}
-
-export function parseLocalDateTimeInputValue(value: DateInputValue): Date | null {
-    if (value === null || value === undefined || value === '') {
-        return null;
-    }
-
-    if (value instanceof Date) {
-        return Number.isNaN(value.getTime()) ? null : value;
-    }
-
-    const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value);
-    if (match !== null) {
-        const year = Number(match[DATE_INPUT_YEAR_INDEX]);
-        const month = Number(match[DATE_INPUT_MONTH_INDEX]);
-        const day = Number(match[DATE_INPUT_DAY_INDEX]);
-        const hours = Number(match[DATE_TIME_INPUT_HOUR_INDEX]);
-        const minutes = Number(match[DATE_TIME_INPUT_MINUTE_INDEX]);
-        return new Date(year, month - DATE_INPUT_MONTH_OFFSET, day, hours, minutes);
-    }
-
-    const parsed = new Date(value);
-    return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
 export function normalizeStartOfLocalDay(date: Date): Date {

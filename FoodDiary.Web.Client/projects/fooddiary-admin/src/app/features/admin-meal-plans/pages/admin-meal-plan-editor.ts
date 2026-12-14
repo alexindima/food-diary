@@ -81,17 +81,17 @@ export class AdminMealPlanEditorComponent {
             ),
     });
     protected readonly saving = signal(false);
-    private readonly saveError = signal<string | null>(null);
-    private readonly recipeSearchError = linkedSignal({
+    private readonly saveErrorKey = signal<string | null>(null);
+    private readonly recipeSearchErrorKey = linkedSignal({
         source: this.recipeResource.snapshot,
         computation: (snapshot, previous): string | null => {
             if (snapshot.status === 'error') {
-                return String(this.translate.instant('ADMIN_MEAL_PLANS.RECIPE_ERROR'));
+                return 'ADMIN_MEAL_PLANS.RECIPE_ERROR';
             }
             return snapshot.status === 'loading' ? (previous?.value ?? null) : null;
         },
     });
-    protected readonly error = computed(() => this.saveError() ?? this.recipeSearchError());
+    protected readonly error = computed(() => this.saveErrorKey() ?? this.recipeSearchErrorKey());
     protected readonly recipes = signal<CatalogRecipe[]>([]);
     protected readonly recipeSearch = signal('');
     protected readonly model = signal<EditorModel>(emptyModel());
@@ -134,8 +134,8 @@ export class AdminMealPlanEditorComponent {
     }
 
     private open(plan: CatalogPlan | null): void {
-        this.saveError.set(null);
-        this.recipeSearchError.set(null);
+        this.saveErrorKey.set(null);
+        this.recipeSearchErrorKey.set(null);
         if (plan === null) {
             this.model.set(emptyModel());
             this.recipes.set([]);
@@ -227,18 +227,18 @@ export class AdminMealPlanEditorComponent {
     }
 
     protected save(): void {
-        this.saveError.set(null);
+        this.saveErrorKey.set(null);
         if (this.form().invalid() || this.saving()) {
-            this.saveError.set(String(this.translate.instant('ADMIN_MEAL_PLANS.INVALID')));
+            this.saveErrorKey.set('ADMIN_MEAL_PLANS.INVALID');
             return;
         }
         const value = this.model();
         if (!Number.isInteger(value.durationDays) || value.days.some(day => day.meals.some(meal => !Number.isInteger(meal.servings)))) {
-            this.saveError.set(String(this.translate.instant('ADMIN_MEAL_PLANS.INVALID')));
+            this.saveErrorKey.set('ADMIN_MEAL_PLANS.INVALID');
             return;
         }
         if (value.isPublished && value.days.some(day => day.meals.length === 0)) {
-            this.saveError.set(String(this.translate.instant('ADMIN_MEAL_PLANS.INCOMPLETE')));
+            this.saveErrorKey.set('ADMIN_MEAL_PLANS.INCOMPLETE');
             return;
         }
         this.saving.set(true);
@@ -256,7 +256,7 @@ export class AdminMealPlanEditorComponent {
                     this.saved.emit();
                 },
                 error: () => {
-                    this.saveError.set(String(this.translate.instant('ADMIN_MEAL_PLANS.SAVE_ERROR')));
+                    this.saveErrorKey.set('ADMIN_MEAL_PLANS.SAVE_ERROR');
                 },
             });
     }

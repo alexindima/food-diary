@@ -3,8 +3,9 @@ import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiImagePreviewDialogComponent } from 'fd-ui-kit/image-preview-dialog/fd-ui-image-preview-dialog';
 import { firstValueFrom } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { type Recipe, RecipeVisibility } from '../../../../../shared/models/recipe.data';
 import { recipeIngredientFromStored } from '../../../../../shared/models/recipe-ingredient';
@@ -15,7 +16,7 @@ import { RecipeCookModeComponent } from './recipe-cook-mode';
 describe('RecipeCookModeComponent', () => {
     it('opens the selected step photo with the entire gallery and clears photos when advancing', () => {
         const recipe = createRecipe();
-        recipe.steps[0].images = [
+        requiredItem(recipe.steps, 0).images = [
             { imageAssetId: 'photo-1', imageUrl: '/first.jpg' },
             { imageAssetId: 'photo-2', imageUrl: '/second.jpg' },
         ];
@@ -23,7 +24,7 @@ describe('RecipeCookModeComponent', () => {
         const root = fixture.nativeElement as HTMLElement;
         const photos = root.querySelectorAll<HTMLButtonElement>('.recipe-cook-mode__photo');
         expect(photos).toHaveLength(2);
-        photos[1].click();
+        requiredItem(photos, 1).click();
         expect(open).toHaveBeenCalledExactlyOnceWith(FdUiImagePreviewDialogComponent, {
             size: 'lg',
             data: { collageImages: [{ url: '/first.jpg' }, { url: '/second.jpg' }], initialIndex: 1 },
@@ -38,8 +39,8 @@ describe('RecipeCookModeComponent', () => {
 
     it('retains the legacy step photo when no gallery was stored', () => {
         const recipe = createRecipe();
-        recipe.steps[0].images = [];
-        recipe.steps[0].imageUrl = '/legacy.jpg';
+        requiredItem(recipe.steps, 0).images = [];
+        requiredItem(recipe.steps, 0).imageUrl = '/legacy.jpg';
         const { fixture, open } = setupComponent(recipe);
         const photo = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.recipe-cook-mode__photo');
         expect(photo?.querySelector('img')?.getAttribute('src')).toBe('/legacy.jpg');
@@ -76,11 +77,11 @@ describe('RecipeCookModeComponent', () => {
 
     it('shows portions for a nested recipe', () => {
         const recipe = createRecipe();
-        recipe.steps[0].ingredients = [
+        requiredItem(recipe.steps, 0).ingredients = [
             recipeIngredientFromStored({ id: 'nested', nestedRecipeId: 'recipe-2', nestedRecipeName: 'Sauce', amount: 0.5 }),
         ];
         const { component } = setupComponent(recipe);
-        expect(component['ingredients']()[0].unitKey).toBe('RECIPE_DETAIL.SUMMARY.SERVINGS_FEW');
+        expect(requiredItem(component['ingredients'](), 0).unitKey).toBe('RECIPE_DETAIL.SUMMARY.SERVINGS_FEW');
     });
 
     it('builds current-step ingredient views', () => {
@@ -95,7 +96,7 @@ describe('RecipeCookModeComponent', () => {
             },
         ]);
         expect((fixture.nativeElement as HTMLElement).querySelector('.recipe-cook-mode__ingredient-row')?.textContent).toContain('Flour');
-        expect(recipe.steps[0].ingredients[0].productName).toBe('flour');
+        expect(requiredItem(requiredItem(recipe.steps, 0).ingredients, 0).productName).toBe('flour');
     });
 });
 
@@ -174,7 +175,7 @@ function createRecipe(): Recipe {
 it('keeps free-form ingredient quantities as written while navigating cooking steps', () => {
     const recipe = createRecipe();
     const halfServing = 0.5;
-    recipe.steps[0].ingredients = [
+    requiredItem(recipe.steps, 0).ingredients = [
         recipeIngredientFromStored({ id: 'salt', textName: 'salt', amountText: 'to taste', amount: 0 }),
         recipeIngredientFromStored({ id: 'basil', textName: 'fresh basil', amount: 0 }),
         recipeIngredientFromStored({ id: 'sauce', nestedRecipeId: 'sauce', nestedRecipeName: 'Sauce', amount: halfServing }),
@@ -182,6 +183,8 @@ it('keeps free-form ingredient quantities as written while navigating cooking st
     const { fixture } = setupComponent(recipe);
     const root = fixture.nativeElement as HTMLElement;
     const [previous, next] = root.querySelectorAll<HTMLButtonElement>('.recipe-cook-mode__actions button');
+    assert.isDefined(previous);
+    assert.isDefined(next);
     const ingredientAmounts = (): string[] =>
         Array.from(root.querySelectorAll('.recipe-cook-mode__ingredient-row strong'), amount => amount.textContent.trim());
 
@@ -213,7 +216,7 @@ it('localizes fractional linked servings while retaining the authored free-form 
     const recipe = createRecipe();
     const halfServing = 0.5;
     const writtenAmount = '1/2 ч. л.';
-    recipe.steps[0].ingredients = [
+    requiredItem(recipe.steps, 0).ingredients = [
         recipeIngredientFromStored({ id: 'sauce', nestedRecipeId: 'sauce', nestedRecipeName: 'Sauce', amount: halfServing }),
         recipeIngredientFromStored({ id: 'salt', textName: 'Salt', amountText: writtenAmount, amount: 0 }),
     ];
@@ -249,7 +252,7 @@ describe('RecipeCookModeComponent boundaries', () => {
         const recipe = createRecipe();
         recipe.steps.reverse();
         const { component } = setupComponent(recipe);
-        expect(recipe.steps[0].instruction).toBe('Bake');
+        expect(requiredItem(recipe.steps, 0).instruction).toBe('Bake');
         expect(component['currentStep']()?.instruction).toBe('Mix');
         component['previousStep']();
         expect(component['currentStepIndex']()).toBe(0);
@@ -262,9 +265,9 @@ describe('RecipeCookModeComponent boundaries', () => {
 
     it('uses nested recipe names and omits unknown measurement units', () => {
         const recipe = createRecipe();
-        recipe.steps[0].ingredients = [
+        requiredItem(recipe.steps, 0).ingredients = [
             recipeIngredientFromStored({
-                ...recipe.steps[0].ingredients[0],
+                ...requiredItem(requiredItem(recipe.steps, 0).ingredients, 0),
                 productName: null,
                 nestedRecipeName: 'Sauce',
                 productBaseUnit: null,

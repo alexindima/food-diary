@@ -1,5 +1,6 @@
 import type { ParamMap } from '@angular/router';
 
+import { readCalories } from '../../../../shared/lib/calorie-filter';
 import { formatDateInputValue, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
 import { normalizeMealType } from '../../../../shared/lib/meal-type.util';
 import { readPaginationPage } from '../../../../shared/navigation/pagination-query.utils';
@@ -59,14 +60,6 @@ function readDay(value: string | null): Date | null {
 
 function writeDay(value: Date | null | undefined): string | null {
     return value === null || value === undefined ? null : formatDateInputValue(value);
-}
-
-function readCalories(value: string | null): number | null {
-    if (value === null || value.trim().length === 0) {
-        return null;
-    }
-    const number = Number(value);
-    return Number.isFinite(number) && number >= 0 ? number : null;
 }
 
 function readBoolean(value: string | null): boolean | null {

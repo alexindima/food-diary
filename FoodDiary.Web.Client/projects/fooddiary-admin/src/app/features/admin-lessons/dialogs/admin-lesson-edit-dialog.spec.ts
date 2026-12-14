@@ -6,6 +6,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { finalize, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminLessonsFacade } from '../lib/admin-lessons.facade';
@@ -139,7 +140,7 @@ describe('AdminLessonEditDialogComponent save recovery', () => {
         const host = fixture.nativeElement as HTMLElement;
         expect(host.querySelector('[role="alert"]')?.textContent).toContain('ADMIN_LESSONS.SAVE_ERROR');
         expect(host.querySelector<HTMLInputElement>('fd-ui-input input')?.value).toBe(LESSON.title);
-        expect(host.querySelectorAll<HTMLTextAreaElement>('textarea')[1].value).toBe(LESSON.content);
+        expect(requiredItem(host.querySelectorAll<HTMLTextAreaElement>('textarea'), 1).value).toBe(LESSON.content);
         expect(dialogRef.close).not.toHaveBeenCalled();
 
         const pending = new Subject<AdminLesson>();

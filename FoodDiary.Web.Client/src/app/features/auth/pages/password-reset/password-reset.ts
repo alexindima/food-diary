@@ -21,6 +21,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
 import { AUTH_PASSWORD_MAX_LENGTH, AUTH_PASSWORD_MIN_LENGTH } from '../../../../shared/auth/auth.constants';
+import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { getNumberProperty } from '../../../../shared/lib/unknown-value.utils';
 import { AuthDialogComponent } from '../../dialogs/auth-dialog/auth-dialog';
 import { ConfirmPasswordResetRequest } from '../../models/auth.data';
@@ -60,7 +61,8 @@ export class PasswordResetComponent {
     protected readonly state = computed<ResetState>(() => (this.resetCredentials() === null ? 'invalid' : 'ready'));
     protected readonly passwordMaximumLength = AUTH_PASSWORD_MAX_LENGTH;
     protected readonly isSubmitting = signal(false);
-    protected readonly errorMessage = signal<string | null>(null);
+    private readonly errorMessageKey = signal<string | null>(null);
+    protected readonly errorMessage = translatedMessage(this.translateService, this.errorMessageKey);
     private readonly languageChange = toSignal(this.translateService.onLangChange);
     protected readonly fieldErrors = computed<FieldErrors>(() => {
         this.languageChange();
@@ -111,7 +113,7 @@ export class PasswordResetComponent {
         }
 
         this.isSubmitting.set(true);
-        this.errorMessage.set(null);
+        this.errorMessageKey.set(null);
 
         const request = new ConfirmPasswordResetRequest({
             ...credentials,
@@ -127,9 +129,9 @@ export class PasswordResetComponent {
             if (getNumberProperty(error, 'status') === HttpStatusCode.Unauthorized) {
                 this.resetCredentials.set(null);
                 this.formModel.set({ password: '', confirmPassword: '' });
-                this.errorMessage.set(this.translateService.instant('AUTH.RESET.INVALID'));
+                this.errorMessageKey.set('AUTH.RESET.INVALID');
             } else {
-                this.errorMessage.set(this.translateService.instant('AUTH.RESET.ERROR_GENERIC'));
+                this.errorMessageKey.set('AUTH.RESET.ERROR_GENERIC');
             }
         }
     }
@@ -164,7 +166,7 @@ export class PasswordResetComponent {
         }
 
         if (userId === null || token === null || userId.length === 0 || token.length === 0) {
-            this.errorMessage.set(this.translateService.instant('AUTH.RESET.INVALID'));
+            this.errorMessageKey.set('AUTH.RESET.INVALID');
             return;
         }
         this.resetCredentials.set({ userId, token });

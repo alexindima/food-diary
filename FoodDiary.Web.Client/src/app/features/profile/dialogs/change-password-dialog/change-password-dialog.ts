@@ -13,6 +13,7 @@ import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { firstValueFrom } from 'rxjs';
 
 import { AUTH_PASSWORD_MAX_LENGTH, AUTH_PASSWORD_MIN_LENGTH } from '../../../../shared/auth/auth.constants';
+import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { UserFacade } from '../../../../shared/lib/user.facade';
 import type { ChangePasswordRequest, SetPasswordRequest } from '../../../../shared/models/user.data';
 
@@ -85,7 +86,8 @@ export class ChangePasswordDialogComponent {
         },
     );
 
-    protected readonly passwordError = signal<string | null>(null);
+    private readonly passwordErrorKey = signal<string | null>(null);
+    protected readonly passwordError = translatedMessage(this.translateService, this.passwordErrorKey);
     protected readonly isSubmitting = signal<boolean>(false);
     private readonly languageChange = toSignal(this.translateService.onLangChange);
     protected readonly fieldErrors = computed<FieldErrors>(() => {
@@ -139,7 +141,7 @@ export class ChangePasswordDialogComponent {
         const newPassword = value.newPassword;
 
         this.isSubmitting.set(true);
-        this.passwordError.set(null);
+        this.passwordErrorKey.set(null);
 
         const request$ = this.hasPassword
             ? this.userFacade.changePassword({
@@ -170,7 +172,7 @@ export class ChangePasswordDialogComponent {
             this.dialogRef.close(false);
             return;
         }
-        this.passwordError.set(this.translateService.instant(key));
+        this.passwordErrorKey.set(key);
     }
 
     private createEmptyFieldErrors(): FieldErrors {

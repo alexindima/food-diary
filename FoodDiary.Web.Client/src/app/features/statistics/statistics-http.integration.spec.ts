@@ -9,6 +9,7 @@ import { firstValueFrom } from 'rxjs';
 import { expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
+import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import type { StatisticsSummaryHttpResponse } from '../../shared/api/sdk/generated/model/statistics-summary-http-response';
 import { UserService } from '../../shared/api/user.service';
@@ -215,8 +216,8 @@ it('shows a logged zero-calorie interval in the chart and leaves an empty interv
     const categories = trend.querySelectorAll('.fd-ui-bar-chart__category');
     expect(categories).toHaveLength(2);
     expect(trend.querySelectorAll('.fd-ui-bar-chart__categorical-bar')).toHaveLength(1);
-    expect(categories[0].querySelector('[role="img"]')?.getAttribute('aria-label')).toMatch(/Oct\s*25: 0/u);
-    expect(categories[1].querySelector('[role="img"]')).toBeNull();
+    expect(requiredItem(categories, 0).querySelector('[role="img"]')?.getAttribute('aria-label')).toMatch(/Oct\s*25: 0/u);
+    expect(requiredItem(categories, 1).querySelector('[role="img"]')).toBeNull();
     http.verify();
 });
 
@@ -256,10 +257,12 @@ it('keeps the stored measurement date when the viewer time zone skipped that cal
     expect(requireElement(body, '.statistics-body-trend-card__change').textContent).toMatch(/[−-]1\.8/u);
     const plotted = body.querySelectorAll<HTMLElement>('.fd-ui-line-chart__point');
     expect(plotted).toHaveLength(2);
-    expect(Number.parseFloat(plotted[0].style.left)).toBeLessThan(Number.parseFloat(plotted[1].style.left));
-    expect(Number.parseFloat(plotted[0].style.top)).toBeLessThan(Number.parseFloat(plotted[1].style.top));
-    expect(plotted[0].title).toMatch(/Dec\s*29: 74\.2/u);
-    expect(plotted[1].title).toMatch(/Dec\s*30: 72\.4/u);
+    const firstPoint = requiredItem(plotted, 0);
+    const secondPoint = requiredItem(plotted, 1);
+    expect(Number.parseFloat(firstPoint.style.left)).toBeLessThan(Number.parseFloat(secondPoint.style.left));
+    expect(Number.parseFloat(firstPoint.style.top)).toBeLessThan(Number.parseFloat(secondPoint.style.top));
+    expect(firstPoint.title).toMatch(/Dec\s*29: 74\.2/u);
+    expect(secondPoint.title).toMatch(/Dec\s*30: 72\.4/u);
     const axis = requireElement(body, 'fd-ui-line-chart-x-axis');
     expect(axis.textContent).toMatch(/Dec\s*29/u);
     expect(axis.textContent).toMatch(/Dec\s*30/u);

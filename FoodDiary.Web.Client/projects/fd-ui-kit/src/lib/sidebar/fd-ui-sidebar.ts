@@ -8,11 +8,12 @@ import type {
     FdUiSidebarSection,
     FdUiSidebarSectionRequest,
 } from './fd-ui-sidebar.models';
+import { FdUiSidebarBrandComponent } from './fd-ui-sidebar-brand';
 import { FdUiSidebarSectionComponent } from './fd-ui-sidebar-section';
 
 @Component({
     selector: 'fd-ui-sidebar',
-    imports: [FdUiButtonComponent, FdUiHintDirective, FdUiSidebarSectionComponent],
+    imports: [FdUiButtonComponent, FdUiHintDirective, FdUiSidebarBrandComponent, FdUiSidebarSectionComponent],
     templateUrl: './fd-ui-sidebar.html',
     styleUrl: './fd-ui-sidebar.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,10 +40,4 @@ export class FdUiSidebarComponent {
 
     protected readonly allSections = computed(() => [...this.sections(), ...this.bottomSections()]);
     protected readonly bottomSectionIds = computed(() => new Set(this.bottomSections().map(section => section.id)));
-
-    protected readonly logoMaskStyle = computed(() => {
-        const url = this.logoMaskUrl();
-
-        return url === undefined || url.length === 0 ? undefined : `url('${url}')`;
-    });
 }

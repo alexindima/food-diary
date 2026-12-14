@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { FdUiInlineAlertComponent } from './fd-ui-inline-alert';
 
 describe('FdUiInlineAlert actions', () => {
@@ -17,15 +18,15 @@ describe('FdUiInlineAlert actions', () => {
         fixture.componentInstance.secondaryAction.subscribe(secondary);
         const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button');
         expect(buttons).toHaveLength(2);
-        expect(buttons[0].type).toBe('button');
-        expect(buttons[0].textContent).toContain('Snooze');
-        expect(buttons[1].textContent).toContain('Dismiss');
-        buttons[0].focus();
+        expect(requiredItem(buttons, 0).type).toBe('button');
+        expect(requiredItem(buttons, 0).textContent).toContain('Snooze');
+        expect(requiredItem(buttons, 1).textContent).toContain('Dismiss');
+        requiredItem(buttons, 0).focus();
         expect(document.activeElement).toBe(buttons[0]);
-        buttons[0].click();
+        requiredItem(buttons, 0).click();
         expect(primary).toHaveBeenCalledOnce();
         expect(secondary).not.toHaveBeenCalled();
-        buttons[1].click();
+        requiredItem(buttons, 1).click();
         expect(secondary).toHaveBeenCalledOnce();
     });
 
@@ -39,8 +40,8 @@ describe('FdUiInlineAlert actions', () => {
         fixture.detectChanges();
         const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button');
         expect(buttons).toHaveLength(1);
-        expect(buttons[0].textContent).toContain('Dismiss');
-        buttons[0].focus();
+        expect(requiredItem(buttons, 0).textContent).toContain('Dismiss');
+        requiredItem(buttons, 0).focus();
         expect(document.activeElement).toBe(buttons[0]);
     });
 });

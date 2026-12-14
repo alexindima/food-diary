@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { selectAdminTableSort } from '../../../../testing/select-admin-table-sort';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
@@ -338,7 +339,7 @@ describe('Billing API filters', () => {
             fromUtc: null,
             toUtc: null,
         });
-        expect(billing.payments()[0].externalPaymentId).toBe('pay_123');
+        expect(requiredItem(billing.payments(), 0).externalPaymentId).toBe('pay_123');
     });
 
     it('should apply filters with utc day bounds', async () => {
@@ -434,7 +435,8 @@ describe('AdminBillingComponent metadata', () => {
             throw new Error('The payment row was not rendered');
         }
         expect(row.textContent).toContain('pay_1234...567890');
-        expect(row.querySelectorAll('td')[5].textContent.trim()).toBe('7.99');
+        const amountColumn = 5;
+        expect(requiredItem(row.querySelectorAll('td'), amountColumn).textContent.trim()).toBe('7.99');
         row.querySelector('button')?.click();
         fixture.detectChanges();
 
@@ -596,12 +598,12 @@ describe('Webhook receipt details', () => {
         const host = fixture.nativeElement as HTMLElement;
         const rows = host.querySelectorAll<HTMLTableRowElement>('table[aria-label="Billing webhook events"] tbody tr');
         expect(rows).toHaveLength(2);
-        expect(rows[0].cells[0].textContent.trim()).toBe(formatDate(receivedAtUtc, 'short', 'en-US', 'UTC'));
-        expect(rows[1].cells[0].textContent.trim()).toBe(formatDate(createdOnUtc, 'short', 'en-US', 'UTC'));
-        expect(rows[0].textContent).toContain('Provider timeout');
-        expect(rows[0].textContent).toContain(formatDate(nextAttemptAtUtc, 'short', 'en-US', 'UTC'));
-        expect(rows[1].querySelector('button')?.disabled).toBe(true);
-        rows[0].querySelector('button')?.click();
+        expect(requiredItem(requiredItem(rows, 0).cells, 0).textContent.trim()).toBe(formatDate(receivedAtUtc, 'short', 'en-US', 'UTC'));
+        expect(requiredItem(requiredItem(rows, 1).cells, 0).textContent.trim()).toBe(formatDate(createdOnUtc, 'short', 'en-US', 'UTC'));
+        expect(requiredItem(rows, 0).textContent).toContain('Provider timeout');
+        expect(requiredItem(rows, 0).textContent).toContain(formatDate(nextAttemptAtUtc, 'short', 'en-US', 'UTC'));
+        expect(requiredItem(rows, 1).querySelector('button')?.disabled).toBe(true);
+        requiredItem(rows, 0).querySelector('button')?.click();
         fixture.detectChanges();
         expect(host.querySelector('fd-admin-billing-metadata-panel pre')?.textContent).toContain('"attempt": 2');
     });

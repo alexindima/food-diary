@@ -22,6 +22,7 @@ const createFacade = (): {
     isSaving: WritableSignal<boolean>;
     isDesiredWeightSaving: WritableSignal<boolean>;
     goalActionError: WritableSignal<string | null>;
+    clearGoalActionError: () => void;
     isEditing: WritableSignal<boolean>;
     entryError: WritableSignal<string | null>;
     entrySaveVersion: WritableSignal<number>;
@@ -39,6 +40,9 @@ const createFacade = (): {
         isSaving: signal(false),
         isDesiredWeightSaving: signal(false),
         goalActionError: signal<string | null>(null),
+        clearGoalActionError(): void {
+            this.goalActionError.set(null);
+        },
         isEditing: signal(false),
         entryError: signal<string | null>(null),
         entrySaveVersion: signal(FIXTURE_INITIAL_VERSION),

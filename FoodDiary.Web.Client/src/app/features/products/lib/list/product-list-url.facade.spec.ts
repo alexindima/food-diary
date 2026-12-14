@@ -7,6 +7,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { APP_SEARCH_DEBOUNCE_MS } from '../../../../config/runtime-ui.tokens';
 import { NavigationService } from '../../../../services/navigation.service';
@@ -140,7 +141,7 @@ describe('Product list URL ownership', () => {
             }),
             expect.any(HttpContext),
         );
-        expect(products.queryOverview.mock.calls[0][0].filters).toEqual(
+        expect(requiredItem(products.queryOverview.mock.calls, 0)[0].filters).toEqual(
             expect.objectContaining({ search: 'tea', productTypes: ['Fruit'] }),
         );
         expect(products.query).not.toHaveBeenCalled();

@@ -49,6 +49,43 @@ test('detects a readonly clock snapshot used by computed, but allows writable in
     );
 });
 
+test('follows synchronous private calls from computed without reporting the same clock twice', () => {
+    assert.deepEqual(
+        lint(`
+        import { computed as derive } from '@angular/core';
+        class Page {
+            readonly today = derive(() => this.format());
+            readonly other = derive(() => this.isToday());
+            private format() { return this.isToday() && Date.now(); }
+            private isToday() { return new Date(); }
+        }
+    `),
+        ['clock', 'clock'],
+    );
+});
+
+test('ignores deferred, unrelated and recursive helper calls without a synchronous computed read', () => {
+    assert.deepEqual(
+        lint(`
+        import { computed } from '@angular/core';
+        class Page {
+            readonly action = computed(() => () => this.time());
+            readonly remote = computed(() => other.time());
+            readonly load = computed(() => this.loadTime());
+            private async loadTime() { return new Date(); }
+            private time() { return this.time() || Date.now(); }
+            private later() { return () => Date.now(); }
+            readonly callback = computed(() => this.later());
+        }
+        class Other {
+            readonly now = computed(() => this.time());
+            private time() { return this.clock(); }
+        }
+    `),
+        [],
+    );
+});
+
 test('only exempts actual Angular signal initializers from the snapshot check', () => {
     assert.deepEqual(
         lint(`
@@ -102,7 +139,13 @@ test('checks runtime code across applications, packages and shared API without a
             '@typescript-eslint/no-unsafe-declaration-merging',
             '@angular-eslint/use-pipe-transform-interface',
             '@angular-eslint/directive-selector',
+            '@angular-eslint/prefer-service-decorator',
+            'unicorn/no-boolean-sort-comparator',
+            'unicorn/no-impossible-length-comparison',
+            'unicorn/no-invalid-intl-options',
+            'unicorn/no-mismatched-map-key',
             'unicorn/no-late-event-control',
+            'local/no-translated-signal-snapshot',
             'unicorn/no-late-current-target-access',
             'unicorn/no-unused-builtin-method-return',
             'unicorn/no-unsafe-promise-all-settled-values',

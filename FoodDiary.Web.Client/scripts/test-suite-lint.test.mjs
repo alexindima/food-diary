@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
 import { test } from 'node:test';
 
 import { ESLint, Linter } from 'eslint';
@@ -6,6 +7,14 @@ import { ESLint, Linter } from 'eslint';
 const eslint = new ESLint();
 const suiteTitle = 'local/no-duplicate-suite-title';
 const subscription = 'local/no-expect-in-subscribe';
+const vitestRules = [
+    'sonarjs/no-incomplete-assertions',
+    'sonarjs/no-trivial-assertions',
+    'sonarjs/no-empty-parameterized-test-dataset',
+    'sonarjs/no-duplicate-parameterized-test-case',
+    'sonarjs/vitest-mock-at-module-scope',
+    'sonarjs/no-skipped-tests',
+];
 const testRules = [
     suiteTitle,
     'sonarjs/no-exclusive-tests',
@@ -22,7 +31,8 @@ async function diagnostics(filename, source, ruleNames = testRules) {
         selected[rule] = rules[rule];
     }
     const config = [{ files: ['**/*.ts'], languageOptions: { parser: languageOptions.parser }, plugins, rules: selected }];
-    return new Linter().verify(source, config, { filename }).map(message => message.ruleId);
+    // SonarJS resolves the test runner from package.json above the physical file.
+    return new Linter().verify(source, config, { filename: resolve(filename) }).map(message => message.ruleId);
 }
 
 test('Vitest suites and test cases have distinct titles, run without focus and await async assertions', async () => {
@@ -37,6 +47,29 @@ test('Vitest suites and test cases have distinct titles, run without focus and a
             it('loads', async () => { expect(load()).resolves.toEqual(1); });
         });`;
     assert.deepEqual((await diagnostics('src/app/fixture.spec.ts', source)).sort(), [...testRules].sort());
+});
+
+test('Vitest rejects incomplete or trivial checks, invalid data sets, nested mocks and skipped cases', async () => {
+    const source = `
+        import { it, expect, vi } from 'vitest';
+        it('missing matcher', () => { expect(result); });
+        it('constant', () => { expect(true).toBe(true); });
+        it.each([])('empty %s', value => expect(value).toBeDefined());
+        it.each([1, 1])('duplicate %s', value => expect(value).toBeDefined());
+        it('mock', () => { vi.mock('./service'); });
+        it.skip('later', () => {});`;
+    for (const file of [
+        'src/app/fixture.spec.ts',
+        'projects/fooddiary-admin/src/app/fixture.spec.ts',
+        'projects/fd-ui-kit/src/lib/fixture.spec.ts',
+    ]) {
+        assert.deepEqual((await diagnostics(file, source, vitestRules)).sort(), [...vitestRules].sort());
+    }
+});
+
+test('Vitest-only checks leave Playwright suites alone', async () => {
+    const { rules } = await eslint.calculateConfigForFile('e2e/client-smoke/fixture.spec.ts');
+    for (const rule of vitestRules) assert.equal(rules[rule]?.[0] ?? 0, 0, rule);
 });
 
 test('Playwright suites and test cases have distinct titles, run without focus and await web assertions', async () => {
@@ -104,5 +137,5 @@ test('subscription spies, awaited results, shadowed names and other callbacks ar
 
 test('test rules do not apply to production code', async () => {
     const { rules } = await eslint.calculateConfigForFile('src/app/fixture.ts');
-    for (const rule of [...testRules, subscription]) assert.equal(rules[rule]?.[0] ?? 0, 0, rule);
+    for (const rule of [...testRules, ...vitestRules, subscription]) assert.equal(rules[rule]?.[0] ?? 0, 0, rule);
 });

@@ -8,7 +8,7 @@ import { map } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
-import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/admin-pagination';
+import { adminRouteInputsMatch, navigateToAdminPage, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
@@ -124,7 +124,7 @@ export class AdminAuditPageComponent {
     }
 
     protected goToPage(page: number): void {
-        void this.router.navigate([], { relativeTo: this.route, queryParams: { page }, queryParamsHandling: 'merge' });
+        navigateToAdminPage(this.router, this.route, page);
     }
 
     protected retry(): void {

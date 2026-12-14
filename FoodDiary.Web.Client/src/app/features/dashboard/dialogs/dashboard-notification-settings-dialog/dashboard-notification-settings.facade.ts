@@ -7,6 +7,7 @@ import { finalize, tap } from 'rxjs';
 
 import { FrontendObservabilityService } from '../../../../services/frontend-observability.service';
 import { NavigationService } from '../../../../services/navigation.service';
+import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { BrowserNotificationCapabilityService } from '../../../../shared/notifications/browser-notification-capability.service';
 import {
     type NotificationPreferences,
@@ -52,7 +53,8 @@ export class DashboardNotificationSettingsFacade {
     public readonly isLoading = computed(() => this.preferenceLoad() === undefined || this.preferences.isLoading());
     public readonly isUpdating = signal(false);
     public readonly isOpeningProfile = signal(false);
-    public readonly submitError = signal<string | null>(null);
+    private readonly submitErrorKey = signal<string | null>(null);
+    public readonly submitError = translatedMessage(this.translateService, this.submitErrorKey);
     public readonly pushNotificationsEnabled = signal(false);
     public readonly fastingPushNotificationsEnabled = signal(true);
     public readonly socialPushNotificationsEnabled = signal(true);
@@ -171,7 +173,7 @@ export class DashboardNotificationSettingsFacade {
         onSuccess: (preferences: NotificationPreferences) => void,
     ): void {
         this.isUpdating.set(true);
-        this.submitError.set(null);
+        this.submitErrorKey.set(null);
         this.notificationService
             .updateNotificationPreferences(update)
             .pipe(
@@ -229,7 +231,7 @@ export class DashboardNotificationSettingsFacade {
     }
 
     private setError(key: string): void {
-        this.submitError.set(this.translateService.instant(key));
+        this.submitErrorKey.set(key);
     }
 }
 

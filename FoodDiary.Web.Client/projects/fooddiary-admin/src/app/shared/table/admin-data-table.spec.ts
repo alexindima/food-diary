@@ -4,6 +4,7 @@ import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../src/testing/required-item';
 import { ADMIN_TABLE_USER, adminTableInstant, createAdminLocalTable } from './admin-data-table';
 
 type Entry = { name: string; total?: number | null; at?: string };
@@ -57,7 +58,7 @@ describe('admin data table', () => {
         table.select('total-asc');
         expect(table.rows(ENTRIES).map(row => row.name)).toEqual(['Model 2', 'Model 5', 'Model 10', 'Missing total', 'Unavailable']);
         expect(onSort).toHaveBeenCalledTimes(2);
-        expect(ENTRIES[1].name).toBe('Missing total');
+        expect(requiredItem(ENTRIES, 1).name).toBe('Missing total');
     });
 
     it('sorts names naturally and compares UTC instants across offsets', () => {

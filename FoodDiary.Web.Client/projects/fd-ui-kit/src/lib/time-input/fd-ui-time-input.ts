@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 
+import { hasLeftPicker } from '../date/fd-ui-picker-events';
 import { injectFdUiControlFocus } from '../form/fd-ui-control-focus';
 import { injectFdUiFieldError } from '../form-error/fd-ui-signal-field-error';
 import { FdUiIconComponent } from '../icon/fd-ui-icon';
@@ -158,11 +159,7 @@ export class FdUiTimeInputComponent implements FormValueControl<string | null> {
     }
 
     protected onFocusOut(event: FocusEvent): void {
-        const nextTarget = event.relatedTarget;
-        if (nextTarget instanceof Node && this.host.nativeElement.contains(nextTarget)) {
-            return;
-        }
-        if (this.isOpen()) {
+        if (!hasLeftPicker(event, this.host.nativeElement, this.isOpen())) {
             return;
         }
         this.isFocused.set(false);

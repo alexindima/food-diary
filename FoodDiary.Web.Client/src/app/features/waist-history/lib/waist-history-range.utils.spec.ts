@@ -24,11 +24,12 @@ describe('waist history range utils', () => {
     });
 
     it('calculates preset ranges from the current date', () => {
-        expect(calculateWaistHistoryRangeDates('week', null, NOW).start.toISOString()).toBe('2026-05-08T12:00:00.000Z');
-        expect(calculateWaistHistoryRangeDates('month', null, NOW).start.toISOString()).toBe('2026-04-15T12:00:00.000Z');
-        expect(calculateWaistHistoryRangeDates('quarter', null, NOW).start.toISOString()).toBe('2026-02-15T12:00:00.000Z');
-        expect(calculateWaistHistoryRangeDates('halfYear', null, NOW).start.toISOString()).toBe('2025-11-15T12:00:00.000Z');
-        expect(calculateWaistHistoryRangeDates('year', null, NOW).start.toISOString()).toBe('2025-05-15T12:00:00.000Z');
+        const localNoon = new Date('2026-05-15T12:00:00');
+        expect(calculateWaistHistoryRangeDates('week', null, localNoon).start).toEqual(new Date('2026-05-09T12:00:00'));
+        expect(calculateWaistHistoryRangeDates('month', null, localNoon).start).toEqual(new Date('2026-04-15T12:00:00'));
+        expect(calculateWaistHistoryRangeDates('quarter', null, localNoon).start).toEqual(new Date('2026-02-15T12:00:00'));
+        expect(calculateWaistHistoryRangeDates('halfYear', null, localNoon).start).toEqual(new Date('2025-11-15T12:00:00'));
+        expect(calculateWaistHistoryRangeDates('year', null, localNoon).start).toEqual(new Date('2025-05-16T12:00:00'));
     });
 
     it('uses custom dates when provided', () => {

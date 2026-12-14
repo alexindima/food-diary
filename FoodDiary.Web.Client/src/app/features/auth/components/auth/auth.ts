@@ -26,6 +26,7 @@ import { environment } from '../../../../../environments/environment';
 import { AUTH_PASSWORD_RESET_COOLDOWN_SECONDS } from '../../../../config/runtime-ui.tokens';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
+import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
 import type { UserId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
@@ -112,7 +113,8 @@ export class AuthComponent {
     protected readonly loginModel = this.formManager.loginModel;
     protected readonly registerModel = this.formManager.registerModel;
     protected readonly passwordResetModel = this.formManager.passwordResetModel;
-    protected readonly globalError = signal<string | null>(null);
+    private readonly globalErrorKey = signal<string | null>(null);
+    protected readonly globalError = translatedMessage(this.translateService, this.globalErrorKey);
     protected readonly isSubmitting = signal<boolean>(false);
     protected readonly googleReady = this.googleManager.ready;
     protected readonly googleLinkRequired = signal(false);
@@ -566,12 +568,12 @@ export class AuthComponent {
     }
 
     private setGlobalError(errorKey: string): void {
-        this.globalError.set(this.translateService.instant(errorKey));
+        this.globalErrorKey.set(errorKey);
     }
 
     private clearGlobalError(): void {
         this.failedLoginValues = null;
-        this.globalError.set(null);
+        this.globalErrorKey.set(null);
         this.showRestoreAction.set(false);
     }
 

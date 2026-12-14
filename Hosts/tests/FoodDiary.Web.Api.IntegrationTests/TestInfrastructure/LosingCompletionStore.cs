@@ -27,7 +27,7 @@ internal sealed class LosingCompletionStore : IIdempotencyStore {
     }
 
     public Task<bool> RenewAsync(string key, string requestHash, string ownerToken, TimeSpan processingTtl, CancellationToken cancellationToken = default) => Task.FromResult(true);
-    public Task<bool> CompleteAsync(string key, string requestHash, string ownerToken, int statusCode, string? body, string? location, TimeSpan responseTtl, CancellationToken cancellationToken = default) {
+    public Task<bool> CompleteAsync(string key, string requestHash, string ownerToken, int statusCode, string? body, string? location, TimeSpan responseTtl, DateTimeOffset? replayUntilUtc = null, CancellationToken cancellationToken = default) {
         if (Interlocked.Exchange(ref _loseNext, 0) == 0) {
             return Task.FromResult(true);
         }

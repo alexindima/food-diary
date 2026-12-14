@@ -5,6 +5,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { UserFacade } from '../../../../shared/lib/user.facade';
 import { ChangePasswordDialogComponent, type ChangePasswordDialogData } from './change-password-dialog';
@@ -32,7 +33,9 @@ function configureComponent(dialogData: ChangePasswordDialogData | null = null):
     });
 
     translateServiceSpy = TestBed.inject(TranslateService);
-    vi.spyOn(translateServiceSpy, 'instant').mockImplementation((key: string | string[]) => (Array.isArray(key) ? key[0] : key));
+    vi.spyOn(translateServiceSpy, 'instant').mockImplementation((key: string | string[]) =>
+        Array.isArray(key) ? requiredItem(key, 0) : key,
+    );
 
     fixture = TestBed.createComponent(ChangePasswordDialogComponent);
     component = fixture.componentInstance;

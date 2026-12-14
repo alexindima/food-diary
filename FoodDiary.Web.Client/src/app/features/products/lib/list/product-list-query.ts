@@ -1,5 +1,6 @@
 import type { ParamMap } from '@angular/router';
 
+import { readCalories } from '../../../../shared/lib/calorie-filter';
 import { ProductType } from '../../../../shared/models/product.data';
 import { readPaginationPage } from '../../../../shared/navigation/pagination-query.utils';
 import type { ProductListFilterState } from './product-list.state';
@@ -46,12 +47,4 @@ export function normalizeProductListSearch(value: string | null): string | null 
 
 function isProductType(value: string): value is ProductType {
     return productTypes.has(value);
-}
-
-function readCalories(value: string | null): number | null {
-    if (value === null || value.trim().length === 0) {
-        return null;
-    }
-    const number = Number(value);
-    return Number.isFinite(number) && number >= 0 ? number : null;
 }

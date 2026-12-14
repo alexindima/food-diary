@@ -61,6 +61,32 @@ beforeEach(() => {
     sessions = TestBed.inject(SessionEventsService);
 });
 
+describe('PrivacyConsentFacade initial load', () => {
+    it('ignores a failed initial read after another account has loaded its preferences', async () => {
+        const previous = new Subject<UserPrivacyState>();
+        users.getPrivacy.mockReturnValueOnce(previous);
+        const pending = service.loadAsync();
+
+        sessions.notifyAuthenticated();
+        await service.loadAsync();
+        previous.error(new Error('Previous session expired'));
+        await pending;
+
+        expect(service.state()).toEqual(emptyState);
+        expect(service.failed()).toBe(false);
+    });
+
+    it('shows an initial load error for this session and clears it on retry', async () => {
+        users.getPrivacy.mockReturnValueOnce(throwError(() => new Error('Offline')));
+        await service.loadAsync();
+        expect(service.failed()).toBe(true);
+
+        await service.loadAsync();
+        expect(service.state()).toEqual(emptyState);
+        expect(service.failed()).toBe(false);
+    });
+});
+
 describe('PrivacyConsentFacade', () => {
     it('shares one dialog and one recorded consent across simultaneous health actions', async () => {
         const first = service.ensureHealthConsentAsync(true);

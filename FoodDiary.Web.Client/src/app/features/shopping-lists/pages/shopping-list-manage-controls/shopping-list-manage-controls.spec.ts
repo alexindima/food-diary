@@ -4,6 +4,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { of, Subject } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
@@ -12,7 +13,7 @@ import { ShoppingListService } from '../../api/shopping-list.service';
 import { ShoppingListBrowserDialogComponent } from '../../dialogs/shopping-list-browser-dialog/shopping-list-browser-dialog';
 import { ShoppingListManageControlsComponent } from './shopping-list-manage-controls';
 
-const LISTS: ShoppingListSummary[] = [
+const LISTS: [ShoppingListSummary, ShoppingListSummary] = [
     { id: entityId<'shopping-list'>('list-1'), name: 'Groceries', createdAt: utcInstant('2026-05-17T00:00:00Z'), itemsCount: 1 },
     { id: entityId<'shopping-list'>('list-2'), name: 'Weekend', createdAt: utcInstant('2026-05-18T00:00:00Z'), itemsCount: 0 },
 ];
@@ -112,7 +113,7 @@ describe('ShoppingListManageControlsComponent rendered actions', () => {
         fixture.detectChanges();
         openDialog
             .mockReturnValueOnce({ afterClosed: () => of(undefined) })
-            .mockReturnValueOnce({ afterClosed: () => of({ id: extra[1].id }) })
+            .mockReturnValueOnce({ afterClosed: () => of({ id: requiredItem(extra, 1).id }) })
             .mockReturnValueOnce({ afterClosed: () => of({ create: true, name: 'Market' }) });
 
         const host = fixture.nativeElement as HTMLElement;
@@ -122,7 +123,7 @@ describe('ShoppingListManageControlsComponent rendered actions', () => {
         expect(create).not.toHaveBeenCalled();
         allLists?.click();
         fixture.detectChanges();
-        expect(host.querySelector('button[aria-current="true"]')?.textContent).toContain(extra[1].name);
+        expect(host.querySelector('button[aria-current="true"]')?.textContent).toContain(requiredItem(extra, 1).name);
         allLists?.click();
 
         expect(openDialog).toHaveBeenCalledWith(ShoppingListBrowserDialogComponent, expect.objectContaining({ preset: 'form' }));

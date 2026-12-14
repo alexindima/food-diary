@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
 import { FD_UI_DIALOG_DATA } from '../dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from '../dialog/fd-ui-dialog-ref';
@@ -42,17 +43,17 @@ describe('Image preview gallery', () => {
         const { fixture, host } = setup({ collageImages: images });
         const thumbnails = host.querySelectorAll<HTMLButtonElement>('.fd-ui-image-preview-dialog__thumbnail');
         expect(thumbnails).toHaveLength(images.length);
-        expect(thumbnails[0].getAttribute('aria-pressed')).toBe('true');
-        thumbnails[1].click();
+        expect(requiredItem(thumbnails, 0).getAttribute('aria-pressed')).toBe('true');
+        requiredItem(thumbnails, 1).click();
         fixture.detectChanges();
         expect(host.querySelector<HTMLImageElement>('.fd-ui-image-preview-dialog__image')?.src).toContain('/second.jpg');
-        expect(thumbnails[0].getAttribute('aria-pressed')).toBe('false');
-        expect(thumbnails[1].getAttribute('aria-pressed')).toBe('true');
-        expect(thumbnails[1].classList.contains('fd-ui-image-preview-dialog__thumbnail--active')).toBe(true);
+        expect(requiredItem(thumbnails, 0).getAttribute('aria-pressed')).toBe('false');
+        expect(requiredItem(thumbnails, 1).getAttribute('aria-pressed')).toBe('true');
+        expect(requiredItem(thumbnails, 1).classList.contains('fd-ui-image-preview-dialog__thumbnail--active')).toBe(true);
     });
 
     it('hides arrows and thumbnails for a single gallery image', () => {
-        const { host } = setup({ collageImages: [images[0]] });
+        const { host } = setup({ collageImages: [requiredItem(images, 0)] });
         expect(host.querySelectorAll('img')).toHaveLength(1);
         expect(host.querySelector('.fd-ui-image-preview-dialog__arrow')).toBeNull();
         expect(host.querySelector('.fd-ui-image-preview-dialog__navigation')).toBeNull();
@@ -64,7 +65,7 @@ describe('Image preview gallery', () => {
         host.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
         fixture.detectChanges();
         expect(host.querySelector('img')?.alt).toBe('Second photo');
-        expect(host.querySelectorAll('.fd-ui-image-preview-dialog__thumbnail')[1].getAttribute('aria-pressed')).toBe('true');
+        expect(requiredItem(host.querySelectorAll('.fd-ui-image-preview-dialog__thumbnail'), 1).getAttribute('aria-pressed')).toBe('true');
         expect(host.textContent).toContain('2 / 2');
         host.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
         fixture.detectChanges();
@@ -110,7 +111,7 @@ describe('Image preview initial selection', () => {
     it('opens the requested image and highlights its thumbnail', () => {
         const { host } = setup({ collageImages: images, initialIndex: 1 });
         expect(host.querySelector('img')?.alt).toBe('Second photo');
-        expect(host.querySelectorAll('.fd-ui-image-preview-dialog__thumbnail')[1].getAttribute('aria-pressed')).toBe('true');
+        expect(requiredItem(host.querySelectorAll('.fd-ui-image-preview-dialog__thumbnail'), 1).getAttribute('aria-pressed')).toBe('true');
     });
     it.each([-1, INVALID_LARGE_INDEX, INVALID_FRACTIONAL_INDEX, NaN])('falls back to the cover for invalid index %s', initialIndex => {
         const { host } = setup({ collageImages: images, initialIndex });

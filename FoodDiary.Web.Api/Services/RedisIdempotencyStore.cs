@@ -101,7 +101,8 @@ public sealed class RedisIdempotencyStore(IConnectionMultiplexer connectionMulti
         return (IdempotencyReservation)new IdempotencyReservation.Replay(
             entry.StatusCode,
             entry.Body,
-            entry.Location);
+            entry.Location,
+            entry.ReplayUntilUtc);
     }
 
     private static async Task DeleteCorruptResponseAsync(
@@ -149,9 +150,10 @@ public sealed class RedisIdempotencyStore(IConnectionMultiplexer connectionMulti
         string? body,
         string? location,
         TimeSpan responseTtl,
+        DateTimeOffset? replayUntilUtc = null,
         CancellationToken cancellationToken = default) {
         IDatabase database = connectionMultiplexer.GetDatabase();
-        var entry = new CompletedEntry(requestHash, statusCode, body, location);
+        var entry = new CompletedEntry(requestHash, statusCode, body, location, replayUntilUtc);
 
         cancellationToken.ThrowIfCancellationRequested();
         const string script = """
@@ -205,5 +207,5 @@ public sealed class RedisIdempotencyStore(IConnectionMultiplexer connectionMulti
         string.Equals(lockValue, requestHash, StringComparison.Ordinal) ||
         lockValue.StartsWith($"{requestHash}:", StringComparison.Ordinal);
 
-    private sealed record CompletedEntry(string RequestHash, int StatusCode, string? Body, string? Location);
+    private sealed record CompletedEntry(string RequestHash, int StatusCode, string? Body, string? Location, DateTimeOffset? ReplayUntilUtc);
 }

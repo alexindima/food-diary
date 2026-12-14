@@ -95,6 +95,16 @@ public sealed class BillingSubscription : Entity<Guid> {
         SetModified();
     }
 
+    public bool TryRememberFirstStarsCharge(string invoice, string charge, DateTime observedAtUtc) {
+        if (Provider is not BillingProviderNames.TelegramStars || ExternalPaymentMethodId is not null ||
+            !string.Equals(ExternalSubscriptionId, invoice, StringComparison.Ordinal)) {
+            return false;
+        }
+        ExternalPaymentMethodId = NormalizeRequired(charge, ExternalIdMaxLength, nameof(charge));
+        SetModified(observedAtUtc);
+        return true;
+    }
+
     public void ApplyProviderSnapshot(
         string provider,
         string? externalSubscriptionId,

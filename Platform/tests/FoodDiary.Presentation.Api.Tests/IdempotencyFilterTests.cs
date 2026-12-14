@@ -20,6 +20,53 @@ namespace FoodDiary.Presentation.Api.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class IdempotencyFilterTests {
     [Fact]
+    public async Task ReplayDeadline_ExpiresAtOriginalInstantAndRetainsKeyWithoutExecutingAgain() {
+        var clock = new MutableTimeProvider(DateTime.UnixEpoch);
+        var filter = new IdempotencyFilter(new InMemoryIdempotencyStore(clock), timeProvider: clock);
+        int calls = 0;
+        DateTimeOffset originalDeadline = clock.GetUtcNow().AddMinutes(15);
+        async Task<IActionResult?> SendAsync() {
+            DefaultHttpContext http = CreateHttpContext("POST", "/api/v1/checkout", "same-key", "owner");
+            ActionExecutingContext context = CreateActionExecutingContext(http, new EnableIdempotencyAttribute { RequireReplayDeadline = true });
+            await filter.OnActionExecutionAsync(context, () => {
+                calls++;
+                return Task.FromResult(new ActionExecutedContext(context, [], new object()) {
+                    Result = new OkObjectResult(new ExpiringResponse(originalDeadline)),
+                });
+            });
+            return context.Result;
+        }
+
+        clock.Advance(TimeSpan.FromMinutes(10));
+        await SendAsync();
+        clock.Advance(TimeSpan.FromMinutes(4));
+        Assert.IsType<ContentResult>(await SendAsync());
+        clock.Advance(TimeSpan.FromMinutes(1));
+        ObjectResult expired = Assert.IsType<ObjectResult>(await SendAsync());
+        clock.Advance(TimeSpan.FromHours(1));
+        ObjectResult repeated = Assert.IsType<ObjectResult>(await SendAsync());
+        Assert.Multiple(() => {
+            Assert.Equal(1, calls);
+            Assert.Equal(StatusCodes.Status409Conflict, expired.StatusCode);
+            Assert.Equal(StatusCodes.Status409Conflict, repeated.StatusCode);
+            Assert.Equal("Idempotency.ResponseExpired", Assert.IsType<ApiErrorHttpResponse>(expired.Value).Error);
+        });
+    }
+
+    [Fact]
+    public async Task ReplayDeadline_RejectsLegacyEntriesWithoutDeadline() {
+        var store = new FixedIdempotencyStore(new IdempotencyReservation.Replay(200, "{}", Location: null));
+        DefaultHttpContext http = CreateHttpContext("POST", "/api/v1/checkout", "legacy", "owner");
+        ActionExecutingContext context = CreateActionExecutingContext(http, new EnableIdempotencyAttribute { RequireReplayDeadline = true });
+        await new IdempotencyFilter(store).OnActionExecutionAsync(context, () => throw new InvalidOperationException());
+
+        Assert.Equal(StatusCodes.Status409Conflict, Assert.IsType<ObjectResult>(context.Result).StatusCode);
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed record ExpiringResponse(DateTimeOffset? ReplayUntilUtc) : IIdempotencyReplayDeadline;
+
+    [Fact]
     public async Task RoutedAliasesPreservePublishedKeyAndHashWithoutMergingDistinctResourcesAsync() {
         const string path = "/api/v1/items/d53268ef-7193-49d8-b690-477c6c96afb0/Alpha";
         (string key, string hash) = await IdentityAsync(path);
@@ -1143,6 +1190,7 @@ public sealed class IdempotencyFilterTests {
             string? body,
             string? location,
             TimeSpan responseTtl,
+            DateTimeOffset? replayUntilUtc = null,
             CancellationToken cancellationToken = default) =>
             Task.FromResult(true);
 
@@ -1215,6 +1263,7 @@ public sealed class IdempotencyFilterTests {
             string? body,
             string? location,
             TimeSpan responseTtl,
+            DateTimeOffset? replayUntilUtc = null,
             CancellationToken cancellationToken = default) {
             CompleteCalls++;
             LastBody = body;

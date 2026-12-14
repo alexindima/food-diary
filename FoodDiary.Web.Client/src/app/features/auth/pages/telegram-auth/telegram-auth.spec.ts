@@ -66,6 +66,7 @@ class TelegramAuthDoubles {
         loadConfigurationAsync: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
         restoreIntent: vi.fn(),
         clearIntent: vi.fn(),
+        reportCallbackFailure: vi.fn<(reason: 'verification' | 'cancelled') => void>(),
         exchangeAsync: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
         beginAsync: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
         completeAsync: vi.fn<() => Promise<boolean>>().mockResolvedValue(true),
@@ -108,6 +109,10 @@ function createHarness(
 ): TelegramAuthHarness {
     doubles.facade.clearIntent.mockImplementation(() => {
         doubles.facade.intent.set(null);
+        doubles.facade.errorKey.set(null);
+    });
+    doubles.facade.reportCallbackFailure.mockImplementation(reason => {
+        doubles.facade.errorKey.set(reason === 'verification' ? 'AUTH.TELEGRAM.VERIFICATION_FAILED' : 'AUTH.TELEGRAM.CANCELLED');
     });
     TestBed.configureTestingModule({
         imports: [TelegramAuthComponent],
@@ -388,10 +393,8 @@ describe('Telegram OAuth callbacks', () => {
         expect(window.location.search).toBe('');
         expect(harness.backupEmail.handleCallbackAsync).toHaveBeenCalledWith('oauth-code', 'oauth-state', false);
         expect(harness.facade.exchangeAsync).toHaveBeenCalledWith('oauth-code', 'oauth-state');
-        expect(replace.mock.invocationCallOrder[0]).toBeLessThan(harness.backupEmail.handleCallbackAsync.mock.invocationCallOrder[0]);
-        expect(harness.facade.exchangeAsync.mock.invocationCallOrder[0]).toBeLessThan(
-            harness.facade.loadConfigurationAsync.mock.invocationCallOrder[0],
-        );
+        expect(replace).toHaveBeenCalledBefore(harness.backupEmail.handleCallbackAsync);
+        expect(harness.facade.exchangeAsync).toHaveBeenCalledBefore(harness.facade.loadConfigurationAsync);
         expect(harness.facade.restoreIntent).not.toHaveBeenCalled();
         await expectAutomaticSignInSettledAsync(harness);
         expect(harness.root.querySelector('[role="status"]')).toBeNull();

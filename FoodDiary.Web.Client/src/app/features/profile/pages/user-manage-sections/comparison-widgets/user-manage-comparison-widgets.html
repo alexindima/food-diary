@@ -21,11 +21,7 @@
                     <fd-ui-menu #avatarMenu="fdUiMenu">
                         <fd-ui-menu-item (itemClick)="avatarUploader.openFilePicker()">
                             <fd-ui-icon name="photo_camera" />
-                            @if (profileImageUrl()) {
-                                {{ 'IMAGE_UPLOAD_FIELD.REPLACE' | translate }}
-                            } @else {
-                                {{ 'IMAGE_UPLOAD_FIELD.SELECT_FILE' | translate }}
-                            }
+                            {{ (profileImageUrl() ? 'IMAGE_UPLOAD_FIELD.REPLACE' : 'IMAGE_UPLOAD_FIELD.SELECT_FILE') | translate }}
                         </fd-ui-menu-item>
                         @if (profileImageUrl()) {
                             <fd-ui-menu-divider />

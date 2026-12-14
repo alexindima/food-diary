@@ -1,4 +1,3 @@
-import { UpperCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField, maxLength, required, validate } from '@angular/forms/signals';
@@ -33,12 +32,12 @@ import {
     tap,
 } from 'rxjs';
 
-import { devDay, devEnum, devRecord, devText } from '../../../../shared/development/development-input';
-import { connectDevelopmentScreen, DevelopmentToolError } from '../../../../shared/development/development-tools';
+import { ClientTaskListComponent } from '../../../../components/shared/client-task-list/client-task-list';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
 import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
 import { formatDateInputValue, normalizeEndOfLocalDay, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
+import { withoutSetItem } from '../../../../shared/lib/without-set-item';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type {
     ClientSummary,
@@ -49,6 +48,7 @@ import type {
 } from '../../../../shared/models/dietologist.data';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { RecommendationThreadComponent } from '../../../recommendations/contracts/recommendation-thread';
+import { getClientTitle } from '../../lib/client-title';
 import { createClientValueFormatting } from '../../lib/client-value-formatting';
 import { DietologistFacade } from '../../lib/dietologist.facade';
 import type { DietologistDashboardSnapshot } from '../../lib/dietologist-dashboard.data';
@@ -73,9 +73,29 @@ import {
     type ClientMetricTile,
     type ClientProfileDetail,
     type ClientRecommendationView,
-    getClientDashboardTitle,
 } from './client-dashboard-lib/client-dashboard.mapper';
+import { connectClientDashboardScreen } from './client-dashboard-lib/client-dashboard-development';
+import {
+    RECOMMENDATION_MAX_LENGTH,
+    type RecommendationFormModel,
+    TASK_DETAILS_MAX_LENGTH,
+    TASK_TITLE_MAX_LENGTH,
+    type TaskFormModel,
+} from './client-dashboard-lib/client-dashboard-forms';
+import {
+    addDays,
+    type CalendarDay,
+    type DashboardPeriod,
+    type DateFilterFormModel,
+    getSelectedPeriodLength,
+    getSelectedPeriodValue,
+    parsePeriod,
+    recentPeriod,
+    toCalendarPeriod,
+    toLocalDate,
+} from './client-dashboard-lib/client-dashboard-period';
 import { appendClientMealPage } from './client-dashboard-lib/client-meal-pages';
+import { ClientDashboardTemplatesComponent } from './client-dashboard-templates';
 import { CLIENT_DASHBOARD_TOUR } from './client-dashboard-tour';
 import { ClientDashboardFastingCardComponent } from './components/client-dashboard-fasting-card';
 import { ClientDashboardHeaderComponent } from './components/client-dashboard-header';
@@ -85,38 +105,14 @@ import { ClientDashboardMetricListComponent } from './components/client-dashboar
 import { ClientDashboardNoticesComponent } from './components/client-dashboard-notices';
 import { ClientDashboardSummaryCardComponent } from './components/client-dashboard-summary-card';
 
-const RECOMMENDATION_MAX_LENGTH = 2000;
 const TEMPLATE_NAME_MAX_LENGTH = 120;
-const TASK_TITLE_MAX_LENGTH = 200;
-const TASK_DETAILS_MAX_LENGTH = 2000;
 const CLIENT_DASHBOARD_TREND_DAYS = 14;
 const DEFAULT_PERIOD_DAYS = 7;
-const HOURS_PER_DAY = 24;
-const MINUTES_PER_HOUR = 60;
-const SECONDS_PER_MINUTE = 60;
-const MILLISECONDS_PER_SECOND = 1000;
-const MILLISECONDS_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR * SECONDS_PER_MINUTE * MILLISECONDS_PER_SECOND;
 const PERIOD_PRESET_DAYS = {
     week: 7,
     twoWeeks: 14,
     month: 30,
 } as const;
-
-type DashboardPeriod<T> = { dateFrom: T; dateTo: T };
-type DateFilterFormModel = DashboardPeriod<string>;
-type CalendarDay = { year: number; monthIndex: number; day: number };
-
-function toCalendarDay(date: Date): CalendarDay {
-    return { year: date.getFullYear(), monthIndex: date.getMonth(), day: date.getDate() };
-}
-
-function toLocalDate({ year, monthIndex, day }: CalendarDay): Date {
-    return new Date(year, monthIndex, day);
-}
-
-function toCalendarPeriod({ dateFrom, dateTo }: DashboardPeriod<Date>): DashboardPeriod<CalendarDay> {
-    return { dateFrom: toCalendarDay(dateFrom), dateTo: toCalendarDay(dateTo) };
-}
 
 type ClientDashboardDetails = {
     goals: DietologistClientGoals | null;
@@ -127,21 +123,11 @@ type ClientDashboardDetails = {
 
 type DashboardRequest = { clientId: ClientSummary['userId']; period: DashboardPeriod<CalendarDay> };
 
-type RecommendationFormModel = {
-    text: string;
-    templateName: string;
-};
-
-type TaskFormModel = {
-    title: string;
-    details: string;
-    dueDate: string;
-};
-
 @Component({
     selector: 'fd-client-dashboard',
     imports: [
-        UpperCasePipe,
+        ClientTaskListComponent,
+        ClientDashboardTemplatesComponent,
         UserDateTimePipe,
         FormField,
         FdUiFormDirective,
@@ -208,7 +194,7 @@ export class ClientDashboardComponent {
         this.clientResource.error() === undefined ? null : 'DIETOLOGIST.CLIENT_DASHBOARD.LOAD_ERROR',
     );
     private readonly supportingSectionFailed = signal(false);
-    private readonly selectedPeriod = signal(toCalendarPeriod(this.recentPeriod(DEFAULT_PERIOD_DAYS)));
+    private readonly selectedPeriod = signal(toCalendarPeriod(recentPeriod(DEFAULT_PERIOD_DAYS)));
     private readonly dashboardRequest = computed((): DashboardRequest | undefined => {
         const client = this.client();
         return client !== null && this.shouldLoadDietologistDashboardSnapshot(client)
@@ -344,7 +330,7 @@ export class ClientDashboardComponent {
             return this.translateService.instant('DIETOLOGIST.CLIENT_DASHBOARD.TITLE');
         }
 
-        return getClientDashboardTitle(client) ?? this.translateService.instant('ATTENTION.UNNAMED_CLIENT');
+        return getClientTitle(client) ?? this.translateService.instant('ATTENTION.UNNAMED_CLIENT');
     });
     private readonly valueFormatting = computed(() =>
         createClientValueFormatting(this.translateService.currentLang() ?? 'en', key => this.translateService.instant(key)),
@@ -440,7 +426,27 @@ export class ClientDashboardComponent {
     );
 
     public constructor() {
-        this.connectDevelopmentTools();
+        connectClientDashboardScreen({
+            client: this.client,
+            dashboard: this.dashboard,
+            loadedMealPage: () => this.loadedMealPage,
+            loading: this.loading,
+            loadingMoreMeals: this.loadingMoreMeals,
+            moreMealsError: this.moreMealsError,
+            sectionsLoading: this.sectionsLoading,
+            detailsLoading: this.detailsLoading,
+            error: () => this.error() ?? this.sectionLoadError(),
+            selectedDateFrom: this.selectedDateFrom,
+            selectedDateTo: this.selectedDateTo,
+            recommendationForm: this.recommendationForm,
+            taskForm: this.taskForm,
+            isSaving: () => this.savingRecommendation() || this.savingTemplate() || this.savingTask(),
+            canRecommend: this.canRecommend,
+            recommendationDisabledReason: this.recommendationDisabledReason,
+            applyPeriod: period => {
+                this.applyPeriod(period);
+            },
+        });
     }
 
     private loadRouteClient(clientId: string | null): Observable<ClientDashboardDetails | null> {
@@ -508,7 +514,7 @@ export class ClientDashboardComponent {
     private async applyDateFilterAsync(): Promise<void> {
         const client = this.client();
         const draft = this.dateFilterModel();
-        const nextPeriod = this.parsePeriod(draft);
+        const nextPeriod = parsePeriod(draft);
         const skipUnchangedPeriod = this.detailsLoading() || this.dashboard() !== null;
         if (
             client === null ||
@@ -532,15 +538,15 @@ export class ClientDashboardComponent {
     }
 
     protected showPreviousPeriod(): void {
-        this.shiftSelectedPeriod(-this.getSelectedPeriodLength());
+        this.shiftSelectedPeriod(-getSelectedPeriodLength(this.selectedPeriod()));
     }
 
     protected showNextPeriod(): void {
-        this.shiftSelectedPeriod(this.getSelectedPeriodLength());
+        this.shiftSelectedPeriod(getSelectedPeriodLength(this.selectedPeriod()));
     }
 
     protected showRecentDays(days: number): void {
-        this.applyPeriod(this.recentPeriod(days));
+        this.applyPeriod(recentPeriod(days));
     }
 
     protected showToday(): void {
@@ -696,11 +702,11 @@ export class ClientDashboardComponent {
             .subscribe({
                 next: updated => {
                     this.tasks.update(tasks => tasks.map(item => (item.id === updated.id ? updated : item)));
-                    this.removeChangingTaskId(task.id);
+                    this.changingTaskIds.update(ids => withoutSetItem(ids, task.id));
                 },
                 error: () => {
                     this.toastService.error(this.translateService.instant('CLIENT_TASKS.CHANGE_ERROR'));
-                    this.removeChangingTaskId(task.id);
+                    this.changingTaskIds.update(ids => withoutSetItem(ids, task.id));
                 },
             });
     }
@@ -910,44 +916,13 @@ export class ClientDashboardComponent {
     }
 
     private shiftSelectedPeriod(days: number): void {
-        const { dateFrom, dateTo } = this.getSelectedPeriodValue();
-        this.applyPeriod({ dateFrom: this.addDays(dateFrom, days), dateTo: this.addDays(dateTo, days) });
+        const { dateFrom, dateTo } = getSelectedPeriodValue(this.selectedPeriod());
+        this.applyPeriod({ dateFrom: addDays(dateFrom, days), dateTo: addDays(dateTo, days) });
     }
 
     private applyPeriod(period: DashboardPeriod<Date>): void {
         this.dateFilterModel.set({ dateFrom: formatDateInputValue(period.dateFrom), dateTo: formatDateInputValue(period.dateTo) });
         this.selectPeriod(period);
-    }
-
-    private recentPeriod(days: number): DashboardPeriod<Date> {
-        const dateTo = new Date();
-        return { dateFrom: this.addDays(dateTo, -(days - 1)), dateTo };
-    }
-
-    private getSelectedPeriodValue(): DashboardPeriod<Date> {
-        const { dateFrom, dateTo } = this.selectedPeriod();
-        return { dateFrom: toLocalDate(dateFrom), dateTo: toLocalDate(dateTo) };
-    }
-
-    private parsePeriod({ dateFrom, dateTo }: DateFilterFormModel): DashboardPeriod<Date> | null {
-        const parsedFrom = parseLocalDateInputValue(dateFrom);
-        const parsedTo = parseLocalDateInputValue(dateTo);
-        if (parsedFrom === null || parsedTo === null || parsedFrom > parsedTo) {
-            return null;
-        }
-
-        return { dateFrom: parsedFrom, dateTo: parsedTo };
-    }
-
-    private getSelectedPeriodLength(): number {
-        const period = this.getSelectedPeriodValue();
-        return Math.max(1, Math.round((period.dateTo.getTime() - period.dateFrom.getTime()) / MILLISECONDS_PER_DAY) + 1);
-    }
-
-    private addDays(date: Date, days: number): Date {
-        const next = new Date(date);
-        next.setDate(next.getDate() + days);
-        return next;
     }
 
     private handleSectionLoadError<T, TFallback>(fallback: TFallback): (source: Observable<T>) => Observable<T | TFallback> {
@@ -958,141 +933,5 @@ export class ClientDashboardComponent {
                     return of(fallback);
                 }),
             );
-    }
-
-    private removeChangingTaskId(taskId: string): void {
-        this.changingTaskIds.update(ids => {
-            const next = new Set(ids);
-            next.delete(taskId);
-            return next;
-        });
-    }
-
-    private connectDevelopmentTools(): void {
-        connectDevelopmentScreen({
-            kind: 'client-dashboard',
-            read: () => this.readDevelopmentContext(),
-            isDirty: () => this.hasDevelopmentDraft(),
-            draftSchema: {
-                type: 'object',
-                description:
-                    'Recommendation: {type:"recommendation",text:string}. Task: {type:"task",title:string,details:string,dueDate:"YYYY-MM-DD"|""}. Never sends.',
-                properties: {
-                    type: { enum: ['recommendation', 'task'] },
-                    text: { type: 'string', maxLength: RECOMMENDATION_MAX_LENGTH },
-                    title: { type: 'string', maxLength: TASK_TITLE_MAX_LENGTH },
-                    details: { type: 'string', maxLength: TASK_DETAILS_MAX_LENGTH },
-                    dueDate: { type: 'string' },
-                },
-            },
-            fillDraft: draftInput => {
-                this.fillDevelopmentDraft(draftInput);
-            },
-            clearDraft: () => {
-                if (this.isDevelopmentDraftSaving()) {
-                    throw new DevelopmentToolError('A save is running.');
-                }
-                this.recommendationForm().reset({ text: '', templateName: '' });
-                this.taskForm().reset({ title: '', details: '', dueDate: '' });
-            },
-            setFilters: filterInput => {
-                const filters = devRecord(filterInput, ['dateFrom', 'dateTo', 'timeZone']);
-                const dateFrom = devDay(filters['dateFrom']);
-                const dateTo = devDay(filters['dateTo']);
-                const period = this.parsePeriod({ dateFrom, dateTo });
-                if (period === null || filters['timeZone'] !== new Intl.DateTimeFormat().resolvedOptions().timeZone) {
-                    throw new DevelopmentToolError('Use the current browser timezone and an ordered calendar range.');
-                }
-                this.applyPeriod(period);
-            },
-        });
-    }
-
-    private fillDevelopmentDraft(draftInput: unknown): void {
-        if (this.loading() || this.sectionsLoading() || this.client() === null || this.isDevelopmentDraftSaving()) {
-            throw new DevelopmentToolError('Client is not ready.');
-        }
-        const draft = devRecord(draftInput, ['type', 'text', 'title', 'details', 'dueDate']);
-        const type = devEnum(draft['type'], ['recommendation', 'task']);
-        if (type === 'recommendation') {
-            if (!this.canRecommend()) {
-                throw new DevelopmentToolError('Client permissions do not allow recommendations.');
-            }
-            this.recommendationModel.set({ text: devText(draft['text'], RECOMMENDATION_MAX_LENGTH, true), templateName: '' });
-            this.recommendationForm().markAsDirty();
-        } else {
-            const dueDate = draft['dueDate'] === '' ? '' : devDay(draft['dueDate']);
-            this.taskModel.set({
-                title: devText(draft['title'], TASK_TITLE_MAX_LENGTH, true),
-                details: devText(draft['details'], TASK_DETAILS_MAX_LENGTH, true),
-                dueDate,
-            });
-            this.taskForm().markAsDirty();
-        }
-    }
-
-    private isDevelopmentDraftSaving(): boolean {
-        return this.savingRecommendation() || this.savingTemplate() || this.savingTask();
-    }
-
-    private hasDevelopmentDraft(): boolean {
-        return (
-            this.recommendationModel().text.length > 0 ||
-            this.recommendationModel().templateName.length > 0 ||
-            this.taskModel().title.length > 0 ||
-            this.taskModel().details.length > 0 ||
-            this.taskModel().dueDate.length > 0
-        );
-    }
-
-    private readDevelopmentContext(): unknown {
-        return {
-            clientId: this.client()?.userId ?? null,
-            permissions: this.client()?.permissions ?? null,
-            filterFields: ['dateFrom', 'dateTo', 'timeZone'],
-            dateFrom: this.selectedDateFrom(),
-            dateTo: this.selectedDateTo(),
-            loading: this.loading() || this.sectionsLoading(),
-            error: this.error() ?? this.sectionLoadError(),
-            meals: this.readDevelopmentMeals(),
-            recommendation: {
-                ...this.recommendationModel(),
-                valid: this.recommendationForm().valid(),
-                disabledReason: this.recommendationDisabledReason(),
-            },
-            task: { ...this.taskModel(), valid: this.taskForm().valid() },
-        };
-    }
-
-    private readDevelopmentMeals(): unknown {
-        const shared = this.client()?.permissions.shareMeals === true;
-        const loading = this.loading() || this.detailsLoading();
-        const meals = shared && !loading ? this.dashboard()?.meals : undefined;
-        if (meals === undefined) {
-            return {
-                available: false,
-                permissionGranted: shared,
-                total: null,
-                loadedCount: 0,
-                loadedPage: null,
-                hasNext: false,
-                loading,
-                loadingMore: this.loadingMoreMeals(),
-                loadMoreError: this.moreMealsError(),
-                items: [],
-            };
-        }
-        return {
-            available: true,
-            permissionGranted: shared,
-            total: meals.total,
-            loadedCount: meals.items.length,
-            loadedPage: this.loadedMealPage,
-            hasNext: meals.items.length < meals.total,
-            loading,
-            loadingMore: this.loadingMoreMeals(),
-            loadMoreError: this.moreMealsError(),
-            items: meals.items.map(meal => ({ id: meal.id, dateUtc: meal.date })),
-        };
     }
 }

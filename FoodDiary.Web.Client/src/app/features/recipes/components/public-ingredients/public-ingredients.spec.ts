@@ -7,6 +7,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { PublicProductPreviewService } from '../../../products/contracts/public-product-preview';
@@ -22,7 +23,7 @@ describe('public ingredient quantities', () => {
     );
     it('scales numbers, preserves free text and does not link hidden ingredients', () => {
         const recipe = publicRecipeFixture();
-        recipe.steps[0].ingredients = [
+        requiredItem(recipe.steps, 0).ingredients = [
             { name: 'rice', amount: 100, unit: 'g', amountText: null, recipeId: null, isAvailable: true },
             { name: 'соль', amount: null, unit: null, amountText: 'to taste', recipeId: null, isAvailable: true },
             { name: null, amount: null, unit: null, amountText: null, recipeId: null, isAvailable: false },
@@ -53,7 +54,7 @@ describe('public ingredient quantities', () => {
 
     it('sends scaled quantities and free text, with no shopping action for private ingredients', () => {
         const recipe = publicRecipeFixture();
-        recipe.steps[0].ingredients = [
+        requiredItem(recipe.steps, 0).ingredients = [
             {
                 name: 'rice',
                 productId: entityId<'product'>('public-rice'),
@@ -79,8 +80,8 @@ describe('public ingredient quantities', () => {
             'fd-ui-button:not([style*="display: none"]) button[aria-label="PUBLIC_RECIPES.PRODUCT_VIEW"]',
         );
         expect(visiblePreviews).toHaveLength(1);
-        buttons[0].click();
-        buttons[1].click();
+        requiredItem(buttons, 0).click();
+        requiredItem(buttons, 1).click();
         expect(added).toHaveBeenNthCalledWith(1, {
             index: 0,
             item: { name: 'rice', productId: 'public-rice', amount: 200, unit: 'G', note: null, isChecked: false },
@@ -90,7 +91,7 @@ describe('public ingredient quantities', () => {
             item: { name: 'Salt', productId: null, amount: null, unit: null, note: 'to taste', isChecked: false },
         });
         expect(element.querySelector('.ingredient-list')?.textContent).toContain('Rice');
-        expect(recipe.steps[0].ingredients[0].name).toBe('rice');
+        expect(requiredItem(requiredItem(recipe.steps, 0).ingredients, 0).name).toBe('rice');
     });
 });
 
@@ -104,7 +105,7 @@ describe('public ingredient names', () => {
 
     it('capitalizes linked recipe ingredients while preserving their links and internal case', () => {
         const recipe = publicRecipeFixture();
-        recipe.steps[0].ingredients = [
+        requiredItem(recipe.steps, 0).ingredients = [
             { name: 'sauce (GF)', amount: 1, unit: 'serving', amountText: null, recipeId: entityId<'recipe'>('sauce'), isAvailable: true },
         ];
         const fixture = TestBed.createComponent(PublicIngredientsComponent);
@@ -114,7 +115,7 @@ describe('public ingredient names', () => {
         const link = (fixture.nativeElement as HTMLElement).querySelector('li a');
         expect(link?.textContent).toBe('Sauce (GF)');
         expect(link?.getAttribute('href')).toBe('/explore/sauce');
-        expect(recipe.steps[0].ingredients[0].name).toBe('sauce (GF)');
+        expect(requiredItem(requiredItem(recipe.steps, 0).ingredients, 0).name).toBe('sauce (GF)');
     });
 });
 
@@ -196,7 +197,9 @@ it.each([2, LARGE_RECIPE_SERVINGS])('limits servings while preserving larger ori
 it('hides shopping actions when all ingredients are unavailable', () => {
     TestBed.configureTestingModule({ imports: [PublicIngredientsComponent], providers: [provideRouter([]), provideTranslateTesting()] });
     const recipe = publicRecipeFixture();
-    recipe.steps[0].ingredients = [{ name: null, amount: null, unit: null, amountText: null, recipeId: null, isAvailable: false }];
+    requiredItem(recipe.steps, 0).ingredients = [
+        { name: null, amount: null, unit: null, amountText: null, recipeId: null, isAvailable: false },
+    ];
     const fixture = TestBed.createComponent(PublicIngredientsComponent);
     fixture.componentRef.setInput('recipe', recipe);
     fixture.componentRef.setInput('servings', recipe.servings);
@@ -226,7 +229,9 @@ it('opens the public product from an ingredient and dismisses an unavailable pre
     });
     const recipe = publicRecipeFixture();
     const productId = entityId<'product'>('oats');
-    recipe.steps[0].ingredients = [{ name: 'oats', productId, amount: 50, unit: 'g', amountText: null, recipeId: null, isAvailable: true }];
+    requiredItem(recipe.steps, 0).ingredients = [
+        { name: 'oats', productId, amount: 50, unit: 'g', amountText: null, recipeId: null, isAvailable: true },
+    ];
     const fixture = TestBed.createComponent(PublicIngredientsComponent);
     fixture.componentRef.setInput('recipe', recipe);
     fixture.componentRef.setInput('servings', recipe.servings);
@@ -244,7 +249,7 @@ it('opens the public product from an ingredient and dismisses an unavailable pre
         openProduct.mockClear();
         link.click();
         expect(openProduct).toHaveBeenCalledExactlyOnceWith(productId);
-        await openProduct.mock.results[0].value;
+        await requiredItem(openProduct.mock.results, 0).value;
         TestBed.tick();
         expect(preview()?.querySelector('fd-ui-loader')).toBeInstanceOf(HTMLElement);
         return http.expectOne({ url: productUrl, method: 'GET' });
@@ -300,7 +305,7 @@ describe('Public ingredient actions for mixed sources', () => {
             providers: [provideRouter([]), provideTranslateTesting()],
         });
         const recipe = publicRecipeFixture();
-        recipe.steps[0].ingredients = [
+        requiredItem(recipe.steps, 0).ingredients = [
             { name: 'rice', amount: 100, unit: 'g', amountText: null, recipeId: null, isAvailable: true },
             { name: 'Sauce', amount: 0.5, unit: 'serving', amountText: null, recipeId: entityId<'recipe'>('sauce'), isAvailable: true },
             { name: 'Spice', amount: 1, unit: 'pinch', amountText: null, recipeId: null, isAvailable: true },

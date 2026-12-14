@@ -6,6 +6,7 @@ import { type Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../../../testing/dom-testing';
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { ImageUploadFacade } from '../../../../../shared/lib/image-upload.facade';
 import { imageSelection } from '../../../../../shared/models/image-upload.data';
@@ -255,8 +256,8 @@ describe('RecipeStepCardComponent editing boundaries', () => {
         const buttons: HTMLButtonElement[] = [
             ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.recipe-step-card__header-actions button'),
         ];
-        buttons[0].click();
-        buttons[1].click();
+        requiredItem(buttons, 0).click();
+        requiredItem(buttons, 1).click();
         fixture.detectChanges();
         const removeButton = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(button =>
             button.textContent.includes('RECIPE_MANAGE.REMOVE_STEP'),
@@ -284,7 +285,7 @@ describe('RecipeStepCardComponent gallery', () => {
         const uploading = vi.fn();
         component.stepPhotosChange.subscribe(changed);
         component.photosUploading.subscribe(uploading);
-        component['onCoverChange'](photos[1]);
+        component['onCoverChange'](requiredItem(photos, 1));
         expect(changed).toHaveBeenCalledWith([photos[1], photos[0]]);
         component['onPhotosChange']([]);
         expect(changed).toHaveBeenLastCalledWith([]);
@@ -302,19 +303,19 @@ describe('Recipe step presentation', () => {
         });
         const changed = vi.fn();
         component.ingredientTextChange.subscribe(changed);
-        expect(component['ingredientRows']()[0].itemType).toBe('Text');
+        expect(requiredItem(component['ingredientRows'](), 0).itemType).toBe('Text');
         expect((fixture.nativeElement as HTMLElement).querySelector('input[type="number"]')).toBeNull();
         component['onIngredientTextInput'](0, 'amountText', 'a pinch');
         expect(changed).toHaveBeenCalledWith({ ingredientIndex: 0, field: 'amountText', value: 'a pinch' });
     });
     it('shows servings for a nested recipe and no unit before selection', () => {
         const { component, fixture } = setupComponent();
-        expect(component['ingredientRows']()[0].amountUnit).toBeUndefined();
+        expect(requiredItem(component['ingredientRows'](), 0).amountUnit).toBeUndefined();
         const state = component.step();
         fixture.componentRef.setInput('step', { ...state, ingredients: [{ ...state.ingredients[0], nestedRecipeId: 'nested-1' }] });
         fixture.detectChanges();
-        expect(component['ingredientRows']()[0].amountUnit).toBe('RECIPE_MANAGE.STEP_SERVINGS_UNIT');
-        expect(component['ingredientRows']()[0].selected).toBe(true);
+        expect(requiredItem(component['ingredientRows'](), 0).amountUnit).toBe('RECIPE_MANAGE.STEP_SERVINGS_UNIT');
+        expect(requiredItem(component['ingredientRows'](), 0).selected).toBe(true);
     });
 
     it('marks an empty description in the collapsed summary', () => {

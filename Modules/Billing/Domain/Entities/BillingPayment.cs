@@ -60,6 +60,15 @@ public sealed class BillingPayment : Entity<Guid> {
             financials.Payout.Currency?.Value, financials.Payout.Amount?.Value, occurredAtUtc);
     }
 
+    public void UpdateStarsInvoiceMetadata(string metadata, DateTime changedAtUtc) {
+        if (Provider is not BillingProviderNames.TelegramStars || Kind is not BillingPaymentKinds.Checkout) {
+            throw new InvalidOperationException("Only a Telegram Stars invoice can track subscription updates.");
+        }
+        ArgumentException.ThrowIfNullOrWhiteSpace(metadata);
+        ProviderMetadataJson = DomainGuard.OptionalJson(metadata, JsonMaxLength, nameof(metadata));
+        SetModified(changedAtUtc);
+    }
+
     public void ApplyProviderObservation(
         BillingSubscriptionId? billingSubscriptionId, string? externalCustomerId, string? externalSubscriptionId,
         string? externalPaymentMethodId, string? externalPriceId, string? plan, string status, string kind,

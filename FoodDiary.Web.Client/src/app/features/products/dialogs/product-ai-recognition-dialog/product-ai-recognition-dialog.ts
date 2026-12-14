@@ -25,6 +25,7 @@ import { imageSelection } from '../../../../shared/models/image-upload.data';
 import type { FoodRecognitionId, ImageAssetId } from '../../../../shared/models/semantics/entity-id';
 import { acceptCurrentResourceResult } from '../../../../shared/state/resource-result';
 import { ProductAiRecognitionFacade } from '../../lib/product-ai-recognition.facade';
+import { ProductAiRecognitionActionsComponent } from './product-ai-recognition-actions';
 import type { ProductAiDialogData, ProductAiRecognitionResult } from './product-ai-recognition-dialog.types';
 import {
     buildProductAiRecognitionModelFromNutrition,
@@ -38,6 +39,7 @@ import {
     normalizeItemsForNutrition,
 } from './product-ai-recognition-lib/product-ai-recognition.helpers';
 import { ProductAiRecognitionResultComponent } from './product-ai-recognition-result/product-ai-recognition-result';
+import { ProductAiRecognitionStatusComponent } from './product-ai-recognition-status';
 import { ProductRecognitionPhotosComponent } from './product-recognition-photos/product-recognition-photos';
 
 @Component({
@@ -54,6 +56,8 @@ import { ProductRecognitionPhotosComponent } from './product-recognition-photos/
         FdUiTextareaComponent,
         ProductRecognitionPhotosComponent,
         ProductAiRecognitionResultComponent,
+        ProductAiRecognitionActionsComponent,
+        ProductAiRecognitionStatusComponent,
     ],
     templateUrl: './product-ai-recognition-dialog.html',
     styleUrl: './product-ai-recognition-dialog.scss',
@@ -113,6 +117,12 @@ export class ProductAiRecognitionDialogComponent {
     protected readonly resultFormModel = signal(createProductAiRecognitionFormModel());
     protected readonly resultForm = form(this.resultFormModel);
 
+    protected readonly reviewHint = computed(() => {
+        if (!this.hasResult()) {
+            return null;
+        }
+        return this.productLabel() !== null ? 'PRODUCT_AI_DIALOG.LABEL_REVIEW_HINT' : 'PRODUCT_AI_DIALOG.REVIEW_HINT';
+    });
     protected readonly statusKey = computed(() => {
         if (this.photos().length === 0) {
             return null;

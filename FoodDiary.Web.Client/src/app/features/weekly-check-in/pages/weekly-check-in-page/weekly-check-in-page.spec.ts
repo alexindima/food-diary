@@ -4,6 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { FdUiWeekPickerComponent } from 'fd-ui-kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import {
     CURRENT_WEEK_START,
     getButton,
@@ -16,7 +17,6 @@ import {
     setupWeeklyPage,
     WEEK,
 } from '../../../../../testing/weekly-check-in-page.test-helpers';
-import { requiredAt } from '../../../../shared/lib/required-at';
 import { WeeklyGoalDialogComponent } from '../../dialogs/weekly-goal-dialog/weekly-goal-dialog';
 import { WeeklyReviewDialogComponent } from '../../dialogs/weekly-review-dialog/weekly-review-dialog';
 import { buildWeeklyReview } from '../../lib/weekly-review.mapper';
@@ -232,7 +232,7 @@ describe('WeeklyCheckInPageComponent week selection and display', () => {
         const element = getElement(renderWeeklyPage());
         getButton(element, '[data-tour-id="weekly-check-in-tour-help"] button').click();
         expect(context.tour.start).toHaveBeenCalledTimes(1);
-        const [definition, options] = requiredAt(context.tour.start.mock.calls, 0);
+        const [definition, options] = requiredItem(context.tour.start.mock.calls, 0);
         expect(definition.id).toBe('weekly-check-in');
         expect(definition.steps.map(step => step.title)).toContain('WEEKLY_CHECK_IN.TOUR.TRENDS_TITLE');
         expect(options).toEqual({ force: true });
@@ -258,7 +258,7 @@ describe('WeeklyCheckInPageComponent report after changing weeks', () => {
 
         const insights = element.querySelectorAll('.check-in__insight');
         expect(insights).toHaveLength(1);
-        expect(insights[0].textContent).toContain('WEEKLY_CHECK_IN.INSIGHTS.LOGGING_PROGRESS_FEW');
+        expect(requiredItem(insights, 0).textContent).toContain('WEEKLY_CHECK_IN.INSIGHTS.LOGGING_PROGRESS_FEW');
         getButton(element, '.check-in__report-action button').click();
         expect(context.dialog.open).toHaveBeenCalledExactlyOnceWith(WeeklyReviewDialogComponent, {
             preset: 'detail',

@@ -10,6 +10,7 @@ import { expect, it, type Mock, vi } from 'vitest';
 
 import { environment } from '../../../../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import type { FavoriteRecipeHttpResponse } from '../../../../../shared/api/sdk/generated/model/favorite-recipe-http-response';
 import type { OwnedImageContentHttpResponse } from '../../../../../shared/api/sdk/generated/model/owned-image-content-http-response';
@@ -126,11 +127,26 @@ it('allows a used recipe to pass its localized nested servings to the shopping l
     http.verify();
 });
 
+it('updates unknown ingredient labels in an open recipe', async () => {
+    const stored = recipe();
+    requiredItem(stored.steps, 0).ingredients.push(recipeIngredientFromStored({ id: 'missing', productId: 'missing-product', amount: 1 }));
+    const { fixture, host, http } = await renderDetailsAsync(stored);
+    http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
+    const preview = host.querySelector('fd-recipe-detail-ingredient-preview');
+    expect(preview?.textContent).toContain('RECIPE_DETAIL.UNKNOWN_INGREDIENT');
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('ru', { RECIPE_DETAIL: { UNKNOWN_INGREDIENT: 'Неизвестный ингредиент' } });
+    await firstValueFrom(translate.use('ru'));
+    fixture.detectChanges();
+    expect(preview?.textContent).toContain('Неизвестный ингредиент');
+    http.verify();
+});
+
 it('localizes the summary quantity of a nested recipe and keeps the authored amount text', async () => {
     const stored = recipe();
     const halfServing = 0.5;
     const authoredAmount = '1/2 ч. л.';
-    stored.steps[0].ingredients = [
+    requiredItem(stored.steps, 0).ingredients = [
         recipeIngredientFromStored({
             id: 'cooked-rice-ingredient',
             nestedRecipeId: 'cooked-rice',
@@ -139,7 +155,7 @@ it('localizes the summary quantity of a nested recipe and keeps the authored amo
         }),
         recipeIngredientFromStored({ id: 'salt-ingredient', textName: 'Salt', amountText: authoredAmount, amount: 0 }),
     ];
-    const { fixture, host, http } = await renderDetailsAsync(stored);
+    const { fixture, host, http, addAll } = await renderDetailsAsync(stored);
     http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
     const amounts = (): string[] =>
         Array.from(
@@ -154,6 +170,11 @@ it('localizes the summary quantity of a nested recipe and keeps the authored amo
     fixture.detectChanges();
 
     expect(amounts()).toEqual(['0,5 порции', authoredAmount]);
+    button(host, 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST').click();
+    expect(addAll).toHaveBeenCalledExactlyOnceWith([
+        { index: 0, item: { name: 'Cooked rice', note: '0.5 порции', isChecked: false } },
+        { index: 1, item: { name: 'Salt', note: authoredAmount, isChecked: false } },
+    ]);
     http.verify();
 });
 

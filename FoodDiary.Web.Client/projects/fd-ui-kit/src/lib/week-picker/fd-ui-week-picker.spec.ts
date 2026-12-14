@@ -3,6 +3,7 @@ import { afterNextRender, getDebugNode } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
 import { FdUiCalendarComponent } from '../calendar/fd-ui-calendar';
 import { fdUiStartOfLocalWeek } from '../date/fd-ui-date.utils';
@@ -79,8 +80,8 @@ describe('FdUiWeekPickerComponent', () => {
 
     it('disables navigation controls at range boundaries', () => {
         const buttons = host().querySelectorAll<HTMLButtonElement>('button');
-        expect(buttons[0].disabled).toBe(false);
-        expect(buttons[2].disabled).toBe(true);
+        expect(requiredItem(buttons, 0).disabled).toBe(false);
+        expect(requiredItem(buttons, 2).disabled).toBe(true);
     });
 
     it.each([

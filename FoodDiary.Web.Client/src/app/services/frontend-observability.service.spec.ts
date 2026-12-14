@@ -5,6 +5,7 @@ import { type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../environments/environment';
+import { requiredItem } from '../../testing/required-item';
 import { BrowserPerformanceService } from '../shared/platform/browser-performance.service';
 import { BrowserWindowService } from '../shared/platform/browser-window.service';
 import { FrontendObservabilityService } from './frontend-observability.service';
@@ -116,7 +117,7 @@ describe('FrontendObservabilityService URL privacy', () => {
                 /secret|private|5f8d9e1a/u,
             );
         }
-        expect(loggingSpy.logEvent.mock.calls[0][0]).toMatchObject({ route: '/meals/:id/edit', location: '/meals/:id/edit' });
+        expect(requiredItem(loggingSpy.logEvent.mock.calls, 0)[0]).toMatchObject({ route: '/meals/:id/edit', location: '/meals/:id/edit' });
     });
 });
 
@@ -212,7 +213,7 @@ describe('FrontendObservabilityService web vitals', () => {
 
     it('should record navigation timing during initialization for private routes', () => {
         service.initialize();
-        const callback = browserPerformanceSpy.observeWebVitalsAsync.mock.calls[0][0];
+        const callback = requiredItem(browserPerformanceSpy.observeWebVitalsAsync.mock.calls, 0)[0];
         vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/meals');
         callback({
             name: 'TTFB',
@@ -232,7 +233,7 @@ describe('FrontendObservabilityService web vitals', () => {
         callback({ name: 'INP', value: 120, delta: 120, id: 'inp-1', rating: 'good', navigationType: 'navigate' });
         callback({ name: 'INP', value: 240, delta: 120, id: 'inp-1', rating: 'needs-improvement', navigationType: 'navigate' });
         callback({ name: 'INP', value: 40, delta: 40, id: 'inp-2', rating: 'good', navigationType: 'back-forward-cache' });
-        expect(loggingSpy.logEvent.mock.calls[1][0]).toMatchObject({ name: 'cls', value: 0.012, unit: 'score' });
+        expect(requiredItem(loggingSpy.logEvent.mock.calls, 1)[0]).toMatchObject({ name: 'cls', value: 0.012, unit: 'score' });
         expect(loggingSpy.logEvent.mock.calls.at(-1)?.[0]).toMatchObject({ name: 'inp', value: 40, details: { metricId: 'inp-2' } });
         expect(loggingSpy.logEvent).toHaveBeenCalledTimes(EXPECTED_VITAL_DELIVERIES);
     });
@@ -403,7 +404,7 @@ describe('observability boundary payloads', () => {
         service.initialize();
 
         expect(browserPerformanceSpy.observeWebVitalsAsync).toHaveBeenCalledOnce();
-        const reportVital = browserPerformanceSpy.observeWebVitalsAsync.mock.calls[0][0];
+        const reportVital = requiredItem(browserPerformanceSpy.observeWebVitalsAsync.mock.calls, 0)[0];
         reportVital({ name: 'TTFB', value: 0, id: 'visit-fixture', delta: 0, rating: 'good', navigationType: 'navigate' });
         expect(loggingSpy.logEvent).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ category: 'web_vital', route: '/meals/:id' }),

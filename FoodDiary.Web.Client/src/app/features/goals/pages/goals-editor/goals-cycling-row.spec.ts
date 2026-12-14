@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import type { DayCalorieKey } from '../../../../shared/models/goals.data';
 import { GoalsCyclingDayComponent } from './goals-cycling-day';
@@ -66,7 +67,7 @@ describe('GoalsCyclingRowComponent', () => {
         const changes: Array<{ key: DayCalorieKey; value: number | null }> = [];
         fixture.componentInstance.dayCaloriesChange.subscribe(change => changes.push(change));
 
-        fixture.debugElement.queryAll(By.css('fd-ui-button'))[1].triggerEventHandler('click');
+        requiredItem(fixture.debugElement.queryAll(By.css('fd-ui-button')), 1).triggerEventHandler('click');
 
         expect(changes).toHaveLength(DAYS_PER_WEEK);
         expect(changes.every(change => change.value === BASE_CALORIES)).toBe(true);

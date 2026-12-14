@@ -59,7 +59,14 @@ The table lists every action using `EnableIdempotency`. The key column applies t
 
 `POST /api/v1/auth/refresh` uses session rotation. Do not rely on a cached response or reuse an old refresh token after an ambiguous result.
 
-Two routes need additional checks when a response is replayed.
+Three routes need additional checks when a response is replayed.
+
+- Checkout stores its replay deadline alongside the cached response. A Telegram
+  Stars invoice expires 15 minutes after its original creation, including
+  when the same invoice is resumed. An expired checkout or legacy cache entry
+  missing the deadline returns HTTP 409 with `Idempotency.ResponseExpired`.
+  Keep the key reserved for its full retention period. Other providers retain
+  the normal response lifetime.
 
 - A bulk recommendation has a required body key even without the optional HTTP
   header. The first successful dispatch binds the trimmed text to that key for

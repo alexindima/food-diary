@@ -9,6 +9,7 @@ import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
 import { stubScrollIntoView } from '../../../testing/dom-testing';
+import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { AUTH_PASSWORD_RESET_COOLDOWN_SECONDS } from '../../config/runtime-ui.tokens';
 import { AuthService } from '../../services/auth.service';
@@ -245,8 +246,8 @@ function enterPasswords(harness: RouterTestingHarness, values: string[]): void {
     const fields = root(harness).querySelectorAll<HTMLInputElement>('input[type="password"]');
     expect(fields).toHaveLength(values.length);
     values.forEach((value, index) => {
-        fields[index].value = value;
-        fields[index].dispatchEvent(new Event('input', { bubbles: true }));
+        requiredItem(fields, index).value = value;
+        requiredItem(fields, index).dispatchEvent(new Event('input', { bubbles: true }));
     });
     harness.detectChanges();
 }
@@ -430,7 +431,7 @@ describe('Mobile password reset cooldown lifetime', () => {
         });
         expect(action(harness, 'AUTH.RESET.SEND').disabled).toBe(true);
         expect(browser.setInterval).toHaveBeenCalledExactlyOnceWith(expect.any(Function), MS_PER_SECOND);
-        const tick = browser.setInterval.mock.calls[0][0];
+        const tick = requiredItem(browser.setInterval.mock.calls, 0)[0];
         tick();
         expect(action(harness, 'AUTH.RESET.SEND').disabled).toBe(true);
         tick();

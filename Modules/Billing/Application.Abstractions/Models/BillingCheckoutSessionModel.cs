@@ -8,4 +8,6 @@ public sealed record BillingCheckoutSessionModel(
     string Plan,
     decimal? Amount = null,
     string? Currency = null,
-    int? SubscriptionPeriodSeconds = null);
+    int? SubscriptionPeriodSeconds = null) {
+    public DateTimeOffset? ReplayUntilUtc { get; init; }
+}

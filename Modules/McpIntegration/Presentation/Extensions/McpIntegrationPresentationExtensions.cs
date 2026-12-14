@@ -189,7 +189,7 @@ public static class McpIntegrationPresentationExtensions {
             await store.ReleaseAsync(key, hash, acquired.Token, CancellationToken.None);
         } else {
             await store.CompleteAsync(key, hash, acquired.Token, StatusCodes.Status201Created,
-                JsonSerializer.Serialize(result, Json), location: null, retention, CancellationToken.None);
+                JsonSerializer.Serialize(result, Json), location: null, retention, cancellationToken: CancellationToken.None);
         }
         return result;
     }

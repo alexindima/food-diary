@@ -156,83 +156,25 @@
                             </fd-ui-button>
                         </form>
 
-                        <div class="fd-stack fd-gap-sm">
-                            @for (task of tasks(); track task.id) {
-                                <article class="client-dashboard__recommendation fd-stack fd-gap-sm">
-                                    <div class="fd-row fd-justify-between fd-gap-sm">
-                                        <strong>{{ task.title }}</strong>
-                                        <span class="fd-ui-pill fd-ui-caption fd-nowrap">
-                                            {{ `CLIENT_TASKS.STATUS.${(task.status | uppercase)}` | translate }}
-                                        </span>
-                                    </div>
-                                    @if (task.details) {
-                                        <p class="fd-ui-body-sm">{{ task.details }}</p>
-                                    }
-                                    @if (task.dueAtUtc) {
-                                        <span class="fd-ui-caption">
-                                            {{ 'CLIENT_TASKS.DUE' | translate }}
-                                            {{ task.dueAtUtc | userDateTime: 'mediumDate' : locale() }}
-                                            @if (task.isOverdue) {
-                                                · {{ 'CLIENT_TASKS.OVERDUE' | translate }}
-                                            }
-                                        </span>
-                                    }
-                                    @if (task.status !== 'Cancelled') {
-                                        <fd-ui-button
-                                            type="button"
-                                            variant="danger"
-                                            fill="outline"
-                                            [loading]="changingTaskIds().has(task.id)"
-                                            (click)="cancelTask(task)"
-                                        >
-                                            {{ 'CLIENT_TASKS.CANCEL' | translate }}
-                                        </fd-ui-button>
-                                    }
-                                </article>
-                            } @empty {
-                                <p class="fd-ui-body-sm">{{ 'CLIENT_TASKS.EMPTY' | translate }}</p>
-                            }
-                        </div>
+                        <fd-client-task-list
+                            mode="dietologist"
+                            [tasks]="tasks()"
+                            [pendingIds]="changingTaskIds()"
+                            (actionRequested)="cancelTask($event)"
+                        />
                     </section>
                 </fd-ui-card>
 
                 <fd-ui-card data-tour-id="client-dashboard-recommendations">
                     <div class="client-dashboard__section client-dashboard__recommendations">
                         <h2 class="fd-ui-card-title">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.TITLE' | translate }}</h2>
-                        <section class="fd-stack fd-gap-sm" aria-labelledby="recommendation-templates-title">
-                            <h3 id="recommendation-templates-title" class="fd-ui-body">
-                                {{ 'RECOMMENDATION_TEMPLATES.TITLE' | translate }}
-                            </h3>
-                            <div class="fd-row fd-wrap fd-gap-xs">
-                                @for (template of recommendationTemplates(); track template.id) {
-                                    <div class="client-dashboard__template fd-gap-xs">
-                                        <fd-ui-button
-                                            type="button"
-                                            variant="secondary"
-                                            fill="outline"
-                                            [disabled]="savingRecommendation() || savingTemplate()"
-                                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                                            (click)="useRecommendationTemplate(template)"
-                                        >
-                                            <span class="client-dashboard__template-name">{{ template.name }}</span>
-                                        </fd-ui-button>
-                                        <fd-ui-button
-                                            type="button"
-                                            variant="danger"
-                                            fill="outline"
-                                            [disabled]="archivingTemplateIds().has(template.id)"
-                                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                                            [ariaLabel]="'RECOMMENDATION_TEMPLATES.ARCHIVE' | translate: { name: template.name }"
-                                            (click)="archiveRecommendationTemplate(template)"
-                                        >
-                                            {{ 'RECOMMENDATION_TEMPLATES.ARCHIVE_SHORT' | translate }}
-                                        </fd-ui-button>
-                                    </div>
-                                } @empty {
-                                    <span class="fd-ui-caption">{{ 'RECOMMENDATION_TEMPLATES.EMPTY' | translate }}</span>
-                                }
-                            </div>
-                        </section>
+                        <fd-client-dashboard-templates
+                            [templates]="recommendationTemplates()"
+                            [archivingIds]="archivingTemplateIds()"
+                            [busy]="savingRecommendation() || savingTemplate()"
+                            (selected)="useRecommendationTemplate($event)"
+                            (archiveRequested)="archiveRecommendationTemplate($event)"
+                        />
                         <form
                             method="post"
                             class="client-dashboard__recommendation-form fd-stack fd-gap-sm"

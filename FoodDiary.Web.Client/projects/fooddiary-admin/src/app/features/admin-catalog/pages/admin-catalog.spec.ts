@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { AdminCatalogService } from '../api/admin-catalog.service';
 import type { CatalogFile, CatalogProduct, CatalogRecipe, CatalogResult } from '../models/catalog-transfer';
@@ -304,7 +305,7 @@ describe('AdminCatalog file transfer failures', () => {
             name: 'Fruit porridge',
             steps: [
                 {
-                    ...baseRecipe.steps[0],
+                    ...requiredItem(baseRecipe.steps, 0),
                     ingredients: [{ productId: null, nestedRecipeId: baseRecipe.id, amount: 1 }],
                 },
             ],

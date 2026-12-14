@@ -39,13 +39,12 @@ import { LocalizedTourDefinitionService } from '../../../../shared/tours/localiz
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { scrollElementIntoView } from '../../../../shared/ui/scroll/scroll-element-into-view';
 import { RecipeDetailActionResult } from '../../components/detail/recipe-detail-lib/recipe-detail.types';
-import type { RecipeListFiltersDialogResult } from '../../components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.types';
 import {
     type RecipeListEmptyState,
     RecipeListResultsComponent,
 } from '../../components/list/recipe-list-sections/recipe-list-results/recipe-list-results';
 import { RecipeFavoritesPickerComponent } from '../../dialogs/recipe-favorites-picker/recipe-favorites-picker';
-import { recipeFilterChips, removeRecipeFilter, resetRecipeFilters } from '../../lib/list/recipe-list-filter-chips';
+import { recipeFilterChips } from '../../lib/list/recipe-list-filter-chips';
 import { readRecipeListQuery } from '../../lib/list/recipe-list-query';
 import { RECIPE_LIST_QUERY_STATE } from '../../lib/list/recipe-list-query-state';
 import { RecipeListRouteStateFacade } from '../../lib/list/recipe-list-route-state.facade';
@@ -110,7 +109,6 @@ export class RecipeListComponent {
 
     protected readonly pageSize = this.recipeListFacade.pageSize;
     protected recipeData = this.recipeListFacade.recipeData;
-    protected currentPageIndex = this.recipeListFacade.currentPageIndex;
     protected recentRecipes = this.recipeListFacade.recentRecipes;
     protected readonly favorites = this.recipeListFacade.favoriteRecipes;
     protected readonly favoriteTotalCount = this.recipeListFacade.favoriteTotalCount;
@@ -124,14 +122,14 @@ export class RecipeListComponent {
             imageUrl: this.resolveImage(recipe),
         })),
     );
-    protected readonly allRecipesSectionItems = computed(() => this.recipeListFacade.allRecipesSectionItems());
+    protected readonly allRecipesSectionItems = this.recipeListFacade.allRecipesSectionItems;
     protected readonly allRecipeItems = computed<RecipeCardViewModel[]>(() =>
         this.allRecipesSectionItems().map(recipe => ({
             recipe,
             imageUrl: this.resolveImage(recipe),
         })),
     );
-    protected readonly hasVisibleRecipes = computed(() => this.recipeListFacade.hasVisibleRecipes());
+    protected readonly hasVisibleRecipes = this.recipeListFacade.hasVisibleRecipes;
     protected readonly activeFilterChips = computed(() =>
         recipeFilterChips(this.searchModel(), key => this.translateService.instant(key), this.currentLanguage()),
     );
@@ -142,12 +140,12 @@ export class RecipeListComponent {
             !this.recipeListFacade.hasSearch(this.searchModel().search) &&
             !this.recipeListFacade.hasActiveFilters(false, this.buildRecipeFilters()),
     );
-    protected readonly allRecipesSectionLabelKey = computed(() => this.recipeListFacade.allRecipesSectionLabelKey());
+    protected readonly allRecipesSectionLabelKey = this.recipeListFacade.allRecipesSectionLabelKey;
     protected readonly emptyState = computed<RecipeListEmptyState>(() => (this.isEmptyState() ? 'empty' : 'no-results'));
     protected readonly isMobileSearchVisible = computed(
         () => this.isMobileSearchOpen() || this.recipeListFacade.hasSearch(this.searchModel().search),
     );
-    protected readonly pageIndex = computed(() => this.currentPageIndex());
+    protected readonly pageIndex = this.recipeListFacade.currentPageIndex;
     private readonly isMobileSearchOpen = signal(false);
     protected readonly searchModel = this.routeState.current;
     protected readonly searchForm = form(this.searchModel);
@@ -178,7 +176,7 @@ export class RecipeListComponent {
             read: () => ({
                 filterFields: fields,
                 filters: this.searchModel(),
-                page: this.currentPageIndex() + 1,
+                page: this.pageIndex() + 1,
                 totalItems: this.recipeData.totalItems,
                 provenance: this.recipeListFacade.requestProvenance(),
                 items: this.recipeData.items().map(recipe => ({ id: recipe.id, name: recipe.name, servings: recipe.servings })),
@@ -234,20 +232,16 @@ export class RecipeListComponent {
         await this.recipeListFacade.navigateToAddRecipeAsync();
     }
 
-    protected onRecipeClick(recipe: Recipe): void {
+    protected async openRecipeAsync(recipe: Recipe): Promise<void> {
         this.detailRequest?.abort();
         const request = new AbortController();
         this.detailRequest = request;
-        void this.openRecipeDetailAsync(recipe, request.signal);
-    }
-
-    private async openRecipeDetailAsync(recipe: Recipe, request: AbortSignal): Promise<void> {
-        const currentRecipe = await this.recipeListFacade.getRecipeDetailAsync(recipe.id, request);
+        const currentRecipe = await this.recipeListFacade.getRecipeDetailAsync(recipe.id, request.signal);
         if (currentRecipe === null) {
             return;
         }
         const { RecipeDetailComponent } = await import('../../components/detail/recipe-detail/recipe-detail');
-        if (this.destroyRef.destroyed || request.aborted) {
+        if (this.destroyRef.destroyed || request.signal.aborted) {
             return;
         }
         this.fdDialogService
@@ -273,8 +267,7 @@ export class RecipeListComponent {
 
     protected onPageChange(pageIndex: number): void {
         this.scrollToTop();
-        this.currentPageIndex.set(pageIndex);
-        this.reloadCurrentPage();
+        this.requestPage(pageIndex + 1);
     }
 
     protected toggleMobileSearch(): void {
@@ -295,30 +288,19 @@ export class RecipeListComponent {
             })
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(result => {
-                if (result === null || result === undefined || this.hasSameFilters(currentOnlyMine, currentFilters, result)) {
-                    return;
+                if (result !== null && result !== undefined && this.routeState.applyFilters(result)) {
+                    this.requestPage(1);
                 }
-
-                this.searchModel.update(value => ({
-                    ...value,
-                    onlyMine: result.onlyMine,
-                    category: result.category,
-                    maxTotalTime: result.maxTotalTime,
-                    caloriesFrom: result.caloriesFrom,
-                    caloriesTo: result.caloriesTo,
-                    hasImage: result.hasImage,
-                }));
-                this.requestPage(1);
             });
     }
 
     protected removeFilter(id: string): void {
-        this.searchModel.update(model => removeRecipeFilter(model, id));
+        this.routeState.removeFilter(id);
         this.requestPage(1);
     }
 
     protected resetFilters(): void {
-        this.searchModel.update(resetRecipeFilters);
+        this.routeState.resetFilters();
         this.requestPage(1);
     }
 
@@ -359,7 +341,7 @@ export class RecipeListComponent {
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(recipe => {
                 if (recipe !== null) {
-                    this.onRecipeClick(recipe);
+                    void this.openRecipeAsync(recipe);
                 }
             });
     }
@@ -384,7 +366,7 @@ export class RecipeListComponent {
     }
 
     private reloadCurrentPage(): void {
-        this.requestPage(this.currentPageIndex() + 1);
+        this.requestPage(this.pageIndex() + 1);
     }
 
     private requestChangedQuery(): void {
@@ -412,19 +394,5 @@ export class RecipeListComponent {
             caloriesTo: model.caloriesTo,
             hasImage: model.hasImage,
         };
-    }
-
-    private hasSameFilters(currentOnlyMine: boolean, currentFilters: RecipeFilters, next: RecipeListFiltersDialogResult): boolean {
-        return currentOnlyMine === next.onlyMine && this.hasSameRecipeFilterValues(currentFilters, next);
-    }
-
-    private hasSameRecipeFilterValues(currentFilters: RecipeFilters, next: RecipeListFiltersDialogResult): boolean {
-        return (
-            (currentFilters.category ?? null) === next.category &&
-            (currentFilters.maxTotalTime ?? null) === next.maxTotalTime &&
-            (currentFilters.caloriesFrom ?? null) === next.caloriesFrom &&
-            (currentFilters.caloriesTo ?? null) === next.caloriesTo &&
-            (currentFilters.hasImage ?? null) === next.hasImage
-        );
     }
 }

@@ -90,7 +90,7 @@ test('DOM query assertions account for both nullable results and const bindings'
     );
 });
 
-test('only a direct optional action immediately followed by a negative mock check is rejected', () => {
+test('optional DOM actions cannot silently skip a negative mock check', () => {
     assert.deepEqual(
         diagnostics(`
         import { expect as check } from 'vitest';
@@ -113,6 +113,44 @@ test('only a direct optional action immediately followed by a negative mock chec
             host.querySelector('button')?.click();
             expect(close).not.toHaveBeenCalled();
         }
+    `),
+        [],
+    );
+});
+
+test('Angular render and stabilization calls can separate optional DOM actions from negative mock checks', () => {
+    assert.deepEqual(
+        diagnostics(`
+        import { expect as check } from 'vitest';
+        host.querySelector('button')?.click();
+        fixture.detectChanges();
+        check(close).not.toHaveBeenCalled();
+        host.querySelector('form')?.dispatchEvent(submit);
+        await fixture.whenStable();
+        fixture.detectChanges();
+        check.soft(save).not.toHaveBeenCalledWith(item);
+        draft.form?.requestSubmit();
+        await fixture.whenStable();
+        check(save).not.toHaveBeenCalled();
+        host.querySelector('form')?.requestSubmit();
+        check(save).not.toHaveBeenCalled();
+    `),
+        Array(4).fill(action),
+    );
+    assert.deepEqual(
+        diagnostics(`
+        host.querySelector('button')?.click();
+        fixture.detectChanges();
+        reset();
+        expect(close).not.toHaveBeenCalled();
+        draft.form?.requestSubmit();
+        await fixture.whenStable();
+        expect(save).toHaveBeenCalled();
+        client?.requestSubmit();
+        expect(save).not.toHaveBeenCalled();
+        form.requestSubmit();
+        await fixture.whenStable();
+        expect(save).not.toHaveBeenCalled();
     `),
         [],
     );

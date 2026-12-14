@@ -32,6 +32,9 @@ internal sealed class FastingPlanConfiguration : IEntityTypeConfiguration<Fastin
             .HasMaxLength(32);
 
         builder.HasIndex(plan => plan.UserId);
+        builder.HasIndex(plan => plan.UserId, "IX_FastingPlans_OneActivePerUser")
+            .IsUnique()
+            .HasFilter("\"Status\" = 'Active'");
         builder.HasIndex(plan => new { plan.UserId, plan.Status });
     }
 }

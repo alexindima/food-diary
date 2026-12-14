@@ -1,8 +1,27 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, LOCALE_ID } from '@angular/core';
 
 import type { FdUiChartSize } from '../chart/fd-ui-chart.types';
-import type { FdUiLineChartReferenceLine, FdUiLineChartXAxisLabelLayout } from './fd-ui-line-chart.types';
+import type {
+    FdUiLineChartBounds,
+    FdUiLineChartPointGroup,
+    FdUiLineChartPointViewModel,
+    FdUiLineChartReferenceLine,
+    FdUiLineChartReferenceLineViewModel,
+    FdUiLineChartSeriesViewModel,
+    FdUiLineChartXAxisLabelLayout,
+} from './fd-ui-line-chart.types';
+import {
+    buildAreaPath,
+    buildLinePath,
+    clamp,
+    getFlatRangePadding,
+    getNiceMaxValue,
+    LINE_CHART_GRID_LINE_COUNT,
+    LINE_CHART_VIEWBOX_HEIGHT,
+    LINE_CHART_VIEWBOX_WIDTH,
+} from './fd-ui-line-chart-geometry';
 import { FdUiLineChartLegendComponent } from './fd-ui-line-chart-legend';
+import { FdUiLineChartPlotComponent } from './fd-ui-line-chart-plot';
 import { FdUiLineChartXAxisComponent } from './fd-ui-line-chart-x-axis';
 import { resolveXAxisTicks } from './fd-ui-line-chart-x-axis-layout';
 import { FdUiLineChartYAxisComponent } from './fd-ui-line-chart-y-axis';
@@ -26,37 +45,10 @@ export type FdUiLineChartDensity = 'default' | 'sparkline';
 export type FdUiLineChartHorizontalEdgeInset = 'default' | 'none';
 export type FdUiLineChartVerticalEdgeInset = 'default' | 'none';
 
-type FdUiLineChartPointViewModel = {
-    label: string;
-    seriesLabel: string;
-    value: number;
-    x: number;
-    y: number;
-    xPercent: string;
-    yPercent: string;
-    color: string;
-    tooltip: string;
-};
-
-type FdUiLineChartPointGroup = [FdUiLineChartPointViewModel, ...FdUiLineChartPointViewModel[]];
-
-type FdUiLineChartSeriesViewModel = {
-    label: string;
-    color: string;
-    fillColor: string;
-    points: readonly FdUiLineChartPointViewModel[];
-    paths: readonly string[];
-    areaPaths: readonly string[];
-};
-
 type FdUiLineChartGridLine = {
     y: number;
     yPercent: string;
     label: string;
-};
-
-type FdUiLineChartVerticalGridLine = {
-    x: number;
 };
 
 type FdUiLineChartXAxisLabel = {
@@ -72,33 +64,6 @@ type FdUiLineChartPointGroupOptions = {
     shouldPrefixTooltip: boolean;
 };
 
-type FdUiLineChartGridSegment = {
-    x1: number;
-    y1: number;
-    x2: number;
-    y2: number;
-};
-
-type FdUiLineChartAreaSegment = {
-    path: string;
-    fill: string;
-};
-
-type FdUiLineChartLineSegment = {
-    path: string;
-    color: string;
-};
-
-type FdUiLineChartReferenceLineViewModel = {
-    label: string | null;
-    color: string;
-    lineStyle: 'solid' | 'dashed';
-    y: number;
-    yPercent: string;
-    edge: 'top' | 'inside' | 'bottom';
-    outsideRange: boolean;
-};
-
 type FdUiLineChartReferenceScale = {
     minValue: number;
     maxValue: number;
@@ -106,8 +71,6 @@ type FdUiLineChartReferenceScale = {
     bottom: number;
 };
 
-const LINE_CHART_VIEWBOX_WIDTH = 100;
-const LINE_CHART_VIEWBOX_HEIGHT = 64;
 const LINE_CHART_PADDING = 6;
 const LINE_CHART_STACKED_AXIS_BOTTOM_PADDING = 1;
 const LINE_CHART_SPARKLINE_PADDING = 2;
@@ -118,29 +81,10 @@ const LINE_CHART_LEFT_X = LINE_CHART_HORIZONTAL_PADDING;
 const LINE_CHART_RIGHT_X = LINE_CHART_VIEWBOX_WIDTH - LINE_CHART_HORIZONTAL_PADDING;
 const LINE_CHART_SPARKLINE_LEFT_X = 0;
 const LINE_CHART_SPARKLINE_RIGHT_X = LINE_CHART_VIEWBOX_WIDTH;
-const LINE_CHART_GRID_LINE_COUNT = 5;
 const LINE_CHART_PERCENTAGE_SCALE = 100;
 const REFERENCE_LABEL_TOP_THRESHOLD_PERCENT = 8;
 const REFERENCE_LABEL_TOP_THRESHOLD_Y = (LINE_CHART_VIEWBOX_HEIGHT * REFERENCE_LABEL_TOP_THRESHOLD_PERCENT) / LINE_CHART_PERCENTAGE_SCALE;
-const LINE_CHART_CURVE_CONTROL_DIVISOR = 6;
-const NICE_STEP_ONE = 1;
-const NICE_STEP_ONE_AND_QUARTER = 1.25;
-const NICE_STEP_ONE_AND_HALF = 1.5;
-const NICE_STEP_TWO = 2;
-const NICE_STEP_TWO_AND_HALF = 2.5;
-const NICE_STEP_FIVE = 5;
-const NICE_STEP_TEN = 10;
-const LINE_CHART_NICE_STEP_MULTIPLIERS = [
-    NICE_STEP_ONE,
-    NICE_STEP_ONE_AND_QUARTER,
-    NICE_STEP_ONE_AND_HALF,
-    NICE_STEP_TWO,
-    NICE_STEP_TWO_AND_HALF,
-    NICE_STEP_FIVE,
-    NICE_STEP_TEN,
-] as const;
 const DEFAULT_AXIS_DECIMAL_PLACES = 1;
-const FLAT_RANGE_PADDING_RATIO = 0.05;
 const DEFAULT_LINE_COLOR = 'var(--fd-color-primary-500)';
 const DEFAULT_FILL_COLOR = 'color-mix(in srgb, var(--fd-color-primary-500) 14%, transparent)';
 const DEFAULT_REFERENCE_LINE_COLOR = 'var(--fd-color-primary-500)';
@@ -148,7 +92,7 @@ const DEFAULT_REFERENCE_LINE_EDGE_PADDING_RATIO = 0.15;
 
 @Component({
     selector: 'fd-ui-line-chart',
-    imports: [FdUiLineChartYAxisComponent, FdUiLineChartXAxisComponent, FdUiLineChartLegendComponent],
+    imports: [FdUiLineChartYAxisComponent, FdUiLineChartXAxisComponent, FdUiLineChartLegendComponent, FdUiLineChartPlotComponent],
     templateUrl: './fd-ui-line-chart.html',
     styleUrl: './fd-ui-line-chart.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -186,7 +130,6 @@ export class FdUiLineChartComponent {
     public readonly horizontalEdgeInset = input<FdUiLineChartHorizontalEdgeInset>('default');
     public readonly verticalEdgeInset = input<FdUiLineChartVerticalEdgeInset>('default');
 
-    protected readonly viewBox = `0 0 ${LINE_CHART_VIEWBOX_WIDTH} ${LINE_CHART_VIEWBOX_HEIGHT}`;
     protected readonly chartLeft = computed(() =>
         this.density() === 'sparkline' || this.horizontalEdgeInset() === 'none' || this.showAxisLabels()
             ? LINE_CHART_SPARKLINE_LEFT_X
@@ -252,7 +195,7 @@ export class FdUiLineChartComponent {
         }
 
         if (actualMinValue !== 0 && actualMinValue === actualMaxValue && numeric.length > 0) {
-            return Math.max(0, actualMinValue - this.getFlatRangePadding(actualMinValue));
+            return Math.max(0, actualMinValue - getFlatRangePadding(actualMinValue));
         }
 
         return actualMinValue;
@@ -275,7 +218,7 @@ export class FdUiLineChartComponent {
         const paddedMaxValue = this.resolvePaddedMaxValue(numeric, actualMinValue, actualMaxValue);
 
         if (paddedMaxValue > minValue) {
-            return this.getNiceMaxValue(minValue, paddedMaxValue);
+            return getNiceMaxValue(minValue, paddedMaxValue);
         }
 
         const defaultMaxValue = this.defaultMaxValue();
@@ -284,10 +227,10 @@ export class FdUiLineChartComponent {
         }
 
         if (minValue !== 0) {
-            return this.getNiceMaxValue(minValue, minValue + this.getFlatRangePadding(minValue));
+            return getNiceMaxValue(minValue, minValue + getFlatRangePadding(minValue));
         }
 
-        return this.getNiceMaxValue(minValue, minValue + 1);
+        return getNiceMaxValue(minValue, minValue + 1);
     }
 
     private resolvePaddedMaxValue(numeric: readonly number[], actualMinValue: number, actualMaxValue: number): number {
@@ -295,9 +238,7 @@ export class FdUiLineChartComponent {
             return actualMaxValue + this.getReferenceEdgePadding(actualMinValue, actualMaxValue, 'above');
         }
 
-        return this.shouldPadFlatRange(numeric, actualMaxValue)
-            ? actualMaxValue + this.getFlatRangePadding(actualMaxValue)
-            : actualMaxValue;
+        return this.shouldPadFlatRange(numeric, actualMaxValue) ? actualMaxValue + getFlatRangePadding(actualMaxValue) : actualMaxValue;
     }
     protected readonly gridLines = computed<readonly FdUiLineChartGridLine[]>(() => {
         const minValue = this.resolvedMinValue();
@@ -317,7 +258,7 @@ export class FdUiLineChartComponent {
             };
         });
     });
-    private readonly xAxisTicks = computed(() =>
+    protected readonly xAxisTicks = computed(() =>
         resolveXAxisTicks(
             this.resolvedSeries(),
             (point, index, count) => this.resolvePointX(point, index, count),
@@ -329,9 +270,12 @@ export class FdUiLineChartComponent {
             .filter(tick => tick.label.length > 0)
             .map(tick => ({ label: tick.label, xPercent: `${tick.x}%`, position: tick.position })),
     );
-    protected readonly verticalGridLines = computed<readonly FdUiLineChartVerticalGridLine[]>(() =>
-        this.xAxisTicks().map(({ x }) => ({ x })),
-    );
+    protected readonly plotBounds = computed<FdUiLineChartBounds>(() => ({
+        left: this.chartLeft(),
+        right: this.chartRight(),
+        top: this.chartTop(),
+        bottom: this.chartBottom(),
+    }));
 
     protected readonly seriesViews = computed<readonly FdUiLineChartSeriesViewModel[]>(() => {
         const numeric = this.numericValues();
@@ -363,9 +307,9 @@ export class FdUiLineChartComponent {
             const paths: string[] = [];
             const areaPaths: string[] = [];
             for (const group of pointGroups) {
-                const path = this.buildLinePath(group);
+                const path = buildLinePath(group);
                 paths.push(path);
-                areaPaths.push(this.buildAreaPath(path, group));
+                areaPaths.push(buildAreaPath(path, group, this.areaBaseline()));
             }
 
             return [
@@ -384,30 +328,6 @@ export class FdUiLineChartComponent {
         this.seriesViews().flatMap(series => series.points),
     );
 
-    protected readonly gridSegments = computed<readonly FdUiLineChartGridSegment[]>(() => {
-        if (!this.showGrid()) {
-            return [];
-        }
-
-        const left = this.chartLeft();
-        const right = this.chartRight();
-        const top = this.chartTop();
-        const bottom = this.chartBottom();
-        const horizontal = this.gridLines().map(line => ({ x1: left, y1: line.y, x2: right, y2: line.y }));
-        const vertical = this.verticalGridLines().map(line => ({ x1: line.x, y1: top, x2: line.x, y2: bottom }));
-
-        return [...horizontal, ...vertical];
-    });
-    protected readonly areaSegments = computed<readonly FdUiLineChartAreaSegment[]>(() => {
-        if (!this.showArea()) {
-            return [];
-        }
-
-        return this.seriesViews().flatMap(series => series.areaPaths.map(path => ({ path, fill: series.fillColor })));
-    });
-    protected readonly lineSegments = computed<readonly FdUiLineChartLineSegment[]>(() =>
-        this.seriesViews().flatMap(series => series.paths.map(path => ({ path, color: series.color }))),
-    );
     protected readonly referenceLineViews = computed<readonly FdUiLineChartReferenceLineViewModel[]>(() => {
         const scale: FdUiLineChartReferenceScale = {
             minValue: this.resolvedMinValue(),
@@ -432,7 +352,7 @@ export class FdUiLineChartComponent {
         const belowRange = referenceLine.value < scale.minValue;
         const aboveRange = referenceLine.value > scale.maxValue;
         const range = scale.maxValue - scale.minValue;
-        const clampedValue = this.clamp(referenceLine.value, scale.minValue, scale.maxValue);
+        const clampedValue = clamp(referenceLine.value, scale.minValue, scale.maxValue);
         const y = scale.bottom - ((clampedValue - scale.minValue) / (range > 0 ? range : 1)) * (scale.bottom - scale.top);
         const label = referenceLine.label?.trim();
 
@@ -468,7 +388,7 @@ export class FdUiLineChartComponent {
 
     private getReferenceEdgePadding(actualMinValue: number, actualMaxValue: number, edge: 'above' | 'below'): number {
         const range = actualMaxValue - actualMinValue;
-        const fallbackPadding = range === 0 ? this.getFlatRangePadding(edge === 'below' ? actualMinValue : actualMaxValue) : 0;
+        const fallbackPadding = range === 0 ? getFlatRangePadding(edge === 'below' ? actualMinValue : actualMaxValue) : 0;
         const referenceLines = this.referenceLines().filter(referenceLine => {
             const isOutside = edge === 'below' ? referenceLine.value < actualMinValue : referenceLine.value > actualMaxValue;
             return isOutside && referenceLine.outOfRangeBehavior !== 'hide';
@@ -511,42 +431,6 @@ export class FdUiLineChartComponent {
             .join(', ');
         return hasTitle ? `${title}: ${details}` : details;
     });
-
-    private buildLinePath(points: FdUiLineChartPointGroup): string {
-        if (points.length === 1) {
-            const point = points[0];
-            return `M ${point.x} ${point.y}`;
-        }
-
-        const [firstPoint, ...remainingPoints] = points;
-        const segments = remainingPoints.map((point, index) => {
-            const currentIndex = index + 1;
-            const previousPoint = points[index] ?? firstPoint;
-            const beforePreviousPoint = points[currentIndex - 2] ?? previousPoint;
-            const nextPoint = points[currentIndex + 1] ?? point;
-            const [minY, maxY] = previousPoint.y < point.y ? [previousPoint.y, point.y] : [point.y, previousPoint.y];
-            const controlStartX = this.clamp(
-                previousPoint.x + (point.x - beforePreviousPoint.x) / LINE_CHART_CURVE_CONTROL_DIVISOR,
-                previousPoint.x,
-                point.x,
-            );
-            const controlStartY = this.clamp(
-                previousPoint.y + (point.y - beforePreviousPoint.y) / LINE_CHART_CURVE_CONTROL_DIVISOR,
-                minY,
-                maxY,
-            );
-            const controlEndX = this.clamp(
-                point.x - (nextPoint.x - previousPoint.x) / LINE_CHART_CURVE_CONTROL_DIVISOR,
-                previousPoint.x,
-                point.x,
-            );
-            const controlEndY = this.clamp(point.y - (nextPoint.y - previousPoint.y) / LINE_CHART_CURVE_CONTROL_DIVISOR, minY, maxY);
-
-            return `C ${controlStartX} ${controlStartY}, ${controlEndX} ${controlEndY}, ${point.x} ${point.y}`;
-        });
-
-        return [`M ${firstPoint.x} ${firstPoint.y}`, ...segments].join(' ');
-    }
 
     private buildPointGroups(series: Required<FdUiLineChartSeries>, options: FdUiLineChartPointGroupOptions): FdUiLineChartPointGroup[] {
         const groups: FdUiLineChartPointGroup[] = [];
@@ -592,20 +476,12 @@ export class FdUiLineChartComponent {
     private resolvePointX(point: Pick<FdUiLineChartPoint, 'xPosition'> | undefined, index: number, pointCount: number): number {
         const explicitPosition = point?.xPosition;
         if (explicitPosition !== undefined && Number.isFinite(explicitPosition)) {
-            const normalizedPosition = this.clamp(explicitPosition, 0, 1);
+            const normalizedPosition = clamp(explicitPosition, 0, 1);
             return this.chartLeft() + normalizedPosition * (this.chartRight() - this.chartLeft());
         }
 
         const xStep = pointCount > 1 ? (this.chartRight() - this.chartLeft()) / (pointCount - 1) : 0;
         return pointCount > 1 ? this.chartLeft() + index * xStep : LINE_CHART_VIEWBOX_WIDTH / 2;
-    }
-
-    private buildAreaPath(path: string, points: FdUiLineChartPointGroup): string {
-        const first = points[0];
-        const last = points.at(-1) ?? first;
-        const baseline = this.areaBaseline();
-
-        return `${path} L ${last.x} ${baseline} L ${first.x} ${baseline} Z`;
     }
 
     private formatAxisValue(value: number): string {
@@ -629,37 +505,9 @@ export class FdUiLineChartComponent {
         return suffix.length > 0 ? `${formatted} ${suffix}` : formatted;
     }
 
-    private getFlatRangePadding(value: number): number {
-        return Math.max(1, Math.abs(value) * FLAT_RANGE_PADDING_RATIO);
-    }
-
-    private getNiceMaxValue(minValue: number, maxValue: number): number {
-        const tickCount = LINE_CHART_GRID_LINE_COUNT - 1;
-        const rawStep = (maxValue - minValue) / tickCount;
-        const step = this.getNiceStep(rawStep);
-
-        return minValue + step * tickCount;
-    }
-
-    private getNiceStep(rawStep: number): number {
-        if (!Number.isFinite(rawStep) || rawStep <= 0) {
-            return 1;
-        }
-
-        const magnitude = NICE_STEP_TEN ** Math.floor(Math.log10(rawStep));
-        const normalizedStep = rawStep / magnitude;
-        const multiplier = LINE_CHART_NICE_STEP_MULTIPLIERS.find(value => normalizedStep <= value) ?? NICE_STEP_TEN;
-
-        return multiplier * magnitude;
-    }
-
     private shouldPadFlatRange(values: readonly number[], maxValue: number): boolean {
         return (
             this.minValue() === null && this.maxValue() === null && values.length > 0 && Math.min(...values) === maxValue && maxValue !== 0
         );
-    }
-
-    private clamp(value: number, minValue: number, maxValue: number): number {
-        return Math.min(Math.max(value, minValue), maxValue);
     }
 }

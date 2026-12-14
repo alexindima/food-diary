@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../testing/required-item';
 import { ProductService } from '../../features/products/api/product.service';
 import { RecipeService } from '../../features/recipes/api/recipe.service';
 import { RecipeDevelopmentDraft } from '../../features/recipes/contracts/recipe-development-draft';
@@ -153,7 +154,10 @@ describe('catalog fractional compatibility', () => {
             servings: 1,
             steps: [{ description: 'Mix', ingredients }],
         });
-        expect(draft.steps[0].ingredients.map(item => item.amount)).toEqual([SMALL_VALID_INGREDIENT_AMOUNT, SMALL_VALID_INGREDIENT_AMOUNT]);
+        expect(requiredItem(draft.steps, 0).ingredients.map(item => item.amount)).toEqual([
+            SMALL_VALID_INGREDIENT_AMOUNT,
+            SMALL_VALID_INGREDIENT_AMOUNT,
+        ]);
 
         for (const amount of [0, -1]) {
             await expect(
@@ -185,7 +189,7 @@ describe('catalog resolution and safe request diagnostics', () => {
         };
         const draft = await catalog.recipeDraftAsync(base);
         expect(getById).toHaveBeenCalledWith(recipe.id);
-        expect(draft.steps[0].ingredients).toEqual([{ recipe, amount: 0.5 }]);
+        expect(requiredItem(draft.steps, 0).ingredients).toEqual([{ recipe, amount: 0.5 }]);
         for (const ingredient of [
             { recipeId: recipe.id, amount: 1, unit: 'G' },
             { recipeId: recipe.id, productId: 'mixed', amount: 1, unit: 'servings' },
@@ -208,7 +212,7 @@ describe('catalog resolution and safe request diagnostics', () => {
             steps: [{ description: 'Slice', ingredients: [{ productId: product.id, amount: APPLE_AMOUNT, unit: 'G' }] }],
         });
         expect(draft).toBeInstanceOf(RecipeDevelopmentDraft);
-        expect(draft.steps[0].ingredients[0]).toEqual({ product, amount: APPLE_AMOUNT });
+        expect(requiredItem(draft.steps, 0).ingredients[0]).toEqual({ product, amount: APPLE_AMOUNT });
         await expect(
             catalog.recipeDraftAsync({
                 name: 'Wrong unit',
@@ -223,9 +227,9 @@ describe('catalog resolution and safe request diagnostics', () => {
         requests.begin('POST', new URL('http://localhost/api/v1/auth?token=secret'))();
         const finish = requests.begin('GET', new URL('http://localhost/api/v1/products/private-id?code=secret'));
         expect(requests.read()).toHaveLength(1);
-        expect(requests.read()[0].pending).toBe(true);
+        expect(requiredItem(requests.read(), 0).pending).toBe(true);
         finish(HTTP_OK);
-        expect(requests.read()[0].status).toBe(HTTP_OK);
+        expect(requiredItem(requests.read(), 0).status).toBe(HTTP_OK);
         expect(JSON.stringify(requests.read())).not.toMatch(/private-id|secret|token|code|auth/);
         requests.clear();
         expect(requests.read()).toHaveLength(0);

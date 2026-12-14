@@ -29,7 +29,7 @@ import { connectDevelopmentScreen } from '../../../../shared/development/develop
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
-import { formatMeasurementDateLabel, measurementMonthRange } from '../../../../shared/lib/measurement-date.utils';
+import { formatMeasurementDateLabel } from '../../../../shared/lib/measurement-date.utils';
 import { MeasurementUnitPipe, MeasurementValuePipe } from '../../../../shared/measurements/measurement-display.pipe';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type { WaistEntry } from '../../../../shared/models/waist-entry.data';
@@ -253,16 +253,7 @@ export class WaistHistoryPageComponent {
     }
 
     protected showLatestMeasurement(): void {
-        const value = this.latestWaistDate();
-        if (value === null) {
-            return;
-        }
-        const range = measurementMonthRange(value);
-        if (range === null) {
-            return;
-        }
-        this.facade.customRangeModel.set({ range });
-        this.facade.changeRange('custom');
+        this.facade.showLatestMeasurement();
     }
 
     protected changeRange(value: string): void {

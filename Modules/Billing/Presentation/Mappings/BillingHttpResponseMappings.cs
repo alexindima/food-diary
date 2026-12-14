@@ -39,7 +39,7 @@ public static class BillingHttpResponseMappings {
 
     extension(BillingCheckoutSessionModel model) {
         public CheckoutSessionHttpResponse ToHttpResponse() =>
-                new(model.SessionId, model.Url, model.Plan);
+                new(model.SessionId, model.Url, model.Plan) { ReplayUntilUtc = model.ReplayUntilUtc };
     }
 
     extension(BillingPortalSessionModel model) {

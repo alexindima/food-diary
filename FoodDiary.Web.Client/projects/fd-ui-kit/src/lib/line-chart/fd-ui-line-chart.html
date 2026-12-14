@@ -4,43 +4,15 @@
             <fd-ui-line-chart-y-axis [show]="showAxisLabels()" [gridLines]="gridLines()" [unit]="resolvedAxisUnit()" />
 
             <div class="fd-ui-line-chart__surface">
-                <svg class="fd-ui-line-chart__svg" aria-hidden="true" focusable="false" preserveAspectRatio="none" [attr.viewBox]="viewBox">
-                    @for (gridLine of gridSegments(); track $index) {
-                        <line
-                            class="fd-ui-line-chart__grid-line"
-                            [attr.x1]="gridLine.x1"
-                            [attr.x2]="gridLine.x2"
-                            [attr.y1]="gridLine.y1"
-                            [attr.y2]="gridLine.y2"
-                        />
-                    }
-
-                    <line
-                        class="fd-ui-line-chart__axis"
-                        [attr.x1]="chartLeft()"
-                        [attr.x2]="chartRight()"
-                        [attr.y1]="chartBottom()"
-                        [attr.y2]="chartBottom()"
-                    />
-
-                    @for (area of areaSegments(); track $index) {
-                        <path class="fd-ui-line-chart__area" [attr.d]="area.path" [style.fill]="area.fill" />
-                    }
-                    @for (referenceLine of inRangeReferenceLines(); track $index) {
-                        <line
-                            class="fd-ui-line-chart__reference-line"
-                            [class.fd-ui-line-chart__reference-line--dashed]="referenceLine.lineStyle === 'dashed'"
-                            [attr.x1]="chartLeft()"
-                            [attr.x2]="chartRight()"
-                            [attr.y1]="referenceLine.y"
-                            [attr.y2]="referenceLine.y"
-                            [style.stroke]="referenceLine.color"
-                        />
-                    }
-                    @for (line of lineSegments(); track $index) {
-                        <path class="fd-ui-line-chart__line" [attr.d]="line.path" [style.stroke]="line.color" />
-                    }
-                </svg>
+                <fd-ui-line-chart-plot
+                    [bounds]="plotBounds()"
+                    [xTicks]="xAxisTicks()"
+                    [yTicks]="gridLines()"
+                    [series]="seriesViews()"
+                    [references]="inRangeReferenceLines()"
+                    [showGrid]="showGrid()"
+                    [showArea]="showArea()"
+                />
 
                 @for (referenceLine of referenceLineViews(); track $index) {
                     @if (referenceLine.label) {

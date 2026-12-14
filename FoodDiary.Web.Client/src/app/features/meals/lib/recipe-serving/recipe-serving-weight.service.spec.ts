@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { defer, firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { RecipeLookupService } from '../../../../shared/api/recipe-lookup.service';
 import { MeasurementUnit } from '../../../../shared/models/product.data';
 import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.data';
@@ -142,8 +143,13 @@ describe('Recipe serving weight after recipe changes', () => {
             servings: 1,
             steps: [
                 {
-                    ...original.steps[0],
-                    ingredients: [recipeIngredientFromStored({ ...original.steps[0].ingredients[0], amount: UPDATED_WEIGHT })],
+                    ...requiredItem(original.steps, 0),
+                    ingredients: [
+                        recipeIngredientFromStored({
+                            ...requiredItem(requiredItem(original.steps, 0).ingredients, 0),
+                            amount: UPDATED_WEIGHT,
+                        }),
+                    ],
                 },
             ],
         });

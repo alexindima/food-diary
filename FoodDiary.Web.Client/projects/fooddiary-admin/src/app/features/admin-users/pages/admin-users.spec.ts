@@ -8,10 +8,11 @@ import { FdUiDateInputComponent, FdUiTableColumnsDialogComponent } from 'fd-ui-k
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 import { filter, firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import enCore from '../../../../../../../assets/i18n/en/core.json';
 import ruCore from '../../../../../../../assets/i18n/ru/core.json';
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminAuthService } from '../../admin-auth/contracts/admin-session';
@@ -265,7 +266,7 @@ describe('AdminUsersComponent activity', () => {
         const translate = TestBed.inject(TranslateService);
         translate.setTranslation('ru', ruCore);
         await firstValueFrom(translate.use('ru'));
-        const first = pagedUsers.items[0];
+        const first = requiredItem(pagedUsers.items, 0);
         const items: AdminUser[] = [
             {
                 ...first,
@@ -292,7 +293,7 @@ describe('AdminUsersComponent activity', () => {
             [...row.querySelectorAll('td')].map(cell => cell.textContent.trim()),
         );
         expect(rows[0]).toEqual(expect.arrayContaining([expect.stringContaining('23:50:00'), 'Нет данных']));
-        expect(rows[0].at(-1)).toContain('23:40:00');
+        expect(requiredItem(rows, 0).at(-1)).toContain('23:40:00');
         const contacts = [...element.querySelectorAll('tbody .account-cell__contact')].map(cell => cell.textContent.trim());
         expect(contacts).toEqual([first.email, 'second@example.com', `Telegram · ${TELEGRAM_ID}`, '—']);
         expect(element.querySelector('.account-cell__name')?.textContent).toBe(first.username);
@@ -611,7 +612,7 @@ describe('Admin users filters and pagination', () => {
 
         expect(root.querySelector('.summary[role="status"]')?.textContent).toContain('Loading accounts…');
         expect(root.querySelector('.admin-users__chips')?.textContent).toContain('Account status: Active');
-        expect(root.querySelector('.users-table-scroll[inert] tbody')?.textContent).toContain(pagedUsers.items[0].email);
+        expect(root.querySelector('.users-table-scroll[inert] tbody')?.textContent).toContain(requiredItem(pagedUsers.items, 0).email);
         expect(root.querySelector('fd-ui-pagination')).toBeNull();
 
         pending.next({ ...pagedUsers, totalItems: 1, totalPages: 1 });
@@ -639,7 +640,7 @@ describe('Admin users filters and pagination', () => {
         await router.navigate([], { queryParams: { period: 'all' } });
         fixture.detectChanges();
         expect(usersService.getUsers).toHaveBeenCalledTimes(SECOND_PAGE);
-        expect(root.querySelector('tbody')?.textContent).toContain(pagedUsers.items[0].email);
+        expect(root.querySelector('tbody')?.textContent).toContain(requiredItem(pagedUsers.items, 0).email);
     });
 });
 
@@ -653,6 +654,8 @@ it('applies a custom registration period automatically when both dates are selec
     period.query(By.directive(FdUiSelectComponent)).injector.get(FdUiSelectComponent).value.set('custom');
     fixture.detectChanges();
     const [start, end] = period.queryAll(By.directive(FdUiDateInputComponent)).map(field => field.injector.get(FdUiDateInputComponent));
+    assert.isDefined(start);
+    assert.isDefined(end);
 
     start.value.set('2026-01-02');
     await fixture.whenStable();

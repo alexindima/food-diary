@@ -2,6 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
 import { WearableService } from '../../api/wearable.service';
@@ -23,7 +24,7 @@ describe('WearableConnectionsComponent loading', () => {
         const text = getText(fixture);
 
         expect(component['providerRows']()).toHaveLength(PROVIDER_COUNT);
-        expect(component['providerRows']()[0].connection).toEqual(CONNECTION);
+        expect(requiredItem(component['providerRows'](), 0).connection).toEqual(CONNECTION);
         expect(text).toContain('Fitbit');
         expect(text).toContain('WEARABLES.CONNECTED');
         expect(text).toContain('Garmin');

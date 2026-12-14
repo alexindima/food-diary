@@ -6,6 +6,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { EMPTY, type Observable, of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { NavigationService } from '../../../../../services/navigation.service';
 import { ProductVisibility } from '../../../../../shared/models/product.data';
@@ -103,7 +104,7 @@ describe('Product Add with restored browser history', () => {
 
         expect(searchByBarcode).not.toHaveBeenCalled();
         expect(submitProduct).toHaveBeenCalledOnce();
-        const [existing, request] = submitProduct.mock.calls[0];
+        const [existing, request] = requiredItem(submitProduct.mock.calls, 0);
         expect(existing).toBeNull();
         expect(request).toMatchObject({
             name: 'Sparkling water',

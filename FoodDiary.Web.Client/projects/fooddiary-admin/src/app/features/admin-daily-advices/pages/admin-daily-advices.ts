@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiPaginationComponent } from 'fd-ui-kit';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
-import { adminPageWithinTotal, restoreAdminPage } from '../../../shared/period/admin-pagination';
+import { adminPageWithinTotal, navigateToAdminPage, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
 import { DailyAdviceGroupCardComponent } from '../components/daily-advice-group-card';
 import { AdminDailyAdvicesFacade } from '../lib/admin-daily-advices.facade';
@@ -52,7 +52,7 @@ export class AdminDailyAdvicesComponent {
     }
 
     protected goToPage(page: number): void {
-        void this.router.navigate([], { relativeTo: this.route, queryParams: { page: page + 1 }, queryParamsHandling: 'merge' });
+        navigateToAdminPage(this.router, this.route, page + 1);
     }
 
     protected loadAdvices(): void {

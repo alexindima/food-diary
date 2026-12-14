@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, type Mock, vi } from 'vitest';
 
 import type { WebmcpModelContext, WebmcpTool } from './webmcp.types';
 import { registerWebmcpTools } from './webmcp-registration';
@@ -10,6 +10,12 @@ const tool = (name: string): WebmcpTool => ({
     annotations: { readOnlyHint: true },
     execute: vi.fn<WebmcpTool['execute']>().mockResolvedValue(null),
 });
+
+function registrationSignal(registerTool: Mock<WebmcpModelContext['registerTool']>, index: number): AbortSignal {
+    const signal = registerTool.mock.calls[index]?.[1]?.signal;
+    assert.isDefined(signal);
+    return signal;
+}
 
 describe('WebMCP registration diagnostics', () => {
     it('reports completion and failure without letting diagnostics break tool cleanup', async () => {
@@ -40,12 +46,12 @@ describe('WebMCP registration lifecycle', () => {
             expect(registerTool).toHaveBeenCalledTimes(2);
         });
         expect(registerTool.mock.calls.map(([item]) => item.name)).toEqual(['first', 'second']);
-        const signal = registerTool.mock.calls[0][1]?.signal;
-        expect(signal).toBe(registerTool.mock.calls[1][1]?.signal);
-        expect(signal?.aborted).toBe(false);
+        const signal = registrationSignal(registerTool, 0);
+        expect(signal).toBe(registrationSignal(registerTool, 1));
+        expect(signal.aborted).toBe(false);
         dispose();
         dispose();
-        expect(signal?.aborted).toBe(true);
+        expect(signal.aborted).toBe(true);
     });
 
     it('aborts partial registration on failure without attempting later tools', async () => {
@@ -55,10 +61,10 @@ describe('WebMCP registration lifecycle', () => {
             .mockRejectedValueOnce(new Error('unsupported'));
         registerWebmcpTools({ registerTool }, [tool('first'), tool('second'), tool('third')]);
         await vi.waitFor(() => {
-            expect(registerTool.mock.calls[0][1]?.signal?.aborted).toBe(true);
+            expect(registrationSignal(registerTool, 0).aborted).toBe(true);
         });
         expect(registerTool).toHaveBeenCalledTimes(2);
-        expect(registerTool.mock.calls[0][1]?.signal?.aborted).toBe(true);
+        expect(registrationSignal(registerTool, 0).aborted).toBe(true);
     });
 });
 
@@ -74,7 +80,7 @@ describe('WebMCP registration cleanup', () => {
         resume();
         await pending;
         expect(registerTool).toHaveBeenCalledOnce();
-        expect(registerTool.mock.calls[0][1]?.signal?.aborted).toBe(true);
+        expect(registrationSignal(registerTool, 0).aborted).toBe(true);
     });
 
     it('ignores a late registration failure after session cleanup', async () => {
@@ -87,7 +93,7 @@ describe('WebMCP registration cleanup', () => {
         const dispose = registerWebmcpTools({ registerTool }, [tool('first'), tool('second')], states);
 
         dispose();
-        expect(registerTool.mock.calls[0][1]?.signal?.aborted).toBe(true);
+        expect(registrationSignal(registerTool, 0).aborted).toBe(true);
         rejectRegistration(new Error('session already closed'));
         // Let the rejected registration and its diagnostic callbacks settle.
         await new Promise<void>(resolve => {
@@ -111,10 +117,10 @@ describe('WebMCP registration cleanup', () => {
         });
         const newDispose = registerWebmcpTools(context, [tool('screen')]);
         oldDispose();
-        expect(registerTool.mock.calls[0][1]?.signal?.aborted).toBe(true);
-        expect(registerTool.mock.calls[1][1]?.signal?.aborted).toBe(false);
+        expect(registrationSignal(registerTool, 0).aborted).toBe(true);
+        expect(registrationSignal(registerTool, 1).aborted).toBe(false);
         newDispose();
-        expect(registerTool.mock.calls[1][1]?.signal?.aborted).toBe(true);
+        expect(registrationSignal(registerTool, 1).aborted).toBe(true);
     });
 
     it('disposes without requiring any nonstandard cleanup API', () => {

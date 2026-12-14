@@ -26,7 +26,7 @@ internal sealed class EfModuleSessionCoordinator(SharedPersistenceDbContext cont
                 if (result is not Result { IsFailure: true }) {
                     // A completed callback may have consumed a one-use provider code. Keep the
                     // session lease through the bounded local commit even if the caller left.
-                    using var commit = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                    using CancellationTokenSource commit = ProviderCommitDeadline.Start();
                     await unitOfWork.SaveChangesAsync(commit.Token);
                 }
                 return result;

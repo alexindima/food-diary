@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import type { MealAiItemManageDto, MealAiSessionManageDto } from '../../../../../shared/models/meal.data';
 import { MealAiSessionsComponent } from './meal-ai-sessions';
@@ -73,9 +74,9 @@ describe('MealAiSessionsComponent actions', () => {
         summaryButton(host, 'button[aria-label="MEAL_MANAGE.ITEMS_AI_DELETE"]').click();
 
         expect(editHandler).toHaveBeenCalledOnce();
-        expect(editHandler.mock.calls[0][0]).toBe(session);
+        expect(requiredItem(editHandler.mock.calls, 0)[0]).toBe(session);
         expect(deleteHandler).toHaveBeenCalledOnce();
-        expect(deleteHandler.mock.calls[0][0]).toBe(session);
+        expect(requiredItem(deleteHandler.mock.calls, 0)[0]).toBe(session);
     });
 });
 
@@ -123,7 +124,7 @@ describe('Meal photo summary after deleting a recognition session', () => {
                 ],
             };
             const first = createSession();
-            first.items[0] = { ...first.items[0], amount: 1.5 };
+            first.items[0] = { ...requiredItem(first.items, 0), amount: 1.5 };
             const sessions = [first, remaining];
             const { component, fixture } = await setupComponentAsync(sessions);
             const host = fixture.nativeElement as HTMLElement;
@@ -138,15 +139,15 @@ describe('Meal photo summary after deleting a recognition session', () => {
             });
 
             const rows = host.querySelectorAll<HTMLElement>(rowSelector);
-            summaryButton(rows[expandedRow], toggleSelector).click();
+            summaryButton(requiredItem(rows, expandedRow), toggleSelector).click();
             fixture.detectChanges();
-            expect(summaryButton(rows[expandedRow], toggleSelector).getAttribute('aria-expanded')).toBe('true');
+            expect(summaryButton(requiredItem(rows, expandedRow), toggleSelector).getAttribute('aria-expanded')).toBe('true');
 
-            summaryButton(rows[removedRow], 'button[aria-label="MEAL_MANAGE.ITEMS_AI_DELETE"]').click();
+            summaryButton(requiredItem(rows, removedRow), 'button[aria-label="MEAL_MANAGE.ITEMS_AI_DELETE"]').click();
             fixture.detectChanges();
             const currentRows = host.querySelectorAll<HTMLElement>(rowSelector);
             expect(currentRows).toHaveLength(1);
-            const surviving = currentRows[0];
+            const surviving = requiredItem(currentRows, 0);
             expect(surviving.textContent).toContain(survivor);
             expect(summaryButton(surviving, toggleSelector).getAttribute('aria-expanded')).toBe(String(remainingExpanded));
             expect(surviving.textContent.includes(extraIngredient)).toBe(remainingExpanded);

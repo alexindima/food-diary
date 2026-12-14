@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { UnsavedChangesService } from '../../../services/unsaved-changes.service';
 import type { DayCalorieKey } from '../../../shared/models/goals.data';
@@ -183,7 +184,7 @@ describe('GoalsPageComponent numeric validation', () => {
         expect(input.getAttribute('aria-describedby')).toBe(`goals-editor-${field}-error`);
         expect(element.querySelector(`#goals-editor-${field}-error`)).not.toBeNull();
         const buttons = element.querySelectorAll<HTMLButtonElement>('fd-unsaved-changes-bar button');
-        expect(buttons[1].disabled).toBe(true);
+        expect(requiredItem(buttons, 1).disabled).toBe(true);
 
         input.value = '0';
         input.dispatchEvent(new Event('input'));

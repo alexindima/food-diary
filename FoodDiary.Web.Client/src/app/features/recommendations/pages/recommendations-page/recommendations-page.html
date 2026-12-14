@@ -28,53 +28,12 @@
                     </fd-ui-button>
                 </div>
             } @else {
-                <div class="fd-stack fd-gap-sm">
-                    @for (task of tasks(); track task.id) {
-                        <fd-ui-card>
-                            <article class="recommendations-page__task fd-stack fd-gap-sm">
-                                <div class="fd-row fd-justify-between fd-gap-sm">
-                                    <strong>{{ task.title }}</strong>
-                                    <span class="fd-ui-pill fd-ui-caption fd-nowrap">
-                                        {{ `CLIENT_TASKS.STATUS.${(task.status | uppercase)}` | translate }}
-                                    </span>
-                                </div>
-                                @if (task.details) {
-                                    <p class="fd-ui-body-sm">{{ task.details }}</p>
-                                }
-                                @if (task.dueAtUtc) {
-                                    <span class="fd-ui-caption">
-                                        {{ 'CLIENT_TASKS.DUE' | translate }}
-                                        {{ task.dueAtUtc | userDateTime: 'mediumDate' : locale() }}
-                                        @if (task.isOverdue) {
-                                            · {{ 'CLIENT_TASKS.OVERDUE' | translate }}
-                                        }
-                                    </span>
-                                }
-                                @if (task.status === 'Open') {
-                                    <fd-ui-button
-                                        type="button"
-                                        [loading]="changingTaskIds().has(task.id)"
-                                        (click)="changeTaskStatus(task, 'Completed')"
-                                    >
-                                        {{ 'CLIENT_TASKS.COMPLETE' | translate }}
-                                    </fd-ui-button>
-                                } @else if (task.status === 'Completed') {
-                                    <fd-ui-button
-                                        type="button"
-                                        variant="secondary"
-                                        fill="outline"
-                                        [loading]="changingTaskIds().has(task.id)"
-                                        (click)="changeTaskStatus(task, 'Open')"
-                                    >
-                                        {{ 'CLIENT_TASKS.REOPEN' | translate }}
-                                    </fd-ui-button>
-                                }
-                            </article>
-                        </fd-ui-card>
-                    } @empty {
-                        <p class="fd-ui-body-sm">{{ 'CLIENT_TASKS.EMPTY' | translate }}</p>
-                    }
-                </div>
+                <fd-client-task-list
+                    mode="client"
+                    [tasks]="tasks()"
+                    [pendingIds]="changingTaskIds()"
+                    (actionRequested)="changeTaskStatus($event, $event.status === 'Open' ? 'Completed' : 'Open')"
+                />
             }
         </section>
 
@@ -120,17 +79,10 @@
                             <div class="recommendations-page__card-head fd-row fd-justify-between fd-gap-md">
                                 <div class="recommendations-page__card-title fd-stack fd-gap-xxs">
                                     <span class="fd-ui-caption">
-                                        @if (recommendation.dietologistName; as dietologistName) {
-                                            {{
-                                                'RECOMMENDATIONS.FROM_NAMED'
-                                                    | translate
-                                                        : {
-                                                              name: dietologistName,
-                                                          }
-                                            }}
-                                        } @else {
-                                            {{ 'RECOMMENDATIONS.FROM_GENERIC' | translate }}
-                                        }
+                                        {{
+                                            (recommendation.dietologistName ? 'RECOMMENDATIONS.FROM_NAMED' : 'RECOMMENDATIONS.FROM_GENERIC')
+                                                | translate: { name: recommendation.dietologistName }
+                                        }}
                                     </span>
                                     <span class="recommendations-page__date fd-ui-caption">
                                         {{ recommendation.createdAtUtc | userDateTime: 'mediumDate' : locale() }}

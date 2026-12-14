@@ -132,6 +132,7 @@ describe('FdUiDateInputComponent', () => {
     registerManualInputValidationTests();
     registerValueAccessorTests();
     registerStateTests();
+    registerLocalDayTests();
     registerCalendarFocusTests();
     registerCalendarTriggerFocusTests();
     registerInteractionTests();
@@ -581,16 +582,29 @@ function registerStateTests(): void {
 
             expect(component.value()).toBe(MARCH_DATE_STRING);
         });
+    });
+}
+
+function registerLocalDayTests(): void {
+    describe('local day changes', () => {
+        const resumeOnDay = (day: number): void => {
+            vi.setSystemTime(new Date(TEST_YEAR, MARCH_INDEX, day));
+            document.dispatchEvent(new Event('visibilitychange'));
+            fixture.detectChanges();
+        };
+
+        beforeEach(() => {
+            vi.useFakeTimers({ toFake: ['Date'] });
+            onTestFinished(() => {
+                vi.useRealTimers();
+            });
+            resumeOnDay(TEST_DAY - 1);
+        });
 
         it.each([
             { language: 'en', formatted: '03/15/2025' },
             { language: 'ru', formatted: '15.03.2025' },
         ])('displays the selected date in $language and reserves the today label for the current day', ({ language, formatted }) => {
-            vi.useFakeTimers({ toFake: ['Date'] });
-            onTestFinished(() => {
-                vi.useRealTimers();
-            });
-            vi.setSystemTime(new Date(TEST_YEAR, MARCH_INDEX, TEST_DAY + 1));
             TestBed.inject(TranslateService).use(language).subscribe();
             fixture.componentRef.setInput('value', MARCH_DATE_STRING);
             fixture.detectChanges();
@@ -601,9 +615,23 @@ function registerStateTests(): void {
             fixture.detectChanges();
             expect(control.value).toBe(formatted);
 
-            fixture.componentRef.setInput('value', '2025-03-16');
-            fixture.detectChanges();
+            resumeOnDay(TEST_DAY);
             expect(control.value).toBe('Today');
+
+            resumeOnDay(TEST_DAY + 1);
+            expect(control.value).toBe(formatted);
+            expect(component.value()).toBe(MARCH_DATE_STRING);
+        });
+
+        it('keeps a manually browsed month when an empty picker stays open overnight', () => {
+            component['openDatePicker']();
+            const selectedMonth = new Date(TEST_YEAR, JUNE_INDEX, JUNE_DAY);
+            component['onDisplayMonthChange'](selectedMonth);
+
+            resumeOnDay(TEST_DAY);
+
+            expect(component['displayMonth']()).toBe(selectedMonth);
+            expect(component.value()).toBeNull();
         });
     });
 }

@@ -1,7 +1,13 @@
 using System.Reflection;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
+using FoodDiary.Modules.Meals.Application.Commands.CorrectMeal;
 using FoodDiary.Modules.Meals.Application.Commands.CreateMeal;
+using FoodDiary.Modules.Meals.Application.Commands.UpdateMeal;
+using FoodDiary.Modules.Meals.Domain.Entities;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using FoodDiary.Modules.Meals.Application.Commands.RepeatMeal;
 using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Mediator;
@@ -28,8 +34,32 @@ public sealed class AtomicMealBoundaryTests {
     [Theory]
     [InlineData(typeof(CreateMealCommand))]
     [InlineData(typeof(RepeatMealCommand))]
-    public void MealCreationAndEvaluation_RequireHandlerAndSaveAtomicity(Type request) {
+    [InlineData(typeof(CorrectMealCommand))]
+    [InlineData(typeof(UpdateMealCommand))]
+    public void MealChangesAndEvaluation_RequireHandlerAndSaveAtomicity(Type request) {
         Assert.True(typeof(IAtomicCommand).IsAssignableFrom(request));
+    }
+
+    [Fact]
+    public void MealDateWrites_AlwaysUseTheEvaluationAwareOperation() {
+        string application = ArchitectureTestPaths.FromRoot("Modules", "Meals", "Application");
+        SyntaxTree[] trees = [.. Directory.EnumerateFiles(application, "*.cs", SearchOption.AllDirectories)
+            .Where(path => !ArchitectureTestPaths.IsGeneratedOrBuildPath(path))
+            .Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path))];
+        CSharpCompilation compilation = ArchitectureSourceCompilation.Create(trees);
+        var references = new List<string>();
+        foreach (SyntaxTree tree in trees) {
+            SemanticModel model = compilation.GetSemanticModel(tree);
+            foreach (IdentifierNameSyntax name in tree.GetRoot().DescendantNodes().OfType<IdentifierNameSyntax>()
+                         .Where(node => node.Identifier.ValueText.Equals(nameof(Meal.UpdateDate), StringComparison.Ordinal))) {
+                if (model.GetSymbolInfo(name).Symbol is IMethodSymbol method &&
+                    string.Equals(method.ContainingType.ToDisplayString(), typeof(Meal).FullName, StringComparison.Ordinal)) {
+                    references.Add(Path.GetRelativePath(application, tree.FilePath));
+                }
+            }
+        }
+
+        Assert.Equal([Path.Combine("Services", "MealDateChange.cs")], references);
     }
 
     [Fact]

@@ -10,6 +10,7 @@ using FoodDiary.Modules.MealPlanning.Domain.ValueObjects;
 namespace FoodDiary.Modules.MealPlanning.Domain.Entities.Shopping;
 
 public sealed class ShoppingList : AggregateRoot<ShoppingListId> {
+    public const int MaximumItemCount = 500;
     private const int NameMaxLength = 128;
     private readonly List<ShoppingListItem> _items = [];
 
@@ -112,6 +113,10 @@ public sealed class ShoppingList : AggregateRoot<ShoppingListId> {
         string? note = null,
         DateTime? checkedOnUtc = null,
         ShoppingListItemId? id = null) {
+        if (_items.Count >= MaximumItemCount) {
+            throw new InvalidOperationException($"A shopping list must contain at most {MaximumItemCount} items.");
+        }
+
         var item = ShoppingListItem.Create(
             Id,
             name,

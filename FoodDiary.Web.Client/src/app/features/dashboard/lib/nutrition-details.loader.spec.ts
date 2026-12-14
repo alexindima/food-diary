@@ -2,6 +2,7 @@ import { finalize, firstValueFrom, type Observable, of, Subject, throwError } fr
 import { describe, expect, it, vi } from 'vitest';
 
 import { nutritionMealFixture, nutritionSnapshotFixture } from '../../../../testing/nutrition-details.fixtures';
+import { requiredItem } from '../../../../testing/required-item';
 import type { DashboardSnapshot } from '../../../shared/models/dashboard.data';
 import type { DashboardSnapshotQuery } from '../api/dashboard.service';
 import { getDashboardDateUtc } from './dashboard-date.utils';
@@ -29,7 +30,7 @@ describe('Complete nutrition day loading', () => {
             { ...query, page: 1, pageSize: 100 },
             { ...query, page: 2, pageSize: 100 },
         ]);
-        expect(request.mock.calls[0][0].date.toISOString()).toBe('2026-10-28T00:00:00.000Z');
+        expect(requiredItem(request.mock.calls, 0)[0].date.toISOString()).toBe('2026-10-28T00:00:00.000Z');
         secondPage.next(page(PAGE_SIZE, MEAL_COUNT));
         secondPage.complete();
         expect(next).toHaveBeenCalledExactlyOnceWith({ snapshot: page(0, PAGE_SIZE), meals });

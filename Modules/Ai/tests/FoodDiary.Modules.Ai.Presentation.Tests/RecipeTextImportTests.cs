@@ -45,7 +45,7 @@ public sealed class RecipeTextImportTests {
             .Returns((IdempotencyReservation)new IdempotencyReservation.Acquired("fixture-owner"));
         store.RenewAsync(Arg.Any<string>(), Arg.Any<string>(), "fixture-owner", Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>()).Returns(returnThis: true);
         store.CompleteAsync(Arg.Any<string>(), Arg.Any<string>(), "fixture-owner", 200, Arg.Any<string?>(), Arg.Any<string?>(),
-            Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>()).Returns(returnThis: true);
+            Arg.Any<TimeSpan>(), Arg.Any<DateTimeOffset?>(), Arg.Any<CancellationToken>()).Returns(returnThis: true);
         var context = new ActionExecutingContext(new ActionContext(http, new RouteData(), new ActionDescriptor()),
             [new EnableIdempotencyAttribute(requireKey: true)], new Dictionary<string, object?>(StringComparer.Ordinal) { ["request"] = request }, controller);
         ActionExecutedContext? executed = null;
@@ -77,6 +77,6 @@ public sealed class RecipeTextImportTests {
             () => Assert.Equal(request.SourceUrl, response.SourceUrl));
         await sender.Received(1).Send(Arg.Any<ImportRecipeCommand>(), cancellation.Token);
         await store.Received(1).CompleteAsync(Arg.Any<string>(), Arg.Any<string>(), "fixture-owner", 200,
-            Arg.Any<string?>(), Arg.Any<string?>(), Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>());
+            Arg.Any<string?>(), Arg.Any<string?>(), Arg.Any<TimeSpan>(), Arg.Any<DateTimeOffset?>(), Arg.Any<CancellationToken>());
     }
 }

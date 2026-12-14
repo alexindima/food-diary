@@ -5,6 +5,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
@@ -415,7 +416,7 @@ function registerManageDialogTests(): void {
         );
     });
     it('returns the modified AI session', async () => {
-        const session = AI_RECOGNITION_SESSIONS[0];
+        const session = requiredItem(AI_RECOGNITION_SESSIONS, 0);
         dialogService.open.mockReturnValue({ afterClosed: () => of(session) });
         expect(await facade.openEditAiPhotoSessionDialogAsync(session, TestBed.inject(DestroyRef), new AbortController().signal)).toBe(
             session,
@@ -424,7 +425,7 @@ function registerManageDialogTests(): void {
     it('does not mount the review if the editor is destroyed while the lazy module loads', async () => {
         const editor = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
         const result = facade.openEditAiPhotoSessionDialogAsync(
-            AI_RECOGNITION_SESSIONS[0],
+            requiredItem(AI_RECOGNITION_SESSIONS, 0),
             editor.get(DestroyRef),
             new AbortController().signal,
         );
@@ -435,7 +436,11 @@ function registerManageDialogTests(): void {
     });
     it('does not mount the review if the meal changes while the lazy module loads', async () => {
         const reviewScope = new AbortController();
-        const result = facade.openEditAiPhotoSessionDialogAsync(AI_RECOGNITION_SESSIONS[0], TestBed.inject(DestroyRef), reviewScope.signal);
+        const result = facade.openEditAiPhotoSessionDialogAsync(
+            requiredItem(AI_RECOGNITION_SESSIONS, 0),
+            TestBed.inject(DestroyRef),
+            reviewScope.signal,
+        );
         reviewScope.abort();
 
         await expect(result).resolves.toBeNull();
@@ -544,7 +549,9 @@ function registerNutritionBoundaryTests(): void {
     it('excludes rejected AI items even if a prior result retained nonzero nutrition', () => {
         const formValue = createNutritionFormValue(true);
         formValue.items = [];
-        const session = { items: AI_RECOGNITION_SESSIONS[0].items.map(item => ({ ...item, resolution: 'Rejected' as const })) };
+        const session = {
+            items: requiredItem(AI_RECOGNITION_SESSIONS, 0).items.map(item => ({ ...item, resolution: 'Rejected' as const })),
+        };
         expect(
             Object.values(facade.buildNutritionSummaryStateFromValues(formValue, [session], CALORIE_MISMATCH_THRESHOLD).autoTotals).every(
                 value => value === 0,
@@ -617,7 +624,7 @@ describe('MealManageFacade cold recipe amount loading', () => {
         const items = await firstValueFrom(coldFacade.prepareMealItems([recipeItem]));
         expect(getById).toHaveBeenCalledWith(recipe.id);
         expect(items[0]).toMatchObject({ recipe, amount: COLD_MEAL_GRAMS, recipeMass: { kind: 'known' } });
-        expect(recipeServingsFromInput(COLD_MEAL_GRAMS, items[0].recipeMass)).toBe(COLD_MEAL_SERVINGS);
+        expect(recipeServingsFromInput(COLD_MEAL_GRAMS, requiredItem(items, 0).recipeMass)).toBe(COLD_MEAL_SERVINGS);
         const values = { ...createNutritionFormValue(true), items };
         expect(coldFacade.buildNutritionSummaryStateFromValues(values, [], CALORIE_MISMATCH_THRESHOLD).summaryTotals.calories).toBe(
             COLD_MEAL_CALORIES,

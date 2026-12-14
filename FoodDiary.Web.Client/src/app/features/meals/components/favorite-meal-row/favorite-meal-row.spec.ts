@@ -3,6 +3,7 @@ import { By } from '@angular/platform-browser';
 import { FdUiButtonComponent } from 'fd-ui-kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { NutrientBadgesComponent } from '../../../../components/shared/nutrient-badges/nutrient-badges';
 import type { FavoriteMeal } from '../../../../shared/models/meal.data';
@@ -74,7 +75,7 @@ describe('FavoriteMealRowComponent', () => {
         const fixture = create({ ...meal, imageUrl: null, itemImageUrls: [...urls, 'a.jpg', 'extra.jpg'] });
         const images = (): HTMLImageElement[] => [...(fixture.nativeElement as HTMLElement).querySelectorAll('img')];
         expect(images().map(image => image.getAttribute('src'))).toEqual(urls);
-        images()[0].dispatchEvent(new Event('error'));
+        requiredItem(images(), 0).dispatchEvent(new Event('error'));
         fixture.detectChanges();
         expect(images().map(image => image.getAttribute('src'))).not.toContain('a.jpg');
     });

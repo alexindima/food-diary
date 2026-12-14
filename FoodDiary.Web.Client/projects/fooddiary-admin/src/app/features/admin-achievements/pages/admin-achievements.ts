@@ -13,7 +13,7 @@ import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 import { AdminCatalogFilterComponent, matchesAdminCatalog } from '../../../shared/catalog/admin-catalog-filter';
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { adminId } from '../../../shared/models/semantics/admin-meaning';
-import { restoreAdminPage } from '../../../shared/period/admin-pagination';
+import { navigateToAdminPage, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
 import { AdminAchievementsFacade } from '../lib/admin-achievements.facade';
 import type {
@@ -148,7 +148,7 @@ export class AdminAchievementsComponent {
     protected readonly rangeEnd = computed(() => Math.min((this.pageIndex() + 1) * this.pageSize, this.filteredItems().length));
 
     protected goToPage(pageIndex: number): void {
-        void this.router.navigate([], { relativeTo: this.route, queryParams: { page: pageIndex + 1 }, queryParamsHandling: 'merge' });
+        navigateToAdminPage(this.router, this.route, pageIndex + 1);
     }
 
     public constructor() {

@@ -1,7 +1,7 @@
 import type { FdUiLineChartPoint } from 'fd-ui-kit';
 
-import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
-import { normalizeEndOfLocalDay, normalizeStartOfLocalDay } from '../../../shared/lib/local-date.utils';
+import { formatDateInputValue, normalizeEndOfLocalDay, normalizeStartOfLocalDay } from '../../../shared/lib/local-date.utils';
+import { reportingPeriodStart } from '../../../shared/lib/reporting-period';
 import { MS_PER_DAY } from '../../../shared/lib/time.constants';
 import type { GetStatisticsSummaryDto } from '../models/statistics.data';
 
@@ -33,9 +33,6 @@ const MONTH_DAYS = 30;
 const MONTH_QUANTIZATION_DAYS = 3;
 const TWO_WEEK_DAYS = 14;
 const TWO_WEEK_QUANTIZATION_DAYS = 2;
-const WEEK_DAY_OFFSET = 6;
-const QUARTER_MONTH_OFFSET = 3;
-const HALF_YEAR_MONTH_OFFSET = 6;
 const MINIMUM_DAY_COUNT = 1;
 
 function buildChartPoints(labels: readonly string[], series: ReadonlyArray<number | null> | undefined): FdUiLineChartPoint[] {
@@ -90,38 +87,14 @@ export function getDateRangeDayCount(range: DateRange): number {
     return Math.max(MINIMUM_DAY_COUNT, Math.round((end.getTime() - start.getTime()) / MS_PER_DAY));
 }
 
-// eslint-disable-next-line complexity -- Each supported period has one explicit, calendar-aware adjustment.
 export function getCurrentDateRange(
     range: StatisticsRange,
     customValue: { start: Date | null; end: Date | null } | null | undefined,
+    now = new Date(),
 ): DateRange {
-    const end = new Date();
-    const start = new Date(end);
-
-    if (range === 'week') {
-        start.setDate(end.getDate() - WEEK_DAY_OFFSET);
-        return { start, end };
-    }
-
-    if (range === 'month') {
-        start.setMonth(end.getMonth() - 1);
-        return { start, end };
-    }
-
-    if (range === 'quarter') {
-        start.setMonth(end.getMonth() - QUARTER_MONTH_OFFSET);
-        return { start, end };
-    }
-
-    if (range === 'halfYear') {
-        start.setMonth(end.getMonth() - HALF_YEAR_MONTH_OFFSET);
-        return { start, end };
-    }
-
-    if (range === 'year') {
-        start.setFullYear(end.getFullYear() - 1);
-        start.setDate(start.getDate() + 1);
-        return { start, end };
+    const end = new Date(now);
+    if (range !== 'custom') {
+        return { start: reportingPeriodStart(range, end), end };
     }
 
     const customStart = customValue?.start ?? null;
@@ -130,7 +103,7 @@ export function getCurrentDateRange(
         return createOrderedDateRange(customStart, customEnd);
     }
 
-    return { start, end };
+    return { start: new Date(end), end };
 }
 
 function createOrderedDateRange(start: Date, end: Date): DateRange {

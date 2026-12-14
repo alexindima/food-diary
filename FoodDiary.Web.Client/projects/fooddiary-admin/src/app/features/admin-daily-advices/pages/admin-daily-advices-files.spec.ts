@@ -4,9 +4,10 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, Subject } from 'rxjs';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../../../src/testing/async-testing';
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { environment } from '../../../../environments/environment';
 import { DAILY_ADVICE_IMPORT_EXAMPLE, MAX_ADVICE_IMPORT_BYTES } from '../lib/daily-advice-import';
@@ -160,6 +161,8 @@ it.each(['ru', 'en'] as const)('repairs missing %s, rejects fractional weight an
     button('EDIT').click();
     fixture.detectChanges();
     const [ru, en] = root.querySelectorAll<HTMLTextAreaElement>('form textarea');
+    assert.isDefined(ru);
+    assert.isDefined(en);
     const tag = root.querySelector<HTMLInputElement>('form input[type="text"]');
     const weight = root.querySelector<HTMLInputElement>('form input[type="number"]');
     expect(missing === 'ru' ? ru.value : en.value).toBe('');
@@ -211,7 +214,7 @@ it('keeps the acknowledged advice edit when the list refresh fails', async () =>
     await renderGroupsAsync([original]);
     button('EDIT').click();
     fixture.detectChanges();
-    fillAdviceControl(root.querySelectorAll<HTMLTextAreaElement>('form textarea')[1], 'Submitted advice');
+    fillAdviceControl(requiredItem(root.querySelectorAll<HTMLTextAreaElement>('form textarea'), 1), 'Submitted advice');
     fixture.detectChanges();
     button('SAVE').click();
     await fixture.whenStable();

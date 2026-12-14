@@ -59,6 +59,7 @@
             [endPlaceholder]="'STATISTICS.CUSTOM_RANGE_PLACEHOLDER' | translate"
             (rangeChange)="changeRange($event)"
         />
+        @let overlay = isLoading() ? cardLoading : null;
         @if (periodValidationError(); as error) {
             <fd-ui-inline-alert role="alert" severity="danger" [message]="error | translate" />
         } @else if (hasLoadError()) {
@@ -80,7 +81,7 @@
                 <div class="statistics__nutrition-group" [hidden]="newCards.overview.trackedDays === 0 && !isLoading()">
                     <div class="statistics__card-shell" [attr.aria-busy]="isLoading()">
                         <fd-statistics-overview-card [data]="newCards.overview" />
-                        <ng-container *ngTemplateOutlet="cardLoading; context: { $implicit: isLoading() }" />
+                        <ng-container *ngTemplateOutlet="overlay" />
                     </div>
                     <div class="statistics__card-shell" [attr.aria-busy]="isLoading()">
                         <fd-statistics-nutrition-trend-card
@@ -91,7 +92,7 @@
                             [insights]="newCards.insights"
                             (selectedTabChange)="changeNutritionTab($event)"
                         />
-                        <ng-container *ngTemplateOutlet="cardLoading; context: { $implicit: isLoading() }" />
+                        <ng-container *ngTemplateOutlet="overlay" />
                     </div>
                 </div>
                 @if (hasBodyLoadError()) {
@@ -105,18 +106,18 @@
                         @if (awaitingMeasurements) {
                             <fd-skeleton-card class="statistics__skeleton statistics__skeleton--chart" />
                         }
-                        <ng-container *ngTemplateOutlet="cardLoading; context: { $implicit: isBodyLoading() }" />
+                        <ng-container *ngTemplateOutlet="isBodyLoading() ? cardLoading : null" />
                     </div>
                 }
                 <div class="statistics__nutrition-group" [hidden]="newCards.overview.trackedDays === 0 && !isLoading()">
                     <div class="statistics__new-cards-bottom">
                         <div class="statistics__card-shell" [attr.aria-busy]="isLoading()">
                             <fd-statistics-meal-structure-card [data]="newCards.mealStructure" />
-                            <ng-container *ngTemplateOutlet="cardLoading; context: { $implicit: isLoading() }" />
+                            <ng-container *ngTemplateOutlet="overlay" />
                         </div>
                         <div class="statistics__card-shell" [attr.aria-busy]="isLoading()">
                             <fd-statistics-diet-stability-card [data]="newCards.stability" />
-                            <ng-container *ngTemplateOutlet="cardLoading; context: { $implicit: isLoading() }" />
+                            <ng-container *ngTemplateOutlet="overlay" />
                         </div>
                     </div>
                 </div>
@@ -125,8 +126,6 @@
     </fd-page-body>
 </div>
 
-<ng-template #cardLoading let-loading>
-    @if (loading) {
-        <div class="statistics__card-loading fd-ui-body-sm" role="status">{{ 'STATISTICS.LOADING' | translate }}</div>
-    }
+<ng-template #cardLoading>
+    <div class="statistics__card-loading fd-ui-body-sm" role="status">{{ 'STATISTICS.LOADING' | translate }}</div>
 </ng-template>

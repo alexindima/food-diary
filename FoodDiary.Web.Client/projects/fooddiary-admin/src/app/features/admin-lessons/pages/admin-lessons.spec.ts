@@ -396,6 +396,12 @@ describe('AdminLessonsComponent JSON import', () => {
         expect(importLessons.mock.calls).toEqual([[importPayload], [importPayload]]);
         expect(getAll).toHaveBeenCalledTimes(2);
         expect(host.textContent).toContain('Imported 1 lessons.');
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('ru', { ADMIN_LESSONS: { IMPORTED: 'Загружено уроков {{count}}' } });
+        translate.use('ru');
+        fixture.detectChanges();
+        expect(host.textContent).toContain('Загружено уроков 1');
+        expect(importLessons).toHaveBeenCalledTimes(2);
         expect(host.querySelector('tbody')?.textContent).toContain(LESSON.title);
     });
 });
@@ -568,7 +574,7 @@ async function checkLessonTableSortsAsync(harness: RouterTestingHarness, root: H
         ['isPublished', 'English lesson 2'],
         ['completedCount', 'English lesson 1'],
         ['updated', 'English lesson 1'],
-    ]) {
+    ] satisfies Array<[string, string]>) {
         selectAdminTableSort(table, column);
         await harness.fixture.whenStable();
         harness.detectChanges();

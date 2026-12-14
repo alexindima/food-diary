@@ -37,3 +37,68 @@ export function calculateImageResizeDimensions(width: number, height: number, ma
         height: Math.max(MIN_DIMENSION, Math.round(height * scale)),
     };
 }
+
+export async function resizeUploadImageAsync(
+    file: File,
+    options: { ownerDocument: Document; maxDimension: number | null; quality: number },
+): Promise<File> {
+    const { ownerDocument, maxDimension, quality } = options;
+    if (maxDimension === null || maxDimension <= 0 || !canResizeImageType(file.type)) {
+        return file;
+    }
+
+    const image = await loadImageAsync(file);
+    const dimensions = calculateImageResizeDimensions(image.naturalWidth, image.naturalHeight, maxDimension);
+    if (dimensions === null) {
+        return file;
+    }
+
+    const canvas = ownerDocument.createElement('canvas');
+    canvas.width = dimensions.width;
+    canvas.height = dimensions.height;
+    const ctx = canvas.getContext('2d');
+    if (ctx === null) {
+        return file;
+    }
+
+    if (file.type === 'image/jpeg') {
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, dimensions.width, dimensions.height);
+    }
+
+    ctx.drawImage(image, 0, 0, dimensions.width, dimensions.height);
+    const blob = await canvasToBlobAsync(canvas, file.type, quality);
+    return new File([blob], file.name, { type: file.type, lastModified: file.lastModified });
+}
+
+async function loadImageAsync(file: File): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const image = new Image();
+        image.onload = (): void => {
+            URL.revokeObjectURL(url);
+            resolve(image);
+        };
+        image.onerror = (): void => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Image load failed'));
+        };
+        image.src = url;
+    });
+}
+
+async function canvasToBlobAsync(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob> {
+    return new Promise((resolve, reject) => {
+        canvas.toBlob(
+            blob => {
+                if (blob !== null) {
+                    resolve(blob);
+                } else {
+                    reject(new Error('Canvas export failed'));
+                }
+            },
+            type,
+            quality,
+        );
+    });
+}

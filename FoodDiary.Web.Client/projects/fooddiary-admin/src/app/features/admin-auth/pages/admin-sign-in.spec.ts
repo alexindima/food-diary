@@ -7,6 +7,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, Subject } from 'rxjs';
 import { afterEach, describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { environment } from '../../../../environments/environment';
 import { adminId } from '../../../shared/models/semantics/admin-meaning';
@@ -174,7 +175,7 @@ describe('Admin sign-in confirmation', () => {
         const { replace, auth } = await createPageAsync({ confirm: ['0', '1'], account: '' });
 
         expect(replace).toHaveBeenCalledOnce();
-        const redirect = new URL(replace.mock.calls[0][0]);
+        const redirect = new URL(requiredItem(replace.mock.calls, 0)[0]);
         expect(redirect.pathname).toBe('/auth/confirm-admin');
         expect(redirect.searchParams.get('adminReturnUrl')).toBe(RETURN_URL);
         expect(redirect.hash).toBe('');
@@ -226,7 +227,7 @@ describe('Admin sign-in Google confirmation', () => {
         auth.signInWithGoogleAsync.mockReturnValue(firstValueFrom(pending));
         const target = element(fixture, '.admin-sign-in__google');
         expect(renderGoogle).toHaveBeenCalledExactlyOnceWith(target, 'test-google-client', 'ru', expect.any(Function));
-        const callback = renderGoogle.mock.calls[0][3];
+        const callback = requiredItem(renderGoogle.mock.calls, 0)[3];
 
         fixture.componentRef.setInput('confirm', '0');
         fixture.componentRef.setInput('returnUrl', '/mail-inbox');

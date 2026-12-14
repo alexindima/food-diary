@@ -102,7 +102,8 @@ describe('TelegramAuthFacade', () => {
     });
 
     it('accepts a Telegram-only session and clears the used ticket', async () => {
-        facade.intent.set(intent);
+        storage.getJson.mockReturnValue(intent);
+        facade.restoreIntent();
         api.complete.mockReturnValue(of(response));
         expect(await facade.completeAsync('register', 'ru', 'Asia/Tbilisi')).toBe(true);
         expect(api.complete).toHaveBeenCalledWith(TICKET, 'register', 'ru', 'Asia/Tbilisi');

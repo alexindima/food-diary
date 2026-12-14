@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { DashboardSetupFacade } from '../../lib/dashboard-setup.facade';
 import { DashboardSetupCardComponent } from './dashboard-setup-card';
@@ -22,14 +23,14 @@ describe('DashboardSetupCardComponent', () => {
         fixture.componentInstance.goalsAction.subscribe(goalsAction);
         const buttons = (): HTMLButtonElement[] => Array.from(host.querySelectorAll('button'));
         expect(buttons()).toHaveLength(CARD_BUTTON_COUNT);
-        expect(buttons()[1].textContent).toContain('DASHBOARD.INITIAL_SETUP.PROFILE');
-        buttons()[1].click();
-        buttons()[2].click();
+        expect(requiredItem(buttons(), 1).textContent).toContain('DASHBOARD.INITIAL_SETUP.PROFILE');
+        requiredItem(buttons(), 1).click();
+        requiredItem(buttons(), 2).click();
         expect(primaryAction).toHaveBeenCalledOnce();
         expect(goalsAction).toHaveBeenCalledOnce();
         fixture.componentRef.setInput('profileComplete', true);
         fixture.detectChanges();
-        expect(buttons()[1].textContent).toContain('DASHBOARD.INITIAL_SETUP.WEIGHT');
+        expect(requiredItem(buttons(), 1).textContent).toContain('DASHBOARD.INITIAL_SETUP.WEIGHT');
         expect(host.textContent).not.toContain('MEAL_LIST.ADD_MANUALLY_BUTTON');
     });
 

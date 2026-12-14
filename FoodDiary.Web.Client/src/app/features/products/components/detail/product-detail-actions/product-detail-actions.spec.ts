@@ -2,6 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { ProductDetailActionsComponent } from './product-detail-actions';
 
@@ -18,8 +19,8 @@ describe('ProductDetailActionsComponent', () => {
         });
 
         const buttons = fixture.debugElement.queryAll(By.css('fd-ui-button'));
-        buttons[1].triggerEventHandler('click');
-        buttons[2].triggerEventHandler('click');
+        requiredItem(buttons, 1).triggerEventHandler('click');
+        requiredItem(buttons, 2).triggerEventHandler('click');
 
         expect(getText(fixture)).toContain('PRODUCT_DETAIL.EDIT_BUTTON');
         expect(getText(fixture)).toContain('PRODUCT_DETAIL.DELETE_BUTTON');
@@ -34,7 +35,7 @@ describe('ProductDetailActionsComponent', () => {
             duplicateCount += 1;
         });
 
-        fixture.debugElement.queryAll(By.css('fd-ui-button'))[1].triggerEventHandler('click');
+        requiredItem(fixture.debugElement.queryAll(By.css('fd-ui-button')), 1).triggerEventHandler('click');
 
         expect(getText(fixture)).toContain('PRODUCT_DETAIL.DUPLICATE_BUTTON');
         expect(duplicateCount).toBe(1);

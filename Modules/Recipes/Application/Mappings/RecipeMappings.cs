@@ -4,7 +4,6 @@ using FoodDiary.Modules.Products.FoodQuality.ValueObjects;
 using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Modules.Recipes.Application.Services;
 using FoodDiary.Modules.Recipes.Domain.Entities;
-using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Recipes.Application.Mappings;
@@ -77,15 +76,14 @@ public static class RecipeMappings {
     }
 
     private static RecipeIngredientModel ToIngredientModel(RecipeIngredient ingredient, UserId ownerId, bool isOwnedByCurrentUser) {
+        UserId? viewer = isOwnedByCurrentUser ? ownerId : null;
         RecipeIngredientProductSnapshot? product = ingredient.ProductSnapshot;
-        if (product is not null && product.Visibility != Visibility.Public &&
-            (!isOwnedByCurrentUser || product.OwnerUserId != ownerId.Value)) {
+        if (product is not null && !RecipeIngredientAccess.CanRead(product, viewer)) {
             product = null;
         }
 
         Recipe? nestedRecipe = ingredient.NestedRecipe;
-        if (nestedRecipe is not null && nestedRecipe.Visibility != Visibility.Public &&
-            (!isOwnedByCurrentUser || nestedRecipe.UserId != ownerId)) {
+        if (nestedRecipe is not null && !RecipeIngredientAccess.CanRead(nestedRecipe, viewer)) {
             nestedRecipe = null;
         }
 

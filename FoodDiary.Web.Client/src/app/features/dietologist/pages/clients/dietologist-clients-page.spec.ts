@@ -8,6 +8,7 @@ import type { Observable } from 'rxjs';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import type { AttentionSignal, BulkRecommendationResult } from '../../../../shared/models/dietologist.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
@@ -117,12 +118,12 @@ describe('Dietologist bulk recommendation recovery', () => {
         component['sendBulkRecommendation']();
         expect(component['bulkModel']().text).toBe('QA recommendation');
         expect([...component['selectedClientIds']()]).toEqual(firstSucceeded ? ['client-2'] : ['client-1', 'client-2']);
-        const firstKey = dietologistService.bulkCreateRecommendations.mock.calls[0][2] as string;
+        const firstKey = requiredItem(dietologistService.bulkCreateRecommendations.mock.calls, 0)[2] as string;
         component['sendBulkRecommendation']();
-        expect(dietologistService.bulkCreateRecommendations.mock.calls[1][0]).toEqual(
+        expect(requiredItem(dietologistService.bulkCreateRecommendations.mock.calls, 1)[0]).toEqual(
             firstSucceeded ? ['client-2'] : ['client-1', 'client-2'],
         );
-        expect(dietologistService.bulkCreateRecommendations.mock.calls[1][2]).not.toBe(firstKey);
+        expect(requiredItem(dietologistService.bulkCreateRecommendations.mock.calls, 1)[2]).not.toBe(firstKey);
         expect(component['bulkModel']().text).toBe('');
         expect(component['selectedClientIds']().size).toBe(0);
     });
@@ -166,7 +167,7 @@ describe('Dietologist bulk retry request identity', () => {
             .mockReturnValueOnce(throwError(() => new Error('response lost')))
             .mockReturnValueOnce(of({ idempotencyKey: 'retry-key', recipients: [bulkRecipient('client-1', true)] }));
         component['sendBulkRecommendation']();
-        const firstKey = dietologistService.bulkCreateRecommendations.mock.calls[0][2] as string;
+        const firstKey = requiredItem(dietologistService.bulkCreateRecommendations.mock.calls, 0)[2] as string;
 
         if (change === 'text') {
             component['bulkModel'].set({ text: 'QA revised recommendation' });
@@ -179,13 +180,13 @@ describe('Dietologist bulk retry request identity', () => {
             component['bulkModel'].set({ text: '  QA recommendation  ' });
         }
         component['sendBulkRecommendation']();
-        const secondKey = dietologistService.bulkCreateRecommendations.mock.calls[1][2] as string;
+        const secondKey = requiredItem(dietologistService.bulkCreateRecommendations.mock.calls, 1)[2] as string;
         if (change === 'text' || change === 'recipients') {
             expect(secondKey).not.toBe(firstKey);
         } else {
             expect(secondKey).toBe(firstKey);
         }
-        expect(dietologistService.bulkCreateRecommendations.mock.calls[1][1]).toBe(
+        expect(requiredItem(dietologistService.bulkCreateRecommendations.mock.calls, 1)[1]).toBe(
             change === 'text' ? 'QA revised recommendation' : 'QA recommendation',
         );
     });
@@ -351,7 +352,7 @@ describe('DietologistClientsPageComponent', () => {
         createComponent();
 
         expect(component['loading']()).toBe(false);
-        expect(component['clientItems']()[0].title).toBe('Alex Ivanov');
+        expect(requiredItem(component['clientItems'](), 0).title).toBe('Alex Ivanov');
     });
 
     it('shows a distinct error state when loading clients fails', () => {
@@ -376,7 +377,7 @@ describe('DietologistClientsPageComponent', () => {
 
         expect(dietologistService.getMyClients).toHaveBeenCalledTimes(2);
         expect(component['loadError']()).toBe(false);
-        expect(component['clientItems']()[0].client.userId).toBe('client-retry');
+        expect(requiredItem(component['clientItems'](), 0).client.userId).toBe('client-retry');
     });
 
     it('navigates to selected client dashboard', () => {

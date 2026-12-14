@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
 import { FdUiPaginationComponent } from './fd-ui-pagination';
 
@@ -46,7 +47,7 @@ describe('FdUiPaginationComponent', () => {
         const buttons = pageButtons();
 
         expect(nav?.getAttribute('aria-label')).toBe('PAGINATION.LABEL');
-        expect(buttons[0].textContent.trim()).toBe('PAGINATION.PREVIOUS');
+        expect(requiredItem(buttons, 0).textContent.trim()).toBe('PAGINATION.PREVIOUS');
         expect(buttons.at(-1)?.textContent.trim()).toBe('PAGINATION.NEXT');
     });
 
@@ -66,7 +67,7 @@ describe('FdUiPaginationComponent', () => {
         fixture.detectChanges();
 
         const buttons = pageButtons();
-        buttons[2].click();
+        requiredItem(buttons, 2).click();
 
         expect(component['pageIndex']()).toBe(1);
     });

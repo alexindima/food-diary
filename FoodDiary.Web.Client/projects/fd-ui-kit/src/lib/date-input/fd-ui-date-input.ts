@@ -22,9 +22,11 @@ import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
 import { map, of } from 'rxjs';
 
+import { CurrentLocalDayService } from '../calendar/current-local-day.service';
 import { FdUiCalendarComponent } from '../calendar/fd-ui-calendar';
 import { fdUiFormatDateInputValue, fdUiParseLocalDate, fdUiStartOfLocalDay } from '../date/fd-ui-date.utils';
 import { fdUiLocalizedDateHint, fdUiParseLocalizedDate } from '../date/fd-ui-localized-date.utils';
+import { consumePickerEscape, hasLeftPicker } from '../date/fd-ui-picker-events';
 import { injectFdUiControlFocus } from '../form/fd-ui-control-focus';
 import { injectFdUiFieldError } from '../form-error/fd-ui-signal-field-error';
 import { FdUiIconComponent } from '../icon/fd-ui-icon';
@@ -47,6 +49,7 @@ export class FdUiDateInputComponent implements FormValueControl<string | Date | 
     private readonly document = inject(DOCUMENT);
     private readonly injector = inject(Injector);
     private readonly translateService = inject(TranslateService, { optional: true });
+    private readonly localDay = inject(CurrentLocalDayService);
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public Signal Forms focus contract.
     public readonly focus = injectFdUiControlFocus();
@@ -88,12 +91,11 @@ export class FdUiDateInputComponent implements FormValueControl<string | Date | 
     public readonly manualInputInvalidChange = output<boolean>();
     public readonly disabled = input(false);
 
+    private readonly today = computed(() => fdUiStartOfLocalDay(this.localDay.today()));
     protected readonly internalValue = computed(() => fdUiParseLocalDate(this.value()));
     protected readonly isOpen = signal(false);
-    protected readonly displayMonth = linkedSignal({
-        source: this.value,
-        computation: () => this.internalValue() ?? new Date(),
-    });
+    private readonly pickerMonth = linkedSignal(this.internalValue);
+    protected readonly displayMonth = computed(() => this.pickerMonth() ?? this.today());
     protected readonly isFocused = signal(false);
     protected readonly pickerAccessibleName = computed(() => {
         const language = this.language();
@@ -136,7 +138,7 @@ export class FdUiDateInputComponent implements FormValueControl<string | Date | 
         }
 
         const todayLabel = this.todayLabel();
-        if (todayLabel !== undefined && this.isToday(value)) {
+        if (todayLabel !== undefined && value.getTime() === this.today().getTime()) {
             return todayLabel;
         }
 
@@ -157,7 +159,7 @@ export class FdUiDateInputComponent implements FormValueControl<string | Date | 
 
     public reset(): void {
         this.setManualInputInvalid(false);
-        this.displayMonth.set(this.internalValue() ?? new Date());
+        this.pickerMonth.set(this.internalValue());
         this.pickerTrigger = null;
         this.isOpen.set(false);
         this.isFocused.set(false);
@@ -216,7 +218,7 @@ export class FdUiDateInputComponent implements FormValueControl<string | Date | 
         if (!this.isOpen()) {
             this.pickerTrigger = trigger;
         }
-        this.displayMonth.set(this.internalValue() ?? new Date());
+        this.pickerMonth.set(this.internalValue());
         this.isOpen.set(true);
         this.isFocused.set(true);
     }
@@ -264,7 +266,7 @@ export class FdUiDateInputComponent implements FormValueControl<string | Date | 
 
         const normalized = this.stripTime(value);
         this.setManualInputInvalid(false);
-        this.displayMonth.set(normalized);
+        this.pickerMonth.set(normalized);
         const isoDate = this.formatIsoDate(normalized);
         this.value.set(isoDate);
         this.closeDatePicker();
@@ -275,7 +277,7 @@ export class FdUiDateInputComponent implements FormValueControl<string | Date | 
             return;
         }
 
-        this.displayMonth.set(value);
+        this.pickerMonth.set(value);
     }
 
     protected onFocusIn(): void {
@@ -283,12 +285,7 @@ export class FdUiDateInputComponent implements FormValueControl<string | Date | 
     }
 
     protected onFocusOut(event: FocusEvent): void {
-        const nextTarget = event.relatedTarget;
-        if (nextTarget instanceof Node && this.host.nativeElement.contains(nextTarget)) {
-            return;
-        }
-
-        if (this.isOpen()) {
+        if (!hasLeftPicker(event, this.host.nativeElement, this.isOpen())) {
             return;
         }
 
@@ -320,9 +317,7 @@ export class FdUiDateInputComponent implements FormValueControl<string | Date | 
     }
 
     protected onOverlayKeydown(event: KeyboardEvent): void {
-        if (event.key === 'Escape' && this.isOpen()) {
-            event.preventDefault();
-            event.stopPropagation();
+        if (consumePickerEscape(event, this.isOpen())) {
             this.closeDatePicker();
         }
     }
@@ -336,11 +331,6 @@ export class FdUiDateInputComponent implements FormValueControl<string | Date | 
 
     private parseManualDate(value: string): Date | null {
         return this.isLocalizedInput() ? fdUiParseLocalizedDate(value, this.language()) : fdUiParseLocalDate(value);
-    }
-
-    private isToday(date: Date): boolean {
-        const today = new Date();
-        return date.getFullYear() === today.getFullYear() && date.getMonth() === today.getMonth() && date.getDate() === today.getDate();
     }
 
     private formatIsoDate(date: Date): string {

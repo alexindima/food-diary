@@ -5,6 +5,7 @@ import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
 import { FdUiDialogComponent, type FdUiDialogData } from './fd-ui-dialog';
 import { FD_UI_DIALOG_DISMISSAL_LOCK } from './fd-ui-dialog.tokens';
@@ -223,7 +224,7 @@ describe('FdUiDialogComponent standalone document and scrolling', () => {
         }
 
         Object.defineProperties(body, { clientHeight: { value: 100 }, scrollHeight: { value: 180 } });
-        callbacks[0]([], observer);
+        requiredItem(callbacks, 0)([], observer);
         fixture.detectChanges();
         expect(host.querySelector('.fd-ui-dialog--body-scrollable')).not.toBeNull();
         fixture.destroy();

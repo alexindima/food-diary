@@ -12,8 +12,8 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 123,
     "routedStandaloneComponents": 76,
-    "componentsWithoutDirectSpecs": 147,
-    "criticalSymbolsWithoutTestReferences": 55,
+    "componentsWithoutDirectSpecs": 160,
+    "criticalSymbolsWithoutTestReferences": 53,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -1557,7 +1557,7 @@
       "feature": "recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-language-dialog/recipe-language-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-language-dialog/recipe-language-dialog.html",
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-language-dialog/recipe-language-dialog.spec.ts"
     },
     {
       "class": "RecipeListFavoritesComponent",
@@ -1757,7 +1757,7 @@
       "feature": "shopping-lists",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-merge-preview/shopping-merge-preview.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-merge-preview/shopping-merge-preview.html",
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-merge-preview/shopping-merge-preview.spec.ts"
     },
     {
       "class": "DailyMicronutrientCardComponent",
@@ -2503,6 +2503,25 @@
       "specPath": null
     },
     {
+      "class": "AdminUserCreatedComponent",
+      "selector": "fd-admin-user-created",
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-created.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-created.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-created.scss"
+      ],
+      "inputs": [
+        {
+          "name": "creation",
+          "type": "AdminUserCreation",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "AdminUsersTableCellComponent",
       "selector": "td[fdAdminUsersColumn]",
       "feature": "admin-users",
@@ -2742,6 +2761,45 @@
         }
       ],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "CycleDayFertilityFieldsComponent",
+      "selector": "fd-cycle-day-fertility-fields",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-day-editor-drawer/cycle-day-fertility-fields.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-day-editor-drawer/cycle-day-fertility-fields.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-day-editor-drawer/cycle-day-fertility-fields.scss"
+      ],
+      "inputs": [
+        {
+          "name": "dayForm",
+          "type": "FieldTree<CycleDayFormModel>",
+          "required": true
+        },
+        {
+          "name": "ovulationTestOptions",
+          "type": "Array<FdUiSelectOption<OvulationTestResult>>",
+          "required": true
+        },
+        {
+          "name": "fertilityEnabled",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "advancedOpen",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "advancedOpenChange",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {
@@ -3937,6 +3995,44 @@
       "specPath": null
     },
     {
+      "class": "ClientDashboardTemplatesComponent",
+      "selector": "fd-client-dashboard-templates",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-templates.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-templates.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-templates.scss"
+      ],
+      "inputs": [
+        {
+          "name": "templates",
+          "type": "readonly RecommendationTemplate[]",
+          "required": true
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "archivingIds",
+          "type": "ReadonlySet<RecommendationTemplate['id']>",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "selected",
+          "type": "RecommendationTemplate"
+        },
+        {
+          "name": "archiveRequested",
+          "type": "RecommendationTemplate"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "FastingActiveBasicControlsComponent",
       "selector": "fd-fasting-active-basic-controls",
       "feature": "fasting",
@@ -4800,6 +4896,39 @@
       "specPath": null
     },
     {
+      "class": "FdUiCalendarWeekComponent",
+      "selector": "fd-ui-calendar-week",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/calendar/fd-ui-calendar-week.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/calendar/fd-ui-calendar-week.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/calendar/fd-ui-calendar-week.scss"
+      ],
+      "inputs": [
+        {
+          "name": "cells",
+          "type": "readonly FdUiCalendarCell[]",
+          "required": true
+        },
+        {
+          "name": "selectedWeekLabel",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "dateSelected",
+          "type": "Date"
+        },
+        {
+          "name": "cellKeydown",
+          "type": "{ event: KeyboardEvent; date: Date }"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "FdUiHintOverlayComponent",
       "selector": "fd-ui-hint-overlay",
       "feature": "fd-ui-kit",
@@ -4918,6 +5047,55 @@
         {
           "name": "series",
           "type": "readonly FdUiLineChartLegendSeries[]",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FdUiLineChartPlotComponent",
+      "selector": "fd-ui-line-chart-plot",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/line-chart/fd-ui-line-chart-plot.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/line-chart/fd-ui-line-chart-plot.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/line-chart/fd-ui-line-chart-plot.scss"
+      ],
+      "inputs": [
+        {
+          "name": "bounds",
+          "type": "FdUiLineChartBounds",
+          "required": true
+        },
+        {
+          "name": "xTicks",
+          "type": "ReadonlyArray<{ x: number }>",
+          "required": true
+        },
+        {
+          "name": "yTicks",
+          "type": "ReadonlyArray<{ y: number }>",
+          "required": true
+        },
+        {
+          "name": "series",
+          "type": "readonly FdUiLineChartSeriesViewModel[]",
+          "required": true
+        },
+        {
+          "name": "references",
+          "type": "readonly FdUiLineChartReferenceLineViewModel[]",
+          "required": true
+        },
+        {
+          "name": "showGrid",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "showArea",
+          "type": "",
           "required": false
         }
       ],
@@ -5114,6 +5292,45 @@
         {
           "name": "loadingLabel",
           "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FdUiSidebarBrandComponent",
+      "selector": "fd-ui-sidebar-brand",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/sidebar/fd-ui-sidebar-brand.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/sidebar/fd-ui-sidebar-brand.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/sidebar/fd-ui-sidebar-brand.scss"
+      ],
+      "inputs": [
+        {
+          "name": "brandTitle",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "brandSubtitle",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "logoText",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "logoMaskUrl",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "collapsed",
+          "type": "",
           "required": false
         }
       ],
@@ -5379,6 +5596,30 @@
       "specPath": null
     },
     {
+      "class": "GamificationBadgeCollectionComponent",
+      "selector": "fd-gamification-badge-collection",
+      "feature": "gamification",
+      "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-badge-collection.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-badge-collection.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-badge-collection.scss"
+      ],
+      "inputs": [
+        {
+          "name": "badges",
+          "type": "readonly Badge[]",
+          "required": true
+        },
+        {
+          "name": "earnedCount",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "GoalsCyclingDayComponent",
       "selector": "fd-goals-cycling-day",
       "feature": "goals",
@@ -5621,6 +5862,35 @@
       "specPath": null
     },
     {
+      "class": "MealPhotoAnalysisStatusComponent",
+      "selector": "fd-meal-photo-analysis-status",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-upload-panel/meal-photo-analysis-status.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-upload-panel/meal-photo-analysis-status.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-recognition-dialog.scss"
+      ],
+      "inputs": [
+        {
+          "name": "statusKey",
+          "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "isLoading",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "isNutritionLoading",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "PremiumAccessBannersComponent",
       "selector": "fd-premium-access-banners",
       "feature": "premium",
@@ -5788,6 +6058,102 @@
       "specPath": null
     },
     {
+      "class": "ProductAiRecognitionActionsComponent",
+      "selector": "fd-product-ai-recognition-actions",
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-actions.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-actions.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.scss"
+      ],
+      "inputs": [
+        {
+          "name": "isBusy",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "hasResult",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "hasAnalyzed",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "isAnalyzeDisabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "analyzeDisabledReason",
+          "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "canApply",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "photoUploading",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "cancelled",
+          "type": ""
+        },
+        {
+          "name": "analyze",
+          "type": ""
+        },
+        {
+          "name": "applied",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "ProductAiRecognitionStatusComponent",
+      "selector": "fd-product-ai-recognition-status",
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-status.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-status.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.scss"
+      ],
+      "inputs": [
+        {
+          "name": "statusKey",
+          "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "notices",
+          "type": "readonly string[]",
+          "required": true
+        },
+        {
+          "name": "reviewHint",
+          "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "notes",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "AccountDeletionOfferComponent",
       "selector": "fd-account-deletion-offer",
       "feature": "profile",
@@ -5820,6 +6186,19 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/dialogs/telegram-disconnect-dialog/telegram-disconnect-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/telegram-disconnect-dialog/telegram-disconnect-dialog.html",
       "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "UserManageActiveSessionsComponent",
+      "selector": "fd-user-manage-active-sessions",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.scss"
+      ],
       "inputs": [],
       "outputs": [],
       "specPath": null
@@ -6103,17 +6482,6 @@
       "specPath": null
     },
     {
-      "class": "RecipeLanguageDialogComponent",
-      "selector": "fd-recipe-language-dialog",
-      "feature": "recipes",
-      "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-language-dialog/recipe-language-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-language-dialog/recipe-language-dialog.html",
-      "stylePaths": [],
-      "inputs": [],
-      "outputs": [],
-      "specPath": null
-    },
-    {
       "class": "RecipeListRecentComponent",
       "selector": "fd-recipe-list-recent",
       "feature": "recipes",
@@ -6334,6 +6702,106 @@
       "specPath": null
     },
     {
+      "class": "AiPhotoProductsHeaderComponent",
+      "selector": "fd-ai-photo-products-header",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-products-header.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-products-header.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.scss"
+      ],
+      "inputs": [
+        {
+          "name": "count",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "analyzing",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "nutrition",
+          "type": "FoodNutritionResponse | null",
+          "required": true
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ClientTaskItemComponent",
+      "selector": "fd-client-task-item",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/client-task-list/client-task-item.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/client-task-list/client-task-item.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/client-task-list/client-task-item.scss"
+      ],
+      "inputs": [
+        {
+          "name": "task",
+          "type": "ClientTask",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "type": "ClientTaskMode",
+          "required": true
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "actionRequested",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "ClientTaskListComponent",
+      "selector": "fd-client-task-list",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/client-task-list/client-task-list.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/client-task-list/client-task-list.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "tasks",
+          "type": "readonly ClientTask[]",
+          "required": true
+        },
+        {
+          "name": "pendingIds",
+          "type": "ReadonlySet<string>",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "type": "ClientTaskMode",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "actionRequested",
+          "type": "ClientTask"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "NutritionEditorMessagesComponent",
       "selector": "fd-nutrition-editor-messages",
       "feature": "shared",
@@ -6527,17 +6995,6 @@
       "specPath": null
     },
     {
-      "class": "ShoppingMergePreviewComponent",
-      "selector": "fd-shopping-merge-preview",
-      "feature": "shopping-lists",
-      "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-merge-preview/shopping-merge-preview.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-merge-preview/shopping-merge-preview.html",
-      "stylePaths": [],
-      "inputs": [],
-      "outputs": [],
-      "specPath": null
-    },
-    {
       "class": "MicronutrientSectionComponent",
       "selector": "fd-micronutrient-section",
       "feature": "usda",
@@ -6560,29 +7017,57 @@
       ],
       "outputs": [],
       "specPath": null
+    },
+    {
+      "class": "WeeklyGoalContentComponent",
+      "selector": "fd-weekly-goal-content",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.scss"
+      ],
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "WeeklyGoal | null",
+          "required": true
+        },
+        {
+          "name": "closed",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "failed",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "suggestion",
+          "type": "WeeklyReviewViewModel",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "retry",
+          "type": ""
+        },
+        {
+          "name": "editGoal",
+          "type": ""
+        }
+      ],
+      "specPath": null
     }
   ],
   "criticalSymbolsWithoutTestReferences": [
-    {
-      "name": "ChangeShoppingListItemsCommandHandler",
-      "role": "CommandHandler",
-      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ChangeShoppingListItemsCommandHandler.cs",
-      "line": 17,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
-      "name": "CorrectMealCommandHandler",
-      "role": "CommandHandler",
-      "path": "Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs",
-      "line": 19,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
     {
       "name": "DeleteAdminDailyAdviceGroupCommandHandler",
       "role": "CommandHandler",

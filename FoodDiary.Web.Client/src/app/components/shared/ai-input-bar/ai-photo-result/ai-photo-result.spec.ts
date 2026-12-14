@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import type { FoodNutritionResponse, FoodVisionItem } from '../../../../shared/models/ai.data';
 import { AiPhotoResultComponent } from './ai-photo-result';
@@ -80,19 +81,19 @@ describe('AI edit invalid rows', () => {
         const applied = vi.fn();
         component.editApplied.subscribe(applied);
         component['startEditing']();
-        component['updateEditItem'](0, 'amount', amount);
+        component['editor'].update({ index: 0, field: 'amount', value: amount });
         component['applyEditing']();
         fixture.detectChanges();
-        expect(component['isEditing']()).toBe(true);
-        expect(component['editItems']()).toHaveLength(1);
+        expect(component['editor'].isEditing()).toBe(true);
+        expect(component['editor'].items()).toHaveLength(1);
         expect(applied).not.toHaveBeenCalled();
         expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain(
             'PHOTO_AI_DIALOG.ROW_INVALID',
         );
-        component['updateEditItem'](0, 'amount', String(ORIGINAL_AMOUNT));
+        component['editor'].update({ index: 0, field: 'amount', value: String(ORIGINAL_AMOUNT) });
         component['applyEditing']();
         expect(applied).toHaveBeenCalledOnce();
-        expect(component['isEditing']()).toBe(false);
+        expect(component['editor'].isEditing()).toBe(false);
     });
 
     it('keeps an unnamed row and allows cancel to restore the original result', async () => {
@@ -100,10 +101,10 @@ describe('AI edit invalid rows', () => {
         const applied = vi.fn();
         component.editApplied.subscribe(applied);
         component['startEditing']();
-        component['updateEditItem'](0, 'name', ' ');
+        component['editor'].update({ index: 0, field: 'name', value: ' ' });
         component['applyEditing']();
-        expect(component['isEditing']()).toBe(true);
-        component['cancelEditing']();
+        expect(component['editor'].isEditing()).toBe(true);
+        component['editor'].cancel();
         expect(applied).not.toHaveBeenCalled();
         expect(component['resolvedResults']()).toEqual(VISION_ITEMS);
     });
@@ -122,7 +123,7 @@ describe('AiPhotoResultComponent localization', () => {
             ['ru', '2 052', '1 056'],
             ['en', '2,052', '1,056'],
             ['ru', '2 052', '1 056'],
-        ]) {
+        ] satisfies Array<[string, string, string]>) {
             translateService.use(language);
             fixture.detectChanges();
             expect(element.querySelector('.ai-photo-result__products-calories')?.textContent.replaceAll('\u00A0', ' ')).toContain(total);
@@ -245,7 +246,7 @@ describe('AiPhotoResultComponent editing', () => {
         fixture.detectChanges();
 
         component['startEditing']();
-        component['updateEditItem'](0, 'amount', String(HALF_AMOUNT));
+        component['editor'].update({ index: 0, field: 'amount', value: String(HALF_AMOUNT) });
         component['applyEditing']();
 
         expect(editSpy).toHaveBeenCalledWith({
@@ -284,7 +285,7 @@ describe('AiPhotoResultComponent editing', () => {
         fixture.detectChanges();
 
         component['startEditing']();
-        component['updateEditItem'](0, 'name', 'omelette');
+        component['editor'].update({ index: 0, field: 'name', value: 'omelette' });
         component['applyEditing']();
 
         expect(editSpy).toHaveBeenCalledWith({
@@ -302,7 +303,7 @@ describe('AiPhotoResultComponent editing', () => {
         fixture.detectChanges();
 
         component['startEditing']();
-        component['removeEditItem'](0);
+        component['editor'].remove(0);
         component['applyEditing']();
 
         expect(editSpy).toHaveBeenCalledWith({
@@ -382,7 +383,7 @@ describe('Rendered photo correction', () => {
         const applied = vi.fn<(applied: AiPhotoEditApplied) => void>();
         component.editApplied.subscribe(applied);
         const twoServings = 2;
-        const original = NUTRITION.items[0];
+        const original = requiredItem(NUTRITION.items, 0);
         const largerPortion = {
             ...original,
             amount: ORIGINAL_AMOUNT * twoServings,
@@ -411,7 +412,7 @@ describe('Rendered photo correction', () => {
         photoButton(host, action).click();
 
         expect(applied).toHaveBeenCalledOnce();
-        expect(applied.mock.calls[0][0].nutrition).toMatchObject({
+        expect(requiredItem(applied.mock.calls, 0)[0].nutrition).toMatchObject({
             calories: HALF_CALORIES + largerPortion.calories,
             protein: HALF_PROTEIN + largerPortion.protein,
             items: [
@@ -429,7 +430,7 @@ describe('Rendered recognition draft order', () => {
         component.editApplied.subscribe(applied);
         const egg = { ...VISION_ITEMS[0], nameLocal: null };
         const pear = { ...egg, nameEn: 'pear', amount: HALF_AMOUNT };
-        const eggNutrition = NUTRITION.items[0];
+        const eggNutrition = requiredItem(NUTRITION.items, 0);
         const pearNutrition = { ...eggNutrition, name: 'pear', amount: HALF_AMOUNT, calories: HALF_CALORIES };
         fixture.componentRef.setInput('results', [egg, pear]);
         fixture.componentRef.setInput('nutrition', {
@@ -444,7 +445,7 @@ describe('Rendered recognition draft order', () => {
         fixture.detectChanges();
 
         const container = fixture.debugElement.query(By.directive(CdkDropList)).injector.get<CdkDropList<unknown>>(CdkDropList);
-        const item = fixture.debugElement.queryAll(By.directive(CdkDrag))[1].injector.get<CdkDrag<unknown>>(CdkDrag);
+        const item = requiredItem(fixture.debugElement.queryAll(By.directive(CdkDrag)), 1).injector.get<CdkDrag<unknown>>(CdkDrag);
         const drop = {
             previousIndex: 1,
             container,
@@ -472,7 +473,7 @@ describe('Rendered recognition draft order', () => {
         photoButton(host, action).click();
 
         expect(applied).toHaveBeenCalledOnce();
-        const result = applied.mock.calls[0][0];
+        const result = requiredItem(applied.mock.calls, 0)[0];
         expect(result.items).toEqual([pear, egg]);
         expect(result.nutrition?.items).toEqual([pearNutrition, eggNutrition]);
     });

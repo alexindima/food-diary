@@ -5,6 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { filter as filterEvents, firstValueFrom, of, Subject, take, throwError } from 'rxjs';
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../src/testing/required-item';
 import { provideAdminTranslateTesting } from '../../../testing/admin-translate-testing';
 import { ADMIN_DEVELOPMENT_SCREENS, type AdminDevelopmentScreen } from '../../shared/development/admin-development-screen';
 import { adminId, adminUtcInstant } from '../../shared/models/semantics/admin-meaning';
@@ -458,9 +459,9 @@ it('requests sorted login events from page one with the current filters', async 
     );
     expect(root.querySelector('th[aria-sort="ascending"]')?.textContent).toContain('User');
     const rows = root.querySelectorAll('tbody tr');
-    expect(rows[0].textContent).toContain('192.0.2.0');
-    expect(rows[0].textContent).toMatch(/Opera\s+141/u);
-    expect(rows[1].querySelector('a')?.textContent).toBe('—');
+    expect(requiredItem(rows, 0).textContent).toContain('192.0.2.0');
+    expect(requiredItem(rows, 0).textContent).toMatch(/Opera\s+141/u);
+    expect(requiredItem(rows, 1).querySelector('a')?.textContent).toBe('—');
 });
 
 function inputByLabel(root: HTMLElement | null, label: string): HTMLInputElement {

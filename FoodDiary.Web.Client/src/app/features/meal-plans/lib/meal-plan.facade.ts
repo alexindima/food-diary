@@ -38,7 +38,7 @@ export class MealPlanFacade {
     public readonly selectedPlan = computed(() =>
         this.selectedPlanResource.hasValue() ? (this.selectedPlanResource.value() ?? null) : null,
     );
-    public readonly isDetailLoading = computed(() => this.selectedPlanResource.isLoading());
+    public readonly isDetailLoading = this.selectedPlanResource.isLoading;
     public readonly hasDetailLoadError = computed(() => {
         const error = this.selectedPlanResource.error();
         return error !== undefined && !(error instanceof HttpErrorResponse && error.status === HTTP_STATUS.NotFound);

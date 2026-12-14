@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import { calendarDate } from '../../../../shared/models/semantics/date-value';
@@ -120,7 +121,7 @@ describe('Recent entries visibility and pagination', () => {
         toggle?.click();
         expect(showAll).toHaveBeenCalledTimes(more ? 1 : 0);
         if (count > 1) {
-            expect(component['items']()[0].change).toBe(-1);
+            expect(requiredItem(component['items'](), 0).change).toBe(-1);
         }
     });
     it('hides record actions while loading', () => {
@@ -140,10 +141,12 @@ describe('Waist measurement change semantics', () => {
         ]);
         const root = fixture.nativeElement as HTMLElement;
         const changes = root.querySelectorAll<HTMLElement>('.waist-history-page__entry-change');
-        expect(changes[0].textContent.trim()).toMatch(/^0\s/);
-        expect(changes[0].textContent).not.toContain('\u2014');
-        expect(changes[0].getAttribute('tabindex')).toBe('0');
-        expect(changes[1].textContent.trim()).toBe('\u2014');
-        expect(changes[1].hasAttribute('tabindex')).toBe(false);
+        const unchanged = requiredItem(changes, 0);
+        const initial = requiredItem(changes, 1);
+        expect(unchanged.textContent.trim()).toMatch(/^0\s/);
+        expect(unchanged.textContent).not.toContain('\u2014');
+        expect(unchanged.getAttribute('tabindex')).toBe('0');
+        expect(initial.textContent.trim()).toBe('\u2014');
+        expect(initial.hasAttribute('tabindex')).toBe(false);
     });
 });

@@ -23,7 +23,7 @@ import {
 import { NavigationService } from '../../../../services/navigation.service';
 import { toLocalDayStartIso, toNextLocalDayStartIso } from '../../../../shared/lib/local-date.utils';
 import { resolveMealTypeByTime } from '../../../../shared/lib/meal-type.util';
-import { PagedData } from '../../../../shared/lib/paged-data.data';
+import { RequestPagedData } from '../../../../shared/lib/request-paged-data';
 import type { FavoriteMeal, Meal, MealDaySummary, MealOverview, MealOverviewFilters } from '../../../../shared/models/meal.data';
 import { type UtcInstant, utcInstant } from '../../../../shared/models/semantics/date-value';
 import type { FavoriteMealId, MealId } from '../../../../shared/models/semantics/entity-id';
@@ -61,11 +61,17 @@ export class MealListFacade {
 
     public readonly daySummaries = signal<MealDaySummary[]>([]);
     public readonly pageSize = MEAL_LIST_PAGE_SIZE;
-    public readonly mealData = new PagedData<Meal>();
-    public readonly currentPageIndex = signal(0);
-    public readonly errorKey = signal<string | null>(null);
+    public readonly mealData = new RequestPagedData<Meal>();
+    private readonly currentPageIndexState = signal(0);
+    public readonly currentPageIndex = this.currentPageIndexState.asReadonly();
+    public readonly errorKey = this.mealData.error;
     public readonly favoriteTotalCount = signal(0);
-    public readonly favoriteLoadingIds = signal<ReadonlySet<string>>(new Set<string>());
+    private readonly favoriteLoadingIdsState = signal<ReadonlySet<string>>(new Set<string>());
+    public readonly favoriteLoadingIds = this.favoriteLoadingIdsState.asReadonly();
+
+    public restorePage(page: number): void {
+        this.currentPageIndexState.set(page - 1);
+    }
 
     public loadFavorites(): void {
         this.favoriteCountRevision++;
@@ -157,39 +163,42 @@ export class MealListFacade {
 
     private loadOverview(page: number, filtersModel: MealListStructuredFilters, includeFavorites: boolean): Observable<void> {
         return defer(() => {
+            const requestId = this.mealData.begin();
             this.overviewRequests.next();
             const favoriteCountRevision = includeFavorites ? this.favoriteCountRevision : null;
             this.favoriteOverviewPending = includeFavorites;
-            this.clearError();
-            this.mealData.setLoading(true);
             return this.queryOverview(page, filtersModel, includeFavorites).pipe(
                 switchMap(data => {
                     const resolvedPage = resolvePaginationPage(page, data.allMeals.totalPages);
                     return resolvedPage === page ? of(data) : this.queryOverview(resolvedPage, filtersModel, includeFavorites);
                 }),
                 tap(data => {
-                    this.mealData.setData(data.allMeals);
+                    if (!this.mealData.succeed(requestId, data.allMeals)) {
+                        return;
+                    }
                     this.daySummaries.set(data.daySummaries ?? []);
-                    this.currentPageIndex.set(data.allMeals.page - 1);
+                    this.currentPageIndexState.set(data.allMeals.page - 1);
                     if (favoriteCountRevision === this.favoriteCountRevision) {
                         this.favoriteCountRead?.unsubscribe();
                         this.favoriteTotalCount.set(data.favoriteTotalCount);
                     }
-                    this.clearError();
                 }),
                 map(() => void 0),
                 catchError(() => {
-                    this.mealData.clearData();
+                    if (!this.mealData.fail(requestId, 'ERRORS.LOAD_FAILED_TITLE')) {
+                        return of(void 0);
+                    }
                     this.daySummaries.set([]);
                     if (favoriteCountRevision === this.favoriteCountRevision) {
                         this.favoriteTotalCount.set(0);
                     }
-                    this.showLoadError();
                     return of(void 0);
                 }),
                 finalize(() => {
-                    this.favoriteOverviewPending = false;
-                    this.mealData.setLoading(false);
+                    if (this.mealData.isCurrent(requestId)) {
+                        this.favoriteOverviewPending = false;
+                        this.mealData.cancelPending(requestId);
+                    }
                 }),
                 takeUntil(this.overviewRequests),
                 takeUntilDestroyed(this.destroyRef),
@@ -306,7 +315,7 @@ export class MealListFacade {
     }
 
     public syncMealFavoriteState(mealId: string, isFavorite: boolean, favoriteMealId: FavoriteMealId | null): void {
-        this.mealData.items.update(items => items.map(item => (item.id === mealId ? { ...item, isFavorite, favoriteMealId } : item)));
+        this.mealData.updateItems(items => items.map(item => (item.id === mealId ? { ...item, isFavorite, favoriteMealId } : item)));
     }
 
     private removeMealFavorite(meal: Meal): void {
@@ -337,7 +346,7 @@ export class MealListFacade {
     }
 
     private setFavoriteLoading(mealId: string, isLoading: boolean): void {
-        this.favoriteLoadingIds.update(current => {
+        this.favoriteLoadingIdsState.update(current => {
             const next = new Set(current);
             if (isLoading) {
                 next.add(mealId);
@@ -373,14 +382,6 @@ export class MealListFacade {
         }
 
         return filters;
-    }
-
-    private clearError(): void {
-        this.errorKey.set(null);
-    }
-
-    private showLoadError(): void {
-        this.errorKey.set('ERRORS.LOAD_FAILED_TITLE');
     }
 
     private showOperationError(): void {

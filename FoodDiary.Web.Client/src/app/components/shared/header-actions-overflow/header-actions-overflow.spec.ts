@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { FdTourTargetRegistry } from 'fd-tour';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { HeaderActionsOverflowComponent } from './header-actions-overflow';
 
@@ -136,7 +137,7 @@ describe('HeaderActionsOverflowComponent', () => {
         getOverflowTrigger()?.click();
         await settleHeaderActionsAsync(fixture);
 
-        const firstItem = getMenuItems()[0];
+        const firstItem = requiredItem(getMenuItems(), 0);
         firstItem.click();
         await settleHeaderActionsAsync(fixture);
 

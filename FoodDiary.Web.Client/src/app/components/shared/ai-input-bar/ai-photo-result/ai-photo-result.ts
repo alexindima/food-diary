@@ -1,23 +1,11 @@
-import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiHintDirective } from 'fd-ui-kit';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
-import { recalculateEditedAiNutrition } from '../../../../shared/lib/ai-nutrition-edit.utils';
-import {
-    aiEditableItemError,
-    alignAiPhotoNutrition,
-    buildAiEditableItems,
-    createEmptyAiEditableItem,
-    normalizeAiEditableItems,
-    requiresAiNutritionRecalculation,
-    resolveAiPhotoUnitKey,
-    updateAiEditableItem,
-} from '../../../../shared/lib/ai-photo-edit.utils';
-import { createClientId } from '../../../../shared/lib/client-id.utils';
+import { alignAiPhotoNutrition, resolveAiPhotoUnitKey } from '../../../../shared/lib/ai-photo-edit.utils';
+import { AiPhotoEditor, hasReliableLocation } from '../../../../shared/lib/ai-photo-editor';
 import { formatDateInputValue, formatTimeInputValue } from '../../../../shared/lib/local-date.utils';
 import { normalizeSatietyLevel } from '../../../../shared/lib/satiety-level.utils';
 import type { FoodNutritionResponse, FoodVisionItem } from '../../../../shared/models/ai.data';
@@ -25,22 +13,19 @@ import type { AiInputBarMealDetails } from '../ai-input-bar.types';
 import { AiPhotoDetailsPanelComponent } from './ai-photo-details-panel/ai-photo-details-panel';
 import { AiPhotoEditListComponent } from './ai-photo-edit-list/ai-photo-edit-list';
 import { AiPhotoPreviewComponent } from './ai-photo-preview/ai-photo-preview';
+import { AiPhotoProductsHeaderComponent } from './ai-photo-products-header';
 import { AiPhotoResultActionsComponent } from './ai-photo-result-actions/ai-photo-result-actions';
 import { fitAiPhotoAnnotationLayout, optimizeAiPhotoAnnotationLayout } from './ai-photo-result-lib/ai-photo-annotation-layout';
 import type {
     AiDetailsToggleView,
     AiEditActionView,
-    AiEditItemDrop,
-    AiEditItemUpdate,
     AiEditUnitOption,
     AiPhotoAnnotation,
     AiPhotoEditApplied,
     AiResultRow,
-    EditableAiItem,
 } from './ai-photo-result-lib/ai-photo-result.types';
 import { AiPhotoResultRowsComponent } from './ai-photo-result-rows/ai-photo-result-rows';
 
-const LOCATION_CONFIDENCE_THRESHOLD = 0.35;
 const PERCENT_SCALE = 100;
 
 type AiPhotoResultDialogState = {
@@ -61,7 +46,7 @@ type AiPhotoResultDialogState = {
     selector: 'fd-ai-photo-result',
     imports: [
         TranslatePipe,
-        LocalizedNumberPipe,
+        AiPhotoProductsHeaderComponent,
         FdUiHintDirective,
         FdUiButtonComponent,
         AiPhotoPreviewComponent,
@@ -113,7 +98,10 @@ export class AiPhotoResultComponent {
     public readonly editApplied = output<AiPhotoEditApplied>();
     public readonly reanalyzeRequested = output();
 
-    protected readonly isEditing = signal(false);
+    protected readonly showProducts = computed(
+        () => Boolean(this.resolvedImageUrl()) || (!this.resolvedIsAnalyzing() && this.resolvedResults().length > 0),
+    );
+    protected readonly editor = new AiPhotoEditor();
     protected readonly isDetailsExpanded = signal(false);
     protected readonly isPortraitImage = signal(false);
     protected readonly hasOutsideCardSpace = signal(false);
@@ -125,8 +113,6 @@ export class AiPhotoResultComponent {
     protected readonly detailsComment = signal('');
     protected readonly preMealSatietyLevel = signal<number | null>(null);
     protected readonly postMealSatietyLevel = signal<number | null>(null);
-    protected readonly editItems = signal<EditableAiItem[]>([]);
-    protected readonly editAttempted = signal(false);
     private readonly recognizedPortions = computed(() => alignAiPhotoNutrition(this.resolvedResults(), this.resolvedNutrition()));
     protected readonly resultRows = computed<AiResultRow[]>(() =>
         this.recognizedPortions().map(({ item, index, nutrition }) => ({
@@ -177,7 +163,7 @@ export class AiPhotoResultComponent {
     );
     protected readonly mobileAnnotations = computed(() => fitAiPhotoAnnotationLayout(this.annotations(), this.activeAnnotationId()));
     protected readonly editActionView = computed<AiEditActionView>(() =>
-        this.isEditing()
+        this.editor.isEditing()
             ? {
                   variant: 'primary',
                   fill: 'solid',
@@ -215,7 +201,6 @@ export class AiPhotoResultComponent {
             label: this.resolveUnitLabel(unit),
         })),
     );
-    private readonly sourceItems = signal<EditableAiItem[]>([]);
 
     private resolveDisplayName(item: FoodVisionItem): string {
         const localName = item.nameLocal?.trim() ?? '';
@@ -234,76 +219,23 @@ export class AiPhotoResultComponent {
     }
 
     protected startEditing(): void {
-        this.editAttempted.set(false);
-        const editable = buildAiEditableItems(this.resolvedResults(), this.resolvedNutrition(), () => this.createEditId());
-        this.editItems.set(editable);
-        this.sourceItems.set(editable.map(item => ({ ...item })));
-        this.isEditing.set(true);
+        this.editor.start(this.resolvedResults(), this.resolvedNutrition());
     }
 
     protected applyEditing(): void {
-        this.editAttempted.set(true);
-        const edited = this.editItems();
-        if (edited.some(item => aiEditableItemError(item) !== null)) {
-            return;
+        const edit = this.editor.apply(this.resolvedNutrition());
+        if (edit !== null) {
+            this.editApplied.emit({ items: edit.items, nutrition: edit.items.length === 0 ? null : edit.nutrition });
         }
-        const normalized: FoodVisionItem[] = normalizeAiEditableItems(edited);
-        const requiresAi = requiresAiNutritionRecalculation(this.sourceItems(), edited);
-        this.isEditing.set(false);
-
-        if (normalized.length === 0) {
-            this.editApplied.emit({ items: [], nutrition: null });
-            return;
-        }
-
-        if (requiresAi) {
-            this.editApplied.emit({ items: normalized, nutrition: null });
-            return;
-        }
-
-        this.editApplied.emit({
-            items: normalized,
-            nutrition: recalculateEditedAiNutrition(this.resolvedNutrition(), this.sourceItems(), edited),
-        });
     }
 
     protected applyEditAction(): void {
-        if (this.isEditing()) {
+        if (this.editor.isEditing()) {
             this.applyEditing();
             return;
         }
 
         this.startEditing();
-    }
-
-    protected cancelEditing(): void {
-        this.isEditing.set(false);
-    }
-
-    protected reorderEditItems(event: AiEditItemDrop): void {
-        if (event.previousIndex === event.currentIndex) {
-            return;
-        }
-
-        const items = [...this.editItems()];
-        moveItemInArray(items, event.previousIndex, event.currentIndex);
-        this.editItems.set(items);
-    }
-
-    protected updateEditItemFromView(update: AiEditItemUpdate): void {
-        this.updateEditItem(update.index, update.field, update.value);
-    }
-
-    protected updateEditItem(index: number, field: AiEditItemUpdate['field'], value: string): void {
-        this.editItems.update(items => updateAiEditableItem(items, index, field, value));
-    }
-
-    protected removeEditItem(index: number): void {
-        this.editItems.update(items => items.filter((_, idx) => idx !== index));
-    }
-
-    protected addEditItem(): void {
-        this.editItems.update(items => [...items, createEmptyAiEditableItem(() => this.createEditId(), 'g')]);
     }
 
     protected toggleDetails(): void {
@@ -340,10 +272,6 @@ export class AiPhotoResultComponent {
         });
     }
 
-    private createEditId(): string {
-        return createClientId('ai-edit');
-    }
-
     private getDateInputValue(date: Date): string {
         return formatDateInputValue(date);
     }
@@ -351,20 +279,4 @@ export class AiPhotoResultComponent {
     private getTimeInputValue(date: Date): string {
         return formatTimeInputValue(date);
     }
-}
-
-function hasReliableLocation(
-    item: FoodVisionItem,
-): item is FoodVisionItem & { centerX: number; centerY: number; locationConfidence?: number | null } {
-    return (
-        item.centerX !== null &&
-        item.centerX !== undefined &&
-        item.centerY !== null &&
-        item.centerY !== undefined &&
-        item.centerX >= 0 &&
-        item.centerX <= 1 &&
-        item.centerY >= 0 &&
-        item.centerY <= 1 &&
-        (item.locationConfidence ?? 1) >= LOCATION_CONFIDENCE_THRESHOLD
-    );
 }

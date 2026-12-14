@@ -1,0 +1,16 @@
+<div class="fd-ui-sidebar__logo fd-place-center">
+    @if (logoMaskStyle(); as maskStyle) {
+        <span class="fd-ui-sidebar__logo-mark" aria-hidden="true" [style.--fd-ui-sidebar-logo-mask-url]="maskStyle"></span>
+    } @else {
+        <span class="fd-ui-sidebar__logo-text fd-ui-metric-lg">{{ logoText() ?? brandTitle().slice(0, 2) }}</span>
+    }
+</div>
+@if (!collapsed()) {
+    <div class="fd-ui-sidebar__brand-text fd-grid fd-gap-xxs">
+        <span class="fd-ui-sidebar__brand-title fd-ui-action-text">{{ brandTitle() }}</span>
+        @if (brandSubtitle(); as subtitle) {
+            <span class="fd-ui-sidebar__brand-subtitle fd-ui-caption">{{ subtitle }}</span>
+        }
+    </div>
+}
+<ng-content />

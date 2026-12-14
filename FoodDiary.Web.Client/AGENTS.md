@@ -52,7 +52,7 @@ For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
 
 - Strict typing, avoid `any` (use `unknown` when needed).
 - Do not cast to `any`.
-- Production builds enable `noUncheckedIndexedAccess`. Handle a missing entry where data enters the application. Use a tuple for a known shape or `requiredAt()` for an index guaranteed by the algorithm. Test projects keep their own compiler settings.
+- Both application and test projects enable `noUncheckedIndexedAccess`. Handle a missing entry at the input boundary. Use tuples for known shapes or `requiredAt()` for an index guaranteed by the algorithm. Tests can use `requiredItem()` from `src/testing/required-item.ts` for required fixture values where project boundaries permit it.
 - Use `export type` for type-only re-exports and type Promise rejection parameters as `unknown`.
 - Use standalone components defaults (do not set `standalone: true` manually).
 - Keep one component per TypeScript file with an adjacent template of the same basename. For example, `meal-detail.ts` uses `./meal-detail.html`. Use `styleUrl` for a single stylesheet and `styleUrls` for multiple stylesheets.
@@ -64,6 +64,7 @@ For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
 - For time-dependent `computed()` values, read a signal. Use `CurrentLocalDayService.today()` for a local calendar day. A duration such as a report's age needs an elapsed-time clock. Direct `Date.now()` and `new Date()` reads and readonly snapshots of them do not invalidate a computed value.
 - Use `computed()` for values derived from signals. Use a readonly field for a fixed value or a dialog's immutable input snapshot.
 - Translate option labels reactively so a language change updates an open view. Avoid `TranslateService.instant()` in option list initializers. Localize accessible labels and use `alt=""` for decorative images.
+- Keep translated labels reactive. Use a translation pipe in templates or derive the value from a language signal. The local lint rule rejects direct snapshots of `TranslateService.instant()` in signal state.
 - Keep application class methods out of template bindings. Use `computed()` for reactive view data and pure pipes for transformations with explicit arguments. Preserve every changing dependency, including language, form state and clocks. Avoid wrapping a method in an arrow function to bypass lint.
 - `local/no-template-method-call` resolves Angular declarations for adjacent templates. Signal reads (including inputs, models, queries and Signal Forms), event handlers and `@for` tracking expressions are valid. Keep the syntax-only `@angular-eslint/template/no-call-expression` off. Run `node scripts/verify-template-lint.mjs` when upgrading Angular or changing this check.
 - Use native Angular signals for state; do not add NgRx Store/SignalStore or another state framework without an ADR.
@@ -135,7 +136,7 @@ For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
 - Meet WCAG AA and keep keyboard/focus behavior explicit.
 - Icon-only `fd-ui-button` controls need an `ariaLabel` input or visible projected text.
 - Associate native form controls with explicit `for`/`id` labels; do not wrap controls in labels.
-- Keep template cyclomatic complexity at or below five. After simplifying a legacy template, run `npm run lint:templates:tighten` to lower or remove its exception. This command never increases a limit.
+- Keep every template at or below a cyclomatic complexity of five. Extract a focused view or move derived state into a computed signal when a template needs too many branches.
 - In Vitest, assert the type of an element returned by an optional DOM query. `.not.toBeNull()` also accepts `undefined`. Require the target before an action that should have no effect, and check the collection size before asserting `.every()`. Wait for the actual operation, Angular stability or a specific assertion instead of sleeping for a fixed interval.
 
 ## Localization

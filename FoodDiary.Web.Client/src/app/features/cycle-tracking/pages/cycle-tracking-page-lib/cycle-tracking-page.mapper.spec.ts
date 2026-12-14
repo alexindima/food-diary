@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { formatDateInputValue } from '../../../../shared/lib/local-date.utils';
 import type {
     BleedingEntry,
@@ -320,14 +321,19 @@ describe('Cycle profile display', () => {
 
 describe('current cycle factors', () => {
     it('orders ongoing factors newest first and leaves completed factors out of the current profile summary', () => {
-        const older = { ...CYCLE.factors[0], id: entityId<'cycle-factor'>('older'), startDate: calendarDate('2026-04-01'), endDate: null };
+        const older = {
+            ...requiredItem(CYCLE.factors, 0),
+            id: entityId<'cycle-factor'>('older'),
+            startDate: calendarDate('2026-04-01'),
+            endDate: null,
+        };
         const newest = {
-            ...CYCLE.factors[0],
+            ...requiredItem(CYCLE.factors, 0),
             id: entityId<'cycle-factor'>('newest'),
             startDate: calendarDate('2026-04-06'),
             endDate: undefined,
         };
-        const ended = CYCLE.factors[1];
+        const ended = requiredItem(CYCLE.factors, 1);
 
         const summary = buildCycleCurrentView({ ...CYCLE, factors: [older, ended, newest] }, 'en-US');
 
@@ -491,22 +497,28 @@ describe('cycle tracking factor mapper', () => {
     it('shows a future start as planned', () => {
         const now = new Date();
         const tomorrow = formatDateInputValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
-        const view = buildCycleFactorItems([{ ...CYCLE.factors[0], startDate: calendarDate(tomorrow), endDate: null }], 'en-US');
-        expect(view[0].statusLabelKey).toBe('CYCLE_TRACKING.FACTOR_PLANNED');
-        expect(view[0].isActive).toBe(false);
+        const view = buildCycleFactorItems(
+            [{ ...requiredItem(CYCLE.factors, 0), startDate: calendarDate(tomorrow), endDate: null }],
+            'en-US',
+        );
+        expect(requiredItem(view, 0).statusLabelKey).toBe('CYCLE_TRACKING.FACTOR_PLANNED');
+        expect(requiredItem(view, 0).isActive).toBe(false);
     });
 
     it('keeps a factor active until its future end date', () => {
         const now = new Date();
         const tomorrow = formatDateInputValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
-        const view = buildCycleFactorItems([{ ...CYCLE.factors[0], endDate: calendarDate(tomorrow) }], 'en-US');
-        expect(view[0].statusLabelKey).toBe('CYCLE_TRACKING.FACTOR_ACTIVE');
-        expect(view[0].isActive).toBe(true);
+        const view = buildCycleFactorItems([{ ...requiredItem(CYCLE.factors, 0), endDate: calendarDate(tomorrow) }], 'en-US');
+        expect(requiredItem(view, 0).statusLabelKey).toBe('CYCLE_TRACKING.FACTOR_ACTIVE');
+        expect(requiredItem(view, 0).isActive).toBe(true);
     });
 
     it('shows that a factor ends today', () => {
-        const view = buildCycleFactorItems([{ ...CYCLE.factors[0], endDate: calendarDate(formatDateInputValue(new Date())) }], 'en-US');
-        expect(view[0].statusLabelKey).toBe('CYCLE_TRACKING.FACTOR_ENDS_TODAY');
+        const view = buildCycleFactorItems(
+            [{ ...requiredItem(CYCLE.factors, 0), endDate: calendarDate(formatDateInputValue(new Date())) }],
+            'en-US',
+        );
+        expect(requiredItem(view, 0).statusLabelKey).toBe('CYCLE_TRACKING.FACTOR_ENDS_TODAY');
     });
 
     it('builds factor list items with date ranges and status labels', () => {
@@ -606,7 +618,10 @@ describe('Cycle journal day display', () => {
             cervicalFluid: ' ',
             hadSex: false,
         };
-        const [item] = buildCycleDayItems([], [{ ...SYMPTOM_ENTRY, category: CYCLE_SYMPTOM_CATEGORY_OTHER }], [signal], 'en-US');
+        const item = requiredItem(
+            buildCycleDayItems([], [{ ...SYMPTOM_ENTRY, category: CYCLE_SYMPTOM_CATEGORY_OTHER }], [signal], 'en-US'),
+            0,
+        );
 
         expect(item.symptomSummaryItems).toMatchObject([{ labelKey: 'CYCLE_TRACKING.SYMPTOM_OTHER' }]);
         expect(item.fertilitySignalItems).toEqual([{ textKey: 'CYCLE_TRACKING.OVULATION_TEST_NEGATIVE_SUMMARY' }]);
@@ -624,7 +639,7 @@ describe('cycle observations mapper', () => {
         ];
         const items = buildCycleDayItems([], symptoms, [], 'en-US');
 
-        expect(items[0].symptomSummaryItems.map(item => item.labelKey)).toEqual(labels);
+        expect(requiredItem(items, 0).symptomSummaryItems.map(item => item.labelKey)).toEqual(labels);
         expect(buildCycleObservationsView(items).topSymptom).toMatchObject({ labelKey: labels[0], loggedDayCount: 1 });
     });
 
@@ -773,9 +788,7 @@ describe('Notes-only day history', () => {
             dayNotes: [{ date: calendarDate('2026-04-02'), notes: 'Quiet day' }],
         });
         expect(items).toHaveLength(1);
-        expect(items[0].notes).toBe('Quiet day');
-        expect(items[0].symptoms).toEqual([]);
-        expect(items[0].bleedingEntries).toEqual([]);
+        expect(requiredItem(items, 0)).toMatchObject({ notes: 'Quiet day', symptoms: [], bleedingEntries: [] });
     });
 });
 
