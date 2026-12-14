@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 import ts from 'typescript';
 
-import { angularDecorator, hasProvidedInFallback, isStatefulFeatureFacade } from '../eslint-rules/angular-source.js';
+import { angularDecorator, hasProvidedInFallback, isStatefulFeatureFacade } from '../eslint/utils/angular-source.js';
 
 const SOURCE_ROOTS = ['src/app', 'projects/fooddiary-admin/src/app'];
 

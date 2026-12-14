@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { listFiles, portable, sha256, within } from '../../../Tooling/WebQuality/lib/files.mjs';
+import fdUiButtonAccessibleName from '../../eslint/rules/templates/fd-ui-button-accessible-name.js';
 import { platformTemplateRules, inspectPlatformStyles } from './platform-rules.mjs';
 import { inspectDocument } from './documents.mjs';
 import { searchableSource, inspectApplicability, inspectScript } from './inventory.mjs';
@@ -123,11 +124,6 @@ export async function createTemplateLinter(checks) {
     ]);
     const parser = parserModule.default ?? parserModule;
     const plugin = pluginModule.default ?? pluginModule;
-    const projectConfig = (await import('../../eslint.config.js')).default;
-    const projectRule = projectConfig.find(config => config.files?.includes('**/*.html'))?.plugins?.local?.rules?.[
-        'fd-ui-button-accessible-name'
-    ];
-    if (!projectRule) throw new Error('FoodDiary accessible-name rule is unavailable.');
     const rules = {};
     for (const check of checks) {
         if (!check.startsWith('template:')) continue;
@@ -148,7 +144,7 @@ export async function createTemplateLinter(checks) {
                 plugins: {
                     '@angular-eslint/template': plugin,
                     guidance: { rules: imageRules },
-                    fooddiary: { rules: { 'fd-ui-button-accessible-name': projectRule } },
+                    fooddiary: { rules: { 'fd-ui-button-accessible-name': fdUiButtonAccessibleName } },
                 },
                 rules,
             },

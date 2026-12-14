@@ -155,6 +155,7 @@ This catalog carries navigation only; architectural and operational rules remain
 - Wearables infrastructure: `Modules/Wearables/Infrastructure/AGENTS.md`
 - Wearables persistence model: `Modules/Wearables/PersistenceModel/AGENTS.md`
 - Frontend app: `FoodDiary.Web.Client/AGENTS.md`
+- Frontend ESLint configuration and rules: `FoodDiary.Web.Client/eslint/AGENTS.md`
 - Frontend application shell: `FoodDiary.Web.Client/src/app/AGENTS.md`
 - Frontend feature folders: `FoodDiary.Web.Client/src/app/features/AGENTS.md`
 - Frontend admin app: `FoodDiary.Web.Client/projects/fooddiary-admin/AGENTS.md`

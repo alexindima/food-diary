@@ -4,6 +4,7 @@ kind: module
 status: current
 sources:
   - FoodDiary.Web.Client/AGENTS.md
+  - FoodDiary.Web.Client/eslint/AGENTS.md
   - FoodDiary.Web.Client/src/app/AGENTS.md
   - FoodDiary.Web.Client/src/app/features/AGENTS.md
   - FoodDiary.Web.Client/projects/fooddiary-admin/AGENTS.md
@@ -82,7 +83,10 @@ changes languages. The focused lint rule tests run through
 
 Before editing, read the root frontend guide and the nearest applicable scoped
 guide. UI kit, admin, tour, WebMCP, application root, and feature folders have
-additional local rules.
+additional local rules. For linting, follow the [ESLint guide](../../FoodDiary.Web.Client/eslint/AGENTS.md).
+The root `eslint.config.js` orders the workspace checks. Look in `eslint/configs`
+for settings, `eslint/architecture` for import boundaries, `eslint/rules` for
+individual checks and `eslint/tests` for their regression tests.
 
 ## Web guidance policy
 

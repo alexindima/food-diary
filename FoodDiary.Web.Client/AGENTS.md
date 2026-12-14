@@ -4,6 +4,7 @@
 
 Rules for the SPA workspace in `FoodDiary.Web.Client/`.
 For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
+For ESLint configuration, local rules and lint tests, also follow `eslint/AGENTS.md`.
 
 ## Structure
 

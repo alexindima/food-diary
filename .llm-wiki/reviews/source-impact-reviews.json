@@ -258,8 +258,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "89798489ca34d131c21c68be6f73016a85bb895a8eed581415c5771073a25969",
-          "reviewReason": "Checked the updated frontend guide. The stricter compiler, signal translation and template limits do not alter the frontend index schema, generation commands or lookup procedure."
+          "sha256": "dea944c59696ce90d481f844f1f02918c9d30d8fdca95e5d298687872261972c",
+          "reviewReason": "The client guide adds a link to the ESLint guide. No source roots, route metadata, template ownership, classes or locales change."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
@@ -267,10 +267,10 @@
           "reviewReason": "Reviewed the production client build budget. The workspace still uses the same frontend projects and entry points. Production now rejects raw initial bundles above 1 MB, which does not alter the index project and routing facts."
         }
       ],
-      "reason": "Checked the updated frontend guide. The stricter compiler, signal translation and template limits do not alter the frontend index schema, generation commands or lookup procedure.",
+      "reason": "The client guide adds a link to the ESLint guide. No source roots, route metadata, template ownership, classes or locales change.",
       "baseRef": "HEAD",
-      "gitHead": "342f60ce6f44857cd7cc7acddbb88cfb1af37fdd",
-      "reviewedAtUtc": "2026-12-13T20:14:36.2465526Z"
+      "gitHead": "30ddfad08192ccb9b12083a0b664c299a08d27aa",
+      "reviewedAtUtc": "2026-12-14T17:10:44.3164078Z"
     },
     {
       "pageId": "system.knowledge-model",
@@ -1054,19 +1054,19 @@
       "sources": [
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "89798489ca34d131c21c68be6f73016a85bb895a8eed581415c5771073a25969",
-          "reviewReason": "Reviewed the updated frontend guide and removal of the template exception maintenance script. Browser evidence commands, WebMCP capture and screenshot requirements are unchanged."
+          "sha256": "dea944c59696ce90d481f844f1f02918c9d30d8fdca95e5d298687872261972c",
+          "reviewReason": "The package scripts discover lint suites under eslint/tests including motion. The browser scripts, visual evidence flow and application dependencies are unchanged."
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "119bf7a979bba30e41001a28840698a61ca3bf5983bf8b7a0a4469e982c86f42",
-          "reviewReason": "The package.json change only includes the dialog-result lint regression tests in test:tooling. The visual QA commands, browser defaults, screenshot policy, runtime dependencies and upload flow described in workflow-frontend-visual-evidence remain unchanged."
+          "sha256": "5358909922f8e7e7dc56f6a2d3fbee302e8d9d9abac9761fbee829f0f89775f7",
+          "reviewReason": "The package scripts discover lint suites under eslint/tests including motion. The browser scripts, visual evidence flow and application dependencies are unchanged."
         }
       ],
-      "reason": "The package.json change only includes the dialog-result lint regression tests in test:tooling. The visual QA commands, browser defaults, screenshot policy, runtime dependencies and upload flow described in workflow-frontend-visual-evidence remain unchanged.",
+      "reason": "The package scripts discover lint suites under eslint/tests including motion. The browser scripts, visual evidence flow and application dependencies are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "afd7399766d2b6b38cb3042ff8833dad42b0da9a",
-      "reviewedAtUtc": "2026-12-14T13:50:15.9986630Z"
+      "gitHead": "30ddfad08192ccb9b12083a0b664c299a08d27aa",
+      "reviewedAtUtc": "2026-12-14T17:10:45.3523827Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -2032,14 +2032,14 @@
       "sources": [
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "89798489ca34d131c21c68be6f73016a85bb895a8eed581415c5771073a25969",
-          "reviewReason": "Reviewed the guide changes and shared response normalization. The SDK contracts and validation workflow stay unchanged. The client and admin use the same response helpers."
+          "sha256": "dea944c59696ce90d481f844f1f02918c9d30d8fdca95e5d298687872261972c",
+          "reviewReason": "The new guide only explains lint module ownership. The same component inputs, selectors, SDK surfaces and API usage checks apply."
         }
       ],
-      "reason": "Reviewed the guide changes and shared response normalization. The SDK contracts and validation workflow stay unchanged. The client and admin use the same response helpers.",
+      "reason": "The new guide only explains lint module ownership. The same component inputs, selectors, SDK surfaces and API usage checks apply.",
       "baseRef": "HEAD",
-      "gitHead": "342f60ce6f44857cd7cc7acddbb88cfb1af37fdd",
-      "reviewedAtUtc": "2026-12-13T20:14:33.6436548Z"
+      "gitHead": "30ddfad08192ccb9b12083a0b664c299a08d27aa",
+      "reviewedAtUtc": "2026-12-14T17:10:44.8165578Z"
     },
     {
       "pageId": "workflow.query-context",
