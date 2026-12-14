@@ -17,6 +17,11 @@
       "pageSha256": "de38d4e5603184c462a395559ec5baa26636ae9af8b4a7fa2124c34ce98bd8f0",
       "sources": [
         {
+          "path": "AGENTS.md",
+          "sha256": "7684c38186829ff3fb75b8fd75bc550a080268272e03c8433a1d1b9ec2775e12",
+          "reviewReason": "AGENTS.md remains the entry point for session instructions. Local feedback adds no Wiki facade command or navigation entry."
+        },
+        {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
           "sha256": "7d00b56be28f528d9f5aef976fdb8fd0f2eb273dccf60702c90169cd8453db64",
           "reviewReason": "Reviewed the backend observability reference. It now describes when vision requests can use a second model. It remains the referenced baseline, with no new navigation category or endpoint."
@@ -27,10 +32,10 @@
           "reviewReason": "The source contract adds safe closed-vocabulary client error diagnostics and compiled coordinates tied to a release. The root index still points to the same authoritative observability baseline; its navigation and architecture claims remain current."
         }
       ],
-      "reason": "The source contract adds safe closed-vocabulary client error diagnostics and compiled coordinates tied to a release. The root index still points to the same authoritative observability baseline; its navigation and architecture claims remain current.",
+      "reason": "AGENTS.md remains the entry point for session instructions. Local feedback adds no Wiki facade command or navigation entry.",
       "baseRef": "HEAD",
-      "gitHead": "ae79e9c18c226a4b5db0f5c7aa817c96703220a9",
-      "reviewedAtUtc": "2026-12-14T08:09:17.3784127Z"
+      "gitHead": "65ff56f4432e089aff2f52c0231070f37d47a193",
+      "reviewedAtUtc": "2026-12-14T16:33:56.0451776Z"
     },
     {
       "pageId": "module.frontend",
@@ -274,8 +279,8 @@
       "sources": [
         {
           "path": "AGENTS.md",
-          "sha256": "1dd93551ec1f23985ba0cff478a14f24fefeac3583a8a235b2d62a24c220b067",
-          "reviewReason": "Root discovery now points to the command guide. Code, accepted decisions and project guides still take precedence over derived navigation."
+          "sha256": "7684c38186829ff3fb75b8fd75bc550a080268272e03c8433a1d1b9ec2775e12",
+          "reviewReason": "Confirmed lookup gaps stay in local Git storage. They do not create tracked knowledge or change the authority of code, tests, ADRs and scoped guides."
         },
         {
           "path": "docs/adr/README.md",
@@ -288,10 +293,10 @@
           "reviewReason": "Reviewed README and ADR catalog changes: accepted ADR0060 records a durable deployment boundary; source authority, generated navigation and evidence obligations remain accurate."
         }
       ],
-      "reason": "Root discovery now points to the command guide. Code, accepted decisions and project guides still take precedence over derived navigation.",
+      "reason": "Confirmed lookup gaps stay in local Git storage. They do not create tracked knowledge or change the authority of code, tests, ADRs and scoped guides.",
       "baseRef": "HEAD",
-      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
-      "reviewedAtUtc": "2026-12-12T11:46:24.2014469Z"
+      "gitHead": "65ff56f4432e089aff2f52c0231070f37d47a193",
+      "reviewedAtUtc": "2026-12-14T16:33:56.4415457Z"
     },
     {
       "pageId": "system.quality-index",
@@ -1956,12 +1961,17 @@
           "path": ".llm-wiki/generated/sensitive-data-index.json",
           "sha256": "8b8b4ff37bde059d60435e3bcc0ecea461d7cb3307e369db4de7c4d474d8697e",
           "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes. The field-name heuristic identifies TransactionCalls as a financial candidate. Reading the protocol and the SQL selection confirmed this is a bounded source location for navigating database transaction code. The existing privacy check remains appropriate."
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "7684c38186829ff3fb75b8fd75bc550a080268272e03c8433a1d1b9ec2775e12",
+          "reviewReason": "Recording feedback is optional when unavailable and does not change classification, verification or delivery requirements."
         }
       ],
-      "reason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes. The field-name heuristic identifies TransactionCalls as a financial candidate. Reading the protocol and the SQL selection confirmed this is a bounded source location for navigating database transaction code. The existing privacy check remains appropriate.",
+      "reason": "Recording feedback is optional when unavailable and does not change classification, verification or delivery requirements.",
       "baseRef": "HEAD",
-      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
-      "reviewedAtUtc": "2026-12-13T03:33:16.8612355Z"
+      "gitHead": "65ff56f4432e089aff2f52c0231070f37d47a193",
+      "reviewedAtUtc": "2026-12-14T16:33:56.8729498Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2071,12 +2081,17 @@
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
           "sha256": "877972221f5db61f1a533a50719400457ec3a32b6c6cfb1eba70458af7c939a4",
           "reviewReason": "Full reviews retain the same ownership, tests, pages and project checks. The planner reads only the catalog fields needed for those checks."
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "7684c38186829ff3fb75b8fd75bc550a080268272e03c8433a1d1b9ec2775e12",
+          "reviewReason": "The feedback journal lives outside the working tree. Diff selection, baseline rules and required review evidence are unchanged."
         }
       ],
-      "reason": "Full reviews retain the same ownership, tests, pages and project checks. The planner reads only the catalog fields needed for those checks.",
+      "reason": "The feedback journal lives outside the working tree. Diff selection, baseline rules and required review evidence are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:49.3600602Z"
+      "gitHead": "65ff56f4432e089aff2f52c0231070f37d47a193",
+      "reviewedAtUtc": "2026-12-14T16:33:57.4638227Z"
     },
     {
       "pageId": "workflow.self-maintenance",

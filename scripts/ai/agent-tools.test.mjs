@@ -1,12 +1,14 @@
 import test from "node:test";
 import "./development-mcp-diagnostics.test.mjs";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { randomUUID, createHash } from "node:crypto";
 import {
     mkdirSync,
     writeFileSync,
     unlinkSync,
     readFileSync,
+    readdirSync,
     existsSync,
     mkdtempSync,
     rmSync,
@@ -37,6 +39,64 @@ import {
 } from "./runtime-diagnostics.mjs";
 import { processIdentity } from "./task-runtime.mjs";
 import { checkAgentRegressions, promoteRegression } from "./agent-feedback.mjs";
+import { wikiFeedback } from "./wiki-feedback.mjs";
+
+test("Wiki misses are local, deduplicated per thread and distinct from failed routes", (t) => {
+    const root = mkdtempSync(join(tmpdir(), "fd-wiki-feedback-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
+    git("init", "--quiet");
+    for (const file of ["Owner.cs", "Другой файл.cs"]) writeFileSync(join(root, file), "");
+    git("add", "--", "Owner.cs", "Другой файл.cs");
+    const before = git("status", "--porcelain");
+    const now = new Date("2026-10-30T18:00:00Z");
+    const miss = ["record", "get_development_context", "missed-consumer", "Owner.cs"];
+    const record = (...args) => wikiFeedback(root, args, "private-thread", now);
+    assert.throws(() => record(...miss, "../Owner.cs"), /tracked/u);
+    assert.throws(() => record(...miss, "raw query"), /tracked/u);
+    assert.throws(() => record("record", "get_test_plan", "raw prompt", "Owner.cs"));
+    assert.equal(record(...miss, "Другой файл.cs").recorded, true);
+    assert.equal(record(...miss).duplicate, true);
+    assert.equal(wikiFeedback(root, miss, "other-thread", now).recorded, true);
+    wikiFeedback(root, miss, "older-thread", new Date("2026-09-30T23:59:59Z"));
+
+    const wiki = join(root, ".git/llm-wiki");
+    const directory = join(wiki, "codex-misses");
+    const files = readdirSync(directory);
+    assert.equal(files.length, 3);
+    for (const file of files) {
+        const data = readFileSync(join(directory, file), "utf8");
+        assert.doesNotMatch(data, /Owner|Другой|thread|raw query/u);
+    }
+    writeFileSync(join(directory, "f".repeat(64) + ".json"), "{");
+    const failed = { recordedAtUtc: now, route: "sqlite-unavailable" };
+    writeFileSync(
+        join(wiki, "context-routing-telemetry.json"),
+        JSON.stringify({
+            events: [
+                { ...failed, fallbackReason: "snapshot-mismatch" },
+                { ...failed, fallbackReason: "raw diagnostic" },
+                { recordedAtUtc: now, route: "sqlite-primary" },
+                { ...failed, recordedAtUtc: "2026-09-30T00:00:00Z" },
+            ],
+        }),
+    );
+    const report = record("report");
+    assert.equal(report.confirmed, 2);
+    assert.equal(report.unreadable, 1);
+    assert.equal(report.routing.samples, 3);
+    assert.equal(report.routing.unavailable, 2);
+    assert.deepEqual(report.routing.unavailableReasons, {
+        "snapshot-mismatch": 1,
+        other: 1,
+    });
+    assert.equal(report.misses.length, 1);
+    assert.equal(report.misses[0].expected, "Owner.cs");
+    assert.deepEqual(report.misses[0].suggestions, ["Другой файл.cs"]);
+    assert.equal(report.misses[0].count, 2);
+    assert.equal(record("report", "31").confirmed, 3);
+    assert.equal(git("status", "--porcelain"), before);
+});
 
 test("an unavailable grader environment prevents candidate execution", () => {
     let executed = false;

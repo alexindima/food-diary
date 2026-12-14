@@ -37,6 +37,7 @@ sources:
   - .llm-wiki/evals/development-context-flow-coverage.json
   - .llm-wiki/tools/LlmWiki.SqliteReader/ContextSearchReader.cs
   - AGENTS.md
+  - scripts/ai/wiki-feedback.mjs
 ---
 
 # Query Repository Context
@@ -221,6 +222,24 @@ hashes, freshness bytes, materialized payload reduction, and end-to-end latency.
 Backend- and frontend-contract query tools apply the same freshness/no-fallback
 contract in specialized SQL views with direct behavior groups. Generated JSON
 remains only a build input and a Git-review artifact for compiled indexes.
+
+## Review confirmed lookup gaps
+
+Codex follows the feedback rule in `AGENTS.md` after confirming a missed file
+in source. Run `node scripts/ai/wiki-feedback.mjs report 30` to see recurring
+gaps over the last 30 UTC days, grouped by tool, reason and expected file.
+Start with repeated misses and check the suggested files against current code
+before adding a regression case.
+
+Linked worktrees share local records under `<git-common-dir>/llm-wiki/codex-misses`.
+Records contain the day, tool, reason and hashes of tracked paths. The report
+resolves those hashes against the current checkout. With `CODEX_THREAD_ID`
+available, retries for the same gap in one thread count once per UTC day.
+No conversation or search text is collected.
+
+The separate `routing` section summarizes retained MCP samples across worktrees.
+It can include evaluations and omits expired samples. A successful route can
+still miss the right file. These counts cannot establish a search success rate.
 
 ## Examples
 

@@ -90,6 +90,23 @@ the connection. Do not infer a server failure from non-use or a missing catalog.
 - Verify that the frontend is available at `http://localhost:4200` and that it can communicate with the backend before reporting readiness.
 - Local sign-in credentials are stored outside the repository in `%USERPROFILE%\.codex\secrets\food-diary.local.md`. Read that file only when authentication is required; never print, log, copy, or commit its contents.
 
+### Wiki feedback in every Codex session
+
+When a real Wiki or Development MCP lookup misses an existing source you
+needed, record it as soon as you confirm the correct file in code. Do this
+without prompting, including when a follow-up search succeeds. From the repo root run
+`node scripts/ai/wiki-feedback.mjs record <tool> <reason> <expected-file> [suggested-file]`.
+Use the actual MCP tool name or `wiki-cli`. Choose `missing`, `wrong-owner`,
+`missed-consumer`, `missing-test`, `stale`, `truncated` or `unavailable`.
+Use tracked repository-relative paths only. Include a misleading first result
+when useful. Never pass a prompt, user data, logs, or free text.
+
+Skip routine source verification, deliberate negative tests, evaluations and
+unconfirmed suspicions. Record each distinct gap once per task. Feedback is
+local and best-effort. Respect read-only requests and continue the main task
+if logging fails. Review recurring gaps across linked worktrees with
+`node scripts/ai/wiki-feedback.mjs report` (last 30 UTC days by default).
+
 ## Production Grafana
 
 - In this repository, requests such as "перейди в Grafana", "открой Grafana", or "проверь Grafana" refer to `https://grafana.fooddiary.club`.
