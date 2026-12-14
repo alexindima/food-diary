@@ -52,36 +52,7 @@ export class FdUiRadioGroupComponent<T = unknown> implements FormValueControl<T 
 
     protected selectOptionByKeyboard(index: number, event: KeyboardEvent): void {
         const options = this.options();
-        if (options.length === 0) {
-            return;
-        }
-
-        let nextIndex: number;
-
-        switch (event.key) {
-            case 'ArrowRight':
-            case 'ArrowDown': {
-                nextIndex = (index + 1) % options.length;
-                break;
-            }
-            case 'ArrowLeft':
-            case 'ArrowUp': {
-                nextIndex = (index - 1 + options.length) % options.length;
-                break;
-            }
-            case 'Home': {
-                nextIndex = 0;
-                break;
-            }
-            case 'End': {
-                nextIndex = options.length - 1;
-                break;
-            }
-            default: {
-                return;
-            }
-        }
-
+        const nextIndex = this.navigationIndex(event.key, index, options.length);
         const next = options[nextIndex];
         if (next === undefined) {
             return;
@@ -89,5 +60,30 @@ export class FdUiRadioGroupComponent<T = unknown> implements FormValueControl<T 
         event.preventDefault();
         this.selectOption(next);
         this.host.nativeElement.querySelectorAll<HTMLInputElement>('input[type="radio"]')[nextIndex]?.focus();
+    }
+
+    private navigationIndex(key: string, index: number, count: number): number {
+        if (count === 0) {
+            return -1;
+        }
+        switch (key) {
+            case 'ArrowRight':
+            case 'ArrowDown': {
+                return (index + 1) % count;
+            }
+            case 'ArrowLeft':
+            case 'ArrowUp': {
+                return (index - 1 + count) % count;
+            }
+            case 'Home': {
+                return 0;
+            }
+            case 'End': {
+                return count - 1;
+            }
+            default: {
+                return -1;
+            }
+        }
     }
 }

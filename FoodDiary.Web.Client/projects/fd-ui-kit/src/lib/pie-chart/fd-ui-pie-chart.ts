@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
+import { chartValueAt } from '../chart/fd-ui-chart-value';
+
 export type FdUiPieChartSegment = {
     label: string;
     value: number;
@@ -61,7 +63,7 @@ export class FdUiPieChartComponent {
             const segmentView = {
                 label: segment.label,
                 value: segment.value,
-                color: segment.color ?? DEFAULT_SEGMENT_COLORS[index % DEFAULT_SEGMENT_COLORS.length] ?? DEFAULT_SEGMENT_COLORS[0],
+                color: segment.color ?? chartValueAt(DEFAULT_SEGMENT_COLORS, index % DEFAULT_SEGMENT_COLORS.length),
                 percent,
                 dashArray: `${percent} ${CHART_CIRCUMFERENCE - percent}`,
                 dashOffset: -offset,

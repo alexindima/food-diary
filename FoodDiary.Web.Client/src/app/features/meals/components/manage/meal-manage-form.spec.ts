@@ -1117,14 +1117,18 @@ describe('MealManageForm manual item dialog', () => {
         const selected = createMealItemValue({ ...createEmptyProductSnapshot(), id: entityId<'product'>('new') }, null, PRODUCT_AMOUNT);
         component['patchMealFormModel']({ items: [original] });
         const dialogs = TestBed.inject(FdUiDialogService);
-        vi.spyOn(dialogs, 'open').mockReturnValue({ afterClosed: () => of(accepted ? selected : null) } as unknown as ReturnType<
-            typeof dialogs.open
-        >);
+        const open = vi
+            .spyOn(dialogs, 'open')
+            .mockReturnValue({ afterClosed: () => of(accepted ? selected : null) } as unknown as ReturnType<typeof dialogs.open>);
         component['onItemSourceClick'](0);
         await waitForAsyncTasksAsync();
         expect(component['mealFormModel']().items).toEqual([accepted ? selected : original]);
         fixture.detectChanges();
         requiredMealButton(fixture.nativeElement as HTMLElement, 'button[aria-label="MEAL_MANAGE.REMOVE_ITEM"]').click();
+        expect(component['mealFormModel']().items).toEqual([]);
+
+        component['onItemSourceClick'](0);
+        expect(open).toHaveBeenCalledOnce();
         expect(component['mealFormModel']().items).toEqual([]);
     });
 });

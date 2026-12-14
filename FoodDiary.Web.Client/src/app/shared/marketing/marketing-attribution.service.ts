@@ -302,21 +302,21 @@ export class MarketingAttributionService {
         }
 
         // Legacy delimiter keys containing a literal pipe have no unambiguous URL boundary.
-        if (!Array.isArray(parts) || parts.length !== CAPTURE_PART_COUNT || !parts.every((part: unknown) => typeof part === 'string')) {
+        if (!this.isCaptureParts(parts)) {
             this.storage.removeItem('session', SESSION_CAPTURE_STORAGE_KEY);
             return;
         }
 
         const [landingPath, ...details] = parts;
-        if (landingPath === undefined) {
-            this.storage.removeItem('session', SESSION_CAPTURE_STORAGE_KEY);
-            return;
-        }
         this.storage.setItem(
             'session',
             SESSION_CAPTURE_STORAGE_KEY,
             JSON.stringify([sanitizeMarketingLandingPath(landingPath), ...details]),
         );
+    }
+
+    private isCaptureParts(value: unknown): value is [string, ...string[]] {
+        return Array.isArray(value) && value.length === CAPTURE_PART_COUNT && value.every((part: unknown) => typeof part === 'string');
     }
 
     private getCaptureMetadata(payload: MarketingAttributionPayload): string[] {

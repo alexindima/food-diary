@@ -219,7 +219,7 @@ export class AdminWebmcpService {
     private read(): unknown {
         const screen = this.screens.current();
         return {
-            path: this.router.url.split(/[?#]/u, 1)[0] ?? '/',
+            path: this.router.url.replace(/[?#].*$/su, ''),
             role: 'Admin',
             locale: this.document.documentElement.lang,
             timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,

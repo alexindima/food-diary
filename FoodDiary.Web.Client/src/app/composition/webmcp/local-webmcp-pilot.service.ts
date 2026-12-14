@@ -310,7 +310,7 @@ export class LocalWebmcpPilotService implements MealDevelopmentTools {
         if (
             this.screen === null &&
             this.screens.current() === undefined &&
-            !['/', '/dashboard', '/meals', '/products', '/recipes'].includes(this.router.url.split('?')[0] ?? this.router.url)
+            !['/', '/dashboard', '/meals', '/products', '/recipes'].includes(this.router.url.replace(/\?.*$/s, ''))
         ) {
             throw new LocalWebmcpError('This screen does not publish unsaved-change state. Navigate through the interface first.');
         }

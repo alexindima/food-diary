@@ -37,7 +37,7 @@ $scopePaths = @(
     $ScopePath |
         Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
         ForEach-Object { $_ -split '[;,]' } |
-        ForEach-Object { $_.Trim().Replace('\', '/') } |
+        ForEach-Object { $_.Trim().Replace('\', '/').TrimEnd('/') } |
         Where-Object { $_.Length -gt 0 } |
         Sort-Object -Unique
 )
@@ -161,7 +161,13 @@ $toItem = { [pscustomobject][ordered]@{
     reasons = @($_.reasons)
 } }
 $selectionScopes = @($scopePaths)
-$selectionScopes += @($moduleImplementationRoots)
+# A module root may already be an explicit scope. Do not count it twice or
+# crowd out a requested layer when the visible window is small.
+foreach ($implementationRoot in $moduleImplementationRoots) {
+    if ($selectionScopes.Count -lt $Limit -and $implementationRoot -notin $selectionScopes) {
+        $selectionScopes += $implementationRoot
+    }
+}
 $visibleRecords = @(Select-ContextRecordsWithScopeCoverage $records $selectionScopes $Limit)
 $testRecords = @($records | Where-Object { [bool]$_.isTest } | Select-Object -First $Limit)
 # API/production ranking can fill the bounded candidate window before any

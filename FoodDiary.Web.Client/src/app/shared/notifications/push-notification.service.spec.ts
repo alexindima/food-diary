@@ -692,12 +692,14 @@ describe('PushNotificationService automatic owner replacement', () => {
 });
 
 describe('PushNotificationService offline endpoint ownership', () => {
-    it.each(['unknown', 'foreign'])('revokes %s persisted ownership before offline reconciliation', async ownership => {
+    it.each(['unknown', 'foreign', 'missing user ID'])('revokes %s persisted ownership before offline reconciliation', async ownership => {
         const subscription = createPushSubscription('https://push.example.com/subscriptions/possibly-alice');
         authService.getUserId.mockReturnValue('user-b');
         authService.getSessionKey.mockReturnValue('token-b');
         if (ownership === 'foreign') {
             confirmSubscriptionOwner(subscription, 'user-a');
+        } else if (ownership === 'missing user ID') {
+            localStorage.setItem(pushOwnerStorageKey, JSON.stringify({ endpoint: subscription.endpoint }));
         }
         swPush.subscription = of(subscription);
         notificationService.removeWebPushSubscription.mockReturnValue(throwError(() => ({ status: 401 })));
@@ -707,6 +709,8 @@ describe('PushNotificationService offline endpoint ownership', () => {
         await expect(service.ensureSubscriptionAsync()).resolves.toBe('unavailable');
 
         expect(subscription.unsubscribeMock).toHaveBeenCalledOnce();
+        expect(localStorage.getItem(pushOwnerStorageKey)).toBeNull();
+        expect(localStorage.getItem('webPushDeviceOptIn:undefined')).toBeNull();
         expect(service.isSubscribed()).toBe(false);
         expect(service.currentSubscriptionEndpoint()).toBeNull();
         expect(swPush.requestSubscription).not.toHaveBeenCalled();
@@ -967,26 +971,31 @@ describe('Push notification removal after server acknowledgement', () => {
         expect(device.unsubscribeMock).not.toHaveBeenCalled();
     });
 
-    it('preserves the newer browser registration when the earlier device removal finishes', async () => {
-        const device = createPushSubscription('https://push.example.com/subscriptions/expired-before-replacement');
-        const replacement = createPushSubscription('https://push.example.com/subscriptions/replacement');
-        const deleting = new Subject<void>();
-        notificationService.removeWebPushSubscription.mockReturnValueOnce(deleting);
-        const { removal } = await expireDeviceWhileRemovalWaitsAsync(device);
+    it.each(['same', 'different'])(
+        'preserves a new registration on the %s endpoint when the earlier device removal finishes',
+        async endpoint => {
+            const device = createPushSubscription('https://push.example.com/subscriptions/expired-before-replacement');
+            const replacement = createPushSubscription(
+                endpoint === 'same' ? device.endpoint : 'https://push.example.com/subscriptions/replacement',
+            );
+            const deleting = new Subject<void>();
+            notificationService.removeWebPushSubscription.mockReturnValueOnce(deleting);
+            const { removal } = await expireDeviceWhileRemovalWaitsAsync(device);
 
-        await vi.waitFor(() => {
-            expect(deleting.observed).toBe(true);
-        });
-        swPush.subscription = of(replacement);
-        confirmSubscriptionOwner(replacement, 'user-a');
-        deleting.next();
+            await vi.waitFor(() => {
+                expect(deleting.observed).toBe(true);
+            });
+            swPush.subscription = of(replacement);
+            confirmSubscriptionOwner(replacement, 'user-a');
+            deleting.next();
 
-        await expect(removal).resolves.toBe(true);
-        expect(localStorage.getItem(pushOwnerStorageKey)).toBe(JSON.stringify({ endpoint: replacement.endpoint, userId: 'user-a' }));
-        expect(notificationService.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(device.endpoint);
-        expect(replacement.unsubscribeMock).not.toHaveBeenCalled();
-        expect(swPush.requestSubscription).not.toHaveBeenCalled();
-    });
+            await expect(removal).resolves.toBe(true);
+            expect(localStorage.getItem(pushOwnerStorageKey)).toBe(JSON.stringify({ endpoint: replacement.endpoint, userId: 'user-a' }));
+            expect(notificationService.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(device.endpoint);
+            expect(replacement.unsubscribeMock).not.toHaveBeenCalled();
+            expect(swPush.requestSubscription).not.toHaveBeenCalled();
+        },
+    );
 });
 
 describe('Push notification acknowledgement waiting for a browser lock', () => {

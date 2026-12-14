@@ -48,7 +48,7 @@ function Get-LlmWikiAssessmentDependencyPath {
 
     # Exclude only root-level outputs. Keep every log, even when it shares a
     # name with a report. Explicit evidence references below take precedence.
-    $directory = (Get-Item -LiteralPath (Join-Path $RepositoryRoot $WorkspacePath)).FullName
+    $directory = (Get-Item -LiteralPath (Join-Path $RepositoryRoot $WorkspacePath) -Force).FullName
     foreach ($file in Get-ChildItem -LiteralPath $directory -File -Recurse -Force) {
         if ($file.DirectoryName -eq $directory -and
             ($file.Name -match '^\.refresh-|\.execution\.lock$' -or $file.Name -cin $unconsumedOutputs)) { continue }

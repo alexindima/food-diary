@@ -9,6 +9,8 @@ import { FdTourTargetRegistry, type FdTourTargetResolver } from './fd-tour-targe
 type ActiveTour = {
     tour: FdTourDefinition;
     steps: readonly FdTourStep[];
+    step: FdTourStep;
+    stepIndex: number;
     pagePath: string;
 };
 
@@ -21,7 +23,6 @@ export class FdTourService {
     private readonly injector = inject(Injector);
     private readonly destroyRef = inject(DestroyRef);
     private readonly activeTourState = signal<ActiveTour | null>(null);
-    private readonly activeStepIndexState = signal(0);
     private readonly targetState = signal<Element | null>(null);
     private readonly preparingState = signal(false);
     private cleanupTarget: (() => void) | null = null;
@@ -39,11 +40,7 @@ export class FdTourService {
             return null;
         }
 
-        const stepIndex = this.activeStepIndexState();
-        const step = activeTour.steps[stepIndex];
-        if (step === undefined) {
-            return null;
-        }
+        const { step, stepIndex } = activeTour;
 
         return {
             tour: activeTour.tour,
@@ -79,14 +76,19 @@ export class FdTourService {
         }
 
         const steps = tour.steps.filter(step => this.hasTarget(step));
-        if (steps.length === 0) {
+        const [step] = steps;
+        if (step === undefined) {
             return false;
         }
 
-        const path = Location.stripTrailingSlash(this.injector.get(Location).path().split(/[?#]/, 1)[0] ?? '/');
+        const path = Location.stripTrailingSlash(
+            this.injector
+                .get(Location)
+                .path()
+                .replace(/[?#].*$/s, ''),
+        );
         this.releaseTarget();
-        this.activeTourState.set({ tour, steps, pagePath: path.length === 0 ? '/' : path });
-        this.activeStepIndexState.set(0);
+        this.activeTourState.set({ tour, steps, step, stepIndex: 0, pagePath: path.length === 0 ? '/' : path });
         this.prepareCurrentTarget();
         return true;
     }
@@ -121,11 +123,11 @@ export class FdTourService {
             return;
         }
 
-        let nextIndex = this.activeStepIndexState() + direction;
+        let nextIndex = activeTour.stepIndex + direction;
         while (nextIndex >= 0 && nextIndex < activeTour.steps.length) {
             const step = activeTour.steps[nextIndex];
             if (step !== undefined && this.hasTarget(step)) {
-                this.activeStepIndexState.set(nextIndex);
+                this.activeTourState.set({ ...activeTour, step, stepIndex: nextIndex });
                 this.prepareCurrentTarget();
                 return;
             }
@@ -259,6 +261,5 @@ export class FdTourService {
     private reset(): void {
         this.releaseTarget();
         this.activeTourState.set(null);
-        this.activeStepIndexState.set(0);
     }
 }

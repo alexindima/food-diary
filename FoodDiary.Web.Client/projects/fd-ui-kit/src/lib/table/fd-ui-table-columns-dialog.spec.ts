@@ -56,6 +56,19 @@ function byButton(fixture: ComponentFixture<FdUiTableColumnsDialogComponent>, na
 }
 
 describe('Table columns dialog', () => {
+    it('keeps the order when a click reaches a disabled move control at either edge', () => {
+        const { fixture, close } = openColumnsDialog();
+        for (const name of ['Move Label up', 'Move Date down']) {
+            const button = byButton(fixture, name);
+            expect(button.disabled).toBe(true);
+            button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+            fixture.detectChanges();
+        }
+
+        byButton(fixture, 'Save').click();
+        expect(close).toHaveBeenCalledExactlyOnceWith(defaults);
+    });
+
     it('moves a column, hides another and returns the edited layout only on save', () => {
         const { fixture, close } = openColumnsDialog();
         const toggles = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[type="checkbox"]');

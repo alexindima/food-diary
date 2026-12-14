@@ -31,7 +31,10 @@ internal sealed class SqliteWriteGuaranteeReader(string repositoryRoot) {
         if (!File.Exists(database)) { return BackendWriteGuarantees.Unknown("database-missing"); }
         try {
             await using SqliteConnection connection = new(new SqliteConnectionStringBuilder {
-                DataSource = database, Mode = SqliteOpenMode.ReadOnly, Pooling = false, DefaultTimeout = 2,
+                DataSource = database,
+                Mode = SqliteOpenMode.ReadOnly,
+                Pooling = false,
+                DefaultTimeout = 2,
             }.ToString());
             await connection.OpenAsync(cancellationToken);
             await using SqliteTransaction transaction = connection.BeginTransaction(deferred: true);

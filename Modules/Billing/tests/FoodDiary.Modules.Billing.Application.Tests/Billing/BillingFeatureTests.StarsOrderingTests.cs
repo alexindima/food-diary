@@ -65,7 +65,10 @@ public partial class BillingFeatureTests {
         ResultAssert.Success(await fixture.SendAsync(fixture.PreCheckout()));
         ResultAssert.Success(await fixture.SendAsync(fixture.Payment()));
         ResultAssert.Success(await fixture.SendAsync(fixture.Payment() with {
-            UpdateId = 30, PaymentChargeId = "renewal", IsFirstRecurring = false, SubscriptionExpirationUtc = fixture.Now.AddDays(60),
+            UpdateId = 30,
+            PaymentChargeId = "renewal",
+            IsFirstRecurring = false,
+            SubscriptionExpirationUtc = fixture.Now.AddDays(60),
         }));
         BillingSubscription subscription = fixture.Subscription;
         subscription.ApplyProviderSnapshot(BillingProviderNames.TelegramStars, "invoice_owned", externalPaymentMethodId: null,
@@ -130,7 +133,9 @@ public partial class BillingFeatureTests {
         ResultAssert.Success(await fixture.SendAsync(renewalFirst ? renewal : initial));
         await fixture.Payments.AddAsync(fixture.Order("other_invoice"));
         ResultAssert.Success(await fixture.SendAsync(initial with {
-            UpdateId = 21, InvoicePayload = "other_invoice", PaymentChargeId = "foreign",
+            UpdateId = 21,
+            InvoicePayload = "other_invoice",
+            PaymentChargeId = "foreign",
         }));
         ResultAssert.Success(await fixture.SendAsync(renewalFirst ? initial : renewal));
         ResultAssert.Success(await fixture.SendAsync(initial));

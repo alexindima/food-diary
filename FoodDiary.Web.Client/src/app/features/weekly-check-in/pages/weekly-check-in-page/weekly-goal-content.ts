@@ -39,5 +39,5 @@ export class WeeklyGoalContentComponent {
         }
         return this.suggestion() === undefined ? 'WEEKLY_CHECK_IN.GOAL.CREATE_CURRENT' : 'WEEKLY_CHECK_IN.GOAL.CREATE_NEXT';
     });
-    protected readonly progress = computed(() => this.goal()?.progressDays ?? this.suggestion()?.focusTarget ?? 0);
+    protected readonly progress = computed(() => this.goal()?.progressDays ?? this.suggestion()?.focusTarget);
 }

@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3097,
+    "typescriptFiles": 3100,
     "symbols": 938,
     "routes": 117,
     "features": 46,
-    "specs": 998,
+    "specs": 1000,
     "localeFiles": 5,
     "roles": {
       "Component": 551,
@@ -1808,7 +1808,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fd-tour/src/lib/fd-tour.service.ts",
-      "line": 16
+      "line": 18
     },
     {
       "name": "FdUiAccentSurfaceComponent",
@@ -2249,7 +2249,7 @@
       "role": "Component",
       "selector": "fd-ui-pie-chart",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/pie-chart/fd-ui-pie-chart.ts",
-      "line": 40
+      "line": 42
     },
     {
       "name": "FdUiProgressRingComponent",
@@ -3880,7 +3880,7 @@
       "role": "Component",
       "selector": "fd-image-upload-field",
       "path": "FoodDiary.Web.Client/src/app/components/shared/image-upload-field/image-upload-field.ts",
-      "line": 78
+      "line": 79
     },
     {
       "name": "MarketingConsentComponent",
@@ -4272,7 +4272,7 @@
       "role": "Component",
       "selector": "fd-email-verification",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/email-verification.ts",
-      "line": 28
+      "line": 30
     },
     {
       "name": "TelegramDiaryTransferComponent",

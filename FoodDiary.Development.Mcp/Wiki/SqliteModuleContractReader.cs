@@ -29,7 +29,10 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
         if (!File.Exists(index)) { return Unavailable("backend-contract-projection-missing"); }
         try {
             await using SqliteConnection connection = new(new SqliteConnectionStringBuilder {
-                DataSource = database, Mode = SqliteOpenMode.ReadOnly, Pooling = false, DefaultTimeout = 2,
+                DataSource = database,
+                Mode = SqliteOpenMode.ReadOnly,
+                Pooling = false,
+                DefaultTimeout = 2,
             }.ToString());
             await connection.OpenAsync(cancellationToken);
             await using SqliteTransaction transaction = connection.BeginTransaction(deferred: true);

@@ -514,6 +514,7 @@ describe('MarketingAttributionService historical URL privacy', () => {
     it.each([
         { format: 'ambiguous legacy', sessionCapture: '/verify-email?token=old|secret|t.me|||||' },
         { format: 'truncated JSON', sessionCapture: '["/food-diary","t.me",' },
+        { format: 'missing landing path', sessionCapture: '[null,"t.me","","","","",""]' },
     ])('preserves sanitized first touch for signup and discards a $format session capture', ({ sessionCapture }) => {
         const { service, httpMock, storage } = setup();
         storage.setJson('local', 'fd_marketing_first_touch', {

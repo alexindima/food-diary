@@ -60,6 +60,27 @@ beforeEach(() => {
     facade = TestBed.inject(TelegramAuthFacade);
 });
 
+describe('TelegramAuthFacade configuration and callback errors', () => {
+    it('clears a previously loaded configuration when refreshing it fails', async () => {
+        const configuration = { loginEnabled: true, registrationEnabled: true, oidcEnabled: true };
+        api.configuration.mockReturnValueOnce(of(configuration)).mockReturnValueOnce(throwError(() => new Error('Offline')));
+
+        await facade.loadConfigurationAsync();
+        expect(facade.configuration()).toEqual(configuration);
+
+        await facade.loadConfigurationAsync();
+        expect(facade.configuration()).toBeNull();
+    });
+
+    it('distinguishes a cancelled callback from failed verification until the intent is cleared', () => {
+        facade.reportCallbackFailure('cancelled');
+        expect(facade.errorKey()).toBe('AUTH.TELEGRAM.CANCELLED');
+
+        facade.clearIntent();
+        expect(facade.errorKey()).toBeNull();
+    });
+});
+
 describe('TelegramAuthFacade', () => {
     it('preserves a checked Mini App proof for the explicit registration or link action', async () => {
         browser.getTelegramInitData.mockReturnValue('signed-init-data');

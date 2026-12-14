@@ -78,6 +78,26 @@ function renderAfterResize(callbacks: ReadonlyArray<() => void>): void {
     TestBed.tick();
 }
 
+describe('AiPhotoPreviewComponent without ResizeObserver', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it('reports initial card space even when ResizeObserver is unavailable', async () => {
+        vi.stubGlobal('ResizeObserver', undefined);
+        const fixture = await setupAiPhotoPreviewAsync();
+        fixture.componentRef.setInput('imageUrl', 'blob:local-preview');
+        fixture.componentRef.setInput('annotations', createAnnotations(1));
+        const outsideCardSpace = vi.fn<(fits: boolean) => void>();
+        fixture.componentInstance.outsideCardSpaceChanged.subscribe(outsideCardSpace);
+
+        fixture.detectChanges();
+        TestBed.tick();
+
+        expect(outsideCardSpace).toHaveBeenLastCalledWith(false);
+    });
+});
+
 describe('AiPhotoPreviewComponent image geometry', () => {
     afterEach(() => {
         vi.restoreAllMocks();

@@ -1,3 +1,5 @@
+import { requiredAt } from '../../shared/lib/required-at';
+
 const GUID = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
 const FINGERPRINT = /^[a-f\d]{64}$/i;
 
@@ -73,15 +75,12 @@ export function developmentOperation(method: string, pathname: string): string |
         return null;
     }
     const template = PATHS.find(
-        candidate => candidate.length === parts.length && candidate.every((part, index) => matchesSegment(part, parts[index])),
+        candidate => candidate.length === parts.length && candidate.every((part, index) => matchesSegment(part, requiredAt(parts, index))),
     );
     return template === undefined ? null : `${method} /api/v{version}/${template.join('/')}`;
 }
 
-function matchesSegment(template: string, actual: string | undefined): boolean {
-    if (actual === undefined) {
-        return false;
-    }
+function matchesSegment(template: string, actual: string): boolean {
     if (!template.startsWith('{')) {
         return template === actual;
     }

@@ -40,7 +40,10 @@ describe('PublicRecipeGalleryComponent', () => {
         fixture.detectChanges();
         expect(element.querySelector('.gallery-cover img')?.getAttribute('src')).toBe('/replacement.jpg');
         expect(element.querySelector('.gallery-thumbs')).toBeNull();
+        const cover = requiredItem(element.querySelectorAll<HTMLButtonElement>('.gallery-cover'), 0);
         fixture.componentRef.setInput('images', []);
+        cover.click();
+        expect(dialogs.open).toHaveBeenCalledOnce();
         fixture.detectChanges();
         expect(element.querySelector('.gallery-cover')).toBeNull();
         expect(element.querySelector('.gallery-placeholder')).not.toBeNull();

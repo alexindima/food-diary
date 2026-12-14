@@ -97,6 +97,12 @@ describe('FastingControlsComponent setup controls', () => {
         expect(facade.setCyclicPreset).toHaveBeenCalledWith(2, 1);
     });
 
+    it('ignores cyclic presets that are no longer offered', () => {
+        component['onCyclicPresetChange']('9:9');
+        expect(facade.setCyclicPreset).not.toHaveBeenCalled();
+        expect(facade.selectCustomCyclicPreset).not.toHaveBeenCalled();
+    });
+
     it('ignores invalid numeric input values', () => {
         component['onCustomHoursChange']('abc');
         component['onCustomIntermittentFastHoursChange']('abc');

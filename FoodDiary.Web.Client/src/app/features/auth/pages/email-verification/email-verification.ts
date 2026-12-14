@@ -14,7 +14,9 @@ import { TelegramDiaryTransferComponent } from './telegram-diary-transfer';
 
 type VerificationLink = Readonly<{ userId: string; token: string }>;
 type VerificationState =
-    | { kind: 'pending' | 'success' | 'cancelled' }
+    | { kind: 'pending' }
+    | { kind: 'success' }
+    | { kind: 'cancelled' }
     | { kind: 'invalid'; errorKey: string }
     | { kind: 'error'; errorKey: string; link: VerificationLink };
 
@@ -33,13 +35,9 @@ export class EmailVerificationComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly location = inject(Location);
 
-    private readonly status = signal<VerificationState>({ kind: 'pending' });
+    protected readonly status = signal<VerificationState>({ kind: 'pending' });
     protected readonly state = computed(() => this.status().kind);
     protected readonly isBusy = computed(() => this.state() === 'pending');
-    protected readonly errorKey = computed(() => {
-        const status = this.status();
-        return 'errorKey' in status ? status.errorKey : 'AUTH.VERIFY.ERROR_GENERIC';
-    });
     protected readonly transferTicket = signal<string | null>(null);
     protected readonly emailToken = signal<{ userId: string | null; token: string | null }>({ userId: null, token: null });
     protected readonly isBackupEmail = computed(() => this.emailToken().token?.startsWith('telegram-backup.') === true);

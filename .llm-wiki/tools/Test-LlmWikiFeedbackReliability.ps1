@@ -41,8 +41,13 @@ if ($Group -in @('Pure', 'All')) {
     $ownedParent = [IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($fixture))
     try {
         $tools = Join-Path $fixture '.llm-wiki/tools'
-        $workspace = '.artifacts/llm-wiki/tasks/cache'
+        $workspace = '.artifacts/llm-wiki/tasks/.smoke-cache'
         $null = New-Item -ItemType Directory -Path $tools,(Join-Path $fixture "$workspace/logs"),(Join-Path $fixture 'src'),(Join-Path $fixture '.llm-wiki/policies') -Force
+        # Unix hides dot directories. Exercise the same lookup on Windows.
+        if ($IsWindows) {
+            $workspaceRoot = Join-Path $fixture $workspace
+            [IO.File]::SetAttributes($workspaceRoot, [IO.File]::GetAttributes($workspaceRoot) -bor [IO.FileAttributes]::Hidden)
+        }
         foreach ($name in @('LlmWikiAssessmentRunner', 'LlmWikiVerificationReceipts', 'LlmWikiProcess', 'LlmWikiQueryCache', 'LlmWikiChangeSetSnapshot', 'LlmWikiGitPaths', 'Invoke-LlmWikiObservedStage', 'LlmWikiNavigationSemantics', 'LlmWikiJson', 'Get-LlmWikiImpact', 'Add-LlmWikiSourceReview')) {
             Copy-Item -LiteralPath (Join-Path $PSScriptRoot "$name.ps1") -Destination $tools
         }

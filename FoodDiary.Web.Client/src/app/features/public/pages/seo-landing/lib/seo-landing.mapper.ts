@@ -5,9 +5,9 @@ import type {
     SeoLandingFaqItemKeys,
     SeoLandingHeroKeys,
     SeoLandingPageData,
+    SeoLandingRelatedPage,
     SeoLandingTextKeys,
     SeoLandingViewModel,
-    SeoPageSlug,
 } from './seo-landing.types';
 
 export { SEO_PAGE_LABEL_KEYS };
@@ -26,7 +26,7 @@ export function resolveSeoLandingPageData(value: unknown): SeoLandingPageData {
             featureKeys: value['featureKeys'].filter(item => typeof item === 'string'),
             stepKeys: value['stepKeys'].filter(item => typeof item === 'string'),
             faqKeys: value['faqKeys'].filter(item => typeof item === 'string'),
-            relatedPaths: value['relatedPaths'].filter(isSeoPageSlug),
+            relatedPages: value['relatedPaths'].flatMap(resolveRelatedPage),
         };
     }
 
@@ -35,7 +35,7 @@ export function resolveSeoLandingPageData(value: unknown): SeoLandingPageData {
         featureKeys: [],
         stepKeys: [],
         faqKeys: [],
-        relatedPaths: [],
+        relatedPages: [],
     };
 }
 
@@ -67,10 +67,7 @@ export function buildSeoLandingViewModel(page: SeoLandingPageData): SeoLandingVi
             primaryKey: buildKey('CTA.PRIMARY'),
             secondaryKey: buildKey('CTA.SECONDARY'),
         },
-        relatedPages: page.relatedPaths.flatMap(path => {
-            const labelKey = SEO_PAGE_LABEL_KEYS[path];
-            return labelKey === undefined ? [] : [{ path: `/${path}`, labelKey }];
-        }),
+        relatedPages: page.relatedPages,
     };
 }
 
@@ -115,6 +112,10 @@ function createFaqItemKeys(buildKey: (suffix: string) => string, key: string): S
     };
 }
 
-function isSeoPageSlug(value: unknown): value is SeoPageSlug {
-    return typeof value === 'string' && value in SEO_PAGE_LABEL_KEYS;
+function resolveRelatedPage(path: unknown): SeoLandingRelatedPage[] {
+    if (typeof path !== 'string') {
+        return [];
+    }
+    const labelKey = SEO_PAGE_LABEL_KEYS[path];
+    return typeof labelKey === 'string' ? [{ path: `/${path}`, labelKey }] : [];
 }

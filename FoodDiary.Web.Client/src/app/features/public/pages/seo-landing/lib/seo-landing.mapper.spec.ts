@@ -11,7 +11,7 @@ describe('seo landing page data', () => {
             featureKeys: ['FEATURE', 1],
             stepKeys: ['STEP'],
             faqKeys: ['FAQ'],
-            relatedPaths: ['food-diary', 'unknown'],
+            relatedPaths: ['food-diary', 'unknown', 'toString', '__proto__', null],
         });
 
         expect(page).toEqual({
@@ -19,7 +19,7 @@ describe('seo landing page data', () => {
             featureKeys: ['FEATURE'],
             stepKeys: ['STEP'],
             faqKeys: ['FAQ'],
-            relatedPaths: ['food-diary'],
+            relatedPages: [{ path: '/food-diary', labelKey: SEO_PAGE_LABEL_KEYS['food-diary'] }],
         });
     });
 
@@ -29,20 +29,21 @@ describe('seo landing page data', () => {
             featureKeys: [],
             stepKeys: [],
             faqKeys: [],
-            relatedPaths: [],
+            relatedPages: [],
         });
     });
 });
 
 describe('seo landing view model', () => {
     it('should build translation keys for all public page sections', () => {
-        const viewModel = buildSeoLandingViewModel({
+        const page = resolveSeoLandingPageData({
             baseKey: 'SEO_PAGES.TEST',
             featureKeys: ['LOGGING'],
             stepKeys: ['START'],
             faqKeys: ['PRICE'],
             relatedPaths: ['calorie-counter'],
         });
+        const viewModel = buildSeoLandingViewModel(page);
 
         expect(viewModel.hero.titleKey).toBe('SEO_PAGES.TEST.TITLE');
         expect(viewModel.audience.items).toHaveLength(DEFAULT_AUDIENCE_ITEM_COUNT);

@@ -13,16 +13,17 @@
             />
         } @else {
             <div class="email-verify__state" role="status" aria-live="polite">
-                @if (state() === 'pending') {
+                @let verification = status();
+                @if (verification.kind === 'pending') {
                     <p class="email-verify__description fd-ui-body-sm">{{ 'AUTH.VERIFY.PENDING' | translate }}</p>
-                } @else if (state() === 'success') {
+                } @else if (verification.kind === 'success') {
                     <p class="email-verify__description fd-ui-body-sm">
                         {{ (isBackupEmail() ? 'USER_MANAGE.BACKUP_EMAIL_VERIFIED' : 'AUTH.VERIFY.SUCCESS') | translate }}
                     </p>
-                } @else if (state() === 'cancelled') {
+                } @else if (verification.kind === 'cancelled') {
                     <p class="email-verify__description fd-ui-body-sm">{{ 'AUTH.TELEGRAM_DIARY.CANCELLED' | translate }}</p>
                 } @else {
-                    <p class="email-verify__description fd-ui-body-sm">{{ errorKey() | translate }}</p>
+                    <p class="email-verify__description fd-ui-body-sm">{{ verification.errorKey | translate }}</p>
                 }
             </div>
 

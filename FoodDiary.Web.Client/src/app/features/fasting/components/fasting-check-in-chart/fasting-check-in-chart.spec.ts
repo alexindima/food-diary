@@ -34,6 +34,11 @@ describe('FastingCheckInChartComponent', () => {
         }).compileComponents();
     });
 
+    it('renders empty series when there are no check-ins', () => {
+        const series = lineChart(renderCheckIns([])).series();
+        expect(series.map(item => item.points)).toEqual([[], [], []]);
+    });
+
     it('sorts check-ins and renders hunger, energy, and mood in one series collection', () => {
         const fixture = renderCheckIns(createCheckIns());
         const series = lineChart(fixture).series();

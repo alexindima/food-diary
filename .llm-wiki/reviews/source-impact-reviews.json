@@ -30,38 +30,28 @@
     {
       "pageId": "module.frontend",
       "pagePath": ".llm-wiki/modules/frontend.md",
-      "pageSha256": "cb545f8946ad87b7d3ccccdc5d0cc77426b1b678ffb03ba83f4d1ef59b984431",
+      "pageSha256": "542b690bcd8cee54d289830d6aa8f03772c3444f125f3026e167e98abb45381f",
       "sources": [
         {
-          "path": "docs/frontend/API_SDK.md",
-          "sha256": "9a51a1e1d0921aef780eaa31fc05bcb4c32e10dae0798e39a988585f627c0156",
-          "reviewReason": "Reviewed the standalone import restriction, Signal Forms guidance and functional interceptor chain. The user and admin OpenAPI SDK boundaries, feature ownership and bootstrap strategy still match the module guide."
+          "path": "FoodDiary.Telegram.Bot/Api/bot.openapi.json",
+          "sha256": "3bf6472bb93a60d85d857159cd22cfcae933182b1e4d14de0a1c78ec51556047",
+          "reviewReason": "The refreshed user, admin, and bot OpenAPI exports add text/json and text/plain representations of the existing ApiErrorHttpResponse on 409 responses. The generated Angular and C# clients, adapter responsibilities, and SDK generation instructions are unchanged."
         },
         {
-          "path": "docs/frontend/FRONTEND_ARCHITECTURE.md",
-          "sha256": "0eb04904e0edac5b8147fd8100a7e956a01d337d7f2808afc2ca90180e5a2e40",
-          "reviewReason": "Reviewed the standalone import restriction, Signal Forms guidance and functional interceptor chain. The user and admin OpenAPI SDK boundaries, feature ownership and bootstrap strategy still match the module guide."
+          "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
+          "sha256": "db0ea3eaf9ad739c65e16dadd09f5b3aadcd1bcc924c4e8e2f4d98cf6608d76d",
+          "reviewReason": "The refreshed user, admin, and bot OpenAPI exports add text/json and text/plain representations of the existing ApiErrorHttpResponse on 409 responses. The generated Angular and C# clients, adapter responsibilities, and SDK generation instructions are unchanged."
         },
         {
-          "path": "docs/frontend/WEB_QUALITY.md",
-          "sha256": "2d5c05d606a44aa8ef6d8d095abe70720e03a80772906e0d3a2d13b577e70c3a",
-          "reviewReason": "The Web Quality guide now lists the three triggers configured in CI Tests. Each trigger runs the web-quality workflow with its source and browser checks."
-        },
-        {
-          "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "380c0a12a7f55327d89f9dcef5077ad6d762380fab33e7b08a6ead67ff240268",
-          "reviewReason": "Reviewed the standalone import restriction, Signal Forms guidance and functional interceptor chain. The user and admin OpenAPI SDK boundaries, feature ownership and bootstrap strategy still match the module guide."
-        },
-        {
-          "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
-          "sha256": "8aab288a77906755cffdc238b433827885b6ee5a8c950a3b9e61190c13e5d427",
-          "reviewReason": "ProductService continues to use the generated Angular SDK and the existing HTTP pipeline. The owner adapter now sets Accept-Language per call and preserves caller context. The existing API SDK guidance covers that behavior."
+          "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
+          "sha256": "6e37066bf0d8410c17ead14b20c2e32b6ace127bbcc9d0664b37cd4457293ab8",
+          "reviewReason": "The refreshed user, admin, and bot OpenAPI exports add text/json and text/plain representations of the existing ApiErrorHttpResponse on 409 responses. The generated Angular and C# clients, adapter responsibilities, and SDK generation instructions are unchanged."
         }
       ],
-      "reason": "Reviewed the standalone import restriction, Signal Forms guidance and functional interceptor chain. The user and admin OpenAPI SDK boundaries, feature ownership and bootstrap strategy still match the module guide.",
+      "reason": "The refreshed user, admin, and bot OpenAPI exports add text/json and text/plain representations of the existing ApiErrorHttpResponse on 409 responses. The generated Angular and C# clients, adapter responsibilities, and SDK generation instructions are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "7764bb1ecf9810960ebfccbca287a8dfddf14559",
-      "reviewedAtUtc": "2026-12-01T18:16:20.0217419Z"
+      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
+      "reviewedAtUtc": "2026-12-14T06:10:18.2814019Z"
     },
     {
       "pageId": "module.mail-services",
@@ -310,14 +300,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "eadf1acc6ab4ad31cff60b3710cc15d8e7ef134af8032c598ac0f778eeaf0c12",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes. The extra files are protocol records. The contract reader now ranks among the structural hotspots due to the bounded second lookup. The index still uses the documented structural scoring rules. Focused tests cover missing projections, ambiguous implementations, type evidence and truncation. The updated measurements cover the diff and brief branches and the additional reference in the planning regression test. The same rules still rank structural risk and count direct test references. The quality index measures the extra process ownership branches in PowerShellWikiCommandExecutor and the compact bridge cache condition. The new test reference covers the bridge behavior. Ranking and counting rules are unchanged. The new measurements reflect the edited planning readers and regression tests. Structural risk scoring and the meaning of test references are unchanged. Refreshed file measurements for the planning, graph and Git readers and their tests. Risk criteria and direct test reference rules remain unchanged."
+          "sha256": "dcd67968979a1fa55f55d5c7d97618a2bd85d8d8b68b1b70ab4d4ff24efb4a82",
+          "reviewReason": "Regeneration updated file counts and structural risk rankings for the edited frontend code and tests. The scanner, score definition, and query ordering remain unchanged."
         }
       ],
-      "reason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes. The extra files are protocol records. The contract reader now ranks among the structural hotspots due to the bounded second lookup. The index still uses the documented structural scoring rules. Focused tests cover missing projections, ambiguous implementations, type evidence and truncation. The updated measurements cover the diff and brief branches and the additional reference in the planning regression test. The same rules still rank structural risk and count direct test references. The quality index measures the extra process ownership branches in PowerShellWikiCommandExecutor and the compact bridge cache condition. The new test reference covers the bridge behavior. Ranking and counting rules are unchanged. The new measurements reflect the edited planning readers and regression tests. Structural risk scoring and the meaning of test references are unchanged. Refreshed file measurements for the planning, graph and Git readers and their tests. Risk criteria and direct test reference rules remain unchanged. Updated the generated measurements for the planner, Git and cache helpers and regression tests. The risk rules and test reference analysis are unchanged. The refreshed measurements cover the planner and its tests. Neither the scoring rules nor the ordering of quality findings changed. The refreshed index records updated line and decision counts for the assessment runner. Scoring and query behavior remain unchanged. The runner now appears in the hotspot list and the reliability suite references the shared runtime resolver. The scoring rules and product filters are unchanged. Regeneration changed line counts, decision points and derived scores for two PowerShell tools. The scoring definition and interpretation of hotspots are unchanged.",
+      "reason": "Regeneration updated file counts and structural risk rankings for the edited frontend code and tests. The scanner, score definition, and query ordering remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
-      "reviewedAtUtc": "2026-12-14T02:03:59.965453Z"
+      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
+      "reviewedAtUtc": "2026-12-14T06:29:41.0840589Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -372,8 +362,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "13c622f5cd1d586d90233e181ca59188973a0f89ead03a58f917ecaa451cacdf",
-          "reviewReason": "The runtime fingerprint and source count changed. Existing consumers process reconciliation and recognition with scoped services. No job schedule, queue registration or deployable unit changed. The changed C# fingerprint is from the development MCP SQLite readers. No hosts, workers or runtime connections changed. The changed C# fingerprint is from the development MCP change set fingerprint service. No hosts, workers or runtime connections changed. The C# scan includes the development reader and search candidate. These changes are local to catalogue lookup and ranking and introduce no hosts, services, workers or connections. The scanner includes two additional development protocol files and changed implementation hashes. Compared the topology payload. There are no new hosts, workers, jobs, integrations or service dependencies. The executor source changed the scanner fingerprint only. The short lived local PowerShell child does not add a deployable service, hosted worker, provider or recurring job."
+          "sha256": "45dcf38c41e36da1e947a9e5767e46f864a91b3cb808720c55e8d900c171ec4d",
+          "reviewReason": "Only the source fingerprint changed. The generated service, worker, client, webhook, and recurring job inventories are identical."
         },
         {
           "path": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
@@ -386,10 +376,10 @@
           "reviewReason": "The same user payment lock protects reconciliation on restoration and on administrative changes to active account roles. I checked the subscription expiry calculation and independent role handling. The documented restoration and webhook paths, deployment units and job registration stay current."
         }
       ],
-      "reason": "The runtime fingerprint and source count changed. Existing consumers process reconciliation and recognition with scoped services. No job schedule, queue registration or deployable unit changed. The changed C# fingerprint is from the development MCP SQLite readers. No hosts, workers or runtime connections changed. The changed C# fingerprint is from the development MCP change set fingerprint service. No hosts, workers or runtime connections changed. The C# scan includes the development reader and search candidate. These changes are local to catalogue lookup and ranking and introduce no hosts, services, workers or connections. The scanner includes two additional development protocol files and changed implementation hashes. Compared the topology payload. There are no new hosts, workers, jobs, integrations or service dependencies. The executor source changed the scanner fingerprint only. The short lived local PowerShell child does not add a deployable service, hosted worker, provider or recurring job.",
+      "reason": "Only the source fingerprint changed. The generated service, worker, client, webhook, and recurring job inventories are identical.",
       "baseRef": "HEAD",
-      "gitHead": "3443a64b6957eaf7f08c34693466177ebb1b6fa8",
-      "reviewedAtUtc": "2026-12-13T10:42:18.3450117Z"
+      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
+      "reviewedAtUtc": "2026-12-14T06:29:41.3368639Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -595,9 +585,19 @@
       "pageSha256": "7b91b44074bf4f57fb9624378785f98052d7693d39760ff63534306e611efdf7",
       "sources": [
         {
+          "path": ".llm-wiki/policies/context-search-ranking.json",
+          "sha256": "2c72bd92e3b8ebf3508ee0e1f91ea3e53272685f4d87efecdbdbf0c871ed6f2b",
+          "reviewReason": "The ranking policy drops two generic English terms and the context wrapper avoids counting an implicit module root twice. The existing rules for scope representation, confidence, and reader parity still apply."
+        },
+        {
           "path": ".llm-wiki/tools/code-graph.mjs",
           "sha256": "9d67230cc28da0825cbbc627898613be1bc5bdcf75b0d4739f35d213c535d216",
           "reviewReason": "The internal test-plan projection reads module ownership and all .NET projects after checking the three compiled source hashes. Full symbol and frontend requests retain their normal graph selection. Tests compare focused paths and commands with the full diff."
+        },
+        {
+          "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
+          "sha256": "7d1bd25bbdb62dd01299c797053ca5a2ae50d0fcdd7fc7b6205ed72984610533",
+          "reviewReason": "The ranking policy drops two generic English terms and the context wrapper avoids counting an implicit module root twice. The existing rules for scope representation, confidence, and reader parity still apply."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -615,9 +615,19 @@
           "reviewReason": "The internal test-plan projection reads module ownership and all .NET projects after checking the three compiled source hashes. Full symbol and frontend requests retain their normal graph selection. Tests compare focused paths and commands with the full diff."
         },
         {
+          "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
+          "sha256": "03ad6781c23bd30fbb0f5076343aa15aac4b92323a8a6a0b7ee8d2ff643522c2",
+          "reviewReason": "The ranking policy drops two generic English terms and the context wrapper avoids counting an implicit module root twice. The existing rules for scope representation, confidence, and reader parity still apply."
+        },
+        {
           "path": ".llm-wiki/tools/Test-LlmWikiDiffContextQueries.ps1",
           "sha256": "fa2b008de4fd0407bda11a5d87fab070bd63aec90a03df3f69516c4a002ad1d7",
           "reviewReason": "The internal test-plan projection reads module ownership and all .NET projects after checking the three compiled source hashes. Full symbol and frontend requests retain their normal graph selection. Tests compare focused paths and commands with the full diff."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiSqlContextEvaluation.ps1",
+          "sha256": "1df6f3500b9ac29ade53b4ca0d5bc71dd5749f0a6abf473ebb211b70f7c54652",
+          "reviewReason": "The ranking policy drops two generic English terms and the context wrapper avoids counting an implicit module root twice. The existing rules for scope representation, confidence, and reader parity still apply."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiSqliteColdCheckout.ps1",
@@ -640,10 +650,10 @@
           "reviewReason": "Fingerprint tests cover Git filters, deletion, untracked sources and ordered batches. Flow selection now prefers an existing frontend candidate with the same UI role as the first match and the subject of the current flow. The search batch, scope bounds, ownership of the SQLite graph, and source freshness checks are unchanged."
         }
       ],
-      "reason": "The internal test-plan projection reads module ownership and all .NET projects after checking the three compiled source hashes. Full symbol and frontend requests retain their normal graph selection. Tests compare focused paths and commands with the full diff.",
+      "reason": "The ranking policy drops two generic English terms and the context wrapper avoids counting an implicit module root twice. The existing rules for scope representation, confidence, and reader parity still apply.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:45.2316523Z"
+      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
+      "reviewedAtUtc": "2026-12-14T06:03:02.3447698Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -699,8 +709,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
-          "sha256": "7996a619567c52fe057b5e92e1c93edb987c8a72a8bb522dfcf8db6c51365066",
-          "reviewReason": "The reader checks TypeScript completeness for frontend context. Backend-only scope remains explicit. Bundle integrity, freshness and dispatch receipts keep their documented semantics."
+          "sha256": "7d1bd25bbdb62dd01299c797053ca5a2ae50d0fcdd7fc7b6205ed72984610533",
+          "reviewReason": "The resolver still preserves explicit scopes when the result limit permits. Counting a repeated module root only once restores that guarantee without changing bundle budgets or evidence."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -718,10 +728,10 @@
           "reviewReason": "Reviewed .llm-wiki/workflows/context-bundles.md handoff and audit integration against the final source diff: the compact journal now selects unresolved blockers from the complete journal before applying its display limit and reports omitted blockers. Extended artifact, verdict, graph, learning, proof and forecast projections retain their existing producers and fields; the page does not promise a complete compact journal. Regression covers an old blocker behind recent decisions, Markdown and overflow. Earlier verified audit attention semantics remain in effect; this review does not certify the separate open task-completion recovery issue. Reviewed decomposition owner grouping: Modules/<owner> now forms independent buckets alongside Services and Shared; child bundle creation and mandatory-context rules are unchanged. Actual public create succeeds for independent Users and Meals scopes."
         }
       ],
-      "reason": "The default diff still selects full symbols, guides, matched pages and test evidence. The narrower selection is internal to test planning.",
+      "reason": "The resolver still preserves explicit scopes when the result limit permits. Counting a repeated module root only once restores that guarantee without changing bundle budgets or evidence.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:45.6601026Z"
+      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
+      "reviewedAtUtc": "2026-12-14T06:03:03.3486901Z"
     },
     {
       "pageId": "workflow-context-quality-benchmark",
@@ -1039,14 +1049,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "163fa3b1a3771f89d9955d22548540705badc6b3a70d76fd64f8b6e96104e43e",
-          "reviewReason": "Reviewed the updated frontend guide and removal of the template exception maintenance script. Browser evidence commands, WebMCP capture and screenshot requirements are unchanged."
+          "sha256": "6369c113f5855b38110e1923bb363048cda2f9ae6a83dfd610419906238bc0c7",
+          "reviewReason": "The Storybook Angular adapter now matches Storybook 11. The browser QA scripts, Playwright version, and required visual evidence are unchanged."
         }
       ],
-      "reason": "Reviewed the updated frontend guide and removal of the template exception maintenance script. Browser evidence commands, WebMCP capture and screenshot requirements are unchanged.",
+      "reason": "The Storybook Angular adapter now matches Storybook 11. The browser QA scripts, Playwright version, and required visual evidence are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "342f60ce6f44857cd7cc7acddbb88cfb1af37fdd",
-      "reviewedAtUtc": "2026-12-13T20:14:34.8766631Z"
+      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
+      "reviewedAtUtc": "2026-12-14T06:03:04.2245595Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -1143,8 +1153,8 @@
         },
         {
           "path": ".llm-wiki/tools/LlmWikiAssessmentRunner.ps1",
-          "sha256": "b36d70362e2ec66a8ac82985727908450f6f4f55d68195a352cebffe4d222a1d",
-          "reviewReason": "Critique continues to check the graph runtimes and all recorded execution runtimes. A failed probe cannot replay an assessment, and changed versions or task inputs during execution prevent publication."
+          "sha256": "24dfb125c3902f75a80ab365bb4ebc8928631824ab83aec13d459df31f99f83e",
+          "reviewReason": "Assessment dependency enumeration now opens hidden workspaces. Critique inputs, required review areas, and receipt validation remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/LlmWikiSubstantiveReview.ps1",
@@ -1167,16 +1177,21 @@
           "reviewReason": "Reviewed unchanged manifest and critique semantics: regression evidence uses the existing bundle and lineage, and the focused fixture now covers both runs and stale handoff reporting."
         }
       ],
-      "reason": "Critique continues to check the graph runtimes and all recorded execution runtimes. A failed probe cannot replay an assessment, and changed versions or task inputs during execution prevent publication.",
+      "reason": "Assessment dependency enumeration now opens hidden workspaces. Critique inputs, required review areas, and receipt validation remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "09c2c1ebc0938a5a0a7d764833911a23bb95b140",
-      "reviewedAtUtc": "2026-12-14T01:23:41.7114088Z"
+      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
+      "reviewedAtUtc": "2026-12-14T06:03:05.049928Z"
     },
     {
       "pageId": "workflow-index-pipeline",
       "pagePath": ".llm-wiki/workflows/index-pipeline.md",
       "pageSha256": "5ca0961f5ac8eed96b51b21d15bb4f253e14125da1d71a3921a0fee90800ed8f",
       "sources": [
+        {
+          "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
+          "sha256": "7d1bd25bbdb62dd01299c797053ca5a2ae50d0fcdd7fc7b6205ed72984610533",
+          "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
+        },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
           "sha256": "5570c36c752baf4bcdc019f54ab677e81beab950402fdf6340af321014406b2e",
@@ -1211,12 +1226,17 @@
           "path": ".llm-wiki/tools/Test-LlmWikiReadOnlyGuard.ps1",
           "sha256": "f03444d06fb815b55c3a3a952eae8d561cb1e185b8eec3128b7d5d81fb2f9aa8",
           "reviewReason": "Git confirms the private clone before refresh and before taking the existing index lock. The slot key skips an unused HEAD lookup but the content fingerprint still checks HEAD and refs. The planner continues to distinguish the cache and receipt fingerprints."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiSqlContextEvaluation.ps1",
+          "sha256": "1df6f3500b9ac29ade53b4ca0d5bc71dd5749f0a6abf473ebb211b70f7c54652",
+          "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "The worktree probe preserves Git fallback and hashes exact bytes in ordered batches. The receipt consumer reuses that order. Neither the generated index contract nor the final freshness guards change.",
+      "reason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
-      "reviewedAtUtc": "2026-12-14T02:04:01.6096603Z"
+      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
+      "reviewedAtUtc": "2026-12-14T06:03:06.1319509Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1646,8 +1666,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "13c622f5cd1d586d90233e181ca59188973a0f89ead03a58f917ecaa451cacdf",
-          "reviewReason": "The topology fingerprint now includes the updated development search reader. The runtime inventory and impact selection have not changed. The count increases by two protocol sources in the development tool. Flow selection also updates a source hash. The runtime payload beyond its freshness fields is unchanged. Source content is checked on every lookup and the deployment impact rules still apply. Only the topology source digest changed. There is no change to the runtime inventory, impact matching or source freshness criteria."
+          "sha256": "45dcf38c41e36da1e947a9e5767e46f864a91b3cb808720c55e8d900c171ec4d",
+          "reviewReason": "A fingerprint-only refresh of the topology preserved every runtime entry. Sources are still hashed on each request and the impact review procedure is unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1660,10 +1680,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The topology fingerprint now includes the updated development search reader. The runtime inventory and impact selection have not changed. The count increases by two protocol sources in the development tool. Flow selection also updates a source hash. The runtime payload beyond its freshness fields is unchanged. Source content is checked on every lookup and the deployment impact rules still apply. Only the topology source digest changed. There is no change to the runtime inventory, impact matching or source freshness criteria. The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged.",
+      "reason": "A fingerprint-only refresh of the topology preserved every runtime entry. Sources are still hashed on each request and the impact review procedure is unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
-      "reviewedAtUtc": "2026-12-14T02:04:02.32492Z"
+      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
+      "reviewedAtUtc": "2026-12-14T06:29:41.7332915Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1672,8 +1692,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "1d7b836524eccc7f2a7a9258f5233d932b73a00c8d4977852aa2e731930bde20",
-          "reviewReason": "Query expansions can recall Russian descriptions of command retries and image recognition. The policy still selects navigation candidates only. It does not alter authorization decisions, evidence requirements or review scope."
+          "sha256": "2c72bd92e3b8ebf3508ee0e1f91ea3e53272685f4d87efecdbdbf0c871ed6f2b",
+          "reviewReason": "Two common English terms no longer influence query ranking. Snapshot integrity, access checks, abstention rules, and the authority of retrieved material are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1691,10 +1711,10 @@
           "reviewReason": "Bilingual aliases and graph-based test discovery retain the rule budget and notification selector. The retired AI repository selector has no current path or module alias. Review still distinguishes provider data from technical transactions and requires source confirmation."
         }
       ],
-      "reason": "Query expansions can recall Russian descriptions of command retries and image recognition. The policy still selects navigation candidates only. It does not alter authorization decisions, evidence requirements or review scope.",
+      "reason": "Two common English terms no longer influence query ranking. Snapshot integrity, access checks, abstention rules, and the authority of retrieved material are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "e3fa47f80e23336fdaebe5d83b5182e4b82305f9",
-      "reviewedAtUtc": "2026-12-12T21:08:24.6728455Z"
+      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
+      "reviewedAtUtc": "2026-12-14T06:03:07.335836Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -1830,18 +1850,23 @@
     {
       "pageId": "workflow-task-workspace",
       "pagePath": ".llm-wiki/workflows/task-workspace.md",
-      "pageSha256": "4a00de8c1706b3c3fa9362540802e8d01edabf6e6a3e894101e25b9175060b02",
+      "pageSha256": "66baf3b84e3134c5b12a3b519b7d02a95cb501b51daa464753b17748e0677b09",
       "sources": [
         {
-          "path": ".llm-wiki/tools/Write-LlmWikiWorkspaceOutcome.ps1",
-          "sha256": "c35467874dd5a3992b20608648deda82cd01ced21665c9e9aa7bf71b808c6657",
-          "reviewReason": "The script synopsis explains recording the outcome of a completed governed task for search discovery. The registry path, completion fingerprint and smoke workspace behavior are unchanged."
+          "path": ".llm-wiki/tools/LlmWikiAssessmentRunner.ps1",
+          "sha256": "24dfb125c3902f75a80ab365bb4ebc8928631824ab83aec13d459df31f99f83e",
+          "reviewReason": "The runner now resolves hidden smoke workspaces on both Windows and Linux. The reliability fixture exercises the same input hashing, report exclusions, and invalidation rules."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiFeedbackReliability.ps1",
+          "sha256": "9d57f79eb988dd334c360564c16b7b7053beb41ba27ad3d707a94b5027b55652",
+          "reviewReason": "The runner now resolves hidden smoke workspaces on both Windows and Linux. The reliability fixture exercises the same input hashing, report exclusions, and invalidation rules."
         }
       ],
-      "reason": "The script synopsis explains recording the outcome of a completed governed task for search discovery. The registry path, completion fingerprint and smoke workspace behavior are unchanged.",
+      "reason": "The runner now resolves hidden smoke workspaces on both Windows and Linux. The reliability fixture exercises the same input hashing, report exclusions, and invalidation rules.",
       "baseRef": "HEAD",
-      "gitHead": "e3fa47f80e23336fdaebe5d83b5182e4b82305f9",
-      "reviewedAtUtc": "2026-12-12T21:08:25.4116544Z"
+      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
+      "reviewedAtUtc": "2026-12-14T06:03:09.0525322Z"
     },
     {
       "pageId": "workflow-test-plan",
@@ -1857,7 +1882,7 @@
       "reason": "The shared receipt scan filters already ordered paths without a second sort. Tests confirm generated-only edits still invalidate the query digest and source edits invalidate the receipt. Selection and evidence requirements remain in force.",
       "baseRef": "HEAD",
       "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
-      "reviewedAtUtc": "2026-12-14T02:04:03.0469900Z"
+      "reviewedAtUtc": "2026-12-14T02:04:03.04699Z"
     },
     {
       "pageId": "workflow-trace-feature",
@@ -2004,78 +2029,33 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "6dec31dd4b4e62dab34985e4b93d86960bc959ad0694bf3ab06ce9d731fa1f10",
+      "pageSha256": "79590d6a0bb481fd86947c92cfff46bdf3a36805ff38522ae974497e4963ea57",
       "sources": [
         {
-          "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "1ee148f1efebeaa9cc22d45f2ad1660273a001aeef59def9145cfa52fc1bab29",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes."
-        },
-        {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "1d7b836524eccc7f2a7a9258f5233d932b73a00c8d4977852aa2e731930bde20",
-          "reviewReason": "Russian inflections expand food, weekly and achievement terms. Recognition, replay and dashboard statistics require surrounding terms. The normalization cases exercise Node and the SQLite reader together including non-matching contexts."
+          "sha256": "2c72bd92e3b8ebf3508ee0e1f91ea3e53272685f4d87efecdbdbf0c871ed6f2b",
+          "reviewReason": "The page now explains explicit scope precedence with a two-layer Recipes example. Ranking excludes generic English words, tests check layer coverage, and reader formatting leaves write-guarantee results unchanged."
         },
         {
-          "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "9d67230cc28da0825cbbc627898613be1bc5bdcf75b0d4739f35d213c535d216",
-          "reviewReason": "Planning verifies the same catalog, C# and frontend hashes. Tests compare diff scope, ownership, focused tests and recommended checks while full context discovery retains the symbol payloads."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-          "sha256": "877972221f5db61f1a533a50719400457ec3a32b6c6cfb1eba70458af7c939a4",
-          "reviewReason": "Planning verifies the same catalog, C# and frontend hashes. Tests compare diff scope, ownership, focused tests and recommended checks while full context discovery retains the symbol payloads."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "d27b958022c52e2f3d55593cf059eae85e8309e415648ac624353641c6861c49",
-          "reviewReason": "The scoped brief reuses one verified SQLite read for ownership and impact. Bridge tests compare functional output with independent selection. Context ranking, intent discovery and freshness checks are retained."
-        },
-        {
-          "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
-          "sha256": "05df1c2def180036ea143b0e8c3c51469b58556b3630ab16009a1fced58b5068",
-          "reviewReason": "The updated page covers the private checkout identity check, dense search projections and Russian ownership, schedule and nutrition terms. Ranking parity still covers scoped lookup and neither compact evidence nor test discovery for matched modules changes."
-        },
-        {
-          "path": ".llm-wiki/tools/LlmWiki.SqliteReader/ContextSearchReader.cs",
-          "sha256": "7dfdc1ab3e44f102305e1bdc1920bd0a569be439f5f6b2e5ac100783450fbb2e",
-          "reviewReason": "The CLI resolves the winning physical row through the current catalogue. Its public keys, title expansion and ordering were exercised after renumbering. The MCP response still omits the internal key and preserves freshness checks."
-        },
-        {
-          "path": ".llm-wiki/tools/LlmWikiQueryCache.ps1",
-          "sha256": "fc71e6b22dca42c3df2d0beb293994414d830f1678353b110d7c150b69338fe0",
-          "reviewReason": "The cache directory is resolved for each checkout. The context query still requires a fresh global proof for global keys and separately validates scoped snapshots and dependencies."
+          "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
+          "sha256": "7d1bd25bbdb62dd01299c797053ca5a2ae50d0fcdd7fc7b6205ed72984610533",
+          "reviewReason": "The page now explains explicit scope precedence with a two-layer Recipes example. Ranking excludes generic English words, tests check layer coverage, and reader formatting leaves write-guarantee results unchanged."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
-          "sha256": "247f2ad2433e2014788c56ac3d5c407dee3c5f69bb2624a2e6272b6e6e5c5b9c",
-          "reviewReason": "Russian inflections expand food, weekly and achievement terms. Recognition, replay and dashboard statistics require surrounding terms. The normalization cases exercise Node and the SQLite reader together including non-matching contexts."
+          "sha256": "03ad6781c23bd30fbb0f5076343aa15aac4b92323a8a6a0b7ee8d2ff643522c2",
+          "reviewReason": "The page now explains explicit scope precedence with a two-layer Recipes example. Ranking excludes generic English words, tests check layer coverage, and reader formatting leaves write-guarantee results unchanged."
         },
         {
-          "path": ".llm-wiki/tools/Test-LlmWikiDiffContextQueries.ps1",
-          "sha256": "fa2b008de4fd0407bda11a5d87fab070bd63aec90a03df3f69516c4a002ad1d7",
-          "reviewReason": "Planning verifies the same catalog, C# and frontend hashes. Tests compare diff scope, ownership, focused tests and recommended checks while full context discovery retains the symbol payloads."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiTaskBriefQueries.ps1",
-          "sha256": "b5e51ec1a64782cbe9a85ab268d33894bd01988cfe5abab5895d6bc00669ad7c",
-          "reviewReason": "The scoped brief reuses one verified SQLite read for ownership and impact. Bridge tests compare functional output with independent selection. Context ranking, intent discovery and freshness checks are retained."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "f77d036624c6a25e025066939b159ca4161c253e124624b1cf8d49de7ce0442e",
-          "reviewReason": "The CLI resolves the winning physical row through the current catalogue. Its public keys, title expansion and ordering were exercised after renumbering. The MCP response still omits the internal key and preserves freshness checks."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
-          "sha256": "dac2dcc8bed16f0b08aeff759a03ad2f7e070bce26601e5d64f59aab7c0de37f",
-          "reviewReason": "Flow lookups reuse one command per read transaction and short anchor searches validate policy, projection and expected snapshot before ranking reuse. Compact search returns distinct paths from the same bounded rows, with unchanged sorting and source evidence."
+          "path": "FoodDiary.Development.Mcp/Wiki/SqliteWriteGuaranteeReader.cs",
+          "sha256": "b526a92d51484f0193620ec85f79fdaaa42356b75ed4a13ae9a7773e6fa0414f",
+          "reviewReason": "The page now explains explicit scope precedence with a two-layer Recipes example. Ranking excludes generic English words, tests check layer coverage, and reader formatting leaves write-guarantee results unchanged."
         }
       ],
-      "reason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes. Internal diff projections retain the evidence selected by compact planning. Regression tests compare the fields and empty scopes with the standalone diff. Search ranking and SQLite readiness checks are unchanged. The added regression checks that the scoped bridge brief retains full functional parity without a second cache probe. It does not change query ranking, index selection or test evidence. The scoped brief reuses one verified SQLite read for ownership and impact. Bridge tests compare functional output with independent selection. Context ranking, intent discovery and freshness checks are retained. Planning verifies the same catalog, C# and frontend hashes. Tests compare diff scope, ownership, focused tests and recommended checks while full context discovery retains the symbol payloads. The cache directory is resolved for each checkout. The context query still requires a fresh global proof for global keys and separately validates scoped snapshots and dependencies.",
+      "reason": "The page now explains explicit scope precedence with a two-layer Recipes example. Ranking excludes generic English words, tests check layer coverage, and reader formatting leaves write-guarantee results unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
-      "reviewedAtUtc": "2026-12-13T14:44:25.076161Z"
+      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
+      "reviewedAtUtc": "2026-12-14T06:21:36.7137488Z"
     },
     {
       "pageId": "workflow.review-diff",

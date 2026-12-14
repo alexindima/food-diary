@@ -1,3 +1,4 @@
+import { chartValueAt } from '../chart/fd-ui-chart-value';
 import type { FdUiLineChartPointGroup } from './fd-ui-line-chart.types';
 
 export const LINE_CHART_VIEWBOX_WIDTH = 100;
@@ -31,9 +32,9 @@ export function buildLinePath(points: FdUiLineChartPointGroup): string {
     const [firstPoint, ...remainingPoints] = points;
     const segments = remainingPoints.map((point, index) => {
         const currentIndex = index + 1;
-        const previousPoint = points[index] ?? firstPoint;
-        const beforePreviousPoint = points[currentIndex - 2] ?? previousPoint;
-        const nextPoint = points[currentIndex + 1] ?? point;
+        const previousPoint = chartValueAt(points, index);
+        const beforePreviousPoint = chartValueAt(points, currentIndex - 2, previousPoint);
+        const nextPoint = chartValueAt(points, currentIndex + 1, point);
         const [minY, maxY] = previousPoint.y < point.y ? [previousPoint.y, point.y] : [point.y, previousPoint.y];
         const controlStartX = clamp(
             previousPoint.x + (point.x - beforePreviousPoint.x) / LINE_CHART_CURVE_CONTROL_DIVISOR,
@@ -52,7 +53,7 @@ export function buildLinePath(points: FdUiLineChartPointGroup): string {
 
 export function buildAreaPath(path: string, points: FdUiLineChartPointGroup, baseline: number): string {
     const first = points[0];
-    const last = points.at(-1) ?? first;
+    const last = chartValueAt(points, points.length - 1);
 
     return `${path} L ${last.x} ${baseline} L ${first.x} ${baseline} Z`;
 }

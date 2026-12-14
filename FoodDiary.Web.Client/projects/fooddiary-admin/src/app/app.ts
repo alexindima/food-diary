@@ -81,9 +81,9 @@ export class AppComponent {
         const url = this.router.lastSuccessfulNavigation()?.finalUrl;
         return url === undefined ? this.router.url : this.router.serializeUrl(url);
     });
-    protected readonly currentPath = computed(() => this.currentUrl().split(/[?#]/u, 1)[0] ?? '/');
+    protected readonly currentPath = computed(() => this.currentUrl().replace(/[?#].*$/su, ''));
     protected readonly isSignIn = computed(() => this.currentPath() === '/sign-in');
-    protected readonly skipToMainHref = computed(() => `${this.currentUrl().split('#', 1)[0] ?? '/'}#admin-main-content`);
+    protected readonly skipToMainHref = computed(() => `${this.currentUrl().replace(/#.*$/su, '')}#admin-main-content`);
     private readonly language = toSignal(this.translate.onLangChange);
     protected readonly currentSection = computed(
         () =>

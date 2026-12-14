@@ -16,14 +16,15 @@
         <strong class="check-in__focus-title">{{ emptyTitle() | translate }}</strong>
         <p class="check-in__focus-copy fd-ui-body-sm">{{ emptyCopy() | translate }}</p>
     }
-    @if (suggestion() || goal()) {
+    @let progressDays = progress();
+    @if (progressDays !== undefined) {
         <div [hidden]="closed() && !goal()">
             <div class="check-in__focus-progress" aria-hidden="true">
                 @for (segment of [1, 2, 3, 4, 5, 6, 7]; track segment) {
-                    <span [class.check-in__focus-segment--filled]="segment <= progress()"></span>
+                    <span [class.check-in__focus-segment--filled]="segment <= progressDays"></span>
                 }
             </div>
-            <span class="check-in__focus-count fd-ui-helper-text">{{ progress() }} / {{ goal()?.targetDays ?? 7 }}</span>
+            <span class="check-in__focus-count fd-ui-helper-text">{{ progressDays }} / {{ goal()?.targetDays ?? 7 }}</span>
         </div>
     }
     <fd-ui-button

@@ -194,10 +194,8 @@ export class AdminEmailTemplateEditDialogComponent {
             feedbacklink: 'mailto:feedback@fooddiary.club',
             subscriptionlink: 'https://fooddiary.club/premium',
         };
-        const supported = new Set(this.supportedVariables().map(name => name.toLowerCase()));
-        return value.replaceAll(/{{([a-z]+)}}/gi, (match: string, name: string) =>
-            supported.has(name.toLowerCase()) ? (samples[name.toLowerCase()] ?? match) : match,
-        );
+        const supported = new Map(this.supportedVariables().map(name => [name.toLowerCase(), samples[name.toLowerCase()]]));
+        return value.replaceAll(/{{([a-z]+)}}/gi, (match: string, name: string) => supported.get(name.toLowerCase()) ?? match);
     }
 
     private getDefaultPreviewLink(key: string): string {

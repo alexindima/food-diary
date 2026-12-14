@@ -98,10 +98,7 @@ export class FdUiSegmentedToggleComponent<Value extends string = string> {
 
         const options = this.options();
         const index = options.findIndex(option => option.value === value);
-        if (index === -1) {
-            return;
-        }
-        const next = options[(index + offset + options.length) % options.length];
+        const next = index === -1 ? undefined : options[(index + offset + options.length) % options.length];
         if (next === undefined) {
             return;
         }

@@ -80,6 +80,19 @@ beforeEach(() => {
     measurements.setSystem('metric');
 });
 
+describe('WaistHistoryFacade entry draft', () => {
+    it('marks the supplied value as edited and preserves the selected date when clearing it', () => {
+        const date = '2026-04-02';
+        facade.fillEntryDraft(date, '75.5');
+        expect(facade.formModel()).toEqual({ date, circumference: '75.5' });
+        expect(facade.form().dirty()).toBe(true);
+
+        facade.clearEntryDraft();
+        expect(facade.formModel()).toEqual({ date, circumference: '' });
+        expect(facade.form().dirty()).toBe(false);
+    });
+});
+
 describe('WaistHistoryFacade calendar rollover', () => {
     it('updates the monthly trend as well as the selected week after midnight', () => {
         today.set(new Date('2026-12-13T23:59:59'));

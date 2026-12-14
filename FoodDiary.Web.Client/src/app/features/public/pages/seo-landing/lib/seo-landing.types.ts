@@ -1,13 +1,9 @@
-import type { SeoPageSlug } from '../../../../../config/public-seo-landing-routes.config';
-
-export type { SeoPageSlug };
-
 export type SeoLandingPageData = {
     baseKey: string;
     featureKeys: readonly string[];
     stepKeys: readonly string[];
     faqKeys: readonly string[];
-    relatedPaths: readonly SeoPageSlug[];
+    relatedPages: readonly SeoLandingRelatedPage[];
 };
 
 export type SeoLandingTextKeys = {

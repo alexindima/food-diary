@@ -33,9 +33,22 @@ if ($topCandidate.Count -ne 1 -or $topCandidate[0].path -notmatch 'RecipeNutriti
     throw 'SQLite context did not rank RecipeNutritionUpdater first.'
 }
 if ($context.compiledIndex.source -ne 'sqlite-search' -or -not $context.compiledIndex.fresh -or
-    @($context.candidates | Where-Object path -notlike 'Modules/Recipes/Application/*').Count -gt 0 -or
     [double]$context.compiledIndex.sqlDurationMs -lt 0 -or [double]$context.compiledIndex.roundTripDurationMs -lt 0) {
-    throw 'SQLite context lost scope, freshness or non-negative query and transport timings.'
+    throw "Invalid SQLite context index or timing: $($context.compiledIndex | ConvertTo-Json -Compress)"
+}
+# Scope is a ranking preference. Related code from another layer can still appear.
+foreach ($candidate in $context.candidates) {
+    $inScope = $candidate.path -like 'Modules/Recipes/Application/*'
+    if ($inScope -ne ($candidate.reasons -contains 'planned scope affinity')) {
+        throw "Incorrect scope affinity for $($candidate.path) at rank $($candidate.rank)."
+    }
+}
+$multiScope = & $contextTool -Module Recipes -Query 'Recipe nutrition updater' `
+    -ScopePath 'Modules/Recipes/Application','Modules/Recipes/Presentation' -Limit 2 -SkipQueryCache -Format Json | ConvertFrom-Json
+foreach ($scope in 'Modules/Recipes/Application', 'Modules/Recipes/Presentation') {
+    if (@($multiScope.candidates | Where-Object path -like "$scope/*").Count -ne 1) {
+        throw "SQLite context lost a representative of $scope in a two-result window: $($multiScope.candidates.path -join ', ')"
+    }
 }
 
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -50,6 +63,7 @@ $normalizationCases = @(
     @{ query = 'Где браузер перезагружается после ошибки восстановления версии приложения?'; path = 'FoodDiary.Web.Client/src/app/shared/service-worker/app-version-recovery.service.ts' },
     @{ query = 'Где браузер восстанавливает версию приложения через перезагрузку?'; path = 'FoodDiary.Web.Client/src/app/shared/service-worker/app-version-recovery.service.ts' },
     @{ query = 'Where does the client parse JWT payload expiration?'; path = 'FoodDiary.Web.Client/src/app/services/jwt-decoder.service.ts' },
+    @{ query = 'Check whether a JWT can be used after revoking the session'; path = 'FoodDiary.Web.Api/Extensions/JwtTokenUseValidator.cs'; terms = @('jwt', 'session'); excludedTerms = @('can', 'after') },
     @{ query = 'Почему после правки завтрака список недавно использованных продуктов остался прежним?'; path = 'Modules/RecentItems/Infrastructure/Persistence/RecentItems/PostCommitRecentItemUsageRecorder.cs'; excludedTerms = @('overview') },
     @{ query = 'Что мешает отправить чужую фотографию на распознавание еды?'; path = 'Modules/Ai/Application/Commands/StartFoodRecognition/StartFoodRecognitionCommandHandler.cs'; terms = @('owner', 'access') },
     @{ query = 'Что по расписанию рассылает напоминания об окончании голодания?'; path = 'FoodDiary.JobManager/Services/FastingNotificationJob.cs'; terms = @('scheduled', 'notifications', 'dispatch') },

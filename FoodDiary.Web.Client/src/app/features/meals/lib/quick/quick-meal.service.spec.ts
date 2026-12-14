@@ -149,6 +149,9 @@ describe('QuickMealService preview translations', () => {
         service.syncPreview([product], [recipe], initial);
         service.addProduct(product);
         service.addRecipe(recipe);
+        const draft = service.items();
+        service.syncPreview([], [], initial);
+        expect(service.items()).toEqual(draft);
         const updatedProduct = { ...product, name: 'Updated salad' };
         const updatedRecipe = { ...recipe, name: 'Updated bowl' };
         service.syncPreview([updatedProduct], [updatedRecipe], initial);

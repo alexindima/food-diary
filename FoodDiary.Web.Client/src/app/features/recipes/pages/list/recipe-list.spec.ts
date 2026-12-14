@@ -87,12 +87,27 @@ describe('RecipeListComponent initial loading and filters', () => {
         });
     });
 
-    it('applies changed filter dialog result', () => {
+    it('keeps the current page when the filter dialog returns the same filters', () => {
         const { component } = setupComponent({ filterResult: { onlyMine: true } });
 
         component['openFilters']();
 
         expect(component['searchModel']().onlyMine).toBe(true);
+        expect(facade.requestView).toHaveBeenCalledOnce();
+    });
+
+    it('restarts the list on page one when the filter dialog includes public recipes', () => {
+        const { component } = setupComponent({ filterResult: { onlyMine: false } });
+
+        component['openFilters']();
+
+        expect(component['searchModel']().onlyMine).toBe(false);
+        expect(facade.requestView).toHaveBeenNthCalledWith(2, {
+            page: 1,
+            limit: PAGE_SIZE,
+            filters: emptyRecipeFilters(),
+            onlyMine: false,
+        });
     });
 });
 

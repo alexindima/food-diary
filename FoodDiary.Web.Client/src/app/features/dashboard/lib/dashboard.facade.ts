@@ -504,6 +504,6 @@ export class DashboardFacade {
 
     private getCurrentLocale(): string {
         const language = resolveTranslateLanguage(this.translateService);
-        return language.split(/[_-]/)[0] ?? language;
+        return language.replace(/[_-].*$/s, '');
     }
 }

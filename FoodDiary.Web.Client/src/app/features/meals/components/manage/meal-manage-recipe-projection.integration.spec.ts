@@ -2,7 +2,7 @@ import { Dialog } from '@angular/cdk/dialog';
 import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideLocationMocks } from '@angular/common/testing';
-import { signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -100,6 +100,18 @@ describe('Saved meal recipe quantities in the editor and its registered developm
     });
 });
 
+@Component({
+    imports: [MealManageFormComponent, QuickMealDrawerComponent],
+    template: `
+        <fd-meal-manage-form [meal]="stored" />
+        <fd-quick-meal-drawer />
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MealEditorWithDrawer {
+    public readonly stored = savedMeal([SOUP]);
+}
+
 describe('Independent recipe quantity drafts', () => {
     it.each([
         {
@@ -124,24 +136,24 @@ describe('Independent recipe quantity drafts', () => {
             const lookup = vi.fn<RecipeLookupService['getById']>().mockReturnValueOnce(firstLookup);
             lookup.mockReturnValueOnce(of(MEASURED_SOUP));
             await setupEditorAsync(lookup, { attach: (): (() => void) => (): void => undefined });
-            const editor = TestBed.createComponent(MealManageFormComponent);
-            const editorHost = editor.nativeElement as HTMLElement;
-            const stored = savedMeal([SOUP]);
-            editor.componentRef.setInput('meal', stored);
+            // A second TestBed root detaches the editor and prevents native form submission.
+            const editor = TestBed.createComponent(MealEditorWithDrawer);
+            const host = editor.nativeElement as HTMLElement;
+            const stored = editor.componentInstance.stored;
             editor.detectChanges();
+            const editorHost = requiredElement(host.querySelector<HTMLElement>('fd-meal-manage-form'));
             expect(editorHost.querySelector('.meal-manage__manual-summary .meal-manage__ai-summary-amount')?.textContent.trim()).toBe(
                 savedLabel,
             );
 
             TestBed.inject(QuickMealService).addRecipe(nextRecipe);
-            const drawer = TestBed.createComponent(QuickMealDrawerComponent);
-            const drawerHost = drawer.nativeElement as HTMLElement;
-            drawer.detectChanges();
+            editor.detectChanges();
+            const drawerHost = requiredElement(host.querySelector<HTMLElement>('fd-quick-meal-drawer'));
             const opened = firstValueFrom(TestBed.inject(Dialog).afterOpened);
             requiredElement(drawerHost.querySelector<HTMLButtonElement>('button[aria-label="QUICK_MEAL.EDIT_ITEM_NAMED"]')).click();
             const dialog = await opened;
-            await drawer.whenStable();
-            drawer.detectChanges();
+            await editor.whenStable();
+            editor.detectChanges();
             const modal = requiredElement(dialog.overlayRef.overlayElement.querySelector<HTMLElement>('fd-meal-manual-item-dialog'));
             const amount = requiredElement(modal.querySelector<HTMLInputElement>('input[type="number"]'));
             expect(amount.valueAsNumber).toBe(nextAmount);

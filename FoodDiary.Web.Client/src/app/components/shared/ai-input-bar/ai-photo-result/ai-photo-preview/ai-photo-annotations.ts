@@ -35,7 +35,7 @@ const FRAME_PERCENT = 100;
 export class AiPhotoAnnotationsComponent {
     private readonly expandedAnnotationLimit = 6;
     private readonly annotationPane = viewChild.required<ElementRef<HTMLElement>>('annotationPane');
-    private readonly annotationFrame = viewChild<ElementRef<HTMLElement>>('annotationFrame');
+    private readonly annotationFrame = viewChild.required<ElementRef<HTMLElement>>('annotationFrame');
     private readonly desktopCards = viewChildren<ElementRef<HTMLButtonElement>>('desktopCard');
     private readonly mobileCards = viewChildren<ElementRef<HTMLButtonElement>>('mobileCard');
 
@@ -73,14 +73,11 @@ export class AiPhotoAnnotationsComponent {
         afterRenderEffect(onCleanup => {
             // A newly decoded image can resize the frame even without a ResizeObserver.
             this.imageAspectRatio();
-            const frame = this.annotationFrame()?.nativeElement;
+            const frame = this.annotationFrame().nativeElement;
             const desktopCards = this.desktopCards().map(card => card.nativeElement);
             const mobileCards = this.mobileCards().map(card => card.nativeElement);
             const desktopAnnotations = this.cardAnnotations();
             const mobileAnnotations = this.mobileAnnotations();
-            if (frame === undefined) {
-                return;
-            }
             const pane = this.annotationPane().nativeElement;
             const update = (): void => {
                 const bounds = frame.getBoundingClientRect();

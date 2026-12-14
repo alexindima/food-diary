@@ -145,10 +145,14 @@ if (-not $conversationalEvaluation.passed -or -not $conversationalParaphrases.pa
 }
 foreach ($evaluation in $allEvaluations) {
     if (-not $evaluation.passed) {
-        $missIds = @($evaluation.misses | ForEach-Object {
-                if ($null -ne $_.PSObject.Properties['id']) { $_.id } else { '<unknown>' }
+        # The evaluator's misses collection excludes results ranked 2 through 10.
+        $missRanks = @($evaluation.results | Where-Object { -not $_.top1 } | ForEach-Object {
+                $rank = if ($null -eq $_.rank) { 'unranked' } else { $_.rank }
+                "$($_.id)=$rank"
             })
-        throw "SQL context evaluation missed its thresholds for '$($evaluation.corpusPath)': top1=$($evaluation.metrics.top1Rate), top10=$($evaluation.metrics.top10Rate), MRR=$($evaluation.metrics.meanReciprocalRank); misses=$($missIds -join ', ')."
+        $metrics = $evaluation.metrics
+        $thresholds = $evaluation.thresholds
+        throw "SQL context evaluation missed its thresholds for '$($evaluation.corpusPath)' with top1=$($metrics.top1Rate) (min $($thresholds.minimumTop1Rate)), top10=$($metrics.top10Rate) (min $($thresholds.minimumTop10Rate)), MRR=$($metrics.meanReciprocalRank) (min $($thresholds.minimumMeanReciprocalRank)). Non-top-1 ranks [$($missRanks -join ', ')]."
     }
 }
 if (-not $businessWikiRegressionEvaluation.passed) {

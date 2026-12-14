@@ -668,7 +668,9 @@ public sealed class OpenAiFoodServiceTests {
         });
         using var http = new HttpClient(handler);
         OpenAiFoodClient client = CreateClient(http, new OpenAiOptions {
-            ApiKey = "test-key", VisionModel = "primary", VisionFallbackModel = "fallback",
+            ApiKey = "test-key",
+            VisionModel = "primary",
+            VisionFallbackModel = "fallback",
         });
 
         Result<OpenAiFoodClientResponse<FoodVisionModel>> result = await client.AnalyzeFoodImageAsync(

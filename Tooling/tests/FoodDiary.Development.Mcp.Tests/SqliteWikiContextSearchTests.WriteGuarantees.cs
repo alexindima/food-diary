@@ -66,7 +66,9 @@ public sealed partial class SqliteWikiContextSearchTests {
     public async Task WriteGuarantees_UsesOnlyResolvedRequestBaseTypes(string marker, string owner, string replay, string? reason) {
         CreateWriteFixture(marker);
         JsonElement semantic = JsonSerializer.SerializeToElement(new {
-            request = "UpdateStockCommand", requestResolution = "resolved", requestDefinition = new { path = WritePath },
+            request = "UpdateStockCommand",
+            requestResolution = "resolved",
+            requestDefinition = new { path = WritePath },
         });
         BackendWriteGuarantees policy = await ReadWritePolicyAsync(semantic);
         Assert.Multiple(

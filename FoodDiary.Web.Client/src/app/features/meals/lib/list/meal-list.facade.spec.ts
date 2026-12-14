@@ -550,6 +550,23 @@ function registerListRaceTests(): void {
         expect(facade.errorKey()).toBeNull();
     });
 
+    it.each(['success', 'error'])('ignores a late %s when starting the overview triggers a new filter', outcome => {
+        const current = createMeal({ id: entityId<'meal'>('current') });
+        mealService.queryOverview
+            .mockImplementationOnce(() => {
+                facade.loadMeals(2, emptyMealFilters({ hasImage: true })).subscribe();
+                return outcome === 'success' ? of(createOverview([])) : throwError(() => new Error('offline'));
+            })
+            .mockReturnValueOnce(of(createOverview([current], 2)));
+
+        facade.loadInitialOverview(emptyMealFilters()).subscribe();
+
+        expect(facade.mealData.items()).toEqual([current]);
+        expect(facade.currentPageIndex()).toBe(1);
+        expect(facade.errorKey()).toBeNull();
+        expect(facade.mealData.isLoading()).toBe(false);
+    });
+
     it('cancels an initial overview when a newer filtered page is requested', () => {
         const old = new Subject<MealOverview>();
         const current = new Subject<MealOverview>();

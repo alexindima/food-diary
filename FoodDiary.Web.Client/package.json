@@ -173,7 +173,7 @@
         "@material-design-icons/font": "^0.14.15",
         "@openai/codex": "0.177.0",
         "@playwright/test": "^1.65.2",
-        "@storybook/angular-vite": "^10.6.9",
+        "@storybook/angular-vite": "^11.0.4",
         "@types/express": "^5.0.6",
         "@types/node": "^26.6.12",
         "@typescript-eslint/eslint-plugin": "^8.75.0",

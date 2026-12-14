@@ -249,7 +249,10 @@ free-text search terms. `-ChangeType` adjusts ranking and emits area-specific
 checks. `-PlannedPath`/`-ScopePath` boosts candidates in the declared
 directories and feature roots; when the visible limit can hold them, the
 resolver preserves at least one ranked representative for every supplied
-scope. A frontend-only query suppresses unrelated .NET clusters.
+scope. Explicit paths take priority over the module's inferred implementation
+root. For example, asking for Recipes Application and Presentation with a
+limit of two keeps one match from each layer, even though Application is
+also the inferred root. A frontend-only query suppresses unrelated .NET clusters.
 CamelCase-aware token boundaries ensure a short term such as `AI` matches
 `AiPhotoResult`, but not the letters inside `MailInbox`. `-Limit` controls the
 maximum visible results per category; the resolver searches a larger bounded

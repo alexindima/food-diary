@@ -28,6 +28,7 @@ import { FrontendLoggerService } from '../../../services/frontend-logger.service
 import { type MessageWithParams, translatedMessage } from '../../../shared/i18n/translated-message';
 import { injectImagePreviews } from '../../../shared/lib/image-owner-preview';
 import { ImageUploadFacade } from '../../../shared/lib/image-upload.facade';
+import { requiredAt } from '../../../shared/lib/required-at';
 import type { ImageSelection } from '../../../shared/models/image-upload.data';
 import { imageSelection } from '../../../shared/models/image-upload.data';
 import { PrivacyConsentFacade } from '../../../shared/privacy/privacy-consent.facade';
@@ -237,10 +238,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
 
     private startSelectedFiles(files: File[]): void {
         if (!this.multiple() || this.cropEnabled()) {
-            const [first] = files;
-            if (first !== undefined) {
-                void this.handleIncomingFileAsync(first);
-            }
+            void this.handleIncomingFileAsync(requiredAt(files, 0));
             return;
         }
         if (files.length > this.maxFiles()) {

@@ -78,7 +78,7 @@ export class LessonListFacade {
 
     private getCurrentLocale(): string {
         const locale = resolveTranslateLanguage(this.translateService);
-        return locale.split(/[_-]/)[0] ?? locale;
+        return locale.replace(/[_-].*$/s, '');
     }
 
     private connectListRoute(): void {

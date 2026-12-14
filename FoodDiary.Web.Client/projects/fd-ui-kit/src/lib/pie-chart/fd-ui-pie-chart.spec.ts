@@ -92,3 +92,18 @@ describe('FdUiPieChartComponent', () => {
         expect(host().querySelectorAll('circle.fd-ui-pie-chart__segment')).toHaveLength(1);
     });
 });
+
+it('cycles the pie chart palette while preserving an explicit segment color', () => {
+    const paletteSize = 6;
+    const fixture = TestBed.createComponent(FdUiPieChartComponent);
+    const segments = Array.from({ length: paletteSize + 1 }, (_, index) => ({ label: String(index), value: 1 }));
+    fixture.componentRef.setInput('segments', [...segments, { label: 'Custom', value: 1, color: 'red' }]);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const colors = Array.from(root.querySelectorAll<SVGCircleElement>('circle.fd-ui-pie-chart__segment'), segment => segment.style.stroke);
+    expect(colors).toHaveLength(segments.length + 1);
+    expect(colors[0]).toBe('var(--fd-color-blue-500)');
+    expect(colors[paletteSize]).toBe(colors[0]);
+    expect(colors.at(-1)).toBe('red');
+});

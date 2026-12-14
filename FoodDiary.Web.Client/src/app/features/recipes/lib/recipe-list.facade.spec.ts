@@ -1,11 +1,11 @@
 import { HttpContext, HttpStatusCode } from '@angular/common/http';
-import { createEnvironmentInjector, EnvironmentInjector, signal } from '@angular/core';
+import { createEnvironmentInjector, EnvironmentInjector, signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { beforeEach, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
 import { NavigationService } from '../../../services/navigation.service';
@@ -486,26 +486,35 @@ describe('RecipeListFacade favorite picker', () => {
     });
 });
 
+function createRoutedList(): {
+    current: WritableSignal<RecipeListQuery>;
+    changes: Subject<RecipeListQuery>;
+    writeAsync: Mock<RecipeListQueryState['writeAsync']>;
+    routedFacade: RecipeListFacade;
+} {
+    const current = signal(createRecipeListQuery(2, { search: 'soup' }, true));
+    const changes = new Subject<RecipeListQuery>();
+    const writeAsync = vi.fn<RecipeListQueryState['writeAsync']>().mockResolvedValue(true);
+    const queryState: RecipeListQueryState = {
+        initial: current(),
+        current,
+        changes,
+        isCurrent: query => recipeListQueryKey(query) === recipeListQueryKey(current()),
+        writeAsync,
+    };
+    const routeScope = createEnvironmentInjector(
+        [RecipeListFacade, { provide: RECIPE_LIST_QUERY_STATE, useValue: queryState }],
+        TestBed.inject(EnvironmentInjector),
+    );
+    onTestFinished(() => {
+        routeScope.destroy();
+    });
+    return { routedFacade: routeScope.get(RecipeListFacade), current, changes, writeAsync };
+}
+
 describe('RecipeListFacade deletion and favorite reconciliation', () => {
     it('lets the route reset pagination after deleting on an older page', () => {
-        const current = signal(createRecipeListQuery(2, { search: 'soup' }, true));
-        const changes = new Subject<RecipeListQuery>();
-        const writeAsync = vi.fn<RecipeListQueryState['writeAsync']>().mockResolvedValue(true);
-        const queryState: RecipeListQueryState = {
-            initial: current(),
-            current,
-            changes,
-            isCurrent: query => recipeListQueryKey(query) === recipeListQueryKey(current()),
-            writeAsync,
-        };
-        const routeScope = createEnvironmentInjector(
-            [RecipeListFacade, { provide: RECIPE_LIST_QUERY_STATE, useValue: queryState }],
-            TestBed.inject(EnvironmentInjector),
-        );
-        onTestFinished(() => {
-            routeScope.destroy();
-        });
-        const routedFacade = routeScope.get(RecipeListFacade);
+        const { routedFacade, current, changes, writeAsync } = createRoutedList();
         const complete = vi.fn();
 
         routedFacade.deleteRecipe(recipe, 'soup', true).subscribe({ complete });
@@ -708,6 +717,42 @@ describe('RecipeListFacade catalogue and search', () => {
     it.each(['Edit', 'Duplicate'] as const)('routes the %s result to the correct recipe', async action => {
         await facade.handleDetailActionAsync(new RecipeDetailActionResult('new-id', action), recipe, null, false);
         expect(navigationService.navigateToRecipeEditAsync).toHaveBeenCalledWith(action === 'Edit' ? recipe.id : 'new-id');
+    });
+});
+
+describe('RecipeListFacade route failures', () => {
+    it.each(['cancelled', 'rejected'])('settles loading when last-page recovery is %s', async outcome => {
+        const { routedFacade, current, writeAsync } = createRoutedList();
+        if (outcome === 'cancelled') {
+            writeAsync.mockResolvedValueOnce(false);
+        } else {
+            writeAsync.mockRejectedValueOnce(new Error('Navigation failed'));
+        }
+        recipeService.queryOverview.mockReturnValueOnce(
+            of({
+                ...recipeOverviewWithFavoriteCount(0),
+                allRecipes: { data: [], page: 2, limit: PAGE_LIMIT, totalPages: 1, totalItems: 1 },
+            }),
+        );
+
+        await firstValueFrom(routedFacade.loadRecipes(2, PAGE_LIMIT, { search: 'soup' }, true));
+
+        expect(writeAsync).toHaveBeenCalledExactlyOnceWith({ ...current(), page: 1 }, { replaceUrl: true });
+        expect(routedFacade.recipeData.isLoading()).toBe(false);
+        expect(routedFacade.errorKey()).toBe(outcome === 'rejected' ? 'ERRORS.LOAD_FAILED_TITLE' : null);
+    });
+
+    it('ignores failure of an older navigation after a new search is requested', async () => {
+        const { routedFacade, writeAsync } = createRoutedList();
+        const superseded = Promise.reject<boolean>(new Error('Superseded'));
+        writeAsync.mockReturnValueOnce(superseded);
+
+        routedFacade.loadRecipes(1, PAGE_LIMIT, { search: 'rice' }, true).subscribe();
+        routedFacade.loadRecipes(1, PAGE_LIMIT, { search: 'salad' }, true).subscribe();
+        await expect(superseded).rejects.toThrow('Superseded');
+
+        expect(writeAsync).toHaveBeenCalledTimes(2);
+        expect(routedFacade.errorKey()).toBeNull();
     });
 });
 

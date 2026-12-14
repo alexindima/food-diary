@@ -48,11 +48,7 @@ export class FeaturesComponent {
         }
 
         event.preventDefault();
-        const category = this.categories[nextIndex];
-        if (category === undefined) {
-            return;
-        }
-        this.selectCategory(category);
+        this.selectCategory(requiredAt(this.categories, nextIndex));
         this.categoryTabs()[nextIndex]?.nativeElement.focus();
     }
 }

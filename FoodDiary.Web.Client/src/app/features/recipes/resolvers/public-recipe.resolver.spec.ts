@@ -30,7 +30,10 @@ describe('public recipe resolution', () => {
         await RouterTestingHarness.create('/recipe');
         return TestBed.inject(Router).routerState.snapshot.root.firstChild?.data['recipe'];
     }
-    it('returns a 404 without requesting a recipe when the URL has no segment', async () => {
+    it.each([true, false])('handles a missing recipe segment without a request (SSR=%s)', async ssr => {
+        if (!ssr) {
+            TestBed.overrideProvider(RESPONSE_INIT, { useValue: null });
+        }
         api.getById.mockClear();
         const router = TestBed.inject(Router);
         router.resetConfig([{ path: '', component: RecipeRouteOutlet, resolve: { recipe: publicRecipeResolver } }]);
@@ -40,7 +43,7 @@ describe('public recipe resolution', () => {
             error: 'not-found',
             noIndex: true,
         });
-        expect(response.status).toBe(HttpStatusCode.NotFound);
+        expect(response.status).toBe(ssr ? HttpStatusCode.NotFound : undefined);
         expect(api.getById).not.toHaveBeenCalled();
     });
     it('returns content and metadata for SSR without caching', async () => {
