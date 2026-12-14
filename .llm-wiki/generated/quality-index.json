@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7480,
+    "productionFiles": 7481,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1094,
@@ -36953,12 +36953,20 @@
       "structuralRiskScore": 0.2
     },
     {
+      "path": "Modules/Fasting/Presentation/Features/Logs/ClientErrorDiagnostics.cs",
+      "nonBlankLines": 71,
+      "decisionPoints": 14,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 22.42
+    },
+    {
       "path": "Modules/Fasting/Presentation/Features/Logs/ClientTelemetryHttpProcessor.cs",
-      "nonBlankLines": 107,
+      "nonBlankLines": 117,
       "decisionPoints": 25,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 39.64
+      "structuralRiskScore": 39.84
     },
     {
       "path": "Modules/Fasting/Presentation/Features/Logs/LogsController.cs",
@@ -64995,11 +65003,12 @@
       "role": "Controller",
       "path": "Modules/Fasting/Presentation/Features/Logs/LogsController.cs",
       "line": 22,
-      "testReferenceCount": 11,
+      "testReferenceCount": 12,
       "testReferences": [
         "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FrontendObservabilityIntegrationTests.cs",
         "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/OpenApiSdkExportTests.cs",
         "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Presentation.Tests/CyclesControllerCoverageTests.cs",
+        "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientErrorDiagnosticsTests.cs",
         "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientTelemetryRouteTests.cs",
         "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/LogsControllerTests.cs",
         "Platform/tests/FoodDiary.Presentation.Api.Tests/ControllerConventionsTests.cs",

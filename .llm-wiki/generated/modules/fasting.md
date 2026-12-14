@@ -139,37 +139,37 @@ Source: `Modules/Fasting/Presentation/Features/Logs/LogsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 40 matching test files across 7 layers.
+Showing 30 of 41 matching test files across 7 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/FastingNotificationJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FastingApiIntegrationTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingErrorContractTests.cs`
 - [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingCheckInChronologyTests.cs`
 - [infrastructure] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Infrastructure.Tests/ModuleRegistrationTests.cs`
-- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientTelemetryLogHttpRequestValidationTests.cs`
+- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientErrorDiagnosticsTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/FastingModuleExtractionTests.cs`
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/FastingTelemetryCleanupJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FastingNotificationConcurrencyTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Adjustments.cs`
 - [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingCheckInInvariantTests.cs`
-- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientTelemetryRouteTests.cs`
+- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientTelemetryLogHttpRequestValidationTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/FastingReminderSemanticBoundaryTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FastingNotificationReliabilityIntegrationTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Cyclic.cs`
 - [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingCompletionChronologyTests.cs`
-- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/FastingHttpMappingsTests.cs`
+- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientTelemetryRouteTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.End.cs`
 - [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingIdContractTests.cs`
 - [integration] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Infrastructure.Tests/FastingTelemetryEventRepositoryIntegrationTests.cs`
-- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/FastingReadControllerTests.cs`
+- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/FastingHttpMappingsTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.EndBoundaries.cs`
 - [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingOccurrenceInvariantTests.cs`
-- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/FastingTelemetrySummaryServiceTests.cs`
+- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/FastingReadControllerTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Mappings.cs`
 - [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingPlanInvariantTests.cs`
-- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/LogsControllerTests.cs`
+- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/FastingTelemetrySummaryServiceTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Notifications.cs`
 - [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingSessionInvariantTests.cs`
-- [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Queries.cs`
+- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/LogsControllerTests.cs`
 
 ## Working Rule
 

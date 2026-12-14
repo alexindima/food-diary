@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5147,
-    "symbols": 5129,
+    "sourceFiles": 5148,
+    "symbols": 5130,
     "interfaceImplementationLinks": 236,
     "dependencyInjectionRegistrations": 86,
     "kinds": {
       "class": 2629,
       "enum": 85,
       "interface": 472,
-      "record": 1783,
+      "record": 1784,
       "record class": 5,
       "record struct": 145,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2209,
+      "Other": 2210,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -15344,6 +15344,13 @@
       "role": "Other",
       "path": "Modules/Fasting/Presentation/Extensions/FastingPresentationServiceCollectionExtensions.cs",
       "line": 7
+    },
+    {
+      "name": "ClientErrorDiagnostics",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Fasting/Presentation/Features/Logs/ClientErrorDiagnostics.cs",
+      "line": 8
     },
     {
       "name": "ClientTelemetryHttpProcessor",

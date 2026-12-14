@@ -20,12 +20,17 @@
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
           "sha256": "7d00b56be28f528d9f5aef976fdb8fd0f2eb273dccf60702c90169cd8453db64",
           "reviewReason": "Reviewed the backend observability reference. It now describes when vision requests can use a second model. It remains the referenced baseline, with no new navigation category or endpoint."
+        },
+        {
+          "path": "docs/frontend/FRONTEND_OBSERVABILITY_BASELINE.md",
+          "sha256": "f7267740fac731ea1f11da12aedc8a8178eeb7d986f8f2f97b15a20b2ff53217",
+          "reviewReason": "The source contract adds safe closed-vocabulary client error diagnostics and compiled coordinates tied to a release. The root index still points to the same authoritative observability baseline; its navigation and architecture claims remain current."
         }
       ],
-      "reason": "Reviewed the backend observability reference. It now describes when vision requests can use a second model. It remains the referenced baseline, with no new navigation category or endpoint.",
+      "reason": "The source contract adds safe closed-vocabulary client error diagnostics and compiled coordinates tied to a release. The root index still points to the same authoritative observability baseline; its navigation and architecture claims remain current.",
       "baseRef": "HEAD",
-      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
-      "reviewedAtUtc": "2026-12-12T18:22:36.6039636Z"
+      "gitHead": "ae79e9c18c226a4b5db0f5c7aa817c96703220a9",
+      "reviewedAtUtc": "2026-12-14T08:09:17.3784127Z"
     },
     {
       "pageId": "module.frontend",
