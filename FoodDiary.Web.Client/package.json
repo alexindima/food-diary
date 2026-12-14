@@ -175,7 +175,7 @@
         "@playwright/test": "^1.65.2",
         "@storybook/angular-vite": "^10.6.9",
         "@types/express": "^5.0.6",
-        "@types/node": "^26.6.11",
+        "@types/node": "^26.6.12",
         "@typescript-eslint/eslint-plugin": "^8.74.0",
         "@typescript-eslint/parser": "^8.74.0",
         "@vitest/coverage-v8": "^5.1.2",
