@@ -154,6 +154,16 @@ If the worktree changes during a build, the retry enumerates Git paths again,
 including new files, documentation and project ownership inputs. Concurrent
 discovery calls on one MCP process wait for the active refresh and check the
 result against their own snapshot before requesting another build.
+Across sessions the Node writer checks again under the shared build lock
+when MCP reports a snapshot mismatch. Reuse requires matching worktree and
+HEAD fingerprints, a complete TypeScript projection and dense search mirrors.
+The dependency file must also match the publication recorded in SQLite after
+ownership validation. An interrupted publication therefore needs a full check.
+The normal CLI build still runs its maintenance and PowerShell reader setup.
+MCP already has its own SQLite reader. After a successful build, a save
+can overtake publication. MCP checks the published fingerprint against SQLite
+and retries once if the new worktree settles. A further change invalidates
+the result.
 
 Input discovery and source reads use at most eight asynchronous file operations
 per build. Each path is inspected once; candidates and counters are published in
@@ -172,6 +182,8 @@ records across builds by path, type and key.
 The search fingerprint covers canonical inputs. The version 2 cache stores
 fingerprints in physical order with a separate checksum for that layout.
 Content, identity, features and the cache commit in the same transaction.
+Updating the layout in place lets SQLite keep unchanged pages out of its
+write-ahead log. Owner lookup uses a prefix tree to match project roots.
 An absent, invalid or stale cache, changed parser/schema/writer/ownership implementation,
 or incomplete mirrors forces complete replacement. Existing caches upgrade on
 their first refresh. Build diagnostics report the refresh mode and written/deleted

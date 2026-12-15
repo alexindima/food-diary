@@ -29,6 +29,19 @@ function Select-McpArguments([hashtable]$Values, [string[]]$Names) {
 }
 
 switch ($Command) {
+    'graph-build' {
+        # The server already has its own in-process reader. The public CLI
+        # still prepares the separate PowerShell reader on a normal build.
+        if ($arguments['Format'] -ne 'Json' -or
+            @($arguments.Keys | Where-Object { $_ -notin @('Format', 'IfStale') }).Count -gt 0) {
+            & $WikiPath $Command -RequestFile $RequestFile
+            break
+        }
+        $graphArguments = @((Join-Path $PSScriptRoot 'code-graph.mjs'), 'build')
+        if ($arguments['IfStale'] -eq $true) { $graphArguments += '--reuse-current' }
+        & node @graphArguments
+        if ($LASTEXITCODE -ne 0) { throw "Code graph refresh failed with exit code $LASTEXITCODE." }
+    }
     'brief' {
         Rename-McpArgument $arguments 'Objective' 'Intent'
         $briefArguments = Select-McpArguments $arguments @(

@@ -81,7 +81,7 @@ the checkout produces `invalid_repository_path`.
   SQLite FTS projection, then runs a compact brief and test plan concurrently.
   Use `navigationOnly: true` for a first look. It skips both planners, checks
   the complete worktree snapshot and returns three ranked hits in compact mode.
-  A stale graph can still trigger one refresh. A complete revision range takes
+  A stale graph can still trigger a refresh. A complete revision range takes
   precedence and always returns the normal plan.
   If the type and member are known, try `WikiQueryService.GetDevelopmentContextAsync`.
   This ranks a matching file with the declared member first. A file-only match
@@ -147,8 +147,11 @@ the checkout produces `invalid_repository_path`.
   and its indexed matches. Test requests in that scope use the ordinary planner.
   A flow query can add paths reachable from the scope along indexed links.
   Unscoped discovery and directory exploration use the fast graph plan. The tool
-  accepts the projection only for the exact Git/worktree fingerprint, attempts
-  one graph refresh when the projection is missing or stale, and returns an
+  accepts the projection only for the exact Git/worktree fingerprint. A caller
+  waiting on a snapshot mismatch can reuse a complete projection published
+  by another session. If a save overtakes a successful publication, the server
+  checks for 200 ms of stability and allows one more refresh within a 30 s
+  retry budget, provided less than 90 s has elapsed. The server returns an
   explicit partial result with a recovery action if SQL remains unavailable or
   returns no scope. It never invokes the JSON trace automatically. It refreshes
   the fingerprint between phases and rejects the result if the snapshot changed.

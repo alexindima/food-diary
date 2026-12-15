@@ -35,6 +35,26 @@ test('pass-local root lookup preserves first-match order, path normalization and
   assert.strictEqual(lookup('Unrelated.cs'), inventory[1]);
 });
 
+test('a new path does not probe every unrelated root and an earlier ancestor still wins', t => {
+  const unrelated = Array.from({ length: 256 }, (_, i) => ({ root: `noise/${i}/` }));
+  const roots = [...unrelated, { root: 'Area/Sub/Core/' }, { root: 'Area/' },
+    { root: 'Area/Sub/' }, { root: 'AREA/SUB/CORE/' }, { root: '' }];
+  const lookup = createProjectOwnershipResolver(roots);
+  const startsWith = t.mock.method(String.prototype, 'startsWith');
+  let actual;
+  try {
+    actual = lookup('AREA\\Sub\\Core\\New.cs');
+  } finally {
+    startsWith.mock.restore();
+  }
+  assert.strictEqual(actual, roots[256]);
+  const probes = startsWith.mock.calls.filter(call => /^noise\//.test(call.arguments[0])).length;
+  assert.ok(probes < unrelated.length, `probed all ${probes} unrelated roots for a single lookup`);
+  for (const path of ['Area/Sub/Other.cs', 'Area/Sub/Core/More.cs', 'ArEa/Other.cs', '', 'Other.cs']) {
+    assert.strictEqual(lookup(path), projectOwnership(path, roots));
+  }
+});
+
 test('a fresh maintenance pass does not reuse matches or misses after a project move', () => {
   const db = new DatabaseSync(':memory:');
   const inventory = discoverProjectOwnership(['Original/FoodDiary.Modules.Identity.Domain.csproj']);

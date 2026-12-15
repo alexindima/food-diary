@@ -294,6 +294,52 @@ public sealed partial class WikiQueryServiceTests {
     }
 
     [Fact]
+    public async Task GetDevelopmentContextAsync_RecoversWhenTheWorkspaceAdvancesAfterPublication() {
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        ChangeSetSnapshot advanced = new("abc123", "after-save", ["Modules/Meals/Meal.cs"], DateTimeOffset.UtcNow);
+        _snapshots.RefreshAsync(relevantPaths: null, Arg.Any<CancellationToken>()).Returns(advanced);
+        WikiContextSearchResult stale = CreateSqlContext(ready: false, fresh: false, unavailableReason: "snapshot-mismatch");
+        WikiContextSearchResult current = CreateSqlContext(ready: true, fresh: true) with { ChangeSetFingerprint = advanced.Fingerprint };
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(stale with { ChangeSetFingerprint = "older" }, stale, current);
+        WikiCommandResult Published(string fingerprint) => CreateResult("graph-build", []) with {
+            StructuredOutput = JsonSerializer.SerializeToElement(new { changeSetFingerprint = fingerprint }),
+        };
+        _executor.ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns(Published("snapshot-hash"), Published(advanced.Fingerprint));
+
+        var service = new WikiQueryService(_executor, _snapshots, contextSearch: search);
+        DevelopmentContext result = await service.GetDevelopmentContextAsync(
+            "follow meal", "Meal", plannedPath: null, baseRevision: null, headRevision: null, navigationOnly: true, CancellationToken.None);
+
+        Assert.Equal("sqlite", result.ContextRetrievalSource);
+        Assert.Same(current, result.SqlContextSearch);
+        await _executor.Received(2).ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>());
+        await search.Received(2).SearchAsync("Meal", Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), advanced.Fingerprint);
+    }
+
+    [Fact]
+    public async Task GetDevelopmentContextAsync_DoesNotRebuildAgainWhileEditsContinue() {
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        ChangeSetSnapshot first = new("abc123", "save-one", ["Modules/Meals/Meal.cs"], DateTimeOffset.UtcNow);
+        ChangeSetSnapshot second = first with { Fingerprint = "save-two" };
+        _snapshots.RefreshAsync(relevantPaths: null, Arg.Any<CancellationToken>()).Returns(first, second);
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(CreateSqlContext(ready: false, fresh: false, unavailableReason: "snapshot-mismatch"));
+        _executor.ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns(CreateResult("graph-build", []) with {
+                StructuredOutput = JsonSerializer.SerializeToElement(new { changeSetFingerprint = "snapshot-hash" }),
+            });
+        var service = new WikiQueryService(_executor, _snapshots, contextSearch: search);
+        await Assert.ThrowsAsync<DevelopmentMcpException>(() => service.GetDevelopmentContextAsync(
+            "follow meal", "Meal", plannedPath: null, baseRevision: null, headRevision: null, navigationOnly: true, CancellationToken.None));
+        await _executor.Received(1).ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task GetDevelopmentContextAsync_RebuildsStaleSqlIndexBeforeUsingIt() {
         IWikiContextSearch contextSearch = Substitute.For<IWikiContextSearch>();
         WikiContextSearchResult stale = CreateSqlContext(
@@ -321,7 +367,7 @@ public sealed partial class WikiQueryServiceTests {
         Assert.Same(fresh, result.SqlContextSearch);
         await _executor.Received(1).ExecuteAsync(
             "graph-build",
-            Arg.Is<IReadOnlyList<string>>(arguments => arguments.SequenceEqual(new[] { "-Format", "Json" })),
+            Arg.Is<IReadOnlyList<string>>(arguments => arguments.SequenceEqual(new[] { "-Format", "Json", "-IfStale" })),
             CancellationToken.None);
         await contextSearch.Received(2).SearchAsync(
             Arg.Any<string>(),
@@ -783,6 +829,29 @@ public sealed partial class WikiQueryServiceTests {
             Assert.NotSame(first, second);
             await File.WriteAllTextAsync(graph, "rebuilt");
             Assert.NotSame(second, await BriefAsync());
+        } finally {
+            root.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task GetTestPlanAsync_InvalidatesScopedCacheWhenDiscoveryChanges() {
+        DirectoryInfo root = Directory.CreateTempSubdirectory();
+        try {
+            string tools = root.CreateSubdirectory(Path.Combine(".llm-wiki", "tools")).FullName;
+            var service = new WikiQueryService(_executor, _snapshots, repositoryRoot: root.FullName);
+            _executor.ExecuteAsync("test-plan", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+                .Returns(_ => CreateResult("test-plan", []));
+            Task<WikiCommandResult> PlanAsync() =>
+                service.GetTestPlanAsync("meal", ["Modules/Meals"], changedPaths: null, executedChecks: null, CancellationToken.None);
+            WikiCommandResult plan = await PlanAsync();
+            foreach (string file in new[] { "Get-LlmWikiGraphTestPlan.ps1", "Get-LlmWikiTestPlan.ps1", "LlmWikiTestSourceScanner.cs" }) {
+                Assert.Same(plan, await PlanAsync());
+                await File.WriteAllTextAsync(Path.Combine(tools, file), "updated");
+                WikiCommandResult updated = await PlanAsync();
+                Assert.NotSame(plan, updated);
+                plan = updated;
+            }
         } finally {
             root.Delete(recursive: true);
         }

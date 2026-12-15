@@ -144,7 +144,9 @@ export function replaceContextSearchRecords(database, records, { fingerprint, en
     deletedRecords += current.count - records.length;
   }
   const fingerprints = layout.map(record => record.fingerprint);
-  database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
+  // The layout spans hundreds of pages. An in-place update lets SQLite skip
+  // unchanged overflow pages for same-size edits. REPLACE deletes them first.
+  database.prepare('INSERT INTO metadata(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value')
     .run('context_search_record_cache', JSON.stringify({ schemaVersion: 2, fingerprint, environmentFingerprint,
       records: fingerprints, layoutHash: layoutHash(fingerprint, environmentFingerprint, fingerprints) }));
   return { mode: incremental ? 'incremental' : 'full', writtenRecords, deletedRecords };

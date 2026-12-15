@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { findLexicalCandidates, findWeightedIdentityCandidates } from './code-graph-candidates.mjs';
@@ -37,8 +40,8 @@ test('indexed source reads preserve duplicate symbols, binary ordering, empty fi
 });
 
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const fixture = () => {
-  const database = new DatabaseSync(':memory:');
+const fixture = (path = ':memory:') => {
+  const database = new DatabaseSync(path);
   database.exec(`CREATE TABLE metadata(key TEXT PRIMARY KEY, value TEXT);
     CREATE VIRTUAL TABLE context_search USING fts5(record_type UNINDEXED,record_key UNINDEXED,
       path,source_path UNINDEXED,category UNINDEXED,title,body);
@@ -77,6 +80,29 @@ const snapshot = database => ({
 
 const repairState = records => ({ fingerprint: hash(['environment', records.map(record => record.fingerprint)]), environmentFingerprint: 'environment' });
 const fixtureFeatures = () => ({layer:'application',module:'Area',role:'handler',isTest:0,extension:'.cs'});
+
+test('changing one document keeps unchanged layout pages out of the SQLite write-ahead log', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'wiki-projection-wal-'));
+  const db = fixture(join(directory, 'graph.sqlite'));
+  try {
+    db.exec('PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0');
+    const records = Array.from({ length: 8192 }, (_, i) => descriptor(String(i), 'star', `Area/${i}.cs`));
+    refresh(db, records);
+    const bytes = db.prepare("SELECT length(value) bytes FROM metadata WHERE key='context_search_record_cache'").get().bytes;
+    const pageSize = db.prepare('PRAGMA page_size').get().page_size;
+    db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+    records[4000] = descriptor('4000', 'orchard', 'Area/4000.cs');
+    assert.deepEqual(refresh(db, records), { mode: 'incremental', writtenRecords: 1, deletedRecords: 1 });
+    const { log } = db.prepare('PRAGMA wal_checkpoint(PASSIVE)').get();
+    assert.ok(log > 0 && log * pageSize < bytes,
+      `a single edit rewrote the layout in WAL (${log} pages of ${pageSize} bytes, ${bytes} layout bytes)`);
+    assert.equal(db.prepare("SELECT count(*) n FROM context_search WHERE context_search MATCH 'body:orchard'").get().n, 1);
+    assert.equal(refresh(db, records).writtenRecords, 0);
+  } finally {
+    db.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 test('healthy dense projections need no second join, even after a one-file edit', () => {
   const db = fixture();

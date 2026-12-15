@@ -139,19 +139,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "b0ff528feb6284e223f8dd96fa1ca5580d94fe3b8b8ed303a70e7f7a646f41b3",
-          "reviewReason": "The MCP response includes a generated client reference record and additional test consumer evidence. Contract extraction and the meaning of handler-test and production edges remain the same."
-        },
-        {
-          "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "834c23a22f37f54eca47f5ca4b2391787cbbe42951a74d61d5b33692d81a3ea3",
-          "reviewReason": "The MCP response includes a generated client reference record and additional test consumer evidence. Contract extraction and the meaning of handler-test and production edges remain the same."
+          "sha256": "a50bf4539dc90c2075ebb893b6ccc604271db5ebe470d0c96cb19b5d8c89ed10",
+          "reviewReason": "The regenerated index reflects MCP implementation inputs. Its contract categories, ownership and lookup commands remain unchanged."
         }
       ],
-      "reason": "The MCP response includes a generated client reference record and additional test consumer evidence. Contract extraction and the meaning of handler-test and production edges remain the same.",
+      "reason": "The regenerated index reflects MCP implementation inputs. Its contract categories, ownership and lookup commands remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
-      "reviewedAtUtc": "2026-12-15T11:06:38.7747737Z"
+      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
+      "reviewedAtUtc": "2026-12-15T21:19:05.6385269Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -284,20 +279,15 @@
       "pageSha256": "3267886afdde55adba6dc5f88a736d87b332315e7229ce0fa40dcc8d11a8614f",
       "sources": [
         {
-          "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "834c23a22f37f54eca47f5ca4b2391787cbbe42951a74d61d5b33692d81a3ea3",
-          "reviewReason": "Navigation changes add the GeneratedClientReference protocol record and update MCP reader scores. The computation and limits of test-reference evidence stay the same."
-        },
-        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "6f37a6c645dc964cbe600a16dc56b4f8640c1a65668444d1dadbef327caec39b",
-          "reviewReason": "Navigation changes add the GeneratedClientReference protocol record and update MCP reader scores. The computation and limits of test-reference evidence stay the same."
+          "sha256": "c5b784c86b7a200961078e92dacbdcb656b6defa88a2bcdf7ef7082b5d121e62",
+          "reviewReason": "Added graph publication regression cases in the existing MCP test project. The quality inventory still uses the same project and test discovery rules."
         }
       ],
-      "reason": "Navigation changes add the GeneratedClientReference protocol record and update MCP reader scores. The computation and limits of test-reference evidence stay the same.",
+      "reason": "Added graph publication regression cases in the existing MCP test project. The quality inventory still uses the same project and test discovery rules.",
       "baseRef": "HEAD",
-      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
-      "reviewedAtUtc": "2026-12-15T11:06:40.6343025Z"
+      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
+      "reviewedAtUtc": "2026-12-15T21:19:03.2453813Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -351,6 +341,11 @@
       "pageSha256": "f1dec54fbc4e7e63395900a082c020b4f80a79b28eb6bd34d5391130a4dbc184",
       "sources": [
         {
+          "path": ".llm-wiki/generated/runtime-topology.json",
+          "sha256": "1ff15fdfda82c0c926a482118c575876718147d260a90dedc15d69dd3c34e819",
+          "reviewReason": "Changed the development MCP refresh path without changing a host entrypoint, service boundary or runtime connection."
+        },
+        {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
           "sha256": "1265effc5aae57d25d7ca526d5723d45486d0e37942557c4a9f3f47bc9b6398a",
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
@@ -381,10 +376,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate.",
-      "baseRef": "90c948812",
-      "gitHead": "90c94881282388357c0016b2db5550e0df987faf",
-      "reviewedAtUtc": "2026-12-15T18:20:37.4806586Z"
+      "reason": "Changed the development MCP refresh path without changing a host entrypoint, service boundary or runtime connection.",
+      "baseRef": "HEAD",
+      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
+      "reviewedAtUtc": "2026-12-15T21:18:57.2892409Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -528,14 +523,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "232e7268d3c4f6e82361bdd6806af9cf79309e7ab7fab047e5106d4218421a4c",
-          "reviewReason": "Changes to context candidate selection and ordering leave the declaration extractor, contract edges and HTTP inventory intact."
+          "sha256": "81635cdd9c53fdbb358d11b10930858c2148d0a2e016d1ce4eba5abcd5c31aed",
+          "reviewReason": "The graph writer validates a completed SQLite publication before reuse. Contract extraction and review steps are unchanged."
         }
       ],
-      "reason": "Changes to context candidate selection and ordering leave the declaration extractor, contract edges and HTTP inventory intact.",
+      "reason": "The graph writer validates a completed SQLite publication before reuse. Contract extraction and review steps are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
-      "reviewedAtUtc": "2026-12-15T11:02:52.8497616Z"
+      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
+      "reviewedAtUtc": "2026-12-15T21:19:03.999557Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -924,13 +919,13 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "232e7268d3c4f6e82361bdd6806af9cf79309e7ab7fab047e5106d4218421a4c",
-          "reviewReason": "The compact search interface, cache ownership and refresh workflow are unchanged. Ranking details are covered in workflow.query-context."
+          "sha256": "81635cdd9c53fdbb358d11b10930858c2148d0a2e016d1ce4eba5abcd5c31aed",
+          "reviewReason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
-          "sha256": "afbcb0fbce96deb274d77db6618866a2b73ae11839ff78cd4b136d1717fab287",
-          "reviewReason": "The full MCP planner can reuse pending responses after a restart. It checks current workspace bytes, graph marker, prerequisites and receipts. Explicit checks and injected data bypass this reuse."
+          "sha256": "bd32dee45e2737c944c9da18b3a4324c47756a502f31a728ed232973988cfd2b",
+          "reviewReason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged."
         },
         {
           "path": ".llm-wiki/tools/LlmWikiQueryCache.ps1",
@@ -944,14 +939,14 @@
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-          "sha256": "64a2754c814dfb16ea46642fbe40dc8e1e0c18d03790b0ec976673b65c246b09",
-          "reviewReason": "Concurrent MCP queries share a graph refresh, with individual snapshot checks. Type and member lookup changes discovery ranking only."
+          "sha256": "05e7fb6b498b4f443f908199f901a28acdbec226dbbf2e0bb1e560f8d18034f3",
+          "reviewReason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged."
         }
       ],
-      "reason": "The compact search interface, cache ownership and refresh workflow are unchanged. Ranking details are covered in workflow.query-context.",
+      "reason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
-      "reviewedAtUtc": "2026-12-15T11:02:53.9935195Z"
+      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
+      "reviewedAtUtc": "2026-12-15T21:19:07.4018399Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1081,8 +1076,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "232e7268d3c4f6e82361bdd6806af9cf79309e7ab7fab047e5106d4218421a4c",
-          "reviewReason": "The limited subject reserve applies to context ranking only. The impact query and its symbol and path boundaries remain unchanged."
+          "sha256": "81635cdd9c53fdbb358d11b10930858c2148d0a2e016d1ce4eba5abcd5c31aed",
+          "reviewReason": "The new publication checks run only in the graph writer and leave impact traversal and its output unchanged."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1095,10 +1090,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "The limited subject reserve applies to context ranking only. The impact query and its symbol and path boundaries remain unchanged.",
+      "reason": "The new publication checks run only in the graph writer and leave impact traversal and its output unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
-      "reviewedAtUtc": "2026-12-15T11:02:55.0884601Z"
+      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
+      "reviewedAtUtc": "2026-12-15T21:19:07.9782502Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1188,6 +1183,11 @@
       "pageSha256": "5ca0961f5ac8eed96b51b21d15bb4f253e14125da1d71a3921a0fee90800ed8f",
       "sources": [
         {
+          "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
+          "sha256": "225d5f9041f84dadee46518a97b5b4918bd1fb26a0d6f8338781008faf911ded",
+          "reviewReason": "Prefix lookup regression tests cover project ownership parity. Index stages, dependency declarations and output locations remain unchanged."
+        },
+        {
           "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
           "sha256": "7d1bd25bbdb62dd01299c797053ca5a2ae50d0fcdd7fc7b6205ed72984610533",
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
@@ -1233,10 +1233,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "C# evidence ranking uses the captured test inventory. Scope forwarding, smoke selection, index ownership and publication checks stay unchanged.",
+      "reason": "Prefix lookup regression tests cover project ownership parity. Index stages, dependency declarations and output locations remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "24c6f2609f9f478a173a7af357484d507e71588f",
-      "reviewedAtUtc": "2026-12-15T10:48:42.6805742Z"
+      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
+      "reviewedAtUtc": "2026-12-15T21:18:58.7666553Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1443,8 +1443,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "232e7268d3c4f6e82361bdd6806af9cf79309e7ab7fab047e5106d4218421a4c",
-          "reviewReason": "Query terms and ranking evidence remain request-local. No data columns, persistence paths, logging or privacy analysis change."
+          "sha256": "81635cdd9c53fdbb358d11b10930858c2148d0a2e016d1ce4eba5abcd5c31aed",
+          "reviewReason": "Graph metadata records a dependency digest for cache validation. This adds no input text or user records to feedback or diagnostics."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1452,10 +1452,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate.",
-      "baseRef": "90c948812",
-      "gitHead": "90c94881282388357c0016b2db5550e0df987faf",
-      "reviewedAtUtc": "2026-12-15T18:20:39.0151500Z"
+      "reason": "Graph metadata records a dependency digest for cache validation. This adds no input text or user records to feedback or diagnostics.",
+      "baseRef": "HEAD",
+      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
+      "reviewedAtUtc": "2026-12-15T21:19:01.9979311Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1661,8 +1661,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "7d426a3f3a3c9b9e535e67e09c5c80d5062d3f6ccaf25ba579ffa74b459aed4b",
-          "reviewReason": "Only the topology freshness inputs change. Existing runtime links, lookup instructions and source verification rules remain valid."
+          "sha256": "1ff15fdfda82c0c926a482118c575876718147d260a90dedc15d69dd3c34e819",
+          "reviewReason": "The topology refresh changes derived provenance without adding a runtime service, endpoint or deployment dependency."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1675,10 +1675,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Only the topology freshness inputs change. Existing runtime links, lookup instructions and source verification rules remain valid.",
+      "reason": "The topology refresh changes derived provenance without adding a runtime service, endpoint or deployment dependency.",
       "baseRef": "HEAD",
-      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
-      "reviewedAtUtc": "2026-12-15T11:06:43.5796532Z"
+      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
+      "reviewedAtUtc": "2026-12-15T21:19:08.6396930Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2029,18 +2029,23 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "72857af40c8d41487f42f47548d200ece376f443a26098aa7642847d0caf98a5",
+      "pageSha256": "37f56f5bad4fef4111a004a9e7d67b7a833261b1e7349794fff34188fad17a00",
       "sources": [
         {
-          "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "5d61a35ba3742897316a71500ae0f8088457731d54cee413fde4c359e994c213",
-          "reviewReason": "Reviewed the refreshed catalog with the new analyzer and tests. Fasting handlers still resolve through their module and the same MCP and Wiki lookup workflow."
+          "path": ".llm-wiki/tools/code-graph.mjs",
+          "sha256": "81635cdd9c53fdbb358d11b10930858c2148d0a2e016d1ce4eba5abcd5c31aed",
+          "reviewReason": "The waiter checks a completed publication before reading SQLite with a fresh snapshot. Query shape, ranking and stale result rejection are unchanged."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
+          "sha256": "05e7fb6b498b4f443f908199f901a28acdbec226dbbf2e0bb1e560f8d18034f3",
+          "reviewReason": "The waiter checks a completed publication before reading SQLite with a fresh snapshot. Query shape, ranking and stale result rejection are unchanged."
         }
       ],
-      "reason": "Reviewed the refreshed catalog with the new analyzer and tests. Fasting handlers still resolve through their module and the same MCP and Wiki lookup workflow.",
+      "reason": "The waiter checks a completed publication before reading SQLite with a fresh snapshot. Query shape, ranking and stale result rejection are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
-      "reviewedAtUtc": "2026-12-15T03:09:31.61473Z"
+      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
+      "reviewedAtUtc": "2026-12-15T21:19:06.7365359Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2069,15 +2074,40 @@
       "pageSha256": "5b4bbf843c47146dc566e7c83b56e8fa39b33a5967348be91169aeba1813f637",
       "sources": [
         {
+          "path": ".llm-wiki/tools/code-graph-context-projection.mjs",
+          "sha256": "6c1eca9d45c939135135a96c5051b63bd1215db55c0b0f66425f4fd0ea6679b4",
+          "reviewReason": "Writer ownership lookup keeps project priority and repair semantics. In-place layout updates preserve transactional recovery. Explicit builds still validate ownership and repair mirrors."
+        },
+        {
+          "path": ".llm-wiki/tools/code-graph-context-projection.test.mjs",
+          "sha256": "666bbeaa04d9fd1ce3f4ac61f349702032855f87ae76ef1617118419f3105f33",
+          "reviewReason": "Writer ownership lookup keeps project priority and repair semantics. In-place layout updates preserve transactional recovery. Explicit builds still validate ownership and repair mirrors."
+        },
+        {
+          "path": ".llm-wiki/tools/code-graph-maintenance-recovery.test.mjs",
+          "sha256": "cbd1195dc72035c94309110ba2398eaabfc25f572e0a0f08b90c94d7bc2fd5f1",
+          "reviewReason": "Writer ownership lookup keeps project priority and repair semantics. In-place layout updates preserve transactional recovery. Explicit builds still validate ownership and repair mirrors."
+        },
+        {
+          "path": ".llm-wiki/tools/code-graph-maintenance.mjs",
+          "sha256": "132ddfd7e1acd82bee316ab5c05ad14768471951916857ab17bb7bcf1f328385",
+          "reviewReason": "Writer ownership lookup keeps project priority and repair semantics. In-place layout updates preserve transactional recovery. Explicit builds still validate ownership and repair mirrors."
+        },
+        {
+          "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
+          "sha256": "225d5f9041f84dadee46518a97b5b4918bd1fb26a0d6f8338781008faf911ded",
+          "reviewReason": "Writer ownership lookup keeps project priority and repair semantics. In-place layout updates preserve transactional recovery. Explicit builds still validate ownership and repair mirrors."
+        },
+        {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "232e7268d3c4f6e82361bdd6806af9cf79309e7ab7fab047e5106d4218421a4c",
-          "reviewReason": "Search ranking changes no graph write, ownership, repair or freshness behavior. Existing maintenance instructions still apply."
+          "sha256": "81635cdd9c53fdbb358d11b10930858c2148d0a2e016d1ce4eba5abcd5c31aed",
+          "reviewReason": "Writer ownership lookup keeps project priority and repair semantics. In-place layout updates preserve transactional recovery. Explicit builds still validate ownership and repair mirrors."
         }
       ],
-      "reason": "Search ranking changes no graph write, ownership, repair or freshness behavior. Existing maintenance instructions still apply.",
+      "reason": "Writer ownership lookup keeps project priority and repair semantics. In-place layout updates preserve transactional recovery. Explicit builds still validate ownership and repair mirrors.",
       "baseRef": "HEAD",
-      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
-      "reviewedAtUtc": "2026-12-15T11:02:57.4956456Z"
+      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
+      "reviewedAtUtc": "2026-12-15T21:19:00.5502672Z"
     }
   ]
 }

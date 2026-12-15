@@ -188740,7 +188740,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiQueryServiceTests.cs",
       "isTest": true,
-      "referenceCount": 34
+      "referenceCount": 38
     },
     {
       "contract": "IWikiContextSearch",

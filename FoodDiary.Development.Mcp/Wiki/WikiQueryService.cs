@@ -175,11 +175,29 @@ public sealed class WikiQueryService(
                 }
                 if (ShouldRefreshSqlContext(sqlContext)) {
                     refreshAttempted = true;
-                    _ = await executor.ExecuteAsync("graph-build", ["-Format", "Json"], cancellationToken);
-                    Interlocked.Increment(ref _refreshGeneration);
+                    WikiCommandResult publication = await RefreshGraphAsync(sqlContext, cancellationToken);
                     fullSnapshot = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
                     sqlContext = await SearchSqlContextAsync(
                         contextSearch, query, explicitPath, fullSnapshot.Fingerprint, cancellationToken);
+                    // A save during COMMIT or hand-off can invalidate a successful
+                    // publication. Never loop on a broken projection or active edits.
+                    if (routingStopwatch.Elapsed < TimeSpan.FromSeconds(90) &&
+                        HasNewerWorkspace(publication, sqlContext, fullSnapshot)) {
+                        await Task.Delay(TimeSpan.FromMilliseconds(200), cancellationToken);
+                        ChangeSetSnapshot settled = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
+                        if (string.Equals(settled.Fingerprint, fullSnapshot.Fingerprint, StringComparison.Ordinal)) {
+                            using var retry = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                            retry.CancelAfter(TimeSpan.FromSeconds(30));
+                            try {
+                                await RefreshGraphAsync(sqlContext, retry.Token);
+                                fullSnapshot = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
+                                sqlContext = await SearchSqlContextAsync(
+                                    contextSearch, query, explicitPath, fullSnapshot.Fingerprint, cancellationToken);
+                            } catch (OperationCanceledException) when (retry.IsCancellationRequested && !cancellationToken.IsCancellationRequested) {
+                                refreshFailureReason = $"graph-refresh-{DevelopmentMcpErrorCodes.Timeout}";
+                            }
+                        }
+                    }
                     refreshSucceeded = sqlContext is { Ready: true, Fresh: true };
                 }
             } catch (DevelopmentMcpException exception) {
@@ -469,6 +487,22 @@ public sealed class WikiQueryService(
             expectedChangeSetFingerprint);
     }
 
+    private async Task<WikiCommandResult> RefreshGraphAsync(WikiContextSearchResult? previous, CancellationToken cancellationToken) {
+        IReadOnlyList<string> arguments = previous?.UnavailableReason is "snapshot-mismatch"
+            ? ["-Format", "Json", "-IfStale"]
+            : ["-Format", "Json"];
+        WikiCommandResult result = await executor.ExecuteAsync("graph-build", arguments, cancellationToken);
+        Interlocked.Increment(ref _refreshGeneration);
+        return result;
+    }
+
+    private static bool HasNewerWorkspace(WikiCommandResult? publication, WikiContextSearchResult? result, ChangeSetSnapshot snapshot) =>
+        result is { UnavailableReason: "snapshot-mismatch", ChangeSetFingerprint: { Length: > 0 } indexed } &&
+        !string.Equals(indexed, snapshot.Fingerprint, StringComparison.Ordinal) &&
+        publication?.StructuredOutput is { ValueKind: JsonValueKind.Object } metadata &&
+        metadata.TryGetProperty("changeSetFingerprint", out JsonElement published) &&
+        published.ValueKind == JsonValueKind.String && published.ValueEquals(indexed);
+
     private static bool ShouldRefreshSqlContext(WikiContextSearchResult? result) =>
         result is null ||
         string.Equals(result.UnavailableReason, "database-missing", StringComparison.Ordinal) ||
@@ -553,11 +587,17 @@ public sealed class WikiQueryService(
                 string absolute = Path.Combine(repositoryRoot, path);
                 return File.Exists(absolute) ? Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(absolute))) : "-";
             }
-            return WikiQueryCache.CreateKey(snapshot, command, [
+            List<string> dependencies = [
                 Digest(".llm-wiki/policies/change-policies.json"),
                 Digest(".llm-wiki/policies/query-indexes.json"),
                 Digest(".artifacts/llm-wiki/code-graph/code-graph.fingerprint"),
-            ]);
+            ];
+            if (command is "test-plan") {
+                dependencies.Add(Digest(".llm-wiki/tools/Get-LlmWikiGraphTestPlan.ps1"));
+                dependencies.Add(Digest(".llm-wiki/tools/Get-LlmWikiTestPlan.ps1"));
+                dependencies.Add(Digest(".llm-wiki/tools/LlmWikiTestSourceScanner.cs"));
+            }
+            return WikiQueryCache.CreateKey(snapshot, command, dependencies);
         } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
             return null;
         }

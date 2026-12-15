@@ -1204,7 +1204,25 @@ function refreshContextSearch(database) {
   };
 }
 
-async function build(database, force = false, skipTypeScript = false) {
+// Only the MCP recovery path for a snapshot mismatch may join another
+// writer's completed build. The caller still reads SQLite with a new snapshot.
+function currentGraphForWaiter(database, databasePath, current) {
+  const sidecar = graphDependencyFingerprintPath(databasePath);
+  const read = database.prepare('SELECT value FROM metadata WHERE key = ?');
+  const publication = read.get('published_graph_dependency_fingerprint')?.value;
+  if (!publication || !existsSync(sidecar) || readFileSync(sidecar, 'utf8').trim() !== publication) return null;
+  const fingerprint = read.get('change_set_fingerprint')?.value;
+  if (!fingerprint || read.get('parser_version')?.value !== parserVersion ||
+      read.get('typescript_projection_complete')?.value !== 'true' ||
+      !read.get('context_search_fingerprint')?.value) return null;
+  if (current.fingerprint !== fingerprint || current.head !== read.get('change_set_git_head')?.value) return null;
+  const search = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search').get();
+  if (!hasDenseContextProjection(database, search)) return null;
+  return { action: 'build', reusedCurrent: true, graphDependencyFingerprint: publication,
+    changeSetFingerprint: fingerprint, changeSetGitHead: current.head };
+}
+
+async function build(database, force = false, skipTypeScript = false, reuseCurrent = false) {
   const started = performance.now();
   // Bound this writer connection's on-demand page cache. Full projection and
   // recovery writes otherwise churn SQLite's default ~2 MiB cache repeatedly.
@@ -1217,6 +1235,10 @@ async function build(database, force = false, skipTypeScript = false) {
   // A retry after rollback must include paths added or moved since the first inventory.
   repositoryPathsCache = undefined;
   recordGraphPhase('sourceSnapshot', started);
+  if (reuseCurrent && !force && !skipTypeScript) {
+    const current = currentGraphForWaiter(database, databasePath, startingChangeSet);
+    if (current) return current;
+  }
   let phaseStarted = performance.now();
   const storedParserVersion = database.prepare("SELECT value FROM metadata WHERE key='parser_version'").get()?.value;
   if (storedParserVersion !== parserVersion) force = true;
@@ -1296,6 +1318,8 @@ async function build(database, force = false, skipTypeScript = false) {
       .run('change_set_fingerprint', completedChangeSet.fingerprint);
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
       .run('change_set_git_head', completedChangeSet.head);
+    // A crash after COMMIT must not pair this snapshot with the previous sidecar.
+    database.exec("DELETE FROM metadata WHERE key = 'published_graph_dependency_fingerprint'");
     database.exec('COMMIT');
     recordGraphPhase('transactionCommit', phaseStarted);
   } catch (error) {
@@ -3119,15 +3143,20 @@ try {
       try {
         const completeBuild = async () => {
           const buildResult = await buildStableSnapshot(
-            () => build(database, options.force === 'true', options['skip-typescript'] === 'true'),
+            () => build(database, options.force === 'true', options['skip-typescript'] === 'true',
+              options['reuse-current'] === 'true' && !opened.recoveredFromCorruption),
             changeSetSnapshot, graphCancellation.signal);
+          if (buildResult.reusedCurrent) return buildResult;
           const ownershipStarted = performance.now();
           const ownership = inspectProjectionOwnership(database, discoverProjectOwnership(repositoryPaths()), true);
           recordGraphPhase('ownershipValidation', ownershipStarted);
+          const graphDependencyFingerprint = publishGraphDependencyFingerprint(databasePath, { ...buildResult, ownership });
+          database.prepare('INSERT INTO metadata(key, value) VALUES (?, ?)')
+            .run('published_graph_dependency_fingerprint', graphDependencyFingerprint);
           return {
             ...buildResult,
             ownership,
-            graphDependencyFingerprint: publishGraphDependencyFingerprint(databasePath, { ...buildResult, ownership }),
+            graphDependencyFingerprint,
             recoveredFromCorruption: opened.recoveredFromCorruption,
             quarantinedPaths: opened.quarantinedPaths,
           };

@@ -94,14 +94,36 @@ export function projectOwnership(path, projects) {
 // A resolver belongs to one inventory pass. Preserve first-match order and the
 // original project objects without retaining a cache across project moves.
 export function createProjectOwnershipResolver(projects) {
-  const roots = projects.map(project => ({ root: project.root.toLowerCase(), project }));
+  // Insert in priority order. An earlier prefix already owns every descendant.
+  // A more specific prefix inserted before its parent keeps its own subtree.
+  const root = { children: new Map() };
+  for (const project of projects) {
+    const prefix = project.root.toLowerCase();
+    let node = root;
+    for (let i = 0; i < prefix.length && !node.project; i++) {
+      const key = prefix[i];
+      let child = node.children.get(key);
+      if (!child) {
+        child = { children: new Map() };
+        node.children.set(key, child);
+      }
+      node = child;
+    }
+    node.project ??= project;
+  }
   const owners = new Map();
   return path => {
+    if (owners.has(path)) return owners.get(path);
     const normalized = path.replaceAll('\\', '/').toLowerCase();
-    if (!owners.has(normalized)) {
-      owners.set(normalized, roots.find(item => normalized.startsWith(item.root))?.project);
+    let node = root;
+    let owner = node.project;
+    for (let i = 0; i < normalized.length; i++) {
+      node = node.children.get(normalized[i]);
+      if (!node) break;
+      if (node.project) owner = node.project;
     }
-    return owners.get(normalized);
+    owners.set(path, owner);
+    return owner;
   };
 }
 
