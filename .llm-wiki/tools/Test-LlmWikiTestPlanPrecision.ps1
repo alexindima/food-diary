@@ -30,6 +30,23 @@ if ($mixed.focusedTestFiles.Count -gt 8 -or -not ($mixed.focusedTestFiles -like 
     -not ($mixed.commands.command -like 'dotnet test Hosts/tests/FoodDiary.Web.Api.IntegrationTests/*')) {
     throw 'Mixed plan lost the owning module, executable integration project or result bound.'
 }
+$featureSources = @(
+    'Modules/MealPlanning/Presentation/ShoppingLists/Controllers/ShoppingListsController.cs'
+    'Modules/Products/Application/Commands/UpdateProduct/UpdateProductCommandHandler.cs'
+    'Modules/Meals/Application/Commands/UpdateMeal/UpdateMealCommandHandler.cs'
+    'Modules/Recipes/Presentation/Mappings/RecipeHttpMappings.cs'
+    'Modules/Recipes/Contracts/Moderation/IRecipeModerationAdministration.cs'
+    'Modules/Notifications/Application/Commands/CleanupExpiredNotifications/CleanupExpiredNotificationsCommandHandler.cs'
+)
+$featureDiff = [pscustomobject]@{ scopes = @('Backend'); modules = @(); focusedTests = @(); recommendedChecks = @(); changedPaths = $featureSources }
+$featurePlan = & $tool -DiffInput $featureDiff -PolicyInput $mixedPolicy -ChangedPath $featureSources -Limit 8 -NoBaseline -Format Json | ConvertFrom-Json
+foreach ($test in @('ShoppingListRevisionApiTests', 'ProductsFeatureTests.MeasurementUpdateTests',
+        'MealsFeatureTests.UpdateCommandTests', 'RecipeHttpMappingsTests', 'RecipeModerationIntegrationTests',
+        'NotificationsFeatureTests.MappingAndCleanup')) {
+    if (-not ($featurePlan.focusedTestFiles -like "*/$test.cs")) {
+        throw "Feature plan omitted $test in the first eight. Got $($featurePlan.focusedTestFiles -join ', ')"
+    }
+}
 $mealPlan = & $tool -ChangedPath 'Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs' -NoBaseline -Format Json | ConvertFrom-Json
 $requiredMealTests = @($mealPlan.focusedTestDetails | Where-Object priority -eq 'required' | ForEach-Object path)
 if (-not ($requiredMealTests -match '/MealsFeatureTests\.CreateCommandTests\.cs$') -or
@@ -468,14 +485,15 @@ if (@($bugPlan.commands).Count -ne @($reusedFrontendPlan.commands).Count) { thro
 if (($queriedFrontendPlan | ConvertTo-Json -Depth 20 -Compress) -cne ($reusedFrontendPlan | ConvertTo-Json -Depth 20 -Compress)) {
     throw 'Sharing the scoped frontend impact changed the complete test plan.'
 }
-$scriptPlan = & (Join-Path $PSScriptRoot 'Get-LlmWikiGraphTestPlan.ps1') -ProposedPath '.llm-wiki/tools/Write-LlmWikiContextEvaluationSnapshot.ps1' -Format Json | ConvertFrom-Json
+# These two fixed guardrails use the graph prepared for this suite.
+$scriptPlan = & (Join-Path $PSScriptRoot 'Get-LlmWikiGraphTestPlan.ps1') -ProposedPath '.llm-wiki/tools/Write-LlmWikiContextEvaluationSnapshot.ps1' -SkipRefresh -Format Json | ConvertFrom-Json
 if ('.llm-wiki/tools/Test-LlmWikiContextEvaluationSnapshot.ps1' -notin $scriptPlan.required) { throw 'Fast plan lost the PowerShell companion test.' }
 $ciPlan = & $tool -ChangedPath '.github/workflows/ci-tests.yml' -Format Json | ConvertFrom-Json
 if ('Tooling/tests/FoodDiary.ArchitectureTests/BuildWorkflowGuardrailTests.cs' -notin $ciPlan.focusedTestFiles -or
     @($ciPlan.commands | Where-Object { $_.command -match 'FullyQualifiedName~BuildWorkflowGuardrailTests' -and $_.priority -eq 'required' }).Count -ne 1) {
     throw 'CI workflow changes must select their architecture guardrail and runnable command.'
 }
-$ciFastPlan = & (Join-Path $PSScriptRoot 'Get-LlmWikiGraphTestPlan.ps1') -ChangedPath '.github/workflows/ci-tests.yml' -Format Json | ConvertFrom-Json
+$ciFastPlan = & (Join-Path $PSScriptRoot 'Get-LlmWikiGraphTestPlan.ps1') -ChangedPath '.github/workflows/ci-tests.yml' -SkipRefresh -Format Json | ConvertFrom-Json
 if ('Tooling/tests/FoodDiary.ArchitectureTests/BuildWorkflowGuardrailTests.cs' -notin $ciFastPlan.required) {
     throw 'Fast CI test plan dropped the required workflow guardrail.'
 }

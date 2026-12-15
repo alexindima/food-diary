@@ -271,6 +271,73 @@ public sealed partial class SqliteWikiContextSearchTests : IDisposable {
             () => Assert.Contains("Shared/Contracts/IShippingStore.cs", paths.Take(10), StringComparer.Ordinal));
     }
 
+    [Theory]
+    [InlineData("BMI API calculation")]
+    [InlineData("расчёт BMI через API")]
+    public async Task SearchAsync_KeepsShortModuleApiAndCalculationTogetherAsync(string query) {
+        ExecuteBatchFixtureSql("""
+            DELETE FROM context_search;
+            DELETE FROM context_search_identity;
+            WITH RECURSIVE nums(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM nums WHERE x < 20)
+            INSERT INTO context_search
+              SELECT 'code',x,'Modules/Reports/Presentation/BmiApiCalculation'||x||'Controller.cs',
+                'other','csharp','Bmi Api Calculation Controller','bmi api calculation calculator calculate'
+              FROM nums;
+            INSERT INTO context_search VALUES
+              ('code','math','Modules/Bmi/Application/BmiCalculator.cs','math','csharp','Bmi Calculator',''),
+              ('code','http','Modules/Bmi/Presentation/BmiController.cs','http','csharp','Bmi Controller',''),
+              ('code','map','Modules/Bmi/Presentation/BmiHttpMappings.cs','map','csharp','Bmi Http Mappings','');
+            INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search;
+            """);
+        SqliteContextSearchReader reader = new(_fixtureRoot);
+        WikiContextSearchResult first = await reader.SearchAsync(
+            query, 6, "Any", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+        WikiContextSearchResult result = await reader.SearchAsync(
+            query, 10, "Any", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+        string[] paths = [.. result.Candidates.Select(candidate => candidate.Path)];
+        Assert.Multiple(
+            () => Assert.Equal(first.Candidates.Select(candidate => candidate.Path), paths.Take(6), StringComparer.Ordinal),
+            () => Assert.Contains("Modules/Bmi/Application/BmiCalculator.cs", paths, StringComparer.Ordinal),
+            () => Assert.Contains("Modules/Bmi/Presentation/BmiController.cs", paths, StringComparer.Ordinal),
+            () => Assert.Contains("Modules/Bmi/Presentation/BmiHttpMappings.cs", paths, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task SearchAsync_PreservesBothRepositoryTestSuitesForRussianSubjectAsync() {
+        ExecuteBatchFixtureSql("""
+            DELETE FROM context_search;
+            DELETE FROM context_search_identity;
+            WITH RECURSIVE nums(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM nums WHERE x < 20)
+            INSERT INTO context_search
+              SELECT 'code',x,'Modules/Reports/tests/NotificationRepositoryStore'||x||'Tests.cs',
+                'other','csharp','Notification Repository Store Tests','notification repository storage store test'
+              FROM nums;
+            INSERT INTO context_search VALUES
+              ('code','unit','Modules/Notifications/tests/NotificationRepositoryTests.cs','unit','csharp','Notification Repository Tests',''),
+              ('code','integration','Platform/tests/NotificationRepositoryIntegrationTests.cs','integration','csharp','Notification Repository Integration Tests','');
+            INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search;
+            """);
+        WikiContextSearchResult result = await new SqliteContextSearchReader(_fixtureRoot).SearchAsync(
+            "тесты репозитория уведомлений", 10, "Tests", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+        string[] paths = [.. result.Candidates.Select(candidate => candidate.Path)];
+        Assert.Multiple(
+            () => Assert.Contains("Modules/Notifications/tests/NotificationRepositoryTests.cs", paths, StringComparer.Ordinal),
+            () => Assert.Contains("Platform/tests/NotificationRepositoryIntegrationTests.cs", paths, StringComparer.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("тесты очистки неиспользуемых изображений", "orphan")]
+    [InlineData("прогресс геймификации", "gamification")]
+    [InlineData("планирование питания", "meal")]
+    [InlineData("total daily energy expenditure", "tdee")]
+    [InlineData("тесты лимитов AI", "quota")]
+    [InlineData("weekly check-in calculation", "calculator")]
+    public async Task SearchAsync_ExpandsBehaviorDescriptionsForDiscoveryAsync(string query, string expectedTerm) {
+        WikiContextSearchResult result = await new SqliteContextSearchReader(_fixtureRoot).SearchAsync(
+            query, 10, "Any", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+        Assert.Contains(expectedTerm, result.QueryTerms, StringComparer.Ordinal);
+    }
+
     [Fact]
     public async Task SearchAsync_ReservesTestSubjectsWhenThePluralFeatureAlsoNamesAnotherModuleAsync() {
         ExecuteBatchFixtureSql("""

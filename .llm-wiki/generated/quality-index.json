@@ -16,11 +16,11 @@
   "hotspots": [
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2033,
-      "decisionPoints": 550,
+      "nonBlankLines": 2047,
+      "decisionPoints": 563,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 865.66
+      "structuralRiskScore": 885.44
     },
     {
       "path": ".llm-wiki/wiki.ps1",
@@ -32,11 +32,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 1409,
+      "nonBlankLines": 1411,
       "decisionPoints": 320,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 510.18
+      "structuralRiskScore": 510.22
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/dietologist.service.ts",
@@ -1266,11 +1266,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiGraphTestPlan.ps1",
-      "nonBlankLines": 120,
-      "decisionPoints": 30,
+      "nonBlankLines": 111,
+      "decisionPoints": 29,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 49.4
+      "structuralRiskScore": 47.72
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiImpact.ps1",
@@ -1426,11 +1426,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 1409,
+      "nonBlankLines": 1411,
       "decisionPoints": 320,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 510.18
+      "structuralRiskScore": 510.22
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiToolingContext.ps1",
@@ -2026,11 +2026,11 @@
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiCodeGraph.ps1",
-      "nonBlankLines": 185,
+      "nonBlankLines": 189,
       "decisionPoints": 58,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 92.7
+      "structuralRiskScore": 92.78
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiConfidenceLedger.ps1",
@@ -3162,11 +3162,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2033,
-      "decisionPoints": 550,
+      "nonBlankLines": 2047,
+      "decisionPoints": 563,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 865.66
+      "structuralRiskScore": 885.44
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
@@ -74434,7 +74434,7 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Manage-LlmWikiCodeGraph.ps1",
       "line": 1,
-      "testReferenceCount": 22,
+      "testReferenceCount": 23,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiAffectedSmokePlanning.ps1",
         ".llm-wiki/tools/Test-LlmWikiAuditHealth.ps1",
@@ -74449,6 +74449,7 @@
         ".llm-wiki/tools/Test-LlmWikiFrontendContractQueries.ps1",
         ".llm-wiki/tools/Test-LlmWikiFrontendRuntimeOwnerQueries.ps1",
         ".llm-wiki/tools/Test-LlmWikiFrontendTraceQueries.ps1",
+        ".llm-wiki/tools/Test-LlmWikiGraphTestPlan.ps1",
         ".llm-wiki/tools/Test-LlmWikiImpactSimulationQueries.ps1",
         ".llm-wiki/tools/Test-LlmWikiReadOnlyGuard.ps1",
         ".llm-wiki/tools/Test-LlmWikiReliability.ps1",

@@ -210,8 +210,11 @@ their tools select both retrieval groups.
 Adjacent subject words also receive bounded conjunctive identity recall. That pool keeps one representative per path before applying its limit, so duplicate projections cannot crowd out another file. Newly recalled paths are appended without changing existing candidate order or scores.
 
 Trace layer, module, and path filters apply to exact results before an early
-return, as well as to ranked candidates. Fast test plans include the explicit
-CI workflow guardrail alongside graph-discovered tests.
+return, as well as to ranked candidates. A single exact C# type can also
+suggest tests that call its methods through an imported namespace or use its
+implemented interface. These hints obey the trace scope and result limit.
+Fast test plans check for an already published graph under the build lock
+and include the explicit CI workflow guardrail alongside graph-discovered tests.
 
 For directory requests, fast test plans inspect at most 500 graph consumers and
 prefer tests with the closest shared source-path ancestors before truncating the

@@ -92,14 +92,20 @@ Ranking-policy changes select the .NET reader rejection tests alongside the
 existing retrieval corpus and parity checks.
 
 For worktree C# changes the ordinary planner rotates through the changed
-declarations before giving a large suite another slot. Exact test class
-filenames and references from the owning module take precedence within that
-source. Record structs and record classes contribute their actual type name.
+declarations before giving a large suite another slot. Exact unit and
+integration test filenames, references from the owning module and partial
+test files naming the operation get priority within that source. For an
+interface, a referencing test can also match its subject name. Record
+structs and record classes contribute their actual type name. A matching
+test for a static class can also qualify by importing its namespace and
+calling a declared member, as happens with extension methods.
 The native scanner also checks qualified `WriteGuarantee` attributes for
 commands and their handlers, plus literal HTTP calls matching the controller
-route and verb. These links can surface integration tests that never construct
-the handler. Computed URLs and unresolved route templates still require source
-inspection. Directory order alone cannot establish a C# test relationship.
+route and verb. Among matching HTTP suites it favors the controller's subject
+and coverage of distinct endpoints. These links can surface integration tests
+that never construct the handler. Computed URLs and unresolved route templates
+still require source inspection. Directory order alone cannot establish a C#
+test relationship.
 
 Before executing a direct Docker-dependent test command, run
 `pwsh -NoProfile -File scripts/Ensure-Docker.ps1` and require success before
@@ -148,12 +154,14 @@ The fast graph plan recognizes `Test-*.ps1` scripts as tests and discovers an
 existing same-directory `Test-<name>.ps1` companion for standard PowerShell
 implementation verbs. These are navigation candidates, not execution evidence.
 Before applying the response limit, it prioritizes graph-backed C# consumers
-named `<SelectedType>Tests` for explicitly selected source files over broad
-downstream tests. Directory scopes retain their downstream candidate ordering.
-This includes tests in
-sibling module test projects, such as `MealNutritionServiceTests` in the Meals
-flow. They remain recommended; explicitly scoped and colocated tests remain
-required.
+named `<SelectedType>Tests` or `<SelectedType>IntegrationTests` and partial
+suites naming the operation. Explicitly selected files can also lead to
+tests through a matching namespace import and method call in a named test,
+or through an implemented `I<SelectedType>` interface used by a test.
+Exact C# type traces can include these test hints within the requested scope.
+Directory scopes retain their downstream candidate ordering. Tests in sibling
+module projects such as `MealNutritionServiceTests` in the Meals flow remain
+recommended. Explicitly scoped and colocated tests remain required.
 
 Changes to `.github/workflows/ci-tests.yml` select `BuildWorkflowGuardrailTests`
 and its filtered architecture-test command. The fast graph plan also retains

@@ -280,14 +280,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "c5b784c86b7a200961078e92dacbdcb656b6defa88a2bcdf7ef7082b5d121e62",
-          "reviewReason": "Added graph publication regression cases in the existing MCP test project. The quality inventory still uses the same project and test discovery rules."
+          "sha256": "0606db8a1b1a5190eab8acab26f330f445a73c28f051cfb2f5e848e134b1a086",
+          "reviewReason": "The inventory reflects additional MCP search tests in the existing project. The discovery and verification workflow has the same inputs and output format."
         }
       ],
-      "reason": "Added graph publication regression cases in the existing MCP test project. The quality inventory still uses the same project and test discovery rules.",
+      "reason": "The inventory reflects additional MCP search tests in the existing project. The discovery and verification workflow has the same inputs and output format.",
       "baseRef": "HEAD",
-      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
-      "reviewedAtUtc": "2026-12-15T21:19:03.2453813Z"
+      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
+      "reviewedAtUtc": "2026-12-15T21:24:07.2486872Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -342,8 +342,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "1ff15fdfda82c0c926a482118c575876718147d260a90dedc15d69dd3c34e819",
-          "reviewReason": "Changed the development MCP refresh path without changing a host entrypoint, service boundary or runtime connection."
+          "sha256": "a3859d0a3eb1e2e3843c5510bc5366ccde9666dbccb3ed7be61202782b85bf4e",
+          "reviewReason": "The search reader changes candidate ordering within the existing MCP process. No runtime boundary, service route or new connection was introduced."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -376,10 +376,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Changed the development MCP refresh path without changing a host entrypoint, service boundary or runtime connection.",
+      "reason": "The search reader changes candidate ordering within the existing MCP process. No runtime boundary, service route or new connection was introduced.",
       "baseRef": "HEAD",
-      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
-      "reviewedAtUtc": "2026-12-15T21:18:57.2892409Z"
+      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
+      "reviewedAtUtc": "2026-12-15T21:24:09.4847115Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -523,14 +523,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "81635cdd9c53fdbb358d11b10930858c2148d0a2e016d1ce4eba5abcd5c31aed",
-          "reviewReason": "The graph writer validates a completed SQLite publication before reuse. Contract extraction and review steps are unchanged."
+          "sha256": "73e3d05388797e1b60196b159f852ffd4ac5fcfa2c87ec96e14edb801fda2878",
+          "reviewReason": "Search ranking and optional test hints reuse existing symbols and edges. They do not change contract extraction or the contract review procedure."
         }
       ],
-      "reason": "The graph writer validates a completed SQLite publication before reuse. Contract extraction and review steps are unchanged.",
+      "reason": "Search ranking and optional test hints reuse existing symbols and edges. They do not change contract extraction or the contract review procedure.",
       "baseRef": "HEAD",
-      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
-      "reviewedAtUtc": "2026-12-15T21:19:03.999557Z"
+      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
+      "reviewedAtUtc": "2026-12-15T21:22:45.2229527Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -919,8 +919,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "81635cdd9c53fdbb358d11b10930858c2148d0a2e016d1ce4eba5abcd5c31aed",
-          "reviewReason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged."
+          "sha256": "73e3d05388797e1b60196b159f852ffd4ac5fcfa2c87ec96e14edb801fda2878",
+          "reviewReason": "Better subject coverage and scoped test hints fit the existing context, trace and test plan entrypoints. Their invocation and verification duties are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
@@ -943,10 +943,10 @@
           "reviewReason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged."
         }
       ],
-      "reason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged.",
+      "reason": "Better subject coverage and scoped test hints fit the existing context, trace and test plan entrypoints. Their invocation and verification duties are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
-      "reviewedAtUtc": "2026-12-15T21:19:07.4018399Z"
+      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
+      "reviewedAtUtc": "2026-12-15T21:22:51.6255414Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1076,8 +1076,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "81635cdd9c53fdbb358d11b10930858c2148d0a2e016d1ce4eba5abcd5c31aed",
-          "reviewReason": "The new publication checks run only in the graph writer and leave impact traversal and its output unchanged."
+          "sha256": "73e3d05388797e1b60196b159f852ffd4ac5fcfa2c87ec96e14edb801fda2878",
+          "reviewReason": "Only test-plan impact opts into companion test hints. The ordinary impact simulation keeps its consumer traversal and output."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1090,10 +1090,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "The new publication checks run only in the graph writer and leave impact traversal and its output unchanged.",
+      "reason": "Only test-plan impact opts into companion test hints. The ordinary impact simulation keeps its consumer traversal and output.",
       "baseRef": "HEAD",
-      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
-      "reviewedAtUtc": "2026-12-15T21:19:07.9782502Z"
+      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
+      "reviewedAtUtc": "2026-12-15T21:22:54.365209Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1194,8 +1194,8 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "3ff94271701dc41c9ba7ab2d6a955424df08633ae09d1a1b0d59b29c1964eff6",
-          "reviewReason": "C# evidence ranking uses the captured test inventory. Scope forwarding, smoke selection, index ownership and publication checks stay unchanged."
+          "sha256": "a01525fc6b75f32dbed6b96c6220b81bfe48baf0af64664977707064efd560b5",
+          "reviewReason": "Test plan ranking uses syntax discovery on selected sources and existing graph edges without adding a generator or changing pipeline order."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
@@ -1233,10 +1233,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "Prefix lookup regression tests cover project ownership parity. Index stages, dependency declarations and output locations remain unchanged.",
+      "reason": "Test plan ranking uses syntax discovery on selected sources and existing graph edges without adding a generator or changing pipeline order.",
       "baseRef": "HEAD",
-      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
-      "reviewedAtUtc": "2026-12-15T21:18:58.7666553Z"
+      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
+      "reviewedAtUtc": "2026-12-15T21:22:46.6251484Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1443,8 +1443,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "81635cdd9c53fdbb358d11b10930858c2148d0a2e016d1ce4eba5abcd5c31aed",
-          "reviewReason": "Graph metadata records a dependency digest for cache validation. This adds no input text or user records to feedback or diagnostics."
+          "sha256": "73e3d05388797e1b60196b159f852ffd4ac5fcfa2c87ec96e14edb801fda2878",
+          "reviewReason": "The new joins use existing source symbols, imports and calls. No user query, code or result text is added to telemetry."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1452,10 +1452,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Graph metadata records a dependency digest for cache validation. This adds no input text or user records to feedback or diagnostics.",
+      "reason": "The new joins use existing source symbols, imports and calls. No user query, code or result text is added to telemetry.",
       "baseRef": "HEAD",
-      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
-      "reviewedAtUtc": "2026-12-15T21:19:01.9979311Z"
+      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
+      "reviewedAtUtc": "2026-12-15T21:22:53.6211652Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1536,14 +1536,14 @@
         },
         {
           "path": ".llm-wiki/tools/Manage-LlmWikiCodeGraph.ps1",
-          "sha256": "473cb4b4038ac61a66378a277de8608304f72e74fbbe65d0e127bfdf151eab12",
-          "reviewReason": "The internal project selection is restricted to compiled-context JSON. Risk queries and ranking rules are unaffected."
+          "sha256": "2de81fc07e268500946e9efc090e7d6951b3496a1547eb3fb8fa431e76a5432f",
+          "reviewReason": "Only fast test-plan impact may reuse a freshly checked completed publication. Quality-risk queries and coverage criteria are unchanged."
         }
       ],
-      "reason": "The internal project selection is restricted to compiled-context JSON. Risk queries and ranking rules are unaffected.",
+      "reason": "Only fast test-plan impact may reuse a freshly checked completed publication. Quality-risk queries and coverage criteria are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:48.5905649Z"
+      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
+      "reviewedAtUtc": "2026-12-15T21:22:48.071303Z"
     },
     {
       "pageId": "workflow-release-readiness",
@@ -1661,8 +1661,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "1ff15fdfda82c0c926a482118c575876718147d260a90dedc15d69dd3c34e819",
-          "reviewReason": "The topology refresh changes derived provenance without adding a runtime service, endpoint or deployment dependency."
+          "sha256": "a3859d0a3eb1e2e3843c5510bc5366ccde9666dbccb3ed7be61202782b85bf4e",
+          "reviewReason": "The topology retains the same services and runtime relationships after the search reader update. Deployment analysis is unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1675,10 +1675,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The topology refresh changes derived provenance without adding a runtime service, endpoint or deployment dependency.",
+      "reason": "The topology retains the same services and runtime relationships after the search reader update. Deployment analysis is unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
-      "reviewedAtUtc": "2026-12-15T21:19:08.6396930Z"
+      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
+      "reviewedAtUtc": "2026-12-15T21:24:08.6824481Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1687,8 +1687,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "41406d0ad87b7f277ca69945b18a1213e9ff03e4ba2691f96eb0f148a7e6603f",
-          "reviewReason": "The existing payment duplicate rule can use indexed file documents in Billing application code. Security evidence types, control-specific tests and the review guidance are unchanged."
+          "sha256": "e8bdebd4ff98db0566b33068f5ff50be4205e8c13d5e6055f70c2b8f3eed929c",
+          "reviewReason": "Bilingual ranking synonyms affect source navigation only. Security evidence collection, scope filtering and review checks remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1706,10 +1706,10 @@
           "reviewReason": "Bilingual aliases and graph-based test discovery retain the rule budget and notification selector. The retired AI repository selector has no current path or module alias. Review still distinguishes provider data from technical transactions and requires source confirmation."
         }
       ],
-      "reason": "The existing payment duplicate rule can use indexed file documents in Billing application code. Security evidence types, control-specific tests and the review guidance are unchanged.",
+      "reason": "Bilingual ranking synonyms affect source navigation only. Security evidence collection, scope filtering and review checks remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
-      "reviewedAtUtc": "2026-12-15T11:32:40.1855343Z"
+      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
+      "reviewedAtUtc": "2026-12-15T21:22:49.3402515Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -1749,19 +1749,19 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "3ff94271701dc41c9ba7ab2d6a955424df08633ae09d1a1b0d59b29c1964eff6",
-          "reviewReason": "The brief still supplies scoped diff and contract inputs to the same planner. C# evidence ordering does not change brief modes, prerequisites or the command format."
+          "sha256": "a01525fc6b75f32dbed6b96c6220b81bfe48baf0af64664977707064efd560b5",
+          "reviewReason": "The regular test plan ranks named companions and interface suites from the selected source. Brief inputs, test budget and verification responsibilities are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
-          "sha256": "862b2347af44c12dae5636615338573121cedd4cdcd885e52ea407a9f47bf95a",
-          "reviewReason": "The brief still supplies scoped diff and contract inputs to the same planner. C# evidence ordering does not change brief modes, prerequisites or the command format."
+          "sha256": "f6352b2ab959898c0a425f8302aa5ebf1f35dd1499e6c90046a35b2a2df732fb",
+          "reviewReason": "The regular test plan ranks named companions and interface suites from the selected source. Brief inputs, test budget and verification responsibilities are unchanged."
         }
       ],
-      "reason": "The brief still supplies scoped diff and contract inputs to the same planner. C# evidence ordering does not change brief modes, prerequisites or the command format.",
+      "reason": "The regular test plan ranks named companions and interface suites from the selected source. Brief inputs, test budget and verification responsibilities are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "24c6f2609f9f478a173a7af357484d507e71588f",
-      "reviewedAtUtc": "2026-12-15T10:48:43.4726773Z"
+      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
+      "reviewedAtUtc": "2026-12-15T21:22:50.7014258Z"
     },
     {
       "pageId": "workflow-task-contract",
@@ -2100,14 +2100,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "81635cdd9c53fdbb358d11b10930858c2148d0a2e016d1ce4eba5abcd5c31aed",
-          "reviewReason": "Writer ownership lookup keeps project priority and repair semantics. In-place layout updates preserve transactional recovery. Explicit builds still validate ownership and repair mirrors."
+          "sha256": "73e3d05388797e1b60196b159f852ffd4ac5fcfa2c87ec96e14edb801fda2878",
+          "reviewReason": "Test hints and bounded ranking use existing graph columns and indexes. No schema migration or new repair step is needed."
         }
       ],
-      "reason": "Writer ownership lookup keeps project priority and repair semantics. In-place layout updates preserve transactional recovery. Explicit builds still validate ownership and repair mirrors.",
+      "reason": "Test hints and bounded ranking use existing graph columns and indexes. No schema migration or new repair step is needed.",
       "baseRef": "HEAD",
-      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
-      "reviewedAtUtc": "2026-12-15T21:19:00.5502672Z"
+      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
+      "reviewedAtUtc": "2026-12-15T21:22:52.6337778Z"
     }
   ]
 }

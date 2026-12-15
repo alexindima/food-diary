@@ -19,18 +19,16 @@ $directoryScopes = @($scope | ForEach-Object {
 # independent of the response limit so alphabetically earlier foreign paths do
 # not prevent the selected directory's tests from reaching the ranking stage.
 $consumerLimit = if ($directoryScopes.Count -gt 0) { 500 } else { [Math]::Min(500, $Limit * 10) }
-$impact = & (Join-Path $PSScriptRoot 'Manage-LlmWikiCodeGraph.ps1') -Action impact -ChangedPath $scope -Limit $consumerLimit -SkipRefresh:$SkipRefresh -Format Json | ConvertFrom-Json
+$impact = & (Join-Path $PSScriptRoot 'Manage-LlmWikiCodeGraph.ps1') -Action impact -RecordKind test-plan -ChangedPath $scope -Limit $consumerLimit -SkipRefresh:$SkipRefresh -Format Json | ConvertFrom-Json
 $isTestPath = { param($Path) [string]$Path -match '(^|/)(?:tests?/|[^/]+\.Tests?/)|\.(?:spec|test)\.(?:ts|js|mjs|cjs)$|(^|/)Test-[^/]+\.ps1$' }
 $scoped = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 $graphConsumers = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-$owningGraphTests = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 $directoryAffinity = [Collections.Generic.Dictionary[string, int]]::new([StringComparer]::OrdinalIgnoreCase)
-$explicitSourcePaths = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-foreach ($path in $scope) { [void]$explicitSourcePaths.Add(([string]$path).Replace('\', '/').TrimEnd('/')) }
-$explicitSourceTypes = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-foreach ($declaration in @($impact.declaredSymbols)) {
-    if ($declaration.kind -ne 'method' -and $explicitSourcePaths.Contains([string]$declaration.path)) {
-        [void]$explicitSourceTypes.Add([string]$declaration.name)
+$hintOrder = [Collections.Generic.Dictionary[string, int]]::new([StringComparer]::OrdinalIgnoreCase)
+foreach ($hint in @($impact.testHints)) {
+    if ($hint -and (& $isTestPath $hint)) {
+        $hintOrder[$hint] = 1 + $hintOrder.Count
+        [void]$graphConsumers.Add($hint)
     }
 }
 $scopeTooBroad = [Collections.Generic.List[object]]::new()
@@ -85,13 +83,6 @@ foreach ($consumer in @($impact.consumers)) {
             }
             $directoryAffinity[[string]$consumer.path] = $closestDirectory
         }
-        # A graph-backed test of the selected type outranks broad downstream
-        # consumers before the final response limit, including sibling projects.
-        $testName = [IO.Path]::GetFileNameWithoutExtension([string]$consumer.path)
-        if ($consumer.language -eq 'csharp' -and $explicitSourceTypes.Contains([string]$consumer.symbol) -and
-            $testName -eq "$($consumer.symbol)Tests") {
-            [void]$owningGraphTests.Add([string]$consumer.path)
-        }
     }
 }
 $required = @(
@@ -102,7 +93,7 @@ $required = @(
 $recommended = @(
     $graphConsumers |
         Where-Object { -not $scoped.Contains($_) } |
-        Sort-Object @{ Expression = { $owningGraphTests.Contains($_) }; Descending = $true }, @{ Expression = { $directoryAffinity[$_] }; Descending = $true }, @{ Expression = { $_ } } |
+        Sort-Object @{ Expression = { if ($hintOrder.ContainsKey($_)) { $hintOrder[$_] } else { [int]::MaxValue } } }, @{ Expression = { $directoryAffinity[$_] }; Descending = $true }, @{ Expression = { $_ } } |
         Select-Object -First $Limit
 )
 $result = [pscustomobject][ordered]@{

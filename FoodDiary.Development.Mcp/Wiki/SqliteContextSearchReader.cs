@@ -842,6 +842,13 @@ public sealed class SqliteContextSearchReader {
         foreach (string term in directTerms.Where(term => term is [.., 's'])) {
             subjectTerms.UnionWith(directTermVariants[term]);
         }
+        // Expand only compact module roles here. FTS and the leading ranks keep the original query.
+        HashSet<string> navigationRoleTerms = [with(terms, StringComparer.Ordinal)];
+        if (terms.Contains("calculation")) { navigationRoleTerms.Add("calculator"); }
+        if (terms.Contains("get") || terms.Contains("request")) { navigationRoleTerms.Add("query"); }
+        if (terms.Overlaps(["api", "http", "endpoint", "controller"])) {
+            navigationRoleTerms.UnionWith(["http", "controller", "mappings"]);
+        }
         Dictionary<string, int> lexicalPathRanks = [with(StringComparer.Ordinal)];
         HashSet<string> compoundModules = [with(
             candidates.Where(candidate => NormalizePath(candidate.Path).StartsWith("Modules/", StringComparison.OrdinalIgnoreCase))
@@ -1202,16 +1209,23 @@ public sealed class SqliteContextSearchReader {
                 CamelBoundary.Replace(fileStem, "${left} ${right}"), " ").ToLowerInvariant())
                 .Select(match => match.Value)];
             if (preserveSubjects && isTest == stronglyRequestsTest && normalizedPath.EndsWith(".cs", StringComparison.Ordinal) &&
-                directFileNameMatches.Length >= 2) {
+                (isTest || directFileNameMatches.Length >= 2 || terms.Contains(topLevelModuleIdentity))) {
                 bool port = InterfacePath.IsMatch(candidate.Path);
                 string[] words = [.. fileWords.Where(word => word is not ("test" or "tests"))];
                 if (port && words.Length > 0) { words[0] = words[0][1..]; }
+                // Unit and integration suites can share the same subject in different projects.
+                string[] subjectWords = isTest ? [.. words.Where(word => word is not "integration")] : words;
+                if (subjectWords.Length >= 2 && ((isTest && subjectWords.All(terms.Contains)) ||
+                    (string.Equals(words[0], topLevelModuleIdentity, StringComparison.Ordinal) &&
+                     terms.Contains(topLevelModuleIdentity) && words.All(navigationRoleTerms.Contains)))) {
+                    subjectMatches[candidate.Path] = (subjectWords.Length * 2) + 1;
+                }
                 int hits = words.Count(word => subjectTerms.Contains(word) ||
                     (port && terms.Contains(word) && directTerms.Any(term => term.Length >= 4 && word.StartsWith(term, StringComparison.Ordinal))));
                 bool namedModule = subjectTerms.Contains(topLevelModuleIdentity) && words.Length > 0 &&
                     (string.Equals(words[0], topLevelModuleIdentity, StringComparison.Ordinal) ||
                      string.Equals(words[0] + "s", topLevelModuleIdentity, StringComparison.Ordinal));
-                if (hits >= 2 && (hits == words.Length || (hits + 1 == words.Length &&
+                if (directFileNameMatches.Length >= 2 && hits >= 2 && (hits == words.Length || (hits + 1 == words.Length &&
                     (namedModule || candidate.Path.StartsWith("Shared/", StringComparison.Ordinal))))) {
                     subjectMatches[candidate.Path] = (hits * 2) + (hits == words.Length ? 1 : 0);
                 }

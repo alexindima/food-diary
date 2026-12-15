@@ -49,6 +49,10 @@ $insideReadOnlySnapshot = -not [string]::IsNullOrWhiteSpace([string]$env:LLM_WIK
 if ($Action -notin @('build', 'build-plan', 'status', 'ownership-audit') -and -not $SkipRefresh -and -not $insideReadOnlySnapshot) {
     $refreshArguments = @($scriptPath, 'build')
     if ($BackendOnlyRefresh) { $refreshArguments += '--skip-typescript=true' }
+    elseif ($Action -eq 'impact' -and $RecordKind -eq 'test-plan') {
+        # A fast test plan can follow another session's completed refresh.
+        $refreshArguments += '--reuse-current'
+    }
     $refreshOutput = & node @refreshArguments
     if ($LASTEXITCODE -ne 0) { throw "Code graph incremental refresh failed with exit code $LASTEXITCODE." }
 }

@@ -62,6 +62,22 @@ try {
     if (($linked -join '|') -cne 'contracts/Writes.cs|contracts/Route.cs') {
         throw "Only qualified command markers and matching HTTP calls should link. Got: $($linked -join ', ')"
     }
+    $members = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+    $members['CartMappings.cs'] = 'namespace Shop.Cart; public static class CartMappings { public static int ExecuteAsync(this int input) => input; }'
+    foreach ($example in @(
+        @('Local', 'using Shop.Cart; class CartMappingsTests { void Run() => input.ExecuteAsync(); }'),
+        @('Foreign', 'using Other.Cart; class CartMappingsTests { void Run() => input.ExecuteAsync(); }'),
+        @('NoCall', 'using Shop.Cart; class CartMappingsTests { void ExecuteAsync() {} }')
+    )) {
+        $exampleDirectory = Join-Path $contracts $example[0]
+        $null = New-Item -ItemType Directory -Path $exampleDirectory
+        [IO.File]::WriteAllText((Join-Path $exampleDirectory 'CartMappingsTests.cs'), $example[1])
+    }
+    $inventory = $scanner::Scan($fixture, [string[]]@('contracts'), [regex[]]$patterns, [regex[]]$declared)
+    $links = $scanner::FocusedTests($fixture, $members, $inventory)
+    if (($links -join '|') -cne 'contracts/Local/CartMappingsTests.cs') {
+        throw "A named companion must import the correct namespace and call a selected member. Got: $($links -join ', ')"
+    }
     $null = New-Item -ItemType Directory -Path $symbolRoot
     [IO.File]::WriteAllText((Join-Path $symbolRoot 'Fixture.cs'), 'class Case { string path = @"src/BillingHandler.cs"; /* ExecuteAsync */ string raw = """BillingHandler"""; }')
     [IO.File]::WriteAllText((Join-Path $symbolRoot 'Code.cs'), 'class Case { string name = $"{nameof(BillingHandler)}"; }')

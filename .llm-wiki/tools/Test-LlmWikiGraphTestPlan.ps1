@@ -50,4 +50,32 @@ foreach ($moduleName in @('Meals', 'Recipes')) {
         throw "Bounded directory test plan omitted $moduleName owner tests or changed direct-test classification."
     }
 }
-Write-Host 'Fast graph test-plan regressions passed (Meals flow, Recipes file ownership and directory scope).'
+$crossModule = @(
+    'Modules/Images/Application/Commands/CleanupOrphanImages/CleanupOrphanImagesCommandHandler.cs'
+    'Modules/Ai/Infrastructure/Persistence/AiQuotaRepository.cs'
+    'Modules/Notifications/Infrastructure/Persistence/NotificationRepository.cs'
+    'Modules/Notifications/Application/Commands/CleanupExpiredNotifications/CleanupExpiredNotificationsCommandHandler.cs'
+    'Modules/Meals/Application/Commands/UpdateMeal/UpdateMealCommandHandler.cs'
+    'Modules/Recipes/Presentation/Mappings/RecipeHttpMappings.cs'
+    'FoodDiary.ReadModel.Composition/Users/PersonalDataArchiveReader.cs'
+)
+$mixed = & $planner -ProposedPath $crossModule -Limit 9 -SkipRefresh -Format Json | ConvertFrom-Json
+foreach ($test in @('CleanupOrphanImagesCommandHandlerTests', 'AiQuotaRepositoryTests', 'AiQuotaRepositoryIntegrationTests',
+        'NotificationRepositoryTests', 'NotificationRepositoryIntegrationTests', 'NotificationsFeatureTests.MappingAndCleanup',
+        'MealsFeatureTests.UpdateCommandTests', 'RecipeHttpMappingsTests', 'PersonalDataArchiveTests')) {
+    if (-not ($mixed.recommended -like "*/$test.cs")) {
+        throw "Fast mixed plan lost $test. Got: $($mixed.recommended -join ', ')"
+    }
+}
+if (@($mixed.required).Count -ne 0 -or @($mixed.recommended).Count -gt 9) {
+    throw 'Graph hints must remain bounded recommendations.'
+}
+$traceArguments = @{ Action = 'trace'; Layer = 'Backend'; Query = 'RecipeHttpMappings'; SkipRefresh = $true; Format = 'Json' }
+$graph = Join-Path $PSScriptRoot 'Manage-LlmWikiCodeGraph.ps1'
+$trace = & $graph @traceArguments -Module Recipes | ConvertFrom-Json
+if (-not (@($trace.tests).path -like '*/RecipeHttpMappingsTests.cs')) {
+    throw 'An exact backend mapping trace lost the test invoking its extension methods.'
+}
+$narrow = & $graph @traceArguments -PathPrefix 'Modules/Recipes/Presentation/' | ConvertFrom-Json
+if (@($narrow.tests | Where-Object { $_ }).Count) { throw 'Trace test hints escaped an explicit source prefix.' }
+Write-Host 'Fast graph test-plan regressions passed (mixed owners, integration, extensions, interface consumers and directory scope).'

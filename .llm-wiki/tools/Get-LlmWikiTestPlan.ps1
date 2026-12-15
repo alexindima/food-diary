@@ -689,7 +689,9 @@ Add-RankedTests @($changedNodeTests) 100 'changed-test'
 Add-RankedTests $changedPowerShellTests 100 'changed-test'
 Add-RankedTests $solutionArchitectureTests 100 'solution-architecture-guardrail'
 foreach ($sourceTest in $sourceTests) {
-    $reason = if ($declaredTypeTests.Contains($sourceTest)) { 'references-changed-declared-type' } else { 'explicit-command-or-http-contract' }
+    $reason = if ($declaredTypeTests.Contains($sourceTest)) { 'references-changed-declared-type' }
+        elseif ($scan.MemberTests.Contains($sourceTest)) { 'imports-namespace-and-calls-selected-member' }
+        else { 'explicit-command-or-http-contract' }
     Add-RankedTests $sourceTest 98 $reason
 }
 Add-RankedTests @($declaredTypeTests | Sort-Object) 98 'references-changed-declared-type'

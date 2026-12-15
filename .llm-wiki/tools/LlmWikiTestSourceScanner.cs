@@ -12,6 +12,7 @@ namespace LlmWiki.TestDiscovery {
         public Dictionary<string, string> Contents { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
         public List<string> Direct { get; } = new List<string>();
         public List<string> Declared { get; } = new List<string>();
+        public HashSet<string> MemberTests { get; } = new HashSet<string>(StringComparer.Ordinal);
         internal Dictionary<string, string> References { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
     }
 
@@ -93,8 +94,10 @@ namespace LlmWiki.TestDiscovery {
         // a filename in a comment, a fixture string or a route prefix alone.
         public static string[] FocusedTests(string root, Dictionary<string, string> sources, ScanResult scan) {
             var declarations = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            var interfaceSubjects = new Dictionary<string, string>(StringComparer.Ordinal);
             var guarantees = new Dictionary<string, string>(StringComparer.Ordinal);
             var endpoints = new Dictionary<(string Verb, string Route), string>();
+            var companions = new Dictionary<string, (string Source, string Namespace, HashSet<string> Methods)>(StringComparer.Ordinal);
             var bySource = new SortedDictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
             foreach (var source in sources) {
                 var unit = CSharpSyntaxTree.ParseText(source.Value).GetCompilationUnitRoot();
@@ -105,7 +108,18 @@ namespace LlmWiki.TestDiscovery {
                         declarations[name] = owners = new List<string>();
                     }
                     owners.Add(source.Key);
+                    if (type is InterfaceDeclarationSyntax && name.StartsWith("I", StringComparison.Ordinal)) {
+                        // Keep at least two subject words when dropping the interface role.
+                        var subject = Words(name).SkipLast(1).ToArray();
+                        if (subject.Length >= 2) { interfaceSubjects[name] = string.Concat(subject); }
+                    }
                     var ns = type.Ancestors().OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault()?.Name.ToString();
+                    if (ns != null && name == Path.GetFileNameWithoutExtension(source.Key) &&
+                        type.Modifiers.Any(modifier => modifier.ValueText == "static")) {
+                        var methods = type.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                            .Select(method => method.Identifier.ValueText).ToHashSet(StringComparer.Ordinal);
+                        if (methods.Count != 0) { companions[name + "Tests"] = (source.Key, ns, methods); }
+                    }
                     if (ns != null && name.EndsWith("Command", StringComparison.Ordinal)) {
                         guarantees[ns + "." + name] = source.Key;
                     }
@@ -132,12 +146,28 @@ namespace LlmWiki.TestDiscovery {
                 string test = entry.Key;
                 string file = Path.GetFileNameWithoutExtension(test);
                 if (!file.Contains("Tests", StringComparison.Ordinal)) { continue; }
+                // Extension invocations need not mention the static class. Require a
+                // matching test owner, explicit namespace import and a real call.
+                if (companions.TryGetValue(file, out var companion)) {
+                    var unit = CSharpSyntaxTree.ParseText(scan.Contents[Path.GetFullPath(Path.Combine(root, test))]).GetCompilationUnitRoot();
+                    if (unit.Usings.Any(u => u.Name?.ToString() == companion.Namespace) &&
+                        unit.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call =>
+                            call.Expression is MemberAccessExpressionSyntax member && companion.Methods.Contains(member.Name.Identifier.ValueText))) {
+                        Add(companion.Source, test, 60);
+                        scan.MemberTests.Add(test);
+                    }
+                }
                 foreach (string symbol in entry.Value.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Distinct()) {
                     if (!declarations.TryGetValue(symbol, out var owners)) { continue; }
                     foreach (string source in owners) {
                         bool local = source.StartsWith("Modules/", StringComparison.Ordinal) &&
                             test.StartsWith("Modules/" + source.Split('/')[1] + "/tests/", StringComparison.Ordinal);
-                        Add(source, test, (file == symbol + "Tests" ? 50 : 0) + (local ? 20 : 0) +
+                        bool operation = local && file.Contains('.') && Words(file.Substring(file.LastIndexOf('.') + 1))
+                            .Except(new[] { "Command", "Query", "Handler", "Service" }).Intersect(Words(symbol)).Any();
+                        bool namedSubject = interfaceSubjects.TryGetValue(symbol, out var subject) &&
+                            (file == subject + "Tests" || file == subject + "IntegrationTests");
+                        Add(source, test, (file == symbol + "Tests" || file == symbol + "IntegrationTests" ? 50 : 0) +
+                            (local ? 20 : 0) + (operation || namedSubject ? 30 : 0) +
                             (file.StartsWith(symbol, StringComparison.Ordinal) ? 10 : 0));
                     }
                 }
@@ -154,6 +184,7 @@ namespace LlmWiki.TestDiscovery {
                     if (!hasMarker && !hasRoute) { continue; }
                     string test = item.Key.Substring(root.Length + 1).Replace('\\', '/');
                     var unit = CSharpSyntaxTree.ParseText(item.Value).GetCompilationUnitRoot();
+                    var matches = new HashSet<(string Verb, string Route)>();
                     foreach (var method in unit.DescendantNodes().OfType<MethodDeclarationSyntax>()) {
                         var attributes = method.AttributeLists.SelectMany(l => l.Attributes).ToArray();
                         if (!attributes.Any(a => a.Name.ToString().EndsWith("Fact", StringComparison.Ordinal) ||
@@ -163,9 +194,15 @@ namespace LlmWiki.TestDiscovery {
                         }
                         if (!hasRoute) { continue; }
                         foreach (var endpoint in HttpCalls(method)) {
-                            // Keep transport and direct controller tests as distinct evidence.
-                            if (endpoints.TryGetValue(endpoint, out string controller)) { Add(controller + "#http", test, 35); }
+                            if (endpoints.ContainsKey(endpoint)) { matches.Add(endpoint); }
                         }
+                    }
+                    // Prefer suites exercising several endpoints over shared setup
+                    // calls, and keep transport and direct controller evidence distinct.
+                    foreach (var group in matches.GroupBy(endpoint => endpoints[endpoint])) {
+                        var owner = Path.GetFileNameWithoutExtension(group.Key).Replace("Controller", "").TrimEnd('s');
+                        bool named = owner.Length >= 4 && Path.GetFileName(test).StartsWith(owner, StringComparison.Ordinal);
+                        Add(group.Key + "#http", test, 35 + Math.Min(5, group.Count()) + (named ? 6 : 0));
                     }
                 }
             }
@@ -174,6 +211,9 @@ namespace LlmWiki.TestDiscovery {
                 .ThenBy(p => p.Key, StringComparer.Ordinal).Select((p, index) => (p.Key, p.Value, index)))
                 .OrderBy(p => p.index).ThenByDescending(p => p.Value).Select(p => p.Key).Distinct().ToArray();
         }
+
+        private static IEnumerable<string> Words(string name) =>
+            Regex.Matches(name, @"[A-Z][a-z0-9]+").Cast<Match>().Select(match => match.Value);
 
         private static IEnumerable<(string, string)> ControllerEndpoints(TypeDeclarationSyntax type) {
             foreach (var route in type.AttributeLists.SelectMany(l => l.Attributes).Where(a => a.Name.ToString() == "Route")) {

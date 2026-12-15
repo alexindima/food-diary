@@ -118,6 +118,14 @@ In a ten-result page, up to four lower positions can show strong filename
 matches displaced by role or module scoring. Look for `direct subject coverage`
 in the ranking reasons. Explicit module and path filters still take priority.
 
+For a named module, a question about its API and calculation can surface the
+module's controller, HTTP mappings and calculator together. For example, try
+`TDEE API daily calorie calculation` or `TDEE расчёт суточной нормы калорий API`.
+The extra role terms apply only to this selection step. For a test query such
+as `тесты репозитория уведомлений`, the readers also match translated subject
+words across unit and integration suites, including tests in a shared project.
+Both selections use the same four positions and preserve the leading six.
+
 ## Retrieval regression checks
 
 Application files are retrieval inputs: adding a renderer or moving a module can

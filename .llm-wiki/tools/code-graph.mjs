@@ -2207,7 +2207,65 @@ function consumers(database, query, limit) {
   return { query, symbols, consumers: [...typedRows, ...tokenRows].slice(0, limit) };
 }
 
-function impact(database, paths, limit) {
+// A test of an extension method or of an implementation resolved through DI
+// may never spell the implementing class. Restrict these indirect links to
+// explicitly selected files and require evidence in the existing projection.
+function focusedTestHints(database, requested, declarations, consumers, limit) {
+  const explicit = new Set(requested);
+  const owners = declarations.filter(({ name, path }) => name && explicit.has(path) &&
+    path.endsWith('.cs') && !path.includes('/tests/'));
+  if (!owners.length) return [];
+  const related = database.prepare(`
+    WITH owners AS MATERIALIZED (
+      SELECT f.id, json_extract(a.value, '$.name') AS symbol
+      FROM json_each(?) a JOIN files f ON f.path = json_extract(a.value, '$.path')
+    )
+    SELECT DISTINCT o.symbol, t.path
+    FROM owners o
+    CROSS JOIN symbols ts ON ts.name = o.symbol || 'Tests' COLLATE NOCASE
+    CROSS JOIN files t ON t.id = ts.file_id
+    JOIN typed_edges ns ON ns.file_id = o.id AND ns.kind = 'declared-namespace'
+    JOIN typed_edges i ON i.file_id = t.id AND i.kind = 'namespace-import' AND i.target = ns.target
+    WHERE t.path GLOB '*/tests/*Tests.cs' AND EXISTS (
+      SELECT 1 FROM symbols m JOIN typed_edges c ON c.file_id = t.id AND c.kind = 'method-call' AND c.target = m.name
+      WHERE m.file_id = o.id AND m.kind = 'method'
+    )
+    UNION
+    SELECT o.symbol, t.path
+    FROM owners o
+    CROSS JOIN typed_edges port ON port.file_id = o.id AND port.kind = 'type-inheritance' AND port.target = 'I' || o.symbol
+    CROSS JOIN symbols s ON s.name = port.target COLLATE NOCASE AND s.kind = 'interface'
+    CROSS JOIN typed_edges ns ON ns.file_id = s.file_id AND ns.kind = 'declared-namespace'
+    CROSS JOIN file_tokens tok ON tok.token = port.target COLLATE NOCASE
+    CROSS JOIN files t ON t.id = tok.file_id
+    JOIN typed_edges i ON i.file_id = t.id AND i.kind = 'namespace-import' AND i.target = ns.target
+    WHERE t.path GLOB '*/tests/*Tests.cs' AND EXISTS (
+      SELECT 1 FROM typed_edges ownerNs WHERE ownerNs.file_id = o.id
+        AND ownerNs.kind IN ('namespace-import', 'declared-namespace') AND ownerNs.target = ns.target
+    )
+    ORDER BY 1, 2 LIMIT ?
+  `).all(JSON.stringify(owners.filter(({ name, path }) => basename(path) === name + '.cs')), limit);
+  const names = new Set(owners.map(owner => owner.name));
+  const scored = new Map();
+  for (const { symbol, path } of [...related, ...consumers]) {
+    if (!names.has(symbol) || !path.includes('/tests/') || !path.endsWith('.cs') || explicit.has(path)) continue;
+    const test = basename(path, '.cs');
+    // Partial suites name the operation after a dot, e.g. .UpdateCommandTests.
+    const operation = test.includes('.') ? test.split('.').at(-1).replace(/Tests$/, '') : '';
+    const subject = symbol.replace(/^I(?=[A-Z])/, '').replace(/[A-Z][a-z0-9]+$/, '');
+    const subjectMatch = /[a-z][A-Z]/.test(subject) && test.replace(/(?:Integration)?Tests$/, '') === subject;
+    const terms = operation.match(/[A-Z][a-z0-9]+/g) ?? [];
+    const words = symbol.match(/[A-Z][a-z0-9]+/g) ?? [];
+    const affinity = terms.some(term => !['Command', 'Query', 'Handler', 'Service'].includes(term) && words.includes(term));
+    const score = test === symbol + 'Tests' ? 100 : test === symbol + 'IntegrationTests' ? 90 :
+      subjectMatch ? 40 : affinity ? 20 : 0;
+    if (score > (scored.get(path) ?? 0)) scored.set(path, score);
+  }
+  return [...scored].sort(([a, x], [b, y]) => y - x || a.localeCompare(b, 'en'))
+    .slice(0, limit).map(([path]) => path);
+}
+
+function impact(database, paths, limit, testPlan = false) {
   const requested = paths.map((path) => path.replaceAll('\\', '/').replace(/\/$/, ''));
   const normalized = [...new Set(requested.flatMap((path) => {
     const rows = database.prepare('SELECT path FROM files WHERE path = ? OR path LIKE ? ORDER BY path').all(path, `${path}/%`);
@@ -2248,7 +2306,9 @@ function impact(database, paths, limit) {
     WHERE f.path IN (${placeholders}) AND sf.path NOT IN (${placeholders}) AND sf.language = f.language
     ORDER BY sf.path LIMIT ?
   `).all(...normalized, ...normalized, limit);
-  return { requestedPaths: requested, paths: normalized, declaredSymbols, consumers: downstream, references };
+  const result = { requestedPaths: requested, paths: normalized, declaredSymbols, consumers: downstream, references };
+  if (testPlan) result.testHints = focusedTestHints(database, requested, boundarySymbols, downstream, limit);
+  return result;
 }
 
 function trace(database, query, limit) {
@@ -2275,6 +2335,11 @@ function rankedTrace(database, query, limit, filters = {}) {
   direct.consumers = direct.consumers.filter((row) => traceCandidateMatchesScope(row, filters));
   direct.namespaceFilters = direct.namespaceFilters.filter((row) => traceCandidateMatchesScope({ ...row, language: 'csharp' }, filters));
   if (direct.symbols.length !== originalSymbolCount) direct.impact = impact(database, direct.symbols.map((row) => row.path), limit);
+  const [owner] = direct.symbols;
+  if (direct.symbols.length === 1 && owner.language === 'csharp' && owner.name === query && owner.kind !== 'method') {
+    direct.tests = focusedTestHints(database, [owner.path], [owner], direct.consumers, limit)
+      .filter(path => traceCandidateMatchesScope({ path, language: 'csharp' }, filters)).map(path => ({ path }));
+  }
   if (direct.symbols.length > 0 || direct.consumers.length > 0 || direct.namespaceFilters.length > 0) return { ...direct, candidates: [] };
   const terms = [...new Set(query.toLowerCase().match(/[a-z0-9]+/g) ?? [])].filter((term) => term.length >= 3);
   const backendTerms = new Set(['smtp', 'persistence', 'repository', 'readiness', 'telemetry', 'outbox', 'hosted', 'service', 'handler', 'worker', 'database', 'infrastructure']);
@@ -2596,6 +2661,13 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const preserveSubjects = !scopePaths.length && !moduleTerm && !negativeRoleGroups.length &&
     !requestsGuidance && !frontendIntent && !wikiIntent && ['any', 'tests'].includes(changeType);
   const subjectTerms = new Set([...directTerms, ...directTerms.filter(term => term.endsWith('s')).flatMap(term => directTermVariants.get(term))]);
+  // Expand only compact module roles here. FTS and the leading ranks keep the original query.
+  const navigationRoleTerms = new Set(boostTerms);
+  if (navigationRoleTerms.has('calculation')) navigationRoleTerms.add('calculator');
+  if (navigationRoleTerms.has('get') || navigationRoleTerms.has('request')) navigationRoleTerms.add('query');
+  if (['api', 'http', 'endpoint', 'controller'].some(term => navigationRoleTerms.has(term))) {
+    for (const term of ['http', 'controller', 'mappings']) navigationRoleTerms.add(term);
+  }
   const compoundModules = new Set(candidates.filter(item => /^modules\//i.test(String(item.path).replaceAll('\\', '/'))).map(item => rankingModuleIdentity(item.path))
     .filter(module => module.length >= Number(contextSearchRanking.moduleIdentityMinimumLength ?? 8) && compoundModuleMention(module, directTerms)));
   for (const item of candidates) {
@@ -2831,16 +2903,23 @@ function searchContext(database, query, limit, filters = {}, batchState) {
       }
     }
     if (preserveSubjects && isTest === stronglyRequestsTest && normalizedPath.endsWith('.cs') &&
-        directFileNameMatches.length >= 2) {
+        (isTest || directFileNameMatches.length >= 2 || boostTerms.includes(topLevelModuleIdentity))) {
       const port = /\/I[A-Z][^/]*\.cs$/.test(path);
       const words = (basename(path).slice(0, -3).replace(/([\p{Ll}\p{N}])([\p{Lu}])/gu, '$1 $2')
         .toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter(word => !['test', 'tests'].includes(word));
       if (port && words.length) words[0] = words[0].slice(1);
+      // Unit and integration suites can share the same subject in different projects.
+      const subjectWords = isTest ? words.filter(word => word !== 'integration') : words;
+      if (subjectWords.length >= 2 && ((isTest && subjectWords.every(word => boostTerms.includes(word))) ||
+          (words[0] === topLevelModuleIdentity && boostTerms.includes(topLevelModuleIdentity) &&
+           words.every(word => navigationRoleTerms.has(word))))) {
+        subjectMatches.set(path, subjectWords.length * 2 + 1);
+      }
       const hits = words.filter(word => subjectTerms.has(word) ||
         (port && boostTerms.includes(word) && directTerms.some(term => term.length >= 4 && word.startsWith(term)))).length;
       const namedModule = subjectTerms.has(topLevelModuleIdentity) && words.length &&
         (words[0] === topLevelModuleIdentity || words[0] + 's' === topLevelModuleIdentity);
-      if (hits >= 2 && (hits === words.length || (hits + 1 === words.length &&
+      if (directFileNameMatches.length >= 2 && hits >= 2 && (hits === words.length || (hits + 1 === words.length &&
           (namedModule || path.startsWith('Shared/'))))) {
         subjectMatches.set(path, hits * 2 + (hits === words.length ? 1 : 0));
       }
@@ -3191,7 +3270,8 @@ try {
   else if (action === 'build-plan') result = buildPlan(database, options.force === 'true');
   else if (action === 'symbol') result = { query: options.query ?? '', symbols: findSymbols(database, options.query ?? '', Number(options.limit ?? 20)) };
   else if (action === 'consumers') result = consumers(database, options.query ?? '', Number(options.limit ?? 50));
-  else if (action === 'impact') result = impact(database, (options.path ?? '').split(';').filter(Boolean), Number(options.limit ?? 100));
+  else if (action === 'impact') result = impact(database, (options.path ?? '').split(';').filter(Boolean),
+    Number(options.limit ?? 100), options['record-kind'] === 'test-plan');
   else if (action === 'trace') result = rankedTrace(database, options.query ?? '', Number(options.limit ?? 50), {
     module: options.module, pathPrefix: options['path-prefix'], symbolKind: options['symbol-kind'], layer: options.layer,
   });
