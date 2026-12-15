@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Domain.Primitives;
@@ -269,7 +270,7 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDataba
             Comment: null, ClearComment: false, Category: null, ClearCategory: false, ImageUrl: null, ClearImageUrl: false,
             ImageAssetId: null, ClearImageAssetId: false, PrepTime: null, CookTime: null, Servings: null, "Private",
             CalculateNutritionAutomatically: false, ManualCalories: 999, ManualProteins: 1, ManualFats: 1, ManualCarbs: 1,
-            ManualFiber: 0, ManualAlcohol: 0, Steps: []);
+            ManualFiber: 0, ManualAlcohol: 0, Steps: []) { ExpectedRevision = recipe.GetEditRevision() };
         Task<Result<MealPlanModel>> saving;
         Task<Result<RecipeModel>> editing;
         if (recipeEditWins) {

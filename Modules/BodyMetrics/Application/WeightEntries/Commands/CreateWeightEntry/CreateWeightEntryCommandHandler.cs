@@ -45,7 +45,7 @@ public sealed class CreateWeightEntryCommandHandler(
         var entry = WeightEntry.CreateWithMeasurement(userId, day, MeasuredWeightKg.Create(command.WeightKg));
         entry = await weightEntryRepository.AddAsync(entry, cancellationToken);
 
-        await sender.Send(new InitializePendingBodyGoalsCommand(userId, Weight: MeasuredWeightKg.Create(command.WeightKg)), cancellationToken);
+        await sender.Send(new InitializePendingBodyGoalsCommand(userId, entry.Id.Value, day.Value, Weight: MeasuredWeightKg.Create(command.WeightKg)), cancellationToken);
         return Result.Success(entry.ToModel());
     }
 }

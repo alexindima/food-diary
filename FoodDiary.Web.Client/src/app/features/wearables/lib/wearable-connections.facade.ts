@@ -35,12 +35,17 @@ export class WearableConnectionsFacade {
         return this.wearableService.getAuthUrl(providerId, state);
     }
 
-    public disconnect(providerId: string): void {
+    public disconnect(providerId: string, expectedRevision: string): void {
         this.wearableService
-            .disconnect(providerId)
+            .disconnect(providerId, expectedRevision)
             .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => {
-                this.connectionsRevision.update(revision => revision + 1);
+            .subscribe({
+                next: () => {
+                    this.connectionsRevision.update(revision => revision + 1);
+                },
+                error: () => {
+                    this.retryLoad();
+                },
             });
     }
 }

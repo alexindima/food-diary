@@ -32,7 +32,7 @@ Public request slices live under Commands and Queries; other contracts live unde
 
 All module projects and tests use `FoodDiary.Modules.Users.<Project>` identities and namespaces matching physical folders. Projects are siblings, including Application.Abstractions and PersistenceModel. Namespace changes preserve database schema, historical migration metadata, HTTP payloads and runtime behavior.
 
-Callers dispatch CleanupDeletedUsersCommand through ISender. Do not expose IUserCleanupService here. The cleanup request is an IRequest<int> without the automatic transactional command marker, preserving independently committed per-user work.
+Callers dispatch CleanupDeletedUsersCommand through ISender. Do not expose IUserCleanupService here. The cleanup request is an independently committed IRequest<UserCleanupResult> without the automatic transactional command marker. Preserve distinct counts for deleted, skipped and failed accounts so JobManager can retry a complete outage.
 
 IUserContentRetentionParticipant is an owner-side lifecycle extension used only by
 scheduled account purge. It detects retained references and transfers selected

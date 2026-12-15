@@ -29,6 +29,7 @@ const CLIENTS_HEADING = 'DIETOLOGIST.CLIENTS.HEADING';
 const PROFILE_PERMISSIONS = { ...createClient().permissions, shareMeals: false };
 const FIRST_CLIENT = createClient({ firstName: 'Alex', userId: entityId<'user'>('alex'), permissions: PROFILE_PERMISSIONS });
 const SECOND_CLIENT = createClient({
+    invitationId: entityId<'dietologist-invitation'>('invitation-2'),
     firstName: 'Mira',
     userId: entityId<'user'>('mira'),
     gender: 'Female',
@@ -128,7 +129,7 @@ describe('Dietologist dashboard route interactions', () => {
             harness.detectChanges();
             expect(TestBed.inject(Router).url).toBe(CLIENTS_URL);
         });
-        expect(disconnect).toHaveBeenCalledExactlyOnceWith(SECOND_CLIENT.userId);
+        expect(disconnect).toHaveBeenCalledExactlyOnceWith(SECOND_CLIENT.userId, SECOND_CLIENT.invitationId);
     });
 
     it('updates shared profile labels in place when the application language changes', async () => {
@@ -627,7 +628,7 @@ describe('Dietologist dashboard disconnect lifecycle', () => {
         openDisconnect(harness);
         buttonByLabel(disconnectDialog(), CONFIRM_DISCONNECT_ACTION).click();
         harness.detectChanges();
-        expect(disconnect).toHaveBeenCalledExactlyOnceWith(FIRST_CLIENT.userId);
+        expect(disconnect).toHaveBeenCalledExactlyOnceWith(FIRST_CLIENT.userId, FIRST_CLIENT.invitationId);
         expect(document.querySelector(CONFIRM_DIALOG)).toBeNull();
         const action = buttonByLabel(dashboardHost(harness), DISCONNECT_ACTION);
         expect(action.disabled).toBe(true);
@@ -652,7 +653,10 @@ describe('Dietologist dashboard disconnect lifecycle', () => {
         });
         expect(dashboardHost(harness).querySelector('fd-ui-card[aria-label="Alex Ivanov"]')).toBeNull();
         expect(dashboardHost(harness).querySelector('fd-ui-card[aria-label="Mira Ivanov"]')).not.toBeNull();
-        expect(disconnect.mock.calls).toEqual([[FIRST_CLIENT.userId], [FIRST_CLIENT.userId]]);
+        expect(disconnect.mock.calls).toEqual([
+            [FIRST_CLIENT.userId, FIRST_CLIENT.invitationId],
+            [FIRST_CLIENT.userId, FIRST_CLIENT.invitationId],
+        ]);
         expect(toastInfo).toHaveBeenCalledExactlyOnceWith('DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECTED');
     });
 });
@@ -666,7 +670,7 @@ describe('Dietologist dashboard disconnect ownership', () => {
         openDisconnect(harness);
         buttonByLabel(disconnectDialog(), CONFIRM_DISCONNECT_ACTION).click();
         expect(pendingDisconnect.observed).toBe(true);
-        expect(disconnect).toHaveBeenCalledExactlyOnceWith(FIRST_CLIENT.userId);
+        expect(disconnect).toHaveBeenCalledExactlyOnceWith(FIRST_CLIENT.userId, FIRST_CLIENT.invitationId);
 
         await harness.navigateByUrl(SECOND_DASHBOARD_URL);
         expect(pendingDisconnect.observed).toBe(false);

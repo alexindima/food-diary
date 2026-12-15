@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.FoodQuality.ValueObjects;
 using FoodDiary.Modules.Products.Application.Models;
 using FoodDiary.Modules.Products.Domain.Entities;
@@ -42,7 +43,7 @@ public static class ProductMappings {
             product.UsdaFdcId,
             isFavorite,
             favoriteProductId
-        ) { Images = GetImages(product), UnknownNutrients = ProductUnknownNutrients.Format(product.UnknownNutrients) }.WithRevision();
+        ) { Images = GetImages(product), MeasurementRevision = product.MeasurementRevision, UnknownNutrients = ProductNutrientFields.Format(product.UnknownNutrients) }.WithRevision();
     }
     private static IReadOnlyList<ProductImageModel> GetImages(Product product) {
         if (product.Images.Count > 0) {

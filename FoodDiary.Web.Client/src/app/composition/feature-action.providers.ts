@@ -117,8 +117,10 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
             };
             return {
                 getFoodDetail: fdcId => lazyFeatureAction(injector, loadAsync, service => service.getFoodDetail(fdcId)),
-                linkProduct: (productId, fdcId) => lazyFeatureAction(injector, loadAsync, service => service.linkProduct(productId, fdcId)),
-                unlinkProduct: productId => lazyFeatureAction(injector, loadAsync, service => service.unlinkProduct(productId)),
+                linkProduct: (productId, fdcId, expectedRevision) =>
+                    lazyFeatureAction(injector, loadAsync, service => service.linkProduct(productId, fdcId, expectedRevision)),
+                unlinkProduct: (productId, expectedRevision) =>
+                    lazyFeatureAction(injector, loadAsync, service => service.unlinkProduct(productId, expectedRevision)),
             };
         },
     },
@@ -133,8 +135,9 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
             return {
                 getRelationship: () => lazyFeatureAction(injector, loadAsync, service => service.getRelationship()),
                 invite: request => lazyFeatureAction(injector, loadAsync, service => service.invite(request)),
-                updatePermissions: permissions => lazyFeatureAction(injector, loadAsync, service => service.updatePermissions(permissions)),
-                revokeRelationship: () => lazyFeatureAction(injector, loadAsync, service => service.revokeRelationship()),
+                updatePermissions: (id, expected, permissions) =>
+                    lazyFeatureAction(injector, loadAsync, service => service.updatePermissions(id, expected, permissions)),
+                revokeRelationship: id => lazyFeatureAction(injector, loadAsync, service => service.revokeRelationship(id)),
             };
         },
     },

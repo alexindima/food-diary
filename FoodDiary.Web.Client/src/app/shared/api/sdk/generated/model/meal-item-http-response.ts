@@ -22,6 +22,7 @@ export interface MealItemHttpResponse {
     productFiberPerBase?: number | null;
     productId?: string | null;
     productImageUrl?: string | null;
+    productMeasurementRevision?: number | null;
     productName?: string | null;
     productProteinsPerBase?: number | null;
     productQualityGrade?: string | null;
@@ -37,4 +38,5 @@ export interface MealItemHttpResponse {
     recipeTotalFiber?: number | null;
     recipeTotalProteins?: number | null;
     sourceAiItemId?: string | null;
+    unknownNutrients?: Array<string> | null;
 }

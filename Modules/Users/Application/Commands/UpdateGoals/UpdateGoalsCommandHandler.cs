@@ -9,25 +9,24 @@ using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
-using FoodDiary.Modules.Users.Domain.Enums;
-using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 
 namespace FoodDiary.Modules.Users.Application.Commands.UpdateGoals;
 
 public sealed class UpdateGoalsCommandHandler(
+    IBodyGoalLock goalLock,
     IUserContextService userContextService,
     IUserCurrentWeightProvider currentWeightProvider,
     IUserCurrentWaistProvider currentWaistProvider,
     TimeProvider? timeProvider = null)
     : ICommandHandler<UpdateGoalsCommand, Result<GoalsModel>> {
-    public UpdateGoalsCommandHandler(IUserContextService userContextService)
-        : this(userContextService, NullCurrentWeightProvider.Instance, NullCurrentWaistProvider.Instance, TimeProvider.System) {
+    public UpdateGoalsCommandHandler(IBodyGoalLock goalLock, IUserContextService userContextService)
+        : this(goalLock, userContextService, NullCurrentWeightProvider.Instance, NullCurrentWaistProvider.Instance, TimeProvider.System) {
     }
 
     public async Task<Result<GoalsModel>> Handle(UpdateGoalsCommand command, CancellationToken cancellationToken) {
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
             command.UserId,
-            userContextService,
+            command.DesiredWeightKg.HasValue || command.DesiredWaistCm.HasValue ? new BodyGoalAccess(goalLock, userContextService) : userContextService,
             cancellationToken);
         if (userIdResult.IsFailure) {
             return CurrentUserAccessResolver.ToFailure<GoalsModel>(userIdResult);
@@ -64,16 +63,9 @@ public sealed class UpdateGoalsCommandHandler(
                     timeProvider ?? TimeProvider.System, cancellationToken);
             }
 
-            if (command.DesiredWaistCm.HasValue && command.DesiredWaistCm != currentUser.DesiredWaistCm) {
-                double? startWaist = await currentWaistProvider
-                    .GetCurrentWaistAsync(userId, cancellationToken);
-                startWaist ??= currentUser.WaistGoals.SingleOrDefault(goal => goal.Status == WaistGoalStatus.Active)?.StartWaistCm;
-                DateTime startedAtUtc = (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime;
-                if (startWaist.HasValue) {
-                    currentUser.StartWaistGoalWithMeasurements(DesiredWaistCm.Create(command.DesiredWaistCm.Value), MeasuredWaistCm.FromGoalValue(startWaist.Value), startedAtUtc);
-                } else {
-                    currentUser.UpdateDesiredWaist(command.DesiredWaistCm.Value);
-                }
+            if (command.DesiredWaistCm.HasValue) {
+                await WaistGoalTarget.ApplyAsync(currentUser, command.DesiredWaistCm, currentWaistProvider,
+                    timeProvider ?? TimeProvider.System, cancellationToken);
             }
         } catch (ArgumentOutOfRangeException ex) {
             return Result.Failure<GoalsModel>(
@@ -88,14 +80,14 @@ public sealed class UpdateGoalsCommandHandler(
     private sealed class NullCurrentWeightProvider : IUserCurrentWeightProvider {
         public static readonly NullCurrentWeightProvider Instance = new();
 
-        public Task<double?> GetCurrentWeightAsync(UserId userId, CancellationToken cancellationToken = default) =>
+        public Task<double?> GetCurrentWeightAsync(UserId userId, DateOnly asOf, StagedBodyMeasurement? staged, CancellationToken cancellationToken = default) =>
             Task.FromResult<double?>(null);
     }
 
     private sealed class NullCurrentWaistProvider : IUserCurrentWaistProvider {
         public static readonly NullCurrentWaistProvider Instance = new();
 
-        public Task<double?> GetCurrentWaistAsync(UserId userId, CancellationToken cancellationToken = default) =>
+        public Task<double?> GetCurrentWaistAsync(UserId userId, DateOnly asOf, StagedBodyMeasurement? staged, CancellationToken cancellationToken = default) =>
             Task.FromResult<double?>(null);
     }
 }

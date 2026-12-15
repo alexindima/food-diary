@@ -86,7 +86,8 @@ public static class DietologistMappings {
             invitation.Permissions.ShareProfile ? invitation.ClientHeightCm : null,
             invitation.Permissions.ShareProfile ? invitation.ClientActivityLevel.ToString() : null,
             invitation.Permissions.ToModel(),
-            invitation.AcceptedAtUtc!.Value);
+            invitation.AcceptedAtUtc!.Value,
+            invitation.InvitationId);
 
     public static InvitationModel ToInvitationModel(this DietologistInvitationReadModel invitation) =>
         new(

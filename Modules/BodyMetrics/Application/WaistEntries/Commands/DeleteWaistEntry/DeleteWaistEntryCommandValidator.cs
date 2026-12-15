@@ -4,6 +4,11 @@ namespace FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Commands.Delete
 
 public sealed class DeleteWaistEntryCommandValidator : AbstractValidator<DeleteWaistEntryCommand> {
     public DeleteWaistEntryCommandValidator() {
+        RuleFor(c => c.ExpectedRevision)
+            .NotEmpty()
+            .Matches("^[0-9a-f]{64}$")
+            .WithErrorCode("Validation.Invalid");
+
         RuleFor(c => c.UserId)
             .Cascade(CascadeMode.Stop)
             .NotNull()

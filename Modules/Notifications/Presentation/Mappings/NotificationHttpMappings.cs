@@ -54,12 +54,13 @@ public static class NotificationHttpMappings {
                     request.Keys.Auth,
                     request.ExpirationTime,
                     request.Locale,
-                    request.UserAgent);
+                    request.UserAgent,
+                    request.ExpectedRevision);
     }
 
     extension(RemoveWebPushSubscriptionHttpRequest request) {
-        public RemoveWebPushSubscriptionCommand ToCommand(Guid userId) =>
-                new(userId, request.Endpoint);
+        public RemoveWebPushSubscriptionCommand ToCommand(Guid userId, string expectedRevision) =>
+                new(userId, request.Endpoint, expectedRevision);
     }
 
     extension(ScheduleTestNotificationHttpRequest request) {
@@ -104,6 +105,7 @@ public static class NotificationHttpMappings {
                     subscription.Locale,
                     subscription.UserAgent,
                     subscription.CreatedAtUtc,
-                    subscription.UpdatedAtUtc);
+                    subscription.UpdatedAtUtc,
+                    subscription.Revision);
     }
 }

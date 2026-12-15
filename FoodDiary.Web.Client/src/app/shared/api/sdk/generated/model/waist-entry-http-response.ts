@@ -12,5 +12,6 @@ export interface WaistEntryHttpResponse {
     circumferenceCm?: number;
     date?: string;
     id?: string;
+    revision?: string;
     userId?: string;
 }

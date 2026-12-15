@@ -247,9 +247,13 @@ public sealed class RecipeHttpMappingsTests {
             ManualAlcohol: 0,
             Steps: null);
 
-        UpdateRecipeCommand command = request.ToCommand(userId, recipeId);
+        UpdateRecipeCommand command = request.ToCommand(userId, recipeId, "edit-revision");
+        Assert.Equal("edit-revision", command.ExpectedRevision);
 
         Assert.Multiple(
+            () => Assert.Null(command.LanguageConfirmed),
+            () => Assert.False((request with { LanguageConfirmed = false }).ToCommand(userId, recipeId, "edit-revision").LanguageConfirmed),
+            () => Assert.True((request with { LanguageConfirmed = true }).ToCommand(userId, recipeId, "edit-revision").LanguageConfirmed),
             () => Assert.Equal(userId, command.UserId),
             () => Assert.Equal(recipeId, command.RecipeId),
             () => Assert.Equal(request.Name, command.Name),
@@ -283,7 +287,7 @@ public sealed class RecipeHttpMappingsTests {
             CookTime = null,
             ClearPrepTime = true,
             ClearCookTime = true,
-        }).ToCommand(userId, recipeId);
+        }).ToCommand(userId, recipeId, "edit-revision");
 
         Assert.Multiple(
             () => Assert.True(clearCommand.ClearPrepTime),

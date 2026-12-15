@@ -135,15 +135,19 @@ describe('RecipeManageFacade submit', () => {
     });
 
     it('updates recipe and navigates on success', async () => {
-        facade.updateRecipe(entityId<'recipe'>('recipe-1'), {
-            name: 'Recipe',
-            steps: [],
-            servings: 1,
-            cookTime: 1,
-            prepTime: 0,
-            visibility: RecipeVisibility.Public,
-            calculateNutritionAutomatically: true,
-        });
+        facade.updateRecipe(
+            entityId<'recipe'>('recipe-1'),
+            {
+                name: 'Recipe',
+                steps: [],
+                servings: 1,
+                cookTime: 1,
+                prepTime: 0,
+                visibility: RecipeVisibility.Public,
+                calculateNutritionAutomatically: true,
+            },
+            'seen',
+        );
 
         await waitForAsyncTasksAsync();
 
@@ -152,6 +156,7 @@ describe('RecipeManageFacade submit', () => {
             expect.objectContaining({
                 name: 'Recipe',
             }),
+            'seen',
         );
         expect(navigationService.navigateToRecipeListAsync).toHaveBeenCalledTimes(1);
     });
@@ -535,6 +540,20 @@ describe('RecipeManageFacade error translations', () => {
     });
 });
 
+describe('RecipeManageFacade stale edits', () => {
+    it.each([
+        ['Recipe.Changed', 'FORM_ERRORS.EDIT_CONFLICT'],
+        ['Product.MeasurementConflict', 'NUTRITION_COMPLETENESS.PRODUCT_CHANGED'],
+    ])('keeps the recipe draft on %s without retrying', (code, expected) => {
+        const error = new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { error: code } });
+        recipeService.update.mockReturnValueOnce(throwError(() => error));
+        facade.updateRecipe(entityId<'recipe'>('r1'), recoveryRecipe, 'seen');
+        expect(facade.globalError()).toBe(expected);
+        expect(recipeService.update).toHaveBeenCalledTimes(1);
+        expect(facade.isSubmitting()).toBe(false);
+    });
+});
+
 describe('RecipeManageFacade submission recovery', () => {
     it.each([
         null,
@@ -545,11 +564,11 @@ describe('RecipeManageFacade submission recovery', () => {
         new HttpErrorResponse({ status: HttpStatusCode.BadGateway, statusText: 'Bad Gateway', error: '<html>Bad gateway</html>' }),
     ])('uses a safe fallback error and permits update retry: %s', error => {
         recipeService.update.mockReturnValueOnce(throwError(() => error));
-        facade.updateRecipe(entityId<'recipe'>('r1'), recoveryRecipe);
+        facade.updateRecipe(entityId<'recipe'>('r1'), recoveryRecipe, 'seen');
         expect(facade.isSubmitting()).toBe(false);
         expect(facade.globalError()).toBe('FORM_ERRORS.UNKNOWN');
         expect(navigationService.navigateToRecipeListAsync).not.toHaveBeenCalled();
-        facade.updateRecipe(entityId<'recipe'>('r1'), recoveryRecipe);
+        facade.updateRecipe(entityId<'recipe'>('r1'), recoveryRecipe, 'seen');
         expect(facade.globalError()).toBeNull();
         expect(recipeService.update).toHaveBeenCalledTimes(2);
     });
@@ -566,31 +585,31 @@ describe('RecipeManageFacade submission recovery', () => {
             },
         });
         recipeService.update.mockReturnValueOnce(throwError(() => rejected));
-        facade.updateRecipe(id, draft);
+        facade.updateRecipe(id, draft, 'seen');
         expect(facade.globalError()).toBe('RECIPE_PUBLICATION.REPLACE_IMAGE');
         expect(facade.isSubmitting()).toBe(false);
         expect(navigationService.navigateToRecipeListAsync).not.toHaveBeenCalled();
 
-        facade.updateRecipe(id, replacement);
+        facade.updateRecipe(id, replacement, 'seen');
         expect(recipeService.update.mock.calls).toEqual([
-            [id, draft],
-            [id, replacement],
+            [id, draft, 'seen'],
+            [id, replacement, 'seen'],
         ]);
         expect(facade.globalError()).toBeNull();
     });
 
     it('prevents a duplicate update', () => {
         facade.isSubmitting.set(true);
-        facade.updateRecipe(entityId<'recipe'>('r1'), recoveryRecipe);
+        facade.updateRecipe(entityId<'recipe'>('r1'), recoveryRecipe, 'seen');
         expect(recipeService.update).not.toHaveBeenCalled();
     });
 
     it('shows a localized connection error and allows retry after an offline save', () => {
         recipeService.update.mockReturnValueOnce(throwError(() => ({ status: 0, error: { message: 'Failed to fetch' } })));
-        facade.updateRecipe(entityId<'recipe'>('r1'), recoveryRecipe);
+        facade.updateRecipe(entityId<'recipe'>('r1'), recoveryRecipe, 'seen');
         expect(facade.globalError()).toBe('FORM_ERRORS.SAVE_CONNECTION');
         expect(facade.isSubmitting()).toBe(false);
-        facade.updateRecipe(entityId<'recipe'>('r1'), recoveryRecipe);
+        facade.updateRecipe(entityId<'recipe'>('r1'), recoveryRecipe, 'seen');
         expect(recipeService.update).toHaveBeenCalledTimes(2);
         expect(facade.globalError()).toBeNull();
     });

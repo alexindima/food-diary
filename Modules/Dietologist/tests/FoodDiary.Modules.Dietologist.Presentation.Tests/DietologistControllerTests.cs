@@ -41,10 +41,12 @@ public sealed class DietologistControllerTests {
         DietologistController controller = CreateController(sender);
         var userId = Guid.NewGuid();
 
-        IActionResult result = await controller.RevokeOrDisconnect(userId);
+        var invitationId = Guid.NewGuid();
+        IActionResult result = await controller.RevokeOrDisconnect(userId, invitationId);
 
         Assert.IsType<NoContentResult>(result);
         RevokeInvitationCommand command = Assert.IsType<RevokeInvitationCommand>(sentRequest);
+        Assert.Equal(invitationId, command.ExpectedInvitationId);
         Assert.Equal(userId, command.UserId);
     }
 
@@ -63,12 +65,15 @@ public sealed class DietologistControllerTests {
             ShareHydration: false,
             ShareProfile: true,
             ShareFasting: false);
-        var request = new UpdateDietologistPermissionsHttpRequest(permissions);
+        var invitationId = Guid.NewGuid();
+        var request = new UpdateDietologistPermissionsHttpRequest(permissions, new DietologistPermissionsHttpRequest());
 
-        IActionResult result = await controller.UpdatePermissions(userId, request);
+        IActionResult result = await controller.UpdatePermissions(userId, request, invitationId);
 
         Assert.IsType<NoContentResult>(result);
         UpdateDietologistPermissionsCommand command = Assert.IsType<UpdateDietologistPermissionsCommand>(sentRequest);
+        Assert.Equal(invitationId, command.ExpectedInvitationId);
+        Assert.True(command.ExpectedPermissions.ShareStatistics);
         Assert.Equal(userId, command.UserId);
         Assert.True(command.Permissions.ShareMeals);
         Assert.False(command.Permissions.ShareStatistics);

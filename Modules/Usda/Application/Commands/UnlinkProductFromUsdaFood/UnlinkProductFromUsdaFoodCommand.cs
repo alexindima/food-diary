@@ -5,4 +5,5 @@ namespace FoodDiary.Modules.Usda.Application.Commands.UnlinkProductFromUsdaFood;
 
 public record UnlinkProductFromUsdaFoodCommand(
     Guid? UserId,
-    Guid ProductId) : ICommand<Result>, IUserRequest;
+    Guid ProductId,
+    string ExpectedRevision) : ICommand<Result>, IUserRequest;

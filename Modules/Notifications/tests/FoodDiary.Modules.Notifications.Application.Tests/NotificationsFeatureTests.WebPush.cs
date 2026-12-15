@@ -91,19 +91,50 @@ public partial class NotificationsFeatureTests {
     }
 
     [Fact]
+    public async Task WebPushRegistrationReclaimsExpiredSlotAndRejectsExpiredInputAtExactBoundaryAsync() {
+        User user = CreateUser();
+        var now = new DateTime(2026, 5, 28, 8, 0, 0, DateTimeKind.Utc);
+        WebPushSubscription[] active = [.. Enumerable.Range(1, WebPushDeliveryLimits.MaximumSubscriptionsPerUser - 1)
+            .Select(index => WebPushSubscription.Create(user.Id, $"https://push.example.com/{index.ToString(CultureInfo.InvariantCulture)}",
+                PushTestKeys.PublicKey, PushTestKeys.Auth, now.AddMinutes(1)))];
+        var expired = WebPushSubscription.Create(user.Id, "https://push.example.com/latest", PushTestKeys.PublicKey, PushTestKeys.Auth, now);
+        var repository = new InMemoryWebPushSubscriptionRepository([.. active, expired]);
+        var handler = new UpsertWebPushSubscriptionCommandHandler(
+            Substitute.For<IWebPushSubscriptionLock>(), repository, CreateCurrentUserAccessService(user),
+            new RecordingAuditLogger(), new FixedDateTimeProvider(now));
+        var registration = new UpsertWebPushSubscriptionCommand(user.Id.Value, "https://push.example.com/new",
+            PushTestKeys.PublicKey, PushTestKeys.Auth, ExpirationTimeUtc: null, "en", "Chrome");
+
+        ResultAssert.Success(await handler.Handle(registration, CancellationToken.None));
+        Assert.Equal([expired.Endpoint], repository.DeletedEndpoints, StringComparer.Ordinal);
+        Assert.Equal(WebPushDeliveryLimits.MaximumSubscriptionsPerUser, repository.Subscriptions.Count);
+        Assert.All(active, device => Assert.Contains(device, repository.Subscriptions));
+
+        foreach (DateTime cutoff in new[] { now, now.AddMinutes(-1) }) {
+            Result rejected = await handler.Handle(registration with {
+                Endpoint = "https://push.example.com/invalid", ExpirationTimeUtc = cutoff,
+            }, CancellationToken.None);
+            ResultAssert.Failure(rejected, "Validation.Invalid");
+        }
+        Assert.Equal([expired.Endpoint], repository.DeletedEndpoints, StringComparer.Ordinal);
+        Assert.Equal(WebPushDeliveryLimits.MaximumSubscriptionsPerUser, repository.Subscriptions.Count);
+        Assert.All(active, device => Assert.Contains(device, repository.Subscriptions));
+    }
+
+    [Fact]
     public async Task UpsertWebPushSubscription_WithNewEndpoint_AddsSubscriptionAndWritesAuditLog() {
         User user = CreateUser();
         var repository = new InMemoryWebPushSubscriptionRepository();
         var auditLogger = new RecordingAuditLogger();
         var handler = new UpsertWebPushSubscriptionCommandHandler(
-            Substitute.For<IWebPushSubscriptionLock>(), repository, CreateCurrentUserAccessService(user), auditLogger);
+            Substitute.For<IWebPushSubscriptionLock>(), repository, CreateCurrentUserAccessService(user), auditLogger, TimeProvider.System);
 
         Result result = await handler.Handle(
             new UpsertWebPushSubscriptionCommand(
                 user.Id.Value,
                 "https://push.example.com/new",
-                "p256",
-                "auth",
+                PushTestKeys.PublicKey,
+                PushTestKeys.Auth,
                 ExpirationTimeUtc: null,
                 "en",
                 "Chrome"),
@@ -124,14 +155,14 @@ public partial class NotificationsFeatureTests {
             Substitute.For<IWebPushSubscriptionLock>(),
             repository,
             CreateCurrentUserAccessService(user),
-            new RecordingAuditLogger());
+            new RecordingAuditLogger(), TimeProvider.System);
 
         Result result = await handler.Handle(
             new UpsertWebPushSubscriptionCommand(
                 user.Id.Value,
                 "http://push.example.com/new",
-                "p256",
-                "auth",
+                PushTestKeys.PublicKey,
+                PushTestKeys.Auth,
                 ExpirationTimeUtc: null,
                 "en",
                 "Chrome"),
@@ -149,14 +180,14 @@ public partial class NotificationsFeatureTests {
             Substitute.For<IWebPushSubscriptionLock>(),
             repository,
             CreateCurrentUserAccessService(CreateDeletedUser(userId)),
-            new RecordingAuditLogger());
+            new RecordingAuditLogger(), TimeProvider.System);
 
         Result result = await handler.Handle(
             new UpsertWebPushSubscriptionCommand(
                 userId.Value,
                 "https://push.example.com/new",
-                "p256",
-                "auth",
+                PushTestKeys.PublicKey,
+                PushTestKeys.Auth,
                 ExpirationTimeUtc: null,
                 "en",
                 "Chrome"),
@@ -174,14 +205,14 @@ public partial class NotificationsFeatureTests {
             Substitute.For<IWebPushSubscriptionLock>(),
             repository,
             CreateCurrentUserAccessService(CreateUser()),
-            new RecordingAuditLogger());
+            new RecordingAuditLogger(), TimeProvider.System);
 
         Result result = await handler.Handle(
             new UpsertWebPushSubscriptionCommand(
                 Guid.Empty,
                 "https://push.example.com/new",
-                "p256",
-                "auth",
+                PushTestKeys.PublicKey,
+                PushTestKeys.Auth,
                 ExpirationTimeUtc: null,
                 "en",
                 "Chrome"),
@@ -200,14 +231,14 @@ public partial class NotificationsFeatureTests {
             Substitute.For<IWebPushSubscriptionLock>(),
             repository,
             CreateCurrentUserAccessService(user),
-            new RecordingAuditLogger());
+            new RecordingAuditLogger(), TimeProvider.System);
 
         Result result = await handler.Handle(
             new UpsertWebPushSubscriptionCommand(
                 user.Id.Value,
                 "https://push.example.com/new",
-                "p256",
-                "auth",
+                PushTestKeys.PublicKey,
+                PushTestKeys.Auth,
                 new DateTime(2026, 8, 19, 12, 0, 0, DateTimeKind.Unspecified),
                 "en",
                 "Chrome"),
@@ -233,23 +264,24 @@ public partial class NotificationsFeatureTests {
         var repository = new InMemoryWebPushSubscriptionRepository([subscription]);
         var auditLogger = new RecordingAuditLogger();
         var handler = new UpsertWebPushSubscriptionCommandHandler(
-            Substitute.For<IWebPushSubscriptionLock>(), repository, CreateCurrentUserAccessService(user), auditLogger);
+            Substitute.For<IWebPushSubscriptionLock>(), repository, CreateCurrentUserAccessService(user), auditLogger, TimeProvider.System);
 
         Result result = await handler.Handle(
             new UpsertWebPushSubscriptionCommand(
                 user.Id.Value,
                 subscription.Endpoint,
-                "new-p256",
-                "new-auth",
+                PushTestKeys.PublicKey,
+                PushTestKeys.Auth,
                 DateTime.UtcNow.AddDays(1),
                 "en",
-                "Chrome"),
+                "Chrome",
+                subscription.GetRevision()),
             CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal(user.Id, subscription.UserId);
-        Assert.Equal("new-p256", subscription.P256Dh);
-        Assert.Equal("new-auth", subscription.Auth);
+        Assert.Equal(PushTestKeys.PublicKey, subscription.P256Dh);
+        Assert.Equal(PushTestKeys.Auth, subscription.Auth);
         Assert.Equal("en", subscription.Locale);
         Assert.Equal("Chrome", subscription.UserAgent);
         Assert.Equal(1, repository.UpdateCallCount);
@@ -270,14 +302,14 @@ public partial class NotificationsFeatureTests {
         var repository = new InMemoryWebPushSubscriptionRepository([subscription]);
         var auditLogger = new RecordingAuditLogger();
         var handler = new UpsertWebPushSubscriptionCommandHandler(
-            Substitute.For<IWebPushSubscriptionLock>(), repository, CreateCurrentUserAccessService(user), auditLogger);
+            Substitute.For<IWebPushSubscriptionLock>(), repository, CreateCurrentUserAccessService(user), auditLogger, TimeProvider.System);
 
         Result result = await handler.Handle(
             new UpsertWebPushSubscriptionCommand(
                 user.Id.Value,
                 subscription.Endpoint,
-                "new-p256",
-                "new-auth",
+                PushTestKeys.PublicKey,
+                PushTestKeys.Auth,
                 DateTime.UtcNow.AddDays(1),
                 "en",
                 "Chrome"),
@@ -311,14 +343,14 @@ public partial class NotificationsFeatureTests {
             Substitute.For<IWebPushSubscriptionLock>(),
             repository,
             CreateCurrentUserAccessService(user),
-            new RecordingAuditLogger());
+            new RecordingAuditLogger(), TimeProvider.System);
 
         Result result = await handler.Handle(
             new UpsertWebPushSubscriptionCommand(
                 user.Id.Value,
                 "https://push.example.com/new",
-                "new-p256",
-                "new-auth",
+                PushTestKeys.PublicKey,
+                PushTestKeys.Auth,
                 ExpirationTimeUtc: null,
                 "en",
                 "Chrome"),
@@ -337,18 +369,18 @@ public partial class NotificationsFeatureTests {
     public async Task UpsertWebPushSubscription_RefreshingOldestLegacyDevice_TrimsExcessButKeepsRefresh() {
         User user = CreateUser();
         WebPushSubscription[] existing = [.. Enumerable.Range(0, WebPushDeliveryLimits.MaximumSubscriptionsPerUser + 2)
-            .Select(index => WebPushSubscription.Create(user.Id, $"https://push.example.com/legacy/{index.ToString(CultureInfo.InvariantCulture)}", "key", "auth"))];
+            .Select(index => WebPushSubscription.Create(user.Id, $"https://push.example.com/legacy/{index.ToString(CultureInfo.InvariantCulture)}", "key", PushTestKeys.Auth))];
         var repository = new InMemoryWebPushSubscriptionRepository(existing);
         var handler = new UpsertWebPushSubscriptionCommandHandler(
-            Substitute.For<IWebPushSubscriptionLock>(), repository, CreateCurrentUserAccessService(user), new RecordingAuditLogger());
+            Substitute.For<IWebPushSubscriptionLock>(), repository, CreateCurrentUserAccessService(user), new RecordingAuditLogger(), TimeProvider.System);
 
         Result result = await handler.Handle(
-            new UpsertWebPushSubscriptionCommand(user.Id.Value, existing[0].Endpoint, "renewed", "auth", ExpirationTimeUtc: null, "en", "Chrome"),
+            new UpsertWebPushSubscriptionCommand(user.Id.Value, existing[0].Endpoint, PushTestKeys.PublicKey, PushTestKeys.Auth, ExpirationTimeUtc: null, "en", "Chrome", existing[0].GetRevision()),
             CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal(WebPushDeliveryLimits.MaximumSubscriptionsPerUser, repository.Subscriptions.Count);
-        Assert.Contains(repository.Subscriptions, item => item.Id == existing[0].Id && string.Equals(item.P256Dh, "renewed", StringComparison.Ordinal));
+        Assert.Contains(repository.Subscriptions, item => item.Id == existing[0].Id && string.Equals(item.P256Dh, PushTestKeys.PublicKey, StringComparison.Ordinal));
         Assert.DoesNotContain(existing[0].Endpoint, repository.DeletedEndpoints, StringComparer.Ordinal);
     }
 
@@ -358,15 +390,15 @@ public partial class NotificationsFeatureTests {
         var subscription = WebPushSubscription.Create(
             user.Id,
             "https://push.example.com/remove",
-            "p256",
-            "auth");
+            PushTestKeys.PublicKey,
+            PushTestKeys.Auth);
         var repository = new InMemoryWebPushSubscriptionRepository([subscription]);
         var auditLogger = new RecordingAuditLogger();
         var handler = new RemoveWebPushSubscriptionCommandHandler(
             Substitute.For<IWebPushSubscriptionLock>(), repository, CreateCurrentUserAccessService(user), auditLogger);
 
         Result result = await handler.Handle(
-            new RemoveWebPushSubscriptionCommand(user.Id.Value, subscription.Endpoint),
+            new RemoveWebPushSubscriptionCommand(user.Id.Value, subscription.Endpoint, subscription.GetRevision()),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -385,7 +417,7 @@ public partial class NotificationsFeatureTests {
             new RecordingAuditLogger());
 
         Result result = await handler.Handle(
-            new RemoveWebPushSubscriptionCommand(Guid.Empty, "https://push.example.com/remove"),
+            new RemoveWebPushSubscriptionCommand(Guid.Empty, "https://push.example.com/remove", "revision"),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -404,7 +436,7 @@ public partial class NotificationsFeatureTests {
             new RecordingAuditLogger());
 
         Result result = await handler.Handle(
-            new RemoveWebPushSubscriptionCommand(userId.Value, "https://push.example.com/remove"),
+            new RemoveWebPushSubscriptionCommand(userId.Value, "https://push.example.com/remove", "revision"),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -421,7 +453,7 @@ public partial class NotificationsFeatureTests {
             Substitute.For<IWebPushSubscriptionLock>(), repository, CreateCurrentUserAccessService(user), auditLogger);
 
         Result result = await handler.Handle(
-            new RemoveWebPushSubscriptionCommand(user.Id.Value, "   "),
+            new RemoveWebPushSubscriptionCommand(user.Id.Value, "   ", "revision"),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -440,7 +472,7 @@ public partial class NotificationsFeatureTests {
             new RecordingAuditLogger());
 
         Result result = await handler.Handle(
-            new RemoveWebPushSubscriptionCommand(user.Id.Value, "https://push.example.com/missing"),
+            new RemoveWebPushSubscriptionCommand(user.Id.Value, "https://push.example.com/missing", "revision"),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -453,8 +485,8 @@ public partial class NotificationsFeatureTests {
         var subscription = WebPushSubscription.Create(
             UserId.New(),
             "https://push.example.com/other",
-            "p256",
-            "auth");
+            PushTestKeys.PublicKey,
+            PushTestKeys.Auth);
         var repository = new InMemoryWebPushSubscriptionRepository([subscription]);
         var handler = new RemoveWebPushSubscriptionCommandHandler(
             Substitute.For<IWebPushSubscriptionLock>(),
@@ -463,7 +495,7 @@ public partial class NotificationsFeatureTests {
             new RecordingAuditLogger());
 
         Result result = await handler.Handle(
-            new RemoveWebPushSubscriptionCommand(user.Id.Value, subscription.Endpoint),
+            new RemoveWebPushSubscriptionCommand(user.Id.Value, subscription.Endpoint, subscription.GetRevision()),
             CancellationToken.None);
 
         ResultAssert.Success(result);

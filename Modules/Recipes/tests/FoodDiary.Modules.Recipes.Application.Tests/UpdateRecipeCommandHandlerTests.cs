@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
@@ -75,6 +76,7 @@ public partial class UpdateRecipeCommandHandlerTests {
     private static UpdateRecipeCommand UpdateCommand(
         Guid? userId,
         Guid recipeId,
+        Recipe recipe,
         string? visibility = "Public",
         Guid? imageAssetId = null,
         bool calculateNutritionAutomatically = true,
@@ -110,7 +112,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             ManualCarbs: manualCarbs,
             ManualFiber: manualFiber,
             ManualAlcohol: manualAlcohol,
-            Steps: steps ?? [CreateStep(order: 1, "Initial step")]);
+            Steps: steps ?? [CreateStep(order: 1, "Initial step")]) { ExpectedRevision = recipe.GetEditRevision() };
     }
 
     private static void SetRecipeId(Recipe recipe, RecipeId recipeId) {

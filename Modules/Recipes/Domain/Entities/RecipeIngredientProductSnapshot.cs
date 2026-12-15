@@ -18,5 +18,7 @@ public sealed record RecipeIngredientProductSnapshot(
     double AlcoholPerBase,
     Visibility Visibility,
     string? Category = null) {
+    public int MeasurementRevision { get; init; }
+    public ProductNutrient UnknownNutrients { get; init; }
     public Guid OwnerUserId { get; init; }
 }

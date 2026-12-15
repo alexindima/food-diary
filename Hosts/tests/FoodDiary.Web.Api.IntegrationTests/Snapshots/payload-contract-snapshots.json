@@ -109,6 +109,7 @@
       "publicationStatus",
       "qualityGrade",
       "qualityScore",
+      "revision",
       "servings",
       "steps",
       "totalAlcohol",
@@ -117,6 +118,7 @@
       "totalFats",
       "totalFiber",
       "totalProteins",
+      "unknownNutrients",
       "usageCount",
       "visibility"
     ],
@@ -157,9 +159,11 @@
       "productFatsPerBase",
       "productFiberPerBase",
       "productId",
+      "productMeasurementRevision",
       "productName",
       "productProteinsPerBase",
-      "textName"
+      "textName",
+      "unknownNutrients"
     ]
   },
   "statistics-empty-range": {

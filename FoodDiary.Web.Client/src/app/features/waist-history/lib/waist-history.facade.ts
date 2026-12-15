@@ -14,7 +14,6 @@ import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknow
 import { RECENT_MEASUREMENT_FETCH_LIMIT } from '../../../shared/measurements/measurement-history.constants';
 import { type MeasurementSystem, MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import type { CalendarDate } from '../../../shared/models/semantics/date-value';
-import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { DesiredWaistResponse, WaistGoalHistoryItem } from '../../../shared/models/user.data';
 import type {
     CreateWaistEntryPayload,
@@ -65,7 +64,6 @@ export class WaistHistoryFacade {
 
     private readonly defaultRange: WaistHistoryRange = 'month';
     private readonly editingEntry = signal<WaistEntry | null>(null);
-    private readonly editingEntryId = signal<string | null>(null);
     private readonly userHeightCm = signal<number | null>(null);
     private readonly initialized = signal(false);
     private lastLoadedRangeKey: string | null = null;
@@ -244,10 +242,10 @@ export class WaistHistoryFacade {
             return;
         }
 
-        const editingId = this.editingEntryId();
+        const original = this.editingEntry();
         const request$ =
-            editingId !== null
-                ? this.waistEntriesService.update(entityId<'waist-entry'>(editingId), payload)
+            original !== null
+                ? this.waistEntriesService.update(original.id, payload, original.revision)
                 : this.waistEntriesService.create(payload);
 
         this.isSaving.set(true);
@@ -265,7 +263,7 @@ export class WaistHistoryFacade {
             this.invalidation.reportBodyMetricMutation();
             this.loadPageSummary();
             this.loadRollingMonthSummaryIfNeeded();
-            if (editingId !== null) {
+            if (original !== null) {
                 this.resetEditingState();
                 return;
             }
@@ -278,7 +276,6 @@ export class WaistHistoryFacade {
 
     public startEdit(entry: WaistEntry): void {
         this.isEditing.set(true);
-        this.editingEntryId.set(entry.id);
         this.editingEntry.set(entry);
         this.formModel.set({
             date: measurementDateInputValue(entry.date),
@@ -302,7 +299,7 @@ export class WaistHistoryFacade {
         this.isSaving.set(true);
         this.deleteErrorKey.set(null);
         this.waistEntriesService
-            .remove(entry.id)
+            .remove(entry.id, entry.revision)
             .pipe(
                 finalize(() => {
                     this.isSaving.set(false);
@@ -314,11 +311,15 @@ export class WaistHistoryFacade {
                     this.invalidation.reportBodyMetricMutation();
                     this.loadPageSummary();
                     this.loadRollingMonthSummaryIfNeeded();
-                    if (this.editingEntryId() === entry.id) {
+                    if (this.editingEntry()?.id === entry.id) {
                         this.resetEditingState();
                     }
                 },
-                error: () => {
+                error: (error: unknown) => {
+                    if (this.reloadChangedEntry(error)) {
+                        this.deleteErrorKey.set('WAIST_HISTORY.ERROR_ENTRY_CHANGED');
+                        return;
+                    }
                     this.deleteErrorKey.set('WAIST_HISTORY.ERROR_DELETE_ENTRY');
                 },
             });
@@ -486,7 +487,7 @@ export class WaistHistoryFacade {
                     if (pageRequestVersion !== this.pageRequestVersion) {
                         return;
                     }
-                    const latestEntry = page.entries.at(0) ?? null;
+                    const latestEntry = page.latest;
                     this.entries.set(page.entries);
                     this.latestEntry.set(latestEntry);
                     this.summary.accept(request, page.summary);
@@ -552,7 +553,6 @@ export class WaistHistoryFacade {
 
     private resetEditingState(): void {
         this.isEditing.set(false);
-        this.editingEntryId.set(null);
         this.editingEntry.set(null);
         this.form.date().value.set(formatWaistHistoryDateInput(new Date()));
     }
@@ -573,7 +573,19 @@ export class WaistHistoryFacade {
             : this.measurements.displayLength(circumferenceCm, WAIST_INPUT_FRACTION_DIGITS).toString();
     }
 
+    private reloadChangedEntry(error: unknown): boolean {
+        if (getStringProperty(getRecordProperty(error, 'error'), 'error') !== 'WaistEntry.Changed') {
+            return false;
+        }
+        this.loadPageSummary();
+        return true;
+    }
+
     private handleEntrySaveError(error: unknown): void {
+        if (this.reloadChangedEntry(error)) {
+            this.entryErrorKey.set('WAIST_HISTORY.ERROR_ENTRY_CHANGED');
+            return;
+        }
         const responseBody = getRecordProperty(error, 'error');
         const errorCode = getStringProperty(responseBody, 'error');
         const errorKey = errorCode === 'WaistEntry.AlreadyExists' ? 'WAIST_HISTORY.ERROR_DUPLICATE_DATE' : 'WAIST_HISTORY.ERROR_SAVE_ENTRY';

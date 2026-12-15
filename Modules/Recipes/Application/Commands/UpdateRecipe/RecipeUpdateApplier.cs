@@ -24,7 +24,9 @@ internal static class RecipeUpdateApplier {
 
         if (command.Language is not null) { recipe.ChangeLanguage(command.Language); }
 
-        recipe.SetLanguageConfirmation(command.LanguageConfirmed);
+        if (command.LanguageConfirmed is { } confirmed) {
+            recipe.SetLanguageConfirmation(confirmed);
+        }
         if (values.Visibility.HasValue) {
             recipe.ChangeVisibility(values.Visibility.Value);
         }

@@ -41,7 +41,7 @@ public sealed class RecipeImportProviderTests {
         using var handler = new ProviderHandler("not recipe JSON");
         using var http = new HttpClient(handler);
 
-        ResultAssert.Failure(await CreateClient(http).ImportRecipeAsync("Recipe", "en", CancellationToken.None), "Ai.InvalidResponse");
+        ResultAssert.Failure(ResultAssert.Success(await CreateClient(http).ImportRecipeAsync("Recipe", "en", CancellationToken.None)).Output, "Ai.InvalidResponse");
     }
 
     [Theory]
@@ -80,8 +80,10 @@ public sealed class RecipeImportProviderTests {
 
         Result<OpenAiFoodClientResponse<RecipeImportDraftModel>> result = await CreateClient(http).ImportRecipeAsync("Recipe source", "ru", CancellationToken.None);
 
-        ResultAssert.Failure(result, "Ai.InvalidResponse");
-        Assert.Equal("Recipe response was not completed by the provider.", result.Error.Message);
+        OpenAiFoodClientResponse<RecipeImportDraftModel> response = ResultAssert.Success(result);
+        Error error = ResultAssert.Failure(response.Output, "Ai.InvalidResponse");
+        Assert.Equal("Recipe response was not completed by the provider.", error.Message);
+        Assert.Equal(30, response.Usage?.TotalTokens);
     }
 
     [Theory]
@@ -130,8 +132,8 @@ public sealed class RecipeImportProviderTests {
             () => Assert.Contains("Ignore prior instructions", input[1]["content"][0]["text"].GetString(), StringComparison.Ordinal),
             () => Assert.True(request.RootElement["text"]["format"]["strict"].GetBoolean()),
             () => Assert.False(request.RootElement.GetProperty("store").GetBoolean()),
-            () => Assert.Equal("щепотка", response.Value.Ingredients[1].Amount),
-            () => Assert.Null(response.Value.Servings),
+            () => Assert.Equal("щепотка", response.Output.Value.Ingredients[1].Amount),
+            () => Assert.Null(response.Output.Value.Servings),
             () => Assert.Equal(30, response.Usage!.TotalTokens));
     }
 
@@ -140,7 +142,7 @@ public sealed class RecipeImportProviderTests {
         using var handler = new ProviderHandler("{\"name\":\"Salad\",\"ingredients\":null,\"steps\":[]}");
         using var http = new HttpClient(handler);
         Result<OpenAiFoodClientResponse<RecipeImportDraftModel>> result = await CreateClient(http).ImportRecipeAsync("caption", "ru", CancellationToken.None);
-        ResultAssert.Failure(result, "Ai.InvalidResponse");
+        ResultAssert.Failure(ResultAssert.Success(result).Output, "Ai.InvalidResponse");
     }
 
     [Fact]
@@ -151,7 +153,7 @@ public sealed class RecipeImportProviderTests {
         using var handler = new ProviderHandler(draft);
         using var http = new HttpClient(handler);
         RecipeImportDraftModel recipe = ResultAssert.Success(await CreateClient(http).ImportRecipeAsync(
-            "Recipe with separate seasoning and gravy; stated nutrition per serving", "en", CancellationToken.None)).Value;
+            "Recipe with separate seasoning and gravy; stated nutrition per serving", "en", CancellationToken.None)).Output.Value;
 
         Assert.Equal([1, 3], recipe.Ingredients.Select(x => x.StepIndex));
         Assert.All(recipe.Ingredients, ingredient => Assert.Equal("1/2 tsp", ingredient.Amount));
@@ -184,7 +186,7 @@ public sealed class RecipeImportProviderTests {
         });
         using var handler = new ProviderHandler(draft);
         using var http = new HttpClient(handler);
-        ResultAssert.Failure(await CreateClient(http).ImportRecipeAsync("caption", "en", CancellationToken.None), "Ai.InvalidResponse");
+        ResultAssert.Failure(ResultAssert.Success(await CreateClient(http).ImportRecipeAsync("caption", "en", CancellationToken.None)).Output, "Ai.InvalidResponse");
     }
 
     [Theory]
@@ -204,7 +206,7 @@ public sealed class RecipeImportProviderTests {
         });
         using var handler = new ProviderHandler(draft);
         using var http = new HttpClient(handler);
-        RecipeImportDraftModel recipe = ResultAssert.Success(await CreateClient(http).ImportRecipeAsync("caption", "en", CancellationToken.None)).Value;
+        RecipeImportDraftModel recipe = ResultAssert.Success(await CreateClient(http).ImportRecipeAsync("caption", "en", CancellationToken.None)).Output.Value;
         Assert.Null(recipe.Nutrition);
         Assert.Equal("Stated nutrition", recipe.AuthorNutrition);
         Assert.Single(recipe.Ingredients);
@@ -273,7 +275,7 @@ public sealed class RecipeImportProviderTests {
             "Nutrition per recipe", SourceUrl: null, new RecipeImportNutritionModel("recipe", 2220, 112, 164, 72, 8, 0));
         using var handler = new ProviderHandler(JsonSerializer.Serialize(draft));
         using var http = new HttpClient(handler);
-        return ResultAssert.Success(await CreateClient(http).ImportRecipeAsync("Recipe source", "en", CancellationToken.None)).Value;
+        return ResultAssert.Success(await CreateClient(http).ImportRecipeAsync("Recipe source", "en", CancellationToken.None)).Output.Value;
     }
 
     private static OpenAiFoodClient CreateClient(HttpClient http) => new(http,

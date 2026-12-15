@@ -171,14 +171,14 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
-- Public contract files: 128
+- Public contract files: 134
 - Observed external consumer groups: 34
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 128
-- Interfaces: 50
+- Public contract types: 134
+- Interfaces: 52
 - DTO/read-model/projection types: 42
 - Enums: 3
 - Exported repository-shaped contracts: 9
@@ -192,6 +192,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `class CurrentUserAccessResolver`
 - `class PersonalDataArchiveLimitException`
 - `class UserAuthenticationErrors`
+- `class UserCalendar`
 - `class UserErrors`
 - `class UserIdParser`
 - `enum UserAccountStatusFilter`
@@ -199,6 +200,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `enum UserPasswordResetIssueStatus`
 - `interface ICurrentUserAccessService`
 - `interface IDietologistRoleGrant`
+- `interface IPendingBodyGoalReader`
 - `interface IPersonalDataArchiveReader`
 - `interface IProfileDietologistReadService`
 - `interface IProfileNotificationReadService`
@@ -217,23 +219,21 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserCalendarAchievementEvaluationRequest`
 - `interface IUserCleanupService`
 - `interface IUserCommentAuthorReadService`
-- `interface IUserContentRetentionParticipant`
-- `interface IUserCredentialVerificationService`
-- ... 98 more type(s)
+- ... 104 more type(s)
 
 ## Extraction Readiness
 
 - Abstraction-owned profile-read consumers: 11 across 3 group(s)
-- Implementation-owned IUserContextService consumers: 14 across 1 group(s)
+- Implementation-owned IUserContextService consumers: 16 across 1 group(s)
 - Consumers receiving the User aggregate: 0
-- Consumers with aggregate mutation access: 12
+- Consumers with aggregate mutation access: 13
 - Composition registrations: 1
 - Remaining blocker classes: 2
 - Extraction readiness: partial; migrate legacy aggregate/mutation consumers
 
 | Consumer | Contract | Owning assembly | Methods/data | Access | Extraction |
 | --- | --- | --- | --- | --- | --- |
-| Users | IUserContextService | FoodDiary.Modules.Users.Application | GetAccessibleUserAsync, UpdateUserAsync => Task, Task<Result<User>> | mutation, narrow-read-or-access | migration-required |
+| Users | IUserContextService | FoodDiary.Modules.Users.Application | EnsureCanAccessAsync, GetAccessibleUserAsync, UpdateUserAsync => Task, Task<Result<User>> | mutation, narrow-read-or-access | migration-required |
 
 ## Focused Tests
 

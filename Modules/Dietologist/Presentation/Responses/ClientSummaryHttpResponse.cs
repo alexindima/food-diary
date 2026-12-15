@@ -12,4 +12,5 @@ public sealed record ClientSummaryHttpResponse(
     double? HeightCm,
     string? ActivityLevel,
     DietologistPermissionsHttpResponse Permissions,
-    DateTime AcceptedAtUtc);
+    DateTime AcceptedAtUtc,
+    Guid InvitationId);

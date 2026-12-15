@@ -10,5 +10,5 @@
 
 export interface UpdateWaistEntryHttpRequest {
     circumferenceCm?: number;
-    date?: string;
+    date: string;
 }

@@ -34,14 +34,14 @@ public class WaistEntriesValidatorTests {
     [Fact]
     public async Task DeleteWaist_WithEmptyEntryId_HasError() {
         TestValidationResult<DeleteWaistEntryCommand> result = await new DeleteWaistEntryCommandValidator().TestValidateAsync(
-            new DeleteWaistEntryCommand(Guid.NewGuid(), Guid.Empty));
+            new DeleteWaistEntryCommand(Guid.NewGuid(), Guid.Empty, new string('a', 64)));
         result.ShouldHaveValidationErrorFor(c => c.WaistEntryId);
     }
 
     [Fact]
     public async Task UpdateWaist_WithZeroCircumference_HasError() {
         TestValidationResult<UpdateWaistEntryCommand> result = await new UpdateWaistEntryCommandValidator().TestValidateAsync(
-            new UpdateWaistEntryCommand(Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow, 0));
+            new UpdateWaistEntryCommand(Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow, 0, new string('a', 64)));
         result.ShouldHaveValidationErrorFor(c => c.CircumferenceCm);
     }
 

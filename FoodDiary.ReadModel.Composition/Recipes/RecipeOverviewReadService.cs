@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Recipes.Domain.Contracts.Enums;
 using FoodDiary.Modules.Recipes.Domain.Nutrition;
 using FoodDiary.Infrastructure.Persistence;
@@ -218,7 +219,17 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
                         ingredient.NestedRecipe != null ? ingredient.NestedRecipe.TotalFiber : null,
                         ingredient.NestedRecipe != null ? ingredient.NestedRecipe.TotalAlcohol : null,
                         product == null || product.UserId == currentUserId || product.Visibility == Visibility.Public,
-                        ingredient.NestedRecipe == null || ingredient.NestedRecipe.UserId == currentUserId || ingredient.NestedRecipe.Visibility == Visibility.Public) { PublicName = ingredient.PublicName, PublicUnit = ingredient.PublicUnit, TextName = ingredient.TextName, AmountText = ingredient.AmountText, NestedRecipeMissingIngredientCount = ingredient.NestedRecipe != null ? ingredient.NestedRecipe.MissingIngredientCount : 0 })
+                        ingredient.NestedRecipe == null || ingredient.NestedRecipe.UserId == currentUserId || ingredient.NestedRecipe.Visibility == Visibility.Public) {
+                            ProductMeasurementRevision = product != null ? product.MeasurementRevision : null,
+                            UnknownNutrients = (product != null ? product.UnknownNutrients : ProductNutrient.None)
+                                | (ingredient.NestedRecipe != null ? ingredient.NestedRecipe.UnknownNutrients : ProductNutrient.None)
+                                | (ingredient.TextName != null ? ProductNutrientFields.All : ProductNutrient.None),
+                            PublicName = ingredient.PublicName,
+                            PublicUnit = ingredient.PublicUnit,
+                            TextName = ingredient.TextName,
+                            AmountText = ingredient.AmountText,
+                            NestedRecipeMissingIngredientCount = ingredient.NestedRecipe != null ? ingredient.NestedRecipe.MissingIngredientCount : 0,
+                        })
                         .ToList()) { Images = step.Images.OrderBy(image => image.Position).Select(image => new RecipeImageReadItem(image.ImageAssetId.Value, image.ImageUrl)).ToList() })
                 .ToList(), recipe.Images.OrderBy(image => image.Position).Select(image => new RecipeImageReadItem(image.ImageAssetId.Value, image.ImageUrl)).ToList()));
 
@@ -264,7 +275,15 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
             isOwnedByCurrentUser,
             quality.Score,
             quality.Grade.ToString().ToLowerInvariant(),
-            SanitizeSteps(row.Steps)) { AuthorName = string.IsNullOrWhiteSpace(row.AuthorName) ? null : row.AuthorName.Trim(), LanguageConfirmed = row.LanguageConfirmed, Language = row.Language, MissingIngredientCount = row.IsNutritionAutoCalculated ? row.Steps.SelectMany(step => step.Ingredients).Sum(ingredient => ingredient.TextName != null ? 1 : ingredient.NestedRecipeMissingIngredientCount) : 0, Images = row.Images };
+            SanitizeSteps(row.Steps)) { AuthorName = string.IsNullOrWhiteSpace(row.AuthorName) ? null : row.AuthorName.Trim(), LanguageConfirmed = row.LanguageConfirmed, Language = row.Language,
+            MissingIngredientCount = row.IsNutritionAutoCalculated
+                ? (int)Math.Min(int.MaxValue, row.Steps.SelectMany(step => step.Ingredients).Sum(ingredient => (long)ingredient.MissingIngredientCount))
+                : 0,
+            UnknownNutrients = row.IsNutritionAutoCalculated
+                ? row.Steps.SelectMany(step => step.Ingredients).Aggregate(ProductNutrient.None, (mask, item) => mask | item.UnknownNutrients)
+                : ProductNutrient.None,
+            Images = row.Images,
+        };
     }
 
     private static IReadOnlyList<RecipeOverviewStepReadItem> SanitizeSteps(
@@ -275,6 +294,8 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
 
     private static RecipeOverviewIngredientReadItem SanitizeIngredient(RecipeOverviewIngredientReadItem ingredient) =>
         ingredient with {
+            ProductMeasurementRevision = ingredient.ProductIsAccessible ? ingredient.ProductMeasurementRevision : null,
+            UnknownNutrients = ingredient.ProductIsAccessible && ingredient.NestedRecipeIsAccessible ? ingredient.UnknownNutrients : ProductNutrient.None,
             ProductId = ingredient.ProductIsAccessible ? ingredient.ProductId : null,
             ProductName = ingredient.ProductIsAccessible ? ingredient.ProductName : null,
             ProductBaseUnit = ingredient.ProductIsAccessible ? ingredient.ProductBaseUnit : null,
@@ -312,7 +333,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
                 ingredient.NestedRecipeServings,
                 new RecipeNutritionValues(ingredient.NestedRecipeTotalCalories, ingredient.NestedRecipeTotalProteins, ingredient.NestedRecipeTotalFats,
                     ingredient.NestedRecipeTotalCarbs, ingredient.NestedRecipeTotalFiber, ingredient.NestedRecipeTotalAlcohol))), stored,
-            row.Steps.SelectMany(step => step.Ingredients).Any(ingredient => ingredient.TextName != null || ingredient.NestedRecipeMissingIngredientCount > 0));
+            row.Steps.SelectMany(step => step.Ingredients).Any(ingredient => ingredient.UnknownNutrients != ProductNutrient.None || ingredient.NestedRecipeMissingIngredientCount > 0));
     }
     private static string EscapeLikePattern(string value) {
         return value

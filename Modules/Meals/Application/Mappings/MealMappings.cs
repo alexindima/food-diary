@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.FoodQuality.ValueObjects;
 using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Meals.Service.Contracts.Models;
@@ -61,7 +62,9 @@ public static class MealMappings {
             isFavorite,
             favoriteMealId,
             items,
-            aiSessions);
+            aiSessions) {
+            Revision = isOwnedByCurrentUser ? meal.Revision : null,
+        };
     }
 
     private static MealItemModel ToItemModel(MealItemProjectionReadModel item) {
@@ -102,7 +105,10 @@ public static class MealMappings {
             quality?.Score,
             quality?.Grade.ToString().ToLowerInvariant(),
             item.SourceAiItemId,
-            item.Origin.ToString());
+            item.Origin.ToString()) {
+            ProductMeasurementRevision = item.ProductMeasurementRevision,
+            UnknownNutrients = ProductNutrientFields.Format(item.UnknownNutrients),
+        };
     }
 
     private static MealAiSessionModel ToAiSessionModel(MealAiSessionProjectionReadModel session) {

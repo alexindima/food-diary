@@ -134,6 +134,18 @@ public sealed class CycleDaySymptomIntegrationTests(ApiWebApplicationFactory fac
         Assert.Equal(HttpStatusCode.OK, future.StatusCode);
         using var futureProfile = JsonDocument.Parse(await future.Content.ReadAsStringAsync());
         Assert.Equal(futureDate, futureProfile.RootElement.GetProperty("trackingStartDate").GetDateTime());
+
+        request["trackingStartDate"] = leapDay;
+        request["averageCycleLength"] = 28;
+        request.Remove("notes");
+        using HttpResponseMessage stale = await client.PostAsJsonAsync("/api/v1/cycles", request);
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        using HttpResponseMessage fresh = await client.GetAsync("/api/v1/cycles/current");
+        fresh.EnsureSuccessStatusCode();
+        using var currentProfile = JsonDocument.Parse(await fresh.Content.ReadAsStringAsync());
+        foreach (string field in new[] { "id", "trackingStartDate", "averageCycleLength", "notes" }) {
+            Assert.True(JsonElement.DeepEquals(futureProfile.RootElement.GetProperty(field), currentProfile.RootElement.GetProperty(field)), field);
+        }
     }
 
     [RequiresDockerFact]

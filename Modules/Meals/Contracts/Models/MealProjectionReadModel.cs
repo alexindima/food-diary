@@ -25,4 +25,6 @@ public sealed record MealProjectionReadModel(
     int PreMealSatietyLevel,
     int PostMealSatietyLevel,
     IReadOnlyList<MealItemProjectionReadModel> Items,
-    IReadOnlyList<MealAiSessionProjectionReadModel> AiSessions);
+    IReadOnlyList<MealAiSessionProjectionReadModel> AiSessions) {
+    public string? Revision { get; init; }
+}

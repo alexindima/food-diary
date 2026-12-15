@@ -131,23 +131,24 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 58 matching test files across 6 layers.
+Showing 30 of 59 matching test files across 6 layers.
 - [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/AiPromptAdministrationServiceTests.cs`
 - [domain] `Modules/Ai/tests/FoodDiary.Modules.Ai.Domain.Tests/AiIdConversionTests.cs`
 - [infrastructure] `Modules/Ai/tests/FoodDiary.Modules.Ai.Infrastructure.Tests/Diagnostics/AiQuotaTelemetryTests.cs`
 - [presentation] `Modules/Ai/tests/FoodDiary.Modules.Ai.Presentation.Tests/AiFoodControllerTests.cs`
-- [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/AiQuotaRepositoryIntegrationTests.cs`
+- [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/AiQuotaAccountingIntegrationTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/AiModuleExtractionTests.cs`
 - [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/AiPromptWorkbenchTests.cs`
 - [domain] `Modules/Ai/tests/FoodDiary.Modules.Ai.Domain.Tests/AiPromptVersionOverflowTests.cs`
 - [infrastructure] `Modules/Ai/tests/FoodDiary.Modules.Ai.Infrastructure.Tests/Integrations/ProviderOptionsTests.cs`
 - [presentation] `Modules/Ai/tests/FoodDiary.Modules.Ai.Presentation.Tests/AiHttpMappingsTests.cs`
-- [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/AiUsageRepositoryIntegrationTests.cs`
+- [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/AiQuotaRepositoryIntegrationTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/AiNamespaceTests.cs`
 - [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/AiValidatorsTests.cs`
 - [domain] `Modules/Ai/tests/FoodDiary.Modules.Ai.Domain.Tests/AiTokenUsageTests.cs`
 - [infrastructure] `Modules/Ai/tests/FoodDiary.Modules.Ai.Infrastructure.Tests/Integrations/ProviderRegistrationTests.cs`
 - [presentation] `Modules/Ai/tests/FoodDiary.Modules.Ai.Presentation.Tests/FoodRecognitionListControllerTests.cs`
+- [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/AiUsageRepositoryIntegrationTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/AiProjectLayoutTests.cs`
 - [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/FoodRecognitionCompletionTests.cs`
 - [domain] `Modules/Ai/tests/FoodDiary.Modules.Ai.Domain.Tests/Domain/AiPromptTemplateInvariantTests.cs`
@@ -161,7 +162,6 @@ Showing 30 of 58 matching test files across 6 layers.
 - [domain] `Modules/Ai/tests/FoodDiary.Modules.Ai.Domain.Tests/FoodRecognitionLifecycleTests.cs`
 - [infrastructure] `Modules/Ai/tests/FoodDiary.Modules.Ai.Infrastructure.Tests/Services/AiPromptPreviewRendererTests.cs`
 - [presentation] `Modules/Ai/tests/FoodDiary.Modules.Ai.Presentation.Tests/RecipeTextImportTests.cs`
-- [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/ParseFoodTextValidatorTests.cs`
 
 ## Working Rule
 

@@ -17,7 +17,7 @@ public sealed partial class RecipePostgresApiFlowTests {
         RecipeStepHttpRequest[] steps = [new("Cook", "Cook recipe", [new RecipeIngredientHttpRequest(productId, NestedRecipeId: null, 200)], ImageUrl: null, ImageAssetId: null)];
 
         Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync($"/api/v1/recipes/public/{recipeId}")).StatusCode);
-        (await owner.PatchAsJsonAsync($"/api/v1/recipes/{recipeId}", new { visibility = "Public", calculateNutritionAutomatically = true, steps })).EnsureSuccessStatusCode();
+        (await owner.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(owner, $"/api/v1/recipes/{recipeId}"), new { visibility = "Public", calculateNutritionAutomatically = true, steps })).EnsureSuccessStatusCode();
         HttpResponseMessage detail = await guest.GetAsync($"/api/v1/recipes/public/{recipeId}");
         detail.EnsureSuccessStatusCode();
         using var body = JsonDocument.Parse(await detail.Content.ReadAsStringAsync());
@@ -43,7 +43,7 @@ public sealed partial class RecipePostgresApiFlowTests {
         Assert.NotNull(categories);
         Assert.Contains("main_courses", categories, StringComparer.Ordinal);
 
-        (await owner.PatchAsJsonAsync($"/api/v1/recipes/{recipeId}", new {
+        (await owner.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(owner, $"/api/v1/recipes/{recipeId}"), new {
             language = "ru",
             languageConfirmed = true,
             calculateNutritionAutomatically = true,
@@ -54,7 +54,7 @@ public sealed partial class RecipePostgresApiFlowTests {
         using var wrongLanguage = JsonDocument.Parse(await guest.GetStringAsync($"/api/v1/recipes/public?search={Uri.EscapeDataString(name)}&language=en"));
         Assert.Equal(0, wrongLanguage.RootElement.GetProperty("totalItems").GetInt32());
 
-        (await owner.PatchAsJsonAsync($"/api/v1/recipes/{recipeId}", new { visibility = "Private", calculateNutritionAutomatically = true, steps })).EnsureSuccessStatusCode();
+        (await owner.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(owner, $"/api/v1/recipes/{recipeId}"), new { visibility = "Private", calculateNutritionAutomatically = true, steps })).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync($"/api/v1/recipes/public/{recipeId}")).StatusCode);
         using var hidden = JsonDocument.Parse(await guest.GetStringAsync($"/api/v1/recipes/public?search={Uri.EscapeDataString(name)}"));
         Assert.Equal(0, hidden.RootElement.GetProperty("totalItems").GetInt32());

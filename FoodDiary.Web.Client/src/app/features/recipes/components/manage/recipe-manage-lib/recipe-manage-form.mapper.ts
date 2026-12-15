@@ -1,7 +1,14 @@
 import { isMeasurementUnit } from '../../../../../shared/lib/measurement-unit.utils';
 import { DEFAULT_NUTRITION_BASE_AMOUNT } from '../../../../../shared/lib/nutrition.constants';
 import { imageSelection } from '../../../../../shared/models/image-upload.data';
-import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
+import {
+    MeasurementUnit,
+    type Product,
+    productMeasurement,
+    ProductType,
+    ProductVisibility,
+    snapshotNutrients,
+} from '../../../../../shared/models/product.data';
 import { type Recipe, type RecipeDto, type RecipeIngredient, RecipeVisibility } from '../../../../../shared/models/recipe.data';
 import { ingredientEditorSource } from '../../../../../shared/models/recipe-ingredient';
 import { utcInstant } from '../../../../../shared/models/semantics/date-value';
@@ -183,6 +190,11 @@ function mapRecipeStepsToDto(steps: RecipeFormValues['steps'], publish: boolean)
     return steps.map(step => mapRecipeStepToDto(step, publish));
 }
 
+function measurementForIngredient(ingredient: IngredientFormValues): Partial<ReturnType<typeof productMeasurement>> {
+    const product = ingredient.food;
+    return product === null ? {} : productMeasurement(product);
+}
+
 function mapRecipeStepToDto(step: RecipeFormValues['steps'][number], publish: boolean): RecipeDto['steps'][number] {
     return {
         title: step.title ?? null,
@@ -200,6 +212,7 @@ function mapRecipeStepToDto(step: RecipeFormValues['steps'][number], publish: bo
                       }
                     : {}),
                 productId: resolveProductId(ingredient),
+                ...measurementForIngredient(ingredient),
                 nestedRecipeId: resolveNestedRecipeId(ingredient),
                 amount: typeof ingredient.textName === 'string' ? 0 : (ingredient.amount ?? 0),
                 ...(typeof ingredient.textName === 'string'
@@ -309,6 +322,7 @@ function buildNestedRecipe(ingredient: RecipeIngredient, nestedRecipeId: RecipeI
         createdAt: utcInstant(new Date().toISOString()),
         isOwnedByCurrentUser: true,
         missingIngredientCount: ingredient.nestedRecipeMissingIngredientCount ?? 0,
+        unknownNutrients: ingredient.unknownNutrients,
         ...buildNestedRecipeNutrition(ingredient),
         isNutritionAutoCalculated: true,
         steps: [],
@@ -336,6 +350,8 @@ function buildIngredientProduct(ingredient: RecipeIngredient, productId: Product
     return {
         id: productId,
         name: ingredient.productName ?? unknownProductName,
+        measurementRevision: ingredient.productMeasurementRevision ?? 0,
+        ...snapshotNutrients(ingredient.unknownNutrients),
         baseUnit: unit,
         productType: ProductType.Unknown,
         barcode: null,

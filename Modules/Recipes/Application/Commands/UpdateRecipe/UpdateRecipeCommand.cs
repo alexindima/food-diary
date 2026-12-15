@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Results;
@@ -32,9 +33,12 @@ public record UpdateRecipeCommand(
     double? ManualFiber,
     double? ManualAlcohol,
     IReadOnlyList<RecipeStepInput>? Steps) : ICommand<Result<RecipeModel>>, IUserRequest {
+    // Moderation stores the proposed content. Its claim has its own revision check.
+    [JsonIgnore]
+    public string ExpectedRevision { get; init; } = string.Empty;
     public bool ClearPrepTime { get; init; }
     public bool ClearCookTime { get; init; }
-    public bool LanguageConfirmed { get; init; }
+    public bool? LanguageConfirmed { get; init; }
     public string? Language { get; init; }
     public IReadOnlyList<Guid>? ImageAssetIds { get; init; }
     internal RecipePublicationClaim? ApprovedPublication { get; init; }

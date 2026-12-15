@@ -109,6 +109,7 @@ public sealed class OpenAiFoodServiceTests {
             () => Assert.Equal(paid ? 1_000_000 : 100_000, request.OutputTokenLimit),
             () => Assert.Equal(paid ? new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc) : AiQuotaReservationRequest.TrialPeriodKeyUtc, request.PeriodStartUtc),
             () => Assert.Equal(paid ? null : start, request.TrialStartedAtUtc),
+            () => Assert.Equal(now, request.ReservedAtUtc),
             () => Assert.Equal(0, client.ProviderCalls));
     }
 
@@ -271,6 +272,29 @@ public sealed class OpenAiFoodServiceTests {
         Assert.Empty(quotaRepository.Reconciliations);
     }
 
+    [Theory]
+    [InlineData(12, 7, false)]
+    [InlineData(11, 4_097, false)]
+    [InlineData(12, 7, true)]
+    public async Task CalculateNutritionAsync_UntrustedUsageCannotExceedReservation(int input, int output, bool validOutput) {
+        var quotaRepository = new RecordingAiQuotaRepository();
+        var client = new RecordingOpenAiFoodClient {
+            CalculateNutritionResult = Result.Success(new OpenAiFoodClientResponse<FoodNutritionModel>(
+                validOutput
+                    ? Result.Success(new FoodNutritionModel(52m, 0.3m, 0.2m, 14m, 2.4m, 0m, []))
+                    : Result.Failure<FoodNutritionModel>(AiErrors.EmptyItems()),
+                "nutrition", "test-model", AiTokenUsage.FromCounts(input, output, input + output))),
+        };
+        OpenAiFoodService service = CreateService(client, quotaRepository);
+
+        Result<FoodNutritionModel> result = await service.CalculateNutritionAsync(CreateItems(), UserId.New(), RequestId, CancellationToken.None);
+
+        ResultAssert.Failure(result, validOutput ? "Ai.InvalidResponse" : "Ai.EmptyItems");
+        Assert.Single(quotaRepository.Reservations);
+        Assert.Empty(quotaRepository.Reconciliations);
+        Assert.Empty(quotaRepository.Releases);
+    }
+
     [Fact]
     public async Task CalculateNutritionAsync_WhenClientDisconnectsAfterProviderResponse_ReconcilesWithServerOwnedToken() {
         using var requestCancellation = new CancellationTokenSource();
@@ -334,7 +358,7 @@ public sealed class OpenAiFoodServiceTests {
                 CreateVisionModel(),
                 "vision",
                 "test-model",
-                Usage: null)),
+                usage: null)),
         };
         OpenAiFoodService service = CreateService(client, quotaRepository);
 

@@ -3,4 +3,4 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Dietologist.Application.Commands.RevokeInvitation;
 
-public record RevokeInvitationCommand(Guid? UserId) : ICommand<Result>, IAtomicCommand, IUserRequest;
+public record RevokeInvitationCommand(Guid? UserId, Guid ExpectedInvitationId) : ICommand<Result>, IAtomicCommand, IUserRequest;

@@ -1,3 +1,4 @@
+using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Mappings;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadLatestWaistEntry;
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadWaistEntries;
@@ -290,7 +291,7 @@ public class WaistEntriesFeatureTests {
             CreateCurrentUserAccessService(User.Create("user@example.com", "hash")));
 
         Result result = await handler.Handle(
-            new DeleteWaistEntryCommand(Guid.NewGuid(), Guid.Empty),
+            new DeleteWaistEntryCommand(Guid.NewGuid(), Guid.Empty, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -305,7 +306,7 @@ public class WaistEntriesFeatureTests {
             CreateCurrentUserAccessService(User.Create("delete-waist-missing-user@example.com", "hash")));
 
         Result result = await handler.Handle(
-            new DeleteWaistEntryCommand(UserId: null, WaistEntryId.New().Value),
+            new DeleteWaistEntryCommand(UserId: null, WaistEntryId.New().Value, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -321,7 +322,7 @@ public class WaistEntriesFeatureTests {
             CreateCurrentUserAccessService(user));
 
         Result result = await handler.Handle(
-            new DeleteWaistEntryCommand(user.Id.Value, WaistEntryId.New().Value),
+            new DeleteWaistEntryCommand(user.Id.Value, WaistEntryId.New().Value, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -336,7 +337,7 @@ public class WaistEntriesFeatureTests {
             CreateCurrentUserAccessService(user));
 
         Result result = await handler.Handle(
-            new DeleteWaistEntryCommand(user.Id.Value, WaistEntryId.New().Value),
+            new DeleteWaistEntryCommand(user.Id.Value, WaistEntryId.New().Value, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -351,7 +352,7 @@ public class WaistEntriesFeatureTests {
         var handler = new DeleteWaistEntryCommandHandler(repository, CreateCurrentUserAccessService(user));
 
         Result result = await handler.Handle(
-            new DeleteWaistEntryCommand(user.Id.Value, entry.Id.Value),
+            new DeleteWaistEntryCommand(user.Id.Value, entry.Id.Value, entry.ToModel().Revision),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -425,10 +426,10 @@ public class WaistEntriesFeatureTests {
     public async Task UpdateWaistEntryCommandHandler_WithEmptyWaistEntryId_ReturnsValidationFailure() {
         var handler = new UpdateWaistEntryCommandHandler(
             new InMemoryWaistEntryRepository(),
-            CreateCurrentUserAccessService(User.Create("user@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("user@example.com", "hash")), Substitute.For<ISender>());
 
         Result<WaistEntryModel> result = await handler.Handle(
-            new UpdateWaistEntryCommand(Guid.NewGuid(), Guid.Empty, DateTime.UtcNow, 82),
+            new UpdateWaistEntryCommand(Guid.NewGuid(), Guid.Empty, DateTime.UtcNow, 82, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -440,10 +441,10 @@ public class WaistEntriesFeatureTests {
     public async Task UpdateWaistEntryCommandHandler_WithMissingUserId_ReturnsInvalidToken() {
         var handler = new UpdateWaistEntryCommandHandler(
             new InMemoryWaistEntryRepository(),
-            CreateCurrentUserAccessService(User.Create("waist-update-missing-user@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("waist-update-missing-user@example.com", "hash")), Substitute.For<ISender>());
 
         Result<WaistEntryModel> result = await handler.Handle(
-            new UpdateWaistEntryCommand(UserId: null, WaistEntryId.New().Value, DateTime.UtcNow, 82),
+            new UpdateWaistEntryCommand(UserId: null, WaistEntryId.New().Value, DateTime.UtcNow, 82, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -456,10 +457,10 @@ public class WaistEntriesFeatureTests {
         user.DeleteAccount(DateTime.UtcNow);
         var handler = new UpdateWaistEntryCommandHandler(
             new InMemoryWaistEntryRepository(),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user), Substitute.For<ISender>());
 
         Result<WaistEntryModel> result = await handler.Handle(
-            new UpdateWaistEntryCommand(user.Id.Value, WaistEntryId.New().Value, DateTime.UtcNow, 82),
+            new UpdateWaistEntryCommand(user.Id.Value, WaistEntryId.New().Value, DateTime.UtcNow, 82, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -471,10 +472,10 @@ public class WaistEntriesFeatureTests {
         var user = User.Create("waist-update-missing-entry@example.com", "hash");
         var handler = new UpdateWaistEntryCommandHandler(
             new InMemoryWaistEntryRepository(),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user), Substitute.For<ISender>());
 
         Result<WaistEntryModel> result = await handler.Handle(
-            new UpdateWaistEntryCommand(user.Id.Value, WaistEntryId.New().Value, DateTime.UtcNow, 82),
+            new UpdateWaistEntryCommand(user.Id.Value, WaistEntryId.New().Value, DateTime.UtcNow, 82, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -493,10 +494,10 @@ public class WaistEntriesFeatureTests {
             user.Id,
             new DateTime(2026, 5, 27, 0, 0, 0, DateTimeKind.Utc),
             81));
-        var handler = new UpdateWaistEntryCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpdateWaistEntryCommandHandler(repository, CreateCurrentUserAccessService(user), Substitute.For<ISender>());
 
         Result<WaistEntryModel> result = await handler.Handle(
-            new UpdateWaistEntryCommand(user.Id.Value, entry.Id.Value, duplicate.Date, 80),
+            new UpdateWaistEntryCommand(user.Id.Value, entry.Id.Value, duplicate.Date, 80, entry.ToModel().Revision),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -509,12 +510,12 @@ public class WaistEntriesFeatureTests {
         var entry = WaistEntry.Create(user.Id, new DateTime(2026, 5, 26, 0, 0, 0, DateTimeKind.Utc), 82);
         var repository = new InMemoryWaistEntryRepository();
         await repository.AddAsync(entry);
-        var handler = new UpdateWaistEntryCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpdateWaistEntryCommandHandler(repository, CreateCurrentUserAccessService(user), Substitute.For<ISender>());
         var dateOnly = new DateTime(2026, 5, 27, 0, 0, 0, DateTimeKind.Unspecified);
         var expectedDate = new DateTime(2026, 5, 27, 0, 0, 0, DateTimeKind.Utc);
 
         Result<WaistEntryModel> result = await handler.Handle(
-            new UpdateWaistEntryCommand(user.Id.Value, entry.Id.Value, dateOnly, 81),
+            new UpdateWaistEntryCommand(user.Id.Value, entry.Id.Value, dateOnly, 81, entry.ToModel().Revision),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -603,7 +604,7 @@ public class WaistEntriesFeatureTests {
         var repository = new InMemoryWaistEntryRepository();
         WaistEntry older = await repository.AddAsync(WaistEntry.Create(userId, new DateTime(2026, 5, 20, 0, 0, 0, DateTimeKind.Utc), 81.23));
         WaistEntry newer = await repository.AddAsync(WaistEntry.Create(userId, new DateTime(2026, 5, 21, 0, 0, 0, DateTimeKind.Utc), 82.78));
-        ISender service = RequestTestSender.Create(new ReadWaistEntriesQueryHandler(repository), new ReadLatestWaistEntryQueryHandler(repository), new ReadWaistSummariesQueryHandler(repository));
+        ISender service = RequestTestSender.Create(new ReadWaistEntriesQueryHandler(repository), new ReadLatestWaistEntryQueryHandler(repository, CreateCalendar()), new ReadWaistSummariesQueryHandler(repository));
 
         IReadOnlyList<WaistEntryModel> entries = await service.Send(new ReadWaistEntriesQuery(UserId: userId, DateFrom: null, DateTo: null, Limit: null, Descending: true), CancellationToken.None);
         WaistEntryModel? latest = await service.Send(new ReadLatestWaistEntryQuery(UserId: userId), CancellationToken.None);
@@ -616,10 +617,16 @@ public class WaistEntriesFeatureTests {
             () => Assert.Equal(0, summaries[1].AverageCircumferenceCm));
     }
 
+    private static IUserLocalDayReader CreateCalendar() {
+        IUserLocalDayReader calendar = Substitute.For<IUserLocalDayReader>();
+        calendar.GetCurrentDayAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>()).Returns(new DateOnly(2026, 6, 1));
+        return calendar;
+    }
+
     private static ISender CreateReadSender(IWaistEntryReadModelRepository repository) =>
         RequestTestSender.Create(
             new ReadWaistEntriesQueryHandler(repository),
-            new ReadLatestWaistEntryQueryHandler(repository),
+            new ReadLatestWaistEntryQueryHandler(repository, CreateCalendar()),
             new ReadWaistSummariesQueryHandler(repository));
 
     private static DateTime NormalizeUtcDate(DateTime value) {

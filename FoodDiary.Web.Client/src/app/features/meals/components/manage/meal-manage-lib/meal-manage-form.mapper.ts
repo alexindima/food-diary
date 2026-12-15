@@ -9,6 +9,7 @@ import {
     type MealManageDto,
     MealSourceType,
 } from '../../../../../shared/models/meal.data';
+import { productMeasurement } from '../../../../../shared/models/product.data';
 import { getDateInputValue, getTimeInputValue } from '../../../lib/meal-date-input.utils';
 import { recipeServingsFromInput, UNKNOWN_SERVING_MASS } from '../../../lib/recipe-serving/recipe-display-amount';
 import type {
@@ -146,7 +147,7 @@ function mapMealItem(item: MealItemFormValues): MealItemManageDto[] {
     const sourceType = item.sourceType;
 
     if (sourceType === MealSourceType.Product && item.product !== null) {
-        return [{ productId: item.product.id, recipeId: null, amount, origin: 'Manual' }];
+        return [{ productId: item.product.id, recipeId: null, amount, origin: 'Manual', ...productMeasurement(item.product) }];
     }
 
     if (sourceType === MealSourceType.Recipe && item.recipe !== null) {

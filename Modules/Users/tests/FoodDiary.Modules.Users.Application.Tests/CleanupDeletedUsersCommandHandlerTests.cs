@@ -17,15 +17,16 @@ public sealed class CleanupDeletedUsersCommandHandlerTests {
         var request = new CleanupDeletedUsersCommand(threshold, 10, Guid.NewGuid());
         using var cancellation = new CancellationTokenSource();
         cleanup.CleanupDeletedUsersAsync(threshold, 10, request.ReassignUserId, after: null, cancellation.Token)
-            .Returns(new UserCleanupBatch(0, first));
+            .Returns(new UserCleanupBatch(0, 0, 2, first));
         cleanup.CleanupDeletedUsersAsync(threshold, 10, request.ReassignUserId, first, cancellation.Token)
-            .Returns(new UserCleanupBatch(1, second));
+            .Returns(new UserCleanupBatch(1, 2, 1, second));
         cleanup.CleanupDeletedUsersAsync(threshold, 10, request.ReassignUserId, second, cancellation.Token)
-            .Returns(new UserCleanupBatch(0, LastExamined: null));
+            .Returns(new UserCleanupBatch(0, 0, 0, LastExamined: null));
 
-        int removed = await new CleanupDeletedUsersCommandHandler(cleanup).Handle(request, cancellation.Token);
+        UserCleanupResult result = await new CleanupDeletedUsersCommandHandler(cleanup).Handle(request, cancellation.Token);
 
-        Assert.Equal(1, removed);
+        Assert.Equal(new UserCleanupResult(Deleted: 1, Skipped: 2, Failed: 3), result);
+        Assert.Equal(6, result.Examined);
         await cleanup.Received(3).CleanupDeletedUsersAsync(threshold, 10, request.ReassignUserId,
             Arg.Any<UserCleanupCursor?>(), cancellation.Token);
     }
@@ -37,7 +38,7 @@ public sealed class CleanupDeletedUsersCommandHandlerTests {
         cleanup.CleanupDeletedUsersAsync(Arg.Any<DateTime>(), 10, reassignUserId: null, after: null, cancellation.Token)
             .Returns(async _ => {
                 await cancellation.CancelAsync();
-                return new UserCleanupBatch(0, new UserCleanupCursor(DateTime.UtcNow, new UserId(Guid.NewGuid())));
+                return new UserCleanupBatch(0, 1, 0, new UserCleanupCursor(DateTime.UtcNow, new UserId(Guid.NewGuid())));
             });
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new CleanupDeletedUsersCommandHandler(cleanup)

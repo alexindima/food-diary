@@ -39,6 +39,10 @@ public sealed class RemoveWebPushSubscriptionCommandHandler(
             return Result.Success();
         }
 
+        if (!string.Equals(existing.GetRevision(), command.ExpectedRevision, StringComparison.Ordinal)) {
+            return Result.Failure(NotificationErrors.SubscriptionChanged);
+        }
+
         await webPushSubscriptionRepository.DeleteAsync(existing, cancellationToken);
         auditLogger.Log(
             "notifications.push-subscription.disconnected",

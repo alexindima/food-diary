@@ -10,6 +10,8 @@
 
 export interface MealItemHttpRequest {
     amount?: number;
+    expectedProductRevision?: number;
+    expectedProductUnit?: string | null;
     origin?: string | null;
     productId?: string | null;
     recipeId?: string | null;

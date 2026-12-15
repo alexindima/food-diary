@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Recipes.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.ValueObjects;
@@ -52,10 +53,16 @@ public sealed class Recipe : AggregateRoot<RecipeId> {
     public int? PrepTime { get; private set; }
     public int? CookTime { get; private set; }
     public int Servings { get; private set; }
+    public ProductNutrient UnknownNutrients { get; private set; }
     public int MissingIngredientCount { get; private set; }
-    public void SetMissingIngredientCount(int count) {
+    public void SetMissingIngredientCount(int count, ProductNutrient unknownNutrients = ProductNutrient.None) {
         ArgumentOutOfRangeException.ThrowIfNegative(count);
-        if (MissingIngredientCount != count) {
+        ProductNutrient effective = count == 0 ? ProductNutrient.None : unknownNutrients;
+        if (count > 0 && effective == ProductNutrient.None) {
+            effective = ProductNutrientFields.All;
+        }
+        if (MissingIngredientCount != count || UnknownNutrients != effective) {
+            UnknownNutrients = effective;
             MissingIngredientCount = count;
             SetModified();
         }

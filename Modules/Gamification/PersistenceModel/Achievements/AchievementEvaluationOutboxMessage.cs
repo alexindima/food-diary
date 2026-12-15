@@ -5,6 +5,7 @@ namespace FoodDiary.Modules.Gamification.PersistenceModel.Achievements;
 
 public sealed class AchievementEvaluationOutboxMessage : IOutboxMessage {
     private const int ErrorMaxLength = 2048;
+    private DateTime? _nextEvaluationUtc;
 
     public Guid Id { get; private set; }
     public UserId UserId { get; private set; }
@@ -56,7 +57,17 @@ public sealed class AchievementEvaluationOutboxMessage : IOutboxMessage {
         LockedBy = TruncateOptional(lockedBy, maxLength: 128);
     }
 
+    // Transient until the engine finalizes this claim. The existing revision/lease checks fence both outcomes.
+    public void ScheduleNextEvaluation(DateTime nextEvaluationUtc) =>
+        _nextEvaluationUtc = NormalizeUtc(nextEvaluationUtc);
+
     public void MarkProcessed(DateTime processedOnUtc) {
+        if (_nextEvaluationUtc is { } next) {
+            _nextEvaluationUtc = null;
+            RequestEvaluation(next);
+            ReleaseForUpdatedRevision();
+            return;
+        }
         ProcessedOnUtc = NormalizeUtc(processedOnUtc);
         LockedUntilUtc = null;
         LockedBy = null;

@@ -502,7 +502,7 @@ public partial class UsersFeatureTests {
 
     [Fact]
     public async Task UpdateDesiredWeightHandler_WithMissingUserId_ReturnsInvalidToken() {
-        var handler = new UpdateDesiredWeightCommandHandler(new SingleUserRepository(User.Create("desired-weight@example.com", "hash")));
+        var handler = new UpdateDesiredWeightCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(User.Create("desired-weight@example.com", "hash")));
 
         Result<UserDesiredWeightModel> result = await handler.Handle(new UpdateDesiredWeightCommand(UserId: null, 75), CancellationToken.None);
 
@@ -514,7 +514,7 @@ public partial class UsersFeatureTests {
     public async Task UpdateDesiredWeightHandler_WithDeletedUser_ReturnsAccountDeleted() {
         var user = User.Create("deleted-desired-weight@example.com", "hash");
         user.DeleteAccount(DateTime.UtcNow);
-        var handler = new UpdateDesiredWeightCommandHandler(new SingleUserRepository(user));
+        var handler = new UpdateDesiredWeightCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
         Result<UserDesiredWeightModel> result = await handler.Handle(new UpdateDesiredWeightCommand(user.Id.Value, 75), CancellationToken.None);
 
@@ -525,7 +525,7 @@ public partial class UsersFeatureTests {
     [Fact]
     public async Task UpdateDesiredWeightHandler_WhenUserLoadFailsAfterAccessCheck_ReturnsFailure() {
         var userId = UserId.New();
-        var handler = new UpdateDesiredWeightCommandHandler(CreateAccessCheckedFailingUserContext(userId));
+        var handler = new UpdateDesiredWeightCommandHandler(Substitute.For<IBodyGoalLock>(), CreateAccessCheckedFailingUserContext(userId));
 
         Result<UserDesiredWeightModel> result = await handler.Handle(new UpdateDesiredWeightCommand(userId.Value, 75), CancellationToken.None);
 
@@ -536,7 +536,7 @@ public partial class UsersFeatureTests {
     [Fact]
     public async Task UpdateDesiredWeightHandler_WithValidValue_UpdatesUser() {
         var user = User.Create("desired-weight-success@example.com", "hash");
-        var handler = new UpdateDesiredWeightCommandHandler(new SingleUserRepository(user));
+        var handler = new UpdateDesiredWeightCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
         Result<UserDesiredWeightModel> result = await handler.Handle(new UpdateDesiredWeightCommand(user.Id.Value, 72.5), CancellationToken.None);
 
@@ -549,7 +549,7 @@ public partial class UsersFeatureTests {
     public async Task UpdateDesiredWeightHandler_WithNullValue_CancelsActiveGoal() {
         var user = User.Create("desired-weight-cancel@example.com", "hash");
         user.StartWeightGoal(72.5, 80, DateTime.UtcNow.AddDays(-1));
-        var handler = new UpdateDesiredWeightCommandHandler(new SingleUserRepository(user));
+        var handler = new UpdateDesiredWeightCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
         Result<UserDesiredWeightModel> result = await handler.Handle(
             new UpdateDesiredWeightCommand(user.Id.Value, DesiredWeightKg: null),
@@ -562,7 +562,7 @@ public partial class UsersFeatureTests {
 
     [Fact]
     public async Task UpdateDesiredWaistHandler_WithMissingUserId_ReturnsInvalidToken() {
-        var handler = new UpdateDesiredWaistCommandHandler(new SingleUserRepository(User.Create("desired-waist@example.com", "hash")));
+        var handler = new UpdateDesiredWaistCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(User.Create("desired-waist@example.com", "hash")));
 
         Result<UserDesiredWaistModel> result = await handler.Handle(new UpdateDesiredWaistCommand(Guid.Empty, 80), CancellationToken.None);
 
@@ -574,7 +574,7 @@ public partial class UsersFeatureTests {
     public async Task UpdateDesiredWaistHandler_WithDeletedUser_ReturnsAccountDeleted() {
         var user = User.Create("deleted-desired-waist@example.com", "hash");
         user.DeleteAccount(DateTime.UtcNow);
-        var handler = new UpdateDesiredWaistCommandHandler(new SingleUserRepository(user));
+        var handler = new UpdateDesiredWaistCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
         Result<UserDesiredWaistModel> result = await handler.Handle(new UpdateDesiredWaistCommand(user.Id.Value, 80), CancellationToken.None);
 
@@ -585,7 +585,7 @@ public partial class UsersFeatureTests {
     [Fact]
     public async Task UpdateDesiredWaistHandler_WhenUserLoadFailsAfterAccessCheck_ReturnsFailure() {
         var userId = UserId.New();
-        var handler = new UpdateDesiredWaistCommandHandler(CreateAccessCheckedFailingUserContext(userId));
+        var handler = new UpdateDesiredWaistCommandHandler(Substitute.For<IBodyGoalLock>(), CreateAccessCheckedFailingUserContext(userId));
 
         Result<UserDesiredWaistModel> result = await handler.Handle(new UpdateDesiredWaistCommand(userId.Value, 80), CancellationToken.None);
 
@@ -596,7 +596,7 @@ public partial class UsersFeatureTests {
     [Fact]
     public async Task UpdateDesiredWaistHandler_WithValidValue_UpdatesUser() {
         var user = User.Create("desired-waist-success@example.com", "hash");
-        var handler = new UpdateDesiredWaistCommandHandler(new SingleUserRepository(user));
+        var handler = new UpdateDesiredWaistCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
         Result<UserDesiredWaistModel> result = await handler.Handle(new UpdateDesiredWaistCommand(user.Id.Value, 78.5), CancellationToken.None);
 
@@ -609,7 +609,7 @@ public partial class UsersFeatureTests {
     public async Task UpdateDesiredWaistHandler_WithNullValue_CancelsActiveGoal() {
         var user = User.Create("desired-waist-cancel@example.com", "hash");
         user.StartWaistGoal(78.5, 85, DateTime.UtcNow.AddDays(-1));
-        var handler = new UpdateDesiredWaistCommandHandler(new SingleUserRepository(user));
+        var handler = new UpdateDesiredWaistCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
         Result<UserDesiredWaistModel> result = await handler.Handle(
             new UpdateDesiredWaistCommand(user.Id.Value, DesiredWaistCm: null),
@@ -646,7 +646,7 @@ public partial class UsersFeatureTests {
 
     [Fact]
     public async Task UpdateGoalsHandler_WithMissingUserId_ReturnsInvalidToken() {
-        var handler = new UpdateGoalsCommandHandler(new SingleUserRepository(User.Create("goals-missing@example.com", "hash")));
+        var handler = new UpdateGoalsCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(User.Create("goals-missing@example.com", "hash")));
 
         Result<GoalsModel> result = await handler.Handle(
             new UpdateGoalsCommand(
@@ -669,7 +669,7 @@ public partial class UsersFeatureTests {
     public async Task UpdateGoalsHandler_WithValidValues_UpdatesUserAndReturnsGoals() {
         var user = User.Create("goals-success@example.com", "hash");
         var repository = new SingleUserRepository(user);
-        var handler = new UpdateGoalsCommandHandler(repository);
+        var handler = new UpdateGoalsCommandHandler(Substitute.For<IBodyGoalLock>(), repository);
 
         Result<GoalsModel> result = await handler.Handle(
             new UpdateGoalsCommand(
@@ -694,7 +694,7 @@ public partial class UsersFeatureTests {
     [Fact]
     public async Task UpdateGoalsHandler_WithInvalidDesiredWeight_ReturnsValidationFailure() {
         var user = User.Create("goals-invalid-weight@example.com", "hash");
-        var handler = new UpdateGoalsCommandHandler(new SingleUserRepository(user));
+        var handler = new UpdateGoalsCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
         Result<GoalsModel> result = await handler.Handle(
             new UpdateGoalsCommand(
@@ -716,7 +716,7 @@ public partial class UsersFeatureTests {
     [Fact]
     public async Task UpdateGoalsHandler_WithInvalidDayCalories_ReturnsValidationFailure() {
         var user = User.Create("goals-invalid-day-calories@example.com", "hash");
-        var handler = new UpdateGoalsCommandHandler(new SingleUserRepository(user));
+        var handler = new UpdateGoalsCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
         Result<GoalsModel> result = await handler.Handle(
             new UpdateGoalsCommand(
@@ -740,7 +740,7 @@ public partial class UsersFeatureTests {
     public async Task UpdateGoalsHandler_WithDeletedUser_ReturnsAccountDeleted() {
         var user = User.Create("goals-deleted@example.com", "hash");
         user.DeleteAccount(DateTime.UtcNow);
-        var handler = new UpdateGoalsCommandHandler(new SingleUserRepository(user));
+        var handler = new UpdateGoalsCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
         Result<GoalsModel> result = await handler.Handle(
             new UpdateGoalsCommand(
@@ -769,7 +769,7 @@ public partial class UsersFeatureTests {
         userContextService
             .GetAccessibleUserAsync(userId, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(Result.Failure<User>(AuthenticationErrors.InvalidToken)));
-        var handler = new UpdateGoalsCommandHandler(userContextService);
+        var handler = new UpdateGoalsCommandHandler(Substitute.For<IBodyGoalLock>(), userContextService);
 
         Result<GoalsModel> result = await handler.Handle(
             new UpdateGoalsCommand(
@@ -1252,7 +1252,8 @@ public partial class UsersFeatureTests {
                     subscription.Locale,
                     subscription.UserAgent,
                     subscription.CreatedOnUtc,
-                    subscription.ModifiedOnUtc))]);
+                    subscription.ModifiedOnUtc,
+                    subscription.GetRevision()))]);
 
         public Task<WebPushSubscription> AddAsync(WebPushSubscription subscription, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();

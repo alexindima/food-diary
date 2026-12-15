@@ -13,7 +13,7 @@ import { MealItemHttpRequest } from './meal-item-http-request';
 export interface CreateMealHttpRequest {
     aiSessions?: Array<MealAiSessionHttpRequest> | null;
     comment?: string | null;
-    date?: string;
+    date: string;
     imageAssetId?: string | null;
     imageUrl?: string | null;
     isNutritionAutoCalculated?: boolean;

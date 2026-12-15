@@ -31,6 +31,7 @@ export interface ProductHttpResponse {
     images?: Array<ProductImageHttpResponse>;
     isFavorite?: boolean;
     isOwnedByCurrentUser?: boolean;
+    measurementRevision?: number;
     name?: string;
     productType?: string;
     proteinsPerBase?: number;

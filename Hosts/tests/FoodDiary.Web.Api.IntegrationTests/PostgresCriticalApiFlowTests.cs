@@ -1,4 +1,6 @@
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
+using System.Data;
+using System.Data.Common;
 using System.Globalization;
 using System.IO.Compression;
 using System.Net;
@@ -11,7 +13,10 @@ using FoodDiary.Modules.Products.Presentation.Requests;
 using FoodDiary.Modules.Recipes.Presentation.Requests;
 using FoodDiary.Modules.MealPlanning.Presentation.ShoppingLists.Requests;
 using FoodDiary.Modules.BodyMetrics.Presentation.Features.WeightEntries.Requests;
+using FoodDiary.Persistence.Runtime.Persistence;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodDiary.Web.Api.IntegrationTests;
@@ -246,13 +251,65 @@ public sealed class PostgresCriticalApiFlowTests(PostgresApiWebApplicationFactor
     }
 
     [RequiresDockerFact]
+    public async Task PersonalDataArchive_ListCreatedBetweenSections_AppearsOnlyInTheNextArchive() {
+        var race = new InsertAfterShoppingLists();
+        await using WebApplicationFactory<Program> host = factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            services.AddDbContext<SharedPersistenceDbContext>(options => options.AddInterceptors(race))));
+        using HttpClient owner = host.CreateClient();
+        using HttpClient writer = host.CreateClient();
+        string session = await RegisterAndGetBrowserSessionAsync(owner);
+        AuthenticationResponseCookies.ApplyBrowserSession(owner, session);
+        AuthenticationResponseCookies.ApplyBrowserSession(writer, session);
+        race.Insert = token => CreateArchiveListAsync(writer, "Bread", token);
+
+        (JsonElement lists, JsonElement items) = await ReadShoppingSectionsAsync(owner);
+        Assert.Equal(IsolationLevel.RepeatableRead, race.Isolation);
+        Assert.NotNull(race.Created);
+        Assert.Empty(lists.EnumerateArray());
+        Assert.Empty(items.EnumerateArray());
+
+        (lists, items) = await ReadShoppingSectionsAsync(owner);
+        JsonElement list = Assert.Single(lists.EnumerateArray());
+        JsonElement item = Assert.Single(items.EnumerateArray());
+        Assert.Equal(race.Created.Id, list.GetProperty("id").GetProperty("value").GetGuid());
+        Assert.Equal(race.Created.Id, item.GetProperty("shoppingListId").GetProperty("value").GetGuid());
+
+        static async Task<(JsonElement Lists, JsonElement Items)> ReadShoppingSectionsAsync(HttpClient client) {
+            using HttpResponseMessage response = await client.GetAsync("/api/v1/export/personal-data");
+            await AssertStatusCodeAsync(HttpStatusCode.OK, response);
+            await using Stream content = await response.Content.ReadAsStreamAsync();
+            await using var zip = new ZipArchive(content, ZipArchiveMode.Read);
+            await using Stream lists = await zip.GetEntry("ShoppingList.json")!.OpenAsync(CancellationToken.None);
+            await using Stream items = await zip.GetEntry("ShoppingListItem.json")!.OpenAsync(CancellationToken.None);
+            return (await JsonSerializer.DeserializeAsync<JsonElement>(lists), await JsonSerializer.DeserializeAsync<JsonElement>(items));
+        }
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class InsertAfterShoppingLists : DbCommandInterceptor {
+        public Func<CancellationToken, Task<ShoppingListPayload>>? Insert { get; set; }
+        public ShoppingListPayload? Created { get; private set; }
+        public IsolationLevel? Isolation { get; private set; }
+
+        public override async ValueTask<DbDataReader> ReaderExecutedAsync(
+            DbCommand command, CommandExecutedEventData eventData, DbDataReader result, CancellationToken cancellationToken = default) {
+            if (Insert is { } insert && command.CommandText.Contains("FROM \"ShoppingLists\"", StringComparison.Ordinal)) {
+                Insert = null;
+                Isolation = command.Transaction?.IsolationLevel;
+                Created = await insert(cancellationToken);
+            }
+            return result;
+        }
+    }
+
+    [RequiresDockerFact]
     public async Task PersonalDataArchive_IncludesShoppingItemsFromTheAuthenticatedOwnersLists() {
         using HttpClient owner = factory.CreateClient();
         using HttpClient otherUser = factory.CreateClient();
         AuthenticationResponseCookies.ApplyBrowserSession(owner, await RegisterAndGetBrowserSessionAsync(owner));
         AuthenticationResponseCookies.ApplyBrowserSession(otherUser, await RegisterAndGetBrowserSessionAsync(otherUser));
-        ShoppingListPayload ownList = await CreateListAsync(owner, "Oats");
-        await CreateListAsync(otherUser, "Foreign item");
+        ShoppingListPayload ownList = await CreateArchiveListAsync(owner, "Oats", CancellationToken.None);
+        await CreateArchiveListAsync(otherUser, "Foreign item", CancellationToken.None);
 
         using HttpResponseMessage response = await owner.GetAsync("/api/v1/export/personal-data");
         await AssertStatusCodeAsync(HttpStatusCode.OK, response);
@@ -268,18 +325,18 @@ public sealed class PostgresCriticalApiFlowTests(PostgresApiWebApplicationFactor
         Assert.Equal(275.5, item.GetProperty("amount").GetDouble());
         Assert.Equal("For breakfast", item.GetProperty("note").GetString());
         Assert.True(item.GetProperty("isChecked").GetBoolean());
+    }
 
-        static async Task<ShoppingListPayload> CreateListAsync(HttpClient client, string name) {
-            using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/shopping-lists",
-                new CreateShoppingListHttpRequest("Archive shopping list", [
-                    new ShoppingListItemHttpRequest(Id: null, ProductId: null, name, Amount: 275.5, Unit: "g",
-                        Category: null, Aisle: null, Note: "For breakfast", IsChecked: true, CheckedOnUtc: null, SortOrder: 0),
-                ]));
-            await AssertStatusCodeAsync(HttpStatusCode.Created, created);
-            ShoppingListPayload? list = await created.Content.ReadFromJsonAsync<ShoppingListPayload>(JsonOptions);
-            Assert.NotNull(list);
-            return list;
-        }
+    private static async Task<ShoppingListPayload> CreateArchiveListAsync(HttpClient client, string name, CancellationToken cancellationToken) {
+        using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/shopping-lists",
+            new CreateShoppingListHttpRequest("Archive shopping list", [
+                new ShoppingListItemHttpRequest(Id: null, ProductId: null, name, Amount: 275.5, Unit: "g",
+                    Category: null, Aisle: null, Note: "For breakfast", IsChecked: true, CheckedOnUtc: null, SortOrder: 0),
+            ]), cancellationToken);
+        await AssertStatusCodeAsync(HttpStatusCode.Created, created);
+        ShoppingListPayload? list = await created.Content.ReadFromJsonAsync<ShoppingListPayload>(JsonOptions, cancellationToken);
+        Assert.NotNull(list);
+        return list;
     }
 
     [RequiresDockerFact]
@@ -509,7 +566,7 @@ public sealed class PostgresCriticalApiFlowTests(PostgresApiWebApplicationFactor
         Assert.Equal(JsonValueKind.Null, nestedBody.RootElement.GetProperty("totalCalories").ValueKind);
 
         Guid copyId = copy.RootElement.GetProperty("id").GetGuid();
-        HttpResponseMessage updated = await client.PatchAsJsonAsync($"/api/v1/recipes/{copyId}", new {
+        HttpResponseMessage updated = await client.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(client, $"/api/v1/recipes/{copyId}"), new {
             calculateNutritionAutomatically = false,
             manualCalories = 100,
             manualProteins = 5,

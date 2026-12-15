@@ -53,6 +53,14 @@ const OFF_PRODUCT: OpenFoodFactsProduct = {
 };
 
 describe('Open Food Facts nutrition prefill mapper', () => {
+    it.each([MeasurementUnit.PCS, MeasurementUnit.ML])('keeps barcode metadata without assigning per-100-g nutrients to %s', baseUnit => {
+        expect(buildOpenFoodFactsLookupPatch({ ...EMPTY_FORM_VALUES, baseUnit }, OFF_PRODUCT)).toEqual({
+            name: OFF_PRODUCT.name,
+            brand: OFF_PRODUCT.brand,
+            imageUrl: imageSelection(OFF_PRODUCT.imageUrl, null),
+        });
+    });
+
     it('should build Open Food Facts lookup patch for empty add form', () => {
         expect(buildOpenFoodFactsLookupPatch(EMPTY_FORM_VALUES, OFF_PRODUCT)).toEqual({
             name: OFF_PRODUCT.name,

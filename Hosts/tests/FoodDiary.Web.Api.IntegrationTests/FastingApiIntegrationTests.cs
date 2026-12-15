@@ -121,7 +121,7 @@ public sealed class FastingApiIntegrationTests(TestAuthApiWebApplicationFactory 
         using HttpResponseMessage reduce = await client.PutAsJsonAsync(
             $"{duration}/reduce{sessionQuery}&expectedDurationRevision=1", new ReduceActiveFastingTargetHttpRequest(4));
         using HttpResponseMessage current = await client.GetAsync("/api/v1/fasting/current");
-        using HttpResponseMessage end = await client.PutAsync("/api/v1/fasting/end" + sessionQuery, content: null);
+        using HttpResponseMessage end = await client.PutAsync("/api/v1/fasting/end" + sessionQuery + "&expectedDurationRevision=2", content: null);
         foreach (HttpResponseMessage response in new[] { extend, reduce, current, end }) {
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             FastingSessionPayload? result = await response.Content.ReadFromJsonAsync<FastingSessionPayload>();
@@ -178,7 +178,7 @@ public sealed class FastingApiIntegrationTests(TestAuthApiWebApplicationFactory 
         string query = $"?expectedSessionId={original.Id.Value}";
         using HttpResponseMessage response = checkIn
             ? await client.PutAsJsonAsync("/api/v1/fasting/current/check-in" + query + "&expectedCheckInCount=0", new UpdateFastingCheckInHttpRequest(3, 3, 3, [], "stale"))
-            : await client.PutAsync("/api/v1/fasting/end" + query, content: null);
+            : await client.PutAsync("/api/v1/fasting/end" + query + "&expectedDurationRevision=0", content: null);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         FastingSessionPayload? current = await client.GetFromJsonAsync<FastingSessionPayload>("/api/v1/fasting/current");
@@ -186,6 +186,34 @@ public sealed class FastingApiIntegrationTests(TestAuthApiWebApplicationFactory 
         Assert.Equal(replacement.Id.Value, current.Id);
         Assert.Null(current.EndedAtUtc);
         Assert.Empty(current.CheckIns);
+    }
+
+    [RequiresDockerFact]
+    public async Task End_AfterExtension_RequiresFreshConfirmationForTheSameSession() {
+        User user = await SeedUserAsync();
+        DateTime start = DateTime.UtcNow.AddHours(-36);
+        var plan = FastingPlan.CreateExtended(user.Id, FastingProtocol.Fast36, 36, start);
+        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastDay, start, 1, 36);
+        await SeedFastingDataAsync(plan, occurrence);
+        using HttpClient client = CreateAuthenticatedClient(user);
+        string session = $"?expectedSessionId={occurrence.Id.Value}";
+        string end = "/api/v1/fasting/end" + session;
+        using HttpResponseMessage missing = await client.PutAsync(end, content: null);
+        Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);
+        using HttpResponseMessage extended = await client.PutAsJsonAsync(
+            $"/api/v1/fasting/current/duration{session}&expectedDurationRevision=0", new ExtendActiveFastingHttpRequest(2));
+        Assert.Equal(HttpStatusCode.OK, extended.StatusCode);
+
+        using HttpResponseMessage stale = await client.PutAsync($"{end}&expectedDurationRevision=0", content: null);
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        FastingSessionPayload? current = await client.GetFromJsonAsync<FastingSessionPayload>("/api/v1/fasting/current");
+        Assert.NotNull(current);
+        Assert.Multiple(
+            () => Assert.Equal(occurrence.Id.Value, current.Id),
+            () => Assert.Equal(38, current.PlannedDurationHours),
+            () => Assert.Null(current.EndedAtUtc));
+        using HttpResponseMessage confirmed = await client.PutAsync($"{end}&expectedDurationRevision=1", content: null);
+        Assert.Equal(HttpStatusCode.OK, confirmed.StatusCode);
     }
 
     [RequiresDockerFact]

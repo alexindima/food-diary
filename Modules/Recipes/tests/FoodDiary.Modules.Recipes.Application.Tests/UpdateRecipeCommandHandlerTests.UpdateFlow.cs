@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Results;
@@ -21,6 +22,7 @@ public partial class UpdateRecipeCommandHandlerTests {
         var recipe = Recipe.Create(userId, "Soup", servings: 2, prepTime: 12, cookTime: 15, visibility: Visibility.Private);
         SetRecipeId(recipe, recipeId);
         recipe.AddStep(1, "Initial step");
+        RecipeStep original = Assert.Single(recipe.Steps);
         UpdateRecipeCommandHandler handler = UpdateRecipeHandler(
             CreateRecipeRepository(recipeId, userId, recipe),
             new NoopImageAssetCleanupService(),
@@ -28,7 +30,8 @@ public partial class UpdateRecipeCommandHandlerTests {
             AllowImageAssetAccessService.Instance,
             new AllowAllProductLookupService(),
             new AllowAllRecipeLookupService());
-        UpdateRecipeCommand command = UpdateCommand(userId.Value, recipeId.Value, visibility: null) with {
+        UpdateRecipeCommand command = UpdateCommand(userId.Value, recipeId.Value, recipe, visibility: null) with {
+            Steps = null,
             PrepTime = null,
             CookTime = null,
             ClearPrepTime = clearPrep,
@@ -43,7 +46,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             () => Assert.Equal(clearCook ? null : (int?)15, recipe.CookTime),
             () => Assert.Equal(2, recipe.Servings),
             () => Assert.Equal(Visibility.Private, recipe.Visibility),
-            () => Assert.Single(recipe.Steps));
+            () => Assert.Same(original, Assert.Single(recipe.Steps)));
     }
 
     [Fact]
@@ -61,7 +64,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             new AllowAllProductLookupService(),
             new AllowAllRecipeLookupService());
 
-        Result<RecipeModel> result = await handler.Handle(UpdateCommand(userId.Value, recipeId.Value, visibility: " "), CancellationToken.None);
+        Result<RecipeModel> result = await handler.Handle(UpdateCommand(userId.Value, recipeId.Value, recipe, visibility: " "), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal(Visibility.Private, recipe.Visibility);
@@ -109,7 +112,7 @@ public partial class UpdateRecipeCommandHandlerTests {
                 ManualCarbs: null,
                 ManualFiber: null,
                 ManualAlcohol: null,
-                Steps: [CreateStep(order: 1, "Initial step")]),
+                Steps: [CreateStep(order: 1, "Initial step")]) { ExpectedRevision = recipe.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -158,7 +161,7 @@ public partial class UpdateRecipeCommandHandlerTests {
                 ManualCarbs: 20,
                 ManualFiber: 2,
                 ManualAlcohol: null,
-                Steps: [CreateStep(order: 1, "Updated step")]),
+                Steps: [CreateStep(order: 1, "Updated step")]) { ExpectedRevision = recipe.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);

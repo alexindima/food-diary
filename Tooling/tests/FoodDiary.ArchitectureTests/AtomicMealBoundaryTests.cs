@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Meals.Application.Common;
 using System.Reflection;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
@@ -41,6 +42,17 @@ public sealed class AtomicMealBoundaryTests {
     }
 
     [Fact]
+    public void CommandsAcceptingNewProductQuantities_SerializeTheReadAndSave() {
+        Type[] commands = [.. typeof(CreateMealCommand).Assembly.GetTypes()
+            .Where(type => typeof(ITransactionalCommand).IsAssignableFrom(type) && type.GetProperties()
+                .Any(property => property.PropertyType.IsGenericType &&
+                    Enumerable.Contains(property.PropertyType.GetGenericArguments(), typeof(MealItemInput))))];
+        Assert.Contains(typeof(CreateMealCommand), commands);
+        Assert.Contains(typeof(UpdateMealCommand), commands);
+        Assert.All(commands, type => Assert.True(typeof(ISerializableAtomicCommand).IsAssignableFrom(type), type.FullName));
+    }
+
+    [Fact]
     public void MealDateWrites_AlwaysUseTheEvaluationAwareOperation() {
         string application = ArchitectureTestPaths.FromRoot("Modules", "Meals", "Application");
         SyntaxTree[] trees = [.. Directory.EnumerateFiles(application, "*.cs", SearchOption.AllDirectories)
@@ -65,12 +77,11 @@ public sealed class AtomicMealBoundaryTests {
     [Fact]
     public void AtomicExecutionPort_DoesNotExposeDatabaseCapabilities() {
         MethodInfo[] methods = typeof(IAtomicCommandExecutor).GetMethods();
-        Assert.Equal(["ExecuteAsync", "ExecuteAsync", "ExecuteSerializableAsync"],
+        Assert.Equal(["ExecuteAsync", "ExecuteAsync", "ExecuteSerializableAsync", "ExecuteSerializableAsync"],
             methods.Select(method => method.Name).Order(StringComparer.Ordinal), StringComparer.Ordinal);
+        Assert.All(methods.GroupBy(method => method.Name, StringComparer.Ordinal), group =>
+            Assert.Equal([2, 3], group.Select(method => method.GetParameters().Length).Order()));
         Assert.All(methods, method => {
-            if (method.Name.Equals("ExecuteSerializableAsync", StringComparison.Ordinal)) {
-                Assert.Equal(3, method.GetParameters().Length);
-            }
             Assert.True(method.IsGenericMethodDefinition);
             Type[] parameters = [.. method.GetParameters().Select(parameter => parameter.ParameterType)];
             Assert.Equal(typeof(CancellationToken), parameters[^1]);

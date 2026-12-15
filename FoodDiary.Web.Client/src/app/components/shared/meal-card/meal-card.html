@@ -18,6 +18,7 @@
     [nutrition]="nutrition()"
     [quality]="quality()"
     [calories]="meal().totalCalories"
+    [nutritionNote]="(meal().unknownNutrients?.length ?? 0) > 0 ? ('NUTRITION_COMPLETENESS.MEAL_PARTIAL' | translate) : null"
     [showAction]="showAction()"
     [actionIcon]="actionIcon()"
     [actionAriaLabel]="actionAriaLabel()"

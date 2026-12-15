@@ -18,12 +18,12 @@ public static class UsdaHttpMappings {
 
     extension(LinkProductToUsdaFoodHttpRequest request) {
         public LinkProductToUsdaFoodCommand ToCommand(
-        Guid userId, Guid productId) =>
-                new(userId, productId, request.FdcId);
+            Guid userId, Guid productId, string expectedRevision) =>
+            new(userId, productId, request.FdcId, expectedRevision);
     }
 
-    public static UnlinkProductFromUsdaFoodCommand ToUnlinkCommand(Guid userId, Guid productId) =>
-        new(userId, productId);
+    public static UnlinkProductFromUsdaFoodCommand ToUnlinkCommand(Guid userId, Guid productId, string expectedRevision) =>
+        new(userId, productId, expectedRevision);
 
     public static GetDailyMicronutrientsQuery ToDailyQuery(Guid userId, DateTime date) =>
         new(userId, date);

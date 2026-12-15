@@ -10,7 +10,7 @@
 
 export interface CreateExerciseEntryHttpRequest {
     caloriesBurned?: number;
-    date?: string;
+    date: string;
     durationMinutes?: number;
     exerciseType?: string;
     name?: string | null;

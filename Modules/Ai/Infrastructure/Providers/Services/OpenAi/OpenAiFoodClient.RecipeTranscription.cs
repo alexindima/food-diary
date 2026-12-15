@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using FoodDiary.Integrations.Http.Http;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Modules.Ai.Domain.ValueObjects;
 using FoodDiary.Results;
 using Polly.CircuitBreaker;
 
@@ -34,12 +35,15 @@ public sealed partial class OpenAiFoodClient {
             }
             string body = await BoundedHttpContentReader.ReadAsStringAsync(response.Content, 128 * 1024, TimeSpan.FromSeconds(10), deadline.Token);
             using var json = JsonDocument.Parse(body, new JsonDocumentOptions { MaxDepth = 16 });
+            AiTokenUsage? usage = ExtractUsage(json);
             if (json.RootElement.ValueKind != JsonValueKind.Object || !json.RootElement.TryGetProperty("text", out JsonElement text) ||
                 text.ValueKind != JsonValueKind.String || text.GetString() is not { Length: <= 8000 } transcript) {
-                return Result.Failure<OpenAiFoodClientResponse<string>>(AiErrors.InvalidResponse("Invalid audio transcript returned by the provider."));
+                return FromProviderOutput(
+                    Result.Failure<string>(AiErrors.InvalidResponse("Invalid audio transcript returned by the provider.")),
+                    operation, _options.TranscriptionModel, usage);
             }
             RecordAiRequest(operation, _options.TranscriptionModel, "success");
-            return Result.Success(new OpenAiFoodClientResponse<string>(transcript, operation, _options.TranscriptionModel, ExtractUsage(json)));
+            return FromProviderOutput(Result.Success(transcript), operation, _options.TranscriptionModel, usage);
         } catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or JsonException or BrokenCircuitException or TimeoutException) {
             RecordAiRequest(operation, _options.TranscriptionModel, "failure");
             return Result.Failure<OpenAiFoodClientResponse<string>>(AiErrors.OpenAiFailed("Audio transcription failed."));

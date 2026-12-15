@@ -7,8 +7,8 @@ namespace FoodDiary.Modules.BodyMetrics.Presentation.Features.WeightEntries.Mapp
 
 public static class WeightEntryHttpMappings {
     extension(Guid id) {
-        public DeleteWeightEntryCommand ToDeleteCommand(Guid userId) =>
-                new(userId, id);
+        public DeleteWeightEntryCommand ToDeleteCommand(Guid userId, string expectedRevision) =>
+                new(userId, id, expectedRevision);
     }
 
     extension(CreateWeightEntryHttpRequest request) {
@@ -22,11 +22,13 @@ public static class WeightEntryHttpMappings {
     extension(UpdateWeightEntryHttpRequest request) {
         public UpdateWeightEntryCommand ToCommand(
                 Guid userId,
-                Guid entryId) =>
+                Guid entryId,
+                string expectedRevision) =>
                 new(
                     userId,
                     entryId,
                     request.Date,
-                    request.WeightKg);
+                    request.WeightKg,
+                    expectedRevision);
     }
 }

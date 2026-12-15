@@ -59,7 +59,7 @@ export class MealManageFacade {
 
     public async submitMealAsync(meal: Meal | null, mealData: MealManageDto, idempotencyKey?: string): Promise<Meal> {
         const savedMeal = await (meal !== null
-            ? firstValueFrom(this.mealService.update(meal.id, mealData))
+            ? firstValueFrom(this.mealService.update(meal.id, mealData, meal.revision))
             : firstValueFrom(this.mealService.create(mealData, idempotencyKey)));
         this.invalidation.reportMealMutation();
         return savedMeal;

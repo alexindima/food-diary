@@ -41,7 +41,7 @@ public static class RecipeHttpMappings {
     }
 
     extension(UpdateRecipeHttpRequest request) {
-        public UpdateRecipeCommand ToCommand(Guid userIdValue, Guid recipeId) {
+        public UpdateRecipeCommand ToCommand(Guid userIdValue, Guid recipeId, string expectedRevision) {
             return new UpdateRecipeCommand(
                 UserId: userIdValue,
                 RecipeId: recipeId,
@@ -68,6 +68,7 @@ public static class RecipeHttpMappings {
                 ManualFiber: request.ManualFiber,
                 ManualAlcohol: request.ManualAlcohol,
                 Steps: request.Steps is null ? null : MapSteps(request.Steps)) {
+                ExpectedRevision = expectedRevision,
                 ClearPrepTime = request.ClearPrepTime,
                 ClearCookTime = request.ClearCookTime,
                 LanguageConfirmed = request.LanguageConfirmed,
@@ -93,7 +94,14 @@ public static class RecipeHttpMappings {
                                 : new RecipeIngredientInput(
                                     ingredient.ProductId,
                                     ingredient.NestedRecipeId,
-                                    ingredient.Amount) { PublicName = ingredient.PublicName, PublicUnit = ingredient.PublicUnit, TextName = ingredient.TextName, AmountText = ingredient.AmountText })
+                                    ingredient.Amount) {
+                                        ExpectedProductRevision = ingredient.ExpectedProductRevision,
+                                        ExpectedProductUnit = ingredient.ExpectedProductUnit,
+                                        PublicName = ingredient.PublicName,
+                                        PublicUnit = ingredient.PublicUnit,
+                                        TextName = ingredient.TextName,
+                                        AmountText = ingredient.AmountText,
+                                    })
                             .ToList()!) { ImageAssetIds = step.ImageAssetIds })
             .ToList();
 }

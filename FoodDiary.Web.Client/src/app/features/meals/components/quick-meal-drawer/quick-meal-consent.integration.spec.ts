@@ -151,7 +151,15 @@ describe('Quick meal combined quantity limit', () => {
         save.click();
         const submitted = http.expectOne(matches('POST', MEALS_PATH));
         expect(submitted.request.body).toMatchObject({
-            items: [{ productId: PRODUCT.id, recipeId: null, amount: MAXIMUM_CONSUMED_QUANTITY }],
+            items: [
+                {
+                    productId: PRODUCT.id,
+                    recipeId: null,
+                    expectedProductRevision: 0,
+                    expectedProductUnit: PRODUCT.baseUnit,
+                    amount: MAXIMUM_CONSUMED_QUANTITY,
+                },
+            ],
         });
         completeMeal(submitted);
         fixture.detectChanges();
@@ -219,7 +227,15 @@ describe('Quick meal consent from the catalog drawer', () => {
         expect(retried.request.headers.get('Idempotency-Key')).toBe(key);
         expect(retried.request.body).toEqual(submitted.request.body);
         expect(retried.request.body).toMatchObject({
-            items: [{ productId: PRODUCT.id, recipeId: null, amount: PRODUCT.defaultPortionAmount }],
+            items: [
+                {
+                    productId: PRODUCT.id,
+                    recipeId: null,
+                    expectedProductRevision: 0,
+                    expectedProductUnit: PRODUCT.baseUnit,
+                    amount: PRODUCT.defaultPortionAmount,
+                },
+            ],
         });
         completeMeal(retried);
         fixture.detectChanges();
@@ -322,7 +338,11 @@ describe('Saved meal editor after an explicit health consent decline', () => {
         const accepted = await expectRequestAsync(http, 'GET', PRIVACY_PATH);
         accepted.flush({ ...CONSENT_STATE, healthAcceptedAtUtc: '2026-10-31T10:00:00Z', healthDeclinedAtUtc: null });
         const update = await expectRequestAsync(http, 'PATCH', updatePath);
-        expect(update.request.body).toMatchObject({ comment: note.value });
+        expect(update.request.params.get('expectedRevision')).toBe('existing-lunch-seen');
+        expect(update.request.body).toMatchObject({
+            comment: note.value,
+            items: [{ productId: PRODUCT.id, expectedProductRevision: 0, expectedProductUnit: PRODUCT.baseUnit }],
+        });
         editor.detectChanges();
         expect(form.getAttribute('aria-busy')).toBe('true');
 
@@ -351,6 +371,7 @@ function existingMeal(): Meal {
     const id = entityId<'meal'>('existing-lunch');
     return {
         id,
+        revision: 'existing-lunch-seen',
         date: utcInstant('2026-11-20T12:00:00Z'),
         mealType: 'LUNCH',
         isNutritionAutoCalculated: true,

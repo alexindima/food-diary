@@ -33,6 +33,12 @@ public static class RecipeIngredientAccessValidator {
                     nameof(RecipeIngredientInput.ProductId),
                     "Product not found or you do not have access to it."));
             }
+            foreach (RecipeIngredientInput ingredient in steps.SelectMany(step => step.Ingredients)) {
+                if (ingredient.ProductId is { } id &&
+                    !products[new ProductId(id)].MatchesMeasurement(ingredient.ExpectedProductRevision, ingredient.ExpectedProductUnit)) {
+                    return Result.Failure(ProductErrors.MeasurementConflict);
+                }
+            }
         }
 
         Result<IReadOnlyList<RecipeId>> nestedRecipeIdsResult = ParseNestedRecipeIds(steps);

@@ -37,7 +37,8 @@ public static class NotificationMappings {
             subscription.Locale,
             subscription.UserAgent,
             subscription.CreatedOnUtc,
-            subscription.ModifiedOnUtc);
+            subscription.ModifiedOnUtc,
+            subscription.GetRevision());
 
     public static WebPushSubscriptionModel ToModel(this WebPushSubscriptionReadModel subscription) =>
         new(
@@ -47,5 +48,6 @@ public static class NotificationMappings {
             subscription.Locale,
             subscription.UserAgent,
             subscription.CreatedAtUtc,
-            subscription.UpdatedAtUtc);
+            subscription.UpdatedAtUtc,
+            subscription.Revision);
 }

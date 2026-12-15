@@ -9,4 +9,5 @@ public sealed record WeightHistoryPageSummaryModel(
     IReadOnlyList<WeightEntrySummaryModel> Summary,
     double? HeightCm,
     UserDesiredWeightModel Goal,
-    IReadOnlyList<WeightGoalHistoryModel> GoalHistory);
+    IReadOnlyList<WeightGoalHistoryModel> GoalHistory,
+    WeightEntryModel? Latest = null);

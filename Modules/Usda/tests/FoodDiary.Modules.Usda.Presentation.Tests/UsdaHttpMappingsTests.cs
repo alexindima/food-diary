@@ -33,7 +33,8 @@ public sealed class UsdaHttpMappingsTests {
         var productId = Guid.NewGuid();
         var request = new LinkProductToUsdaFoodHttpRequest(54321);
 
-        LinkProductToUsdaFoodCommand command = request.ToCommand(userId, productId);
+        LinkProductToUsdaFoodCommand command = request.ToCommand(userId, productId, "seen");
+        Assert.Equal("seen", command.ExpectedRevision);
 
         Assert.Multiple(
             () => Assert.Equal(userId, command.UserId),
@@ -46,7 +47,7 @@ public sealed class UsdaHttpMappingsTests {
         var userId = Guid.NewGuid();
         var productId = Guid.NewGuid();
 
-        UnlinkProductFromUsdaFoodCommand command = UsdaHttpMappings.ToUnlinkCommand(userId, productId);
+        UnlinkProductFromUsdaFoodCommand command = UsdaHttpMappings.ToUnlinkCommand(userId, productId, "revision");
 
         Assert.Equal(userId, command.UserId);
         Assert.Equal(productId, command.ProductId);

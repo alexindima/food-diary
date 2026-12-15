@@ -24,15 +24,15 @@ public static class WearableHttpMappings {
                 new(userId, provider, request.Code, request.State, requestId, requestHash);
     }
 
-    public static DisconnectWearableCommand ToDisconnectCommand(Guid userId, string provider) =>
-        new(userId, provider);
+    public static DisconnectWearableCommand ToDisconnectCommand(Guid userId, string provider, string expectedRevision) =>
+        new(userId, provider, expectedRevision);
 
     public static SyncWearableDataCommand ToSyncCommand(Guid userId, string provider, DateTime date) =>
         new(userId, provider, date);
 
     extension(WearableConnectionModel model) {
         public WearableConnectionHttpResponse ToHttpResponse() =>
-                new(model.Provider, model.ExternalUserId, model.IsActive, model.LastSyncedAtUtc, model.ConnectedAtUtc);
+                new(model.Provider, model.ExternalUserId, model.IsActive, model.LastSyncedAtUtc, model.ConnectedAtUtc, model.Revision);
     }
 
     extension(IReadOnlyList<WearableConnectionModel> models) {

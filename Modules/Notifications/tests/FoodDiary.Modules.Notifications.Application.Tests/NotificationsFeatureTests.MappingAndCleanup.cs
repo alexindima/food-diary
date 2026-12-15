@@ -5,7 +5,6 @@ using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Notifications.Application.Services;
 
-using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Notifications.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Notifications.Application.Models;
@@ -60,11 +59,9 @@ public partial class NotificationsFeatureTests {
     [Fact]
     public async Task NotificationCleanup_WithNonPositiveBatchSize_DoesNotCallRepository() {
         var repository = new InMemoryNotificationRepository();
-        IUnitOfWork unitOfWork = CreateUnitOfWork();
         var service = new CleanupExpiredNotificationsCommandHandler(
             repository,
-            new FixedDateTimeProvider(new DateTime(2026, 5, 6, 12, 0, 0, DateTimeKind.Utc)),
-            unitOfWork);
+            new FixedDateTimeProvider(new DateTime(2026, 5, 6, 12, 0, 0, DateTimeKind.Utc)));
 
         int deleted = await service.Handle(new CleanupExpiredNotificationsCommand(
             new NotificationCleanupPolicy(["Fast"], 3, 4, 30, 60, 0)),
@@ -72,7 +69,6 @@ public partial class NotificationsFeatureTests {
 
         Assert.Equal(0, deleted);
         Assert.False(repository.DeleteExpiredBatchCalled);
-        await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -80,8 +76,7 @@ public partial class NotificationsFeatureTests {
         using var cts = new CancellationTokenSource();
         var repository = new InMemoryNotificationRepository { DeleteExpiredBatchResult = 7 };
         var utcNow = new DateTime(2026, 5, 6, 12, 0, 0, DateTimeKind.Utc);
-        IUnitOfWork unitOfWork = CreateUnitOfWork();
-        var service = new CleanupExpiredNotificationsCommandHandler(repository, new FixedDateTimeProvider(utcNow), unitOfWork);
+        var service = new CleanupExpiredNotificationsCommandHandler(repository, new FixedDateTimeProvider(utcNow));
 
         int deleted = await service.Handle(new CleanupExpiredNotificationsCommand(
             new NotificationCleanupPolicy(["Fast"], 3, 4, 30, 60, 25)),
@@ -96,7 +91,6 @@ public partial class NotificationsFeatureTests {
         Assert.Equal(utcNow.AddDays(-60), repository.StandardUnreadOlderThanUtc);
         Assert.Equal(25, repository.BatchSize);
         Assert.Equal(cts.Token, repository.DeleteExpiredBatchCancellationToken);
-        await unitOfWork.Received(1).SaveChangesAsync(cts.Token);
     }
 
     [Fact]

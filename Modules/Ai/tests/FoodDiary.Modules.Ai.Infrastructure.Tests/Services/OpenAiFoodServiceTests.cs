@@ -509,7 +509,7 @@ public sealed class OpenAiFoodServiceTests {
             CancellationToken.None);
 
         Assert.True(result.IsSuccess);
-        Assert.Single(result.Value.Value.Items);
+        Assert.Single(result.Value.Output.Value.Items);
         Assert.Equal("vision", result.Value.Operation);
         Assert.Equal("vision-primary", result.Value.Model);
         Assert.Equal(18, result.Value.Usage?.TotalTokens);
@@ -609,7 +609,7 @@ public sealed class OpenAiFoodServiceTests {
             CancellationToken.None);
 
         Assert.True(result.IsSuccess);
-        FoodVisionItemModel item = Assert.Single(result.Value.Value.Items);
+        FoodVisionItemModel item = Assert.Single(result.Value.Output.Value.Items);
         Assert.Equal(0.42m, item.CenterX);
         Assert.Equal(0.58m, item.CenterY);
         Assert.Equal(0.88m, item.LocationConfidence);
@@ -790,9 +790,10 @@ public sealed class OpenAiFoodServiceTests {
             VisionPrompt,
             CancellationToken.None);
 
-        Assert.True(result.IsFailure);
-        Assert.Equal("Ai.InvalidResponse", result.Error.Code);
-        Assert.Contains("Vision JSON invalid", result.Error.Message, StringComparison.Ordinal);
+        OpenAiFoodClientResponse<FoodVisionModel> response = ResultAssert.Success(result);
+        Error error = ResultAssert.Failure(response.Output, "Ai.InvalidResponse");
+        Assert.Contains("Vision JSON invalid", error.Message, StringComparison.Ordinal);
+        Assert.Equal(AiTokenUsage.FromCounts(11, 7, 18), response.Usage);
     }
 
     [Fact]
@@ -894,9 +895,10 @@ public sealed class OpenAiFoodServiceTests {
             TextPrompt,
             CancellationToken.None);
 
-        Assert.True(result.IsFailure);
-        Assert.Equal("Ai.InvalidResponse", result.Error.Code);
-        Assert.Contains("Vision JSON invalid", result.Error.Message, StringComparison.Ordinal);
+        OpenAiFoodClientResponse<FoodVisionModel> response = ResultAssert.Success(result);
+        Error error = ResultAssert.Failure(response.Output, "Ai.InvalidResponse");
+        Assert.Contains("Vision JSON invalid", error.Message, StringComparison.Ordinal);
+        Assert.Equal(AiTokenUsage.FromCounts(11, 7, 18), response.Usage);
     }
 
     [Fact]
@@ -945,7 +947,7 @@ public sealed class OpenAiFoodServiceTests {
         Assert.True(result.IsSuccess);
         Assert.Equal("nutrition", result.Value.Operation);
         Assert.Equal("test-model", result.Value.Model);
-        Assert.Equal(52m, result.Value.Value.Calories);
+        Assert.Equal(52m, result.Value.Output.Value.Calories);
         Assert.Equal(18, result.Value.Usage?.TotalTokens);
     }
 
@@ -1007,7 +1009,7 @@ public sealed class OpenAiFoodServiceTests {
         OpenAiFoodClientResponse<FoodNutritionModel> nutrition = ResultAssert.Success(
             await CalculateFromResponseAsync(response.ToJsonString()));
 
-        Assert.Equal(52m, nutrition.Value.Calories);
+        Assert.Equal(52m, nutrition.Output.Value.Calories);
         Assert.Null(nutrition.Usage);
     }
 
@@ -1036,9 +1038,10 @@ public sealed class OpenAiFoodServiceTests {
             NutritionPrompt,
             CancellationToken.None);
 
-        Assert.True(result.IsFailure);
-        Assert.Equal("Ai.InvalidResponse", result.Error.Code);
-        Assert.Contains("Nutrition response is empty", result.Error.Message, StringComparison.Ordinal);
+        OpenAiFoodClientResponse<FoodNutritionModel> response = ResultAssert.Success(result);
+        Error error = ResultAssert.Failure(response.Output, "Ai.InvalidResponse");
+        Assert.Contains("Nutrition response is empty", error.Message, StringComparison.Ordinal);
+        Assert.Equal(AiTokenUsage.FromCounts(11, 7, 18), response.Usage);
     }
 
     [Fact]
@@ -1165,7 +1168,7 @@ public sealed class OpenAiFoodServiceTests {
         OpenAiFoodClientResponse<FoodNutritionModel> nutrition = ResultAssert.Success(
             await CalculateFromResponseAsync(response.ToJsonString()));
 
-        Assert.Equal(52m, nutrition.Value.Calories);
+        Assert.Equal(52m, nutrition.Output.Value.Calories);
     }
 
     [Fact]
@@ -1293,13 +1296,18 @@ public sealed class OpenAiFoodServiceTests {
             TextModel = "test-model",
         });
         Result result = operation switch {
-            "vision" => await client.AnalyzeFoodImageAsync("data:image/png;base64,AA==", "en", description: null, VisionPrompt, CancellationToken.None),
-            "text-parse" => await client.ParseFoodTextAsync("apple", "en", TextPrompt, CancellationToken.None),
-            _ => await client.CalculateNutritionAsync([new FoodVisionItemModel("Apple", NameLocal: null, 100, "g", 0.9m)], NutritionPrompt, CancellationToken.None),
+            "vision" => BillableOutput(await client.AnalyzeFoodImageAsync("data:image/png;base64,AA==", "en", description: null, VisionPrompt, CancellationToken.None)),
+            "text-parse" => BillableOutput(await client.ParseFoodTextAsync("apple", "en", TextPrompt, CancellationToken.None)),
+            _ => BillableOutput(await client.CalculateNutritionAsync([new FoodVisionItemModel("Apple", NameLocal: null, 100, "g", 0.9m)], NutritionPrompt, CancellationToken.None)),
         };
 
-        Assert.True(result.IsFailure);
-        Assert.Equal("Ai.InvalidResponse", result.Error.Code);
+        ResultAssert.Failure(result, "Ai.InvalidResponse");
+
+        static Result BillableOutput<T>(Result<OpenAiFoodClientResponse<T>> result) {
+            OpenAiFoodClientResponse<T> response = ResultAssert.Success(result);
+            Assert.Equal(AiTokenUsage.FromCounts(11, 7, 18), response.Usage);
+            return response.Output;
+        }
     }
 
     [Theory]
@@ -1319,7 +1327,7 @@ public sealed class OpenAiFoodServiceTests {
             : await client.AnalyzeFoodImageAsync("data:image/png;base64,AA==", "en", description: null, VisionPrompt, CancellationToken.None);
 
         Assert.True(result.IsSuccess, result.Error.Message);
-        Assert.Empty(result.Value.Value.Items);
+        Assert.Empty(result.Value.Output.Value.Items);
     }
 
     [Theory]
@@ -1363,8 +1371,8 @@ public sealed class OpenAiFoodServiceTests {
         Assert.True(budget.IsSuccess);
         Assert.True(result.IsSuccess, result.Error.Message);
         Assert.Equal(3, calls);
-        Assert.Empty(result.Value.Value.Items);
-        ProductLabelModel label = Assert.IsType<ProductLabelModel>(result.Value.Value.ProductLabel);
+        Assert.Empty(result.Value.Output.Value.Items);
+        ProductLabelModel label = Assert.IsType<ProductLabelModel>(result.Value.Output.Value.ProductLabel);
         Assert.Equal(63.5m, label.Calories);
         Assert.Null(label.Fiber);
         Assert.Null(label.Alcohol);
@@ -1382,8 +1390,9 @@ public sealed class OpenAiFoodServiceTests {
         using var http = new HttpClient(new CapturingHttpMessageHandler(_ => CreateOpenAiSuccessResponse(json)));
         OpenAiFoodClient client = CreateClient(http, new OpenAiOptions { ApiKey = "test-key" });
         Result<OpenAiFoodClientResponse<FoodVisionModel>> result = await client.AnalyzeFoodImageAsync("data:image/png;base64,AQID", "ru", description: null, VisionPrompt, CancellationToken.None, new ProductImageAnalysis([]));
-        Assert.True(result.IsFailure);
-        Assert.Equal("Ai.InvalidResponse", result.Error.Code);
+        OpenAiFoodClientResponse<FoodVisionModel> response = ResultAssert.Success(result);
+        ResultAssert.Failure(response.Output, "Ai.InvalidResponse");
+        Assert.Equal(AiTokenUsage.FromCounts(11, 7, 18), response.Usage);
     }
 
     private static OpenAiFoodClient CreateClient(

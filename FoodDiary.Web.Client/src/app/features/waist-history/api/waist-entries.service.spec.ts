@@ -15,6 +15,7 @@ import { WaistEntriesService } from './waist-entries.service';
 const BASE_URL = environment.apiUrls.waists;
 const ENTRY_LIMIT = 10;
 const MOCK_ENTRY: WaistEntry = {
+    revision: 'original-revision',
     id: entityId<'waist-entry'>('wa-1'),
     userId: entityId<'user'>('user-1'),
     date: calendarDate('2026-03-01'),
@@ -59,9 +60,9 @@ describe('WaistEntriesService mutations', () => {
         const payload = { date: calendarDate('2026-03-28'), circumferenceCm: 81 };
         const updated = { ...MOCK_ENTRY, circumferenceCm: 81 };
 
-        const pending = firstValueFrom(service.update(entityId<'waist-entry'>('wa-1'), payload));
+        const pending = firstValueFrom(service.update(entityId<'waist-entry'>('wa-1'), payload, MOCK_ENTRY.revision));
 
-        const req = httpMock.expectOne(`${BASE_URL}/wa-1`);
+        const req = httpMock.expectOne(`${BASE_URL}/wa-1?expectedRevision=original-revision`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toEqual(payload);
         req.flush(updated);
@@ -69,9 +70,9 @@ describe('WaistEntriesService mutations', () => {
     });
 
     it('should remove entry', () => {
-        service.remove(entityId<'waist-entry'>('wa-1')).subscribe();
+        service.remove(entityId<'waist-entry'>('wa-1'), MOCK_ENTRY.revision).subscribe();
 
-        const req = httpMock.expectOne(`${BASE_URL}/wa-1`);
+        const req = httpMock.expectOne(`${BASE_URL}/wa-1?expectedRevision=original-revision`);
         expect(req.request.method).toBe('DELETE');
         req.flush(null);
     });
@@ -116,7 +117,7 @@ describe('Summary and failure contracts', () => {
             goalHistory: [],
         };
         request.flush(page);
-        expect(received).toHaveBeenCalledWith(page);
+        expect(received).toHaveBeenCalledWith({ ...page, latest: null });
     });
     it.each(['create', 'update', 'remove', 'page'] as const)('propagates %s failures', operation => {
         const next = vi.fn();
@@ -126,9 +127,9 @@ describe('Summary and failure contracts', () => {
             operation === 'create'
                 ? service.create(payload)
                 : operation === 'update'
-                  ? service.update(entityId<'waist-entry'>('id'), payload)
+                  ? service.update(entityId<'waist-entry'>('id'), payload, MOCK_ENTRY.revision)
                   : operation === 'remove'
-                    ? service.remove(entityId<'waist-entry'>('id'))
+                    ? service.remove(entityId<'waist-entry'>('id'), MOCK_ENTRY.revision)
                     : service.getPageSummary({ ...filters, entriesLimit: 10 });
         response.subscribe({ next, error });
         const body = { error: 'Metric.AlreadyExists' };
@@ -160,6 +161,7 @@ describe('Waist history page goal records', () => {
             status: 'Replaced',
         };
         const wire = {
+            latest: MOCK_ENTRY,
             entries: [MOCK_ENTRY],
             summary: [{ startDate: dateFrom, endDate: dateTo, averageCircumferenceCm: 81 }],
             heightCm: 175,

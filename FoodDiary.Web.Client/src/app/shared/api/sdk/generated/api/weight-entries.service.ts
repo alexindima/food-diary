@@ -30,6 +30,7 @@ import { BASE_PATH } from '../variables';
 
 export interface DeleteWeightEntriesByIdRequestParams {
     id: string;
+    expectedRevision: string;
     version: string;
 }
 
@@ -69,6 +70,7 @@ export interface PostWeightEntriesRequestParams {
 
 export interface PutWeightEntriesByIdRequestParams {
     id: string;
+    expectedRevision: string;
     version: string;
     updateWeightEntryHttpRequest?: UpdateWeightEntryHttpRequest;
 }
@@ -118,10 +120,24 @@ export class WeightEntriesSdk extends BaseService {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling deleteWeightEntriesById.');
         }
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling deleteWeightEntriesById.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling deleteWeightEntriesById.');
         }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -155,6 +171,7 @@ export class WeightEntriesSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
@@ -657,11 +674,25 @@ export class WeightEntriesSdk extends BaseService {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling putWeightEntriesById.');
         }
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling putWeightEntriesById.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putWeightEntriesById.');
         }
         const updateWeightEntryHttpRequest = requestParameters?.updateWeightEntryHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -703,6 +734,7 @@ export class WeightEntriesSdk extends BaseService {
         return this.httpClient.request<WeightEntryHttpResponse>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: updateWeightEntryHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

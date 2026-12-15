@@ -205,10 +205,10 @@ public sealed class BoundaryReliabilityIntegrationTests(PostgresDatabaseFixture 
         services.AddScoped<CleanupOrphanImagesCommandHandler>();
         await using ServiceProvider provider = services.BuildServiceProvider();
         await using AsyncServiceScope scope = provider.CreateAsyncScope();
-        int removed = await scope.ServiceProvider.GetRequiredService<CleanupOrphanImagesCommandHandler>()
+        ImageCleanupResult cleanup = await scope.ServiceProvider.GetRequiredService<CleanupOrphanImagesCommandHandler>()
             .Handle(new CleanupOrphanImagesCommand(DateTime.UtcNow.AddDays(1), 10), CancellationToken.None);
 
-        Assert.Equal(1, removed);
+        Assert.Equal(new ImageCleanupResult(Deleted: 1, Skipped: 0, Failed: 1), cleanup);
         Assert.Equal(first.Id, await seed.ImageAssets.AsNoTracking().Select(asset => asset.Id).SingleAsync());
         Assert.Equal(2, await seed.ImageObjectDeletionOutbox.AsNoTracking().CountAsync());
         Assert.All(await seed.ImageObjectDeletionOutbox.AsNoTracking().ToListAsync(), message => Assert.Equal("second", message.ObjectKey));

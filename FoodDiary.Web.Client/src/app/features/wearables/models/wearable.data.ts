@@ -1,6 +1,7 @@
 export type WearableProvider = 'Fitbit' | 'Garmin' | 'AppleHealth';
 
 export type WearableConnection = {
+    revision: string;
     provider: string;
     externalUserId: string;
     isActive: boolean;

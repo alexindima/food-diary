@@ -38,6 +38,15 @@ type OwnedPushSubscription = {
     revoked: boolean;
 };
 
+function samePushRegistration(first: PushSubscription, second: PushSubscription): boolean {
+    if (first.endpoint !== second.endpoint || first.expirationTime !== second.expirationTime) {
+        return false;
+    }
+    const left = first.toJSON().keys;
+    const right = second.toJSON().keys;
+    return left?.['p256dh'] === right?.['p256dh'] && left?.['auth'] === right?.['auth'];
+}
+
 @Service()
 export class PushNotificationService {
     private readonly swPush = inject(SwPush);
@@ -61,6 +70,7 @@ export class PushNotificationService {
     private readonly knownSubscriptions = new Map<string, PushSubscription>();
     private readonly pendingUpserts = new Set<Promise<void>>();
     private sessionCleanup: Promise<void> | null = null;
+    private disconnectedSnapshot: { endpoint: string; revision: string; sessionVersion: number } | null = null;
     private pendingDeviceRemoval: { endpoint: string; sessionVersion: number } | null = null;
     private localSessionInvalidated = this.sessionEvents.isLocalSessionInvalidated;
     private locallyInvalidatedSession: PushSession | null = null;
@@ -87,6 +97,7 @@ export class PushNotificationService {
                 void this.endSessionAsync(browser);
             }
             this.sessionVersion++;
+            this.disconnectedSnapshot = null;
             this.localSessionInvalidated = false;
             this.locallyInvalidatedSession = null;
             this.sessionEnding = false;
@@ -357,11 +368,8 @@ export class PushNotificationService {
         try {
             const { subscription: current, revoked } = await this.readRenewedSubscriptionAsync(oldSubscription, newSubscription, session);
             this.requireCurrentSession(session);
-            if (oldSubscription !== null) {
-                await firstValueFrom(this.notificationService.removeWebPushSubscription(oldSubscription.endpoint));
-                if (this.isCurrentSession(session)) {
-                    this.forgetSubscription(oldSubscription, session.browser);
-                }
+            if (oldSubscription !== null && !(await this.prepareRenewalAsync(oldSubscription, current, session))) {
+                return;
             }
 
             if (revoked) {
@@ -371,9 +379,7 @@ export class PushNotificationService {
 
             if (current !== null) {
                 await this.upsertSubscriptionAsync(current, session);
-            }
-
-            if (current === null && this.isCurrentSession(session)) {
+            } else if (this.isCurrentSession(session)) {
                 this.setSubscriptionState(null);
             }
         } catch {
@@ -381,6 +387,24 @@ export class PushNotificationService {
                 this.setSubscriptionState(null);
             }
         }
+    }
+
+    private async prepareRenewalAsync(
+        previous: PushSubscription,
+        current: PushSubscription | null,
+        session: PushSession,
+    ): Promise<boolean> {
+        if (current?.endpoint === previous.endpoint) {
+            const latest = await session.browser.readCurrentSubscriptionAsync();
+            this.requireCurrentSession(session);
+            return latest !== null && samePushRegistration(current, latest);
+        }
+
+        await firstValueFrom(this.notificationService.removeWebPushSubscription(previous.endpoint));
+        if (this.isCurrentSession(session)) {
+            this.forgetSubscription(previous, session.browser);
+        }
+        return true;
     }
 
     private async readRenewedSubscriptionAsync(
@@ -413,7 +437,7 @@ export class PushNotificationService {
         }
     }
 
-    public async removeSubscriptionAsync(endpoint: string): Promise<boolean> {
+    public async removeSubscriptionAsync(endpoint: string, expectedRevision?: string): Promise<boolean> {
         const browser = this.browserContext;
         if (browser === null || endpoint.length === 0 || this.isBusy()) {
             return false;
@@ -433,7 +457,7 @@ export class PushNotificationService {
             if (!this.isCurrentSession(session)) {
                 return false;
             }
-            return await this.removeEndpointAsync(endpoint, current, session);
+            return await this.removeEndpointAsync(endpoint, current, session, expectedRevision);
         } catch {
             return false;
         } finally {
@@ -450,16 +474,52 @@ export class PushNotificationService {
         return this.pendingDeviceRemoval?.endpoint === endpoint && this.pendingDeviceRemoval.sessionVersion === session.version;
     }
 
-    private async removeEndpointAsync(endpoint: string, current: PushSubscription | null, session: PushSession): Promise<boolean> {
-        if (current?.endpoint === endpoint && !(await this.disconnectCurrentDeviceAsync(current, session))) {
-            return false;
+    private async removeEndpointAsync(
+        endpoint: string,
+        current: PushSubscription | null,
+        session: PushSession,
+        expectedRevision?: string,
+    ): Promise<boolean> {
+        if (current?.endpoint === endpoint) {
+            if (!(await this.disconnectDisplayedDeviceAsync(current, session, expectedRevision))) {
+                return false;
+            }
         }
         if (!this.isCurrentSession(session)) {
             return false;
         }
-        await firstValueFrom(this.notificationService.removeWebPushSubscription(endpoint));
+        const deletion =
+            expectedRevision === undefined
+                ? this.notificationService.removeWebPushSubscription(endpoint)
+                : this.notificationService.removeWebPushSubscription(endpoint, undefined, expectedRevision);
+        await firstValueFrom(deletion);
         if (this.isCurrentSession(session) && session.browser.readOwnedEndpoint(session.owner) === endpoint) {
+            this.disconnectedSnapshot = null;
             await this.forgetRemovedDeviceAsync(endpoint, session);
+        }
+        return true;
+    }
+
+    private async disconnectDisplayedDeviceAsync(
+        current: PushSubscription,
+        session: PushSession,
+        expectedRevision?: string,
+    ): Promise<boolean> {
+        const { endpoint } = current;
+        if (expectedRevision !== undefined) {
+            // Never unsubscribe a replacement device from a stale profile screen.
+            const devices = await firstValueFrom(this.notificationService.getWebPushSubscriptions().pipe(timeout(PUSH_REQUEST_TIMEOUT_MS)));
+            this.requireCurrentSession(session);
+            if (!devices.some(device => device.endpoint === endpoint && device.revision === expectedRevision)) {
+                return false;
+            }
+        }
+        if (!(await this.disconnectCurrentDeviceAsync(current, session))) {
+            return false;
+        }
+        if (expectedRevision !== undefined && this.isCurrentSession(session)) {
+            // If DELETE times out after native unsubscribe, resume with exactly this snapshot.
+            this.disconnectedSnapshot = { endpoint, revision: expectedRevision, sessionVersion: session.version };
         }
         return true;
     }
@@ -644,8 +704,14 @@ export class PushNotificationService {
         }
 
         this.requireCurrentSession(session);
-        await firstValueFrom(this.notificationService.removeWebPushSubscription(endpoint).pipe(timeout(PUSH_REQUEST_TIMEOUT_MS)));
+        const snapshot = this.disconnectedSnapshot;
+        const deletion =
+            snapshot?.endpoint === endpoint && snapshot.sessionVersion === session.version
+                ? this.notificationService.removeWebPushSubscription(endpoint, undefined, snapshot.revision)
+                : this.notificationService.removeWebPushSubscription(endpoint);
+        await firstValueFrom(deletion.pipe(timeout(PUSH_REQUEST_TIMEOUT_MS)));
         this.requireCurrentSession(session);
+        this.disconnectedSnapshot = null;
         session.browser.removeConfirmedOwner(endpoint, session.owner);
         this.knownSubscriptions.delete(endpoint);
     }
@@ -695,7 +761,7 @@ export class PushNotificationService {
                 if (current === null) {
                     return onExplicitAbsence?.() ?? false;
                 }
-                if (current.endpoint !== subscription.endpoint || !this.canRevokeBrowserSubscription(current, session)) {
+                if (!samePushRegistration(current, subscription) || !this.canRevokeBrowserSubscription(current, session)) {
                     return false;
                 }
                 const removed = await session.browser.unsubscribeAsync(current);
@@ -760,10 +826,11 @@ export class PushNotificationService {
                     this.requireCurrentSession(session);
                     const current = await session.browser.readCurrentSubscriptionAsync();
                     this.requireCurrentSession(session);
-                    if (current?.endpoint !== subscription.endpoint) {
+                    if (current === null || !samePushRegistration(current, subscription)) {
                         throw new Error('The browser push subscription has changed.');
                     }
                     session.browser.confirmOwner(subscription.endpoint, session.owner);
+                    this.disconnectedSnapshot = null;
                     this.setSubscriptionState(subscription);
                 });
             } else if (this.sessionCleanup === null) {
@@ -783,6 +850,7 @@ export class PushNotificationService {
         if (owner !== this.sessionOwner) {
             this.sessionOwner = owner;
             this.sessionVersion++;
+            this.disconnectedSnapshot = null;
         }
         return owner;
     }
@@ -827,6 +895,7 @@ export class PushNotificationService {
         this.lastSession = null;
         this.sessionEnding = true;
         this.sessionVersion++;
+        this.disconnectedSnapshot = null;
         this.isBusy.set(false);
         this.setSubscriptionState(null);
         const subscriptions = this.snapshotSubscriptions();
@@ -904,6 +973,7 @@ export class PushNotificationService {
         this.locallyInvalidatedSession = session;
         this.localInvalidationVersion++;
         this.sessionVersion++;
+        this.disconnectedSnapshot = null;
         this.sessionEnding = true;
         this.lastSession = null;
         this.currentSubscription = null;

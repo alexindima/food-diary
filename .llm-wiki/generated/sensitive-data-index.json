@@ -6,10 +6,10 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1934,
+    "candidateFields": 1936,
     "credential": 188,
     "identity": 229,
-    "health": 891,
+    "health": 893,
     "financial": 210,
     "privateContent": 416,
     "boundaryFiles": 269,
@@ -2773,14 +2773,14 @@
       "name": "DeliveredSubscriptions",
       "type": "List<Guid>",
       "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 87
+      "line": 88
     },
     {
       "category": "financial",
       "name": "InvalidSubscriptions",
       "type": "List<WebPushDeliverySubscription>",
       "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 87
+      "line": 88
     },
     {
       "category": "financial",
@@ -3011,42 +3011,56 @@
       "name": "ProductCaloriesPerBase",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayProjection.cs",
-      "line": 26
+      "line": 28
     },
     {
       "category": "health",
       "name": "RecipeTotalCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayProjection.cs",
-      "line": 37
+      "line": 39
     },
     {
       "category": "health",
       "name": "CaloriesPerBase",
       "type": "double",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 218
+      "line": 219
     },
     {
       "category": "health",
       "name": "TotalCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 339
+      "line": 360
     },
     {
       "category": "health",
       "name": "IsNutritionAutoCalculated",
       "type": "bool",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 345
+      "line": 366
     },
     {
       "category": "health",
       "name": "ManualCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 346
+      "line": 367
+    },
+    {
+      "category": "health",
+      "name": "Waist",
+      "type": "DateTime?",
+      "path": "FoodDiary.ReadModel.Composition/Users/PendingBodyGoalReader.cs",
+      "line": 64
+    },
+    {
+      "category": "health",
+      "name": "Weight",
+      "type": "DateTime?",
+      "path": "FoodDiary.ReadModel.Composition/Users/PendingBodyGoalReader.cs",
+      "line": 64
     },
     {
       "category": "health",
@@ -3802,14 +3816,14 @@
       "name": "WeightKg",
       "type": "double",
       "path": "Modules/BodyMetrics/Presentation/Features/WeightEntries/Requests/CreateWeightEntryHttpRequest.cs",
-      "line": 5
+      "line": 9
     },
     {
       "category": "health",
       "name": "WeightKg",
       "type": "double",
       "path": "Modules/BodyMetrics/Presentation/Features/WeightEntries/Requests/UpdateWeightEntryHttpRequest.cs",
-      "line": 5
+      "line": 9
     },
     {
       "category": "health",
@@ -5216,14 +5230,14 @@
       "name": "ExerciseType",
       "type": "string",
       "path": "Modules/Exercises/Presentation/Requests/CreateExerciseEntryHttpRequest.cs",
-      "line": 5
+      "line": 9
     },
     {
       "category": "health",
       "name": "CaloriesBurned",
       "type": "double",
       "path": "Modules/Exercises/Presentation/Requests/CreateExerciseEntryHttpRequest.cs",
-      "line": 7
+      "line": 11
     },
     {
       "category": "health",
@@ -5811,7 +5825,7 @@
       "name": "SnapshotCaloriesPerBase",
       "type": "double?",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 34
+      "line": 36
     },
     {
       "category": "health",
@@ -5944,14 +5958,14 @@
       "name": "CaloriesKcal",
       "type": "double?",
       "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
-      "line": 173
+      "line": 178
     },
     {
       "category": "health",
       "name": "ManualCalories",
       "type": "double?",
       "path": "Modules/Meals/Presentation/Requests/CreateMealHttpRequest.cs",
-      "line": 12
+      "line": 16
     },
     {
       "category": "health",
@@ -5993,7 +6007,7 @@
       "name": "ManualCalories",
       "type": "double?",
       "path": "Modules/Meals/Presentation/Requests/UpdateMealHttpRequest.cs",
-      "line": 12
+      "line": 16
     },
     {
       "category": "health",
@@ -6301,7 +6315,7 @@
       "name": "CaloriesPerBase",
       "type": "double",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 58
+      "line": 59
     },
     {
       "category": "health",
@@ -6322,14 +6336,14 @@
       "name": "CaloriesPerBase",
       "type": "double",
       "path": "Modules/Products/Domain/ValueObjects/ProductNutrition.cs",
-      "line": 8
+      "line": 10
     },
     {
       "category": "health",
       "name": "CaloriesKcal",
       "type": "double?",
       "path": "Modules/Products/Presentation/Plugin/ProductPluginTools.cs",
-      "line": 117
+      "line": 119
     },
     {
       "category": "health",
@@ -6427,14 +6441,14 @@
       "name": "CalculateNutritionAutomatically",
       "type": "bool",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommand.cs",
-      "line": 27
+      "line": 28
     },
     {
       "category": "health",
       "name": "ManualCalories",
       "type": "double?",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommand.cs",
-      "line": 28
+      "line": 29
     },
     {
       "category": "health",
@@ -6532,49 +6546,49 @@
       "name": "Calories",
       "type": "double",
       "path": "Modules/Recipes/Application/Services/RecipeNutritionApplier.cs",
-      "line": 21
+      "line": 27
     },
     {
       "category": "health",
       "name": "TotalCalories",
       "type": "double?",
       "path": "Modules/Recipes/Application/Services/RecipeNutritionSummary.cs",
-      "line": 4
+      "line": 5
     },
     {
       "category": "health",
       "name": "ProductCaloriesPerBase",
       "type": "double?",
       "path": "Modules/Recipes/Contracts/Models/RecipeOverviewIngredientReadItem.cs",
-      "line": 10
+      "line": 11
     },
     {
       "category": "health",
       "name": "NestedRecipeTotalCalories",
       "type": "double?",
       "path": "Modules/Recipes/Contracts/Models/RecipeOverviewIngredientReadItem.cs",
-      "line": 19
+      "line": 20
     },
     {
       "category": "health",
       "name": "TotalCalories",
       "type": "double?",
       "path": "Modules/Recipes/Contracts/Models/RecipeOverviewReadItem.cs",
-      "line": 20
+      "line": 21
     },
     {
       "category": "health",
       "name": "IsNutritionAutoCalculated",
       "type": "bool",
       "path": "Modules/Recipes/Contracts/Models/RecipeOverviewReadItem.cs",
-      "line": 26
+      "line": 27
     },
     {
       "category": "health",
       "name": "ManualCalories",
       "type": "double?",
       "path": "Modules/Recipes/Contracts/Models/RecipeOverviewReadItem.cs",
-      "line": 27
+      "line": 28
     },
     {
       "category": "health",
@@ -6595,21 +6609,21 @@
       "name": "TotalCalories",
       "type": "double?",
       "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 64
+      "line": 71
     },
     {
       "category": "health",
       "name": "IsNutritionAutoCalculated",
       "type": "bool",
       "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 70
+      "line": 77
     },
     {
       "category": "health",
       "name": "ManualCalories",
       "type": "double?",
       "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 71
+      "line": 78
     },
     {
       "category": "health",
@@ -6938,14 +6952,14 @@
       "name": "WeightKg",
       "type": "double",
       "path": "Modules/Tdee/Application/Services/TdeeCalculator.cs",
-      "line": 184
+      "line": 180
     },
     {
       "category": "health",
       "name": "CaloriesBurned",
       "type": "double",
       "path": "Modules/Tdee/Application/Services/TdeeCalculator.cs",
-      "line": 186
+      "line": 182
     },
     {
       "category": "health",
@@ -7155,42 +7169,42 @@
       "name": "ActivityLevel",
       "type": "ActivityLevel?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 29
+      "line": 30
     },
     {
       "category": "health",
       "name": "Gender",
       "type": "string?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 33
+      "line": 34
     },
     {
       "category": "health",
       "name": "ActivityLevel",
       "type": "ActivityLevel?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 39
+      "line": 40
     },
     {
       "category": "health",
       "name": "Gender",
       "type": "string?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 43
+      "line": 44
     },
     {
       "category": "health",
       "name": "Weight",
       "type": "MeasuredWeightKg?",
       "path": "Modules/Users/Contracts/Commands/InitializePendingBodyGoals/InitializePendingBodyGoalsCommand.cs",
-      "line": 11
+      "line": 13
     },
     {
       "category": "health",
       "name": "Waist",
       "type": "MeasuredWaistCm?",
       "path": "Modules/Users/Contracts/Commands/InitializePendingBodyGoals/InitializePendingBodyGoalsCommand.cs",
-      "line": 12
+      "line": 14
     },
     {
       "category": "health",
@@ -10172,7 +10186,7 @@
       "name": "UserAgent",
       "type": "string?",
       "path": "Modules/Notifications/Domain/Entities/WebPushSubscription.cs",
-      "line": 20
+      "line": 21
     },
     {
       "category": "identity",
@@ -10739,56 +10753,56 @@
       "name": "ProductImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayProjection.cs",
-      "line": 23
+      "line": 25
     },
     {
       "category": "privateContent",
       "name": "RecipeImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayProjection.cs",
-      "line": 35
+      "line": 37
     },
     {
       "category": "privateContent",
       "name": "Comment",
-      "type": "string?",
-      "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 212
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
       "line": 213
     },
     {
       "category": "privateContent",
+      "name": "ImageUrl",
+      "type": "string?",
+      "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
+      "line": 214
+    },
+    {
+      "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 214
+      "line": 215
     },
     {
       "category": "privateContent",
       "name": "Comment",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 332
+      "line": 353
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 334
+      "line": 355
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 335
+      "line": 356
     },
     {
       "category": "privateContent",
@@ -11677,7 +11691,7 @@
       "name": "Notes",
       "type": "string?",
       "path": "Modules/Exercises/Presentation/Requests/CreateExerciseEntryHttpRequest.cs",
-      "line": 9
+      "line": 13
     },
     {
       "category": "privateContent",
@@ -12209,7 +12223,7 @@
       "name": "SnapshotImageUrl",
       "type": "string?",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 31
+      "line": 33
     },
     {
       "category": "privateContent",
@@ -12293,21 +12307,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "Modules/Meals/Presentation/Requests/CreateMealHttpRequest.cs",
-      "line": 6
+      "line": 10
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Meals/Presentation/Requests/CreateMealHttpRequest.cs",
-      "line": 7
+      "line": 11
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "Guid?",
       "path": "Modules/Meals/Presentation/Requests/CreateMealHttpRequest.cs",
-      "line": 8
+      "line": 12
     },
     {
       "category": "privateContent",
@@ -12328,21 +12342,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "Modules/Meals/Presentation/Requests/UpdateMealHttpRequest.cs",
-      "line": 6
+      "line": 10
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Meals/Presentation/Requests/UpdateMealHttpRequest.cs",
-      "line": 7
+      "line": 11
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "Guid?",
       "path": "Modules/Meals/Presentation/Requests/UpdateMealHttpRequest.cs",
-      "line": 8
+      "line": 12
     },
     {
       "category": "privateContent",
@@ -12951,49 +12965,49 @@
       "name": "Comment",
       "type": "string?",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommand.cs",
-      "line": 15
+      "line": 16
     },
     {
       "category": "privateContent",
       "name": "ClearComment",
       "type": "bool",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommand.cs",
-      "line": 16
+      "line": 17
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommand.cs",
-      "line": 19
+      "line": 20
     },
     {
       "category": "privateContent",
       "name": "ClearImageUrl",
       "type": "bool",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommand.cs",
-      "line": 20
+      "line": 21
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "Guid?",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommand.cs",
-      "line": 21
+      "line": 22
     },
     {
       "category": "privateContent",
       "name": "ClearImageAssetId",
       "type": "bool",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommand.cs",
-      "line": 22
+      "line": 23
     },
     {
       "category": "privateContent",
       "name": "ImageAssetIds",
       "type": "IReadOnlyList<Guid>?",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommand.cs",
-      "line": 39
+      "line": 43
     },
     {
       "category": "privateContent",
@@ -13112,21 +13126,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "Modules/Recipes/Contracts/Models/RecipeOverviewReadItem.cs",
-      "line": 13
+      "line": 14
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Recipes/Contracts/Models/RecipeOverviewReadItem.cs",
-      "line": 15
+      "line": 16
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "Modules/Recipes/Contracts/Models/RecipeOverviewReadItem.cs",
-      "line": 16
+      "line": 17
     },
     {
       "category": "privateContent",
@@ -13147,21 +13161,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 48
+      "line": 49
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 50
+      "line": 51
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 51
+      "line": 52
     },
     {
       "category": "privateContent",
@@ -13490,7 +13504,7 @@
       "name": "ProfileImageAssetId",
       "type": "ImageAssetId?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 34
+      "line": 35
     },
     {
       "category": "privateContent",
@@ -15512,7 +15526,7 @@
   "potentialLogging": [
     {
       "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 65,
+      "line": 66,
       "fieldNames": [
         "DeliveredSubscriptions",
         "InvalidSubscriptions"
@@ -15522,7 +15536,7 @@
   "externalTransfers": [
     {
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
-      "line": 213,
+      "line": 189,
       "providerHost": "api.openai.com",
       "dataNames": [
         "description",
@@ -15537,7 +15551,7 @@
     },
     {
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
-      "line": 386,
+      "line": 362,
       "providerHost": "api.openai.com",
       "dataNames": [
         "description",

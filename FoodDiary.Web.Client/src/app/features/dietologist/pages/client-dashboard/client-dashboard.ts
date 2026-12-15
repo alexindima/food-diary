@@ -1,3 +1,4 @@
+import { HttpStatusCode } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField, maxLength, required, validate } from '@angular/forms/signals';
@@ -811,7 +812,7 @@ export class ClientDashboardComponent {
                     unregisterCleanup();
                 }),
                 filter(confirmed => confirmed === true),
-                switchMap(() => this.dietologistFacade.disconnectClient(client.userId)),
+                switchMap(() => this.dietologistFacade.disconnectClient(client.userId, client.invitationId)),
                 takeUntil(this.clientChanged),
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => {
@@ -823,8 +824,11 @@ export class ClientDashboardComponent {
                     this.toastService.info(this.translateService.instant('DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECTED'));
                     void this.router.navigate(['/dietologist']);
                 },
-                error: () => {
+                error: (error: unknown) => {
                     this.toastService.error(this.translateService.instant('DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT_ERROR'));
+                    if (typeof error === 'object' && error !== null && 'status' in error && error.status === HttpStatusCode.Conflict) {
+                        void this.router.navigate(['/dietologist']);
+                    }
                 },
             });
     }

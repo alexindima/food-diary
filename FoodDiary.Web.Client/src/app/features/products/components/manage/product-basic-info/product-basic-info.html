@@ -110,6 +110,7 @@
                     [label]="'PRODUCT_MANAGE.DEFAULT_SERVING_UNIT' | translate"
                     [options]="unitOptions()"
                     [error]="errors.baseUnit"
+                    (optionSelected)="unitSelected.emit($event.value)"
                 />
             </div>
         </div>

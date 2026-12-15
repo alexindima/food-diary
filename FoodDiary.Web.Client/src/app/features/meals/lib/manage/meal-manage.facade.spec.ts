@@ -124,6 +124,7 @@ let recipeWeightService: {
 
 const meal: Meal = {
     id: entityId<'meal'>('c1'),
+    revision: 'seen',
     date: utcInstant('2026-04-02T12:00:00Z'),
     totalCalories: 0,
     totalProteins: 0,
@@ -213,7 +214,7 @@ function registerSubmitAndNavigationTests(): void {
         it('should update meal when editing existing meal', async () => {
             const result = await facade.submitMealAsync(meal, mealData);
 
-            expect(mealService.update).toHaveBeenCalledWith('c1', mealData);
+            expect(mealService.update).toHaveBeenCalledWith('c1', mealData, 'seen');
             expect(result).toEqual(meal);
         });
 

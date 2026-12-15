@@ -319,7 +319,7 @@ public sealed partial class WearablesFeatureTests {
 
         var handler = new DisconnectWearableCommandHandler(repo, CreateCurrentUserAccessService(), new SerializedWearableTransactionRunner());
         Result result = await handler.Handle(
-            new DisconnectWearableCommand(userId.Value, "Fitbit"),
+            new DisconnectWearableCommand(userId.Value, "Fitbit", WearableConnectionModel.ComputeRevision(connection.Id, connection.SourceRevision, connection.LastConnectRequestId)),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -331,7 +331,7 @@ public sealed partial class WearablesFeatureTests {
         var handler = new DisconnectWearableCommandHandler(new InMemoryWearableConnectionRepository(), CreateCurrentUserAccessService(), new SerializedWearableTransactionRunner());
 
         Result result = await handler.Handle(
-            new DisconnectWearableCommand(Guid.NewGuid(), "Fitbit"),
+            new DisconnectWearableCommand(Guid.NewGuid(), "Fitbit", "revision"),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -343,7 +343,7 @@ public sealed partial class WearablesFeatureTests {
         var handler = new DisconnectWearableCommandHandler(new InMemoryWearableConnectionRepository(), CreateCurrentUserAccessService(), new SerializedWearableTransactionRunner());
 
         Result result = await handler.Handle(
-            new DisconnectWearableCommand(Guid.NewGuid(), "Unknown"),
+            new DisconnectWearableCommand(Guid.NewGuid(), "Unknown", "revision"),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -354,7 +354,7 @@ public sealed partial class WearablesFeatureTests {
         var handler = new DisconnectWearableCommandHandler(new InMemoryWearableConnectionRepository(), CreateCurrentUserAccessService(), new SerializedWearableTransactionRunner());
 
         Result result = await handler.Handle(
-            new DisconnectWearableCommand(Guid.Empty, "Fitbit"),
+            new DisconnectWearableCommand(Guid.Empty, "Fitbit", "revision"),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -414,7 +414,7 @@ public sealed partial class WearablesFeatureTests {
     public void DisconnectAndSyncValidators_RejectOversizedProvider() {
         string provider = new('p', WearableInputLimits.MaximumProviderLength + 1);
         TestValidationResult<DisconnectWearableCommand> disconnectResult =
-            new DisconnectWearableCommandValidator().TestValidate(new DisconnectWearableCommand(Guid.NewGuid(), provider));
+            new DisconnectWearableCommandValidator().TestValidate(new DisconnectWearableCommand(Guid.NewGuid(), provider, "revision"));
         TestValidationResult<SyncWearableDataCommand> syncResult =
             new SyncWearableDataCommandValidator(TimeProvider.System).TestValidate(
                 new SyncWearableDataCommand(Guid.NewGuid(), provider, DateTime.UtcNow.Date));
@@ -992,7 +992,8 @@ public sealed partial class WearablesFeatureTests {
                     connection.ExternalUserId,
                     connection.IsActive,
                     connection.LastSyncedAtUtc,
-                    connection.CreatedOnUtc))]);
+                    connection.CreatedOnUtc,
+                    WearableConnectionModel.ComputeRevision(connection.Id, connection.SourceRevision, connection.LastConnectRequestId)))]);
 
         public Task<WearableConnection> AddAsync(WearableConnection connection, CancellationToken ct = default) {
             ct.ThrowIfCancellationRequested();

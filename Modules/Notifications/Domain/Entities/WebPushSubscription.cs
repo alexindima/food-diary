@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Notifications.Domain.ValueObjects;
 using FoodDiary.Modules.Notifications.Domain.ValueObjects.Ids;
 using System.Globalization;
 using FoodDiary.Domain.Primitives;
@@ -47,6 +48,8 @@ public sealed class WebPushSubscription : AggregateRoot<WebPushSubscriptionId> {
         return subscription;
     }
 
+    public string GetRevision() => WebPushSubscriptionRevision.From(Id, ModifiedOnUtc);
+
     public void Refresh(
         string p256Dh,
         string auth,
@@ -64,7 +67,13 @@ public sealed class WebPushSubscription : AggregateRoot<WebPushSubscriptionId> {
         ExpirationTimeUtc = normalizedExpirationTime;
         Locale = normalizedLocale;
         UserAgent = normalizedUserAgent;
+        // PostgreSQL persists whole microseconds. Keep the revision monotonic even for
+        // two refreshes in one clock tick or when the clock moves backwards.
+        DateTime? previous = ModifiedOnUtc;
         SetModified();
+        if (previous is { } last && ModifiedOnUtc!.Value.Ticks / TimeSpan.TicksPerMicrosecond <= last.Ticks / TimeSpan.TicksPerMicrosecond) {
+            SetModified(last.AddMicroseconds(1));
+        }
     }
 
     private static void EnsureUserId(UserId userId) {

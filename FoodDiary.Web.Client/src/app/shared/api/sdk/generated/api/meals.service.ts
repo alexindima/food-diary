@@ -79,6 +79,7 @@ export interface GetMealsOverviewRequestParams {
 
 export interface PatchMealsByIdRequestParams {
     id: string;
+    expectedRevision: string;
     version: string;
     updateMealHttpRequest?: UpdateMealHttpRequest;
 }
@@ -593,11 +594,25 @@ export class MealsSdk extends BaseService {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling patchMealsById.');
         }
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling patchMealsById.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling patchMealsById.');
         }
         const updateMealHttpRequest = requestParameters?.updateMealHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -639,6 +654,7 @@ export class MealsSdk extends BaseService {
         return this.httpClient.request<MealHttpResponse>('patch', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: updateMealHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

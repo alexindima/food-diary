@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Recipes.Application.Models;
 
@@ -8,7 +9,7 @@ public static class RecipeOverviewReadMappings {
         this RecipeOverviewReadItem recipe,
         bool isFavorite = false,
         Guid? favoriteRecipeId = null) =>
-        new(
+        new RecipeModel(
             recipe.Id.Value,
             recipe.Name,
             recipe.Description,
@@ -40,7 +41,13 @@ public static class RecipeOverviewReadMappings {
             recipe.QualityGrade,
             [.. recipe.Steps.Select(ToStepModel)],
             isFavorite,
-            favoriteRecipeId) { LanguageConfirmed = recipe.LanguageConfirmed, Language = recipe.Language, MissingIngredientCount = recipe.MissingIngredientCount, Images = recipe.Images.Select(image => new RecipeImageModel(image.ImageAssetId, image.ImageUrl)).ToList() };
+            favoriteRecipeId) {
+                LanguageConfirmed = recipe.LanguageConfirmed,
+                Language = recipe.Language,
+                MissingIngredientCount = recipe.MissingIngredientCount,
+                UnknownNutrients = ProductNutrientFields.Format(recipe.UnknownNutrients),
+                Images = recipe.Images.Select(image => new RecipeImageModel(image.ImageAssetId, image.ImageUrl)).ToList(),
+            }.WithEditRevision();
 
     private static RecipeStepModel ToStepModel(RecipeOverviewStepReadItem step) =>
         new(
@@ -74,5 +81,11 @@ public static class RecipeOverviewReadMappings {
             ingredient.NestedRecipeTotalFats,
             ingredient.NestedRecipeTotalCarbs,
             ingredient.NestedRecipeTotalFiber,
-            ingredient.NestedRecipeTotalAlcohol) { TextName = ingredient.TextName, AmountText = ingredient.AmountText, NestedRecipeMissingIngredientCount = ingredient.NestedRecipeMissingIngredientCount };
+            ingredient.NestedRecipeTotalAlcohol) {
+            ProductMeasurementRevision = ingredient.ProductMeasurementRevision,
+            UnknownNutrients = ProductNutrientFields.Format(ingredient.UnknownNutrients),
+            TextName = ingredient.TextName,
+            AmountText = ingredient.AmountText,
+            NestedRecipeMissingIngredientCount = ingredient.NestedRecipeMissingIngredientCount,
+        };
 }

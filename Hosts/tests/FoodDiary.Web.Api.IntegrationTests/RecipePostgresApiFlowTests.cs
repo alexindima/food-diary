@@ -160,7 +160,7 @@ public sealed partial class RecipePostgresApiFlowTests(PostgresApiWebApplication
             Steps = [new RecipeStepHttpRequest("Cycle", "Invalid cycle",
                 [new RecipeIngredientHttpRequest(ProductId: null, parent.Id, Amount: 1)], ImageUrl: null, ImageAssetId: null)],
         };
-        HttpResponseMessage cycleResponse = await owner.PatchAsJsonAsync($"/api/v1/recipes/{child.Id}", cycleRequest);
+        HttpResponseMessage cycleResponse = await owner.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(owner, $"/api/v1/recipes/{child.Id}"), cycleRequest);
         await AssertStatusCodeAsync(HttpStatusCode.BadRequest, cycleResponse);
         Assert.Contains("already used", await cycleResponse.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         // HTTP rejects mutation of a used recipe first; exercise cycle validation against the real lookup adapters too.
@@ -257,7 +257,7 @@ public sealed partial class RecipePostgresApiFlowTests(PostgresApiWebApplication
             TotalAlcohol: 0);
 
         HttpResponseMessage updateResponse = await client.PatchAsJsonAsync(
-            $"/api/v1/recipes/{recipe.Id}",
+            await EditorRoute.ForCurrentAsync(client, $"/api/v1/recipes/{recipe.Id}"),
             UpdateRecipeRequest(updatedExpected, product.Id));
 
         await AssertStatusCodeAsync(HttpStatusCode.OK, updateResponse);

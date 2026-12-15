@@ -567,7 +567,8 @@ public sealed class AttentionSignalTests {
             null,
             null,
             permissions ?? CreatePermissions(true, true, true),
-            acceptedAtUtc);
+            acceptedAtUtc,
+            Guid.NewGuid());
 
     [Theory]
     [InlineData(true, false, false)]

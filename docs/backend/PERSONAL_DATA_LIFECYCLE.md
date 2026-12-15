@@ -17,6 +17,10 @@ Authenticated users can export diary data through `GET /api/v1/export/diary` and
 
 `GET /api/v1/export/personal-data` produces a ZIP of explicitly selected current-user
 application projections, including consent history and normalized payment records.
+All sections share one read-only PostgreSQL repeatable-read snapshot through
+`IReadSnapshotExecutor`. The operation has a 30-second deadline and a budget of
+64 queries. A parent and its children reflect the same committed state, even
+when another request edits them while the ZIP is being built.
 It never serializes mapped entities or credentials. The uncompressed payload is
 bounded at 64 MiB across sections; larger requests require the manual access route.
 The manifest names the included sections and exclusions. This is not a complete

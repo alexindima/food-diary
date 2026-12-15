@@ -13,6 +13,7 @@ using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FoodDiary.Modules.Dietologist.Presentation.Controllers;
 
@@ -30,8 +31,13 @@ public sealed class DietologistClientsController(ISender mediator, TimeProvider 
     [HttpDelete("{clientUserId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> DisconnectClient(Guid clientUserId, [FromCurrentUser] Guid userId) =>
-        HandleNoContent(new DisconnectClientHttpRequest(clientUserId).ToCommand(userId));
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> DisconnectClient(
+        Guid clientUserId,
+        [FromCurrentUser] Guid userId,
+        [FromQuery, BindRequired] Guid expectedInvitationId) =>
+        HandleNoContent(new DisconnectClientHttpRequest(clientUserId).ToCommand(userId, expectedInvitationId));
 
     [HttpGet("{clientUserId:guid}/dashboard")]
     [ProducesResponseType<DashboardSnapshotHttpResponse>(StatusCodes.Status200OK)]

@@ -439,8 +439,16 @@ describe('FastingFacade session completion', () => {
 
     it('does not send an end request when no session is active', () => {
         facade.currentSession.set(null);
-        facade.endFasting();
+        facade.endFasting(activeSession);
         expect(fastingService.end).not.toHaveBeenCalled();
+    });
+
+    it('requires a fresh confirmation when the duration changes while the dialog is open', () => {
+        const updated = { ...activeSession, durationRevision: activeSession.durationRevision + 1 };
+        facade.currentSession.set(updated);
+        facade.endFasting(activeSession);
+        expect(fastingService.end).not.toHaveBeenCalled();
+        expect(facade.currentSession()).toEqual(updated);
     });
 
     it('refreshes the overview and explains why an end request for a replaced session failed', () => {
@@ -456,10 +464,10 @@ describe('FastingFacade session completion', () => {
         );
         fastingService.getOverview.mockReturnValueOnce(of(baseOverview));
 
-        facade.endFasting();
+        facade.endFasting(activeSession);
         TestBed.tick();
 
-        expect(fastingService.end).toHaveBeenCalledExactlyOnceWith(activeSession.id);
+        expect(fastingService.end).toHaveBeenCalledExactlyOnceWith(activeSession);
         expect(toastService.error).toHaveBeenCalledWith('FASTING.SESSION_CHANGED');
         expect(fastingService.getOverview).toHaveBeenCalledOnce();
     });
@@ -479,7 +487,7 @@ describe('FastingFacade session completion', () => {
         );
         fastingService.getOverviewStrict.mockReturnValueOnce(of(baseOverview));
 
-        facade.endFasting();
+        facade.endFasting(activeSession);
 
         expect(fastingService.end).toHaveBeenCalledTimes(1);
         TestBed.tick();
@@ -503,7 +511,7 @@ describe('FastingFacade session completion', () => {
         );
         fastingService.getOverviewStrict.mockReturnValueOnce(throwError(() => new Error('refresh failed')));
 
-        facade.endFasting();
+        facade.endFasting(activeSession);
 
         expect(facade.currentSession()).toBeNull();
         expect(facade.selectedMode()).toBe('intermittent');

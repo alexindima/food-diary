@@ -70,7 +70,7 @@ public sealed class MealPostgresApiFlowTests(PostgresApiWebApplicationFactory fa
             TotalAlcohol: 0);
 
         HttpResponseMessage updateResponse = await client.PatchAsJsonAsync(
-            $"/api/v1/meals/{meal.Id}",
+            await EditorRoute.ForCurrentAsync(client, $"/api/v1/meals/{meal.Id}"),
             UpdateMealRequest(updatedExpected, product.Id));
 
         await AssertStatusCodeAsync(HttpStatusCode.OK, updateResponse);
@@ -113,7 +113,7 @@ public sealed class MealPostgresApiFlowTests(PostgresApiWebApplicationFactory fa
 
         using HttpResponseMessage hidden = await owner.PatchAsJsonAsync($"/api/v1/products/{productId}", new { visibility = "Private" });
         await AssertStatusCodeAsync(HttpStatusCode.OK, hidden);
-        using HttpResponseMessage edited = await diarist.PatchAsJsonAsync(path,
+        using HttpResponseMessage edited = await diarist.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(diarist, path),
             new UpdateMealHttpRequest(date, "Lunch", "Updated", ImageUrl: null, ImageAssetId: null, items));
         await AssertStatusCodeAsync(HttpStatusCode.OK, edited);
         JsonElement result = await edited.Content.ReadFromJsonAsync<JsonElement>();
@@ -165,7 +165,7 @@ public sealed class MealPostgresApiFlowTests(PostgresApiWebApplicationFactory fa
 
         Assert.Equal(0, await ReconcileAndCountAsync());
         UpdateMealHttpRequest correction = UpdateMealRequest(input with { Date = firstDay.AddDays(2), }, product.Id);
-        using HttpResponseMessage update = await client.PatchAsJsonAsync($"/api/v1/meals/{lastId}", correction);
+        using HttpResponseMessage update = await client.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(client, $"/api/v1/meals/{lastId}"), correction);
         await AssertStatusCodeAsync(HttpStatusCode.OK, update);
 
         Assert.Equal(1, await ReconcileAndCountAsync());

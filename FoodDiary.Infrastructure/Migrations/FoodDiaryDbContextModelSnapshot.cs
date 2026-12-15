@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261215101734_IsolateWearableSourcesAndReminderSchedules";
+        public override string LastMigrationId => "20261215174818_PreserveNutritionCompletenessAndProductBasis";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -3725,12 +3725,18 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<int>("SnapshotProductRevision")
+                        .HasColumnType("integer");
+
                     b.Property<double?>("SnapshotProteinsPerBase")
                         .HasColumnType("double precision");
 
                     b.Property<string>("SnapshotUnit")
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
+
+                    b.Property<int>("SnapshotUnknownNutrients")
+                        .HasColumnType("integer");
 
                     b.Property<Guid?>("SourceAiItemId")
                         .HasColumnType("uuid");
@@ -4059,6 +4065,9 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
 
+                    b.Property<int>("MeasurementRevision")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("ModifiedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -4331,6 +4340,9 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.Property<double?>("TotalProteins")
                         .HasColumnType("double precision");
+
+                    b.Property<int>("UnknownNutrients")
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");

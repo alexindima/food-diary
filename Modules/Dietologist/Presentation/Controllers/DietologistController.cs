@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using FoodDiary.Presentation.Api.Controllers;
 using FoodDiary.Presentation.Api.Filters;
 using FoodDiary.Modules.Dietologist.Presentation.Mappings;
@@ -26,17 +27,26 @@ public sealed class DietologistController(ISender mediator) : AuthorizedControll
 
     [HttpDelete("relationship")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     [BlockImpersonatedAccess]
-    public Task<IActionResult> RevokeOrDisconnect([FromCurrentUser] Guid userId) =>
-        HandleNoContent(userId.ToRevokeInvitationCommand());
+    public Task<IActionResult> RevokeOrDisconnect(
+        [FromCurrentUser] Guid userId,
+        [FromQuery, BindRequired] Guid expectedInvitationId) =>
+        HandleNoContent(userId.ToRevokeInvitationCommand(expectedInvitationId));
 
     [HttpPut("permissions")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     [BlockImpersonatedAccess]
-    public Task<IActionResult> UpdatePermissions([FromCurrentUser] Guid userId, [FromBody] UpdateDietologistPermissionsHttpRequest request) =>
-        HandleNoContent(request.ToCommand(userId));
+    public Task<IActionResult> UpdatePermissions(
+        [FromCurrentUser] Guid userId,
+        [FromBody] UpdateDietologistPermissionsHttpRequest request,
+        [FromQuery, BindRequired] Guid expectedInvitationId) =>
+        HandleNoContent(request.ToCommand(userId, expectedInvitationId));
 
     [HttpGet("my-dietologist")]
     [ProducesResponseType<DietologistInfoHttpResponse>(StatusCodes.Status200OK)]

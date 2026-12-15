@@ -64,13 +64,13 @@ public sealed partial class OpenAiFoodService {
         }
         Result<OpenAiFoodClientResponse<RecipeImportDraftModel>> response = await openAiFoodClient.ImportRecipeAsync(
             sourceText, context.Language, cancellationToken);
-        if (response.IsFailure) {
-            return Result.Failure<RecipeImportDraftModel>(response.Error);
+        Result<RecipeImportDraftModel> output = await ReconcileAsync(requestId, response, budget.Value);
+        if (output.IsFailure) {
+            return output;
         }
-        await ReconcileAsync(requestId, response.Value, budget.Value);
-        if (response.Value.Value.Ingredients.Count == 0) {
+        if (output.Value.Ingredients.Count == 0) {
             return Result.Failure<RecipeImportDraftModel>(AiErrors.RecipeNotFound());
         }
-        return Result.Success(response.Value.Value with { SourceUrl = canonicalUrl });
+        return Result.Success(output.Value with { SourceUrl = canonicalUrl });
     }
 }

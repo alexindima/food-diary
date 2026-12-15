@@ -51,6 +51,7 @@ const overview: UserProfileOverview = {
     webPushSubscriptions: [
         {
             endpoint: 'https://push.example.com/subscriptions/current',
+            revision: 'snapshot',
             endpointHost: 'push.example.com',
             expirationTimeUtc: null,
             locale: 'en',
@@ -522,10 +523,14 @@ describe('ProfileManageFacade notification preferences', () => {
     it('removes web push subscription and updates local device list', async () => {
         initializeFacade();
 
-        const removed = await facade.removeWebPushSubscriptionAsync('https://push.example.com/subscriptions/current');
+        const removed = await facade.removeWebPushSubscriptionAsync('https://push.example.com/subscriptions/current', 'snapshot');
 
         expect(removed).toBe(true);
-        expect(notificationService.removeWebPushSubscription).toHaveBeenCalledWith('https://push.example.com/subscriptions/current');
+        expect(notificationService.removeWebPushSubscription).toHaveBeenCalledWith(
+            'https://push.example.com/subscriptions/current',
+            undefined,
+            'snapshot',
+        );
         expect(facade.webPushSubscriptions()).toHaveLength(0);
     });
 
@@ -883,9 +888,9 @@ describe('ProfileManageFacade pending notification changes', () => {
         notificationService.removeWebPushSubscription.mockReturnValueOnce(removal);
         initializeFacade();
 
-        const firstRemoval = facade.removeWebPushSubscriptionAsync(first.endpoint);
-        expect(await facade.removeWebPushSubscriptionAsync(second.endpoint)).toBe(false);
-        expect(notificationService.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(first.endpoint);
+        const firstRemoval = facade.removeWebPushSubscriptionAsync(first.endpoint, first.revision);
+        expect(await facade.removeWebPushSubscriptionAsync(second.endpoint, second.revision)).toBe(false);
+        expect(notificationService.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(first.endpoint, undefined, first.revision);
         expect(facade.removingWebPushSubscriptionEndpoint()).toBe(first.endpoint);
 
         removal.error(new Error('Device removal unavailable'));
@@ -893,8 +898,8 @@ describe('ProfileManageFacade pending notification changes', () => {
         expect(facade.removingWebPushSubscriptionEndpoint()).toBeNull();
         expect(facade.webPushSubscriptions()).toEqual([first, second]);
 
-        expect(await facade.removeWebPushSubscriptionAsync(second.endpoint)).toBe(true);
-        expect(notificationService.removeWebPushSubscription).toHaveBeenLastCalledWith(second.endpoint);
+        expect(await facade.removeWebPushSubscriptionAsync(second.endpoint, second.revision)).toBe(true);
+        expect(notificationService.removeWebPushSubscription).toHaveBeenLastCalledWith(second.endpoint, undefined, second.revision);
         expect(facade.webPushSubscriptions()).toEqual([first]);
     });
 });

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1729,
+    "productionProjectEdges": 1730,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -7617,17 +7617,17 @@
     },
     {
       "path": "FoodDiary.JobManager/Services/JobExecutionObserver.cs",
-      "line": 45,
+      "line": 62,
       "marker": "SuppressMessage"
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 108,
+      "line": 109,
       "marker": "#pragma warning disable"
     },
     {
       "path": "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutboxProcessor.cs",
-      "line": 53,
+      "line": 58,
       "marker": "#pragma warning disable"
     },
     {

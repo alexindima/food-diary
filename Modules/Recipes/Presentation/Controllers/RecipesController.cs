@@ -9,6 +9,7 @@ using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FoodDiary.Modules.Recipes.Presentation.Controllers;
 
@@ -62,8 +63,12 @@ public sealed class RecipesController(ISender mediator) : AuthorizedController(m
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     [ProducesApiErrorResponse(StatusCodes.Status413PayloadTooLarge)]
-    public Task<IActionResult> Update(Guid id, [FromCurrentUser] Guid userId, [FromBody] UpdateRecipeHttpRequest request) =>
-        HandleOk(request.ToCommand(userId, id), static value => value.ToHttpResponse());
+    public Task<IActionResult> Update(
+        Guid id,
+        [FromCurrentUser] Guid userId,
+        [FromQuery, BindRequired] string expectedRevision,
+        [FromBody] UpdateRecipeHttpRequest request) =>
+        HandleOk(request.ToCommand(userId, id, expectedRevision), static value => value.ToHttpResponse());
 
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

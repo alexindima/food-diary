@@ -13,6 +13,7 @@ public interface INotificationWriteRepository {
 
     Task MarkAllReadAsync(UserId userId, CancellationToken cancellationToken = default);
 
+    // Executes immediately. Recheck retention at deletion time and count only deleted rows.
     Task<int> DeleteExpiredBatchAsync(
         IReadOnlyCollection<string> transientTypes,
         DateTime transientReadOlderThanUtc,

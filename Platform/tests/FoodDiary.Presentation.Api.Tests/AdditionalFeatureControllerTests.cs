@@ -139,12 +139,14 @@ public sealed class AdditionalFeatureControllerTests {
 
         CapturedSender linkSender = SubstituteSender.Capture(Result.Success());
         UsdaController linkController = CreateController(new UsdaController(linkSender));
-        Assert.IsType<NoContentResult>(await linkController.LinkProduct(userId, productId, new LinkProductToUsdaFoodHttpRequest(123)));
-        Assert.Equal(123, Assert.IsType<LinkProductToUsdaFoodCommand>(linkSender.Request).FdcId);
+        Assert.IsType<NoContentResult>(await linkController.LinkProduct(userId, productId, "seen", new LinkProductToUsdaFoodHttpRequest(123)));
+        LinkProductToUsdaFoodCommand linked = Assert.IsType<LinkProductToUsdaFoodCommand>(linkSender.Request);
+        Assert.Equal(123, linked.FdcId);
+        Assert.Equal("seen", linked.ExpectedRevision);
 
         CapturedSender unlinkSender = SubstituteSender.Capture(Result.Success());
         UsdaController unlinkController = CreateController(new UsdaController(unlinkSender));
-        Assert.IsType<NoContentResult>(await unlinkController.UnlinkProduct(userId, productId));
+        Assert.IsType<NoContentResult>(await unlinkController.UnlinkProduct(userId, productId, "revision"));
         Assert.Equal(productId, Assert.IsType<UnlinkProductFromUsdaFoodCommand>(unlinkSender.Request).ProductId);
 
         DateTime date = DateTime.UtcNow.Date;
@@ -233,12 +235,12 @@ public sealed class AdditionalFeatureControllerTests {
 
         CapturedSender updateSender = SubstituteSender.Capture(Result.Success(model));
         WeightEntriesController updateController = CreateController(new WeightEntriesController(updateSender));
-        Assert.IsType<WeightEntryHttpResponse>(Assert.IsType<OkObjectResult>(await updateController.Update(entryId, userId, new UpdateWeightEntryHttpRequest(date, 74.8))).Value);
+        Assert.IsType<WeightEntryHttpResponse>(Assert.IsType<OkObjectResult>(await updateController.Update(entryId, userId, new UpdateWeightEntryHttpRequest(date, 74.8), model.Revision)).Value);
         Assert.Equal(entryId, Assert.IsType<UpdateWeightEntryCommand>(updateSender.Request).WeightEntryId);
 
         CapturedSender deleteSender = SubstituteSender.Capture(Result.Success());
         WeightEntriesController deleteController = CreateController(new WeightEntriesController(deleteSender));
-        Assert.IsType<NoContentResult>(await deleteController.Delete(entryId, userId));
+        Assert.IsType<NoContentResult>(await deleteController.Delete(entryId, userId, model.Revision));
         Assert.Equal(entryId, Assert.IsType<DeleteWeightEntryCommand>(deleteSender.Request).WeightEntryId);
     }
 
@@ -288,12 +290,12 @@ public sealed class AdditionalFeatureControllerTests {
 
         CapturedSender updateSender = SubstituteSender.Capture(Result.Success(model));
         WaistEntriesController updateController = CreateController(new WaistEntriesController(updateSender));
-        Assert.IsType<WaistEntryHttpResponse>(Assert.IsType<OkObjectResult>(await updateController.Update(entryId, userId, new UpdateWaistEntryHttpRequest(date, 79.8))).Value);
+        Assert.IsType<WaistEntryHttpResponse>(Assert.IsType<OkObjectResult>(await updateController.Update(entryId, userId, new UpdateWaistEntryHttpRequest(date, 79.8), model.Revision)).Value);
         Assert.Equal(entryId, Assert.IsType<UpdateWaistEntryCommand>(updateSender.Request).WaistEntryId);
 
         CapturedSender deleteSender = SubstituteSender.Capture(Result.Success());
         WaistEntriesController deleteController = CreateController(new WaistEntriesController(deleteSender));
-        Assert.IsType<NoContentResult>(await deleteController.Delete(entryId, userId));
+        Assert.IsType<NoContentResult>(await deleteController.Delete(entryId, userId, model.Revision));
         Assert.Equal(entryId, Assert.IsType<DeleteWaistEntryCommand>(deleteSender.Request).WaistEntryId);
     }
 
@@ -326,7 +328,7 @@ public sealed class AdditionalFeatureControllerTests {
 
         CapturedSender endSender = SubstituteSender.Capture(Result.Success(session));
         FastingController endController = CreateController(new FastingController(endSender));
-        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await endController.End(userId, session.Id)).Value);
+        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await endController.End(userId, session.Id, session.DurationRevision)).Value);
         Assert.Equal(session.Id, Assert.IsType<EndFastingCommand>(endSender.Request).ExpectedSessionId);
 
         CapturedSender extendSender = SubstituteSender.Capture(Result.Success(session));

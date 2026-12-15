@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using FoodDiary.Modules.Notifications.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
@@ -106,27 +107,47 @@ public sealed class NotificationRepository(DbSet<Notification> notifications, Ti
             return 0;
         }
 
+        IQueryable<Notification> expired = notifications.Where(ExpirationPredicate(
+            transientTypes, transientReadOlderThanUtc, transientUnreadOlderThanUtc,
+            standardReadOlderThanUtc, standardUnreadOlderThanUtc));
+        int deleted = 0;
+        while (deleted < batchSize) {
+            int remaining = batchSize - deleted;
+            NotificationId[] candidates = await expired
+                .OrderBy(n => n.CreatedOnUtc)
+                .ThenBy(n => n.Id)
+                .Take(remaining)
+                .Select(n => n.Id)
+                .ToArrayAsync(cancellationToken);
+            if (candidates.Length == 0) {
+                break;
+            }
+
+            // A concurrent read can restart retention. Keep the full predicate on the DELETE
+            // and refill a raced page so the job doesn't mistake it for the end of the backlog.
+            deleted += await expired.Where(n => Enumerable.Contains(candidates, n.Id)).ExecuteDeleteAsync(cancellationToken);
+            if (candidates.Length < remaining) {
+                break;
+            }
+        }
+        return deleted;
+    }
+
+    internal static Expression<Func<Notification, bool>> ExpirationPredicate(
+        IReadOnlyCollection<string> transientTypes,
+        DateTime transientReadOlderThanUtc,
+        DateTime transientUnreadOlderThanUtc,
+        DateTime standardReadOlderThanUtc,
+        DateTime standardUnreadOlderThanUtc) {
         string[] transientTypeList = [.. transientTypes
             .Where(static type => !string.IsNullOrWhiteSpace(type))
             .Distinct(StringComparer.Ordinal)];
-
-        List<Notification> candidates = await notifications
-            .Where(n =>
-                (Enumerable.Contains(transientTypeList, n.Type) &&
-                 ((n.IsRead && (n.ReadAtUtc ?? n.CreatedOnUtc) < transientReadOlderThanUtc) ||
-                  (!n.IsRead && n.CreatedOnUtc < transientUnreadOlderThanUtc))) ||
-                (!Enumerable.Contains(transientTypeList, n.Type) &&
-                 ((n.IsRead && (n.ReadAtUtc ?? n.CreatedOnUtc) < standardReadOlderThanUtc) ||
-                  (!n.IsRead && n.CreatedOnUtc < standardUnreadOlderThanUtc))))
-            .OrderBy(n => n.CreatedOnUtc)
-            .Take(batchSize)
-            .ToListAsync(cancellationToken);
-
-        if (candidates.Count == 0) {
-            return 0;
-        }
-
-        notifications.RemoveRange(candidates);
-        return candidates.Count;
+        return n =>
+            (Enumerable.Contains(transientTypeList, n.Type) &&
+             ((n.IsRead && (n.ReadAtUtc ?? n.CreatedOnUtc) < transientReadOlderThanUtc) ||
+              (!n.IsRead && n.CreatedOnUtc < transientUnreadOlderThanUtc))) ||
+            (!Enumerable.Contains(transientTypeList, n.Type) &&
+             ((n.IsRead && (n.ReadAtUtc ?? n.CreatedOnUtc) < standardReadOlderThanUtc) ||
+              (!n.IsRead && n.CreatedOnUtc < standardUnreadOlderThanUtc)));
     }
 }

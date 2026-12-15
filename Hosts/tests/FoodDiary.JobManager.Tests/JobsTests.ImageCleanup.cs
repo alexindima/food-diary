@@ -123,7 +123,7 @@ public sealed partial class JobsTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class RecordingImageCleanupService(IEnumerable<int> results) : IRequestHandler<CleanupOrphanImagesCommand, int> {
+    private sealed class RecordingImageCleanupService(IEnumerable<int> results) : IRequestHandler<CleanupOrphanImagesCommand, ImageCleanupResult> {
         private readonly Queue<int> _results = new(results);
 
         public List<int> BatchSizes { get; } = [];
@@ -132,13 +132,13 @@ public sealed partial class JobsTests {
         public Task<DeleteImageAssetResult> DeleteIfUnusedAsync(ImageAssetId assetId, CancellationToken cancellationToken = default) =>
             Task.FromResult<DeleteImageAssetResult>(new DeleteImageAssetResult.Refused());
 
-        public Task<int> Handle(CleanupOrphanImagesCommand request, CancellationToken cancellationToken) {
+        public Task<ImageCleanupResult> Handle(CleanupOrphanImagesCommand request, CancellationToken cancellationToken) {
             DateTime olderThanUtc = request.OlderThanUtc;
             int batchSize = request.BatchSize;
             OlderThanValues.Add(olderThanUtc);
             BatchSizes.Add(batchSize);
             int value = _results.Count > 0 ? _results.Dequeue() : 0;
-            return Task.FromResult(value);
+            return Task.FromResult(new ImageCleanupResult(value, 0, 0));
         }
     }
 }

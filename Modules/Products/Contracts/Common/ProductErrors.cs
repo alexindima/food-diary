@@ -18,6 +18,11 @@ public static class ProductErrors {
         $"Product with barcode {barcode} already exists.",
         Kind: ErrorKind.Conflict);
 
+    public static Error MeasurementConflict => new(
+        "Product.MeasurementConflict",
+        "This product changed. Select the product again and confirm the quantity.",
+        Kind: ErrorKind.Conflict);
+
     public static Error RevisionConflict => new(
         "Product.RevisionConflict",
         "This product changed after it was opened for editing.",

@@ -4,7 +4,7 @@ using FoodDiary.Modules.Recipes.Domain.Entities;
 namespace FoodDiary.Modules.Recipes.Application.Services;
 
 internal static class RecipeNutritionApplier {
-    public static Result Apply(
+    public static Result ApplyAfterStepReplacement(
         Recipe recipe,
         bool calculateNutritionAutomatically,
         double? manualCalories,
@@ -15,6 +15,12 @@ internal static class RecipeNutritionApplier {
         double? manualAlcohol) {
         if (calculateNutritionAutomatically) {
             recipe.EnableAutoNutrition();
+            // The complete replacement is known here. Partial reads still rely on stored totals.
+            if (recipe.Steps.All(step => step.Ingredients.Count == 0)) {
+                recipe.SetMissingIngredientCount(0);
+                recipe.ApplyComputedNutrition(calories: null, proteins: null, fats: null,
+                    carbs: null, fiber: null, alcohol: null);
+            }
             return Result.Success();
         }
 

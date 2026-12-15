@@ -9,6 +9,7 @@ using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FoodDiary.Modules.BodyMetrics.Presentation.Features.WaistEntries;
 
@@ -54,12 +55,21 @@ public sealed class WaistEntriesController(ISender mediator) : AuthorizedControl
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
-    public Task<IActionResult> Update(Guid id, [FromCurrentUser] Guid userId, [FromBody] UpdateWaistEntryHttpRequest request) =>
-        HandleOk(request.ToCommand(userId, id), static value => value.ToHttpResponse());
+    public Task<IActionResult> Update(
+        Guid id,
+        [FromCurrentUser] Guid userId,
+        [FromBody] UpdateWaistEntryHttpRequest request,
+        [FromQuery, BindRequired] string expectedRevision) =>
+        HandleOk(request.ToCommand(userId, id, expectedRevision), static value => value.ToHttpResponse());
 
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> Delete(Guid id, [FromCurrentUser] Guid userId) =>
-        HandleNoContent(id.ToDeleteCommand(userId));
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> Delete(
+        Guid id,
+        [FromCurrentUser] Guid userId,
+        [FromQuery, BindRequired] string expectedRevision) =>
+        HandleNoContent(id.ToDeleteCommand(userId, expectedRevision));
 }

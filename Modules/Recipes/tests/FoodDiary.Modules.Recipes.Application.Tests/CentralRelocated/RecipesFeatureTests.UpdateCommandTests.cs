@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Results;
@@ -46,7 +47,7 @@ public partial class RecipesFeatureTests {
             Steps: [
                 CreateRecipeCreateStep(order: 1, "Mix"),
                 CreateRecipeCreateStep(order: 1, "Serve"),
-            ]));
+            ]) { ExpectedRevision = recipe.GetEditRevision() });
 
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, error => string.Equals(error.ErrorCode, "Validation.Invalid", StringComparison.Ordinal));
@@ -93,7 +94,7 @@ public partial class RecipesFeatureTests {
                 ManualCarbs: null,
                 ManualFiber: null,
                 ManualAlcohol: null,
-                Steps: []),
+                Steps: []) { ExpectedRevision = recipe.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -146,7 +147,7 @@ public partial class RecipesFeatureTests {
                 ManualCarbs: null,
                 ManualFiber: null,
                 ManualAlcohol: null,
-                Steps: []),
+                Steps: []) { ExpectedRevision = recipe.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Success(result);

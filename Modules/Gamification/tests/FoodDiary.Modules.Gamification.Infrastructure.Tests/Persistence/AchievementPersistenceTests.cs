@@ -56,6 +56,7 @@ public sealed class AchievementPersistenceTests {
                 current.MarkClaimed(Now.AddMinutes(5), "new-worker");
             }
             await writer.SaveChangesAsync();
+            return (DateTime?)Now.AddDays(1);
         });
         var processor = new AchievementEvaluationOutboxProcessor(context, context.AchievementEvaluationOutbox, handler,
             MsOptions.Create(new OutboxProcessingOptions()), TimeProvider.System,
@@ -159,7 +160,7 @@ public sealed class AchievementPersistenceTests {
         await context.SaveChangesAsync();
         ISender handler = Substitute.For<ISender>();
         handler.Send(new ReconcileAchievementsCommand(message.UserId, message.CreatedOnUtc), Arg.Any<CancellationToken>())
-            .Returns(Task.FromException(new InvalidOperationException("Simulated reconciliation failure.")));
+            .Returns(Task.FromException<DateTime?>(new InvalidOperationException("Simulated reconciliation failure.")));
         var processor = new AchievementEvaluationOutboxProcessor(
             context, context.AchievementEvaluationOutbox,
             handler,
@@ -201,6 +202,7 @@ public sealed class AchievementPersistenceTests {
                 if (failDispatch) {
                     throw new InvalidOperationException("Old revision failed.");
                 }
+                return (DateTime?)Now.AddDays(1);
             });
         var processor = new AchievementEvaluationOutboxProcessor(
             context, context.AchievementEvaluationOutbox,

@@ -3,6 +3,8 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Recipes.Contracts.Common;
 
 public static class RecipeErrors {
+    public static Error Changed() => new("Recipe.Changed", "Reload the recipe before editing it.", ErrorKind.Conflict);
+
     public static Error NotFound(Guid id) => new(
         "Recipe.NotFound",
         $"Recipe with ID {id} was not found.",

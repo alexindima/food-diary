@@ -72,7 +72,7 @@ public sealed class AuthAndRecipesFlowTests(ApiWebApplicationFactory factory)
         Guid recipeId = await CreateRecipeAsync(client, ingredientId, "Patchable Recipe");
 
         HttpResponseMessage updateResponse = await client.PatchAsJsonAsync(
-            $"/api/v1/recipes/{recipeId}",
+            await EditorRoute.ForCurrentAsync(client, $"/api/v1/recipes/{recipeId}"),
             new UpdateRecipeHttpRequest(
                 Name: "Updated Recipe",
                 Description: "Updated description",

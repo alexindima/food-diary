@@ -31,6 +31,7 @@ describe('waist history chart mapper', () => {
         const items = buildWaistEntryViewModels(
             [
                 {
+                    revision: 'original-revision',
                     id: entityId<'waist-entry'>('wa-1'),
                     userId: entityId<'user'>('u-1'),
                     date: calendarDate('2026-05-15T00:00:00Z'),
@@ -43,6 +44,7 @@ describe('waist history chart mapper', () => {
         expect(items).toEqual([
             {
                 entry: {
+                    revision: 'original-revision',
                     id: entityId<'waist-entry'>('wa-1'),
                     userId: entityId<'user'>('u-1'),
                     date: calendarDate('2026-05-15T00:00:00Z'),
@@ -57,6 +59,7 @@ describe('waist history chart mapper', () => {
 describe('Chart date boundaries', () => {
     it('keeps malformed dates visible rather than crashing and preserves gaps', () => {
         const entry = {
+            revision: 'original-revision',
             id: entityId<'waist-entry'>('invalid'),
             userId: entityId<'user'>('u'),
             date: calendarDate('invalid'),
@@ -97,6 +100,7 @@ describe('waist calendar date regressions', () => {
                 buildWaistEntryViewModels(
                     [
                         {
+                            revision: 'original-revision',
                             id: entityId<'waist-entry'>('entry'),
                             userId: entityId<'user'>('user'),
                             date: calendarDate(date),

@@ -62,8 +62,8 @@ export class DietologistFacade {
         return this.dietologistService.getRecommendationsForClient(clientUserId);
     }
 
-    public disconnectClient(clientUserId: UserId): Observable<void> {
-        return this.dietologistService.disconnectClient(clientUserId);
+    public disconnectClient(clientUserId: UserId, expectedInvitationId: DietologistInvitationId): Observable<void> {
+        return this.dietologistService.disconnectClient(clientUserId, expectedInvitationId);
     }
 
     public createRecommendation(clientUserId: UserId, request: CreateRecommendationRequest): Observable<DietologistRecommendation> {
@@ -110,11 +110,15 @@ export class DietologistFacade {
         return this.dietologistService.declineInvitationForCurrentUser(invitationId);
     }
 
-    public updatePermissions(permissions: DietologistPermissions): Observable<void> {
-        return this.dietologistService.updatePermissions(permissions);
+    public updatePermissions(
+        expectedInvitationId: DietologistInvitationId,
+        expectedPermissions: DietologistPermissions,
+        permissions: DietologistPermissions,
+    ): Observable<void> {
+        return this.dietologistService.updatePermissions(expectedInvitationId, expectedPermissions, permissions);
     }
 
-    public revokeRelationship(): Observable<void> {
-        return this.dietologistService.revokeRelationship();
+    public revokeRelationship(expectedInvitationId: DietologistInvitationId): Observable<void> {
+        return this.dietologistService.revokeRelationship(expectedInvitationId);
     }
 }

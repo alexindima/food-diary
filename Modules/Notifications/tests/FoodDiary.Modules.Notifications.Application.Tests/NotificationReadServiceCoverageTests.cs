@@ -20,10 +20,10 @@ public sealed class NotificationReadServiceCoverageTests {
         var userId = UserId.New();
         var utcNow = new DateTime(2026, 7, 13, 8, 0, 0, DateTimeKind.Utc);
         IReadOnlyList<WebPushSubscriptionReadModel> readModels = [
-            new(Endpoint: "https://push.example.com/expired", ExpirationTimeUtc: utcNow.AddTicks(-1), Locale: "en", UserAgent: "Chrome", CreatedAtUtc: utcNow, UpdatedAtUtc: null),
-            new(Endpoint: "https://push.example.com/unknown-expiry", ExpirationTimeUtc: null, Locale: "ru", UserAgent: "Firefox", CreatedAtUtc: utcNow, UpdatedAtUtc: null),
-            new(Endpoint: "https://push.example.com/expires-now", ExpirationTimeUtc: utcNow, Locale: "en", UserAgent: "Chrome", CreatedAtUtc: utcNow, UpdatedAtUtc: null),
-            new(Endpoint: "https://push.example.com/future", ExpirationTimeUtc: utcNow.AddDays(1), Locale: "en", UserAgent: "Safari", CreatedAtUtc: utcNow, UpdatedAtUtc: null),
+            new(Endpoint: "https://push.example.com/expired", ExpirationTimeUtc: utcNow.AddTicks(-1), Locale: "en", UserAgent: "Chrome", CreatedAtUtc: utcNow, UpdatedAtUtc: null, Revision: "snapshot"),
+            new(Endpoint: "https://push.example.com/unknown-expiry", ExpirationTimeUtc: null, Locale: "ru", UserAgent: "Firefox", CreatedAtUtc: utcNow, UpdatedAtUtc: null, Revision: "snapshot"),
+            new(Endpoint: "https://push.example.com/expires-now", ExpirationTimeUtc: utcNow, Locale: "en", UserAgent: "Chrome", CreatedAtUtc: utcNow, UpdatedAtUtc: null, Revision: "snapshot"),
+            new(Endpoint: "https://push.example.com/future", ExpirationTimeUtc: utcNow.AddDays(1), Locale: "en", UserAgent: "Safari", CreatedAtUtc: utcNow, UpdatedAtUtc: null, Revision: "snapshot"),
         ];
         IWebPushSubscriptionReadModelRepository repository = Substitute.For<IWebPushSubscriptionReadModelRepository>();
         repository.GetByUserReadModelsAsync(userId, Arg.Any<CancellationToken>()).Returns(readModels);
@@ -49,7 +49,8 @@ public sealed class NotificationReadServiceCoverageTests {
                 "ru",
                 "Firefox",
                 createdAtUtc,
-                createdAtUtc.AddHours(1)),
+                createdAtUtc.AddHours(1),
+                "snapshot"),
         ];
         IWebPushSubscriptionReadModelRepository repository = Substitute.For<IWebPushSubscriptionReadModelRepository>();
         repository.GetByUserReadModelsAsync(userId, Arg.Any<CancellationToken>()).Returns(readModels);
@@ -60,6 +61,7 @@ public sealed class NotificationReadServiceCoverageTests {
         IReadOnlyList<ProfileWebPushSubscriptionModel> result = await service.GetWebPushSubscriptionsAsync(userId, CancellationToken.None);
 
         ProfileWebPushSubscriptionModel subscription = Assert.Single(result);
+        Assert.Equal("snapshot", subscription.Revision);
         Assert.Multiple(
             () => Assert.Equal("push.example.com", subscription.EndpointHost),
             () => Assert.Equal("ru", subscription.Locale),

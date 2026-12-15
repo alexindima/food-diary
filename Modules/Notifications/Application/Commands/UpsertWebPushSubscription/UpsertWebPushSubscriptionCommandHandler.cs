@@ -15,7 +15,8 @@ public sealed class UpsertWebPushSubscriptionCommandHandler(
     IWebPushSubscriptionLock subscriptionLock,
     IWebPushSubscriptionWriteRepository webPushSubscriptionRepository,
     ICurrentUserAccessService currentUserAccessService,
-    IAuditLogger auditLogger)
+    IAuditLogger auditLogger,
+    TimeProvider timeProvider)
     : ICommandHandler<UpsertWebPushSubscriptionCommand, Result> {
     public async Task<Result> Handle(UpsertWebPushSubscriptionCommand command, CancellationToken cancellationToken) {
         if (!WebPushEndpointPolicy.IsAllowed(command.Endpoint)) {
@@ -41,6 +42,13 @@ public sealed class UpsertWebPushSubscriptionCommandHandler(
 
         UserId userId = userIdResult.Value;
         await subscriptionLock.LockUserAsync(userId, cancellationToken);
+        DateTime utcNow = timeProvider.GetUtcNow().UtcDateTime;
+        if (command.ExpirationTimeUtc?.ToUniversalTime() <= utcNow) {
+            return Result.Failure(Errors.Validation.Invalid(
+                nameof(command.ExpirationTimeUtc),
+                "ExpirationTimeUtc must be in the future."));
+        }
+
         WebPushSubscription? existing = await webPushSubscriptionRepository.GetByEndpointAsync(
             command.Endpoint,
             asTracking: true,
@@ -52,7 +60,21 @@ public sealed class UpsertWebPushSubscriptionCommandHandler(
                 "Endpoint cannot be registered."));
         }
 
-        await EvictOldestSubscriptionsAsync(userId, existing, cancellationToken);
+        if (command.ExpectedRevision is { } expected &&
+            (existing is null || !string.Equals(expected, existing.GetRevision(), StringComparison.Ordinal))) {
+            return Result.Failure(NotificationErrors.SubscriptionChanged);
+        }
+        if (existing is not null && (existing.ExpirationTimeUtc is null || existing.ExpirationTimeUtc > utcNow)) {
+            // Reconciliation on browser focus must not invalidate a snapshot displayed by the profile.
+            if (IsSameRegistration(existing, command)) {
+                return Result.Success();
+            }
+            if (command.ExpectedRevision is null) {
+                return Result.Failure(NotificationErrors.SubscriptionChanged);
+            }
+        }
+
+        await EvictOldestSubscriptionsAsync(userId, existing, utcNow, cancellationToken);
 
         if (existing is null) {
             var subscription = WebPushSubscription.Create(
@@ -91,17 +113,28 @@ public sealed class UpsertWebPushSubscriptionCommandHandler(
         return Result.Success();
     }
 
-    private async Task EvictOldestSubscriptionsAsync(UserId userId, WebPushSubscription? refreshing, CancellationToken cancellationToken) {
+    private static bool IsSameRegistration(WebPushSubscription existing, UpsertWebPushSubscriptionCommand command) =>
+        string.Equals(existing.P256Dh, command.P256Dh, StringComparison.Ordinal) &&
+        string.Equals(existing.Auth, command.Auth, StringComparison.Ordinal) &&
+        string.Equals(existing.Locale, command.Locale, StringComparison.Ordinal) &&
+        string.Equals(existing.UserAgent, command.UserAgent, StringComparison.Ordinal) &&
+        existing.ExpirationTimeUtc?.Ticks / TimeSpan.TicksPerMicrosecond ==
+        command.ExpirationTimeUtc?.ToUniversalTime().Ticks / TimeSpan.TicksPerMicrosecond;
+
+    private async Task EvictOldestSubscriptionsAsync(
+        UserId userId, WebPushSubscription? refreshing, DateTime utcNow, CancellationToken cancellationToken) {
         IReadOnlyList<WebPushSubscription> subscriptions = await webPushSubscriptionRepository
             .GetByUserAsync(userId, cancellationToken);
-        int countToDelete = subscriptions.Count - WebPushDeliveryLimits.MaximumSubscriptionsPerUser + (refreshing is null ? 1 : 0);
+        WebPushSubscription[] candidates = [.. subscriptions.Where(subscription => subscription.Id != refreshing?.Id)];
+        int expired = candidates.Count(subscription => subscription.ExpirationTimeUtc <= utcNow);
+        int countToDelete = Math.Max(expired, candidates.Length + 1 - WebPushDeliveryLimits.MaximumSubscriptionsPerUser);
         if (countToDelete <= 0) {
             return;
         }
 
-        WebPushSubscription[] oldest = [.. subscriptions
-            .Where(subscription => subscription.Id != refreshing?.Id)
-            .OrderBy(subscription => subscription.ModifiedOnUtc ?? subscription.CreatedOnUtc)
+        WebPushSubscription[] oldest = [.. candidates
+            .OrderByDescending(subscription => subscription.ExpirationTimeUtc <= utcNow)
+            .ThenBy(subscription => subscription.ModifiedOnUtc ?? subscription.CreatedOnUtc)
             .ThenBy(subscription => subscription.Id.Value)
             .Take(countToDelete)];
         await webPushSubscriptionRepository.DeleteRangeAsync(oldest, cancellationToken);

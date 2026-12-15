@@ -147,41 +147,54 @@ describe('UsdaService foods', () => {
 
 describe('UsdaService product link', () => {
     it('links and unlinks product', () => {
-        service.linkProduct(entityId<'product'>(PRODUCT_ID), usdaFoodId(FDC_ID)).subscribe();
+        service.linkProduct(entityId<'product'>(PRODUCT_ID), usdaFoodId(FDC_ID), 'after-save').subscribe();
 
-        const linkReq = httpMock.expectOne(`${BASE_URL}/products/${PRODUCT_ID}/link`);
+        const linkReq = httpMock.expectOne(`${BASE_URL}/products/${PRODUCT_ID}/link?expectedRevision=after-save`);
         expect(linkReq.request.method).toBe('PUT');
         expect(linkReq.request.body).toEqual({ fdcId: usdaFoodId(FDC_ID) });
         linkReq.flush(null);
 
-        service.unlinkProduct(entityId<'product'>(PRODUCT_ID)).subscribe();
+        service.unlinkProduct(entityId<'product'>(PRODUCT_ID), 'observed').subscribe();
 
-        const unlinkReq = httpMock.expectOne(`${BASE_URL}/products/${PRODUCT_ID}/link`);
+        const unlinkReq = httpMock.expectOne(`${BASE_URL}/products/${PRODUCT_ID}/link?expectedRevision=observed`);
         expect(unlinkReq.request.method).toBe('DELETE');
         unlinkReq.flush(null);
     });
 
     it('propagates the API error when linking a product the user cannot access', async () => {
-        const pending = firstValueFrom(service.linkProduct(entityId<'product'>(PRODUCT_ID), usdaFoodId(FDC_ID)));
-        httpMock.expectOne({ method: 'PUT', url: `${BASE_URL}/products/${PRODUCT_ID}/link` }).flush(PRODUCT_NOT_ACCESSIBLE, {
-            status: HttpStatusCode.NotFound,
-            statusText: 'Not Found',
-        });
+        const pending = firstValueFrom(service.linkProduct(entityId<'product'>(PRODUCT_ID), usdaFoodId(FDC_ID), 'after-save'));
+        httpMock
+            .expectOne({ method: 'PUT', url: `${BASE_URL}/products/${PRODUCT_ID}/link?expectedRevision=after-save` })
+            .flush(PRODUCT_NOT_ACCESSIBLE, {
+                status: HttpStatusCode.NotFound,
+                statusText: 'Not Found',
+            });
 
         await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.NotFound, error: PRODUCT_NOT_ACCESSIBLE });
     });
 
+    it('propagates a link revision conflict without retrying a stale write', async () => {
+        const pending = firstValueFrom(service.linkProduct(entityId<'product'>(PRODUCT_ID), usdaFoodId(FDC_ID), 'stale'));
+        const error = { error: 'Product.RevisionConflict' };
+        const request = httpMock.expectOne({ method: 'PUT', url: `${BASE_URL}/products/${PRODUCT_ID}/link?expectedRevision=stale` });
+        request.flush(error, { status: HttpStatusCode.Conflict, statusText: 'Conflict' });
+
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.Conflict, error });
+    });
+
     it('propagates an inaccessible product when unlinking and allows another attempt', async () => {
         const product = entityId<'product'>(PRODUCT_ID);
-        const pending = firstValueFrom(service.unlinkProduct(product));
-        httpMock.expectOne({ method: 'DELETE', url: `${BASE_URL}/products/${PRODUCT_ID}/link` }).flush(PRODUCT_NOT_ACCESSIBLE, {
-            status: HttpStatusCode.NotFound,
-            statusText: 'Not Found',
-        });
+        const pending = firstValueFrom(service.unlinkProduct(product, 'observed'));
+        httpMock
+            .expectOne({ method: 'DELETE', url: `${BASE_URL}/products/${PRODUCT_ID}/link?expectedRevision=observed` })
+            .flush(PRODUCT_NOT_ACCESSIBLE, {
+                status: HttpStatusCode.NotFound,
+                statusText: 'Not Found',
+            });
         await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.NotFound, error: PRODUCT_NOT_ACCESSIBLE });
 
-        const retry = firstValueFrom(service.unlinkProduct(product));
-        httpMock.expectOne({ method: 'DELETE', url: `${BASE_URL}/products/${PRODUCT_ID}/link` }).flush(null, {
+        const retry = firstValueFrom(service.unlinkProduct(product, 'observed'));
+        httpMock.expectOne({ method: 'DELETE', url: `${BASE_URL}/products/${PRODUCT_ID}/link?expectedRevision=observed` }).flush(null, {
             status: HttpStatusCode.NoContent,
             statusText: 'No Content',
         });

@@ -1,9 +1,12 @@
+using System.Data.Common;
+using System.Globalization;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Notifications.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Notifications.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Npgsql;
 
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
@@ -11,6 +14,60 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class NotificationRepositoryIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+    [RequiresDockerTheory]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(3, 2)]
+    public async Task DeleteExpiredBatchAsync_ReadAfterSelection_RetainsBothKindsAndRefillsTheBatch(int backlog, int expectedDeleted) {
+        await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create("read-while-cleaning@example.com", "hash");
+        var other = User.Create("still-expired@example.com", "hash");
+        writer.Users.AddRange(owner, other);
+        writer.Notifications.AddRange(Notification.Create(owner.Id, "standard", "{}"),
+            Notification.Create(owner.Id, "transient", "{}"));
+        for (int i = 0; i < backlog; i++) {
+            writer.Notifications.Add(Notification.Create(other.Id, "standard", "{}", i.ToString(CultureInfo.InvariantCulture)));
+        }
+        await writer.SaveChangesAsync();
+        DateTime now = FixedTime.GetUtcNow().UtcDateTime;
+        await writer.Notifications.Where(n => n.UserId == owner.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(n => n.CreatedOnUtc, now.AddDays(-92)));
+        await writer.Notifications.Where(n => n.UserId == other.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(n => n.CreatedOnUtc, now.AddDays(-91)));
+        writer.ChangeTracker.Clear();
+
+        var reader = new NotificationRepository(writer.Notifications, FixedTime);
+        var race = new BeforeFirstDelete(token => reader.MarkAllReadAsync(owner.Id, token));
+        await using FoodDiaryDbContext cleanup = CreateVerificationContext(writer, race);
+        var repository = new NotificationRepository(cleanup.Notifications, FixedTime);
+        int deleted = await repository.DeleteExpiredBatchAsync(
+            ["transient"], now.AddDays(-3), now.AddDays(-7), now.AddDays(-60), now.AddDays(-90), batchSize: 2);
+
+        Assert.True(race.MarkedRead);
+        Assert.Equal(expectedDeleted, deleted);
+        Assert.Empty(cleanup.ChangeTracker.Entries());
+        Assert.Equal(2, await writer.Notifications.CountAsync(n => n.UserId == owner.Id && n.IsRead && n.ReadAtUtc == now));
+        Assert.Equal(backlog - expectedDeleted, await writer.Notifications.CountAsync(n => n.UserId == other.Id));
+
+        // The opposite order is also safe. Reading after a committed deletion cannot resurrect it.
+        await reader.MarkAllReadAsync(other.Id);
+        Assert.Equal(backlog - expectedDeleted, await writer.Notifications.CountAsync(n => n.UserId == other.Id && n.IsRead));
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class BeforeFirstDelete(Func<CancellationToken, Task> markRead) : DbCommandInterceptor {
+        public bool MarkedRead { get; private set; }
+
+        public override async ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default) {
+            if (!MarkedRead && command.CommandText.Contains("DELETE FROM", StringComparison.Ordinal)) {
+                await markRead(cancellationToken);
+                MarkedRead = true;
+            }
+            return result;
+        }
+    }
+
     [RequiresDockerFact]
     public async Task DeleteExpiredBatchAsync_WhenReadRecently_KeepsOldCreatedNotification() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
@@ -80,12 +137,13 @@ public sealed class NotificationRepositoryIntegrationTests(PostgresDatabaseFixtu
         Assert.False(await verificationContext.Notifications.AnyAsync(n => n.Id == notification.Id));
     }
 
-    private static FoodDiaryDbContext CreateVerificationContext(FoodDiaryDbContext sourceContext) {
+    private static FoodDiaryDbContext CreateVerificationContext(FoodDiaryDbContext sourceContext, params IInterceptor[] interceptors) {
         string connectionString = sourceContext.Database.GetConnectionString()
             ?? throw new InvalidOperationException("Source context does not have a connection string.");
 
         DbContextOptions<FoodDiaryDbContext> options = new DbContextOptionsBuilder<FoodDiaryDbContext>()
             .UseNpgsql(new NpgsqlConnectionStringBuilder(connectionString).ConnectionString)
+            .AddInterceptors(interceptors)
             .Options;
 
         return new FoodDiaryDbContext(options);

@@ -192,6 +192,7 @@ public sealed partial class SharedDeliveryContextsIntegrationTests(PostgresDatab
             await using FoodDiaryDbContext concurrent = databaseFixture.CreateDbContext(central.Database.GetConnectionString()!);
             await using ServiceProvider producer = CreateProvider(concurrent);
             await producer.GetRequiredService<IAchievementEvaluationOutbox>().EnqueueAsync(user.Id);
+            return (DateTime?)DateTime.UtcNow.AddDays(1);
         });
         await using ServiceProvider provider = CreateProvider(central, handler);
         await provider.GetRequiredService<IAchievementEvaluationOutbox>().EnqueueAsync(user.Id);

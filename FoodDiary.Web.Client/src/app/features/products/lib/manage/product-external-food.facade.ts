@@ -21,11 +21,11 @@ export class ProductExternalFoodFacade {
         return this.usdaService.getFoodDetail(fdcId);
     }
 
-    public linkUsdaProduct(productId: ProductId, fdcId: UsdaFoodId): Observable<void> {
-        return this.usdaService.linkProduct(productId, fdcId);
+    public linkUsdaProduct(productId: ProductId, fdcId: UsdaFoodId, expectedRevision: string): Observable<void> {
+        return this.usdaService.linkProduct(productId, fdcId, expectedRevision);
     }
 
-    public unlinkUsdaProduct(productId: ProductId): Observable<void> {
-        return this.usdaService.unlinkProduct(productId);
+    public unlinkUsdaProduct(productId: ProductId, expectedRevision: string): Observable<void> {
+        return this.usdaService.unlinkProduct(productId, expectedRevision);
     }
 }

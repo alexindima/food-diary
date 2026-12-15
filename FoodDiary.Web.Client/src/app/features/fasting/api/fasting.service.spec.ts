@@ -339,7 +339,7 @@ describe('FastingService session lifecycle operations', () => {
     it.each([
         {
             action: 'end the fast',
-            perform: (): Observable<FastingSession> => service.end(SESSION_RESPONSE.id),
+            perform: (): Observable<FastingSession> => service.end(SESSION_RESPONSE),
             path: 'end',
             body: null,
             session: { endedAtUtc: utcInstant('2026-04-12T22:00:00Z'), isCompleted: true, status: 'Completed' },
@@ -376,7 +376,7 @@ describe('FastingService session lifecycle operations', () => {
         const result = firstValueFrom(perform());
         const request = httpMock.expectOne(candidate => candidate.method === 'PUT' && candidate.url === `${BASE_URL}/${path}`);
         expect(request.request.params.get('expectedSessionId')).toBe(SESSION_RESPONSE.id);
-        if (path === 'current/duration') {
+        if (path === 'current/duration' || path === 'end') {
             expect(request.request.params.get('expectedDurationRevision')).toBe(String(SESSION_RESPONSE.durationRevision));
         }
         expect(request.request.body).toEqual(body);
@@ -392,7 +392,7 @@ describe('FastingService session lifecycle operations', () => {
             (): Observable<FastingSession | null> =>
                 service.start(intermittentFastingStart('Fast16Eat8', fastingDailyWindow(INTERMITTENT_FAST_HOURS))),
         ],
-        ['end', (): Observable<FastingSession> => service.end(SESSION_RESPONSE.id)],
+        ['end', (): Observable<FastingSession> => service.end(SESSION_RESPONSE)],
         ['current/duration', (): Observable<FastingSession> => service.extend({ additionalHours: EXTENSION_HOURS }, SESSION_RESPONSE)],
         ['current/duration/reduce', (): Observable<FastingSession> => service.reduceTarget({ reducedHours: 1 }, SESSION_RESPONSE)],
         [

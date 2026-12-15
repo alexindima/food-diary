@@ -28,4 +28,7 @@ public sealed record MealItemHttpResponse(
     int? ProductQualityScore,
     string? ProductQualityGrade,
     Guid? SourceAiItemId,
-    string Origin);
+    string Origin) {
+    public int? ProductMeasurementRevision { get; init; }
+    public IReadOnlyList<string>? UnknownNutrients { get; init; }
+}

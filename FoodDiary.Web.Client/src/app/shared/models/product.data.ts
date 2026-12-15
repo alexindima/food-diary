@@ -16,6 +16,7 @@ export type ProductNutrient = (typeof PRODUCT_NUTRIENT_FIELDS)[number];
 
 export type Product = {
     id: ProductId; // Guid
+    measurementRevision?: number;
     barcode?: string | null;
     name: string;
     brand?: string | null;
@@ -47,6 +48,16 @@ export type Product = {
     favoriteProductId?: FavoriteProductId | null;
     revision?: string | null;
 };
+
+export function productMeasurement(product: Product): { expectedProductRevision: number; expectedProductUnit: MeasurementUnit } {
+    return { expectedProductRevision: product.measurementRevision ?? 0, expectedProductUnit: product.baseUnit };
+}
+
+export function snapshotNutrients(fields?: string[] | null): Pick<Product, 'unknownNutrients'> {
+    return fields !== null && fields !== undefined && fields.length > 0
+        ? { unknownNutrients: PRODUCT_NUTRIENT_FIELDS.filter(field => fields.includes(field)) }
+        : {};
+}
 
 export function readProductNutrient(product: Product, field: ProductNutrient): number | null {
     return product.unknownNutrients?.includes(field) === true ? null : product[field];

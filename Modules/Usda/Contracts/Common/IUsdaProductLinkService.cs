@@ -5,7 +5,7 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Usda.Contracts.Common;
 
 public interface IUsdaProductLinkService {
-    Task<Result> IsAccessibleForUpdateAsync(
+    Task<Result<int?>> GetLinkedFoodAsync(
         ProductId productId,
         UserId userId,
         CancellationToken cancellationToken = default);
@@ -14,10 +14,12 @@ public interface IUsdaProductLinkService {
         ProductId productId,
         UserId userId,
         int fdcId,
+        string expectedRevision,
         CancellationToken cancellationToken = default);
 
     Task<Result> UnlinkAsync(
         ProductId productId,
         UserId userId,
+        string expectedRevision,
         CancellationToken cancellationToken = default);
 }

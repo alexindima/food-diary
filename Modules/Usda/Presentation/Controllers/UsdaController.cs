@@ -8,6 +8,7 @@ using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace FoodDiary.Modules.Usda.Presentation.Controllers;
@@ -33,18 +34,26 @@ public sealed class UsdaController(ISender mediator) : AuthorizedController(medi
     [HttpPut("products/{productId:guid}/link")]
     [EnableRateLimiting(PresentationPolicyNames.FoodDataRateLimitPolicyName)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> LinkProduct(
         [FromCurrentUser] Guid userId,
         Guid productId,
+        [FromQuery, BindRequired] string expectedRevision,
         [FromBody] LinkProductToUsdaFoodHttpRequest request) =>
-        HandleNoContent(request.ToCommand(userId, productId));
+        HandleNoContent(request.ToCommand(userId, productId, expectedRevision));
 
     [HttpDelete("products/{productId:guid}/link")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> UnlinkProduct(
         [FromCurrentUser] Guid userId,
-        Guid productId) =>
-        HandleNoContent(UsdaHttpMappings.ToUnlinkCommand(userId, productId));
+        Guid productId,
+        [FromQuery, BindRequired] string expectedRevision) =>
+        HandleNoContent(UsdaHttpMappings.ToUnlinkCommand(userId, productId, expectedRevision));
 
     [HttpGet("daily-micronutrients")]
     [EnableRateLimiting(PresentationPolicyNames.FoodDataRateLimitPolicyName)]

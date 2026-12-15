@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, email, form, required } from '@angular/forms/signals';
@@ -9,6 +10,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { finalize, tap } from 'rxjs';
 
 import { translatedMessage } from '../../../shared/i18n/translated-message';
+import { getRecordProperty } from '../../../shared/lib/unknown-value.utils';
 import type { DietologistPermissions, DietologistRelationship } from '../../../shared/models/dietologist.data';
 import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../dietologist/contracts/relationship-actions';
@@ -17,6 +19,10 @@ import { DEFAULT_DIETOLOGIST_PERMISSIONS } from './user-manage.config';
 import type { DietologistFormValues, DietologistPermissionChange, DietologistPermissionControlName } from './user-manage.types';
 import { getDietologistPermissions, mapDietologistRelationshipToForm } from './user-manage-dietologist-form.mapper';
 import { createDietologistFormModel } from './user-manage-form.mapper';
+
+function isRelationshipConflict(error: unknown): boolean {
+    return error instanceof HttpErrorResponse && getRecordProperty(error, 'status') === HttpStatusCode.Conflict;
+}
 
 @Injectable()
 export class ProfileDietologistFacade {
@@ -131,7 +137,7 @@ export class ProfileDietologistFacade {
         this.updateDietologistPermissionsState();
         const relationship = this.dietologistRelationship();
         if (relationship !== null) {
-            this.persistDietologistPermissions(relationship.invitationId);
+            this.persistDietologistPermissions(relationship);
         }
     }
 
@@ -139,13 +145,14 @@ export class ProfileDietologistFacade {
         this.updateDietologistPermission(change.controlName, change.value);
     }
 
-    private persistDietologistPermissions(invitationId: DietologistRelationship['invitationId']): void {
+    private persistDietologistPermissions(previous: DietologistRelationship): void {
+        const invitationId = previous.invitationId;
         const nextPermissions = getDietologistPermissions(this.dietologistFormModel());
         this.dietologistErrorKey.set(null);
         this.cancelRelationshipRead();
         this.isSavingDietologistPermissions.set(true);
         this.dietologistFacade
-            .updatePermissions(nextPermissions)
+            .updatePermissions(invitationId, previous.permissions, nextPermissions)
             .pipe(
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => {
@@ -163,7 +170,7 @@ export class ProfileDietologistFacade {
                     this.facade.setDietologistRelationship({ ...relationship, permissions: nextPermissions });
                     this.refreshPendingRelationshipRead();
                 },
-                error: () => {
+                error: (error: unknown) => {
                     const relationship = this.dietologistRelationship();
                     if (relationship?.invitationId !== invitationId) {
                         return;
@@ -171,6 +178,9 @@ export class ProfileDietologistFacade {
 
                     this.syncDietologistFormFromRelationship(relationship);
                     this.setDietologistError('USER_MANAGE.DIETOLOGIST_PERMISSIONS_ERROR');
+                    if (isRelationshipConflict(error)) {
+                        this.loadDietologistRelationship();
+                    }
                 },
             });
     }
@@ -210,11 +220,12 @@ export class ProfileDietologistFacade {
             return;
         }
 
-        const invitationId = this.dietologistRelationship()?.invitationId;
+        const previous = this.dietologistRelationship();
+        const invitationId = previous?.invitationId;
         if (nextValue) {
             this.dietologistForm.shareProfile().value.set(nextValue);
-            if (invitationId !== undefined) {
-                this.persistDietologistPermissions(invitationId);
+            if (previous !== null) {
+                this.persistDietologistPermissions(previous);
             }
             return;
         }
@@ -234,8 +245,8 @@ export class ProfileDietologistFacade {
             .subscribe(confirmed => {
                 if (confirmed === true && this.dietologistRelationship()?.invitationId === invitationId) {
                     this.dietologistForm.shareProfile().value.set(false);
-                    if (invitationId !== undefined && !this.isSavingDietologistPermissions()) {
-                        this.persistDietologistPermissions(invitationId);
+                    if (previous !== null && !this.isSavingDietologistPermissions()) {
+                        this.persistDietologistPermissions(previous);
                     }
                 }
             });
@@ -282,7 +293,7 @@ export class ProfileDietologistFacade {
         this.cancelRelationshipRead();
         this.isSavingDietologistRelationshipAction.set(true);
         this.dietologistFacade
-            .revokeRelationship()
+            .revokeRelationship(invitationId)
             .pipe(
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => {
@@ -300,9 +311,12 @@ export class ProfileDietologistFacade {
                     this.dietologistErrorKey.set(null);
                     this.refreshPendingRelationshipRead();
                 },
-                error: () => {
+                error: (error: unknown) => {
                     if (this.dietologistRelationship()?.invitationId === invitationId) {
                         this.setDietologistError('USER_MANAGE.DIETOLOGIST_DISCONNECT_ERROR');
+                        if (isRelationshipConflict(error)) {
+                            this.loadDietologistRelationship();
+                        }
                     }
                 },
             });

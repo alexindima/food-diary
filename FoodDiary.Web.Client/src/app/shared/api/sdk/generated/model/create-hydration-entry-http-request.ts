@@ -10,5 +10,5 @@
 
 export interface CreateHydrationEntryHttpRequest {
     amountMl?: number;
-    timestampUtc?: string;
+    timestampUtc: string;
 }

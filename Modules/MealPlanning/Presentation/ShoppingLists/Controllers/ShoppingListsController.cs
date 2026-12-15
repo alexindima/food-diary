@@ -49,6 +49,7 @@ public sealed class ShoppingListsController(ISender mediator) : AuthorizedContro
     [RejectOversizedRequest(PresentationRequestLimits.RichWritePayloadBytes)]
     [ProducesResponseType<ShoppingListHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     [ProducesApiErrorResponse(StatusCodes.Status413PayloadTooLarge)]
     public Task<IActionResult> Create([FromCurrentUser] Guid userId, [FromBody] CreateShoppingListHttpRequest request) =>
         HandleCreated(

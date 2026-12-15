@@ -118,6 +118,7 @@ describe('WaistHistoryFacade edit precision', () => {
         const preciseWaist = 82.55;
         measurements.setSystem(system);
         const entry = {
+            revision: 'original-revision',
             id: entityId<'waist-entry'>('precise'),
             userId: entityId<'user'>('u'),
             date: calendarDate('2026-04-02'),
@@ -128,7 +129,11 @@ describe('WaistHistoryFacade edit precision', () => {
             system === 'metric' ? preciseWaist : measurements.displayLength(preciseWaist, 2),
         );
         facade.submit();
-        expect(waistEntriesService.update).toHaveBeenCalledWith('precise', expect.objectContaining({ circumferenceCm: preciseWaist }));
+        expect(waistEntriesService.update).toHaveBeenCalledWith(
+            'precise',
+            expect.objectContaining({ circumferenceCm: preciseWaist }),
+            'original-revision',
+        );
     });
 });
 
@@ -140,6 +145,7 @@ describe('WaistHistoryFacade entry history pagination', () => {
         const recentEntries = facade.entries();
         const historyEntries = [
             {
+                revision: 'original-revision',
                 id: entityId<'waist-entry'>('older-entry'),
                 userId: entityId<'user'>('user-1'),
                 date: calendarDate('2026-03-01T00:00:00Z'),
@@ -172,6 +178,7 @@ describe('WaistHistoryFacade entry history pagination', () => {
 describe('WaistHistoryFacade delete failure', () => {
     it('retains the entry, suppresses pending duplicates and allows retry', () => {
         const entry = {
+            revision: 'original-revision',
             id: entityId<'waist-entry'>('delete-test'),
             userId: entityId<'user'>('u'),
             date: calendarDate('2026-04-02'),
@@ -300,6 +307,7 @@ describe('WaistHistoryFacade entries', () => {
 describe('WaistHistoryFacade entry editing', () => {
     it('switches to edit mode and updates the existing entry', async () => {
         const entry = {
+            revision: 'original-revision',
             id: entityId<'waist-entry'>('entry-1'),
             userId: entityId<'user'>('user-1'),
             date: calendarDate('2026-04-01T00:00:00Z'),
@@ -312,14 +320,19 @@ describe('WaistHistoryFacade entry editing', () => {
         await vi.waitFor(() => {
             expect(facade.isEditing()).toBe(false);
         });
-        expect(waistEntriesService.update).toHaveBeenCalledWith('entry-1', {
-            date: calendarDate('2026-04-01T00:00:00.000Z'),
-            circumferenceCm: 82,
-        });
+        expect(waistEntriesService.update).toHaveBeenCalledWith(
+            'entry-1',
+            {
+                date: calendarDate('2026-04-01T00:00:00.000Z'),
+                circumferenceCm: 82,
+            },
+            'original-revision',
+        );
     });
 
     it('cancels editing and restores latest circumference in the form', () => {
         const entry = {
+            revision: 'original-revision',
             id: entityId<'waist-entry'>('entry-1'),
             userId: entityId<'user'>('user-1'),
             date: calendarDate('2026-04-01T00:00:00Z'),
@@ -328,6 +341,7 @@ describe('WaistHistoryFacade entry editing', () => {
         facade.entries.set([
             entry,
             {
+                revision: 'original-revision',
                 id: entityId<'waist-entry'>('entry-2'),
                 userId: entityId<'user'>('user-1'),
                 date: calendarDate('2026-05-01T00:00:00Z'),
@@ -344,6 +358,7 @@ describe('WaistHistoryFacade entry editing', () => {
 
     it('deletes entry and exits edit mode when edited entry is removed', () => {
         const entry = {
+            revision: 'original-revision',
             id: entityId<'waist-entry'>('entry-1'),
             userId: entityId<'user'>('user-1'),
             date: calendarDate('2026-04-01T00:00:00Z'),
@@ -353,7 +368,7 @@ describe('WaistHistoryFacade entry editing', () => {
 
         facade.deleteEntry(entry);
 
-        expect(waistEntriesService.remove).toHaveBeenCalledWith('entry-1');
+        expect(waistEntriesService.remove).toHaveBeenCalledWith('entry-1', 'original-revision');
         expect(facade.isEditing()).toBe(false);
         TestBed.tick();
         expect(waistEntriesService.getPageSummary).toHaveBeenCalledTimes(1);
@@ -415,12 +430,14 @@ function createWaistEntriesServiceMock(): typeof waistEntriesService {
         getEntries: vi.fn().mockReturnValue(
             of([
                 {
+                    revision: 'original-revision',
                     id: entityId<'waist-entry'>('entry-1'),
                     userId: entityId<'user'>('user-1'),
                     date: calendarDate('2026-04-01T00:00:00Z'),
                     circumferenceCm: 82,
                 },
                 {
+                    revision: 'original-revision',
                     id: entityId<'waist-entry'>('entry-2'),
                     userId: entityId<'user'>('user-1'),
                     date: calendarDate('2026-03-30T00:00:00Z'),
@@ -439,6 +456,7 @@ function createWaistEntriesServiceMock(): typeof waistEntriesService {
         ),
         getLatest: vi.fn().mockReturnValue(
             of({
+                revision: 'original-revision',
                 id: entityId<'waist-entry'>('entry-1'),
                 userId: entityId<'user'>('user-1'),
                 date: calendarDate('2026-04-01T00:00:00Z'),
@@ -447,6 +465,7 @@ function createWaistEntriesServiceMock(): typeof waistEntriesService {
         ),
         create: vi.fn().mockReturnValue(
             of({
+                revision: 'original-revision',
                 id: entityId<'waist-entry'>('entry-3'),
                 userId: entityId<'user'>('user-1'),
                 date: calendarDate('2026-04-02T00:00:00Z'),
@@ -455,6 +474,7 @@ function createWaistEntriesServiceMock(): typeof waistEntriesService {
         ),
         update: vi.fn().mockReturnValue(
             of({
+                revision: 'original-revision',
                 id: entityId<'waist-entry'>('entry-1'),
                 userId: entityId<'user'>('user-1'),
                 date: calendarDate('2026-04-01T00:00:00Z'),
@@ -466,15 +486,19 @@ function createWaistEntriesServiceMock(): typeof waistEntriesService {
 }
 
 function createWaistPageSummary(): WaistHistoryPageSummary {
+    const latest = {
+        revision: 'original-revision',
+        id: entityId<'waist-entry'>('entry-1'),
+        userId: entityId<'user'>('user-1'),
+        date: calendarDate('2026-04-01T00:00:00Z'),
+        circumferenceCm: 82,
+    };
     return {
+        latest,
         entries: [
+            latest,
             {
-                id: entityId<'waist-entry'>('entry-1'),
-                userId: entityId<'user'>('user-1'),
-                date: calendarDate('2026-04-01T00:00:00Z'),
-                circumferenceCm: 82,
-            },
-            {
+                revision: 'original-revision',
                 id: entityId<'waist-entry'>('entry-2'),
                 userId: entityId<'user'>('user-1'),
                 date: calendarDate('2026-03-30T00:00:00Z'),
@@ -489,6 +513,38 @@ function createWaistPageSummary(): WaistHistoryPageSummary {
         goalHistory: [],
     };
 }
+
+describe('Measurement revisions and current values', () => {
+    it('keeps the current measurement independent of future history rows', () => {
+        const page = createWaistPageSummary();
+        waistEntriesService.getPageSummary.mockReturnValue(of({ ...page, latest: null }));
+        facade.initialize();
+        TestBed.tick();
+        expect(facade.entries()).toEqual(page.entries);
+        expect(facade.latestWaist()).toBeNull();
+    });
+
+    it('reloads after a conflicting edit and keeps the draft tied to its original revision', async () => {
+        const page = createWaistPageSummary();
+        const original = requiredItem(page.entries, 0);
+        const updated = { ...original, revision: 'new-revision' };
+        waistEntriesService.getPageSummary.mockReturnValue(of({ ...page, latest: updated, entries: [updated] }));
+        waistEntriesService.update.mockReturnValue(throwError(() => ({ status: 409, error: { error: 'WaistEntry.Changed' } })));
+        facade.startEdit(original);
+        facade.submit();
+        await vi.waitFor(() => {
+            expect(facade.entryError()).toBe('WAIST_HISTORY.ERROR_ENTRY_CHANGED');
+        });
+        TestBed.tick();
+        expect(facade.isEditing()).toBe(true);
+        expect(facade.latestEntry()?.revision).toBe('new-revision');
+        facade.submit();
+        await vi.waitFor(() => {
+            expect(waistEntriesService.update).toHaveBeenCalledTimes(2);
+        });
+        expect(waistEntriesService.update).toHaveBeenLastCalledWith(original.id, expect.anything(), original.revision);
+    });
+});
 
 describe('Facade boundary regressions', () => {
     it('sends localized decimal as finite canonical number', async () => {
@@ -518,6 +574,7 @@ describe('Facade boundary regressions', () => {
             of({
                 ...createWaistPageSummary(),
                 entries: [],
+                latest: null,
                 summary: [],
                 heightCm: null,
                 goal: { desiredWaistCm: null, startWaistCm: null, startedAtUtc: null },
@@ -534,10 +591,14 @@ describe('Facade boundary regressions', () => {
         expect(facade.chartPoints()).toEqual([]);
         expect(facade.hasCompletedWaistGoals()).toBe(false);
     });
+});
+
+describe('Facade save and refresh', () => {
     it('keeps pending save open and preserves edit input on failure', async () => {
         const pending = new Subject<unknown>();
         waistEntriesService.update.mockReturnValue(pending);
         facade.startEdit({
+            revision: 'original-revision',
             id: entityId<'waist-entry'>('editing'),
             userId: entityId<'user'>('u'),
             date: calendarDate('2026-04-02'),
@@ -576,6 +637,7 @@ describe('Facade editing and goal boundaries', () => {
         waistEntriesService.getPageSummary.mockReturnValue(pending);
         facade.initialize();
         facade.startEdit({
+            revision: 'original-revision',
             id: entityId<'waist-entry'>('editing'),
             userId: entityId<'user'>('u'),
             date: calendarDate('2026-04-02'),
@@ -592,6 +654,7 @@ describe('Facade editing and goal boundaries', () => {
         facade.initialize();
         TestBed.tick();
         const entry = {
+            revision: 'original-revision',
             id: entityId<'waist-entry'>('old-outside-preview'),
             userId: entityId<'user'>('u'),
             date: calendarDate('2020-01-01'),
@@ -715,6 +778,7 @@ describe('Goal lifecycle', () => {
     });
     it('resets editing when the edited record is deleted', () => {
         const entry = {
+            revision: 'original-revision',
             id: entityId<'waist-entry'>('editing'),
             userId: entityId<'user'>('u'),
             date: calendarDate('2026-04-02'),
@@ -723,7 +787,7 @@ describe('Goal lifecycle', () => {
         facade.startEdit(entry);
         facade.deleteEntry(entry);
         expect(facade.isEditing()).toBe(false);
-        expect(waistEntriesService.remove).toHaveBeenCalledWith(entry.id);
+        expect(waistEntriesService.remove).toHaveBeenCalledWith(entry.id, 'original-revision');
     });
 });
 
@@ -786,7 +850,7 @@ describe('WaistHistoryFacade loading recovery', () => {
         waistEntriesService.getSummary.mockReturnValueOnce(throwError(() => new Error('Month refresh unavailable')));
         facade.deleteEntry(entry);
         TestBed.tick();
-        expect(waistEntriesService.remove).toHaveBeenCalledExactlyOnceWith(entry.id);
+        expect(waistEntriesService.remove).toHaveBeenCalledExactlyOnceWith(entry.id, 'original-revision');
         expect(facade.pageLoadError()).toBe(true);
         expect(facade.deleteError()).toBeNull();
         waistEntriesService.getSummary.mockReturnValueOnce(of(recoveredPoints));
@@ -923,7 +987,7 @@ describe('WaistHistoryFacade page request ownership', () => {
         expect(earlier.observed).toBe(true);
 
         facade.deleteEntry(requiredItem(original.entries, 0));
-        expect(waistEntriesService.remove).toHaveBeenCalledWith(requiredItem(original.entries, 0).id);
+        expect(waistEntriesService.remove).toHaveBeenCalledWith(requiredItem(original.entries, 0).id, 'original-revision');
         if (outcome === 'success') {
             earlier.next(original);
             earlier.complete();
@@ -935,7 +999,7 @@ describe('WaistHistoryFacade page request ownership', () => {
         expect(facade.isLoading()).toBe(true);
 
         TestBed.tick();
-        refreshed.next({ ...original, entries: [] });
+        refreshed.next({ ...original, entries: [], latest: null });
         refreshed.complete();
         expect(facade.latestEntry()).toBeNull();
         expect(facade.isLoading()).toBe(false);

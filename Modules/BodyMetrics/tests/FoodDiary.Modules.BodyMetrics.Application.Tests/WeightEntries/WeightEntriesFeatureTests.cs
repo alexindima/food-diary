@@ -1,3 +1,4 @@
+using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Mappings;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.ReadLatestWeightEntry;
 using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.ReadWeightEntries;
@@ -322,7 +323,7 @@ public class WeightEntriesFeatureTests {
             CreateCurrentUserAccessService(User.Create("user@example.com", "hash")));
 
         Result result = await handler.Handle(
-            new DeleteWeightEntryCommand(Guid.NewGuid(), Guid.Empty),
+            new DeleteWeightEntryCommand(Guid.NewGuid(), Guid.Empty, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -337,7 +338,7 @@ public class WeightEntriesFeatureTests {
             CreateCurrentUserAccessService(User.Create("delete-weight-missing-user@example.com", "hash")));
 
         Result result = await handler.Handle(
-            new DeleteWeightEntryCommand(UserId: null, WeightEntryId.New().Value),
+            new DeleteWeightEntryCommand(UserId: null, WeightEntryId.New().Value, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -353,7 +354,7 @@ public class WeightEntriesFeatureTests {
             CreateCurrentUserAccessService(user));
 
         Result result = await handler.Handle(
-            new DeleteWeightEntryCommand(user.Id.Value, WeightEntryId.New().Value),
+            new DeleteWeightEntryCommand(user.Id.Value, WeightEntryId.New().Value, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -368,7 +369,7 @@ public class WeightEntriesFeatureTests {
             CreateCurrentUserAccessService(user));
 
         Result result = await handler.Handle(
-            new DeleteWeightEntryCommand(user.Id.Value, WeightEntryId.New().Value),
+            new DeleteWeightEntryCommand(user.Id.Value, WeightEntryId.New().Value, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -383,7 +384,7 @@ public class WeightEntriesFeatureTests {
         var handler = new DeleteWeightEntryCommandHandler(repository, CreateCurrentUserAccessService(user));
 
         Result result = await handler.Handle(
-            new DeleteWeightEntryCommand(user.Id.Value, entry.Id.Value),
+            new DeleteWeightEntryCommand(user.Id.Value, entry.Id.Value, entry.ToModel().Revision),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -396,12 +397,12 @@ public class WeightEntriesFeatureTests {
         var entry = WeightEntry.Create(user.Id, new DateTime(2026, 5, 26, 0, 0, 0, DateTimeKind.Utc), 82);
         var repository = new InMemoryWeightEntryRepository();
         await repository.AddAsync(entry);
-        var handler = new UpdateWeightEntryCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpdateWeightEntryCommandHandler(repository, CreateCurrentUserAccessService(user), Substitute.For<ISender>());
         var dateOnly = new DateTime(2026, 5, 27, 0, 0, 0, DateTimeKind.Unspecified);
         var expectedDate = new DateTime(2026, 5, 27, 0, 0, 0, DateTimeKind.Utc);
 
         Result<WeightEntryModel> result = await handler.Handle(
-            new UpdateWeightEntryCommand(user.Id.Value, entry.Id.Value, dateOnly, 81),
+            new UpdateWeightEntryCommand(user.Id.Value, entry.Id.Value, dateOnly, 81, entry.ToModel().Revision),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -413,10 +414,10 @@ public class WeightEntriesFeatureTests {
     public async Task UpdateWeightEntryCommandHandler_WithMissingUserId_ReturnsInvalidToken() {
         var handler = new UpdateWeightEntryCommandHandler(
             new InMemoryWeightEntryRepository(),
-            CreateCurrentUserAccessService(User.Create("weight-update-missing-user@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("weight-update-missing-user@example.com", "hash")), Substitute.For<ISender>());
 
         Result<WeightEntryModel> result = await handler.Handle(
-            new UpdateWeightEntryCommand(UserId: null, WeightEntryId.New().Value, DateTime.UtcNow, 82),
+            new UpdateWeightEntryCommand(UserId: null, WeightEntryId.New().Value, DateTime.UtcNow, 82, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -429,10 +430,10 @@ public class WeightEntriesFeatureTests {
         user.DeleteAccount(DateTime.UtcNow);
         var handler = new UpdateWeightEntryCommandHandler(
             new InMemoryWeightEntryRepository(),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user), Substitute.For<ISender>());
 
         Result<WeightEntryModel> result = await handler.Handle(
-            new UpdateWeightEntryCommand(user.Id.Value, WeightEntryId.New().Value, DateTime.UtcNow, 82),
+            new UpdateWeightEntryCommand(user.Id.Value, WeightEntryId.New().Value, DateTime.UtcNow, 82, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -444,10 +445,10 @@ public class WeightEntriesFeatureTests {
         var user = User.Create("weight-update-missing-entry@example.com", "hash");
         var handler = new UpdateWeightEntryCommandHandler(
             new InMemoryWeightEntryRepository(),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user), Substitute.For<ISender>());
 
         Result<WeightEntryModel> result = await handler.Handle(
-            new UpdateWeightEntryCommand(user.Id.Value, WeightEntryId.New().Value, DateTime.UtcNow, 82),
+            new UpdateWeightEntryCommand(user.Id.Value, WeightEntryId.New().Value, DateTime.UtcNow, 82, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -466,10 +467,10 @@ public class WeightEntriesFeatureTests {
             user.Id,
             new DateTime(2026, 5, 27, 0, 0, 0, DateTimeKind.Utc),
             81));
-        var handler = new UpdateWeightEntryCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpdateWeightEntryCommandHandler(repository, CreateCurrentUserAccessService(user), Substitute.For<ISender>());
 
         Result<WeightEntryModel> result = await handler.Handle(
-            new UpdateWeightEntryCommand(user.Id.Value, entry.Id.Value, duplicate.Date, 80),
+            new UpdateWeightEntryCommand(user.Id.Value, entry.Id.Value, duplicate.Date, 80, entry.ToModel().Revision),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -480,10 +481,10 @@ public class WeightEntriesFeatureTests {
     public async Task UpdateWeightEntryCommandHandler_WithEmptyWeightEntryId_ReturnsValidationFailure() {
         var handler = new UpdateWeightEntryCommandHandler(
             new InMemoryWeightEntryRepository(),
-            CreateCurrentUserAccessService(User.Create("user@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("user@example.com", "hash")), Substitute.For<ISender>());
 
         Result<WeightEntryModel> result = await handler.Handle(
-            new UpdateWeightEntryCommand(Guid.NewGuid(), Guid.Empty, DateTime.UtcNow, 82),
+            new UpdateWeightEntryCommand(Guid.NewGuid(), Guid.Empty, DateTime.UtcNow, 82, new string('a', 64)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -572,7 +573,7 @@ public class WeightEntriesFeatureTests {
         var repository = new InMemoryWeightEntryRepository();
         WeightEntry older = await repository.AddAsync(WeightEntry.Create(userId, new DateTime(2026, 5, 20, 0, 0, 0, DateTimeKind.Utc), 80.23));
         WeightEntry newer = await repository.AddAsync(WeightEntry.Create(userId, new DateTime(2026, 5, 21, 0, 0, 0, DateTimeKind.Utc), 81.78));
-        ISender service = RequestTestSender.Create(new ReadWeightEntriesQueryHandler(repository), new ReadLatestWeightEntryQueryHandler(repository), new ReadWeightSummariesQueryHandler(repository));
+        ISender service = RequestTestSender.Create(new ReadWeightEntriesQueryHandler(repository), new ReadLatestWeightEntryQueryHandler(repository, CreateCalendar()), new ReadWeightSummariesQueryHandler(repository));
 
         IReadOnlyList<WeightEntryModel> entries = await service.Send(new ReadWeightEntriesQuery(UserId: userId, DateFrom: null, DateTo: null, Limit: null, Descending: true), CancellationToken.None);
         WeightEntryModel? latest = await service.Send(new ReadLatestWeightEntryQuery(UserId: userId), CancellationToken.None);
@@ -585,10 +586,16 @@ public class WeightEntriesFeatureTests {
             () => Assert.Equal(0, summaries[1].AverageWeightKg));
     }
 
+    private static IUserLocalDayReader CreateCalendar() {
+        IUserLocalDayReader calendar = Substitute.For<IUserLocalDayReader>();
+        calendar.GetCurrentDayAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>()).Returns(new DateOnly(2026, 6, 1));
+        return calendar;
+    }
+
     private static ISender CreateReadSender(IWeightEntryReadModelRepository repository) =>
         RequestTestSender.Create(
             new ReadWeightEntriesQueryHandler(repository),
-            new ReadLatestWeightEntryQueryHandler(repository),
+            new ReadLatestWeightEntryQueryHandler(repository, CreateCalendar()),
             new ReadWeightSummariesQueryHandler(repository));
 
     private static DateTime NormalizeUtcDate(DateTime value) {

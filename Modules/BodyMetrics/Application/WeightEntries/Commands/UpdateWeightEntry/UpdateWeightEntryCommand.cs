@@ -8,5 +8,6 @@ public record UpdateWeightEntryCommand(
     Guid? UserId,
     Guid WeightEntryId,
     DateTime Date,
-    double WeightKg
-) : ICommand<Result<WeightEntryModel>>, IUserRequest;
+    double WeightKg,
+    string ExpectedRevision
+) : ICommand<Result<WeightEntryModel>>, IAtomicCommand, IUserRequest;

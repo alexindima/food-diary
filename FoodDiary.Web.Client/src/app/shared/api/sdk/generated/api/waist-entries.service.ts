@@ -30,6 +30,7 @@ import { BASE_PATH } from '../variables';
 
 export interface DeleteWaistEntriesByIdRequestParams {
     id: string;
+    expectedRevision: string;
     version: string;
 }
 
@@ -69,6 +70,7 @@ export interface PostWaistEntriesRequestParams {
 
 export interface PutWaistEntriesByIdRequestParams {
     id: string;
+    expectedRevision: string;
     version: string;
     updateWaistEntryHttpRequest?: UpdateWaistEntryHttpRequest;
 }
@@ -118,10 +120,24 @@ export class WaistEntriesSdk extends BaseService {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling deleteWaistEntriesById.');
         }
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling deleteWaistEntriesById.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling deleteWaistEntriesById.');
         }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -155,6 +171,7 @@ export class WaistEntriesSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
@@ -660,11 +677,25 @@ export class WaistEntriesSdk extends BaseService {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling putWaistEntriesById.');
         }
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling putWaistEntriesById.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putWaistEntriesById.');
         }
         const updateWaistEntryHttpRequest = requestParameters?.updateWaistEntryHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -706,6 +737,7 @@ export class WaistEntriesSdk extends BaseService {
         return this.httpClient.request<WaistEntryHttpResponse>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: updateWaistEntryHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 namespace FoodDiary.Modules.Recipes.Contracts.Models;
 
 public sealed record RecipeOverviewIngredientReadItem(
@@ -24,6 +25,9 @@ public sealed record RecipeOverviewIngredientReadItem(
     double? NestedRecipeTotalAlcohol,
     bool ProductIsAccessible = true,
     bool NestedRecipeIsAccessible = true) {
+    public int MissingIngredientCount => Math.Max(NestedRecipeMissingIngredientCount, UnknownNutrients == ProductNutrient.None ? 0 : 1);
+    public ProductNutrient UnknownNutrients { get; init; }
+    public int? ProductMeasurementRevision { get; init; }
     public string? PublicName { get; init; }
     public string? PublicUnit { get; init; }
     public string? TextName { get; init; }

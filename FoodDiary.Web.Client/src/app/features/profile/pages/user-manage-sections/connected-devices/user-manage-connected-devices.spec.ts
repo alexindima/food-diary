@@ -48,6 +48,7 @@ async function createComponentAsync(overrides: Partial<ConnectedDevicesInputs> =
 function createConnectedDeviceItem(): ConnectedDeviceViewModel {
     const subscription: WebPushSubscriptionItem = {
         endpoint: 'https://push.example/subscription',
+        revision: 'snapshot',
         endpointHost: 'push.example',
         expirationTimeUtc: null,
         locale: 'en',

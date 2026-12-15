@@ -9,4 +9,5 @@ public sealed record WaistHistoryPageSummaryModel(
     IReadOnlyList<WaistEntrySummaryModel> Summary,
     double? HeightCm,
     UserDesiredWaistModel Goal,
-    IReadOnlyList<WaistGoalHistoryModel> GoalHistory);
+    IReadOnlyList<WaistGoalHistoryModel> GoalHistory,
+    WaistEntryModel? Latest = null);

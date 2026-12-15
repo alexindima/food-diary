@@ -518,7 +518,7 @@ export class RecipeManageComponent implements UnsavedEditor {
         this.recipeManageFacade.clearGlobalError();
 
         if (existingRecipe !== null) {
-            this.recipeManageFacade.updateRecipe(existingRecipe.id, recipeData);
+            this.recipeManageFacade.updateRecipe(existingRecipe.id, recipeData, existingRecipe.revision);
         } else {
             this.recipeManageFacade.addRecipe(recipeData);
         }

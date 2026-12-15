@@ -84,7 +84,7 @@ public sealed class AuthAndMealsFlowTests(ApiWebApplicationFactory factory)
         Guid mealId = await CreateMealAsync(client, productId, "Lunch", "Patchable meal");
 
         HttpResponseMessage updateResponse = await client.PatchAsJsonAsync(
-            $"/api/v1/meals/{mealId}",
+            await EditorRoute.ForCurrentAsync(client, $"/api/v1/meals/{mealId}"),
             new UpdateMealHttpRequest(
                 new DateTime(2026, 3, 26, 19, 0, 0, DateTimeKind.Utc),
                 "Dinner",

@@ -6,6 +6,7 @@ using System.Text.Json;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
 using FoodDiary.Modules.Notifications.Domain.Entities;
+using FoodDiary.Modules.Notifications.Domain.ValueObjects;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using WebPush;
@@ -102,6 +103,13 @@ public sealed class WebPushNotificationSender(
                     MaxDegreeOfParallelism = MaximumConcurrentDeliveries,
                 },
                 async (subscription, deliveryCancellationToken) => {
+                    // A legacy row can never recover from malformed key material by retrying.
+                    // Removal compares the delivered snapshot so it cannot delete a concurrent refresh.
+                    if (!WebPushSubscriptionKeys.IsValid(subscription.P256Dh, subscription.Auth)) {
+                        invalidSubscriptions.Add(subscription);
+                        return;
+                    }
+
                     NotificationText text = notificationTextRenderer.RenderFromPayload(
                         notification.Type,
                         notification.PayloadJson,

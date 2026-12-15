@@ -34,7 +34,7 @@ public sealed partial class HttpCreationReplayTests {
         await AssertConflictAsync(lost, "Idempotency.LeaseLost");
         Guid originalId = await db.FastingOccurrences.Where(row => row.UserId == actor.Id)
             .Select(row => row.Id.Value).SingleAsync();
-        using HttpResponseMessage end = await client.PutAsync($"/api/v1/fasting/end?expectedSessionId={originalId}", content: null);
+        using HttpResponseMessage end = await client.PutAsync($"/api/v1/fasting/end?expectedSessionId={originalId}&expectedDurationRevision=0", content: null);
         Assert.Equal(HttpStatusCode.OK, end.StatusCode);
 
         using HttpResponseMessage late = await PostAsync(client, path, body, key);

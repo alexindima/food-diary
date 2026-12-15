@@ -37,6 +37,7 @@ const FIXTURE_TARGET_MEASUREMENT = 75;
 const FIXTURE_ABOVE_GOAL_MEASUREMENT = 85;
 const FIXTURE_GOAL_DISTANCE = 5;
 const ENTRY = {
+    revision: 'original-revision',
     id: entityId<'waist-entry'>('entry'),
     userId: entityId<'user'>('u'),
     date: calendarDate('2026-06-20'),
@@ -72,6 +73,7 @@ async function setupAsync(renderEntries = true): Promise<{
                     getPageSummary: vi.fn().mockReturnValue(
                         of({
                             entries: [ENTRY],
+                            latest: ENTRY,
                             summary: [],
                             heightCm: 180,
                             goal: { desiredWaistCm: 75, startWaistCm: 100, startedAtUtc: '2026-01-01' },

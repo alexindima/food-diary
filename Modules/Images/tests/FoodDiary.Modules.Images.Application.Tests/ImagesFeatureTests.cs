@@ -469,9 +469,9 @@ public partial class ImagesFeatureTests {
     public async Task ImageAssetCleanupService_CleanupOrphans_WithNonPositiveBatch_ReturnsZero() {
         var service = new CleanupOrphanImagesCommandHandler(new FakeImageAssetRepository(), new FakeImageAssetCleanupBatch(new FakeImageAssetRepository(), new FakeImageObjectDeletionOutbox()), NullLogger<CleanupOrphanImagesCommandHandler>.Instance);
 
-        int removed = await service.Handle(new CleanupOrphanImagesCommand(DateTime.UtcNow, 0), CancellationToken.None);
+        ImageCleanupResult result = await service.Handle(new CleanupOrphanImagesCommand(DateTime.UtcNow, 0), CancellationToken.None);
 
-        Assert.Equal(0, removed);
+        Assert.Equal(new ImageCleanupResult(Deleted: 0, Skipped: 0, Failed: 0), result);
     }
 
     [Fact]
@@ -484,9 +484,9 @@ public partial class ImagesFeatureTests {
         repository.InUseIds.Add(inUse.Id);
         var service = new CleanupOrphanImagesCommandHandler(repository, new FakeImageAssetCleanupBatch(repository, new FakeImageObjectDeletionOutbox()), NullLogger<CleanupOrphanImagesCommandHandler>.Instance);
 
-        int removed = await service.Handle(new CleanupOrphanImagesCommand(DateTime.UtcNow.AddYears(1), 10), CancellationToken.None);
+        ImageCleanupResult result = await service.Handle(new CleanupOrphanImagesCommand(DateTime.UtcNow.AddYears(1), 10), CancellationToken.None);
 
-        Assert.Equal(1, removed);
+        Assert.Equal(new ImageCleanupResult(Deleted: 1, Skipped: 0, Failed: 0), result);
         Assert.Null(await repository.GetByIdAsync(removable.Id, CancellationToken.None));
         Assert.NotNull(await repository.GetByIdAsync(inUse.Id, CancellationToken.None));
     }
@@ -497,9 +497,9 @@ public partial class ImagesFeatureTests {
         var service = new CleanupOrphanImagesCommandHandler(repository, new FakeImageAssetCleanupBatch(repository, new FakeImageObjectDeletionOutbox()), NullLogger<CleanupOrphanImagesCommandHandler>.Instance);
         var localCutoff = new DateTime(2026, 5, 20, 12, 30, 0, DateTimeKind.Local);
 
-        int removed = await service.Handle(new CleanupOrphanImagesCommand(localCutoff, 10), CancellationToken.None);
+        ImageCleanupResult result = await service.Handle(new CleanupOrphanImagesCommand(localCutoff, 10), CancellationToken.None);
 
-        Assert.Equal(0, removed);
+        Assert.Equal(new ImageCleanupResult(Deleted: 0, Skipped: 0, Failed: 0), result);
         Assert.Equal(localCutoff.ToUniversalTime(), repository.LastUnusedOlderThanUtc);
         Assert.Equal(DateTimeKind.Utc, repository.LastUnusedOlderThanUtc!.Value.Kind);
     }
@@ -600,9 +600,9 @@ public partial class ImagesFeatureTests {
         await repo.AddAsync(removable, CancellationToken.None);
         var service = new CleanupOrphanImagesCommandHandler(repo, new FakeImageAssetCleanupBatch(repo, new SelectivelyThrowingImageObjectDeletionOutbox("images/fail.jpg")), NullLogger<CleanupOrphanImagesCommandHandler>.Instance);
 
-        int removed = await service.Handle(new CleanupOrphanImagesCommand(DateTime.UtcNow.AddYears(1), 10), CancellationToken.None);
+        ImageCleanupResult result = await service.Handle(new CleanupOrphanImagesCommand(DateTime.UtcNow.AddYears(1), 10), CancellationToken.None);
 
-        Assert.Equal(1, removed);
+        Assert.Equal(new ImageCleanupResult(Deleted: 1, Skipped: 0, Failed: 1), result);
         Assert.NotNull(await repo.GetByIdAsync(failing.Id, CancellationToken.None));
         Assert.Null(await repo.GetByIdAsync(removable.Id, CancellationToken.None));
     }

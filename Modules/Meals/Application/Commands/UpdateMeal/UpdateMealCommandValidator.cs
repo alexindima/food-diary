@@ -42,7 +42,7 @@ public sealed class UpdateMealCommandValidator : AbstractValidator<UpdateMealCom
             .WithMessage("Unknown meal type value.");
 
         RuleFor(c => c)
-            .Must(c => MealContents.HasFood(c.Items, c.AiSessions))
+            .Must(c => c.PreserveContents || MealContents.HasFood(c.Items, c.AiSessions))
             .WithErrorCode("Validation.Required")
             .WithMessage("At least one item or AI session with items is required.");
 

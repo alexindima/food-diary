@@ -22,6 +22,8 @@ public sealed record RecipeIngredientHttpResponse(
     double? NestedRecipeTotalCarbs,
     double? NestedRecipeTotalFiber,
     double? NestedRecipeTotalAlcohol) {
+    public int? ProductMeasurementRevision { get; init; }
+    public IReadOnlyList<string>? UnknownNutrients { get; init; }
     public string? TextName { get; init; }
     public string? AmountText { get; init; }
     public int NestedRecipeMissingIngredientCount { get; init; }

@@ -44,6 +44,7 @@ const initialPreferences: NotificationPreferences = {
 };
 const localDevice: WebPushSubscriptionItem = {
     endpoint: 'https://push.example/device/current',
+    revision: 'local-snapshot',
     endpointHost: 'push.example',
     locale: 'ru',
     userAgent: 'Chrome/120 Windows',
@@ -53,6 +54,7 @@ const localDevice: WebPushSubscriptionItem = {
 };
 const remoteDevice: WebPushSubscriptionItem = {
     ...localDevice,
+    revision: 'remote-snapshot',
     endpoint: 'https://push.example/device/remote',
     locale: 'en',
     userAgent: 'Firefox/100 Linux',
@@ -538,7 +540,7 @@ describe('Profile connected notification devices', () => {
         expect(browser.push.removeSubscriptionAsync).not.toHaveBeenCalled();
 
         fixture.detectChanges();
-        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(remoteDevice.endpoint);
+        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(remoteDevice.endpoint, undefined, remoteDevice.revision);
         expect(remoteButton.disabled).toBe(true);
         expect(localButton.disabled).toBe(true);
 
@@ -569,7 +571,7 @@ describe('Profile connected notification devices', () => {
             fixture.detectChanges();
             expect(element(fixture, 'fd-user-manage-connected-devices').textContent).not.toContain('Chrome / Windows');
         });
-        expect(browser.push.removeSubscriptionAsync).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint);
+        expect(browser.push.removeSubscriptionAsync).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint, localDevice.revision);
         expect(account.removeWebPushSubscription).not.toHaveBeenCalled();
         expect(recordSubscription).toHaveBeenCalledExactlyOnceWith('subscription.remove', 'success', { currentDevice: true });
         expect(removeButton(fixture, 'Firefox / Linux').disabled).toBe(false);
@@ -643,7 +645,7 @@ describe('Profile connected notification device discovery', () => {
         });
 
         const { fixture, account, toast } = setup(initialPreferences, knownDevices, providers);
-        account.getWebPushSubscriptions.mockReturnValueOnce(of([remoteDevice]));
+        account.getWebPushSubscriptions.mockReturnValueOnce(of(knownDevices)).mockReturnValueOnce(of([remoteDevice]));
         expect(discovery.observed).toBe(true);
         const remove = removeButton(fixture, 'Chrome / Windows');
         expect(remove.closest('.user-manage__notifications-device-item')?.textContent).not.toContain(
@@ -663,7 +665,11 @@ describe('Profile connected notification device discovery', () => {
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(unsubscribe).toHaveBeenCalledOnce();
-            expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint);
+            expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(
+                localDevice.endpoint,
+                undefined,
+                localDevice.revision,
+            );
             expect(element(fixture, 'fd-user-manage-connected-devices').textContent).not.toContain('Chrome / Windows');
         });
 
@@ -710,7 +716,7 @@ function createDiscoveryWorker(
 
 function createExistingBrowserSubscription(unsubscribe: PushSubscription['unsubscribe']): PushSubscription {
     const keys = {
-        p256dh: 'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMJWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU',
+        p256dh: 'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU',
         auth: 'AAECAwQFBgcICQoLDA0ODw',
     };
     return {
@@ -748,7 +754,7 @@ describe('Profile device removal with browser discovery unavailable', () => {
         removeButton(fixture, 'Firefox / Linux').click();
         await waitForDeviceRemovalAsync(fixture, 'Firefox / Linux');
 
-        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(remoteDevice.endpoint);
+        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(remoteDevice.endpoint, undefined, remoteDevice.revision);
         expect(unsubscribe).not.toHaveBeenCalled();
         expect(worker.requestSubscription).not.toHaveBeenCalled();
         expect(removeButton(fixture, 'Chrome / Windows').disabled).toBe(false);
@@ -763,7 +769,7 @@ describe('Profile device removal with browser discovery unavailable', () => {
         removeButton(fixture, 'Firefox / Linux').click();
         await waitForDeviceRemovalAsync(fixture, 'Firefox / Linux');
 
-        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(remoteDevice.endpoint);
+        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(remoteDevice.endpoint, undefined, remoteDevice.revision);
         expect(browserRead).not.toHaveBeenCalled();
         expect(worker.requestSubscription).not.toHaveBeenCalled();
     });
@@ -785,7 +791,7 @@ describe('Profile disconnect with device registration in flight', () => {
         });
         const { fixture, account } = setup(initialPreferences, knownDevices, providers);
         account.upsertWebPushSubscription.mockReturnValueOnce(registration);
-        account.getWebPushSubscriptions.mockReturnValueOnce(of([remoteDevice]));
+        account.getWebPushSubscriptions.mockReturnValueOnce(of(knownDevices)).mockReturnValueOnce(of([remoteDevice]));
         discovery.next(
             createExistingBrowserSubscription(async () => {
                 const removed = await unsubscribe();
@@ -808,7 +814,7 @@ describe('Profile disconnect with device registration in flight', () => {
         await waitForDeviceRemovalAsync(fixture, 'Chrome / Windows');
 
         expect(account.upsertWebPushSubscription).toHaveBeenCalledOnce();
-        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint);
+        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint, undefined, localDevice.revision);
         expect(worker.requestSubscription).not.toHaveBeenCalled();
         expect(localStorage.getItem(ownerStorageKey)).toBeNull();
         expect(localStorage.getItem(optInKey)).toBe('false');
@@ -859,7 +865,7 @@ describe('Profile removed browser registration recovery', () => {
         expect(localStorage.getItem(optInKey)).toBe('false');
         window.dispatchEvent(new Event('focus'));
         await waitForAsyncTasksAsync();
-        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint);
+        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint, undefined, localDevice.revision);
 
         deleting.error(new HttpErrorResponse({ status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' }));
         await vi.waitFor(() => {
@@ -871,7 +877,10 @@ describe('Profile removed browser registration recovery', () => {
 
         window.dispatchEvent(new Event('focus'));
         await vi.waitFor(() => {
-            expect(account.removeWebPushSubscription.mock.calls).toEqual([[localDevice.endpoint], [localDevice.endpoint]]);
+            expect(account.removeWebPushSubscription.mock.calls).toEqual([
+                [localDevice.endpoint, undefined, localDevice.revision],
+                [localDevice.endpoint, undefined, localDevice.revision],
+            ]);
             expect(localStorage.getItem(markerKey)).toBeNull();
         });
         expect(markerAfterFailure).toBe(ownerMarker);
@@ -883,6 +892,32 @@ describe('Profile removed browser registration recovery', () => {
 });
 
 describe('Profile disconnect after concurrent browser deactivation', () => {
+    it('keeps the new browser subscription when the displayed device was replaced at the same endpoint', async () => {
+        const discovery = new ReplaySubject<PushSubscription | null>(1);
+        const unsubscribe = vi.fn<PushSubscription['unsubscribe']>().mockResolvedValue(true);
+        const { providers } = createDiscoveryWorker(discovery);
+        const marker = 'webPushSubscriptionOwner';
+        localStorage.setItem(marker, JSON.stringify({ endpoint: localDevice.endpoint, userId: 'profile-user' }));
+        onTestFinished(() => {
+            discovery.complete();
+            localStorage.removeItem(marker);
+            localStorage.removeItem('webPushDeviceOptIn:profile-user');
+        });
+        const { account, fixture } = setup(initialPreferences, knownDevices, providers);
+        discovery.next(createExistingBrowserSubscription(unsubscribe));
+        const push = TestBed.inject(PushNotificationService);
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(push.currentSubscriptionEndpoint()).toBe(localDevice.endpoint);
+            expect(push.isBusy()).toBe(false);
+        });
+        account.getWebPushSubscriptions.mockReturnValueOnce(of([{ ...localDevice, revision: 'replacement' }]));
+        await expect(push.removeSubscriptionAsync(localDevice.endpoint, localDevice.revision)).resolves.toBe(false);
+        expect(unsubscribe).not.toHaveBeenCalled();
+        expect(account.removeWebPushSubscription).not.toHaveBeenCalled();
+        expect(push.currentSubscriptionEndpoint()).toBe(localDevice.endpoint);
+    });
+
     it('removes a device when it disappears after discovery and browser unsubscribe reports false', async () => {
         const discovery = new ReplaySubject<PushSubscription | null>(1);
         const unregistration = new Subject<boolean>();
@@ -906,7 +941,7 @@ describe('Profile disconnect after concurrent browser deactivation', () => {
             expect(push.currentSubscriptionEndpoint()).toBe(localDevice.endpoint);
             expect(removeButton(fixture, 'Chrome / Windows').disabled).toBe(false);
         });
-        account.getWebPushSubscriptions.mockReturnValueOnce(of([remoteDevice]));
+        account.getWebPushSubscriptions.mockReturnValueOnce(of(knownDevices)).mockReturnValueOnce(of([remoteDevice]));
 
         removeButton(fixture, 'Chrome / Windows').click();
         await vi.waitFor(() => {
@@ -920,7 +955,7 @@ describe('Profile disconnect after concurrent browser deactivation', () => {
             expect(recordSubscription.mock.calls.map(([action]) => action)).toContain('subscription.remove');
         });
 
-        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint);
+        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint, undefined, localDevice.revision);
         await waitForDeviceRemovalAsync(fixture, 'Chrome / Windows');
         expect(removeButton(fixture, 'Firefox / Linux').disabled).toBe(false);
         expect(toast.info).toHaveBeenCalledExactlyOnceWith('USER_MANAGE.NOTIFICATIONS_DEVICE_REMOVED_TOAST');
@@ -946,7 +981,7 @@ describe('Profile device ownership across real route navigation', () => {
         browser.push.removeSubscriptionAsync.mockReturnValueOnce(firstValueFrom(pendingRemoval));
 
         deviceRemoveButton(profile, 'Chrome / Windows').click();
-        expect(browser.push.removeSubscriptionAsync).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint);
+        expect(browser.push.removeSubscriptionAsync).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint, localDevice.revision);
         await harness.navigateByUrl('/diary');
         expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Diary opened');
         expect(profile.isConnected).toBe(false);
@@ -966,7 +1001,7 @@ describe('Profile device ownership across real route navigation', () => {
         const pendingRemoval = new Subject<void>();
         account.removeWebPushSubscription.mockReturnValueOnce(pendingRemoval);
         deviceRemoveButton(profile, 'Firefox / Linux').click();
-        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(remoteDevice.endpoint);
+        expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(remoteDevice.endpoint, undefined, remoteDevice.revision);
         expect(browser.push.removeSubscriptionAsync).not.toHaveBeenCalled();
 
         await harness.navigateByUrl('/diary');
@@ -1007,7 +1042,7 @@ describe('Profile connected-device refresh recovery', () => {
                 'USER_MANAGE.NOTIFICATIONS_CONNECTED_DEVICES_EMPTY',
             );
         });
-        expect(browser.push.removeSubscriptionAsync).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint);
+        expect(browser.push.removeSubscriptionAsync).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint, localDevice.revision);
         expect(account.getWebPushSubscriptions).toHaveBeenCalledTimes(2);
         expect(toast.info).toHaveBeenCalledTimes(2);
     });

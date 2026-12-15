@@ -91,7 +91,10 @@ internal static class DashboardMealsMapper {
             item.ProductQualityScore,
             item.ProductQualityGrade,
             item.SourceAiItemId,
-            item.Origin);
+            item.Origin) {
+            ProductMeasurementRevision = item.ProductMeasurementRevision,
+            UnknownNutrients = item.UnknownNutrients,
+        };
     }
 
     private static MealAiSessionModel ToMealAiSessionModel(DashboardMealAiSessionReadModel session) {

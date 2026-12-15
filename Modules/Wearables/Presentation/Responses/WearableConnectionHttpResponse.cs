@@ -5,4 +5,5 @@ public sealed record WearableConnectionHttpResponse(
     string ExternalUserId,
     bool IsActive,
     DateTime? LastSyncedAtUtc,
-    DateTime ConnectedAtUtc);
+    DateTime ConnectedAtUtc,
+    string Revision);

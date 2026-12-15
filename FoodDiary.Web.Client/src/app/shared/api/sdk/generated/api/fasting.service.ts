@@ -100,6 +100,7 @@ export interface PutFastingCurrentSkipDayRequestParams {
 
 export interface PutFastingEndRequestParams {
     expectedSessionId: string;
+    expectedDurationRevision: number;
     version: string;
 }
 
@@ -1166,6 +1167,10 @@ export class FastingSdk extends BaseService {
         if (expectedSessionId === null || expectedSessionId === undefined) {
             throw new Error('Required parameter expectedSessionId was null or undefined when calling putFastingEnd.');
         }
+        const expectedDurationRevision = requestParameters?.expectedDurationRevision;
+        if (expectedDurationRevision === null || expectedDurationRevision === undefined) {
+            throw new Error('Required parameter expectedDurationRevision was null or undefined when calling putFastingEnd.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putFastingEnd.');
@@ -1177,6 +1182,14 @@ export class FastingSdk extends BaseService {
             localVarQueryParameters,
             'expectedSessionId',
             <any>expectedSessionId,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedDurationRevision',
+            <any>expectedDurationRevision,
             QueryParamStyle.Form,
             true,
         );

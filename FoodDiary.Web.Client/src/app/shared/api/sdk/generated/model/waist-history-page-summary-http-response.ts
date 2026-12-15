@@ -17,5 +17,6 @@ export interface WaistHistoryPageSummaryHttpResponse {
     goal?: UserDesiredWaistHttpResponse;
     goalHistory?: Array<WaistGoalHistoryHttpResponse>;
     heightCm?: number | null;
+    latest?: WaistEntryHttpResponse | null;
     summary?: Array<WaistEntrySummaryHttpResponse>;
 }

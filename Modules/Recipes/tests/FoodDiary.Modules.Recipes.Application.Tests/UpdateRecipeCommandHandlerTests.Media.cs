@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
@@ -58,7 +59,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             ManualCarbs: null,
             ManualFiber: null,
             ManualAlcohol: null,
-            Steps: [CreateStep(order: 1, "Initial step")]);
+            Steps: [CreateStep(order: 1, "Initial step")]) { ExpectedRevision = recipe.GetEditRevision() };
 
         await handler.Handle(command, CancellationToken.None);
 
@@ -83,7 +84,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             new AllowAllRecipeLookupService());
 
         Result<RecipeModel> result = await handler.Handle(
-            UpdateCommand(userId.Value, recipeId.Value, imageAssetId: ImageAssetId.New().Value),
+            UpdateCommand(userId.Value, recipeId.Value, recipe, imageAssetId: ImageAssetId.New().Value),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -108,6 +109,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             UpdateCommand(
                 userId.Value,
                 recipeId.Value,
+                recipe,
                 steps: [
                     new RecipeStepInput(
                         Order: 1,
@@ -175,7 +177,7 @@ public partial class UpdateRecipeCommandHandlerTests {
                     Title: "Prep",
                     ImageUrl: null,
                     ImageAssetId: newStepAssetId.Value,
-                    Ingredients: [new RecipeIngredientInput(ProductId: ProductId.New().Value, NestedRecipeId: null, Amount: 100)])]),
+                    Ingredients: [new RecipeIngredientInput(ProductId: ProductId.New().Value, NestedRecipeId: null, Amount: 100)])]) { ExpectedRevision = recipe.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Success(result);

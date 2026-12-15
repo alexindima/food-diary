@@ -241,7 +241,7 @@ public sealed class HttpResponseContractCoverageTests {
             ShareHydration: false,
             ShareProfile: true,
             ShareFasting: false);
-        var client = new ClientSummaryHttpResponse(Guid.NewGuid(), "client@example.com", "First", "Last", "image", now.Date, "female", 170, "active", permissions, now);
+        var client = new ClientSummaryHttpResponse(Guid.NewGuid(), "client@example.com", "First", "Last", "image", now.Date, "female", 170, "active", permissions, now, Guid.NewGuid());
         var nutrition = new FoodNutritionItemHttpResponse("Apple", 100, "g", 52, 0.3m, 0.2m, 14, 2.4m, 0);
 
         Assert.Multiple(

@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.Contracts.Models;
 using FoodDiary.Modules.Products.Application.Models;
 using FoodDiary.Modules.Products.Application.Common;
@@ -40,6 +41,6 @@ public static class ProductOverviewReadMappings {
             favoriteProductId) {
             Images = product.Images.Select(image => new ProductImageModel(image.ImageAssetId, image.ImageUrl)).ToList(),
             UsdaEnglishName = product.UsdaEnglishName,
-            UnknownNutrients = ProductUnknownNutrients.Format(product.UnknownNutrients),
+            MeasurementRevision = product.MeasurementRevision, UnknownNutrients = ProductNutrientFields.Format(product.UnknownNutrients),
         }.WithRevision();
 }

@@ -34,7 +34,13 @@ const FIXTURE_JUNE_LAST_DAY = 30;
 const FIXTURE_REFERENCE_MEASUREMENT = 80;
 const FIXTURE_CURRENT_MEASUREMENT = 78;
 const FIXTURE_TARGET_MEASUREMENT = 75;
-const ENTRY = { id: entityId<'weight-entry'>('entry'), userId: entityId<'user'>('u'), date: calendarDate('2026-06-20'), weightKg: 80 };
+const ENTRY = {
+    revision: 'original-revision',
+    id: entityId<'weight-entry'>('entry'),
+    userId: entityId<'user'>('u'),
+    date: calendarDate('2026-06-20'),
+    weightKg: 80,
+};
 async function setupAsync(renderEntries = true): Promise<{
     fixture: ComponentFixture<WeightHistoryPageComponent>;
     component: WeightHistoryPageComponent;
@@ -65,6 +71,7 @@ async function setupAsync(renderEntries = true): Promise<{
                     getPageSummary: vi.fn().mockReturnValue(
                         of({
                             entries: [ENTRY],
+                            latest: ENTRY,
                             summary: [],
                             heightCm: 180,
                             goal: { desiredWeightKg: 75, startWeightKg: 100, startedAtUtc: '2026-01-01' },
@@ -368,7 +375,7 @@ describe('Measurement deletion confirmation', () => {
         });
         expect(remove).not.toHaveBeenCalled();
         confirmation.next(true);
-        expect(remove).toHaveBeenCalledExactlyOnceWith(ENTRY.id);
+        expect(remove).toHaveBeenCalledExactlyOnceWith(ENTRY.id, ENTRY.revision);
     });
 
     it('does not delete when the page closes before confirmation', () => {

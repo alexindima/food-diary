@@ -120,13 +120,13 @@ export class RecipeService {
         };
     }
 
-    public update(id: RecipeId, data: RecipeDto): Observable<Recipe> {
+    public update(id: RecipeId, data: RecipeDto, expectedRevision: string): Observable<Recipe> {
         const request = {
             ...data,
             clearPrepTime: data.prepTime === null,
             clearCookTime: data.cookTime === null,
         };
-        return this.sdk.client.patchRecipesById({ version: this.sdk.version, id, updateRecipeHttpRequest: request }).pipe(
+        return this.sdk.client.patchRecipesById({ version: this.sdk.version, id, expectedRevision, updateRecipeHttpRequest: request }).pipe(
             map(recipeFromSdk),
             catchError((error: unknown) => rethrowApiError('Update recipe error', error)),
         );

@@ -84,6 +84,7 @@ internal static class MealManualItemAppender {
 
             if (productIdResult.Value.HasValue) {
                 MealItem mealItem = meal.AddProduct(productIdResult.Value.Value, ProductUnitQuantity.FromUnits(item.Amount));
+                mealItem.ExpectProductMeasurement(item.ExpectedProductRevision, item.ExpectedProductUnit);
                 Result sourceResult = ApplySource(mealItem, item);
                 if (sourceResult.IsFailure) {
                     return sourceResult;

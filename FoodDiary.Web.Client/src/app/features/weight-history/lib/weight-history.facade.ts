@@ -14,7 +14,6 @@ import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknow
 import { RECENT_MEASUREMENT_FETCH_LIMIT } from '../../../shared/measurements/measurement-history.constants';
 import { type MeasurementSystem, MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import type { CalendarDate } from '../../../shared/models/semantics/date-value';
-import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { DesiredWeightResponse, WeightGoalHistoryItem } from '../../../shared/models/user.data';
 import type {
     CreateWeightEntryPayload,
@@ -66,7 +65,6 @@ export class WeightHistoryFacade {
     private readonly userHeightCm = signal<number | null>(null);
     private readonly defaultRange: WeightHistoryRange = 'month';
     private readonly editingEntry = signal<WeightEntry | null>(null);
-    private readonly editingEntryId = signal<string | null>(null);
     private readonly initialized = signal(false);
     private lastLoadedRangeKey: string | null = null;
     private pageRequestVersion = 0;
@@ -245,10 +243,10 @@ export class WeightHistoryFacade {
             return;
         }
 
-        const editingId = this.editingEntryId();
+        const original = this.editingEntry();
         const request$ =
-            editingId !== null
-                ? this.weightEntriesService.update(entityId<'weight-entry'>(editingId), payload)
+            original !== null
+                ? this.weightEntriesService.update(original.id, payload, original.revision)
                 : this.weightEntriesService.create(payload);
 
         this.isSaving.set(true);
@@ -266,7 +264,7 @@ export class WeightHistoryFacade {
             this.invalidation.reportBodyMetricMutation();
             this.loadPageSummary();
             this.loadRollingMonthSummaryIfNeeded();
-            if (editingId !== null) {
+            if (original !== null) {
                 this.resetEditingState();
                 return;
             }
@@ -279,7 +277,6 @@ export class WeightHistoryFacade {
 
     public startEdit(entry: WeightEntry): void {
         this.isEditing.set(true);
-        this.editingEntryId.set(entry.id);
         this.editingEntry.set(entry);
         this.formModel.set({
             date: measurementDateInputValue(entry.date),
@@ -302,7 +299,7 @@ export class WeightHistoryFacade {
         this.isSaving.set(true);
         this.deleteErrorKey.set(null);
         this.weightEntriesService
-            .remove(entry.id)
+            .remove(entry.id, entry.revision)
             .pipe(
                 finalize(() => {
                     this.isSaving.set(false);
@@ -314,11 +311,15 @@ export class WeightHistoryFacade {
                     this.invalidation.reportBodyMetricMutation();
                     this.loadPageSummary();
                     this.loadRollingMonthSummaryIfNeeded();
-                    if (this.editingEntryId() === entry.id) {
+                    if (this.editingEntry()?.id === entry.id) {
                         this.resetEditingState();
                     }
                 },
-                error: () => {
+                error: (error: unknown) => {
+                    if (this.reloadChangedEntry(error)) {
+                        this.deleteErrorKey.set('WEIGHT_HISTORY.ERROR_ENTRY_CHANGED');
+                        return;
+                    }
                     this.deleteErrorKey.set('WEIGHT_HISTORY.ERROR_DELETE_ENTRY');
                 },
             });
@@ -491,7 +492,7 @@ export class WeightHistoryFacade {
                     if (pageRequestVersion !== this.pageRequestVersion) {
                         return;
                     }
-                    const latestEntry = page.entries.at(0) ?? null;
+                    const latestEntry = page.latest;
                     this.entries.set(page.entries);
                     this.latestEntry.set(latestEntry);
                     this.summary.accept(request, page.summary);
@@ -559,7 +560,6 @@ export class WeightHistoryFacade {
 
     private resetEditingState(): void {
         this.isEditing.set(false);
-        this.editingEntryId.set(null);
         this.editingEntry.set(null);
         this.form.date().value.set(formatWeightHistoryDateInput(new Date()));
     }
@@ -580,7 +580,19 @@ export class WeightHistoryFacade {
             : this.measurements.displayWeight(weightKg, WEIGHT_INPUT_FRACTION_DIGITS).toString();
     }
 
+    private reloadChangedEntry(error: unknown): boolean {
+        if (getStringProperty(getRecordProperty(error, 'error'), 'error') !== 'WeightEntry.Changed') {
+            return false;
+        }
+        this.loadPageSummary();
+        return true;
+    }
+
     private handleEntrySaveError(error: unknown): void {
+        if (this.reloadChangedEntry(error)) {
+            this.entryErrorKey.set('WEIGHT_HISTORY.ERROR_ENTRY_CHANGED');
+            return;
+        }
         const responseBody = getRecordProperty(error, 'error');
         const errorCode = getStringProperty(responseBody, 'error');
         const errorKey =

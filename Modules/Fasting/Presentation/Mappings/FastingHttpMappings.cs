@@ -30,7 +30,8 @@ public static class FastingHttpMappings {
     }
 
     extension(Guid userId) {
-        public EndFastingCommand ToEndCommand(Guid expectedSessionId) => new(userId, expectedSessionId);
+        public EndFastingCommand ToEndCommand(Guid expectedSessionId, int expectedDurationRevision) =>
+            new(userId, expectedSessionId, expectedDurationRevision);
         public SkipCyclicDayCommand ToSkipCyclicDayCommand(Guid expectedSessionId) => new(userId, expectedSessionId);
         public PostponeCyclicDayCommand ToPostponeCyclicDayCommand(Guid expectedSessionId) => new(userId, expectedSessionId);
     }

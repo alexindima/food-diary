@@ -132,6 +132,7 @@ public sealed class UserAchievementStoreIntegrationTests(PostgresDatabaseFixture
             .Returns(async _ => {
                 await using FoodDiaryDbContext concurrentContext = databaseFixture.CreateDbContext(connectionString);
                 await new AchievementEvaluationOutbox(concurrentContext, concurrentContext.AchievementEvaluationOutbox, timeProvider).EnqueueAsync(user.Id);
+                return (DateTime?)timeProvider.GetUtcNow().UtcDateTime.AddDays(1);
             });
         await using FoodDiaryDbContext processContext = databaseFixture.CreateDbContext(connectionString);
         var processor = new AchievementEvaluationOutboxProcessor(

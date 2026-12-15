@@ -28,11 +28,15 @@ public sealed class LinkProductToUsdaFoodCommandHandler(
         }
 
         var productId = (ProductId)command.ProductId;
-        Result isAccessible = await productLinkService.IsAccessibleForUpdateAsync(
+        Result<int?> currentLink = await productLinkService.GetLinkedFoodAsync(
             productId, userIdResult.Value, cancellationToken);
 
-        if (isAccessible.IsFailure) {
-            return isAccessible;
+        if (currentLink.IsFailure) {
+            return Result.Failure(currentLink.Error);
+        }
+
+        if (currentLink.Value == command.FdcId) {
+            return Result.Success();
         }
 
         UsdaFood? usdaFood = await usdaFoodRepository.GetByFdcIdAsync(command.FdcId, cancellationToken);
@@ -47,6 +51,7 @@ public sealed class LinkProductToUsdaFoodCommandHandler(
             productId,
             userIdResult.Value,
             command.FdcId,
+            command.ExpectedRevision,
             cancellationToken);
         if (linked.IsFailure) {
             return linked;

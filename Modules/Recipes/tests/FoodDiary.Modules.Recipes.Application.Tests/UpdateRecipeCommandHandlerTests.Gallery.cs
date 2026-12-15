@@ -23,7 +23,7 @@ public partial class UpdateRecipeCommandHandlerTests {
         UpdateRecipeCommandHandler handler = UpdateRecipeHandler(CreateRecipeRepository(recipe.Id, user.Id, recipe), cleanup,
             CreateUserRepository(user), AllowImageAssetAccessService.Instance, new AllowAllProductLookupService(), new AllowAllRecipeLookupService());
         var added = Guid.NewGuid();
-        UpdateRecipeCommand command = UpdateCommand(user.Id.Value, recipe.Id.Value, steps: [CreateStep(1, "Cook") with { ImageAssetIds = [keptStep.Value] }])
+        UpdateRecipeCommand command = UpdateCommand(user.Id.Value, recipe.Id.Value, recipe, steps: [CreateStep(1, "Cook") with { ImageAssetIds = [keptStep.Value] }])
             with { ImageAssetIds = [kept.Value, added], };
         Result<RecipeModel> result = await handler.Handle(command, CancellationToken.None);
         RecipeModel model = ResultAssert.Success(result);
@@ -42,7 +42,7 @@ public partial class UpdateRecipeCommandHandlerTests {
         IRecipeRepository repository = CreateRecipeRepository(recipe.Id, user.Id, recipe);
         UpdateRecipeCommandHandler handler = UpdateRecipeHandler(repository, cleanup, CreateUserRepository(user), AllowImageAssetAccessService.Instance,
             new AllowAllProductLookupService(), new AllowAllRecipeLookupService());
-        Result<RecipeModel> result = await handler.Handle(UpdateCommand(user.Id.Value, recipe.Id.Value) with { ImageAssetIds = [Guid.Empty] }, CancellationToken.None);
+        Result<RecipeModel> result = await handler.Handle(UpdateCommand(user.Id.Value, recipe.Id.Value, recipe) with { ImageAssetIds = [Guid.Empty] }, CancellationToken.None);
         ResultAssert.Failure(result);
         Assert.Equal("Validation.Invalid", result.Error.Code);
         Assert.Equal("Original", recipe.Name);

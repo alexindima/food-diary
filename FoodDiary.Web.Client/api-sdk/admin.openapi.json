@@ -3577,6 +3577,14 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "expectedProductRevision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "expectedProductUnit": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "nestedRecipeId": {
                         "format": "uuid",
                         "nullable": true,
@@ -3610,6 +3618,14 @@
                         "type": "number"
                     },
                     "amountText": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "expectedProductRevision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "expectedProductUnit": {
                         "nullable": true,
                         "type": "string"
                     },

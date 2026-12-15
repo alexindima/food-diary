@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
 using FoodDiary.Modules.Notifications.Domain.Entities;
+using FoodDiary.Modules.Notifications.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,7 +41,8 @@ public sealed class WebPushSubscriptionRepository(DbSet<WebPushSubscription> sub
                 x.Locale,
                 x.UserAgent,
                 x.CreatedOnUtc,
-                x.ModifiedOnUtc))
+                x.ModifiedOnUtc,
+                WebPushSubscriptionRevision.From(x.Id, x.ModifiedOnUtc)))
             .ToListAsync(cancellationToken);
     }
 

@@ -13,6 +13,133 @@ public sealed class ShoppingListRevisionApiTests(PostgresApiWebApplicationFactor
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     [RequiresDockerFact]
+    public async Task DuplicateAndAlreadyClaimedItemIds_AreRejectedWithoutReplacingTheListAsync() {
+        using HttpClient client = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAsync(client));
+        const string lists = "/api/v1/shopping-lists";
+        ShoppingListItemHttpRequest first = NewItem("Oats", 1) with { Id = Guid.NewGuid() };
+        ShoppingListItemHttpRequest second = NewItem("Milk", 2) with { Id = Guid.NewGuid() };
+        ShoppingListItemHttpRequest duplicate = second with { Id = first.Id };
+        using HttpResponseMessage invalid = await client.PostAsJsonAsync(lists,
+            new CreateShoppingListHttpRequest("Invalid", [first, duplicate]));
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+
+        using HttpResponseMessage created = await client.PostAsJsonAsync(lists,
+            new CreateShoppingListHttpRequest("Original", [first, second]));
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        ShoppingListHttpResponse? list = await created.Content.ReadFromJsonAsync<ShoppingListHttpResponse>(JsonOptions);
+        Assert.NotNull(list);
+        string route = $"{lists}/{list.Id}";
+        using HttpResponseMessage patch = await client.PatchAsJsonAsync(route,
+            new UpdateShoppingListHttpRequest("Invalid", [first, duplicate], list.Revision));
+        Assert.Equal(HttpStatusCode.BadRequest, patch.StatusCode);
+        using HttpResponseMessage reuse = await client.PostAsJsonAsync(lists,
+            new CreateShoppingListHttpRequest("Another list", [first]));
+        Assert.Equal(HttpStatusCode.Conflict, reuse.StatusCode);
+
+        ShoppingListHttpResponse other = await CreateListAsync(client);
+        string otherRoute = $"{lists}/{other.Id}";
+        using HttpResponseMessage replace = await client.PatchAsJsonAsync(otherRoute,
+            new UpdateShoppingListHttpRequest("Would remove the original row", [second], other.Revision));
+        Assert.Equal(HttpStatusCode.Conflict, replace.StatusCode);
+        Assert.Equal(other.Revision, (await GetListAsync(client, otherRoute)).Revision);
+        ShoppingListHttpResponse persisted = await GetListAsync(client, route);
+        Assert.Equal(list.Revision, persisted.Revision);
+        Assert.Collection(persisted.Items,
+            item => Assert.Equal(first.Id, item.Id),
+            item => Assert.Equal(second.Id, item.Id));
+    }
+
+    [RequiresDockerFact]
+    public async Task CheckingProductAfterCatalogUnitChange_PreservesTheShoppingQuantityAsync() {
+        using HttpClient client = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAsync(client));
+        using HttpResponseMessage product = await client.PostAsJsonAsync("/api/v1/products", new {
+            name = "Walnuts", productType = "Other", baseUnit = "G", baseAmount = 100, defaultPortionAmount = 100,
+            caloriesPerBase = 150, proteinsPerBase = 5, fatsPerBase = 7, carbsPerBase = 20,
+            fiberPerBase = 1, alcoholPerBase = 0, visibility = "Private",
+        });
+        Assert.Equal(HttpStatusCode.Created, product.StatusCode);
+        JsonElement data = await product.Content.ReadFromJsonAsync<JsonElement>();
+        Guid productId = data.GetProperty("id").GetGuid();
+        ShoppingListItemHttpRequest row = NewItem("Walnuts", 1) with { ProductId = productId, Amount = 250, Unit = "G" };
+        using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/shopping-lists",
+            new CreateShoppingListHttpRequest("Weekly", [row]));
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        ShoppingListHttpResponse? list = await created.Content.ReadFromJsonAsync<ShoppingListHttpResponse>(JsonOptions);
+        Assert.NotNull(list);
+        string route = $"/api/v1/shopping-lists/{list.Id}";
+        using HttpResponseMessage change = await client.PatchAsJsonAsync($"/api/v1/products/{productId}", new {
+            baseUnit = "Pcs", baseAmount = 1, defaultPortionAmount = 1, expectedRevision = data.GetProperty("revision").GetString(),
+            caloriesPerBase = 15, proteinsPerBase = 0.5, fatsPerBase = 0.7, carbsPerBase = 2, fiberPerBase = 0.1, alcoholPerBase = 0,
+        });
+        Assert.Equal(HttpStatusCode.OK, change.StatusCode);
+
+        ShoppingListItemHttpRequest check = ToRequest(Assert.Single(list.Items)) with { IsChecked = true };
+        using HttpResponseMessage updated = await client.PatchAsJsonAsync(route,
+            new UpdateShoppingListHttpRequest(Name: null, [check], list.Revision));
+        Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
+        ShoppingListItemHttpResponse persisted = Assert.Single((await GetListAsync(client, route)).Items);
+        Assert.Multiple(
+            () => Assert.True(persisted.IsChecked),
+            () => Assert.Equal(250, persisted.Amount),
+            () => Assert.Equal("G", persisted.Unit));
+    }
+
+    [RequiresDockerFact]
+    public async Task HiddenProduct_AllowsExistingListEditsButRejectsNewAndReplacedLinksAsync() {
+        using HttpClient owner = factory.CreateClient();
+        using HttpClient shopper = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(owner, await RegisterAsync(owner));
+        AuthenticationResponseCookies.ApplyBrowserSession(shopper, await RegisterAsync(shopper));
+        using HttpResponseMessage created = await owner.PostAsJsonAsync("/api/v1/products", new {
+            name = "Walnuts", productType = "Other", baseUnit = "G", baseAmount = 100, defaultPortionAmount = 100,
+            caloriesPerBase = 150, proteinsPerBase = 5, fatsPerBase = 7, carbsPerBase = 20,
+            fiberPerBase = 1, alcoholPerBase = 0, visibility = "Public",
+        });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        JsonElement product = await created.Content.ReadFromJsonAsync<JsonElement>();
+        Guid productId = product.GetProperty("id").GetGuid();
+        ShoppingListItemHttpRequest nuts = NewItem("Walnuts", 1) with { ProductId = productId, Amount = 250, Unit = "G" };
+        ShoppingListItemHttpRequest water = NewItem("Water", 2) with { IsChecked = true };
+        using HttpResponseMessage response = await shopper.PostAsJsonAsync("/api/v1/shopping-lists",
+            new CreateShoppingListHttpRequest("Groceries", [nuts, water]));
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        ShoppingListHttpResponse? list = await response.Content.ReadFromJsonAsync<ShoppingListHttpResponse>(JsonOptions);
+        Assert.NotNull(list);
+        string route = $"/api/v1/shopping-lists/{list.Id}";
+
+        using HttpResponseMessage hide = await owner.PatchAsJsonAsync($"/api/v1/products/{productId}", new {
+            visibility = "Private", expectedRevision = product.GetProperty("revision").GetString(),
+        });
+        Assert.Equal(HttpStatusCode.OK, hide.StatusCode);
+        ShoppingListHttpResponse before = await GetListAsync(shopper, route);
+        ShoppingListItemHttpRequest saved = ToRequest(before.Items.Single(item => item.ProductId == productId));
+        ShoppingListItemHttpRequest uncheck = ToRequest(before.Items.Single(item => item.ProductId is null)) with {
+            IsChecked = false,
+            CheckedOnUtc = null,
+        };
+        using HttpResponseMessage edit = await shopper.PatchAsJsonAsync(route,
+            new UpdateShoppingListHttpRequest(Name: null, [saved, uncheck], before.Revision));
+        Assert.Equal(HttpStatusCode.OK, edit.StatusCode);
+        ShoppingListHttpResponse after = await GetListAsync(shopper, route);
+        Assert.NotEqual(before.Revision, after.Revision, StringComparer.Ordinal);
+        Assert.Collection(after.Items,
+            row => Assert.Equal(saved, ToRequest(row)),
+            row => Assert.Equal(uncheck, ToRequest(row)));
+
+        foreach (Guid? otherId in new Guid?[] { null, Guid.NewGuid(), uncheck.Id }) {
+            ShoppingListItemHttpRequest unauthorized = nuts with { Id = otherId, SortOrder = 2 };
+            using HttpResponseMessage rejected = await shopper.PatchAsJsonAsync(route,
+                new UpdateShoppingListHttpRequest("Must not apply", [saved, unauthorized], after.Revision));
+            Assert.Equal(HttpStatusCode.NotFound, rejected.StatusCode);
+            ErrorPayload? error = await rejected.Content.ReadFromJsonAsync<ErrorPayload>(JsonOptions);
+            Assert.Equal("Product.NotAccessible", error?.Error);
+            Assert.Equal(after.Revision, (await GetListAsync(shopper, route)).Revision);
+        }
+    }
+
+    [RequiresDockerFact]
     public async Task SequentialStaleSnapshotReturnsConflictWithoutRemovingCommittedItemsAsync() {
         using HttpClient firstClient = factory.CreateClient();
         using HttpClient secondClient = factory.CreateClient();

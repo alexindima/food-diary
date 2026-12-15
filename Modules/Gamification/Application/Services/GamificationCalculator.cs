@@ -6,43 +6,34 @@ using FoodDiary.Modules.Gamification.Domain.ValueObjects;
 namespace FoodDiary.Modules.Gamification.Application.Services;
 
 public static class GamificationCalculator {
-    public static (int CurrentStreak, int LongestStreak) CalculateStreaks(IReadOnlyList<DateTime> sortedDatesDesc, DateTime today) {
+    public static (int CurrentStreak, int LongestStreak) CalculateStreaks(IReadOnlyList<DateTime> sortedDatesDesc, DateTime today) =>
+        CalculateStreaks(sortedDatesDesc, today, milestones: null);
+
+    internal static (int CurrentStreak, int LongestStreak) CalculateStreaks(
+        IReadOnlyList<DateTime> sortedDatesDesc, DateTime today, StreakMilestones? milestones) {
         if (sortedDatesDesc.Count == 0) {
             return (0, 0);
         }
 
-        int currentStreak = 0;
         int longestStreak = 0;
-        int runStreak = 1;
-
-        DateTime firstDate = sortedDatesDesc[0].Date;
-        bool isCurrentRun = firstDate == today || firstDate == today.AddDays(-1);
-
-        if (isCurrentRun) {
-            currentStreak = 1;
-        }
-
-        for (int i = 1; i < sortedDatesDesc.Count; i++) {
-            DateTime prev = sortedDatesDesc[i - 1].Date;
-            DateTime curr = sortedDatesDesc[i].Date;
-            switch ((prev - curr).Days) {
-                case 1:
-                    runStreak++;
-                    if (isCurrentRun) {
-                        currentStreak = runStreak;
-                    }
-
-                    break;
-
-                case > 1:
-                    longestStreak = Math.Max(longestStreak, runStreak);
-                    runStreak = 1;
-                    isCurrentRun = false;
-                    break;
+        int runStreak = 0;
+        // Oldest to newest yields the first local day that reached each threshold in one pass.
+        for (int i = sortedDatesDesc.Count - 1; i >= 0; i--) {
+            DateTime day = sortedDatesDesc[i].Date;
+            if (i + 1 < sortedDatesDesc.Count) {
+                int gap = (day - sortedDatesDesc[i + 1].Date).Days;
+                if (gap == 0) { continue; }
+                if (gap > 1) { runStreak = 0; }
+            }
+            runStreak++;
+            if (runStreak > longestStreak) {
+                longestStreak = runStreak;
+                milestones?.RecordNewLongest(DateOnly.FromDateTime(day));
             }
         }
 
-        longestStreak = Math.Max(longestStreak, runStreak);
+        DateTime latest = sortedDatesDesc[0].Date;
+        int currentStreak = latest == today || latest == today.AddDays(-1) ? runStreak : 0;
         return (currentStreak, longestStreak);
     }
 

@@ -127,6 +127,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -611,6 +622,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -1906,6 +1928,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -2084,6 +2117,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -2353,6 +2397,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -2518,6 +2573,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -2756,6 +2822,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -3027,6 +3104,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -3093,6 +3181,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -3735,6 +3834,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -5733,6 +5843,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -6089,6 +6210,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -6158,6 +6290,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -6216,6 +6359,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -6540,6 +6694,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -6608,6 +6773,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -9368,6 +9544,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -9422,6 +9609,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -9491,6 +9689,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -9582,6 +9791,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -9693,6 +9913,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -10819,6 +11050,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -11149,10 +11391,21 @@
           "HasRequestBody": false,
           "ResponseCodes": [
             "204",
+            "400",
             "401",
             "403",
             "404",
+            "409",
             "500"
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedInvitationId",
+              "Location": "query",
+              "Required": true,
+              "Type": "string",
+              "Format": "uuid"
+            }
           ],
           "PathParameters": [
             {
@@ -11476,6 +11729,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -11620,6 +11884,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -11879,6 +12154,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -11958,8 +12244,18 @@
             "401",
             "403",
             "404",
+            "409",
             "413",
             "500"
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedInvitationId",
+              "Location": "query",
+              "Required": true,
+              "Type": "string",
+              "Format": "uuid"
+            }
           ],
           "PathParameters": [
             {
@@ -12112,6 +12408,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -12279,6 +12586,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -12291,10 +12609,21 @@
           "HasRequestBody": false,
           "ResponseCodes": [
             "204",
+            "400",
             "401",
             "403",
             "404",
+            "409",
             "500"
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedInvitationId",
+              "Location": "query",
+              "Required": true,
+              "Type": "string",
+              "Format": "uuid"
+            }
           ],
           "PathParameters": [
             {
@@ -12464,6 +12793,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -13291,6 +13631,15 @@
           ],
           "QueryParameters": [
             {
+              "Name": "expectedDurationRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "integer",
+              "Format": "int32",
+              "Minimum": 0,
+              "Maximum": 2147483647
+            },
+            {
               "Name": "expectedSessionId",
               "Location": "query",
               "Required": true,
@@ -13533,6 +13882,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -14623,6 +14983,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -14917,6 +15288,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -15005,6 +15387,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -15465,6 +15858,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -15517,6 +15921,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -15693,6 +16108,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -16082,6 +16508,7 @@
             "401",
             "403",
             "404",
+            "409",
             "413",
             "500"
           ],
@@ -16103,6 +16530,14 @@
               "MediaType": "text/plain",
               "Reference": "#/components/schemas/MealHttpResponse",
               "Nullable": false
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
             }
           ],
           "PathParameters": [
@@ -16193,6 +16628,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -16420,8 +16866,17 @@
             "400",
             "401",
             "403",
+            "409",
             "413",
             "500"
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
+            }
           ],
           "PathParameters": [
             {
@@ -16460,6 +16915,7 @@
             "400",
             "401",
             "403",
+            "409",
             "413",
             "500"
           ],
@@ -16670,6 +17126,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -17030,6 +17497,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -17538,6 +18016,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -17715,6 +18204,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -18365,6 +18865,14 @@
               "Nullable": false
             }
           ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
+            }
+          ],
           "PathParameters": [
             {
               "Name": "id",
@@ -18432,6 +18940,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -18572,6 +19091,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -18810,6 +19340,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -19019,6 +19560,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -19118,6 +19670,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -19184,6 +19747,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -19935,9 +20509,20 @@
           "HasRequestBody": false,
           "ResponseCodes": [
             "204",
+            "400",
             "401",
             "403",
+            "404",
+            "409",
             "500"
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
+            }
           ],
           "PathParameters": [
             {
@@ -19983,9 +20568,19 @@
             "400",
             "401",
             "403",
+            "404",
+            "409",
             "413",
             "429",
             "500"
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
+            }
           ],
           "PathParameters": [
             {
@@ -20961,6 +21556,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -21167,10 +21773,20 @@
           "HasRequestBody": false,
           "ResponseCodes": [
             "204",
+            "400",
             "401",
             "403",
             "404",
+            "409",
             "500"
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
+            }
           ],
           "PathParameters": [
             {
@@ -21239,6 +21855,14 @@
               "MediaType": "text/plain",
               "Reference": "#/components/schemas/WaistEntryHttpResponse",
               "Nullable": false
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
             }
           ],
           "PathParameters": [
@@ -21487,6 +22111,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -21503,7 +22138,16 @@
             "401",
             "403",
             "404",
+            "409",
             "500"
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
+            }
           ],
           "PathParameters": [
             {
@@ -21582,6 +22226,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -21907,6 +22562,17 @@
               "Required": true,
               "Type": "string"
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -22113,10 +22779,20 @@
           "HasRequestBody": false,
           "ResponseCodes": [
             "204",
+            "400",
             "401",
             "403",
             "404",
+            "409",
             "500"
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
+            }
           ],
           "PathParameters": [
             {
@@ -22185,6 +22861,14 @@
               "MediaType": "text/plain",
               "Reference": "#/components/schemas/WeightEntryHttpResponse",
               "Nullable": false
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
             }
           ],
           "PathParameters": [
@@ -28166,6 +28850,19 @@
           "Nullable": true
         },
         {
+          "Name": "expectedProductRevision",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "expectedProductUnit",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "nestedRecipeId",
           "Required": false,
           "Type": "string",
@@ -28211,6 +28908,19 @@
         },
         {
           "Name": "amountText",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "expectedProductRevision",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "expectedProductUnit",
           "Required": false,
           "Type": "string",
           "Nullable": true
@@ -28562,6 +29272,13 @@
           "Type": "number",
           "Format": "double",
           "Nullable": true
+        },
+        {
+          "Name": "invitationId",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": false
         },
         {
           "Name": "lastName",
@@ -29098,7 +29815,7 @@
         },
         {
           "Name": "date",
-          "Required": false,
+          "Required": true,
           "Type": "string",
           "Format": "date-time",
           "Nullable": false
@@ -29142,7 +29859,7 @@
         },
         {
           "Name": "timestampUtc",
-          "Required": false,
+          "Required": true,
           "Type": "string",
           "Format": "date-time",
           "Nullable": false
@@ -29161,7 +29878,7 @@
         },
         {
           "Name": "timestampUtc",
-          "Required": false,
+          "Required": true,
           "Type": "string",
           "Format": "date-time",
           "Nullable": false
@@ -29173,7 +29890,7 @@
       "Properties": [
         {
           "Name": "occurredAtUtc",
-          "Required": false,
+          "Required": true,
           "Type": "string",
           "Format": "date-time",
           "Nullable": false
@@ -29198,7 +29915,7 @@
         },
         {
           "Name": "date",
-          "Required": false,
+          "Required": true,
           "Type": "string",
           "Format": "date-time",
           "Nullable": false
@@ -29641,7 +30358,7 @@
         },
         {
           "Name": "date",
-          "Required": false,
+          "Required": true,
           "Type": "string",
           "Format": "date-time",
           "Nullable": false
@@ -29653,7 +30370,7 @@
       "Properties": [
         {
           "Name": "date",
-          "Required": false,
+          "Required": true,
           "Type": "string",
           "Format": "date-time",
           "Nullable": false
@@ -34543,6 +35260,12 @@
           "Nullable": false
         },
         {
+          "Name": "revision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "totalAlcohol",
           "Required": false,
           "Type": "number",
@@ -34583,6 +35306,13 @@
           "Type": "number",
           "Format": "double",
           "Nullable": false
+        },
+        {
+          "Name": "unknownNutrients",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
         }
       ]
     },
@@ -34635,6 +35365,19 @@
           "Type": "number",
           "Format": "double",
           "Nullable": false
+        },
+        {
+          "Name": "expectedProductRevision",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "expectedProductUnit",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
         },
         {
           "Name": "origin",
@@ -34757,6 +35500,13 @@
           "Nullable": true
         },
         {
+          "Name": "productMeasurementRevision",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": true
+        },
+        {
           "Name": "productName",
           "Required": false,
           "Type": "string",
@@ -34856,6 +35606,13 @@
           "Type": "string",
           "Format": "uuid",
           "Nullable": true
+        },
+        {
+          "Name": "unknownNutrients",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
         }
       ]
     },
@@ -35578,6 +36335,13 @@
           "Nullable": false
         },
         {
+          "Name": "measurementRevision",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
           "Name": "name",
           "Required": false,
           "Type": "string",
@@ -36159,6 +36923,13 @@
           "Type": "number",
           "Format": "double",
           "Nullable": true
+        },
+        {
+          "Name": "unknownNutrients",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
         }
       ]
     },
@@ -36588,6 +37359,12 @@
           "Nullable": false
         },
         {
+          "Name": "revision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "servings",
           "Required": false,
           "Type": "integer",
@@ -36642,6 +37419,13 @@
           "Type": "number",
           "Format": "double",
           "Nullable": true
+        },
+        {
+          "Name": "unknownNutrients",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
         },
         {
           "Name": "usageCount",
@@ -36897,6 +37681,19 @@
           "Nullable": true
         },
         {
+          "Name": "expectedProductRevision",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "expectedProductUnit",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "nestedRecipeId",
           "Required": false,
           "Type": "string",
@@ -37078,6 +37875,13 @@
           "Nullable": true
         },
         {
+          "Name": "productMeasurementRevision",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": true
+        },
+        {
           "Name": "productName",
           "Required": false,
           "Type": "string",
@@ -37095,6 +37899,13 @@
           "Required": false,
           "Type": "string",
           "Nullable": true
+        },
+        {
+          "Name": "unknownNutrients",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
         }
       ]
     },
@@ -37852,7 +38663,7 @@
         },
         {
           "Name": "targetDate",
-          "Required": false,
+          "Required": true,
           "Type": "string",
           "Format": "date-time",
           "Nullable": false
@@ -39417,6 +40228,12 @@
       "Name": "UpdateDietologistPermissionsHttpRequest",
       "Properties": [
         {
+          "Name": "expectedPermissions",
+          "Required": false,
+          "Reference": "#/components/schemas/DietologistPermissionsHttpRequest",
+          "Nullable": false
+        },
+        {
           "Name": "permissions",
           "Required": false,
           "Reference": "#/components/schemas/DietologistPermissionsHttpRequest",
@@ -39690,7 +40507,7 @@
         },
         {
           "Name": "date",
-          "Required": false,
+          "Required": true,
           "Type": "string",
           "Format": "date-time",
           "Nullable": false
@@ -40178,7 +40995,7 @@
           "Name": "languageConfirmed",
           "Required": false,
           "Type": "boolean",
-          "Nullable": false
+          "Nullable": true
         },
         {
           "Name": "manualAlcohol",
@@ -40453,7 +41270,7 @@
         },
         {
           "Name": "date",
-          "Required": false,
+          "Required": true,
           "Type": "string",
           "Format": "date-time",
           "Nullable": false
@@ -40465,7 +41282,7 @@
       "Properties": [
         {
           "Name": "date",
-          "Required": false,
+          "Required": true,
           "Type": "string",
           "Format": "date-time",
           "Nullable": false
@@ -40591,6 +41408,12 @@
       "Properties": [
         {
           "Name": "endpoint",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "expectedRevision",
           "Required": false,
           "Type": "string",
           "Nullable": true
@@ -41240,6 +42063,12 @@
           "Nullable": false
         },
         {
+          "Name": "revision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "userId",
           "Required": false,
           "Type": "string",
@@ -41376,6 +42205,12 @@
           "Nullable": true
         },
         {
+          "Name": "latest",
+          "Required": false,
+          "Reference": "#/components/schemas/WaistEntryHttpResponse",
+          "Nullable": false
+        },
+        {
           "Name": "summary",
           "Required": false,
           "Type": "array",
@@ -41445,6 +42280,12 @@
         },
         {
           "Name": "provider",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "revision",
           "Required": false,
           "Type": "string",
           "Nullable": true
@@ -41546,6 +42387,12 @@
         },
         {
           "Name": "locale",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "revision",
           "Required": false,
           "Type": "string",
           "Nullable": true
@@ -41854,6 +42701,12 @@
           "Nullable": false
         },
         {
+          "Name": "revision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "userId",
           "Required": false,
           "Type": "string",
@@ -41995,6 +42848,12 @@
           "Type": "number",
           "Format": "double",
           "Nullable": true
+        },
+        {
+          "Name": "latest",
+          "Required": false,
+          "Reference": "#/components/schemas/WeightEntryHttpResponse",
+          "Nullable": false
         },
         {
           "Name": "summary",

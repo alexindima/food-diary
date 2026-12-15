@@ -15,12 +15,29 @@ public sealed class JobExecutionObserver(
 
     public static void RecordDisabled(string jobName) => RecordExecution(jobName, "disabled");
 
-    // Item retries belong to the durable queue. Throwing here would replay the whole batch.
-    public void RecordBatchFailure(string jobName, int completed, int failed) {
+    // Invoke outside the dispatch catch so Hangfire sees an outage without counting it twice.
+    public void RecordCleanupOutcome(string jobName, int deleted, int skipped, int failed) {
+        int completed = checked(deleted + skipped);
+        if (failed == 0) {
+            RecordSuccess(jobName, processed: completed, deleted: deleted);
+            return;
+        }
+
+        RecordBatchFailure(jobName, completed, failed, deleted);
+        if (completed == 0) {
+            throw new InvalidOperationException(FormattableString.Invariant($"All {failed} cleanup attempts failed for {jobName}."));
+        }
+    }
+
+    // Each job decides whether its failed items are retried individually or as a batch.
+    public void RecordBatchFailure(string jobName, int completed, int failed, int? deleted = null) {
         RecordExecution(jobName, completed > 0 ? "partial" : "failure");
         var tag = new KeyValuePair<string, object?>("fooddiary.job.name", jobName);
         JobManagerTelemetry.JobProcessedItemsCounter.Add(completed, tag);
         JobManagerTelemetry.JobFailedItemsCounter.Add(failed, tag);
+        if (deleted is { } count) {
+            JobManagerTelemetry.JobDeletedItemsCounter.Add(count, tag);
+        }
         executionStateTracker.RecordFailure(jobName, UtcNow);
     }
 

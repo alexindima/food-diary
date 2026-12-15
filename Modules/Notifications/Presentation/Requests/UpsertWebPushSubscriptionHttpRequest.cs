@@ -5,4 +5,5 @@ public sealed record UpsertWebPushSubscriptionHttpRequest(
     DateTime? ExpirationTime,
     UpsertWebPushSubscriptionKeysHttpRequest Keys,
     string? Locale = null,
-    string? UserAgent = null);
+    string? UserAgent = null,
+    string? ExpectedRevision = null);

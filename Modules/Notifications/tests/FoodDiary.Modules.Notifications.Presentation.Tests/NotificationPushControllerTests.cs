@@ -70,7 +70,8 @@ public sealed class NotificationPushControllerTests {
             "ru",
             "Firefox",
             createdAtUtc,
-            UpdatedAtUtc: null);
+            UpdatedAtUtc: null,
+            Revision: "snapshot");
         IRequest<Result<IReadOnlyList<WebPushSubscriptionModel>>>? sentRequest = null;
         ISender sender = SubstituteSender.Create(Result.Success<IReadOnlyList<WebPushSubscriptionModel>>([model]), request => sentRequest = request);
         NotificationPushController controller = CreateController(sender);
@@ -94,10 +95,11 @@ public sealed class NotificationPushControllerTests {
         var userId = Guid.NewGuid();
         var request = new RemoveWebPushSubscriptionHttpRequest("https://push.example.com/subscriptions/123");
 
-        IActionResult result = await controller.RemoveWebPushSubscription(userId, request);
+        IActionResult result = await controller.RemoveWebPushSubscription(userId, request, "snapshot");
 
         Assert.IsType<NoContentResult>(result);
         RemoveWebPushSubscriptionCommand command = Assert.IsType<RemoveWebPushSubscriptionCommand>(sentRequest);
+        Assert.Equal("snapshot", command.ExpectedRevision);
         Assert.Equal(userId, command.UserId);
         Assert.Equal("https://push.example.com/subscriptions/123", command.Endpoint);
     }

@@ -1,4 +1,4 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import {
     afterNextRender,
     ChangeDetectionStrategy,
@@ -676,11 +676,26 @@ export class MealManageFormComponent implements UnsavedEditor {
         }
     }
 
+    private showEditConflict(error?: HttpErrorResponse): boolean {
+        if (error?.status !== HttpStatusCode.Conflict) {
+            return false;
+        }
+        const code = getStringProperty(getRecordProperty(error, 'error'), 'error');
+        if (code !== 'Meal.Changed' && code !== 'Product.MeasurementConflict') {
+            return false;
+        }
+        this.setGlobalError(code === 'Meal.Changed' ? 'FORM_ERRORS.EDIT_CONFLICT' : 'NUTRITION_COMPLETENESS.PRODUCT_CHANGED');
+        return true;
+    }
+
     private handleSubmitError(error?: HttpErrorResponse): void {
         if (isHealthConsentRequiredError(error)) {
             if (!Boolean(this.privacy.state()?.healthDeclinedAtUtc)) {
                 this.setGlobalError(this.privacy.needsReload() ? 'PRIVACY_CHOICES.RELOAD' : 'PRIVACY_CHOICES.ERROR');
             }
+            return;
+        }
+        if (this.showEditConflict(error)) {
             return;
         }
         if (error?.status === 0) {

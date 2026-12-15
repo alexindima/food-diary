@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Recipes.Domain.Nutrition;
 
@@ -5,8 +6,12 @@ namespace FoodDiary.Modules.Recipes.Application.Services;
 
 public static class RecipeNutritionCalculator {
     public static RecipeNutritionSummary Calculate(Recipe recipe) {
-        int missing = recipe.Steps.SelectMany(step => step.Ingredients)
-            .Sum(ingredient => ingredient.TextName is not null ? 1 : ingredient.NestedRecipe?.MissingIngredientCount ?? 0);
+        int missing = 0;
+        ProductNutrient unknown = ProductNutrient.None;
+        foreach (RecipeIngredient ingredient in recipe.Steps.SelectMany(step => step.Ingredients)) {
+            missing = (int)Math.Min(int.MaxValue, (long)missing + ingredient.MissingIngredientCount);
+            unknown |= ingredient.UnknownNutrients;
+        }
         RecipeNutritionValues values = RecipeNutritionPolicy.Calculate(
             recipe.Steps.SelectMany(step => step.Ingredients).Select(ingredient => RecipeNutritionIngredient.FromStoredSources(
                 ingredient.Amount,
@@ -21,6 +26,6 @@ public static class RecipeNutritionCalculator {
             new RecipeNutritionValues(recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats,
                 recipe.TotalCarbs, recipe.TotalFiber, recipe.TotalAlcohol), missing > 0);
         return new(values.TotalCalories, values.TotalProteins, values.TotalFats,
-            values.TotalCarbs, values.TotalFiber, values.TotalAlcohol) { MissingIngredientCount = missing };
+            values.TotalCarbs, values.TotalFiber, values.TotalAlcohol) { MissingIngredientCount = missing, UnknownNutrients = unknown };
     }
 }

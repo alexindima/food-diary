@@ -8,26 +8,26 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5154,
-    "symbols": 5136,
-    "interfaceImplementationLinks": 236,
+    "sourceFiles": 5177,
+    "symbols": 5159,
+    "interfaceImplementationLinks": 238,
     "dependencyInjectionRegistrations": 86,
     "kinds": {
-      "class": 2633,
+      "class": 2648,
       "enum": 85,
-      "interface": 473,
-      "record": 1785,
+      "interface": 477,
+      "record": 1789,
       "record class": 5,
       "record struct": 145,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 267,
-      "CommandHandler": 258,
+      "Command": 269,
+      "CommandHandler": 259,
       "Configuration": 112,
       "Controller": 121,
-      "Entity": 114,
+      "Entity": 115,
       "Event": 20,
       "Factory": 15,
       "Handler": 11,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2215,
+      "Other": 2232,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -45,7 +45,7 @@
       "Response": 293,
       "Service": 188,
       "Validator": 243,
-      "ValueObject": 183,
+      "ValueObject": 185,
       "WriteRepository": 47
     }
   },
@@ -1269,6 +1269,13 @@
       "line": 9
     },
     {
+      "name": "PendingBodyGoalsJob",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.JobManager/Services/PendingBodyGoalsJob.cs",
+      "line": 9
+    },
+    {
       "name": "RecipeModerationWorker",
       "kind": "class",
       "role": "Other",
@@ -1682,6 +1689,13 @@
       "line": 3
     },
     {
+      "name": "RecordedDateAttribute",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Presentation.Api/Policies/RecordedDateAttribute.cs",
+      "line": 7
+    },
+    {
       "name": "CursorPaginationHttpQuery",
       "kind": "record",
       "role": "Query",
@@ -2071,7 +2085,7 @@
       "kind": "class",
       "role": "Service",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "RecipeUsageQuery",
@@ -2086,6 +2100,13 @@
       "role": "Service",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeUserPurgeRetentionReadService.cs",
       "line": 9
+    },
+    {
+      "name": "PendingBodyGoalReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.ReadModel.Composition/Users/PendingBodyGoalReader.cs",
+      "line": 12
     },
     {
       "name": "PersonalDataArchiveReader",
@@ -2106,14 +2127,14 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.ReadModel.Composition/Users/UserCurrentWaistProvider.cs",
-      "line": 8
+      "line": 10
     },
     {
       "name": "UserCurrentWeightProvider",
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.ReadModel.Composition/Users/UserCurrentWeightProvider.cs",
-      "line": 8
+      "line": 10
     },
     {
       "name": "BotApiMapper",
@@ -6873,7 +6894,7 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Ai/Application.Abstractions/Common/OpenAiFoodClientResponse.cs",
-      "line": 4
+      "line": 7
     },
     {
       "name": "ProductImageAnalysis",
@@ -7608,21 +7629,21 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
-      "line": 460
+      "line": 436
     },
     {
       "name": "Failure",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
-      "line": 461
+      "line": 437
     },
     {
       "name": "ModelRejected",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
-      "line": 462
+      "line": 438
     },
     {
       "name": "OpenAiFoodClient",
@@ -7636,7 +7657,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.RecipeTranscription.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "OpenAiFoodResponseDecoder",
@@ -9316,7 +9337,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/BodyMetrics/Application/WaistEntries/Commands/DeleteWaistEntry/DeleteWaistEntryCommandHandler.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "DeleteWaistEntryCommandValidator",
@@ -9337,7 +9358,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/BodyMetrics/Application/WaistEntries/Commands/UpdateWaistEntry/UpdateWaistEntryCommandHandler.cs",
-      "line": 17
+      "line": 19
     },
     {
       "name": "UpdateWaistEntryCommandValidator",
@@ -9414,7 +9435,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/BodyMetrics/Application/WaistEntries/Queries/GetWaistHistoryPageSummary/GetWaistHistoryPageSummaryQueryHandler.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "GetWaistSummariesQuery",
@@ -9442,7 +9463,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/BodyMetrics/Application/WaistEntries/Queries/ReadLatestWaistEntry/ReadLatestWaistEntryQueryHandler.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "ReadWaistEntriesQueryHandler",
@@ -9491,7 +9512,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/BodyMetrics/Application/WeightEntries/Commands/DeleteWeightEntry/DeleteWeightEntryCommandHandler.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "DeleteWeightEntryCommandValidator",
@@ -9512,7 +9533,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/BodyMetrics/Application/WeightEntries/Commands/UpdateWeightEntry/UpdateWeightEntryCommandHandler.cs",
-      "line": 17
+      "line": 19
     },
     {
       "name": "UpdateWeightEntryCommandValidator",
@@ -9589,7 +9610,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/BodyMetrics/Application/WeightEntries/Queries/GetWeightHistoryPageSummary/GetWeightHistoryPageSummaryQueryHandler.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "GetWeightSummariesQuery",
@@ -9617,7 +9638,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/BodyMetrics/Application/WeightEntries/Queries/ReadLatestWeightEntry/ReadLatestWeightEntryQueryHandler.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "ReadWeightEntriesQueryHandler",
@@ -9632,6 +9653,13 @@
       "role": "QueryHandler",
       "path": "Modules/BodyMetrics/Application/WeightEntries/Queries/ReadWeightSummaries/ReadWeightSummariesQueryHandler.cs",
       "line": 11
+    },
+    {
+      "name": "MeasurementRevision",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/BodyMetrics/Contracts/MeasurementRevision.cs",
+      "line": 6
     },
     {
       "name": "WaistEntryModel",
@@ -9869,7 +9897,7 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/BodyMetrics/Presentation/Features/WaistEntries/Requests/CreateWaistEntryHttpRequest.cs",
-      "line": 3
+      "line": 6
     },
     {
       "name": "GetWaistEntriesHttpQuery",
@@ -9897,7 +9925,7 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/BodyMetrics/Presentation/Features/WaistEntries/Requests/UpdateWaistEntryHttpRequest.cs",
-      "line": 3
+      "line": 6
     },
     {
       "name": "WaistHistoryPageSummaryHttpResponse",
@@ -9911,7 +9939,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/BodyMetrics/Presentation/Features/WaistEntries/WaistEntriesController.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "WeightEntryHttpMappings",
@@ -9939,7 +9967,7 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/BodyMetrics/Presentation/Features/WeightEntries/Requests/CreateWeightEntryHttpRequest.cs",
-      "line": 3
+      "line": 6
     },
     {
       "name": "GetWeightEntriesHttpQuery",
@@ -9967,7 +9995,7 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/BodyMetrics/Presentation/Features/WeightEntries/Requests/UpdateWeightEntryHttpRequest.cs",
-      "line": 3
+      "line": 6
     },
     {
       "name": "WeightHistoryPageSummaryHttpResponse",
@@ -9981,7 +10009,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/BodyMetrics/Presentation/Features/WeightEntries/WeightEntriesController.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "IContentReportReadModelRepository",
@@ -10380,7 +10408,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Cycles/Application/Commands/CreateCycle/CreateCycleCommandHandler.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "CreateCycleCommandValidator",
@@ -13397,7 +13425,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Dietologist/Presentation/Controllers/DietologistClientsController.cs",
-      "line": 22
+      "line": 23
     },
     {
       "name": "DietologistClientTasksController",
@@ -13411,7 +13439,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Dietologist/Presentation/Controllers/DietologistController.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "DietologistInvitationsController",
@@ -13572,7 +13600,7 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/Dietologist/Presentation/Requests/UpdateDietologistPermissionsHttpRequest.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "AttentionSignalHttpResponse",
@@ -13950,7 +13978,7 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/Exercises/Presentation/Requests/CreateExerciseEntryHttpRequest.cs",
-      "line": 3
+      "line": 6
     },
     {
       "name": "UpdateExerciseEntryHttpRequest",
@@ -14118,7 +14146,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Export/Application/Queries/ExportPersonalData/ExportPersonalDataQueryHandler.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "CsvFieldEscaper",
@@ -16536,6 +16564,13 @@
       "line": 3
     },
     {
+      "name": "StreakMilestones",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Gamification/Application/Models/StreakMilestones.cs",
+      "line": 7
+    },
+    {
       "name": "WeeklyCalorieGoalProgress",
       "kind": "record",
       "role": "Other",
@@ -16568,7 +16603,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Gamification/Application/Services/AchievementAwardService.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "AchievementBadgeReader",
@@ -16603,7 +16638,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Gamification/Contracts/Commands/ReconcileAchievements/ReconcileAchievementsCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "UpdateAchievementDefinitionCommand",
@@ -17275,14 +17310,14 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/Hydration/Presentation/Requests/CreateHydrationEntryHttpRequest.cs",
-      "line": 3
+      "line": 6
     },
     {
       "name": "CreateHydrationFromOperationHttpRequest",
       "kind": "record",
       "role": "Request",
       "path": "Modules/Hydration/Presentation/Requests/CreateHydrationFromOperationHttpRequest.cs",
-      "line": 3
+      "line": 6
     },
     {
       "name": "GetHydrationEntriesHttpQuery",
@@ -20407,6 +20442,13 @@
       "line": 5
     },
     {
+      "name": "ImageCleanupResult",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Images/Service.Contracts/Commands/CleanupOrphanImages/ImageCleanupResult.cs",
+      "line": 3
+    },
+    {
       "name": "ProcessOwnedImageDeletionsCommand",
       "kind": "record",
       "role": "Command",
@@ -21986,7 +22028,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Application/ShoppingLists/Services/ShoppingListItemBuilder.cs",
-      "line": 14
+      "line": 16
     },
     {
       "name": "ShoppingListItemData",
@@ -22175,7 +22217,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Infrastructure/Persistence/MealPlanningDbContext.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "MealPlanningUserDataPurgeParticipant",
@@ -22812,7 +22854,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Application/Mappings/MealMappings.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "MealOverviewModel",
@@ -23221,6 +23263,13 @@
       "line": 10
     },
     {
+      "name": "MealEditRevision",
+      "kind": "class",
+      "role": "Entity",
+      "path": "Modules/Meals/Domain/Entities/MealEditRevision.cs",
+      "line": 6
+    },
+    {
       "name": "MealItem",
       "kind": "class",
       "role": "Entity",
@@ -23428,7 +23477,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Meals/Presentation/Controllers/MealsController.cs",
-      "line": 19
+      "line": 20
     },
     {
       "name": "MealsPresentationServiceCollectionExtensions",
@@ -23484,35 +23533,35 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
-      "line": 157
+      "line": 160
     },
     {
       "name": "SavedMealItem",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
-      "line": 168
+      "line": 171
     },
     {
       "name": "EstimatedMealItem",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
-      "line": 173
+      "line": 178
     },
     {
       "name": "CreateMealFromRecognitionHttpRequest",
       "kind": "record",
       "role": "Request",
       "path": "Modules/Meals/Presentation/Requests/CreateMealFromRecognitionHttpRequest.cs",
-      "line": 3
+      "line": 6
     },
     {
       "name": "CreateMealHttpRequest",
       "kind": "record",
       "role": "Request",
       "path": "Modules/Meals/Presentation/Requests/CreateMealHttpRequest.cs",
-      "line": 3
+      "line": 6
     },
     {
       "name": "GetMealsHttpQuery",
@@ -23554,14 +23603,14 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/Meals/Presentation/Requests/RepeatMealHttpRequest.cs",
-      "line": 3
+      "line": 6
     },
     {
       "name": "UpdateMealHttpRequest",
       "kind": "record",
       "role": "Request",
       "path": "Modules/Meals/Presentation/Requests/UpdateMealHttpRequest.cs",
-      "line": 3
+      "line": 6
     },
     {
       "name": "MealDaySummaryHttpResponse",
@@ -23855,7 +23904,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Notifications/Application/Commands/CleanupExpiredNotifications/CleanupExpiredNotificationsCommandHandler.cs",
-      "line": 9
+      "line": 8
     },
     {
       "name": "DeliverTestNotificationCommand",
@@ -23995,7 +24044,7 @@
       "kind": "class",
       "role": "Validator",
       "path": "Modules/Notifications/Application/Commands/UpsertWebPushSubscription/UpsertWebPushSubscriptionCommandValidator.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "INotificationUserContextService",
@@ -24373,7 +24422,7 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/Notifications/Domain/Entities/WebPushSubscription.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "NotificationId",
@@ -24388,6 +24437,20 @@
       "role": "ValueObject",
       "path": "Modules/Notifications/Domain/ValueObjects/Ids/WebPushSubscriptionId.cs",
       "line": 5
+    },
+    {
+      "name": "WebPushSubscriptionKeys",
+      "kind": "class",
+      "role": "ValueObject",
+      "path": "Modules/Notifications/Domain/ValueObjects/WebPushSubscriptionKeys.cs",
+      "line": 7
+    },
+    {
+      "name": "WebPushSubscriptionRevision",
+      "kind": "class",
+      "role": "ValueObject",
+      "path": "Modules/Notifications/Domain/ValueObjects/WebPushSubscriptionRevision.cs",
+      "line": 6
     },
     {
       "name": "ModuleRegistration",
@@ -24422,7 +24485,7 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Notifications/Infrastructure/Persistence/NotificationRepository.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "NotificationsDbContext",
@@ -24471,7 +24534,7 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Notifications/Infrastructure/Persistence/WebPushSubscriptionRepository.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "NotificationResourceRenderer",
@@ -24506,7 +24569,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "WebPushSocketsHttpHandlerFactory",
@@ -24583,7 +24646,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Notifications/Presentation/Controllers/NotificationPushController.cs",
-      "line": 16
+      "line": 17
     },
     {
       "name": "NotificationsController",
@@ -25178,14 +25241,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Products/Application/Mappings/ProductMappings.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "ProductOverviewReadMappings",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Products/Application/Mappings/ProductOverviewReadMappings.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "CatalogProductImportResult",
@@ -25388,7 +25451,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Products/Application/Services/ProductUsdaLinkService.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "RecentProductLoader",
@@ -25473,6 +25536,13 @@
       "role": "Other",
       "path": "Modules/Products/Domain.Contracts/Enums/ProductNutrient.cs",
       "line": 4
+    },
+    {
+      "name": "ProductNutrientFields",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Products/Domain.Contracts/Enums/ProductNutrientFields.cs",
+      "line": 3
     },
     {
       "name": "ProductType",
@@ -25773,7 +25843,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Products/Presentation/Plugin/ProductPluginTools.cs",
-      "line": 117
+      "line": 119
     },
     {
       "name": "ProductSuggestionRequestLimits",
@@ -26606,7 +26676,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommand.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "UpdateRecipeCommandHandler",
@@ -26697,21 +26767,28 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Application/Mappings/PublicRecipeMappings.cs",
-      "line": 6
+      "line": 7
+    },
+    {
+      "name": "RecipeEditRevision",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Application/Mappings/RecipeEditRevision.cs",
+      "line": 9
     },
     {
       "name": "RecipeMappings",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Application/Mappings/RecipeMappings.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "RecipeOverviewReadMappings",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Application/Mappings/RecipeOverviewReadMappings.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "CatalogRecipeImportResult",
@@ -26998,14 +27075,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Application/Services/RecipeNutritionCalculator.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "RecipeNutritionSummary",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Application/Services/RecipeNutritionSummary.cs",
-      "line": 3
+      "line": 4
     },
     {
       "name": "RecipeNutritionUpdater",
@@ -27082,14 +27159,14 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Contracts/Models/RecipeOverviewIngredientReadItem.cs",
-      "line": 3
+      "line": 4
     },
     {
       "name": "RecipeOverviewReadItem",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Contracts/Models/RecipeOverviewReadItem.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "RecipeOverviewStepReadItem",
@@ -27208,7 +27285,7 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "RecipeImage",
@@ -27222,7 +27299,7 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/Recipes/Domain/Entities/RecipeIngredient.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "RecipeIngredientProductSnapshot",
@@ -27607,7 +27684,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Recipes/Presentation/Controllers/RecipesController.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "RecipesPresentationServiceCollectionExtensions",
@@ -27677,14 +27754,14 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "line": 190
+      "line": 192
     },
     {
       "name": "PluginRecipeIngredient",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "line": 191
+      "line": 193
     },
     {
       "name": "CatalogRecipeHttpRequest",
@@ -28671,7 +28748,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Usda/Presentation/Controllers/UsdaController.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "UsdaPresentationServiceCollectionExtensions",
@@ -28870,6 +28947,13 @@
       "line": 10
     },
     {
+      "name": "ActivatePendingBodyGoalsCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Users/Application/Commands/ActivatePendingBodyGoals/ActivatePendingBodyGoalsCommandHandler.cs",
+      "line": 13
+    },
+    {
       "name": "ChangePasswordCommand",
       "kind": "record",
       "role": "Command",
@@ -28937,7 +29021,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Users/Application/Commands/InitializePendingBodyGoals/InitializePendingBodyGoalsCommandHandler.cs",
-      "line": 9
+      "line": 12
     },
     {
       "name": "PurgeOwnedFixtureUsersCommandHandler",
@@ -29035,7 +29119,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Users/Application/Commands/UpdateDesiredWaist/UpdateDesiredWaistCommandHandler.cs",
-      "line": 14
+      "line": 13
     },
     {
       "name": "UpdateDesiredWaistCommandValidator",
@@ -29077,7 +29161,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Users/Application/Commands/UpdateGoals/UpdateGoalsCommandHandler.cs",
-      "line": 17
+      "line": 15
     },
     {
       "name": "UpdateGoalsCommandValidator",
@@ -29150,6 +29234,13 @@
       "line": 19
     },
     {
+      "name": "BodyGoalAccess",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Users/Application/Common/BodyGoalAccess.cs",
+      "line": 8
+    },
+    {
       "name": "CurrentUserAccessPolicy",
       "kind": "class",
       "role": "Other",
@@ -29162,6 +29253,13 @@
       "role": "Other",
       "path": "Modules/Users/Application/Common/GoalHistoryCursor.cs",
       "line": 7
+    },
+    {
+      "name": "IBodyGoalLock",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Application/Common/IBodyGoalLock.cs",
+      "line": 6
     },
     {
       "name": "IUserContextService",
@@ -29211,6 +29309,13 @@
       "role": "Other",
       "path": "Modules/Users/Application/Common/UserTimeZoneInput.cs",
       "line": 3
+    },
+    {
+      "name": "WaistGoalTarget",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Users/Application/Common/WaistGoalTarget.cs",
+      "line": 8
     },
     {
       "name": "WeightGoalTarget",
@@ -29521,11 +29626,25 @@
       "line": 16
     },
     {
+      "name": "ActivatePendingBodyGoalsCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Users/Contracts/Commands/ActivatePendingBodyGoals/ActivatePendingBodyGoalsCommand.cs",
+      "line": 6
+    },
+    {
       "name": "CleanupDeletedUsersCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/Users/Contracts/Commands/CleanupDeletedUsers/CleanupDeletedUsersCommand.cs",
       "line": 6
+    },
+    {
+      "name": "UserCleanupResult",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Commands/CleanupDeletedUsers/UserCleanupResult.cs",
+      "line": 3
     },
     {
       "name": "CreateUserByAdministratorCommand",
@@ -29610,6 +29729,13 @@
       "role": "Other",
       "path": "Modules/Users/Contracts/Common/IDietologistRoleGrant.cs",
       "line": 7
+    },
+    {
+      "name": "IPendingBodyGoalReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/IPendingBodyGoalReader.cs",
+      "line": 3
     },
     {
       "name": "IPersonalDataArchiveReader",
@@ -29773,6 +29899,13 @@
       "line": 7
     },
     {
+      "name": "IUserLocalDayReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/IUserLocalDayReader.cs",
+      "line": 5
+    },
+    {
       "name": "IUserMarketingConsentRecorder",
       "kind": "interface",
       "role": "Other",
@@ -29871,6 +30004,13 @@
       "line": 3
     },
     {
+      "name": "StagedBodyMeasurement",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/StagedBodyMeasurement.cs",
+      "line": 4
+    },
+    {
       "name": "TelegramDiaryCounts",
       "kind": "record",
       "role": "Other",
@@ -29931,6 +30071,13 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Users/Contracts/Common/UserAuthenticationErrors.cs",
+      "line": 5
+    },
+    {
+      "name": "UserCalendar",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/UserCalendar.cs",
       "line": 5
     },
     {
@@ -30858,6 +31005,13 @@
       "line": 7
     },
     {
+      "name": "BodyGoalLock",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Users/Infrastructure/Persistence/Users/BodyGoalLock.cs",
+      "line": 8
+    },
+    {
       "name": "SystemContentOwnerProvisioner",
       "kind": "class",
       "role": "Other",
@@ -30932,7 +31086,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "UserProfileProjectionService",
@@ -31002,7 +31156,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Users/Infrastructure/UsersModuleRegistration.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "WaistGoalConfiguration",
@@ -31464,7 +31618,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Wearables/Application.Abstractions/Models/WearableConnectionModel.cs",
-      "line": 3
+      "line": 7
     },
     {
       "name": "WearableDailySummaryModel",
@@ -31527,7 +31681,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Wearables/Application/Commands/DisconnectWearable/DisconnectWearableCommandHandler.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "DisconnectWearableCommandValidator",
@@ -31807,7 +31961,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Wearables/Presentation/Controllers/WearablesController.cs",
-      "line": 19
+      "line": 20
     },
     {
       "name": "WearablesPresentationServiceCollectionExtensions",
@@ -34785,6 +34939,13 @@
       "line": 4
     },
     {
+      "name": "ISerializableAtomicCommand",
+      "kind": "interface",
+      "role": "Command",
+      "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ISerializableAtomicCommand.cs",
+      "line": 4
+    },
+    {
       "name": "ISerializableReplayableCommand",
       "kind": "interface",
       "role": "Command",
@@ -36229,6 +36390,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IBodyGoalLock",
+      "interfacePath": "Modules/Users/Application/Common/IBodyGoalLock.cs",
+      "implementation": "BodyGoalLock",
+      "implementationPath": "Modules/Users/Infrastructure/Persistence/Users/BodyGoalLock.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IBugAcknowledgementReceipts",
       "interfacePath": "Modules/Admin/Application.Abstractions/Common/IBugAcknowledgementReceipts.cs",
       "implementation": "BugAcknowledgementReceipts",
@@ -37055,6 +37223,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IPendingBodyGoalReader",
+      "interfacePath": "Modules/Users/Contracts/Common/IPendingBodyGoalReader.cs",
+      "implementation": "PendingBodyGoalReader",
+      "implementationPath": "FoodDiary.ReadModel.Composition/Users/PendingBodyGoalReader.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IPersonalDataArchiveReader",
       "interfacePath": "Modules/Users/Contracts/Common/IPersonalDataArchiveReader.cs",
       "implementation": "PersonalDataArchiveReader",
@@ -37740,7 +37915,7 @@
       "implementation": "JobExecutionStateTracker",
       "lifetime": "Singleton",
       "path": "FoodDiary.JobManager/Services/JobManagerServiceCollectionExtensions.cs",
-      "line": 136
+      "line": 137
     },
     {
       "service": "IIdempotencyStore",

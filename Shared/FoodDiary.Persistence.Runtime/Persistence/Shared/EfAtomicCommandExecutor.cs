@@ -23,6 +23,9 @@ internal sealed class EfAtomicCommandExecutor(IModuleTransactionCoordinator coor
         CancellationToken cancellationToken = default) =>
         ExecuteWithReceiptAsync(identity, operation, serializable: false, cancellationToken);
 
+    public Task<T> ExecuteSerializableAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken = default) =>
+        coordinator.ExecuteSerializableAsync(operation, cancellationToken);
+
     public Task<T> ExecuteSerializableAsync<T>(AtomicOperation identity, Func<CancellationToken, Task<T>> operation,
         CancellationToken cancellationToken = default) =>
         ExecuteWithReceiptAsync(identity, operation, serializable: true, cancellationToken);

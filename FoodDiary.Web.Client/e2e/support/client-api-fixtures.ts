@@ -253,6 +253,7 @@ function createShoppingListsOverview(): ShoppingListOverview {
 
 function createWeightHistoryPageSummary(): WeightHistoryPageSummary {
     return {
+        latest: null,
         entries: [],
         summary: [],
         heightCm: 175,
@@ -263,6 +264,7 @@ function createWeightHistoryPageSummary(): WeightHistoryPageSummary {
 
 function createWaistHistoryPageSummary(): WaistHistoryPageSummary {
     return {
+        latest: null,
         entries: [],
         summary: [],
         heightCm: 175,

@@ -40,6 +40,7 @@ export interface RecipeHttpResponse {
     publicationStatus?: string | null;
     qualityGrade?: string;
     qualityScore?: number;
+    revision?: string | null;
     servings?: number;
     steps?: Array<RecipeStepHttpResponse>;
     totalAlcohol?: number | null;
@@ -48,6 +49,7 @@ export interface RecipeHttpResponse {
     totalFats?: number | null;
     totalFiber?: number | null;
     totalProteins?: number | null;
+    unknownNutrients?: Array<string> | null;
     usageCount?: number;
     visibility?: string;
 }

@@ -4,4 +4,6 @@ public sealed record WeightEntryModel(
     Guid Id,
     Guid UserId,
     DateTime Date,
-    double WeightKg);
+    double WeightKg) {
+    public string Revision => MeasurementRevision.Compute(Id, Date, WeightKg);
+}

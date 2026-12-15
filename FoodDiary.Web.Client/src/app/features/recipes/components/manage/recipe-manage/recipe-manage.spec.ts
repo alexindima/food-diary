@@ -332,6 +332,7 @@ describe('RecipeManageComponent submission', () => {
             expect.objectContaining({
                 name: UPDATED_RECIPE_NAME,
             }),
+            'seen',
         );
         expect(facade.addRecipe).not.toHaveBeenCalled();
     });
@@ -1213,6 +1214,7 @@ function patchFirstIngredient(component: RecipeManageComponent, value: Partial<I
 function createRecipe(overrides: Partial<Recipe> = {}): Recipe {
     return {
         id: entityId<'recipe'>(RECIPE_ID),
+        revision: 'seen',
         name: 'Initial recipe',
         description: 'Description',
         comment: null,

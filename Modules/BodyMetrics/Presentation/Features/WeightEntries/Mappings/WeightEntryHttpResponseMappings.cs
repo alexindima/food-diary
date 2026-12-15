@@ -13,6 +13,7 @@ public static class WeightEntryHttpResponseMappings {
                     [.. model.Summary.Select(static point => point.ToHttpResponse())],
                     model.HeightCm,
                     model.Goal.ToHttpResponse(),
-                    [.. model.GoalHistory.Select(static goal => goal.ToHttpResponse())]);
+                    [.. model.GoalHistory.Select(static goal => goal.ToHttpResponse())],
+                    model.Latest?.ToHttpResponse());
     }
 }

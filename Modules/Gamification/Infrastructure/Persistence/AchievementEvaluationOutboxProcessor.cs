@@ -25,7 +25,12 @@ internal sealed class AchievementEvaluationOutboxProcessor(
             batchSize,
             options.Value,
             timeProvider,
-            (message, token) => sender.Send(new ReconcileAchievementsCommand(message.UserId, message.CreatedOnUtc), token),
+            async (message, token) => {
+                DateTime? nextDay = await sender.Send(new ReconcileAchievementsCommand(message.UserId, message.CreatedOnUtc), token);
+                if (nextDay.HasValue) {
+                    message.ScheduleNextEvaluation(nextDay.Value);
+                }
+            },
             static message => message.UserId.Value,
             logger,
             cancellationToken: cancellationToken,

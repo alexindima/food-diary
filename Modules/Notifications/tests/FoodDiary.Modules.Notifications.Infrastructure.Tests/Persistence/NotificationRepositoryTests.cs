@@ -33,72 +33,29 @@ public sealed class NotificationRepositoryTests {
         Assert.Empty(context.ChangeTracker.Entries());
     }
 
-    [Fact]
-    public async Task DeleteExpiredBatchAsync_WhenReadRecently_KeepsOldCreatedNotification() {
-        await using FoodDiaryDbContext context = CreateContext();
-        var user = User.Create("recent-read-notification@example.com", "hash");
-        var notification = Notification.Create(user.Id, NotificationTypes.FastingCompleted, NotificationPayloads.Empty());
-        SetAuditState(
-            notification,
-            createdOnUtc: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-            isRead: true,
-            readAtUtc: new DateTime(2026, 5, 20, 0, 0, 0, DateTimeKind.Utc));
+    [Theory]
+    [InlineData("standard", true, 100, 1, false)]
+    [InlineData("standard", true, 1, 61, true)]
+    [InlineData("standard", true, 61, null, true)]
+    [InlineData("standard", true, 91, 60, false)]
+    [InlineData("standard", false, 90, null, false)]
+    [InlineData("standard", false, 91, null, true)]
+    [InlineData("transient", true, 30, 3, false)]
+    [InlineData("transient", true, 30, 4, true)]
+    [InlineData("transient", false, 7, null, false)]
+    [InlineData("transient", false, 8, null, true)]
+    public void ExpirationPredicate_UsesTheCurrentReadStatusAndStrictCutoff(
+        string type, bool isRead, int createdDaysAgo, int? readDaysAgo, bool expected) {
+        var now = new DateTime(2026, 5, 21, 0, 0, 0, DateTimeKind.Utc);
+        var user = User.Create("retention@example.com", "hash");
+        var notification = Notification.Create(user.Id, type, NotificationPayloads.Empty());
+        SetAuditState(notification, now.AddDays(-createdDaysAgo), isRead,
+            readDaysAgo is { } days ? now.AddDays(-days) : null);
 
-        context.Users.Add(user);
-        context.Notifications.Add(notification);
-        await context.SaveChangesAsync();
+        Func<Notification, bool> expired = NotificationRepository.ExpirationPredicate(
+            ["transient", "transient", " "], now.AddDays(-3), now.AddDays(-7), now.AddDays(-60), now.AddDays(-90)).Compile();
 
-        var repository = new NotificationRepository(context.Notifications, FixedTime);
-
-        int deleted = await repository.DeleteExpiredBatchAsync(
-            [],
-            transientReadOlderThanUtc: RetentionCutoff,
-            transientUnreadOlderThanUtc: RetentionCutoff,
-            standardReadOlderThanUtc: RetentionCutoff,
-            standardUnreadOlderThanUtc: RetentionCutoff,
-            batchSize: 10);
-        await context.SaveChangesAsync();
-
-        Assert.Equal(0, deleted);
-        Assert.True(await context.Notifications.AnyAsync(n => n.Id == notification.Id));
-    }
-
-    [Fact]
-    public async Task DeleteExpiredBatchAsync_WhenReadBeforeRetentionCutoff_DeletesByReadTimestamp() {
-        await using FoodDiaryDbContext context = CreateContext();
-        var user = User.Create("expired-read-notification@example.com", "hash");
-        var notification = Notification.Create(user.Id, NotificationTypes.FastingCompleted, NotificationPayloads.Empty());
-        SetAuditState(
-            notification,
-            createdOnUtc: new DateTime(2026, 5, 20, 0, 0, 0, DateTimeKind.Utc),
-            isRead: true,
-            readAtUtc: new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc));
-
-        context.Users.Add(user);
-        context.Notifications.Add(notification);
-        await context.SaveChangesAsync();
-
-        var repository = new NotificationRepository(context.Notifications, FixedTime);
-
-        int deleted = await repository.DeleteExpiredBatchAsync(
-            [],
-            transientReadOlderThanUtc: RetentionCutoff,
-            transientUnreadOlderThanUtc: RetentionCutoff,
-            standardReadOlderThanUtc: RetentionCutoff,
-            standardUnreadOlderThanUtc: RetentionCutoff,
-            batchSize: 10);
-        await context.SaveChangesAsync();
-
-        Assert.Equal(1, deleted);
-        Assert.False(await context.Notifications.AnyAsync(n => n.Id == notification.Id));
-    }
-
-    private static DateTime RetentionCutoff => new(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc);
-    private static readonly TimeProvider FixedTime = new FixedTimeProvider();
-
-    [ExcludeFromCodeCoverage]
-    private sealed class FixedTimeProvider : TimeProvider {
-        public override DateTimeOffset GetUtcNow() => new(2026, 5, 21, 0, 0, 0, TimeSpan.Zero);
+        Assert.Equal(expected, expired(notification));
     }
 
     private static FoodDiaryDbContext CreateContext() {

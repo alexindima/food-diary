@@ -126,6 +126,7 @@ const MEASURED_GRAMS_PER_SERVING = 120;
 const MIXED_RECIPE = {
     ...RECIPE,
     id: 'measured-soup',
+    revision: 'catalog-before-edit',
     name: 'Measured soup',
     language: 'en',
     languageConfirmed: true,
@@ -141,6 +142,7 @@ const MIXED_RECIPE = {
                     amount: MEASURED_GRAMS_PER_SERVING,
                     productId: 'oats-product',
                     productName: 'Oats',
+                    productMeasurementRevision: 4,
                     productBaseUnit: 'G',
                     productBaseAmount: 100,
                     productCaloriesPerBase: 380,
@@ -157,6 +159,7 @@ const MIXED_RECIPE = {
 } satisfies RecipeHttpResponse;
 const gramsOnlyRecipe: RecipeHttpResponse = {
     ...MIXED_RECIPE,
+    revision: 'recipe-after-edit',
     missingIngredientCount: 0,
     steps: MIXED_RECIPE.steps.map(step => ({ ...step, ingredients: step.ingredients.filter(item => item.productId !== undefined) })),
 };
@@ -229,7 +232,7 @@ const GRAM_AMOUNT_LABEL = 'MEAL_MANAGE.ADD_ITEM_ROW.AMOUNT (PRODUCT_AMOUNT_UNITS
 async function removeTextIngredientAndSaveAsync(harness: RouterTestingHarness, http: HttpTestingController): Promise<void> {
     const navigation = harness.navigateByUrl(`/recipes/${MIXED_RECIPE.id}/edit`);
     const editorRead = await vi.waitFor(() => http.expectOne(measuredRecipeRead(false)));
-    editorRead.flush(MIXED_RECIPE);
+    editorRead.flush({ ...MIXED_RECIPE, revision: 'recipe-opened-in-editor' });
     await navigation;
     harness.detectChanges();
     const editorHost = requiredElement(harness.routeNativeElement, 'recipe editor route');
@@ -242,9 +245,16 @@ async function removeTextIngredientAndSaveAsync(harness: RouterTestingHarness, h
     requiredElement(editorHost.querySelector<HTMLButtonElement>('fd-recipe-manage button[type="submit"]'), 'recipe Save').click();
 
     const write = await vi.waitFor(() => http.expectOne(matches('PATCH', `${RECIPES_PATH}/${MIXED_RECIPE.id}`)));
+    expect(write.request.params.get('expectedRevision')).toBe('recipe-opened-in-editor');
     expect(write.request.body).toMatchObject({
         servings: 1,
-        steps: [{ ingredients: [{ productId: 'oats-product', amount: MEASURED_GRAMS_PER_SERVING }] }],
+        steps: [
+            {
+                ingredients: [
+                    { productId: 'oats-product', amount: MEASURED_GRAMS_PER_SERVING, expectedProductRevision: 4, expectedProductUnit: 'G' },
+                ],
+            },
+        ],
     });
     write.flush(gramsOnlyRecipe);
     const returned = await vi.waitFor(() => http.expectOne(matches('GET', `${RECIPES_PATH}/overview`)));

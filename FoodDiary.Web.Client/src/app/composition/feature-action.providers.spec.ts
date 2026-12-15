@@ -68,9 +68,10 @@ describe('Lazy capability composition', () => {
         const relationship = actions.getRelationship();
         expect(relationshipOwner.getRelationship).not.toHaveBeenCalled();
         expect(await firstValueFrom(relationship)).toBeNull();
-        await firstValueFrom(actions.revokeRelationship());
+        const id = entityId<'dietologist-invitation'>('invite-a');
+        await firstValueFrom(actions.revokeRelationship(id));
         expect(relationshipOwner.getRelationship).toHaveBeenCalledOnce();
-        expect(relationshipOwner.revokeRelationship).toHaveBeenCalledOnce();
+        expect(relationshipOwner.revokeRelationship).toHaveBeenCalledExactlyOnceWith(id);
     });
 
     it('sends the chosen sharing permissions after invitation and can later restrict them', async () => {
@@ -89,10 +90,11 @@ describe('Lazy capability composition', () => {
         const restricted = { ...permissions, shareMeals: false };
 
         await firstValueFrom(actions.invite(invitation));
-        await firstValueFrom(actions.updatePermissions(restricted));
+        const id = entityId<'dietologist-invitation'>('invite-b');
+        await firstValueFrom(actions.updatePermissions(id, permissions, restricted));
 
         expect(relationshipOwner.invite).toHaveBeenCalledExactlyOnceWith(invitation);
-        expect(relationshipOwner.updatePermissions).toHaveBeenCalledExactlyOnceWith(restricted);
+        expect(relationshipOwner.updatePermissions).toHaveBeenCalledExactlyOnceWith(id, permissions, restricted);
     });
 
     it('deletes the exact hydration entry selected for undo', async () => {
@@ -190,10 +192,10 @@ describe('Lazy entitlement and nutrition actions', () => {
 
         expect(await firstValueFrom(actions.getFoodDetail(fdcId))).toBe(food);
         await firstValueFrom(actions.linkProduct(productId, fdcId));
-        await firstValueFrom(actions.unlinkProduct(productId));
+        await firstValueFrom(actions.unlinkProduct(productId, 'observed'));
 
         expect(owner.getFoodDetail).toHaveBeenCalledExactlyOnceWith(fdcId);
         expect(owner.linkProduct).toHaveBeenCalledExactlyOnceWith(productId, fdcId);
-        expect(owner.unlinkProduct).toHaveBeenCalledExactlyOnceWith(productId);
+        expect(owner.unlinkProduct).toHaveBeenCalledExactlyOnceWith(productId, 'observed');
     });
 });

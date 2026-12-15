@@ -47,11 +47,13 @@ public sealed class DietologistClientsControllerTests {
         var userId = Guid.NewGuid();
         var clientUserId = Guid.NewGuid();
 
-        IActionResult result = await controller.DisconnectClient(clientUserId, userId);
+        var invitationId = Guid.NewGuid();
+        IActionResult result = await controller.DisconnectClient(clientUserId, userId, invitationId);
 
         Assert.IsType<NoContentResult>(result);
         DisconnectDietologistCommand command = Assert.IsType<DisconnectDietologistCommand>(sentRequest);
         Assert.Equal(userId, command.UserId);
+        Assert.Equal(invitationId, command.ExpectedInvitationId);
         Assert.Equal(clientUserId, command.ClientUserId);
     }
 
@@ -180,7 +182,7 @@ public sealed class DietologistClientsControllerTests {
             170,
             "Moderate",
             CreatePermissions(),
-            DateTime.UtcNow.AddDays(-5));
+            DateTime.UtcNow.AddDays(-5), Guid.NewGuid());
 
     private static RecommendationModel CreateRecommendation() =>
         new(Guid.NewGuid(), Guid.NewGuid(), "Dana", "Doc", "Eat more fiber", IsRead: false, DateTime.UtcNow, ReadAtUtc: null);

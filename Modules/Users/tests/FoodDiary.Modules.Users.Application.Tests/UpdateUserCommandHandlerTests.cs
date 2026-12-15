@@ -24,7 +24,7 @@ public sealed class UpdateUserCommandHandlerTests {
     public async Task Handle_NullHeightClearsOnlyWhenSpecified(bool specified) {
         var user = User.Create("height@example.com", "hash");
         user.UpdatePersonalInfo(height: 170);
-        UpdateUserCommandHandler handler = new(CreateUserRepository(user),
+        UpdateUserCommandHandler handler = new(Substitute.For<IBodyGoalLock>(), CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
         UpdateUserCommand command = CreateCommand(user.Id.Value) with { FirstName = "Updated", HeightCmSpecified = specified };
@@ -48,7 +48,7 @@ public sealed class UpdateUserCommandHandlerTests {
         const string originalImage = "https://example.test/avatar.png";
         user.UpdateProfileMedia(new UserProfileMediaUpdate(originalImage, assetId));
         IImageAssetCleanupService cleanup = CreateImageAssetCleanupService(errorCode: null, requestedAssetIds: out List<ImageAssetId> requestedAssetIds);
-        UpdateUserCommandHandler handler = new(CreateUserRepository(user),
+        UpdateUserCommandHandler handler = new(Substitute.For<IBodyGoalLock>(), CreateUserRepository(user),
             CreateProfileImageService(cleanup, AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
         UpdateUserCommand command = CreateCommand(user.Id.Value) with { FirstName = "Updated", ProfileImageSpecified = specified };
@@ -71,7 +71,7 @@ public sealed class UpdateUserCommandHandlerTests {
         var user = User.Create("birthdate@example.com", "hash");
         var originalDate = new DateTime(2000, 10, 2, 0, 0, 0, DateTimeKind.Utc);
         user.UpdatePersonalInfo(birthDate: originalDate);
-        UpdateUserCommandHandler handler = new(CreateUserRepository(user),
+        UpdateUserCommandHandler handler = new(Substitute.For<IBodyGoalLock>(), CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
         UpdateUserCommand command = CreateCommand(user.Id.Value) with { FirstName = "Updated", BirthDateSpecified = specified };
@@ -94,7 +94,7 @@ public sealed class UpdateUserCommandHandlerTests {
     public async Task Handle_PersonalNamesPreserveOmittedValuesAndApplyExplicitClears(string? input, string? expected) {
         var user = User.Create("profile-clear@example.com", "hash");
         user.UpdatePersonalInfo(username: "Existing", firstName: "Existing", lastName: "Existing");
-        UpdateUserCommandHandler handler = new(CreateUserRepository(user),
+        UpdateUserCommandHandler handler = new(Substitute.For<IBodyGoalLock>(), CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
         UpdateUserCommand command = CreateCommand(user.Id.Value) with { Username = input, FirstName = input, LastName = input };
@@ -119,7 +119,7 @@ public sealed class UpdateUserCommandHandlerTests {
     public async Task Handle_TimeZoneIsValidatedBeforeOtherProfileChanges(string? timeZoneId, bool valid) {
         var user = User.Create("timezone@example.com", "hash");
         user.SetTimeZone("Europe/Paris");
-        var handler = new UpdateUserCommandHandler(CreateUserRepository(user),
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(), CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
         UpdateUserCommand command = CreateCommand(user.Id.Value) with { TimeZoneId = timeZoneId, FirstName = "Updated" };
@@ -140,7 +140,7 @@ public sealed class UpdateUserCommandHandlerTests {
     [Fact]
     public async Task Handle_WithDashboardLayout_SerializesInApplicationLayer() {
         var user = User.Create("user@example.com", "hash");
-        var handler = new UpdateUserCommandHandler(
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
@@ -186,7 +186,7 @@ public sealed class UpdateUserCommandHandlerTests {
     [InlineData(false, false)]
     public async Task Handle_WithLayoutUpdate_PreservesDismissalUnlessExplicitlyChanged(bool? dismissed, bool expected) {
         var user = User.Create("setup-hint@example.com", "hash");
-        var handler = new UpdateUserCommandHandler(
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
@@ -211,7 +211,7 @@ public sealed class UpdateUserCommandHandlerTests {
         user.UpdateProfileMedia(new UserProfileMediaUpdate(ProfileImageAssetId: oldAssetId));
 
         IImageAssetCleanupService cleanup = CreateImageAssetCleanupService("storage_error", out List<ImageAssetId> requestedAssetIds);
-        var handler = new UpdateUserCommandHandler(
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             CreateUserRepository(user),
             CreateProfileImageService(cleanup, AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
@@ -250,7 +250,7 @@ public sealed class UpdateUserCommandHandlerTests {
     [Fact]
     public async Task Handle_WithEmptyProfileImageAssetId_ReturnsValidationFailure() {
         var user = User.Create("user@example.com", "hash");
-        var handler = new UpdateUserCommandHandler(
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
@@ -288,7 +288,7 @@ public sealed class UpdateUserCommandHandlerTests {
     [Fact]
     public async Task Handle_WithMissingUserId_ReturnsInvalidToken() {
         var user = User.Create("user@example.com", "hash");
-        var handler = new UpdateUserCommandHandler(
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
@@ -303,7 +303,7 @@ public sealed class UpdateUserCommandHandlerTests {
     public async Task Handle_WithDeletedUser_ReturnsAccountDeleted() {
         var user = User.Create("deleted-user@example.com", "hash");
         user.DeleteAccount(DateTime.UtcNow);
-        var handler = new UpdateUserCommandHandler(
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
@@ -324,7 +324,7 @@ public sealed class UpdateUserCommandHandlerTests {
         userContextService
             .GetAccessibleUserAsync(userId, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(Result.Failure<User>(AuthenticationErrors.InvalidToken)));
-        var handler = new UpdateUserCommandHandler(
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             userContextService,
             CreateProfileImageService(CreateImageAssetCleanupService(),
                 AllowImageAssetAccessService.Instance),
@@ -350,7 +350,7 @@ public sealed class UpdateUserCommandHandlerTests {
         string? gender,
         string expectedField) {
         var user = User.Create("preferences-user@example.com", "hash");
-        var handler = new UpdateUserCommandHandler(
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
@@ -373,7 +373,7 @@ public sealed class UpdateUserCommandHandlerTests {
     [Fact]
     public async Task Handle_WithTheme_UpdatesUserTheme() {
         var user = User.Create("user@example.com", "hash");
-        var handler = new UpdateUserCommandHandler(
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
@@ -415,7 +415,7 @@ public sealed class UpdateUserCommandHandlerTests {
         var user = User.Create("user@example.com", "hash");
         RecordingImageAssetAccessService imageAccess = new RecordingImageAssetAccessService()
             .WithFailure(ImageErrors.NotFound(Guid.NewGuid()));
-        var handler = new UpdateUserCommandHandler(
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), imageAccess),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
@@ -435,7 +435,7 @@ public sealed class UpdateUserCommandHandlerTests {
         var user = User.Create("calendar@example.com", "hash");
         user.SetTimeZone("UTC");
         IUserCalendarAchievementEvaluationRequest evaluations = Substitute.For<IUserCalendarAchievementEvaluationRequest>();
-        var handler = new UpdateUserCommandHandler(
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             evaluations, Substitute.For<IUserCurrentWeightProvider>());
@@ -452,7 +452,7 @@ public sealed class UpdateUserCommandHandlerTests {
     [Fact]
     public async Task Handle_WithIsActiveFalse_DeactivatesUser() {
         var user = User.Create("active@example.com", "hash");
-        var handler = new UpdateUserCommandHandler(
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
@@ -474,8 +474,8 @@ public sealed class UpdateUserCommandHandlerTests {
         var user = User.Create("pending-weight@example.test", "hash");
         user.UpdateDesiredWeight(68);
         IUserCurrentWeightProvider weights = Substitute.For<IUserCurrentWeightProvider>();
-        weights.GetCurrentWeightAsync(user.Id, CancellationToken.None).Returns(latestMeasurement);
-        var handler = new UpdateUserCommandHandler(
+        weights.GetCurrentWeightAsync(user.Id, Arg.Any<DateOnly>(), CancellationToken.None).Returns(latestMeasurement);
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), weights);
@@ -490,13 +490,13 @@ public sealed class UpdateUserCommandHandlerTests {
             () => Assert.Equal(expectedStartWeight, first.StartWeightKg),
             () => Assert.Equal(68, first.TargetWeightKg),
             () => Assert.Equal(73, user.WeightKg));
-        await weights.Received(1).GetCurrentWeightAsync(user.Id, CancellationToken.None);
+        await weights.Received(1).GetCurrentWeightAsync(user.Id, Arg.Any<DateOnly>(), CancellationToken.None);
     }
 
     [Fact]
     public async Task Handle_WithIsActiveTrue_KeepsUserActive() {
         var user = User.Create("active-again@example.com", "hash");
-        var handler = new UpdateUserCommandHandler(
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(),
             CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());

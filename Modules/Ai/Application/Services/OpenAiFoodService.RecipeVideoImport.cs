@@ -39,15 +39,15 @@ public sealed partial class OpenAiFoodService {
                 return FailVideoImport(reservation.Error, stage);
             }
             stage = "transcribe_audio";
-            Result<OpenAiFoodClientResponse<string>> transcript = await openAiFoodClient.TranscribeRecipeAudioAsync(audio.Value, deadline.Token);
+            Result<OpenAiFoodClientResponse<string>> response = await openAiFoodClient.TranscribeRecipeAudioAsync(audio.Value, deadline.Token);
+            Result<string> transcript = await ReconcileAsync(transcriptionId, response, budget);
             if (transcript.IsFailure) {
                 return FailVideoImport(transcript.Error, stage);
             }
-            await ReconcileAsync(transcriptionId, transcript.Value, budget);
-            if (string.IsNullOrWhiteSpace(transcript.Value.Value) && string.IsNullOrWhiteSpace(text)) {
+            if (string.IsNullOrWhiteSpace(transcript.Value) && string.IsNullOrWhiteSpace(text)) {
                 return FailVideoImport(AiErrors.RecipeNotFound(), stage, "empty_transcript");
             }
-            string sourceText = "Video speech:\n" + transcript.Value.Value + "\nCaption:\n" + (text?.Trim() ?? string.Empty);
+            string sourceText = "Video speech:\n" + transcript.Value + "\nCaption:\n" + (text?.Trim() ?? string.Empty);
             if (sourceText.Length > 16000) {
                 return FailVideoImport(AiErrors.InvalidRecipeVideo(), stage, "transcript_with_caption_too_long");
             }

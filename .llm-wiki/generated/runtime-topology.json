@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "8763c89d943a966b0aa2de9872c6d8d2ebeea2be5e068c73734f264979c1c2e9",
-    "sourceFileCount": 5155
+    "sourceFingerprint": "62baf92c8c82857e321366015357751691dc766b20b152f66f7f32c98fd2d510",
+    "sourceFileCount": 5178
   },
   "summary": {
     "composeServices": 20,
     "hostedServices": 18,
     "httpClients": 27,
     "webhooks": 22,
-    "recurringJobRegistrations": 21,
+    "recurringJobRegistrations": 22,
     "networkPolicies": 56
   },
   "semantics": {
@@ -1336,6 +1336,14 @@
     {
       "api": "recurringJobManager.AddOrUpdate",
       "detail": "RecurringJobIds.PaddleNotificationRecovery",
+      "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
+      "behaviorSignals": [],
+      "behaviorSignalScope": "registration-expression",
+      "targetBehaviorEvidence": "not-expanded; inspect the registered job implementation before making retry, cancellation, or idempotency claims"
+    },
+    {
+      "api": "recurringJobManager.AddOrUpdate",
+      "detail": "RecurringJobIds.PendingBodyGoals",
       "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
       "behaviorSignals": [],
       "behaviorSignalScope": "registration-expression",

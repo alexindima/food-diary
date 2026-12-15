@@ -39,7 +39,7 @@ export class WearableConnectionsComponent {
             });
     }
 
-    protected disconnect(providerId: string): void {
-        this.facade.disconnect(providerId);
+    protected disconnect(providerId: string, expectedRevision: string): void {
+        this.facade.disconnect(providerId, expectedRevision);
     }
 }

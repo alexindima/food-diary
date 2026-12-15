@@ -51,6 +51,7 @@ public sealed class Product : AggregateRoot<ProductId> {
     public string? ImageUrl { get; private set; }
     public ImageAssetId? ImageAssetId { get; private set; }
     public ProductType ProductType { get; private set; } = ProductType.Unknown;
+    public int MeasurementRevision { get; private set; }
     public MeasurementUnit BaseUnit { get; private set; }
     public double BaseAmount { get; private set; }
     public double DefaultPortionAmount { get; private set; }
@@ -375,16 +376,24 @@ public sealed class Product : AggregateRoot<ProductId> {
             nameof(update.DefaultPortionAmount));
         EnsureNutritionWithinLimit(targetUnit, updatedNutrition);
 
+        bool unitChanged = currentMeasurement.BaseUnit != targetUnit;
+        if (unitChanged && !update.IsCompleteReplacement) {
+            throw new ArgumentException(
+                "Changing units requires a new default portion and an explicit value or unknown marker for every nutrient.",
+                nameof(update));
+        }
+
         bool measurementChanged =
-            currentMeasurement.BaseUnit != updatedMeasurement.BaseUnit ||
+            unitChanged ||
             !AreClose(currentMeasurement.BaseAmount, updatedMeasurement.BaseAmount) ||
             !AreClose(currentMeasurement.DefaultPortionAmount, updatedMeasurement.DefaultPortionAmount);
-        bool nutritionChanged = unknownNutrients != UnknownNutrients || !currentNutrition.IsCloseTo(updatedNutrition, ComparisonEpsilon);
+        bool nutritionChanged = unitChanged || unknownNutrients != UnknownNutrients || !currentNutrition.IsCloseTo(updatedNutrition, ComparisonEpsilon);
 
         if (!measurementChanged && !nutritionChanged) {
             return;
         }
 
+        MeasurementRevision = checked(MeasurementRevision + 1);
         if (measurementChanged) {
             ApplyMeasurementState(updatedMeasurement);
         }

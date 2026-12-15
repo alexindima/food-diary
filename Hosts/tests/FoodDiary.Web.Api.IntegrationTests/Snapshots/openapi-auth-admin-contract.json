@@ -523,6 +523,17 @@
             "429",
             "500",
             "503"
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -693,6 +704,17 @@
               "MediaType": "text/plain",
               "Reference": "#/components/schemas/MealPlanHttpResponse",
               "Nullable": false
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }

@@ -15,7 +15,8 @@ public sealed class AiQuotaRepository(
         AiQuotaReservationRequest request,
         CancellationToken cancellationToken = default) {
         DateTime nowUtc = timeProvider.GetUtcNow().UtcDateTime;
-        ValidateReservation(request, nowUtc);
+        DateTime reservedAtUtc = request.ReservedAtUtc ?? nowUtc;
+        ValidateReservation(request, reservedAtUtc, nowUtc);
 
         return await ExecuteInTransactionAsync(async (context, token) => {
             await EnsurePeriodAsync(context, request, nowUtc, token);
@@ -55,7 +56,7 @@ public sealed class AiQuotaRepository(
             if (existing is null) {
                 context.AiQuotaReservations.Add(AiQuotaReservation.Create(
                     request.RequestId, request.UserId, request.PeriodStartUtc, request.Operation,
-                    request.InputTokens, request.OutputTokens, request.ExpiresOnUtc, nowUtc));
+                    request.InputTokens, request.OutputTokens, request.ExpiresOnUtc, reservedAtUtc));
             } else {
                 existing.Reacquire(request.InputTokens, request.OutputTokens, request.ExpiresOnUtc, nowUtc);
             }
@@ -118,7 +119,8 @@ public sealed class AiQuotaRepository(
                 usage.Operation,
                 usage.Model,
                 usage.Tokens,
-                isTrial: reservation.PeriodStartUtc == AiQuotaReservationRequest.TrialPeriodKeyUtc));
+                isTrial: reservation.PeriodStartUtc == AiQuotaReservationRequest.TrialPeriodKeyUtc,
+                reservedAtUtc: reservation.CreatedOnUtc));
             await context.SaveChangesAsync(token);
         }, cancellationToken);
     }
@@ -171,7 +173,7 @@ public sealed class AiQuotaRepository(
         }, cancellationToken);
     }
 
-    private static void ValidateReservation(AiQuotaReservationRequest request, DateTime nowUtc) {
+    private static void ValidateReservation(AiQuotaReservationRequest request, DateTime reservedAtUtc, DateTime nowUtc) {
         if (request.RequestId.Length != 64 ||
             !request.RequestId.All(static character => char.IsAsciiHexDigit(character)) ||
             string.IsNullOrWhiteSpace(request.Operation) ||
@@ -180,11 +182,13 @@ public sealed class AiQuotaRepository(
             request.OutputTokens <= 0 ||
             request.InputTokenLimit < 0 ||
             request.OutputTokenLimit < 0 ||
+            reservedAtUtc.Kind != DateTimeKind.Utc || reservedAtUtc > nowUtc ||
             request.PeriodStartUtc.Kind != DateTimeKind.Utc ||
             (request.TrialStartedAtUtc is { } trialStartedAt
                 ? request.PeriodStartUtc != AiQuotaReservationRequest.TrialPeriodKeyUtc ||
-                    trialStartedAt.Kind != DateTimeKind.Utc || trialStartedAt > nowUtc
-                : request.PeriodStartUtc.Day != 1) ||
+                    trialStartedAt.Kind != DateTimeKind.Utc || trialStartedAt > reservedAtUtc
+                : request.PeriodStartUtc.Day != 1 || request.PeriodStartUtc.Month != reservedAtUtc.Month ||
+                    request.PeriodStartUtc.Year != reservedAtUtc.Year) ||
             request.PeriodStartUtc.TimeOfDay != TimeSpan.Zero ||
             request.ExpiresOnUtc.Kind != DateTimeKind.Utc ||
             request.ExpiresOnUtc <= nowUtc) {

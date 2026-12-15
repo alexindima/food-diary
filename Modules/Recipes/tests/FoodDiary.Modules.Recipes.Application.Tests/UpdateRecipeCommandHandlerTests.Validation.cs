@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Results;
@@ -58,7 +59,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             Steps: [
                 CreateStep(order: 1, "Step 1"),
                 CreateStep(order: 1, "Step 2 duplicate order"),
-            ]);
+            ]) { ExpectedRevision = recipe.GetEditRevision() };
 
         await Assert.ThrowsAsync<ArgumentException>(() => handler.Handle(command, CancellationToken.None));
     }
@@ -105,7 +106,7 @@ public partial class UpdateRecipeCommandHandlerTests {
                 ManualCarbs: 20,
                 ManualFiber: 2,
                 ManualAlcohol: 0,
-                Steps: [CreateStep(order: 1, "Initial step")]),
+                Steps: [CreateStep(order: 1, "Initial step")]) { ExpectedRevision = recipe.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -142,6 +143,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             UpdateCommand(
                 userId.Value,
                 recipeId.Value,
+                recipe,
                 calculateNutritionAutomatically: false,
                 manualCalories: calories,
                 manualProteins: proteins,
@@ -174,6 +176,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             UpdateCommand(
                 userId.Value,
                 recipeId.Value,
+                recipe,
                 calculateNutritionAutomatically: false,
                 manualCalories: 100,
                 manualProteins: 10,
@@ -201,7 +204,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             new AllowAllProductLookupService(),
             new AllowAllRecipeLookupService());
 
-        Result<RecipeModel> result = await handler.Handle(UpdateCommand(userId: null, recipeId.Value), CancellationToken.None);
+        Result<RecipeModel> result = await handler.Handle(UpdateCommand(userId: null, recipeId.Value, recipe), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.InvalidToken", result.Error.Code);
@@ -221,7 +224,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             new AllowAllProductLookupService(),
             new AllowAllRecipeLookupService());
 
-        Result<RecipeModel> result = await handler.Handle(UpdateCommand(userId.Value, RecipeId.New().Value), CancellationToken.None);
+        Result<RecipeModel> result = await handler.Handle(UpdateCommand(userId.Value, RecipeId.New().Value, recipe), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Recipe.NotAccessible", result.Error.Code);
@@ -241,7 +244,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             new AllowAllProductLookupService(),
             new AllowAllRecipeLookupService());
 
-        Result<RecipeModel> result = await handler.Handle(UpdateCommand(userId.Value, recipeId.Value, visibility: "secret"), CancellationToken.None);
+        Result<RecipeModel> result = await handler.Handle(UpdateCommand(userId.Value, recipeId.Value, recipe, visibility: "secret"), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Validation.Invalid", result.Error.Code);
@@ -289,7 +292,7 @@ public partial class UpdateRecipeCommandHandlerTests {
                 ManualCarbs: null,
                 ManualFiber: null,
                 ManualAlcohol: null,
-                Steps: [CreateStep(order: 1, "Initial step")]),
+                Steps: [CreateStep(order: 1, "Initial step")]) { ExpectedRevision = recipe.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -315,6 +318,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             UpdateCommand(
                 userId.Value,
                 recipeId.Value,
+                recipe,
                 steps: [
                     new RecipeStepInput(
                         Order: 1,
@@ -379,7 +383,7 @@ public partial class UpdateRecipeCommandHandlerTests {
                     Title: null,
                     ImageUrl: null,
                     ImageAssetId: null,
-                    Ingredients: [new RecipeIngredientInput(ProductId: null, NestedRecipeId: Guid.Empty, Amount: 100)])]),
+                    Ingredients: [new RecipeIngredientInput(ProductId: null, NestedRecipeId: Guid.Empty, Amount: 100)])]) { ExpectedRevision = recipe.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -426,7 +430,7 @@ public partial class UpdateRecipeCommandHandlerTests {
                 ManualCarbs: null,
                 ManualFiber: null,
                 ManualAlcohol: null,
-                Steps: [CreateStep(order: 1, "Initial step")]),
+                Steps: [CreateStep(order: 1, "Initial step")]) { ExpectedRevision = recipe.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -452,6 +456,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             UpdateCommand(
                 userId.Value,
                 recipeId.Value,
+                recipe,
                 steps: [
                     new RecipeStepInput(
                         Order: 1,

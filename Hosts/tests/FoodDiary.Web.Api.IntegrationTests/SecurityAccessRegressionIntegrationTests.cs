@@ -75,8 +75,8 @@ public sealed class SecurityAccessRegressionIntegrationTests(ApiWebApplicationFa
         connected.EnsureSuccessStatusCode();
 
         using HttpResponseMessage disconnected = providerDisconnects
-            ? await provider.Client.DeleteAsync($"/api/v1/dietologist/clients/{client.Id}")
-            : await client.Client.DeleteAsync("/api/v1/dietologist/relationship");
+            ? await provider.Client.DeleteAsync($"/api/v1/dietologist/clients/{client.Id}?expectedInvitationId={invitationId}")
+            : await client.Client.DeleteAsync($"/api/v1/dietologist/relationship?expectedInvitationId={invitationId}");
         Assert.Equal(HttpStatusCode.NoContent, disconnected.StatusCode);
         using HttpResponseMessage newComment = await client.Client.PostAsJsonAsync(commentsUrl,
             new CreateRecommendationCommentHttpRequest("Private comment after disconnect"));

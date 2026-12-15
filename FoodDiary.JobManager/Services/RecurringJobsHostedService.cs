@@ -134,6 +134,11 @@ public sealed class RecurringJobsHostedService(
             Job.FromExpression<UserCleanupJob>(job => job.Execute(CancellationToken.None)),
             ResolveCron(userSettings.Cron, "0 3 * * *"));
         Register(
+            PendingBodyGoalsJob.JobName,
+            RecurringJobIds.PendingBodyGoals,
+            Job.FromExpression<PendingBodyGoalsJob>(job => job.Execute(CancellationToken.None)),
+            "*/15 * * * *");
+        Register(
             UserLoginEventCleanupJob.JobName,
             RecurringJobIds.UserLoginEventsCleanup,
             Job.FromExpression<UserLoginEventCleanupJob>(job => job.Execute(CancellationToken.None)),

@@ -1,12 +1,17 @@
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Application.Commands.ActivatePendingBodyGoals;
 using FoodDiary.Modules.Users.Application.Commands.InitializePendingBodyGoals;
 using FoodDiary.Modules.Users.Application.Commands.PurgeOwnedFixtureUsers;
 using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Application.Queries.GetWaistGoalHistory;
 using FoodDiary.Modules.Users.Application.Queries.GetWeightGoalHistory;
+using FoodDiary.Modules.Users.Contracts.Commands.ActivatePendingBodyGoals;
 using FoodDiary.Modules.Users.Contracts.Commands.InitializePendingBodyGoals;
 using FoodDiary.Modules.Users.Contracts.Commands.PurgeOwnedFixtureUsers;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
+using FoodDiary.Modules.Users.Domain.Contracts.Enums;
+using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -78,15 +83,37 @@ public sealed class UserHistoryAndInitializationBoundaryTests {
     }
 
     [Fact]
+    public async Task PendingGoals_ConsentWithdrawnAfterDiscovery_DoesNotReadMeasurementsOrStartGoals() {
+        var user = User.Create("withdrawn-pending@example.test", "hash");
+        user.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, DateTime.UnixEpoch);
+        user.UpdateDesiredWeight(68);
+        user.UpdateDesiredWaist(74);
+        var request = new ActivatePendingBodyGoalsCommand(user.Id.Value);
+        user.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: false, PrivacyNoticeVersions.Current, DateTime.UnixEpoch.AddDays(1));
+        IUserContextService users = Substitute.For<IUserContextService>();
+        users.GetAccessibleUserAsync(user.Id, CancellationToken.None).Returns(Result.Success(user));
+        IUserCurrentWeightProvider weights = Substitute.For<IUserCurrentWeightProvider>();
+        IUserCurrentWaistProvider waists = Substitute.For<IUserCurrentWaistProvider>();
+        var handler = new ActivatePendingBodyGoalsCommandHandler(Substitute.For<IBodyGoalLock>(), users, weights, waists, TimeProvider.System);
+
+        Assert.False(await handler.Handle(request, CancellationToken.None));
+
+        Assert.Empty(weights.ReceivedCalls());
+        Assert.Empty(waists.ReceivedCalls());
+        await users.DidNotReceive().UpdateUserAsync(user, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task PendingGoals_WhenAccessIsDenied_ReturnFalseBeforeReadingTheClockOrWriting() {
         var userId = UserId.New();
         using var cancellation = new CancellationTokenSource();
         IUserContextService users = Substitute.For<IUserContextService>();
         users.GetAccessibleUserAsync(userId, cancellation.Token).Returns(Result.Failure<User>(new Error("Users.AccessDenied", "Denied")));
         TimeProvider clock = Substitute.For<TimeProvider>();
-        var command = new InitializePendingBodyGoalsCommand(userId, MeasuredWeightKg.Create(80), MeasuredWaistCm.Create(90));
+        var command = new InitializePendingBodyGoalsCommand(userId, Guid.NewGuid(), new DateOnly(2026, 1, 1), MeasuredWeightKg.Create(80), MeasuredWaistCm.Create(90));
 
-        bool changed = await new InitializePendingBodyGoalsCommandHandler(users, clock).Handle(command, cancellation.Token);
+        bool changed = await new InitializePendingBodyGoalsCommandHandler(Substitute.For<IBodyGoalLock>(), users, clock,
+            Substitute.For<IUserCurrentWeightProvider>(), Substitute.For<IUserCurrentWaistProvider>()).Handle(command, cancellation.Token);
 
         Assert.False(changed);
         Assert.Empty(clock.ReceivedCalls());

@@ -22,4 +22,4 @@ public record UpdateGoalsCommand(
     double? FridayCalories = null,
     double? SaturdayCalories = null,
     double? SundayCalories = null
-) : ICommand<Result<GoalsModel>>, IUserRequest;
+) : ICommand<Result<GoalsModel>>, IAtomicCommand, IUserRequest;

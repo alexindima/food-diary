@@ -26,7 +26,7 @@ public sealed class WearablesControllerTests {
     [Fact]
     public async Task GetConnections_SendsQueryAndReturnsConnections() {
         DateTime connectedAtUtc = DateTime.UtcNow.AddDays(-30);
-        var model = new WearableConnectionModel("fitbit", "external-1", IsActive: true, LastSyncedAtUtc: null, connectedAtUtc);
+        var model = new WearableConnectionModel("fitbit", "external-1", IsActive: true, LastSyncedAtUtc: null, connectedAtUtc, "revision");
         IRequest<Result<IReadOnlyList<WearableConnectionModel>>>? sentRequest = null;
         ISender sender = SubstituteSender.Create(Result.Success<IReadOnlyList<WearableConnectionModel>>([model]), request => sentRequest = request);
         WearablesController controller = CreateController(sender);
@@ -63,7 +63,7 @@ public sealed class WearablesControllerTests {
     [Fact]
     public async Task Connect_SendsCommandAndReturnsConnection() {
         DateTime connectedAtUtc = DateTime.UtcNow;
-        var model = new WearableConnectionModel("fitbit", "external-1", IsActive: true, LastSyncedAtUtc: null, connectedAtUtc);
+        var model = new WearableConnectionModel("fitbit", "external-1", IsActive: true, LastSyncedAtUtc: null, connectedAtUtc, "revision");
         IRequest<Result<WearableConnectionModel>>? sentRequest = null;
         ISender sender = SubstituteSender.Create(Result.Success(model), request => sentRequest = request);
         WearablesController controller = CreateController(sender);
@@ -90,7 +90,7 @@ public sealed class WearablesControllerTests {
         WearablesController controller = CreateController(sender);
         var userId = Guid.NewGuid();
 
-        IActionResult result = await controller.Disconnect(userId, "fitbit");
+        IActionResult result = await controller.Disconnect(userId, "fitbit", "revision");
 
         Assert.IsType<NoContentResult>(result);
         DisconnectWearableCommand command = Assert.IsType<DisconnectWearableCommand>(sentRequest);

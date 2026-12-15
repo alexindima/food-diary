@@ -16,6 +16,7 @@ function page(): WeightEntry[] {
     return Array.from({ length: FETCH_SIZE }, (_, index) => {
         const day = index === PAGE_SIZE ? '2025-12-31' : `2026-01-${String(PAGE_SIZE - index).padStart(2, '0')}`;
         return {
+            revision: 'original-revision',
             id: entityId<'weight-entry'>(String(index)),
             userId: entityId<'user'>('u'),
             date: calendarDate(`${day}T00:00:00Z`),

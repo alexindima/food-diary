@@ -30,4 +30,5 @@ export interface PublicRecipeHttpResponse {
     totalFats?: number | null;
     totalFiber?: number | null;
     totalProteins?: number | null;
+    unknownNutrients?: Array<string> | null;
 }

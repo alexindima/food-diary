@@ -13,12 +13,12 @@ import { requireSdkFields, sdkEnum } from './sdk-response';
 const GOAL_STATUSES = ['Active', 'Replaced', 'Cancelled'] as const;
 
 export function weightEntryFromSdk(value: WeightEntryHttpResponse): WeightEntry {
-    const item = requireSdkFields(value, ['id', 'userId', 'date', 'weightKg']);
+    const item = requireSdkFields(value, ['id', 'userId', 'date', 'weightKg', 'revision']);
     return { ...item, id: entityId<'weight-entry'>(item.id), userId: entityId<'user'>(item.userId), date: calendarDate(item.date) };
 }
 
 export function waistEntryFromSdk(value: WaistEntryHttpResponse): WaistEntry {
-    const item = requireSdkFields(value, ['id', 'userId', 'date', 'circumferenceCm']);
+    const item = requireSdkFields(value, ['id', 'userId', 'date', 'circumferenceCm', 'revision']);
     return { ...item, id: entityId<'waist-entry'>(item.id), userId: entityId<'user'>(item.userId), date: calendarDate(item.date) };
 }
 
@@ -36,6 +36,7 @@ export function weightPageSummaryFromSdk(response: WeightHistoryPageSummaryHttpR
     const value = requireSdkFields(response, ['entries', 'summary', 'goal', 'goalHistory']);
     return {
         entries: value.entries.map(weightEntryFromSdk),
+        latest: value.latest !== null && value.latest !== undefined ? weightEntryFromSdk(value.latest) : null,
         summary: value.summary.map(weightSummaryFromSdk),
         heightCm: value.heightCm ?? null,
         goal: {
@@ -61,6 +62,7 @@ export function waistPageSummaryFromSdk(response: WaistHistoryPageSummaryHttpRes
     const value = requireSdkFields(response, ['entries', 'summary', 'goal', 'goalHistory']);
     return {
         entries: value.entries.map(waistEntryFromSdk),
+        latest: value.latest !== null && value.latest !== undefined ? waistEntryFromSdk(value.latest) : null,
         summary: value.summary.map(waistSummaryFromSdk),
         heightCm: value.heightCm ?? null,
         goal: {

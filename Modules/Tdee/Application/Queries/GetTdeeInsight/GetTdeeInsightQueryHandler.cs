@@ -24,7 +24,8 @@ public sealed class GetTdeeInsightQueryHandler(
     ISender sender,
     IMealDailyCalorieReadService statisticsReadService,
     TimeProvider dateTimeProvider,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IUserLocalDayReader calendar)
     : IQueryHandler<GetTdeeInsightQuery, Result<TdeeInsightModel>> {
     private const int AnalysisPeriodDays = 28;
 
@@ -40,7 +41,11 @@ public sealed class GetTdeeInsightQueryHandler(
         }
 
         UserId userId = userIdResult.Value;
-        if (!LocalCalendar.TryResolve(query.TimeZoneId, query.TimeZoneOffsetMinutes, out TimeZoneInfo zone)) {
+        TimeZoneInfo zone;
+        // A dashboard supplies its selected day. Its legacy requests without a zone use UTC.
+        if (query.CurrentDate is null && string.IsNullOrWhiteSpace(query.TimeZoneId) && query.TimeZoneOffsetMinutes is null) {
+            zone = await calendar.GetTimeZoneAsync(userId, cancellationToken);
+        } else if (!LocalCalendar.TryResolve(query.TimeZoneId, query.TimeZoneOffsetMinutes, out zone)) {
             return Result.Failure<TdeeInsightModel>(Errors.Validation.Invalid(nameof(query.TimeZoneId), "Unknown time zone."));
         }
         DateOnly calendarDate = query.CurrentDate ?? LocalCalendar.DateAt(dateTimeProvider.GetUtcNow().UtcDateTime, zone);

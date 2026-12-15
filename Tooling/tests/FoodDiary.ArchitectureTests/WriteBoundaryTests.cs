@@ -6,11 +6,17 @@ using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
+using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Commands.CreateWeightEntry;
+using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Commands.UpdateWeightEntry;
+using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Commands.CreateWaistEntry;
+using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Commands.UpdateWaistEntry;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyCheckIn;
+using FoodDiary.Modules.Users.Contracts.Commands.InitializePendingBodyGoals;
 using FoodDiary.Modules.Users.Contracts.Common;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -62,6 +68,49 @@ public sealed class WriteBoundaryTests {
     }
 
     [Fact]
+    public void DirectDispatch_OfTransactionDependentRequests_HasAnAtomicCaller() {
+        var nested = Handlers.Value.SelectMany(Requests).Distinct()
+            .Where(typeof(IRequiresTransaction).IsAssignableFrom)
+            .ToDictionary(type => type.FullName!, StringComparer.Ordinal);
+        Assert.Contains(typeof(InitializePendingBodyGoalsCommand), nested.Values);
+        Dictionary<string, Type> handlers = Handlers.Value.ToDictionary(type => type.FullName!, StringComparer.Ordinal);
+        SyntaxTree[] trees = [.. ModuleSourceCatalog.ApplicationFiles()
+            .Select(path => (Path: path, Source: File.ReadAllText(path)))
+            .Where(file => file.Source.Contains(nameof(ISender.Send), StringComparison.Ordinal) &&
+                nested.Values.Any(type => file.Source.Contains(type.Name, StringComparison.Ordinal)))
+            .Select(file => CSharpSyntaxTree.ParseText(file.Source, path: file.Path))];
+        CSharpCompilation compilation = ArchitectureSourceCompilation.Create(trees);
+        var measurementWriters = new HashSet<Type>();
+        foreach (SyntaxTree tree in trees) {
+            SemanticModel model = compilation.GetSemanticModel(tree);
+            foreach (InvocationExpressionSyntax call in tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>()) {
+                if (model.GetSymbolInfo(call).Symbol is not IMethodSymbol { Name: nameof(ISender.Send) } method ||
+                    !string.Equals(method.ContainingType.ToDisplayString(), typeof(ISender).FullName, StringComparison.Ordinal) ||
+                    model.GetEnclosingSymbol(call.SpanStart)?.ContainingType is not { } caller ||
+                    !handlers.TryGetValue(caller.ToDisplayString(), out Type? handler)) {
+                    continue;
+                }
+                foreach (ArgumentSyntax argument in call.ArgumentList.Arguments) {
+                    if (model.GetTypeInfo(argument.Expression).Type is not { } target ||
+                        !nested.TryGetValue(target.ToDisplayString(), out Type? command)) {
+                        continue;
+                    }
+                    foreach (Type request in Requests(handler)) {
+                        Assert.True(HasTransaction(request), $"{request.FullName} dispatches {command.Name} without a live transaction.");
+                        if (command == typeof(InitializePendingBodyGoalsCommand)) {
+                            measurementWriters.Add(request);
+                        }
+                    }
+                }
+            }
+        }
+        Assert.Contains(typeof(CreateWeightEntryCommand), measurementWriters);
+        Assert.Contains(typeof(UpdateWeightEntryCommand), measurementWriters);
+        Assert.Contains(typeof(CreateWaistEntryCommand), measurementWriters);
+        Assert.Contains(typeof(UpdateWaistEntryCommand), measurementWriters);
+    }
+
+    [Fact]
     public void SubscriptionWriters_RequireAnOwnerLockAndAnAtomicCommand() {
         Assert.True(RequiresTransaction(typeof(IWebPushSubscriptionLock)));
         Type[] writers = [.. Handlers.Value.Where(DependsOn<IWebPushSubscriptionWriteRepository>)];
@@ -76,6 +125,10 @@ public sealed class WriteBoundaryTests {
     [Fact]
     public void SnapshotConsumers_KeepConsistentReadsAcrossExecutionModes() {
         Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetWeeklyCheckInQueryHandler)));
+        Type[] exporters = [.. Handlers.Value.Where(DependsOn<IPersonalDataArchiveReader>)];
+        Assert.NotEmpty(exporters);
+        Assert.All(exporters, handler => Assert.True(DependsOn<IReadSnapshotExecutor>(handler),
+            $"{handler.Name} must read all personal archive sections within one bounded snapshot."));
         Type[] catalog = [.. Handlers.Value.Where(DependsOn<IMealPlanCatalogTransactionRunner>)];
         Assert.NotEmpty(catalog);
         Assert.All(catalog.SelectMany(Requests).Where(typeof(IReplayableCommand).IsAssignableFrom), command =>

@@ -1,7 +1,7 @@
 import { HttpClient, HttpContext, HttpHeaders } from '@angular/common/http';
 import { computed, DestroyRef, effect, inject, Service, signal, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize, map, merge, type Observable, Subject, tap } from 'rxjs';
+import { finalize, map, merge, type Observable, of, shareReplay, Subject, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { SKIP_GLOBAL_LOADING } from '../../constants/global-loading-context.tokens';
@@ -271,9 +271,9 @@ export class NotificationService {
             .pipe(map(notificationPreferencesFromSdk));
     }
 
-    public getWebPushSubscriptions(): Observable<WebPushSubscriptionItem[]> {
+    public getWebPushSubscriptions(sessionToken?: string): Observable<WebPushSubscriptionItem[]> {
         return this.sdk.client
-            .getNotificationsPushSubscriptions({ version: this.sdk.version })
+            .getNotificationsPushSubscriptions({ version: this.sdk.version }, 'body', false, this.webPushSessionOptions(sessionToken))
             .pipe(map(values => values.map(webPushSubscriptionFromSdk)));
     }
 
@@ -284,19 +284,56 @@ export class NotificationService {
     }
 
     public upsertWebPushSubscription(request: WebPushSubscriptionRequest): Observable<void> {
-        return this.sdk.client.putNotificationsPushSubscription({
-            version: this.sdk.version,
-            upsertWebPushSubscriptionHttpRequest: request,
-        });
+        const session = this.synchronizeSession();
+        return this.webPushRevision(request.endpoint).pipe(
+            switchMap(expectedRevision => {
+                this.requirePushSession(session);
+                return this.sdk.client.putNotificationsPushSubscription({
+                    version: this.sdk.version,
+                    upsertWebPushSubscriptionHttpRequest: {
+                        ...request,
+                        keys: { p256Dh: request.keys.p256dh, auth: request.keys.auth },
+                        expectedRevision,
+                    },
+                });
+            }),
+        );
     }
 
-    public removeWebPushSubscription(endpoint: string, sessionToken?: string): Observable<void> {
-        return this.sdk.client.deleteNotificationsPushSubscription(
-            { version: this.sdk.version, removeWebPushSubscriptionHttpRequest: { endpoint } },
-            'body',
-            false,
-            this.webPushSessionOptions(sessionToken),
+    public removeWebPushSubscription(endpoint: string, sessionToken?: string, expectedRevision?: string): Observable<void> {
+        const session = this.synchronizeSession();
+        const revision = expectedRevision === undefined ? this.webPushRevision(endpoint, sessionToken) : of(expectedRevision);
+        return revision.pipe(
+            switchMap(snapshot => {
+                if (sessionToken === undefined) {
+                    this.requirePushSession(session);
+                }
+                if (snapshot === undefined) {
+                    return of(void 0);
+                }
+                return this.sdk.client.deleteNotificationsPushSubscription(
+                    { version: this.sdk.version, expectedRevision: snapshot, removeWebPushSubscriptionHttpRequest: { endpoint } },
+                    'body',
+                    false,
+                    this.webPushSessionOptions(sessionToken),
+                );
+            }),
         );
+    }
+
+    private webPushRevision(endpoint: string, sessionToken?: string): Observable<string | undefined> {
+        // Browser lifecycle operations have no profile row. Pin one snapshot to this operation,
+        // including resubscriptions. A conflict must never fetch fresh permission to overwrite it.
+        return this.getWebPushSubscriptions(sessionToken).pipe(
+            map(devices => devices.find(device => device.endpoint === endpoint)?.revision),
+            shareReplay({ bufferSize: 1, refCount: true }),
+        );
+    }
+
+    private requirePushSession(session: number): void {
+        if (!this.isCurrentSession(session)) {
+            throw new Error('The push session has changed.');
+        }
     }
 
     private webPushSessionOptions(sessionToken?: string): { context: HttpContext } {

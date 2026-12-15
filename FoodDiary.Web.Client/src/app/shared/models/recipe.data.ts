@@ -16,6 +16,8 @@ export const RECIPE_PUBLICATION_STATUSES = ['Pending', 'NeedsReview', 'ChangesRe
 export type RecipePublicationStatus = (typeof RECIPE_PUBLICATION_STATUSES)[number];
 
 export type Recipe = {
+    unknownNutrients?: string[] | null;
+    revision?: string | null;
     language?: string;
     languageConfirmed?: boolean;
     id: RecipeId;
@@ -137,6 +139,8 @@ export type RecipeStepDto = {
 };
 
 export type RecipeIngredientDto = {
+    expectedProductRevision?: number;
+    expectedProductUnit?: string;
     publicName?: string | null;
     publicUnit?: string | null;
     textName?: string | null;

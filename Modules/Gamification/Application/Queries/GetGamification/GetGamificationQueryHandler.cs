@@ -49,7 +49,8 @@ public sealed class GetGamificationQueryHandler(
         DateTime dayEnd = LocalCalendar.StartOfDayUtc(DateOnly.FromDateTime(today).AddDays(1), timeZone).AddTicks(-1);
         DateTime streakFrom = DateTime.UnixEpoch;
 
-        IReadOnlyList<DateTime> mealDates = await mealActivityReadService.Send(new ReadDistinctMealDatesQuery(userId, streakFrom, query.TimeZoneId is null ? today : dayEnd, query.TimeZoneId is null ? null : timeZone), cancellationToken);
+        IReadOnlyList<DateTime> mealDates = await mealActivityReadService.Send(
+            new ReadDistinctMealDatesQuery(userId, streakFrom, dayEnd, timeZone), cancellationToken);
         (int currentStreak, int longestStreak) = GamificationCalculator.CalculateStreaks(mealDates, today);
 
         int totalMeals = await mealActivityReadService.Send(new ReadTotalMealCountQuery(userId), cancellationToken);
@@ -62,9 +63,9 @@ public sealed class GetGamificationQueryHandler(
         Result<IReadOnlyList<MealNutritionStatisticsBucket>> weeklyCaloriesResult = await statisticsReadService.GetStatisticsAsync(
             userId,
             LocalCalendar.StartOfDayUtc(DateOnly.FromDateTime(weekStart), timeZone),
-            query.TimeZoneId is null ? today : dayEnd,
+            dayEnd,
             quantizationDays: 1,
-            cancellationToken, query.TimeZoneId is null ? null : timeZone);
+            cancellationToken, timeZone);
         if (weeklyCaloriesResult.IsFailure) {
             return Result.Failure<GamificationModel>(weeklyCaloriesResult.Error);
         }

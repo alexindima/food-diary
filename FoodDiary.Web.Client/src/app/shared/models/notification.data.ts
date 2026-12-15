@@ -49,6 +49,7 @@ export type NotificationPreferences = {
 };
 
 export type WebPushSubscriptionItem = {
+    revision: string;
     endpoint: string;
     endpointHost: string;
     expirationTimeUtc: string | null;

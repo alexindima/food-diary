@@ -478,7 +478,7 @@ public sealed class MealRepository(DbSet<Meal> records, IMealProductNutritionQue
             meal.PreMealSatietyLevel,
             meal.PostMealSatietyLevel,
             ToMealItemProjectionReadModels(meal, legacyRecipesById, legacyProductsById),
-            ToMealAiSessionProjectionReadModels(meal, imageUrlsById));
+            ToMealAiSessionProjectionReadModels(meal, imageUrlsById)) { Revision = meal.GetEditRevision() };
     }
 
     private static List<MealItemProjectionReadModel> ToMealItemProjectionReadModels(
@@ -535,7 +535,11 @@ public sealed class MealRepository(DbSet<Meal> records, IMealProductNutritionQue
             item.SnapshotFiberPerBase ?? legacyRecipe?.TotalFiber,
             item.SnapshotAlcoholPerBase ?? legacyRecipe?.TotalAlcohol,
             item.SourceAiItemId?.Value,
-            item.Origin);
+            item.Origin) {
+            ProductMeasurementRevision = item.ProductId.HasValue ? item.SnapshotProductRevision : null,
+            UnknownNutrients = item.HasNutritionSnapshot ? item.SnapshotUnknownNutrients
+                : legacyProduct?.UnknownNutrients ?? item.SnapshotUnknownNutrients,
+        };
     }
 
     private static int? GetRecipeServings(MealItem item, MealRecipeSourceReadModel? legacyRecipe) {

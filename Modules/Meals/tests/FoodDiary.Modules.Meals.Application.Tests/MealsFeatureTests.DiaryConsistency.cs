@@ -40,7 +40,7 @@ public partial class MealsFeatureTests {
             new MealNutritionService(new NoopProductLookupService(), new NoopRecipeLookupService()),
             new RecordingRecentItemRepository(), new RecordingCleanupService(), CreateCurrentUserAccessService(user),
             new StubDateTimeProvider(), AllowImageAssetAccessService.Instance);
-        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal.Id.Value,
+        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal,
             items: [new(ProductId: null, recipe.Value, submitted)]) with { Date = meal.Date, };
 
         MealModel result = ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
@@ -67,7 +67,7 @@ public partial class MealsFeatureTests {
             new MealNutritionService(new NoopProductLookupService(), new NoopRecipeLookupService()),
             new RecordingRecentItemRepository(), new RecordingCleanupService(), CreateCurrentUserAccessService(user),
             new StubDateTimeProvider(), AllowImageAssetAccessService.Instance);
-        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal.Id.Value,
+        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal,
             items: [new(ProductId: null, recipe.Value, submitted)]);
 
         Result<MealModel> result = await handler.Handle(command, CancellationToken.None);
@@ -91,7 +91,7 @@ public partial class MealsFeatureTests {
             new MealNutritionService(new NoopProductLookupService(), new NoopRecipeLookupService()),
             new RecordingRecentItemRepository(), new RecordingCleanupService(), CreateCurrentUserAccessService(user),
             new StubDateTimeProvider(), AllowImageAssetAccessService.Instance);
-        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal.Id.Value,
+        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal,
             items: [new(ProductId: null, recipe.Value, 0.5), new(product.Value, RecipeId: null, 120)]) with { Date = meal.Date, };
 
         MealModel result = ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
@@ -119,7 +119,7 @@ public partial class MealsFeatureTests {
             new RecordingRecentItemRepository(), new RecordingCleanupService(), CreateCurrentUserAccessService(user),
             new StubDateTimeProvider(), AllowImageAssetAccessService.Instance);
         var line = new MealItemInput(product.Value, RecipeId: null, 100);
-        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal.Id.Value,
+        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal,
             items: duplicate ? [line, line] : [line with { ProductId = ProductId.New().Value }]);
 
         Result<MealModel> result = await handler.Handle(command, CancellationToken.None);
@@ -146,7 +146,7 @@ public partial class MealsFeatureTests {
             new StubDateTimeProvider(), AllowImageAssetAccessService.Instance, outbox);
         MealAiSessionInput session = ValidAiSession(items: [new("Soup", NameLocal: null, 100, "g", 333, 1, 1, 1, 1, 0, Resolution: rejected)]);
         CreateMealCommand add = CreateMealCommand(user.Id.Value, items: [], aiSessions: [session]);
-        UpdateMealCommand edit = UpdateMealCommand(user.Id.Value, meal.Id.Value, items: [], aiSessions: [session]);
+        UpdateMealCommand edit = UpdateMealCommand(user.Id.Value, meal, items: [], aiSessions: [session]);
 
         Assert.Contains((await new CreateMealCommandValidator().ValidateAsync(add)).Errors,
             error => string.Equals(error.ErrorCode, "Validation.Required", StringComparison.Ordinal));
@@ -176,7 +176,7 @@ public partial class MealsFeatureTests {
 
         Assert.True((await new CreateMealCommandValidator().ValidateAsync(command)).IsValid);
         Assert.True((await new UpdateMealCommandValidator().ValidateAsync(
-            UpdateMealCommand(user.Id.Value, Guid.NewGuid(), items: [], aiSessions: [session]))).IsValid);
+            UpdateMealCommand(user.Id.Value, Meal.Create(user.Id, DateTime.UtcNow), items: [], aiSessions: [session]))).IsValid);
         MealModel model = ResultAssert.Success(await create.Handle(command, CancellationToken.None));
         Assert.Equal(0, model.TotalCalories);
         Assert.NotNull(repository.StoredMeal);
@@ -218,7 +218,7 @@ public partial class MealsFeatureTests {
             new RecordingCleanupService(), CreateCurrentUserAccessService(user),
             new StubDateTimeProvider(), AllowImageAssetAccessService.Instance, outbox, sender);
         var correct = new CorrectMealCommandHandler(repository, repository, CreateCurrentUserAccessService(user), nutrition, outbox, sender);
-        UpdateMealCommand update = UpdateMealCommand(user.Id.Value, meal.Id.Value,
+        UpdateMealCommand update = UpdateMealCommand(user.Id.Value, meal,
             items: [new(product.Value, RecipeId: null, 100)]) with { Date = meal.Date, };
 
         MealModel read = ResultAssert.Success(await detail.Handle(new GetMealByIdQuery(user.Id.Value, meal.Id.Value), CancellationToken.None));

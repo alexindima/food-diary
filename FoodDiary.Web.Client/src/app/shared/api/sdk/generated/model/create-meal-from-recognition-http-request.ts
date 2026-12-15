@@ -9,5 +9,5 @@
  */
 
 export interface CreateMealFromRecognitionHttpRequest {
-    occurredAtUtc?: string;
+    occurredAtUtc: string;
 }

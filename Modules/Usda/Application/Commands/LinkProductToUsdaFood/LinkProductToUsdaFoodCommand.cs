@@ -6,4 +6,5 @@ namespace FoodDiary.Modules.Usda.Application.Commands.LinkProductToUsdaFood;
 public record LinkProductToUsdaFoodCommand(
     Guid? UserId,
     Guid ProductId,
-    int FdcId) : ICommand<Result>, IUserRequest;
+    int FdcId,
+    string ExpectedRevision) : ICommand<Result>, IUserRequest;

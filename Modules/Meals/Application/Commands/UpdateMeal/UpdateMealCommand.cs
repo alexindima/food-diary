@@ -23,4 +23,7 @@ public record UpdateMealCommand(
     double? ManualFiber,
     double? ManualAlcohol,
     int PreMealSatietyLevel,
-    int PostMealSatietyLevel) : ICommand<Result<MealModel>>, IUserRequest, IAtomicCommand;
+    int PostMealSatietyLevel) : ICommand<Result<MealModel>>, IUserRequest, ISerializableAtomicCommand {
+    public string ExpectedRevision { get; init; } = string.Empty;
+    public bool PreserveContents { get; init; }
+}

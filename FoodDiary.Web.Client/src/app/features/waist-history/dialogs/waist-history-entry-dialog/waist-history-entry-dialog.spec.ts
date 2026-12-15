@@ -229,7 +229,13 @@ describe('Waist entry dialog with the real measurement facade', () => {
         await waitForAsyncTasksAsync();
         const request = http.expectOne({ method: 'POST', url: environment.apiUrls.waists });
         expect(request.request.body).toMatchObject({ circumferenceCm: METRIC_ENTRY_MAXIMUM });
-        request.flush({ id: 'entry', userId: 'owner', date: '2026-06-21', circumferenceCm: METRIC_ENTRY_MAXIMUM });
+        request.flush({
+            revision: 'original-revision',
+            id: 'entry',
+            userId: 'owner',
+            date: '2026-06-21',
+            circumferenceCm: METRIC_ENTRY_MAXIMUM,
+        });
         await waitForAsyncTasksAsync();
         TestBed.tick();
         http.expectOne(item => item.url === `${environment.apiUrls.waists}/page-summary`).flush({

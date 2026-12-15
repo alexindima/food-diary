@@ -10,6 +10,7 @@ using FoodDiary.Presentation.Api.Security;
 using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace FoodDiary.Modules.Wearables.Presentation.Controllers;
@@ -54,10 +55,12 @@ public sealed class WearablesController(ISender mediator) : AuthorizedController
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     [BlockImpersonatedAccess]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Disconnect(
         [FromCurrentUser] Guid userId,
-        [Required, MaxLength(WearableRequestLimits.MaximumProviderLength)] string provider) =>
-        HandleNoContent(WearableHttpMappings.ToDisconnectCommand(userId, provider));
+        [Required, MaxLength(WearableRequestLimits.MaximumProviderLength)] string provider,
+        [FromQuery, BindRequired] string expectedRevision) =>
+        HandleNoContent(WearableHttpMappings.ToDisconnectCommand(userId, provider, expectedRevision));
 
     [HttpPost("{provider}/sync")]
     [ProducesResponseType<WearableDailySummaryHttpResponse>(StatusCodes.Status200OK)]

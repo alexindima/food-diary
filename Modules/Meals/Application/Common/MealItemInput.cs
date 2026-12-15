@@ -5,4 +5,7 @@ public record MealItemInput(
     Guid? RecipeId,
     double Amount,
     Guid? SourceAiItemId = null,
-    string? Origin = null);
+    string? Origin = null) {
+    public int ExpectedProductRevision { get; init; }
+    public string? ExpectedProductUnit { get; init; }
+}

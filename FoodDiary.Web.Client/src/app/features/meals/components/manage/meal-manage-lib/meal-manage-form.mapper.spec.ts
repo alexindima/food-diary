@@ -48,6 +48,7 @@ const AI_SESSIONS: MealAiSessionManageDto[] = [
 const product = {
     ...createEmptyProductSnapshot(),
     id: entityId<'product'>('product-1'),
+    measurementRevision: 7,
 };
 const recipe = {
     ...createEmptyRecipeSnapshot(),
@@ -96,7 +97,16 @@ describe('meal manage DTO mapping', () => {
             comment: 'Comment',
             imageUrl: image.url,
             imageAssetId: image.assetId,
-            items: [{ productId: product.id, recipeId: null, amount: PRODUCT_AMOUNT, origin: 'Manual' }],
+            items: [
+                {
+                    productId: product.id,
+                    recipeId: null,
+                    expectedProductRevision: 7,
+                    expectedProductUnit: 'G',
+                    amount: PRODUCT_AMOUNT,
+                    origin: 'Manual',
+                },
+            ],
             aiSessions: AI_SESSIONS,
             isNutritionAutoCalculated: true,
             manualCalories: undefined,

@@ -287,7 +287,7 @@ export class FastingControlsComponent {
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(result => {
                 if (result === 'confirm' && this.matchesActiveSession(sessionId)) {
-                    this.facade.endFasting();
+                    this.facade.endFasting(session);
                 }
             });
     }

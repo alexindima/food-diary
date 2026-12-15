@@ -40,7 +40,8 @@ public sealed class WaistEntryHttpMappingsTests {
         var date = new DateTime(2026, 4, 6, 0, 0, 0, DateTimeKind.Utc);
         var request = new UpdateWaistEntryHttpRequest(date, 79.8);
 
-        UpdateWaistEntryCommand command = request.ToCommand(userId, entryId);
+        UpdateWaistEntryCommand command = request.ToCommand(userId, entryId, "revision");
+        Assert.Equal("revision", command.ExpectedRevision);
 
         Assert.Multiple(
             () => Assert.Equal(userId, command.UserId),
@@ -54,7 +55,8 @@ public sealed class WaistEntryHttpMappingsTests {
         var userId = Guid.NewGuid();
         var entryId = Guid.NewGuid();
 
-        DeleteWaistEntryCommand command = entryId.ToDeleteCommand(userId);
+        DeleteWaistEntryCommand command = entryId.ToDeleteCommand(userId, "revision");
+        Assert.Equal("revision", command.ExpectedRevision);
 
         Assert.Equal(userId, command.UserId);
         Assert.Equal(entryId, command.WaistEntryId);

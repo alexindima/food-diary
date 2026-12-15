@@ -113,6 +113,8 @@ public sealed class RecipeRepository(RecipesDbContext context, IProductSnapshotR
                 pair.Value.BaseAmount, pair.Value.CaloriesPerBase, pair.Value.ProteinsPerBase, pair.Value.FatsPerBase,
                 pair.Value.CarbsPerBase, pair.Value.FiberPerBase, pair.Value.AlcoholPerBase, pair.Value.Visibility, pair.Value.Category) {
                 OwnerUserId = pair.Value.OwnerUserId,
+                MeasurementRevision = pair.Value.MeasurementRevision,
+                UnknownNutrients = pair.Value.UnknownNutrients,
             });
         foreach (RecipeIngredient ingredient in ingredients) {
             ingredient.SetProductSnapshot(ingredient.ProductId is { } id ? products.GetValueOrDefault(id) : null);
@@ -149,6 +151,7 @@ public sealed class RecipeRepository(RecipesDbContext context, IProductSnapshotR
         }
 
         entry.Property(r => r.MissingIngredientCount).IsModified = true;
+        entry.Property(r => r.UnknownNutrients).IsModified = true;
         entry.Property(r => r.TotalCalories).IsModified = true;
         entry.Property(r => r.TotalProteins).IsModified = true;
         entry.Property(r => r.TotalFats).IsModified = true;

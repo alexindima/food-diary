@@ -24,6 +24,11 @@ public sealed class RevokeInvitationCommandHandler(
             return Result.Failure(DietologistErrors.NoActiveRelationship);
         }
 
+        // Only the displayed relationship authorizes closing the legacy offers alongside it.
+        if (open[0].Id.Value != command.ExpectedInvitationId) {
+            return Result.Failure(DietologistErrors.RelationshipChanged);
+        }
+
         foreach (DietologistInvitation invitation in open) {
             invitation.Revoke();
             await invitationRepository.UpdateAsync(invitation, cancellationToken);

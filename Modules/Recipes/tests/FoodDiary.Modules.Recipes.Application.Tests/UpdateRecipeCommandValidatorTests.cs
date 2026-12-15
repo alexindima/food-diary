@@ -254,6 +254,19 @@ public class UpdateRecipeCommandValidatorTests {
     }
 
     [Fact]
+    public async Task ValidateAsync_OmittedStepsPreserveTheStoredComposition() {
+        var validator = new UpdateRecipeCommandValidator();
+        UpdateRecipeCommand command = CreateCommand(UserId.New().Value, RecipeId.New(), []) with {
+            Steps = null,
+            Comment = "Updated notes",
+        };
+
+        ValidationResult result = await validator.ValidateAsync(command);
+
+        Assert.True(result.IsValid, result.ToString());
+    }
+
+    [Fact]
     public async Task ValidateAsync_WithEmptySteps_ReturnsValidationErrorWithoutDuplicateOrderError() {
         var userId = UserId.New();
         var recipeId = RecipeId.New();

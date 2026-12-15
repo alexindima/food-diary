@@ -422,8 +422,8 @@
         "write:AiQuotaReservation",
         "write:AiUsage"
       ],
-      "reason": "AI owns per-operation quota contexts, retry strategy, row locks and independent transactions. The provider-only verified COMMIT helper preserves the original Reserve result on confirmed commit and forbids replay on unknown outcome. Period seed SQL remains scoped to one user and excludes trial usage from monthly totals. Trial initialization counts legacy usage in the trial window and reconciliation tags usage from the reservation period. Reservation validation, lock order, transaction, orphan and compensation boundaries are preserved. ADR 0054.",
-      "technicalSourceSha256": "6efe50ee8755d149a385956a075c708468a81cb8a18e0e27da9016c8e3456d01"
+      "reason": "AI owns per-operation quota contexts, retry strategy, row locks and independent transactions. The provider-only verified COMMIT helper preserves the original Reserve result on confirmed commit and forbids replay on unknown outcome. Period seed SQL remains scoped to one user and excludes trial usage from monthly totals. Trial initialization counts legacy usage in the trial window. The validated UTC reservation instant dates reconciled usage even if the response arrives in a later month. Lock order, transaction, orphan and compensation boundaries are preserved. ADR 0054.",
+      "technicalSourceSha256": "c3bf7ac5927768b094bb085389fb83cfd97f500cabefd090f6f86e1239c02838"
     },
     "Modules/Ai/Infrastructure/Persistence/AiUserDataPurgeParticipant.cs": {
       "module": "Ai",
@@ -831,14 +831,15 @@
       "module": "Gamification",
       "capabilities": [
         "call:AchievementEvaluationOutboxMessage.ReleaseForUpdatedRevision",
+        "call:AchievementEvaluationOutboxMessage.ScheduleNextEvaluation",
         "context:ChangeTracker",
         "context:Database",
         "context:Entry",
         "entity:AchievementEvaluationOutboxMessage",
         "tracked:AchievementEvaluationOutboxMessage"
       ],
-      "reason": "Shared EF finalization fences success and failure by Revision and LockedBy. On conflict Gamification discards stale tracking and releases only a changed revision held by the original owner, preserving new request state.",
-      "technicalSourceSha256": "cb13f1699115c657cbccb97304ca06ac2c5da7a378cee647926454d511355fc7"
+      "reason": "Shared EF finalization fences success, scheduled re-evaluation and failure by Revision and LockedBy. On conflict Gamification discards stale tracking and releases only a changed revision held by the original owner, preserving new request state.",
+      "technicalSourceSha256": "a5a303d311f86a8115da975aec1f6c5da03dd0f7096f91d837e96a6a387513cb"
     },
     "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutboxReplayStream.cs": {
       "module": "Gamification",
@@ -1054,6 +1055,14 @@
       "reason": "MealPlanning deletes only the purged owner shopping lists and meal plans before Recipes removes referenced recipes. Curated and other users plans remain. Binds the live Users transaction without saving or committing; covered by linked-reference PostgreSQL cleanup regression.",
       "technicalSourceSha256": "1ba4d3a88aac0e4892009d1a28ca2f4496a89fa48ca7e72f289526cc9f20a31d"
     },
+    "Modules/MealPlanning/Infrastructure/Persistence/MealPlanningDbContext.cs": {
+      "module": "MealPlanning",
+      "capabilities": [
+        "context:SaveChangesAsync"
+      ],
+      "reason": "Owner context delegates saving to EF and maps only public.ShoppingListItems PK_ShoppingListItems unique violations to concurrency conflicts for client-assigned item IDs. The shared unit of work retains transaction and rollback ownership.",
+      "technicalSourceSha256": "4b6867e727eac5a5a0a97d2da54bfbac75e65f4f90bb10bb0463d274d7aec400"
+    },
     "Modules/MealPlanning/Infrastructure/Persistence/MealPlans/EfMealPlanCatalogTransactionRunner.cs": {
       "module": "MealPlanning",
       "capabilities": [
@@ -1091,11 +1100,12 @@
     "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs": {
       "module": "Meals",
       "capabilities": [
+        "call:Meal.GetEditRevision",
         "entity:Meal",
         "tracked:Meal",
         "write:Meal"
       ],
-      "reason": "Owner meal persistence and projection use scalar source snapshot ports; no direct foreign aggregate reads."
+      "reason": "Owner meal persistence uses scalar snapshots. Project the edit revision from the loaded meal and its own children."
     },
     "Modules/Meals/Infrastructure/Persistence/MealsDiaryContentTransfer.cs": {
       "module": "Meals",
@@ -1316,7 +1326,7 @@
         "write:Recipe"
       ],
       "reason": "Recipes owns recipe writes, row locks and tracked-instance reconciliation. DetectChanges registers replacement owned steps/ingredients before nested recipe hydration and nutrition calculation. Usage counts delegate to IRecipeUsageQuery in host composition. Product snapshots remain transient immutable projections; no foreign aggregate tracking or writes.",
-      "technicalSourceSha256": "de19f76daca429561e656add1c4c92ea1e959990a379a7caf0eef06b0aef8f9f"
+      "technicalSourceSha256": "a756525f677666d1a5c55d3c3fb91fe901aa8c08d9629c78a0d30c51b591b9f7"
     },
     "Modules/Recipes/Infrastructure/Persistence/RecipesUserDataPurgeParticipant.cs": {
       "module": "Recipes",
@@ -1400,7 +1410,7 @@
         "write:UserRole"
       ],
       "reason": "Users owner context executes eligibility SQL, profile unlink and User/UserRole deletion. Ordered owner participants lock all source-owned content before fresh reference selection; a late reference after negative preflight defers deletion without side effects. Strict fixture cleanup refuses transfer and retries only remaining validated fixtures for bounded progress. The shared item coordinator owns retries, UoW save, verified commit and tracker reset. Participants never save or commit; no foreign aggregate writes. ADR 0054.",
-      "technicalSourceSha256": "e869d4f97244c55e067fd1f626fc68fa16334ee65023569f0b0f059585979582"
+      "technicalSourceSha256": "8387a61af85540f06a47ca997de50d40e5c815df148cdd6264cc690df19be74b"
     },
     "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.cs": {
       "module": "Users",
@@ -1448,7 +1458,7 @@
         "write:UserRoleAuditEvent"
       ],
       "reason": "Users owns tracked account/profile/role-audit attachment. Detached goal updates read the persisted profile revision, insert only new history and retain immutable snapshots via owner navigation entries. No context escape, SaveChanges or commit; original profile xmin checks and caller unit of work remain authoritative. Activity is read as an optional owner state; detached graph attachment explicitly keeps the activity snapshot unchanged so concurrent pings cannot be overwritten.",
-      "technicalSourceSha256": "e030ad933c2b17086493bf9b3c5402d7af5f3f683a7c098fad941afd1a258fc7"
+      "technicalSourceSha256": "83a0c6fd33b7118b338f092287263d45ed027291ea38903e8463b359e14c9c48"
     },
     "Modules/Users/Infrastructure/Persistence/Users/UserRoleCatalogService.cs": {
       "module": "Users",
@@ -1917,6 +1927,17 @@
       "reason": "Registers scoped owner context for coordinated writes and separate typed options for independent quota/job transactions. The singleton prompt preview renderer uses only the request factory and adds no persistence access.",
       "technicalSourceSha256": "857d2a2b6c107d447b11a9b5f12947f3bace1ecfaaf6e35aab9c001b8c1dad28"
     },
+    "FoodDiary.ReadModel.Composition/Users/PendingBodyGoalReader.cs": {
+      "module": "Users",
+      "capabilities": [
+        "entity:User",
+        "entity:UserNutritionProfile",
+        "entity:UserPreferences",
+        "entity:WaistEntry",
+        "entity:WeightEntry"
+      ],
+      "reason": "Keyset pages of consenting owners with pending targets and a measurement due by their local calendar day. Writes recheck eligibility under the owner lock."
+    },
     "FoodDiary.ReadModel.Composition/Users/UserCurrentWeightProvider.cs": {
       "module": "Users",
       "capabilities": [
@@ -1951,7 +1972,7 @@
         "tracked:WeightGoal"
       ],
       "reason": "Owner context saves before shared and dependent contexts using the declared AccountPrincipals priority. It registers owned sets, transaction synchronizers, Telegram conflict and account lifecycle write guards, and an owner purge participant for atomic receipts. Registration performs no queries or writes.",
-      "technicalSourceSha256": "42d38994e9274b8c23979a4c6cf65b79aa242e65c0e617f5b4fa98cef0fd6124"
+      "technicalSourceSha256": "dc35d84bb56601edc7b270e6c0027bd66ee4699435a468fe6b63d1b4a4f88edd"
     },
     "Modules/ContentReports/Infrastructure/Persistence/ContentReportsDbContext.cs": {
       "module": "ContentReports",
@@ -2185,6 +2206,15 @@
       ],
       "reason": "Reads scalar counts, conflicting measurement dates and unsupported record existence for two already-authorized accounts. Uses the shared transaction and no-tracking owner projections. Performs no writes."
     },
+    "Modules/Users/Infrastructure/Persistence/Users/BodyGoalLock.cs": {
+      "module": "Users",
+      "capabilities": [
+        "context:CurrentTransaction",
+        "context:Database"
+      ],
+      "reason": "Both target changes and first measurements lock the same owner row before reading tracked goal state. The parameterized query joins the live caller transaction and performs no writes or independent commit.",
+      "technicalSourceSha256": "dba00a42bf633e1121d63b31c373ef82f47126405b58f808d50059983c8fe2d7"
+    },
     "Modules/Users/Infrastructure/Persistence/Users/UserPremiumTrialStore.cs": {
       "module": "Users",
       "capabilities": [
@@ -2210,7 +2240,7 @@
         "entity:User"
       ],
       "reason": "Locks both Users rows in stable ID order, checks the browser-bound account proofs and coordinates source-filtered owner transfers in the caller transaction. The intermediate unit-of-work save releases the source identity keys before linking the target. No independent commit.",
-      "technicalSourceSha256": "80d5090fac9407a1560de0e7525233730ccf305edc63d5bf577e865828fa1937"
+      "technicalSourceSha256": "640c83d6f16935f1c0469361f35f33b93c3afc3bb1867a508a9a69786fb7ce48"
     },
     "Modules/Recipes/Infrastructure/Moderation/RecipePublicationStore.cs": {
       "module": "Recipes",

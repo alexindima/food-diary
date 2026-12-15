@@ -81,17 +81,22 @@ public sealed class HttpWritePolicyTests {
 
     // A verb alone says nothing about retry safety. Review new PUT/PATCH actions explicitly,
     // including those returning 200. These are assignments to an identified resource.
+    // These edits replace a complete owned collection or the target of an existing link.
+    private static readonly string[] RevisionBoundReplacements = [
+        "MealsController.Update", "RecipesController.Update", "UsdaController.LinkProduct",
+    ];
+
     private static readonly string[] ResourceEdits = [
         "AdminAchievementDefinitionsController.Update", "AdminAiPromptsController.Upsert", "AdminDailyAdvicesController.UpdateGroup",
         "AdminEmailTemplatesController.Upsert", "AdminLessonsController.Update", "AdminUsersController.UpdateUser",
-        "WaistEntriesController.Update", "WeightEntriesController.Update", "CycleLogsController.UpsertDay",
+        "CycleLogsController.UpsertDay",
         "CycleLogsController.UpsertFactor", "CyclesController.UpdateSettings", "CyclesController.UpdateConsent",
         "MenstrualEpisodesController.UpdateMenstrualEpisode", "DietologistAttentionController.SetAttentionSignalState",
-        "DietologistController.UpdatePermissions", "RecommendationTemplatesController.Update", "ExercisesController.Update",
+        "RecommendationTemplatesController.Update", "ExercisesController.Update",
         "FavoriteProductsController.Update", "HydrationEntriesController.Update", "AdminMealPlansController.Update",
-        "ShoppingListsController.Update", "MealsController.Update", "NotificationPushController.UpsertWebPushSubscription",
+        "ShoppingListsController.Update", "NotificationPushController.UpsertWebPushSubscription",
         "NotificationsController.UpdateNotificationPreferences", "ProductsController.Update", "RecipeCommentsController.Update",
-        "RecipesController.Update", "UsdaController.LinkProduct", "UserPrivacyController.UpdatePrivacy",
+        "UserPrivacyController.UpdatePrivacy",
         "UsersController.UpdateCurrentUser", "UsersController.UpdateAppearance", "UsersController.UpdateDesiredWeight",
         "UsersController.UpdateDesiredWaist", "GoalsController.UpdateGoals", "WeeklyGoalsController.Upsert",
     ];
@@ -112,7 +117,10 @@ public sealed class HttpWritePolicyTests {
     };
 
     private static readonly Dictionary<string, string[]> ConditionalTransitions = new(StringComparer.Ordinal) {
-        ["FastingController.End"] = ["expectedSessionId"],
+        ["DietologistController.UpdatePermissions"] = ["expectedInvitationId"],
+        ["FastingController.End"] = ["expectedSessionId", "expectedDurationRevision"],
+        ["WaistEntriesController.Update"] = ["expectedRevision"],
+        ["WeightEntriesController.Update"] = ["expectedRevision"],
         ["FastingController.UpdateCheckIn"] = ["expectedSessionId", "expectedCheckInCount"],
         ["FastingController.ExtendDuration"] = ["expectedSessionId", "expectedDurationRevision"],
         ["FastingController.ReduceDuration"] = ["expectedSessionId", "expectedDurationRevision"],
@@ -121,13 +129,48 @@ public sealed class HttpWritePolicyTests {
     };
 
     [Fact]
+    public void Deletes_RequireReviewedTargetSemanticsEvenWhenTheRouteHasAKey() {
+        // A route can identify a parent, not the instance a caller observed.
+        string[] reviewed = [
+            "AdminDailyAdvicesController.DeleteGroup", "AdminLessonsController.Delete",
+            "AdminUserPremiumGrantController.RevokeUserPremiumGrant", "FoodRecognitionController.Delete",
+            "CycleLogsController.ClearDay", "CyclesController.Delete", "MenstrualEpisodesController.DeleteMenstrualEpisode",
+            "RecommendationTemplatesController.Archive", "ExercisesController.Delete",
+            "FavoriteMealsController.Remove", "FavoriteProductsController.Remove", "FavoriteRecipesController.Remove",
+            "HydrationEntriesController.Delete", "AuthSessionLifecycleController.RevokeSession",
+            "AuthSessionLifecycleController.RevokeOtherSessions", "ImagesController.Delete",
+            "MealPlansController.Delete", "ShoppingListsController.Delete", "MealsController.Delete",
+            "ProductsController.Delete", "RecipeCommentsController.Delete", "RecipesController.Delete",
+            "UserAiConsentController.RevokeAiConsent", "UsersController.DeleteCurrentUser",
+        ];
+        var conditional = new Dictionary<string, string[]>(StringComparer.Ordinal) {
+            ["DietologistController.RevokeOrDisconnect"] = ["expectedInvitationId"],
+            ["DietologistClientsController.DisconnectClient"] = ["expectedInvitationId"],
+            ["WaistEntriesController.Delete"] = ["expectedRevision"],
+            ["WeightEntriesController.Delete"] = ["expectedRevision"],
+            ["NotificationPushController.RemoveWebPushSubscription"] = ["expectedRevision"],
+            ["UsdaController.UnlinkProduct"] = ["expectedRevision"],
+            ["WearablesController.Disconnect"] = ["expectedRevision"],
+        };
+        var actions = ReadPublicActions().Where(action => HasAttribute(action.AttributeLists, "HttpDelete"))
+            .ToDictionary(ActionName, StringComparer.Ordinal);
+        Assert.Equal(reviewed.Concat(conditional.Keys).Order(StringComparer.Ordinal), actions.Keys.Order(StringComparer.Ordinal));
+        foreach ((string name, string[] parameters) in conditional) {
+            Assert.True(ForwardsRequiredQuery(actions[name], parameters), $"{name} must forward the observed instance or revision.");
+        }
+    }
+
+    [Fact]
     public void PutAndPatch_RequireReviewedSemanticsAndForwardPreconditions() {
         var actions = ReadPublicActions()
             .Where(action => HasAttribute(action.AttributeLists, "HttpPut") || HasAttribute(action.AttributeLists, "HttpPatch"))
             .ToDictionary(ActionName, StringComparer.Ordinal);
         Assert.NotEmpty(actions);
-        Assert.Equal(ResourceEdits.Concat(ExistingTransitions).Concat(ConditionalTransitions.Keys).Order(StringComparer.Ordinal),
+        Assert.Equal(ResourceEdits.Concat(RevisionBoundReplacements).Concat(ExistingTransitions).Concat(ConditionalTransitions.Keys).Order(StringComparer.Ordinal),
             actions.Keys.Order(StringComparer.Ordinal));
+        foreach (string name in RevisionBoundReplacements) {
+            Assert.True(ForwardsRequiredQuery(actions[name], ["expectedRevision"]), $"{name} must protect replacement with the editor revision.");
+        }
         foreach ((string name, string[] parameters) in ConditionalTransitions) {
             Assert.True(ForwardsRequiredQuery(actions[name], parameters), $"{name} must forward every required write precondition.");
         }

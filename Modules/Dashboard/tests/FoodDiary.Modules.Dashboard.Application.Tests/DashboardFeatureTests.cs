@@ -1,9 +1,7 @@
 using FoodDiary.Modules.Hydration.Application.Queries.ReadRecentHydrationEntries;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadRecentHydrationEntries;
-using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Queries.ReadLatestWaistEntry;
 using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Queries.ReadWaistEntries;
 using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Queries.ReadWaistSummaries;
-using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadLatestWeightEntry;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadWeightEntries;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadWeightSummaries;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationDailyTotals;
@@ -13,10 +11,8 @@ using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationDailyTotals;
 using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationEntries;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Testing;
-using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadLatestWaistEntry;
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadWaistEntries;
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadWaistSummaries;
-using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.ReadLatestWeightEntry;
 using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.ReadWeightEntries;
 using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.ReadWeightSummaries;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
@@ -217,7 +213,7 @@ public class DashboardFeatureTests {
                 new(Guid.NewGuid(), userId.Value, trendStart, 80),
                 new(Guid.NewGuid(), userId.Value, dayStart, 82),
             ]));
-        RepositoryDashboardBodyReadService service = new(RequestTestSender.Route((RequestTestSender.Route((RequestTestSender.Create(new ReadWeightEntriesQueryHandler(weightRepository), new ReadLatestWeightEntryQueryHandler(weightRepository), new ReadWeightSummariesQueryHandler(weightRepository)), [typeof(ReadWeightEntriesQuery), typeof(ReadLatestWeightEntryQuery), typeof(ReadWeightSummariesQuery)]), (RequestTestSender.Create(new ReadWaistEntriesQueryHandler(Substitute.For<IWaistEntryReadModelRepository>()), new ReadLatestWaistEntryQueryHandler(Substitute.For<IWaistEntryReadModelRepository>()), new ReadWaistSummariesQueryHandler(Substitute.For<IWaistEntryReadModelRepository>())), [typeof(ReadWaistEntriesQuery), typeof(ReadLatestWaistEntryQuery), typeof(ReadWaistSummariesQuery)])), [typeof(ReadWeightEntriesQuery), typeof(ReadWaistEntriesQuery), typeof(ReadWeightSummariesQuery), typeof(ReadWaistSummariesQuery)]), (RequestTestSender.Create(new ReadRecentHydrationEntriesQueryHandler(Substitute.For<IHydrationEntryReadModelRepository>()), new ReadHydrationEntriesQueryHandler(Substitute.For<IHydrationEntryReadModelRepository>()), new ReadHydrationDailyTotalQueryHandler(Substitute.For<IHydrationEntryReadModelRepository>()), new ReadHydrationDailyTotalsQueryHandler(Substitute.For<IHydrationEntryReadModelRepository>())), [typeof(ReadHydrationDailyTotalsQuery), typeof(ReadRecentHydrationEntriesQuery)])));
+        RepositoryDashboardBodyReadService service = new(RequestTestSender.Route((RequestTestSender.Route((RequestTestSender.Create(new ReadWeightEntriesQueryHandler(weightRepository), new ReadWeightSummariesQueryHandler(weightRepository)), [typeof(ReadWeightEntriesQuery), typeof(ReadWeightSummariesQuery)]), (RequestTestSender.Create(new ReadWaistEntriesQueryHandler(Substitute.For<IWaistEntryReadModelRepository>()), new ReadWaistSummariesQueryHandler(Substitute.For<IWaistEntryReadModelRepository>())), [typeof(ReadWaistEntriesQuery), typeof(ReadWaistSummariesQuery)])), [typeof(ReadWeightEntriesQuery), typeof(ReadWaistEntriesQuery), typeof(ReadWeightSummariesQuery), typeof(ReadWaistSummariesQuery)]), (RequestTestSender.Create(new ReadRecentHydrationEntriesQueryHandler(Substitute.For<IHydrationEntryReadModelRepository>()), new ReadHydrationEntriesQueryHandler(Substitute.For<IHydrationEntryReadModelRepository>()), new ReadHydrationDailyTotalQueryHandler(Substitute.For<IHydrationEntryReadModelRepository>()), new ReadHydrationDailyTotalsQueryHandler(Substitute.For<IHydrationEntryReadModelRepository>())), [typeof(ReadHydrationDailyTotalsQuery), typeof(ReadRecentHydrationEntriesQuery)])));
 
         DashboardBodyReadModel result = await service.GetBodyAsync(
             userId,

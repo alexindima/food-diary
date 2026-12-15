@@ -9,6 +9,8 @@ import { entityId } from './semantics/entity-id';
 import { type ProductQuantity, productQuantityFromStored, type RecipeServings, recipeServingsFromStored } from './semantics/meal-quantity';
 
 export type Meal = {
+    unknownNutrients?: string[] | null;
+    revision?: string | null;
     id: MealId;
     date: UtcInstant;
     mealType?: string | null;
@@ -122,6 +124,8 @@ export type MealAiItem = {
 };
 
 export type MealResponseDto = {
+    unknownNutrients?: string[] | null;
+    revision?: string | null;
     id: string;
     date: string;
     mealType?: string | null;
@@ -161,6 +165,8 @@ export type MealOverview = {
 };
 
 export type MealItemResponseDto = {
+    unknownNutrients?: string[] | null;
+    productMeasurementRevision?: number | null;
     id: string;
     mealId: string;
     amount: number;
@@ -257,6 +263,8 @@ export type MealManageDto = {
 };
 
 export type MealItemManageDto = {
+    expectedProductRevision?: number;
+    expectedProductUnit?: string;
     productId?: string | null;
     recipeId?: string | null;
     amount: number;

@@ -92,6 +92,8 @@ public sealed class ProductPluginTools(ISender sender, IHttpContextAccessor http
         product.Brand,
         product.Barcode,
         unit = product.BaseUnit.ToLowerInvariant(),
+        product.MeasurementRevision,
+        product.UnknownNutrients,
         product.BaseAmount,
         product.DefaultPortionAmount,
         product.Visibility,

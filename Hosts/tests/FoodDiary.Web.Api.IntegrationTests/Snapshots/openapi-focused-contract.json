@@ -265,6 +265,17 @@
               "Reference": "#/components/schemas/ProductHttpResponse",
               "Nullable": false
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -527,6 +538,17 @@
               "Reference": "#/components/schemas/RecipeHttpResponse",
               "Nullable": false
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -635,6 +657,14 @@
               "MediaType": "text/plain",
               "Reference": "#/components/schemas/RecipeHttpResponse",
               "Nullable": false
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
             }
           ]
         }
@@ -1017,6 +1047,17 @@
               "Reference": "#/components/schemas/WaistEntryHttpResponse",
               "Nullable": false
             }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": true,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
           ]
         }
       ]
@@ -1145,6 +1186,17 @@
               "MediaType": "text/plain",
               "Reference": "#/components/schemas/WeightEntryHttpResponse",
               "Nullable": false
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }

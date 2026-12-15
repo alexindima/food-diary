@@ -40,9 +40,10 @@ describe('RecipeService timing update intent', () => {
             steps: [],
         };
 
-        service.update(entityId<'recipe'>('recipe-id'), body).subscribe();
+        service.update(entityId<'recipe'>('recipe-id'), body, 'seen').subscribe();
 
         const request = http.expectOne(r => r.method === 'PATCH' && r.url.endsWith('/recipes/recipe-id'));
+        expect(request.request.params.get('expectedRevision')).toBe('seen');
         expect(request.request.body).toMatchObject({ ...body, clearPrepTime, clearCookTime });
         request.flush({
             id: 'recipe-id',

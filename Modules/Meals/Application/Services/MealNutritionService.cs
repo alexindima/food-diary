@@ -36,6 +36,13 @@ public sealed class MealNutritionService(
             return Result.Failure<MealNutritionSummary>(ProductErrors.NotAccessible(missingProduct.Value));
         }
 
+        foreach (MealItem item in meal.Items) {
+            if (!item.HasNutritionSnapshot && item.ProductId is { } id &&
+                !products[id].MatchesMeasurement(item.SnapshotProductRevision, item.SnapshotUnit)) {
+                return Result.Failure<MealNutritionSummary>(ProductErrors.MeasurementConflict);
+            }
+        }
+
         IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem> recipes = await recipeLookupService.GetAccessibleByIdsAsync(recipeIds, userId, cancellationToken);
         if (recipes.Count != recipeIds.Count) {
             RecipeId missingRecipe = recipeIds.First(id => !recipes.ContainsKey(id));
@@ -67,7 +74,9 @@ public sealed class MealNutritionService(
                     product.FatsPerBase,
                     product.CarbsPerBase,
                     product.FiberPerBase,
-                    product.AlcoholPerBase);
+                    product.AlcoholPerBase,
+                    product.UnknownNutrients,
+                    product.MeasurementRevision);
                 continue;
             }
 
@@ -81,7 +90,8 @@ public sealed class MealNutritionService(
                     recipe.TotalFats,
                     recipe.TotalCarbs,
                     recipe.TotalFiber,
-                    recipe.TotalAlcohol);
+                    recipe.TotalAlcohol,
+                    recipe.UnknownNutrients);
             }
         }
     }

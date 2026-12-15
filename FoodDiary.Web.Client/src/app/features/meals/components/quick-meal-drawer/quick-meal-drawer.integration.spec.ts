@@ -111,7 +111,13 @@ describe('Quick meal product quantities in a mixed draft', () => {
             expect.objectContaining({
                 items: [
                     { recipeId: RECIPE.id, productId: null, amount: INITIAL_SERVINGS },
-                    { productId: PRODUCT.id, recipeId: null, amount: EDITED_PRODUCT_ML },
+                    {
+                        productId: PRODUCT.id,
+                        recipeId: null,
+                        expectedProductRevision: 0,
+                        expectedProductUnit: PRODUCT.baseUnit,
+                        amount: EDITED_PRODUCT_ML,
+                    },
                 ],
             }),
             expect.any(String),

@@ -113,7 +113,8 @@ public sealed class FastingHttpMappingsTests {
         var userId = Guid.NewGuid();
 
         var expectedSessionId = Guid.NewGuid();
-        EndFastingCommand command = userId.ToEndCommand(expectedSessionId);
+        EndFastingCommand command = userId.ToEndCommand(expectedSessionId, 7);
+        Assert.Equal(7, command.ExpectedDurationRevision);
         Assert.Equal(expectedSessionId, command.ExpectedSessionId);
 
         Assert.Equal(userId, command.UserId);

@@ -4,8 +4,6 @@ using FoodDiary.Modules.Recipes.Domain.Entities;
 namespace FoodDiary.Modules.Recipes.Application.Services;
 
 public static class RecipeNutritionUpdater {
-    private const double Tolerance = 0.01;
-
     public static async Task EnsureNutritionAsync(
         Recipe recipe,
         IRecipeNutritionWriter nutritionWriter,
@@ -15,11 +13,18 @@ public static class RecipeNutritionUpdater {
         }
 
         RecipeNutritionSummary summary = RecipeNutritionCalculator.Calculate(recipe);
-        if (!NeedsUpdate(recipe, summary)) {
+        // The policy has already rounded the totals. Even one hundredth scales in a parent recipe.
+        var stored = new RecipeNutritionSummary(
+            recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats,
+            recipe.TotalCarbs, recipe.TotalFiber, recipe.TotalAlcohol) {
+            MissingIngredientCount = recipe.MissingIngredientCount,
+            UnknownNutrients = recipe.UnknownNutrients,
+        };
+        if (summary == stored) {
             return;
         }
 
-        recipe.SetMissingIngredientCount(summary.MissingIngredientCount);
+        recipe.SetMissingIngredientCount(summary.MissingIngredientCount, summary.UnknownNutrients);
         recipe.ApplyComputedNutrition(
             summary.TotalCalories,
             summary.TotalProteins,
@@ -28,26 +33,5 @@ public static class RecipeNutritionUpdater {
             summary.TotalFiber,
             summary.TotalAlcohol);
         await nutritionWriter.UpdateNutritionAsync(recipe, cancellationToken);
-    }
-
-    private static bool NeedsUpdate(Recipe recipe, RecipeNutritionSummary summary) =>
-        recipe.MissingIngredientCount != summary.MissingIngredientCount
-        || !AreClose(recipe.TotalCalories, summary.TotalCalories)
-        || !AreClose(recipe.TotalProteins, summary.TotalProteins)
-        || !AreClose(recipe.TotalFats, summary.TotalFats)
-        || !AreClose(recipe.TotalCarbs, summary.TotalCarbs)
-        || !AreClose(recipe.TotalFiber, summary.TotalFiber)
-        || !AreClose(recipe.TotalAlcohol, summary.TotalAlcohol);
-
-    private static bool AreClose(double? left, double? right) {
-        if (!left.HasValue && !right.HasValue) {
-            return true;
-        }
-
-        if (!left.HasValue || !right.HasValue) {
-            return false;
-        }
-
-        return Math.Abs(left.Value - right.Value) <= Tolerance;
     }
 }

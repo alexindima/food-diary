@@ -17,6 +17,28 @@ $baseContract = @{
         ) }
     )
 } | ConvertTo-Json -Depth 8
+function New-RequestHeaderSnapshot([string]$Name, [bool]$Required) {
+    $snapshot = $baseContract | ConvertFrom-Json
+    $operation = $snapshot.Endpoints[0].Operations[0]
+    $operation | Add-Member -NotePropertyName HeaderParameters -NotePropertyValue @(
+        @{ Name = $Name; Location = 'header'; Required = $Required; Type = 'string' }
+    )
+    return $snapshot | ConvertTo-Json -Depth 12
+}
+
+$optionalKey = New-RequestHeaderSnapshot 'Idempotency-Key' $false
+$requiredKey = New-RequestHeaderSnapshot 'Idempotency-Key' $true
+$renamedKey = New-RequestHeaderSnapshot 'idempotency-key' $true
+$added = & $tool -BaseSnapshotContent $baseContract -CurrentSnapshotContent $requiredKey -Format Json | ConvertFrom-Json
+Assert-ApiCompatibility ($added.breakingCount -eq 1 -and $added.changes[0].kind -eq 'added-required-parameter' -and
+    $added.changes[0].location -eq 'POST /api/v{version}/example::header.Idempotency-Key') 'Missing required header was not detected.'
+$tightened = & $tool -BaseSnapshotContent $optionalKey -CurrentSnapshotContent $requiredKey -Format Json | ConvertFrom-Json
+Assert-ApiCompatibility ($tightened.breakingCount -eq 1 -and $tightened.changes[0].kind -eq 'required-parameter') 'Optional header became required.'
+$optional = & $tool -BaseSnapshotContent $baseContract -CurrentSnapshotContent $optionalKey -Format Json | ConvertFrom-Json
+Assert-ApiCompatibility ($optional.breakingCount -eq 0 -and $optional.additiveCount -eq 1) 'Adding an optional header is compatible.'
+$caseOnly = & $tool -BaseSnapshotContent $requiredKey -CurrentSnapshotContent $renamedKey -Format Json | ConvertFrom-Json
+Assert-ApiCompatibility ($caseOnly.breakingCount -eq 0 -and $caseOnly.additiveCount -eq 0) 'Header names are case insensitive.'
+
 $restrictedContract = @{
     OpenApi = '3.0.4'
     Endpoints = @(

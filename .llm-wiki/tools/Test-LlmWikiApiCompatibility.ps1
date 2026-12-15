@@ -143,7 +143,8 @@ function ConvertTo-ComparableOpenApi {
                 }
                 $queryParameters = @(Get-PropertyValue $operation 'QueryParameters')
                 $pathParameters = @(Get-PropertyValue $operation 'PathParameters')
-                $parameters = @(@($queryParameters) + @($pathParameters) | Where-Object { $null -ne $_ } | ForEach-Object {
+                $headerParameters = @(Get-PropertyValue $operation 'HeaderParameters')
+                $parameters = @(@($queryParameters) + @($pathParameters) + @($headerParameters) | Where-Object { $null -ne $_ } | ForEach-Object {
                     [ordered]@{
                         name = [string]$_.Name
                         in = [string]$_.Location

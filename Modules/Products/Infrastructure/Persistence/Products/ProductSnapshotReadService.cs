@@ -19,7 +19,11 @@ public sealed class ProductSnapshotReadService(DbSet<Product> records, Func<Canc
             .Select(product => new ProductSnapshotReadModel(product.Id, product.Name, product.ImageUrl,
                 product.BaseUnit, product.BaseAmount, product.CaloriesPerBase, product.ProteinsPerBase,
                 product.FatsPerBase, product.CarbsPerBase, product.FiberPerBase, product.AlcoholPerBase,
-                product.ProductType, product.Visibility, product.Category) { OwnerUserId = product.UserId.Value })
+                product.ProductType, product.Visibility, product.Category) {
+                    OwnerUserId = product.UserId.Value,
+                    MeasurementRevision = product.MeasurementRevision,
+                    UnknownNutrients = product.UnknownNutrients,
+                })
             .ToDictionaryAsync(product => product.Id, cancellationToken);
     }
 }

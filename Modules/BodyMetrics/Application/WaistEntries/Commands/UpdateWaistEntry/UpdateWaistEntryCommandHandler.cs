@@ -1,3 +1,5 @@
+using FoodDiary.Modules.Users.Contracts.Commands.InitializePendingBodyGoals;
+using FoodDiary.Mediator;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Contracts.Common.Validation;
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Mappings;
@@ -16,7 +18,8 @@ namespace FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Commands.Update
 
 public sealed class UpdateWaistEntryCommandHandler(
     IWaistEntryWriteRepository waistEntryRepository,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    ISender sender)
     : ICommandHandler<UpdateWaistEntryCommand, Result<WaistEntryModel>> {
     public async Task<Result<WaistEntryModel>> Handle(
         UpdateWaistEntryCommand command,
@@ -50,6 +53,10 @@ public sealed class UpdateWaistEntryCommandHandler(
             return Result.Failure<WaistEntryModel>(WaistEntryErrors.NotAccessible(command.WaistEntryId));
         }
 
+        if (!string.Equals(entry.ToModel().Revision, command.ExpectedRevision, StringComparison.Ordinal)) {
+            return Result.Failure<WaistEntryModel>(WaistEntryErrors.Changed);
+        }
+
         var day = MeasurementDay.FromDateTimeEncoding(command.Date);
         DateTime normalizedDate = day.ToUtcDateTime();
         WaistEntry? existing = await waistEntryRepository.GetByDateAsync(
@@ -64,6 +71,7 @@ public sealed class UpdateWaistEntryCommandHandler(
 
         entry.UpdateMeasurement(MeasuredWaistCm.Create(command.CircumferenceCm), day);
         await waistEntryRepository.UpdateAsync(entry, cancellationToken);
+        await sender.Send(new InitializePendingBodyGoalsCommand(userId, entry.Id.Value, day.Value, Waist: MeasuredWaistCm.Create(command.CircumferenceCm)), cancellationToken);
         return Result.Success(entry.ToModel());
     }
 }

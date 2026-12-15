@@ -110,7 +110,8 @@ public sealed partial class PresentationBoundaryIntegrationTests {
                     : Array.Empty<string>(),
                 CreateSuccessResponseSnapshots(operation.Value),
                 CreateParameterSnapshots(operation.Value, "query"),
-                includePathParameters ? CreateParameterSnapshots(operation.Value, "path") : null))
+                includePathParameters ? CreateParameterSnapshots(operation.Value, "path") : null,
+                CreateParameterSnapshots(operation.Value, "header")))
             .OrderBy(operation => operation.Method, StringComparer.Ordinal)];
 
         return new EndpointSnapshot(path.ToLowerInvariant(), operations);
@@ -478,7 +479,8 @@ public sealed partial class PresentationBoundaryIntegrationTests {
         IReadOnlyList<string> ResponseCodes,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OpenApiSuccessResponseSnapshot>? SuccessResponses,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OpenApiParameterSnapshot>? QueryParameters,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OpenApiParameterSnapshot>? PathParameters);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OpenApiParameterSnapshot>? PathParameters,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OpenApiParameterSnapshot>? HeaderParameters);
 
     [ExcludeFromCodeCoverage]
     private sealed record OpenApiSuccessResponseSnapshot(

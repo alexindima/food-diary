@@ -15,6 +15,7 @@ const CONNECTION: WearableConnection = {
     isActive: true,
     lastSyncedAtUtc: '2026-05-15T00:00:00Z',
     connectedAtUtc: '2026-05-01T00:00:00Z',
+    revision: 'observed',
 };
 const PROVIDER_COUNT = 3;
 
@@ -80,10 +81,10 @@ describe('WearableConnectionsComponent actions', () => {
     it('delegates disconnect to service and reloads connections', () => {
         const { component, fixture, service } = setupComponent();
 
-        component['disconnect']('Fitbit');
+        component['disconnect']('Fitbit', 'observed');
         fixture.detectChanges();
 
-        expect(service.disconnect).toHaveBeenCalledWith('Fitbit');
+        expect(service.disconnect).toHaveBeenCalledWith('Fitbit', 'observed');
         expect(service.getConnections).toHaveBeenCalledTimes(2);
     });
 
@@ -94,12 +95,12 @@ describe('WearableConnectionsComponent actions', () => {
         const latestRefresh = new Subject<WearableConnection[]>();
         service.getConnections.mockReturnValueOnce(firstRefresh).mockReturnValueOnce(latestRefresh);
 
-        component['disconnect']('Fitbit');
+        component['disconnect']('Fitbit', 'observed');
         fixture.detectChanges();
         expect(firstRefresh.observed).toBe(true);
         expect(component['providerRows']().filter(row => row.connection !== undefined)).toHaveLength(2);
 
-        component['disconnect']('Garmin');
+        component['disconnect']('Garmin', 'observed');
         fixture.detectChanges();
         expect(firstRefresh.observed).toBe(false);
         expect(latestRefresh.observed).toBe(true);

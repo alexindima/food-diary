@@ -54,7 +54,7 @@ public sealed class WebPushNotificationSenderLoggingTests {
     private static async Task AssertSafeFailureLogAsync(Exception error, int? expectedStatusCode) {
         var userId = UserId.New();
         var subscription = new WebPushDeliverySubscription(
-            Guid.NewGuid(), "https://fcm.googleapis.com/fcm/send/private-token", "private-p256dh", "private-auth", "en");
+            Guid.NewGuid(), "https://fcm.googleapis.com/fcm/send/private-token", PushTestKeys.PublicKey, PushTestKeys.Auth, "en");
         IWebPushDeliveryAudienceService audience = Substitute.For<IWebPushDeliveryAudienceService>();
         audience.GetActiveAudienceAsync(userId, NotificationTypes.FastingCompleted, Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyList<WebPushDeliverySubscription>>([subscription]));

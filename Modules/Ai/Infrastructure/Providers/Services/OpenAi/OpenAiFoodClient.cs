@@ -103,15 +103,7 @@ public sealed partial class OpenAiFoodClient(
         Result<FoodVisionModel> parsed = product is null
             ? OpenAiFoodResponseDecoder.Vision(ExtractOutputText(json))
             : OpenAiFoodResponseDecoder.ProductLabel(ExtractOutputText(json));
-        if (parsed.IsFailure) {
-            return Result.Failure<OpenAiFoodClientResponse<FoodVisionModel>>(parsed.Error);
-        }
-
-        return Result.Success(new OpenAiFoodClientResponse<FoodVisionModel>(
-            parsed.Value,
-            operation,
-            requestModel,
-            ExtractUsage(json)));
+        return FromProviderOutput(parsed, operation, requestModel, success.Usage);
     }
 
     public async Task<Result<AiProviderTokenBudget>> GetParseFoodTextTokenBudgetAsync(
@@ -149,15 +141,7 @@ public sealed partial class OpenAiFoodClient(
 
         using JsonDocument json = success.Document;
         Result<FoodVisionModel> parsed = OpenAiFoodResponseDecoder.Vision(ExtractOutputText(json));
-        if (parsed.IsFailure) {
-            return Result.Failure<OpenAiFoodClientResponse<FoodVisionModel>>(parsed.Error);
-        }
-
-        return Result.Success(new OpenAiFoodClientResponse<FoodVisionModel>(
-            parsed.Value,
-            operation,
-            requestModel,
-            ExtractUsage(json)));
+        return FromProviderOutput(parsed, operation, requestModel, success.Usage);
     }
 
     public async Task<Result<AiProviderTokenBudget>> GetCalculateNutritionTokenBudgetAsync(
@@ -193,15 +177,7 @@ public sealed partial class OpenAiFoodClient(
 
         using JsonDocument json = success.Document;
         Result<FoodNutritionModel> parsed = OpenAiFoodResponseDecoder.Nutrition(ExtractOutputText(json), items.Count);
-        if (parsed.IsFailure) {
-            return Result.Failure<OpenAiFoodClientResponse<FoodNutritionModel>>(parsed.Error);
-        }
-
-        return Result.Success(new OpenAiFoodClientResponse<FoodNutritionModel>(
-            parsed.Value,
-            operation,
-            requestModel,
-            ExtractUsage(json)));
+        return FromProviderOutput(parsed, operation, requestModel, success.Usage);
     }
 
     private async Task<Result<long>> CountInputTokensAsync(object payload, CancellationToken cancellationToken) {
@@ -444,7 +420,7 @@ public sealed partial class OpenAiFoodClient(
                     new KeyValuePair<string, object?>("fooddiary.ai.model", model),
                     new KeyValuePair<string, object?>("fooddiary.ai.token_type", "output"));
             }
-            return new RequestOutcome.Success(json);
+            return new RequestOutcome.Success(json, usage);
         } catch (JsonException) {
             RecordAiRequest(operation, model, "invalid_json");
             return new RequestOutcome.Failure(AiErrors.InvalidResponse("OpenAI returned an invalid JSON response."));
@@ -457,7 +433,7 @@ public sealed partial class OpenAiFoodClient(
         : ((RequestOutcome.ModelRejected)response.Value!).Error;
 
     private union RequestOutcome(RequestOutcome.Success, RequestOutcome.Failure, RequestOutcome.ModelRejected) {
-        public sealed record Success(JsonDocument Document);
+        public sealed record Success(JsonDocument Document, AiTokenUsage? Usage);
         public sealed record Failure(Error Error);
         public sealed record ModelRejected(Error Error);
     }
@@ -568,6 +544,12 @@ public sealed partial class OpenAiFoodClient(
             new KeyValuePair<string, object?>("fooddiary.ai.model", model),
             new KeyValuePair<string, object?>("fooddiary.ai.outcome", outcome));
     }
+
+    private static Result<OpenAiFoodClientResponse<T>> FromProviderOutput<T>(
+        Result<T> output, string operation, string model, AiTokenUsage? usage) =>
+        output.IsFailure && usage is null
+            ? Result.Failure<OpenAiFoodClientResponse<T>>(output.Error)
+            : Result.Success(new OpenAiFoodClientResponse<T>(output, operation, model, usage));
 
     private static AiTokenUsage? ExtractUsage(JsonDocument json) {
         if (json.RootElement.ValueKind != JsonValueKind.Object ||

@@ -92,6 +92,7 @@ function getText(fixture: ComponentFixture<WaistHistoryEntriesCardComponent>): s
 
 function createEntry(): WaistEntry {
     return {
+        revision: 'original-revision',
         id: entityId<'waist-entry'>('entry-1'),
         userId: entityId<'user'>('user-1'),
         date: calendarDate('2026-05-15T00:00:00Z'),
@@ -108,6 +109,7 @@ describe('Recent entries visibility and pagination', () => {
     ])('shows $visible of $count records', ({ count, visible, more }) => {
         const entries = Array.from({ length: count }, (_, index) => ({
             ...createEntry(),
+            revision: 'original-revision',
             id: entityId<'waist-entry'>(`entry-${index}`),
             circumferenceCm: index + 1,
         }));

@@ -9,4 +9,5 @@ public sealed record WaistHistoryPageSummaryHttpResponse(
     IReadOnlyList<WaistEntrySummaryHttpResponse> Summary,
     double? HeightCm,
     UserDesiredWaistHttpResponse Goal,
-    IReadOnlyList<WaistGoalHistoryHttpResponse> GoalHistory);
+    IReadOnlyList<WaistGoalHistoryHttpResponse> GoalHistory,
+    WaistEntryHttpResponse? Latest = null);

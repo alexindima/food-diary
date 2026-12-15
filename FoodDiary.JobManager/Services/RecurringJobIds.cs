@@ -6,6 +6,7 @@ public static class RecurringJobIds {
     public const string AtomicCommandReceiptsCleanup = "atomic-command-receipts-cleanup";
     public const string AdminMcpDraftsCleanup = "admin-mcp-drafts-cleanup";
     public const string UsersCleanup = "users-cleanup";
+    public const string PendingBodyGoals = "users-pending-body-goals";
     public const string BillingRenewal = "billing-renewal";
     public const string BillingWebhookInbox = "billing-webhook-inbox";
     public const string BillingCancellationEmail = "billing-cancellation-email";
@@ -29,6 +30,7 @@ public static class RecurringJobIds {
         AtomicCommandReceiptsCleanup,
         AdminMcpDraftsCleanup,
         UsersCleanup,
+        PendingBodyGoals,
         BillingRenewal,
         BillingWebhookInbox,
         BillingCancellationEmail,

@@ -11,6 +11,8 @@ import {
 
 /** Scalar transport/stored observations, including missing and contradictory historical sources. */
 export type RecipeIngredientFields = {
+    unknownNutrients?: string[] | null;
+    productMeasurementRevision?: number | null;
     textName?: string | null;
     amountText?: string | null;
     nestedRecipeMissingIngredientCount?: number;

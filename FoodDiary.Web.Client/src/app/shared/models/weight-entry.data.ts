@@ -2,6 +2,7 @@ import type { CalendarDate } from './semantics/date-value';
 import type { UserId, WeightEntryId } from './semantics/entity-id';
 export type WeightEntry = {
     id: WeightEntryId;
+    revision: string;
     userId: UserId;
     date: CalendarDate;
     weightKg: number;
@@ -35,6 +36,7 @@ export type WeightEntrySummaryFilters = {
 
 export type WeightHistoryPageSummary = {
     entries: WeightEntry[];
+    latest: WeightEntry | null;
     summary: WeightEntrySummaryPoint[];
     heightCm: number | null;
     goal: DesiredWeightResponse;

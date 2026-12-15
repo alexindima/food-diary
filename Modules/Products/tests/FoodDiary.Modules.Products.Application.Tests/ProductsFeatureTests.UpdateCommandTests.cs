@@ -453,6 +453,10 @@ public partial class ProductsFeatureTests {
                 DefaultPortionAmount = 100,
                 CaloriesPerBase = 500,
                 ProteinsPerBase = 50,
+                FatsPerBase = 0,
+                CarbsPerBase = 0,
+                FiberPerBase = 0,
+                AlcoholPerBase = 0,
             },
             CancellationToken.None);
 

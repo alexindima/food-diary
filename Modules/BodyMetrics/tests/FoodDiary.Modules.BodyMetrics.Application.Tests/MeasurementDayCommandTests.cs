@@ -1,3 +1,5 @@
+using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Mappings;
+using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Mappings;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.BodyMetrics.Application.Abstractions.WeightEntries.Common;
 using FoodDiary.Modules.BodyMetrics.Application.Abstractions.WaistEntries.Common;
@@ -66,10 +68,10 @@ public sealed class MeasurementDayCommandTests {
         ICurrentUserAccessService access = Substitute.For<ICurrentUserAccessService>();
         var encoded = DateTime.SpecifyKind(LeapDay.AddHours(23), DateTimeKind.Unspecified);
 
-        WeightEntryModel weightResult = ResultAssert.Success(await new UpdateWeightEntryCommandHandler(weights, access).Handle(
-            new UpdateWeightEntryCommand(userId.Value, weight.Id.Value, encoded, 73.125), CancellationToken.None));
-        WaistEntryModel waistResult = ResultAssert.Success(await new UpdateWaistEntryCommandHandler(waists, access).Handle(
-            new UpdateWaistEntryCommand(userId.Value, waist.Id.Value, encoded, 86.125), CancellationToken.None));
+        WeightEntryModel weightResult = ResultAssert.Success(await new UpdateWeightEntryCommandHandler(weights, access, Substitute.For<ISender>()).Handle(
+            new UpdateWeightEntryCommand(userId.Value, weight.Id.Value, encoded, 73.125, weight.ToModel().Revision), CancellationToken.None));
+        WaistEntryModel waistResult = ResultAssert.Success(await new UpdateWaistEntryCommandHandler(waists, access, Substitute.For<ISender>()).Handle(
+            new UpdateWaistEntryCommand(userId.Value, waist.Id.Value, encoded, 86.125, waist.ToModel().Revision), CancellationToken.None));
 
         Assert.Multiple(() => {
             Assert.Equal(weight.Id.Value, weightResult.Id);

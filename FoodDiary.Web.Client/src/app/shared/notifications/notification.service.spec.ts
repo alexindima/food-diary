@@ -1,4 +1,4 @@
-import { HttpStatusCode, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { type HttpRequest, HttpStatusCode, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of } from 'rxjs';
@@ -654,6 +654,16 @@ describe('NotificationService new notifications during a bulk read', () => {
     });
 });
 
+function flushPushSnapshot(endpoint: string): HttpRequest<unknown> {
+    const request = httpMock.expectOne({ method: 'GET', url: `${baseUrl}/push/subscriptions` });
+    request.flush([{ endpoint, endpointHost: 'push.example.com', createdAtUtc: '2026-05-27T09:15:00Z', revision: 'snapshot' }]);
+    return request.request;
+}
+
+function pushMutationUrl(action: 'upsert' | 'remove'): string {
+    return `${baseUrl}/push/subscription${action === 'remove' ? '?expectedRevision=snapshot' : ''}`;
+}
+
 describe('NotificationService push request session ownership', () => {
     const capturedAccessToken = 'test-header.account-a.test-signature';
 
@@ -673,7 +683,11 @@ describe('NotificationService push request session ownership', () => {
         sessionEvents.notifyAuthenticated();
         pending.subscribe();
 
-        const request = httpMock.expectOne(`${baseUrl}/push/subscription`);
+        const snapshot = flushPushSnapshot(endpoint);
+        expect(snapshot.headers.get('X-FoodDiary-Session')).toBe(sessionHeader);
+        expect(snapshot.headers.get('Authorization')).toBe(authorization);
+        expect(snapshot.context.get(SKIP_AUTH)).toBe(true);
+        const request = httpMock.expectOne(pushMutationUrl('remove'));
         expect(request.request.method).toBe('DELETE');
         expect(request.request.body).toEqual({ endpoint });
         expect(request.request.headers.get('X-FoodDiary-Session')).toBe(sessionHeader);
@@ -696,7 +710,8 @@ describe('NotificationService push request session ownership', () => {
                 : service.removeWebPushSubscription(endpoint);
         request$.subscribe();
 
-        const request = httpMock.expectOne(`${baseUrl}/push/subscription`);
+        flushPushSnapshot(endpoint);
+        const request = httpMock.expectOne(pushMutationUrl(action));
         expect(request.request.headers.has('Authorization')).toBe(false);
         expect(request.request.context.get(SKIP_AUTH)).toBe(false);
         request.flush(null);
@@ -723,7 +738,7 @@ describe('NotificationService push token refresh', () => {
         const priorSessionId = '2d4a73f6-bfea-4db9-88d4-7fc7b760ad74';
         const currentSessionId = '8d076aa8-2cd0-4c14-a4fd-2c460a06e798';
         const endpoint = 'https://push.example.com/subscriptions/account-a';
-        const pushUrl = `${baseUrl}/push/subscription`;
+        const pushUrl = pushMutationUrl('remove');
         const browserSession = TestBed.inject(BrowserSessionStateService);
         browserSession.sessionId.set(priorSessionId);
         const cleanup = service.removeWebPushSubscription(endpoint, priorSessionId);
@@ -732,6 +747,8 @@ describe('NotificationService push token refresh', () => {
         authService.getUserId.mockReturnValue('user-b');
         sessionEvents.notifyAuthenticated();
         const result = expect(firstValueFrom(cleanup)).rejects.toMatchObject({ status: HttpStatusCode.Unauthorized, url: pushUrl });
+        const snapshot = flushPushSnapshot(endpoint);
+        expect(snapshot.headers.get('X-FoodDiary-Session')).toBe(priorSessionId);
         const request = httpMock.expectOne({ method: 'DELETE', url: pushUrl });
         expect(request.request.body).toEqual({ endpoint });
         expect(request.request.headers.get('X-FoodDiary-Session')).toBe(priorSessionId);
@@ -762,13 +779,15 @@ describe('NotificationService push token refresh', () => {
         const completed = vi.fn();
         request$.subscribe({ complete: completed });
 
-        const initial = httpMock.expectOne(`${baseUrl}/push/subscription`);
+        flushPushSnapshot(endpoint);
+        const initial = httpMock.expectOne(pushMutationUrl(action));
         expect(initial.request.headers.has('Authorization')).toBe(false);
         expect(initial.request.context.get(SKIP_AUTH)).toBe(false);
         initial.flush(null, { status: HttpStatusCode.Unauthorized, statusText: 'Unauthorized' });
 
         expect(authService.refreshSession).toHaveBeenCalledTimes(1);
-        const retried = httpMock.expectOne(`${baseUrl}/push/subscription`);
+        const retried = httpMock.expectOne(pushMutationUrl(action));
+        expect(retried.request.body).toEqual(initial.request.body);
         expect(retried.request.method).toBe(action === 'upsert' ? 'PUT' : 'DELETE');
         expect(retried.request.headers.has('Authorization')).toBe(false);
         expect(retried.request.context.get(SKIP_AUTH)).toBe(false);
@@ -817,12 +836,16 @@ describe('NotificationService settings endpoints', () => {
                 userAgent: 'Chrome',
             })
             .subscribe();
+        httpMock.expectOne(`${baseUrl}/push/subscriptions`).flush([]);
         const upsertReq = httpMock.expectOne(`${baseUrl}/push/subscription`);
+        expect(upsertReq.request.body).toMatchObject({ keys: { p256Dh: 'p256', auth: 'auth' } });
+        expect(upsertReq.request.body).not.toHaveProperty('expectedRevision', expect.any(String));
         expect(upsertReq.request.method).toBe('PUT');
         upsertReq.flush(null);
 
         service.removeWebPushSubscription('https://push.example.com/subscriptions/1').subscribe();
-        const removeReq = httpMock.expectOne(`${baseUrl}/push/subscription`);
+        flushPushSnapshot('https://push.example.com/subscriptions/1');
+        const removeReq = httpMock.expectOne(pushMutationUrl('remove'));
         expect(removeReq.request.method).toBe('DELETE');
         expect(removeReq.request.body).toEqual({ endpoint: 'https://push.example.com/subscriptions/1' });
         removeReq.flush(null);
@@ -847,9 +870,50 @@ describe('NotificationService saved push subscriptions', () => {
     const createdAtUtc = '2026-05-27T09:15:00Z';
     const updatedAtUtc = '2026-06-04T13:25:00+04:00';
 
+    it('rejects a profile row without a revision before mutation', async () => {
+        const pending = firstValueFrom(service.getWebPushSubscriptions());
+        httpMock.expectOne(`${baseUrl}/push/subscriptions`).flush([{ endpoint, endpointHost, createdAtUtc }]);
+        await expect(pending).rejects.toThrow('missing required field: revision');
+    });
+
+    it('keeps the original update snapshot on conflict, even if the caller subscribes again', async () => {
+        const update = service.upsertWebPushSubscription({
+            endpoint,
+            expirationTime: null,
+            keys: { p256dh: 'browser-key', auth: 'auth' },
+            locale: 'ru',
+            userAgent: 'test',
+        });
+        for (const attempt of [1, 2]) {
+            const pending = firstValueFrom(update);
+            if (attempt === 1) {
+                flushPushSnapshot(endpoint);
+            }
+            const mutation = httpMock.expectOne(pushMutationUrl('upsert'));
+            expect(mutation.request.body).toMatchObject({ expectedRevision: 'snapshot' });
+            mutation.flush(null, { status: HttpStatusCode.Conflict, statusText: 'Conflict' });
+            await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.Conflict });
+        }
+    });
+
+    it('does not target another owner if the session changes during the snapshot read', async () => {
+        const pending = firstValueFrom(service.removeWebPushSubscription(endpoint));
+        authService.getUserId.mockReturnValue('user-b');
+        flushPushSnapshot(endpoint);
+        await expect(pending).rejects.toThrow('The push session has changed.');
+    });
+
+    it('sends the displayed revision directly and never retries a stale delete', async () => {
+        const pending = firstValueFrom(service.removeWebPushSubscription(endpoint, undefined, 'snapshot'));
+        const mutation = httpMock.expectOne(pushMutationUrl('remove'));
+        expect(mutation.request.body).toEqual({ endpoint });
+        mutation.flush(null, { status: HttpStatusCode.Conflict, statusText: 'Conflict' });
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.Conflict });
+    });
+
     it('keeps identifying fields for legacy subscriptions while normalizing optional metadata', async () => {
         const pending = firstValueFrom(service.getWebPushSubscriptions());
-        const legacy = { endpoint, endpointHost, createdAtUtc };
+        const legacy = { endpoint, endpointHost, createdAtUtc, revision: 'snapshot' };
         const current = {
             ...legacy,
             endpoint: 'https://push.example.test/subscriptions/device-2',
@@ -858,7 +922,9 @@ describe('NotificationService saved push subscriptions', () => {
             userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Firefox/133.0',
             expirationTimeUtc: null,
         };
-        httpMock.expectOne({ method: 'GET', url: `${baseUrl}/push/subscriptions` }).flush([legacy, current]);
+        httpMock
+            .expectOne({ method: 'GET', url: `${baseUrl}/push/subscriptions` })
+            .flush([{ ...legacy, auth: 'sensitive', p256Dh: 'sensitive', keys: { auth: 'sensitive' } }, current]);
 
         await expect(pending).resolves.toEqual([
             { ...legacy, updatedAtUtc: null, locale: null, userAgent: null, expirationTimeUtc: null },
@@ -869,8 +935,8 @@ describe('NotificationService saved push subscriptions', () => {
     it('rejects a list containing a subscription with no endpoint to identify the device', async () => {
         const pending = firstValueFrom(service.getWebPushSubscriptions());
         const response = [
-            { endpoint, endpointHost, createdAtUtc },
-            { endpointHost, createdAtUtc },
+            { endpoint, endpointHost, createdAtUtc, revision: 'snapshot' },
+            { endpointHost, createdAtUtc, revision: 'snapshot' },
         ];
         httpMock.expectOne({ method: 'GET', url: `${baseUrl}/push/subscriptions` }).flush(response);
 

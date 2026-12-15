@@ -53,6 +53,8 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         UserCleanupBatch first = await cleanup.WaitAsync(TimeSpan.FromSeconds(30));
 
         Assert.Equal(0, first.RemovedCount);
+        Assert.Equal(1, first.SkippedCount);
+        Assert.Equal(0, first.FailedCount);
         await using FoodDiaryDbContext observer = CreateVerificationContext(context);
         Assert.True(await observer.Users.AnyAsync(user => user.Id == scenario.Deleted.Id));
         await AssertRetentionRaceReferenceAsync(observer, scenario, reference);

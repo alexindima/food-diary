@@ -65,13 +65,7 @@ public sealed partial class OpenAiFoodService(
                 description,
                 promptTemplate,
                 deadline.Token, product);
-            if (response.IsFailure) {
-                // A transport/provider failure does not prove the request was not processed; expiry charges the reservation conservatively.
-                return Result.Failure<FoodVisionModel>(response.Error);
-            }
-
-            await ReconcileAsync(requestId, response.Value, budgetResult.Value);
-            return Result.Success(response.Value.Value);
+            return await ReconcileAsync(requestId, response, budgetResult.Value);
         } catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && deadline.IsCancellationRequested) {
             return Result.Failure<FoodVisionModel>(AiErrors.OpenAiFailed("OpenAI operation deadline expired."));
         }
@@ -111,13 +105,7 @@ public sealed partial class OpenAiFoodService(
                 promptOverride?.Locale ?? contextResult.Value.Language,
                 promptTemplate,
                 deadline.Token);
-            if (response.IsFailure) {
-                // A transport/provider failure does not prove the request was not processed; expiry charges the reservation conservatively.
-                return Result.Failure<FoodVisionModel>(response.Error);
-            }
-
-            await ReconcileAsync(requestId, response.Value, budgetResult.Value);
-            return Result.Success(response.Value.Value);
+            return await ReconcileAsync(requestId, response, budgetResult.Value);
         } catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && deadline.IsCancellationRequested) {
             return Result.Failure<FoodVisionModel>(AiErrors.OpenAiFailed("OpenAI operation deadline expired."));
         }
@@ -155,13 +143,12 @@ public sealed partial class OpenAiFoodService(
                 items,
                 promptTemplate,
                 deadline.Token);
-            if (response.IsFailure) {
-                // A transport/provider failure does not prove the request was not processed; expiry charges the reservation conservatively.
-                return Result.Failure<FoodNutritionModel>(response.Error);
+            Result<FoodNutritionModel> output = await ReconcileAsync(requestId, response, budgetResult.Value);
+            if (output.IsFailure) {
+                return output;
             }
 
-            await ReconcileAsync(requestId, response.Value, budgetResult.Value);
-            FoodNutritionModel nutrition = response.Value.Value;
+            FoodNutritionModel nutrition = output.Value;
             return Result.Success(nutrition with {
                 Items = nutrition.Items
                     .OrderByDescending(item => item.Calories)
@@ -223,7 +210,8 @@ public sealed partial class OpenAiFoodService(
                 window.InputLimit,
                 window.OutputLimit,
                 nowUtc.Add(ReservationLifetime),
-                window.IsTrial ? window.StartUtc : null),
+                window.IsTrial ? window.StartUtc : null,
+                ReservedAtUtc: nowUtc),
             cancellationToken);
         ApplicationAiTelemetry.RecordQuotaReservation(operation, status);
 
@@ -237,10 +225,24 @@ public sealed partial class OpenAiFoodService(
             : AiErrors.QuotaExceeded());
     }
 
-    private async Task ReconcileAsync<T>(
+    private async Task<Result<T>> ReconcileAsync<T>(
         string requestId,
-        OpenAiFoodClientResponse<T> response,
+        Result<OpenAiFoodClientResponse<T>> providerResult,
         AiProviderTokenBudget budget) {
+        if (providerResult.IsFailure) {
+            // No confirmed usage. An ambiguous transport failure leaves the reservation pending until expiry.
+            return Result.Failure<T>(providerResult.Error);
+        }
+
+        OpenAiFoodClientResponse<T> response = providerResult.Value;
+        if (response.Usage is { } reported &&
+            (reported.InputTokens > budget.InputTokens || reported.OutputTokens > budget.MaximumOutputTokens)) {
+            // Contradictory counters cannot settle the reservation. Keep it pending like an ambiguous response.
+            return response.Output.IsFailure
+                ? response.Output
+                : Result.Failure<T>(AiErrors.InvalidResponse("Reported token usage exceeds the reserved budget."));
+        }
+
         AiTokenUsage usage = response.Usage ?? AiTokenUsage.FromCounts(
             checked((int)budget.InputTokens),
             checked((int)budget.MaximumOutputTokens),
@@ -254,6 +256,7 @@ public sealed partial class OpenAiFoodService(
                 usage),
             timeout.Token);
         ApplicationAiTelemetry.RecordQuotaReconciliation(response.Operation, response.Usage is null ? "estimated" : "actual");
+        return response.Output;
     }
 
 }

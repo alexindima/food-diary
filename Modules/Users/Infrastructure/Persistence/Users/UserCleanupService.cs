@@ -82,6 +82,7 @@ public sealed partial class UserCleanupService(
         DateTime thresholdUtc = NormalizeUtc(olderThanUtc);
         IReadOnlyList<UserCleanupCursor> candidates = await GetDeletedUserIdsAsync(thresholdUtc, batchSize, after, cancellationToken);
         int removed = 0;
+        int failed = 0;
 
         foreach (UserCleanupCursor candidate in candidates) {
             cancellationToken.ThrowIfCancellationRequested();
@@ -94,11 +95,12 @@ public sealed partial class UserCleanupService(
             } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
                 throw;
             } catch (Exception ex) {
+                failed++;
                 logger.LogError(ex, "Failed to clean up deleted user {UserId}. Continuing with the next deleted user.", userId.Value);
             }
         }
         cancellationToken.ThrowIfCancellationRequested();
-        return new UserCleanupBatch(removed, candidates.Count == 0 ? null : candidates[^1]);
+        return new UserCleanupBatch(removed, candidates.Count - removed - failed, failed, candidates.Count == 0 ? null : candidates[^1]);
     }
 
     private async Task<UserId?> ResolveReassignTargetAsync(Guid? reassignUserId, CancellationToken cancellationToken) {

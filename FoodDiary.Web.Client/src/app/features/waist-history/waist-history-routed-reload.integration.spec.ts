@@ -27,6 +27,7 @@ const SAVED_TARGET = 75;
 const CHART_START = '2026-06-01';
 const CHART_END = '2026-06-30';
 const INITIAL_ENTRY = {
+    revision: 'initial-revision',
     id: 'previous-waist-entry',
     userId: 'waist-editor-owner',
     date: '2026-06-20',
@@ -34,6 +35,7 @@ const INITIAL_ENTRY = {
 } satisfies WaistEntryHttpResponse;
 const NEW_ENTRY = {
     ...INITIAL_ENTRY,
+    revision: 'new-revision',
     id: 'new-waist-entry',
     date: formatWaistHistoryDateInput(new Date()),
     circumferenceCm: SAVED_MEASUREMENT,
@@ -145,6 +147,7 @@ async function saveGoalAsync(harness: RouterTestingHarness): Promise<TestRequest
 
 function pageSummary(entry: WaistEntryHttpResponse, goal: UserDesiredWaistHttpResponse): WaistHistoryPageSummaryHttpResponse {
     return {
+        latest: entry,
         entries: entry.id === INITIAL_ENTRY.id ? [entry] : [entry, INITIAL_ENTRY],
         summary: [],
         heightCm: 180,

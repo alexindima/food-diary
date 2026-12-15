@@ -26,6 +26,10 @@ public sealed class UpdateDietologistPermissionsCommandHandler(
         }
 
         DietologistInvitation invitation = open[0];
+        if (invitation.Id.Value != command.ExpectedInvitationId || invitation.GetPermissions() != command.ExpectedPermissions.ToPermissions()) {
+            return Result.Failure(DietologistErrors.RelationshipChanged);
+        }
+
         invitation.UpdatePermissions(command.Permissions.ToPermissions());
         await invitationRepository.UpdateAsync(invitation, cancellationToken);
         return Result.Success();

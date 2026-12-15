@@ -30,6 +30,12 @@ using WebPush;
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 public sealed partial class SharedDeliveryContextsIntegrationTests {
+    [ExcludeFromCodeCoverage]
+    private static class PushTestKeys {
+        public const string PublicKey = "BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU";
+        public const string Auth = "AAECAwQFBgcICQoLDA0ODw";
+    }
+
     [RequiresDockerTheory]
     [InlineData(true, "renew")]
     [InlineData(true, "remove")]
@@ -39,6 +45,8 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
     [InlineData(false, "unchanged")]
     [InlineData(false, "dated")]
     [InlineData(false, "refresh")]
+    [InlineData(false, "invalid")]
+    [InlineData(false, "repair")]
     public async Task WebPushCleanupPreservesFreshSubscriptionsAndDeliveryProgressAsync(bool expired, string change) {
         await using FoodDiaryDbContext observer = await databaseFixture.CreateDbContextAsync();
         await using FoodDiaryDbContext worker = databaseFixture.CreateDbContext(observer.Database.GetConnectionString()!);
@@ -47,8 +55,10 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
         if (change is "dated") {
             expiration = DateTime.UtcNow.AddDays(1);
         }
-        var target = WebPushSubscription.Create(user.Id, "https://example.invalid/target", "key", "auth", expiration);
-        var active = WebPushSubscription.Create(user.Id, "https://example.invalid/active", "key", "auth");
+        bool malformed = change is "invalid" or "repair";
+        var target = WebPushSubscription.Create(user.Id, "https://example.invalid/target",
+            malformed ? "truncated" : PushTestKeys.PublicKey, PushTestKeys.Auth, expiration);
+        var active = WebPushSubscription.Create(user.Id, "https://example.invalid/active", PushTestKeys.PublicKey, PushTestKeys.Auth);
         var notification = Notification.Create(user.Id, "test", "{}");
         var message = NotificationWebPushOutboxMessage.Create(notification.Id, DateTime.UtcNow.AddMinutes(-1));
         observer.AddRange(user, target, active, notification, message);
@@ -56,14 +66,14 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
         observer.ChangeTracker.Clear();
 
         async Task ChangeDeviceAsync(CancellationToken cancellationToken) {
-            if (change is "unchanged" or "dated") {
+            if (change is "unchanged" or "dated" or "invalid") {
                 return;
             }
             WebPushSubscription current = await observer.Set<WebPushSubscription>().SingleAsync(x => x.Id == target.Id, cancellationToken);
-            if (change is "renew") {
-                current.Refresh("renewed", "auth", DateTime.UtcNow.AddDays(1));
+            if (change is "renew" or "repair") {
+                current.Refresh(PushTestKeys.PublicKey, "Dw4NDAsKCQgHBgUEAwIBAA", DateTime.UtcNow.AddDays(1));
             } else if (change is "refresh") {
-                current.Refresh("key", "auth", expiration);
+                current.Refresh(PushTestKeys.PublicKey, PushTestKeys.Auth, expiration);
             } else {
                 observer.Remove(current);
             }
@@ -79,8 +89,8 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
             reader.GetByUserAsync(user.Id, Arg.Any<CancellationToken>()).Returns(async call => {
                 CancellationToken token = call.Arg<CancellationToken>();
                 IReadOnlyList<WebPushSubscription> rows = await stored.GetByUserAsync(user.Id, token);
-                if (expired) {
-                    // Pause between the stale read and expiry cleanup. Active targets instead change during the HTTP request.
+                if (expired || malformed) {
+                    // Pause after reading the old version but before either conditional cleanup.
                     await ChangeDeviceAsync(token);
                 }
                 return rows;
@@ -96,11 +106,17 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
         Assert.Contains(active.Id.Value, result.GetCompletedSubscriptionIds());
         Assert.Equal(0, await processor.ProcessDueAsync(1));
         Assert.Equal(1, client.Delivered);
-        Assert.Equal(expired ? 0 : 1, client.Rejected);
+        Assert.Equal(expired || malformed ? 0 : 1, client.Rejected);
+        Assert.Equal(0, result.AttemptCount);
+        Assert.Null(result.DeadLetteredOnUtc);
+        if (malformed) {
+            Assert.Contains(target.Id.Value, result.GetCompletedSubscriptionIds());
+        }
         WebPushSubscription? remaining = await observer.Set<WebPushSubscription>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == target.Id);
-        if (change is "renew") {
+        if (change is "renew" or "repair") {
             Assert.NotNull(remaining);
-            Assert.Equal("renewed", remaining.P256Dh);
+            Assert.Equal(PushTestKeys.PublicKey, remaining.P256Dh);
+            Assert.Equal("Dw4NDAsKCQgHBgUEAwIBAA", remaining.Auth);
             Assert.True(remaining.ExpirationTimeUtc > DateTime.UtcNow);
         } else if (change is "refresh") {
             Assert.NotNull(remaining);
@@ -119,7 +135,7 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
         var message = NotificationWebPushOutboxMessage.Create(notification.Id, DateTime.UtcNow.AddMinutes(-1));
         observer.AddRange(user, notification, message);
         for (int index = 0; index < 11; index++) {
-            observer.Add(WebPushSubscription.Create(user.Id, $"https://example.invalid/{index.ToString(CultureInfo.InvariantCulture)}", "key", "auth"));
+            observer.Add(WebPushSubscription.Create(user.Id, $"https://example.invalid/{index.ToString(CultureInfo.InvariantCulture)}", PushTestKeys.PublicKey, PushTestKeys.Auth));
         }
         await observer.SaveChangesAsync();
         observer.ChangeTracker.Clear();

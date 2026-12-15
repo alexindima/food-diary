@@ -147,11 +147,7 @@ public static class TdeeCalculator {
     /// This gives a smoothed estimate of weight at the beginning and end of the period.
     /// </summary>
     private static double GetEmaWeight(IReadOnlyList<WeightSample> sorted, bool fromStart) {
-        if (sorted.Count <= 3) {
-            IEnumerable<WeightSample> entries = fromStart ? sorted.Take(sorted.Count) : sorted.TakeLast(sorted.Count);
-            return entries.Average(w => w.WeightKg);
-        }
-
+        // Keep distinct endpoints even at the minimum of three measurements.
         int half = sorted.Count / 2;
         if (fromStart) {
             double ema = sorted[0].WeightKg;

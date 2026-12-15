@@ -6,6 +6,11 @@ namespace FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Commands.Update
 
 public sealed class UpdateWaistEntryCommandValidator : AbstractValidator<UpdateWaistEntryCommand> {
     public UpdateWaistEntryCommandValidator() {
+        RuleFor(c => c.ExpectedRevision)
+            .NotEmpty()
+            .Matches("^[0-9a-f]{64}$")
+            .WithErrorCode("Validation.Invalid");
+
         RuleFor(c => c.UserId)
             .Cascade(CascadeMode.Stop)
             .NotNull()

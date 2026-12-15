@@ -30,4 +30,7 @@ public sealed record MealItemProjectionReadModel(
     double? RecipeTotalFiber,
     double? RecipeTotalAlcohol,
     Guid? SourceAiItemId,
-    MealItemOrigin Origin);
+    MealItemOrigin Origin) {
+    public int? ProductMeasurementRevision { get; init; }
+    public ProductNutrient UnknownNutrients { get; init; }
+}

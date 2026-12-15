@@ -5,6 +5,8 @@ namespace FoodDiary.Modules.Products.Domain.ValueObjects;
 
 [StructLayout(LayoutKind.Auto)]
 public readonly record struct ProductNutrition {
+    internal const ProductNutrient Supported = ProductNutrientFields.All;
+
     public double CaloriesPerBase { get; }
     public double ProteinsPerBase { get; }
     public double FatsPerBase { get; }
@@ -72,9 +74,7 @@ public readonly record struct ProductNutrition {
     }
 
     internal ProductNutrition WithoutUnknownValues(ProductNutrient unknown) {
-        const ProductNutrient supported = ProductNutrient.Calories | ProductNutrient.Proteins | ProductNutrient.Fats |
-            ProductNutrient.Carbs | ProductNutrient.Fiber | ProductNutrient.Alcohol;
-        if ((unknown & ~supported) != ProductNutrient.None) {
+        if ((unknown & ~Supported) != ProductNutrient.None) {
             throw new ArgumentOutOfRangeException(nameof(unknown));
         }
         return With(

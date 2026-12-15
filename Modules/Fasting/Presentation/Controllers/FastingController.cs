@@ -31,8 +31,11 @@ public sealed class FastingController(ISender mediator) : AuthorizedController(m
     [ProducesResponseType<FastingSessionHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
-    public Task<IActionResult> End([FromCurrentUser] Guid userId, [FromQuery, BindRequired] Guid expectedSessionId) =>
-        HandleOk(userId.ToEndCommand(expectedSessionId), static value => value.ToHttpResponse());
+    public Task<IActionResult> End(
+        [FromCurrentUser] Guid userId,
+        [FromQuery, BindRequired] Guid expectedSessionId,
+        [FromQuery, BindRequired, Range(0, int.MaxValue)] int expectedDurationRevision) =>
+        HandleOk(userId.ToEndCommand(expectedSessionId, expectedDurationRevision), static value => value.ToHttpResponse());
 
     [HttpPut("current/duration")]
     [ProducesResponseType<FastingSessionHttpResponse>(StatusCodes.Status200OK)]

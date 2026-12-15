@@ -7,8 +7,8 @@ import type { UsdaFoodDetail } from '../../../shared/models/usda.data';
 
 export type UsdaProductLink = {
     getFoodDetail: (fdcId: UsdaFoodId) => Observable<UsdaFoodDetail>;
-    linkProduct: (productId: ProductId, fdcId: UsdaFoodId) => Observable<void>;
-    unlinkProduct: (productId: ProductId) => Observable<void>;
+    linkProduct: (productId: ProductId, fdcId: UsdaFoodId, expectedRevision: string) => Observable<void>;
+    unlinkProduct: (productId: ProductId, expectedRevision: string) => Observable<void>;
 };
 
 export const USDA_PRODUCT_LINK = new InjectionToken<UsdaProductLink>('UsdaProductLink');

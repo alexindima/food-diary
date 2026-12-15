@@ -26,7 +26,7 @@ export interface UpdateRecipeHttpRequest {
     imageAssetIds?: Array<string> | null;
     imageUrl?: string | null;
     language?: string | null;
-    languageConfirmed?: boolean;
+    languageConfirmed?: boolean | null;
     manualAlcohol?: number | null;
     manualCalories?: number | null;
     manualCarbs?: number | null;

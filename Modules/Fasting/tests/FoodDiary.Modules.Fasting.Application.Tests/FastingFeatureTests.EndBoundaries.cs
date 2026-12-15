@@ -28,7 +28,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider(endedAt));
 
-        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(userId.Value, occurrence.Id.Value, occurrence.DurationRevision), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Multiple(

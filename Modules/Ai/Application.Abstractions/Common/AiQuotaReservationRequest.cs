@@ -12,7 +12,8 @@ public sealed record AiQuotaReservationRequest(
     long InputTokenLimit,
     long OutputTokenLimit,
     DateTime ExpiresOnUtc,
-    DateTime? TrialStartedAtUtc = null) {
+    DateTime? TrialStartedAtUtc = null,
+    DateTime? ReservedAtUtc = null) {
     // A user can start only one trial. This reserved key cannot be a monthly boundary.
     public static DateTime TrialPeriodKeyUtc { get; } = DateTime.UnixEpoch.AddDays(1);
 }

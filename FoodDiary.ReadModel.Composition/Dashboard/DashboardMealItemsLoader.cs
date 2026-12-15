@@ -38,7 +38,10 @@ internal sealed class DashboardMealItemsLoader(IMealItemDisplayReadService reade
             item.RecipeTotalFiber,
             item.RecipeTotalAlcohol,
             item.SourceAiItemId,
-            item.Origin))
+            item.Origin) {
+            ProductMeasurementRevision = item.ProductMeasurementRevision,
+            UnknownNutrients = item.UnknownNutrients,
+        })
             .ToLookup(item => new MealId(item.MealId));
     }
 }

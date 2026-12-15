@@ -11,12 +11,13 @@ using FoodDiary.Modules.Users.Domain.Entities;
 namespace FoodDiary.Modules.Users.Application.Commands.UpdateDesiredWeight;
 
 public sealed class UpdateDesiredWeightCommandHandler(
+    IBodyGoalLock goalLock,
     IUserContextService userContextService,
     IUserCurrentWeightProvider currentWeightProvider,
     TimeProvider? timeProvider = null)
     : ICommandHandler<UpdateDesiredWeightCommand, Result<UserDesiredWeightModel>> {
-    public UpdateDesiredWeightCommandHandler(IUserContextService userContextService)
-        : this(userContextService, NullCurrentWeightProvider.Instance, TimeProvider.System) {
+    public UpdateDesiredWeightCommandHandler(IBodyGoalLock goalLock, IUserContextService userContextService)
+        : this(goalLock, userContextService, NullCurrentWeightProvider.Instance, TimeProvider.System) {
     }
 
     public async Task<Result<UserDesiredWeightModel>> Handle(
@@ -24,7 +25,7 @@ public sealed class UpdateDesiredWeightCommandHandler(
         CancellationToken cancellationToken) {
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
             command.UserId,
-            userContextService,
+            new BodyGoalAccess(goalLock, userContextService),
             cancellationToken);
         if (userIdResult.IsFailure) {
             return CurrentUserAccessResolver.ToFailure<UserDesiredWeightModel>(userIdResult);
@@ -50,7 +51,7 @@ public sealed class UpdateDesiredWeightCommandHandler(
     private sealed class NullCurrentWeightProvider : IUserCurrentWeightProvider {
         public static readonly NullCurrentWeightProvider Instance = new();
 
-        public Task<double?> GetCurrentWeightAsync(UserId userId, CancellationToken cancellationToken = default) =>
+        public Task<double?> GetCurrentWeightAsync(UserId userId, DateOnly asOf, StagedBodyMeasurement? staged, CancellationToken cancellationToken = default) =>
             Task.FromResult<double?>(null);
     }
 }

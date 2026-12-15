@@ -18,10 +18,11 @@ internal static class WeightGoalTarget {
             return false;
         }
 
-        MeasuredWeightKg? weight = targetKg.HasValue || active
-            ? user.ResolveWeightForGoal(await weights.GetCurrentWeightAsync(user.Id, cancellationToken))
-            : null;
         DateTime now = clock.GetUtcNow().UtcDateTime;
+        DateOnly today = UserCalendar.DateAt(now, user.TimeZoneId);
+        MeasuredWeightKg? weight = targetKg.HasValue || active
+            ? user.ResolveWeightForGoal(await weights.GetCurrentWeightAsync(user.Id, today, cancellationToken))
+            : null;
         if (sameTarget) {
             // An unchanged target may now have its first usable measurement or profile weight.
             return user.InitializePendingBodyGoals(weight, waist: null, now);

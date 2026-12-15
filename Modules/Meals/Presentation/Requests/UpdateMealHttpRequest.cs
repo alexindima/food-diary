@@ -1,12 +1,16 @@
+using System.Text.Json.Serialization;
+using FoodDiary.Presentation.Api.Policies;
+
 namespace FoodDiary.Modules.Meals.Presentation.Requests;
 
 public sealed record UpdateMealHttpRequest(
-    DateTime Date,
+    [property: JsonRequired]
+    [RecordedDate] DateTime Date,
     string? MealType,
     string? Comment,
     string? ImageUrl,
     Guid? ImageAssetId,
-    IReadOnlyList<MealItemHttpRequest> Items,
+    IReadOnlyList<MealItemHttpRequest>? Items,
     IReadOnlyList<MealAiSessionHttpRequest>? AiSessions = null,
     bool IsNutritionAutoCalculated = true,
     double? ManualCalories = null,

@@ -196,8 +196,8 @@ public sealed class DietologistHttpMappingsTests {
             ShareFasting: true);
 
         DeclineInvitationCommand decline = new DeclineInvitationHttpRequest(invitationId, "decline-token").ToCommand(userId);
-        UpdateDietologistPermissionsCommand updatePermissions = new UpdateDietologistPermissionsHttpRequest(permissions).ToCommand(userId);
-        DisconnectDietologistCommand disconnect = new DisconnectClientHttpRequest(clientUserId).ToCommand(userId);
+        UpdateDietologistPermissionsCommand updatePermissions = new UpdateDietologistPermissionsHttpRequest(permissions, new DietologistPermissionsHttpRequest()).ToCommand(userId, invitationId);
+        DisconnectDietologistCommand disconnect = new DisconnectClientHttpRequest(clientUserId).ToCommand(userId, invitationId);
 
         Assert.Multiple(
             () => Assert.Equal(invitationId, decline.InvitationId),
@@ -292,7 +292,7 @@ public sealed class DietologistHttpMappingsTests {
             170,
             "Moderate",
             permissions,
-            acceptedAtUtc).ToHttpResponse();
+            acceptedAtUtc, invitationId).ToHttpResponse();
         InvitationHttpResponse invitation = new InvitationModel(
             invitationId,
             "client@example.com",

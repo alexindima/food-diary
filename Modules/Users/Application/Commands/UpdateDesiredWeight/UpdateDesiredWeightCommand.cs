@@ -7,4 +7,4 @@ namespace FoodDiary.Modules.Users.Application.Commands.UpdateDesiredWeight;
 public record UpdateDesiredWeightCommand(
     Guid? UserId,
     double? DesiredWeightKg
-) : ICommand<Result<UserDesiredWeightModel>>, IUserRequest;
+) : ICommand<Result<UserDesiredWeightModel>>, IAtomicCommand, IUserRequest;

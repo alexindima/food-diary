@@ -18,6 +18,7 @@ const CONNECTION: WearableConnection = {
     isActive: true,
     lastSyncedAtUtc: '2026-05-15T00:00:00Z',
     connectedAtUtc: '2026-05-01T00:00:00Z',
+    revision: 'observed',
 };
 const SUMMARY: WearableDailySummary = {
     date: '2026-05-15',
@@ -81,9 +82,9 @@ describe('WearableService connections', () => {
         connectReq.flush(CONNECTION);
         await expect(pending).resolves.toEqual(CONNECTION);
 
-        service.disconnect('Fitbit').subscribe();
+        service.disconnect('Fitbit', CONNECTION.revision).subscribe();
 
-        const disconnectReq = httpMock.expectOne(`${BASE_URL}/Fitbit/disconnect`);
+        const disconnectReq = httpMock.expectOne(`${BASE_URL}/Fitbit/disconnect?expectedRevision=observed`);
         expect(disconnectReq.request.method).toBe('DELETE');
         disconnectReq.flush(null);
     });
@@ -150,9 +151,9 @@ describe('WearableService provider failures', () => {
     });
 
     it('propagates an already missing connection during disconnect', async () => {
-        const pending = firstValueFrom(service.disconnect('Fitbit'));
+        const pending = firstValueFrom(service.disconnect('Fitbit', CONNECTION.revision));
         const body = { error: 'Wearable.NotConnected' } satisfies ApiErrorHttpResponse;
-        const request = httpMock.expectOne({ method: 'DELETE', url: `${BASE_URL}/Fitbit/disconnect` });
+        const request = httpMock.expectOne({ method: 'DELETE', url: `${BASE_URL}/Fitbit/disconnect?expectedRevision=observed` });
         expect(request.request.body).toBeNull();
         request.flush(body, { status: HttpStatusCode.NotFound, statusText: 'Not Found' });
 
@@ -193,6 +194,7 @@ describe('WearableService partial SDK responses', () => {
     it('recognizes a new connection before its first sync', async () => {
         const pending = firstValueFrom(service.getConnections());
         const newConnection = {
+            revision: CONNECTION.revision,
             provider: CONNECTION.provider,
             externalUserId: CONNECTION.externalUserId,
             connectedAtUtc: CONNECTION.connectedAtUtc,

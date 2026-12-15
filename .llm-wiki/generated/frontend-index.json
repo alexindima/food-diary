@@ -3894,7 +3894,7 @@
       "role": "Component",
       "selector": "fd-meal-card",
       "path": "FoodDiary.Web.Client/src/app/components/shared/meal-card/meal-card.ts",
-      "line": 52
+      "line": 53
     },
     {
       "name": "MealDetailsFieldsComponent",
@@ -4839,7 +4839,7 @@
       "role": "Component",
       "selector": "fd-client-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.ts",
-      "line": 154
+      "line": 155
     },
     {
       "name": "ClientDashboardFastingCardComponent",
@@ -5658,7 +5658,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal.service.ts",
-      "line": 40
+      "line": 46
     },
     {
       "name": "RecipeServingWeightService",
@@ -6211,7 +6211,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-dietologist.facade.ts",
-      "line": 22
+      "line": 28
     },
     {
       "name": "ProfileManageFacade",
@@ -6778,7 +6778,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-manage.facade.ts",
-      "line": 51
+      "line": 52
     },
     {
       "name": "RecipePublicationService",
@@ -7121,7 +7121,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/lib/waist-history.facade.ts",
-      "line": 57
+      "line": 56
     },
     {
       "name": "WaistHistoryPageComponent",
@@ -7296,7 +7296,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history.facade.ts",
-      "line": 57
+      "line": 56
     },
     {
       "name": "WeightHistoryPageComponent",
@@ -7492,7 +7492,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/dietologist.service.ts",
-      "line": 229
+      "line": 232
     },
     {
       "name": "ExercisesSdk",
@@ -7513,7 +7513,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/fasting.service.ts",
-      "line": 107
+      "line": 108
     },
     {
       "name": "FavoriteMealsSdk",
@@ -7597,14 +7597,14 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/meals.service.ts",
-      "line": 113
+      "line": 114
     },
     {
       "name": "NotificationsSdk",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/notifications.service.ts",
-      "line": 101
+      "line": 103
     },
     {
       "name": "OpenFoodFactsSdk",
@@ -7625,7 +7625,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/recipes.service.ts",
-      "line": 186
+      "line": 187
     },
     {
       "name": "RecommendationsSdk",
@@ -7681,7 +7681,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/usda.service.ts",
-      "line": 57
+      "line": 59
     },
     {
       "name": "UsersSdk",
@@ -7695,14 +7695,14 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/waist-entries.service.ts",
-      "line": 77
+      "line": 79
     },
     {
       "name": "WearablesSdk",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/wearables.service.ts",
-      "line": 66
+      "line": 67
     },
     {
       "name": "WeeklyCheckInSdk",
@@ -7723,7 +7723,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/weight-entries.service.ts",
-      "line": 77
+      "line": 79
     },
     {
       "name": "Configuration",
@@ -8045,7 +8045,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/models/product.data.ts",
-      "line": 107
+      "line": 118
     },
     {
       "name": "UpdateUserDto",
@@ -8108,7 +8108,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/push-notification.service.ts",
-      "line": 42
+      "line": 51
     },
     {
       "name": "ClientTelemetrySessionService",
@@ -8934,16 +8934,16 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4246,
-      "russianProperties": 4246,
+      "englishProperties": 4249,
+      "russianProperties": 4249,
       "countsMatch": true
     },
     {
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2034,
-      "russianProperties": 2034,
+      "englishProperties": 2037,
+      "russianProperties": 2037,
       "countsMatch": true
     },
     {

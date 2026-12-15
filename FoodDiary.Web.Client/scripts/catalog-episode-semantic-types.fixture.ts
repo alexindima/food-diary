@@ -30,8 +30,10 @@ function semanticPorts({
     const episodeId = entityId<'menstrual-episode'>('local-episode');
     const foodId = usdaFoodId(FOOD_KEY);
     const days = fastingCycleDays(2);
-    void usda.linkProduct(productId, foodId);
-    void link.linkProduct(productId, foodId);
+    void usda.linkProduct(productId, foodId, 'observed');
+    void link.linkProduct(productId, foodId, 'observed');
+    void external.linkUsdaProduct(productId, foodId, 'observed');
+    // @ts-expect-error Every link write must carry the product revision returned by the save.
     void external.linkUsdaProduct(productId, foodId);
     void usda.getFoodDetail(foodId);
     episode.editMenstrualEpisode(episodeId);
@@ -39,11 +41,11 @@ function semanticPorts({
     void cycle.toggleMenstrualEpisodePredictionAsync(episodeId);
     state.editingEpisodeId.set(episodeId);
     // @ts-expect-error A recipe cannot identify a product link.
-    void usda.linkProduct(recipeId, foodId);
+    void usda.linkProduct(recipeId, foodId, 'observed');
     // @ts-expect-error The published link capability preserves owning product identity.
-    void link.unlinkProduct(recipeId);
+    void link.unlinkProduct(recipeId, 'observed');
     // @ts-expect-error The cross-feature facade preserves owning product identity.
-    void external.linkUsdaProduct(recipeId, foodId);
+    void external.linkUsdaProduct(recipeId, foodId, 'observed');
     // @ts-expect-error A cycle-day count is not a USDA food key.
     void usda.getFoodDetail(days);
     // @ts-expect-error Numeric meaning constructors cannot silently retag a quantity as an external key.

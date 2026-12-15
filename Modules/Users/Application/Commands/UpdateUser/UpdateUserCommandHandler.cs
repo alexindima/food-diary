@@ -17,6 +17,7 @@ using System.Text.Json;
 namespace FoodDiary.Modules.Users.Application.Commands.UpdateUser;
 
 public sealed class UpdateUserCommandHandler(
+    IBodyGoalLock goalLock,
     IUserContextService userContextService,
     IUserProfileImageService profileImageService,
     IUserCalendarAchievementEvaluationRequest evaluations,
@@ -76,7 +77,7 @@ public sealed class UpdateUserCommandHandler(
         CancellationToken cancellationToken) {
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
             command.UserId,
-            userContextService,
+            command.WeightKg.HasValue ? new BodyGoalAccess(goalLock, userContextService) : userContextService,
             cancellationToken);
         if (userIdResult.IsFailure) {
             return CurrentUserAccessResolver.ToFailure<UpdateUserValues>(userIdResult);

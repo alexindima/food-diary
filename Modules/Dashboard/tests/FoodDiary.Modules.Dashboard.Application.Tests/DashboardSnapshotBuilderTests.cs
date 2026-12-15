@@ -18,10 +18,8 @@ using FoodDiary.Modules.Exercises.Application.Queries.ReadExerciseCalories;
 using FoodDiary.Modules.Exercises.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Exercises.Domain.Entities.Tracking;
 using FoodDiary.Testing;
-using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadLatestWaistEntry;
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadWaistEntries;
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadWaistSummaries;
-using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.ReadLatestWeightEntry;
 using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.ReadWeightEntries;
 using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.ReadWeightSummaries;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
@@ -645,7 +643,7 @@ public sealed class DashboardSnapshotBuilderTests {
             dashboardUserContextService,
             new ComposedDashboardReadService(
                 new SenderStatisticsFixture(sender),
-                new RepositoryDashboardBodyReadService(RequestTestSender.Route((RequestTestSender.Route((RequestTestSender.Create(new ReadWeightEntriesQueryHandler(weightEntryRepository), new ReadLatestWeightEntryQueryHandler(weightEntryRepository), new ReadWeightSummariesQueryHandler(weightEntryRepository)), [typeof(ReadWeightEntriesQuery), typeof(ReadWeightSummariesQuery)]), (RequestTestSender.Create(new ReadWaistEntriesQueryHandler(waistEntryRepository), new ReadLatestWaistEntryQueryHandler(waistEntryRepository), new ReadWaistSummariesQueryHandler(waistEntryRepository)), [typeof(ReadWaistEntriesQuery), typeof(ReadWaistSummariesQuery)])), [typeof(ReadWeightEntriesQuery), typeof(ReadWaistEntriesQuery), typeof(ReadWeightSummariesQuery), typeof(ReadWaistSummariesQuery)]), (RequestTestSender.Create(new ReadRecentHydrationEntriesQueryHandler(hydrationEntryRepository), new ReadHydrationEntriesQueryHandler(hydrationEntryRepository), new ReadHydrationDailyTotalQueryHandler(hydrationEntryRepository), new ReadHydrationDailyTotalsQueryHandler(hydrationEntryRepository)), [typeof(ReadHydrationDailyTotalsQuery), typeof(ReadRecentHydrationEntriesQuery)]))),
+                new RepositoryDashboardBodyReadService(RequestTestSender.Route((RequestTestSender.Route((RequestTestSender.Create(new ReadWeightEntriesQueryHandler(weightEntryRepository), new ReadWeightSummariesQueryHandler(weightEntryRepository)), [typeof(ReadWeightEntriesQuery), typeof(ReadWeightSummariesQuery)]), (RequestTestSender.Create(new ReadWaistEntriesQueryHandler(waistEntryRepository), new ReadWaistSummariesQueryHandler(waistEntryRepository)), [typeof(ReadWaistEntriesQuery), typeof(ReadWaistSummariesQuery)])), [typeof(ReadWeightEntriesQuery), typeof(ReadWaistEntriesQuery), typeof(ReadWeightSummariesQuery), typeof(ReadWaistSummariesQuery)]), (RequestTestSender.Create(new ReadRecentHydrationEntriesQueryHandler(hydrationEntryRepository), new ReadHydrationEntriesQueryHandler(hydrationEntryRepository), new ReadHydrationDailyTotalQueryHandler(hydrationEntryRepository), new ReadHydrationDailyTotalsQueryHandler(hydrationEntryRepository)), [typeof(ReadHydrationDailyTotalsQuery), typeof(ReadRecentHydrationEntriesQuery)]))),
                 new MediatorDashboardMealsReadService(sender)),
             logger);
 

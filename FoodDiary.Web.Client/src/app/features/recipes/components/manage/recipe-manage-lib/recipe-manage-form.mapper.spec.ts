@@ -296,6 +296,8 @@ describe('recipe snapshot unit casing', () => {
                         id: 'unit-ingredient',
                         amount: PRODUCT_AMOUNT,
                         productId: 'product-unit',
+                        productMeasurementRevision: 9,
+                        unknownNutrients: ['fiberPerBase'],
                         productName: 'Milk',
                         productBaseUnit: unit,
                         productBaseAmount: DEFAULT_BASE_AMOUNT,
@@ -305,6 +307,13 @@ describe('recipe snapshot unit casing', () => {
             { selectIngredient: 'Select ingredient', unknownProduct: 'Unknown product' },
         );
         expect(step.ingredients[0]?.food?.baseUnit).toBe(expectedUnit);
+        expect(step.ingredients[0]?.food?.unknownNutrients).toEqual(['fiberPerBase']);
+        const dto = buildRecipeDto({ ...createManualRecipeFormValue(), steps: [step] }, 'recipe', 1, scaleValue);
+        expect(dto.steps[0]?.ingredients[0]).toMatchObject({
+            expectedProductRevision: 9,
+            expectedProductUnit: expectedUnit,
+            amount: PRODUCT_AMOUNT,
+        });
         expect(step.ingredients[0]?.amount).toBe(PRODUCT_AMOUNT);
     });
 });

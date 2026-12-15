@@ -5,4 +5,5 @@ namespace FoodDiary.Modules.Dietologist.Application.Commands.DisconnectDietologi
 
 public record DisconnectDietologistCommand(
     Guid? UserId,
-    Guid ClientUserId) : ICommand<Result>, IAtomicCommand, IUserRequest;
+    Guid ClientUserId,
+    Guid ExpectedInvitationId) : ICommand<Result>, IAtomicCommand, IUserRequest;

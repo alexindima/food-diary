@@ -75,7 +75,7 @@ describe('restoring saved recipe steps for editing', () => {
             'Blueberry sauce',
         ]);
         expect(saveRestoredStep(editedStep).ingredients).toEqual([
-            { productId: 'product-flour', amount: flourGrams },
+            { productId: 'product-flour', amount: flourGrams, expectedProductRevision: 0, expectedProductUnit: 'G' },
             { textName: 'Salt', amountText: 'to taste', amount: 0 },
             { nestedRecipeId: 'recipe-sauce', amount: sauceServings },
         ]);

@@ -10,6 +10,28 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.MealPlanning.Application.Tests.ShoppingLists;
 
 public partial class ShoppingListsFeatureTests {
+    [Fact]
+    public async Task UpdateShoppingList_DuplicateIdsRejectWholeReplacementBeforeLookupOrMutation() {
+        var user = User.Create("shopping-duplicate@example.com", "hash");
+        var list = ShoppingList.Create(user.Id, "Original");
+        ShoppingListItem first = list.AddItem("Milk", productId: null, 1, unit: null, category: null, isChecked: false, 0);
+        list.AddItem("Bread", productId: null, 2, unit: null, category: null, isChecked: false, 1);
+        string revision = list.ToModel().Revision;
+        var item = new ShoppingListItemInput(first.Id.Value, Guid.NewGuid(), "Milk", 3, Unit: null, Category: null,
+            Aisle: null, Note: null, IsChecked: false, CheckedOnUtc: null, 0);
+        var repository = new SingleShoppingListRepository(list);
+        var handler = new UpdateShoppingListCommandHandler(repository, CreateThrowingProductLookupService(), CreateCurrentUserAccessService(user));
+
+        Result<ShoppingListModel> result = await handler.Handle(new UpdateShoppingListCommand(
+            user.Id.Value, list.Id.Value, "Renamed", [item, item with { Name = "Other" }], revision), CancellationToken.None);
+
+        ResultAssert.Failure(result);
+        Assert.Multiple(
+            () => Assert.Equal("Validation.Invalid", result.Error.Code),
+            () => Assert.False(repository.UpdateCalled),
+            () => Assert.Equal(revision, list.ToModel().Revision));
+    }
+
     [Theory]
     [InlineData(null, "Validation.Required")]
     [InlineData("", "Validation.Required")]

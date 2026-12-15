@@ -28,6 +28,7 @@ import { BASE_PATH } from '../variables';
 
 export interface DeleteUsdaProductsByProductIdLinkRequestParams {
     productId: string;
+    expectedRevision: string;
     version: string;
 }
 
@@ -49,6 +50,7 @@ export interface GetUsdaFoodsByFdcIdRequestParams {
 
 export interface PutUsdaProductsByProductIdLinkRequestParams {
     productId: string;
+    expectedRevision: string;
     version: string;
     linkProductToUsdaFoodHttpRequest?: LinkProductToUsdaFoodHttpRequest;
 }
@@ -74,34 +76,48 @@ export class UsdaSdk extends BaseService {
         requestParameters: DeleteUsdaProductsByProductIdLinkRequestParams,
         observe?: 'body',
         reportProgress?: boolean,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<void>;
     public deleteUsdaProductsByProductIdLink(
         requestParameters: DeleteUsdaProductsByProductIdLinkRequestParams,
         observe?: 'response',
         reportProgress?: boolean,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<HttpResponse<void>>;
     public deleteUsdaProductsByProductIdLink(
         requestParameters: DeleteUsdaProductsByProductIdLinkRequestParams,
         observe?: 'events',
         reportProgress?: boolean,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<HttpEvent<void>>;
     public deleteUsdaProductsByProductIdLink(
         requestParameters: DeleteUsdaProductsByProductIdLinkRequestParams,
         observe: any = 'body',
         reportProgress: boolean = false,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
         const productId = requestParameters?.productId;
         if (productId === null || productId === undefined) {
             throw new Error('Required parameter productId was null or undefined when calling deleteUsdaProductsByProductIdLink.');
         }
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling deleteUsdaProductsByProductIdLink.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling deleteUsdaProductsByProductIdLink.');
         }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -111,7 +127,7 @@ export class UsdaSdk extends BaseService {
         // authentication (BrowserSession) required
 
         const localVarHttpHeaderAcceptSelected: string | undefined =
-            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json']);
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
         }
@@ -135,6 +151,7 @@ export class UsdaSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
@@ -405,35 +422,49 @@ export class UsdaSdk extends BaseService {
         requestParameters: PutUsdaProductsByProductIdLinkRequestParams,
         observe?: 'body',
         reportProgress?: boolean,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<void>;
     public putUsdaProductsByProductIdLink(
         requestParameters: PutUsdaProductsByProductIdLinkRequestParams,
         observe?: 'response',
         reportProgress?: boolean,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<HttpResponse<void>>;
     public putUsdaProductsByProductIdLink(
         requestParameters: PutUsdaProductsByProductIdLinkRequestParams,
         observe?: 'events',
         reportProgress?: boolean,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<HttpEvent<void>>;
     public putUsdaProductsByProductIdLink(
         requestParameters: PutUsdaProductsByProductIdLinkRequestParams,
         observe: any = 'body',
         reportProgress: boolean = false,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
         const productId = requestParameters?.productId;
         if (productId === null || productId === undefined) {
             throw new Error('Required parameter productId was null or undefined when calling putUsdaProductsByProductIdLink.');
+        }
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling putUsdaProductsByProductIdLink.');
         }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putUsdaProductsByProductIdLink.');
         }
         const linkProductToUsdaFoodHttpRequest = requestParameters?.linkProductToUsdaFoodHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -443,7 +474,7 @@ export class UsdaSdk extends BaseService {
         // authentication (BrowserSession) required
 
         const localVarHttpHeaderAcceptSelected: string | undefined =
-            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json']);
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
         }
@@ -475,6 +506,7 @@ export class UsdaSdk extends BaseService {
         return this.httpClient.request<any>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: linkProductToUsdaFoodHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

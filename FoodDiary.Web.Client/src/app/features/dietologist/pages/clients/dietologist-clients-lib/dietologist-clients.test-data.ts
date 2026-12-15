@@ -7,6 +7,7 @@ export const VALID_CLIENT_ACCEPTED_AT_UTC = '2026-05-16T10:00:00.000Z';
 export function createClient(overrides: Partial<ClientSummary> = {}): ClientSummary {
     return {
         userId: entityId<'user'>('client-1'),
+        invitationId: entityId<'dietologist-invitation'>('invitation-1'),
         email: 'client@example.com',
         firstName: 'Alex',
         lastName: 'Ivanov',

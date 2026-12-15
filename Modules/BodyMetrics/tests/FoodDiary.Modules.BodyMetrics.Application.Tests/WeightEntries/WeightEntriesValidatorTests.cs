@@ -34,14 +34,14 @@ public class WeightEntriesValidatorTests {
     [Fact]
     public async Task DeleteWeight_WithEmptyEntryId_HasError() {
         TestValidationResult<DeleteWeightEntryCommand> result = await new DeleteWeightEntryCommandValidator().TestValidateAsync(
-            new DeleteWeightEntryCommand(Guid.NewGuid(), Guid.Empty));
+            new DeleteWeightEntryCommand(Guid.NewGuid(), Guid.Empty, new string('a', 64)));
         result.ShouldHaveValidationErrorFor(c => c.WeightEntryId);
     }
 
     [Fact]
     public async Task UpdateWeight_WithZeroWeight_HasError() {
         TestValidationResult<UpdateWeightEntryCommand> result = await new UpdateWeightEntryCommandValidator().TestValidateAsync(
-            new UpdateWeightEntryCommand(Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow, 0));
+            new UpdateWeightEntryCommand(Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow, 0, new string('a', 64)));
         result.ShouldHaveValidationErrorFor(c => c.WeightKg);
     }
 

@@ -141,9 +141,9 @@ public sealed class NotificationHttpMappingsTests {
             expiration,
             new UpsertWebPushSubscriptionKeysHttpRequest("p256dh", "auth"),
             "ru",
-            "Firefox").ToCommand(userId);
+            "Firefox", "snapshot").ToCommand(userId);
         RemoveWebPushSubscriptionCommand remove = new RemoveWebPushSubscriptionHttpRequest("https://push.example.com/subscriptions/123")
-            .ToCommand(userId);
+            .ToCommand(userId, "snapshot");
         ScheduleTestNotificationCommand scheduled = new ScheduleTestNotificationHttpRequest(30, "fasting.completed").ToCommand(userId);
 
         Assert.NotNull(NotificationHttpMappings.ToWebPushConfigurationQuery());
@@ -157,6 +157,8 @@ public sealed class NotificationHttpMappingsTests {
             () => Assert.Equal("ru", upsert.Locale),
             () => Assert.Equal("Firefox", upsert.UserAgent),
             () => Assert.Equal(userId, remove.UserId),
+            () => Assert.Equal("snapshot", upsert.ExpectedRevision),
+            () => Assert.Equal("snapshot", remove.ExpectedRevision),
             () => Assert.Equal("https://push.example.com/subscriptions/123", remove.Endpoint),
             () => Assert.Equal(userId, scheduled.UserId),
             () => Assert.Equal(30, scheduled.DelaySeconds),
@@ -174,7 +176,8 @@ public sealed class NotificationHttpMappingsTests {
             "en",
             "Chrome",
             createdAtUtc,
-            updatedAtUtc);
+            updatedAtUtc,
+            "snapshot");
 
         WebPushSubscriptionHttpResponse response = model.ToHttpResponse();
 
@@ -185,6 +188,7 @@ public sealed class NotificationHttpMappingsTests {
             () => Assert.Equal("en", response.Locale),
             () => Assert.Equal("Chrome", response.UserAgent),
             () => Assert.Equal(createdAtUtc, response.CreatedAtUtc),
+            () => Assert.Equal("snapshot", response.Revision),
             () => Assert.Equal(updatedAtUtc, response.UpdatedAtUtc));
     }
 

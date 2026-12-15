@@ -8,6 +8,9 @@
     <strong class="meal-detail__hero-value">
         {{ calories() | localizedNumber: translateService.currentLang() ?? 'en' }} {{ 'GENERAL.UNITS.KCAL' | translate }}
     </strong>
+    <p class="fd-ui-caption" [hidden]="(meal().unknownNutrients?.length ?? 0) === 0">
+        {{ 'NUTRITION_COMPLETENESS.MEAL_PARTIAL' | translate }}
+    </p>
     <dl class="meal-detail__macro-summary">
         @for (macro of macroSummaryBlocks(); track macro.labelKey) {
             <div>

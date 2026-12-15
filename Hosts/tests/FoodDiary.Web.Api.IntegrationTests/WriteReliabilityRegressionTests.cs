@@ -211,7 +211,7 @@ public sealed class WriteReliabilityRegressionTests(PostgresApiWebApplicationFac
         await hold.ExecuteNonQueryAsync();
 
         Task<HttpResponseMessage> clientAction = revoke
-            ? client.DeleteAsync("/api/v1/dietologist/relationship")
+            ? client.DeleteAsync($"/api/v1/dietologist/relationship?expectedInvitationId={id}")
             : InviteAsync(client, other);
         Task<HttpResponseMessage> accept = AcceptAsync(recipient, id, token, withToken);
         bool bothWaiting;

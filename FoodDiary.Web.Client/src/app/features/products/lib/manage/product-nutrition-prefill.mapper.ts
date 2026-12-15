@@ -28,7 +28,10 @@ export function buildOpenFoodFactsLookupPatch(values: ProductFormValues, offProd
         patch.imageUrl = imageSelection(offProduct.imageUrl, null);
     }
 
-    applyNutritionSourcePatch(patch, values, offProduct, false);
+    // A delayed barcode lookup must not interpret a per-100-g label as a volume or piece.
+    if (values.baseUnit === MeasurementUnit.G) {
+        applyNutritionSourcePatch(patch, values, offProduct, false);
+    }
     return patch;
 }
 

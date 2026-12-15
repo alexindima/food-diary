@@ -36,15 +36,17 @@ public sealed class AiUsage : Entity<AiUsageId> {
         return CreateCore(userId, normalizedOperation, normalizedModel, tokens);
     }
 
-    public static AiUsage CreateWithTokens(UserId userId, string operation, string model, AiTokenUsage tokens, bool? isTrial = null) {
+    public static AiUsage CreateWithTokens(
+        UserId userId, string operation, string model, AiTokenUsage tokens, bool? isTrial = null, DateTime? reservedAtUtc = null) {
         EnsureUserId(userId);
         string normalizedOperation = NormalizeRequiredText(operation, OperationMaxLength, nameof(operation));
         string normalizedModel = NormalizeRequiredText(model, ModelMaxLength, nameof(model));
         ArgumentNullException.ThrowIfNull(tokens);
-        return CreateCore(userId, normalizedOperation, normalizedModel, tokens, isTrial);
+        return CreateCore(userId, normalizedOperation, normalizedModel, tokens, isTrial, reservedAtUtc);
     }
 
-    private static AiUsage CreateCore(UserId userId, string operation, string model, AiTokenUsage tokens, bool? isTrial = null) {
+    private static AiUsage CreateCore(
+        UserId userId, string operation, string model, AiTokenUsage tokens, bool? isTrial = null, DateTime? reservedAtUtc = null) {
         var usage = new AiUsage {
             Id = AiUsageId.New(),
             UserId = userId,
@@ -55,7 +57,8 @@ public sealed class AiUsage : Entity<AiUsageId> {
             TotalTokens = tokens.TotalTokens,
             IsTrial = isTrial,
         };
-        usage.SetCreated();
+        // Usage belongs to the instant the quota was reserved, even if the provider replied in a later month.
+        usage.SetCreated(reservedAtUtc ?? DomainTime.UtcNow);
         return usage;
     }
 

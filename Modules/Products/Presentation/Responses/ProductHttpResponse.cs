@@ -28,6 +28,7 @@ public sealed record ProductHttpResponse(
     string QualityGrade,
     bool IsFavorite,
     Guid? FavoriteProductId) {
+    public int MeasurementRevision { get; init; }
     public int? UsdaFdcId { get; init; }
     public IReadOnlyList<string>? UnknownNutrients { get; init; }
     public string? Revision { get; init; }

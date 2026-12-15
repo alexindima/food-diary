@@ -1,3 +1,5 @@
+using FoodDiary.Modules.Users.Contracts.Commands.InitializePendingBodyGoals;
+using FoodDiary.Mediator;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Contracts.Common.Validation;
 using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Mappings;
@@ -16,7 +18,8 @@ namespace FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Commands.Updat
 
 public sealed class UpdateWeightEntryCommandHandler(
     IWeightEntryWriteRepository weightEntryRepository,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    ISender sender)
     : ICommandHandler<UpdateWeightEntryCommand, Result<WeightEntryModel>> {
     public async Task<Result<WeightEntryModel>> Handle(
         UpdateWeightEntryCommand command,
@@ -50,6 +53,10 @@ public sealed class UpdateWeightEntryCommandHandler(
             return Result.Failure<WeightEntryModel>(WeightEntryErrors.NotAccessible(command.WeightEntryId));
         }
 
+        if (!string.Equals(existingEntry.ToModel().Revision, command.ExpectedRevision, StringComparison.Ordinal)) {
+            return Result.Failure<WeightEntryModel>(WeightEntryErrors.Changed);
+        }
+
         var day = MeasurementDay.FromDateTimeEncoding(command.Date);
         DateTime normalizedDate = day.ToUtcDateTime();
         WeightEntry? duplicate = await weightEntryRepository.GetByDateAsync(
@@ -65,6 +72,7 @@ public sealed class UpdateWeightEntryCommandHandler(
         existingEntry.UpdateMeasurement(MeasuredWeightKg.Create(command.WeightKg), day);
         await weightEntryRepository.UpdateAsync(existingEntry, cancellationToken);
 
+        await sender.Send(new InitializePendingBodyGoalsCommand(userId, existingEntry.Id.Value, day.Value, Weight: MeasuredWeightKg.Create(command.WeightKg)), cancellationToken);
         return Result.Success(existingEntry.ToModel());
     }
 }

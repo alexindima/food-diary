@@ -15,6 +15,9 @@ public readonly record struct ProductMeasurementNutritionUpdate(
     double? FiberPerBase = null,
     double? AlcoholPerBase = null,
     ProductNutrient? UnknownNutrients = null) {
+    internal bool IsCompleteReplacement => DefaultPortionAmount.HasValue &&
+        (SpecifiedNutrients | UnknownNutrients.GetValueOrDefault()) == ProductNutrition.Supported;
+
     internal ProductNutrient SpecifiedNutrients =>
         (CaloriesPerBase.HasValue ? ProductNutrient.Calories : ProductNutrient.None) |
         (ProteinsPerBase.HasValue ? ProductNutrient.Proteins : ProductNutrient.None) |

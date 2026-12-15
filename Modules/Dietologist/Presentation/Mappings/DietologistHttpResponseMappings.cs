@@ -88,7 +88,7 @@ public static class DietologistHttpResponseMappings {
         public ClientSummaryHttpResponse ToHttpResponse() =>
                 new(model.UserId, model.Email, model.FirstName, model.LastName,
                     model.ProfileImage, model.BirthDate, model.Gender, model.HeightCm, model.ActivityLevel,
-                    model.Permissions.ToHttpResponse(), model.AcceptedAtUtc);
+                    model.Permissions.ToHttpResponse(), model.AcceptedAtUtc, model.InvitationId);
     }
 
     extension(InvitationModel model) {

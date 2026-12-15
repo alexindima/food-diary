@@ -32,6 +32,7 @@ public sealed record ProductModel(
     int? UsdaFdcId,
     bool IsFavorite,
     Guid? FavoriteProductId) {
+    public int MeasurementRevision { get; init; }
     public IReadOnlyList<ProductImageModel> Images { get; init; } = [];
     public string? UsdaEnglishName { get; init; }
     public IReadOnlyList<string>? UnknownNutrients { get; init; }

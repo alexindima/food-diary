@@ -53,6 +53,59 @@ Snapshot files:
 - Snapshot updates are allowed only when the contract change is intentional.
 - Intentional contract changes should be called out explicitly in the PR/task closeout.
 
+## Request preconditions and replacement
+
+The endpoint snapshot includes request headers alongside path and query parameters.
+Adding a required header or making an optional header required is a breaking change.
+Header names compare case-insensitively. When comparing with a snapshot predating
+header capture, check newly reported headers against the old controller and its
+Swagger tests before deciding which clients need an update.
+
+For a mutable current resource, capture the identity displayed before confirmation.
+Pass it through the SDK, controller and command and compare it under the owner’s
+write lock before changing anything. FD0027 checks expected parameters on
+POST, PUT, PATCH and DELETE even when the binding annotation is missing.
+HttpWritePolicyTests requires classification of every DELETE. A client, device
+provider or product in the route may address a replaceable relationship.
+
+- PUT `/api/v1/dietologist/permissions`, DELETE `/api/v1/dietologist/relationship`
+  and the specialist's DELETE `/api/v1/dietologist/clients/{clientUserId}`
+  require `expectedInvitationId`. The PUT body also requires `expectedPermissions`
+  from the original read alongside the requested `permissions`. A missing precondition
+  returns 400. A replacement or a stale permission set returns 409. Reload the
+  relationship and let the user decide again.
+- Ending a fasting session requires the displayed `expectedSessionId` and
+  `expectedDurationRevision`, just like extending or shortening the duration.
+- Weight and waist edits and deletes, wearable disconnects, USDA link changes and
+  Web Push removals require `expectedRevision` in the query. Capture the opaque
+  revision from the measurement, connection, product or subscription read.
+  Web Push registration carries the observed revision in its body when replacing
+  a registration. After a conflict, read again before confirming another change.
+  FD0027 checks PUT and DELETE actions with the same explicit route template
+  for a matching revision when either action declares a revision query parameter.
+  A body revision is supported for upserts. The service checks the create case.
+- Meal and recipe PATCH requests require the editor's original `expectedRevision`
+  in the query. The opaque value covers editable children and the recipe publication
+  draft where applicable. Missing revisions return 400. A stale editor gets 409.
+  Omit both meal collections to retain food, AI sessions and their nutrition.
+  Omit recipe steps to keep them. Sending an explicit collection replaces it.
+  Keep the user's draft on conflict and require review before resubmission.
+- USDA PUT and DELETE use the revision returned by the product save. Repeating
+  the current link succeeds without changing the product. A different link is
+  applied only after provider validation and a revision check on the owned row.
+- Retain `measurementRevision` and the unit alongside the amount chosen from
+  a product. Send `expectedProductRevision` and `expectedProductUnit` with each
+  reference. A missing revision means the original basis (zero). A mismatch
+  returns 409. Require a new amount before adopting a new basis. A returned
+  `unknownNutrients` list distinguishes incomplete totals from measured zeros.
+- Supply the recorded date explicitly for meals, exercises, hydration and
+  measurements. Missing and minimum dates are invalid. For product unit changes
+  send an explicit portion and nutritional values for the new unit. Omitting a
+  recipe translation confirmation during a partial edit preserves its state.
+- POST `/api/v1/cycles` creates a profile. If a profile already exists it returns
+  409 without changing settings or reapplying consent. Use the existing
+  profile-specific settings and consent routes for intentional changes.
+
 ## Idempotent Write Policy
 
 The table lists every action using `EnableIdempotency`. The key column applies to the `Idempotency-Key` header. A receipt also permits recovery from the committed operation while an authenticated retry still sees a busy cache lease. Cache entries alone cannot guarantee that a provider effect will never be repeated.
@@ -238,7 +291,7 @@ observed by the caller. Check the precondition again at persistence time. Cover
 a retry after a lost response and competing writes in behavior tests. The HTTP
 verb alone cannot guarantee safe retries.
 
-For a POST, PUT or PATCH query precondition, use a non-nullable `expectedXxx`
+For a POST, PUT, PATCH or DELETE query precondition, use a non-nullable `expectedXxx`
 parameter with `[FromQuery, BindRequired]` and pass it to the command.
 FD0027 checks this convention. The architecture test also inventories actions,
 so dropping the parameter altogether cannot silently bypass the convention.

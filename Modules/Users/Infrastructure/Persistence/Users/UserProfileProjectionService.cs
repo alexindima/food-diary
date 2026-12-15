@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using System.Linq.Expressions;
@@ -15,7 +16,7 @@ using Microsoft.EntityFrameworkCore;
 namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
 public sealed partial class UserProfileProjectionService(DbSet<User> users, Func<CancellationToken, Task>? synchronizeTransactionAsync = null, TimeProvider? timeProvider = null) :
-    ICurrentUserAccessService, IUserAiProfileReadService, IUserDashboardProfileReadService,
+    ICurrentUserAccessService, IUserLocalDayReader, IUserAiProfileReadService, IUserDashboardProfileReadService,
     IUserDietologistProfileReadService, IUserGamificationProfileReadService,
     IUserHydrationProfileReadService, IUserTdeeProfileReadService, IUserWeeklyCheckInProfileReadService,
     IUserBillingProfileReadModelRepository {
@@ -36,6 +37,22 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
                 user.Preferences.Language, user.Preferences.TimeZoneId, user.TelegramUserId, user.ManualPremiumEndsAtUtc,
                 user.PremiumTrialRestrictedByTelegram, user.TelegramLinkVerifiedForRecovery))
             .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<DateOnly> GetCurrentDayAsync(UserId userId, CancellationToken cancellationToken = default) {
+        TimeZoneInfo zone = await GetTimeZoneAsync(userId, cancellationToken);
+        return LocalCalendar.DateAt((timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime, zone);
+    }
+
+    public async Task<TimeZoneInfo> GetTimeZoneAsync(UserId userId, CancellationToken cancellationToken = default) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+        string? timeZoneId = await users.AsNoTracking()
+            .Where(user => user.Id == userId)
+            .Select(user => user.Preferences.TimeZoneId)
+            .FirstOrDefaultAsync(cancellationToken);
+        return UserCalendar.ResolveTimeZone(timeZoneId);
     }
 
     public async Task<Error?> EnsureCanAccessAsync(UserId userId, CancellationToken cancellationToken = default) {

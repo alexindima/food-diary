@@ -45,7 +45,9 @@ public static class RecipeHttpResponseMappings {
             ) {
                 LanguageConfirmed = model.LanguageConfirmed,
                 Language = model.Language,
+                Revision = model.Revision,
                 MissingIngredientCount = model.MissingIngredientCount,
+                UnknownNutrients = model.UnknownNutrients,
                 Images = model.Images.Select(image => new RecipeImageHttpResponse(image.ImageAssetId, image.ImageUrl)).ToList(),
                 PublicationRevisionId = model.PublicationRevisionId,
                 PublicationStatus = model.PublicationStatus,
@@ -109,7 +111,13 @@ public static class RecipeHttpResponseMappings {
                 model.NestedRecipeTotalCarbs,
                 model.NestedRecipeTotalFiber,
                 model.NestedRecipeTotalAlcohol
-            ) { TextName = model.TextName, AmountText = model.AmountText, NestedRecipeMissingIngredientCount = model.NestedRecipeMissingIngredientCount };
+            ) {
+                ProductMeasurementRevision = model.ProductMeasurementRevision,
+                UnknownNutrients = model.UnknownNutrients,
+                TextName = model.TextName,
+                AmountText = model.AmountText,
+                NestedRecipeMissingIngredientCount = model.NestedRecipeMissingIngredientCount,
+            };
         }
     }
 }

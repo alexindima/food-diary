@@ -2,6 +2,7 @@ using FoodDiary.Persistence.Abstractions;
 using FoodDiary.Modules.Users.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Application;
 using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
@@ -29,6 +30,7 @@ public static class UsersModuleRegistration {
         services.AddScoped<IUserFastingReminderReadService>(static provider => provider.GetRequiredService<UserRelatedDataReadService>());
         services.AddScoped<IUserCommentAuthorReadService>(static provider => provider.GetRequiredService<UserRelatedDataReadService>());
         services.AddScoped<ICurrentUserAccessService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
+        services.AddScoped<IUserLocalDayReader>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserBillingProfileReadModelRepository>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserAiProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserDashboardProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
@@ -40,6 +42,7 @@ public static class UsersModuleRegistration {
         services.AddScoped<IUserBodyMetricHistoryReadService>(provider => new UserBodyMetricHistoryReadService(
             provider.GetRequiredService<UsersDbContext>().Users, provider.GetRequiredService<UsersDbContext>().WeightGoals,
             provider.GetRequiredService<UsersDbContext>().WaistGoals, CreateTransactionSynchronizer(provider)));
+        services.AddScoped<IBodyGoalLock, BodyGoalLock>();
         services.AddScoped<UserRepository>(provider => new UserRepository(
             provider.GetRequiredService<UsersDbContext>().Users, provider.GetRequiredService<UsersDbContext>().UserRoleAuditEvents, CreateTransactionSynchronizer(provider)));
         services.AddScoped<IUserRepository>(static provider => provider.GetRequiredService<UserRepository>());

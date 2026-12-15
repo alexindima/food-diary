@@ -26,7 +26,7 @@ public sealed class ReconcileAchievementsCommandHandlerTests {
         var userId = UserId.New();
         ISender activity = Substitute.For<ISender>();
         activity.Send(Arg.Is<ReadDistinctMealDatesQuery>(q => q.UserId == userId && q.DateFrom == DateTime.UnixEpoch), Arg.Any<CancellationToken>())
-            .Returns([new DateTime(2026, 8, 10), new DateTime(2026, 8, 9), new DateTime(2026, 8, 8)]);
+            .Returns([new DateTime(2026, 8, 14), new DateTime(2026, 8, 11), new DateTime(2026, 8, 10), new DateTime(2026, 8, 9), new DateTime(2026, 8, 8)]);
         activity.Send(Arg.Is<ReadTotalMealCountQuery>(q => q.UserId == userId), Arg.Any<CancellationToken>()).Returns(10);
         IAchievementMetricReader metricReader = Substitute.For<IAchievementMetricReader>();
         metricReader.GetCompletedAcademyArticleCountAsync(userId, Arg.Any<CancellationToken>()).Returns(4);
@@ -40,11 +40,11 @@ public sealed class ReconcileAchievementsCommandHandlerTests {
             activity, metricReader, awards, profiles, new StubTimeProvider()));
 
         DateTime occurredAtUtc = new(2026, 8, 10, 11, 30, 0, DateTimeKind.Utc);
-        await handler.Send(new ReconcileAchievementsCommand(userId, occurredAtUtc));
+        DateTime? nextEvaluation = await handler.Send(new ReconcileAchievementsCommand(userId, occurredAtUtc));
 
-        DateTime end = occurredAtUtc.Date.AddHours(hour).AddMinutes(minute).AddTicks(-1);
+        Assert.Equal(occurredAtUtc.Date.AddHours(hour).AddMinutes(minute), nextEvaluation);
         await activity.Received(1).Send(Arg.Is<ReadDistinctMealDatesQuery>(query =>
-            query.TimeZone != null && query.TimeZone.Id == expectedZone && query.DateTo == end), Arg.Any<CancellationToken>());
+            query.TimeZone != null && query.TimeZone.Id == expectedZone && query.DateTo == DateTime.MaxValue), Arg.Any<CancellationToken>());
         await awards.Received(1).EvaluateAndGrantAsync(
             userId,
             new AchievementMetricSnapshot(3, 10, 4),

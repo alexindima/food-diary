@@ -130,7 +130,7 @@ public partial class CyclesFeatureTests {
     }
 
     [Fact]
-    public async Task CreateCycleCommandHandler_WhenCurrentProfileExists_UpdatesExistingProfile() {
+    public async Task CreateCycleCommandHandler_WhenCurrentProfileExists_RejectsCreationWithoutChangingProfile() {
         var user = User.Create("cycle-create-existing@example.com", "hash");
         var profile = CycleProfile.Create(
             user.Id,
@@ -155,12 +155,10 @@ public partial class CyclesFeatureTests {
                 CycleTrackingConsentGranted: true),
             CancellationToken.None);
 
-        ResultAssert.Success(result);
-        Assert.Equal(profile.Id.Value, result.Value.Id);
-        Assert.Equal(CycleTrackingMode.TryingToConceive, result.Value.Mode);
-        Assert.Equal(30, result.Value.AverageCycleLength);
-        Assert.Equal("updated", result.Value.Notes);
-        Assert.True(repository.WasUpdated);
+        ResultAssert.Failure(result);
+        Assert.Equal("Cycle.ProfileAlreadyExists", result.Error.Code);
+        Assert.Equal("old", profile.Notes);
+        Assert.False(repository.WasUpdated);
     }
 
     [Fact]

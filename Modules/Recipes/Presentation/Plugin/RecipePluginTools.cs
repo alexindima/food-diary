@@ -178,6 +178,8 @@ public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http,
     private static RecipeStepHttpRequest ToHttpStep(PluginRecipeStep step) => new(
         Title: null, step.Description, step.Ingredients.Select(static ingredient =>
             new RecipeIngredientHttpRequest(ingredient.ProductId, NestedRecipeId: null, ingredient.Amount ?? 0) {
+                ExpectedProductRevision = ingredient.ExpectedProductRevision,
+                ExpectedProductUnit = ingredient.ExpectedProductUnit,
                 TextName = ingredient.ProductId is null ? ingredient.Name : null,
                 AmountText = ingredient.AmountText,
             }).ToArray(), ImageUrl: null, ImageAssetId: null);
@@ -190,7 +192,9 @@ public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http,
     public sealed record PluginRecipeStep(string Description, IReadOnlyList<PluginRecipeIngredient> Ingredients);
     public sealed record PluginRecipeIngredient(string? Name = null, string? AmountText = null,
         [property: Description("An accessible FoodDiary product ID returned by search_products.")] Guid? ProductId = null,
-        [property: Description("Quantity in the product's own unit, g, ml or pcs. Required with productId.")] double? Amount = null) {
+        [property: Description("Quantity in the product's own unit, g, ml or pcs. Required with productId.")] double? Amount = null,
+        [property: Description("Pass the selected product's measurementRevision.")] int ExpectedProductRevision = 0,
+        [property: Description("Pass the selected product's unit.")] string? ExpectedProductUnit = null) {
         internal bool IsValid() => ProductId is { } id
             ? id != Guid.Empty && Amount is > 0 and <= 1_000_000 && string.IsNullOrWhiteSpace(AmountText)
             : Amount is null && !string.IsNullOrWhiteSpace(Name);

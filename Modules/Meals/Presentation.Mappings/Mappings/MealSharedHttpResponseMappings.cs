@@ -34,7 +34,7 @@ public static class MealSharedHttpResponseMappings {
                 model.FavoriteMealId,
                 model.Items.Select(ToHttpResponse).ToList(),
                 model.AiSessions.Select(ToHttpResponse).ToList()
-            );
+            ) { Revision = model.Revision, UnknownNutrients = model.UnknownNutrients };
         }
     }
 
@@ -69,7 +69,10 @@ public static class MealSharedHttpResponseMappings {
                 model.ProductQualityGrade,
                 model.SourceAiItemId,
                 model.Origin
-            );
+            ) {
+                ProductMeasurementRevision = model.ProductMeasurementRevision,
+                UnknownNutrients = model.UnknownNutrients,
+            };
         }
     }
 

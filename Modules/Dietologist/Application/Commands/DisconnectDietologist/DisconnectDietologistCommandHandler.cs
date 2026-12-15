@@ -38,6 +38,10 @@ public sealed class DisconnectDietologistCommandHandler(
             return Result.Failure(DietologistErrors.NoActiveRelationship);
         }
 
+        if (invitation.Id.Value != command.ExpectedInvitationId) {
+            return Result.Failure(DietologistErrors.RelationshipChanged);
+        }
+
         invitation.Revoke();
         await invitationRepository.UpdateAsync(invitation, cancellationToken);
         return Result.Success();

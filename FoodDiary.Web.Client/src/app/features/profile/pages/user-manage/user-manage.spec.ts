@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -332,7 +333,7 @@ describe('UserManageComponent dietologist permissions', () => {
 
         component['updateDietologistPermission']('shareFasting', false);
 
-        expect(dietologistService.updatePermissions).toHaveBeenCalledWith({
+        expect(dietologistService.updatePermissions).toHaveBeenCalledWith('inv-1', expect.objectContaining({ shareFasting: true }), {
             shareProfile: true,
             shareMeals: true,
             shareStatistics: true,
@@ -452,7 +453,11 @@ describe('Profile dietologist writes during notification refresh', () => {
         dietologistService.updatePermissions.mockReturnValueOnce(save);
 
         dietologistButton(card, meals).click();
-        expect(dietologistService.updatePermissions).toHaveBeenCalledExactlyOnceWith(saved.permissions);
+        expect(dietologistService.updatePermissions).toHaveBeenCalledExactlyOnceWith(
+            original.invitationId,
+            original.permissions,
+            saved.permissions,
+        );
         startDietologistRelationshipRefresh(stale);
         dietologistService.getRelationship.mockReturnValueOnce(of(saved));
         expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_LOADING');
@@ -516,6 +521,29 @@ describe('Profile dietologist writes during notification refresh', () => {
     });
 });
 
+describe('Profile dietologist conflict recovery', () => {
+    it('reloads the current relationship on a rejected stale edit without retrying the write', async () => {
+        const original = dietologistRelationship('Accepted');
+        await createComponentAsync(original);
+        const replacement = replacementDietologistRelationship();
+        dietologistService.getRelationship.mockReturnValueOnce(of(replacement));
+        dietologistService.updatePermissions.mockReturnValueOnce(
+            throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })),
+        );
+
+        component['updateDietologistPermission']('shareMeals', false);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(dietologistService.updatePermissions).toHaveBeenCalledExactlyOnceWith(original.invitationId, original.permissions, {
+            ...original.permissions,
+            shareMeals: false,
+        });
+        expect(component['dietologistRelationship']()?.invitationId).toBe(replacement.invitationId);
+    });
+});
+
 describe('Profile dietologist requests after the relationship changes', () => {
     it.each(['success', 'error'] as const)('keeps the current permissions after the previous save returns %s', async outcome => {
         const original = dietologistRelationship('Accepted');
@@ -527,7 +555,10 @@ describe('Profile dietologist requests after the relationship changes', () => {
         dietologistService.updatePermissions.mockReturnValueOnce(pending);
 
         dietologistButton(card, meals).click();
-        expect(dietologistService.updatePermissions).toHaveBeenCalledExactlyOnceWith({ ...original.permissions, shareMeals: false });
+        expect(dietologistService.updatePermissions).toHaveBeenCalledExactlyOnceWith(original.invitationId, original.permissions, {
+            ...original.permissions,
+            shareMeals: false,
+        });
         const replacement = replacementDietologistRelationship();
         await refreshDietologistRelationshipAsync(replacement);
         expect(dietologistButton(card, meals).getAttribute('aria-checked')).toBe('true');
@@ -718,7 +749,10 @@ describe('Profile dietologist client profile sharing', () => {
         expect(dialogService.open).toHaveBeenCalledTimes(2);
 
         fixture.detectChanges();
-        expect(dietologistService.updatePermissions).toHaveBeenCalledExactlyOnceWith({ ...relationship.permissions, shareProfile: false });
+        expect(dietologistService.updatePermissions).toHaveBeenCalledExactlyOnceWith(relationship.invitationId, relationship.permissions, {
+            ...relationship.permissions,
+            shareProfile: false,
+        });
         expect(share.getAttribute('aria-checked')).toBe('false');
         expect(share.disabled).toBe(true);
 
@@ -736,7 +770,11 @@ describe('Profile dietologist client profile sharing', () => {
         share.click();
         fixture.detectChanges();
         expect(share.getAttribute('aria-checked')).toBe('true');
-        expect(dietologistService.updatePermissions).toHaveBeenLastCalledWith(relationship.permissions);
+        expect(dietologistService.updatePermissions).toHaveBeenLastCalledWith(
+            relationship.invitationId,
+            { ...relationship.permissions, shareProfile: false },
+            relationship.permissions,
+        );
     });
 
     it('changes invitation draft permissions without contacting an existing dietologist', async () => {
@@ -841,7 +879,10 @@ describe('Profile dietologist relationship without contact details', () => {
 
         shareMeals.click();
         fixture.detectChanges();
-        expect(dietologistService.updatePermissions).toHaveBeenCalledExactlyOnceWith({ ...relationship.permissions, shareMeals: false });
+        expect(dietologistService.updatePermissions).toHaveBeenCalledExactlyOnceWith(relationship.invitationId, relationship.permissions, {
+            ...relationship.permissions,
+            shareMeals: false,
+        });
         expect(shareMeals.getAttribute('aria-checked')).toBe('false');
         expect(dietologistError(card)).toBeNull();
     });

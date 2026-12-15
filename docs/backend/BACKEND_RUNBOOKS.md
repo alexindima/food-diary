@@ -641,8 +641,16 @@ Recovery:
 
 Current poison-case behavior:
 
-- `images.cleanup` skips failing orphan assets and continues the batch
-- `users.cleanup` now isolates each deleted user in its own transaction, logs the failing user, and continues with the next deleted user instead of failing the whole batch
+- `images.cleanup` and `users.cleanup` report deleted, skipped and failed items.
+  An empty scan succeeds. If some items failed and others were deleted or
+  skipped, the job records `partial` and the next scheduled scan revisits
+  eligible items. If every attempt failed, the job records one `failure` and
+  throws to activate the Hangfire retry policy.
+- `users.cleanup` processes each account in its own transaction. The cursor
+  advances past failed accounts, so a failing page cannot block later pages.
+- `notifications.cleanup` checks retention again when deleting each batch.
+  A concurrent read can extend retention. The job counts only rows deleted and
+  fills the remaining batch capacity from still-expired notifications.
 - without a valid configured successor, referenced catalog content moves to the
   reserved inactive system owner before unrelated content is deleted; see
   `PERSONAL_DATA_LIFECYCLE.md` and ADR 0054

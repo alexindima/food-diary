@@ -7,8 +7,8 @@ namespace FoodDiary.Modules.BodyMetrics.Presentation.Features.WaistEntries.Mappi
 
 public static class WaistEntryHttpMappings {
     extension(Guid id) {
-        public DeleteWaistEntryCommand ToDeleteCommand(Guid userId) =>
-                new(userId, id);
+        public DeleteWaistEntryCommand ToDeleteCommand(Guid userId, string expectedRevision) =>
+                new(userId, id, expectedRevision);
     }
 
     extension(CreateWaistEntryHttpRequest request) {
@@ -22,11 +22,13 @@ public static class WaistEntryHttpMappings {
     extension(UpdateWaistEntryHttpRequest request) {
         public UpdateWaistEntryCommand ToCommand(
                 Guid userId,
-                Guid entryId) =>
+                Guid entryId,
+                string expectedRevision) =>
                 new(
                     userId,
                     entryId,
                     request.Date,
-                    request.CircumferenceCm);
+                    request.CircumferenceCm,
+                    expectedRevision);
     }
 }

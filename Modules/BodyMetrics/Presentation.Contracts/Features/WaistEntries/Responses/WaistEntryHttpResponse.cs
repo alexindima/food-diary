@@ -4,4 +4,5 @@ public sealed record WaistEntryHttpResponse(
     Guid Id,
     Guid UserId,
     DateTime Date,
-    double CircumferenceCm);
+    double CircumferenceCm,
+    string Revision);

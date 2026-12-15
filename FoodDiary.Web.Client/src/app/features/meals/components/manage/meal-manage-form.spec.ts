@@ -1,4 +1,4 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -308,7 +308,16 @@ describe('MealManageFormComponent submit behavior', () => {
                 mealType: 'BREAKFAST',
                 comment: 'Lunch',
                 isNutritionAutoCalculated: true,
-                items: [{ productId: 'product-1', recipeId: null, amount: PRODUCT_AMOUNT, origin: 'Manual' }],
+                items: [
+                    {
+                        productId: 'product-1',
+                        recipeId: null,
+                        expectedProductRevision: 0,
+                        expectedProductUnit: 'G',
+                        amount: PRODUCT_AMOUNT,
+                        origin: 'Manual',
+                    },
+                ],
             }),
             expect.any(String),
         );
@@ -336,6 +345,35 @@ describe('MealManageFormComponent submit behavior', () => {
 
         expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
         expect(component['globalError']()).toBe('FORM_ERRORS.CHECK_FIELDS');
+    });
+});
+
+describe('MealManageFormComponent save errors', () => {
+    it.each([
+        ['Meal.Changed', 'FORM_ERRORS.EDIT_CONFLICT'],
+        ['Product.MeasurementConflict', 'NUTRITION_COMPLETENESS.PRODUCT_CHANGED'],
+    ])('keeps the meal draft when the API reports %s', async (code, expected) => {
+        const { component, mealManageFacade } = await setupComponentAsync();
+        mealManageFacade.submitMealAsync.mockRejectedValue(
+            new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { error: code } }),
+        );
+        component['patchMealFormModel']({
+            date: '2026-04-05',
+            time: '10:30',
+            mealType: 'BREAKFAST',
+            items: [
+                createMealItemValue(
+                    { ...createEmptyProductSnapshot(), id: entityId<'product'>('product-1'), name: 'Apple' },
+                    null,
+                    PRODUCT_AMOUNT,
+                    MealSourceType.Product,
+                ),
+            ],
+        });
+        await component['onSubmitAsync']();
+        expect(component['globalError']()).toBe(expected);
+        expect(component['mealSignalForm'].items().value()[0]?.amount).toBe(PRODUCT_AMOUNT);
+        expect(mealManageFacade.submitMealAsync).toHaveBeenCalledTimes(1);
     });
 
     it('should show backend validation message when submit fails', async () => {

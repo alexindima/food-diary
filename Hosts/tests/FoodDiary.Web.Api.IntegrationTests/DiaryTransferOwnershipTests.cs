@@ -277,7 +277,7 @@ public sealed class DiaryTransferOwnershipTests(TestAuthApiWebApplicationFactory
         using HttpResponseMessage result = await client.SendAsync(request);
         Assert.Equal(HttpStatusCode.Created, result.StatusCode);
         JsonElement entry = await result.Content.ReadFromJsonAsync<JsonElement>();
-        return $"{route}/{entry.GetProperty("id").GetGuid()}";
+        return $"{route}/{entry.GetProperty("id").GetGuid()}?expectedRevision={entry.GetProperty("revision").GetString()}";
     }
 
     private static HttpClient Client(WebApplicationFactory<Program> host, User user) {

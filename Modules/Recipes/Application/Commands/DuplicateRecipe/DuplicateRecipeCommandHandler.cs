@@ -100,7 +100,7 @@ public sealed class DuplicateRecipeCommandHandler(
     private static void ApplyNutritionSettings(Recipe duplicate, Recipe original) {
         if (original.IsNutritionAutoCalculated) {
             duplicate.EnableAutoNutrition();
-            duplicate.SetMissingIngredientCount(original.MissingIngredientCount);
+            duplicate.SetMissingIngredientCount(original.MissingIngredientCount, original.UnknownNutrients);
             duplicate.ApplyComputedNutrition(
                 original.TotalCalories,
                 original.TotalProteins,

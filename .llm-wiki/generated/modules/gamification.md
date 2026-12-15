@@ -88,27 +88,29 @@ Source: `Modules/Gamification/Presentation/Controllers/GamificationController.cs
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 20 of 20 matching test files across 5 layers.
-- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/AchievementAwardServiceTests.cs`
+Showing 22 of 22 matching test files across 6 layers.
+- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/GamificationCalendarTests.cs`
+- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/AchievementAwardServiceTests.ScheduledStreaks.cs`
 - [domain] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Domain.Tests/AchievementDefinitionAtomicityTests.cs`
 - [infrastructure] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Infrastructure.Tests/Persistence/AchievementPersistenceTests.cs`
 - [presentation] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Presentation.Tests/GamificationHttpMappingsTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/GamificationModuleExtractionTests.cs`
-- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/AchievementDefinitionAdministrationServiceTests.cs`
+- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/AchievementAwardServiceTests.cs`
 - [domain] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Domain.Tests/AchievementRequiredKeyTests.cs`
 - [infrastructure] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Infrastructure.Tests/Persistence/OutboxReplayStreamTests.cs`
-- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/AchievementTargetTests.cs`
+- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/AchievementDefinitionAdministrationServiceTests.cs`
 - [domain] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Domain.Tests/AchievementTargetValidationTests.cs`
-- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/GamificationCalculatorTests.cs`
+- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/AchievementTargetTests.cs`
 - [domain] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Domain.Tests/AchievementVersionOverflowTests.cs`
-- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/GamificationFeatureTests.DatedProfile.cs`
+- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/GamificationCalculatorTests.cs`
 - [domain] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Domain.Tests/Achievements/AchievementDefinitionTests.cs`
-- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/GamificationFeatureTests.cs`
+- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/GamificationFeatureTests.DatedProfile.cs`
 - [domain] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Domain.Tests/Achievements/UserAchievementTests.cs`
-- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/InvalidCalendarZoneTests.cs`
+- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/GamificationFeatureTests.cs`
 - [domain] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Domain.Tests/GamificationIdConversionTests.cs`
-- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/ReconcileAchievementsCommandHandlerTests.cs`
+- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/InvalidCalendarZoneTests.cs`
 - [domain] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Domain.Tests/IdentifierCopyContractTests.cs`
+- [application] `Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/ReconcileAchievementsCommandHandlerTests.cs`
 
 ## Working Rule
 

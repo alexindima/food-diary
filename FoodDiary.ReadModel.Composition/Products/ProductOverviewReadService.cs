@@ -144,6 +144,7 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
             product.CarbsPerBase,
             product.FiberPerBase,
             product.AlcoholPerBase,
+            product.MeasurementRevision,
             product.UnknownNutrients,
             context.MealItems.AsNoTracking().Count(item => item.ProductId == product.Id) + context.RecipeIngredients.AsNoTracking().Count(ingredient => ingredient.ProductId == product.Id),
             product.Visibility,
@@ -190,7 +191,7 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
             isOwnedByCurrentUser,
             quality.Score,
             quality.Grade.ToString().ToLowerInvariant(),
-            row.UsdaFdcId) { Images = row.Images, UsdaEnglishName = row.UsdaEnglishName, UnknownNutrients = row.UnknownNutrients };
+            row.UsdaFdcId) { Images = row.Images, UsdaEnglishName = row.UsdaEnglishName, MeasurementRevision = row.MeasurementRevision, UnknownNutrients = row.UnknownNutrients };
     }
 
     private static string EscapeLikePattern(string value) {
@@ -221,6 +222,7 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
         double CarbsPerBase,
         double FiberPerBase,
         double AlcoholPerBase,
+        int MeasurementRevision,
         ProductNutrient UnknownNutrients,
         int UsageCount,
         Visibility Visibility,

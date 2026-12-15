@@ -62,7 +62,7 @@ public class FastingValidatorTests {
     [Fact]
     public async Task EndFasting_WithEmptyUserId_HasError() {
         var validator = new EndFastingCommandValidator();
-        TestValidationResult<EndFastingCommand> result = await validator.TestValidateAsync(new EndFastingCommand(Guid.Empty, Guid.NewGuid()));
+        TestValidationResult<EndFastingCommand> result = await validator.TestValidateAsync(new EndFastingCommand(Guid.Empty, Guid.NewGuid(), 0));
 
         result.ShouldHaveValidationErrorFor(x => x.UserId);
     }

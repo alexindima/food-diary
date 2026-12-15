@@ -1015,8 +1015,7 @@ test.describe('deterministic authenticated feature fixtures', () => {
     });
 
     test('hydrates the owned recipe edit form from a deterministic fixture', async ({ page }) => {
-        await authenticateUserAsync(page);
-        await mockAuthenticatedClientApiAsync(page);
+        await mockEditorSessionAsync(page);
 
         await page.goto('/recipes/aedb763f-4093-57d4-a1d3-6e7683dfef48/edit');
 
@@ -2884,6 +2883,74 @@ const MEAL_EDIT_MOBILE_WIDTH = 390;
 const MEAL_EDIT_DESKTOP_WIDTH = 1280;
 const MEAL_EDIT_VIEWPORTS = [MEAL_EDIT_MOBILE_WIDTH, MEAL_EDIT_DESKTOP_WIDTH] as const;
 
+const EDIT_CONFLICT_STATUS = 409;
+const RECIPE_REVISION = 'recipe-revision-from-get';
+const MEAL_REVISION = 'meal-revision-from-get';
+
+async function mockEditorSessionAsync(page: Page): Promise<void> {
+    await authenticateUserAsync(page);
+    await mockAuthenticatedClientApiAsync(page);
+    await page.route('**/api/v1/logs', async route => route.fulfill({ status: HTTP_NO_CONTENT_STATUS }));
+}
+
+for (const editor of ['recipe', 'meal'] as const) {
+    test(`${editor} conflict sends the original revision and preserves the draft`, async ({ page }) => {
+        await mockEditorSessionAsync(page);
+        const isRecipe = editor === 'recipe';
+        const id = isRecipe ? 'aedb763f-4093-57d4-a1d3-6e7683dfef48' : 'e09f5f5f-a5d9-5af4-8045-2946ea17eb0d';
+        const path = `/${editor}s/${id}`;
+        const revision = isRecipe ? RECIPE_REVISION : MEAL_REVISION;
+        const item = createMealItem(fixtureUuid('oats'), id, 'Oats', TEST_IMAGE_URLS[0]);
+        const entry = isRecipe
+            ? {
+                  ...createOwnedRecipe(),
+                  steps: [{ id: fixtureUuid('step'), stepNumber: 1, instruction: 'Mix the oats.', ingredients: [item] }],
+              }
+            : createMeal(id, '2026-04-19T18:00:00Z', [item]);
+        const revisions: Array<string | null> = [];
+        await page.route(
+            url => url.pathname === `/api/v1${path}`,
+            async route => {
+                if (route.request().method() === 'PATCH') {
+                    revisions.push(new URL(route.request().url()).searchParams.get('expectedRevision'));
+                    await route.fulfill({ status: EDIT_CONFLICT_STATUS, json: { error: isRecipe ? 'Recipe.Changed' : 'Meal.Changed' } });
+                    return;
+                }
+                await route.fulfill({ json: { ...entry, revision } });
+            },
+        );
+        await page.goto(`${path}/edit`);
+        if (!isRecipe) {
+            await page.getByText('Photo and comment (optional)', { exact: true }).click();
+        }
+        const field = page.getByRole('textbox', { name: isRecipe ? 'Name' : 'Comment', exact: true });
+        const draft = isRecipe ? 'Berry oats' : 'After training';
+        await field.fill(draft);
+        await page
+            .getByRole('button', { name: isRecipe ? 'Save changes' : 'Save', exact: true })
+            .last()
+            .click();
+
+        const alert = page.getByRole('alert').filter({ hasText: 'Your edits are still here.' });
+        await expect(alert).toBeVisible();
+        await expect(field).toHaveValue(draft);
+        expect(revisions).toEqual([revision]);
+        if (isRecipe) {
+            for (const theme of ['ocean', 'leaf', 'dark']) {
+                await page.locator('html').evaluate((root, value) => {
+                    root.setAttribute('data-theme', value);
+                }, theme);
+                const check = await new AxeBuilder({ page }).include('.recipe-manage__error').withRules(['color-contrast']).analyze();
+                expect(check.violations, theme).toEqual([]);
+                expect(
+                    check.passes.map(result => result.id),
+                    theme,
+                ).toContain('color-contrast');
+            }
+        }
+    });
+}
+
 test.describe('meal editing regression', () => {
     for (const width of MEAL_EDIT_VIEWPORTS) {
         test(`failed save preserves edits and retry round-trips the meal at ${width}px`, async ({ page }) => {
@@ -2960,8 +3027,7 @@ async function editMealAmountAsync(page: Page, amount: string): Promise<void> {
 }
 
 async function mockEditableMealAsync(page: Page): Promise<{ writes: unknown[]; releaseSave: () => void }> {
-    await authenticateUserAsync(page);
-    await mockAuthenticatedClientApiAsync(page);
+    await mockEditorSessionAsync(page);
     let releaseSave = (): void => {
         /* Assigned by the pending save promise below. */
     };
@@ -2971,8 +3037,9 @@ async function mockEditableMealAsync(page: Page): Promise<{ writes: unknown[]; r
     const state = { writes: [] as unknown[], releaseSave };
     let item = createMealItem('editable', 'e09f5f5f-a5d9-5af4-8045-2946ea17eb0d', 'Carrots', TEST_IMAGE_URLS[0]);
     let meal = createMeal('e09f5f5f-a5d9-5af4-8045-2946ea17eb0d', '2026-04-19T18:00:00Z', [item]);
-    await page.route('**/api/v1/meals/e09f5f5f-a5d9-5af4-8045-2946ea17eb0d', async route => {
+    await page.route('**/api/v1/meals/e09f5f5f-a5d9-5af4-8045-2946ea17eb0d**', async route => {
         if (route.request().method() === 'PATCH') {
+            expect(new URL(route.request().url()).searchParams.get('expectedRevision')).toBe(MEAL_REVISION);
             const body = route.request().postDataJSON() as { comment: string; items: Array<{ amount: number }> };
             state.writes.push(body);
             if (state.writes.length === 1) {
@@ -2983,7 +3050,7 @@ async function mockEditableMealAsync(page: Page): Promise<{ writes: unknown[]; r
             item = { ...item, amount: body.items[0].amount };
             meal = { ...meal, comment: body.comment, items: [item] };
         }
-        await route.fulfill({ json: meal });
+        await route.fulfill({ json: { ...meal, revision: MEAL_REVISION } });
     });
     return state;
 }
@@ -3954,10 +4021,10 @@ test.describe('recipe text ingredients', () => {
     for (const width of MEAL_DIALOG_VIEWPORTS) {
         test(`text ingredients can be edited and saved at ${width}px`, async ({ page }, testInfo) => {
             await page.setViewportSize({ width, height: 1000 });
-            await authenticateUserAsync(page);
-            await mockAuthenticatedClientApiAsync(page);
+            await mockEditorSessionAsync(page);
             const recipe = {
                 ...createRecipeRedesignFixtures().recipe,
+                revision: RECIPE_REVISION,
                 totalCalories: null,
                 totalProteins: null,
                 totalFats: null,
@@ -3978,6 +4045,7 @@ test.describe('recipe text ingredients', () => {
             let saved: Record<string, unknown> | null = null;
             await page.route('**/api/v1/recipes/aedb763f-4093-57d4-a1d3-6e7683dfef48**', async route => {
                 if (route.request().method() === 'PATCH') {
+                    expect(new URL(route.request().url()).searchParams.get('expectedRevision')).toBe(RECIPE_REVISION);
                     saved = route.request().postDataJSON() as Record<string, unknown>;
                 }
                 await route.fulfill({ json: recipe });
@@ -3986,7 +4054,7 @@ test.describe('recipe text ingredients', () => {
             const card = page.locator('fd-recipe-step-card').first();
             await expect(card.locator('.recipe-ingredient__name input')).toHaveValue('Salt');
             await expect(card.locator('.recipe-ingredient__amount input')).toHaveValue('to taste');
-            await expect(page.locator('fd-recipe-nutrition-editor')).toContainText('Nutrition is incomplete');
+            await expect(page.locator('fd-recipe-nutrition-editor')).toContainText('Ingredients with incomplete nutrition data: 1.');
             await expect(page.locator('fd-recipe-nutrition-editor input').first()).toHaveValue('');
             await expect(page.locator('fd-recipe-nutrition-editor input').first()).toHaveAttribute('placeholder', '—');
             await card.locator('.recipe-ingredient__name input').fill('Tomatoes');

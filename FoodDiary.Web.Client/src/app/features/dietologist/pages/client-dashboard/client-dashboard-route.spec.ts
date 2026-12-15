@@ -1,6 +1,7 @@
+import { HttpStatusCode } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -176,6 +177,17 @@ describe('ClientDashboardComponent pending client lifetime', () => {
         expect(component['recommendations']().map(item => item.id)).toEqual(['B']);
         expect(toast.success).not.toHaveBeenCalled();
         expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    it('uses the displayed invitation once and returns to the list on a replacement conflict', async () => {
+        dialog.open.mockReturnValue({ afterClosed: () => of(true), close: vi.fn() });
+        api.disconnectClient.mockReturnValueOnce(throwError(() => ({ status: HttpStatusCode.Conflict })));
+        const harness = await RouterTestingHarness.create();
+        const component = await harness.navigateByUrl('/dietologist/clients/A', ClientDashboardComponent);
+        component['disconnectClient']();
+        await harness.fixture.whenStable();
+        expect(api.disconnectClient).toHaveBeenCalledExactlyOnceWith('A', 'invitation-1');
+        expect(TestBed.inject(Router).url).toBe('/dietologist');
     });
 
     it('ignores an old client disconnect confirmation after navigating to another client', async () => {

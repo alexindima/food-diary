@@ -28,20 +28,33 @@ public sealed class WritePreconditionAnalyzer : DiagnosticAnalyzer {
         if (context.OwningSymbol is not IMethodSymbol {
                 MethodKind: MethodKind.Ordinary, DeclaredAccessibility: Accessibility.Public, IsStatic: false,
             } method || !method.GetAttributes().Any(a =>
-                a.AttributeClass?.ToDisplayString() is Mvc + "HttpPutAttribute" or Mvc + "HttpPatchAttribute" or Mvc + "HttpPostAttribute") ||
+                a.AttributeClass?.ToDisplayString() is Mvc + "HttpPutAttribute" or Mvc + "HttpPatchAttribute" or Mvc + "HttpPostAttribute" or Mvc + "HttpDeleteAttribute") ||
             method.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() is Mvc + "NonActionAttribute")) {
             return;
+        }
+
+        if (!HasRevisionQuery(method) && HasRevisionProtectedPartner(method) && !HasBodyRevision(method)) {
+            context.ReportDiagnostic(Diagnostic.Create(Rule, method.Locations[0], "expectedRevision"));
         }
 
         foreach (IParameterSymbol parameter in method.Parameters) {
             AttributeData? query = parameter.GetAttributes().FirstOrDefault(a =>
                 a.AttributeClass?.ToDisplayString() is Mvc + "FromQueryAttribute");
-            if (query is null || (!IsPrecondition(parameter.Name) && !query.NamedArguments.Any(pair =>
-                    pair.Key is "Name" && pair.Value.Value is string name && IsPrecondition(name)))) {
+            // MVC would otherwise bind an omitted simple parameter to its default value.
+            // A validation attribute such as Range does not select a binding source.
+            // Leave explicit binding sources and other frameworks' query attributes alone.
+            if (query is null && parameter.GetAttributes().Any(attribute =>
+                    attribute.AttributeClass is { } type &&
+                    (type.Name is "FromQueryAttribute" ||
+                     type.AllInterfaces.Any(contract => contract.ToDisplayString() is Mvc + "ModelBinding.IBindingSourceMetadata")))) {
+                continue;
+            }
+            if (!IsPrecondition(parameter.Name) && query?.NamedArguments.Any(pair =>
+                    pair.Key is "Name" && pair.Value.Value is string name && IsPrecondition(name)) != true) {
                 continue;
             }
 
-            if (parameter.IsOptional || parameter.HasExplicitDefaultValue ||
+            if (query is null || parameter.IsOptional || parameter.HasExplicitDefaultValue ||
                 parameter.NullableAnnotation == NullableAnnotation.Annotated ||
                 parameter.Type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T ||
                 !parameter.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() is Mvc + "ModelBinding.BindRequiredAttribute") ||
@@ -50,6 +63,47 @@ public sealed class WritePreconditionAnalyzer : DiagnosticAnalyzer {
             }
         }
     }
+
+    // A conditional DELETE cannot protect a link if a delayed PUT can recreate or
+    // replace it unconditionally. Only pair explicit, identical MVC route templates.
+    private static bool HasRevisionProtectedPartner(IMethodSymbol action) {
+        foreach (AttributeData verb in action.GetAttributes()) {
+            string? partnerVerb = verb.AttributeClass?.ToDisplayString() switch {
+                Mvc + "HttpPutAttribute" => Mvc + "HttpDeleteAttribute",
+                Mvc + "HttpDeleteAttribute" => Mvc + "HttpPutAttribute",
+                _ => null,
+            };
+            if (partnerVerb is null || verb.ConstructorArguments.FirstOrDefault().Value is not string route ||
+                string.IsNullOrWhiteSpace(route) || route.IndexOf("[action]", StringComparison.OrdinalIgnoreCase) >= 0) {
+                continue;
+            }
+
+            if (action.ContainingType.GetMembers().OfType<IMethodSymbol>().Any(other =>
+                    other is { MethodKind: MethodKind.Ordinary, DeclaredAccessibility: Accessibility.Public, IsStatic: false } &&
+                    !other.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() is Mvc + "NonActionAttribute") &&
+                    other.GetAttributes().Any(a => string.Equals(a.AttributeClass?.ToDisplayString(), partnerVerb, StringComparison.Ordinal) &&
+                        string.Equals(a.ConstructorArguments.FirstOrDefault().Value as string, route, StringComparison.OrdinalIgnoreCase)) &&
+                    HasRevisionQuery(other))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Upserts can carry the revision of an existing resource in the body, with
+    // omission reserved for creation. The owner enforces that distinction.
+    private static bool HasBodyRevision(IMethodSymbol action) =>
+        action.Parameters.Any(parameter =>
+            parameter.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() is Mvc + "FromBodyAttribute") &&
+            parameter.Type.GetMembers("ExpectedRevision").OfType<IPropertySymbol>().Any(property =>
+                property is { IsStatic: false, DeclaredAccessibility: Accessibility.Public, GetMethod: not null } &&
+                property.Type.SpecialType == SpecialType.System_String));
+
+    private static bool HasRevisionQuery(IMethodSymbol action) =>
+        action.Parameters.Any(parameter => parameter.GetAttributes().Any(attribute =>
+            attribute.AttributeClass?.ToDisplayString() is Mvc + "FromQueryAttribute" &&
+            string.Equals(attribute.NamedArguments.FirstOrDefault(pair => pair.Key is "Name").Value.Value as string ??
+                parameter.Name, "expectedRevision", StringComparison.OrdinalIgnoreCase)));
 
     private static bool IsPrecondition(string name) {
         const string prefix = "expected";

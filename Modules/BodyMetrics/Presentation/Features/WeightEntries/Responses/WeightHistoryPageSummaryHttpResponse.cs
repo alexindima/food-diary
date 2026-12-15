@@ -9,4 +9,5 @@ public sealed record WeightHistoryPageSummaryHttpResponse(
     IReadOnlyList<WeightEntrySummaryHttpResponse> Summary,
     double? HeightCm,
     UserDesiredWeightHttpResponse Goal,
-    IReadOnlyList<WeightGoalHistoryHttpResponse> GoalHistory);
+    IReadOnlyList<WeightGoalHistoryHttpResponse> GoalHistory,
+    WeightEntryHttpResponse? Latest = null);

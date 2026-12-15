@@ -82,7 +82,7 @@ public sealed class ProviderRecognitionContractTests {
         using var http = new HttpClient(new ResponseHandler(payload.ToJsonString()));
         Result<OpenAiFoodClientResponse<FoodVisionModel>> result = await Client(http).ParseFoodTextAsync("apple", "en", "prompt", CancellationToken.None);
         Assert.True(result.IsSuccess, result.Error.Message);
-        FoodVisionItemModel item = Assert.Single(result.Value.Value.Items);
+        FoodVisionItemModel item = Assert.Single(result.Value.Output.Value.Items);
         Assert.Multiple(
             () => Assert.Equal(0.125m, item.Amount),
             () => Assert.Equal("pcs", item.Unit),
@@ -97,7 +97,7 @@ public sealed class ProviderRecognitionContractTests {
         using var http = new HttpClient(new ResponseHandler(Nutrition));
         Result<OpenAiFoodClientResponse<FoodNutritionModel>> result = await Client(http).CalculateNutritionAsync([Item()], "prompt", CancellationToken.None);
         Assert.True(result.IsSuccess, result.Error.Message);
-        FoodNutritionModel nutrition = result.Value.Value;
+        FoodNutritionModel nutrition = result.Value.Output.Value;
         FoodNutritionItemModel item = Assert.Single(nutrition.Items);
         Assert.Multiple(
             () => Assert.Equal(52.125m, nutrition.Calories),

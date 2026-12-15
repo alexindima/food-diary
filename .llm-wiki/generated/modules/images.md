@@ -67,13 +67,13 @@ Source: `Modules/Images/Presentation/Controllers/ImagesController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: ImageAsset, ImageObjectDeletionOutboxMessage
-- Public contract files: 29
+- Public contract files: 30
 - Observed external consumer groups: 7
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 35
+- Public contract types: 36
 - Interfaces: 16
 - DTO/read-model/projection types: 1
 - Enums: 0
@@ -104,14 +104,14 @@ Source: `Modules/Images/Presentation/Controllers/ImagesController.cs`
 - `record CleanupOrphanImagesCommand`
 - `record ImageAssetReadModel`
 - `record ImageCleanupCandidate`
+- `record ImageCleanupResult`
 - `record Invalid`
 - `record PresignedUpload`
 - `record ProcessOwnedImageDeletionsCommand`
 - `record Refused`
 - `record Removed`
 - `record Resolved`
-- `record Unresolved`
-- ... 5 more type(s)
+- ... 6 more type(s)
 
 ## Focused Tests
 

@@ -6,7 +6,7 @@ namespace FoodDiary.Modules.BodyMetrics.Presentation.Mappings.Features.WaistEntr
 public static class WaistEntrySharedHttpResponseMappings {
     extension(WaistEntryModel model) {
         public WaistEntryHttpResponse ToHttpResponse() {
-            return new WaistEntryHttpResponse(model.Id, model.UserId, model.Date, model.CircumferenceCm);
+            return new WaistEntryHttpResponse(model.Id, model.UserId, model.Date, model.CircumferenceCm, model.Revision);
         }
     }
 

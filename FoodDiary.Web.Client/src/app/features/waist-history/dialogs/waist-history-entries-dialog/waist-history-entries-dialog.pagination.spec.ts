@@ -13,6 +13,7 @@ const FETCH_SIZE = PAGE_SIZE + 1;
 
 function page(): WaistEntry[] {
     return Array.from({ length: FETCH_SIZE }, (_, index) => ({
+        revision: 'original-revision',
         id: entityId<'waist-entry'>(String(index)),
         userId: entityId<'user'>('u'),
         date: calendarDate(`2026-09-${String(FETCH_SIZE - index).padStart(2, '0')}`),

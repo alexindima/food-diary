@@ -6,8 +6,12 @@ import type { DietologistPermissions, DietologistRelationship, InviteDietologist
 export type DietologistRelationshipActions = {
     getRelationship: () => Observable<DietologistRelationship | null>;
     invite: (request: InviteDietologistRequest) => Observable<void>;
-    updatePermissions: (permissions: DietologistPermissions) => Observable<void>;
-    revokeRelationship: () => Observable<void>;
+    updatePermissions: (
+        invitationId: DietologistRelationship['invitationId'],
+        expectedPermissions: DietologistPermissions,
+        permissions: DietologistPermissions,
+    ) => Observable<void>;
+    revokeRelationship: (invitationId: DietologistRelationship['invitationId']) => Observable<void>;
 };
 
 export const DIETOLOGIST_RELATIONSHIP_ACTIONS = new InjectionToken<DietologistRelationshipActions>('DietologistRelationshipActions');

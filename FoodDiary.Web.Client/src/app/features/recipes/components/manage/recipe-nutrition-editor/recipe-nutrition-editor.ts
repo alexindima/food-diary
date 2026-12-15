@@ -50,7 +50,14 @@ export class RecipeNutritionEditorComponent {
             .steps()
             .value()
             .flatMap(step => step.ingredients)
-            .reduce((count, item) => count + (typeof item.textName === 'string' ? 1 : (item.nestedRecipe?.missingIngredientCount ?? 0)), 0),
+            .reduce(
+                (count, item) =>
+                    count +
+                    (typeof item.textName === 'string' || (item.food?.unknownNutrients?.length ?? 0) > 0
+                        ? 1
+                        : (item.nestedRecipe?.missingIngredientCount ?? 0)),
+                0,
+            ),
     );
     protected readonly maxCalories = MANUAL_NUTRITION_MAX_CALORIES;
     protected readonly maxNutrient = MANUAL_NUTRITION_MAX_NUTRIENT;

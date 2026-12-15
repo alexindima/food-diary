@@ -25,6 +25,8 @@ public sealed class ExportCatalogRecipesQueryHandler(IRecipeOverviewReadService 
                 item.ManualCalories, item.ManualProteins, item.ManualFats, item.ManualCarbs, item.ManualFiber, item.ManualAlcohol,
                 item.Steps.Select(step => new RecipeStepInput(step.StepNumber, step.Instruction, step.Title, step.ImageUrl, ImageAssetId: null,
                     step.Ingredients.Select(ingredient => new RecipeIngredientInput(ingredient.ProductId, ingredient.NestedRecipeId, ingredient.Amount) {
+                        ExpectedProductRevision = ingredient.ProductMeasurementRevision ?? 0,
+                        ExpectedProductUnit = ingredient.ProductBaseUnit,
                         TextName = ingredient.TextName,
                         AmountText = ingredient.AmountText,
                     }).ToArray())).ToArray())));

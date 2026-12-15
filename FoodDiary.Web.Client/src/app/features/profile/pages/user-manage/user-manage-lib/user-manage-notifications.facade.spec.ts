@@ -239,7 +239,7 @@ describe('UserManageNotificationsFacade connected devices', () => {
 
         await service.removeConnectedDeviceAsync(subscription);
 
-        expect(pushNotifications.removeSubscriptionAsync).toHaveBeenCalledWith(subscription.endpoint);
+        expect(pushNotifications.removeSubscriptionAsync).toHaveBeenCalledWith(subscription.endpoint, subscription.revision);
         expect(facade.removeWebPushSubscriptionAsync).not.toHaveBeenCalled();
         expect(facade.refreshWebPushSubscriptions).toHaveBeenCalledTimes(1);
         expect(observability.recordNotificationSubscriptionEvent).toHaveBeenCalledWith('subscription.remove', 'success', {
@@ -255,7 +255,7 @@ describe('UserManageNotificationsFacade connected devices', () => {
 
         await service.removeConnectedDeviceAsync(subscription);
 
-        expect(facade.removeWebPushSubscriptionAsync).toHaveBeenCalledWith(subscription.endpoint);
+        expect(facade.removeWebPushSubscriptionAsync).toHaveBeenCalledWith(subscription.endpoint, subscription.revision);
         expect(facade.refreshWebPushSubscriptions).not.toHaveBeenCalled();
         expect(observability.recordNotificationSubscriptionEvent).toHaveBeenCalledWith('subscription.remove', 'failed', {
             currentDevice: false,
@@ -523,6 +523,7 @@ function createUser(overrides: Partial<User> = {}): User {
 function createSubscription(endpoint: string): WebPushSubscriptionItem {
     return {
         endpoint,
+        revision: 'snapshot',
         endpointHost: 'push.example',
         expirationTimeUtc: null,
         locale: 'en',

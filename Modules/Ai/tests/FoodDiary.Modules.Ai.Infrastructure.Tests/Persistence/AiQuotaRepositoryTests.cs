@@ -80,6 +80,16 @@ public sealed class AiQuotaRepositoryTests {
         await Assert.ThrowsAsync<ArgumentException>(() => CreateRepository().ReserveAsync(request));
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public async Task ReserveAsync_RejectsReservationTimesOutsideCurrentWindow(int direction) {
+        DateTime reservedAt = direction < 0 ? PeriodStartUtc.AddSeconds(-1) : Now.AddSeconds(1);
+        AiQuotaReservationRequest request = CreateValidRequest() with { ReservedAtUtc = reservedAt };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateRepository().ReserveAsync(request));
+    }
+
     [Fact]
     public async Task ReserveAsync_WithNonUtcPeriodStart_ThrowsArgumentException() {
         AiQuotaReservationRequest request = CreateValidRequest() with {

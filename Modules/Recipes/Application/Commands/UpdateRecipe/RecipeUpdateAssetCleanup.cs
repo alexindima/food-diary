@@ -17,7 +17,7 @@ internal static class RecipeUpdateAssetCleanup {
             await imageAssetCleanupService.DeleteIfUnusedAsync(values.OldAssetId.Value, cancellationToken);
         }
 
-        if (values.OldStepAssetIds.Count == 0) {
+        if (command.Steps is null || values.OldStepAssetIds.Count == 0) {
             return;
         }
 

@@ -8,6 +8,29 @@ namespace FoodDiary.Application.Runtime.Tests.Behaviors;
 
 [ExcludeFromCodeCoverage]
 public sealed class AtomicCommandBehaviorTests {
+    [ExcludeFromCodeCoverage]
+    private sealed record SerializableCommand(AtomicOperation? Operation)
+        : ICommand<Result<string>>, ISerializableAtomicCommand, IIdempotentAtomicCommand;
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SerializableCommands_ProtectBothKeyedAndUnkeyedWritesAsync(bool keyed) {
+        var identity = new AtomicOperation(Guid.NewGuid(), "action", "payload", TimeSpan.FromDays(1));
+        IAtomicCommandExecutor executor = Substitute.For<IAtomicCommandExecutor>();
+        executor.ExecuteSerializableAsync(Arg.Any<Func<CancellationToken, Task<Result<string>>>>(), CancellationToken.None)
+            .Returns(Task.FromResult(Result.Success("unkeyed")));
+        executor.ExecuteSerializableAsync(identity, Arg.Any<Func<CancellationToken, Task<Result<string>>>>(), CancellationToken.None)
+            .Returns(Task.FromResult(Result.Success("keyed")));
+        var behavior = new CommandTransactionBehavior<SerializableCommand, Result<string>>(
+            Substitute.For<IUnitOfWork>(), Substitute.For<IPostCommitActionQueue>(), executor);
+
+        Result<string> result = await behavior.Handle(new SerializableCommand(keyed ? identity : null),
+            _ => Task.FromResult(Result.Success("outside")), CancellationToken.None);
+
+        Assert.Equal(keyed ? "keyed" : "unkeyed", result.Value);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

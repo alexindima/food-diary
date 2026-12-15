@@ -141,6 +141,7 @@ export interface GetRecipesRecentRequestParams {
 
 export interface PatchRecipesByIdRequestParams {
     id: string;
+    expectedRevision: string;
     version: string;
     updateRecipeHttpRequest?: UpdateRecipeHttpRequest;
 }
@@ -1380,11 +1381,25 @@ export class RecipesSdk extends BaseService {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling patchRecipesById.');
         }
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling patchRecipesById.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling patchRecipesById.');
         }
         const updateRecipeHttpRequest = requestParameters?.updateRecipeHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -1426,6 +1441,7 @@ export class RecipesSdk extends BaseService {
         return this.httpClient.request<RecipeHttpResponse>('patch', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: updateRecipeHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

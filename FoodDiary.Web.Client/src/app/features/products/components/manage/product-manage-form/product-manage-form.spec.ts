@@ -504,7 +504,7 @@ describe('ProductManageFormComponent submit and cancel behavior', () => {
 describe('ProductManageFormComponent stored source synchronization', () => {
     it('clears a committed source after retry saves a different source in create mode', async () => {
         const { component, productManageFacade, externalFoodFacade } = await setupComponentAsync();
-        const savedProduct = { ...PRODUCT, usdaFdcId: USDA_FDC_ID };
+        const savedProduct = { ...PRODUCT, revision: 'observed', usdaFdcId: USDA_FDC_ID };
         productManageFacade.submitProductAsync.mockImplementation(
             async (...args: Parameters<ProductManageFacade['submitProductAsync']>) => {
                 await args[3]?.(savedProduct);
@@ -515,7 +515,7 @@ describe('ProductManageFormComponent stored source synchronization', () => {
 
         await component['onSubmitAsync']();
 
-        expect(externalFoodFacade.unlinkUsdaProduct).toHaveBeenCalledWith(savedProduct.id);
+        expect(externalFoodFacade.unlinkUsdaProduct).toHaveBeenCalledWith(savedProduct.id, 'observed');
         expect(externalFoodFacade.linkUsdaProduct).not.toHaveBeenCalled();
     });
 
@@ -537,11 +537,35 @@ describe('ProductManageFormComponent stored source synchronization', () => {
         expect(externalFoodFacade.unlinkUsdaProduct).not.toHaveBeenCalled();
     });
 
+    it('keeps the selected source and dialog open after the saved product revision conflicts', async () => {
+        const { component, fixture, productManageFacade, externalFoodFacade } = await setupComponentAsync();
+        fixture.componentRef.setInput('mode', 'dialog');
+        fixture.detectChanges();
+        const saved = vi.fn();
+        component.saved.subscribe(saved);
+        const conflict = new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { error: 'Product.RevisionConflict' } });
+        externalFoodFacade.linkUsdaProduct.mockReturnValueOnce(throwError(() => conflict));
+        productManageFacade.submitProductAsync.mockImplementationOnce(async (_product, _request, _skip, afterSave) => {
+            const committed = { ...PRODUCT, usdaFdcId: null, revision: 'after-save' };
+            await expect(afterSave?.(committed)).rejects.toBe(conflict);
+            return { product: committed, error: conflict };
+        });
+        fillValidProductForm(component);
+        patchProductForm(component, { usdaFdcId: USDA_FDC_ID });
+
+        await component['onSubmitAsync']();
+
+        expect(externalFoodFacade.linkUsdaProduct).toHaveBeenCalledExactlyOnceWith(PRODUCT.id, USDA_FDC_ID, 'after-save');
+        expect(component['globalError']()).toBe('PRODUCT_MANAGE.USDA_REVISION_CONFLICT');
+        expect(component['productFormModel']().usdaFdcId).toBe(USDA_FDC_ID);
+        expect(saved).not.toHaveBeenCalled();
+    });
+
     it('links a selected source when the saved product is still unlinked', async () => {
         const { component, productManageFacade, externalFoodFacade } = await setupComponentAsync();
         productManageFacade.submitProductAsync.mockImplementation(
             async (...args: Parameters<ProductManageFacade['submitProductAsync']>) => {
-                await args[3]?.({ ...PRODUCT, usdaFdcId: null });
+                await args[3]?.({ ...PRODUCT, usdaFdcId: null, revision: 'after-save' });
                 return { product: PRODUCT, error: null };
             },
         );
@@ -550,7 +574,7 @@ describe('ProductManageFormComponent stored source synchronization', () => {
 
         await component['onSubmitAsync']();
 
-        expect(externalFoodFacade.linkUsdaProduct).toHaveBeenCalledWith(PRODUCT.id, USDA_FDC_ID);
+        expect(externalFoodFacade.linkUsdaProduct).toHaveBeenCalledExactlyOnceWith(PRODUCT.id, USDA_FDC_ID, 'after-save');
         expect(externalFoodFacade.unlinkUsdaProduct).not.toHaveBeenCalled();
     });
 });
@@ -1531,22 +1555,73 @@ describe('Product editor USDA nutrition basis', () => {
     });
 });
 
+function selectPieces(editor: ProductManageFormSetup): HTMLButtonElement {
+    const unit = requiredFormButton(editor.el, '.product-manage__serving-row fd-ui-select button');
+    unit.click();
+    editor.fixture.detectChanges();
+    const pieces = Array.from(document.body.querySelectorAll<HTMLButtonElement>('.fd-ui-select__menu button[role="option"]')).find(
+        option => option.textContent.trim() === 'PRODUCT_AMOUNT_UNITS.PCS',
+    );
+    if (pieces === undefined) {
+        throw new Error('Expected the piece unit option');
+    }
+    pieces.click();
+    return unit;
+}
+
+describe('Product editor unit changes', () => {
+    it.each(['base', 'portion'] as const)('requires fresh nutrition when switching from grams to pieces in %s mode', async mode => {
+        const editor = await setupComponentAsync();
+        const original = { ...PRODUCT, defaultPortionAmount: 250 };
+        editor.fixture.componentRef.setInput('product', original);
+        editor.fixture.detectChanges();
+        if (mode === 'portion') {
+            editor.component['onNutritionModeChange']('portion');
+            editor.fixture.detectChanges();
+        }
+        const amount = requiredProductInput(editor.el, 'input[aria-label="PRODUCT_MANAGE.DEFAULT_PORTION_AMOUNT"]');
+        expect(amount.value).toBe('250');
+        selectPieces(editor);
+        editor.fixture.detectChanges();
+
+        expect(amount.value).toBe('1');
+        const calories = requiredProductInput(editor.el, '.nutrition-editor__input--calories input');
+        const protein = requiredProductInput(editor.el, '.nutrition-editor__input--proteins input');
+        expect(calories.value).toBe('');
+        expect(protein.value).toBe('');
+        const submit = requiredFormButton(editor.el, 'button[type="submit"]');
+        submit.click();
+        await editor.fixture.whenStable();
+        expect(editor.productManageFacade.submitProductAsync).not.toHaveBeenCalled();
+
+        enterProductValue(calories, '0');
+        enterProductValue(protein, '0');
+        editor.fixture.detectChanges();
+        submit.click();
+        await editor.fixture.whenStable();
+        expect(editor.productManageFacade.submitProductAsync).toHaveBeenCalledExactlyOnceWith(
+            original,
+            expect.objectContaining({
+                baseUnit: MeasurementUnit.PCS,
+                baseAmount: 1,
+                defaultPortionAmount: 1,
+                caloriesPerBase: 0,
+                proteinsPerBase: 0,
+                unknownNutrients: ['fatsPerBase', 'carbsPerBase', 'fiberPerBase', 'alcoholPerBase'],
+            }),
+            false,
+            expect.any(Function),
+        );
+    });
+});
+
 describe('Product editor USDA unit ownership', () => {
     it('keeps the piece unit and manual per-piece values chosen during a gram lookup', async () => {
         const editor = await setupComponentAsync();
         const pending = new Subject<UsdaFoodDetail>();
         editor.externalFoodFacade.getUsdaFoodDetail.mockReturnValueOnce(pending);
         await chooseProductSuggestionAsync(editor, USDA_SUGGESTION);
-        const unit = requiredFormButton(editor.el, '.product-manage__serving-row fd-ui-select button');
-        unit.click();
-        editor.fixture.detectChanges();
-        const pieces = Array.from(document.body.querySelectorAll<HTMLButtonElement>('.fd-ui-select__menu button[role="option"]')).find(
-            option => option.textContent.trim() === 'PRODUCT_AMOUNT_UNITS.PCS',
-        );
-        if (pieces === undefined) {
-            throw new Error('Expected the piece unit option');
-        }
-        pieces.click();
+        const unit = selectPieces(editor);
         const calories = requiredProductInput(editor.el, '.nutrition-editor__input--calories input');
         const caloriesPerPiece = 35;
         enterProductValue(calories, String(caloriesPerPiece));
@@ -1594,6 +1669,9 @@ describe('Product editor USDA lookup from a piece product', () => {
         editor.fixture.detectChanges();
 
         expect(unit.textContent.trim()).toBe(edited ? 'PRODUCT_AMOUNT_UNITS.PCS' : 'PRODUCT_AMOUNT_UNITS.G');
+        expect(requiredProductInput(editor.el, 'input[aria-label="PRODUCT_MANAGE.DEFAULT_PORTION_AMOUNT"]').value).toBe(
+            edited ? '1' : '100',
+        );
         expect(calories.value).toBe(String(edited ? pieceEnergy : BASE_CALORIES));
         expect(requiredProductInput(editor.el, '.nutrition-editor__input--proteins input').value).toBe(
             edited ? '' : String(EXPECTED_ROUNDED_USDA_PROTEIN),
@@ -1737,7 +1815,7 @@ describe('Product editor native source replacement', () => {
         const existing = { ...PRODUCT, usdaFdcId: USDA_FDC_ID };
         editor.fixture.componentRef.setInput('product', existing);
         const selected: ProductSearchSuggestion = { ...OFF_PRODUCT, source: 'openFoodFacts' };
-        const saved = { ...existing, name: selected.name, brand: selected.brand };
+        const saved = { ...existing, name: selected.name, brand: selected.brand, revision: 'after-save' };
         editor.productManageFacade.submitProductAsync.mockImplementationOnce(async (_product, _request, _skip, afterSave) => {
             await afterSave?.(saved);
             return { product: saved, error: null };
@@ -1756,7 +1834,7 @@ describe('Product editor native source replacement', () => {
             false,
             expect.any(Function),
         );
-        expect(editor.externalFoodFacade.unlinkUsdaProduct).toHaveBeenCalledExactlyOnceWith(existing.id);
+        expect(editor.externalFoodFacade.unlinkUsdaProduct).toHaveBeenCalledExactlyOnceWith(existing.id, saved.revision);
         expect(editor.externalFoodFacade.linkUsdaProduct).not.toHaveBeenCalled();
         expect(editor.externalFoodFacade.searchByBarcode).not.toHaveBeenCalled();
     });

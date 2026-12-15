@@ -4,4 +4,5 @@ public sealed record WeightEntryHttpResponse(
     Guid Id,
     Guid UserId,
     DateTime Date,
-    double WeightKg);
+    double WeightKg,
+    string Revision);

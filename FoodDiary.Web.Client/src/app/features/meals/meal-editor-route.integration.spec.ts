@@ -52,6 +52,8 @@ const PRODUCT_ID = entityId<'product'>('apple');
 const PRODUCT_AMOUNT = 150;
 const CORRECTED_AMOUNT = 212.5;
 const LAZY_ROUTE_TIMEOUT_MS = 5000;
+const SAVED_REVISION = 'saved-meal-revision';
+const REOPENED_REVISION = 'reopened-after-delete';
 const ORIGINAL_NOTE = 'Dinner saved yesterday';
 const DIARY: MealOverview = {
     allMeals: { data: [], page: 1, limit: 10, totalPages: 1, totalItems: 0 },
@@ -128,6 +130,7 @@ function setupEditorRoutes({ consentGranted = true, premium = false } = {}): Mea
 function savedMeal(comment = ORIGINAL_NOTE, amount = PRODUCT_AMOUNT, product?: Product): Meal {
     return {
         id: MEAL_ID,
+        revision: SAVED_REVISION,
         date: utcInstant('2026-05-04T15:00:00Z'),
         mealType: 'Dinner',
         comment,
@@ -247,6 +250,7 @@ describe('Routed meal type after changing the local time', () => {
         expect(api.update).toHaveBeenCalledExactlyOnceWith(
             MEAL_ID,
             expect.objectContaining({ mealType: 'DINNER', comment: changedNote, date: expectedDate }),
+            SAVED_REVISION,
         );
     });
 });
@@ -293,6 +297,7 @@ if (mealClockGap !== undefined) {
         expect(api.update).toHaveBeenCalledExactlyOnceWith(
             MEAL_ID,
             expect.objectContaining({ date: new Date(mealClockGap.correctedUtc), mealType: 'DINNER', comment: ORIGINAL_NOTE }),
+            SAVED_REVISION,
         );
     });
 }
@@ -329,6 +334,7 @@ describe('Routed meal editor inline hunger and satiety', () => {
                 postMealSatietyLevel: null,
                 items: [expect.objectContaining({ productId: PRODUCT_ID, amount: PRODUCT_AMOUNT })],
             }),
+            SAVED_REVISION,
         );
     });
 });
@@ -358,6 +364,7 @@ describe('Production lazy meal editors', () => {
                     comment: note,
                     items: [expect.objectContaining({ productId: PRODUCT_ID, amount: PRODUCT_AMOUNT })],
                 }),
+                SAVED_REVISION,
             );
         });
         expect(TestBed.inject(Router).url).toBe(MEAL_URL);
@@ -409,7 +416,7 @@ describe('Returning to the meal diary after saving a meal', () => {
         harness.detectChanges();
         nativeEditorButton(editor, 'MEAL_MANAGE.SAVE_BUTTON').click();
         await vi.waitFor(() => {
-            expect(api.update).toHaveBeenCalledExactlyOnceWith(MEAL_ID, expect.objectContaining({ comment: note }));
+            expect(api.update).toHaveBeenCalledExactlyOnceWith(MEAL_ID, expect.objectContaining({ comment: note }), SAVED_REVISION);
         });
         expect(TestBed.inject(Router).url).toBe(MEAL_URL);
         expect(api.queryOverview).not.toHaveBeenCalled();
@@ -502,6 +509,7 @@ describe('Production saved meal quantity and update recovery', () => {
             expect(api.update).toHaveBeenCalledExactlyOnceWith(
                 MEAL_ID,
                 expect.objectContaining({ items: [expect.objectContaining({ productId: PRODUCT_ID, amount: CORRECTED_AMOUNT })] }),
+                SAVED_REVISION,
             );
             expect(save.disabled).toBe(true);
         });
@@ -580,6 +588,7 @@ describe('Meal quantity ownership when the edit route is reused', () => {
         const nextSnapshot = savedMeal(nextNote, nextAmount, nextProduct);
         const nextMeal: Meal = {
             ...nextSnapshot,
+            revision: 'second-meal-revision',
             id: nextMealId,
             items: nextSnapshot.items.map(item => ({ ...item, id: entityId<'meal-item'>('banana-portion'), mealId: nextMealId })),
         };
@@ -625,8 +634,18 @@ describe('Meal quantity ownership when the edit route is reused', () => {
             nextMealId,
             expect.objectContaining({
                 comment: nextNote,
-                items: [{ productId: nextProductId, recipeId: null, amount: CORRECTED_AMOUNT, origin: 'Manual' }],
+                items: [
+                    {
+                        productId: nextProductId,
+                        recipeId: null,
+                        expectedProductRevision: 0,
+                        expectedProductUnit: 'G',
+                        amount: CORRECTED_AMOUNT,
+                        origin: 'Manual',
+                    },
+                ],
             }),
+            'second-meal-revision',
         );
     });
 });
@@ -760,7 +779,8 @@ describe('Meal editor photo upload route ownership', () => {
         await vi.waitFor(() => {
             expect(api.update).toHaveBeenCalledOnce();
         });
-        const [savedId, firstPayload] = requiredItem(api.update.mock.calls, 0);
+        const [savedId, firstPayload, firstRevision] = requiredItem(api.update.mock.calls, 0);
+        expect(firstRevision).toBe('next-photo-revision');
         expect({ savedId, preview, imageAssetId: firstPayload.imageAssetId, imageUrl: firstPayload.imageUrl }).toEqual({
             savedId: nextMeal.id,
             preview: null,
@@ -789,16 +809,24 @@ describe('Meal editor photo upload route ownership', () => {
             2,
             nextMeal.id,
             expect.objectContaining({ imageAssetId: nextPhoto.assetId, imageUrl: nextPhoto.url }),
+            'next-photo-revision',
         );
         expect(nextUploader.isConnected).toBe(false);
 
-        api.getById.mockReturnValueOnce(of({ ...nextMeal, imageUrl: nextPhoto.url, imageAssetId: nextPhoto.assetId }));
-        await harness.navigateByUrl(`/meals/${nextMeal.id}/edit`);
-        const reopenedUploader = requireEditor(harness, MEAL_PHOTO_FIELD_SELECTOR);
-        expect(reopenedUploader.querySelector('img.image-upload-field__preview')?.getAttribute('src')).toBe(nextPhoto.url);
-        expect(api.update).toHaveBeenCalledTimes(2);
+        await verifyReopenedPhotoAsync(harness, { api, nextMeal, nextPhoto });
     });
 });
+
+async function verifyReopenedPhotoAsync(
+    harness: RouterTestingHarness,
+    { api, nextMeal, nextPhoto }: Pick<MealPhotoUploadRoute, 'api' | 'nextMeal' | 'nextPhoto'>,
+): Promise<void> {
+    api.getById.mockReturnValueOnce(of({ ...nextMeal, imageUrl: nextPhoto.url, imageAssetId: nextPhoto.assetId }));
+    await harness.navigateByUrl(`/meals/${nextMeal.id}/edit`);
+    const reopenedUploader = requireEditor(harness, MEAL_PHOTO_FIELD_SELECTOR);
+    expect(reopenedUploader.querySelector('img.image-upload-field__preview')?.getAttribute('src')).toBe(nextPhoto.url);
+    expect(api.update).toHaveBeenCalledTimes(2);
+}
 
 type MealPhotoUploadRoute = {
     originalUpload: Subject<ImageSelection>;
@@ -818,7 +846,7 @@ function setupMealPhotoUploadRoute(): MealPhotoUploadRoute {
     const upload = vi.fn<ImageUploadFacade['upload']>().mockReturnValueOnce(originalUpload).mockReturnValueOnce(nextUpload);
     TestBed.configureTestingModule({ providers: [{ provide: ImageUploadFacade, useValue: { upload } }] });
     const api = setupEditorRoutes();
-    const nextMeal: Meal = { ...savedMeal('Next dinner'), id: entityId<'meal'>('next-dinner') };
+    const nextMeal: Meal = { ...savedMeal('Next dinner'), id: entityId<'meal'>('next-dinner'), revision: 'next-photo-revision' };
     api.getById.mockReturnValueOnce(of(savedMeal())).mockReturnValueOnce(of(nextMeal));
     const originalPhoto = imageSelection('https://images.example.test/original-meal.jpg', 'original-meal-photo');
     const nextPhoto = imageSelection('https://images.example.test/next-meal.jpg', 'next-meal-photo');
@@ -908,6 +936,7 @@ describe('Saving an edited meal photo review', () => {
                     expect.objectContaining({ items: [expect.objectContaining({ nameEn: 'Broccoli', amount: CORRECTED_AMOUNT })] }),
                 ],
             }),
+            SAVED_REVISION,
         );
     });
 });
@@ -917,8 +946,10 @@ describe('Recognition row removal on the meal edit route', () => {
         const api = setupEditorRoutes({ premium: true });
         const firstSession = recognitionSession(MEAL_ID, 'broccoli-recognition', ['Broccoli']);
         const nextSession = recognitionSession(MEAL_ID, 'cauliflower-recognition', ['Cauliflower']);
-        const remaining = { ...savedMeal(), aiSessions: [nextSession] };
-        api.getById.mockReturnValueOnce(of({ ...remaining, aiSessions: [firstSession, nextSession] })).mockReturnValueOnce(of(remaining));
+        const remaining = { ...savedMeal(), revision: REOPENED_REVISION, aiSessions: [nextSession] };
+        api.getById
+            .mockReturnValueOnce(of({ ...remaining, revision: SAVED_REVISION, aiSessions: [firstSession, nextSession] }))
+            .mockReturnValueOnce(of(remaining));
         api.update.mockReturnValueOnce(of(remaining)).mockReturnValueOnce(of({ ...remaining, aiSessions: [] }));
         const harness = await RouterTestingHarness.create(MEAL_URL);
         const preview = requireEditor(harness, 'fd-meal-ai-sessions');
@@ -946,6 +977,7 @@ describe('Recognition row removal on the meal edit route', () => {
             expect.objectContaining({
                 aiSessions: [expect.objectContaining({ items: [expect.objectContaining({ nameEn: 'Cauliflower' })] })],
             }),
+            SAVED_REVISION,
         );
 
         await harness.navigateByUrl(MEAL_URL);
@@ -957,7 +989,7 @@ describe('Recognition row removal on the meal edit route', () => {
         nativeEditorButton(freshEditor, 'MEAL_MANAGE.SAVE_BUTTON').click();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(api.update).toHaveBeenNthCalledWith(2, MEAL_ID, expect.objectContaining({ aiSessions: [] }));
+            expect(api.update).toHaveBeenNthCalledWith(2, MEAL_ID, expect.objectContaining({ aiSessions: [] }), REOPENED_REVISION);
         });
     });
 });
@@ -1002,7 +1034,7 @@ describe('Manual row removal on the meal edit route', () => {
         const carrotAmount = 25;
         const banana = savedProductItem('banana', 'Banana', bananaAmount);
         const carrot = savedProductItem('carrot', 'Carrot', carrotAmount);
-        const remaining = { ...original, items: [banana, carrot] };
+        const remaining = { ...original, revision: REOPENED_REVISION, items: [banana, carrot] };
         api.getById.mockReturnValueOnce(of({ ...original, items: [...original.items, banana, carrot] })).mockReturnValueOnce(of(remaining));
         api.update.mockReturnValueOnce(of(remaining)).mockReturnValueOnce(of({ ...remaining, items: [carrot] }));
         const router = TestBed.inject(Router);
@@ -1027,10 +1059,25 @@ describe('Manual row removal on the meal edit route', () => {
             MEAL_ID,
             expect.objectContaining({
                 items: [
-                    { productId: banana.product.id, recipeId: null, amount: banana.amount, origin: 'Manual' },
-                    { productId: carrot.product.id, recipeId: null, amount: carrot.amount, origin: 'Manual' },
+                    {
+                        productId: banana.product.id,
+                        recipeId: null,
+                        expectedProductRevision: 0,
+                        expectedProductUnit: 'G',
+                        amount: banana.amount,
+                        origin: 'Manual',
+                    },
+                    {
+                        productId: carrot.product.id,
+                        recipeId: null,
+                        expectedProductRevision: 0,
+                        expectedProductUnit: 'G',
+                        amount: carrot.amount,
+                        origin: 'Manual',
+                    },
                 ],
             }),
+            SAVED_REVISION,
         );
 
         await harness.navigateByUrl(MEAL_URL);
@@ -1045,8 +1092,18 @@ describe('Manual row removal on the meal edit route', () => {
                 2,
                 MEAL_ID,
                 expect.objectContaining({
-                    items: [{ productId: carrot.product.id, recipeId: null, amount: carrot.amount, origin: 'Manual' }],
+                    items: [
+                        {
+                            productId: carrot.product.id,
+                            recipeId: null,
+                            expectedProductRevision: 0,
+                            expectedProductUnit: 'G',
+                            amount: carrot.amount,
+                            origin: 'Manual',
+                        },
+                    ],
                 }),
+                REOPENED_REVISION,
             );
         });
     });
@@ -1196,8 +1253,18 @@ describe('Routed meal manual item cancellation', () => {
             MEAL_ID,
             expect.objectContaining({
                 comment: ORIGINAL_NOTE,
-                items: [{ productId: PRODUCT_ID, recipeId: null, amount: CORRECTED_AMOUNT, origin: 'Manual' }],
+                items: [
+                    {
+                        productId: PRODUCT_ID,
+                        recipeId: null,
+                        expectedProductRevision: 0,
+                        expectedProductUnit: 'G',
+                        amount: CORRECTED_AMOUNT,
+                        origin: 'Manual',
+                    },
+                ],
             }),
+            SAVED_REVISION,
         );
     });
 });
@@ -1254,6 +1321,7 @@ describe('Routed meal recipe quantity validation', () => {
         expect(api.update).toHaveBeenCalledExactlyOnceWith(
             MEAL_ID,
             expect.objectContaining({ items: [{ productId: null, recipeId: recipe.id, amount: correctedServings, origin: 'Manual' }] }),
+            SAVED_REVISION,
         );
     });
 });
@@ -1333,6 +1401,7 @@ describe('Routed meal manual nutrition warning', () => {
                 manualCarbs: automatic ? undefined : calculatedCarbs,
                 items: [expect.objectContaining({ productId: PRODUCT_ID, amount: PRODUCT_AMOUNT })],
             }),
+            SAVED_REVISION,
         );
     });
 });

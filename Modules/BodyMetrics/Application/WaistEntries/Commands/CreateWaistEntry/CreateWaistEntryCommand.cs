@@ -8,4 +8,4 @@ public record CreateWaistEntryCommand(
     Guid? UserId,
     DateTime Date,
     double CircumferenceCm
-) : ICommand<Result<WaistEntryModel>>, IUserRequest;
+) : ICommand<Result<WaistEntryModel>>, IAtomicCommand, IUserRequest;

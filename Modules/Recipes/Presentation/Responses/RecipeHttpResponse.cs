@@ -33,6 +33,8 @@ public sealed record RecipeHttpResponse(
     IReadOnlyList<RecipeStepHttpResponse> Steps,
     bool IsFavorite,
     Guid? FavoriteRecipeId) {
+    public string? Revision { get; init; }
+    public IReadOnlyList<string>? UnknownNutrients { get; init; }
     public bool LanguageConfirmed { get; init; }
     public string Language { get; init; } = "en";
     public int MissingIngredientCount { get; init; }

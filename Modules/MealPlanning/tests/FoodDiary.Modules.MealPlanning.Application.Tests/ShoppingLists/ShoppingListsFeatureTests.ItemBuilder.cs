@@ -228,6 +228,21 @@ public partial class ShoppingListsFeatureTests {
     }
 
     [Fact]
+    public async Task ShoppingListItemBuilder_NewProductLinkRejectsConflictingUnit() {
+        var userId = UserId.New();
+        var product = Product.Create(userId, "Milk", MeasurementUnit.Ml, 100, 250, 60, 3, 2, 5, 0, 0);
+        var item = new ShoppingListItemInput(Id: null, product.Id.Value, Name: null, 250, "Pcs", Category: null,
+            Aisle: null, Note: null, IsChecked: false, CheckedOnUtc: null, 0);
+
+        Result<IReadOnlyList<ShoppingListItemData>> result = await ShoppingListItemBuilder.BuildItemsAsync(
+            [item], userId, new ProductLookupService(product), CancellationToken.None);
+
+        ResultAssert.Failure(result);
+        Assert.Equal("Validation.Invalid", result.Error.Code);
+        Assert.Contains("Unit", result.Error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task ShoppingListItemBuilder_WithProductCategoryOverride_UsesInputCategory() {
         var userId = UserId.New();
         var product = Product.Create(
@@ -278,7 +293,7 @@ public partial class ShoppingListsFeatureTests {
 
         var result = (Result<ShoppingListItemData>)method.Invoke(
             obj: null,
-            [input, 0, new Dictionary<ProductId, ProductOverviewReadItem>()])!;
+            [input, 0, new Dictionary<ProductId, ProductOverviewReadItem>(), null])!;
 
         ResultAssert.Failure(result);
         Assert.Equal("Validation.Invalid", result.Error.Code);

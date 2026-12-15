@@ -36,7 +36,7 @@ public static class MealHttpMappings {
     }
 
     extension(UpdateMealHttpRequest request) {
-        public UpdateMealCommand ToCommand(Guid userId, Guid mealId) =>
+        public UpdateMealCommand ToCommand(Guid userId, Guid mealId, string expectedRevision) =>
                 new(
                     userId,
                     mealId,
@@ -55,11 +55,17 @@ public static class MealHttpMappings {
                     request.ManualFiber,
                     request.ManualAlcohol,
                     request.PreMealSatietyLevel,
-                    request.PostMealSatietyLevel);
+                    request.PostMealSatietyLevel) {
+                        ExpectedRevision = expectedRevision,
+                        PreserveContents = request.Items is null && request.AiSessions is null,
+                    };
     }
 
     private static MealItemInput ToInput(MealItemHttpRequest request) =>
-        new(request.ProductId, request.RecipeId, request.Amount, request.SourceAiItemId, request.Origin);
+        new(request.ProductId, request.RecipeId, request.Amount, request.SourceAiItemId, request.Origin) {
+            ExpectedProductRevision = request.ExpectedProductRevision,
+            ExpectedProductUnit = request.ExpectedProductUnit,
+        };
 
     private static MealAiSessionInput ToInput(MealAiSessionHttpRequest request) =>
         new(

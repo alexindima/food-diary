@@ -31,4 +31,7 @@ public sealed record MealItemModel(
     int? ProductQualityScore,
     string? ProductQualityGrade,
     Guid? SourceAiItemId = null,
-    string Origin = "Manual");
+    string Origin = "Manual") {
+    public int? ProductMeasurementRevision { get; init; }
+    public IReadOnlyList<string>? UnknownNutrients { get; init; }
+}

@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Audit.Infrastructure;
@@ -205,13 +206,24 @@ public sealed partial class RecipeModerationIntegrationTests(PostgresDatabaseFix
     private static async Task<RecipeModel> ReplacePendingAsync(
         ServiceProvider provider, UserId owner, Guid recipeId, string name, IReadOnlyList<Guid>? imageIds = null,
         Visibility visibility = Visibility.Public) {
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        var id = new RecipeId(recipeId);
+        Recipe? recipe = await scope.ServiceProvider.GetRequiredService<IRecipeReadRepository>()
+            .GetByIdAsync(id, owner, includeSteps: true, cancellationToken: CancellationToken.None);
+        Assert.NotNull(recipe);
+        RecipePublicationState? current = await scope.ServiceProvider.GetRequiredService<IRecipePublicationQueue>()
+            .GetCurrentAsync(id, CancellationToken.None);
+        string revision = recipe.GetEditRevision();
         var command = new UpdateRecipeCommand(
             owner.Value, recipeId, name, Description: null, ClearDescription: false, Comment: null, ClearComment: false,
             Category: null, ClearCategory: false, ImageUrl: null, ClearImageUrl: false, ImageAssetId: null, ClearImageAssetId: false,
             PrepTime: null, CookTime: null, Servings: null, visibility.ToString(), CalculateNutritionAutomatically: true,
             ManualCalories: null, ManualProteins: null, ManualFats: null, ManualCarbs: null, ManualFiber: null, ManualAlcohol: null,
-            Steps: CreateSteps()) { Language = "en", ImageAssetIds = imageIds };
-        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+            Steps: CreateSteps()) {
+                Language = "en",
+                ImageAssetIds = imageIds,
+                ExpectedRevision = current is null ? revision : $"{revision}.{current.RevisionId:N}",
+            };
         return ResultAssert.Success(await scope.ServiceProvider.GetRequiredService<IRequestHandler<UpdateRecipeCommand, Result<RecipeModel>>>()
             .Handle(command, CancellationToken.None));
     }

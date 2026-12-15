@@ -237,7 +237,7 @@ export class FastingPageComponent {
                     currentSession.endedAtUtc === null &&
                     !this.isSessionMutationPending()
                 ) {
-                    this.facade.endFasting();
+                    this.facade.endFasting(session);
                 }
             });
         this.closeDialogOnDestroy(dialog);

@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
@@ -90,7 +91,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             new AllowAllProductLookupService(), new AllowAllRecipeLookupService(), queue);
 
         Result<RecipeModel> result = await handler.Handle(
-            UpdateCommand(owner.Value, recipe.Id.Value, calculateNutritionAutomatically: false), CancellationToken.None);
+            UpdateCommand(owner.Value, recipe.Id.Value, recipe, calculateNutritionAutomatically: false), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Multiple(
@@ -120,7 +121,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             new AllowAllProductLookupService(), new AllowAllRecipeLookupService(), queue);
 
         Result<RecipeModel> result = await handler.Handle(
-            UpdateCommand(owner.Value, recipe.Id.Value, imageAssetId: imageId.Value), CancellationToken.None);
+            UpdateCommand(owner.Value, recipe.Id.Value, recipe, imageAssetId: imageId.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Multiple(
@@ -155,7 +156,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             new AllowAllProductLookupService(),
             new AllowAllRecipeLookupService(),
             queue);
-        UpdateRecipeCommand change = UpdateCommand(owner.Value, recipe.Id.Value, steps: [
+        UpdateRecipeCommand change = UpdateCommand(owner.Value, recipe.Id.Value, recipe, steps: [
             new RecipeStepInput(1, "Proposed instructions", Title: null, ImageUrl: null, ImageAssetId: null, Ingredients: [
                 new RecipeIngredientInput(ProductId: null, NestedRecipeId: null, Amount: 0) { TextName = "Salt", AmountText = "to taste" },
             ]),
@@ -171,6 +172,7 @@ public partial class UpdateRecipeCommandHandlerTests {
         Assert.Equal("Updated private note", recipe.Comment);
         Assert.Equal("Pending", ownerView.PublicationStatus);
         Assert.Equal(revisionId, ownerView.PublicationRevisionId);
+        Assert.Equal($"{recipe.GetEditRevision()}.{revisionId:N}", ownerView.Revision);
         Assert.Equal("Proposed name", ownerView.Name);
         Assert.NotNull(content);
         Assert.Contains("Salt", content.Text, StringComparison.Ordinal);
@@ -189,7 +191,18 @@ public partial class UpdateRecipeCommandHandlerTests {
 
         queue.GetCurrentAsync(recipe.Id, CancellationToken.None)
             .Returns(new RecipePublicationState(revisionId, "Pending", Reason: null, ChangeJson: stagedChange));
-        ResultAssert.Success(await handler.Handle(change with { Comment = "New note saved after submission" }, CancellationToken.None));
+        Result<RecipeModel> withoutDraft = await handler.Handle(change with {
+            ExpectedRevision = recipe.GetEditRevision(),
+            Comment = "Stale change",
+        }, CancellationToken.None);
+        ResultAssert.Failure(withoutDraft);
+        Assert.Equal("Recipe.Changed", withoutDraft.Error.Code);
+        Assert.Equal("Updated private note", recipe.Comment);
+        ResultAssert.Success(await handler.Handle(change with {
+            ExpectedRevision = ownerView.Revision!,
+            Comment = "New note saved after submission",
+            Steps = null,
+        }, CancellationToken.None));
         await queue.Received(1).StageAsync(recipe.Id, owner, Arg.Any<string>(), Arg.Any<RecipeModerationContent>(), CancellationToken.None);
         canApply = true;
         Result approved = await applier.ApplyAsync(recipe.Id, owner, claim, stagedChange, CancellationToken.None);
@@ -217,7 +230,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             queue);
 
         RecipeModel result = ResultAssert.Success(await handler.Handle(
-            UpdateCommand(owner.Value, recipe.Id.Value, visibility: nameof(Visibility.Private)), CancellationToken.None));
+            UpdateCommand(owner.Value, recipe.Id.Value, recipe, visibility: nameof(Visibility.Private)), CancellationToken.None));
 
         Assert.Equal(nameof(Visibility.Private), result.Visibility);
         Assert.Null(result.PublicationStatus);
@@ -245,7 +258,7 @@ public partial class UpdateRecipeCommandHandlerTests {
             new AllowAllRecipeLookupService(),
             queue);
 
-        Result<RecipeModel> result = await handler.Handle(UpdateCommand(owner.Value, recipe.Id.Value), CancellationToken.None);
+        Result<RecipeModel> result = await handler.Handle(UpdateCommand(owner.Value, recipe.Id.Value, recipe), CancellationToken.None);
 
         Assert.Equal(allowed, result.IsSuccess);
         if (!allowed) {

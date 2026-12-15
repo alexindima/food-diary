@@ -13,4 +13,4 @@ IUserBillingProfileReadModelRepository provides the persisted Billing profile th
 
 All module projects and tests use `FoodDiary.Modules.Users.<Project>` identities and namespaces matching physical folders. Projects are siblings, including Application.Abstractions and PersistenceModel. Namespace changes preserve database schema, historical migration metadata, HTTP payloads and runtime behavior.
 
-IUserCleanupService is an internal persistence port for one cleanup batch. UserCleanupBatch reports successful removals separately from LastExamined; null cursor means no candidates. It is not a public module use case.
+IUserCleanupService is an internal persistence port for one cleanup batch. UserCleanupBatch reports successful removals, skips and failures separately from LastExamined. A null cursor means no candidates. It is not a public module use case.

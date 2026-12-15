@@ -30,4 +30,14 @@ public sealed record MealModel(
     bool IsFavorite,
     Guid? FavoriteMealId,
     IReadOnlyList<MealItemModel> Items,
-    IReadOnlyList<MealAiSessionModel> AiSessions);
+    IReadOnlyList<MealAiSessionModel> AiSessions) {
+    public string? Revision { get; init; }
+    public IReadOnlyList<string>? UnknownNutrients {
+        get {
+            if (!IsNutritionAutoCalculated || !Items.Any(item => item.UnknownNutrients is { Count: > 0 })) {
+                return null;
+            }
+            return [.. Items.SelectMany(item => item.UnknownNutrients ?? []).Distinct(StringComparer.Ordinal)];
+        }
+    }
+}

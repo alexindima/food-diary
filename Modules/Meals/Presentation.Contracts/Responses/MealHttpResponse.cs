@@ -27,4 +27,7 @@ public sealed record MealHttpResponse(
     bool IsFavorite,
     Guid? FavoriteMealId,
     IReadOnlyList<MealItemHttpResponse> Items,
-    IReadOnlyList<MealAiSessionHttpResponse> AiSessions);
+    IReadOnlyList<MealAiSessionHttpResponse> AiSessions) {
+    public string? Revision { get; init; }
+    public IReadOnlyList<string>? UnknownNutrients { get; init; }
+}

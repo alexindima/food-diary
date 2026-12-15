@@ -120,11 +120,7 @@ public sealed class UpdateRecipeCommandValidator : AbstractValidator<UpdateRecip
 
     private void ConfigureStepRules() {
         RuleFor(x => x.Steps)
-            .Cascade(CascadeMode.Stop)
-            .NotNull()
-            .WithErrorCode("Validation.Required")
-            .WithMessage("Steps are required")
-            .Must(steps => steps is { Count: > 0 })
+            .Must(steps => steps is null or { Count: > 0 })
             .WithErrorCode("Validation.Invalid")
             .WithMessage("Recipe must contain at least one step");
 

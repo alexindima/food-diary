@@ -49,11 +49,17 @@ export class FastingService {
         ).pipe(catchError((error: unknown) => rethrowApiError('Start fasting error', error)));
     }
 
-    public end(expectedSessionId: FastingSession['id']): Observable<FastingSession> {
-        return this.sdk.client.putFastingEnd({ version: this.sdk.version, expectedSessionId }).pipe(
-            map(fastingSessionFromSdk),
-            catchError((error: unknown) => rethrowApiError('End fasting error', error)),
-        );
+    public end(session: DurationSnapshot): Observable<FastingSession> {
+        return this.sdk.client
+            .putFastingEnd({
+                version: this.sdk.version,
+                expectedSessionId: session.id,
+                expectedDurationRevision: session.durationRevision,
+            })
+            .pipe(
+                map(fastingSessionFromSdk),
+                catchError((error: unknown) => rethrowApiError('End fasting error', error)),
+            );
     }
 
     public extend(payload: ExtendFastingPayload, session: DurationSnapshot): Observable<FastingSession> {

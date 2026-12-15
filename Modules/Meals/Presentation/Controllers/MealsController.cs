@@ -11,6 +11,7 @@ using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FoodDiary.Modules.Meals.Presentation.Controllers;
 
@@ -56,8 +57,13 @@ public sealed class MealsController(ISender mediator) : AuthorizedController(med
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     [ProducesApiErrorResponse(StatusCodes.Status413PayloadTooLarge)]
-    public Task<IActionResult> Update(Guid id, [FromCurrentUser] Guid userId, [FromBody] UpdateMealHttpRequest request) =>
-        HandleOk(request.ToCommand(userId, id), static value => value.ToHttpResponse());
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> Update(
+        Guid id,
+        [FromCurrentUser] Guid userId,
+        [FromQuery, BindRequired] string expectedRevision,
+        [FromBody] UpdateMealHttpRequest request) =>
+        HandleOk(request.ToCommand(userId, id, expectedRevision), static value => value.ToHttpResponse());
 
     [HttpPost("{id:guid}/repeat")]
     [EnableIdempotency(ReplayCommitted = true)]

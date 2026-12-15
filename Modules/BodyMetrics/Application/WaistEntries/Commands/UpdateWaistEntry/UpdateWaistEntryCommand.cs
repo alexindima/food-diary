@@ -8,5 +8,6 @@ public record UpdateWaistEntryCommand(
     Guid? UserId,
     Guid WaistEntryId,
     DateTime Date,
-    double CircumferenceCm
-) : ICommand<Result<WaistEntryModel>>, IUserRequest;
+    double CircumferenceCm,
+    string ExpectedRevision
+) : ICommand<Result<WaistEntryModel>>, IAtomicCommand, IUserRequest;

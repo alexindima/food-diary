@@ -32,10 +32,12 @@ export interface MealHttpResponse {
     preMealSatietyLevel?: number;
     qualityGrade?: string;
     qualityScore?: number;
+    revision?: string | null;
     totalAlcohol?: number;
     totalCalories?: number;
     totalCarbs?: number;
     totalFats?: number;
     totalFiber?: number;
     totalProteins?: number;
+    unknownNutrients?: Array<string> | null;
 }

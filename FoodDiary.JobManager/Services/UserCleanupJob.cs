@@ -22,28 +22,31 @@ public sealed class UserCleanupJob(
         int batchSize = settings.BatchSize > 0 ? settings.BatchSize : 1;
         DateTime olderThanUtc = observer.UtcNow.AddDays(-retentionDays);
         Guid? reassignUserId = ParseReassignUserId(settings);
-        int totalDeleted = 0;
+        UserCleanupResult result;
 
         try {
             cancellationToken.ThrowIfCancellationRequested();
-            totalDeleted = await sender.Send(new CleanupDeletedUsersCommand(olderThanUtc, batchSize, reassignUserId), cancellationToken);
-
-            if (totalDeleted > 0) {
-                logger.LogInformation("Removed {Count} users deleted before {OlderThan}", totalDeleted, olderThanUtc);
+            result = await sender.Send(new CleanupDeletedUsersCommand(olderThanUtc, batchSize, reassignUserId), cancellationToken);
+            if (result.Failed > 0) {
+                logger.LogWarning("User cleanup examined {Examined} accounts with {Deleted} deleted, {Skipped} skipped and {Failed} failed.",
+                    result.Examined, result.Deleted, result.Skipped, result.Failed);
+            } else if (result.Examined > 0) {
+                logger.LogInformation("Removed {Deleted} users deleted before {OlderThan} and skipped {Skipped}.",
+                    result.Deleted, olderThanUtc, result.Skipped);
             }
-
-            observer.RecordSuccess(JobName, deleted: totalDeleted);
         } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
-            logger.LogInformation("User cleanup job was canceled after processing {DeletedCount} users.", totalDeleted);
+            logger.LogInformation("User cleanup job was canceled.");
             observer.RecordCanceled(JobName);
             throw;
         } catch (Exception ex) {
-            logger.LogError(ex, "User cleanup job failed after processing {DeletedCount} users so far.", totalDeleted);
+            logger.LogError(ex, "User cleanup job failed.");
             observer.RecordFailure(JobName);
             throw;
         } finally {
             JobExecutionObserver.RecordDuration(JobName, stopwatch);
         }
+
+        observer.RecordCleanupOutcome(JobName, result.Deleted, result.Skipped, result.Failed);
     }
 
     private static Guid? ParseReassignUserId(UserCleanupOptions settings) {

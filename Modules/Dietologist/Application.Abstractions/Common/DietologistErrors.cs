@@ -8,6 +8,11 @@ public static class DietologistErrors {
         "The idempotency key was already used with different recommendation text.",
         Kind: ErrorKind.Conflict);
 
+    public static Error RelationshipChanged => new(
+        "Dietologist.RelationshipChanged",
+        "The relationship or its permissions changed. Reload before trying again.",
+        Kind: ErrorKind.Conflict);
+
     public static Error InvitationNotFound => new(
         "Dietologist.InvitationNotFound",
         "Dietologist invitation was not found.",

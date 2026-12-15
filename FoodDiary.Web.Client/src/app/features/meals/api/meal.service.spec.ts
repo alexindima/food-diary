@@ -349,9 +349,9 @@ describe('MealService saved recognition metadata', () => {
         if (meal === null) {
             throw new Error('Expected the saved meal and its recognition history');
         }
-        const update = firstValueFrom(service.update(meal.id, { ...createMealManageDto(meal.date), aiSessions: meal.aiSessions }));
+        const update = firstValueFrom(service.update(meal.id, { ...createMealManageDto(meal.date), aiSessions: meal.aiSessions }, 'seen'));
 
-        const request = httpMock.expectOne({ method: 'PATCH', url });
+        const request = httpMock.expectOne({ method: 'PATCH', url: `${url}?expectedRevision=seen` });
         expect(request.request.body).toMatchObject({
             aiSessions: [{ source, recognizedAtUtc: initialSession.recognizedAtUtc }],
         });
@@ -371,9 +371,9 @@ describe('MealService update', () => {
             isNutritionAutoCalculated: true,
         };
 
-        const pending = firstValueFrom(service.update(entityId<'meal'>('m1'), updateData));
+        const pending = firstValueFrom(service.update(entityId<'meal'>('m1'), updateData, 'seen'));
 
-        const req = httpMock.expectOne(`${BASE_URL}/m1`);
+        const req = httpMock.expectOne(`${BASE_URL}/m1?expectedRevision=seen`);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.body).toEqual({
             ...updateData,
@@ -395,9 +395,9 @@ describe('MealService update', () => {
             isNutritionAutoCalculated: true,
         };
 
-        const pending = firstValueFrom(service.update(entityId<'meal'>('m1'), updateData));
+        const pending = firstValueFrom(service.update(entityId<'meal'>('m1'), updateData, 'seen'));
 
-        const req = httpMock.expectOne(`${BASE_URL}/m1`);
+        const req = httpMock.expectOne(`${BASE_URL}/m1?expectedRevision=seen`);
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
         await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.InternalServerError });
     });
@@ -524,6 +524,8 @@ describe('MealService populated snapshots', () => {
             amount: 2,
             productId: 'p',
             productName: 'Milk',
+            productMeasurementRevision: 3,
+            unknownNutrients: ['alcoholPerBase'],
             productImageUrl: '/milk',
             productBaseUnit: 'ml',
             productBaseAmount: 100,
@@ -560,6 +562,8 @@ describe('MealService populated snapshots', () => {
             origin: 'Ai',
             product: {
                 name: 'Milk',
+                measurementRevision: 3,
+                unknownNutrients: ['alcoholPerBase'],
                 imageUrl: '/milk',
                 baseAmount: 100,
                 caloriesPerBase: 50,

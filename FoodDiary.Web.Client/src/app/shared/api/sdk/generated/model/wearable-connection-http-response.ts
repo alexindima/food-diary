@@ -14,4 +14,5 @@ export interface WearableConnectionHttpResponse {
     isActive?: boolean;
     lastSyncedAtUtc?: string | null;
     provider?: string;
+    revision?: string;
 }

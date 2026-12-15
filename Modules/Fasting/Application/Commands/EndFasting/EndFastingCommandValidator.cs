@@ -6,6 +6,8 @@ public sealed class EndFastingCommandValidator : AbstractValidator<EndFastingCom
     public EndFastingCommandValidator() {
         RuleFor(x => x.ExpectedSessionId).NotEmpty().WithErrorCode("Validation.Invalid");
 
+        RuleFor(x => x.ExpectedDurationRevision).GreaterThanOrEqualTo(0).WithErrorCode("Validation.Invalid");
+
         RuleFor(x => x.UserId)
             .Cascade(CascadeMode.Stop)
             .NotNull()

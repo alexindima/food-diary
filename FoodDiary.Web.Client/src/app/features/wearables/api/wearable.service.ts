@@ -46,8 +46,8 @@ export class WearableService {
             );
     }
 
-    public disconnect(provider: string): Observable<void> {
-        return this.sdk.client.deleteWearablesByProviderDisconnect({ version: this.sdk.version, provider }).pipe(
+    public disconnect(provider: string, expectedRevision: string): Observable<void> {
+        return this.sdk.client.deleteWearablesByProviderDisconnect({ version: this.sdk.version, provider, expectedRevision }).pipe(
             map(() => {}),
             catchError((error: unknown) => rethrowApiError('Disconnect wearable error', error)),
         );
@@ -81,7 +81,7 @@ export class WearableService {
 
 function wearableConnectionFromSdk(response: WearableConnectionHttpResponse): WearableConnection {
     return {
-        ...requireSdkFields(response, ['provider', 'externalUserId', 'isActive', 'connectedAtUtc']),
+        ...requireSdkFields(response, ['provider', 'externalUserId', 'isActive', 'connectedAtUtc', 'revision']),
         lastSyncedAtUtc: response.lastSyncedAtUtc ?? null,
     };
 }

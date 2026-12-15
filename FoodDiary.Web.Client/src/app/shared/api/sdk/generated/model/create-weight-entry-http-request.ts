@@ -9,6 +9,6 @@
  */
 
 export interface CreateWeightEntryHttpRequest {
-    date?: string;
+    date: string;
     weightKg?: number;
 }

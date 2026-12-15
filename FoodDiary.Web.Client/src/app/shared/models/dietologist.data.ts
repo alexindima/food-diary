@@ -20,6 +20,7 @@ export type DietologistPermissions = {
 };
 
 export type ClientSummary = {
+    invitationId: DietologistInvitationId;
     userId: UserId;
     email: string | null;
     firstName: string | null;

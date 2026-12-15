@@ -2,6 +2,7 @@ import type { CalendarDate } from './semantics/date-value';
 import type { UserId, WaistEntryId } from './semantics/entity-id';
 export type WaistEntry = {
     id: WaistEntryId;
+    revision: string;
     userId: UserId;
     date: CalendarDate;
     circumferenceCm: number;
@@ -35,6 +36,7 @@ export type WaistEntrySummaryFilters = {
 
 export type WaistHistoryPageSummary = {
     entries: WaistEntry[];
+    latest: WaistEntry | null;
     summary: WaistEntrySummaryPoint[];
     heightCm: number | null;
     goal: DesiredWaistResponse;

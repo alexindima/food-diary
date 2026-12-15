@@ -32,6 +32,10 @@ internal static class UpdateMealApplier {
         }
 
         meal.UpdateSatietyLevels(command.PreMealSatietyLevel, command.PostMealSatietyLevel);
+        if (command.PreserveContents) {
+            return Result.Success();
+        }
+
         meal.ClearAiSessions();
 
         Result itemsResult = MealManualItemAppender.Replace(meal, command.Items);

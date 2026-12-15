@@ -62,6 +62,7 @@ import { BASE_PATH } from '../variables';
 
 export interface DeleteDietologistClientsByClientUserIdRequestParams {
     clientUserId: string;
+    expectedInvitationId: string;
     version: string;
 }
 
@@ -71,6 +72,7 @@ export interface DeleteDietologistRecommendationTemplatesByTemplateIdRequestPara
 }
 
 export interface DeleteDietologistRelationshipRequestParams {
+    expectedInvitationId: string;
     version: string;
 }
 
@@ -215,6 +217,7 @@ export interface PutDietologistClientsTasksByTaskIdCancelRequestParams {
 }
 
 export interface PutDietologistPermissionsRequestParams {
+    expectedInvitationId: string;
     version: string;
     updateDietologistPermissionsHttpRequest?: UpdateDietologistPermissionsHttpRequest;
 }
@@ -270,10 +273,26 @@ export class DietologistSdk extends BaseService {
         if (clientUserId === null || clientUserId === undefined) {
             throw new Error('Required parameter clientUserId was null or undefined when calling deleteDietologistClientsByClientUserId.');
         }
+        const expectedInvitationId = requestParameters?.expectedInvitationId;
+        if (expectedInvitationId === null || expectedInvitationId === undefined) {
+            throw new Error(
+                'Required parameter expectedInvitationId was null or undefined when calling deleteDietologistClientsByClientUserId.',
+            );
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling deleteDietologistClientsByClientUserId.');
         }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedInvitationId',
+            <any>expectedInvitationId,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -307,6 +326,7 @@ export class DietologistSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
@@ -432,10 +452,24 @@ export class DietologistSdk extends BaseService {
         reportProgress: boolean = false,
         options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
+        const expectedInvitationId = requestParameters?.expectedInvitationId;
+        if (expectedInvitationId === null || expectedInvitationId === undefined) {
+            throw new Error('Required parameter expectedInvitationId was null or undefined when calling deleteDietologistRelationship.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling deleteDietologistRelationship.');
         }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedInvitationId',
+            <any>expectedInvitationId,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -469,6 +503,7 @@ export class DietologistSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
@@ -2489,11 +2524,25 @@ export class DietologistSdk extends BaseService {
         reportProgress: boolean = false,
         options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
+        const expectedInvitationId = requestParameters?.expectedInvitationId;
+        if (expectedInvitationId === null || expectedInvitationId === undefined) {
+            throw new Error('Required parameter expectedInvitationId was null or undefined when calling putDietologistPermissions.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putDietologistPermissions.');
         }
         const updateDietologistPermissionsHttpRequest = requestParameters?.updateDietologistPermissionsHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedInvitationId',
+            <any>expectedInvitationId,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -2535,6 +2584,7 @@ export class DietologistSdk extends BaseService {
         return this.httpClient.request<any>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: updateDietologistPermissionsHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

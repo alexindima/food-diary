@@ -804,7 +804,7 @@ describe('ClientDashboardComponent disconnect retry', () => {
         fixture.detectChanges();
 
         expect(dietologistService.disconnectClient).toHaveBeenCalledTimes(2);
-        expect(dietologistService.disconnectClient).toHaveBeenLastCalledWith('client-1');
+        expect(dietologistService.disconnectClient).toHaveBeenLastCalledWith('client-1', 'invitation-1');
         expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/dietologist']);
     });
 });
@@ -1595,7 +1595,7 @@ function registerActionTests(): void {
         component['disconnectClient']();
 
         expect(dialogService.open).toHaveBeenCalled();
-        expect(dietologistService.disconnectClient).toHaveBeenCalledWith('client-1');
+        expect(dietologistService.disconnectClient).toHaveBeenCalledWith('client-1', 'invitation-1');
         expect(router.navigate).toHaveBeenCalledWith(['/dietologist']);
     });
 

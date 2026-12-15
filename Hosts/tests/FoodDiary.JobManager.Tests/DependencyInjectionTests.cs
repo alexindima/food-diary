@@ -71,6 +71,7 @@ public sealed class DependencyInjectionTests {
             () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<NotificationWebPushOutboxJob>()),
             () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<NotificationCleanupJob>()),
             () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<UserCleanupJob>()),
+            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<PendingBodyGoalsJob>()),
             () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<AtomicCommandReceiptCleanupJob>()),
             () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<UserLoginEventCleanupJob>()),
             () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<UserSessionCleanupJob>()),
@@ -158,15 +159,16 @@ public sealed class DependencyInjectionTests {
         var exporter = new RecordingMetricExporter(metricName);
 
         services.AddJobManagerOpenTelemetry(configuration);
-        services.AddOpenTelemetry().WithMetrics(metrics => metrics.AddReader(
-            new PeriodicExportingMetricReader(exporter, Timeout.Infinite, 1_000)));
+        var reader = new PeriodicExportingMetricReader(exporter, Timeout.Infinite, 1_000);
+        services.AddOpenTelemetry().WithMetrics(metrics => metrics.AddReader(reader));
 
         using ServiceProvider provider = services.BuildServiceProvider();
         using MeterProvider meterProvider = provider.GetRequiredService<MeterProvider>();
         using var meter = new Meter("FoodDiary.Integrations");
         meter.CreateCounter<long>(metricName).Add(1);
 
-        meterProvider.ForceFlush(5_000);
+        // Collect only the test reader. A slow OTLP exporter must not consume its timeout.
+        Assert.True(reader.Collect(5_000));
         Assert.True(exporter.SawExpectedMetric);
     }
 

@@ -123,6 +123,7 @@ public static class JobManagerServiceCollectionExtensions {
             services.AddTransient<AtomicCommandReceiptCleanupJob>();
             services.AddTransient<AdminMcpDraftCleanupJob>();
             services.AddTransient<UserCleanupJob>();
+            services.AddTransient<PendingBodyGoalsJob>();
             services.AddTransient<UserLoginEventCleanupJob>();
             services.AddTransient<UserSessionCleanupJob>();
             services.AddTransient<MarketingAttributionCleanupJob>();

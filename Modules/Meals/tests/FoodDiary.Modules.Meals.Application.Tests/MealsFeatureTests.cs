@@ -155,7 +155,7 @@ public partial class MealsFeatureTests {
 
     private static UpdateMealCommand UpdateMealCommand(
         Guid? userId,
-        Guid mealId,
+        Meal meal,
         Guid? imageAssetId = null,
         IReadOnlyList<MealItemInput>? items = null,
         IReadOnlyList<MealAiSessionInput>? aiSessions = null,
@@ -164,7 +164,7 @@ public partial class MealsFeatureTests {
         int preMealSatietyLevel = 3) =>
         new(
             userId,
-            mealId,
+            meal.Id.Value,
             new DateTime(2026, 3, 26, 18, 0, 0, DateTimeKind.Utc),
             MealType.Dinner.ToString(),
             "Updated",
@@ -180,7 +180,7 @@ public partial class MealsFeatureTests {
             5,
             0,
             preMealSatietyLevel,
-            4);
+            4) { ExpectedRevision = meal.GetEditRevision() };
 
     private static MealAiSessionInput ValidAiSession(
         Guid? imageAssetId = null,

@@ -40,7 +40,8 @@ public sealed class WeightEntryHttpMappingsTests {
         var date = new DateTime(2026, 4, 6, 0, 0, 0, DateTimeKind.Utc);
         var request = new UpdateWeightEntryHttpRequest(date, 74.8);
 
-        UpdateWeightEntryCommand command = request.ToCommand(userId, entryId);
+        UpdateWeightEntryCommand command = request.ToCommand(userId, entryId, "revision");
+        Assert.Equal("revision", command.ExpectedRevision);
 
         Assert.Multiple(
             () => Assert.Equal(userId, command.UserId),
@@ -54,7 +55,8 @@ public sealed class WeightEntryHttpMappingsTests {
         var userId = Guid.NewGuid();
         var entryId = Guid.NewGuid();
 
-        DeleteWeightEntryCommand command = entryId.ToDeleteCommand(userId);
+        DeleteWeightEntryCommand command = entryId.ToDeleteCommand(userId, "revision");
+        Assert.Equal("revision", command.ExpectedRevision);
 
         Assert.Equal(userId, command.UserId);
         Assert.Equal(entryId, command.WeightEntryId);

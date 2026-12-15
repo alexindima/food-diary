@@ -14,6 +14,7 @@ import { EntityCardComponent } from '../entity-card/entity-card';
 import type { EntityCardCollageImage } from '../entity-card/entity-card-lib/entity-card.types';
 
 export type MealCardItem = {
+    unknownNutrients?: string[] | null;
     id: string;
     date: string | Date;
     mealType?: string | null;

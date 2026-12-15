@@ -102,6 +102,9 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
         return recipe;
     }
 
+    public static string? EditRevision(string? revision, RecipePublicationState? state) =>
+        state is null ? revision : $"{revision}.{state.RevisionId:N}";
+
     public static RecipeModel WithPublication(RecipeModel current, RecipePublicationState? state, bool includePreview = true) {
         if (state is null || !current.IsOwnedByCurrentUser) {
             return current;
@@ -115,6 +118,7 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
             UsageCount = current.UsageCount,
             IsFavorite = current.IsFavorite,
             FavoriteRecipeId = current.FavoriteRecipeId,
+            Revision = EditRevision(current.Revision, state),
             PublicationRevisionId = state.RevisionId,
             PublicationStatus = state.Status,
             PublicationReason = state.Reason,
@@ -159,6 +163,8 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
         new(step.StepNumber, step.Instruction, step.Title, step.ImageUrl, step.ImageAssetId?.Value,
             step.Ingredients.Select(ingredient =>
                 new RecipeIngredientInput(ingredient.ProductId?.Value, ingredient.NestedRecipeId?.Value, ingredient.Amount) {
+                    ExpectedProductRevision = ingredient.ProductSnapshot?.MeasurementRevision ?? 0,
+                    ExpectedProductUnit = ingredient.ProductSnapshot?.BaseUnit.ToString(),
                     PublicName = ingredient.PublicName,
                     PublicUnit = ingredient.PublicUnit,
                     TextName = ingredient.TextName,

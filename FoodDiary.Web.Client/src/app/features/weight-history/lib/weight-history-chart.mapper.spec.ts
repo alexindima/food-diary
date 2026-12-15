@@ -64,6 +64,7 @@ describe('weight history chart mapper', () => {
         const items = buildWeightEntryViewModels(
             [
                 {
+                    revision: 'original-revision',
                     id: entityId<'weight-entry'>('w-1'),
                     userId: entityId<'user'>('u-1'),
                     date: calendarDate('2026-05-15T00:00:00Z'),
@@ -76,6 +77,7 @@ describe('weight history chart mapper', () => {
         expect(items).toEqual([
             {
                 entry: {
+                    revision: 'original-revision',
                     id: entityId<'weight-entry'>('w-1'),
                     userId: entityId<'user'>('u-1'),
                     date: calendarDate('2026-05-15T00:00:00Z'),
@@ -90,6 +92,7 @@ describe('weight history chart mapper', () => {
 describe('Chart date boundaries', () => {
     it('keeps malformed dates visible rather than crashing and preserves gaps', () => {
         const entry = {
+            revision: 'original-revision',
             id: entityId<'weight-entry'>('invalid'),
             userId: entityId<'user'>('u'),
             date: calendarDate('invalid'),
@@ -127,7 +130,15 @@ describe('weight calendar date regressions', () => {
         expect(
             requiredItem(
                 buildWeightEntryViewModels(
-                    [{ id: entityId<'weight-entry'>('entry'), userId: entityId<'user'>('user'), date: calendarDate(date), weightKg: 68.5 }],
+                    [
+                        {
+                            revision: 'original-revision',
+                            id: entityId<'weight-entry'>('entry'),
+                            userId: entityId<'user'>('user'),
+                            date: calendarDate(date),
+                            weightKg: 68.5,
+                        },
+                    ],
                     'ru',
                 ),
                 0,

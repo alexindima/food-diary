@@ -279,9 +279,9 @@ describe('RecipeService mutations', () => {
     it('should update recipe via PATCH', async () => {
         const updateData = createRecipeDto('Updated Recipe');
 
-        const pending = firstValueFrom(service.update(entityId<'recipe'>('r1'), updateData));
+        const pending = firstValueFrom(service.update(entityId<'recipe'>('r1'), updateData, 'seen'));
 
-        const req = httpMock.expectOne(`${BASE_URL}/r1`);
+        const req = httpMock.expectOne(`${BASE_URL}/r1?expectedRevision=seen`);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.body).toEqual({ ...updateData, clearPrepTime: false, clearCookTime: false });
         req.flush(MOCK_RECIPE);
@@ -449,7 +449,7 @@ describe('RecipeService mutation failures and filters', () => {
     it.each(['create', 'update', 'delete', 'duplicate'] as const)('propagates %s errors to the caller', async operation => {
         const requests = {
             create: (): Observable<unknown> => service.create(createRecipeDto('Rice')),
-            update: (): Observable<unknown> => service.update(entityId<'recipe'>('r1'), createRecipeDto('Rice')),
+            update: (): Observable<unknown> => service.update(entityId<'recipe'>('r1'), createRecipeDto('Rice'), 'seen'),
             delete: (): Observable<unknown> => service.deleteById(entityId<'recipe'>('r1')),
             duplicate: (): Observable<unknown> => service.duplicate(entityId<'recipe'>('r1')),
         };

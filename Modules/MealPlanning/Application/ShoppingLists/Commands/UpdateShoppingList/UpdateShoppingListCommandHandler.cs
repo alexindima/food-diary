@@ -56,13 +56,13 @@ public sealed class UpdateShoppingListCommandHandler(
             return Result.Failure<ShoppingListModel>(ShoppingListErrors.RevisionConflict());
         }
 
-        if (!string.IsNullOrWhiteSpace(command.Name)) {
-            list.UpdateName(command.Name);
-        }
-
         Result itemsResult = await ApplyItemsAsync(command, userId, list, cancellationToken);
         if (itemsResult.IsFailure) {
             return Result.Failure<ShoppingListModel>(itemsResult.Error);
+        }
+
+        if (!string.IsNullOrWhiteSpace(command.Name)) {
+            list.UpdateName(command.Name);
         }
 
         await shoppingListRepository.UpdateAsync(list, cancellationToken);
@@ -115,6 +115,7 @@ public sealed class UpdateShoppingListCommandHandler(
             command.Items,
             userId,
             productLookupService,
+            list,
             cancellationToken);
 
         if (itemsResult.IsFailure) {

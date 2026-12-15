@@ -33,6 +33,11 @@ public static class WearableErrors {
         "Wearable authentication state is invalid or expired.",
         Kind: ErrorKind.Unauthorized);
 
+    public static Error ConnectionChanged => new(
+        "Wearable.ConnectionChanged",
+        "The connection changed. Refresh the connected devices before disconnecting.",
+        Kind: ErrorKind.Conflict);
+
     public static Error IdempotencyConflict => new(
         "Idempotency.Conflict",
         "The idempotency key was already used with a different request.",

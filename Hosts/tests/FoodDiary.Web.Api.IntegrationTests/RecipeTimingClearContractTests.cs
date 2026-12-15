@@ -22,7 +22,7 @@ public sealed class RecipeTimingClearContractTests(TestAuthApiWebApplicationFact
                 payload[field.Name] = field.Value.Clone();
             }
 
-            HttpResponseMessage response = await client.PatchAsJsonAsync($"/api/v1/recipes/{id}", payload);
+            HttpResponseMessage response = await client.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(client, $"/api/v1/recipes/{id}"), payload);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             using var read = JsonDocument.Parse(await client.GetStringAsync($"/api/v1/recipes/{id}"));
             Assert.Equal(expected.GetProperty("prepTime").ToString(), read.RootElement.GetProperty("prepTime").ToString());
@@ -43,7 +43,7 @@ public sealed class RecipeTimingClearContractTests(TestAuthApiWebApplicationFact
         payload[valueField] = 7;
         payload[clearField] = true;
 
-        HttpResponseMessage response = await client.PatchAsJsonAsync($"/api/v1/recipes/{id}", payload);
+        HttpResponseMessage response = await client.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(client, $"/api/v1/recipes/{id}"), payload);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         using var read = JsonDocument.Parse(await client.GetStringAsync($"/api/v1/recipes/{id}"));

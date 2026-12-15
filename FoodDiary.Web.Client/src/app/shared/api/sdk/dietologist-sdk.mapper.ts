@@ -62,10 +62,11 @@ export function invitationFromSdk(response: DietologistInvitationForCurrentUserH
 }
 
 export function clientSummaryFromSdk(response: ClientSummaryHttpResponse): ClientSummary {
-    const value = requireSdkFields(response, ['userId', 'permissions', 'acceptedAtUtc']);
+    const value = requireSdkFields(response, ['userId', 'invitationId', 'permissions', 'acceptedAtUtc']);
     return {
         ...sdkNullableFields(value, ['email', 'firstName', 'lastName', 'profileImage', 'birthDate', 'gender', 'heightCm', 'activityLevel']),
         userId: entityId<'user'>(value.userId),
+        invitationId: entityId<'dietologist-invitation'>(value.invitationId),
         birthDate: optionalCalendarDate(value.birthDate ?? null),
         acceptedAtUtc: utcInstant(value.acceptedAtUtc),
 

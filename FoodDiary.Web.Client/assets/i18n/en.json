@@ -286,6 +286,7 @@
         "MAX_LENGTH": "Use {{ requiredLength }} characters or fewer",
         "UNKNOWN": "Unknown error",
         "CHECK_FIELDS": "Check the highlighted fields.",
+        "EDIT_CONFLICT": "This entry changed while you were editing it. Your edits are still here. Copy them before reopening the latest version.",
         "SAVE_CONNECTION": "Could not connect to the server. Your changes are still here. Check your connection and try saving again.",
         "RATE_LIMITED": "Too many requests. Please wait a minute before trying again."
     },
@@ -2475,8 +2476,10 @@
         "CHANGE_FAILED": "Could not save the change. Please try again."
     },
     "NUTRITION_COMPLETENESS": {
-        "CARD_HINT": "Nutrition is partially calculated. Only ingredients with known nutrition are included. Ingredients not included: {{count}}.",
-        "PARTIAL": "Nutrition is incomplete. Ingredients not included: {{count}}."
+        "PRODUCT_CHANGED": "This product changed. Select it again and check the quantity.",
+        "MEAL_PARTIAL": "These totals are partial. Some items have incomplete nutrition data.",
+        "CARD_HINT": "Nutrition is partial. {{count}} ingredients have incomplete data.",
+        "PARTIAL": "Ingredients with incomplete nutrition data: {{count}}."
     },
     "ADMIN_MEAL_PLANS": {
         "TITLE": "Meal plan catalog",
@@ -6005,6 +6008,7 @@
         "DELETE_CONFIRM": "Are you sure you want to delete this product?",
         "DELETE_ERROR": "Unable to delete the product. Please try again.",
         "USDA_DETAIL_LOAD_ERROR": "Could not load nutrition details from USDA. You can retry or enter them manually.",
+        "USDA_REVISION_CONFLICT": "Product saved. Someone changed it before the USDA link could be updated. Your selection is still here. Reopen the latest version before changing the link.",
         "USDA_SYNC_ERROR": "Product saved, but the USDA link could not be updated. Please try again.",
         "CREATE_SUBTITLE": "New product details",
         "EDIT_SUBTITLE": "Product details"
@@ -6943,6 +6947,7 @@
         "ADD": "Add",
         "ADD_ENTRY_TITLE": "Add weight",
         "EDIT_ENTRY_TITLE": "Edit weight",
+        "ERROR_ENTRY_CHANGED": "This measurement has changed. Reopen it and check the value.",
         "ERROR_DUPLICATE_DATE": "A weight entry for this date already exists. Edit the existing entry or choose another date.",
         "ERROR_SAVE_ENTRY": "Could not save this weight entry. Your changes are still in the form. Please try again.",
         "ERROR_DELETE_ENTRY": "Could not delete this weight entry. It is still in your history. Please try again.",
@@ -7053,6 +7058,7 @@
         "GOAL_NOW": "now",
         "ADD_ENTRY_TITLE": "Add waist measurement",
         "EDIT_ENTRY_TITLE": "Edit waist measurement",
+        "ERROR_ENTRY_CHANGED": "This measurement has changed. Reopen it and check the value.",
         "ERROR_DUPLICATE_DATE": "A waist entry for this date already exists. Edit the existing entry or choose another date.",
         "ERROR_SAVE_ENTRY": "Could not save this waist measurement. Your changes are still in the form. Please try again.",
         "ERROR_DELETE_ENTRY": "Could not delete this waist measurement. It is still in your history. Please try again.",

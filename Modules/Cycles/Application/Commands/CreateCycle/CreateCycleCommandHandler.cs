@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Cycles.Contracts.Common;
 using FoodDiary.Modules.Cycles.Domain.Entities;
 using FoodDiary.Modules.Cycles.Domain.Contracts.Enums;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
@@ -44,34 +45,11 @@ public sealed class CreateCycleCommandHandler(
         UserId userId = userIdResult.Value;
         CycleProfile? existing = await cycleRepository.GetCurrentAsync(
             userId,
-            includeDetails: true,
+            includeDetails: false,
             cancellationToken: cancellationToken);
 
         if (existing is not null) {
-            existing.UpdateSettings(new CycleProfileSettings(
-                (CycleTrackingMode)command.Mode,
-                command.AverageCycleLength,
-                command.AveragePeriodLength,
-                command.LutealLength,
-                command.IsRegular,
-                command.IsOnboardingComplete,
-                command.ShowFertilityEstimates,
-                command.DiscreetNotifications,
-                command.Notes,
-                Goal: command.Goal.HasValue ? (CycleTrackingGoal)command.Goal.Value : null,
-                ReproductiveState: command.ReproductiveState.HasValue ? (CycleReproductiveState)command.ReproductiveState.Value : null,
-                HideFromDashboard: command.HideFromDashboard));
-
-            DateTime nowUtc = timeProvider.GetUtcNow().UtcDateTime;
-            existing.GrantConsent(CycleConsentPurpose.CycleTracking, nowUtc);
-            ApplyOptionalConsents(existing, command, nowUtc);
-
-            await cycleRepository.UpdateAsync(existing, cancellationToken);
-            CyclePredictionsModel existingPredictions = CyclePredictionService.CalculatePredictions(
-                existing,
-                currentDate: currentDate, timeProvider: timeProvider);
-            CyclePredictionRevisionService.Record(existing, existingPredictions, timeProvider);
-            return Result.Success(existing.ToModel(existingPredictions, currentDate));
+            return Result.Failure<CycleModel>(CycleErrors.ProfileAlreadyExists);
         }
 
         DateTime createdAtUtc = timeProvider.GetUtcNow().UtcDateTime;

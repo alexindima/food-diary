@@ -106,11 +106,12 @@ internal sealed class UserTelegramDiaryTransfer(
         }
         if (records.Value.Measurements > 0 || useTelegramGoals.Value) {
             // Read the combined diary inside this transaction, after choosing which targets survive.
+            DateOnly today = UserCalendar.DateAt(now, target.TimeZoneId);
             double? weight = target.DesiredWeightKg.HasValue
-                ? await weights.GetCurrentWeightAsync(target.Id, cancellationToken)
+                ? await weights.GetCurrentWeightAsync(target.Id, today, cancellationToken)
                 : null;
             double? waist = target.DesiredWaistCm.HasValue
-                ? await waists.GetCurrentWaistAsync(target.Id, cancellationToken)
+                ? await waists.GetCurrentWaistAsync(target.Id, today, cancellationToken)
                 : null;
             // Only adopting a new target can use the recipient's profile without a diary measurement.
             target.InitializePendingBodyGoals(

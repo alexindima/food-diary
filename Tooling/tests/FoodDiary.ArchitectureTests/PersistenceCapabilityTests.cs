@@ -75,7 +75,9 @@ public sealed class PersistenceCapabilityTests {
             Assert.False(string.IsNullOrWhiteSpace(adapter.Value.GetProperty("reason").GetString()), $"{adapter.Name}: missing review reason"));
         foreach ((string path, string[] capabilities) in actual) {
             Assert.DoesNotContain(capabilities, capability => capability.StartsWith("unresolved:", StringComparison.Ordinal));
-            if (!capabilities.Any(capability => capability.StartsWith("context:", StringComparison.Ordinal))) { continue; }
+            // Reviewed technical exceptions can outlive a context dependency. Check those hashes too.
+            if (!capabilities.Any(capability => capability.StartsWith("context:", StringComparison.Ordinal)) &&
+                !manifest.RootElement["adapters"][path].TryGetProperty("technicalSourceSha256", out _)) { continue; }
             string source = sources.Single(candidate => candidate.Path.Equals(path, StringComparison.Ordinal)).Source;
             string normalized = source.Replace("\r\n", "\n", StringComparison.Ordinal).Trim();
             string fingerprint = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(normalized)));

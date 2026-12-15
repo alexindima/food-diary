@@ -3,6 +3,7 @@ using FoodDiary.Modules.Gamification.Application.Abstractions.Achievements.Model
 using FoodDiary.Modules.Gamification.Application.Common;
 using FoodDiary.Modules.Gamification.Application.Models;
 using FoodDiary.Modules.Gamification.Domain.Entities.Achievements;
+using FoodDiary.Modules.Gamification.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Gamification.Application.Services;
@@ -34,10 +35,11 @@ public sealed class AchievementAwardService(
             .Where(badge => definitionsByKey[badge.Key].IsActive && badge.IsEarned && !existingKeys.Contains(badge.Key))
             .Select(badge => {
                 AchievementDefinition definition = definitionsByKey[badge.Key];
-                int earnedValue = GamificationCalculator.GetTargetMetricValue(definition.GetTarget(), metrics);
+                AchievementTarget target = definition.GetTarget();
+                int earnedValue = GamificationCalculator.GetTargetMetricValue(target, metrics);
                 return new AchievementGrantModel(
                     badge.Key,
-                    normalizedEarnedAtUtc,
+                    metrics.Milestones?.ResolveEarnedAtUtc(target, normalizedEarnedAtUtc) ?? normalizedEarnedAtUtc,
                     earnedValue,
                     definition.Version);
             })];

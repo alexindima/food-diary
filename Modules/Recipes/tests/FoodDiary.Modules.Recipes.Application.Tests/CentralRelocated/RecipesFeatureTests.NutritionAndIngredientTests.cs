@@ -1,4 +1,3 @@
-using System.Reflection;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
@@ -269,7 +268,7 @@ public partial class RecipesFeatureTests {
     }
 
     [Fact]
-    public async Task RecipeNutritionUpdater_WhenComputedNutritionIsAlreadyClose_DoesNotUpdateRepository() {
+    public async Task RecipeNutritionUpdater_WhenComputedNutritionIsUnchanged_DoesNotUpdateRepository() {
         var userId = UserId.New();
         var recipe = Recipe.Create(userId, "Empty Auto", servings: 1);
         recipe.ApplyComputedNutrition(0, 0, 0, 0, 0, 0);
@@ -281,19 +280,34 @@ public partial class RecipesFeatureTests {
     }
 
     [Theory]
-    [InlineData(null, null, true)]
-    [InlineData(null, 1d, false)]
-    [InlineData(1d, null, false)]
-    [InlineData(1d, 1.005d, true)]
-    [InlineData(1d, 1.02d, false)]
-    public void RecipeNutritionUpdater_AreClose_HandlesNullableAndToleranceBranches(double? left, double? right, bool expected) {
-        MethodInfo method = typeof(RecipeNutritionUpdater).GetMethod(
-            "AreClose",
-            BindingFlags.NonPublic | BindingFlags.Static)!;
+    [InlineData(null, 0.01, 0.01, 1)]
+    [InlineData(0.01, 0.02, 0.02, 1)]
+    [InlineData(0.02, 0.01, 0.01, 1)]
+    [InlineData(0.01, 0.014, 0.01, 0)]
+    [InlineData(0.01, null, null, 1)]
+    [InlineData(null, null, null, 0)]
+    public async Task RecipeNutritionUpdater_PersistsEachRoundedChangeOnce(
+        double? stored, double? amount, double? expected, int writes) {
+        var recipe = Recipe.Create(UserId.New(), "Small changes", servings: 1);
+        RecipeStep step = recipe.AddStep(1, "Mix");
+        recipe.ApplyComputedNutrition(stored, 0, 0, 0, 0, 0);
+        if (amount is { } grams) {
+            var id = ProductId.New();
+            RecipeIngredient ingredient = step.AddProductIngredient(id, ProductUnitQuantity.FromUnits(grams));
+            ingredient.SetProductSnapshot(new RecipeIngredientProductSnapshot(
+                id, "Ingredient", MeasurementUnit.G, 100, 100, 0, 0, 0, 0, 0, Visibility.Private));
+        } else {
+            step.AddTextIngredient("Salt");
+            recipe.SetMissingIngredientCount(1);
+            recipe.ApplyComputedNutrition(stored, proteins: null, fats: null, carbs: null, fiber: null, alcohol: null);
+        }
+        var repository = new RecordingRecipeNutritionRepository();
 
-        bool actual = (bool)method.Invoke(null, [left, right])!;
+        await RecipeNutritionUpdater.EnsureNutritionAsync(recipe, repository, CancellationToken.None);
+        await RecipeNutritionUpdater.EnsureNutritionAsync(recipe, repository, CancellationToken.None);
 
-        Assert.Equal(expected, actual);
+        Assert.Equal(expected, recipe.TotalCalories);
+        Assert.Equal(writes, repository.UpdateNutritionCallCount);
     }
 
     [Fact]

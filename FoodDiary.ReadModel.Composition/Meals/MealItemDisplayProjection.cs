@@ -19,6 +19,8 @@ internal sealed record MealItemDisplayProjection(
     double? SnapshotCarbsPerBase,
     double? SnapshotFiberPerBase,
     double? SnapshotAlcoholPerBase,
+    int SnapshotProductRevision,
+    ProductNutrient SnapshotUnknownNutrients,
     string? ProductName,
     string? ProductImageUrl,
     string? ProductBaseUnit,

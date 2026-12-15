@@ -127,11 +127,30 @@ public class TdeeCalculatorTests {
             () => Assert.Equal(loggedDays, result.DataDaysUsed));
     }
 
+    [Theory]
+    [InlineData(3, -1, -0.6, 2660)]
+    [InlineData(3, 0, 0, 2000)]
+    [InlineData(3, 1, 0.6, 1340)]
+    [InlineData(4, -1, -0.81, 2887)]
+    [InlineData(4, 1, 0.81, 1113)]
+    public void CalculateAdaptive_SparseSamplesPreserveTrendInEitherOrder(
+        int count, double step, double weeklyChange, double expectedTdee) {
+        IReadOnlyList<WeightEntryModel> weights = CreateWeightEntries(count, DateTime.UnixEpoch, 80, step, spanDays: 21);
+        IReadOnlyDictionary<DateTime, double> calories = CreateDailyCalories(21, DateTime.UnixEpoch, 2000);
+
+        AdaptiveTdeeResult result = TdeeCalculator.CalculateAdaptive([.. weights.Reverse()], calories, periodDays: 21);
+
+        Assert.Multiple(
+            () => Assert.Equal(weeklyChange, result.WeightTrendPerWeek),
+            () => Assert.Equal(expectedTdee, result.AdaptiveTdee),
+            () => Assert.Equal(TdeeConfidence.Low, result.Confidence));
+    }
+
     [Fact]
     public void CalculateAdaptive_WithMinimumData_AveragesDailyIntakeWithLowConfidence() {
         DateTime baseDate = DateTime.UnixEpoch;
         WeightEntryModel[] weights = [
-            CreateWeightEntry(baseDate, 80.1),
+            CreateWeightEntry(baseDate, 80),
             CreateWeightEntry(baseDate.AddDays(7), 79.9),
             CreateWeightEntry(baseDate.AddDays(14), 80),
         ];

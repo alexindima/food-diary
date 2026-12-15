@@ -179,7 +179,10 @@ export class RecipeNutritionFormManager {
     private patchManualNutritionFromCurrentSummary(): void {
         const ingredients = this.form.controls.steps.flatMap(step => step.ingredients);
         const hasUnknown = ingredients.some(
-            item => typeof item.textName === 'string' || (item.nestedRecipe?.missingIngredientCount ?? 0) > 0,
+            item =>
+                typeof item.textName === 'string' ||
+                (item.food?.unknownNutrients?.length ?? 0) > 0 ||
+                (item.nestedRecipe?.missingIngredientCount ?? 0) > 0,
         );
         const hasKnown = ingredients.some(item => item.food !== null || typeof item.nestedRecipe?.totalCalories === 'number');
         if (hasUnknown && !hasKnown && this.form.controls.calculateNutritionAutomatically.value) {

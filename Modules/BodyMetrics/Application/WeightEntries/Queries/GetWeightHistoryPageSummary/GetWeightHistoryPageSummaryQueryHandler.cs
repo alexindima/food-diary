@@ -1,3 +1,4 @@
+using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadLatestWeightEntry;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadWeightEntries;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadWeightSummaries;
@@ -47,7 +48,8 @@ public sealed class GetWeightHistoryPageSummaryQueryHandler(
         IReadOnlyList<WeightEntryModel> entries = await sender.Send(new ReadWeightEntriesQuery(UserId: userId, DateFrom: null, DateTo: null, Limit: query.EntriesLimit, Descending: true), cancellationToken);
         IReadOnlyList<WeightEntrySummaryModel> summary = await sender.Send(new ReadWeightSummariesQuery(UserId: userId, DateFrom: dateFrom, DateTo: dateTo, QuantizationDays: query.QuantizationDays), cancellationToken);
         WeightHistoryProfileModel profile = profileResult.Value;
-        return Result.Success(new WeightHistoryPageSummaryModel(entries, summary, profile.HeightCm, profile.Goal, profile.GoalHistory));
+        WeightEntryModel? latest = await sender.Send(new ReadLatestWeightEntryQuery(userId), cancellationToken);
+        return Result.Success(new WeightHistoryPageSummaryModel(entries, summary, profile.HeightCm, profile.Goal, profile.GoalHistory, latest));
     }
 
     private static Error? Validate(GetWeightHistoryPageSummaryQuery query) {

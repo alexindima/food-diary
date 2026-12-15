@@ -17,6 +17,17 @@ public class ShoppingListInvariantTests {
     }
 
     [Fact]
+    public void AddItem_WhenClientReusesAnId_RejectsDuplicateAndRetainsOriginal() {
+        var list = ShoppingList.Create(UserId.New(), "Weekly");
+        var id = ShoppingListItemId.New();
+        ShoppingListItem first = list.AddItem("Milk", productId: null, 1, unit: null, category: null, isChecked: false, 0, id: id);
+
+        Assert.Throws<ArgumentException>("id", () =>
+            list.AddItem("Bread", productId: null, 2, unit: null, category: null, isChecked: false, 1, id: id));
+        Assert.Same(first, Assert.Single(list.Items));
+    }
+
+    [Fact]
     public void AddItem_WhenFull_RejectsTheNextRowWithoutChangingItems() {
         var list = ShoppingList.Create(UserId.New(), "Weekly");
         for (int index = 0; index < ShoppingList.MaximumItemCount; index++) {

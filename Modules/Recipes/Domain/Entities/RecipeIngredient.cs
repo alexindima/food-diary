@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using ProductIdType = FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids.ProductId;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
@@ -41,6 +42,13 @@ public sealed class RecipeIngredient : Entity<RecipeIngredientId> {
 
     public RecipeStep RecipeStep { get; } = null!;
     public RecipeIngredientProductSnapshot? ProductSnapshot { get; private set; }
+
+    public ProductNutrient UnknownNutrients => TextName is not null
+        ? ProductNutrientFields.All
+        : ProductSnapshot?.UnknownNutrients ?? NestedRecipe?.UnknownNutrients ?? ProductNutrient.None;
+
+    public int MissingIngredientCount => NestedRecipe?.MissingIngredientCount
+        ?? (UnknownNutrients == ProductNutrient.None ? 0 : 1);
 
     public void SetProductSnapshot(RecipeIngredientProductSnapshot? snapshot) {
         if (snapshot is not null && snapshot.Id != ProductId) {

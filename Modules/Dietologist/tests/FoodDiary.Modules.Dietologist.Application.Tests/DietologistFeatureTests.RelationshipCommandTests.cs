@@ -18,7 +18,7 @@ public partial class DietologistFeatureTests {
             new InMemoryInvitationRepository(), new InMemoryUserRepository());
 
         Result result = await handler.Handle(
-            new RevokeInvitationCommand(UserId: null), CancellationToken.None);
+            new RevokeInvitationCommand(UserId: null, Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
     }
@@ -34,7 +34,7 @@ public partial class DietologistFeatureTests {
             new InMemoryInvitationRepository(), userRepo);
 
         Result result = await handler.Handle(
-            new RevokeInvitationCommand(userId.Value), CancellationToken.None);
+            new RevokeInvitationCommand(userId.Value, Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
     }
@@ -49,7 +49,7 @@ public partial class DietologistFeatureTests {
             new InMemoryInvitationRepository(), userRepo);
 
         Result result = await handler.Handle(
-            new RevokeInvitationCommand(userId.Value), CancellationToken.None);
+            new RevokeInvitationCommand(userId.Value, Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Contains("AccountDeleted", result.Error.Code, StringComparison.Ordinal);
@@ -69,7 +69,7 @@ public partial class DietologistFeatureTests {
         var handler = new RevokeInvitationCommandHandler(invRepo, userRepo);
 
         Result result = await handler.Handle(
-            new RevokeInvitationCommand(userId.Value), CancellationToken.None);
+            new RevokeInvitationCommand(userId.Value, invitation.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal(DietologistInvitationStatus.Revoked, invitation.Status);
@@ -89,7 +89,7 @@ public partial class DietologistFeatureTests {
         var handler = new RevokeInvitationCommandHandler(invRepo, userRepo);
 
         Result result = await handler.Handle(
-            new RevokeInvitationCommand(userId.Value), CancellationToken.None);
+            new RevokeInvitationCommand(userId.Value, invitation.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
     }
@@ -108,7 +108,7 @@ public partial class DietologistFeatureTests {
             invitations.Seed(item);
         }
         var handler = new RevokeInvitationCommandHandler(invitations, users);
-        Result result = await handler.Handle(new RevokeInvitationCommand(clientId.Value), CancellationToken.None);
+        Result result = await handler.Handle(new RevokeInvitationCommand(clientId.Value, accepted.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.All(new[] { pending, accepted, competing }, item => Assert.Equal(DietologistInvitationStatus.Revoked, item.Status));
@@ -121,7 +121,7 @@ public partial class DietologistFeatureTests {
             new InMemoryInvitationRepository(), new InMemoryUserRepository());
 
         Result result = await handler.Handle(
-            new DisconnectDietologistCommand(UserId: null, Guid.NewGuid()), CancellationToken.None);
+            new DisconnectDietologistCommand(UserId: null, Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
     }
@@ -137,7 +137,7 @@ public partial class DietologistFeatureTests {
             new InMemoryInvitationRepository(), userRepo);
 
         Result result = await handler.Handle(
-            new DisconnectDietologistCommand(dietologistId.Value, Guid.NewGuid()),
+            new DisconnectDietologistCommand(dietologistId.Value, Guid.NewGuid(), Guid.NewGuid()),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -152,7 +152,7 @@ public partial class DietologistFeatureTests {
         var handler = new DisconnectDietologistCommandHandler(new InMemoryInvitationRepository(), userRepo);
 
         Result result = await handler.Handle(
-            new DisconnectDietologistCommand(dietologistId.Value, Guid.Empty),
+            new DisconnectDietologistCommand(dietologistId.Value, Guid.Empty, Guid.NewGuid()),
             CancellationToken.None);
 
         ResultAssert.Failure(result, "Validation.Invalid");
@@ -169,7 +169,7 @@ public partial class DietologistFeatureTests {
             new InMemoryInvitationRepository(), userRepo);
 
         Result result = await handler.Handle(
-            new DisconnectDietologistCommand(dietologistId.Value, Guid.NewGuid()),
+            new DisconnectDietologistCommand(dietologistId.Value, Guid.NewGuid(), Guid.NewGuid()),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -191,7 +191,7 @@ public partial class DietologistFeatureTests {
         var handler = new DisconnectDietologistCommandHandler(invRepo, userRepo);
 
         Result result = await handler.Handle(
-            new DisconnectDietologistCommand(dietologistId.Value, clientId.Value),
+            new DisconnectDietologistCommand(dietologistId.Value, clientId.Value, invitation.Id.Value),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -203,7 +203,7 @@ public partial class DietologistFeatureTests {
             new InMemoryInvitationRepository(), new InMemoryUserRepository());
 
         Result result = await handler.Handle(
-            new UpdateDietologistPermissionsCommand(UserId: null, AllPermissions),
+            new UpdateDietologistPermissionsCommand(UserId: null, AllPermissions, Guid.NewGuid(), AllPermissions),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -220,7 +220,7 @@ public partial class DietologistFeatureTests {
             new InMemoryInvitationRepository(), userRepo);
 
         Result result = await handler.Handle(
-            new UpdateDietologistPermissionsCommand(userId.Value, AllPermissions),
+            new UpdateDietologistPermissionsCommand(userId.Value, AllPermissions, Guid.NewGuid(), AllPermissions),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -236,7 +236,7 @@ public partial class DietologistFeatureTests {
             new InMemoryInvitationRepository(), userRepo);
 
         Result result = await handler.Handle(
-            new UpdateDietologistPermissionsCommand(userId.Value, AllPermissions),
+            new UpdateDietologistPermissionsCommand(userId.Value, AllPermissions, Guid.NewGuid(), AllPermissions),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -258,7 +258,7 @@ public partial class DietologistFeatureTests {
 
         var newPermissions = new DietologistPermissionsInput(ShareMeals: false, ShareStatistics: false, ShareWeight: true, ShareWaist: true, ShareGoals: true, ShareHydration: true);
         Result result = await handler.Handle(
-            new UpdateDietologistPermissionsCommand(userId.Value, newPermissions),
+            new UpdateDietologistPermissionsCommand(userId.Value, newPermissions, invitation.Id.Value, AllPermissions),
             CancellationToken.None);
 
         ResultAssert.Success(result);

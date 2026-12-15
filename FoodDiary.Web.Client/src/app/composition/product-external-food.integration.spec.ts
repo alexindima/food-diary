@@ -60,14 +60,14 @@ it('uses the real lazy USDA binding to read, link and remove a micronutrient sou
     detailRequest.flush(FOOD_DETAIL);
     await expect(detail).resolves.toEqual(FOOD_DETAIL);
 
-    const link = firstValueFrom(products.linkUsdaProduct(PRODUCT_ID, FDC_ID));
-    const linkRequest = await activeRequestAsync('PUT', LINK_URL);
+    const link = firstValueFrom(products.linkUsdaProduct(PRODUCT_ID, FDC_ID, 'after-save'));
+    const linkRequest = await activeRequestAsync('PUT', `${LINK_URL}?expectedRevision=after-save`);
     expect(linkRequest.request.body).toEqual({ fdcId: FDC_ID });
     linkRequest.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
     await link;
 
-    const unlink = firstValueFrom(products.unlinkUsdaProduct(PRODUCT_ID));
-    const unlinkRequest = await activeRequestAsync('DELETE', LINK_URL);
+    const unlink = firstValueFrom(products.unlinkUsdaProduct(PRODUCT_ID, 'observed'));
+    const unlinkRequest = await activeRequestAsync('DELETE', `${LINK_URL}?expectedRevision=observed`);
     expect(unlinkRequest.request.body).toBeNull();
     unlinkRequest.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
     await unlink;

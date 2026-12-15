@@ -4,10 +4,10 @@
     "components": 563,
     "componentsWithoutDirectSpecs": 160,
     "inputs": 2018,
-    "outputs": 600,
+    "outputs": 601,
     "apiCalls": 339,
-    "templatesWithTranslations": 416,
-    "translationKeys": 2533,
+    "templatesWithTranslations": 417,
+    "translationKeys": 2534,
     "consumerEdges": 1454,
     "consumedComponents": 363,
     "unconsumedComponents": 199
@@ -12773,6 +12773,10 @@
         {
           "name": "nameSuggestionSelected",
           "type": "ProductNameSuggestion"
+        },
+        {
+          "name": "unitSelected",
+          "type": "ProductFormValues['baseUnit']"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-basic-info/product-basic-info.spec.ts"
@@ -21931,7 +21935,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/permissions",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 235,
+      "line": 239,
       "publicMethod": "updatePermissions",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -21943,7 +21947,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/relationship",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 242,
+      "line": 247,
       "publicMethod": "revokeRelationship",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -22075,7 +22079,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/fasting/current/duration",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts",
-      "line": 60,
+      "line": 66,
       "publicMethod": "extend",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.fasting",
@@ -22087,7 +22091,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/fasting/current/duration/reduce",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts",
-      "line": 74,
+      "line": 80,
       "publicMethod": "reduceTarget",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.fasting",
@@ -22099,7 +22103,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/fasting/current/check-in",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts",
-      "line": 92,
+      "line": 98,
       "publicMethod": "updateCheckIn",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.fasting",
@@ -22111,7 +22115,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/fasting/current/skip-day",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts",
-      "line": 106,
+      "line": 112,
       "publicMethod": "skipCyclicDay",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.fasting",
@@ -22123,7 +22127,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/fasting/current/postpone-day",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts",
-      "line": 113,
+      "line": 119,
       "publicMethod": "postponeCyclicDay",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.fasting",
@@ -22135,7 +22139,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/fasting/overview",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts",
-      "line": 120,
+      "line": 126,
       "publicMethod": "getOverview",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.fasting",
@@ -22147,7 +22151,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/fasting/history",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts",
-      "line": 131,
+      "line": 137,
       "publicMethod": "getHistory",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.fasting",
@@ -22471,7 +22475,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 88,
+      "line": 91,
       "publicMethod": "update",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -22483,7 +22487,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 95,
+      "line": 100,
       "publicMethod": "deleteById",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -22495,7 +22499,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}/repeat",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 102,
+      "line": 107,
       "publicMethod": "repeat",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -23923,7 +23927,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/subscription",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 287,
+      "line": 291,
       "publicMethod": "upsertWebPushSubscription",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -23935,7 +23939,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/subscription",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 294,
+      "line": 314,
       "publicMethod": "removeWebPushSubscription",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -24115,7 +24119,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/usda/products/{productId}/link",
       "path": "FoodDiary.Web.Client/src/app/features/usda/api/usda.service.ts",
-      "line": 53,
+      "line": 58,
       "publicMethod": "unlinkProduct",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.usda",
@@ -24127,7 +24131,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/usda/daily-micronutrients",
       "path": "FoodDiary.Web.Client/src/app/features/usda/api/usda.service.ts",
-      "line": 60,
+      "line": 65,
       "publicMethod": "getDailyMicronutrients",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.usda",
@@ -24199,7 +24203,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/waist-entries/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/api/waist-entries.service.ts",
-      "line": 82,
+      "line": 84,
       "publicMethod": "remove",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.waists",
@@ -24211,7 +24215,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/waist-entries/summary",
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/api/waist-entries.service.ts",
-      "line": 89,
+      "line": 91,
       "publicMethod": "getSummary",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.waists",
@@ -24223,7 +24227,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/waist-entries/page-summary",
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/api/waist-entries.service.ts",
-      "line": 96,
+      "line": 98,
       "publicMethod": "getPageSummary",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.waists",
@@ -24403,7 +24407,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/weight-entries/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/api/weight-entries.service.ts",
-      "line": 80,
+      "line": 82,
       "publicMethod": "remove",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.weights",
@@ -24415,7 +24419,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/weight-entries/summary",
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/api/weight-entries.service.ts",
-      "line": 87,
+      "line": 89,
       "publicMethod": "getSummary",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.weights",
@@ -24427,7 +24431,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/weight-entries/page-summary",
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/api/weight-entries.service.ts",
-      "line": 94,
+      "line": 96,
       "publicMethod": "getPageSummary",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.weights",
@@ -27161,6 +27165,7 @@
         "MEAL_DETAIL.SUMMARY.COMMENT",
         "MEAL_DETAIL.SUMMARY.HUNGER_BEFORE",
         "MEAL_DETAIL.SUMMARY.SATIETY_AFTER",
+        "NUTRITION_COMPLETENESS.MEAL_PARTIAL",
         "PRODUCT_CARD.QUALITY_SCORE"
       ]
     },
@@ -29072,6 +29077,13 @@
         "MARKETING_CONSENT.SHORT_TITLE",
         "MARKETING_CONSENT.SUMMARY",
         "MARKETING_CONSENT.TEXT"
+      ]
+    },
+    {
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/meal-card/meal-card.html",
+      "keys": [
+        "NUTRITION_COMPLETENESS.MEAL_PARTIAL"
       ]
     },
     {
@@ -32643,8 +32655,6 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/meal-card/meal-card.html",
       "occurrences": 1,
       "inputsUsed": [
-        "actionAriaLabel",
-        "actionIcon",
         "backgroundKey",
         "calories",
         "collageImages",
@@ -32658,20 +32668,15 @@
         "isFavorite",
         "mobileMealLayout",
         "nutrition",
+        "nutritionNote",
         "ownershipIcon",
         "previewable",
         "quality",
-        "showAction",
         "showFavorite",
         "title",
         "titleMuted"
       ],
-      "outputsHandled": [
-        "action",
-        "favoriteToggle",
-        "open",
-        "preview"
-      ]
+      "outputsHandled": []
     },
     {
       "component": "EntityCardComponent",
@@ -46435,7 +46440,9 @@
         "placeholder",
         "size"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "optionSelected"
+      ]
     },
     {
       "component": "FdUiSelectComponent",
@@ -49862,7 +49869,8 @@
         "nameSuggestionSelected",
         "openAiRecognition",
         "openBarcodeScanner",
-        "photosUploading"
+        "photosUploading",
+        "unitSelected"
       ]
     },
     {

@@ -435,7 +435,7 @@ export class ProfileManageFacade {
         this.webPushRequest.update(version => (version ?? 0) + 1);
     }
 
-    public async removeWebPushSubscriptionAsync(endpoint: string): Promise<boolean> {
+    public async removeWebPushSubscriptionAsync(endpoint: string, revision: string): Promise<boolean> {
         if (endpoint.length === 0 || this.removingWebPushSubscriptionEndpoint() !== null) {
             return false;
         }
@@ -443,8 +443,8 @@ export class ProfileManageFacade {
         this.removingWebPushSubscriptionEndpoint.set(endpoint);
 
         try {
-            await firstValueFrom(this.notificationService.removeWebPushSubscription(endpoint));
-            this.webPushSubscriptionList.update(items => items.filter(item => item.endpoint !== endpoint));
+            await firstValueFrom(this.notificationService.removeWebPushSubscription(endpoint, undefined, revision));
+            this.webPushSubscriptionList.update(items => items.filter(item => item.endpoint !== endpoint || item.revision !== revision));
             return true;
         } catch {
             return false;

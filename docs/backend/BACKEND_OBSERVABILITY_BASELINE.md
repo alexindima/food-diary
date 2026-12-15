@@ -156,6 +156,8 @@ The observability baseline now also includes stable metrics for recurring cleanu
 Metrics:
 
 - `fooddiary.job.execution.events`
+- `fooddiary.job.processed_items`
+- `fooddiary.job.failed_items`
 - `fooddiary.job.deleted_items`
 - `fooddiary.job.execution.duration`
 - `fooddiary.job.last_success_age`
@@ -171,6 +173,13 @@ Current outcome tags:
 
 - `success`
 - `failure`
+- `partial` for mixed batch results
+- `canceled`
+- `disabled`
+
+For account and orphan image cleanup, processed items include deleted and
+skipped rows. Add failed items to obtain the examined total. A partial run
+increments the failure streak and leaves the last success timestamp unchanged.
 
 State dimensions:
 

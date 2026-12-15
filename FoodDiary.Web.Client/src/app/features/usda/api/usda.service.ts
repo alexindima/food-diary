@@ -40,17 +40,22 @@ export class UsdaService {
         );
     }
 
-    public linkProduct(productId: ProductId, fdcId: UsdaFoodId): Observable<void> {
+    public linkProduct(productId: ProductId, fdcId: UsdaFoodId, expectedRevision: string): Observable<void> {
         return this.sdk.client
-            .putUsdaProductsByProductIdLink({ version: this.sdk.version, productId, linkProductToUsdaFoodHttpRequest: { fdcId } })
+            .putUsdaProductsByProductIdLink({
+                version: this.sdk.version,
+                productId,
+                expectedRevision,
+                linkProductToUsdaFoodHttpRequest: { fdcId },
+            })
             .pipe(
                 map(() => {}),
                 catchError((error: unknown) => rethrowApiError('Link product to USDA food error', error)),
             );
     }
 
-    public unlinkProduct(productId: ProductId): Observable<void> {
-        return this.sdk.client.deleteUsdaProductsByProductIdLink({ version: this.sdk.version, productId }).pipe(
+    public unlinkProduct(productId: ProductId, expectedRevision: string): Observable<void> {
+        return this.sdk.client.deleteUsdaProductsByProductIdLink({ version: this.sdk.version, productId, expectedRevision }).pipe(
             map(() => {}),
             catchError((error: unknown) => rethrowApiError('Unlink product from USDA food error', error)),
         );

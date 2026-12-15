@@ -20,18 +20,18 @@ public sealed class UsdaProviderReferenceTests {
         var userId = UserId.New();
         var productId = ProductId.New();
         IUsdaProductLinkService links = Substitute.For<IUsdaProductLinkService>();
-        links.IsAccessibleForUpdateAsync(productId, userId, Arg.Any<CancellationToken>()).Returns(Result.Success());
-        links.LinkAsync(productId, userId, ProviderFdcId, Arg.Any<CancellationToken>()).Returns(Result.Success());
+        links.GetLinkedFoodAsync(productId, userId, Arg.Any<CancellationToken>()).Returns(Result.Success<int?>(value: null));
+        links.LinkAsync(productId, userId, ProviderFdcId, "seen", Arg.Any<CancellationToken>()).Returns(Result.Success());
         IUsdaFoodSearchService provider = Substitute.For<IUsdaFoodSearchService>();
         provider.GetFoodDetailAsync(ProviderFdcId, Arg.Any<CancellationToken>()).Returns(ProviderDetail());
         var handler = new LinkProductToUsdaFoodCommandHandler(links, Substitute.For<IUsdaFoodReadRepository>(),
             Substitute.For<ICurrentUserAccessService>(), provider);
 
-        Result result = await handler.Handle(new LinkProductToUsdaFoodCommand(userId.Value, productId.Value, ProviderFdcId), CancellationToken.None);
+        Result result = await handler.Handle(new LinkProductToUsdaFoodCommand(userId.Value, productId.Value, ProviderFdcId, "seen"), CancellationToken.None);
 
         ResultAssert.Success(result);
         await provider.Received(1).GetFoodDetailAsync(ProviderFdcId, Arg.Any<CancellationToken>());
-        await links.Received(1).LinkAsync(productId, userId, ProviderFdcId, Arg.Any<CancellationToken>());
+        await links.Received(1).LinkAsync(productId, userId, ProviderFdcId, "seen", Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -39,17 +39,17 @@ public sealed class UsdaProviderReferenceTests {
         var userId = UserId.New();
         var productId = ProductId.New();
         IUsdaProductLinkService links = Substitute.For<IUsdaProductLinkService>();
-        links.IsAccessibleForUpdateAsync(productId, userId, Arg.Any<CancellationToken>())
-            .Returns(Result.Failure(new Error("Product.NotAccessible", "Inaccessible", Kind: ErrorKind.NotFound)));
+        links.GetLinkedFoodAsync(productId, userId, Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<int?>(new Error("Product.NotAccessible", "Inaccessible", Kind: ErrorKind.NotFound)));
         IUsdaFoodSearchService provider = Substitute.For<IUsdaFoodSearchService>();
         var handler = new LinkProductToUsdaFoodCommandHandler(links, Substitute.For<IUsdaFoodReadRepository>(),
             Substitute.For<ICurrentUserAccessService>(), provider);
 
-        Result result = await handler.Handle(new LinkProductToUsdaFoodCommand(userId.Value, productId.Value, ProviderFdcId), CancellationToken.None);
+        Result result = await handler.Handle(new LinkProductToUsdaFoodCommand(userId.Value, productId.Value, ProviderFdcId, "seen"), CancellationToken.None);
 
         ResultAssert.Failure(result);
         await provider.DidNotReceiveWithAnyArgs().GetFoodDetailAsync(default, default);
-        await links.DidNotReceiveWithAnyArgs().LinkAsync(default, default, default, default);
+        await links.DidNotReceiveWithAnyArgs().LinkAsync(default, default, default, "seen", default);
     }
 
     [Theory]
@@ -59,18 +59,18 @@ public sealed class UsdaProviderReferenceTests {
         var userId = UserId.New();
         var productId = ProductId.New();
         IUsdaProductLinkService links = Substitute.For<IUsdaProductLinkService>();
-        links.IsAccessibleForUpdateAsync(productId, userId, Arg.Any<CancellationToken>()).Returns(Result.Success());
+        links.GetLinkedFoodAsync(productId, userId, Arg.Any<CancellationToken>()).Returns(Result.Success<int?>(value: null));
         IUsdaFoodSearchService provider = Substitute.For<IUsdaFoodSearchService>();
         provider.GetFoodDetailAsync(ProviderFdcId, Arg.Any<CancellationToken>())
             .Returns(mismatched ? ProviderDetail() with { FdcId = ProviderFdcId + 1 } : null);
         var handler = new LinkProductToUsdaFoodCommandHandler(links, Substitute.For<IUsdaFoodReadRepository>(),
             Substitute.For<ICurrentUserAccessService>(), provider);
 
-        Result result = await handler.Handle(new LinkProductToUsdaFoodCommand(userId.Value, productId.Value, ProviderFdcId), CancellationToken.None);
+        Result result = await handler.Handle(new LinkProductToUsdaFoodCommand(userId.Value, productId.Value, ProviderFdcId, "seen"), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal(UsdaErrors.FoodNotFound(ProviderFdcId).Code, result.Error.Code);
-        await links.DidNotReceiveWithAnyArgs().LinkAsync(default, default, default, default);
+        await links.DidNotReceiveWithAnyArgs().LinkAsync(default, default, default, "seen", default);
     }
 
     [Fact]

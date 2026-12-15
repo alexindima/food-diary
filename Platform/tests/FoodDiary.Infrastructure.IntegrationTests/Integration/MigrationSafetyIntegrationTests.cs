@@ -38,25 +38,21 @@ public sealed partial class MigrationSafetyIntegrationTests(PostgresDatabaseFixt
         context.Users.AddRange(source, catalog);
         await context.SaveChangesAsync();
         var retained = Product.Create(source.Id, "Before", MeasurementUnit.G, 100, 100, 130, 2, 1, 28, 4, 0);
-        context.Products.Add(retained);
-        await context.SaveChangesAsync();
+        await InsertLegacyProductAsync(context, retained);
         source.RetireTelegramDiary(DateTime.UtcNow);
         await context.SaveChangesAsync();
 
         await migrator.MigrateAsync(migration);
-        context.Products.Add(Product.Create(catalog.Id, "Catalog", MeasurementUnit.G, 100, 100, 130, 2, 1, 28, 4, 0));
-        await context.SaveChangesAsync();
+        await InsertLegacyProductAsync(context, Product.Create(catalog.Id, "Catalog", MeasurementUnit.G, 100, 100, 130, 2, 1, 28, 4, 0));
         var late = Product.Create(source.Id, "Late", MeasurementUnit.G, 100, 100, 130, 2, 1, 28, 4, 0);
-        context.Products.Add(late);
-        DbUpdateException conflict = await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
-        Assert.Equal("FD001", Assert.IsType<PostgresException>(conflict.InnerException).SqlState);
+        PostgresException conflict = await Assert.ThrowsAsync<PostgresException>(() => InsertLegacyProductAsync(context, late));
+        Assert.Equal("FD001", conflict.SqlState);
         context.ChangeTracker.Clear();
         Assert.True(await context.Products.AnyAsync(product => product.Id == retained.Id));
         Assert.False(await context.Products.AnyAsync(product => product.Id == late.Id));
 
         await migrator.MigrateAsync(previous);
-        context.Products.Add(late);
-        await context.SaveChangesAsync();
+        await InsertLegacyProductAsync(context, late);
         await migrator.MigrateAsync(migration);
         Assert.True(await context.Products.AnyAsync(product => product.Id == late.Id));
     }
@@ -523,6 +519,18 @@ public sealed partial class MigrationSafetyIntegrationTests(PostgresDatabaseFixt
             throw;
         }
     }
+
+    // The historical diary trigger predates the measurement revision column.
+    private static Task InsertLegacyProductAsync(FoodDiaryDbContext context, Product product) =>
+        context.Database.ExecuteSqlAsync($"""
+            INSERT INTO "Products" ("Id", "UserId", "Name", "BaseUnit", "BaseAmount", "DefaultPortionAmount",
+                "CaloriesPerBase", "ProteinsPerBase", "FatsPerBase", "CarbsPerBase", "FiberPerBase", "AlcoholPerBase",
+                "ProductType", "Visibility", "CreatedOnUtc")
+            VALUES ({product.Id.Value}, {product.UserId.Value}, {product.Name}, {(int)product.BaseUnit}, {product.BaseAmount},
+                {product.DefaultPortionAmount}, {product.CaloriesPerBase}, {product.ProteinsPerBase}, {product.FatsPerBase},
+                {product.CarbsPerBase}, {product.FiberPerBase}, {product.AlcoholPerBase}, {(int)product.ProductType},
+                {(int)product.Visibility}, {product.CreatedOnUtc});
+            """);
 
     private async Task<FoodDiaryDbContext> CreateBaselineDatabaseAsync() {
         FoodDiaryDbContext context = databaseFixture.CreateDbContext(await databaseFixture.CreateIsolatedDatabaseAsync());

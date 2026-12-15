@@ -68,7 +68,7 @@ public sealed class WearableHttpMappingsTests {
     public void ToDisconnectCommand_MapsUserIdAndProvider() {
         var userId = Guid.NewGuid();
 
-        DisconnectWearableCommand command = WearableHttpMappings.ToDisconnectCommand(userId, "garmin");
+        DisconnectWearableCommand command = WearableHttpMappings.ToDisconnectCommand(userId, "garmin", "revision");
 
         Assert.Equal(userId, command.UserId);
         Assert.Equal("garmin", command.Provider);
@@ -91,7 +91,7 @@ public sealed class WearableHttpMappingsTests {
     public void WearableConnectionModel_ToHttpResponse_MapsAllFields() {
         DateTime syncedAt = DateTime.UtcNow;
         DateTime connectedAt = DateTime.UtcNow.AddDays(-30);
-        var model = new WearableConnectionModel("fitbit", "ext-user-1", IsActive: true, syncedAt, connectedAt);
+        var model = new WearableConnectionModel("fitbit", "ext-user-1", IsActive: true, syncedAt, connectedAt, "revision");
 
         WearableConnectionHttpResponse response = model.ToHttpResponse();
 
@@ -106,8 +106,8 @@ public sealed class WearableHttpMappingsTests {
     [Fact]
     public void WearableConnectionModelList_ToHttpResponse_MapsAllItems() {
         var models = new List<WearableConnectionModel> {
-            new("fitbit", "ext-1", IsActive: true, LastSyncedAtUtc: null, DateTime.UtcNow),
-            new("garmin", "ext-2", IsActive: false, LastSyncedAtUtc: null, DateTime.UtcNow),
+            new("fitbit", "ext-1", IsActive: true, LastSyncedAtUtc: null, DateTime.UtcNow, "revision"),
+            new("garmin", "ext-2", IsActive: false, LastSyncedAtUtc: null, DateTime.UtcNow, "revision"),
         };
 
         IReadOnlyList<WearableConnectionHttpResponse> responses = models.ToHttpResponse();

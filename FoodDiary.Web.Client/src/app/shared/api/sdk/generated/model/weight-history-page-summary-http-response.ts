@@ -17,5 +17,6 @@ export interface WeightHistoryPageSummaryHttpResponse {
     goal?: UserDesiredWeightHttpResponse;
     goalHistory?: Array<WeightGoalHistoryHttpResponse>;
     heightCm?: number | null;
+    latest?: WeightEntryHttpResponse | null;
     summary?: Array<WeightEntrySummaryHttpResponse>;
 }

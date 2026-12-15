@@ -19,14 +19,14 @@ public sealed class ReconcileAchievementsCommandHandler(
     IAchievementMetricReader achievementMetricReader,
     IAchievementAwardService achievementAwardService,
     IUserGamificationProfileReadService profiles,
-    TimeProvider timeProvider) : IRequestHandler<ReconcileAchievementsCommand, Unit> {
-    public async Task<Unit> Handle(ReconcileAchievementsCommand request, CancellationToken cancellationToken) {
+    TimeProvider timeProvider) : IRequestHandler<ReconcileAchievementsCommand, DateTime?> {
+    public async Task<DateTime?> Handle(ReconcileAchievementsCommand request, CancellationToken cancellationToken) {
         UserId userId = request.UserId;
         DateTime occurredAtUtc = request.OccurredAtUtc;
         Result<UserGamificationProfileModel> profile = await profiles.GetGamificationProfileAsync(userId, cancellationToken);
         if (profile.IsFailure) {
             // The account may have been retired while its evaluation was queued.
-            return Unit.Value;
+            return null;
         }
 
         // Only the persisted calendar controls permanent awards. Legacy accounts default to UTC.
@@ -35,15 +35,29 @@ public sealed class ReconcileAchievementsCommandHandler(
         }
         DateOnly localDate = LocalCalendar.DateAt(timeProvider.GetUtcNow().UtcDateTime, zone);
         var today = localDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        DateTime end = LocalCalendar.StartOfDayUtc(localDate.AddDays(1), zone).AddTicks(-1);
+        // Read ordered local day labels once. Future days schedule a later pass but cannot earn a streak today.
         IReadOnlyList<DateTime> mealDates = await mealActivityReadService.Send(
-            new ReadDistinctMealDatesQuery(userId, DateTime.UnixEpoch, end, zone), cancellationToken);
-        (_, int longestStreak) = GamificationCalculator.CalculateStreaks(mealDates, today);
+            new ReadDistinctMealDatesQuery(userId, DateTime.UnixEpoch, DateTime.MaxValue, zone), cancellationToken);
+        int futureDays = 0;
+        while (futureDays < mealDates.Count && mealDates[futureDays] > today) {
+            futureDays++;
+        }
+        IReadOnlyList<DateTime> activeDates = futureDays == 0 ? mealDates : [.. mealDates.Skip(futureDays)];
+        // A delayed evaluation can span several local days. The scheduled instant alone
+        // cannot identify when each new streak became eligible.
+        StreakMilestones? milestones = LocalCalendar.DateAt(occurredAtUtc, zone) < localDate
+            ? new StreakMilestones(zone)
+            : null;
+        (_, int longestStreak) = GamificationCalculator.CalculateStreaks(activeDates, today, milestones);
         int totalMeals = await mealActivityReadService.Send(new ReadTotalMealCountQuery(userId), cancellationToken);
         int totalAcademyArticlesRead = await achievementMetricReader
             .GetCompletedAcademyArticleCountAsync(userId, cancellationToken);
-        var metrics = new AchievementMetricSnapshot(longestStreak, totalMeals, totalAcademyArticlesRead);
+        var metrics = new AchievementMetricSnapshot(longestStreak, totalMeals, totalAcademyArticlesRead) {
+            Milestones = milestones,
+        };
         await achievementAwardService.EvaluateAndGrantAsync(userId, metrics, cancellationToken, occurredAtUtc);
-        return Unit.Value;
+        return futureDays == 0
+            ? null
+            : LocalCalendar.StartOfDayUtc(DateOnly.FromDateTime(mealDates[futureDays - 1]), zone);
     }
 }

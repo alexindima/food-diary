@@ -1,3 +1,4 @@
+import { HttpStatusCode } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -306,14 +307,18 @@ export class RecipeManageFacade {
             });
     }
 
-    public updateRecipe(id: RecipeId, recipeData: RecipeDto): void {
+    public updateRecipe(id: RecipeId, recipeData: RecipeDto, expectedRevision: string | null | undefined): void {
         if (this.isSubmitting()) {
             return;
         }
 
+        if (expectedRevision === undefined || expectedRevision === null || expectedRevision.length === 0) {
+            this.setGlobalError('FORM_ERRORS.EDIT_CONFLICT');
+            return;
+        }
         this.isSubmitting.set(true);
         this.recipeService
-            .update(id, recipeData)
+            .update(id, recipeData, expectedRevision)
             .pipe(
                 finalize(() => {
                     this.isSubmitting.set(false);
@@ -378,7 +383,15 @@ export class RecipeManageFacade {
             return;
         }
         const responseBody = getRecordProperty(error, 'error');
-        if (getStringProperty(responseBody, 'error') === 'Recipe.PublicationImageRequiresPrivateUpload') {
+        const code = getStringProperty(responseBody, 'error');
+        if (
+            getRecordProperty(error, 'status') === HttpStatusCode.Conflict &&
+            (code === 'Recipe.Changed' || code === 'Product.MeasurementConflict')
+        ) {
+            this.setGlobalError(code === 'Recipe.Changed' ? 'FORM_ERRORS.EDIT_CONFLICT' : 'NUTRITION_COMPLETENESS.PRODUCT_CHANGED');
+            return;
+        }
+        if (code === 'Recipe.PublicationImageRequiresPrivateUpload') {
             this.setGlobalError('RECIPE_PUBLICATION.REPLACE_IMAGE');
             return;
         }

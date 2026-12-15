@@ -137,8 +137,8 @@ export class DietologistService {
         );
     }
 
-    public disconnectClient(clientUserId: UserId): Observable<void> {
-        return this.sdk.client.deleteDietologistClientsByClientUserId({ version: this.sdk.version, clientUserId });
+    public disconnectClient(clientUserId: UserId, expectedInvitationId: DietologistInvitationId): Observable<void> {
+        return this.sdk.client.deleteDietologistClientsByClientUserId({ version: this.sdk.version, clientUserId, expectedInvitationId });
     }
 
     public createRecommendation(clientUserId: UserId, request: CreateRecommendationRequest): Observable<DietologistRecommendation> {
@@ -231,14 +231,19 @@ export class DietologistService {
         return this.sdk.client.postDietologistInvitationsByInvitationIdDeclineCurrentUser({ version: this.sdk.version, invitationId });
     }
 
-    public updatePermissions(permissions: DietologistPermissions): Observable<void> {
+    public updatePermissions(
+        expectedInvitationId: DietologistInvitationId,
+        expectedPermissions: DietologistPermissions,
+        permissions: DietologistPermissions,
+    ): Observable<void> {
         return this.sdk.client.putDietologistPermissions({
             version: this.sdk.version,
-            updateDietologistPermissionsHttpRequest: { permissions },
+            expectedInvitationId,
+            updateDietologistPermissionsHttpRequest: { permissions, expectedPermissions },
         });
     }
 
-    public revokeRelationship(): Observable<void> {
-        return this.sdk.client.deleteDietologistRelationship({ version: this.sdk.version });
+    public revokeRelationship(expectedInvitationId: DietologistInvitationId): Observable<void> {
+        return this.sdk.client.deleteDietologistRelationship({ version: this.sdk.version, expectedInvitationId });
     }
 }

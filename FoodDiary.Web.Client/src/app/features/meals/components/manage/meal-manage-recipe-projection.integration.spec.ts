@@ -83,6 +83,7 @@ describe('Saved meal recipe quantities in the editor and its registered developm
         const privacy = await vi.waitFor(() => http.expectOne(request => request.url.endsWith('/api/v1/users/privacy')));
         privacy.flush({ noticeVersion: PRIVACY_NOTICE_VERSION, healthAcceptedAtUtc: '2026-11-21T09:00:00Z' });
         const update = await vi.waitFor(() => http.expectOne(request => request.method === 'PATCH' && request.url.endsWith(stored.id)));
+        expect(update.request.params.get('expectedRevision')).toBe('meal-editor-original');
         expect(update.request.body).toMatchObject({ comment: note.value, items: [{ recipeId: SOUP.id, amount: servings }] });
         update.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' });
         await fixture.whenStable();
@@ -212,6 +213,7 @@ describe('Independent recipe quantity drafts', () => {
             );
             privacy.flush({ noticeVersion: PRIVACY_NOTICE_VERSION, healthAcceptedAtUtc: '2026-11-21T09:00:00Z' });
             const update = await vi.waitFor(() => http.expectOne(request => request.method === 'PATCH' && request.url.endsWith(stored.id)));
+            expect(update.request.params.get('expectedRevision')).toBe('meal-editor-original');
             expect(update.request.body).toMatchObject({ items: [{ recipeId: SOUP.id, productId: null, amount: STORED_SERVINGS }] });
             update.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' });
             await editor.whenStable();
@@ -267,6 +269,7 @@ function savedMeal(recipes: readonly Recipe[], servings = STORED_SERVINGS): Meal
     const id = entityId<'meal'>('recipe-portion-projection');
     return {
         id,
+        revision: 'meal-editor-original',
         date: utcInstant('2026-11-20T12:00:00Z'),
         mealType: 'LUNCH',
         isNutritionAutoCalculated: true,

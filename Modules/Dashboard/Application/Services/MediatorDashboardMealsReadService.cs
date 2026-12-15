@@ -91,7 +91,10 @@ internal sealed class MediatorDashboardMealsReadService(ISender sender) : IDashb
             item.RecipeTotalFiber,
             item.RecipeTotalAlcohol,
             item.SourceAiItemId,
-            item.Origin);
+            item.Origin) {
+            ProductMeasurementRevision = item.ProductMeasurementRevision,
+            UnknownNutrients = item.UnknownNutrients,
+        };
     }
 
     private static DashboardMealAiSessionReadModel ToReadModel(MealAiSessionModel session) {

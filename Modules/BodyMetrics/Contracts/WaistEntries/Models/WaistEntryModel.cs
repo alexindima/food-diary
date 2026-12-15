@@ -4,4 +4,6 @@ public sealed record WaistEntryModel(
     Guid Id,
     Guid UserId,
     DateTime Date,
-    double CircumferenceCm);
+    double CircumferenceCm) {
+    public string Revision => MeasurementRevision.Compute(Id, Date, CircumferenceCm);
+}

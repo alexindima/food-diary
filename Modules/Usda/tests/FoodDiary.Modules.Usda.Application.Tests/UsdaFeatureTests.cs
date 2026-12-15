@@ -24,15 +24,15 @@ public class UsdaFeatureTests {
 
         var handler = new LinkProductToUsdaFoodCommandHandler(productLinkService, usdaRepo, Substitute.For<ICurrentUserAccessService>(), Substitute.For<IUsdaFoodSearchService>());
         Result result = await handler.Handle(
-            new LinkProductToUsdaFoodCommand(userId.Value, product.Id.Value, 171077),
+            new LinkProductToUsdaFoodCommand(userId.Value, product.Id.Value, 171077, "seen"),
             CancellationToken.None);
 
         ResultAssert.Success(result);
-        await productLinkService.Received(1).IsAccessibleForUpdateAsync(
+        await productLinkService.Received(1).GetLinkedFoodAsync(
             product.Id,
             userId,
             Arg.Any<CancellationToken>());
-        await productLinkService.Received(1).LinkAsync(product.Id, userId, 171077, Arg.Any<CancellationToken>());
+        await productLinkService.Received(1).LinkAsync(product.Id, userId, 171077, "seen", Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public class UsdaFeatureTests {
             CreateProductLinkService(product: null), CreateUsdaFoodRepository(food: null), Substitute.For<ICurrentUserAccessService>(), Substitute.For<IUsdaFoodSearchService>());
 
         Result result = await handler.Handle(
-            new LinkProductToUsdaFoodCommand(Guid.NewGuid(), Guid.NewGuid(), 171077),
+            new LinkProductToUsdaFoodCommand(Guid.NewGuid(), Guid.NewGuid(), 171077, "seen"),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -56,7 +56,7 @@ public class UsdaFeatureTests {
             CreateProductLinkService(product), CreateUsdaFoodRepository(food: null), Substitute.For<ICurrentUserAccessService>(), Substitute.For<IUsdaFoodSearchService>());
 
         Result result = await handler.Handle(
-            new LinkProductToUsdaFoodCommand(userId.Value, product.Id.Value, 999999),
+            new LinkProductToUsdaFoodCommand(userId.Value, product.Id.Value, 999999, "seen"),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -74,6 +74,7 @@ public class UsdaFeatureTests {
                 productId: product.Id,
                 userId: userId,
                 fdcId: usdaFood.FdcId,
+                expectedRevision: "seen",
                 cancellationToken: Arg.Any<CancellationToken>())
             .Returns(Result.Failure(new Error("Product.NotAccessible", "Product is inaccessible", Kind: ErrorKind.NotFound)));
         var handler = new LinkProductToUsdaFoodCommandHandler(
@@ -82,7 +83,7 @@ public class UsdaFeatureTests {
             Substitute.For<ICurrentUserAccessService>(), Substitute.For<IUsdaFoodSearchService>());
 
         Result result = await handler.Handle(
-            new LinkProductToUsdaFoodCommand(userId.Value, product.Id.Value, usdaFood.FdcId),
+            new LinkProductToUsdaFoodCommand(userId.Value, product.Id.Value, usdaFood.FdcId, "seen"),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -97,11 +98,11 @@ public class UsdaFeatureTests {
 
         var handler = new UnlinkProductFromUsdaFoodCommandHandler(productLinkService, Substitute.For<ICurrentUserAccessService>());
         Result result = await handler.Handle(
-            new UnlinkProductFromUsdaFoodCommand(userId.Value, product.Id.Value),
+            new UnlinkProductFromUsdaFoodCommand(userId.Value, product.Id.Value, "revision"),
             CancellationToken.None);
 
         ResultAssert.Success(result);
-        await productLinkService.Received(1).UnlinkAsync(product.Id, userId, Arg.Any<CancellationToken>());
+        await productLinkService.Received(1).UnlinkAsync(product.Id, userId, "revision", Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -109,7 +110,7 @@ public class UsdaFeatureTests {
         var handler = new UnlinkProductFromUsdaFoodCommandHandler(CreateProductLinkService(product: null), Substitute.For<ICurrentUserAccessService>());
 
         Result result = await handler.Handle(
-            new UnlinkProductFromUsdaFoodCommand(Guid.NewGuid(), Guid.NewGuid()),
+            new UnlinkProductFromUsdaFoodCommand(Guid.NewGuid(), Guid.NewGuid(), "revision"),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -121,7 +122,7 @@ public class UsdaFeatureTests {
             CreateProductLinkService(product: null), CreateUsdaFoodRepository(food: null), Substitute.For<ICurrentUserAccessService>(), Substitute.For<IUsdaFoodSearchService>());
 
         Result result = await handler.Handle(
-            new LinkProductToUsdaFoodCommand(UserId: null, Guid.NewGuid(), 1), CancellationToken.None);
+            new LinkProductToUsdaFoodCommand(UserId: null, Guid.NewGuid(), 1, "seen"), CancellationToken.None);
 
         ResultAssert.Failure(result);
     }
@@ -131,7 +132,7 @@ public class UsdaFeatureTests {
         var handler = new UnlinkProductFromUsdaFoodCommandHandler(CreateProductLinkService(product: null), Substitute.For<ICurrentUserAccessService>());
 
         Result result = await handler.Handle(
-            new UnlinkProductFromUsdaFoodCommand(UserId: null, Guid.NewGuid()), CancellationToken.None);
+            new UnlinkProductFromUsdaFoodCommand(UserId: null, Guid.NewGuid(), "revision"), CancellationToken.None);
 
         ResultAssert.Failure(result);
     }
@@ -139,13 +140,13 @@ public class UsdaFeatureTests {
     private static IUsdaProductLinkService CreateProductLinkService(Product? product) {
         IUsdaProductLinkService service = Substitute.For<IUsdaProductLinkService>();
         service
-            .IsAccessibleForUpdateAsync(Arg.Any<ProductId>(), Arg.Any<UserId>(), Arg.Any<CancellationToken>())
+            .GetLinkedFoodAsync(Arg.Any<ProductId>(), Arg.Any<UserId>(), Arg.Any<CancellationToken>())
+            .Returns(product is not null ? Result.Success<int?>(value: null) : Result.Failure<int?>(new Error("Product.NotAccessible", "Product is inaccessible", Kind: ErrorKind.NotFound)));
+        service
+            .LinkAsync(Arg.Any<ProductId>(), Arg.Any<UserId>(), Arg.Any<int>(), "seen", Arg.Any<CancellationToken>())
             .Returns(product is not null ? Result.Success() : Result.Failure(new Error("Product.NotAccessible", "Product is inaccessible", Kind: ErrorKind.NotFound)));
         service
-            .LinkAsync(Arg.Any<ProductId>(), Arg.Any<UserId>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
-            .Returns(product is not null ? Result.Success() : Result.Failure(new Error("Product.NotAccessible", "Product is inaccessible", Kind: ErrorKind.NotFound)));
-        service
-            .UnlinkAsync(Arg.Any<ProductId>(), Arg.Any<UserId>(), Arg.Any<CancellationToken>())
+            .UnlinkAsync(Arg.Any<ProductId>(), Arg.Any<UserId>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(product is not null ? Result.Success() : Result.Failure(new Error("Product.NotAccessible", "Product is inaccessible", Kind: ErrorKind.NotFound)));
         return service;
     }

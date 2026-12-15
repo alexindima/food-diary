@@ -7774,6 +7774,10 @@
           {
             "name": "Microsoft.EntityFrameworkCore",
             "version": null
+          },
+          {
+            "name": "Npgsql",
+            "version": null
           }
         ]
       },
@@ -10193,6 +10197,7 @@
         "isTestProject": false,
         "projectReferences": [
           "Modules/Images/Contracts/FoodDiary.Modules.Images.Contracts.csproj",
+          "Modules/Products/Domain.Contracts/FoodDiary.Modules.Products.Domain.Contracts.csproj",
           "Modules/Recipes/Domain.Contracts/FoodDiary.Modules.Recipes.Domain.Contracts.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
           "Shared/FoodDiary.Domain.Primitives/FoodDiary.Domain.Primitives.csproj",
@@ -15966,37 +15971,37 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/waist-entries",
-            "line": 18
+            "line": 19
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/waist-entries/latest",
-            "line": 24
+            "line": 25
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/waist-entries/summary",
-            "line": 30
+            "line": 31
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/waist-entries/page-summary",
-            "line": 36
+            "line": 37
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/waist-entries",
-            "line": 44
+            "line": 45
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/waist-entries/{id:guid}",
-            "line": 52
+            "line": 53
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/waist-entries/{id:guid}",
-            "line": 60
+            "line": 65
           }
         ]
       },
@@ -16008,37 +16013,37 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/weight-entries",
-            "line": 18
+            "line": 19
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/weight-entries/latest",
-            "line": 24
+            "line": 25
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/weight-entries/summary",
-            "line": 30
+            "line": 31
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/weight-entries/page-summary",
-            "line": 36
+            "line": 37
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/weight-entries",
-            "line": 44
+            "line": 45
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/weight-entries/{id:guid}",
-            "line": 52
+            "line": 53
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/weight-entries/{id:guid}",
-            "line": 60
+            "line": 65
           }
         ]
       },
@@ -16211,32 +16216,32 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/dietologist/clients",
-            "line": 23
+            "line": 24
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}",
-            "line": 30
+            "line": 31
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/dashboard",
-            "line": 36
+            "line": 42
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/goals",
-            "line": 48
+            "line": 54
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/recommendations",
-            "line": 54
+            "line": 60
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/recommendations",
-            "line": 66
+            "line": 72
           }
         ]
       },
@@ -16270,27 +16275,27 @@
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/dietologist/invite",
-            "line": 18
+            "line": 19
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/dietologist/relationship",
-            "line": 27
+            "line": 28
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/dietologist/permissions",
-            "line": 34
+            "line": 39
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/dietologist/my-dietologist",
-            "line": 41
+            "line": 51
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/dietologist/relationship",
-            "line": 47
+            "line": 57
           }
         ]
       },
@@ -16457,27 +16462,27 @@
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/duration",
-            "line": 37
+            "line": 40
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/duration/reduce",
-            "line": 49
+            "line": 52
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/check-in",
-            "line": 61
+            "line": 64
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/skip-day",
-            "line": 73
+            "line": 76
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/postpone-day",
-            "line": 83
+            "line": 86
           }
         ]
       },
@@ -17147,12 +17152,12 @@
           {
             "verb": "PATCH",
             "route": "/api/v{version:apiVersion}/shopping-lists/{id:guid}",
-            "line": 60
+            "line": 61
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/shopping-lists/{id:guid}",
-            "line": 71
+            "line": 72
           }
         ]
       },
@@ -17181,37 +17186,37 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/meals/overview",
-            "line": 20
+            "line": 21
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/meals",
-            "line": 26
+            "line": 27
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/meals/{id:guid}",
-            "line": 32
+            "line": 33
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meals",
-            "line": 38
+            "line": 39
           },
           {
             "verb": "PATCH",
             "route": "/api/v{version:apiVersion}/meals/{id:guid}",
-            "line": 52
+            "line": 53
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meals/{id:guid}/repeat",
-            "line": 62
+            "line": 68
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/meals/{id:guid}",
-            "line": 74
+            "line": 80
           }
         ]
       },
@@ -17235,22 +17240,22 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/notifications/push/config",
-            "line": 17
+            "line": 18
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/notifications/push/subscriptions",
-            "line": 22
+            "line": 23
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/notifications/push/subscription",
-            "line": 27
+            "line": 28
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/notifications/push/subscription",
-            "line": 36
+            "line": 38
           }
         ]
       },
@@ -17519,42 +17524,42 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/recipes",
-            "line": 18
+            "line": 19
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/recipes/overview",
-            "line": 24
+            "line": 25
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/recipes/recent",
-            "line": 30
+            "line": 31
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/recipes/{id:guid}",
-            "line": 36
+            "line": 37
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/recipes",
-            "line": 42
+            "line": 43
           },
           {
             "verb": "PATCH",
             "route": "/api/v{version:apiVersion}/recipes/{id:guid}",
-            "line": 57
+            "line": 58
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/recipes/{id:guid}",
-            "line": 68
+            "line": 73
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/recipes/{id:guid}/duplicate",
-            "line": 74
+            "line": 79
           }
         ]
       },
@@ -17600,27 +17605,27 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/usda/foods",
-            "line": 18
+            "line": 19
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/usda/foods/{fdcId:int}",
-            "line": 27
+            "line": 28
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/usda/products/{productId:guid}/link",
-            "line": 33
+            "line": 34
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/usda/products/{productId:guid}/link",
-            "line": 42
+            "line": 47
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/usda/daily-micronutrients",
-            "line": 49
+            "line": 58
           }
         ]
       },
@@ -17795,32 +17800,32 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/wearables/connections",
-            "line": 20
+            "line": 21
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/wearables/{provider}/auth-url",
-            "line": 25
+            "line": 26
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/wearables/{provider}/connect",
-            "line": 38
+            "line": 39
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/wearables/{provider}/disconnect",
-            "line": 52
+            "line": 53
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/wearables/{provider}/sync",
-            "line": 62
+            "line": 65
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/wearables/daily-summary",
-            "line": 75
+            "line": 78
           }
         ]
       },

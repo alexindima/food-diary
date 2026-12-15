@@ -76,6 +76,7 @@ describe('WeightHistoryEntriesCardComponent', () => {
         const latestEntry = createEntry();
         const olderEntry = {
             ...createEntry(),
+            revision: 'original-revision',
             id: entityId<'weight-entry'>('entry-2'),
             date: calendarDate('2026-05-14T00:00:00Z'),
             weightKg: OLDER_ENTRY_WEIGHT,
@@ -118,6 +119,7 @@ function getText(fixture: ComponentFixture<WeightHistoryEntriesCardComponent>): 
 
 function createEntry(): WeightEntry {
     return {
+        revision: 'original-revision',
         id: entityId<'weight-entry'>('entry-1'),
         userId: entityId<'user'>('user-1'),
         date: calendarDate('2026-05-15T00:00:00Z'),
@@ -134,6 +136,7 @@ describe('Recent entries visibility and pagination', () => {
     ])('shows $visible of $count records', ({ count, visible, more }) => {
         const entries = Array.from({ length: count }, (_, index) => ({
             ...createEntry(),
+            revision: 'original-revision',
             id: entityId<'weight-entry'>(`entry-${index}`),
             weightKg: index + 1,
         }));

@@ -11,4 +11,5 @@ public sealed record ClientSummaryModel(
     double? HeightCm,
     string? ActivityLevel,
     DietologistPermissionsModel Permissions,
-    DateTime AcceptedAtUtc);
+    DateTime AcceptedAtUtc,
+    Guid InvitationId);

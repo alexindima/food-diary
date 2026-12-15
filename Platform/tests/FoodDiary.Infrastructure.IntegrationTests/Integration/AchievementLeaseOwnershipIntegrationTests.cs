@@ -97,8 +97,8 @@ public sealed class AchievementLeaseOwnershipIntegrationTests(PostgresDatabaseFi
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class RequestNewRevisionHandler(FoodDiaryDbContext context, bool failDispatch) : IRequestHandler<ReconcileAchievementsCommand, Unit> {
-        public async Task<Unit> Handle(ReconcileAchievementsCommand request, CancellationToken cancellationToken) {
+    private sealed class RequestNewRevisionHandler(FoodDiaryDbContext context, bool failDispatch) : IRequestHandler<ReconcileAchievementsCommand, DateTime?> {
+        public async Task<DateTime?> Handle(ReconcileAchievementsCommand request, CancellationToken cancellationToken) {
             UserId userId = request.UserId;
             DateTime occurredAtUtc = request.OccurredAtUtc;
             var services = new ServiceCollection();
@@ -115,13 +115,13 @@ public sealed class AchievementLeaseOwnershipIntegrationTests(PostgresDatabaseFi
             if (failDispatch) {
                 throw new InvalidOperationException("Old revision failed after a new request.");
             }
-            return Unit.Value;
+            return null;
         }
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class ReplaceClaimHandler(FoodDiaryDbContext context, bool updateRevision, bool failDispatch) : IRequestHandler<ReconcileAchievementsCommand, Unit> {
-        public async Task<Unit> Handle(ReconcileAchievementsCommand request, CancellationToken cancellationToken) {
+    private sealed class ReplaceClaimHandler(FoodDiaryDbContext context, bool updateRevision, bool failDispatch) : IRequestHandler<ReconcileAchievementsCommand, DateTime?> {
+        public async Task<DateTime?> Handle(ReconcileAchievementsCommand request, CancellationToken cancellationToken) {
             UserId userId = request.UserId;
             DateTime occurredAtUtc = request.OccurredAtUtc;
             context.ChangeTracker.Clear();
@@ -134,7 +134,7 @@ public sealed class AchievementLeaseOwnershipIntegrationTests(PostgresDatabaseFi
             if (failDispatch) {
                 throw new InvalidOperationException("Old worker failed after losing its claim.");
             }
-            return Unit.Value;
+            return null;
         }
     }
 }

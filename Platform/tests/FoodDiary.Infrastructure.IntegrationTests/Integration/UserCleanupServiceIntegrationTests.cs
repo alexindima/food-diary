@@ -80,8 +80,9 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
         List<UserId> expectedIds = await context.Users.AsNoTracking().OrderBy(user => user.Id)
             .Select(user => user.Id).ToListAsync();
         context.ChangeTracker.Clear();
+        var participant = new FailingParticipant(context);
         await using ServiceProvider provider = CreateServiceProvider(context, new RecordingImageObjectDeletionOutbox(),
-            out UserCleanupService service, new FailingParticipant(context));
+            out UserCleanupService service, participant);
 
         UserCleanupBatch first = await service.CleanupDeletedUsersAsync(deletedAt.AddDays(1), 1, reassignUserId: null);
         UserCleanupBatch second = await service.CleanupDeletedUsersAsync(deletedAt.AddDays(1), 1, reassignUserId: null, first.LastExamined);
@@ -89,11 +90,23 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
 
         Assert.Equal(0, first.RemovedCount);
         Assert.Equal(0, second.RemovedCount);
+        Assert.Equal(1, first.FailedCount);
+        Assert.Equal(1, second.FailedCount);
+        Assert.Equal(0, first.SkippedCount + second.SkippedCount);
+        Assert.Equal(new UserCleanupBatch(0, 0, 0, LastExamined: null), end);
         Assert.Equal(expectedIds[0], Assert.IsType<UserCleanupCursor>(first.LastExamined).UserId);
         Assert.Equal(expectedIds[1], Assert.IsType<UserCleanupCursor>(second.LastExamined).UserId);
         Assert.Null(end.LastExamined);
         await using FoodDiaryDbContext verification = CreateVerificationContext(context);
         Assert.Equal(2, await verification.Users.CountAsync());
+
+        participant.Failing = false;
+        UserCleanupBatch recovered = await service.CleanupDeletedUsersAsync(deletedAt.AddDays(1), 2, reassignUserId: null);
+        Assert.Equal(2, recovered.RemovedCount);
+        Assert.Equal(0, recovered.FailedCount);
+        Assert.Equal(0, recovered.SkippedCount);
+        Assert.False(await verification.Users.AnyAsync());
+        Assert.Equal(end, await service.CleanupDeletedUsersAsync(deletedAt.AddDays(1), 2, reassignUserId: null));
     }
 
     [RequiresDockerFact]
@@ -351,7 +364,11 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
     [ExcludeFromCodeCoverage]
     private sealed class FailingParticipant(FoodDiaryDbContext context) : IUserDataPurgeParticipant {
         public int Order => 150;
+        public bool Failing { get; set; } = true;
         public Task PurgeAsync(UserId userId, UserId? reassignTarget, CancellationToken cancellationToken) {
+            if (!Failing) {
+                return Task.CompletedTask;
+            }
             context.Users.Add(User.Create("uncommitted-purge-work@example.com", "hash"));
             throw new InvalidOperationException("Injected owner cleanup failure.");
         }

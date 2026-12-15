@@ -24,7 +24,7 @@ public sealed class UnlinkProductFromUsdaFoodCommandHandler(
 
         var productId = (ProductId)command.ProductId;
         Result unlinked = await productLinkService.UnlinkAsync(
-            productId, userIdResult.Value, cancellationToken);
+            productId, userIdResult.Value, command.ExpectedRevision, cancellationToken);
 
         if (unlinked.IsFailure) {
             return unlinked;

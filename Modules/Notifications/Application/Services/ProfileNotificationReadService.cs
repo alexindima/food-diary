@@ -26,6 +26,7 @@ internal sealed class ProfileNotificationReadService(
                 subscription.Locale,
                 subscription.UserAgent,
                 subscription.CreatedAtUtc,
-                subscription.UpdatedAtUtc))];
+                subscription.UpdatedAtUtc,
+                subscription.Revision))];
     }
 }

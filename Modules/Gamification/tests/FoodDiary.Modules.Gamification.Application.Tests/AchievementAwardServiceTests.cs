@@ -10,7 +10,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Gamification.Application.Tests;
 
 [ExcludeFromCodeCoverage]
-public sealed class AchievementAwardServiceTests {
+public sealed partial class AchievementAwardServiceTests {
     private static readonly DateTime NowUtc = new(2026, 8, 9, 19, 0, 0, DateTimeKind.Utc);
 
     [Fact]

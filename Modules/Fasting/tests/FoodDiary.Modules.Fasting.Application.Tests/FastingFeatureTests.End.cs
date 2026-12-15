@@ -23,7 +23,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new EndFastingCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
+            new EndFastingCommand(userId.Value, occurrence.Id.Value, occurrence.DurationRevision), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.True(result.Value.IsCompleted);
@@ -44,7 +44,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new EndFastingCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
+            new EndFastingCommand(userId.Value, occurrence.Id.Value, occurrence.DurationRevision), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("FastDay", result.Value.OccurrenceKind);
@@ -71,7 +71,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new EndFastingCommand(userId.Value, current.Id.Value), CancellationToken.None);
+            new EndFastingCommand(userId.Value, current.Id.Value, current.DurationRevision), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("FastDay", result.Value.OccurrenceKind);
@@ -93,7 +93,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new EndFastingCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
+            new EndFastingCommand(userId.Value, occurrence.Id.Value, occurrence.DurationRevision), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.True(result.Value.IsCompleted);
@@ -111,7 +111,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new EndFastingCommand(userId.Value, Guid.NewGuid()), CancellationToken.None);
+            new EndFastingCommand(userId.Value, Guid.NewGuid(), 0), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Contains("NoActiveSession", result.Error.Code, StringComparison.Ordinal);
@@ -126,7 +126,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(user: null),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(UserId: null, Guid.NewGuid()), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(UserId: null, Guid.NewGuid(), 0), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.InvalidToken", result.Error.Code);
@@ -143,7 +143,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(userId.Value, occurrence.Id.Value, occurrence.DurationRevision), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Fasting.NoActiveSession", result.Error.Code);
@@ -162,7 +162,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(userId.Value, occurrence.Id.Value, occurrence.DurationRevision), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("Completed", result.Value.Status);
@@ -183,7 +183,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new EndFastingCommand(user.Id.Value, occurrence.Id.Value), CancellationToken.None);
+            new EndFastingCommand(user.Id.Value, occurrence.Id.Value, occurrence.DurationRevision), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.AccountDeleted", result.Error.Code);

@@ -11,6 +11,7 @@ import { UpsertWebPushSubscriptionKeysHttpRequest } from './upsert-web-push-subs
 
 export interface UpsertWebPushSubscriptionHttpRequest {
     endpoint?: string;
+    expectedRevision?: string | null;
     expirationTime?: string | null;
     keys?: UpsertWebPushSubscriptionKeysHttpRequest;
     locale?: string | null;

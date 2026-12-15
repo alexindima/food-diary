@@ -10,4 +10,5 @@ public sealed record UpsertWebPushSubscriptionCommand(
     string Auth,
     DateTime? ExpirationTimeUtc,
     string? Locale,
-    string? UserAgent) : ICommand<Result>, IAtomicCommand, IUserRequest;
+    string? UserAgent,
+    string? ExpectedRevision = null) : ICommand<Result>, IAtomicCommand, IUserRequest;

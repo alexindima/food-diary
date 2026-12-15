@@ -23,6 +23,6 @@ public record CreateMealCommand(
     double? ManualFiber,
     double? ManualAlcohol,
     int PreMealSatietyLevel,
-    int PostMealSatietyLevel) : ICommand<Result<MealModel>>, IUserRequest, IIdempotentAtomicCommand {
+    int PostMealSatietyLevel) : ICommand<Result<MealModel>>, IUserRequest, IIdempotentAtomicCommand, ISerializableAtomicCommand {
     public AtomicOperation? Operation { get; init; }
 }

@@ -42,7 +42,7 @@ public class TdeeFeatureTests {
         sender.Send(Arg.Any<ReadWeightEntriesQuery>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult(weights));
         sender.Send(Arg.Any<ReadExerciseEntriesQuery>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<IReadOnlyList<ExerciseEntryModel>>([]));
         var handler = new GetTdeeInsightQueryHandler(CreateProfileService(user), sender, CreateStatisticsReadService(),
-            new StubDateTimeProvider(), CreateCurrentUserAccessService(user));
+            new StubDateTimeProvider(), CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<TdeeInsightModel> result = await handler.Handle(new GetTdeeInsightQuery(user.Id.Value), CancellationToken.None);
 
@@ -161,12 +161,39 @@ public class TdeeFeatureTests {
         sender.Send(Arg.Any<ReadWeightEntriesQuery>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<IReadOnlyList<WeightEntryModel>>([]));
         sender.Send(Arg.Any<ReadExerciseEntriesQuery>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<IReadOnlyList<ExerciseEntryModel>>([]));
         IMealDailyCalorieReadService nutrition = CreateStatisticsReadService();
-        var handler = new GetTdeeInsightQueryHandler(CreateProfileService(user), sender, nutrition, new StubDateTimeProvider(), CreateCurrentUserAccessService(user));
+        var handler = new GetTdeeInsightQueryHandler(CreateProfileService(user), sender, nutrition, new StubDateTimeProvider(), CreateCurrentUserAccessService(user), CreateCalendar());
         using var cancellation = new CancellationTokenSource();
         ResultAssert.Success(await handler.Handle(new GetTdeeInsightQuery(user.Id.Value, day, zoneId), cancellation.Token));
         await sender.Received(1).Send(Arg.Is<ReadWeightEntriesQuery>(q => q.DateFrom == date.AddDays(-28) && q.DateTo == date), cancellation.Token);
         await sender.Received(1).Send(Arg.Is<ReadExerciseEntriesQuery>(q => q.DateFrom == date.AddDays(-28) && q.DateTo == date), cancellation.Token);
         await nutrition.Received(1).GetDailyCaloriesAsync(user.Id, from, to, cancellation.Token, Arg.Is<TimeZoneInfo>(z => string.Equals(z.Id, zoneId, StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GetTdeeInsight_OnlyStandaloneUsesTheProfileCalendarWhenNoZoneWasSupplied(bool standalone) {
+        var user = User.Create("no-zone@example.com", "hash");
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Los_Angeles");
+        IUserLocalDayReader calendar = Substitute.For<IUserLocalDayReader>();
+        calendar.GetTimeZoneAsync(user.Id, CancellationToken.None).Returns(zone);
+        ISender sender = Substitute.For<ISender>();
+        sender.Send(Arg.Any<ReadWeightEntriesQuery>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<IReadOnlyList<WeightEntryModel>>([]));
+        sender.Send(Arg.Any<ReadExerciseEntriesQuery>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<IReadOnlyList<ExerciseEntryModel>>([]));
+        IMealDailyCalorieReadService nutrition = CreateStatisticsReadService();
+        var handler = new GetTdeeInsightQueryHandler(CreateProfileService(user), sender, nutrition, new StubDateTimeProvider(), CreateCurrentUserAccessService(user), calendar);
+        DateOnly? selectedDay = standalone ? null : DateOnly.FromDateTime(Today);
+
+        ResultAssert.Success(await handler.Handle(new GetTdeeInsightQuery(user.Id.Value, selectedDay), CancellationToken.None));
+
+        DateTime today = standalone ? Today.AddDays(-1) : Today;
+        TimeZoneInfo expectedZone = standalone ? zone : TimeZoneInfo.Utc;
+        DateTime from = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(today.AddDays(-28), DateTimeKind.Unspecified), expectedZone);
+        DateTime to = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(today.AddDays(1), DateTimeKind.Unspecified), expectedZone).AddTicks(-1);
+        await calendar.Received(standalone ? 1 : 0).GetTimeZoneAsync(user.Id, CancellationToken.None);
+        await sender.Received(1).Send(Arg.Is<ReadWeightEntriesQuery>(q => q.DateFrom == null && q.DateTo == today), CancellationToken.None);
+        await sender.Received(1).Send(Arg.Is<ReadExerciseEntriesQuery>(q => q.DateTo == today), CancellationToken.None);
+        await nutrition.Received(1).GetDailyCaloriesAsync(user.Id, from, to, CancellationToken.None, expectedZone);
     }
 
     private static GetTdeeInsightQueryHandler CreateHandler(
@@ -180,7 +207,14 @@ public class TdeeFeatureTests {
                 (CreateExerciseEntryReadService(), [typeof(ReadExerciseEntriesQuery)])),
             statisticsReadService ?? CreateStatisticsReadService(),
             new StubDateTimeProvider(),
-            currentUserAccessService ?? CreateCurrentUserAccessService(user: null));
+            currentUserAccessService ?? CreateCurrentUserAccessService(user: null),
+            CreateCalendar());
+
+    private static IUserLocalDayReader CreateCalendar() {
+        IUserLocalDayReader calendar = Substitute.For<IUserLocalDayReader>();
+        calendar.GetTimeZoneAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>()).Returns(TimeZoneInfo.Utc);
+        return calendar;
+    }
 
     private static IUserTdeeProfileReadService CreateProfileService(User? user) {
         IUserTdeeProfileReadService service = Substitute.For<IUserTdeeProfileReadService>();

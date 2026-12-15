@@ -36,6 +36,18 @@ public sealed class RecipeTranscriptionTests {
     }
 
     [Fact]
+    public async Task InvalidTranscript_PreservesMeteredUsage() {
+        using var handler = new AudioHandler(HttpStatusCode.OK, """{"text":null,"usage":{"input_tokens":11,"output_tokens":7}}""");
+        using var http = new HttpClient(handler);
+
+        OpenAiFoodClientResponse<string> response = ResultAssert.Success(
+            await CreateClient(http).TranscribeRecipeAudioAsync(new RecipeAudio([1], 1, SourceUrl: null), CancellationToken.None));
+
+        ResultAssert.Failure(response.Output, "Ai.InvalidResponse");
+        Assert.Equal(18, response.Usage?.TotalTokens);
+    }
+
+    [Fact]
     public async Task InternalCancellation_ReturnsDeadlineFailureWithoutRetrying() {
         using var handler = new CanceledAudioHandler();
         using var http = new HttpClient(handler);
@@ -56,7 +68,7 @@ public sealed class RecipeTranscriptionTests {
             () => Assert.Contains("audio.wav", handler.Body, StringComparison.Ordinal),
             () => Assert.Contains("gpt-transcribe", handler.Body, StringComparison.Ordinal),
             () => Assert.DoesNotContain("private-source", handler.Body, StringComparison.Ordinal),
-            () => Assert.Equal("180g yoghurt", result.Value),
+            () => Assert.Equal("180g yoghurt", result.Output.Value),
             () => Assert.Null(result.Usage));
     }
 

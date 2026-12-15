@@ -73,7 +73,7 @@ public sealed class CreateRecipeCommandHandler(
             return Result.Failure<RecipeModel>(ingredientsResult.Error);
         }
 
-        Result nutritionResult = RecipeNutritionApplier.Apply(
+        Result nutritionResult = RecipeNutritionApplier.ApplyAfterStepReplacement(
             recipe,
             command.CalculateNutritionAutomatically,
             command.ManualCalories,

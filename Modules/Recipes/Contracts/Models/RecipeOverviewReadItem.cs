@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Domain.Primitives;
@@ -37,6 +38,7 @@ public sealed record RecipeOverviewReadItem(
     int QualityScore,
     string QualityGrade,
     IReadOnlyList<RecipeOverviewStepReadItem> Steps) {
+    public ProductNutrient UnknownNutrients { get; init; }
     public bool LanguageConfirmed { get; init; }
     public string? AuthorName { get; init; }
     public string Language { get; init; } = "en";

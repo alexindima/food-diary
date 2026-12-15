@@ -219,9 +219,14 @@ public sealed class JobManagerGuardrailTests {
         string[] violations = [.. migratedJobFiles
             .Where(path => {
                 string source = File.ReadAllText(path);
+                bool perItemCleanup = Path.GetFileName(path) is "ImageCleanupJob.cs" or "UserCleanupJob.cs";
+                bool observesOutcome = perItemCleanup
+                    ? source.Contains("observer.RecordCleanupOutcome(", StringComparison.Ordinal)
+                        && !source.Contains("observer.RecordSuccess", StringComparison.Ordinal)
+                    : source.Contains("observer.RecordSuccess", StringComparison.Ordinal);
                 return !source.Contains("JobExecutionObserver observer", StringComparison.Ordinal) ||
                        !source.Contains("observer.Start(JobName)", StringComparison.Ordinal) ||
-                       !source.Contains("observer.RecordSuccess", StringComparison.Ordinal) ||
+                       !observesOutcome ||
                        !source.Contains("observer.RecordFailure", StringComparison.Ordinal) ||
                        !source.Contains("observer.RecordCanceled", StringComparison.Ordinal) ||
                        !source.Contains("JobExecutionObserver.RecordDuration", StringComparison.Ordinal);

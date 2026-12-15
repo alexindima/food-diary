@@ -23,6 +23,7 @@ public static class NotificationProfileHttpResponseMappings {
                     subscription.Locale,
                     subscription.UserAgent,
                     subscription.CreatedAtUtc,
-                    subscription.UpdatedAtUtc);
+                    subscription.UpdatedAtUtc,
+                    subscription.Revision);
     }
 }

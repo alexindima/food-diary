@@ -6,12 +6,12 @@ using FoodDiary.Modules.Images.Service.Contracts.Commands.CleanupOrphanImages;
 
 namespace FoodDiary.Modules.Images.Application.Commands.CleanupOrphanImages;
 
-public sealed class CleanupOrphanImagesCommandHandler(IImageAssetUsageQuery usageQuery, IImageAssetCleanupBatch cleanupBatch, ILogger<CleanupOrphanImagesCommandHandler> logger) : IRequestHandler<CleanupOrphanImagesCommand, int> {
-    public async Task<int> Handle(CleanupOrphanImagesCommand request, CancellationToken cancellationToken) {
+public sealed class CleanupOrphanImagesCommandHandler(IImageAssetUsageQuery usageQuery, IImageAssetCleanupBatch cleanupBatch, ILogger<CleanupOrphanImagesCommandHandler> logger) : IRequestHandler<CleanupOrphanImagesCommand, ImageCleanupResult> {
+    public async Task<ImageCleanupResult> Handle(CleanupOrphanImagesCommand request, CancellationToken cancellationToken) {
         DateTime olderThanUtc = request.OlderThanUtc;
         int batchSize = request.BatchSize;
         if (batchSize <= 0) {
-            return 0;
+            return new ImageCleanupResult(0, 0, 0);
         }
 
         DateTime normalizedOlderThanUtc = olderThanUtc.Kind switch {
@@ -20,6 +20,8 @@ public sealed class CleanupOrphanImagesCommandHandler(IImageAssetUsageQuery usag
         };
 
         int removed = 0;
+        int skipped = 0;
+        int failed = 0;
         ImageCleanupCandidate? after = null;
         while (true) {
             cancellationToken.ThrowIfCancellationRequested();
@@ -33,16 +35,19 @@ public sealed class CleanupOrphanImagesCommandHandler(IImageAssetUsageQuery usag
                     cancellationToken.ThrowIfCancellationRequested();
                     if (await cleanupBatch.DeleteUnusedAsync(candidate.Id, cancellationToken)) {
                         removed++;
+                    } else {
+                        skipped++;
                     }
                 } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
                     throw;
                 } catch (Exception ex) {
+                    failed++;
                     logger.LogWarning(ex, "Failed to remove orphan image asset {AssetId}", candidate.Id);
                 }
             }
             after = candidates[^1];
         }
 
-        return removed;
+        return new ImageCleanupResult(removed, skipped, failed);
     }
 }

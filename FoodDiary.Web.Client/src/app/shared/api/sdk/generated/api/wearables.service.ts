@@ -28,6 +28,7 @@ import { BASE_PATH } from '../variables';
 
 export interface DeleteWearablesByProviderDisconnectRequestParams {
     provider: string;
+    expectedRevision: string;
     version: string;
 }
 
@@ -107,10 +108,24 @@ export class WearablesSdk extends BaseService {
         if (provider === null || provider === undefined) {
             throw new Error('Required parameter provider was null or undefined when calling deleteWearablesByProviderDisconnect.');
         }
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling deleteWearablesByProviderDisconnect.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling deleteWearablesByProviderDisconnect.');
         }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -144,6 +159,7 @@ export class WearablesSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

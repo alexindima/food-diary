@@ -34,6 +34,12 @@ public sealed record ProductOverviewReadItem(
     int QualityScore,
     string QualityGrade,
     int? UsdaFdcId) {
+    // A missing revision can match only the original basis of a never-edited product.
+    public bool MatchesMeasurement(int expectedRevision, string? expectedUnit) =>
+        expectedRevision == MeasurementRevision &&
+        (expectedUnit is null || string.Equals(expectedUnit, BaseUnit.ToString(), StringComparison.OrdinalIgnoreCase));
+
+    public int MeasurementRevision { get; init; }
     public IReadOnlyList<ProductImageReadItem> Images { get; init; } = [];
     public ProductNutrient UnknownNutrients { get; init; }
     public string? UsdaEnglishName { get; init; }

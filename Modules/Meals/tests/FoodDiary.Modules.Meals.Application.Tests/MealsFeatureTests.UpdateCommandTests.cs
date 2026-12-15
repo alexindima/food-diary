@@ -17,6 +17,24 @@ namespace FoodDiary.Modules.Meals.Application.Tests;
 
 public partial class MealsFeatureTests {
     [Theory]
+    [InlineData("")]
+    [InlineData("outdated")]
+    public async Task UpdateMeal_MissingOrOutdatedRevision_PreservesTheLoadedMeal(string expectedRevision) {
+        var user = User.Create("meal-version@example.test", "hash");
+        var meal = Meal.Create(user.Id, DateTime.UtcNow);
+        string original = meal.GetEditRevision();
+        var repository = new SingleMealRepository(meal);
+        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal) with { ExpectedRevision = expectedRevision };
+
+        Result<MealModel> result = await CreateUpdateHandler(repository, user).Handle(command, CancellationToken.None);
+
+        ResultAssert.Failure(result);
+        Assert.Equal("Meal.Changed", result.Error.Code);
+        Assert.Equal(original, meal.GetEditRevision());
+        Assert.False(repository.UpdateCalled);
+    }
+
+    [Theory]
     [InlineData(0, 0)]
     [InlineData(1, 1)]
     [InlineData(24, 1)]
@@ -28,7 +46,7 @@ public partial class MealsFeatureTests {
         UpdateMealCommandHandler handler = UpdateMealHandler(
             repository, new NoopMealNutritionService(), new RecordingRecentItemRepository(), new RecordingCleanupService(),
             CreateCurrentUserAccessService(user), new StubDateTimeProvider(), AllowImageAssetAccessService.Instance, outbox);
-        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal.Id.Value, isNutritionAutoCalculated: false)
+        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal, isNutritionAutoCalculated: false)
             with { Date = meal.Date.AddHours(hours), };
 
         ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
@@ -99,7 +117,7 @@ public partial class MealsFeatureTests {
             5,
             0,
             3,
-            4);
+            4) { ExpectedRevision = meal.GetEditRevision() };
 
         Result<MealModel> result = await handler.Handle(command, CancellationToken.None);
 
@@ -145,7 +163,7 @@ public partial class MealsFeatureTests {
                 ManualFiber: null,
                 ManualAlcohol: null,
                 3,
-                 4),
+                 4) { ExpectedRevision = meal.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -189,7 +207,7 @@ public partial class MealsFeatureTests {
                 ManualFiber: null,
                 ManualAlcohol: null,
                 3,
-                 4),
+                 4) { ExpectedRevision = meal.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -260,7 +278,7 @@ public partial class MealsFeatureTests {
                 ManualFiber: null,
                 ManualAlcohol: null,
                 PreMealSatietyLevel: 3,
-                PostMealSatietyLevel: 4),
+                PostMealSatietyLevel: 4) { ExpectedRevision = meal.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -272,10 +290,10 @@ public partial class MealsFeatureTests {
     public async Task UpdateMealCommandHandler_WhenMealMissing_ReturnsNotFound() {
         var user = User.Create("update-missing-meal@example.com", "hash");
         UpdateMealCommandHandler handler = CreateUpdateHandler(new CreatingMealRepository(), user);
-        var missingMealId = Guid.NewGuid();
+        var missingMeal = Meal.Create(user.Id, DateTime.UtcNow);
 
         Result<MealModel> result = await handler.Handle(
-            UpdateMealCommand(user.Id.Value, missingMealId),
+            UpdateMealCommand(user.Id.Value, missingMeal),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -316,7 +334,7 @@ public partial class MealsFeatureTests {
                 ManualFiber: null,
                 ManualAlcohol: null,
                 3,
-                 4),
+                 4) { ExpectedRevision = meal.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -362,7 +380,7 @@ public partial class MealsFeatureTests {
                 ManualFiber: null,
                 ManualAlcohol: null,
                 3,
-                 4),
+                 4) { ExpectedRevision = meal.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -401,7 +419,7 @@ public partial class MealsFeatureTests {
                 ManualFiber: null,
                 ManualAlcohol: null,
                 3,
-                4),
+                4) { ExpectedRevision = meal.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -443,7 +461,7 @@ public partial class MealsFeatureTests {
                 ManualFiber: null,
                 ManualAlcohol: null,
                 3,
-                4),
+                4) { ExpectedRevision = meal.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -485,7 +503,7 @@ public partial class MealsFeatureTests {
                 ManualFiber: null,
                 ManualAlcohol: null,
                 3,
-                4),
+                4) { ExpectedRevision = meal.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -526,7 +544,7 @@ public partial class MealsFeatureTests {
                 ManualFiber: null,
                 ManualAlcohol: null,
                 3,
-                4),
+                4) { ExpectedRevision = meal.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -567,7 +585,7 @@ public partial class MealsFeatureTests {
                 5,
                 0,
                 3,
-                4),
+                4) { ExpectedRevision = meal.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -623,7 +641,7 @@ public partial class MealsFeatureTests {
                 2,
                 ManualAlcohol: null,
                 2,
-                5),
+                5) { ExpectedRevision = meal.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -648,7 +666,7 @@ public partial class MealsFeatureTests {
         UpdateMealCommandHandler handler = CreateUpdateHandler(repository, user, imageAccess: imageAccess);
 
         Result<MealModel> result = await handler.Handle(
-            UpdateMealCommand(user.Id.Value, meal.Id.Value, imageAssetId: ImageAssetId.New().Value),
+            UpdateMealCommand(user.Id.Value, meal, imageAssetId: ImageAssetId.New().Value),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -664,7 +682,7 @@ public partial class MealsFeatureTests {
         UpdateMealCommandHandler handler = CreateUpdateHandler(repository, user);
 
         Result<MealModel> result = await handler.Handle(
-            UpdateMealCommand(userId: null, meal.Id.Value),
+            UpdateMealCommand(userId: null, meal),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -680,7 +698,7 @@ public partial class MealsFeatureTests {
         UpdateMealCommandHandler handler = CreateUpdateHandler(repository, user);
 
         Result<MealModel> result = await handler.Handle(
-            UpdateMealCommand(user.Id.Value, meal.Id.Value, preMealSatietyLevel: -1),
+            UpdateMealCommand(user.Id.Value, meal, preMealSatietyLevel: -1),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -696,7 +714,7 @@ public partial class MealsFeatureTests {
         UpdateMealCommandHandler handler = CreateUpdateHandler(repository, user);
 
         Result<MealModel> result = await handler.Handle(
-            UpdateMealCommand(user.Id.Value, meal.Id.Value, items: [new MealItemInput(ProductId: null, RecipeId: null, 150)]),
+            UpdateMealCommand(user.Id.Value, meal, items: [new MealItemInput(ProductId: null, RecipeId: null, 150)]),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -712,7 +730,7 @@ public partial class MealsFeatureTests {
         UpdateMealCommandHandler handler = CreateUpdateHandler(repository, user);
 
         Result<MealModel> result = await handler.Handle(
-            UpdateMealCommand(user.Id.Value, meal.Id.Value, items: [new MealItemInput(Guid.Empty, RecipeId: null, 150)]),
+            UpdateMealCommand(user.Id.Value, meal, items: [new MealItemInput(Guid.Empty, RecipeId: null, 150)]),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -729,7 +747,7 @@ public partial class MealsFeatureTests {
         UpdateMealCommandHandler handler = CreateUpdateHandler(repository, user);
 
         Result<MealModel> result = await handler.Handle(
-            UpdateMealCommand(user.Id.Value, meal.Id.Value, items: [
+            UpdateMealCommand(user.Id.Value, meal, items: [
                 new MealItemInput(ProductId.New().Value, RecipeId: null, 150, SourceAiItemId: null, Origin: "Scanner"),
             ]),
             CancellationToken.None);
@@ -748,7 +766,7 @@ public partial class MealsFeatureTests {
         UpdateMealCommandHandler handler = CreateUpdateHandler(repository, user);
 
         Result<MealModel> result = await handler.Handle(
-            UpdateMealCommand(user.Id.Value, meal.Id.Value, items: [
+            UpdateMealCommand(user.Id.Value, meal, items: [
                 new MealItemInput(ProductId.New().Value, RecipeId: null, 150, SourceAiItemId: Guid.Empty, Origin: "AiText"),
             ]),
             CancellationToken.None);
@@ -767,7 +785,7 @@ public partial class MealsFeatureTests {
         UpdateMealCommandHandler handler = CreateUpdateHandler(repository, user);
 
         Result<MealModel> result = await handler.Handle(
-            UpdateMealCommand(user.Id.Value, meal.Id.Value, items: [
+            UpdateMealCommand(user.Id.Value, meal, items: [
                 new MealItemInput(ProductId.New().Value, RecipeId: null, 150, SourceAiItemId: Guid.NewGuid(), Origin: "Manual"),
             ]),
             CancellationToken.None);
@@ -786,7 +804,7 @@ public partial class MealsFeatureTests {
         UpdateMealCommandHandler handler = CreateUpdateHandler(repository, user);
 
         Result<MealModel> result = await handler.Handle(
-            UpdateMealCommand(user.Id.Value, meal.Id.Value, items: [
+            UpdateMealCommand(user.Id.Value, meal, items: [
                 new MealItemInput(ProductId: null, RecipeId.New().Value, 1, SourceAiItemId: Guid.NewGuid(), Origin: "Manual"),
             ]),
             CancellationToken.None);
@@ -805,7 +823,7 @@ public partial class MealsFeatureTests {
         UpdateMealCommandHandler handler = CreateUpdateHandler(repository, user);
 
         Result<MealModel> result = await handler.Handle(
-            UpdateMealCommand(user.Id.Value, meal.Id.Value, items: [
+            UpdateMealCommand(user.Id.Value, meal, items: [
                 new MealItemInput(ProductId.New().Value, RecipeId: null, 150, SourceAiItemId: Guid.NewGuid(), Origin: "AiText"),
             ]),
             CancellationToken.None);
@@ -825,7 +843,7 @@ public partial class MealsFeatureTests {
         var recipeId = RecipeId.New();
 
         Result<MealModel> result = await handler.Handle(
-            UpdateMealCommand(user.Id.Value, meal.Id.Value, items: [new MealItemInput(ProductId: null, recipeId.Value, 1)]),
+            UpdateMealCommand(user.Id.Value, meal, items: [new MealItemInput(ProductId: null, recipeId.Value, 1)]),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -843,7 +861,7 @@ public partial class MealsFeatureTests {
         Result<MealModel> result = await handler.Handle(
             UpdateMealCommand(
                 user.Id.Value,
-                meal.Id.Value,
+                meal,
                 items: [],
                 aiSessions: [ValidAiSession(imageAssetId: Guid.Empty)]),
             CancellationToken.None);
@@ -863,7 +881,7 @@ public partial class MealsFeatureTests {
         Result<MealModel> result = await handler.Handle(
             UpdateMealCommand(
                 user.Id.Value,
-                meal.Id.Value,
+                meal,
                 items: [],
                 aiSessions: [ValidAiSession(imageAssetId: ImageAssetId.New().Value)]),
             CancellationToken.None);
@@ -883,7 +901,7 @@ public partial class MealsFeatureTests {
         Result<MealModel> result = await handler.Handle(
             UpdateMealCommand(
                 user.Id.Value,
-                meal.Id.Value,
+                meal,
                 items: [],
                 aiSessions: [ValidAiSession(notes: new string('x', 2049))]),
             CancellationToken.None);
@@ -903,7 +921,7 @@ public partial class MealsFeatureTests {
         Result<MealModel> result = await handler.Handle(
             UpdateMealCommand(
                 user.Id.Value,
-                meal.Id.Value,
+                meal,
                 isNutritionAutoCalculated: false,
                 manualCalories: null),
             CancellationToken.None);
@@ -923,7 +941,7 @@ public partial class MealsFeatureTests {
         Result<MealModel> result = await handler.Handle(
             UpdateMealCommand(
                 user.Id.Value,
-                meal.Id.Value,
+                meal,
                 items: [],
                 aiSessions: [ValidAiSession(items: [new MealAiItemInput("", NameLocal: null, 100, "g", 100, 10, 5, 20, 3, 0)])]),
             CancellationToken.None);
@@ -943,7 +961,7 @@ public partial class MealsFeatureTests {
         Result<MealModel> result = await handler.Handle(
             UpdateMealCommand(
                 user.Id.Value,
-                meal.Id.Value,
+                meal,
                 items: [],
                 aiSessions: [ValidAiSession(items: [
                     new MealAiItemInput("Soup", NameLocal: null, 250, "g", 120, 8, 3, 16, 2, 0, Resolution: "Maybe"),
@@ -966,7 +984,7 @@ public partial class MealsFeatureTests {
         Result<MealModel> result = await handler.Handle(
             UpdateMealCommand(
                 user.Id.Value,
-                meal.Id.Value,
+                meal,
                 items: [],
                 aiSessions: [ValidAiSession(items: [
                     new MealAiItemInput("Soup", NameLocal: null, 250, "g", 120, 8, 3, 16, 2, 0, Resolution: "Candidate"),

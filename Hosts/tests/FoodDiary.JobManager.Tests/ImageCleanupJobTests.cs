@@ -1,12 +1,15 @@
+using System.Diagnostics.Metrics;
 using FoodDiary.Mediator;
 using FoodDiary.Testing;
 using FoodDiary.Modules.Images.Service.Contracts.Commands.CleanupOrphanImages;
 using FoodDiary.JobManager.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using NSubstitute;
 
 namespace FoodDiary.JobManager.Tests;
 
+[Collection(nameof(JobsTests))]
 [ExcludeFromCodeCoverage]
 public sealed class ImageCleanupJobTests : IDisposable {
     private readonly JobExecutionStateTracker _stateTracker = new();
@@ -36,6 +39,42 @@ public sealed class ImageCleanupJobTests : IDisposable {
         Assert.Equal(1, cleanup.CallCount);
     }
 
+    [Theory]
+    [InlineData(0, 0, 4, true)]
+    [InlineData(3, 0, 1, false)]
+    [InlineData(0, 3, 1, false)]
+    [InlineData(0, 4, 0, false)]
+    public async Task Execute_ReportsBatchOutcomeOnceAndRetriesOnlyFullFailure(int deleted, int skipped, int failed, bool retry) {
+        long executions = 0;
+        long deletions = 0;
+        long failures = 0;
+        using MeterListener listener = JobsTests.CreateJobManagerListener(
+            expectedJobName: "images.cleanup",
+            onExecution: (count, _) => executions += count,
+            onDeletedItems: (count, _) => deletions += count,
+            onFailedItems: (count, _) => failures += count);
+        IRequestHandler<CleanupOrphanImagesCommand, ImageCleanupResult> handler = Substitute.For<IRequestHandler<CleanupOrphanImagesCommand, ImageCleanupResult>>();
+        handler.Handle(Arg.Any<CleanupOrphanImagesCommand>(), Arg.Any<CancellationToken>())
+            .Returns(new ImageCleanupResult(deleted, skipped, failed));
+        ImageCleanupJob job = CreateJob(handler);
+
+        if (retry) {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => job.Execute());
+        } else {
+            await job.Execute();
+        }
+
+        JobExecutionStateSnapshot? snapshot = _stateTracker.GetSnapshot("images.cleanup");
+        Assert.NotNull(snapshot);
+        Assert.Multiple(
+            () => Assert.Equal(1, executions),
+            () => Assert.Equal(deleted, deletions),
+            () => Assert.Equal(failed, failures),
+            () => Assert.Equal(failed > 0 ? 1 : 0, snapshot.Value.ConsecutiveFailures),
+            () => Assert.Equal(failed > 0, snapshot.Value.LastFailedAtUtc.HasValue),
+            () => Assert.Equal(failed == 0, snapshot.Value.LastSucceededAtUtc.HasValue));
+    }
+
     [Fact]
     public async Task Execute_WhenServiceThrows_RecordsFailureAndRethrows() {
         var cleanup = new ThrowingImageCleanupService();
@@ -48,7 +87,7 @@ public sealed class ImageCleanupJobTests : IDisposable {
     }
 
     private ImageCleanupJob CreateJob(
-        IRequestHandler<CleanupOrphanImagesCommand, int> cleanupService,
+        IRequestHandler<CleanupOrphanImagesCommand, ImageCleanupResult> cleanupService,
         ImageCleanupOptions? options = null) {
         return new ImageCleanupJob(
             RequestTestSender.Create(cleanupService),
@@ -60,22 +99,22 @@ public sealed class ImageCleanupJobTests : IDisposable {
     public void Dispose() => _stateTracker.Dispose();
 
     [ExcludeFromCodeCoverage]
-    private sealed class StubImageCleanupService(int totalAvailable) : IRequestHandler<CleanupOrphanImagesCommand, int> {
+    private sealed class StubImageCleanupService(int totalAvailable) : IRequestHandler<CleanupOrphanImagesCommand, ImageCleanupResult> {
         public int TotalDeleted { get; private set; }
         public int CallCount { get; private set; }
 
-        public Task<int> Handle(CleanupOrphanImagesCommand request, CancellationToken cancellationToken) {
+        public Task<ImageCleanupResult> Handle(CleanupOrphanImagesCommand request, CancellationToken cancellationToken) {
             CallCount++;
             int toDelete = totalAvailable - TotalDeleted;
             TotalDeleted += toDelete;
-            return Task.FromResult(toDelete);
+            return Task.FromResult(new ImageCleanupResult(toDelete, 0, 0));
         }
 
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class ThrowingImageCleanupService : IRequestHandler<CleanupOrphanImagesCommand, int> {
-        public Task<int> Handle(CleanupOrphanImagesCommand request, CancellationToken cancellationToken) =>
+    private sealed class ThrowingImageCleanupService : IRequestHandler<CleanupOrphanImagesCommand, ImageCleanupResult> {
+        public Task<ImageCleanupResult> Handle(CleanupOrphanImagesCommand request, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("S3 error");
 
     }

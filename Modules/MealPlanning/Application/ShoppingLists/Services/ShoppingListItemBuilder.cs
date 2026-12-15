@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
@@ -7,15 +8,24 @@ using FoodDiary.Modules.Products.Contracts.Common;
 using FoodDiary.Modules.Products.Contracts.Models;
 using FoodDiary.Modules.MealPlanning.Application.Common.Validation;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Common;
+using FoodDiary.Modules.MealPlanning.Domain.Entities.Shopping;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Services;
 
 public static class ShoppingListItemBuilder {
-    public static async Task<Result<IReadOnlyList<ShoppingListItemData>>> BuildItemsAsync(
+    public static Task<Result<IReadOnlyList<ShoppingListItemData>>> BuildItemsAsync(
         IReadOnlyList<ShoppingListItemInput> items,
         UserId userId,
         IProductLookupService productLookupService,
+        CancellationToken cancellationToken) =>
+        BuildItemsAsync(items, userId, productLookupService, existingList: null, cancellationToken);
+
+    internal static async Task<Result<IReadOnlyList<ShoppingListItemData>>> BuildItemsAsync(
+        IReadOnlyList<ShoppingListItemInput> items,
+        UserId userId,
+        IProductLookupService productLookupService,
+        ShoppingList? existingList,
         CancellationToken cancellationToken) {
         if (items.Count > ShoppingListInputLimits.ItemsMaxCount) {
             return Result.Failure<IReadOnlyList<ShoppingListItemData>>(ShoppingListInputLimits.TooManyItems);
@@ -25,28 +35,49 @@ public static class ShoppingListItemBuilder {
             return Result.Success<IReadOnlyList<ShoppingListItemData>>([]);
         }
 
-        if (items.Any(item => item.Id == Guid.Empty)) {
-            return Result.Failure<IReadOnlyList<ShoppingListItemData>>(
-                Errors.Validation.Invalid(nameof(ShoppingListItemInput.Id), "Id must not be empty."));
+        var itemIds = new HashSet<Guid>();
+        foreach (ShoppingListItemInput item in items) {
+            if (item.Id is not { } id) {
+                continue;
+            }
+            if (id == Guid.Empty || !itemIds.Add(id)) {
+                string message = id == Guid.Empty ? "Id must not be empty." : "Item identifiers must be unique.";
+                return Result.Failure<IReadOnlyList<ShoppingListItemData>>(Errors.Validation.Invalid(nameof(item.Id), message));
+            }
         }
 
-        Result<IReadOnlyList<ProductId>> productIdsResult = ParseProductIds(items);
+        // Only the same row of this user's list may reuse its saved product snapshot.
+        // A second row for that product still needs independent access to the catalog.
+        Dictionary<ShoppingListItemId, ShoppingListItem> savedItems = existingList?.Items.ToDictionary(row => row.Id) ?? [];
+        Result<IReadOnlyList<ProductId>> productIdsResult = ParseProductIds(items, savedItems);
         if (productIdsResult.IsFailure) {
             return Result.Failure<IReadOnlyList<ShoppingListItemData>>(productIdsResult.Error);
         }
 
         IReadOnlyList<ProductId> productIds = productIdsResult.Value;
 
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products = await productLookupService.GetAccessibleByIdsAsync(productIds, userId, cancellationToken);
+        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products = productIds.Count == 0
+            ? ReadOnlyDictionary<ProductId, ProductOverviewReadItem>.Empty
+            : await productLookupService.GetAccessibleByIdsAsync(productIds, userId, cancellationToken);
         if (products.Count == productIds.Count) {
-            return BuildNormalizedItems(items, products);
+            return BuildNormalizedItems(items, products, savedItems);
         }
 
         ProductId missing = productIds.First(id => !products.ContainsKey(id));
         return Result.Failure<IReadOnlyList<ShoppingListItemData>>(ProductErrors.NotAccessible(missing.Value));
     }
 
-    private static Result<IReadOnlyList<ProductId>> ParseProductIds(IReadOnlyList<ShoppingListItemInput> items) {
+    private static ShoppingListItem? RetainedProduct(
+        ShoppingListItemInput item,
+        IReadOnlyDictionary<ShoppingListItemId, ShoppingListItem> savedItems) =>
+        item.Id is { } id && item.ProductId is { } productId &&
+        savedItems.TryGetValue(new ShoppingListItemId(id), out ShoppingListItem? row) && row.ProductId?.Value == productId
+            ? row
+            : null;
+
+    private static Result<IReadOnlyList<ProductId>> ParseProductIds(
+        IReadOnlyList<ShoppingListItemInput> items,
+        IReadOnlyDictionary<ShoppingListItemId, ShoppingListItem> savedItems) {
         var productIds = new HashSet<ProductId>();
         foreach (ShoppingListItemInput item in items) {
             Result<ProductId?> productIdResult = OptionalEntityIdValidator.Parse(
@@ -58,7 +89,7 @@ public static class ShoppingListItemBuilder {
                 return Result.Failure<IReadOnlyList<ProductId>>(productIdResult.Error);
             }
 
-            if (productIdResult.Value.HasValue) {
+            if (productIdResult.Value.HasValue && RetainedProduct(item, savedItems) is null) {
                 productIds.Add(productIdResult.Value.Value);
             }
         }
@@ -68,11 +99,13 @@ public static class ShoppingListItemBuilder {
 
     private static Result<IReadOnlyList<ShoppingListItemData>> BuildNormalizedItems(
         IReadOnlyList<ShoppingListItemInput> items,
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products) {
+        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products,
+        IReadOnlyDictionary<ShoppingListItemId, ShoppingListItem> savedItems) {
         var normalized = new List<ShoppingListItemData>(items.Count);
         for (int index = 0; index < items.Count; index++) {
             ShoppingListItemInput item = items[index];
-            Result<ShoppingListItemData> itemResult = BuildItem(item, index, products);
+            ShoppingListItem? existing = RetainedProduct(item, savedItems);
+            Result<ShoppingListItemData> itemResult = BuildItem(item, index, products, existing);
             if (itemResult.IsFailure) {
                 return Result.Failure<IReadOnlyList<ShoppingListItemData>>(
                     itemResult.Error);
@@ -87,7 +120,8 @@ public static class ShoppingListItemBuilder {
     private static Result<ShoppingListItemData> BuildItem(
         ShoppingListItemInput item,
         int index,
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products) {
+        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products,
+        ShoppingListItem? existing) {
         Error? textError = ValidateText(item);
         if (textError is not null) {
             return Result.Failure<ShoppingListItemData>(textError);
@@ -104,7 +138,7 @@ public static class ShoppingListItemBuilder {
         }
 
         return item.ProductId.HasValue
-            ? BuildProductItem(item, index, products)
+            ? BuildProductItem(item, index, products, existing)
             : BuildCustomItem(item, index);
     }
 
@@ -145,7 +179,8 @@ public static class ShoppingListItemBuilder {
     private static Result<ShoppingListItemData> BuildProductItem(
         ShoppingListItemInput item,
         int index,
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products) {
+        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products,
+        ShoppingListItem? existing) {
         Result<ProductId?> productIdResult = OptionalEntityIdValidator.Parse(
             item.ProductId,
             nameof(ShoppingListItemInput.ProductId),
@@ -156,15 +191,37 @@ public static class ShoppingListItemBuilder {
         }
 
         ProductId productId = productIdResult.Value!.Value;
-        ProductOverviewReadItem product = products[productId];
+        // Keep the original name, unit and category even if the catalog changed or became private.
+        string name;
+        MeasurementUnit? unit;
+        string? category;
+        if (existing is not null) {
+            name = existing.Name;
+            unit = existing.Unit;
+            category = item.Category ?? existing.Category;
+        } else {
+            ProductOverviewReadItem product = products[productId];
+            name = product.Name;
+            unit = product.BaseUnit;
+            category = item.Category ?? product.Category;
+        }
+        Result<MeasurementUnit?> requestedUnit = ParseUnit(item.Unit);
+        if (requestedUnit.IsFailure) {
+            return Result.Failure<ShoppingListItemData>(requestedUnit.Error);
+        }
+        if (requestedUnit.Value is { } supplied && supplied != unit) {
+            return Result.Failure<ShoppingListItemData>(
+                Errors.Validation.Invalid(nameof(item.Unit), "Unit must match the linked shopping list item or new product."));
+        }
+
         return Result.Success(new ShoppingListItemData(
             ToItemId(item.Id),
-            product.Name,
+            name,
             productId,
             item.Amount,
-            product.BaseUnit,
-            item.Category ?? product.Category,
-            item.Aisle ?? item.Category ?? product.Category,
+            unit,
+            category,
+            item.Aisle ?? item.Category ?? existing?.Aisle ?? category,
             item.Note,
             item.IsChecked,
             item.CheckedOnUtc,

@@ -9,6 +9,7 @@ const ACTIVE_CONNECTION: WearableConnection = {
     isActive: true,
     lastSyncedAtUtc: '2026-05-15T00:00:00Z',
     connectedAtUtc: '2026-05-01T00:00:00Z',
+    revision: 'observed',
 };
 const INACTIVE_CONNECTION: WearableConnection = {
     provider: 'Garmin',
@@ -16,6 +17,7 @@ const INACTIVE_CONNECTION: WearableConnection = {
     isActive: false,
     lastSyncedAtUtc: null,
     connectedAtUtc: '2026-05-01T00:00:00Z',
+    revision: 'observed',
 };
 const SUMMARY: WearableDailySummary = {
     date: '2026-05-15',

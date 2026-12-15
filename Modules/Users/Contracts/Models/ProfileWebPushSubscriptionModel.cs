@@ -7,4 +7,5 @@ public sealed record ProfileWebPushSubscriptionModel(
     string? Locale,
     string? UserAgent,
     DateTime CreatedAtUtc,
-    DateTime? UpdatedAtUtc);
+    DateTime? UpdatedAtUtc,
+    string Revision);

@@ -32,7 +32,7 @@ public sealed class EndFastingCommandHandler(
         if (current is null) {
             return Result.Failure<FastingSessionModel>(FastingErrors.NoActiveSession);
         }
-        if (current.Id.Value != command.ExpectedSessionId) {
+        if (current.Id.Value != command.ExpectedSessionId || current.DurationRevision != command.ExpectedDurationRevision) {
             return Result.Failure<FastingSessionModel>(FastingErrors.SessionChanged);
         }
 

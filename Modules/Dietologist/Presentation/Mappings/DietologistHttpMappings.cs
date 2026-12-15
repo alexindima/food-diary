@@ -84,12 +84,12 @@ public static class DietologistHttpMappings {
     }
 
     extension(UpdateDietologistPermissionsHttpRequest request) {
-        public UpdateDietologistPermissionsCommand ToCommand(Guid userId) =>
-                new(userId, request.Permissions.ToInput());
+        public UpdateDietologistPermissionsCommand ToCommand(Guid userId, Guid expectedInvitationId) =>
+                new(userId, request.Permissions.ToInput(), expectedInvitationId, request.ExpectedPermissions.ToInput());
     }
 
     extension(Guid userId) {
-        public RevokeInvitationCommand ToRevokeInvitationCommand() => new(userId);
+        public RevokeInvitationCommand ToRevokeInvitationCommand(Guid expectedInvitationId) => new(userId, expectedInvitationId);
 
         public GetMyDietologistQuery ToMyDietologistQuery() => new(userId);
 
@@ -110,8 +110,8 @@ public static class DietologistHttpMappings {
     }
 
     extension(DisconnectClientHttpRequest request) {
-        public DisconnectDietologistCommand ToCommand(Guid userId) =>
-                new(userId, request.ClientUserId);
+        public DisconnectDietologistCommand ToCommand(Guid userId, Guid expectedInvitationId) =>
+                new(userId, request.ClientUserId, expectedInvitationId);
     }
 
     extension(GetClientDashboardHttpQuery query) {

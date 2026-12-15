@@ -714,6 +714,10 @@
                         "nullable": true,
                         "type": "number"
                     },
+                    "invitationId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
                     "lastName": {
                         "nullable": true,
                         "type": "string"
@@ -1122,6 +1126,7 @@
                         "type": "string"
                     }
                 },
+                "required": ["date"],
                 "type": "object"
             },
             "CreateHydrationEntryHttpRequest": {
@@ -1136,6 +1141,7 @@
                         "type": "string"
                     }
                 },
+                "required": ["timestampUtc"],
                 "type": "object"
             },
             "CreateHydrationFromOperationHttpRequest": {
@@ -1150,6 +1156,7 @@
                         "type": "string"
                     }
                 },
+                "required": ["timestampUtc"],
                 "type": "object"
             },
             "CreateMealFromRecognitionHttpRequest": {
@@ -1160,6 +1167,7 @@
                         "type": "string"
                     }
                 },
+                "required": ["occurredAtUtc"],
                 "type": "object"
             },
             "CreateMealHttpRequest": {
@@ -1241,6 +1249,7 @@
                         "type": "integer"
                     }
                 },
+                "required": ["date"],
                 "type": "object"
             },
             "CreateProductHttpRequest": {
@@ -1493,6 +1502,7 @@
                         "type": "string"
                     }
                 },
+                "required": ["date"],
                 "type": "object"
             },
             "CreateWeightEntryHttpRequest": {
@@ -1507,6 +1517,7 @@
                         "type": "number"
                     }
                 },
+                "required": ["date"],
                 "type": "object"
             },
             "CycleConsentHttpResponse": {
@@ -4654,6 +4665,10 @@
                         "format": "int32",
                         "type": "integer"
                     },
+                    "revision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "totalAlcohol": {
                         "format": "double",
                         "type": "number"
@@ -4677,6 +4692,13 @@
                     "totalProteins": {
                         "format": "double",
                         "type": "number"
+                    },
+                    "unknownNutrients": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
                     }
                 },
                 "type": "object"
@@ -4715,6 +4737,14 @@
                     "amount": {
                         "format": "double",
                         "type": "number"
+                    },
+                    "expectedProductRevision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "expectedProductUnit": {
+                        "nullable": true,
+                        "type": "string"
                     },
                     "origin": {
                         "nullable": true,
@@ -4799,6 +4829,11 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "productMeasurementRevision": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
                     "productName": {
                         "nullable": true,
                         "type": "string"
@@ -4869,6 +4904,13 @@
                         "format": "uuid",
                         "nullable": true,
                         "type": "string"
+                    },
+                    "unknownNutrients": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
                     }
                 },
                 "type": "object"
@@ -5368,6 +5410,10 @@
                     "isOwnedByCurrentUser": {
                         "type": "boolean"
                     },
+                    "measurementRevision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
                     "name": {
                         "type": "string"
                     },
@@ -5787,6 +5833,13 @@
                         "format": "double",
                         "nullable": true,
                         "type": "number"
+                    },
+                    "unknownNutrients": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
                     }
                 },
                 "type": "object"
@@ -6078,6 +6131,10 @@
                         "format": "int32",
                         "type": "integer"
                     },
+                    "revision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "servings": {
                         "format": "int32",
                         "type": "integer"
@@ -6117,6 +6174,13 @@
                         "format": "double",
                         "nullable": true,
                         "type": "number"
+                    },
+                    "unknownNutrients": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
                     },
                     "usageCount": {
                         "format": "int32",
@@ -6307,6 +6371,14 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "expectedProductRevision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "expectedProductUnit": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "nestedRecipeId": {
                         "format": "uuid",
                         "nullable": true,
@@ -6434,6 +6506,11 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "productMeasurementRevision": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
                     "productName": {
                         "nullable": true,
                         "type": "string"
@@ -6446,6 +6523,13 @@
                     "textName": {
                         "nullable": true,
                         "type": "string"
+                    },
+                    "unknownNutrients": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
                     }
                 },
                 "type": "object"
@@ -6820,6 +6904,7 @@
                         "type": "string"
                     }
                 },
+                "required": ["targetDate"],
                 "type": "object"
             },
             "RequestPasswordResetHttpRequest": {
@@ -7856,6 +7941,13 @@
             "UpdateDietologistPermissionsHttpRequest": {
                 "additionalProperties": false,
                 "properties": {
+                    "expectedPermissions": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DietologistPermissionsHttpRequest"
+                            }
+                        ]
+                    },
                     "permissions": {
                         "allOf": [
                             {
@@ -8083,6 +8175,7 @@
                         "items": {
                             "$ref": "#/components/schemas/MealItemHttpRequest"
                         },
+                        "nullable": true,
                         "type": "array"
                     },
                     "manualAlcohol": {
@@ -8128,6 +8221,7 @@
                         "type": "integer"
                     }
                 },
+                "required": ["date"],
                 "type": "object"
             },
             "UpdateMenstrualEpisodeHttpRequest": {
@@ -8399,6 +8493,7 @@
                         "type": "string"
                     },
                     "languageConfirmed": {
+                        "nullable": true,
                         "type": "boolean"
                     },
                     "manualAlcohol": {
@@ -8610,6 +8705,7 @@
                         "type": "string"
                     }
                 },
+                "required": ["date"],
                 "type": "object"
             },
             "UpdateWeightEntryHttpRequest": {
@@ -8624,6 +8720,7 @@
                         "type": "number"
                     }
                 },
+                "required": ["date"],
                 "type": "object"
             },
             "UpsertCycleDayHttpRequest": {
@@ -8714,6 +8811,10 @@
                 "additionalProperties": false,
                 "properties": {
                     "endpoint": {
+                        "type": "string"
+                    },
+                    "expectedRevision": {
+                        "nullable": true,
                         "type": "string"
                     },
                     "expirationTime": {
@@ -9169,6 +9270,9 @@
                         "format": "uuid",
                         "type": "string"
                     },
+                    "revision": {
+                        "type": "string"
+                    },
                     "userId": {
                         "format": "uuid",
                         "type": "string"
@@ -9272,6 +9376,14 @@
                         "nullable": true,
                         "type": "number"
                     },
+                    "latest": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/WaistEntryHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
                     "summary": {
                         "items": {
                             "$ref": "#/components/schemas/WaistEntrySummaryHttpResponse"
@@ -9323,6 +9435,9 @@
                         "type": "string"
                     },
                     "provider": {
+                        "type": "string"
+                    },
+                    "revision": {
                         "type": "string"
                     }
                 },
@@ -9396,6 +9511,9 @@
                     },
                     "locale": {
                         "nullable": true,
+                        "type": "string"
+                    },
+                    "revision": {
                         "type": "string"
                     },
                     "updatedAtUtc": {
@@ -9611,6 +9729,9 @@
                         "format": "uuid",
                         "type": "string"
                     },
+                    "revision": {
+                        "type": "string"
+                    },
                     "userId": {
                         "format": "uuid",
                         "type": "string"
@@ -9717,6 +9838,14 @@
                         "format": "double",
                         "nullable": true,
                         "type": "number"
+                    },
+                    "latest": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/WeightEntryHttpResponse"
+                            }
+                        ],
+                        "nullable": true
                     },
                     "summary": {
                         "items": {
@@ -23212,6 +23341,15 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "expectedInvitationId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -23223,6 +23361,26 @@
                 "responses": {
                     "204": {
                         "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
                     },
                     "401": {
                         "content": {
@@ -23263,6 +23421,26 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "500": {
                         "content": {
@@ -24975,6 +25153,15 @@
                 "operationId": "putDietologistPermissions",
                 "parameters": [
                     {
+                        "in": "query",
+                        "name": "expectedInvitationId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -25024,6 +25211,16 @@
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
                             }
                         },
                         "description": "Bad Request"
@@ -25067,6 +25264,26 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "413": {
                         "content": {
@@ -25844,6 +26061,15 @@
                 "operationId": "deleteDietologistRelationship",
                 "parameters": [
                     {
+                        "in": "query",
+                        "name": "expectedInvitationId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -25855,6 +26081,26 @@
                 "responses": {
                     "204": {
                         "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
                     },
                     "401": {
                         "content": {
@@ -25895,6 +26141,26 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "500": {
                         "content": {
@@ -28036,6 +28302,17 @@
                         "schema": {
                             "format": "uuid",
                             "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "expectedDurationRevision",
+                        "required": true,
+                        "schema": {
+                            "format": "int32",
+                            "maximum": 2147483647,
+                            "minimum": 0,
+                            "type": "integer"
                         }
                     },
                     {
@@ -34468,6 +34745,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "expectedRevision",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -34587,6 +34872,26 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "413": {
                         "content": {
@@ -35214,6 +35519,14 @@
                 "operationId": "deleteNotificationsPushSubscription",
                 "parameters": [
                     {
+                        "in": "query",
+                        "name": "expectedRevision",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -35263,6 +35576,16 @@
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
                             }
                         },
                         "description": "Bad Request"
@@ -35286,6 +35609,26 @@
                             }
                         },
                         "description": "Forbidden"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "413": {
                         "content": {
@@ -35404,6 +35747,26 @@
                             }
                         },
                         "description": "Forbidden"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "413": {
                         "content": {
@@ -38909,6 +39272,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "expectedRevision",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -40819,6 +41190,16 @@
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
                             }
                         },
                         "description": "Conflict"
@@ -42263,6 +42644,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "expectedRevision",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -42274,6 +42663,26 @@
                 "responses": {
                     "204": {
                         "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
                     },
                     "401": {
                         "content": {
@@ -42294,6 +42703,46 @@
                             }
                         },
                         "description": "Forbidden"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "500": {
                         "content": {
@@ -42325,6 +42774,14 @@
                         "required": true,
                         "schema": {
                             "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "expectedRevision",
+                        "required": true,
+                        "schema": {
                             "type": "string"
                         }
                     },
@@ -42378,6 +42835,16 @@
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
                             }
                         },
                         "description": "Bad Request"
@@ -42401,6 +42868,46 @@
                             }
                         },
                         "description": "Forbidden"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "413": {
                         "content": {
@@ -45135,6 +45642,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "expectedRevision",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -45146,6 +45661,26 @@
                 "responses": {
                     "204": {
                         "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
                     },
                     "401": {
                         "content": {
@@ -45187,6 +45722,26 @@
                         },
                         "description": "Not Found"
                     },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    },
                     "500": {
                         "content": {
                             "application/json": {
@@ -45217,6 +45772,14 @@
                         "required": true,
                         "schema": {
                             "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "expectedRevision",
+                        "required": true,
+                        "schema": {
                             "type": "string"
                         }
                     },
@@ -45878,6 +46441,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "expectedRevision",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -45949,6 +46520,26 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "500": {
                         "content": {
@@ -47115,6 +47706,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "expectedRevision",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -47126,6 +47725,26 @@
                 "responses": {
                     "204": {
                         "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
                     },
                     "401": {
                         "content": {
@@ -47167,6 +47786,26 @@
                         },
                         "description": "Not Found"
                     },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    },
                     "500": {
                         "content": {
                             "application/json": {
@@ -47197,6 +47836,14 @@
                         "required": true,
                         "schema": {
                             "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "expectedRevision",
+                        "required": true,
+                        "schema": {
                             "type": "string"
                         }
                     },

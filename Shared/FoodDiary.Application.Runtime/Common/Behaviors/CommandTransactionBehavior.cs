@@ -47,8 +47,9 @@ internal sealed class CommandTransactionBehavior<TRequest, TResponse>(
                     throw new InvalidOperationException("The atomic operation must belong to the command's authenticated user.");
                 }
                 response = identity switch {
+                    null when request is ISerializableAtomicCommand => await executor.ExecuteSerializableAsync(ExecuteHandlerAsync, cancellationToken),
                     null => await executor.ExecuteAsync(ExecuteHandlerAsync, cancellationToken),
-                    _ when request is ISerializableReplayableCommand => await executor.ExecuteSerializableAsync(identity, ExecuteHandlerAsync, cancellationToken),
+                    _ when request is ISerializableReplayableCommand or ISerializableAtomicCommand => await executor.ExecuteSerializableAsync(identity, ExecuteHandlerAsync, cancellationToken),
                     _ => await executor.ExecuteAsync(identity, ExecuteHandlerAsync, cancellationToken),
                 };
             } else {

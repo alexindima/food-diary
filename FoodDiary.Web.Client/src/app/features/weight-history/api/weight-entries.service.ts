@@ -69,15 +69,17 @@ export class WeightEntriesService {
         );
     }
 
-    public update(id: WeightEntryId, payload: UpdateWeightEntryPayload): Observable<WeightEntry> {
-        return this.sdk.client.putWeightEntriesById({ version: this.sdk.version, id, updateWeightEntryHttpRequest: payload }).pipe(
-            map(weightEntryFromSdk),
-            catchError((error: unknown) => rethrowApiError('Update weight entry error', error)),
-        );
+    public update(id: WeightEntryId, payload: UpdateWeightEntryPayload, expectedRevision: string): Observable<WeightEntry> {
+        return this.sdk.client
+            .putWeightEntriesById({ version: this.sdk.version, id, expectedRevision, updateWeightEntryHttpRequest: payload })
+            .pipe(
+                map(weightEntryFromSdk),
+                catchError((error: unknown) => rethrowApiError('Update weight entry error', error)),
+            );
     }
 
-    public remove(id: WeightEntryId): Observable<void> {
-        return this.sdk.client.deleteWeightEntriesById({ version: this.sdk.version, id }).pipe(
+    public remove(id: WeightEntryId, expectedRevision: string): Observable<void> {
+        return this.sdk.client.deleteWeightEntriesById({ version: this.sdk.version, id, expectedRevision }).pipe(
             map(() => {}),
             catchError((error: unknown) => rethrowApiError('Delete weight entry error', error)),
         );

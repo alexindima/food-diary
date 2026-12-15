@@ -5,4 +5,5 @@ namespace FoodDiary.Modules.Wearables.Application.Commands.DisconnectWearable;
 
 public record DisconnectWearableCommand(
     Guid? UserId,
-    string Provider) : ICommand<Result>, IUserRequest;
+    string Provider,
+    string ExpectedRevision) : ICommand<Result>, IUserRequest;

@@ -10,5 +10,6 @@
 import { DietologistPermissionsHttpRequest } from './dietologist-permissions-http-request';
 
 export interface UpdateDietologistPermissionsHttpRequest {
+    expectedPermissions?: DietologistPermissionsHttpRequest;
     permissions?: DietologistPermissionsHttpRequest;
 }

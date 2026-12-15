@@ -116,7 +116,7 @@ public sealed class CookieAuthorizationApiTests(ApiWebApplicationFactory factory
         string path = $"/api/v1/meals/{mealId}";
         using HttpResponseMessage forbidden = operation switch {
             "read" => await stranger.GetAsync(path),
-            "update" => await stranger.PatchAsJsonAsync(path,
+            "update" => await stranger.PatchAsJsonAsync(path + "?expectedRevision=unknown",
                 new UpdateMealHttpRequest(date, "Dinner", "Attacker comment", ImageUrl: null, ImageAssetId: null, [new MealItemHttpRequest(productId, RecipeId: null, 100)])),
             "delete" => await stranger.DeleteAsync(path),
             _ => await stranger.PostAsJsonAsync(path + "/repeat", new RepeatMealHttpRequest(date.AddDays(1), "Dinner")),

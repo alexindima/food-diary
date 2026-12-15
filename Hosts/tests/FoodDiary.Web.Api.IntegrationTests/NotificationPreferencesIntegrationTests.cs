@@ -74,7 +74,7 @@ public sealed class NotificationPreferencesIntegrationTests(TestAuthApiWebApplic
         Assert.Equal("https://push.example.com/subscriptions/current", subscription.Endpoint);
         Assert.Equal("push.example.com", subscription.EndpointHost);
 
-        HttpResponseMessage deleteResponse = await client.SendAsync(new HttpRequestMessage(HttpMethod.Delete, "/api/v1/notifications/push/subscription") {
+        HttpResponseMessage deleteResponse = await client.SendAsync(new HttpRequestMessage(HttpMethod.Delete, $"/api/v1/notifications/push/subscription?expectedRevision={subscription.Revision}") {
             Content = JsonContent.Create(new RemoveWebPushSubscriptionPayload(subscription.Endpoint)),
         });
 
@@ -129,7 +129,8 @@ public sealed class NotificationPreferencesIntegrationTests(TestAuthApiWebApplic
         string? Locale,
         string? UserAgent,
         DateTime CreatedAtUtc,
-        DateTime? UpdatedAtUtc);
+        DateTime? UpdatedAtUtc,
+        string Revision);
 
     [ExcludeFromCodeCoverage]
     private sealed record RemoveWebPushSubscriptionPayload(string Endpoint);

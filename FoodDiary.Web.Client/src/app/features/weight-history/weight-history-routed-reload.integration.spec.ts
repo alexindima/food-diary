@@ -28,6 +28,7 @@ const CHART_START = '2026-06-01';
 const CHART_END = '2026-06-30';
 const CURRENT_DAY = '2026-06-21';
 const INITIAL_ENTRY = {
+    revision: 'initial-revision',
     id: 'previous-weight-entry',
     userId: 'weight-editor-owner',
     date: '2026-06-20',
@@ -35,6 +36,7 @@ const INITIAL_ENTRY = {
 } satisfies WeightEntryHttpResponse;
 const NEW_ENTRY = {
     ...INITIAL_ENTRY,
+    revision: 'new-revision',
     id: 'new-weight-entry',
     date: CURRENT_DAY,
     weightKg: SAVED_MEASUREMENT,
@@ -178,6 +180,7 @@ async function saveGoalAsync(harness: RouterTestingHarness): Promise<TestRequest
 
 function pageSummary(entry: WeightEntryHttpResponse, goal: UserDesiredWeightHttpResponse): WeightHistoryPageSummaryHttpResponse {
     return {
+        latest: entry,
         entries: entry.id === INITIAL_ENTRY.id ? [entry] : [entry, INITIAL_ENTRY],
         summary: [],
         heightCm: 180,

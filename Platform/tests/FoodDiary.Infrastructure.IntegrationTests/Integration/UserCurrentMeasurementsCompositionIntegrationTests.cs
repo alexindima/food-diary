@@ -23,18 +23,20 @@ public sealed class UserCurrentMeasurementsCompositionIntegrationTests(PostgresD
         context.Users.AddRange(owner, other);
         context.WeightEntries.AddRange(
             WeightEntry.Create(owner.Id, date, 70),
+            WeightEntry.Create(owner.Id, date.AddDays(1), 75),
             WeightEntry.Create(owner.Id, date.AddDays(-1), 90),
             WeightEntry.Create(other.Id, date.AddDays(1), 110));
         context.WaistEntries.AddRange(
             WaistEntry.Create(owner.Id, date, 80),
+            WaistEntry.Create(owner.Id, date.AddDays(1), 85),
             WaistEntry.Create(owner.Id, date.AddDays(-1), 100),
             WaistEntry.Create(other.Id, date.AddDays(1), 120));
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         await using ServiceProvider provider = CreateProvider(context);
 
-        Assert.Equal(70d, await provider.GetRequiredService<IUserCurrentWeightProvider>().GetCurrentWeightAsync(owner.Id));
-        Assert.Equal(80d, await provider.GetRequiredService<IUserCurrentWaistProvider>().GetCurrentWaistAsync(owner.Id));
+        Assert.Equal(70d, await provider.GetRequiredService<IUserCurrentWeightProvider>().GetCurrentWeightAsync(owner.Id, DateOnly.FromDateTime(date)));
+        Assert.Equal(80d, await provider.GetRequiredService<IUserCurrentWaistProvider>().GetCurrentWaistAsync(owner.Id, DateOnly.FromDateTime(date)));
         Assert.Empty(context.ChangeTracker.Entries());
     }
 
@@ -45,12 +47,12 @@ public sealed class UserCurrentMeasurementsCompositionIntegrationTests(PostgresD
         IUserCurrentWeightProvider weight = provider.GetRequiredService<IUserCurrentWeightProvider>();
         IUserCurrentWaistProvider waist = provider.GetRequiredService<IUserCurrentWaistProvider>();
         var missingUser = UserId.New();
-        Assert.Null(await weight.GetCurrentWeightAsync(missingUser));
-        Assert.Null(await waist.GetCurrentWaistAsync(missingUser));
+        Assert.Null(await weight.GetCurrentWeightAsync(missingUser, new DateOnly(2026, 8, 10)));
+        Assert.Null(await waist.GetCurrentWaistAsync(missingUser, new DateOnly(2026, 8, 10)));
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => weight.GetCurrentWeightAsync(missingUser, cancellation.Token));
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => waist.GetCurrentWaistAsync(missingUser, cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => weight.GetCurrentWeightAsync(missingUser, new DateOnly(2026, 8, 10), cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => waist.GetCurrentWaistAsync(missingUser, new DateOnly(2026, 8, 10), cancellation.Token));
         Assert.Empty(context.ChangeTracker.Entries());
     }
 

@@ -3,6 +3,7 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Wearables.Application.Abstractions.Common;
+using FoodDiary.Modules.Wearables.Application.Abstractions.Models;
 using FoodDiary.Modules.Wearables.Application.Common;
 using FoodDiary.Modules.Wearables.Domain.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -35,14 +36,19 @@ public sealed class DisconnectWearableCommandHandler(
 
         return await transactionRunner.ExecuteSerializedAsync(
             WearableConnectionLock.Key(userIdResult.Value, provider),
-            token => DisconnectAsync(userIdResult.Value, provider, token),
+            token => DisconnectAsync(userIdResult.Value, provider, command.ExpectedRevision, token),
             cancellationToken);
     }
 
-    private async Task<Result> DisconnectAsync(UserId userId, WearableProvider provider, CancellationToken cancellationToken) {
+    private async Task<Result> DisconnectAsync(UserId userId, WearableProvider provider, string expectedRevision, CancellationToken cancellationToken) {
         WearableConnection? connection = await connectionRepository.GetAsync(userId, provider, cancellationToken);
         if (connection is null) {
             return Result.Failure(WearableErrors.NotConnected(provider.ToString()));
+        }
+
+        string revision = WearableConnectionModel.ComputeRevision(connection.Id, connection.SourceRevision, connection.LastConnectRequestId);
+        if (!string.Equals(expectedRevision, revision, StringComparison.Ordinal)) {
+            return Result.Failure(WearableErrors.ConnectionChanged);
         }
 
         connection.Deactivate();

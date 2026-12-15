@@ -117,6 +117,10 @@ public sealed class ShoppingList : AggregateRoot<ShoppingListId> {
             throw new InvalidOperationException($"A shopping list must contain at most {MaximumItemCount} items.");
         }
 
+        if (id is { } itemId && FindItem(itemId) is not null) {
+            throw new ArgumentException("Item identifiers must be unique within a shopping list.", nameof(id));
+        }
+
         var item = ShoppingListItem.Create(
             Id,
             name,

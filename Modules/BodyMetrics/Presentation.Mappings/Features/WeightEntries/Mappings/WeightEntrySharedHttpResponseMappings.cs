@@ -6,7 +6,7 @@ namespace FoodDiary.Modules.BodyMetrics.Presentation.Mappings.Features.WeightEnt
 public static class WeightEntrySharedHttpResponseMappings {
     extension(WeightEntryModel model) {
         public WeightEntryHttpResponse ToHttpResponse() {
-            return new WeightEntryHttpResponse(model.Id, model.UserId, model.Date, model.WeightKg);
+            return new WeightEntryHttpResponse(model.Id, model.UserId, model.Date, model.WeightKg, model.Revision);
         }
     }
 

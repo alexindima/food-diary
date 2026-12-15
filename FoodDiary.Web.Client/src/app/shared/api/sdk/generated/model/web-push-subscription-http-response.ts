@@ -14,6 +14,7 @@ export interface WebPushSubscriptionHttpResponse {
     endpointHost?: string;
     expirationTimeUtc?: string | null;
     locale?: string | null;
+    revision?: string;
     updatedAtUtc?: string | null;
     userAgent?: string | null;
 }

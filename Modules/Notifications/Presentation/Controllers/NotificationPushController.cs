@@ -8,6 +8,7 @@ using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FoodDiary.Modules.Notifications.Presentation.Controllers;
 
@@ -27,6 +28,7 @@ public sealed class NotificationPushController(ISender mediator) : AuthorizedCon
     [HttpPut("subscription")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     [BlockImpersonatedAccess]
     public Task<IActionResult> UpsertWebPushSubscription(
         [FromCurrentUser] Guid userId,
@@ -35,9 +37,12 @@ public sealed class NotificationPushController(ISender mediator) : AuthorizedCon
 
     [HttpDelete("subscription")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     [BlockImpersonatedAccess]
     public Task<IActionResult> RemoveWebPushSubscription(
         [FromCurrentUser] Guid userId,
-        [FromBody] RemoveWebPushSubscriptionHttpRequest request) =>
-        HandleNoContent(request.ToCommand(userId));
+        [FromBody] RemoveWebPushSubscriptionHttpRequest request,
+        [FromQuery, BindRequired] string expectedRevision) =>
+        HandleNoContent(request.ToCommand(userId, expectedRevision));
 }

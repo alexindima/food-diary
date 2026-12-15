@@ -27,6 +27,8 @@ public sealed class MealItem : Entity<MealItemId> {
     public MealItemOrigin Origin { get; private set; } = MealItemOrigin.Manual;
 
     public double Amount { get; private set; }
+    public int SnapshotProductRevision { get; private set; }
+    public ProductNutrient SnapshotUnknownNutrients { get; private set; }
     public string? SnapshotName { get; private set; }
     public string? SnapshotImageUrl { get; private set; }
     public string? SnapshotUnit { get; private set; }
@@ -76,6 +78,14 @@ public sealed class MealItem : Entity<MealItemId> {
         return item;
     }
 
+    public void ExpectProductMeasurement(int revision, string? unit) {
+        if (!ProductId.HasValue || HasNutritionSnapshot) {
+            throw new InvalidOperationException("Only a new product line accepts a measurement expectation.");
+        }
+        SnapshotProductRevision = revision;
+        SnapshotUnit = unit;
+    }
+
     public void ApplyProductSnapshot(
         string name,
         string? imageUrl,
@@ -86,7 +96,9 @@ public sealed class MealItem : Entity<MealItemId> {
         double fatsPerBase,
         double carbsPerBase,
         double fiberPerBase,
-        double alcoholPerBase) {
+        double alcoholPerBase,
+        ProductNutrient unknownNutrients = ProductNutrient.None,
+        int measurementRevision = 0) {
         ApplySnapshot(
             name,
             imageUrl,
@@ -98,6 +110,8 @@ public sealed class MealItem : Entity<MealItemId> {
             carbsPerBase,
             fiberPerBase,
             alcoholPerBase);
+        SnapshotUnknownNutrients = unknownNutrients;
+        SnapshotProductRevision = measurementRevision;
     }
 
     public void ApplyRecipeSnapshot(
@@ -109,7 +123,8 @@ public sealed class MealItem : Entity<MealItemId> {
         double? totalFats,
         double? totalCarbs,
         double? totalFiber,
-        double? totalAlcohol) {
+        double? totalAlcohol,
+        ProductNutrient unknownNutrients = ProductNutrient.None) {
         if (servings <= 0) {
             throw new ArgumentOutOfRangeException(nameof(servings), "Servings must be positive.");
         }
@@ -125,6 +140,13 @@ public sealed class MealItem : Entity<MealItemId> {
             (totalCarbs ?? 0) / servings,
             (totalFiber ?? 0) / servings,
             (totalAlcohol ?? 0) / servings);
+        SnapshotUnknownNutrients = unknownNutrients |
+            (totalCalories.HasValue ? ProductNutrient.None : ProductNutrient.Calories) |
+            (totalProteins.HasValue ? ProductNutrient.None : ProductNutrient.Proteins) |
+            (totalFats.HasValue ? ProductNutrient.None : ProductNutrient.Fats) |
+            (totalCarbs.HasValue ? ProductNutrient.None : ProductNutrient.Carbs) |
+            (totalFiber.HasValue ? ProductNutrient.None : ProductNutrient.Fiber) |
+            (totalAlcohol.HasValue ? ProductNutrient.None : ProductNutrient.Alcohol);
     }
 
     public void UpdateProductQuantity(ProductUnitQuantity amount) {
@@ -173,6 +195,8 @@ public sealed class MealItem : Entity<MealItemId> {
 
         SourceAiItemId = source.SourceAiItemId;
         Origin = source.Origin;
+        SnapshotProductRevision = source.SnapshotProductRevision;
+        SnapshotUnknownNutrients = source.SnapshotUnknownNutrients;
         SnapshotName = source.SnapshotName;
         SnapshotImageUrl = source.SnapshotImageUrl;
         SnapshotUnit = source.SnapshotUnit;

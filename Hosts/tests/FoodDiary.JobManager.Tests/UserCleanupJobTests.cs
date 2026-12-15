@@ -82,7 +82,7 @@ public sealed class UserCleanupJobTests : IDisposable {
     }
 
     private UserCleanupJob CreateJob(
-        IRequestHandler<CleanupDeletedUsersCommand, int> cleanupService,
+        IRequestHandler<CleanupDeletedUsersCommand, UserCleanupResult> cleanupService,
         UserCleanupOptions? options = null) {
         return new UserCleanupJob(
             RequestTestSender.Create(cleanupService),
@@ -94,18 +94,18 @@ public sealed class UserCleanupJobTests : IDisposable {
     public void Dispose() => _stateTracker.Dispose();
 
     [ExcludeFromCodeCoverage]
-    private sealed class RecordingUserCleanupService(int deleted) : IRequestHandler<CleanupDeletedUsersCommand, int> {
+    private sealed class RecordingUserCleanupService(int deleted) : IRequestHandler<CleanupDeletedUsersCommand, UserCleanupResult> {
         public List<CleanupDeletedUsersCommand> Commands { get; } = [];
 
-        public Task<int> Handle(CleanupDeletedUsersCommand request, CancellationToken cancellationToken) {
+        public Task<UserCleanupResult> Handle(CleanupDeletedUsersCommand request, CancellationToken cancellationToken) {
             Commands.Add(request);
-            return Task.FromResult(deleted);
+            return Task.FromResult(new UserCleanupResult(deleted, 0, 0));
         }
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class ThrowingUserCleanupService : IRequestHandler<CleanupDeletedUsersCommand, int> {
-        public Task<int> Handle(CleanupDeletedUsersCommand request, CancellationToken cancellationToken) =>
+    private sealed class ThrowingUserCleanupService : IRequestHandler<CleanupDeletedUsersCommand, UserCleanupResult> {
+        public Task<UserCleanupResult> Handle(CleanupDeletedUsersCommand request, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("DB error");
     }
 

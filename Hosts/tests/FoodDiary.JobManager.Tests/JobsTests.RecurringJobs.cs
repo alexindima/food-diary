@@ -34,6 +34,7 @@ public sealed partial class JobsTests {
             () => Assert.Equal(0, metrics.Intervals["billing.renewal"]),
             () => Assert.Equal(60, metrics.Intervals["billing.cancellation-telegram"]),
             () => Assert.Equal(900, metrics.Intervals["atomic-command-receipts.cleanup"]),
+            () => Assert.Equal(900, metrics.Intervals["users.pending_body_goals"]),
             () => Assert.Equal(3600, metrics.Intervals["weekly_goals.reminders"]),
             () => Assert.Equal(86400, metrics.Intervals["admin.mcp_drafts_cleanup"]));
         Assert.Equal(("45 3 * * *", TimeZoneInfo.Utc), recurringJobManager.Schedules[RecurringJobIds.AdminMcpDraftsCleanup]);
@@ -54,6 +55,7 @@ public sealed partial class JobsTests {
                 RecurringJobIds.AdminMcpDraftsCleanup,
                 RecurringJobIds.NotificationsCleanup,
                 RecurringJobIds.UsersCleanup,
+                RecurringJobIds.PendingBodyGoals,
                 RecurringJobIds.UserLoginEventsCleanup,
                 "user-sessions-cleanup",
                 RecurringJobIds.MarketingAttributionCleanup,
@@ -69,6 +71,7 @@ public sealed partial class JobsTests {
                 RecurringJobIds.AtomicCommandReceiptsCleanup,
                 RecurringJobIds.AdminMcpDraftsCleanup,
                 RecurringJobIds.UsersCleanup,
+                RecurringJobIds.PendingBodyGoals,
                 RecurringJobIds.BillingRenewal,
                 RecurringJobIds.BillingWebhookInbox,
                 RecurringJobIds.BillingCancellationEmail,

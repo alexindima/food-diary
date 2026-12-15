@@ -257,7 +257,7 @@ describe('Weight entry dialog with the real measurement facade', () => {
         await waitForAsyncTasksAsync();
         const request = http.expectOne({ method: 'POST', url: environment.apiUrls.weights });
         expect(request.request.body).toMatchObject({ weightKg: METRIC_ENTRY_MAXIMUM });
-        request.flush({ id: 'entry', userId: 'owner', date: '2026-06-21', weightKg: METRIC_ENTRY_MAXIMUM });
+        request.flush({ revision: 'original-revision', id: 'entry', userId: 'owner', date: '2026-06-21', weightKg: METRIC_ENTRY_MAXIMUM });
         await waitForAsyncTasksAsync();
         TestBed.tick();
         http.expectOne(item => item.url === `${environment.apiUrls.weights}/page-summary`).flush({

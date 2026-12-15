@@ -211,7 +211,8 @@ public sealed class UserHttpMappingsTests {
                     Locale: "ru",
                     UserAgent: "Firefox",
                     CreatedAtUtc: subscriptionCreatedAtUtc,
-                    UpdatedAtUtc: subscriptionCreatedAtUtc.AddHours(1)),
+                    UpdatedAtUtc: subscriptionCreatedAtUtc.AddHours(1),
+                    Revision: "snapshot"),
             ],
             new ProfileDietologistRelationshipModel(
                 relationshipId,

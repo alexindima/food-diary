@@ -8,6 +8,10 @@ namespace FoodDiary.Analyzers.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class WritePreconditionAnalyzerTests {
     [Theory]
+    [InlineData("int expectedVersion")]
+    [InlineData("[BindRequired] int expectedVersion")]
+    [InlineData("[ValidateRange] int expectedVersion")]
+    [InlineData("[BindRequired, ValidateRange] int expectedVersion")]
     [InlineData("[FromQuery] int expectedVersion")]
     [InlineData("[FromQuery, BindRequired] int? expectedVersion")]
     [InlineData("[FromQuery, BindRequired] string? expectedVersion")]
@@ -68,6 +72,9 @@ public sealed class WritePreconditionAnalyzerTests {
     [InlineData("[HttpPut] public object Edit([FromQuery, BindRequired] int expectedId, [FromQuery, BindRequired] int expectedRevision) => HandleOk(this.ToCommand(expectedId, expectedRevision));")]
     [InlineData("[HttpPut] public object Edit([FromQuery, BindRequired] int expectedVersion) => new EditCommand(expectedVersion);")]
     [InlineData("[HttpPut] public object Edit([FromQuery] string? note = null) => HandleOk(new EditCommand(note));")]
+    [InlineData("[HttpDelete] public object Remove([FromRoute] int expectedVersion) => HandleOk(new EditCommand(expectedVersion));")]
+    [InlineData("[HttpDelete] public object Remove(int targetId) => HandleOk(new EditCommand(targetId));")]
+    [InlineData("[HttpDelete] public object Remove([FromQuery, BindRequired] int expectedId) => HandleOk(new EditCommand(expectedId));")]
     [InlineData("[HttpPost] public object Edit([FromQuery, BindRequired] string expectedAgreementVersion) => HandleOk(new EditCommand(expectedAgreementVersion));")]
     [InlineData("[HttpPost] public object Edit([FromQuery] string? note = null) => HandleOk(new EditCommand(note));")]
     [InlineData("[HttpPut, NonAction] public object Edit([FromQuery] int? expectedVersion) => HandleOk(new EditCommand(0));")]
@@ -77,11 +84,57 @@ public sealed class WritePreconditionAnalyzerTests {
         Assert.Empty(await AnalyzeAsync(method));
     }
 
+    [Theory]
+    [InlineData("[FromQuery] int expectedId", "expectedId")]
+    [InlineData("[FromQuery, BindRequired] int expectedId", "0")]
+    public async Task DeletesMustRequireAndForwardTheExpectedIdentityAsync(string parameter, string value) {
+        Diagnostic issue = Assert.Single(await AnalyzeAsync(
+            $"[HttpDelete] public object Remove({parameter}) => HandleOk(new EditCommand({value}));"));
+        Assert.Equal(WritePreconditionAnalyzer.DiagnosticId, issue.Id);
+    }
+
     [Fact]
     public async Task GeneratedCodeAndDisabledRuleAreIgnoredAsync() {
         const string method = "[HttpPut] public object Edit([FromQuery] int? expectedVersion) => HandleOk(new EditCommand(0));";
         Assert.Empty(await AnalyzeAsync(method, path: "Probe.g.cs"));
         Assert.Empty(await AnalyzeAsync(method, enabled: false));
+    }
+
+    [Theory]
+    [InlineData("Put", "Delete")]
+    [InlineData("Delete", "Put")]
+    public async Task PairedLinkWritesRequireRevisionOnBothActionsAsync(string first, string second) {
+        Diagnostic issue = Assert.Single(await AnalyzeAsync($$"""
+            [Http{{first}}("products/{id}/link")]
+            public object A([FromQuery(Name = "expectedRevision"), BindRequired] int seen) => Send(new EditCommand(seen));
+            [Http{{second}}("products/{id}/link")]
+            public object B(int id) => Send(new EditCommand(id));
+            """));
+        Assert.Equal(WritePreconditionAnalyzer.DiagnosticId, issue.Id);
+        Assert.Equal("B", (await issue.Location.SourceTree!.GetTextAsync()).ToString(issue.Location.SourceSpan));
+    }
+
+    [Fact]
+    public async Task IndependentRoutesAndSymmetricReplacementsAreAllowedAsync() {
+        Assert.Empty(await AnalyzeAsync("""
+            [HttpDelete("products/{id}/link")]
+            public object A([FromQuery, BindRequired] int expectedRevision) => Send(new EditCommand(expectedRevision));
+            [HttpPut("products/{id}/link")]
+            public object B([FromQuery, BindRequired] int expectedRevision) => Send(new EditCommand(expectedRevision));
+            [HttpPut("products/{id}/other")]
+            public object C(int id) => Send(new EditCommand(id));
+            """));
+    }
+
+    [Fact]
+    public async Task UpsertWithBodyRevisionCanPairWithConditionalDeleteAsync() {
+        Assert.Empty(await AnalyzeAsync("""
+            public record Upsert(string? ExpectedRevision);
+            [HttpDelete("link")]
+            public object A([FromQuery, BindRequired] string expectedRevision) => Send(new EditCommand(expectedRevision));
+            [HttpPut("link")]
+            public object B([FromBody] Upsert body) => Send(new EditCommand(body.ExpectedRevision));
+            """));
     }
 
     private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(string method, string path = "Probe.cs", bool enabled = true) {
@@ -91,12 +144,19 @@ public sealed class WritePreconditionAnalyzerTests {
             using Microsoft.AspNetCore.Mvc.ModelBinding;
             using Patch = Microsoft.AspNetCore.Mvc.HttpPatchAttribute;
             namespace Microsoft.AspNetCore.Mvc {
-                public class HttpPutAttribute : System.Attribute { }
+                public class HttpPutAttribute : System.Attribute { public HttpPutAttribute(string? route = null) { } }
                 public class HttpPatchAttribute : System.Attribute { }
                 public class HttpPostAttribute : System.Attribute { }
+                public class HttpDeleteAttribute : System.Attribute { public HttpDeleteAttribute(string? route = null) { } }
                 public class NonActionAttribute : System.Attribute { }
                 public class FromQueryAttribute : System.Attribute { public string? Name { get; set; } }
-                namespace ModelBinding { public class BindRequiredAttribute : System.Attribute { } }
+                public class FromBodyAttribute : System.Attribute { }
+                public class FromRouteAttribute : System.Attribute, ModelBinding.IBindingSourceMetadata { }
+                public class ValidateRangeAttribute : System.Attribute { }
+                namespace ModelBinding {
+                    public class BindRequiredAttribute : System.Attribute { }
+                    public interface IBindingSourceMetadata { }
+                }
             }
             namespace Other {
                 public class FromQueryAttribute : System.Attribute { }

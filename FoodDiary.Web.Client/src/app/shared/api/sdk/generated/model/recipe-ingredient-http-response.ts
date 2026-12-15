@@ -30,7 +30,9 @@ export interface RecipeIngredientHttpResponse {
     productFatsPerBase?: number | null;
     productFiberPerBase?: number | null;
     productId?: string | null;
+    productMeasurementRevision?: number | null;
     productName?: string | null;
     productProteinsPerBase?: number | null;
     textName?: string | null;
+    unknownNutrients?: Array<string> | null;
 }

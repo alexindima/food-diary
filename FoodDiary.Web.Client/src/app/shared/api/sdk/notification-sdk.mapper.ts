@@ -32,10 +32,23 @@ export function notificationPreferencesFromSdk(value: NotificationPreferencesHtt
 }
 
 export function webPushSubscriptionFromSdk(response: WebPushSubscriptionHttpResponse): WebPushSubscriptionItem {
-    return sdkNullableFields(requireSdkFields(response, ['endpoint', 'endpointHost', 'createdAtUtc']), [
+    const value = sdkNullableFields(requireSdkFields(response, ['endpoint', 'endpointHost', 'createdAtUtc', 'revision']), [
         'expirationTimeUtc',
         'locale',
         'userAgent',
         'updatedAtUtc',
     ]);
+    if (value.revision.trim().length === 0) {
+        throw new Error('Invalid push subscription revision.');
+    }
+    return {
+        revision: value.revision,
+        endpoint: value.endpoint,
+        endpointHost: value.endpointHost,
+        expirationTimeUtc: value.expirationTimeUtc,
+        locale: value.locale,
+        userAgent: value.userAgent,
+        createdAtUtc: value.createdAtUtc,
+        updatedAtUtc: value.updatedAtUtc,
+    };
 }

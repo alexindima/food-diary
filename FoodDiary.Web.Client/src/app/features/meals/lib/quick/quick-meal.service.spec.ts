@@ -121,6 +121,25 @@ describe('QuickMealService date validation', () => {
         }
     });
 
+    it('never merges quantities selected against different product revisions and keeps the conflicting draft', () => {
+        service.addProduct(product);
+        service.addProduct({ ...product, measurementRevision: 1, baseUnit: MeasurementUnit.PCS }, 2);
+        expect(service.items()).toHaveLength(2);
+        mealService.create.mockReturnValueOnce(throwError(() => ({ error: { error: 'Product.MeasurementConflict' } })));
+        service.saveDraft();
+        expect(mealService.create).toHaveBeenCalledWith(
+            expect.objectContaining({
+                items: [
+                    expect.objectContaining({ expectedProductRevision: 0, expectedProductUnit: MeasurementUnit.G }),
+                    expect.objectContaining({ expectedProductRevision: 1, expectedProductUnit: MeasurementUnit.PCS, amount: 2 }),
+                ],
+            }),
+            expect.any(String),
+        );
+        expect(service.items()).toHaveLength(2);
+        expect(toastService.error).toHaveBeenCalledWith('NUTRITION_COMPLETENESS.PRODUCT_CHANGED');
+    });
+
     it('keeps the draft editable and blocks saving a date that normalizes to another day', () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         try {
@@ -538,7 +557,11 @@ describe('QuickMealService portion defaults and preview actions', () => {
         service.saveDraft();
 
         expect(mealService.create).toHaveBeenCalledExactlyOnceWith(
-            expect.objectContaining({ items: [{ productId: legacy.id, recipeId: null, amount: 1 }] }),
+            expect.objectContaining({
+                items: [
+                    { productId: legacy.id, recipeId: null, expectedProductRevision: 0, expectedProductUnit: legacy.baseUnit, amount: 1 },
+                ],
+            }),
             expect.any(String),
         );
     });

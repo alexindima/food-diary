@@ -1,7 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { replayableCreate } from 'fd-api/replayable-create';
-import { catchError, map, type Observable, of } from 'rxjs';
+import { catchError, map, type Observable, of, throwError } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { favoriteMealFromSdk } from '../../../shared/api/sdk/favorite-sdk.mapper';
@@ -84,11 +84,16 @@ export class MealService {
         );
     }
 
-    public update(id: MealId, data: MealManageDto): Observable<Meal> {
-        return this.sdk.client.patchMealsById({ version: this.sdk.version, id, updateMealHttpRequest: mealRequestToSdk(data) }).pipe(
-            map(response => mealFromSdk(response)),
-            catchError((error: unknown) => rethrowApiError('Update meal error', error)),
-        );
+    public update(id: MealId, data: MealManageDto, expectedRevision: string | null | undefined): Observable<Meal> {
+        if (expectedRevision === undefined || expectedRevision === null || expectedRevision.length === 0) {
+            return throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { error: 'Meal.Changed' } }));
+        }
+        return this.sdk.client
+            .patchMealsById({ version: this.sdk.version, id, expectedRevision, updateMealHttpRequest: mealRequestToSdk(data) })
+            .pipe(
+                map(response => mealFromSdk(response)),
+                catchError((error: unknown) => rethrowApiError('Update meal error', error)),
+            );
     }
 
     public deleteById(id: MealId): Observable<void> {

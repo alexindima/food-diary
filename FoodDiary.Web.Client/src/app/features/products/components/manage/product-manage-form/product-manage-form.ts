@@ -36,7 +36,7 @@ import { translatedMessage } from '../../../../../shared/i18n/translated-message
 import { scaleNutrientInput } from '../../../../../shared/lib/nutrition-form.utils';
 import { patchSignalFormModel } from '../../../../../shared/lib/signal-form-model.utils';
 import { getRecordProperty, getStringProperty } from '../../../../../shared/lib/unknown-value.utils';
-import type { Product } from '../../../../../shared/models/product.data';
+import { MeasurementUnit, type Product } from '../../../../../shared/models/product.data';
 import { type UsdaFoodId, usdaFoodId } from '../../../../../shared/models/semantics/usda-food-id';
 import type { UsdaFoodDetail } from '../../../../../shared/models/usda.data';
 import { LocalizedTourDefinitionService } from '../../../../../shared/tours/localized-tour-definition.service';
@@ -422,7 +422,11 @@ export class ProductManageFormComponent implements UnsavedEditor {
     }
 
     private prefillFromOffProduct(offProduct: OpenFoodFactsProduct | ProductNameSuggestion): void {
-        this.patchProductForm(buildSourceProductPrefillPatch(offProduct));
+        const patch = buildSourceProductPrefillPatch(offProduct);
+        if (this.productFormModel().baseUnit !== MeasurementUnit.G && PRODUCT_NUTRITION_FIELDS.some(field => patch[field] !== undefined)) {
+            this.resetMeasurementBasis(MeasurementUnit.G);
+        }
+        this.patchProductForm(patch);
     }
 
     private prefillFromUsdaFoodDetail(detail: UsdaFoodDetail, selectedName: string, selectedUnit: ProductFormValues['baseUnit']): void {
@@ -439,6 +443,9 @@ export class ProductManageFormComponent implements UnsavedEditor {
             return;
         }
 
+        if (draft.baseUnit !== imported.baseUnit) {
+            this.resetMeasurementBasis(imported.baseUnit);
+        }
         const factor = (this.nutritionPortionBasis ?? imported.baseAmount) / imported.baseAmount;
         const nutrients: Partial<ProductFormValues> = {};
         for (const field of PRODUCT_NUTRITION_FIELDS) {
@@ -573,6 +580,14 @@ export class ProductManageFormComponent implements UnsavedEditor {
         }
     }
 
+    protected resetMeasurementBasis(unit: ProductFormValues['baseUnit']): void {
+        // A new dimension has no implicit conversion for the old portion or any of its nutrient values.
+        const baseAmount = getDefaultProductBaseAmount(unit);
+        this.previousBaseUnit = unit;
+        this.nutritionPortionBasis = this.nutritionMode === 'portion' ? baseAmount : null;
+        this.patchProductForm({ baseUnit: unit, baseAmount, defaultPortionAmount: baseAmount, ...buildResetNutritionPatch() });
+    }
+
     protected onNutritionModeChange(nextMode: NutritionMode): void {
         this.synchronizePortionNutrition();
 
@@ -679,6 +694,9 @@ export class ProductManageFormComponent implements UnsavedEditor {
         if (result.error !== null) {
             if (result.product === null) {
                 this.handleSubmitError(result.error);
+            } else if (getRecordProperty(result.error, 'status') === HttpStatusCode.Conflict) {
+                this.setGlobalError('PRODUCT_MANAGE.USDA_REVISION_CONFLICT');
+                return;
             } else {
                 this.setGlobalError('PRODUCT_MANAGE.USDA_SYNC_ERROR');
             }
@@ -701,12 +719,16 @@ export class ProductManageFormComponent implements UnsavedEditor {
             return;
         }
 
+        const revision = savedProduct.revision?.trim() ?? '';
+        if (revision.length === 0) {
+            throw new Error('Cannot change a USDA link without the saved product revision.');
+        }
         if (nextFdcId !== null) {
-            await firstValueFrom(this.externalFoodFacade.linkUsdaProduct(savedProduct.id, usdaFoodId(nextFdcId)));
+            await firstValueFrom(this.externalFoodFacade.linkUsdaProduct(savedProduct.id, usdaFoodId(nextFdcId), revision));
             return;
         }
 
-        await firstValueFrom(this.externalFoodFacade.unlinkUsdaProduct(savedProduct.id));
+        await firstValueFrom(this.externalFoodFacade.unlinkUsdaProduct(savedProduct.id, revision));
     }
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public editor departure contract used by the router and parent view queries.

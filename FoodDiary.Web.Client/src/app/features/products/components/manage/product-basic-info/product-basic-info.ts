@@ -105,6 +105,7 @@ export class ProductBasicInfoComponent {
     public readonly openAiRecognition = output();
     public readonly nameQueryChange = output<string>();
     public readonly nameSuggestionSelected = output<ProductNameSuggestion>();
+    public readonly unitSelected = output<ProductFormValues['baseUnit']>();
 
     protected readonly nameMaxLength = PRODUCT_NAME_MAX_LENGTH;
     protected readonly barcodeMaxLength = PRODUCT_BARCODE_MAX_LENGTH;

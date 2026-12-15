@@ -279,8 +279,8 @@ export class UserManageNotificationsFacade {
         const checkBrowser =
             currentDevice || (this.currentSubscriptionEndpoint() === null && this.pushNotifications.canCheckBrowserSubscription);
         const removed = checkBrowser
-            ? await this.pushNotifications.removeSubscriptionAsync(endpoint)
-            : await this.facade.removeWebPushSubscriptionAsync(endpoint);
+            ? await this.pushNotifications.removeSubscriptionAsync(endpoint, subscription.revision)
+            : await this.facade.removeWebPushSubscriptionAsync(endpoint, subscription.revision);
         if (!this.isCurrentProfileUser(owner)) {
             return;
         }

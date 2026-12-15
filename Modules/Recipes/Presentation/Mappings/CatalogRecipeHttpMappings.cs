@@ -47,6 +47,8 @@ public static class CatalogRecipeHttpMappings {
     extension(CatalogRecipeIngredientHttpRequest ingredient) {
         private RecipeIngredientInput ToInput() =>
             new(ingredient.ProductId, ingredient.NestedRecipeId, ingredient.Amount) {
+                ExpectedProductRevision = ingredient.ExpectedProductRevision,
+                ExpectedProductUnit = ingredient.ExpectedProductUnit,
                 PublicName = ingredient.PublicName,
                 PublicUnit = ingredient.PublicUnit,
                 TextName = ingredient.TextName,
@@ -65,6 +67,8 @@ public static class CatalogRecipeHttpMappings {
     extension(RecipeIngredientInput ingredient) {
         private CatalogRecipeIngredientHttpResponse ToHttpResponse() =>
             new(ingredient.ProductId, ingredient.NestedRecipeId, ingredient.Amount) {
+                ExpectedProductRevision = ingredient.ExpectedProductRevision,
+                ExpectedProductUnit = ingredient.ExpectedProductUnit,
                 PublicName = ingredient.PublicName,
                 PublicUnit = ingredient.PublicUnit,
                 TextName = ingredient.TextName,

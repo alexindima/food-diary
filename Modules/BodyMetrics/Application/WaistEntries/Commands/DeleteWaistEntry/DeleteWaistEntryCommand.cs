@@ -5,5 +5,6 @@ namespace FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Commands.Delete
 
 public record DeleteWaistEntryCommand(
     Guid? UserId,
-    Guid WaistEntryId
+    Guid WaistEntryId,
+    string ExpectedRevision
 ) : ICommand<Result>, IUserRequest;

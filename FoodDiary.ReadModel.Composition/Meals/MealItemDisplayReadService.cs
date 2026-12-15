@@ -35,6 +35,8 @@ public sealed class MealItemDisplayReadService(ICompositionReadContext context) 
                 item.SnapshotCarbsPerBase,
                 item.SnapshotFiberPerBase,
                 item.SnapshotAlcoholPerBase,
+                item.SnapshotProductRevision,
+                item.SnapshotUnknownNutrients,
                 context.Products.AsNoTracking().Where(product => product.Id == item.ProductId && (product.UserId == userId || product.Visibility == Visibility.Public)).Select(product => product.Name).SingleOrDefault(),
                 context.Products.AsNoTracking().Where(product => product.Id == item.ProductId && (product.UserId == userId || product.Visibility == Visibility.Public)).Select(product => product.ImageUrl).SingleOrDefault(),
                 context.Products.AsNoTracking().Where(product => product.Id == item.ProductId && (product.UserId == userId || product.Visibility == Visibility.Public)).Select(product => (string?)product.BaseUnit.ToString()).SingleOrDefault(),
@@ -105,6 +107,9 @@ public sealed class MealItemDisplayReadService(ICompositionReadContext context) 
             item.SnapshotFiberPerBase ?? item.RecipeTotalFiber,
             item.SnapshotAlcoholPerBase ?? item.RecipeTotalAlcohol,
             item.SourceAiItemId,
-            item.Origin);
+            item.Origin) {
+            ProductMeasurementRevision = item.ProductId.HasValue ? item.SnapshotProductRevision : null,
+            UnknownNutrients = ProductNutrientFields.Format(item.SnapshotUnknownNutrients),
+        };
     }
 }

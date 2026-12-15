@@ -34,6 +34,10 @@ public sealed partial class OpenAiFoodClient {
             return Result.Failure<OpenAiFoodClientResponse<RecipeImportDraftModel>>(GetRequestError(response));
         }
         using JsonDocument json = success.Document;
+        return FromProviderOutput(DecodeRecipe(json), operation, _options.TextModel, success.Usage);
+    }
+
+    private Result<RecipeImportDraftModel> DecodeRecipe(JsonDocument json) {
         if (json.RootElement.ValueKind != JsonValueKind.Object ||
             !json.RootElement.TryGetProperty("status", out JsonElement status) || status.ValueKind != JsonValueKind.String ||
             !string.Equals(status.GetString(), "completed", StringComparison.Ordinal)) {
@@ -42,7 +46,7 @@ public sealed partial class OpenAiFoodClient {
                 details.TryGetProperty("reason", out JsonElement reason) && reason.ValueKind == JsonValueKind.String &&
                 string.Equals(reason.GetString(), "max_output_tokens", StringComparison.Ordinal);
             logger.LogWarning("Recipe import provider response did not complete. Output token limit reached: {OutputTokenLimitReached}.", outputTokenLimitReached);
-            return Result.Failure<OpenAiFoodClientResponse<RecipeImportDraftModel>>(
+            return Result.Failure<RecipeImportDraftModel>(
                 AiErrors.InvalidResponse("Recipe response was not completed by the provider."));
         }
         try {
@@ -53,15 +57,14 @@ public sealed partial class OpenAiFoodClient {
                 draft = draft with { Nutrition = null };
             }
             if (!IsValidRecipeDraft(draft)) {
-                return Result.Failure<OpenAiFoodClientResponse<RecipeImportDraftModel>>(
+                return Result.Failure<RecipeImportDraftModel>(
                     AiErrors.InvalidResponse("Invalid recipe draft returned by the provider."));
             }
             RecipeImportDraftModel validDraft = draft!;
             validDraft = validDraft with { Ingredients = validDraft.Ingredients.Select(RecipeImportIngredientNormalizer.Normalize).ToArray() };
-            return Result.Success(new OpenAiFoodClientResponse<RecipeImportDraftModel>(
-                validDraft, operation, _options.TextModel, ExtractUsage(json)));
+            return Result.Success(validDraft);
         } catch (JsonException) {
-            return Result.Failure<OpenAiFoodClientResponse<RecipeImportDraftModel>>(
+            return Result.Failure<RecipeImportDraftModel>(
                 AiErrors.InvalidResponse("Invalid recipe JSON returned by the provider."));
         }
     }

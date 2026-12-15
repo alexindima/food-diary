@@ -5,6 +5,7 @@ import { buildConnectedDeviceItems, buildNotificationsStatusKey, isCurrentConnec
 
 const SUBSCRIPTION: WebPushSubscriptionItem = {
     endpoint: 'endpoint-1',
+    revision: 'snapshot',
     endpointHost: 'push.example.test',
     userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/123.0.0.0 Safari/537.36',
     locale: 'ru',

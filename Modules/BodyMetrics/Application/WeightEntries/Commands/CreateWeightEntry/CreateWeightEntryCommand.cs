@@ -8,4 +8,4 @@ public record CreateWeightEntryCommand(
     Guid? UserId,
     DateTime Date,
     double WeightKg
-) : ICommand<Result<WeightEntryModel>>, IUserRequest;
+) : ICommand<Result<WeightEntryModel>>, IAtomicCommand, IUserRequest;

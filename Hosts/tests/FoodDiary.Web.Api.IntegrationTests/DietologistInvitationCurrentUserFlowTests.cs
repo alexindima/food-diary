@@ -24,6 +24,85 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
     };
 
     [RequiresDockerFact]
+    public async Task RelationshipWrites_RejectStaleIdentityAndPermissionsWithoutChangingReplacementAsync() {
+        AuthenticatedUser owner = await CreateAuthenticatedClientAsync();
+        HttpClient client = owner.Client;
+        const string relationship = "/api/v1/dietologist/relationship";
+        const string permissions = "/api/v1/dietologist/permissions";
+        var original = new DietologistPermissionsHttpRequest();
+        DietologistPermissionsHttpRequest restricted = original with { ShareGoals = false };
+
+        async Task<Guid> InviteAsync() {
+            using HttpResponseMessage invite = await client.PostAsJsonAsync("/api/v1/dietologist/invite",
+                new InviteDietologistHttpRequest($"expert-{Guid.NewGuid():N}@example.com", original));
+            await AssertStatusCodeAsync(HttpStatusCode.NoContent, invite);
+            return (await GetRelationshipAsync(client)).InvitationId;
+        }
+
+        Guid first = await InviteAsync();
+        using HttpResponseMessage remove = await client.DeleteAsync($"{relationship}?expectedInvitationId={first}");
+        await AssertStatusCodeAsync(HttpStatusCode.NoContent, remove);
+        Guid second = await InviteAsync();
+        Assert.NotEqual(first, second);
+        var body = new { Permissions = restricted, ExpectedPermissions = original };
+        using HttpResponseMessage staleEdit = await client.PutAsJsonAsync($"{permissions}?expectedInvitationId={first}", body);
+        using HttpResponseMessage staleDelete = await client.DeleteAsync($"{relationship}?expectedInvitationId={first}");
+        await AssertStatusCodeAsync(HttpStatusCode.Conflict, staleEdit);
+        await AssertStatusCodeAsync(HttpStatusCode.Conflict, staleDelete);
+        using HttpResponseMessage unconditional = await client.DeleteAsync(relationship);
+        await AssertStatusCodeAsync(HttpStatusCode.BadRequest, unconditional);
+        using HttpResponseMessage missing = await client.PutAsJsonAsync(permissions, body);
+        await AssertStatusCodeAsync(HttpStatusCode.BadRequest, missing);
+        string current = $"{permissions}?expectedInvitationId={second}";
+        using HttpResponseMessage missingSnapshot = await client.PutAsJsonAsync(current, new { Permissions = restricted });
+        await AssertStatusCodeAsync(HttpStatusCode.BadRequest, missingSnapshot);
+        using HttpResponseMessage change = await client.PutAsJsonAsync(current, body);
+        await AssertStatusCodeAsync(HttpStatusCode.NoContent, change);
+        using HttpResponseMessage staleSettings = await client.PutAsJsonAsync(current,
+            new { Permissions = original, ExpectedPermissions = original });
+        await AssertStatusCodeAsync(HttpStatusCode.Conflict, staleSettings);
+        DietologistRelationshipPayload final = await GetRelationshipAsync(client);
+        Assert.Equal(second, final.InvitationId);
+        Assert.False(((JsonElement)final.Permissions).GetProperty("shareGoals").GetBoolean());
+    }
+
+    [RequiresDockerFact]
+    public async Task DisconnectClient_RequiresTheInvitationDisplayedBeforeConfirmationAsync() {
+        AuthenticatedUser owner = await CreateAuthenticatedClientAsync();
+        AuthenticatedUser expert = await CreateAuthenticatedClientAsync("dietologist");
+        const string root = "/api/v1/dietologist";
+
+        async Task<Guid> ConnectAsync() {
+            using HttpResponseMessage invite = await owner.Client.PostAsJsonAsync($"{root}/invite",
+                new InviteDietologistHttpRequest(expert.Email, new DietologistPermissionsHttpRequest()));
+            await AssertStatusCodeAsync(HttpStatusCode.NoContent, invite);
+            Guid invitationId = (await GetRelationshipAsync(owner.Client)).InvitationId;
+            using HttpResponseMessage accept = await expert.Client.PostAsJsonAsync($"{root}/invitations/{invitationId}/accept-current-user", new { });
+            await AssertStatusCodeAsync(HttpStatusCode.NoContent, accept);
+            SetDietologistToken(expert);
+            return invitationId;
+        }
+
+        Guid first = await ConnectAsync();
+        JsonElement clients = await expert.Client.GetFromJsonAsync<JsonElement>($"{root}/clients");
+        Guid displayed = Assert.Single(clients.EnumerateArray()).GetProperty("invitationId").GetGuid();
+        Assert.Equal(first, displayed);
+        using HttpResponseMessage remove = await owner.Client.DeleteAsync($"{root}/relationship?expectedInvitationId={first}");
+        await AssertStatusCodeAsync(HttpStatusCode.NoContent, remove);
+        Guid second = await ConnectAsync();
+        Assert.NotEqual(first, second);
+
+        string path = $"{root}/clients/{owner.UserId}";
+        using HttpResponseMessage missing = await expert.Client.DeleteAsync(path);
+        await AssertStatusCodeAsync(HttpStatusCode.BadRequest, missing);
+        using HttpResponseMessage stale = await expert.Client.DeleteAsync($"{path}?expectedInvitationId={displayed}");
+        await AssertStatusCodeAsync(HttpStatusCode.Conflict, stale);
+        Assert.Equal(second, (await GetRelationshipAsync(owner.Client)).InvitationId);
+        using HttpResponseMessage current = await expert.Client.DeleteAsync($"{path}?expectedInvitationId={second}");
+        await AssertStatusCodeAsync(HttpStatusCode.NoContent, current);
+    }
+
+    [RequiresDockerFact]
     public async Task Invite_ThenAcceptCurrentUser_ThenGetCurrentUserInvitation_ReturnsAcceptedStatus() {
         AuthenticatedUser clientUser = await CreateAuthenticatedClientAsync();
         AuthenticatedUser dietologistUser = await CreateAuthenticatedClientAsync("dietologist");
@@ -146,8 +225,8 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
             ShareProfile: false,
             ShareFasting: false);
         HttpResponseMessage updateResponse = await clientUser.Client.PutAsJsonAsync(
-            "/api/v1/dietologist/permissions",
-            new UpdateDietologistPermissionsHttpRequest(noPermissions));
+            $"/api/v1/dietologist/permissions?expectedInvitationId={relationship.InvitationId}",
+            new UpdateDietologistPermissionsHttpRequest(noPermissions, new DietologistPermissionsHttpRequest()));
         await AssertStatusCodeAsync(HttpStatusCode.NoContent, updateResponse);
         await RefreshAccessTokenAsync(dietologistUser);
 
@@ -155,16 +234,16 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
         Assert.Equal(HttpStatusCode.Forbidden, revokedPermissionResponse.StatusCode);
 
         HttpResponseMessage restoreResponse = await clientUser.Client.PutAsJsonAsync(
-            "/api/v1/dietologist/permissions",
-            new UpdateDietologistPermissionsHttpRequest(new DietologistPermissionsHttpRequest()));
+            $"/api/v1/dietologist/permissions?expectedInvitationId={relationship.InvitationId}",
+            new UpdateDietologistPermissionsHttpRequest(new DietologistPermissionsHttpRequest(), noPermissions));
         await AssertStatusCodeAsync(HttpStatusCode.NoContent, restoreResponse);
         await RefreshAccessTokenAsync(dietologistUser);
         await AssertStatusCodeAsync(HttpStatusCode.OK, await dietologistUser.Client.GetAsync(dashboardUrl));
 
         Assert.Equal("Accepted", (await GetRelationshipAsync(clientUser.Client)).Status);
         using HttpResponseMessage disconnectResponse = bySpecialist
-            ? await dietologistUser.Client.DeleteAsync($"/api/v1/dietologist/clients/{clientUser.UserId}")
-            : await clientUser.Client.DeleteAsync("/api/v1/dietologist/relationship");
+            ? await dietologistUser.Client.DeleteAsync($"/api/v1/dietologist/clients/{clientUser.UserId}?expectedInvitationId={relationship.InvitationId}")
+            : await clientUser.Client.DeleteAsync($"/api/v1/dietologist/relationship?expectedInvitationId={relationship.InvitationId}");
         await AssertStatusCodeAsync(HttpStatusCode.NoContent, disconnectResponse);
         using HttpResponseMessage after = await clientUser.Client.GetAsync("/api/v1/dietologist/relationship");
         await AssertStatusCodeAsync(HttpStatusCode.NoContent, after);
@@ -234,8 +313,8 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
         HttpResponseMessage unrelatedRead = await unrelatedUser.Client.GetAsync($"/api/v1/dietologist/clients/{clientUser.UserId}/goals");
         Assert.Equal(HttpStatusCode.Forbidden, unrelatedRead.StatusCode);
 
-        HttpResponseMessage revokeProfile = await clientUser.Client.PutAsJsonAsync("/api/v1/dietologist/permissions",
-            new UpdateDietologistPermissionsHttpRequest(permissions with { ShareProfile = false }));
+        HttpResponseMessage revokeProfile = await clientUser.Client.PutAsJsonAsync($"/api/v1/dietologist/permissions?expectedInvitationId={relationship.InvitationId}",
+            new UpdateDietologistPermissionsHttpRequest(permissions with { ShareProfile = false }, permissions));
         await AssertStatusCodeAsync(HttpStatusCode.NoContent, revokeProfile);
         HttpResponseMessage newPrivateProfile = await clientUser.Client.PatchAsJsonAsync("/api/v1/users/info", new {
             firstName = "New private name",
@@ -245,18 +324,21 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
         await AssertStatusCodeAsync(HttpStatusCode.OK, newPrivateProfile);
         await AssertGoalsOnlyPayloadAsync(dietologistUser.Client, clientUser.UserId);
 
+        DietologistPermissionsHttpRequest currentPermissions = permissions with { ShareProfile = false };
         foreach (bool shareProfile in new[] { false, true }) {
-            HttpResponseMessage revokeGoals = await clientUser.Client.PutAsJsonAsync("/api/v1/dietologist/permissions",
-                new UpdateDietologistPermissionsHttpRequest(permissions with { ShareGoals = false, ShareProfile = shareProfile }));
+            DietologistPermissionsHttpRequest nextPermissions = permissions with { ShareGoals = false, ShareProfile = shareProfile };
+            HttpResponseMessage revokeGoals = await clientUser.Client.PutAsJsonAsync($"/api/v1/dietologist/permissions?expectedInvitationId={relationship.InvitationId}",
+                new UpdateDietologistPermissionsHttpRequest(nextPermissions, currentPermissions));
+            currentPermissions = nextPermissions;
             await AssertStatusCodeAsync(HttpStatusCode.NoContent, revokeGoals);
             HttpResponseMessage denied = await dietologistUser.Client.GetAsync($"/api/v1/dietologist/clients/{clientUser.UserId}/goals");
             Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
         }
-        HttpResponseMessage restoreGoals = await clientUser.Client.PutAsJsonAsync("/api/v1/dietologist/permissions",
-            new UpdateDietologistPermissionsHttpRequest(permissions with { ShareProfile = false }));
+        HttpResponseMessage restoreGoals = await clientUser.Client.PutAsJsonAsync($"/api/v1/dietologist/permissions?expectedInvitationId={relationship.InvitationId}",
+            new UpdateDietologistPermissionsHttpRequest(permissions with { ShareProfile = false }, currentPermissions));
         await AssertStatusCodeAsync(HttpStatusCode.NoContent, restoreGoals);
         await AssertGoalsOnlyPayloadAsync(dietologistUser.Client, clientUser.UserId);
-        HttpResponseMessage disconnect = await clientUser.Client.DeleteAsync("/api/v1/dietologist/relationship");
+        HttpResponseMessage disconnect = await clientUser.Client.DeleteAsync($"/api/v1/dietologist/relationship?expectedInvitationId={relationship.InvitationId}");
         await AssertStatusCodeAsync(HttpStatusCode.NoContent, disconnect);
         HttpResponseMessage disconnectedRead = await dietologistUser.Client.GetAsync($"/api/v1/dietologist/clients/{clientUser.UserId}/goals");
         Assert.Equal(HttpStatusCode.Forbidden, disconnectedRead.StatusCode);

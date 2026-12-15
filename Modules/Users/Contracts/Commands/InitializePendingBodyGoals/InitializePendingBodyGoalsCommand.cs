@@ -8,5 +8,7 @@ namespace FoodDiary.Modules.Users.Contracts.Commands.InitializePendingBodyGoals;
 // Trusted owner composition: stage the goal start in the measurement caller's unit of work.
 public sealed record InitializePendingBodyGoalsCommand(
     UserId UserId,
+    Guid MeasurementId,
+    DateOnly MeasurementDate,
     MeasuredWeightKg? Weight = null,
-    MeasuredWaistCm? Waist = null) : IRequest<bool>, IStagedCommand;
+    MeasuredWaistCm? Waist = null) : IRequest<bool>, IRequiresTransaction;

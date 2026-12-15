@@ -52,7 +52,7 @@ public sealed class RecipeVideoImportTests {
     public async Task Video_WithOversizedTranscript_AccountsForTranscriptionAndRejectsRecipeParsing() {
         OpenAiFoodService service = CreateService();
         _client.TranscribeRecipeAudioAsync(Arg.Any<RecipeAudio>(), Arg.Any<CancellationToken>())
-            .Returns(Result.Success(new OpenAiFoodClientResponse<string>(new string('x', 16001), "recipe-transcription", "gpt-transcribe", Usage: null)));
+            .Returns(Result.Success(new OpenAiFoodClientResponse<string>(new string('x', 16001), "recipe-transcription", "gpt-transcribe", usage: null)));
 
         ResultAssert.Failure(await service.ImportRecipeVideoAsync(video: null, "https://example.org/video", text: null, _user, RequestId, CancellationToken.None), "Ai.InvalidRecipeVideo");
         await _quota.Received(1).ReconcileAsync(Arg.Any<string>(), Arg.Any<AiQuotaUsage>(), Arg.Any<CancellationToken>());
@@ -150,7 +150,7 @@ public sealed class RecipeVideoImportTests {
     [Fact]
     public async Task Video_WithNoSpeech_AccountsForTranscriptionAndSkipsRecipeParsing() {
         OpenAiFoodService service = CreateService();
-        _client.TranscribeRecipeAudioAsync(Arg.Any<RecipeAudio>(), Arg.Any<CancellationToken>()).Returns(Result.Success(new OpenAiFoodClientResponse<string>("", "recipe-transcription", "gpt-transcribe", Usage: null)));
+        _client.TranscribeRecipeAudioAsync(Arg.Any<RecipeAudio>(), Arg.Any<CancellationToken>()).Returns(Result.Success(new OpenAiFoodClientResponse<string>("", "recipe-transcription", "gpt-transcribe", usage: null)));
         ResultAssert.Failure(await service.ImportRecipeVideoAsync(video: null, "https://example.org/video", text: null, _user, RequestId, CancellationToken.None), "Ai.RecipeNotFound");
         await _quota.Received(1).ReconcileAsync(Arg.Any<string>(), Arg.Any<AiQuotaUsage>(), Arg.Any<CancellationToken>());
         await _client.DidNotReceive().GetRecipeImportTokenBudgetAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
@@ -159,7 +159,7 @@ public sealed class RecipeVideoImportTests {
     private OpenAiFoodService CreateService(bool consent = true, bool videoProcessor = true, ILogger<OpenAiFoodService>? logger = null) {
         _profiles.GetAiProfileAsync(_user, Arg.Any<CancellationToken>()).Returns(Result.Success(new UserAiProfileModel(_user, "ru", 10000, 10000, consent)));
         _video.ExtractAudioAsync(Arg.Any<Stream?>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(Result.Success(new RecipeAudio([1, 2], 10, "https://example.org/video")));
-        _client.TranscribeRecipeAudioAsync(Arg.Any<RecipeAudio>(), Arg.Any<CancellationToken>()).Returns(Result.Success(new OpenAiFoodClientResponse<string>("180g yoghurt", "recipe-transcription", "gpt-transcribe", Usage: null)));
+        _client.TranscribeRecipeAudioAsync(Arg.Any<RecipeAudio>(), Arg.Any<CancellationToken>()).Returns(Result.Success(new OpenAiFoodClientResponse<string>("180g yoghurt", "recipe-transcription", "gpt-transcribe", usage: null)));
         _client.GetRecipeImportTokenBudgetAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(Result.Success(new AiProviderTokenBudget(100, 100)));
         _client.ImportRecipeAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(Result.Success(new OpenAiFoodClientResponse<RecipeImportDraftModel>(new("Salad", Description: null, [new("yoghurt", "180g")], ["Mix"], Servings: null, PrepMinutes: null, CookMinutes: null, AuthorNutrition: null, SourceUrl: null), "recipe-import", "text", AiTokenUsage.FromCounts(20, 10, 30))));
         _quota.ReserveAsync(Arg.Any<AiQuotaReservationRequest>(), Arg.Any<CancellationToken>()).Returns(AiQuotaReservationStatus.Acquired);

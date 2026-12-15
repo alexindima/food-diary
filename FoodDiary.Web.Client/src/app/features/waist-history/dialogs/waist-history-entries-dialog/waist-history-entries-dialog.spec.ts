@@ -19,6 +19,7 @@ const FIXTURE_REFERENCE_MEASUREMENT = 80;
 const FIXTURE_PREVIOUS_MEASUREMENT = 82;
 const FIXTURE_NEGATIVE_2 = -2;
 const entry = (id: string, date: string, value: number): WaistEntry => ({
+    revision: 'original-revision',
     id: entityId<'waist-entry'>(id),
     userId: entityId<'user'>('u'),
     date: calendarDate(date),

@@ -237,8 +237,8 @@ describe('DietologistService client workspace', () => {
             createdAtUtc: utcInstant('2026-05-17T10:00:00Z'),
         });
 
-        service.disconnectClient(entityId<'user'>('client-1')).subscribe();
-        const disconnectReq = httpMock.expectOne(`${BASE_URL}/clients/client-1`);
+        service.disconnectClient(entityId<'user'>('client-1'), entityId<'dietologist-invitation'>('invitation-1')).subscribe();
+        const disconnectReq = httpMock.expectOne(`${BASE_URL}/clients/client-1?expectedInvitationId=invitation-1`);
         expect(disconnectReq.request.method).toBe('DELETE');
         disconnectReq.flush(null);
     });
@@ -246,7 +246,12 @@ describe('DietologistService client workspace', () => {
 
 describe('DietologistService client list and attention', () => {
     it('loads connected clients without inventing withheld profile fields', async () => {
-        const response = { userId: 'client-1', permissions: PERMISSIONS, acceptedAtUtc: '2026-05-17T10:00:00Z' };
+        const response = {
+            userId: 'client-1',
+            invitationId: 'invitation-1',
+            permissions: PERMISSIONS,
+            acceptedAtUtc: '2026-05-17T10:00:00Z',
+        };
         const clients = firstValueFrom(service.getMyClients());
         const request = httpMock.expectOne(`${BASE_URL}/clients?page=1&limit=100`);
         expect(request.request.method).toBe('GET');
@@ -463,14 +468,16 @@ describe('DietologistService invitations', () => {
 
 describe('DietologistService relationship mutations', () => {
     it('updates permissions and revokes relationship', () => {
-        service.updatePermissions(PERMISSIONS).subscribe();
-        const permissionsReq = httpMock.expectOne(`${BASE_URL}/permissions`);
+        const id = entityId<'dietologist-invitation'>('inv-1');
+        const previous = { ...PERMISSIONS, shareGoals: !PERMISSIONS.shareGoals };
+        service.updatePermissions(id, previous, PERMISSIONS).subscribe();
+        const permissionsReq = httpMock.expectOne(`${BASE_URL}/permissions?expectedInvitationId=inv-1`);
         expect(permissionsReq.request.method).toBe('PUT');
-        expect(permissionsReq.request.body).toEqual({ permissions: PERMISSIONS });
+        expect(permissionsReq.request.body).toEqual({ permissions: PERMISSIONS, expectedPermissions: previous });
         permissionsReq.flush(null);
 
-        service.revokeRelationship().subscribe();
-        const revokeReq = httpMock.expectOne(`${BASE_URL}/relationship`);
+        service.revokeRelationship(id).subscribe();
+        const revokeReq = httpMock.expectOne(`${BASE_URL}/relationship?expectedInvitationId=inv-1`);
         expect(revokeReq.request.method).toBe('DELETE');
         revokeReq.flush(null);
     });

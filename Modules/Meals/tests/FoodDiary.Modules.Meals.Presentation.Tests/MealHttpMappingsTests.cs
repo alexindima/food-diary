@@ -162,7 +162,8 @@ public sealed class MealHttpMappingsTests {
             ManualFiber: 5,
             ManualAlcohol: 0);
 
-        UpdateMealCommand command = request.ToCommand(userId, mealId);
+        UpdateMealCommand command = request.ToCommand(userId, mealId, "edit-revision");
+        Assert.Equal("edit-revision", command.ExpectedRevision);
 
         Assert.Multiple(
             () => Assert.Equal(userId, command.UserId),
@@ -191,7 +192,8 @@ public sealed class MealHttpMappingsTests {
                     Items: null!),
             ]);
 
-        UpdateMealCommand command = request.ToCommand(Guid.NewGuid(), Guid.NewGuid());
+        UpdateMealCommand command = request.ToCommand(Guid.NewGuid(), Guid.NewGuid(), "edit-revision");
+        Assert.Equal("edit-revision", command.ExpectedRevision);
 
         MealAiSessionInput aiSession = Assert.Single(command.AiSessions);
         Assert.Empty(aiSession.Items);

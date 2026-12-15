@@ -12,6 +12,7 @@
 import { HttpClient, HttpContext, HttpEvent, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable, Optional } from '@angular/core';
 import { Observable } from 'rxjs';
+import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 import { NotificationHttpResponse } from '../model/notification-http-response';
 
@@ -42,6 +43,7 @@ import { Configuration } from '../configuration';
 import { BASE_PATH } from '../variables';
 
 export interface DeleteNotificationsPushSubscriptionRequestParams {
+    expectedRevision: string;
     version: string;
     removeWebPushSubscriptionHttpRequest?: RemoveWebPushSubscriptionHttpRequest;
 }
@@ -118,31 +120,45 @@ export class NotificationsSdk extends BaseService {
         requestParameters: DeleteNotificationsPushSubscriptionRequestParams,
         observe?: 'body',
         reportProgress?: boolean,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<void>;
     public deleteNotificationsPushSubscription(
         requestParameters: DeleteNotificationsPushSubscriptionRequestParams,
         observe?: 'response',
         reportProgress?: boolean,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<HttpResponse<void>>;
     public deleteNotificationsPushSubscription(
         requestParameters: DeleteNotificationsPushSubscriptionRequestParams,
         observe?: 'events',
         reportProgress?: boolean,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<HttpEvent<void>>;
     public deleteNotificationsPushSubscription(
         requestParameters: DeleteNotificationsPushSubscriptionRequestParams,
         observe: any = 'body',
         reportProgress: boolean = false,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling deleteNotificationsPushSubscription.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling deleteNotificationsPushSubscription.');
         }
         const removeWebPushSubscriptionHttpRequest = requestParameters?.removeWebPushSubscriptionHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -152,7 +168,7 @@ export class NotificationsSdk extends BaseService {
         // authentication (BrowserSession) required
 
         const localVarHttpHeaderAcceptSelected: string | undefined =
-            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json']);
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
         }
@@ -184,6 +200,7 @@ export class NotificationsSdk extends BaseService {
         return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: removeWebPushSubscriptionHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

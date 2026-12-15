@@ -23,9 +23,17 @@ sources:
   - docs/adr/0056-shopping-list-content-revisions.md
   - docs/adr/0058-browser-sessions-in-the-existing-api.md
   - docs/frontend/API_SDK.md
+  - docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md
 ---
 
 # Review API compatibility
+
+The endpoint snapshot records request headers in `HeaderParameters`. The
+compatibility check reports newly required headers and optional headers that
+became required. Compare header names case-insensitively. For a baseline that
+predates header capture, check each reported addition against the previous
+controller and Swagger tests. See the [HTTP contract guide](../../docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md)
+for required idempotency keys and preconditions on relationship writes.
 
 For admin AI prompt edits, verify both OpenAPI views and the generated admin
 client. Existing templates require their current revision. Omitting it is

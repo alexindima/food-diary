@@ -71,9 +71,12 @@ public sealed partial class WearablesFeatureTests {
     }
 
     [Fact]
-    public async Task DisconnectWearable_DuringConnect_WaitsThenDeactivatesCreatedConnection() {
+    public async Task DisconnectWearable_DuringReconnect_WaitsThenPreservesReplacement() {
         var userId = UserId.New();
         var repository = new InMemoryWearableConnectionRepository();
+        var original = WearableConnection.Create(userId, WearableProvider.Fitbit, "ext", StoredToken("previous"), refreshToken: null, tokenExpiresAtUtc: null);
+        repository.Seed(original);
+        string observedRevision = WearableConnectionModel.ComputeRevision(original.Id, original.SourceRevision, original.LastConnectRequestId);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var client = new StubWearableClient(WearableProvider.Fitbit,
@@ -92,12 +95,12 @@ public sealed partial class WearablesFeatureTests {
         Task<Result<WearableConnectionModel>> connecting = connect.Handle(
             new ConnectWearableCommand(userId.Value, "Fitbit", "code", state, RequestId, RequestHash), CancellationToken.None);
         await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        Task<Result> disconnecting = disconnect.Handle(new DisconnectWearableCommand(userId.Value, "Fitbit"), CancellationToken.None);
+        Task<Result> disconnecting = disconnect.Handle(new DisconnectWearableCommand(userId.Value, "Fitbit", observedRevision), CancellationToken.None);
         release.SetResult();
 
         Assert.True((await connecting.WaitAsync(TimeSpan.FromSeconds(5))).IsSuccess);
-        Assert.True((await disconnecting.WaitAsync(TimeSpan.FromSeconds(5))).IsSuccess);
-        Assert.False(Assert.Single(repository.Connections).IsActive);
+        Assert.Equal("Wearable.ConnectionChanged", (await disconnecting.WaitAsync(TimeSpan.FromSeconds(5))).Error.Code);
+        Assert.True(Assert.Single(repository.Connections).IsActive);
         Assert.Equal(1, runner.MaxConcurrentOperations);
     }
 }

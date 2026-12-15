@@ -10,5 +10,5 @@
 
 export interface RepeatMealHttpRequest {
     mealType?: string | null;
-    targetDate?: string;
+    targetDate: string;
 }

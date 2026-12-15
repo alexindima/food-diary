@@ -17,6 +17,7 @@ export interface ClientSummaryHttpResponse {
     firstName?: string | null;
     gender?: string | null;
     heightCm?: number | null;
+    invitationId?: string;
     lastName?: string | null;
     permissions?: DietologistPermissionsHttpResponse;
     profileImage?: string | null;

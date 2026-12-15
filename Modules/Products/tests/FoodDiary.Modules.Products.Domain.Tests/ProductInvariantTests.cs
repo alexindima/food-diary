@@ -655,7 +655,7 @@ public class ProductInvariantTests {
     }
 
     [Fact]
-    public void UpdateMeasurement_WithUnitChange_ResetsBaseAmountToCanonical() {
+    public void UpdateMeasurement_WithUnitChange_RequiresExplicitPortionAndNutritionBeforeResettingBasis() {
         var product = Product.Create(
             UserId.New(),
             name: "Apple",
@@ -669,10 +669,24 @@ public class ProductInvariantTests {
             fiberPerBase: 2.4,
             alcoholPerBase: 0);
 
-        product.UpdateMeasurement(baseUnit: MeasurementUnit.Pcs);
+        Assert.Throws<ArgumentException>(() => product.UpdateMeasurement(baseUnit: MeasurementUnit.Pcs));
+        var replacement = new ProductMeasurementNutritionUpdate(
+            BaseUnit: MeasurementUnit.Pcs, DefaultPortionAmount: 1, CaloriesPerBase: 78, ProteinsPerBase: 0.45,
+            FatsPerBase: 0.3, CarbsPerBase: 21, FiberPerBase: 3.6, AlcoholPerBase: 0);
+        Assert.Throws<ArgumentException>(() => product.UpdateMeasurementAndNutrition(replacement with { DefaultPortionAmount = null }));
+        Assert.Throws<ArgumentException>(() => product.UpdateMeasurementAndNutrition(replacement with { AlcoholPerBase = null }));
+        Assert.Multiple(
+            () => Assert.Equal(MeasurementUnit.G, product.BaseUnit),
+            () => Assert.Equal(100, product.BaseAmount),
+            () => Assert.Equal(100, product.DefaultPortionAmount),
+            () => Assert.Equal(52, product.CaloriesPerBase),
+            () => Assert.Null(product.ModifiedOnUtc));
 
+        product.UpdateMeasurementAndNutrition(replacement);
         Assert.Equal(MeasurementUnit.Pcs, product.BaseUnit);
         Assert.Equal(1d, product.BaseAmount);
+        Assert.Equal(1d, product.DefaultPortionAmount);
+        Assert.Equal(78d, product.CaloriesPerBase);
     }
 
     [Fact]
@@ -722,7 +736,8 @@ public class ProductInvariantTests {
             BaseAmount: 100,
             DefaultPortionAmount: 100,
             CaloriesPerBase: 500,
-            ProteinsPerBase: 50));
+            ProteinsPerBase: 50,
+            FatsPerBase: 0, CarbsPerBase: 0, FiberPerBase: 0, AlcoholPerBase: 0));
 
         Assert.Multiple(
             () => Assert.Equal(MeasurementUnit.G, product.BaseUnit),

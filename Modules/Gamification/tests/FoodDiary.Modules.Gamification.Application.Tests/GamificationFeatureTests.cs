@@ -128,7 +128,7 @@ public partial class GamificationFeatureTests {
         typeof(User).GetProperty(nameof(User.Id))!.SetValue(user, userId);
         IMealNutritionStatisticsReadService statisticsReadService = Substitute.For<IMealNutritionStatisticsReadService>();
         statisticsReadService
-            .GetStatisticsAsync(userId, Today.AddDays(-6), Today, 1, Arg.Any<CancellationToken>())
+            .GetStatisticsAsync(userId, Today.AddDays(-6), Today.AddDays(1).AddTicks(-1), 1, Arg.Any<CancellationToken>(), TimeZoneInfo.Utc)
             .Returns(Task.FromResult(Result.Failure<IReadOnlyList<MealNutritionStatisticsBucket>>(
                 Errors.Validation.Invalid("statistics", "Statistics unavailable."))));
         GetGamificationQueryHandler service = CreateGamificationHandler(
@@ -165,6 +165,26 @@ public partial class GamificationFeatureTests {
         ResultAssert.Failure(result, "Authentication.InvalidToken");
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("UTC")]
+    public async Task UtcCalendar_IncludesMealsThroughTheEndOfToday(string? zone) {
+        var user = User.Create("utc-streak@example.test", "hash");
+        user.UpdateGoals(dailyCalorieTarget: 2000);
+        IMealRepository repository = CreateMealRepository([Today], 1);
+        IMealNutritionStatisticsReadService statistics = CreateStatisticsReadService([CreateStatisticsBucket(Today, 2000)]);
+        GetGamificationQueryHandler handler = CreateGamificationHandler(repository, statistics, CreateGamificationProfileReadService(user));
+
+        GamificationModel model = ResultAssert.Success(await handler.Handle(new GetGamificationQuery(user.Id.Value, zone), CancellationToken.None));
+
+        DateTime dayEnd = Today.AddDays(1).AddTicks(-1);
+        await repository.Received(1).GetDistinctMealDatesAsync(user.Id, DateTime.UnixEpoch, dayEnd, Arg.Any<CancellationToken>(), TimeZoneInfo.Utc);
+        await statistics.Received(1).GetStatisticsAsync(user.Id, Today.AddDays(-6), dayEnd, 1, Arg.Any<CancellationToken>(), TimeZoneInfo.Utc);
+        Assert.Multiple(
+            () => Assert.Equal(1, model.CurrentStreak),
+            () => Assert.Equal(1, model.WeeklyGoalProgress?.MetDays));
+    }
+
     [Fact]
     public async Task LocalCalendar_UsesBothLocalMealDaysForStreakAndNutritionTargets() {
         var user = User.Create("local-streak@example.test", "hash");
@@ -186,7 +206,7 @@ public partial class GamificationFeatureTests {
         int totalMealCount = 0) {
         IMealRepository repository = Substitute.For<IMealRepository>();
         repository
-            .GetDistinctMealDatesAsync(Arg.Any<UserId>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .GetDistinctMealDatesAsync(Arg.Any<UserId>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>(), Arg.Any<TimeZoneInfo?>())
             .Returns(Task.FromResult(distinctDates ?? []));
         repository
             .GetTotalMealCountAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
@@ -216,7 +236,7 @@ public partial class GamificationFeatureTests {
         IReadOnlyList<MealNutritionStatisticsBucket>? buckets = null) {
         IMealNutritionStatisticsReadService service = Substitute.For<IMealNutritionStatisticsReadService>();
         service
-            .GetStatisticsAsync(Arg.Any<UserId>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .GetStatisticsAsync(Arg.Any<UserId>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<int>(), Arg.Any<CancellationToken>(), Arg.Any<TimeZoneInfo?>())
             .Returns(Task.FromResult(Result.Success<IReadOnlyList<MealNutritionStatisticsBucket>>(buckets ?? [])));
         return service;
     }

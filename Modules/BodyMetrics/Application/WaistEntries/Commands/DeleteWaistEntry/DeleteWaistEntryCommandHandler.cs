@@ -1,3 +1,4 @@
+using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Mappings;
 using FoodDiary.Modules.Users.Contracts.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
@@ -42,6 +43,10 @@ public sealed class DeleteWaistEntryCommandHandler(
 
         if (entry is null) {
             return Result.Failure(WaistEntryErrors.NotAccessible(command.WaistEntryId));
+        }
+
+        if (!string.Equals(entry.ToModel().Revision, command.ExpectedRevision, StringComparison.Ordinal)) {
+            return Result.Failure(WaistEntryErrors.Changed);
         }
 
         await waistEntryRepository.DeleteAsync(entry, cancellationToken);

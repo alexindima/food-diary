@@ -22,7 +22,7 @@ public partial class NotificationsFeatureTests {
         new(notification.Id.Value, notification.Type, notification.ReferenceId, notification.PayloadJson, notification.IsRead, notification.CreatedOnUtc);
 
     private static WebPushSubscriptionReadModel ToReadModel(WebPushSubscription subscription) =>
-        new(subscription.Endpoint, subscription.ExpirationTimeUtc, subscription.Locale, subscription.UserAgent, subscription.CreatedOnUtc, subscription.ModifiedOnUtc);
+        new(subscription.Endpoint, subscription.ExpirationTimeUtc, subscription.Locale, subscription.UserAgent, subscription.CreatedOnUtc, subscription.ModifiedOnUtc, subscription.GetRevision());
     private static User CreateUser(UserId? id = null, string email = "notifications@example.com") {
         var user = User.Create(email, "hash");
         if (id is not null) {

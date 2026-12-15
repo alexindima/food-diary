@@ -1,3 +1,4 @@
+using System.Buffers.Text;
 using FluentValidation.TestHelper;
 using FoodDiary.Modules.Notifications.Application.Commands.ScheduleTestNotification;
 using FoodDiary.Modules.Notifications.Application.Commands.UpdateNotificationPreferences;
@@ -7,6 +8,27 @@ namespace FoodDiary.Modules.Notifications.Application.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class NotificationsValidatorTests {
+    [Fact]
+    public async Task PushSubscriptionRejectsUnusableKeysBeforePersistenceAsync() {
+        var validator = new UpsertWebPushSubscriptionCommandValidator();
+        var valid = new UpsertWebPushSubscriptionCommand(Guid.NewGuid(), "https://push.example.com/device",
+            PushTestKeys.PublicKey, PushTestKeys.Auth, ExpirationTimeUtc: null, Locale: null, UserAgent: null);
+        (await validator.TestValidateAsync(valid)).ShouldNotHaveAnyValidationErrors();
+
+        (await validator.TestValidateAsync(valid with { Auth = "short" }))
+            .ShouldHaveValidationErrorFor(command => command.Auth);
+
+        byte[] invalidPoint = new byte[65];
+        invalidPoint[0] = 4;
+        foreach (UpsertWebPushSubscriptionCommand invalid in new[] {
+            valid with { P256Dh = "short" },
+            valid with { P256Dh = Base64Url.EncodeToString(invalidPoint) },
+            valid with { P256Dh = new string('!', PushTestKeys.PublicKey.Length) },
+        }) {
+            (await validator.TestValidateAsync(invalid)).ShouldHaveValidationErrorFor(command => command.P256Dh);
+        }
+    }
+
     [Fact]
     public async Task UpsertWebPushSubscription_WithRequiredFieldsMissing_HasErrors() {
         var validator = new UpsertWebPushSubscriptionCommandValidator();
@@ -49,8 +71,8 @@ public sealed class NotificationsValidatorTests {
             new UpsertWebPushSubscriptionCommand(
                 Guid.NewGuid(),
                 "https://push.example/sub",
-                "p256dh",
-                "auth",
+                PushTestKeys.PublicKey,
+                PushTestKeys.Auth,
                 ExpirationTimeUtc: null,
                 "en",
                 "Browser"));
@@ -72,8 +94,8 @@ public sealed class NotificationsValidatorTests {
             new UpsertWebPushSubscriptionCommand(
                 Guid.NewGuid(),
                 endpoint,
-                "p256dh",
-                "auth",
+                PushTestKeys.PublicKey,
+                PushTestKeys.Auth,
                 ExpirationTimeUtc: null,
                 "en",
                 "Browser"));
@@ -89,8 +111,8 @@ public sealed class NotificationsValidatorTests {
             new UpsertWebPushSubscriptionCommand(
                 Guid.NewGuid(),
                 "https://push.example/sub",
-                "p256dh",
-                "auth",
+                PushTestKeys.PublicKey,
+                PushTestKeys.Auth,
                 new DateTime(2026, 8, 19, 12, 0, 0, DateTimeKind.Unspecified),
                 "en",
                 "Browser"));
@@ -108,8 +130,8 @@ public sealed class NotificationsValidatorTests {
             new UpsertWebPushSubscriptionCommand(
                 Guid.NewGuid(),
                 "https://push.example/sub",
-                "p256dh",
-                "auth",
+                PushTestKeys.PublicKey,
+                PushTestKeys.Auth,
                 new DateTime(2026, 8, 19, 12, 0, 0, kind),
                 "en",
                 "Browser"));

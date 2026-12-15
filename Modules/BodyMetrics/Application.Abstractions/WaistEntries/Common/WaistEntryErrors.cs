@@ -14,6 +14,11 @@ public static class WaistEntryErrors {
         $"Waist entry with ID {id} was not found or is not accessible.",
         Kind: ErrorKind.NotFound);
 
+    public static Error Changed => new(
+        "WaistEntry.Changed",
+        "The waist entry has changed. Reload it before trying again.",
+        Kind: ErrorKind.Conflict);
+
     public static Error AlreadyExists(DateTime date) => new(
         "WaistEntry.AlreadyExists",
         string.Create(CultureInfo.InvariantCulture, $"Waist entry for {date:yyyy-MM-dd} already exists."),

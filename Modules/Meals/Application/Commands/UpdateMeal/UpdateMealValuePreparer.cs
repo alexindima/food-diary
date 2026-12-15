@@ -25,7 +25,7 @@ internal static class UpdateMealValuePreparer {
             return RequiredIdParser.ToFailure<UpdateMealValues, MealId>(mealIdResult);
         }
 
-        if (!MealContents.HasFood(command.Items, command.AiSessions)) {
+        if (!command.PreserveContents && !MealContents.HasFood(command.Items, command.AiSessions)) {
             return Result.Failure<UpdateMealValues>(Errors.Validation.Required("Items"));
         }
 
@@ -47,6 +47,10 @@ internal static class UpdateMealValuePreparer {
             cancellationToken: cancellationToken);
         if (meal is null) {
             return Result.Failure<UpdateMealValues>(MealErrors.NotFound(command.MealId));
+        }
+
+        if (!string.Equals(command.ExpectedRevision, meal.GetEditRevision(), StringComparison.Ordinal)) {
+            return Result.Failure<UpdateMealValues>(MealErrors.Changed());
         }
 
         Result<MealType?> mealTypeResult = EnumValueParser.ParseOptional<MealType>(

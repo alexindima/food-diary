@@ -358,17 +358,40 @@ describe('PushNotificationService registration authentication', () => {
     });
 });
 
-describe('PushNotificationService service worker renewal', () => {
+async function beginWithConfirmedDeviceAsync(subscription: PushSubscription): Promise<void> {
+    confirmSubscriptionOwner(subscription, 'user-a');
+    swPush.subscription = of(subscription);
+    TestBed.tick();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(service.currentSubscriptionEndpoint()).toBe(subscription.endpoint);
+    notificationService.upsertWebPushSubscription.mockClear();
+}
+
+describe('PushNotificationService key rotation', () => {
     useSessionCleanupTimers();
 
-    async function beginWithConfirmedDeviceAsync(subscription: PushSubscription): Promise<void> {
-        confirmSubscriptionOwner(subscription, 'user-a');
-        swPush.subscription = of(subscription);
-        TestBed.tick();
+    it('updates rotated keys at the same endpoint without deleting first and ignores a delayed event', async () => {
+        const old = createPushSubscription('https://push.example.com/subscriptions/shared');
+        const current = createPushSubscription(old.endpoint);
+        const keys = { p256dh: 'renewed', auth: 'changed' };
+        vi.spyOn(current, 'toJSON').mockReturnValue({ endpoint: current.endpoint, keys });
+        await beginWithConfirmedDeviceAsync(old);
+        swPush.subscription = of(current);
+        subscriptionChanges$.next({ oldSubscription: old, newSubscription: current });
         await vi.advanceTimersByTimeAsync(0);
-        expect(service.currentSubscriptionEndpoint()).toBe(subscription.endpoint);
-        notificationService.upsertWebPushSubscription.mockClear();
-    }
+        subscriptionChanges$.next({ oldSubscription: current, newSubscription: old });
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(notificationService.removeWebPushSubscription).not.toHaveBeenCalled();
+        expect(notificationService.upsertWebPushSubscription).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ endpoint: current.endpoint, keys }),
+        );
+        expect(service.currentSubscriptionEndpoint()).toBe(current.endpoint);
+    });
+});
+
+describe('PushNotificationService service worker renewal', () => {
+    useSessionCleanupTimers();
 
     it('registers a renewed endpoint and its expiration after the old server registration is removed', async () => {
         const old = createPushSubscription('https://push.example.com/subscriptions/before-renewal');

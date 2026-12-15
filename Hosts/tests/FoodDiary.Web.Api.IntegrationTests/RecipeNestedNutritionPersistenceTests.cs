@@ -62,7 +62,7 @@ public sealed class RecipeNestedNutritionPersistenceTests(ApiWebApplicationFacto
         foreach ((double amount, double calories, double proteins, double carbs) in new[] {
             (1d, 300d, 30d, 45d), (0.5d, 250d, 25d, 37.5d), (0.75d, 275d, 27.5d, 41.25d),
         }) {
-            HttpResponseMessage patch = await client.PatchAsJsonAsync($"/api/v1/recipes/{parentId}", new {
+            HttpResponseMessage patch = await client.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(client, $"/api/v1/recipes/{parentId}"), new {
                 calculateNutritionAutomatically = true,
                 steps = new[] { new { description = "Mix", ingredients = new object[] {
                     new { productId, amount = 200 }, new { nestedRecipeId = nestedId, amount },

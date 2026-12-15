@@ -35,7 +35,8 @@ internal sealed class WearableConnectionRepository(DbSet<WearableConnection> rec
                 c.ExternalUserId,
                 c.IsActive,
                 c.LastSyncedAtUtc,
-                c.CreatedOnUtc))
+                c.CreatedOnUtc,
+                WearableConnectionModel.ComputeRevision(c.Id, c.SourceRevision, c.LastConnectRequestId)))
             .ToListAsync(cancellationToken);
     }
 

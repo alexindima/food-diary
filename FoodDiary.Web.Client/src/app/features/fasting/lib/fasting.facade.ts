@@ -262,13 +262,17 @@ export class FastingFacade {
         });
     }
 
-    public endFasting(): void {
+    public endFasting(confirmed: FastingSession): void {
         const activeSession = this.currentSession();
-        if (activeSession?.endedAtUtc !== null) {
+        if (activeSession?.endedAtUtc !== null || activeSession.id !== confirmed.id) {
+            return;
+        }
+        if (activeSession.durationRevision !== confirmed.durationRevision) {
+            this.reportRequestError('FASTING.SESSION_CHANGED');
             return;
         }
 
-        this.trackRequest(this.isEnding, this.fastingService.end(activeSession.id), session => {
+        this.trackRequest(this.isEnding, this.fastingService.end(confirmed), session => {
             // A successful End request returns a terminal occurrence.
             this.applyCompletedSessionUpdate(session);
             this.frontendObservability.recordFastingLifecycleEvent('session.completed', {

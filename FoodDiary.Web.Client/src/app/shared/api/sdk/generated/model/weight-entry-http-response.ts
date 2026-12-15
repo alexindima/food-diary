@@ -11,6 +11,7 @@
 export interface WeightEntryHttpResponse {
     date?: string;
     id?: string;
+    revision?: string;
     userId?: string;
     weightKg?: number;
 }

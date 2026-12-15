@@ -1,9 +1,11 @@
+using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Application.Commands.InitializePendingBodyGoals;
 using FoodDiary.Modules.Users.Contracts.Commands.InitializePendingBodyGoals;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Application.Commands.UpdateDesiredWaist;
 using FoodDiary.Modules.Users.Application.Commands.UpdateDesiredWeight;
 using FoodDiary.Modules.Users.Application.Commands.UpdateGoals;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Entities.Tracking;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -18,7 +20,7 @@ public partial class UsersFeatureTests {
         var user = User.Create("retained-goal@example.test", "hash");
         user.StartWeightGoal(65, 72.8, DateTime.UtcNow.AddDays(-1));
         user.StartWaistGoal(75, 80.5, DateTime.UtcNow.AddDays(-1));
-        ResultAssert.Success(await new UpdateGoalsCommandHandler(new SingleUserRepository(user)).Handle(
+        ResultAssert.Success(await new UpdateGoalsCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user)).Handle(
             new UpdateGoalsCommand(user.Id.Value, DailyCalorieTarget: null, ProteinTarget: null, FatTarget: null, CarbTarget: null, FiberTarget: null, WaterGoal: null, DesiredWeightKg: 64, DesiredWaistCm: 74), CancellationToken.None));
         WeightGoal weight = user.WeightGoals.Single(goal => goal.Status == WeightGoalStatus.Active);
         WaistGoal waist = user.WaistGoals.Single(goal => goal.Status == WaistGoalStatus.Active);
@@ -32,17 +34,23 @@ public partial class UsersFeatureTests {
     public async Task DesiredGoals_BeforeFirstMeasurement_DoNotInventAStart_ThenStartOnceMeasured() {
         var user = User.Create("pending-goal@example.test", "hash");
         var users = new SingleUserRepository(user);
-        Result<UserDesiredWeightModel> weight = await new UpdateDesiredWeightCommandHandler(users).Handle(new UpdateDesiredWeightCommand(user.Id.Value, 65), CancellationToken.None);
-        Result<UserDesiredWaistModel> waist = await new UpdateDesiredWaistCommandHandler(users).Handle(new UpdateDesiredWaistCommand(user.Id.Value, 75), CancellationToken.None);
+        Result<UserDesiredWeightModel> weight = await new UpdateDesiredWeightCommandHandler(Substitute.For<IBodyGoalLock>(), users).Handle(new UpdateDesiredWeightCommand(user.Id.Value, 65), CancellationToken.None);
+        Result<UserDesiredWaistModel> waist = await new UpdateDesiredWaistCommandHandler(Substitute.For<IBodyGoalLock>(), users).Handle(new UpdateDesiredWaistCommand(user.Id.Value, 75), CancellationToken.None);
         Assert.Null(ResultAssert.Success(weight).StartWeightKg);
         Assert.Null(ResultAssert.Success(waist).StartWaistCm);
         Assert.Empty(user.WeightGoals);
         Assert.Empty(user.WaistGoals);
-        var initialize = new InitializePendingBodyGoalsCommandHandler(users, TimeProvider.System);
-        Assert.True(await initialize.Handle(new InitializePendingBodyGoalsCommand(user.Id, MeasuredWeightKg.Create(72.8), MeasuredWaistCm.Create(80.5)), CancellationToken.None));
+        IUserCurrentWeightProvider weights = Substitute.For<IUserCurrentWeightProvider>();
+        IUserCurrentWaistProvider waists = Substitute.For<IUserCurrentWaistProvider>();
+        weights.GetCurrentWeightAsync(user.Id, Arg.Any<DateOnly>(), Arg.Any<StagedBodyMeasurement>(), CancellationToken.None)
+            .Returns(call => call.Arg<StagedBodyMeasurement>().Value);
+        waists.GetCurrentWaistAsync(user.Id, Arg.Any<DateOnly>(), Arg.Any<StagedBodyMeasurement>(), CancellationToken.None)
+            .Returns(call => call.Arg<StagedBodyMeasurement>().Value);
+        var initialize = new InitializePendingBodyGoalsCommandHandler(Substitute.For<IBodyGoalLock>(), users, TimeProvider.System, weights, waists);
+        Assert.True(await initialize.Handle(new InitializePendingBodyGoalsCommand(user.Id, Guid.NewGuid(), new DateOnly(2026, 1, 1), MeasuredWeightKg.Create(72.8), MeasuredWaistCm.Create(80.5)), CancellationToken.None));
         Assert.Equal(72.8, Assert.Single(user.WeightGoals).StartWeightKg);
         Assert.Equal(80.5, Assert.Single(user.WaistGoals).StartWaistCm);
-        Assert.False(await initialize.Handle(new InitializePendingBodyGoalsCommand(user.Id, MeasuredWeightKg.Create(72), MeasuredWaistCm.Create(81.2)), CancellationToken.None));
+        Assert.False(await initialize.Handle(new InitializePendingBodyGoalsCommand(user.Id, Guid.NewGuid(), new DateOnly(2026, 1, 1), MeasuredWeightKg.Create(72), MeasuredWaistCm.Create(81.2)), CancellationToken.None));
         Assert.Equal(80.5, Assert.Single(user.WaistGoals).StartWaistCm);
     }
 
@@ -53,8 +61,8 @@ public partial class UsersFeatureTests {
         var user = User.Create("pending-profile@example.test", "hash");
         var users = new SingleUserRepository(user);
         user.UpdateDesiredWeight(68);
-        var goals = new UpdateGoalsCommandHandler(users);
-        var weight = new UpdateDesiredWeightCommandHandler(users);
+        var goals = new UpdateGoalsCommandHandler(Substitute.For<IBodyGoalLock>(), users);
+        var weight = new UpdateDesiredWeightCommandHandler(Substitute.For<IBodyGoalLock>(), users);
         async Task ApplyAsync() {
             if (updateAllGoals) {
                 ResultAssert.Success(await goals.Handle(new UpdateGoalsCommand(user.Id.Value,
@@ -84,7 +92,7 @@ public partial class UsersFeatureTests {
     public async Task UpdateDesiredWeightHandler_WithUnchangedTarget_PreservesActiveGoal() {
         var user = User.Create("desired-weight-idempotent@example.com", "hash");
         WeightGoal goal = user.StartWeightGoal(72.5, 80, DateTime.UtcNow.AddDays(-1));
-        var handler = new UpdateDesiredWeightCommandHandler(new SingleUserRepository(user));
+        var handler = new UpdateDesiredWeightCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
         Result<UserDesiredWeightModel> result = await handler.Handle(
             new UpdateDesiredWeightCommand(user.Id.Value, 72.5),
@@ -97,11 +105,40 @@ public partial class UsersFeatureTests {
             () => Assert.Equal(goal.StartedAtUtc, result.Value.StartedAtUtc));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RepeatedPendingWaistTarget_RecoversFromAMeasurementWithoutStartingTwice(bool allGoals) {
+        var user = User.Create("repair-waist@example.test", "hash");
+        user.UpdateDesiredWaist(75);
+        var users = new SingleUserRepository(user);
+        IUserCurrentWaistProvider measurements = Substitute.For<IUserCurrentWaistProvider>();
+        measurements.GetCurrentWaistAsync(user.Id, Arg.Any<DateOnly>(), CancellationToken.None).Returns(85.0);
+        for (int i = 0; i < 2; i++) {
+            if (allGoals) {
+                var handler = new UpdateGoalsCommandHandler(Substitute.For<IBodyGoalLock>(), users, Substitute.For<IUserCurrentWeightProvider>(), measurements);
+                ResultAssert.Success(await handler.Handle(new UpdateGoalsCommand(
+                    user.Id.Value, DailyCalorieTarget: null, ProteinTarget: null, FatTarget: null, CarbTarget: null,
+                    FiberTarget: null, WaterGoal: null, DesiredWeightKg: null, DesiredWaistCm: 75), CancellationToken.None));
+            } else {
+                var handler = new UpdateDesiredWaistCommandHandler(Substitute.For<IBodyGoalLock>(), users, measurements);
+                ResultAssert.Success(await handler.Handle(new UpdateDesiredWaistCommand(user.Id.Value, 75), CancellationToken.None));
+            }
+        }
+
+        WaistGoal goal = Assert.Single(user.WaistGoals);
+        Assert.Multiple(
+            () => Assert.Equal(75, goal.TargetWaistCm),
+            () => Assert.Equal(85, goal.StartWaistCm),
+            () => Assert.Equal(WaistGoalStatus.Active, goal.Status));
+        await measurements.Received(1).GetCurrentWaistAsync(user.Id, Arg.Any<DateOnly>(), CancellationToken.None);
+    }
+
     [Fact]
     public async Task UpdateDesiredWaistHandler_WithUnchangedTarget_PreservesActiveGoal() {
         var user = User.Create("desired-waist-idempotent@example.com", "hash");
         WaistGoal goal = user.StartWaistGoal(78.5, 85, DateTime.UtcNow.AddDays(-1));
-        var handler = new UpdateDesiredWaistCommandHandler(new SingleUserRepository(user));
+        var handler = new UpdateDesiredWaistCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
         Result<UserDesiredWaistModel> result = await handler.Handle(
             new UpdateDesiredWaistCommand(user.Id.Value, 78.5),

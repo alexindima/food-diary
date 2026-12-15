@@ -102,11 +102,14 @@ public sealed class NotificationWebPushOutboxTests {
         await context.SaveChangesAsync();
         var deliveredId = Guid.NewGuid();
         var failedId = Guid.NewGuid();
+        var invalid = new WebPushDeliverySubscription(Guid.NewGuid(), "https://push.example.com/malformed",
+            "truncated", PushTestKeys.Auth, "en");
         IWebPushDeliveryAudienceService audience = Substitute.For<IWebPushDeliveryAudienceService>();
         audience.GetActiveAudienceAsync(notification.UserId, notification.Type, Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyList<WebPushDeliverySubscription>>([
-                new(deliveredId, "https://push.example.com/delivered", "key", "auth", "en"),
-                new(failedId, "https://push.example.com/retry", "key", "auth", "en"),
+                new(deliveredId, "https://push.example.com/delivered", PushTestKeys.PublicKey, PushTestKeys.Auth, "en"),
+                new(failedId, "https://push.example.com/retry", PushTestKeys.PublicKey, PushTestKeys.Auth, "en"),
+                invalid,
             ]));
         INotificationTextRenderer renderer = Substitute.For<INotificationTextRenderer>();
         renderer.RenderFromPayload(notification.Type, notification.PayloadJson, "en").Returns(new NotificationText("Test", "Body"));
@@ -119,7 +122,10 @@ public sealed class NotificationWebPushOutboxTests {
         Assert.Equal(0, await processor.ProcessDueAsync(10));
         NotificationWebPushOutboxMessage checkpoint = await context.NotificationWebPushOutbox.AsNoTracking().SingleAsync();
         Assert.Null(checkpoint.ProcessedOnUtc);
-        Assert.Equal([deliveredId], checkpoint.GetCompletedSubscriptionIds());
+        Assert.True(checkpoint.GetCompletedSubscriptionIds().SetEquals([deliveredId, invalid.Id]));
+        await audience.Received(1).RemoveInvalidSubscriptionsAsync(notification.UserId,
+            Arg.Is<IReadOnlyCollection<WebPushDeliverySubscription>>(items => items.Count == 1 && items.Contains(invalid)),
+            Arg.Any<CancellationToken>());
         Assert.Equal(1, checkpoint.AttemptCount);
         time.UtcNow = new DateTimeOffset(checkpoint.NextAttemptOnUtc.AddSeconds(1));
         context.ChangeTracker.Clear();

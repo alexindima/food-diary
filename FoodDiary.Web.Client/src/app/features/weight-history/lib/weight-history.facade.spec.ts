@@ -126,6 +126,7 @@ describe('WeightHistoryFacade entry history pagination', () => {
         const recentEntries = facade.entries();
         const historyEntries = [
             {
+                revision: 'original-revision',
                 id: entityId<'weight-entry'>('older-entry'),
                 userId: entityId<'user'>('user-1'),
                 date: calendarDate('2026-03-01T00:00:00Z'),
@@ -228,6 +229,7 @@ describe('WeightHistoryFacade measurement boundary', () => {
         const preciseWeight = 75.25;
         measurements.setSystem(system);
         const entry = {
+            revision: 'original-revision',
             id: entityId<'weight-entry'>('precise'),
             userId: entityId<'user'>('u'),
             date: calendarDate('2026-04-02'),
@@ -236,7 +238,11 @@ describe('WeightHistoryFacade measurement boundary', () => {
         facade.startEdit(entry);
         expect(Number(facade.formModel().weight)).toBe(system === 'metric' ? preciseWeight : measurements.displayWeight(preciseWeight, 2));
         facade.submit();
-        expect(weightEntriesService.update).toHaveBeenCalledWith('precise', expect.objectContaining({ weightKg: preciseWeight }));
+        expect(weightEntriesService.update).toHaveBeenCalledWith(
+            'precise',
+            expect.objectContaining({ weightKg: preciseWeight }),
+            'original-revision',
+        );
     });
     it('converts imperial form input to the canonical API value', () => {
         measurements.setSystem('imperial');
@@ -254,6 +260,7 @@ describe('WeightHistoryFacade measurement boundary', () => {
 describe('WeightHistoryFacade delete failure', () => {
     it('retains the entry, suppresses pending duplicates and allows retry', () => {
         const entry = {
+            revision: 'original-revision',
             id: entityId<'weight-entry'>('delete-test'),
             userId: entityId<'user'>('u'),
             date: calendarDate('2026-04-02'),
@@ -349,6 +356,7 @@ describe('WeightHistoryFacade entries', () => {
 describe('WeightHistoryFacade entry editing', () => {
     it('switches to edit mode and updates the existing entry', async () => {
         const entry = {
+            revision: 'original-revision',
             id: entityId<'weight-entry'>('entry-1'),
             userId: entityId<'user'>('user-1'),
             date: calendarDate('2026-04-01T00:00:00Z'),
@@ -361,14 +369,19 @@ describe('WeightHistoryFacade entry editing', () => {
         await vi.waitFor(() => {
             expect(facade.isEditing()).toBe(false);
         });
-        expect(weightEntriesService.update).toHaveBeenCalledWith('entry-1', {
-            date: calendarDate('2026-04-01T00:00:00.000Z'),
-            weightKg: 74.2,
-        });
+        expect(weightEntriesService.update).toHaveBeenCalledWith(
+            'entry-1',
+            {
+                date: calendarDate('2026-04-01T00:00:00.000Z'),
+                weightKg: 74.2,
+            },
+            'original-revision',
+        );
     });
 
     it('cancels editing and restores latest weight in the form', () => {
         const entry = {
+            revision: 'original-revision',
             id: entityId<'weight-entry'>('entry-1'),
             userId: entityId<'user'>('user-1'),
             date: calendarDate('2026-04-01T00:00:00Z'),
@@ -377,6 +390,7 @@ describe('WeightHistoryFacade entry editing', () => {
         facade.entries.set([
             entry,
             {
+                revision: 'original-revision',
                 id: entityId<'weight-entry'>('entry-2'),
                 userId: entityId<'user'>('user-1'),
                 date: calendarDate('2026-05-01T00:00:00Z'),
@@ -384,6 +398,7 @@ describe('WeightHistoryFacade entry editing', () => {
             },
         ]);
         facade.latestEntry.set({
+            revision: 'original-revision',
             id: entityId<'weight-entry'>('entry-2'),
             userId: entityId<'user'>('user-1'),
             date: calendarDate('2026-05-01T00:00:00Z'),
@@ -399,6 +414,7 @@ describe('WeightHistoryFacade entry editing', () => {
 
     it('deletes entry and exits edit mode when edited entry is removed', () => {
         const entry = {
+            revision: 'original-revision',
             id: entityId<'weight-entry'>('entry-1'),
             userId: entityId<'user'>('user-1'),
             date: calendarDate('2026-04-01T00:00:00Z'),
@@ -408,7 +424,7 @@ describe('WeightHistoryFacade entry editing', () => {
 
         facade.deleteEntry(entry);
 
-        expect(weightEntriesService.remove).toHaveBeenCalledWith('entry-1');
+        expect(weightEntriesService.remove).toHaveBeenCalledWith('entry-1', 'original-revision');
         expect(facade.isEditing()).toBe(false);
         TestBed.tick();
         expect(weightEntriesService.getPageSummary).toHaveBeenCalledTimes(1);
@@ -512,6 +528,7 @@ function createWeightEntriesServiceMock(): typeof weightEntriesService {
         getPageSummary: vi.fn().mockReturnValue(of(createWeightPageSummary())),
         getLatest: vi.fn().mockReturnValue(
             of({
+                revision: 'original-revision',
                 id: entityId<'weight-entry'>('entry-1'),
                 userId: entityId<'user'>('user-1'),
                 date: calendarDate('2026-04-01T00:00:00Z'),
@@ -522,12 +539,14 @@ function createWeightEntriesServiceMock(): typeof weightEntriesService {
         getEntries: vi.fn().mockReturnValue(
             of([
                 {
+                    revision: 'original-revision',
                     id: entityId<'weight-entry'>('entry-1'),
                     userId: entityId<'user'>('user-1'),
                     date: calendarDate('2026-04-01T00:00:00Z'),
                     weightKg: 74.2,
                 },
                 {
+                    revision: 'original-revision',
                     id: entityId<'weight-entry'>('entry-2'),
                     userId: entityId<'user'>('user-1'),
                     date: calendarDate('2026-03-30T00:00:00Z'),
@@ -546,6 +565,7 @@ function createWeightEntriesServiceMock(): typeof weightEntriesService {
         ),
         create: vi.fn().mockReturnValue(
             of({
+                revision: 'original-revision',
                 id: entityId<'weight-entry'>('entry-3'),
                 userId: entityId<'user'>('user-1'),
                 date: calendarDate('2026-04-02T00:00:00Z'),
@@ -554,6 +574,7 @@ function createWeightEntriesServiceMock(): typeof weightEntriesService {
         ),
         update: vi.fn().mockReturnValue(
             of({
+                revision: 'original-revision',
                 id: entityId<'weight-entry'>('entry-1'),
                 userId: entityId<'user'>('user-1'),
                 date: calendarDate('2026-04-01T00:00:00Z'),
@@ -565,15 +586,19 @@ function createWeightEntriesServiceMock(): typeof weightEntriesService {
 }
 
 function createWeightPageSummary(latestWeight = LATEST_WEIGHT): WeightHistoryPageSummary {
+    const latest = {
+        revision: 'original-revision',
+        id: entityId<'weight-entry'>('entry-1'),
+        userId: entityId<'user'>('user-1'),
+        date: calendarDate(latestWeight === INDEPENDENT_LATEST_WEIGHT ? '2026-05-10T00:00:00Z' : '2026-04-01T00:00:00Z'),
+        weightKg: latestWeight,
+    };
     return {
+        latest,
         entries: [
+            latest,
             {
-                id: entityId<'weight-entry'>('entry-1'),
-                userId: entityId<'user'>('user-1'),
-                date: calendarDate(latestWeight === INDEPENDENT_LATEST_WEIGHT ? '2026-05-10T00:00:00Z' : '2026-04-01T00:00:00Z'),
-                weightKg: latestWeight,
-            },
-            {
+                revision: 'original-revision',
                 id: entityId<'weight-entry'>('entry-2'),
                 userId: entityId<'user'>('user-1'),
                 date: calendarDate('2026-03-30T00:00:00Z'),
@@ -588,6 +613,38 @@ function createWeightPageSummary(latestWeight = LATEST_WEIGHT): WeightHistoryPag
         goalHistory: [],
     };
 }
+
+describe('Measurement revisions and current values', () => {
+    it('keeps the current measurement independent of future history rows', () => {
+        const page = createWeightPageSummary();
+        weightEntriesService.getPageSummary.mockReturnValue(of({ ...page, latest: null }));
+        facade.initialize();
+        TestBed.tick();
+        expect(facade.entries()).toEqual(page.entries);
+        expect(facade.latestWeight()).toBeNull();
+    });
+
+    it('reloads after a conflicting edit and keeps the draft tied to its original revision', async () => {
+        const page = createWeightPageSummary();
+        const original = requiredItem(page.entries, 0);
+        const updated = { ...original, revision: 'new-revision' };
+        weightEntriesService.getPageSummary.mockReturnValue(of({ ...page, latest: updated, entries: [updated] }));
+        weightEntriesService.update.mockReturnValue(throwError(() => ({ status: 409, error: { error: 'WeightEntry.Changed' } })));
+        facade.startEdit(original);
+        facade.submit();
+        await vi.waitFor(() => {
+            expect(facade.entryError()).toBe('WEIGHT_HISTORY.ERROR_ENTRY_CHANGED');
+        });
+        TestBed.tick();
+        expect(facade.isEditing()).toBe(true);
+        expect(facade.latestEntry()?.revision).toBe('new-revision');
+        facade.submit();
+        await vi.waitFor(() => {
+            expect(weightEntriesService.update).toHaveBeenCalledTimes(2);
+        });
+        expect(weightEntriesService.update).toHaveBeenLastCalledWith(original.id, expect.anything(), original.revision);
+    });
+});
 
 describe('Facade boundary regressions', () => {
     it('sends localized decimal as finite canonical number', async () => {
@@ -614,6 +671,7 @@ describe('Facade boundary regressions', () => {
             of({
                 ...createWeightPageSummary(),
                 entries: [],
+                latest: null,
                 summary: [],
                 heightCm: null,
                 goal: { desiredWeightKg: null, startWeightKg: null, startedAtUtc: null },
@@ -634,6 +692,7 @@ describe('Facade boundary regressions', () => {
         const pending = new Subject<unknown>();
         weightEntriesService.update.mockReturnValue(pending);
         facade.startEdit({
+            revision: 'original-revision',
             id: entityId<'weight-entry'>('editing'),
             userId: entityId<'user'>('u'),
             date: calendarDate('2026-04-02'),
@@ -672,6 +731,7 @@ describe('Facade editing and goal boundaries', () => {
         weightEntriesService.getPageSummary.mockReturnValue(pending);
         facade.initialize();
         facade.startEdit({
+            revision: 'original-revision',
             id: entityId<'weight-entry'>('editing'),
             userId: entityId<'user'>('u'),
             date: calendarDate('2026-04-02'),
@@ -688,6 +748,7 @@ describe('Facade editing and goal boundaries', () => {
         facade.initialize();
         TestBed.tick();
         const entry = {
+            revision: 'original-revision',
             id: entityId<'weight-entry'>('old-outside-preview'),
             userId: entityId<'user'>('u'),
             date: calendarDate('2020-01-01'),
@@ -811,6 +872,7 @@ describe('Goal lifecycle', () => {
     });
     it('resets editing when the edited record is deleted', () => {
         const entry = {
+            revision: 'original-revision',
             id: entityId<'weight-entry'>('editing'),
             userId: entityId<'user'>('u'),
             date: calendarDate('2026-04-02'),
@@ -819,7 +881,7 @@ describe('Goal lifecycle', () => {
         facade.startEdit(entry);
         facade.deleteEntry(entry);
         expect(facade.isEditing()).toBe(false);
-        expect(weightEntriesService.remove).toHaveBeenCalledWith(entry.id);
+        expect(weightEntriesService.remove).toHaveBeenCalledWith(entry.id, 'original-revision');
     });
 });
 
@@ -882,7 +944,7 @@ describe('WeightHistoryFacade loading recovery', () => {
         weightEntriesService.getSummary.mockReturnValueOnce(throwError(() => new Error('Month refresh unavailable')));
         facade.deleteEntry(entry);
         TestBed.tick();
-        expect(weightEntriesService.remove).toHaveBeenCalledExactlyOnceWith(entry.id);
+        expect(weightEntriesService.remove).toHaveBeenCalledExactlyOnceWith(entry.id, 'original-revision');
         expect(facade.pageLoadError()).toBe(true);
         expect(facade.deleteError()).toBeNull();
         weightEntriesService.getSummary.mockReturnValueOnce(of(recoveredPoints));
@@ -1004,7 +1066,7 @@ describe('WeightHistoryFacade page request ownership', () => {
         expect(earlier.observed).toBe(true);
 
         facade.deleteEntry(requiredItem(original.entries, 0));
-        expect(weightEntriesService.remove).toHaveBeenCalledWith(requiredItem(original.entries, 0).id);
+        expect(weightEntriesService.remove).toHaveBeenCalledWith(requiredItem(original.entries, 0).id, 'original-revision');
         if (outcome === 'success') {
             earlier.next(original);
             earlier.complete();
@@ -1016,7 +1078,7 @@ describe('WeightHistoryFacade page request ownership', () => {
         expect(facade.isLoading()).toBe(true);
 
         TestBed.tick();
-        refreshed.next({ ...original, entries: [] });
+        refreshed.next({ ...original, entries: [], latest: null });
         refreshed.complete();
         expect(facade.latestEntry()).toBeNull();
         expect(facade.isLoading()).toBe(false);

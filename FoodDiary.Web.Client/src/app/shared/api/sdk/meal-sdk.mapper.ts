@@ -14,7 +14,7 @@ import {
     type MealResponseDto,
     MealSourceType,
 } from '../../models/meal.data';
-import { MeasurementUnit, type Product } from '../../models/product.data';
+import { MeasurementUnit, type Product, snapshotNutrients } from '../../models/product.data';
 import type { Recipe } from '../../models/recipe.data';
 import { utcInstant } from '../../models/semantics/date-value';
 import { entityId, optionalEntityId } from '../../models/semantics/entity-id';
@@ -86,11 +86,13 @@ class MealResponseNormalizer {
 
         return {
             id: entityId<'meal'>(response.id),
+            revision: response.revision,
             date: utcInstant(response.date),
             mealType: normalizeMealType(response.mealType),
             comment: response.comment,
             imageUrl: this.toNullable(response.imageUrl),
             imageAssetId: optionalEntityId<'image-asset'>(this.toNullable(response.imageAssetId)),
+            unknownNutrients: response.unknownNutrients,
             totalCalories: response.totalCalories,
             totalProteins: response.totalProteins,
             totalFats: response.totalFats,
@@ -189,6 +191,8 @@ class MealResponseNormalizer {
         return {
             ...base,
             id: entityId<'product'>(this.withDefault(response.productId, '')),
+            measurementRevision: response.productMeasurementRevision ?? 0,
+            ...snapshotNutrients(response.unknownNutrients),
             name: this.withDefault(response.productName, ''),
             imageUrl: this.toNullable(response.productImageUrl),
             baseUnit: this.normalizeMeasurementUnit(response.productBaseUnit),
@@ -208,6 +212,7 @@ class MealResponseNormalizer {
         return {
             ...base,
             id: entityId<'recipe'>(this.withDefault(response.recipeId, '')),
+            unknownNutrients: response.unknownNutrients,
             name: this.withDefault(response.recipeName, ''),
             imageUrl: this.toNullable(response.recipeImageUrl),
             servings: this.withDefault(response.recipeServings, MEAL_API_DEFAULT_ITEM_AMOUNT),

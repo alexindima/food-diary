@@ -58,6 +58,76 @@ public sealed class ProductPostgresApiFlowTests(PostgresApiWebApplicationFactory
         [.. product.GetProperty("unknownNutrients").EnumerateArray().Select(value => value.GetString())];
 
     [RequiresDockerFact]
+    public async Task ChangingProductUnit_RequiresAnExplicitNewPortionAndNutritionBeforeLoggingAMealAsync() {
+        using HttpClient client = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));
+        using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/products", new {
+            name = "Bread", productType = "Other", baseUnit = "G", baseAmount = 100, defaultPortionAmount = 250,
+            caloriesPerBase = 150, proteinsPerBase = 5, fatsPerBase = 7, carbsPerBase = 20,
+            fiberPerBase = 1, alcoholPerBase = 0, visibility = "Private",
+        });
+        await AssertStatusCodeAsync(HttpStatusCode.Created, created);
+        JsonElement original = await created.Content.ReadFromJsonAsync<JsonElement>();
+        Guid id = original.GetProperty("id").GetGuid();
+        string path = $"/api/v1/products/{id}";
+        string? expectedRevision = original.GetProperty("revision").GetString();
+        Assert.NotNull(expectedRevision);
+        foreach (object incomplete in new object[] {
+            new { baseUnit = "Pcs", expectedRevision },
+            new { baseUnit = "Pcs", defaultPortionAmount = 1, caloriesPerBase = 90, expectedRevision },
+            new {
+                baseUnit = "Pcs", caloriesPerBase = 90, proteinsPerBase = 3, fatsPerBase = 2, carbsPerBase = 15,
+                fiberPerBase = 1, alcoholPerBase = 0, expectedRevision,
+            },
+        }) {
+            using HttpResponseMessage rejected = await client.PatchAsJsonAsync(path, incomplete);
+            await AssertStatusCodeAsync(HttpStatusCode.BadRequest, rejected);
+            JsonElement unchanged = await client.GetFromJsonAsync<JsonElement>(path);
+            Assert.Multiple(
+                () => Assert.Equal(expectedRevision, unchanged.GetProperty("revision").GetString()),
+                () => Assert.Equal("G", unchanged.GetProperty("baseUnit").GetString()),
+                () => Assert.Equal(100, unchanged.GetProperty("baseAmount").GetDouble()),
+                () => Assert.Equal(250, unchanged.GetProperty("defaultPortionAmount").GetDouble()),
+                () => Assert.Equal(150, unchanged.GetProperty("caloriesPerBase").GetDouble()));
+        }
+
+        using HttpResponseMessage replaced = await client.PatchAsJsonAsync(path, new {
+            baseUnit = "Pcs", defaultPortionAmount = 1, expectedRevision,
+            caloriesPerBase = 90, proteinsPerBase = 3, fatsPerBase = 2, carbsPerBase = 15,
+            alcoholPerBase = 0, unknownNutrients = new[] { "fiberPerBase" },
+        });
+        await AssertStatusCodeAsync(HttpStatusCode.OK, replaced);
+        JsonElement current = await client.GetFromJsonAsync<JsonElement>(path);
+        string? newRevision = current.GetProperty("revision").GetString();
+        Assert.NotNull(newRevision);
+        Assert.NotEqual(expectedRevision, newRevision, StringComparer.Ordinal);
+        using HttpResponseMessage stale = await client.PatchAsJsonAsync(path, new {
+            expectedRevision, defaultPortionAmount = 250, caloriesPerBase = 150,
+        });
+        await AssertStatusCodeAsync(HttpStatusCode.Conflict, stale);
+        current = await client.GetFromJsonAsync<JsonElement>(path);
+        Assert.Equal(newRevision, current.GetProperty("revision").GetString());
+        double portion = current.GetProperty("defaultPortionAmount").GetDouble();
+        Assert.Equal(1, portion);
+        Assert.Equal("Pcs", current.GetProperty("baseUnit").GetString());
+        Assert.Equal(1, current.GetProperty("baseAmount").GetDouble());
+        Assert.Equal("fiberPerBase", Assert.Single(ReadUnknownNutrients(current)));
+        using HttpResponseMessage meal = await client.PostAsJsonAsync("/api/v1/meals", new CreateMealHttpRequest(
+            DateTime.UtcNow.Date, "Breakfast", Comment: null, ImageUrl: null, ImageAssetId: null,
+            [new MealItemHttpRequest(id, RecipeId: null, portion) {
+                ExpectedProductRevision = current.GetProperty("measurementRevision").GetInt32(),
+                ExpectedProductUnit = current.GetProperty("baseUnit").GetString(),
+            }]));
+        await AssertStatusCodeAsync(HttpStatusCode.Created, meal);
+        Guid mealId = (await meal.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        JsonElement saved = await client.GetFromJsonAsync<JsonElement>($"/api/v1/meals/{mealId}");
+        Assert.Equal(90, saved.GetProperty("totalCalories").GetDouble());
+        Assert.Equal(3, saved.GetProperty("totalProteins").GetDouble());
+        Assert.Equal("fiberPerBase", Assert.Single(ReadUnknownNutrients(saved)));
+        Assert.Equal("fiberPerBase", Assert.Single(ReadUnknownNutrients(saved.GetProperty("items")[0])));
+    }
+
+    [RequiresDockerFact]
     public async Task StaleProductUpdate_PreservesTheFirstEditorsChanges() {
         using HttpClient client = factory.CreateClient();
         string session = await RegisterAndGetBrowserSessionAsync(client);

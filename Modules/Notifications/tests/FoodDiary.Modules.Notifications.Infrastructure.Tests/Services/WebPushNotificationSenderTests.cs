@@ -122,8 +122,8 @@ public sealed class WebPushNotificationSenderTests {
                 return WebPushSubscription.Create(
                     user.Id,
                     $"https://push.example.com/subscriptions/{suffix}",
-                    $"p256-{suffix}",
-                    $"auth-{suffix}",
+                    PushTestKeys.PublicKey,
+                    PushTestKeys.Auth,
                     FixedNow.AddHours(1));
             })];
         var repository = new RecordingSubscriptionRepository(subscriptions);
@@ -172,8 +172,8 @@ public sealed class WebPushNotificationSenderTests {
         var activeSubscription = WebPushSubscription.Create(
             user.Id,
             "https://push.example.com/subscriptions/active",
-            "p256",
-            "auth",
+            PushTestKeys.PublicKey,
+            PushTestKeys.Auth,
             FixedNow.AddMinutes(30),
             "en",
             "Chrome");
@@ -197,8 +197,8 @@ public sealed class WebPushNotificationSenderTests {
         var expiredSubscription = WebPushSubscription.Create(
             user.Id,
             "https://push.example.com/subscriptions/expired",
-            "p256",
-            "auth",
+            PushTestKeys.PublicKey,
+            PushTestKeys.Auth,
             FixedNow.AddMinutes(-5),
             "en",
             "Chrome");
@@ -366,7 +366,7 @@ public sealed class WebPushNotificationSenderTests {
     public void IsExpiredSubscription_ReturnsTrueOnlyForGoneOrNotFound(HttpStatusCode statusCode, bool expected) {
         var exception = new WebPushException(
             "failed",
-            new PushSubscription("https://push.example.com/subscriptions/1", "p256", "auth"),
+            new PushSubscription("https://push.example.com/subscriptions/1", PushTestKeys.PublicKey, "auth"),
             new HttpResponseMessage(statusCode));
 
         bool result = InvokePrivateStatic<bool>("IsExpiredSubscription", exception);
@@ -427,7 +427,7 @@ public sealed class WebPushNotificationSenderTests {
     public async Task HasActiveAudienceAsync_DoesNotCleanExpiredSubscriptionsWhileEnqueuing() {
         var user = User.Create("author@example.com", "hash");
         user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, PushNotificationsEnabled: true, FastingPushNotificationsEnabled: true));
-        var expired = WebPushSubscription.Create(user.Id, "https://push.example.com/expired", "key", "auth", FixedNow);
+        var expired = WebPushSubscription.Create(user.Id, "https://push.example.com/expired", "key", PushTestKeys.Auth, FixedNow);
         var repository = new RecordingSubscriptionRepository([expired]);
         WebPushDeliveryAudienceService service = CreateAudienceService(repository, new SingleUserRepository(user));
 
@@ -444,8 +444,8 @@ public sealed class WebPushNotificationSenderTests {
         var activeSubscription = WebPushSubscription.Create(
             user.Id,
             "https://push.example.com/subscriptions/expired",
-            "p256",
-            "auth",
+            PushTestKeys.PublicKey,
+            PushTestKeys.Auth,
             FixedNow.AddMinutes(30),
             "en",
             "Chrome");
@@ -480,7 +480,7 @@ public sealed class WebPushNotificationSenderTests {
     public async Task SendBatchAsync_WhenInvalidDeviceCleanupTimesOut_AcknowledgesProviderRejection() {
         var user = User.Create("stale@example.com", "hash");
         user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, PushNotificationsEnabled: true, FastingPushNotificationsEnabled: true));
-        var subscription = WebPushSubscription.Create(user.Id, "https://push.example.com/stale", "key", "auth");
+        var subscription = WebPushSubscription.Create(user.Id, "https://push.example.com/stale", PushTestKeys.PublicKey, PushTestKeys.Auth);
         var repository = new RecordingSubscriptionRepository([subscription]) { FailCleanup = true };
         var rejected = new WebPushException("gone", new PushSubscription(subscription.Endpoint, subscription.P256Dh, subscription.Auth),
             new HttpResponseMessage(HttpStatusCode.Gone));
@@ -502,8 +502,8 @@ public sealed class WebPushNotificationSenderTests {
         var activeSubscription = WebPushSubscription.Create(
             user.Id,
             "https://push.example.com/subscriptions/active",
-            "p256",
-            "auth",
+            PushTestKeys.PublicKey,
+            PushTestKeys.Auth,
             FixedNow.AddMinutes(30),
             "en",
             "Chrome");
@@ -618,8 +618,8 @@ public sealed class WebPushNotificationSenderTests {
         WebPushSubscription.Create(
             user.Id,
             $"https://push.example.com/subscriptions/{suffix}",
-            "p256",
-            "auth",
+            PushTestKeys.PublicKey,
+            PushTestKeys.Auth,
             FixedNow.AddMinutes(30),
             "en",
             "Chrome");
@@ -726,7 +726,8 @@ public sealed class WebPushNotificationSenderTests {
                     subscription.Locale,
                     subscription.UserAgent,
                     subscription.CreatedOnUtc,
-                    subscription.ModifiedOnUtc))];
+                    subscription.ModifiedOnUtc,
+                    subscription.GetRevision()))];
             return Task.FromResult(items);
         }
 

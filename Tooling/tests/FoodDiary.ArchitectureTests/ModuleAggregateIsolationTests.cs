@@ -63,6 +63,7 @@ public sealed class ModuleAggregateIsolationTests {
         Assert.Equal(
             new[] {
                 typeof(CleanupOrphanImagesCommand),
+                typeof(ImageCleanupResult),
                 typeof(ProcessOwnedImageDeletionsCommand),
                 typeof(DeleteImageAssetResult),
                 typeof(DeleteImageAssetResult.Removed),

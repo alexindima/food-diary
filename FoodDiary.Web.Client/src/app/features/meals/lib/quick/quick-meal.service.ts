@@ -7,8 +7,9 @@ import { catchError, EMPTY, finalize, from, type Observable, Subject, switchMap,
 import { SessionEventsService } from '../../../../shared/auth/session-events.service';
 import { type MealTypeOption, resolveMealTypeByTime } from '../../../../shared/lib/meal-type.util';
 import { normalizeSatietyLevel } from '../../../../shared/lib/satiety-level.utils';
+import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
 import type { Meal, MealItemManageDto, MealManageDto } from '../../../../shared/models/meal.data';
-import type { Product } from '../../../../shared/models/product.data';
+import { type Product, productMeasurement } from '../../../../shared/models/product.data';
 import type { Recipe } from '../../../../shared/models/recipe.data';
 import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../shared/models/semantics/meal-quantity';
 import { MEAL_FEEDBACK_TOAST_KEY } from '../../../../shared/notifications/meal-feedback.config';
@@ -18,6 +19,11 @@ import { NutritionDataInvalidationService } from '../../../../shared/state/nutri
 import { MealService } from '../../api/meal.service';
 import { getDateInputValue, getTimeInputValue, isExistingMealLocalDateTime } from '../meal-date-input.utils';
 import { QUICK_MEAL_DEFAULT_ITEM_AMOUNT } from './quick-meal.config';
+
+export function quickProductKey(product: Product): string {
+    const revision = product.measurementRevision ?? 0;
+    return revision === 0 ? `product-${product.id}` : `product-${product.id}-v${revision}`;
+}
 
 export type QuickMealItem = {
     key: string;
@@ -79,7 +85,7 @@ export class QuickMealService {
         }
 
         const amount = this.resolveProductAmount(product, preferredAmount);
-        const key = `product-${product.id}`;
+        const key = quickProductKey(product);
         this.refreshDetailsForFirstItem();
         this.upsertItem({
             key,
@@ -215,9 +221,11 @@ export class QuickMealService {
                         this.detailsSignal.set(this.createDefaultDetails());
                     }
                 },
-                error: () => {
+                error: (error: unknown) => {
                     this.isSavingSignal.set(false);
-                    this.toastService.error(this.translateService.instant('QUICK_MEAL.SAVE_ERROR'));
+                    const code = getStringProperty(getRecordProperty(error, 'error'), 'error');
+                    const key = code === 'Product.MeasurementConflict' ? 'NUTRITION_COMPLETENESS.PRODUCT_CHANGED' : 'QUICK_MEAL.SAVE_ERROR';
+                    this.toastService.error(this.translateService.instant(key));
                 },
             });
     }
@@ -248,7 +256,7 @@ export class QuickMealService {
         this.itemsSignal.update(items =>
             items.map(item => {
                 if (item.type === 'product') {
-                    const product = products.find(candidate => candidate.id === item.product.id);
+                    const product = products.find(candidate => quickProductKey(candidate) === quickProductKey(item.product));
                     return product === undefined ? item : { ...item, product };
                 }
 
@@ -340,7 +348,7 @@ export class QuickMealService {
     private toMealDto(items: QuickMealItem[], date: Date): MealManageDto {
         const mappedItems = items.map((item): MealItemManageDto =>
             item.type === 'product'
-                ? { productId: item.product.id, recipeId: null, amount: item.amount }
+                ? { productId: item.product.id, recipeId: null, amount: item.amount, ...productMeasurement(item.product) }
                 : { productId: null, recipeId: item.recipe.id, amount: item.amount },
         );
 

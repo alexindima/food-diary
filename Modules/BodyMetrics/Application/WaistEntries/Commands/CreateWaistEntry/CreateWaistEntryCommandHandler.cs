@@ -48,7 +48,7 @@ public sealed class CreateWaistEntryCommandHandler(
 
         var entry = WaistEntry.CreateWithMeasurement(userId, day, MeasuredWaistCm.Create(command.CircumferenceCm));
         entry = await waistEntryRepository.AddAsync(entry, cancellationToken);
-        await sender.Send(new InitializePendingBodyGoalsCommand(userId, Waist: MeasuredWaistCm.Create(command.CircumferenceCm)), cancellationToken);
+        await sender.Send(new InitializePendingBodyGoalsCommand(userId, entry.Id.Value, day.Value, Waist: MeasuredWaistCm.Create(command.CircumferenceCm)), cancellationToken);
         return Result.Success(entry.ToModel());
     }
 }

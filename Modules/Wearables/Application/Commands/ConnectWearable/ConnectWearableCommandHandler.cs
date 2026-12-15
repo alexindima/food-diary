@@ -105,5 +105,6 @@ public sealed class ConnectWearableCommandHandler(
             c.ExternalUserId,
             c.IsActive,
             c.LastSyncedAtUtc,
-            c.CreatedOnUtc);
+            c.CreatedOnUtc,
+            WearableConnectionModel.ComputeRevision(c.Id, c.SourceRevision, c.LastConnectRequestId));
 }

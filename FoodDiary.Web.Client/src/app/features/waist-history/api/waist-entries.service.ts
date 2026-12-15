@@ -71,15 +71,17 @@ export class WaistEntriesService {
             );
     }
 
-    public update(id: WaistEntryId, payload: UpdateWaistEntryPayload): Observable<WaistEntry> {
-        return this.sdk.client.putWaistEntriesById({ version: this.sdk.version, id, updateWaistEntryHttpRequest: payload }).pipe(
-            map(waistEntryFromSdk),
-            catchError((error: unknown) => rethrowApiError('Update waist entry error', error)),
-        );
+    public update(id: WaistEntryId, payload: UpdateWaistEntryPayload, expectedRevision: string): Observable<WaistEntry> {
+        return this.sdk.client
+            .putWaistEntriesById({ version: this.sdk.version, id, expectedRevision, updateWaistEntryHttpRequest: payload })
+            .pipe(
+                map(waistEntryFromSdk),
+                catchError((error: unknown) => rethrowApiError('Update waist entry error', error)),
+            );
     }
 
-    public remove(id: WaistEntryId): Observable<void> {
-        return this.sdk.client.deleteWaistEntriesById({ version: this.sdk.version, id }).pipe(
+    public remove(id: WaistEntryId, expectedRevision: string): Observable<void> {
+        return this.sdk.client.deleteWaistEntriesById({ version: this.sdk.version, id, expectedRevision }).pipe(
             map(() => {}),
             catchError((error: unknown) => rethrowApiError('Delete waist entry error', error)),
         );

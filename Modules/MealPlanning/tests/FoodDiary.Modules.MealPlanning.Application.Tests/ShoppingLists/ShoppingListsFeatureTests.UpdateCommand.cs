@@ -15,6 +15,38 @@ namespace FoodDiary.Modules.MealPlanning.Application.Tests.ShoppingLists;
 public partial class ShoppingListsFeatureTests {
 
     [Fact]
+    public async Task UpdateShoppingListCommandHandler_SavedProductSnapshotNeedsNoCatalogAccessAndKeepsItsUnit() {
+        var user = User.Create("shopping-snapshot@example.test", "hash");
+        var list = ShoppingList.Create(user.Id, "Weekly");
+        var productId = ProductId.New();
+        ShoppingListItem saved = list.AddItem("Milk", productId, 250, MeasurementUnit.Ml, "Dairy", isChecked: false, 0, "Cold");
+        var repository = new SingleShoppingListRepository(list);
+        var handler = new UpdateShoppingListCommandHandler(
+            repository, CreateThrowingProductLookupService(), CreateCurrentUserAccessService(user));
+        var input = new ShoppingListItemInput(saved.Id.Value, productId.Value, "Untrusted", 250, Unit: null,
+            Category: null, Aisle: null, Note: null, IsChecked: true, CheckedOnUtc: null, SortOrder: 0);
+        var command = new UpdateShoppingListCommand(user.Id.Value, list.Id.Value, Name: null, [input], list.ToModel().Revision);
+
+        Result<ShoppingListModel> invalid = await handler.Handle(
+            command with { Items = [input with { Unit = "Pcs" }] }, CancellationToken.None);
+        ResultAssert.Failure(invalid);
+        Assert.Equal("Validation.Invalid", invalid.Error.Code);
+        Assert.False(repository.UpdateCalled);
+        Assert.Equal(command.ExpectedRevision, list.ToModel().Revision);
+
+        ShoppingListModel updated = ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
+        ShoppingListItemModel item = Assert.Single(updated.Items);
+        Assert.Multiple(
+            () => Assert.Equal(saved.Id.Value, item.Id),
+            () => Assert.Equal(productId.Value, item.ProductId),
+            () => Assert.Equal("Milk", item.Name),
+            () => Assert.Equal("Ml", item.Unit),
+            () => Assert.Equal("Dairy", item.Category),
+            () => Assert.Equal("Cold", item.Aisle),
+            () => Assert.True(item.IsChecked));
+    }
+
+    [Fact]
     public async Task ChangeShoppingListItems_WhenOnlyOneSlotRemains_RejectsWholeBatchAndAllowsOneItem() {
         var user = User.Create("shopping-append-capacity@example.com", "hash");
         var list = ShoppingList.Create(user.Id, "Weekly");
@@ -218,6 +250,31 @@ public partial class ShoppingListsFeatureTests {
             string.Equals(item.Unit, "Pcs", StringComparison.Ordinal) &&
             string.Equals(item.Category, "Fruit", StringComparison.Ordinal) &&
             item.SortOrder == 7);
+    }
+
+    [Fact]
+    public async Task UpdateShoppingListCommandHandler_OmittedUnitRetainsSnapshotOnlyForTheSameProduct() {
+        var user = User.Create("shopping-snapshot@example.com", "hash");
+        var product = Product.Create(user.Id, "Milk", MeasurementUnit.Pcs, 1, 1, 60, 3, 2, 5, 0, 0);
+        var list = ShoppingList.Create(user.Id, "Weekly");
+        ShoppingListItem retained = list.AddItem("Milk", product.Id, 250, MeasurementUnit.Ml, category: null, isChecked: false, 0);
+        ShoppingListItem replaced = list.AddItem("Butter", ProductId.New(), 100, MeasurementUnit.G, category: null, isChecked: false, 1);
+        var handler = new UpdateShoppingListCommandHandler(
+            new SingleShoppingListRepository(list), new ProductLookupService(product), CreateCurrentUserAccessService(user));
+        var item = new ShoppingListItemInput(retained.Id.Value, product.Id.Value, Name: null, 250, Unit: null, Category: null,
+            Aisle: null, Note: null, IsChecked: true, CheckedOnUtc: null, 0);
+
+        Result<ShoppingListModel> result = await handler.Handle(new UpdateShoppingListCommand(
+            user.Id.Value, list.Id.Value, Name: null, [item, item with { Id = replaced.Id.Value, Amount = 2, SortOrder = 1 }],
+            list.ToModel().Revision), CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.Multiple(
+            () => Assert.True(retained.IsChecked),
+            () => Assert.Equal(MeasurementUnit.Ml, retained.Unit),
+            () => Assert.Equal(250, retained.Amount),
+            () => Assert.Equal(MeasurementUnit.Pcs, replaced.Unit),
+            () => Assert.Equal(2, replaced.Amount));
     }
 
     [Fact]
