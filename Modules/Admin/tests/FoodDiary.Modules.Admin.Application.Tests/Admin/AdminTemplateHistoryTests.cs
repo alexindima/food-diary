@@ -7,9 +7,7 @@ using FoodDiary.Modules.Identity.Application.Email.Queries.GetEmailTemplateRevis
 using FoodDiary.Modules.Identity.Application.Email.Queries.GetEmailTemplates;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Application.Queries.GetAiPromptRevisions;
-using FoodDiary.Modules.Ai.Application.Queries.GetAiPromptTemplates;
 using FoodDiary.Modules.Ai.Application.Queries.GetAiUsageForUser;
-using FoodDiary.Modules.Ai.Application.Queries.GetAiUsageSummary;
 using FoodDiary.Modules.Ai.Contracts.Queries.GetAiUsageForUser;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminTemplateRevisions;
 using FoodDiary.Modules.Identity.Contracts.Admin.Models;
@@ -28,10 +26,10 @@ public sealed class AdminTemplateHistoryTests {
     public async Task AiUsage_PreservesUserScopeAndCancellation() {
         using var cancellation = new CancellationTokenSource();
         IAiUsageQuery repository = Substitute.For<IAiUsageQuery>();
-        var userId = Guid.NewGuid();
+        var userId = UserId.New();
         var summary = new AiUsageSummary(30, 10, 20, [], [], [], []);
-        repository.GetSummaryForUserAsync(DateTime.UnixEpoch, DateTime.UnixEpoch.AddDays(1), new UserId(userId), cancellation.Token).Returns(summary);
-        ISender service = RequestTestSender.Create(new GetAiPromptRevisionsQueryHandler(Substitute.For<IAiPromptTemplateReadModelRepository>()), new GetAiUsageForUserQueryHandler(repository), new GetAiUsageSummaryQueryHandler(repository), new GetAiPromptTemplatesQueryHandler(Substitute.For<IAiPromptTemplateReadModelRepository>()));
+        repository.GetSummaryForUserAsync(DateTime.UnixEpoch, DateTime.UnixEpoch.AddDays(1), userId, cancellation.Token).Returns(summary);
+        ISender service = RequestTestSender.Create(new GetAiUsageForUserQueryHandler(repository, new AiReportTestSnapshot()));
         Assert.Same(summary, await service.Send(new GetAiUsageForUserQuery(FromUtc: DateTime.UnixEpoch, ToUtc: DateTime.UnixEpoch.AddDays(1), UserId: userId), cancellation.Token));
     }
 
@@ -41,7 +39,7 @@ public sealed class AdminTemplateHistoryTests {
         IEmailTemplateReadModelRepository emailRepository = Substitute.For<IEmailTemplateReadModelRepository>();
         ISender email = RequestTestSender.Create(new GetEmailTemplateRevisionsQueryHandler(emailRepository), new GetEmailTemplatesQueryHandler(emailRepository));
         IAiPromptTemplateReadModelRepository aiRepository = Substitute.For<IAiPromptTemplateReadModelRepository>();
-        ISender ai = RequestTestSender.Create(new GetAiPromptRevisionsQueryHandler(aiRepository), new GetAiUsageForUserQueryHandler(Substitute.For<IAiUsageQuery>()), new GetAiUsageSummaryQueryHandler(Substitute.For<IAiUsageQuery>()), new GetAiPromptTemplatesQueryHandler(aiRepository));
+        ISender ai = RequestTestSender.Create(new GetAiPromptRevisionsQueryHandler(aiRepository));
         var revision = new EmailTemplateRevisionReadModel(Guid.NewGuid(), "subject", "html", "text", IsActive: false, DateTime.UnixEpoch, DateTime.UnixEpoch.AddDays(1));
         emailRepository.GetRevisionsAsync("welcome", "en", cancellation.Token).Returns([revision]);
         var service = new GetAdminTemplateRevisionsQueryHandler(RequestTestSender.Route((email, [typeof(GetEmailTemplateRevisionsQuery)]), (ai, [typeof(GetAiPromptRevisionsQuery)])));
@@ -56,7 +54,7 @@ public sealed class AdminTemplateHistoryTests {
         IEmailTemplateReadModelRepository emailRepository = Substitute.For<IEmailTemplateReadModelRepository>();
         ISender email = RequestTestSender.Create(new GetEmailTemplateRevisionsQueryHandler(emailRepository), new GetEmailTemplatesQueryHandler(emailRepository));
         IAiPromptTemplateReadModelRepository aiRepository = Substitute.For<IAiPromptTemplateReadModelRepository>();
-        ISender ai = RequestTestSender.Create(new GetAiPromptRevisionsQueryHandler(aiRepository), new GetAiUsageForUserQueryHandler(Substitute.For<IAiUsageQuery>()), new GetAiUsageSummaryQueryHandler(Substitute.For<IAiUsageQuery>()), new GetAiPromptTemplatesQueryHandler(aiRepository));
+        ISender ai = RequestTestSender.Create(new GetAiPromptRevisionsQueryHandler(aiRepository));
         var revision = new AiPromptRevisionReadModel(Guid.NewGuid(), "prompt", 3, IsActive: true, DateTime.UnixEpoch, DateTime.UnixEpoch.AddDays(1));
         aiRepository.GetRevisionsAsync("welcome", "ru", cancellation.Token).Returns([revision]);
         var service = new GetAdminTemplateRevisionsQueryHandler(RequestTestSender.Route((email, [typeof(GetEmailTemplateRevisionsQuery)]), (ai, [typeof(GetAiPromptRevisionsQuery)])));

@@ -78,6 +78,17 @@ public sealed class MealItem : Entity<MealItemId> {
         return item;
     }
 
+    // Transient precondition for a new line. Saved meals use their own immutable nutrition snapshot.
+    private string? _expectedRecipeRevision;
+    public string? GetExpectedRecipeRevision() => _expectedRecipeRevision;
+
+    public void ExpectRecipeServing(string? revision) {
+        if (!RecipeId.HasValue || HasNutritionSnapshot) {
+            throw new InvalidOperationException("Only a new recipe line accepts a serving expectation.");
+        }
+        _expectedRecipeRevision = revision;
+    }
+
     public void ExpectProductMeasurement(int revision, string? unit) {
         if (!ProductId.HasValue || HasNutritionSnapshot) {
             throw new InvalidOperationException("Only a new product line accepts a measurement expectation.");

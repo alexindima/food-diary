@@ -21,9 +21,10 @@ public sealed class CatalogRecipeHttpMappingsTests {
             "https://example.test/recipe.png", 10, 20, 3, "ru", LanguageConfirmed: true, CalculateNutritionAutomatically: false, 100, 2, 3, 4, 5, 6, [
                 new RecipeStepInput(7, "Mix", "Title", "https://example.test/step.png", imageAssetId, [
                     new RecipeIngredientInput(productId, NestedRecipeId: null, 25) {
+                        ExpectedProductRevision = 3, ExpectedProductUnit = "G",
                         PublicName = "Carrot", PublicUnit = "G", TextName = "морковь", AmountText = "one",
                     },
-                    new RecipeIngredientInput(ProductId: null, nestedRecipeId, 50),
+                    new RecipeIngredientInput(ProductId: null, nestedRecipeId, 50) { ExpectedRecipeRevision = "observed" },
                 ]) { ImageAssetIds = [imageAssetId] },
             ]);
         var userId = Guid.NewGuid();

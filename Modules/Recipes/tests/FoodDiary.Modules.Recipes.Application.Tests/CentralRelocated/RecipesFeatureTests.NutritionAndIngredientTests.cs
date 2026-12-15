@@ -105,6 +105,25 @@ public partial class RecipesFeatureTests {
         Assert.Contains("itself", result.Error.Message, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RecipeIngredientAccessValidator_RejectsMissingOrStaleServingRevision(bool omitRevision) {
+        var userId = UserId.New();
+        var nested = Recipe.Create(userId, "Broth", servings: 2);
+        RecipeIngredientInput observed = TestRecipeOverview.Ingredient(nested);
+        nested.UpdateTimingAndServings(servings: 4);
+        var lookup = new GraphRecipeLookupService([TestRecipeOverview.From(nested, userId)]);
+        var step = new RecipeStepInput(1, "Mix", Title: null, ImageUrl: null, ImageAssetId: null,
+            Ingredients: [omitRevision ? observed with { ExpectedRecipeRevision = null } : observed]);
+
+        Result result = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
+            [step], recipeId: null, userId, new AllowAllProductLookupService(), lookup, CancellationToken.None);
+
+        ResultAssert.Failure(result);
+        Assert.Equal(RecipeErrors.ServingConflict.Code, result.Error.Code);
+    }
+
     [Fact]
     public async Task RecipeIngredientAccessValidator_WithIndirectCycle_ReturnsValidationFailure() {
         var userId = UserId.New();
@@ -120,7 +139,7 @@ public partial class RecipesFeatureTests {
             Title: null,
             ImageUrl: null,
             ImageAssetId: null,
-            Ingredients: [new RecipeIngredientInput(ProductId: null, NestedRecipeId: nestedRecipe.Id.Value, Amount: 1)]);
+            Ingredients: [TestRecipeOverview.Ingredient(nestedRecipe)]);
 
         Result result = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
             [step],
@@ -177,7 +196,7 @@ public partial class RecipesFeatureTests {
             Title: null,
             ImageUrl: null,
             ImageAssetId: null,
-            Ingredients: [new RecipeIngredientInput(ProductId: null, NestedRecipeId: firstDependency.Id.Value, Amount: 1)]);
+            Ingredients: [TestRecipeOverview.Ingredient(firstDependency)]);
 
         Result result = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
             [step],
@@ -211,8 +230,8 @@ public partial class RecipesFeatureTests {
             ImageUrl: null,
             ImageAssetId: null,
             Ingredients: [
-                new RecipeIngredientInput(ProductId: null, NestedRecipeId: siblingWithSharedRef.Id.Value, Amount: 1),
-                new RecipeIngredientInput(ProductId: null, NestedRecipeId: sharedDependency.Id.Value, Amount: 1),
+                TestRecipeOverview.Ingredient(siblingWithSharedRef),
+                TestRecipeOverview.Ingredient(sharedDependency),
             ]);
 
         Result result = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(

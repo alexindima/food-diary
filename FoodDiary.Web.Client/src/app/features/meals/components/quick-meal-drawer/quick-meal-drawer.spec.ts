@@ -190,6 +190,30 @@ describe('QuickMealDrawerComponent edit', () => {
         });
     });
 
+    it('uses the selected serving version for the edited row', async () => {
+        const { component, quickService } = await setupComponentAsync([
+            { key: 'product-product-1', type: 'product', product, amount: PRODUCT_AMOUNT },
+        ]);
+        const selected = { ...recipe, servingRevision: 'new-basis' };
+        mockEditDialogResult({
+            sourceType: MealSourceType.Recipe,
+            product: null,
+            recipe: selected,
+            amount: RECIPE_GRAMS,
+            recipeMass: RECIPE_MASS,
+        });
+
+        component['edit'](requiredItem(quickService.items(), 0));
+        await flushPromisesAsync();
+
+        expect(quickService.updateItem).toHaveBeenCalledWith('product-product-1', {
+            key: 'recipe-recipe-1-vnew-basis',
+            type: 'recipe',
+            recipe: selected,
+            amount: RECIPE_SERVINGS,
+        });
+    });
+
     it('should convert recipe grams back to servings after edit dialog is saved', async () => {
         const { component, quickService, mealManageFacade } = await setupComponentAsync([
             { key: 'recipe-recipe-1', type: 'recipe', recipe, amount: RECIPE_SERVINGS },

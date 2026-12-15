@@ -49,6 +49,13 @@ public sealed class MealNutritionService(
             return Result.Failure<MealNutritionSummary>(RecipeErrors.NotAccessible(missingRecipe.Value));
         }
 
+        foreach (MealItem item in meal.Items) {
+            if (!item.HasNutritionSnapshot && item.RecipeId is { } id &&
+                !string.Equals(item.GetExpectedRecipeRevision(), recipes[id].ServingRevision, StringComparison.Ordinal)) {
+                return Result.Failure<MealNutritionSummary>(RecipeErrors.ServingConflict);
+            }
+        }
+
         ApplyItemSnapshots(meal, products, recipes);
         MealNutritionSummary summary = MealNutritionCalculator.Calculate(meal, products, recipes);
         return Result.Success(summary);

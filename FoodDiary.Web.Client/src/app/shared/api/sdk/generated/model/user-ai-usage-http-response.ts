@@ -9,9 +9,15 @@
  */
 
 export interface UserAiUsageHttpResponse {
+    inputEstimated?: number;
     inputLimit?: number;
+    inputRemaining?: number;
+    inputReserved?: number;
     inputUsed?: number;
+    outputEstimated?: number;
     outputLimit?: number;
+    outputRemaining?: number;
+    outputReserved?: number;
     outputUsed?: number;
     resetAtUtc?: string;
 }

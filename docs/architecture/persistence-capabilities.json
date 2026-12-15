@@ -1915,6 +1915,14 @@
       ],
       "reason": "Read-only usage aggregation and Users display join with original owner filtering and half-open date ranges."
     },
+    "Modules/Ai/Infrastructure/Persistence/AiQuotaBalanceQuery.cs": {
+      "module": "Ai",
+      "capabilities": [
+        "entity:AiQuotaPeriod",
+        "entity:AiQuotaReservation"
+      ],
+      "reason": "Read-only scoped owner query of one user and quota period, with orphaned reservation totals in the same SQL statement. Only aggregate counters leave the adapter."
+    },
     "Modules/Ai/Infrastructure/ModuleRegistration.cs": {
       "module": "Ai",
       "capabilities": [
@@ -1924,8 +1932,8 @@
         "entity:AiPromptTemplate",
         "tracked:AiPromptTemplate"
       ],
-      "reason": "Registers scoped owner context for coordinated writes and separate typed options for independent quota/job transactions. The singleton prompt preview renderer uses only the request factory and adds no persistence access.",
-      "technicalSourceSha256": "857d2a2b6c107d447b11a9b5f12947f3bace1ecfaaf6e35aab9c001b8c1dad28"
+      "reason": "Registers the scoped owner context for coordinated writes and quota balance snapshots, with separate typed options for independent quota/job transactions. The singleton prompt preview renderer uses only the request factory and adds no persistence access.",
+      "technicalSourceSha256": "75e50feb57a1b87dfb4ec7701acc5980167607772f5fb00e4cf8740525f5ef03"
     },
     "FoodDiary.ReadModel.Composition/Users/PendingBodyGoalReader.cs": {
       "module": "Users",

@@ -107,6 +107,7 @@ export class WaistHistoryFacade {
     public readonly isDesiredWaistSaving = signal(false);
     public readonly desiredWaistSaveVersion = signal(0);
     public readonly latestEntry = signal<WaistEntry | null>(null);
+    private goalDraftRevision?: string;
     public readonly desiredWaistModel = signal<DesiredWaistFormModel>({ circumference: '' });
     public readonly desiredWaistForm = form(this.desiredWaistModel, path => {
         disabled(path.circumference, { when: () => this.isDesiredWaistSaving() });
@@ -337,7 +338,7 @@ export class WaistHistoryFacade {
         this.isDesiredWaistSaving.set(true);
         this.goalActionErrorKey.set(null);
         this.userService
-            .updateWaistGoal(parsedValue)
+            .updateWaistGoal(parsedValue, this.goalDraftRevision)
             .pipe(
                 finalize(() => {
                     this.isDesiredWaistSaving.set(false);
@@ -348,7 +349,8 @@ export class WaistHistoryFacade {
                 next: goal => {
                     this.invalidation.reportGoalMutation();
                     this.waistGoal.set(goal);
-                    this.desiredWaistModel.set({ circumference: this.formatDisplayWaist(goal.desiredWaistCm) });
+                    this.goalDraftRevision = goal.revision;
+                    this.desiredWaistForm().reset({ circumference: this.formatDisplayWaist(goal.desiredWaistCm) });
                     this.desiredWaistSaveVersion.update(version => version + 1);
                     this.loadPageSummary();
                 },
@@ -365,7 +367,7 @@ export class WaistHistoryFacade {
         this.isDesiredWaistSaving.set(true);
         this.goalActionErrorKey.set(null);
         this.userService
-            .updateWaistGoal(null)
+            .updateWaistGoal(null, this.goalDraftRevision)
             .pipe(
                 finalize(() => {
                     this.isDesiredWaistSaving.set(false);
@@ -376,7 +378,8 @@ export class WaistHistoryFacade {
                 next: goal => {
                     this.invalidation.reportGoalMutation();
                     this.waistGoal.set(goal);
-                    this.desiredWaistModel.set({ circumference: '' });
+                    this.goalDraftRevision = goal.revision;
+                    this.desiredWaistForm().reset({ circumference: '' });
                     this.desiredWaistSaveVersion.update(version => version + 1);
                     this.loadPageSummary();
                 },
@@ -494,7 +497,10 @@ export class WaistHistoryFacade {
                     this.userHeightCm.set(page.heightCm);
                     this.waistGoal.set(page.goal);
                     this.waistGoalHistory.set(page.goalHistory);
-                    this.desiredWaistModel.set({ circumference: this.formatDisplayWaist(page.goal.desiredWaistCm) });
+                    if (!this.desiredWaistForm().dirty()) {
+                        this.goalDraftRevision = page.goal.revision;
+                        this.desiredWaistModel.set({ circumference: this.formatDisplayWaist(page.goal.desiredWaistCm) });
+                    }
                     if (!this.isEditing()) {
                         this.form.circumference().value.set(this.formatDisplayWaist(latestEntry?.circumferenceCm ?? null));
                     }

@@ -219,8 +219,11 @@ public sealed partial class User : AggregateRoot<UserId> {
         return currentAuditTimestamp > candidateUtc ? currentAuditTimestamp : candidateUtc;
     }
 
+    public static bool IsValidBirthDate(DateTime? value) =>
+        NormalizeOptionalUtcDate(value) is not { } day || day <= DomainTime.UtcNow.Date;
+
     private static void EnsureBirthDateIsNotFuture(DateTime? birthDate) {
-        if (birthDate.HasValue && birthDate.Value.Date > DomainTime.UtcNow.Date) {
+        if (!IsValidBirthDate(birthDate)) {
             throw new ArgumentOutOfRangeException(nameof(birthDate), "Birth date cannot be in the future.");
         }
     }
@@ -341,6 +344,9 @@ public sealed partial class User : AggregateRoot<UserId> {
         FatTarget = state.FatTarget;
         CarbTarget = state.CarbTarget;
         FiberTarget = state.FiberTarget;
+        if (DesiredWeightKg != state.DesiredWeightKg || DesiredWaistCm != state.DesiredWaistCm) {
+            NutritionProfile.AdvanceGoalRevision();
+        }
         WaterGoal = state.WaterGoal;
         DesiredWeightKg = state.DesiredWeightKg;
         DesiredWaistCm = state.DesiredWaistCm;

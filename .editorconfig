@@ -559,6 +559,13 @@ dotnet_diagnostic.FD0027.severity = error
 [FoodDiary.ReadModel.Composition/**/*.cs]
 dotnet_diagnostic.FD0018.severity = error
 
+# Sum token counters as Int64 in composed and module-owned usage reporting.
+[FoodDiary.ReadModel.Composition/**/*.cs]
+dotnet_diagnostic.FD0028.severity = error
+
+[Modules/Ai/{Application,Infrastructure}/**/*.cs]
+dotnet_diagnostic.FD0028.severity = error
+
 # Every C# project enforces namespaces relative to its project name.
 [**/*.cs]
 dotnet_style_namespace_match_folder = true

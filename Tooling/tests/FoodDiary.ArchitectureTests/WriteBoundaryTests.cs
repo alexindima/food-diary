@@ -125,6 +125,11 @@ public sealed class WriteBoundaryTests {
     [Fact]
     public void SnapshotConsumers_KeepConsistentReadsAcrossExecutionModes() {
         Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetWeeklyCheckInQueryHandler)));
+        Type[] usageReports = [.. Handlers.Value.Where(handler =>
+            DependsOn<IAiUsageQuery>(handler) || DependsOn<IAiQuotaBalanceQuery>(handler))];
+        Assert.NotEmpty(usageReports);
+        Assert.All(usageReports, handler => Assert.True(DependsOn<IReadSnapshotExecutor>(handler),
+            $"{handler.Name} must read usage totals and their breakdown or quota in a single snapshot."));
         Type[] exporters = [.. Handlers.Value.Where(DependsOn<IPersonalDataArchiveReader>)];
         Assert.NotEmpty(exporters);
         Assert.All(exporters, handler => Assert.True(DependsOn<IReadSnapshotExecutor>(handler),

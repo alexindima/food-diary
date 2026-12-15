@@ -25,5 +25,11 @@ public record UpdateMealCommand(
     int PreMealSatietyLevel,
     int PostMealSatietyLevel) : ICommand<Result<MealModel>>, IUserRequest, ISerializableAtomicCommand {
     public string ExpectedRevision { get; init; } = string.Empty;
+    public bool MealTypeSpecified { get; init; } = true;
+    public bool CommentSpecified { get; init; } = true;
+    public bool ImageSpecified { get; init; } = true;
+    public bool PreMealSatietyLevelSpecified { get; init; } = true;
+    public bool PostMealSatietyLevelSpecified { get; init; } = true;
+    public bool IsNutritionAutoCalculatedSpecified { get; init; } = true;
     public bool PreserveContents { get; init; }
 }

@@ -1079,6 +1079,8 @@ describe('MealManageForm existing meal editing', () => {
         const { component, fixture, mealManageFacade } = await setupComponentAsync();
         const product = { ...createEmptyProductSnapshot(), id: entityId<'product'>('p'), name: 'Apple' };
         const original = createMeal({
+            imageUrl: 'https://images.example.test/saved-meal.jpg',
+            imageAssetId: entityId<'image-asset'>('saved-meal'),
             items: [
                 {
                     id: entityId<'meal-item'>('i'),
@@ -1094,7 +1096,8 @@ describe('MealManageForm existing meal editing', () => {
         fixture.componentRef.setInput('meal', original);
         fixture.detectChanges();
         expect(component['mealFormModel']().items[0]).toMatchObject({ product, amount: PRODUCT_AMOUNT });
-        component['patchMealFormModel']({ comment: 'Edited note' });
+        expect(component['mealFormModel']().imageUrl).toMatchObject({ assetId: original.imageAssetId });
+        component['patchMealFormModel']({ comment: 'Edited note', imageUrl: null });
         if (fail) {
             mealManageFacade.submitMealAsync.mockRejectedValue(new Error('offline'));
         } else {
@@ -1105,6 +1108,8 @@ describe('MealManageForm existing meal editing', () => {
             original,
             expect.objectContaining({
                 comment: 'Edited note',
+                imageUrl: null,
+                imageAssetId: null,
                 items: [expect.objectContaining({ productId: 'p', amount: PRODUCT_AMOUNT })],
             }),
         );

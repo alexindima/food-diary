@@ -38,6 +38,7 @@ export function userFromSdk(response: UserHttpResponse): User {
     ]);
     return {
         ...sdkDefinedFields(value, [
+            'goalsRevision',
             'username',
             'firstName',
             'lastName',
@@ -97,12 +98,12 @@ export function profileOverviewFromSdk(response: ProfileOverviewHttpResponse): {
 
 export function weightGoalFromSdk(value: UserDesiredWeightHttpResponse): DesiredWeightResponse {
     const normalized = sdkNullableFields(value, ['desiredWeightKg', 'startWeightKg', 'startedAtUtc']);
-    return { ...normalized, startedAtUtc: optionalUtcInstant(normalized.startedAtUtc) };
+    return { ...normalized, revision: value.revision, startedAtUtc: optionalUtcInstant(normalized.startedAtUtc) };
 }
 
 export function waistGoalFromSdk(value: UserDesiredWaistHttpResponse): DesiredWaistResponse {
     const normalized = sdkNullableFields(value, ['desiredWaistCm', 'startWaistCm', 'startedAtUtc']);
-    return { ...normalized, startedAtUtc: optionalUtcInstant(normalized.startedAtUtc) };
+    return { ...normalized, revision: value.revision, startedAtUtc: optionalUtcInstant(normalized.startedAtUtc) };
 }
 
 export function weightGoalPageFromSdk(response: WeightGoalHistoryPageHttpResponse): GoalHistoryPage<WeightGoalHistoryItem> {
@@ -150,6 +151,7 @@ export function userUpdateToSdk(data: UpdateUserDto): UpdateUserHttpRequest {
         activityLevel: data.activityLevel,
         stepGoal: data.stepGoal,
         hydrationGoal: data.hydrationGoal,
+        expectedGoalsRevision: data.expectedGoalsRevision,
         language: data.language,
         theme: data.theme,
         uiStyle: data.uiStyle,

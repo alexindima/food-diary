@@ -117,7 +117,7 @@ public sealed class UsersControllerTests {
         UsersController updateController = CreateController(updateSender);
         var request = new UpdateDesiredWeightHttpRequest(75);
 
-        IActionResult updateResult = await updateController.UpdateDesiredWeight(userId, request);
+        IActionResult updateResult = await updateController.UpdateDesiredWeight(userId, request, "0");
 
         OkObjectResult updateOk = Assert.IsType<OkObjectResult>(updateResult);
         UserDesiredWeightHttpResponse updateResponse = Assert.IsType<UserDesiredWeightHttpResponse>(updateOk.Value);
@@ -147,7 +147,7 @@ public sealed class UsersControllerTests {
         UsersController updateController = CreateController(updateSender);
         var request = new UpdateDesiredWaistHttpRequest(82);
 
-        IActionResult updateResult = await updateController.UpdateDesiredWaist(userId, request);
+        IActionResult updateResult = await updateController.UpdateDesiredWaist(userId, request, "0");
 
         OkObjectResult updateOk = Assert.IsType<OkObjectResult>(updateResult);
         UserDesiredWaistHttpResponse updateResponse = Assert.IsType<UserDesiredWaistHttpResponse>(updateOk.Value);

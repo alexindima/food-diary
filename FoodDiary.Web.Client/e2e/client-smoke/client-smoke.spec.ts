@@ -901,7 +901,7 @@ test('blocks goal saving while a native number field contains an unfinished weig
     await authenticateUserAsync(page);
     await mockAuthenticatedClientApiAsync(page);
     const savedWeight = 72;
-    await page.route('**/api/v1/goals', async route => {
+    await page.route(/\/api\/v1\/goals(?:\?|$)/u, async route => {
         if (route.request().method() !== 'GET') {
             await route.fallback();
             return;
@@ -909,6 +909,7 @@ test('blocks goal saving while a native number field contains an unfinished weig
         await route.fulfill(
             jsonFixture(fixtureContract, 'GET', route.request().url(), {
                 dailyCalorieTarget: 1900,
+                revision: '1',
                 calorieCyclingEnabled: false,
                 desiredWeightKg: savedWeight,
             }),
@@ -2226,15 +2227,15 @@ test.describe('dashboard regression writes', () => {
 
     test('applying a calculated goal updates the target without opening the details dialog', async ({ page }) => {
         const snapshot = createDashboardRegressionSnapshot();
-        const insight: Record<string, unknown> = { ...createTdeeInsight(), suggestedCalorieTarget: 2100 };
+        const insight: Record<string, unknown> = { ...createTdeeInsight(), goalsRevision: '1', suggestedCalorieTarget: 2100 };
         snapshot['tdeeInsight'] = insight;
         const requests: unknown[] = [];
         await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
-        await page.route(/\/api\/v1\/goals\/?$/u, async route => {
+        await page.route(/\/api\/v1\/goals\/?(?:\?|$)/u, async route => {
             requests.push(route.request().postDataJSON());
             snapshot['dailyGoal'] = 2100;
             insight['currentCalorieTarget'] = 2100;
-            await route.fulfill(jsonResponse({ dailyCalorieTarget: 2100, calorieCyclingEnabled: false }));
+            await route.fulfill(jsonResponse({ revision: '2', dailyCalorieTarget: 2100, calorieCyclingEnabled: false }));
         });
         await page.goto('/dashboard');
         await page.locator('fd-dashboard-tdee-block').scrollIntoViewIfNeeded();
@@ -2522,7 +2523,7 @@ async function openCyclingWeekdayAsync(page: Page, baseURL: string | undefined):
         mondayCalories: SAVED_MONDAY_CALORIES,
         tuesdayCalories: SAVED_TUESDAY_CALORIES,
     };
-    await page.route('**/api/v1/goals', async route => {
+    await page.route(/\/api\/v1\/goals(?:\?|$)/u, async route => {
         const request = route.request();
         if (request.method() === 'PATCH') {
             const changes: unknown = request.postDataJSON();
@@ -2561,6 +2562,7 @@ async function readCyclingWeekdayAsync(day: Locator, save: Locator): Promise<Cyc
 }
 
 const INCOMPLETE_GOAL_NUMBER_FIXTURE = {
+    revision: '1',
     dailyCalorieTarget: 1900,
     proteinTarget: 124,
     waterGoal: 2200,
@@ -2588,7 +2590,7 @@ function testIncompleteGoalNumber({ field, target, corrected }: IncompleteGoalNu
         });
         await authenticateUserAsync(page);
         await mockAuthenticatedClientApiAsync(page);
-        await page.route('**/api/v1/goals', async route => {
+        await page.route(/\/api\/v1\/goals(?:\?|$)/u, async route => {
             const request = route.request();
             if (request.method() === 'PATCH') {
                 writes.push(request.postDataJSON());

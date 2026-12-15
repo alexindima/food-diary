@@ -6,6 +6,7 @@ import { catchError, EMPTY, finalize, from, type Observable, Subject, switchMap,
 
 import { SessionEventsService } from '../../../../shared/auth/session-events.service';
 import { type MealTypeOption, resolveMealTypeByTime } from '../../../../shared/lib/meal-type.util';
+import { nutritionConflictKey } from '../../../../shared/lib/nutrition-conflict';
 import { normalizeSatietyLevel } from '../../../../shared/lib/satiety-level.utils';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
 import type { Meal, MealItemManageDto, MealManageDto } from '../../../../shared/models/meal.data';
@@ -23,6 +24,11 @@ import { QUICK_MEAL_DEFAULT_ITEM_AMOUNT } from './quick-meal.config';
 export function quickProductKey(product: Product): string {
     const revision = product.measurementRevision ?? 0;
     return revision === 0 ? `product-${product.id}` : `product-${product.id}-v${revision}`;
+}
+
+export function quickRecipeKey(recipe: Recipe): string {
+    const revision = recipe.servingRevision ?? '';
+    return revision.length === 0 ? `recipe-${recipe.id}` : `recipe-${recipe.id}-v${revision}`;
 }
 
 export type QuickMealItem = {
@@ -106,7 +112,7 @@ export class QuickMealService {
             return;
         }
 
-        const key = `recipe-${recipe.id}`;
+        const key = quickRecipeKey(recipe);
         this.refreshDetailsForFirstItem();
         this.upsertItem({
             key,
@@ -137,7 +143,8 @@ export class QuickMealService {
 
         const flashId = ++this.nextFlashId;
         const updated = items.filter(current => current.key !== key);
-        const existingIndex = updated.findIndex(current => current.key === item.key);
+        const nextKey = item.type === 'recipe' ? quickRecipeKey(item.recipe) : item.key;
+        const existingIndex = updated.findIndex(current => current.key === nextKey);
         const existing = updated[existingIndex];
         if (existing !== undefined) {
             updated[existingIndex] = {
@@ -146,10 +153,10 @@ export class QuickMealService {
                 flashId,
             };
         } else {
-            updated.splice(originalIndex, 0, { ...item, flashId });
+            updated.splice(originalIndex, 0, { ...item, key: nextKey, flashId });
         }
         this.itemsSignal.set(updated);
-        return item.key;
+        return nextKey;
     }
 
     public clear(): void {
@@ -224,7 +231,7 @@ export class QuickMealService {
                 error: (error: unknown) => {
                     this.isSavingSignal.set(false);
                     const code = getStringProperty(getRecordProperty(error, 'error'), 'error');
-                    const key = code === 'Product.MeasurementConflict' ? 'NUTRITION_COMPLETENESS.PRODUCT_CHANGED' : 'QUICK_MEAL.SAVE_ERROR';
+                    const key = nutritionConflictKey(code) ?? 'QUICK_MEAL.SAVE_ERROR';
                     this.toastService.error(this.translateService.instant(key));
                 },
             });
@@ -260,7 +267,7 @@ export class QuickMealService {
                     return product === undefined ? item : { ...item, product };
                 }
 
-                const recipe = recipes.find(candidate => candidate.id === item.recipe.id);
+                const recipe = recipes.find(candidate => quickRecipeKey(candidate) === quickRecipeKey(item.recipe));
                 return recipe === undefined ? item : { ...item, recipe };
             }),
         );
@@ -349,7 +356,12 @@ export class QuickMealService {
         const mappedItems = items.map((item): MealItemManageDto =>
             item.type === 'product'
                 ? { productId: item.product.id, recipeId: null, amount: item.amount, ...productMeasurement(item.product) }
-                : { productId: null, recipeId: item.recipe.id, amount: item.amount },
+                : {
+                      productId: null,
+                      recipeId: item.recipe.id,
+                      expectedRecipeRevision: item.recipe.servingRevision ?? undefined,
+                      amount: item.amount,
+                  },
         );
 
         return {

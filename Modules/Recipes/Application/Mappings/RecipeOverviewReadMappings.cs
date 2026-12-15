@@ -42,6 +42,7 @@ public static class RecipeOverviewReadMappings {
             [.. recipe.Steps.Select(ToStepModel)],
             isFavorite,
             favoriteRecipeId) {
+                ServingRevision = recipe.ServingRevision,
                 LanguageConfirmed = recipe.LanguageConfirmed,
                 Language = recipe.Language,
                 MissingIngredientCount = recipe.MissingIngredientCount,
@@ -82,6 +83,7 @@ public static class RecipeOverviewReadMappings {
             ingredient.NestedRecipeTotalCarbs,
             ingredient.NestedRecipeTotalFiber,
             ingredient.NestedRecipeTotalAlcohol) {
+            NestedRecipeRevision = ingredient.NestedRecipeRevision,
             ProductMeasurementRevision = ingredient.ProductMeasurementRevision,
             UnknownNutrients = ProductNutrientFields.Format(ingredient.UnknownNutrients),
             TextName = ingredient.TextName,

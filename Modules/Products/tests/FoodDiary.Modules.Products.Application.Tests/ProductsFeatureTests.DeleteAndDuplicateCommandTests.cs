@@ -232,8 +232,10 @@ public partial class ProductsFeatureTests {
         Assert.Equal("Authentication.AccountDeleted", result.Error.Code);
     }
 
-    [Fact]
-    public async Task DuplicateProductCommandHandler_WithExistingProduct_CopiesFieldsAndClearsImageAsset() {
+    [Theory]
+    [InlineData(Visibility.Private)]
+    [InlineData(Visibility.Public)]
+    public async Task DuplicateProductCommandHandler_WithOwnCover_PreservesManagedAsset(Visibility visibility) {
         var user = User.Create("duplicate-product@example.com", "hash");
         var original = Product.Create(
             user.Id,
@@ -254,7 +256,7 @@ public partial class ProductsFeatureTests {
             comment: "Original note",
             imageUrl: "https://cdn.test/yogurt.png",
             imageAssetId: ImageAssetId.New(),
-            visibility: Visibility.Public);
+            visibility: visibility);
 
         var repository = new SingleProductRepository(original);
         var handler = new DuplicateProductCommandHandler(repository, repository, new StubUserRepository(user));
@@ -268,7 +270,7 @@ public partial class ProductsFeatureTests {
         Assert.Equal(original.Barcode, repository.LastAddedProduct.Barcode);
         Assert.Equal("Original note", repository.LastAddedProduct.Comment);
         Assert.Equal(original.ImageUrl, repository.LastAddedProduct.ImageUrl);
-        Assert.Null(repository.LastAddedProduct.ImageAssetId);
+        Assert.Equal(original.ImageAssetId, repository.LastAddedProduct.ImageAssetId);
         Assert.Equal(user.Id, repository.LastAddedProduct.UserId);
         Assert.True(result.Value.IsOwnedByCurrentUser);
     }
@@ -290,6 +292,8 @@ public partial class ProductsFeatureTests {
             fiberPerBase: 0,
             alcoholPerBase: 0,
             comment: "Owner-only note",
+            imageUrl: "https://cdn.test/public.png",
+            imageAssetId: ImageAssetId.New(),
             visibility: Visibility.Public);
 
         var repository = new SingleProductRepository(original);
@@ -302,6 +306,7 @@ public partial class ProductsFeatureTests {
         ResultAssert.Success(result);
         Assert.NotNull(repository.LastAddedProduct);
         Assert.Null(repository.LastAddedProduct.Comment);
+        Assert.Null(repository.LastAddedProduct.ImageAssetId);
         Assert.Null(result.Value.Comment);
     }
 

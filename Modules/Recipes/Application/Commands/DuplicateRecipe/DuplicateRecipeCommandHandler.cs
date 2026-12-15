@@ -4,7 +4,6 @@ using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Contracts.Common.Validation;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Domain.Primitives;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Common;
@@ -65,15 +64,14 @@ public sealed class DuplicateRecipeCommandHandler(
             return Result.Failure<RecipeModel>(RecipeErrors.NotAccessible(command.RecipeId));
         }
 
-        bool keepManagedCover = publicationQueue?.Enabled == true && original.Visibility == Visibility.Public;
-        Recipe duplicate = CreateDuplicate(userId, original, keepManagedCover);
+        Recipe duplicate = CreateDuplicate(userId, original);
         await recipeWriteRepository.AddAsync(duplicate, cancellationToken);
         await RecipeNutritionUpdater.EnsureNutritionAsync(duplicate, recipeNutritionWriter, cancellationToken);
 
         return Result.Success(await RecipePublicationDraft.StageNewAsync(duplicate, publicationQueue, cancellationToken));
     }
 
-    private static Recipe CreateDuplicate(UserId userId, Recipe original, bool keepManagedCover) {
+    private static Recipe CreateDuplicate(UserId userId, Recipe original) {
         bool isOwnerDuplicate = original.UserId == userId;
         var duplicate = Recipe.Create(
             userId,
@@ -83,7 +81,7 @@ public sealed class DuplicateRecipeCommandHandler(
             isOwnerDuplicate ? original.Comment : null,
             original.Category.ToCode(),
             original.ImageUrl,
-            imageAssetId: isOwnerDuplicate && keepManagedCover ? original.ImageAssetId : null,
+            imageAssetId: isOwnerDuplicate ? original.ImageAssetId : null,
             original.PrepTime,
             original.CookTime,
             original.Visibility, original.Language);

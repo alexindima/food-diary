@@ -29,5 +29,7 @@ public record UpdateUserCommand(
     string? TimeZoneId = null,
     bool BirthDateSpecified = false,
     bool ProfileImageSpecified = false,
-    bool HeightCmSpecified = false
+    bool HeightCmSpecified = false,
+    string? ExpectedGoalsRevision = null,
+    bool HydrationGoalSpecified = false
 ) : ICommand<Result<UserModel>>, IAtomicCommand, IUserRequest;

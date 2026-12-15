@@ -70,6 +70,7 @@ public static class MealSharedHttpResponseMappings {
                 model.SourceAiItemId,
                 model.Origin
             ) {
+                RecipeServingRevision = model.RecipeServingRevision,
                 ProductMeasurementRevision = model.ProductMeasurementRevision,
                 UnknownNutrients = model.UnknownNutrients,
             };

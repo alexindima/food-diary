@@ -5,4 +5,5 @@ public sealed record UserTdeeProfileModel(
     double? EstimatedTdee,
     double? WeightKg,
     double? DesiredWeightKg,
-    double? DailyCalorieTarget);
+    double? DailyCalorieTarget,
+    long GoalRevision = 0);

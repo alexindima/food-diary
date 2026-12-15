@@ -1,3 +1,15 @@
+using System.Data;
+using System.Data.Common;
+using FoodDiary.Application.Contracts.Common.Abstractions.Events;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
+using FoodDiary.Modules.Ai.Infrastructure;
+using FoodDiary.Modules.Users.Infrastructure;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using FoodDiary.Persistence.Runtime;
+using FoodDiary.Persistence.Runtime.Persistence;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Text.Json;
 using FoodDiary.Domain.Primitives;
@@ -87,7 +99,10 @@ public sealed class AiQuotaAccountingIntegrationTests(PostgresDatabaseFixture da
         var client = new OpenAiFoodClient(http, Options.Create(new OpenAiOptions { ApiKey = "offline", MaxOutputTokens = 4096 }),
             NullLogger<OpenAiFoodClient>.Instance);
         var service = new OpenAiFoodService(client, repository, profiles, clock, prompts);
-        var summary = new GetUserAiUsageSummaryQueryHandler(profiles, new AiUsageQuery(context), clock);
+        await using ServiceProvider provider = CreateSnapshotProvider(context);
+        await using AiDbContext reader = context.CreateModuleContext<AiDbContext>(scopedOptions => new AiDbContext(scopedOptions));
+        var summary = new GetUserAiUsageSummaryQueryHandler(profiles, new AiUsageQuery(context), new AiQuotaBalanceQuery(reader),
+            provider.GetRequiredService<IReadSnapshotExecutor>(), clock);
 
         ResultAssert.Failure(await service.ParseFoodTextAsync("apple", user.Id, new string('a', 64), CancellationToken.None), "Ai.InvalidResponse");
         clock.Now = clock.Now.AddMinutes(16);
@@ -103,6 +118,125 @@ public sealed class AiQuotaAccountingIntegrationTests(PostgresDatabaseFixture da
             () => Assert.Equal((300L, 128L), (afterRetry.InputUsed, afterRetry.OutputUsed)),
             () => Assert.Equal(afterRetry.OutputUsed, period.ConsumedOutputTokens),
             () => Assert.Equal(0, period.ReservedOutputTokens));
+    }
+
+    [RequiresDockerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Usage_SeparatesHoldsEstimatesAndSettledTokensAcrossExpiry(bool trial) {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var clock = new Clock(new DateTime(2027, 2, 12, 11, 0, 0, DateTimeKind.Utc));
+        using IDisposable time = DomainTime.Override(clock);
+        (User user, DbContextOptions<AiDbContext> options) = await CreateAccountAsync(context);
+        var ledger = new AiQuotaRepository(options, clock);
+        DateTime start = trial ? clock.Now.AddDays(-1) : new DateTime(2027, 2, 1, 0, 0, 0, DateTimeKind.Utc);
+        var reservation = new AiQuotaReservationRequest(new string('a', 64), user.Id,
+            trial ? AiQuotaReservationRequest.TrialPeriodKeyUtc : start, "vision", 100, 50, 100, 50,
+            clock.Now.AddMinutes(15), TrialStartedAtUtc: trial ? start : null);
+        IUserAiProfileReadService profiles = Substitute.For<IUserAiProfileReadService>();
+        profiles.GetAiProfileAsync(user.Id, Arg.Any<CancellationToken>()).Returns(Result.Success(
+            new UserAiProfileModel(user.Id, "en", 100, 50, HasAcceptedAiConsent: true, HasAssignedPremium: !trial,
+                PremiumTrialStartedAtUtc: trial ? start : null, PremiumTrialEndsAtUtc: trial ? start.AddDays(7) : null)));
+        await using ServiceProvider provider = CreateSnapshotProvider(context);
+        await using AiDbContext reader = context.CreateModuleContext<AiDbContext>(scopedOptions => new AiDbContext(scopedOptions));
+        var handler = new GetUserAiUsageSummaryQueryHandler(profiles, new AiUsageQuery(context), new AiQuotaBalanceQuery(reader),
+            provider.GetRequiredService<IReadSnapshotExecutor>(), clock);
+        var request = new GetUserAiUsageSummaryQuery(user.Id.Value);
+        Assert.Equal(AiQuotaReservationStatus.Acquired, await ledger.ReserveAsync(reservation));
+        UserAiUsageModel held = ResultAssert.Success(await handler.Handle(request, CancellationToken.None));
+        clock.Now = clock.Now.AddMinutes(16);
+        Assert.Equal(AiQuotaReservationStatus.QuotaExceeded, await ledger.ReserveAsync(reservation with {
+            RequestId = new string('b', 64), InputTokens = 1, OutputTokens = 1, ExpiresOnUtc = clock.Now.AddMinutes(15),
+        }));
+        UserAiUsageModel expired = ResultAssert.Success(await handler.Handle(request, CancellationToken.None));
+        var usage = new AiQuotaUsage("vision", "model", AiTokenUsage.FromCounts(10, 20, 30));
+        await ledger.ReconcileAsync(reservation.RequestId, usage);
+        await ledger.ReconcileAsync(reservation.RequestId, usage);
+        UserAiUsageModel settled = ResultAssert.Success(await handler.Handle(request, CancellationToken.None));
+        Assert.Multiple(
+            () => Assert.Equal((100L, 50L), (held.InputReserved, held.OutputReserved)),
+            () => Assert.Equal((0L, 0L), (held.InputRemaining, held.OutputRemaining)),
+            () => Assert.Equal((0L, 0L), (held.InputEstimated, held.OutputEstimated)),
+            () => Assert.Equal((0L, 0L), (expired.InputReserved, expired.OutputReserved)),
+            () => Assert.Equal((100L, 50L), (expired.InputEstimated, expired.OutputEstimated)),
+            () => Assert.Equal((0L, 0L), (expired.InputUsed, expired.OutputUsed)),
+            () => Assert.Equal((0L, 0L), (expired.InputRemaining, expired.OutputRemaining)),
+            () => Assert.Equal((0L, 0L), (settled.InputEstimated, settled.OutputEstimated)),
+            () => Assert.Equal((10L, 20L), (settled.InputUsed, settled.OutputUsed)),
+            () => Assert.Equal((90L, 30L), (settled.InputRemaining, settled.OutputRemaining)));
+    }
+
+    [RequiresDockerFact]
+    public async Task Usage_UsesOneBoundedSnapshotWhenTheFirstReservationArrivesAfterProfileRead() {
+        await using FoodDiaryDbContext seed = await databaseFixture.CreateDbContextAsync();
+        string connection = seed.Database.GetConnectionString()!;
+        var start = new DateTime(2027, 2, 1, 0, 0, 0, DateTimeKind.Utc);
+        var clock = new Clock(start.AddDays(1));
+        using IDisposable time = DomainTime.Override(clock);
+        (User user, DbContextOptions<AiDbContext> options) = await CreateAccountAsync(seed);
+        var ledger = new AiQuotaRepository(options, clock);
+        var reservation = new AiQuotaReservationRequest(new string('c', 64), user.Id, start, "vision",
+            100, 50, 100, 50, clock.Now.AddMinutes(15));
+        var reads = new SnapshotReads(async token =>
+            Assert.Equal(AiQuotaReservationStatus.Acquired, await ledger.ReserveAsync(reservation, token)));
+        var services = new ServiceCollection();
+        services.AddInfrastructure(new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?>(StringComparer.Ordinal) { ["ConnectionStrings:DefaultConnection"] = connection }).Build());
+        services.AddUsersPersistence().AddAiPersistence();
+        services.ConfigureDbContext<SharedPersistenceDbContext>(builder => builder.AddInterceptors(reads));
+        services.Replace(ServiceDescriptor.Singleton(Substitute.For<IDomainEventPublisher>()));
+        await using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        var handler = new GetUserAiUsageSummaryQueryHandler(
+            scope.ServiceProvider.GetRequiredService<IUserAiProfileReadService>(),
+            new AiUsageQuery(scope.ServiceProvider.GetRequiredService<ICompositionReadContext>()),
+            scope.ServiceProvider.GetRequiredService<IAiQuotaBalanceQuery>(),
+            scope.ServiceProvider.GetRequiredService<IReadSnapshotExecutor>(), clock);
+        var query = new GetUserAiUsageSummaryQuery(user.Id.Value);
+
+        UserAiUsageModel before = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+        Assert.Equal(0, before.InputReserved);
+        Assert.Equal(3, reads.Count);
+        reads.Reset();
+
+        UserAiUsageModel after = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+        Assert.Equal(100, after.InputReserved);
+        Assert.Equal(2, reads.Count);
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class SnapshotReads(Func<CancellationToken, Task> onFirstBalanceRead) : DbCommandInterceptor {
+        private DbTransaction? _transaction;
+        private bool _inserted;
+        public int Count { get; private set; }
+
+        public void Reset() {
+            Count = 0;
+            _transaction = null;
+        }
+
+        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result,
+            CancellationToken cancellationToken = default) {
+            Assert.NotNull(command.Transaction);
+            Assert.Equal(IsolationLevel.RepeatableRead, command.Transaction.IsolationLevel);
+            _transaction ??= command.Transaction;
+            Assert.Same(_transaction, command.Transaction);
+            Count++;
+            if (!_inserted && command.CommandText.Contains("AiQuotaPeriods", StringComparison.Ordinal)) {
+                Assert.Equal(2, Count);
+                _inserted = true;
+                await onFirstBalanceRead(cancellationToken);
+            }
+            return result;
+        }
+    }
+
+    private static ServiceProvider CreateSnapshotProvider(FoodDiaryDbContext context) {
+        var services = new ServiceCollection();
+        services.AddPersistenceRuntime(new ConfigurationBuilder().Build());
+        services.AddSingleton<SharedPersistenceDbContext>(context);
+        return services.BuildServiceProvider();
     }
 
     private static async Task<(User User, DbContextOptions<AiDbContext> Options)> CreateAccountAsync(FoodDiaryDbContext context) {

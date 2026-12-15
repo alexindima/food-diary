@@ -284,6 +284,40 @@ describe('QuickMealService draft items', () => {
 });
 
 describe('QuickMealService edit identity', () => {
+    it('keeps portions from different recipe versions separate and combines matching portions', () => {
+        const first = { ...recipe, servingRevision: 'original' };
+        const revised = { ...recipe, servings: 1, servingRevision: 'revised' };
+        service.addRecipe(first);
+        service.addRecipe(revised);
+        service.addRecipe(first);
+
+        expect(service.items()).toHaveLength(2);
+        service.saveDraft();
+
+        expect(mealService.create).toHaveBeenCalledWith(
+            expect.objectContaining({
+                items: [
+                    expect.objectContaining({ expectedRecipeRevision: 'original', amount: 2 }),
+                    expect.objectContaining({ expectedRecipeRevision: 'revised', amount: 1 }),
+                ],
+            }),
+            expect.any(String),
+        );
+    });
+
+    it('uses the newly selected recipe version when an edit still carries the original row key', () => {
+        const first = { ...recipe, servingRevision: 'original' };
+        const revised = { ...recipe, servings: 1, servingRevision: 'revised' };
+        service.addRecipe(first);
+        service.addRecipe(revised);
+        const originalKey = 'recipe-recipe-1-voriginal';
+
+        const key = service.updateItem(originalKey, { key: originalKey, type: 'recipe', recipe: revised, amount: 2 });
+
+        expect(key).toBe('recipe-recipe-1-vrevised');
+        expect(service.items()).toEqual([expect.objectContaining({ key, recipe: revised, amount: 3 })]);
+    });
+
     it.each<QuickMealItem>([
         { key: 'product-', type: 'product', product: { ...product, id: entityId<'product'>('') }, amount: CUSTOM_PRODUCT_AMOUNT },
         { key: 'recipe-', type: 'recipe', recipe: { ...recipe, id: entityId<'recipe'>('') }, amount: 1 },
@@ -332,8 +366,8 @@ describe('QuickMealService saving', () => {
         expect(service.items()).toEqual([]);
     });
 
-    it('saves recipe draft amount as servings', () => {
-        service.addRecipe(recipe);
+    it('saves the serving version originally selected with the recipe quantity', () => {
+        service.addRecipe({ ...recipe, servingRevision: 'chosen-portion' });
 
         service.saveDraft();
 
@@ -342,6 +376,7 @@ describe('QuickMealService saving', () => {
                 items: [
                     expect.objectContaining({
                         recipeId: 'recipe-1',
+                        expectedRecipeRevision: 'chosen-portion',
                         productId: null,
                         amount: 1,
                     }),

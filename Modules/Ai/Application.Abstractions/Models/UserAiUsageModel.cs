@@ -5,4 +5,11 @@ public sealed record UserAiUsageModel(
     long OutputLimit,
     long InputUsed,
     long OutputUsed,
-    DateTime ResetAtUtc);
+    DateTime ResetAtUtc,
+    long InputReserved,
+    long OutputReserved,
+    long InputEstimated,
+    long OutputEstimated) {
+    public long InputRemaining => Math.Max(0, InputLimit - InputUsed - InputEstimated - InputReserved);
+    public long OutputRemaining => Math.Max(0, OutputLimit - OutputUsed - OutputEstimated - OutputReserved);
+}

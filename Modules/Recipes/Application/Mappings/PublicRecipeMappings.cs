@@ -13,6 +13,7 @@ public static class PublicRecipeMappings {
         recipe.Steps.Select(step => new PublicRecipeStepModel(step.StepNumber, step.Title, step.Instruction,
             GetStepImages(step),
             step.Ingredients.Select(ToPublicIngredient).ToArray())).ToArray()) {
+        ServingRevision = recipe.ServingRevision,
         AuthorName = recipe.AuthorName,
         UnknownNutrients = ProductNutrientFields.Format(recipe.UnknownNutrients),
         Language = recipe.Language,

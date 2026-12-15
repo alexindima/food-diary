@@ -9,4 +9,5 @@ public sealed record TdeeInsightModel(
     double? WeightTrendPerWeek,
     TdeeConfidence Confidence,
     int DataDaysUsed,
-    string? GoalAdjustmentHint);
+    string? GoalAdjustmentHint,
+    string GoalsRevision = "");

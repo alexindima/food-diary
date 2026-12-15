@@ -32,7 +32,7 @@ import { MealSourceType } from '../../../../shared/models/meal.data';
 import { ProductType } from '../../../../shared/models/product.data';
 import { recipeServingsFromStored } from '../../../../shared/models/semantics/meal-quantity';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
-import { type QuickMealItem, QuickMealService, quickProductKey } from '../../lib/quick/quick-meal.service';
+import { type QuickMealItem, QuickMealService, quickProductKey, quickRecipeKey } from '../../lib/quick/quick-meal.service';
 import { recipeServingsFromInput } from '../../lib/recipe-serving/recipe-display-amount';
 import type { MealItemFormValues } from '../manage/meal-manage-lib/meal-manage.types';
 import { createMealItemValue } from '../manage/meal-manage-lib/meal-manage-form.mapper';
@@ -327,7 +327,7 @@ export class QuickMealDrawerComponent {
         }
 
         return {
-            key: `recipe-${item.recipe.id}`,
+            key: quickRecipeKey(item.recipe),
             type: 'recipe',
             recipe: item.recipe,
             amount: recipeServingsFromInput(item.amount, item.recipeMass),

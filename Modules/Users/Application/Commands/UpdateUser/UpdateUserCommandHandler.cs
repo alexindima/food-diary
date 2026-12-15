@@ -77,7 +77,8 @@ public sealed class UpdateUserCommandHandler(
         CancellationToken cancellationToken) {
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
             command.UserId,
-            command.WeightKg.HasValue ? new BodyGoalAccess(goalLock, userContextService) : userContextService,
+            command.WeightKg.HasValue || command.HydrationGoal.HasValue || command.HydrationGoalSpecified
+                ? new BodyGoalAccess(goalLock, userContextService) : userContextService,
             cancellationToken);
         if (userIdResult.IsFailure) {
             return CurrentUserAccessResolver.ToFailure<UpdateUserValues>(userIdResult);
@@ -90,6 +91,11 @@ public sealed class UpdateUserCommandHandler(
         }
 
         User currentUser = userResult.Value;
+        if ((command.HydrationGoal.HasValue || command.HydrationGoalSpecified) &&
+            !string.Equals(currentUser.GoalsRevision, command.ExpectedGoalsRevision, StringComparison.Ordinal)) {
+            return Result.Failure<UpdateUserValues>(UserErrors.GoalsChanged);
+        }
+
         Result<ParsedUserPreferences> preferencesResult = ParsePreferences(command);
         if (preferencesResult.IsFailure) {
             return Result.Failure<UpdateUserValues>(preferencesResult.Error);
@@ -214,7 +220,8 @@ public sealed class UpdateUserCommandHandler(
         user.UpdateActivity(new UserActivityUpdate(
             ActivityLevel: values.ActivityLevel,
             StepGoal: command.StepGoal,
-            HydrationGoal: command.HydrationGoal));
+            HydrationGoal: command.HydrationGoal,
+            HydrationGoalSpecified: command.HydrationGoalSpecified));
         user.UpdatePreferences(new UserPreferenceUpdate(
             ReminderDelays: default,
             DashboardLayoutJson: values.DashboardLayoutJson,

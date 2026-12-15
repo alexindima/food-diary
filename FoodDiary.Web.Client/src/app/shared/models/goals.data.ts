@@ -1,4 +1,5 @@
 export type GoalsResponse = {
+    revision?: string;
     dailyCalorieTarget?: number | null;
     proteinTarget?: number | null;
     fatTarget?: number | null;
@@ -18,6 +19,7 @@ export type GoalsResponse = {
 };
 
 export type UpdateGoalsRequest = {
+    expectedRevision?: string;
     dailyCalorieTarget?: number | null;
     proteinTarget?: number | null;
     fatTarget?: number | null;

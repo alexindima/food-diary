@@ -478,7 +478,7 @@ describe('WeightHistoryFacade desired weight', () => {
         expect(facade.desiredWeightKg()).toBe(TARGET_WEIGHT);
         expect(facade.desiredWeightForm.weight().value()).toBe('74,5');
         facade.saveDesiredWeight();
-        expect(userService.updateWeightGoal).toHaveBeenCalledWith(draftWeightKg);
+        expect(userService.updateWeightGoal).toHaveBeenCalledWith(draftWeightKg, undefined);
     });
 
     it('starts a reopened editor from the saved goal and clears discarded field state', () => {
@@ -493,7 +493,29 @@ describe('WeightHistoryFacade desired weight', () => {
         expect(facade.desiredWeightForm().dirty()).toBe(false);
     });
 
+    it('keeps cancellation tied to the edited target after a background refresh', () => {
+        facade.initialize();
+        TestBed.tick();
+        facade.desiredWeightForm.weight().value.set('74,5');
+        facade.desiredWeightForm.weight().markAsDirty();
+        const page = createWeightPageSummary();
+        weightEntriesService.getPageSummary.mockReturnValueOnce(
+            of({ ...page, goal: { ...page.goal, desiredWeightKg: UPDATED_TARGET_WEIGHT, revision: 'replacement' } }),
+        );
+        facade.retryPageLoad();
+        TestBed.tick();
+        expect(facade.weightGoal().revision).toBe('replacement');
+
+        userService.updateWeightGoal.mockReturnValueOnce(throwError(() => new Error('Conflict')));
+        facade.cancelWeightGoal();
+
+        expect(userService.updateWeightGoal).toHaveBeenCalledExactlyOnceWith(null, 'original-goal');
+        expect(facade.desiredWeightForm.weight().value()).toBe('74,5');
+    });
+
     it('saves desired weight after validation', () => {
+        facade.initialize();
+        TestBed.tick();
         weightEntriesService.getPageSummary.mockReturnValue(
             of({
                 ...createWeightPageSummary(),
@@ -504,7 +526,7 @@ describe('WeightHistoryFacade desired weight', () => {
 
         facade.saveDesiredWeight();
 
-        expect(userService.updateWeightGoal).toHaveBeenCalledWith(UPDATED_TARGET_WEIGHT);
+        expect(userService.updateWeightGoal).toHaveBeenCalledWith(UPDATED_TARGET_WEIGHT, 'original-goal');
         expect(facade.desiredWeightKg()).toBe(UPDATED_TARGET_WEIGHT);
         expect(facade.desiredWeightModel().weight).toBe(`${UPDATED_TARGET_WEIGHT}`);
     });
@@ -517,7 +539,7 @@ describe('WeightHistoryFacade desired weight', () => {
         );
         facade.cancelWeightGoal();
 
-        expect(userService.updateWeightGoal).toHaveBeenCalledWith(null);
+        expect(userService.updateWeightGoal).toHaveBeenCalledWith(null, undefined);
         expect(facade.weightGoal()).toEqual({ desiredWeightKg: null, startWeightKg: null, startedAtUtc: null });
         expect(facade.desiredWeightModel().weight).toBe('');
     });
@@ -609,7 +631,12 @@ function createWeightPageSummary(latestWeight = LATEST_WEIGHT): WeightHistoryPag
             { startDate: calendarDate('2026-04-01T00:00:00Z'), endDate: calendarDate('2026-04-01T23:59:59Z'), averageWeightKg: 74.2 },
         ],
         heightCm: 180,
-        goal: { desiredWeightKg: TARGET_WEIGHT, startWeightKg: 75, startedAtUtc: utcInstant('2026-01-01T00:00:00Z') },
+        goal: {
+            revision: 'original-goal',
+            desiredWeightKg: TARGET_WEIGHT,
+            startWeightKg: 75,
+            startedAtUtc: utcInstant('2026-01-01T00:00:00Z'),
+        },
         goalHistory: [],
     };
 }
@@ -772,10 +799,10 @@ describe('Facade editing and goal boundaries', () => {
     it('treats blank goal as cancellation and converts comma decimals', () => {
         facade.desiredWeightModel.set({ weight: '  ' });
         facade.saveDesiredWeight();
-        expect(userService.updateWeightGoal).toHaveBeenLastCalledWith(null);
+        expect(userService.updateWeightGoal).toHaveBeenLastCalledWith(null, undefined);
         facade.desiredWeightModel.set({ weight: '75,5' });
         facade.saveDesiredWeight();
-        expect(userService.updateWeightGoal).toHaveBeenLastCalledWith(FIXTURE_LOCALIZED_DECIMAL);
+        expect(userService.updateWeightGoal).toHaveBeenLastCalledWith(FIXTURE_LOCALIZED_DECIMAL, undefined);
         expect(facade.desiredWeightSaveVersion()).toBe(2);
     });
     it('preserves a complete custom range and clears it when leaving custom mode', () => {

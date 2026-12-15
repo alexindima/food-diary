@@ -9,5 +9,5 @@
  */
 
 export interface UpdateDesiredWaistHttpRequest {
-    desiredWaistCm?: number | null;
+    desiredWaistCm: number | null;
 }

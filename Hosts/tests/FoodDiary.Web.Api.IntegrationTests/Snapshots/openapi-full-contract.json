@@ -14836,6 +14836,7 @@
             "401",
             "403",
             "404",
+            "409",
             "413",
             "500"
           ],
@@ -14857,6 +14858,14 @@
               "MediaType": "text/plain",
               "Reference": "#/components/schemas/GoalsHttpResponse",
               "Nullable": false
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
             }
           ],
           "PathParameters": [
@@ -20761,6 +20770,7 @@
             "401",
             "403",
             "404",
+            "409",
             "413",
             "500"
           ],
@@ -20782,6 +20792,14 @@
               "MediaType": "text/plain",
               "Reference": "#/components/schemas/UserDesiredWaistHttpResponse",
               "Nullable": false
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
             }
           ],
           "PathParameters": [
@@ -20865,6 +20883,7 @@
             "401",
             "403",
             "404",
+            "409",
             "413",
             "500"
           ],
@@ -20886,6 +20905,14 @@
               "MediaType": "text/plain",
               "Reference": "#/components/schemas/UserDesiredWeightHttpResponse",
               "Nullable": false
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
             }
           ],
           "PathParameters": [
@@ -20969,6 +20996,7 @@
             "401",
             "403",
             "404",
+            "409",
             "413",
             "500"
           ],
@@ -23359,7 +23387,7 @@
           "Name": "inputTokens",
           "Required": false,
           "Type": "integer",
-          "Format": "int32",
+          "Format": "int64",
           "Nullable": false
         },
         {
@@ -23372,14 +23400,14 @@
           "Name": "outputTokens",
           "Required": false,
           "Type": "integer",
-          "Format": "int32",
+          "Format": "int64",
           "Nullable": false
         },
         {
           "Name": "totalTokens",
           "Required": false,
           "Type": "integer",
-          "Format": "int32",
+          "Format": "int64",
           "Nullable": false
         }
       ]
@@ -23398,21 +23426,21 @@
           "Name": "inputTokens",
           "Required": false,
           "Type": "integer",
-          "Format": "int32",
+          "Format": "int64",
           "Nullable": false
         },
         {
           "Name": "outputTokens",
           "Required": false,
           "Type": "integer",
-          "Format": "int32",
+          "Format": "int64",
           "Nullable": false
         },
         {
           "Name": "totalTokens",
           "Required": false,
           "Type": "integer",
-          "Format": "int32",
+          "Format": "int64",
           "Nullable": false
         }
       ]
@@ -23452,21 +23480,21 @@
           "Name": "inputTokens",
           "Required": false,
           "Type": "integer",
-          "Format": "int32",
+          "Format": "int64",
           "Nullable": false
         },
         {
           "Name": "outputTokens",
           "Required": false,
           "Type": "integer",
-          "Format": "int32",
+          "Format": "int64",
           "Nullable": false
         },
         {
           "Name": "totalTokens",
           "Required": false,
           "Type": "integer",
-          "Format": "int32",
+          "Format": "int64",
           "Nullable": false
         }
       ]
@@ -23491,21 +23519,21 @@
           "Name": "inputTokens",
           "Required": false,
           "Type": "integer",
-          "Format": "int32",
+          "Format": "int64",
           "Nullable": false
         },
         {
           "Name": "outputTokens",
           "Required": false,
           "Type": "integer",
-          "Format": "int32",
+          "Format": "int64",
           "Nullable": false
         },
         {
           "Name": "totalTokens",
           "Required": false,
           "Type": "integer",
-          "Format": "int32",
+          "Format": "int64",
           "Nullable": false
         }
       ]
@@ -28863,6 +28891,12 @@
           "Nullable": true
         },
         {
+          "Name": "expectedRecipeRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "nestedRecipeId",
           "Required": false,
           "Type": "string",
@@ -28921,6 +28955,12 @@
         },
         {
           "Name": "expectedProductUnit",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "expectedRecipeRevision",
           "Required": false,
           "Type": "string",
           "Nullable": true
@@ -33944,6 +33984,12 @@
           "Nullable": true
         },
         {
+          "Name": "revision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "saturdayCalories",
           "Required": false,
           "Type": "number",
@@ -35380,6 +35426,12 @@
           "Nullable": true
         },
         {
+          "Name": "expectedRecipeRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "origin",
           "Required": false,
           "Type": "string",
@@ -35547,6 +35599,12 @@
         },
         {
           "Name": "recipeName",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "recipeServingRevision",
           "Required": false,
           "Type": "string",
           "Nullable": true
@@ -36869,6 +36927,12 @@
           "Nullable": true
         },
         {
+          "Name": "servingRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "servings",
           "Required": false,
           "Type": "integer",
@@ -37365,6 +37429,12 @@
           "Nullable": true
         },
         {
+          "Name": "servingRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "servings",
           "Required": false,
           "Type": "integer",
@@ -37694,6 +37764,12 @@
           "Nullable": true
         },
         {
+          "Name": "expectedRecipeRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "nestedRecipeId",
           "Required": false,
           "Type": "string",
@@ -37766,6 +37842,12 @@
         },
         {
           "Name": "nestedRecipeName",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "nestedRecipeRevision",
           "Required": false,
           "Type": "string",
           "Nullable": true
@@ -39535,6 +39617,12 @@
           "Nullable": true
         },
         {
+          "Name": "goalsRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "suggestedCalorieTarget",
           "Required": false,
           "Type": "number",
@@ -40205,7 +40293,7 @@
       "Properties": [
         {
           "Name": "desiredWaistCm",
-          "Required": false,
+          "Required": true,
           "Type": "number",
           "Format": "double",
           "Nullable": true
@@ -40217,7 +40305,7 @@
       "Properties": [
         {
           "Name": "desiredWeightKg",
-          "Required": false,
+          "Required": true,
           "Type": "number",
           "Format": "double",
           "Nullable": true
@@ -41144,6 +41232,12 @@
           "Nullable": false
         },
         {
+          "Name": "expectedGoalsRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "fastingPushNotificationsEnabled",
           "Required": false,
           "Type": "boolean",
@@ -41623,7 +41717,28 @@
       "Name": "UserAiUsageHttpResponse",
       "Properties": [
         {
+          "Name": "inputEstimated",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int64",
+          "Nullable": false
+        },
+        {
           "Name": "inputLimit",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int64",
+          "Nullable": false
+        },
+        {
+          "Name": "inputRemaining",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int64",
+          "Nullable": false
+        },
+        {
+          "Name": "inputReserved",
           "Required": false,
           "Type": "integer",
           "Format": "int64",
@@ -41637,7 +41752,28 @@
           "Nullable": false
         },
         {
+          "Name": "outputEstimated",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int64",
+          "Nullable": false
+        },
+        {
           "Name": "outputLimit",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int64",
+          "Nullable": false
+        },
+        {
+          "Name": "outputRemaining",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int64",
+          "Nullable": false
+        },
+        {
+          "Name": "outputReserved",
           "Required": false,
           "Type": "integer",
           "Format": "int64",
@@ -41670,6 +41806,12 @@
           "Nullable": true
         },
         {
+          "Name": "revision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "startWaistCm",
           "Required": false,
           "Type": "number",
@@ -41693,6 +41835,12 @@
           "Required": false,
           "Type": "number",
           "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "revision",
+          "Required": false,
+          "Type": "string",
           "Nullable": true
         },
         {
@@ -41816,6 +41964,12 @@
         },
         {
           "Name": "gender",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "goalsRevision",
           "Required": false,
           "Type": "string",
           "Nullable": true

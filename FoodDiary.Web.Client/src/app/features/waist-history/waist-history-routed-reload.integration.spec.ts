@@ -41,11 +41,13 @@ const NEW_ENTRY = {
     circumferenceCm: SAVED_MEASUREMENT,
 };
 const ORIGINAL_GOAL = {
+    revision: '7',
     desiredWaistCm: ORIGINAL_TARGET,
     startWaistCm: INITIAL_MEASUREMENT,
     startedAtUtc: '2026-06-20T10:00:00Z',
 } satisfies UserDesiredWaistHttpResponse;
 const NEW_GOAL = {
+    revision: '8',
     desiredWaistCm: SAVED_TARGET,
     startWaistCm: SAVED_MEASUREMENT,
     startedAtUtc: '2026-06-21T10:00:00Z',
@@ -139,6 +141,7 @@ async function saveGoalAsync(harness: RouterTestingHarness): Promise<TestRequest
     harness.detectChanges();
     click(requiredHost(document.querySelector(GOAL_DIALOG)), 'button[type="submit"]');
     const request = expectHttp('PUT', GOAL_URL);
+    expect(request.request.params.get('expectedRevision')).toBe('7');
     expect(request.request.body).toEqual({ desiredWaistCm: SAVED_TARGET });
     request.flush(NEW_GOAL);
     await waitUntilClosedAsync(harness, GOAL_DIALOG);

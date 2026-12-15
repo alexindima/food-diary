@@ -7,4 +7,5 @@ namespace FoodDiary.Modules.Users.Domain.ValueObjects;
 public readonly record struct UserActivityUpdate(
     ActivityLevel? ActivityLevel = null,
     int? StepGoal = null,
-    double? HydrationGoal = null);
+    double? HydrationGoal = null,
+    bool HydrationGoalSpecified = false);

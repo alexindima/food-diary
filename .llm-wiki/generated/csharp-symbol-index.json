@@ -8,14 +8,14 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5177,
-    "symbols": 5159,
-    "interfaceImplementationLinks": 238,
+    "sourceFiles": 5182,
+    "symbols": 5164,
+    "interfaceImplementationLinks": 239,
     "dependencyInjectionRegistrations": 86,
     "kinds": {
-      "class": 2648,
+      "class": 2652,
       "enum": 85,
-      "interface": 477,
+      "interface": 478,
       "record": 1789,
       "record class": 5,
       "record struct": 145,
@@ -35,8 +35,8 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2232,
-      "Query": 331,
+      "Other": 2235,
+      "Query": 333,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
@@ -50,6 +50,13 @@
     }
   },
   "symbols": [
+    {
+      "name": "AiTokenSumAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/AiTokenSumAnalyzer.cs",
+      "line": 11
+    },
     {
       "name": "DictionaryCollectionExpressionCompatibilityAnalyzer",
       "kind": "class",
@@ -4437,7 +4444,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminAiUsageSummary/GetAdminAiUsageSummaryQueryHandler.cs",
-      "line": 12
+      "line": 14
     },
     {
       "name": "GetAdminAiUsageSummaryQueryValidator",
@@ -6834,6 +6841,13 @@
       "line": 5
     },
     {
+      "name": "IAiQuotaBalanceQuery",
+      "kind": "interface",
+      "role": "Query",
+      "path": "Modules/Ai/Application.Abstractions/Common/IAiQuotaBalanceQuery.cs",
+      "line": 5
+    },
+    {
       "name": "IAiQuotaRepository",
       "kind": "interface",
       "role": "Repository",
@@ -7139,14 +7153,14 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Ai/Application/Queries/GetAiUsageForUser/GetAiUsageForUserQueryHandler.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "GetAiUsageSummaryQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Ai/Application/Queries/GetAiUsageSummary/GetAiUsageSummaryQueryHandler.cs",
-      "line": 8
+      "line": 10
     },
     {
       "name": "GetCompletedFoodRecognitionQueryHandler",
@@ -7181,7 +7195,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Ai/Application/Queries/GetUserAiUsageSummary/GetUserAiUsageSummaryQueryHandler.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "GetUserAiUsageSummaryQueryValidator",
@@ -7217,6 +7231,13 @@
       "role": "Other",
       "path": "Modules/Ai/Application/Services/AiQuotaWindow.cs",
       "line": 6
+    },
+    {
+      "name": "AiUsageReportBudget",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Services/AiUsageReportBudget.cs",
+      "line": 5
     },
     {
       "name": "ApplicationAiTelemetry",
@@ -7419,7 +7440,7 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Ai/Contracts/Queries/GetAiUsageForUser/GetAiUsageForUserQuery.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "GetAiUsageSummaryQuery",
@@ -7559,6 +7580,13 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Ai/Infrastructure/Persistence/AiPromptTemplateRepository.cs",
+      "line": 8
+    },
+    {
+      "name": "AiQuotaBalanceQuery",
+      "kind": "class",
+      "role": "Query",
+      "path": "Modules/Ai/Infrastructure/Persistence/AiQuotaBalanceQuery.cs",
       "line": 8
     },
     {
@@ -22700,7 +22728,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Application/Commands/UpdateMeal/UpdateMealApplier.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "UpdateMealCommand",
@@ -22854,7 +22882,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Application/Mappings/MealMappings.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "MealOverviewModel",
@@ -23001,7 +23029,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Application/Services/MealManualItemAppender.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "MealNutritionApplier",
@@ -23533,21 +23561,21 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
-      "line": 160
+      "line": 161
     },
     {
       "name": "SavedMealItem",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
-      "line": 171
+      "line": 172
     },
     {
       "name": "EstimatedMealItem",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
-      "line": 178
+      "line": 180
     },
     {
       "name": "CreateMealFromRecognitionHttpRequest",
@@ -26634,7 +26662,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Recipes/Application/Commands/DuplicateRecipe/DuplicateRecipeCommandHandler.cs",
-      "line": 23
+      "line": 22
     },
     {
       "name": "DuplicateRecipeCommandValidator",
@@ -26697,14 +26725,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeValuePreparer.cs",
-      "line": 20
+      "line": 22
     },
     {
       "name": "UpdateRecipeValues",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeValues.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "RecipeImageAssetResolver",
@@ -26781,7 +26809,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Application/Mappings/RecipeMappings.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "RecipeOverviewReadMappings",
@@ -27181,6 +27209,13 @@
       "role": "Other",
       "path": "Modules/Recipes/Contracts/Models/RecipeQueryFilters.cs",
       "line": 3
+    },
+    {
+      "name": "RecipeServingRevision",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Contracts/Models/RecipeServingRevision.cs",
+      "line": 8
     },
     {
       "name": "IRecipeModerationAdministration",
@@ -27754,14 +27789,14 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "line": 192
+      "line": 196
     },
     {
       "name": "PluginRecipeIngredient",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "line": 193
+      "line": 197
     },
     {
       "name": "CatalogRecipeHttpRequest",
@@ -28216,7 +28251,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs",
-      "line": 22
+      "line": 23
     },
     {
       "name": "GetTdeeInsightQueryValidator",
@@ -29203,7 +29238,7 @@
       "kind": "class",
       "role": "Validator",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandValidator.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "UpdateUserAppearanceCommand",
@@ -30652,7 +30687,7 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/Users/Domain/Entities/User.Goals.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "User",
@@ -31051,7 +31086,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserBodyMetricHistoryReadService.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "UserCleanupService",
@@ -31359,7 +31394,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Users/Presentation/Controllers/UsersController.cs",
-      "line": 18
+      "line": 19
     },
     {
       "name": "UsersPasswordController",
@@ -31408,7 +31443,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Users/Presentation/Goals/Controllers/GoalsController.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "GoalsHttpMappings",
@@ -31429,7 +31464,7 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "GoalsHttpResponse",
@@ -31485,14 +31520,14 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/Users/Presentation/Requests/UpdateDesiredWaistHttpRequest.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "UpdateDesiredWeightHttpRequest",
       "kind": "record",
       "role": "Request",
       "path": "Modules/Users/Presentation/Requests/UpdateDesiredWeightHttpRequest.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "UpdatePrivacyConsentHttpRequest",
@@ -36331,6 +36366,13 @@
       "interfacePath": "Modules/Ai/Application.Abstractions/Common/IAiPromptProvider.cs",
       "implementation": "AiPromptProvider",
       "implementationPath": "Modules/Ai/Infrastructure/Persistence/AiPromptProvider.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IAiQuotaBalanceQuery",
+      "interfacePath": "Modules/Ai/Application.Abstractions/Common/IAiQuotaBalanceQuery.cs",
+      "implementation": "AiQuotaBalanceQuery",
+      "implementationPath": "Modules/Ai/Infrastructure/Persistence/AiQuotaBalanceQuery.cs",
       "confidence": "naming-convention"
     },
     {

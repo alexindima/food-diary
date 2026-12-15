@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
+using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
@@ -48,10 +49,36 @@ internal static class MealManualItemAppender {
             added.Add(input);
         }
 
+        // A historical serving is stored per portion. A quantity edit can reuse that exact
+        // snapshot only within this meal, once per unmatched original line.
+        var snapshots = removed
+            .Where(item => item.Origin == MealItemOrigin.Manual && item.SourceAiItemId is null &&
+                item.RecipeId.HasValue && item.HasNutritionSnapshot)
+            .OrderBy(item => item.Id.Value)
+            .GroupBy(item => RecipeServingRevision.Create(item.RecipeId!.Value.Value, 1, item.SnapshotCaloriesPerBase,
+                item.SnapshotProteinsPerBase, item.SnapshotFatsPerBase, item.SnapshotCarbsPerBase, item.SnapshotFiberPerBase,
+                item.SnapshotAlcoholPerBase, item.SnapshotUnknownNutrients), StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => new Queue<MealItem>(group), StringComparer.Ordinal);
+        List<MealItemInput> newLines = [];
+        foreach (MealItemInput input in added) {
+            if (IsManual(input) && input.RecipeId.HasValue && input.ProductId is null &&
+                input.ExpectedRecipeRevision is { } revision && snapshots.TryGetValue(revision, out Queue<MealItem>? matches) &&
+                matches.TryPeek(out MealItem? snapshot) && snapshot.RecipeId?.Value == input.RecipeId) {
+                Result validation = MealItemValidator.Validate(input);
+                if (validation.IsFailure) {
+                    return validation;
+                }
+                snapshot.UpdateRecipeServings(RecipeServingQuantity.FromServings(input.Amount));
+                removed.Remove(matches.Dequeue());
+            } else {
+                newLines.Add(input);
+            }
+        }
+
         foreach (MealItem item in removed) {
             meal.RemoveItem(item);
         }
-        return Add(meal, added);
+        return Add(meal, newLines);
     }
 
     private static bool IsManual(MealItemInput input) =>
@@ -91,6 +118,7 @@ internal static class MealManualItemAppender {
                 }
             } else if (recipeIdResult.Value.HasValue) {
                 MealItem mealItem = meal.AddRecipe(recipeIdResult.Value.Value, RecipeServingQuantity.FromServings(item.Amount));
+                mealItem.ExpectRecipeServing(item.ExpectedRecipeRevision);
                 Result sourceResult = ApplySource(mealItem, item);
                 if (sourceResult.IsFailure) {
                     return sourceResult;

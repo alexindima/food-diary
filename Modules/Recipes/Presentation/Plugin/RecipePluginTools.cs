@@ -71,6 +71,7 @@ public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http,
                 name = recipe.Name,
                 visibility = "Private",
                 hasCover = recipe.ImageAssetId.HasValue,
+                servingRevision = recipe.ServingRevision,
                 editUrl = links.Recipe(recipe.Id).AbsoluteUri,
             });
         }
@@ -78,6 +79,7 @@ public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http,
             id = recipe.Id,
             name = recipe.Name,
             visibility = "Private",
+            servingRevision = recipe.ServingRevision,
             editUrl = links.Recipe(recipe.Id).AbsoluteUri,
         });
     }
@@ -96,7 +98,7 @@ public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http,
             Result<PagedResponse<PublicRecipeModel>> catalog = await sender.Send(
                 new GetPublicRecipesQuery(page, limit, query, Category: null, MaxTotalTime: null), cancellationToken);
             return SearchResult(catalog, static recipe =>
-                new { id = recipe.Id, name = recipe.Name, servings = recipe.Servings, category = recipe.Category });
+                new { id = recipe.Id, name = recipe.Name, servings = recipe.Servings, servingRevision = recipe.ServingRevision, category = recipe.Category });
         }
         if (!string.Equals(source, "mine", StringComparison.Ordinal)) {
             return Error("Choose mine or catalog as the recipe source.");
@@ -105,7 +107,7 @@ public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http,
         Result<PagedResponse<RecipeModel>> own = await sender.Send(
             new GetRecipesQuery(owner, page, limit, query, IncludePublic: false), cancellationToken);
         return SearchResult(own, static recipe =>
-            new { id = recipe.Id, name = recipe.Name, servings = recipe.Servings, category = recipe.Category });
+            new { id = recipe.Id, name = recipe.Name, servings = recipe.Servings, servingRevision = recipe.ServingRevision, category = recipe.Category });
     }
 
     [McpServerTool(Name = RecipePluginAccess.GetRecipeTool, Title = "Read FoodDiary recipe", ReadOnly = true, Destructive = false, OpenWorld = false)]
@@ -126,6 +128,7 @@ public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http,
             id = recipe.Id,
             name = recipe.Name,
             servings = recipe.Servings,
+            servingRevision = recipe.ServingRevision,
             steps = recipe.Steps.Select(static step => new {
                 stepNumber = step.StepNumber,
                 title = step.Title,
@@ -146,6 +149,7 @@ public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http,
             id = recipe.Id,
             name = recipe.Name,
             servings = recipe.Servings,
+            servingRevision = recipe.ServingRevision,
             steps = recipe.Steps.Select(static step => new {
                 stepNumber = step.StepNumber,
                 title = step.Title,

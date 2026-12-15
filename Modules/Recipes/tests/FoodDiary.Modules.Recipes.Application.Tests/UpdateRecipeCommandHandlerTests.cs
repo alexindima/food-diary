@@ -63,14 +63,14 @@ public partial class UpdateRecipeCommandHandlerTests {
             Ingredients: [new RecipeIngredientInput(ProductId: Guid.NewGuid(), NestedRecipeId: null, Amount: 100)]);
     }
 
-    private static RecipeStepInput CreateStepWithNestedRecipe(int order, string description, Guid nestedRecipeId) {
+    private static RecipeStepInput CreateStepWithNestedRecipe(int order, string description, Recipe nested) {
         return new RecipeStepInput(
             Order: order,
             Description: description,
             Title: null,
             ImageUrl: null,
             ImageAssetId: null,
-            Ingredients: [new RecipeIngredientInput(ProductId: null, NestedRecipeId: nestedRecipeId, Amount: 1)]);
+            Ingredients: [TestRecipeOverview.Ingredient(nested)]);
     }
 
     private static UpdateRecipeCommand UpdateCommand(

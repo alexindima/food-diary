@@ -137,6 +137,7 @@ export class WeightHistoryFacade {
         },
     );
 
+    private goalDraftRevision?: string;
     public readonly desiredWeightModel = signal<DesiredWeightFormModel>({ weight: '' });
     public readonly desiredWeightForm = form(this.desiredWeightModel, path => {
         disabled(path.weight, { when: () => this.isDesiredWeightSaving() });
@@ -326,6 +327,7 @@ export class WeightHistoryFacade {
     }
 
     public resetDesiredWeightDraft(): void {
+        this.goalDraftRevision = this.weightGoal().revision;
         this.desiredWeightForm().reset({ weight: this.formatDisplayWeight(this.desiredWeightKg()) });
     }
 
@@ -342,7 +344,7 @@ export class WeightHistoryFacade {
         this.isDesiredWeightSaving.set(true);
         this.goalActionErrorKey.set(null);
         this.userService
-            .updateWeightGoal(parsedValue)
+            .updateWeightGoal(parsedValue, this.goalDraftRevision)
             .pipe(
                 finalize(() => {
                     this.isDesiredWeightSaving.set(false);
@@ -370,7 +372,7 @@ export class WeightHistoryFacade {
         this.isDesiredWeightSaving.set(true);
         this.goalActionErrorKey.set(null);
         this.userService
-            .updateWeightGoal(null)
+            .updateWeightGoal(null, this.goalDraftRevision)
             .pipe(
                 finalize(() => {
                     this.isDesiredWeightSaving.set(false);
@@ -500,6 +502,7 @@ export class WeightHistoryFacade {
                     this.weightGoal.set(page.goal);
                     this.weightGoalHistory.set(page.goalHistory);
                     if (!this.desiredWeightForm().dirty()) {
+                        this.goalDraftRevision = page.goal.revision;
                         this.desiredWeightModel.set({ weight: this.formatDisplayWeight(page.goal.desiredWeightKg) });
                     }
                     if (!this.isEditing()) {

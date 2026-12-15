@@ -179,7 +179,7 @@ describe('Waist goal dialog with the real measurement facade', () => {
     it('shows a restored invalid target only after interaction and sends the corrected target in centimeters', () => {
         const { close, fixture, formElement, host, http, input } = openRealWaistGoalDialog('metric', '0');
         const errorKey = 'WAIST_HISTORY.GOAL_VALUE_RANGE';
-        const endpoint = `${environment.apiUrls.users}/desired-waist`;
+        const endpoint = `${environment.apiUrls.users}/desired-waist?expectedRevision=7`;
 
         expect(host.textContent).not.toContain(errorKey);
         input.dispatchEvent(new FocusEvent('blur'));
@@ -215,7 +215,7 @@ describe('Waist goal dialog with the real measurement facade', () => {
 
     it('rejects inches above the displayed goal maximum and saves its exact centimeter value', () => {
         const { close, fixture, host, http, input } = openRealWaistGoalDialog('imperial');
-        const endpoint = `${environment.apiUrls.users}/desired-waist`;
+        const endpoint = `${environment.apiUrls.users}/desired-waist?expectedRevision=7`;
         const rangeError = 'WAIST_HISTORY.GOAL_VALUE_RANGE';
         const save = findGoalButton(host, 'WAIST_HISTORY.SET_GOAL');
         input.value = '118,111';
@@ -272,8 +272,18 @@ function openRealWaistGoalDialog(
         ],
     });
     TestBed.inject(MeasurementSystemService).setSystem(system);
-    TestBed.inject(WaistHistoryFacade).desiredWaistModel.set({ circumference: initialTarget });
+    const facade = TestBed.inject(WaistHistoryFacade);
     const http = TestBed.inject(HttpTestingController);
+    facade.initialize();
+    TestBed.tick();
+    http.expectOne(item => item.url === `${environment.apiUrls.waists}/page-summary`).flush({
+        entries: [],
+        summary: [],
+        goal: { desiredWaistCm: null, revision: '7' },
+        goalHistory: [],
+    });
+    TestBed.tick();
+    facade.desiredWaistModel.set({ circumference: initialTarget });
     const fixture = TestBed.createComponent(WaistHistoryGoalDialogComponent);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;

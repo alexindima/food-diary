@@ -44,4 +44,5 @@ public sealed record UserModel(
     bool HasGoogleIdentity = false,
     string SurfaceStyle = "normal",
     bool HasTelegramIdentity = false,
-    string? TimeZoneId = null);
+    string? TimeZoneId = null,
+    string GoalsRevision = "");

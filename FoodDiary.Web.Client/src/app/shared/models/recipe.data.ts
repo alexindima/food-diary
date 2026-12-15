@@ -18,6 +18,7 @@ export type RecipePublicationStatus = (typeof RECIPE_PUBLICATION_STATUSES)[numbe
 export type Recipe = {
     unknownNutrients?: string[] | null;
     revision?: string | null;
+    servingRevision?: string | null;
     language?: string;
     languageConfirmed?: boolean;
     id: RecipeId;
@@ -139,6 +140,7 @@ export type RecipeStepDto = {
 };
 
 export type RecipeIngredientDto = {
+    expectedRecipeRevision?: string;
     expectedProductRevision?: number;
     expectedProductUnit?: string;
     publicName?: string | null;

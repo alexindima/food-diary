@@ -40,8 +40,13 @@ public static class AiHttpResponseMappings {
                 model.OutputLimit,
                 model.InputUsed,
                 model.OutputUsed,
-                model.ResetAtUtc
-            );
+                model.ResetAtUtc,
+                model.InputReserved,
+                model.OutputReserved,
+                model.InputEstimated,
+                model.OutputEstimated,
+                model.InputRemaining,
+                model.OutputRemaining);
         }
     }
 

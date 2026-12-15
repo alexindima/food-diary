@@ -1,3 +1,5 @@
+using System.Text.Json;
+using FoodDiary.Modules.Users.Presentation.Requests;
 using FoodDiary.Modules.Users.Presentation.Goals.Mappings;
 using FoodDiary.Modules.Users.Application.Commands.UpdateGoals;
 using FoodDiary.Modules.Users.Contracts.Models;
@@ -10,6 +12,21 @@ namespace FoodDiary.Modules.Users.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class GoalsHttpMappingsTests {
+    [Fact]
+    public void BodyTargets_OmissionIsNotAnImplicitClear() {
+        JsonSerializerOptions options = JsonSerializerOptions.Web;
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<UpdateDesiredWeightHttpRequest>("{}", options));
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<UpdateDesiredWaistHttpRequest>("{}", options));
+        Assert.Null(JsonSerializer.Deserialize<UpdateDesiredWeightHttpRequest>("""{"desiredWeightKg":null}""", options)!.DesiredWeightKg);
+        Assert.Null(JsonSerializer.Deserialize<UpdateDesiredWaistHttpRequest>("""{"desiredWaistCm":null}""", options)!.DesiredWaistCm);
+        UpdateGoalsCommand command = JsonSerializer.Deserialize<UpdateGoalsHttpRequest>(
+            """{"desiredWeightKg":null}""", options)!.ToCommand(Guid.NewGuid(), "4");
+        Assert.True(command.DesiredWeightSpecified);
+        Assert.Null(command.DesiredWeightKg);
+        Assert.False(command.DesiredWaistSpecified);
+        Assert.Equal("4", command.ExpectedRevision);
+    }
+
     [Fact]
     public void ToQuery_MapsUserId() {
         var userId = Guid.NewGuid();
@@ -27,7 +44,7 @@ public sealed class GoalsHttpMappingsTests {
             WednesdayCalories: 1900, ThursdayCalories: 1950, FridayCalories: 2050,
             SaturdayCalories: 2100, SundayCalories: 2150);
 
-        UpdateGoalsCommand command = request.ToCommand(userId);
+        UpdateGoalsCommand command = request.ToCommand(userId, "0");
 
         Assert.Multiple(
             () => Assert.Equal(userId, command.UserId),

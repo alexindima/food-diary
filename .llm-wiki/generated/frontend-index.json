@@ -8,7 +8,7 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3102,
+    "typescriptFiles": 3103,
     "symbols": 938,
     "routes": 117,
     "features": 46,
@@ -5224,7 +5224,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/goals/api/goals.service.ts",
-      "line": 13
+      "line": 14
     },
     {
       "name": "GoalsFacade",
@@ -5518,7 +5518,7 @@
       "role": "Component",
       "selector": "fd-meal-manage-form",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.ts",
-      "line": 110
+      "line": 111
     },
     {
       "name": "MealManualItemDialogComponent",
@@ -5658,7 +5658,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal.service.ts",
-      "line": 46
+      "line": 52
     },
     {
       "name": "RecipeServingWeightService",
@@ -6778,7 +6778,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-manage.facade.ts",
-      "line": 52
+      "line": 53
     },
     {
       "name": "RecipePublicationService",
@@ -7548,7 +7548,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/goals.service.ts",
-      "line": 34
+      "line": 36
     },
     {
       "name": "HydrationSdk",
@@ -7688,7 +7688,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/users.service.ts",
-      "line": 133
+      "line": 135
     },
     {
       "name": "WaistEntriesSdk",
@@ -8052,14 +8052,14 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/models/user.data.ts",
-      "line": 80
+      "line": 82
     },
     {
       "name": "UpdateUserAppearanceDto",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/models/user.data.ts",
-      "line": 125
+      "line": 129
     },
     {
       "name": "BrowserNotificationCapabilityService",
@@ -8942,8 +8942,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2037,
-      "russianProperties": 2037,
+      "englishProperties": 2038,
+      "russianProperties": 2038,
       "countsMatch": true
     },
     {

@@ -48,7 +48,9 @@ public sealed partial class RecipePostgresApiFlowTests(PostgresApiWebApplication
                 Comment: null,
                 ImageUrl: null,
                 ImageAssetId: null,
-                [new MealItemHttpRequest(ProductId: null, favoriteRecipeId, 250)]));
+                [new MealItemHttpRequest(ProductId: null, favoriteRecipeId, 250) {
+                    ExpectedRecipeRevision = await ReadServingRevisionAsync(client, favoriteRecipeId),
+                }]));
         mealResponse.EnsureSuccessStatusCode();
 
         HttpResponseMessage overviewResponse = await client.GetAsync("/api/v1/recipes/overview?page=1&limit=10&includePublic=true&recentLimit=10&favoriteLimit=10");
@@ -137,7 +139,9 @@ public sealed partial class RecipePostgresApiFlowTests(PostgresApiWebApplication
         RecipePayload child = (await baseResponse.Content.ReadFromJsonAsync<RecipePayload>(JsonOptions))!;
         Assert.NotNull(child);
         RecipeStepHttpRequest nestedStep = new("Mix", "Mix nested recipe",
-            [new RecipeIngredientHttpRequest(ProductId: null, child.Id, Amount: 2)], ImageUrl: null, ImageAssetId: null);
+            [new RecipeIngredientHttpRequest(ProductId: null, child.Id, Amount: 2) {
+                ExpectedRecipeRevision = await ReadServingRevisionAsync(owner, child.Id),
+            }], ImageUrl: null, ImageAssetId: null);
         CreateRecipeHttpRequest parentRequest = CreateRecipeRequest(expected, product.Id) with {
             Name = "Nested parent",
             Servings = 2,
@@ -155,10 +159,11 @@ public sealed partial class RecipePostgresApiFlowTests(PostgresApiWebApplication
         await AssertStatusCodeAsync(HttpStatusCode.NotFound,
             await stranger.PostAsJsonAsync($"/api/v1/recipes/{parent.Id}/duplicate", new { }));
 
+        string parentRevision = parentJson.RootElement.GetProperty("servingRevision").GetString()!;
         UpdateRecipeHttpRequest cycleRequest = UpdateRecipeRequest(expected, product.Id) with {
             Name = "Must not persist",
             Steps = [new RecipeStepHttpRequest("Cycle", "Invalid cycle",
-                [new RecipeIngredientHttpRequest(ProductId: null, parent.Id, Amount: 1)], ImageUrl: null, ImageAssetId: null)],
+                [new RecipeIngredientHttpRequest(ProductId: null, parent.Id, Amount: 1) { ExpectedRecipeRevision = parentRevision }], ImageUrl: null, ImageAssetId: null)],
         };
         HttpResponseMessage cycleResponse = await owner.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(owner, $"/api/v1/recipes/{child.Id}"), cycleRequest);
         await AssertStatusCodeAsync(HttpStatusCode.BadRequest, cycleResponse);
@@ -170,7 +175,7 @@ public sealed partial class RecipePostgresApiFlowTests(PostgresApiWebApplication
             Recipe storedChild = await context.Recipes.SingleAsync(value => value.Id == childId);
             Result cycleResult = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
                 [new RecipeStepInput(1, "Invalid cycle", Title: null, ImageUrl: null, ImageAssetId: null,
-                    [new RecipeIngredientInput(ProductId: null, parent.Id, Amount: 1)])],
+                    [new RecipeIngredientInput(ProductId: null, parent.Id, Amount: 1) { ExpectedRecipeRevision = parentRevision }])],
                 childId,
                 storedChild.UserId,
                 scope.ServiceProvider.GetRequiredService<IProductLookupService>(),

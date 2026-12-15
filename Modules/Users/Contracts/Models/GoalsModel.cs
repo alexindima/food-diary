@@ -21,4 +21,5 @@ public sealed record GoalsModel(
     double? SaturdayCalories,
     double? SundayCalories,
     double? HydrationGoal = null,
-    int? StepGoal = null);
+    int? StepGoal = null,
+    string Revision = "");

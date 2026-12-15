@@ -44,6 +44,7 @@ public sealed class MealDiaryPluginTools(ISender sender, IHttpContextAccessor ht
 
         Guid owner = RecipePluginAccess.GetOwner(context.User);
         MealItemInput[] items = savedItems?.Select(static item => new MealItemInput(item.ProductId, item.RecipeId, item.Amount) {
+            ExpectedRecipeRevision = item.ExpectedRecipeRevision,
             ExpectedProductRevision = item.ExpectedProductRevision,
             ExpectedProductUnit = item.ExpectedProductUnit,
         })
@@ -172,7 +173,8 @@ public sealed class MealDiaryPluginTools(ISender sender, IHttpContextAccessor ht
         [property: Description("Quantity in the saved product's own unit or in recipe servings.")] double Amount,
         Guid? ProductId = null, Guid? RecipeId = null,
         [property: Description("Pass the selected product's measurementRevision.")] int ExpectedProductRevision = 0,
-        [property: Description("Pass the selected product's unit.")] string? ExpectedProductUnit = null);
+        [property: Description("Pass the selected product's unit.")] string? ExpectedProductUnit = null,
+        [property: Description("For a recipe use the servingRevision returned with the chosen recipe.")] string? ExpectedRecipeRevision = null);
 
     [Description("Approximate nutrition totals for the consumed amount of this item. All six nutrition values are required.")]
     public sealed record EstimatedMealItem(string Name, double Amount, string Unit, double? CaloriesKcal,

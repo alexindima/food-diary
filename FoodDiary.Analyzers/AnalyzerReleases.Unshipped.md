@@ -31,3 +31,4 @@ FD0024 | Reliability | Disabled | Reject duplicate xUnit methods with identical 
 FD0025 | Reliability | Disabled | Reject empty xUnit tests and bare Task.CompletedTask placeholders
 FD0026 | Reliability | Disabled | Reject trivial xUnit assertions that compare only identical literals or the same local value
 FD0027 | Reliability | Disabled | Require non-nullable BindRequired expected query parameters and forward them to POST/PUT/PATCH/DELETE writes and pair revision-bound PUT/DELETE routes
+FD0028 | Reliability | Disabled | Cast AI usage token selectors to long before LINQ Sum or EF Core SumAsync

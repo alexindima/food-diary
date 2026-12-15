@@ -1,4 +1,6 @@
 using FoodDiary.Mediator;
+using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Ai.Contracts.Queries.GetAiUsageForUser;
 using FoodDiary.Modules.Ai.Contracts.Queries.GetAiUsageSummary;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
@@ -25,9 +27,16 @@ public sealed class GetAdminAiUsageSummaryQueryHandler(
         var fromUtc = periodFrom.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var toUtc = periodTo.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
-        AiUsageSummary summary = query.UserId.HasValue
-            ? await aiReadService.Send(new GetAiUsageForUserQuery(FromUtc: fromUtc, ToUtc: toUtc, UserId: query.UserId.Value), cancellationToken)
-            : await aiReadService.Send(new GetAiUsageSummaryQuery(FromUtc: fromUtc, ToUtc: toUtc), cancellationToken);
+        AiUsageSummary summary;
+        if (query.UserId is { } requestedUserId) {
+            Result<UserId> userId = UserIdParser.Parse(requestedUserId, Errors.Validation.Invalid("userId", "User id must not be empty."));
+            if (userId.IsFailure) {
+                return UserIdParser.ToFailure<AdminAiUsageSummaryModel>(userId);
+            }
+            summary = await aiReadService.Send(new GetAiUsageForUserQuery(fromUtc, toUtc, userId.Value), cancellationToken);
+        } else {
+            summary = await aiReadService.Send(new GetAiUsageSummaryQuery(fromUtc, toUtc), cancellationToken);
+        }
 
         var response = new AdminAiUsageSummaryModel(
             summary.TotalTokens,

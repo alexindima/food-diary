@@ -380,7 +380,7 @@ public sealed class PresentationPayloadContractIntegrationTests(
         AuthenticationResponseCookies.ApplyBrowserSession(client, accessToken);
 
         HttpResponseMessage updateResponse = await client.PutAsJsonAsync(
-            "/api/v1/users/desired-weight",
+            await EditorRoute.ForCurrentAsync(client, "/api/v1/users/desired-weight"),
             new UpdateDesiredWeightHttpRequest(72.5));
         updateResponse.EnsureSuccessStatusCode();
 
@@ -401,7 +401,7 @@ public sealed class PresentationPayloadContractIntegrationTests(
         AuthenticationResponseCookies.ApplyBrowserSession(client, accessToken);
 
         HttpResponseMessage updateResponse = await client.PutAsJsonAsync(
-            "/api/v1/users/desired-waist",
+            await EditorRoute.ForCurrentAsync(client, "/api/v1/users/desired-waist"),
             new UpdateDesiredWaistHttpRequest(81.5));
         updateResponse.EnsureSuccessStatusCode();
 
@@ -421,7 +421,7 @@ public sealed class PresentationPayloadContractIntegrationTests(
         string accessToken = await RegisterAndGetBrowserSessionAsync(client);
         AuthenticationResponseCookies.ApplyBrowserSession(client, accessToken);
         client.DefaultRequestHeaders.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
-        (await client.PutAsJsonAsync("/api/v1/users/desired-waist", new UpdateDesiredWaistHttpRequest(75)))
+        (await client.PutAsJsonAsync(await EditorRoute.ForCurrentAsync(client, "/api/v1/users/desired-waist"), new UpdateDesiredWaistHttpRequest(75)))
             .EnsureSuccessStatusCode();
         using (var pending = JsonDocument.Parse(await client.GetStringAsync("/api/v1/users/desired-waist"))) {
             Assert.Equal(JsonValueKind.Null, pending.RootElement.GetProperty("startWaistCm").ValueKind);
@@ -444,9 +444,9 @@ public sealed class PresentationPayloadContractIntegrationTests(
         (await client.PostAsJsonAsync("/api/v1/weight-entries", new { date = DateTime.UtcNow.Date, weightKg = 80 }))
             .EnsureSuccessStatusCode();
 
-        (await client.PutAsJsonAsync("/api/v1/users/desired-weight", new UpdateDesiredWeightHttpRequest(72.5)))
+        (await client.PutAsJsonAsync(await EditorRoute.ForCurrentAsync(client, "/api/v1/users/desired-weight"), new UpdateDesiredWeightHttpRequest(72.5)))
             .EnsureSuccessStatusCode();
-        (await client.PutAsJsonAsync("/api/v1/users/desired-weight", new UpdateDesiredWeightHttpRequest(73)))
+        (await client.PutAsJsonAsync(await EditorRoute.ForCurrentAsync(client, "/api/v1/users/desired-weight"), new UpdateDesiredWeightHttpRequest(73)))
             .EnsureSuccessStatusCode();
 
         HttpResponseMessage response = await client.GetAsync("/api/v1/users/weight-goals/page?limit=10");
@@ -480,9 +480,9 @@ public sealed class PresentationPayloadContractIntegrationTests(
         (await client.PostAsJsonAsync("/api/v1/waist-entries", new { date = DateTime.UtcNow.Date, circumferenceCm = 90 }))
             .EnsureSuccessStatusCode();
 
-        (await client.PutAsJsonAsync("/api/v1/users/desired-waist", new UpdateDesiredWaistHttpRequest(81.5)))
+        (await client.PutAsJsonAsync(await EditorRoute.ForCurrentAsync(client, "/api/v1/users/desired-waist"), new UpdateDesiredWaistHttpRequest(81.5)))
             .EnsureSuccessStatusCode();
-        (await client.PutAsJsonAsync("/api/v1/users/desired-waist", new UpdateDesiredWaistHttpRequest(80)))
+        (await client.PutAsJsonAsync(await EditorRoute.ForCurrentAsync(client, "/api/v1/users/desired-waist"), new UpdateDesiredWaistHttpRequest(80)))
             .EnsureSuccessStatusCode();
 
         HttpResponseMessage response = await client.GetAsync("/api/v1/users/waist-goals/page?limit=10");
@@ -680,6 +680,12 @@ public sealed class PresentationPayloadContractIntegrationTests(
             ["outputLimit"] = root.GetProperty("outputLimit").GetInt64(),
             ["inputUsed"] = root.GetProperty("inputUsed").GetInt64(),
             ["outputUsed"] = root.GetProperty("outputUsed").GetInt64(),
+            ["inputReserved"] = root.GetProperty("inputReserved").GetInt64(),
+            ["outputReserved"] = root.GetProperty("outputReserved").GetInt64(),
+            ["inputEstimated"] = root.GetProperty("inputEstimated").GetInt64(),
+            ["outputEstimated"] = root.GetProperty("outputEstimated").GetInt64(),
+            ["inputRemaining"] = root.GetProperty("inputRemaining").GetInt64(),
+            ["outputRemaining"] = root.GetProperty("outputRemaining").GetInt64(),
             ["hasResetAtUtc"] = root.TryGetProperty("resetAtUtc", out JsonElement resetAtUtc) && resetAtUtc.ValueKind == JsonValueKind.String,
         };
     }

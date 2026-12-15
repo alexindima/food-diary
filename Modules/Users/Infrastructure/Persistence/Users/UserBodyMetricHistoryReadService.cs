@@ -1,3 +1,4 @@
+using System.Globalization;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
@@ -27,7 +28,7 @@ public sealed class UserBodyMetricHistoryReadService(
             return Result.Failure<WeightHistoryProfileModel>(AuthenticationErrors.InvalidToken);
         }
         var profile = await AccessibleUsers.AsNoTracking().Where(user => user.Id == userId)
-            .Select(user => new { user.NutritionProfile.HeightCm, user.NutritionProfile.DesiredWeightKg }).SingleAsync(cancellationToken);
+            .Select(user => new { user.NutritionProfile.GoalRevision, user.NutritionProfile.HeightCm, user.NutritionProfile.DesiredWeightKg }).SingleAsync(cancellationToken);
         IQueryable<WeightGoal> owned = weights.AsNoTracking().Where(goal => goal.UserId == userId);
         List<WeightGoalHistoryModel> active = await ProjectWeight(owned.Where(goal => goal.Status == WeightGoalStatus.Active).Take(1))
             .ToListAsync(cancellationToken);
@@ -36,7 +37,8 @@ public sealed class UserBodyMetricHistoryReadService(
             .ToListAsync(cancellationToken);
         WeightGoalHistoryModel? current = active.SingleOrDefault();
         return Result.Success(new WeightHistoryProfileModel(profile.HeightCm,
-            new UserDesiredWeightModel(profile.DesiredWeightKg, current?.StartWeightKg, current?.StartedAtUtc), [.. active, .. latest]));
+            new UserDesiredWeightModel(profile.DesiredWeightKg, current?.StartWeightKg, current?.StartedAtUtc,
+                profile.GoalRevision.ToString(CultureInfo.InvariantCulture)), [.. active, .. latest]));
     }
 
     public async Task<Result<IReadOnlyList<WeightGoalHistoryModel>>> ReadWeightGoalsAsync(
@@ -60,7 +62,7 @@ public sealed class UserBodyMetricHistoryReadService(
             return Result.Failure<WaistHistoryProfileModel>(AuthenticationErrors.InvalidToken);
         }
         var profile = await AccessibleUsers.AsNoTracking().Where(user => user.Id == userId)
-            .Select(user => new { user.NutritionProfile.HeightCm, user.NutritionProfile.DesiredWaistCm }).SingleAsync(cancellationToken);
+            .Select(user => new { user.NutritionProfile.GoalRevision, user.NutritionProfile.HeightCm, user.NutritionProfile.DesiredWaistCm }).SingleAsync(cancellationToken);
         IQueryable<WaistGoal> owned = waists.AsNoTracking().Where(goal => goal.UserId == userId);
         List<WaistGoalHistoryModel> active = await ProjectWaist(owned.Where(goal => goal.Status == WaistGoalStatus.Active).Take(1))
             .ToListAsync(cancellationToken);
@@ -69,7 +71,8 @@ public sealed class UserBodyMetricHistoryReadService(
             .ToListAsync(cancellationToken);
         WaistGoalHistoryModel? current = active.SingleOrDefault();
         return Result.Success(new WaistHistoryProfileModel(profile.HeightCm,
-            new UserDesiredWaistModel(profile.DesiredWaistCm, current?.StartWaistCm, current?.StartedAtUtc), [.. active, .. latest]));
+            new UserDesiredWaistModel(profile.DesiredWaistCm, current?.StartWaistCm, current?.StartedAtUtc,
+                profile.GoalRevision.ToString(CultureInfo.InvariantCulture)), [.. active, .. latest]));
     }
 
     public async Task<Result<IReadOnlyList<WaistGoalHistoryModel>>> ReadWaistGoalsAsync(

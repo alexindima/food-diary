@@ -48,9 +48,9 @@ public sealed class AiUsageQuery(ICompositionReadContext context) : IAiUsageQuer
         return await query.AsNoTracking()
             .GroupBy(_ => 1)
             .Select(group => new AiUsageTotalsRow(
-                group.Sum(x => x.TotalTokens),
-                group.Sum(x => x.InputTokens),
-                group.Sum(x => x.OutputTokens)))
+                group.Sum(x => (long)x.TotalTokens),
+                group.Sum(x => (long)x.InputTokens),
+                group.Sum(x => (long)x.OutputTokens)))
             .SingleOrDefaultAsync(cancellationToken);
     }
 
@@ -61,9 +61,9 @@ public sealed class AiUsageQuery(ICompositionReadContext context) : IAiUsageQuer
             .GroupBy(x => x.CreatedOnUtc.Date)
             .Select(group => new {
                 Date = group.Key,
-                Total = group.Sum(x => x.TotalTokens),
-                Input = group.Sum(x => x.InputTokens),
-                Output = group.Sum(x => x.OutputTokens),
+                Total = group.Sum(x => (long)x.TotalTokens),
+                Input = group.Sum(x => (long)x.InputTokens),
+                Output = group.Sum(x => (long)x.OutputTokens),
             })
             .OrderBy(x => x.Date)
             .ToListAsync(cancellationToken);
@@ -83,9 +83,9 @@ public sealed class AiUsageQuery(ICompositionReadContext context) : IAiUsageQuer
             .GroupBy(x => x.Operation)
             .Select(group => new {
                 group.Key,
-                Total = group.Sum(x => x.TotalTokens),
-                Input = group.Sum(x => x.InputTokens),
-                Output = group.Sum(x => x.OutputTokens),
+                Total = group.Sum(x => (long)x.TotalTokens),
+                Input = group.Sum(x => (long)x.InputTokens),
+                Output = group.Sum(x => (long)x.OutputTokens),
             })
             .OrderByDescending(x => x.Total)
             .ToListAsync(cancellationToken);
@@ -101,9 +101,9 @@ public sealed class AiUsageQuery(ICompositionReadContext context) : IAiUsageQuer
             .GroupBy(x => x.Model)
             .Select(group => new {
                 group.Key,
-                Total = group.Sum(x => x.TotalTokens),
-                Input = group.Sum(x => x.InputTokens),
-                Output = group.Sum(x => x.OutputTokens),
+                Total = group.Sum(x => (long)x.TotalTokens),
+                Input = group.Sum(x => (long)x.InputTokens),
+                Output = group.Sum(x => (long)x.OutputTokens),
             })
             .OrderByDescending(x => x.Total)
             .ToListAsync(cancellationToken);
@@ -125,9 +125,9 @@ public sealed class AiUsageQuery(ICompositionReadContext context) : IAiUsageQuer
             .Select(group => new {
                 group.Key.Id,
                 group.Key.Email,
-                Total = group.Sum(x => x.usage.TotalTokens),
-                Input = group.Sum(x => x.usage.InputTokens),
-                Output = group.Sum(x => x.usage.OutputTokens),
+                Total = group.Sum(x => (long)x.usage.TotalTokens),
+                Input = group.Sum(x => (long)x.usage.InputTokens),
+                Output = group.Sum(x => (long)x.usage.OutputTokens),
             })
             .OrderByDescending(x => x.Total)
             .ToListAsync(cancellationToken);
@@ -155,5 +155,5 @@ public sealed class AiUsageQuery(ICompositionReadContext context) : IAiUsageQuer
         return totals ?? new AiUsageTotals(0, 0);
     }
 
-    private sealed record AiUsageTotalsRow(int TotalTokens, int InputTokens, int OutputTokens);
+    private sealed record AiUsageTotalsRow(long TotalTokens, long InputTokens, long OutputTokens);
 }

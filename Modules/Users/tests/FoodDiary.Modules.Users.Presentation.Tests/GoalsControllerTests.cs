@@ -56,7 +56,7 @@ public sealed class GoalsControllerTests {
             SaturdayCalories: 2200,
             SundayCalories: 2000);
 
-        IActionResult result = await controller.UpdateGoals(userId, request);
+        IActionResult result = await controller.UpdateGoals(userId, request, "0");
 
         OkObjectResult ok = Assert.IsType<OkObjectResult>(result);
         GoalsHttpResponse response = Assert.IsType<GoalsHttpResponse>(ok.Value);

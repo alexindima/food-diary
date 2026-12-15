@@ -1,3 +1,4 @@
+using System.Globalization;
 using DesiredWaistValueObject = FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.DesiredWaistCm;
 using DesiredWeightValueObject = FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.DesiredWeightKg;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
@@ -9,6 +10,8 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 namespace FoodDiary.Modules.Users.Domain.Entities;
 
 public sealed partial class User {
+    public string GoalsRevision => NutritionProfile.GoalRevision.ToString(CultureInfo.InvariantCulture);
+
     public void UpdateAiTokenLimits(UserAiTokenLimitUpdate update) {
         EnsureNotDeleted();
         if (ApplyAiTokenLimitChanges(update)) {
@@ -78,6 +81,10 @@ public sealed partial class User {
 
         UserDailyGoals previousGoals = NutritionProfile.GetDailyGoals();
         ApplyGoalState(state);
+        if (update.WaterGoal.HasValue && HydrationGoal.HasValue) {
+            // Older profiles can have a second water value. Keep that alias aligned on every new write.
+            HydrationGoal = WaterGoal;
+        }
         RecordGoalChanges(previousGoals);
 
         NutritionProfile.Touch();
@@ -135,6 +142,10 @@ public sealed partial class User {
     private WeightGoal AttachWeightGoal(WeightGoal goal, double startWeight) {
         WeightGoal? activeGoal = _weightGoals.SingleOrDefault(candidate => candidate.Status == WeightGoalStatus.Active);
         activeGoal?.Replace(goal.StartedAtUtc, startWeight);
+        if (DesiredWeightKg == goal.TargetWeightKg) {
+            // Activating a pending target changes its identity even when the number stays the same.
+            NutritionProfile.AdvanceGoalRevision();
+        }
         _weightGoals.Add(goal);
         UpdateDesiredWeight(goal.TargetWeightKg);
         return goal;
@@ -181,6 +192,9 @@ public sealed partial class User {
     private WaistGoal AttachWaistGoal(WaistGoal goal, double startWaist) {
         WaistGoal? activeGoal = _waistGoals.SingleOrDefault(candidate => candidate.Status == WaistGoalStatus.Active);
         activeGoal?.Replace(goal.StartedAtUtc, startWaist);
+        if (DesiredWaistCm == goal.TargetWaistCm) {
+            NutritionProfile.AdvanceGoalRevision();
+        }
         _waistGoals.Add(goal);
         UpdateDesiredWaist(goal.TargetWaistCm);
         return goal;

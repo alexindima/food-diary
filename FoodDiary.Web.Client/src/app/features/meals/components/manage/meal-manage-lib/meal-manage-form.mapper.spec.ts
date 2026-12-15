@@ -53,6 +53,7 @@ const product = {
 const recipe = {
     ...createEmptyRecipeSnapshot(),
     id: entityId<'recipe'>('recipe-1'),
+    servingRevision: 'selected-revision',
 };
 const image: ImageSelection = imageSelection('https://example.test/meal.jpg', 'asset-1');
 
@@ -84,6 +85,27 @@ describe('meal manage form creation', () => {
 });
 
 describe('meal manage DTO mapping', () => {
+    it('should clear empty metadata explicitly on edit and omit it on create', () => {
+        const form = { ...createBaseFormValue(), mealType: null, comment: null, imageUrl: null, items: [createProductItem()] };
+
+        const update = buildMealManageDto(form, { ...createDtoCallbacks(), mode: 'update' });
+        expect(update).toMatchObject({ mealType: null, comment: null, imageUrl: null, imageAssetId: null });
+
+        const create = buildMealManageDto(form, createDtoCallbacks());
+        expect(create.mealType).toBeUndefined();
+        expect(create.comment).toBeUndefined();
+        expect(create.imageUrl).toBeUndefined();
+        expect(create.imageAssetId).toBeUndefined();
+    });
+
+    it('should clear the previous asset when editing a meal to use a remote photo', () => {
+        const form = { ...createBaseFormValue(), imageUrl: imageSelection(image.url, null), items: [createProductItem()] };
+
+        const update = buildMealManageDto(form, { ...createDtoCallbacks(), mode: 'update' });
+
+        expect(update).toMatchObject({ mealType: form.mealType, comment: form.comment, imageUrl: image.url, imageAssetId: null });
+    });
+
     it('should build auto nutrition DTO with product item, image and ai sessions', () => {
         const formValue = {
             ...createBaseFormValue(),
@@ -138,7 +160,15 @@ describe('meal manage DTO mapping', () => {
 
         const dto = buildMealManageDto(formValue, createDtoCallbacks());
 
-        expect(dto.items).toEqual([{ recipeId: recipe.id, productId: null, amount: RECIPE_AMOUNT_SERVINGS, origin: 'Manual' }]);
+        expect(dto.items).toEqual([
+            {
+                recipeId: recipe.id,
+                expectedRecipeRevision: 'selected-revision',
+                productId: null,
+                amount: RECIPE_AMOUNT_SERVINGS,
+                origin: 'Manual',
+            },
+        ]);
         expect(dto.manualCalories).toBe(MANUAL_TOTALS.calories);
         expect(dto.manualAlcohol).toBe(MANUAL_TOTALS.alcohol);
     });
@@ -249,6 +279,7 @@ function createProductItem(): MealItemFormValues {
 function createDtoCallbacks(): Parameters<typeof buildMealManageDto>[1] {
     return {
         aiSessions: AI_SESSIONS,
+        mode: 'create',
         buildDateTime: () => SUBMIT_DATE,
         manualTotals: MANUAL_TOTALS,
     };

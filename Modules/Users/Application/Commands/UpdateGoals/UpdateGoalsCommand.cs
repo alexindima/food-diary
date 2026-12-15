@@ -14,6 +14,7 @@ public record UpdateGoalsCommand(
     double? WaterGoal,
     double? DesiredWeightKg,
     double? DesiredWaistCm,
+    string ExpectedRevision,
     bool? CalorieCyclingEnabled = null,
     double? MondayCalories = null,
     double? TuesdayCalories = null,
@@ -21,5 +22,7 @@ public record UpdateGoalsCommand(
     double? ThursdayCalories = null,
     double? FridayCalories = null,
     double? SaturdayCalories = null,
-    double? SundayCalories = null
+    double? SundayCalories = null,
+    bool DesiredWeightSpecified = false,
+    bool DesiredWaistSpecified = false
 ) : ICommand<Result<GoalsModel>>, IAtomicCommand, IUserRequest;

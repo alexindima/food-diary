@@ -9,5 +9,5 @@
  */
 
 export interface UpdateDesiredWeightHttpRequest {
-    desiredWeightKg?: number | null;
+    desiredWeightKg: number | null;
 }

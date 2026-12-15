@@ -47,6 +47,7 @@ describe('GoalsService', () => {
         const mockGoals: GoalsResponse = {
             dailyCalorieTarget: 2000,
             proteinTarget: 150,
+            revision: '2',
             calorieCyclingEnabled: false,
         };
 
@@ -85,6 +86,7 @@ describe('GoalsService', () => {
         const mockResponse: GoalsResponse = {
             dailyCalorieTarget: 2500,
             proteinTarget: 180,
+            revision: '2',
             calorieCyclingEnabled: false,
         };
 
@@ -93,9 +95,9 @@ describe('GoalsService', () => {
         const userInfoUrl = `${environment.apiUrls.users}/info`;
         const preSaveProfile = httpMock.expectOne({ method: 'GET', url: userInfoUrl });
         const saved = vi.fn();
-        service.updateGoals(request).subscribe(saved);
+        service.updateGoals({ ...request, expectedRevision: '1' }).subscribe(saved);
 
-        const req = httpMock.expectOne(baseUrl);
+        const req = httpMock.expectOne(`${baseUrl}?expectedRevision=1`);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.body).toEqual(request);
         req.flush(mockResponse);
@@ -112,115 +114,41 @@ describe('GoalsService', () => {
     it('should return null on updateGoals error', async () => {
         const request: UpdateGoalsRequest = { dailyCalorieTarget: 2500 };
 
-        const pending = firstValueFrom(service.updateGoals(request));
+        const pending = firstValueFrom(service.updateGoals({ ...request, expectedRevision: '1' }));
 
-        const req = httpMock.expectOne(baseUrl);
+        const req = httpMock.expectOne(`${baseUrl}?expectedRevision=1`);
         req.flush('Server error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
         await expect(pending).resolves.toBeNull();
     });
 });
 
-describe('GoalsService body target updates', () => {
-    it('clears explicit null targets sequentially after PATCH and publishes success only after refresh', () => {
+describe('GoalsService atomic body targets', () => {
+    it('sends both explicit clears once with the version that was displayed', () => {
+        const cleared = { desiredWeightKg: null, desiredWaistCm: null };
+        const saved = { ...cleared, revision: '2', calorieCyclingEnabled: false };
         const next = vi.fn();
-        service.updateGoals({ desiredWeightKg: null, desiredWaistCm: null }).subscribe(next);
-        httpMock.expectNone(`${environment.apiUrls.users}/desired-weight`);
-        httpMock.expectOne(baseUrl).flush({ calorieCyclingEnabled: false, desiredWeightKg: 72, desiredWaistCm: 78 });
-        const weight = httpMock.expectOne(`${environment.apiUrls.users}/desired-weight`);
-        expect(weight.request.body).toEqual({ desiredWeightKg: null });
-        httpMock.expectNone(`${environment.apiUrls.users}/desired-waist`);
-        expect(next).not.toHaveBeenCalled();
-        weight.flush({ desiredWeightKg: null });
-        const waist = httpMock.expectOne(`${environment.apiUrls.users}/desired-waist`);
-        expect(waist.request.body).toEqual({ desiredWaistCm: null });
-        waist.flush({ desiredWaistCm: null });
+        service.updateGoals({ ...cleared, expectedRevision: '1' }).subscribe(next);
+        const write = httpMock.expectOne({ method: 'PATCH', url: `${baseUrl}?expectedRevision=1` });
+        expect(write.request.body).toEqual(cleared);
+        write.flush(saved);
         expect(next).not.toHaveBeenCalled();
         httpMock.expectOne(`${environment.apiUrls.users}/info`).flush(MOCK_USER);
-        expect(next).toHaveBeenCalledExactlyOnceWith({
-            calorieCyclingEnabled: false,
-            desiredWeightKg: null,
-            desiredWaistCm: null,
-        });
+        expect(next).toHaveBeenCalledExactlyOnceWith(saved);
     });
 
-    it('preserves positive targets and undefined no-op without using clear endpoints', () => {
-        const response: GoalsResponse = { calorieCyclingEnabled: false, desiredWeightKg: 72, desiredWaistCm: 78 };
-        const next = vi.fn();
-        service.updateGoals({ desiredWeightKg: 72 }).subscribe(next);
-        httpMock.expectOne(baseUrl).flush(response);
-        httpMock.expectNone(`${environment.apiUrls.users}/desired-weight`);
-        httpMock.expectNone(`${environment.apiUrls.users}/desired-waist`);
-        httpMock.expectOne(`${environment.apiUrls.users}/info`).flush(MOCK_USER);
-        expect(next).toHaveBeenCalledExactlyOnceWith(response);
+    it('does not supply a missing revision by re-reading a newer plan', async () => {
+        await expect(firstValueFrom(service.updateGoals({ desiredWeightKg: null }))).resolves.toBeNull();
     });
 
-    it('skips redundant clears for explicit null responses but clears targets omitted from the response', () => {
-        const next = vi.fn();
-        service.updateGoals({ desiredWeightKg: null, desiredWaistCm: null }).subscribe(next);
-        httpMock.expectOne(baseUrl).flush({ calorieCyclingEnabled: false, desiredWeightKg: null, desiredWaistCm: null });
-        httpMock.expectNone(`${environment.apiUrls.users}/desired-weight`);
-        httpMock.expectNone(`${environment.apiUrls.users}/desired-waist`);
-        httpMock.expectOne(`${environment.apiUrls.users}/info`).flush(MOCK_USER);
-        expect(next).toHaveBeenCalledTimes(1);
-
-        service.updateGoals({ desiredWeightKg: null, desiredWaistCm: null }).subscribe(next);
-        httpMock.expectOne(baseUrl).flush({ calorieCyclingEnabled: false });
-        httpMock.expectOne(`${environment.apiUrls.users}/desired-weight`).flush({ desiredWeightKg: null });
-        httpMock.expectOne(`${environment.apiUrls.users}/desired-waist`).flush({ desiredWaistCm: null });
-        httpMock.expectOne(`${environment.apiUrls.users}/info`).flush(MOCK_USER);
-        expect(next).toHaveBeenCalledTimes(2);
+    it('returns failure on conflict without clearing either replacement goal', async () => {
+        const pending = firstValueFrom(service.updateGoals({ desiredWeightKg: null, desiredWaistCm: null, expectedRevision: '1' }));
+        httpMock.expectOne(`${baseUrl}?expectedRevision=1`).flush('Changed', { status: HttpStatusCode.Conflict, statusText: 'Conflict' });
+        await expect(pending).resolves.toBeNull();
     });
-});
 
-describe('GoalsService strict page reads', () => {
-    it('retains explicit cleared targets and enabled calorie cycling on the loaded goal plan', async () => {
-        const response: GoalsResponse = {
-            calorieCyclingEnabled: true,
-            dailyCalorieTarget: UPDATED_CALORIE_TARGET,
-            desiredWeightKg: null,
-            desiredWaistCm: 78,
-            mondayCalories: 2700,
-            tuesdayCalories: null,
-        };
+    it('requires a revision when loading goals for editing', async () => {
         const pending = firstValueFrom(service.getGoalsStrict());
-        httpMock.expectOne({ method: 'GET', url: baseUrl }).flush(response);
-
-        await expect(pending).resolves.toEqual(response);
-    });
-});
-
-describe('GoalsService failed body target updates', () => {
-    it('does not clear targets after a rejected PATCH', () => {
-        const next = vi.fn();
-        service.updateGoals({ desiredWeightKg: null, desiredWaistCm: null }).subscribe(next);
-        httpMock.expectOne(baseUrl).flush('Invalid goals', { status: HttpStatusCode.BadRequest, statusText: 'Bad Request' });
-        httpMock.expectNone(`${environment.apiUrls.users}/desired-weight`);
-        httpMock.expectNone(`${environment.apiUrls.users}/desired-waist`);
-        httpMock.expectNone(`${environment.apiUrls.users}/info`);
-        expect(next).toHaveBeenCalledExactlyOnceWith(null);
-    });
-
-    it('propagates clear failure without a success value or profile refresh and allows retry', () => {
-        const request: UpdateGoalsRequest = { desiredWeightKg: null, desiredWaistCm: null };
-        const next = vi.fn();
-        const error = vi.fn();
-        const response: GoalsResponse = { calorieCyclingEnabled: false, desiredWeightKg: 72, desiredWaistCm: 78 };
-        service.updateGoals(request).subscribe({ next, error });
-        httpMock.expectOne(baseUrl).flush(response);
-        httpMock.expectOne(`${environment.apiUrls.users}/desired-weight`).flush('Unavailable', {
-            status: HttpStatusCode.InternalServerError,
-            statusText: 'Internal Server Error',
-        });
-        httpMock.expectNone(`${environment.apiUrls.users}/desired-waist`);
-        httpMock.expectNone(`${environment.apiUrls.users}/info`);
-        expect(next).not.toHaveBeenCalled();
-        expect(error).toHaveBeenCalledTimes(1);
-
-        service.updateGoals(request).subscribe(next);
-        httpMock.expectOne(baseUrl).flush(response);
-        httpMock.expectOne(`${environment.apiUrls.users}/desired-weight`).flush({ desiredWeightKg: null });
-        httpMock.expectOne(`${environment.apiUrls.users}/desired-waist`).flush({ desiredWaistCm: null });
-        httpMock.expectOne(`${environment.apiUrls.users}/info`).flush(MOCK_USER);
-        expect(next).toHaveBeenCalledTimes(1);
+        httpMock.expectOne(baseUrl).flush({ calorieCyclingEnabled: true });
+        await expect(pending).rejects.toBeDefined();
     });
 });

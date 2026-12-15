@@ -13,6 +13,7 @@ export interface CatalogRecipeIngredientHttpRequest {
     amountText?: string | null;
     expectedProductRevision?: number;
     expectedProductUnit?: string | null;
+    expectedRecipeRevision?: string | null;
     nestedRecipeId?: string | null;
     productId?: string | null;
     publicName?: string | null;

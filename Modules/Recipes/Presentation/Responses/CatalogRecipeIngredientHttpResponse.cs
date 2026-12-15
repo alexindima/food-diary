@@ -4,6 +4,7 @@ public sealed record CatalogRecipeIngredientHttpResponse(
     Guid? ProductId,
     Guid? NestedRecipeId,
     double Amount) {
+    public string? ExpectedRecipeRevision { get; init; }
     public int ExpectedProductRevision { get; init; }
     public string? ExpectedProductUnit { get; init; }
     public string? PublicName { get; init; }

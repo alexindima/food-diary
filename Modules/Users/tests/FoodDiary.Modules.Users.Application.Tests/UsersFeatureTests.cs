@@ -504,7 +504,7 @@ public partial class UsersFeatureTests {
     public async Task UpdateDesiredWeightHandler_WithMissingUserId_ReturnsInvalidToken() {
         var handler = new UpdateDesiredWeightCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(User.Create("desired-weight@example.com", "hash")));
 
-        Result<UserDesiredWeightModel> result = await handler.Handle(new UpdateDesiredWeightCommand(UserId: null, 75), CancellationToken.None);
+        Result<UserDesiredWeightModel> result = await handler.Handle(new UpdateDesiredWeightCommand(UserId: null, 75, ExpectedRevision: "0"), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.InvalidToken", result.Error.Code);
@@ -516,7 +516,7 @@ public partial class UsersFeatureTests {
         user.DeleteAccount(DateTime.UtcNow);
         var handler = new UpdateDesiredWeightCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
-        Result<UserDesiredWeightModel> result = await handler.Handle(new UpdateDesiredWeightCommand(user.Id.Value, 75), CancellationToken.None);
+        Result<UserDesiredWeightModel> result = await handler.Handle(new UpdateDesiredWeightCommand(user.Id.Value, 75, ExpectedRevision: user.GoalsRevision), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.AccountDeleted", result.Error.Code);
@@ -527,7 +527,7 @@ public partial class UsersFeatureTests {
         var userId = UserId.New();
         var handler = new UpdateDesiredWeightCommandHandler(Substitute.For<IBodyGoalLock>(), CreateAccessCheckedFailingUserContext(userId));
 
-        Result<UserDesiredWeightModel> result = await handler.Handle(new UpdateDesiredWeightCommand(userId.Value, 75), CancellationToken.None);
+        Result<UserDesiredWeightModel> result = await handler.Handle(new UpdateDesiredWeightCommand(userId.Value, 75, ExpectedRevision: "0"), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.InvalidToken", result.Error.Code);
@@ -538,7 +538,7 @@ public partial class UsersFeatureTests {
         var user = User.Create("desired-weight-success@example.com", "hash");
         var handler = new UpdateDesiredWeightCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
-        Result<UserDesiredWeightModel> result = await handler.Handle(new UpdateDesiredWeightCommand(user.Id.Value, 72.5), CancellationToken.None);
+        Result<UserDesiredWeightModel> result = await handler.Handle(new UpdateDesiredWeightCommand(user.Id.Value, 72.5, ExpectedRevision: user.GoalsRevision), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal(72.5, result.Value.DesiredWeightKg);
@@ -552,7 +552,7 @@ public partial class UsersFeatureTests {
         var handler = new UpdateDesiredWeightCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
         Result<UserDesiredWeightModel> result = await handler.Handle(
-            new UpdateDesiredWeightCommand(user.Id.Value, DesiredWeightKg: null),
+            new UpdateDesiredWeightCommand(user.Id.Value, DesiredWeightKg: null, ExpectedRevision: user.GoalsRevision),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -564,7 +564,7 @@ public partial class UsersFeatureTests {
     public async Task UpdateDesiredWaistHandler_WithMissingUserId_ReturnsInvalidToken() {
         var handler = new UpdateDesiredWaistCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(User.Create("desired-waist@example.com", "hash")));
 
-        Result<UserDesiredWaistModel> result = await handler.Handle(new UpdateDesiredWaistCommand(Guid.Empty, 80), CancellationToken.None);
+        Result<UserDesiredWaistModel> result = await handler.Handle(new UpdateDesiredWaistCommand(Guid.Empty, 80, ExpectedRevision: "0"), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.InvalidToken", result.Error.Code);
@@ -576,7 +576,7 @@ public partial class UsersFeatureTests {
         user.DeleteAccount(DateTime.UtcNow);
         var handler = new UpdateDesiredWaistCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
-        Result<UserDesiredWaistModel> result = await handler.Handle(new UpdateDesiredWaistCommand(user.Id.Value, 80), CancellationToken.None);
+        Result<UserDesiredWaistModel> result = await handler.Handle(new UpdateDesiredWaistCommand(user.Id.Value, 80, ExpectedRevision: user.GoalsRevision), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.AccountDeleted", result.Error.Code);
@@ -587,7 +587,7 @@ public partial class UsersFeatureTests {
         var userId = UserId.New();
         var handler = new UpdateDesiredWaistCommandHandler(Substitute.For<IBodyGoalLock>(), CreateAccessCheckedFailingUserContext(userId));
 
-        Result<UserDesiredWaistModel> result = await handler.Handle(new UpdateDesiredWaistCommand(userId.Value, 80), CancellationToken.None);
+        Result<UserDesiredWaistModel> result = await handler.Handle(new UpdateDesiredWaistCommand(userId.Value, 80, ExpectedRevision: "0"), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.InvalidToken", result.Error.Code);
@@ -598,7 +598,7 @@ public partial class UsersFeatureTests {
         var user = User.Create("desired-waist-success@example.com", "hash");
         var handler = new UpdateDesiredWaistCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
-        Result<UserDesiredWaistModel> result = await handler.Handle(new UpdateDesiredWaistCommand(user.Id.Value, 78.5), CancellationToken.None);
+        Result<UserDesiredWaistModel> result = await handler.Handle(new UpdateDesiredWaistCommand(user.Id.Value, 78.5, ExpectedRevision: user.GoalsRevision), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal(78.5, result.Value.DesiredWaistCm);
@@ -612,7 +612,7 @@ public partial class UsersFeatureTests {
         var handler = new UpdateDesiredWaistCommandHandler(Substitute.For<IBodyGoalLock>(), new SingleUserRepository(user));
 
         Result<UserDesiredWaistModel> result = await handler.Handle(
-            new UpdateDesiredWaistCommand(user.Id.Value, DesiredWaistCm: null),
+            new UpdateDesiredWaistCommand(user.Id.Value, DesiredWaistCm: null, ExpectedRevision: user.GoalsRevision),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -658,7 +658,7 @@ public partial class UsersFeatureTests {
                 FiberTarget: null,
                 WaterGoal: null,
                 DesiredWeightKg: null,
-                DesiredWaistCm: null),
+                DesiredWaistCm: null, ExpectedRevision: "0"),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -681,7 +681,7 @@ public partial class UsersFeatureTests {
                 FiberTarget: 25,
                 WaterGoal: 2.2,
                 DesiredWeightKg: 72,
-                DesiredWaistCm: 78),
+                DesiredWaistCm: 78, ExpectedRevision: user.GoalsRevision),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -706,7 +706,7 @@ public partial class UsersFeatureTests {
                 FiberTarget: null,
                 WaterGoal: null,
                 DesiredWeightKg: 0,
-                DesiredWaistCm: null),
+                DesiredWaistCm: null, ExpectedRevision: user.GoalsRevision),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -728,7 +728,7 @@ public partial class UsersFeatureTests {
                 FiberTarget: null,
                 WaterGoal: null,
                 DesiredWeightKg: null,
-                DesiredWaistCm: null,
+                DesiredWaistCm: null, ExpectedRevision: user.GoalsRevision,
                 MondayCalories: double.NaN),
             CancellationToken.None);
 
@@ -752,7 +752,7 @@ public partial class UsersFeatureTests {
                 FiberTarget: null,
                 WaterGoal: null,
                 DesiredWeightKg: null,
-                DesiredWaistCm: null),
+                DesiredWaistCm: null, ExpectedRevision: user.GoalsRevision),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -781,7 +781,7 @@ public partial class UsersFeatureTests {
                 FiberTarget: null,
                 WaterGoal: null,
                 DesiredWeightKg: null,
-                DesiredWaistCm: null),
+                DesiredWaistCm: null, ExpectedRevision: "0"),
             CancellationToken.None);
 
         ResultAssert.Failure(result);

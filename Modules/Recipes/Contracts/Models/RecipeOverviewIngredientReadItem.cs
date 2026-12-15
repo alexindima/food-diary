@@ -27,6 +27,11 @@ public sealed record RecipeOverviewIngredientReadItem(
     bool NestedRecipeIsAccessible = true) {
     public int MissingIngredientCount => Math.Max(NestedRecipeMissingIngredientCount, UnknownNutrients == ProductNutrient.None ? 0 : 1);
     public ProductNutrient UnknownNutrients { get; init; }
+    public string? NestedRecipeRevision => NestedRecipeId is { } id && NestedRecipeServings is { } servings
+        ? RecipeServingRevision.Create(id, servings, NestedRecipeTotalCalories, NestedRecipeTotalProteins,
+            NestedRecipeTotalFats, NestedRecipeTotalCarbs, NestedRecipeTotalFiber,
+            NestedRecipeTotalAlcohol, UnknownNutrients)
+        : null;
     public int? ProductMeasurementRevision { get; init; }
     public string? PublicName { get; init; }
     public string? PublicUnit { get; init; }

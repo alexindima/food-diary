@@ -70,7 +70,7 @@ public sealed class DuplicateProductCommandHandler(
             original.Description,
             isOwnedByCurrentUser ? original.Comment : null,
             original.ImageUrl,
-            imageAssetId: null,
+            imageAssetId: isOwnedByCurrentUser ? original.ImageAssetId : null,
             original.Visibility,
             unknownNutrients: original.UnknownNutrients);
 

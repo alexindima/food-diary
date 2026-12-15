@@ -2476,6 +2476,7 @@
         "CHANGE_FAILED": "Could not save the change. Please try again."
     },
     "NUTRITION_COMPLETENESS": {
+        "SERVING_CHANGED": "The recipe serving changed. Select the recipe again and check the quantity.",
         "PRODUCT_CHANGED": "This product changed. Select it again and check the quantity.",
         "MEAL_PARTIAL": "These totals are partial. Some items have incomplete nutrition data.",
         "CARD_HINT": "Nutrition is partial. {{count}} ingredients have incomplete data.",

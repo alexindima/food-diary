@@ -24,7 +24,8 @@ public sealed record UpdateUserHttpRequest(
     Guid? ProfileImageAssetId,
     DashboardLayoutHttpModel? DashboardLayout,
     bool? IsActive,
-    string? TimeZoneId = null) {
+    string? TimeZoneId = null,
+    string? ExpectedGoalsRevision = null) {
     [JsonConstructor]
     public UpdateUserHttpRequest() : this(
         Username: null,
@@ -60,6 +61,17 @@ public sealed record UpdateUserHttpRequest(
 
     [JsonIgnore]
     public bool BirthDateSpecified { get; private init; } = BirthDate.HasValue;
+
+    public double? HydrationGoal {
+        get;
+        init {
+            field = value;
+            HydrationGoalSpecified = true;
+        }
+    } = HydrationGoal;
+
+    [JsonIgnore]
+    public bool HydrationGoalSpecified { get; private init; } = HydrationGoal.HasValue;
 
     public double? HeightCm {
         get;

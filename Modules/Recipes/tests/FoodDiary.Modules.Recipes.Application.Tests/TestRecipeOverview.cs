@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Recipes.Application.Common;
 using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.Recipes.Contracts.Models;
 
@@ -9,6 +10,11 @@ namespace FoodDiary.Modules.Recipes.Application.Tests;
 
 [ExcludeFromCodeCoverage]
 internal static class TestRecipeOverview {
+    public static RecipeIngredientInput Ingredient(Recipe nested, double amount = 1) =>
+        new(ProductId: null, NestedRecipeId: nested.Id.Value, Amount: amount) {
+            ExpectedRecipeRevision = From(nested, nested.UserId).ServingRevision,
+        };
+
     public static RecipeOverviewReadItem From(Recipe recipe, UserId currentUserId, int usageCount = 0) {
         RecipeModel model = recipe.ToModel(usageCount, recipe.UserId == currentUserId);
         // Graph fixtures represent links even when their referenced entities are not loaded.

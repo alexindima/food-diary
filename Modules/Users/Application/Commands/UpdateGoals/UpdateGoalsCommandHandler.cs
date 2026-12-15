@@ -26,7 +26,7 @@ public sealed class UpdateGoalsCommandHandler(
     public async Task<Result<GoalsModel>> Handle(UpdateGoalsCommand command, CancellationToken cancellationToken) {
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
             command.UserId,
-            command.DesiredWeightKg.HasValue || command.DesiredWaistCm.HasValue ? new BodyGoalAccess(goalLock, userContextService) : userContextService,
+            new BodyGoalAccess(goalLock, userContextService),
             cancellationToken);
         if (userIdResult.IsFailure) {
             return CurrentUserAccessResolver.ToFailure<GoalsModel>(userIdResult);
@@ -39,6 +39,10 @@ public sealed class UpdateGoalsCommandHandler(
         }
 
         User currentUser = userResult.Value;
+        if (!string.Equals(currentUser.GoalsRevision, command.ExpectedRevision, StringComparison.Ordinal)) {
+            return Result.Failure<GoalsModel>(UserErrors.GoalsChanged);
+        }
+
         try {
             currentUser.UpdateGoals(new UserGoalUpdate(
                 DailyCalorieTarget: command.DailyCalorieTarget,
@@ -58,12 +62,12 @@ public sealed class UpdateGoalsCommandHandler(
                 SaturdayCalories: command.SaturdayCalories,
                 SundayCalories: command.SundayCalories));
 
-            if (command.DesiredWeightKg.HasValue) {
+            if (command.DesiredWeightKg.HasValue || command.DesiredWeightSpecified) {
                 await WeightGoalTarget.ApplyAsync(currentUser, command.DesiredWeightKg, currentWeightProvider,
                     timeProvider ?? TimeProvider.System, cancellationToken);
             }
 
-            if (command.DesiredWaistCm.HasValue) {
+            if (command.DesiredWaistCm.HasValue || command.DesiredWaistSpecified) {
                 await WaistGoalTarget.ApplyAsync(currentUser, command.DesiredWaistCm, currentWaistProvider,
                     timeProvider ?? TimeProvider.System, cancellationToken);
             }

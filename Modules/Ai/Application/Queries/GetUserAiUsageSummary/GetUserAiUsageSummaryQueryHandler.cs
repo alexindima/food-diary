@@ -4,6 +4,7 @@ using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 
@@ -15,8 +16,13 @@ namespace FoodDiary.Modules.Ai.Application.Queries.GetUserAiUsageSummary;
 public sealed class GetUserAiUsageSummaryQueryHandler(
     IUserAiProfileReadService userProfileReadService,
     IAiUsageQuery aiUsageRepository,
+    IAiQuotaBalanceQuery quotaBalances,
+    IReadSnapshotExecutor snapshots,
     TimeProvider dateTimeProvider)
     : IQueryHandler<GetUserAiUsageSummaryQuery, Result<UserAiUsageModel>> {
+    // The profile, ledger and optional pre-ledger usage must share one read boundary.
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(10), MaximumQueries: 3);
+
     public async Task<Result<UserAiUsageModel>> Handle(
         GetUserAiUsageSummaryQuery query,
         CancellationToken cancellationToken) {
@@ -27,7 +33,11 @@ public sealed class GetUserAiUsageSummaryQueryHandler(
             return UserIdParser.ToFailure<UserAiUsageModel>(userIdResult);
         }
 
-        UserId userId = userIdResult.Value;
+        return await snapshots.ExecuteAsync(SnapshotBudget,
+            token => ReadUsageAsync(userIdResult.Value, token), cancellationToken);
+    }
+
+    private async Task<Result<UserAiUsageModel>> ReadUsageAsync(UserId userId, CancellationToken cancellationToken) {
         Result<UserAiProfileModel> contextResult = await userProfileReadService.GetAiProfileAsync(userId, cancellationToken);
         if (contextResult.IsFailure) {
             return Result.Failure<UserAiUsageModel>(contextResult.Error);
@@ -35,18 +45,19 @@ public sealed class GetUserAiUsageSummaryQueryHandler(
 
         UserAiProfileModel context = contextResult.Value;
         var window = AiQuotaWindow.Resolve(context, dateTimeProvider.GetUtcNow().UtcDateTime);
-        AiUsageTotals totals = await aiUsageRepository.GetUserTotalsAsync(
-            userId,
-            window.StartUtc,
-            window.EndUtc,
-            window.IsTrial,
-            cancellationToken);
+        // The first reservation initializes the ledger from historical usage.
+        AiUsageTotals totals = await quotaBalances.GetQuotaBalanceAsync(userId, window.ReservationKeyUtc, cancellationToken)
+            ?? await aiUsageRepository.GetUserTotalsAsync(userId, window.StartUtc, window.EndUtc, window.IsTrial, cancellationToken);
 
         return Result.Success(new UserAiUsageModel(
             window.InputLimit,
             window.OutputLimit,
             totals.InputTokens,
             totals.OutputTokens,
-            window.EndUtc));
+            window.EndUtc,
+            totals.ReservedInputTokens,
+            totals.ReservedOutputTokens,
+            totals.EstimatedInputTokens,
+            totals.EstimatedOutputTokens));
     }
 }

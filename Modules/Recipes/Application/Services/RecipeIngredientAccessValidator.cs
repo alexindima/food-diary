@@ -65,6 +65,13 @@ public static class RecipeIngredientAccessValidator {
                 "Nested recipe not found or you do not have access to it."));
         }
 
+        foreach (RecipeIngredientInput ingredient in steps.SelectMany(step => step.Ingredients)) {
+            if (ingredient.NestedRecipeId is { } id && !string.Equals(ingredient.ExpectedRecipeRevision,
+                recipes[new RecipeId(id)].ServingRevision, StringComparison.Ordinal)) {
+                return Result.Failure(RecipeErrors.ServingConflict);
+            }
+        }
+
         return recipeId.HasValue
             ? await EnsureNoIndirectCycleAsync(recipeId.Value, recipes.Values, userId, recipeLookupService, cancellationToken)
             : Result.Success();

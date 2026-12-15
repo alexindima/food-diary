@@ -36,7 +36,7 @@ sources:
 | Recipes | `Users.Domain.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:3` |
 | Favorites | `Recipes.Domain.Contracts` | `Modules/Favorites/Application/FavoriteRecipes/Commands/AddFavoriteRecipe/AddFavoriteRecipeCommandHandler.cs:2` |
 | MealPlanning | `Recipes.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs:2` |
-| Meals | `Recipes.Contracts` | `Modules/Meals/Application/Services/MealNutritionCalculator.cs:6` |
+| Meals | `Recipes.Contracts` | `Modules/Meals/Application/Mappings/MealMappings.cs:4` |
 | Meals | `Recipes.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:15` |
 | RecipeCommunity | `Recipes.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:6` |
 | RecipeCommunity | `Recipes.Domain.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:1` |
@@ -92,13 +92,13 @@ Source: `Modules/Recipes/Presentation/Controllers/RecipesController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Recipe, RecipeIngredient, RecipeStep
-- Public contract files: 37
+- Public contract files: 38
 - Observed external consumer groups: 5
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 37
+- Public contract types: 38
 - Interfaces: 16
 - DTO/read-model/projection types: 0
 - Enums: 1
@@ -109,6 +109,7 @@ Source: `Modules/Recipes/Presentation/Controllers/RecipesController.cs`
 - `IRecipeWriteRepository` references `Recipe` in `Modules/Recipes/Application.Abstractions/Common/IRecipeWriteRepository.cs`
 - `class RecipeErrors`
 - `class RecipeModerationProviderException`
+- `class RecipeServingRevision`
 - `enum RecipeModerationActionOutcome`
 - `interface IRecipeAccessService`
 - `interface IRecipeCatalogIdReadService`
@@ -136,14 +137,13 @@ Source: `Modules/Recipes/Presentation/Controllers/RecipesController.cs`
 - `record RecipeModerationPolicyInput`
 - `record RecipeModerationPolicyVersion`
 - `record RecipeModerationPolicyView`
-- `record RecipeModerationPreviewImage`
-- ... 7 more type(s)
+- ... 8 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 57 matching test files across 5 layers.
+Showing 30 of 58 matching test files across 5 layers.
 - [application] `Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/ApplicationDependencyInjectionTests.cs`
 - [domain] `Modules/Recipes/tests/FoodDiary.Modules.Recipes.Domain.Tests/RecipeCategoryTests.cs`
 - [presentation] `Modules/Recipes/tests/FoodDiary.Modules.Recipes.Presentation.Tests/CatalogRecipeHttpMappingsTests.cs`

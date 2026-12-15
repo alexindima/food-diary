@@ -45,20 +45,15 @@ public sealed class UpdateRecipeCommandHandler(
             imageAssetAccessService,
             productLookupService,
             recipeLookupService,
+            publicationQueue,
             cancellationToken);
         if (valuesResult.IsFailure) {
             return Result.Failure<RecipeModel>(valuesResult.Error);
         }
 
         UpdateRecipeValues values = valuesResult.Value;
-        RecipePublicationState? current = null;
-        if (command.ApprovedPublication is null) {
-            current = publicationQueue is null ? null : await publicationQueue.GetCurrentAsync(values.RecipeId, cancellationToken);
-            string? revision = RecipePublicationDraft.EditRevision(values.Recipe.GetEditRevision(), current);
-            if (!string.Equals(command.ExpectedRevision, revision, StringComparison.Ordinal)) {
-                return Result.Failure<RecipeModel>(RecipeErrors.Changed());
-            }
-        }
+        command = values.Command;
+        RecipePublicationState? current = values.CurrentPublication;
         if (command.ApprovedPublication is { } claim) {
             if (publicationQueue is null || !await publicationQueue.CanApplyAsync(values.RecipeId, claim, cancellationToken)) {
                 return PublicationClaimExpired();
@@ -80,15 +75,10 @@ public sealed class UpdateRecipeCommandHandler(
         Result<IReadOnlyList<RecipeImage>?> gallery = await RecipeImageAssetResolver.ResolveGalleryAsync(command.ImageAssetIds, values.UserId, imageAssetAccessService, cancellationToken);
         if (gallery.IsFailure) { return Result.Failure<RecipeModel>(gallery.Error); }
 
-        if (command.ApprovedPublication is null && publicationQueue is not null) {
-            if (values.Visibility == Visibility.Private) {
-                if (publicationQueue.Enabled || current is not null) {
-                    await publicationQueue.CancelAsync(values.RecipeId, cancellationToken);
-                }
-            } else if ((publicationQueue.Enabled || current is not null) && (values.Visibility == Visibility.Public ||
-                values.Recipe.Visibility == Visibility.Public || current is not null)) {
-                return await StagePublicationAsync(command, values, gallery.Value, current, publicationQueue, cancellationToken);
-            }
+        if (command.ApprovedPublication is null && publicationQueue is not null &&
+            values.Visibility != Visibility.Private && (publicationQueue.Enabled || current is not null) &&
+            (values.Visibility == Visibility.Public || values.Recipe.Visibility == Visibility.Public || current is not null)) {
+            return await StagePublicationAsync(command, values, gallery.Value, current, publicationQueue, cancellationToken);
         }
 
         var previousGallery = values.Recipe.Images.Select(image => image.ImageAssetId).ToList();
@@ -100,6 +90,11 @@ public sealed class UpdateRecipeCommandHandler(
         Result<Recipe> updatedResult = await SaveAndReloadAsync(values.Recipe, values.UserId, cancellationToken);
         if (updatedResult.IsFailure) {
             return Result.Failure<RecipeModel>(updatedResult.Error);
+        }
+
+        if (values.Visibility == Visibility.Private && publicationQueue is not null &&
+            (publicationQueue.Enabled || current is not null)) {
+            await publicationQueue.CancelAsync(values.RecipeId, cancellationToken);
         }
 
         await RecipeUpdateAssetCleanup.DeleteUnusedAsync(
@@ -131,7 +126,7 @@ public sealed class UpdateRecipeCommandHandler(
             // A proposed recipe starts as a fresh aggregate. Keep the exact draft the author saw.
             IReadOnlyList<RecipeStepInput> retained = (existing ?? RecipePublicationDraft.Capture(values.Recipe)).Change.Steps ?? [];
             command = command with { Steps = retained };
-            values = values with { Steps = retained };
+            values = values with { Command = command };
         }
         Result applied = await ApplyChangesAsync(proposed, command, values with { Visibility = Visibility.Public }, gallery, cancellationToken);
         if (applied.IsFailure) {
@@ -139,7 +134,7 @@ public sealed class UpdateRecipeCommandHandler(
         }
 
         Recipe recipe = values.Recipe;
-        var draft = RecipePublicationDraft.Capture(proposed);
+        var draft = RecipePublicationDraft.Capture(proposed, values.Steps);
         bool unchanged = (existing is not null || recipe.Visibility == Visibility.Public) &&
             draft.HasSamePublicContent(existing ?? RecipePublicationDraft.Capture(recipe));
 
@@ -179,7 +174,7 @@ public sealed class UpdateRecipeCommandHandler(
         UpdateRecipeValues values,
         IReadOnlyList<RecipeImage>? gallery,
         CancellationToken cancellationToken) {
-        bool applyingCheckedSnapshot = command.ApprovedPublication is not null;
+        bool applyingCheckedSnapshot = command.ApprovedPublication is not null || values.RestoreGallery;
         if (applyingCheckedSnapshot && (gallery is not null || recipe.Images.Count > 0)) {
             recipe.ReplaceImages(gallery ?? []);
         }

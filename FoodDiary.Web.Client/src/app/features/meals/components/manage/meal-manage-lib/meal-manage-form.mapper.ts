@@ -21,6 +21,7 @@ import type {
 } from './meal-manage.types';
 
 export type MealManageDtoCallbacks = {
+    mode: 'create' | 'update';
     aiSessions: MealManageDto['aiSessions'];
     buildDateTime: () => Date;
     manualTotals: NutritionTotals;
@@ -104,14 +105,15 @@ export function hasSelectedMealItems(items: readonly MealItemFormValues[], aiSes
 
 export function buildMealManageDto(formValue: MealFormValues, callbacks: MealManageDtoCallbacks): MealManageDto {
     const image = formValue.imageUrl;
+    const cleared = callbacks.mode === 'update' ? null : undefined;
     const isNutritionAutoCalculated = formValue.isNutritionAutoCalculated;
 
     return {
         date: callbacks.buildDateTime(),
-        mealType: formValue.mealType ?? undefined,
-        comment: formValue.comment ?? undefined,
-        imageUrl: image?.url ?? undefined,
-        imageAssetId: image?.assetId ?? undefined,
+        mealType: formValue.mealType ?? cleared,
+        comment: formValue.comment ?? cleared,
+        imageUrl: image?.url ?? cleared,
+        imageAssetId: image?.assetId ?? cleared,
         items: formValue.items.flatMap(mapMealItem),
         aiSessions: callbacks.aiSessions,
         isNutritionAutoCalculated,
@@ -154,6 +156,7 @@ function mapMealItem(item: MealItemFormValues): MealItemManageDto[] {
         return [
             {
                 recipeId: item.recipe.id,
+                expectedRecipeRevision: item.recipe.servingRevision ?? undefined,
                 productId: null,
                 amount: recipeServingsFromInput(amount, item.recipeMass, item.originalRecipeServings),
                 origin: 'Manual',

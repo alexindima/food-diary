@@ -1,3 +1,4 @@
+using System.Globalization;
 using FoodDiary.Results;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
@@ -105,7 +106,8 @@ public sealed class GetTdeeInsightQueryHandler(
             WeightTrendPerWeek: adaptiveResult.WeightTrendPerWeek,
             Confidence: adaptiveResult.HasData ? adaptiveResult.Confidence : TdeeConfidence.None,
             DataDaysUsed: adaptiveResult.DataDaysUsed,
-            GoalAdjustmentHint: hint));
+            GoalAdjustmentHint: hint,
+            GoalsRevision: profile.GoalsRevision));
     }
 
     private static IReadOnlyDictionary<DateTime, double> ToDailyCalories(IReadOnlyList<MealDailyCalories> buckets) =>
@@ -131,6 +133,7 @@ public sealed class GetTdeeInsightQueryHandler(
             EstimatedDailyEnergyKcal.FromOptional(profile.EstimatedTdee),
             CalculationMeasuredWeight.FromOptionalStoredValue(profile.WeightKg),
             CalculationDesiredWeight.FromOptionalStoredValue(profile.DesiredWeightKg),
-            DailyCalorieTargetKcal.FromOptional(profile.DailyCalorieTarget)));
+            DailyCalorieTargetKcal.FromOptional(profile.DailyCalorieTarget),
+            profile.GoalRevision.ToString(CultureInfo.InvariantCulture)));
     }
 }

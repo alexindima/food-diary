@@ -69,7 +69,21 @@ export class AiFoodService {
 
     public getUsageSummary(): Observable<UserAiUsageResponse | null> {
         return this.sdk.client.getAiUsageMe({ version: this.sdk.version }).pipe(
-            map(value => requireSdkFields(value, ['inputLimit', 'outputLimit', 'inputUsed', 'outputUsed', 'resetAtUtc'])),
+            map(value =>
+                requireSdkFields(value, [
+                    'inputLimit',
+                    'outputLimit',
+                    'inputUsed',
+                    'outputUsed',
+                    'inputReserved',
+                    'outputReserved',
+                    'inputEstimated',
+                    'outputEstimated',
+                    'inputRemaining',
+                    'outputRemaining',
+                    'resetAtUtc',
+                ]),
+            ),
             catchError((error: unknown) => fallbackApiError('AI usage summary fetch error', error, null)),
         );
     }

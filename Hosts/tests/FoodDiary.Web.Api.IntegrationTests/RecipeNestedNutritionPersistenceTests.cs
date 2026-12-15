@@ -49,6 +49,8 @@ public sealed class RecipeNestedNutritionPersistenceTests(ApiWebApplicationFacto
             manualAlcohol = 0,
             steps = new[] { new { description = "Prepare", ingredients = Array.Empty<object>() } },
         });
+        JsonElement nestedSource = await client.GetFromJsonAsync<JsonElement>($"/api/v1/recipes/{nestedId}");
+        string? expectedRecipeRevision = nestedSource.GetProperty("servingRevision").GetString();
         Guid parentId = await CreateAsync(client, "/api/v1/recipes", new {
             name = "Parent recipe",
             servings = 1,
@@ -65,7 +67,7 @@ public sealed class RecipeNestedNutritionPersistenceTests(ApiWebApplicationFacto
             HttpResponseMessage patch = await client.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(client, $"/api/v1/recipes/{parentId}"), new {
                 calculateNutritionAutomatically = true,
                 steps = new[] { new { description = "Mix", ingredients = new object[] {
-                    new { productId, amount = 200 }, new { nestedRecipeId = nestedId, amount },
+                    new { productId, amount = 200 }, new { nestedRecipeId = nestedId, amount, expectedRecipeRevision },
                     new { textName = "Herbs", amountText = "a pinch", amount = 0 },
                 }, }, },
             });

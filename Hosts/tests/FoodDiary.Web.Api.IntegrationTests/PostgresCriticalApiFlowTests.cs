@@ -381,8 +381,8 @@ public sealed class PostgresCriticalApiFlowTests(PostgresApiWebApplicationFactor
                         Id: null,
                         ProductId: product.Id,
                         Name: "Relational Product",
-                        Amount: 2,
-                        Unit: "pcs",
+                        Amount: 200,
+                        Unit: "G",
                         Category: "Test",
                         Aisle: null,
                         Note: null,
@@ -558,7 +558,7 @@ public sealed class PostgresCriticalApiFlowTests(PostgresApiWebApplicationFactor
             servings = 1,
             visibility = "Private",
             calculateNutritionAutomatically = true,
-            steps = new[] { new { description = "Mix", ingredients = new[] { new { nestedRecipeId = id, amount = 1 } } } },
+            steps = new[] { new { description = "Mix", ingredients = new[] { new { nestedRecipeId = id, amount = 1, expectedRecipeRevision = saved.RootElement.GetProperty("servingRevision").GetString() } } } },
         });
         await AssertStatusCodeAsync(HttpStatusCode.Created, nested);
         using var nestedBody = JsonDocument.Parse(await nested.Content.ReadAsStringAsync());
@@ -589,7 +589,7 @@ public sealed class PostgresCriticalApiFlowTests(PostgresApiWebApplicationFactor
             visibility = "Private",
             calculateNutritionAutomatically = true,
             steps = new[] { new { description = "Mix", ingredients = new RecipeIngredientHttpRequest[] {
-                new(ProductId: null, NestedRecipeId: copyId, Amount: 1),
+                new(ProductId: null, NestedRecipeId: copyId, Amount: 1) { ExpectedRecipeRevision = reloaded.RootElement.GetProperty("servingRevision").GetString() },
                 new(ProductId: null, NestedRecipeId: null, Amount: 0) { TextName = "Pepper" },
             }, }, },
         });

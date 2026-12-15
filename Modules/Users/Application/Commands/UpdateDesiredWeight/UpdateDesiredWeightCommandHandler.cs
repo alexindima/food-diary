@@ -38,6 +38,10 @@ public sealed class UpdateDesiredWeightCommandHandler(
         }
 
         User currentUser = userResult.Value;
+        if (!string.Equals(currentUser.GoalsRevision, command.ExpectedRevision, StringComparison.Ordinal)) {
+            return Result.Failure<UserDesiredWeightModel>(UserErrors.GoalsChanged);
+        }
+
         if (await WeightGoalTarget.ApplyAsync(currentUser, command.DesiredWeightKg, currentWeightProvider,
             timeProvider ?? TimeProvider.System, cancellationToken)) {
             await userContextService.UpdateUserAsync(currentUser, cancellationToken);
@@ -45,7 +49,7 @@ public sealed class UpdateDesiredWeightCommandHandler(
 
         WeightGoal? activeGoal = currentUser.WeightGoals.SingleOrDefault(
             goal => goal.Status == WeightGoalStatus.Active);
-        return Result.Success(new UserDesiredWeightModel(currentUser.DesiredWeightKg, activeGoal?.StartWeightKg, activeGoal?.StartedAtUtc));
+        return Result.Success(new UserDesiredWeightModel(currentUser.DesiredWeightKg, activeGoal?.StartWeightKg, activeGoal?.StartedAtUtc, currentUser.GoalsRevision));
     }
 
     private sealed class NullCurrentWeightProvider : IUserCurrentWeightProvider {

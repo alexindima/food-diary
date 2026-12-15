@@ -47,9 +47,10 @@ public sealed class WeightGoalInitializationTests(TestAuthApiWebApplicationFacto
         DateTime date = DateTime.UtcNow.Date;
         object measurement = waist ? new { date, circumferenceCm = 84 } : new { date, weightKg = 76 };
 
+        string targetRoute = await EditorRoute.ForCurrentAsync(client, combinedGoals ? "/api/v1/goals" : $"/api/v1/users/desired-{metric}");
         Task<HttpResponseMessage> SetTargetAsync() => combinedGoals
-            ? client.PatchAsJsonAsync("/api/v1/goals", target, token)
-            : client.PutAsJsonAsync($"/api/v1/users/desired-{metric}", target, token);
+            ? client.PatchAsJsonAsync(targetRoute, target, token)
+            : client.PutAsJsonAsync(targetRoute, target, token);
 
         Task<HttpResponseMessage> MeasureAsync() => client.PostAsJsonAsync($"/api/v1/{metric}-entries", measurement, token);
 
@@ -127,7 +128,7 @@ public sealed class WeightGoalInitializationTests(TestAuthApiWebApplicationFacto
         }
 
         async Task SetTargetAsync() {
-            using HttpResponseMessage response = await client.PutAsJsonAsync(route, new UpdateDesiredWeightHttpRequest(68));
+            using HttpResponseMessage response = await client.PutAsJsonAsync(await EditorRoute.ForCurrentAsync(client, route), new UpdateDesiredWeightHttpRequest(68));
             response.EnsureSuccessStatusCode();
         }
     }

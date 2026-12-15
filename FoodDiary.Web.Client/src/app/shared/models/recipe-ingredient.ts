@@ -13,6 +13,7 @@ import {
 export type RecipeIngredientFields = {
     unknownNutrients?: string[] | null;
     productMeasurementRevision?: number | null;
+    nestedRecipeRevision?: string | null;
     textName?: string | null;
     amountText?: string | null;
     nestedRecipeMissingIngredientCount?: number;

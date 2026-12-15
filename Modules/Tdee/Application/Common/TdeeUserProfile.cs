@@ -5,4 +5,5 @@ public sealed record TdeeUserProfile(
     EstimatedDailyEnergyKcal? EstimatedTdee,
     CalculationMeasuredWeight? Weight,
     CalculationDesiredWeight? DesiredWeight,
-    DailyCalorieTargetKcal? DailyCalorieTarget);
+    DailyCalorieTargetKcal? DailyCalorieTarget,
+    string GoalsRevision = "");

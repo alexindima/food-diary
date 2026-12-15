@@ -51,6 +51,7 @@ public partial class UpdateRecipeCommandHandlerTests {
         var userId = UserId.New();
         var recipeId = RecipeId.New();
         var recipe = Recipe.Create(userId, "Soup", servings: 2);
+        SetRecipeId(recipe, recipeId);
         recipe.AddStep(1, "Initial step");
 
         UpdateRecipeCommandHandler handler = UpdateRecipeHandler(
@@ -87,7 +88,7 @@ public partial class UpdateRecipeCommandHandlerTests {
                 ManualCarbs: null,
                 ManualFiber: null,
                 ManualAlcohol: null,
-                Steps: [CreateStepWithNestedRecipe(order: 1, "Initial step", recipeId.Value)]) { ExpectedRevision = recipe.GetEditRevision() },
+                Steps: [CreateStepWithNestedRecipe(order: 1, "Initial step", recipe)]) { ExpectedRevision = recipe.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -116,7 +117,7 @@ public partial class UpdateRecipeCommandHandlerTests {
                 userId.Value,
                 recipeId.Value,
                 recipe,
-                steps: [CreateStepWithNestedRecipe(order: 1, "Updated step", nestedRecipeId.Value)]),
+                steps: [CreateStepWithNestedRecipe(order: 1, "Updated step", CreateRecipe(userId, nestedRecipeId))]),
             CancellationToken.None);
 
         ResultAssert.Success(result);

@@ -1,9 +1,9 @@
 namespace FoodDiary.Modules.Admin.Application.Models;
 
 public sealed record AdminAiUsageSummaryModel(
-    int TotalTokens,
-    int InputTokens,
-    int OutputTokens,
+    long TotalTokens,
+    long InputTokens,
+    long OutputTokens,
     IReadOnlyList<AdminAiUsageDailyModel> ByDay,
     IReadOnlyList<AdminAiUsageBreakdownModel> ByOperation,
     IReadOnlyList<AdminAiUsageBreakdownModel> ByModel,

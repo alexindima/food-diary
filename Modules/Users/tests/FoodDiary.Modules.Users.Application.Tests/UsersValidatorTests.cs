@@ -79,21 +79,21 @@ public class UsersValidatorTests {
     [Fact]
     public async Task UpdateDesiredWaist_WithNullUserId_HasError() {
         var v = new UpdateDesiredWaistCommandValidator();
-        TestValidationResult<UpdateDesiredWaistCommand> result = await v.TestValidateAsync(new UpdateDesiredWaistCommand(UserId: null, 80));
+        TestValidationResult<UpdateDesiredWaistCommand> result = await v.TestValidateAsync(new UpdateDesiredWaistCommand(UserId: null, 80, ExpectedRevision: "0"));
         result.ShouldHaveValidationErrorFor(c => c.UserId);
     }
 
     [Fact]
     public async Task UpdateDesiredWaist_WithZeroValue_HasError() {
         var v = new UpdateDesiredWaistCommandValidator();
-        TestValidationResult<UpdateDesiredWaistCommand> result = await v.TestValidateAsync(new UpdateDesiredWaistCommand(Guid.NewGuid(), 0));
+        TestValidationResult<UpdateDesiredWaistCommand> result = await v.TestValidateAsync(new UpdateDesiredWaistCommand(Guid.NewGuid(), 0, ExpectedRevision: "0"));
         result.ShouldHaveValidationErrorFor(c => c.DesiredWaistCm);
     }
 
     [Fact]
     public async Task UpdateDesiredWaist_WithNull_NoErrors() {
         var v = new UpdateDesiredWaistCommandValidator();
-        TestValidationResult<UpdateDesiredWaistCommand> result = await v.TestValidateAsync(new UpdateDesiredWaistCommand(Guid.NewGuid(), DesiredWaistCm: null));
+        TestValidationResult<UpdateDesiredWaistCommand> result = await v.TestValidateAsync(new UpdateDesiredWaistCommand(Guid.NewGuid(), DesiredWaistCm: null, ExpectedRevision: "0"));
         result.ShouldNotHaveAnyValidationErrors();
     }
 
@@ -102,7 +102,7 @@ public class UsersValidatorTests {
     [Fact]
     public async Task UpdateDesiredWeight_WithZeroValue_HasError() {
         var v = new UpdateDesiredWeightCommandValidator();
-        TestValidationResult<UpdateDesiredWeightCommand> result = await v.TestValidateAsync(new UpdateDesiredWeightCommand(Guid.NewGuid(), 0));
+        TestValidationResult<UpdateDesiredWeightCommand> result = await v.TestValidateAsync(new UpdateDesiredWeightCommand(Guid.NewGuid(), 0, ExpectedRevision: "0"));
         result.ShouldHaveValidationErrorFor(c => c.DesiredWeightKg);
     }
 
@@ -195,28 +195,28 @@ public class UsersValidatorTests {
     [Fact]
     public async Task UpdateGoals_WithNullUserId_HasError() {
         var v = new UpdateGoalsCommandValidator();
-        TestValidationResult<UpdateGoalsCommand> result = await v.TestValidateAsync(new UpdateGoalsCommand(UserId: null, DailyCalorieTarget: null, ProteinTarget: null, FatTarget: null, CarbTarget: null, FiberTarget: null, WaterGoal: null, DesiredWeightKg: null, DesiredWaistCm: null, CalorieCyclingEnabled: null, MondayCalories: null, TuesdayCalories: null, WednesdayCalories: null, ThursdayCalories: null, FridayCalories: null, SaturdayCalories: null, SundayCalories: null));
+        TestValidationResult<UpdateGoalsCommand> result = await v.TestValidateAsync(new UpdateGoalsCommand(UserId: null, DailyCalorieTarget: null, ProteinTarget: null, FatTarget: null, CarbTarget: null, FiberTarget: null, WaterGoal: null, DesiredWeightKg: null, DesiredWaistCm: null, ExpectedRevision: "0", CalorieCyclingEnabled: null, MondayCalories: null, TuesdayCalories: null, WednesdayCalories: null, ThursdayCalories: null, FridayCalories: null, SaturdayCalories: null, SundayCalories: null));
         result.ShouldHaveValidationErrorFor(c => c.UserId);
     }
 
     [Fact]
     public async Task UpdateGoals_WithNegativeCalorieTarget_HasError() {
         var v = new UpdateGoalsCommandValidator();
-        TestValidationResult<UpdateGoalsCommand> result = await v.TestValidateAsync(new UpdateGoalsCommand(Guid.NewGuid(), -1, ProteinTarget: null, FatTarget: null, CarbTarget: null, FiberTarget: null, WaterGoal: null, DesiredWeightKg: null, DesiredWaistCm: null, CalorieCyclingEnabled: null, MondayCalories: null, TuesdayCalories: null, WednesdayCalories: null, ThursdayCalories: null, FridayCalories: null, SaturdayCalories: null, SundayCalories: null));
+        TestValidationResult<UpdateGoalsCommand> result = await v.TestValidateAsync(new UpdateGoalsCommand(Guid.NewGuid(), -1, ProteinTarget: null, FatTarget: null, CarbTarget: null, FiberTarget: null, WaterGoal: null, DesiredWeightKg: null, DesiredWaistCm: null, ExpectedRevision: "0", CalorieCyclingEnabled: null, MondayCalories: null, TuesdayCalories: null, WednesdayCalories: null, ThursdayCalories: null, FridayCalories: null, SaturdayCalories: null, SundayCalories: null));
         result.ShouldHaveValidationErrorFor(c => c.DailyCalorieTarget);
     }
 
     [Fact]
     public async Task UpdateGoals_WithValidTargets_NoErrors() {
         var v = new UpdateGoalsCommandValidator();
-        TestValidationResult<UpdateGoalsCommand> result = await v.TestValidateAsync(new UpdateGoalsCommand(Guid.NewGuid(), 2000, 150, 70, 250, 30, 2500, 75, 80, CalorieCyclingEnabled: null, MondayCalories: null, TuesdayCalories: null, WednesdayCalories: null, ThursdayCalories: null, FridayCalories: null, SaturdayCalories: null, SundayCalories: null));
+        TestValidationResult<UpdateGoalsCommand> result = await v.TestValidateAsync(new UpdateGoalsCommand(Guid.NewGuid(), 2000, 150, 70, 250, 30, 2500, 75, 80, ExpectedRevision: "0", CalorieCyclingEnabled: null, MondayCalories: null, TuesdayCalories: null, WednesdayCalories: null, ThursdayCalories: null, FridayCalories: null, SaturdayCalories: null, SundayCalories: null));
         result.ShouldNotHaveAnyValidationErrors();
     }
 
     [Fact]
     public async Task UpdateGoals_WithNegativeMondayCalories_HasError() {
         var v = new UpdateGoalsCommandValidator();
-        TestValidationResult<UpdateGoalsCommand> result = await v.TestValidateAsync(new UpdateGoalsCommand(Guid.NewGuid(), DailyCalorieTarget: null, ProteinTarget: null, FatTarget: null, CarbTarget: null, FiberTarget: null, WaterGoal: null, DesiredWeightKg: null, DesiredWaistCm: null, CalorieCyclingEnabled: null, -100, TuesdayCalories: null, WednesdayCalories: null, ThursdayCalories: null, FridayCalories: null, SaturdayCalories: null, SundayCalories: null));
+        TestValidationResult<UpdateGoalsCommand> result = await v.TestValidateAsync(new UpdateGoalsCommand(Guid.NewGuid(), DailyCalorieTarget: null, ProteinTarget: null, FatTarget: null, CarbTarget: null, FiberTarget: null, WaterGoal: null, DesiredWeightKg: null, DesiredWaistCm: null, ExpectedRevision: "0", CalorieCyclingEnabled: null, -100, TuesdayCalories: null, WednesdayCalories: null, ThursdayCalories: null, FridayCalories: null, SaturdayCalories: null, SundayCalories: null));
         result.ShouldHaveValidationErrorFor(c => c.MondayCalories);
     }
 
@@ -234,7 +234,7 @@ public class UsersValidatorTests {
             FiberTarget: null,
             WaterGoal: null,
             DesiredWeightKg: null,
-            DesiredWaistCm: null));
+            DesiredWaistCm: null, ExpectedRevision: "0"));
 
         result.ShouldHaveValidationErrorFor(c => c.ProteinTarget);
     }
@@ -251,7 +251,7 @@ public class UsersValidatorTests {
             FiberTarget: null,
             WaterGoal: null,
             DesiredWeightKg: null,
-            DesiredWaistCm: null,
+            DesiredWaistCm: null, ExpectedRevision: "0",
             MondayCalories: double.NaN));
 
         result.ShouldHaveValidationErrorFor(c => c.MondayCalories);

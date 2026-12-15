@@ -632,13 +632,28 @@ describe('DashboardFacade actions', () => {
     });
 
     it('should update calorie goal and reload snapshot after applying TDEE suggestion', async () => {
-        const { facade, dashboardService, goalsService } = setupFacade();
+        const { facade, dashboardService, goalsService, snapshot } = setupFacade();
+        snapshot.tdeeInsight = {
+            goalsRevision: 'seen-on-dashboard',
+            estimatedTdee: null,
+            adaptiveTdee: null,
+            bmr: null,
+            suggestedCalorieTarget: TDEE_TARGET,
+            currentCalorieTarget: null,
+            weightTrendPerWeek: null,
+            confidence: 'low',
+            dataDaysUsed: 0,
+            goalAdjustmentHint: null,
+        };
         facade.initialize();
         TestBed.tick();
 
         facade.applyTdeeGoal(TDEE_TARGET);
 
-        expect(goalsService.updateGoals).toHaveBeenCalledWith({ dailyCalorieTarget: TDEE_TARGET });
+        expect(goalsService.updateGoals).toHaveBeenCalledWith({
+            dailyCalorieTarget: TDEE_TARGET,
+            expectedRevision: 'seen-on-dashboard',
+        });
         await vi.waitFor(() => {
             expect(dashboardService.getSnapshotSilentlyStrict).toHaveBeenCalledTimes(1);
         });

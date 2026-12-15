@@ -1,5 +1,12 @@
 import { Location, PlatformLocation } from '@angular/common';
-import { type HttpInterceptorFn, HttpResponse, HttpStatusCode, provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+    type HttpInterceptorFn,
+    type HttpRequest,
+    HttpResponse,
+    HttpStatusCode,
+    provideHttpClient,
+    withInterceptors,
+} from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -52,6 +59,7 @@ const REVISED_INSTRUCTIONS =
     'Place the sliced onions in the oven and bake until the edges turn brown. Remove the tray, mix the roasted vegetables with the herbs, then serve it with warm bread.';
 const RECIPE = {
     id: entityId<'recipe'>('recipe-editor-record'),
+    revision: 'recipe-editor-revision',
     name: 'Tomato soup',
     servings: 2,
     visibility: RecipeVisibility.Private,
@@ -815,7 +823,7 @@ it('shows Other for a legacy recipe with no category and saves the selected cate
     expect(category.textContent.trim()).toBe('RECIPE_CATEGORIES.desserts');
     getButton(host, 'button[type="submit"]').click();
     await vi.waitFor(() => {
-        expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(stored.id, expect.objectContaining({ category: 'desserts' }));
+        expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(stored.id, expect.objectContaining({ category: 'desserts' }), stored.revision);
     });
 });
 
@@ -872,6 +880,7 @@ it('repairs a legacy recipe without steps and saves only after the required firs
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
             RECIPE.id,
             expect.objectContaining({ steps: [expect.objectContaining({ description: INITIAL_INSTRUCTIONS })] }),
+            RECIPE.revision,
         );
     });
 });
@@ -898,6 +907,7 @@ it('keeps the selected language when saving a photo-led recipe with symbolic ins
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
             stored.id,
             expect.objectContaining({ name: replacementName, language: 'ru', languageConfirmed: false }),
+            stored.revision,
         );
         expect(TestBed.inject(Router).url).toBe(RECIPES);
     });
@@ -1022,6 +1032,7 @@ it('preserves the draft on publication cancel and converts only the private ingr
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
             stored.id,
             expect.objectContaining({ name: draftName, visibility: RecipeVisibility.Public }),
+            stored.revision,
         );
         expect(TestBed.inject(Router).url).toBe(RECIPES);
     });
@@ -1065,7 +1076,7 @@ it.each([
     const pendingBack = new Subject<Recipe>();
     readRecipe.mockImplementation(id => of(id === earlier.id ? earlier : current));
     const transport = TestBed.runInInjectionContext(() => new RecipeService());
-    updateRecipe.mockImplementation((id, data) => transport.update(id, data));
+    updateRecipe.mockImplementation((...args) => transport.update(...args));
     const http = TestBed.inject(HttpTestingController);
     const router = TestBed.inject(Router);
     router.setUpLocationChangeListener();
@@ -1167,6 +1178,7 @@ it('keeps a public recipe draft when ingredient visibility cannot be checked and
     expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
         published.id,
         expect.objectContaining({ name: draftName, visibility: RecipeVisibility.Public }),
+        published.revision,
     );
     expect(updateRecipe.mock.lastCall?.[1].steps[0]?.ingredients).toEqual([
         expect.objectContaining({ productId: publicFood.id, amount: 40 }),
@@ -1279,7 +1291,7 @@ it('keeps the destination open when an already submitted recipe edit finishes af
     expect(recipeName(harness).value).toBe(stored.name);
     getButton(harness.routeNativeElement, 'button[type="submit"]').click();
     await vi.waitFor(() => {
-        expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(stored.id, expect.objectContaining({ name: stored.name }));
+        expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(stored.id, expect.objectContaining({ name: stored.name }), stored.revision);
     });
     expect(response.observed).toBe(true);
 
@@ -1424,6 +1436,7 @@ it('keeps cover-only recipe and step photos after saving and reopening an unrela
     expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
         stored.id,
         expect.objectContaining({ servings: UPDATED_SERVINGS, imageUrl, imageAssetId: null }),
+        stored.revision,
     );
     const payload = updateRecipe.mock.lastCall?.[1];
     expect(payload?.imageAssetIds).toBeUndefined();
@@ -1492,7 +1505,8 @@ it.each([
 
     submit.click();
     const http = TestBed.inject(HttpTestingController);
-    const write = await vi.waitFor(() => http.expectOne({ method: 'PATCH', url: `${environment.apiUrls.recipes}/${earlier.id}` }));
+    const write = await vi.waitFor(() => http.expectOne(recipePatch(earlier.id)));
+    expect(write.request.params.get('expectedRevision')).toBe(earlier.revision);
     expect({ stalePreview, cancelled, body: write.request.body as unknown }).toMatchObject({
         stalePreview: null,
         cancelled: true,
@@ -1546,13 +1560,14 @@ async function openRecipeWithHeldGalleryUploadAsync(owner: string): Promise<Held
         ...current,
         ...cover,
         id: earlierId,
+        revision: 'earlier-soup-revision',
         name: 'Earlier soup',
         images: [cover],
         steps: [{ ...requiredItem(current.steps, 0), ...step, images: [step] }],
     };
     readRecipe.mockReturnValueOnce(of(earlier)).mockReturnValueOnce(of(current)).mockReturnValueOnce(of(earlier));
     const transport = TestBed.runInInjectionContext(() => new RecipeService());
-    updateRecipe.mockImplementation((id, data) => transport.update(id, data));
+    updateRecipe.mockImplementation((...args) => transport.update(...args));
     const router = TestBed.inject(Router);
     router.setUpLocationChangeListener();
     const earlierUrl = `/recipes/${earlier.id}/edit`;
@@ -1604,6 +1619,7 @@ it('keeps an existing asset-only cover when the owner uploads an additional reci
     expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
         recipe.id,
         expect.objectContaining({ imageAssetId: legacyAssetId, imageAssetIds: [legacyAssetId, assetId] }),
+        recipe.revision,
     );
 });
 
@@ -1617,7 +1633,7 @@ it.each([
     const legacy: Recipe = { ...source, ...cover, steps: [{ ...requiredItem(source.steps, 0), ...step }] };
     readRecipe.mockReturnValueOnce(of(legacy));
     const transport = TestBed.runInInjectionContext(() => new RecipeService());
-    updateRecipe.mockImplementation((id, data) => transport.update(id, data));
+    updateRecipe.mockImplementation((...args) => transport.update(...args));
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
     const http = TestBed.inject(HttpTestingController);
     http.expectOne(request => request.url.startsWith('./assets/i18n/en/core.json?')).flush({});
@@ -1638,7 +1654,7 @@ it.each([
     });
 
     const submit = getButton(harness.routeNativeElement, 'button[type="submit"]');
-    const patch = { method: 'PATCH', url: `${environment.apiUrls.recipes}/${legacy.id}` };
+    const patch = recipePatch(legacy.id);
     submit.click();
     const attemptedSave = await vi.waitFor(() => {
         harness.detectChanges();
@@ -1669,6 +1685,7 @@ it.each([
     expect(submit.disabled).toBe(false);
     submit.click();
     const write = await vi.waitFor(() => http.expectOne(patch));
+    expect(write.request.params.get('expectedRevision')).toBe(legacy.revision);
     const serialized: unknown = write.request.body;
     expect(serialized).toMatchObject(
         keepUpload
@@ -1715,6 +1732,7 @@ it('saves reordered recipe and step galleries while preserving hydrated manual n
                 manualCalories: 210,
                 manualProteins: 9.5,
             }),
+            stored.revision,
         );
     });
     expect(updateRecipe.mock.lastCall?.[1].steps[0]).toMatchObject({
@@ -1798,6 +1816,7 @@ it('saves a mixed stored ingredient as a nested recipe while keeping text as the
         productId: 'old-product',
         productName: 'Old product',
         nestedRecipeId: 'sauce-recipe',
+        nestedRecipeRevision: 'sauce-serving-revision',
         nestedRecipeName: 'Tomato sauce',
         nestedRecipeServings: 3,
         amount: nestedServings,
@@ -1830,11 +1849,20 @@ it('saves a mixed stored ingredient as a nested recipe while keeping text as the
     getButton(harness.routeNativeElement, 'button[type="submit"]').click();
 
     await vi.waitFor(() => {
-        expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(stored.id, expect.objectContaining({ name: 'Tomato soup with sauce' }));
+        expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
+            stored.id,
+            expect.objectContaining({ name: 'Tomato soup with sauce' }),
+            stored.revision,
+        );
     });
     const ingredients = updateRecipe.mock.lastCall?.[1].steps[0]?.ingredients;
     expect(ingredients).toEqual([
-        { productId: undefined, nestedRecipeId: linkedIngredient.nestedRecipeId, amount: nestedServings },
+        {
+            productId: undefined,
+            nestedRecipeId: linkedIngredient.nestedRecipeId,
+            expectedRecipeRevision: linkedIngredient.nestedRecipeRevision,
+            amount: nestedServings,
+        },
         { productId: undefined, nestedRecipeId: undefined, textName: 'Sea salt', amountText: 'a pinch', amount: 0 },
     ]);
 });
@@ -1872,6 +1900,7 @@ it('preserves a stored text ingredient with no amount and accepts explicit zero 
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
             stored.id,
             expect.objectContaining({ calculateNutritionAutomatically: false, manualCalories: 0, manualProteins: 0 }),
+            stored.revision,
         );
     });
     expect(updateRecipe.mock.lastCall?.[1].steps[0]?.ingredients).toEqual([{ textName: 'Salt', amountText: null, amount: 0 }]);
@@ -1917,6 +1946,7 @@ it.each(['calories', 'proteins'] as const)('keeps incomplete manual %s out of th
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
             stored.id,
             expect.objectContaining({ calculateNutritionAutomatically: false, manualCalories: 200, manualProteins: 5, manualFats: 10 }),
+            stored.revision,
         );
     });
 });
@@ -1968,6 +1998,7 @@ it('keeps the saved language choice for a servings edit after changing the edito
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
             stored.id,
             expect.objectContaining({ servings: UPDATED_SERVINGS, language: 'ru', languageConfirmed: true }),
+            stored.revision,
         );
     });
     expect(document.querySelector(LANGUAGE_DIALOG)).toBeNull();
@@ -2011,6 +2042,7 @@ it('keeps the displayed English default for a legacy recipe with no language whe
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
             stored.id,
             expect.objectContaining({ name: stored.name, language: 'en', languageConfirmed: true }),
+            stored.revision,
         );
     });
     expect(updateRecipe.mock.lastCall?.[1].steps[0]?.description).toBe(instruction);
@@ -2025,7 +2057,7 @@ it.each([
     const { current, earlier } = storedRecipeGalleryFixtures(currentId, earlierId, coverUrl);
     const transport = TestBed.runInInjectionContext(() => new RecipeService());
     readRecipe.mockImplementation((id, includePublic) => transport.getById(id, includePublic));
-    updateRecipe.mockImplementation((id, data) => transport.update(id, data));
+    updateRecipe.mockImplementation((...args) => transport.update(...args));
     const http = TestBed.inject(HttpTestingController);
     const readStoredRecipeAsync = async (endpoint: string): Promise<TestRequest> =>
         vi.waitFor(() =>
@@ -2078,7 +2110,8 @@ it.each([
     typeText(recipeName(harness), newName);
     harness.detectChanges();
     getButton(harness.routeNativeElement, 'button[type="submit"]').click();
-    const write = await vi.waitFor(() => http.expectOne({ method: 'PATCH', url: earlierEndpoint }));
+    const write = await vi.waitFor(() => http.expectOne(recipePatch(earlierId)));
+    expect(write.request.params.get('expectedRevision')).toBe(earlier.revision);
     expect(write.request.body as unknown).toMatchObject({
         name: newName,
         servings: earlier.servings,
@@ -2246,6 +2279,7 @@ it('rechecks the language after rewriting a step and preserves the draft when th
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
             stored.id,
             expect.objectContaining({ language: 'en', languageConfirmed: false }),
+            stored.revision,
         );
     });
     expect(updateRecipe.mock.lastCall?.[1].steps[0]?.description).toBe(REVISED_INSTRUCTIONS);
@@ -2267,6 +2301,10 @@ function openRecipeIngredientPicker(harness: RouterTestingHarness): HTMLElement 
         throw new Error('Expected the opened recipe ingredient picker');
     }
     return picker;
+}
+
+function recipePatch(id: string): (request: HttpRequest<unknown>) => boolean {
+    return request => request.method === 'PATCH' && request.url === `${environment.apiUrls.recipes}/${id}`;
 }
 
 function storedRecipeGalleryFixtures(
@@ -2300,6 +2338,7 @@ function storedManualRecipe(
     const uuidSuffixStart = -12;
     return {
         id,
+        revision: `revision-${id}`,
         name,
         language: 'en',
         languageConfirmed: true,

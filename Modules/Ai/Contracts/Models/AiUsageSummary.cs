@@ -1,9 +1,9 @@
 namespace FoodDiary.Modules.Ai.Contracts.Models;
 
 public sealed record AiUsageSummary(
-    int TotalTokens,
-    int InputTokens,
-    int OutputTokens,
+    long TotalTokens,
+    long InputTokens,
+    long OutputTokens,
     IReadOnlyList<AiUsageDailySummary> ByDay,
     IReadOnlyList<AiUsageBreakdown> ByOperation,
     IReadOnlyList<AiUsageBreakdown> ByModel,

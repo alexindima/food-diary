@@ -17695,42 +17695,42 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/users/info",
-            "line": 19
+            "line": 20
           },
           {
             "verb": "PATCH",
             "route": "/api/v{version:apiVersion}/users/info",
-            "line": 25
+            "line": 26
           },
           {
             "verb": "PATCH",
             "route": "/api/v{version:apiVersion}/users/preferences/appearance",
-            "line": 33
+            "line": 35
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/users/desired-weight",
-            "line": 42
+            "line": 44
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/users/desired-weight",
-            "line": 48
+            "line": 50
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/users/desired-waist",
-            "line": 55
+            "line": 59
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/users/desired-waist",
-            "line": 61
+            "line": 65
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/users",
-            "line": 68
+            "line": 74
           }
         ]
       },
@@ -17783,12 +17783,12 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/goals",
-            "line": 16
+            "line": 17
           },
           {
             "verb": "PATCH",
             "route": "/api/v{version:apiVersion}/goals",
-            "line": 22
+            "line": 23
           }
         ]
       },

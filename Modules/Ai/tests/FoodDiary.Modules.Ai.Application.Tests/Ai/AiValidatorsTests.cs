@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Ai.Domain.ValueObjects;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
@@ -262,6 +263,8 @@ public class AiValidatorsTests {
         var handler = new GetUserAiUsageSummaryQueryHandler(
             CreateUserAiProfileReadService(User.Create("ai-empty-user@example.com", "hash")),
             CreateAiUsageRepository(),
+            Substitute.For<IAiQuotaBalanceQuery>(),
+            new TestReadSnapshot(),
             new FixedDateTimeProvider(new DateTime(2026, 3, 26, 15, 30, 0, DateTimeKind.Utc)));
 
         Result<UserAiUsageModel> result = await handler.Handle(new GetUserAiUsageSummaryQuery(Guid.Empty), CancellationToken.None);
@@ -391,7 +394,8 @@ public class AiValidatorsTests {
         IUserAiProfileReadService userProfileReadService = CreateUserAiProfileReadService(user);
         IAiUsageQuery aiUsageRepository = CreateAiUsageRepository(out Func<(DateTime FromUtc, DateTime ToUtc)> getLastPeriod);
         var dateTimeProvider = new FixedDateTimeProvider(new DateTime(2026, 3, 26, 15, 30, 0, DateTimeKind.Utc));
-        var handler = new GetUserAiUsageSummaryQueryHandler(userProfileReadService, aiUsageRepository, dateTimeProvider);
+        var handler = new GetUserAiUsageSummaryQueryHandler(userProfileReadService, aiUsageRepository,
+            Substitute.For<IAiQuotaBalanceQuery>(), new TestReadSnapshot(), dateTimeProvider);
 
         Result<UserAiUsageModel> result = await handler.Handle(new GetUserAiUsageSummaryQuery(user.Id.Value), CancellationToken.None);
 
@@ -399,6 +403,31 @@ public class AiValidatorsTests {
         Assert.Equal(new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc), getLastPeriod().FromUtc);
         Assert.Equal(new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc), getLastPeriod().ToUtc);
         Assert.Equal(new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc), result.Value.ResetAtUtc);
+    }
+
+    [Fact]
+    public async Task GetUserAiUsageSummaryQueryHandler_UsesLedgerWithoutRecountingConfirmedUsage() {
+        var userId = UserId.New();
+        var start = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc);
+        IUserAiProfileReadService profiles = Substitute.For<IUserAiProfileReadService>();
+        profiles.GetAiProfileAsync(userId, Arg.Any<CancellationToken>()).Returns(Result.Success(new UserAiProfileModel(
+            userId, "en", 100, 50, HasAcceptedAiConsent: true, HasAssignedPremium: true)));
+        IAiUsageQuery usage = Substitute.For<IAiUsageQuery>();
+        IAiQuotaBalanceQuery balances = Substitute.For<IAiQuotaBalanceQuery>();
+        balances.GetQuotaBalanceAsync(userId, start, CancellationToken.None).Returns(new AiUsageTotals(10, 20) {
+            ReservedInputTokens = 5, ReservedOutputTokens = 9,
+            EstimatedInputTokens = 30, EstimatedOutputTokens = 1,
+        });
+        var handler = new GetUserAiUsageSummaryQueryHandler(profiles, usage, balances,
+            new TestReadSnapshot(), new FixedDateTimeProvider(start.AddDays(3)));
+
+        UserAiUsageModel response = ResultAssert.Success(await handler.Handle(
+            new GetUserAiUsageSummaryQuery(userId.Value), CancellationToken.None));
+
+        Assert.Multiple(
+            () => Assert.Equal((10L, 20L), (response.InputUsed, response.OutputUsed)),
+            () => Assert.Equal((55L, 20L), (response.InputRemaining, response.OutputRemaining)));
+        await usage.DidNotReceiveWithAnyArgs().GetUserTotalsAsync(default, default, default, isTrial: false, CancellationToken.None);
     }
 
     [Fact]
@@ -410,7 +439,9 @@ public class AiValidatorsTests {
         profiles.GetAiProfileAsync(userId, Arg.Any<CancellationToken>()).Returns(Result.Success(new UserAiProfileModel(
             userId, "ru", 5_000_000, 1_000_000, HasAcceptedAiConsent: true, PremiumTrialStartedAtUtc: trialStart, PremiumTrialEndsAtUtc: trialEnd)));
         IAiUsageQuery usage = CreateAiUsageRepository();
-        var handler = new GetUserAiUsageSummaryQueryHandler(profiles, usage, new FixedDateTimeProvider(trialStart.AddDays(4)));
+        IAiQuotaBalanceQuery balances = Substitute.For<IAiQuotaBalanceQuery>();
+        var handler = new GetUserAiUsageSummaryQueryHandler(profiles, usage, balances,
+            new TestReadSnapshot(), new FixedDateTimeProvider(trialStart.AddDays(4)));
 
         Result<UserAiUsageModel> result = await handler.Handle(new GetUserAiUsageSummaryQuery(userId.Value), CancellationToken.None);
 
@@ -419,6 +450,7 @@ public class AiValidatorsTests {
             () => Assert.Equal(500_000, summary.InputLimit),
             () => Assert.Equal(100_000, summary.OutputLimit),
             () => Assert.Equal(trialEnd, summary.ResetAtUtc));
+        await balances.Received(1).GetQuotaBalanceAsync(userId, AiQuotaReservationRequest.TrialPeriodKeyUtc, CancellationToken.None);
         await usage.Received(1).GetUserTotalsAsync(userId, trialStart, trialEnd, isTrial: true, CancellationToken.None);
     }
 
@@ -429,6 +461,8 @@ public class AiValidatorsTests {
         var handler = new GetUserAiUsageSummaryQueryHandler(
             CreateUserAiProfileReadService(user),
             CreateAiUsageRepository(),
+            Substitute.For<IAiQuotaBalanceQuery>(),
+            new TestReadSnapshot(),
             new FixedDateTimeProvider(new DateTime(2026, 3, 26, 15, 30, 0, DateTimeKind.Utc)));
 
         Result<UserAiUsageModel> result = await handler.Handle(new GetUserAiUsageSummaryQuery(user.Id.Value), CancellationToken.None);
@@ -626,5 +660,11 @@ public class AiValidatorsTests {
     [ExcludeFromCodeCoverage]
     private sealed class FixedDateTimeProvider(DateTime utcNow) : TimeProvider {
         public override DateTimeOffset GetUtcNow() => new(utcNow);
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class TestReadSnapshot : IReadSnapshotExecutor {
+        public Task<T> ExecuteAsync<T>(ReadSnapshotBudget budget, Func<CancellationToken, Task<T>> operation,
+            CancellationToken cancellationToken = default) => operation(cancellationToken);
     }
 }

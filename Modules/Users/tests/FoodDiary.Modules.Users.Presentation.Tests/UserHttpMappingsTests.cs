@@ -108,8 +108,8 @@ public sealed class UserHttpMappingsTests {
         var weightRequest = new UpdateDesiredWeightHttpRequest(76.5);
         var waistRequest = new UpdateDesiredWaistHttpRequest(82.4);
 
-        UpdateDesiredWeightCommand weightCommand = weightRequest.ToDesiredWeightCommand(userId);
-        UpdateDesiredWaistCommand waistCommand = waistRequest.ToDesiredWaistCommand(userId);
+        UpdateDesiredWeightCommand weightCommand = weightRequest.ToDesiredWeightCommand(userId, "0");
+        UpdateDesiredWaistCommand waistCommand = waistRequest.ToDesiredWaistCommand(userId, "0");
 
         Assert.Equal(userId, weightCommand.UserId);
         Assert.Equal(76.5, weightCommand.DesiredWeightKg);

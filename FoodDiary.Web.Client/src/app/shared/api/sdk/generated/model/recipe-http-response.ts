@@ -41,6 +41,7 @@ export interface RecipeHttpResponse {
     qualityGrade?: string;
     qualityScore?: number;
     revision?: string | null;
+    servingRevision?: string | null;
     servings?: number;
     steps?: Array<RecipeStepHttpResponse>;
     totalAlcohol?: number | null;

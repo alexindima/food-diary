@@ -95,6 +95,7 @@ public static class RecipeHttpMappings {
                                     ingredient.ProductId,
                                     ingredient.NestedRecipeId,
                                     ingredient.Amount) {
+                                        ExpectedRecipeRevision = ingredient.ExpectedRecipeRevision,
                                         ExpectedProductRevision = ingredient.ExpectedProductRevision,
                                         ExpectedProductUnit = ingredient.ExpectedProductUnit,
                                         PublicName = ingredient.PublicName,

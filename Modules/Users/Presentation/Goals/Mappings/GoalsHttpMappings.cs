@@ -10,7 +10,7 @@ public static class GoalsHttpMappings {
     }
 
     extension(UpdateGoalsHttpRequest request) {
-        public UpdateGoalsCommand ToCommand(Guid? userId)
+        public UpdateGoalsCommand ToCommand(Guid? userId, string expectedRevision)
                 => new(
                     userId,
                     request.DailyCalorieTarget,
@@ -21,6 +21,7 @@ public static class GoalsHttpMappings {
                     request.WaterGoal,
                     request.DesiredWeightKg,
                     request.DesiredWaistCm,
+                    expectedRevision,
                     request.CalorieCyclingEnabled,
                     request.MondayCalories,
                     request.TuesdayCalories,
@@ -28,7 +29,9 @@ public static class GoalsHttpMappings {
                     request.ThursdayCalories,
                     request.FridayCalories,
                     request.SaturdayCalories,
-                    request.SundayCalories
+                    request.SundayCalories,
+                    request.DesiredWeightSpecified,
+                    request.DesiredWaistSpecified
                 );
     }
 }

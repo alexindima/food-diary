@@ -293,7 +293,7 @@ public sealed partial class PresentationBoundaryIntegrationTests {
         AuthenticationResponseCookies.ApplyBrowserSession(client, accessToken);
 
         HttpResponseMessage response = await client.PutAsJsonAsync(
-            "/api/v1/users/desired-weight",
+            await EditorRoute.ForCurrentAsync(client, "/api/v1/users/desired-weight"),
             new UpdateDesiredWeightHttpRequest(-1));
         ErrorPayload? payload = await response.Content.ReadFromJsonAsync<ErrorPayload>(JsonOptions);
 

@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Results;
 using FoodDiary.Modules.Images.Service.Contracts.Common;
 using FoodDiary.Modules.Meals.Application.Services;
@@ -14,24 +15,37 @@ internal static class UpdateMealApplier {
         IImageAssetAccessService imageAssetAccessService,
         TimeProvider dateTimeProvider,
         CancellationToken cancellationToken) {
-        meal.UpdateMealType(values.MealType);
-        meal.UpdateComment(command.Comment);
-        string? imageUrl = values.ImageAsset?.Url ?? command.ImageUrl;
-        meal.UpdateImage(
-            imageUrl,
-            clearImageUrl: imageUrl is null,
-            imageAssetId: values.ImageAssetId,
-            clearImageAssetId: values.ImageAssetId is null);
+        if (command.PreserveContents &&
+            ((command.IsNutritionAutoCalculatedSpecified && command.IsNutritionAutoCalculated != meal.IsNutritionAutoCalculated) ||
+                command.ManualCalories.HasValue || command.ManualProteins.HasValue || command.ManualFats.HasValue ||
+                command.ManualCarbs.HasValue || command.ManualFiber.HasValue || command.ManualAlcohol.HasValue)) {
+            return Result.Failure(Errors.Validation.Invalid(nameof(command.Items), "Include meal contents to change nutrition."));
+        }
 
-        Result satietyValidation = SatietyLevelValidator.Validate(
-            command.PreMealSatietyLevel,
-            command.PostMealSatietyLevel);
+        if (command.MealTypeSpecified) {
+            meal.UpdateMealType(values.MealType);
+        }
+        if (command.CommentSpecified) {
+            meal.UpdateComment(command.Comment);
+        }
+        if (command.ImageSpecified) {
+            string? imageUrl = values.ImageAsset?.Url ?? command.ImageUrl;
+            meal.UpdateImage(
+                imageUrl,
+                clearImageUrl: imageUrl is null,
+                imageAssetId: values.ImageAssetId,
+                clearImageAssetId: values.ImageAssetId is null);
+        }
+
+        int before = command.PreMealSatietyLevelSpecified ? command.PreMealSatietyLevel : meal.PreMealSatietyLevel;
+        int after = command.PostMealSatietyLevelSpecified ? command.PostMealSatietyLevel : meal.PostMealSatietyLevel;
+        Result satietyValidation = SatietyLevelValidator.Validate(before, after);
 
         if (satietyValidation.IsFailure) {
             return satietyValidation;
         }
 
-        meal.UpdateSatietyLevels(command.PreMealSatietyLevel, command.PostMealSatietyLevel);
+        meal.UpdateSatietyLevels(before, after);
         if (command.PreserveContents) {
             return Result.Success();
         }

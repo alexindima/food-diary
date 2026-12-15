@@ -17,6 +17,7 @@ import type {
 } from '../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
 import { type LiteralMessage, translatedMessage } from '../../../shared/i18n/translated-message';
 import { NUTRIENT_ROUNDING_FACTOR } from '../../../shared/lib/nutrition.constants';
+import { nutritionConflictKey } from '../../../shared/lib/nutrition-conflict';
 import { scaleNutrientInput } from '../../../shared/lib/nutrition-form.utils';
 import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknown-value.utils';
 import { UserFacade } from '../../../shared/lib/user.facade';
@@ -384,11 +385,9 @@ export class RecipeManageFacade {
         }
         const responseBody = getRecordProperty(error, 'error');
         const code = getStringProperty(responseBody, 'error');
-        if (
-            getRecordProperty(error, 'status') === HttpStatusCode.Conflict &&
-            (code === 'Recipe.Changed' || code === 'Product.MeasurementConflict')
-        ) {
-            this.setGlobalError(code === 'Recipe.Changed' ? 'FORM_ERRORS.EDIT_CONFLICT' : 'NUTRITION_COMPLETENESS.PRODUCT_CHANGED');
+        const key = code === 'Recipe.Changed' ? 'FORM_ERRORS.EDIT_CONFLICT' : nutritionConflictKey(code);
+        if (key !== undefined && getRecordProperty(error, 'status') === HttpStatusCode.Conflict) {
+            this.setGlobalError(key);
             return;
         }
         if (code === 'Recipe.PublicationImageRequiresPrivateUpload') {

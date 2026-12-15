@@ -6,5 +6,6 @@ namespace FoodDiary.Modules.Users.Application.Commands.UpdateDesiredWeight;
 
 public record UpdateDesiredWeightCommand(
     Guid? UserId,
-    double? DesiredWeightKg
+    double? DesiredWeightKg,
+    string ExpectedRevision
 ) : ICommand<Result<UserDesiredWeightModel>>, IAtomicCommand, IUserRequest;

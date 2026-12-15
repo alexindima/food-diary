@@ -29,5 +29,5 @@ public sealed class UserProfileHealthConsentFilter(IUserPrivacyStateReader priva
 
     private static bool WritesHealthData(UpdateUserHttpRequest request) => request.BirthDate is not null || request.Gender is not null
         || request.WeightKg is not null || request.HeightCm is not null || request.ActivityLevel is not null
-        || request.StepGoal is not null || request.HydrationGoal is not null;
+        || request.StepGoal is not null || request.HydrationGoal is not null || request.HydrationGoalSpecified;
 }

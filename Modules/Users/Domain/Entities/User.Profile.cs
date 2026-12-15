@@ -204,7 +204,14 @@ public sealed partial class User {
     public void UpdateActivity(UserActivityUpdate update) {
         EnsureNotDeleted();
         UserDailyGoals previousGoals = NutritionProfile.GetDailyGoals();
-        if (ApplyActivityChanges(update.ActivityLevel, update.StepGoal, update.HydrationGoal)) {
+        bool changed = ApplyActivityChanges(update.ActivityLevel, update.StepGoal, update.HydrationGoal);
+        if (update.HydrationGoal.HasValue || update.HydrationGoalSpecified) {
+            // The profile field is a legacy write alias for the daily water target.
+            double? water = update.HydrationGoal.HasValue ? HydrationGoal : null;
+            changed |= WaterGoal != water || HydrationGoal != water;
+            HydrationGoal = WaterGoal = water;
+        }
+        if (changed) {
             RecordGoalChanges(previousGoals);
             NutritionProfile.Touch();
         }

@@ -43,4 +43,5 @@ public sealed record UserHttpResponse(
     bool HasGoogleIdentity,
     string SurfaceStyle = "normal",
     bool HasTelegramIdentity = false,
-    string? TimeZoneId = null);
+    string? TimeZoneId = null,
+    string GoalsRevision = "");

@@ -30,6 +30,7 @@ export interface MealItemHttpResponse {
     recipeId?: string | null;
     recipeImageUrl?: string | null;
     recipeName?: string | null;
+    recipeServingRevision?: string | null;
     recipeServings?: number | null;
     recipeTotalAlcohol?: number | null;
     recipeTotalCalories?: number | null;

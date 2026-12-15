@@ -47,8 +47,11 @@ public sealed class UserNutritionProfile : AggregateRoot<UserId> {
             WednesdayCalories, ThursdayCalories, FridayCalories, SaturdayCalories, SundayCalories),
         ProteinTarget, FatTarget, CarbTarget, FiberTarget, WaterGoal, HydrationGoal, StepGoal);
 
+    // Shared by the three goal editors. Only changes to daily goals append a dated snapshot.
+    internal void AdvanceGoalRevision() => GoalRevision = checked(GoalRevision + 1);
+
     internal void RecordGoals(DateOnly effectiveFrom) {
-        GoalRevision = checked(GoalRevision + 1);
+        AdvanceGoalRevision();
         _goalHistory.Add(UserGoalRevision.Capture(this, effectiveFrom));
     }
 

@@ -75,7 +75,7 @@ internal sealed class UserContextService(
     private static UserDesiredWeightModel ToDesiredWeightModel(User user) {
         WeightGoal? goal = user.WeightGoals.SingleOrDefault(
             item => item.Status == WeightGoalStatus.Active);
-        return new UserDesiredWeightModel(user.DesiredWeightKg, goal?.StartWeightKg, goal?.StartedAtUtc);
+        return new UserDesiredWeightModel(user.DesiredWeightKg, goal?.StartWeightKg, goal?.StartedAtUtc, user.GoalsRevision);
     }
 
     public async Task<Result<IReadOnlyList<WeightGoalHistoryModel>>> GetWeightGoalHistoryAsync(
@@ -99,7 +99,7 @@ internal sealed class UserContextService(
     private static UserDesiredWaistModel ToDesiredWaistModel(User user) {
         WaistGoal? goal = user.WaistGoals.SingleOrDefault(
             item => item.Status == WaistGoalStatus.Active);
-        return new UserDesiredWaistModel(user.DesiredWaistCm, goal?.StartWaistCm, goal?.StartedAtUtc);
+        return new UserDesiredWaistModel(user.DesiredWaistCm, goal?.StartWaistCm, goal?.StartedAtUtc, user.GoalsRevision);
     }
 
     public async Task<Result<IReadOnlyList<WaistGoalHistoryModel>>> GetWaistGoalHistoryAsync(

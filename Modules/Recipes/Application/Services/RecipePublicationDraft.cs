@@ -13,7 +13,11 @@ using FoodDiary.Modules.Recipes.Domain.Entities;
 namespace FoodDiary.Modules.Recipes.Application.Services;
 
 internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, RecipeModel Preview) {
-    public static RecipePublicationDraft Capture(Recipe recipe) {
+    public static RecipePublicationDraft Capture(Recipe recipe, IReadOnlyList<RecipeStepInput>? checkedSteps = null) {
+        // A pending edit has no EF-loaded ingredient snapshots. Preserve the values the author
+        // submitted against the catalog, even when the request's step order differs from storage.
+        var inputs = checkedSteps?.Select((step, index) => (Order: step.Order > 0 ? step.Order : index + 1, Step: step))
+            .ToDictionary(pair => pair.Order, pair => pair.Step);
         var change = new UpdateRecipeCommand(
             recipe.UserId.Value,
             recipe.Id.Value,
@@ -39,7 +43,7 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
             recipe.ManualCarbs,
             recipe.ManualFiber,
             recipe.ManualAlcohol,
-            recipe.Steps.OrderBy(step => step.StepNumber).Select(ToStepInput).ToArray()) {
+            recipe.Steps.OrderBy(step => step.StepNumber).Select(step => ToStepInput(step, inputs?[step.StepNumber])).ToArray()) {
             ClearPrepTime = recipe.PrepTime is null,
             ClearCookTime = recipe.CookTime is null,
             Language = recipe.Language,
@@ -54,6 +58,33 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
         json is null ? null : JsonSerializer.Deserialize<RecipePublicationDraft>(json);
 
     public string Serialize() => JsonSerializer.Serialize(this);
+
+    // The owner saw Preview. Reconstruct a complete private write from the same proposal before
+    // validating its references. A personal comment always comes from the owner's live record.
+    public UpdateRecipeCommand ApplyPrivatePatch(UpdateRecipeCommand patch) {
+        bool retainCover = patch.ImageAssetIds is null && patch.ImageAssetId is null &&
+            patch.ImageUrl is null && !patch.ClearImageAssetId && !patch.ClearImageUrl;
+        return patch with {
+            Name = patch.Name ?? Change.Name,
+            Description = patch.ClearDescription ? null : patch.Description ?? Change.Description,
+            ClearDescription = patch.ClearDescription || (patch.Description is null && Change.ClearDescription),
+            Category = patch.ClearCategory ? null : patch.Category ?? Change.Category,
+            PrepTime = patch.ClearPrepTime ? null : patch.PrepTime ?? Change.PrepTime,
+            ClearPrepTime = patch.ClearPrepTime || (patch.PrepTime is null && Change.ClearPrepTime),
+            CookTime = patch.ClearCookTime ? null : patch.CookTime ?? Change.CookTime,
+            ClearCookTime = patch.ClearCookTime || (patch.CookTime is null && Change.ClearCookTime),
+            Servings = patch.Servings ?? Change.Servings,
+            Language = patch.Language ?? Change.Language,
+            LanguageConfirmed = patch.LanguageConfirmed ?? (patch.Language is null ||
+                string.Equals(patch.Language, Change.Language, StringComparison.Ordinal) ? Change.LanguageConfirmed : false),
+            ImageUrl = retainCover ? Change.ImageUrl : patch.ImageUrl,
+            ClearImageUrl = retainCover ? Change.ClearImageUrl : patch.ClearImageUrl,
+            ImageAssetId = retainCover ? Change.ImageAssetId : patch.ImageAssetId,
+            ClearImageAssetId = retainCover ? Change.ClearImageAssetId : patch.ClearImageAssetId,
+            ImageAssetIds = patch.ImageAssetIds ?? Change.ImageAssetIds ?? [],
+            Steps = patch.Steps ?? Change.Steps,
+        };
+    }
 
     public static async Task<RecipeModel> StageNewAsync(
         Recipe recipe,
@@ -159,12 +190,13 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
         return new RecipeModerationContent(string.Join('\n', text), images, recipe.UserId.Value);
     }
 
-    private static RecipeStepInput ToStepInput(RecipeStep step) =>
+    private static RecipeStepInput ToStepInput(RecipeStep step, RecipeStepInput? input) =>
         new(step.StepNumber, step.Instruction, step.Title, step.ImageUrl, step.ImageAssetId?.Value,
-            step.Ingredients.Select(ingredient =>
+            step.Ingredients.Select((ingredient, index) =>
                 new RecipeIngredientInput(ingredient.ProductId?.Value, ingredient.NestedRecipeId?.Value, ingredient.Amount) {
-                    ExpectedProductRevision = ingredient.ProductSnapshot?.MeasurementRevision ?? 0,
-                    ExpectedProductUnit = ingredient.ProductSnapshot?.BaseUnit.ToString(),
+                    ExpectedRecipeRevision = input?.Ingredients[index].ExpectedRecipeRevision ?? ingredient.NestedRecipe?.GetServingRevision(),
+                    ExpectedProductRevision = input?.Ingredients[index].ExpectedProductRevision ?? ingredient.ProductSnapshot?.MeasurementRevision ?? 0,
+                    ExpectedProductUnit = input?.Ingredients[index].ExpectedProductUnit ?? ingredient.ProductSnapshot?.BaseUnit.ToString(),
                     PublicName = ingredient.PublicName,
                     PublicUnit = ingredient.PublicUnit,
                     TextName = ingredient.TextName,
@@ -179,7 +211,13 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
             Steps = model.Steps.Select((step, stepIndex) => step with {
                 Ingredients = step.Ingredients.Select((ingredient, ingredientIndex) => {
                     RecipeIngredientInput input = steps[stepIndex].Ingredients[ingredientIndex];
-                    return ingredient with { ProductId = input.ProductId, NestedRecipeId = input.NestedRecipeId };
+                    return ingredient with {
+                        ProductId = input.ProductId,
+                        ProductMeasurementRevision = input.ProductId is null ? null : input.ExpectedProductRevision,
+                        ProductBaseUnit = input.ExpectedProductUnit,
+                        NestedRecipeId = input.NestedRecipeId,
+                        NestedRecipeRevision = input.ExpectedRecipeRevision,
+                    };
                 }).ToArray(),
             }).ToArray(),
         };

@@ -13,6 +13,7 @@ export interface UpdateUserHttpRequest {
     activityLevel?: string | null;
     birthDate?: string | null;
     dashboardLayout?: DashboardLayoutHttpModel | null;
+    expectedGoalsRevision?: string | null;
     fastingPushNotificationsEnabled?: boolean | null;
     firstName?: string | null;
     gender?: string | null;

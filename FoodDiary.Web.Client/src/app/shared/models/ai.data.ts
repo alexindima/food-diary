@@ -74,5 +74,11 @@ export type UserAiUsageResponse = {
     outputLimit: number;
     inputUsed: number;
     outputUsed: number;
+    inputReserved: number;
+    outputReserved: number;
+    inputEstimated: number;
+    outputEstimated: number;
+    inputRemaining: number;
+    outputRemaining: number;
     resetAtUtc: string;
 };

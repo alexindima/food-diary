@@ -363,6 +363,18 @@ describe('MealService saved recognition metadata', () => {
 });
 
 describe('MealService update', () => {
+    it('should send explicit metadata and photo clears in a PATCH', async () => {
+        const cleared = { mealType: null, comment: null, imageUrl: null, imageAssetId: null };
+        const updateData = { ...createMealManageDto(), ...cleared };
+
+        const pending = firstValueFrom(service.update(entityId<'meal'>('m1'), updateData, 'seen'));
+
+        const req = httpMock.expectOne({ method: 'PATCH', url: `${BASE_URL}/m1?expectedRevision=seen` });
+        expect(req.request.body).toMatchObject(cleared);
+        req.flush(MOCK_MEAL_DTO);
+        await pending;
+    });
+
     it('should update meal via PATCH', async () => {
         const updateData: MealManageDto = {
             date: new Date('2026-03-28'),

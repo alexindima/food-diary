@@ -530,9 +530,9 @@ describe('UserService goals', () => {
     });
 
     it('should update desired weight', async () => {
-        const pending = firstValueFrom(service.updateDesiredWeight(UPDATED_DESIRED_WEIGHT));
+        const pending = firstValueFrom(service.updateDesiredWeight(UPDATED_DESIRED_WEIGHT, '7'));
 
-        const req = httpMock.expectOne(`${BASE_URL}/desired-weight`);
+        const req = httpMock.expectOne(`${BASE_URL}/desired-weight?expectedRevision=7`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toEqual({ desiredWeightKg: UPDATED_DESIRED_WEIGHT });
         req.flush({ desiredWeightKg: UPDATED_DESIRED_WEIGHT });
@@ -576,8 +576,8 @@ describe('UserService body goal contracts', () => {
     it.each(['weight', 'waist'] as const)('reads %s goal', kind => {
         const waist = kind === 'waist';
         const goal = waist
-            ? { desiredWaistCm: 80, startWaistCm: 90, startedAtUtc: '2026-03-01' }
-            : { desiredWeightKg: 70, startWeightKg: 80, startedAtUtc: '2026-03-01' };
+            ? { revision: '7', desiredWaistCm: 80, startWaistCm: 90, startedAtUtc: '2026-03-01' }
+            : { revision: '7', desiredWeightKg: 70, startWeightKg: 80, startedAtUtc: '2026-03-01' };
         const next = vi.fn();
         const request: Observable<unknown> = waist ? service.getWaistGoal() : service.getWeightGoal();
         request.subscribe(next);
@@ -602,18 +602,24 @@ describe('UserService body goal contracts', () => {
 });
 
 describe('UserService body goal writes', () => {
+    it.each(['weight', 'waist'] as const)('does not clear a %s goal without its observed revision', async kind => {
+        const request: Observable<unknown> =
+            kind === 'waist' ? service.updateWaistGoal(null, undefined) : service.updateWeightGoal(null, undefined);
+        await expect(firstValueFrom(request)).rejects.toBeDefined();
+    });
+
     it.each(['weight', 'waist'] as const)('saves and clears %s target using canonical units', kind => {
         const waist = kind === 'waist';
         for (const value of [DESIRED_WEIGHT, null]) {
             const next = vi.fn();
-            const request: Observable<unknown> = waist ? service.updateWaistGoal(value) : service.updateWeightGoal(value);
+            const request: Observable<unknown> = waist ? service.updateWaistGoal(value, '7') : service.updateWeightGoal(value, '7');
             request.subscribe(next);
-            const req = httpMock.expectOne(`${BASE_URL}/desired-${kind}`);
+            const req = httpMock.expectOne(`${BASE_URL}/desired-${kind}?expectedRevision=7`);
             expect(req.request.method).toBe('PUT');
             expect(req.request.body).toEqual(waist ? { desiredWaistCm: value } : { desiredWeightKg: value });
             const result = waist
-                ? { desiredWaistCm: value, startWaistCm: null, startedAtUtc: null }
-                : { desiredWeightKg: value, startWeightKg: null, startedAtUtc: null };
+                ? { revision: '8', desiredWaistCm: value, startWaistCm: null, startedAtUtc: null }
+                : { revision: '8', desiredWeightKg: value, startWeightKg: null, startedAtUtc: null };
             req.flush(result);
             expect(next).toHaveBeenCalledWith(result);
         }
@@ -622,14 +628,16 @@ describe('UserService body goal writes', () => {
     it.each(['weight', 'waist'] as const)('propagates %s write errors', kind => {
         const waist = kind === 'waist';
         const requests: Array<Observable<unknown>> = [
-            waist ? service.updateWaistGoal(DESIRED_WEIGHT) : service.updateWeightGoal(DESIRED_WEIGHT),
-            waist ? service.updateDesiredWaist(DESIRED_WEIGHT) : service.updateDesiredWeight(DESIRED_WEIGHT),
+            waist ? service.updateWaistGoal(DESIRED_WEIGHT, '7') : service.updateWeightGoal(DESIRED_WEIGHT, '7'),
+            waist ? service.updateDesiredWaist(DESIRED_WEIGHT, '7') : service.updateDesiredWeight(DESIRED_WEIGHT, '7'),
         ];
         for (const request of requests) {
             const error = vi.fn();
             const next = vi.fn();
             request.subscribe({ error, next });
-            httpMock.expectOne(`${BASE_URL}/desired-${kind}`).flush('offline', { status: 503, statusText: 'Unavailable' });
+            httpMock
+                .expectOne(`${BASE_URL}/desired-${kind}?expectedRevision=7`)
+                .flush('offline', { status: 503, statusText: 'Unavailable' });
             expect(next).not.toHaveBeenCalled();
             expect(error).toHaveBeenCalledWith(expect.objectContaining({ status: 503 }));
         }
@@ -640,8 +648,8 @@ describe('UserService body goal writes', () => {
         service.getDesiredWaist().subscribe(next);
         httpMock.expectOne(`${BASE_URL}/desired-waist`).flush({ desiredWaistCm: 80 });
         expect(next).toHaveBeenLastCalledWith(DESIRED_WAIST);
-        service.updateDesiredWaist(null).subscribe(next);
-        const req = httpMock.expectOne(`${BASE_URL}/desired-waist`);
+        service.updateDesiredWaist(null, '7').subscribe(next);
+        const req = httpMock.expectOne(`${BASE_URL}/desired-waist?expectedRevision=7`);
         expect(req.request.body).toEqual({ desiredWaistCm: null });
         req.flush({ desiredWaistCm: null });
         expect(next).toHaveBeenLastCalledWith(null);
@@ -984,8 +992,8 @@ describe('UserService unset targets in older successful responses', () => {
     });
 
     it('clears the desired weight when an older server acknowledges the update without a target field', async () => {
-        const pending = firstValueFrom(service.updateDesiredWeight(null));
-        const request = httpMock.expectOne({ method: 'PUT', url: `${BASE_URL}/desired-weight` });
+        const pending = firstValueFrom(service.updateDesiredWeight(null, '7'));
+        const request = httpMock.expectOne({ method: 'PUT', url: `${BASE_URL}/desired-weight?expectedRevision=7` });
         expect(request.request.body).toEqual({ desiredWeightKg: null });
         request.flush({});
 

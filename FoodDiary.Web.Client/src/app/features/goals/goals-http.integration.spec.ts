@@ -32,6 +32,7 @@ const GOALS = {
     waterGoal: 2000,
     desiredWeightKg: 72,
     desiredWaistCm: 82,
+    revision: '1',
     calorieCyclingEnabled: false,
 } satisfies GoalsResponse;
 const USER = {
@@ -150,7 +151,7 @@ it('keeps the native goal draft when Save and Leave fails and leaves only after 
     expect(page(harness).textContent).toContain('Diary history');
 });
 
-it('keeps the clear draft after a partial save and retries only the remaining body target', async () => {
+it('keeps both clear drafts after a rejected PATCH and retries them in a single edit', async () => {
     const harness = await openGoalsAsync();
     const editor = page(harness);
     const weight = input(editor, '#goals-editor-weight');
@@ -164,14 +165,8 @@ it('keeps the clear draft after a partial save and retries only the remaining bo
     save.click();
     const firstWrite = goalWrite({ ...cleared, dailyCalorieTarget: GOALS.dailyCalorieTarget, waterGoal: GOALS.waterGoal });
     http.expectNone(WEIGHT_GOAL_API);
-    firstWrite.flush(GOALS);
-    const weightClear = http.expectOne({ method: 'PUT', url: WEIGHT_GOAL_API });
-    expect(weightClear.request.body).toEqual({ desiredWeightKg: null });
     http.expectNone(WAIST_GOAL_API);
-    weightClear.flush({ desiredWeightKg: null });
-    const failedWaistClear = http.expectOne({ method: 'PUT', url: WAIST_GOAL_API });
-    expect(failedWaistClear.request.body).toEqual({ desiredWaistCm: null });
-    rejectSave(failedWaistClear);
+    rejectSave(firstWrite);
     await harness.fixture.whenStable();
     harness.detectChanges();
 
@@ -183,12 +178,9 @@ it('keeps the clear draft after a partial save and retries only the remaining bo
     expect(save.disabled).toBe(false);
 
     save.click();
-    goalWrite(cleared).flush({ ...GOALS, desiredWeightKg: null });
+    acceptSave(goalWrite(cleared), { ...GOALS, ...cleared, revision: '2' });
     http.expectNone(WEIGHT_GOAL_API);
-    const remainingWaistClear = http.expectOne({ method: 'PUT', url: WAIST_GOAL_API });
-    expect(remainingWaistClear.request.body).toEqual({ desiredWaistCm: null });
-    remainingWaistClear.flush({ desiredWaistCm: null });
-    acceptUserRefresh({ ...GOALS, ...cleared });
+    http.expectNone(WAIST_GOAL_API);
     await harness.fixture.whenStable();
     harness.detectChanges();
 
@@ -215,7 +207,7 @@ it('blocks an invalid water target until the user selects a valid visible preset
     expect(editor.querySelector('#goals-editor-water-error')?.textContent).toContain('GOALS_PAGE.EDITOR.NUMBER_RANGE');
     expect(save.disabled).toBe(true);
     save.click();
-    http.expectNone({ method: 'PATCH', url: GOALS_API });
+    http.expectNone({ method: 'PATCH', url: `${GOALS_API}?expectedRevision=1` });
 
     const preset = button(editor, '.goals-editor-quick-values button:nth-child(2)');
     expect(preset.textContent).toContain('2,500');
@@ -243,7 +235,7 @@ async function openGoalsAsync(): Promise<RouterTestingHarness> {
 }
 
 function goalWrite(expected: Partial<GoalsResponse>): TestRequest {
-    const request = http.expectOne({ method: 'PATCH', url: GOALS_API });
+    const request = http.expectOne({ method: 'PATCH', url: `${GOALS_API}?expectedRevision=1` });
     expect(request.request.body).toEqual(
         expect.objectContaining({ desiredWeightKg: GOALS.desiredWeightKg, desiredWaistCm: GOALS.desiredWaistCm, ...expected }),
     );

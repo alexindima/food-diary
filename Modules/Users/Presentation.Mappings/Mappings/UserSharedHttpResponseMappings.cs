@@ -48,14 +48,15 @@ public static class UserSharedHttpResponseMappings {
                 model.HasGoogleIdentity,
                 model.SurfaceStyle,
                 model.HasTelegramIdentity,
-                model.TimeZoneId
+                model.TimeZoneId,
+                model.GoalsRevision
             );
         }
     }
 
     extension(UserDesiredWeightModel model) {
         public UserDesiredWeightHttpResponse ToHttpResponse()
-                => new(model.DesiredWeightKg, model.StartWeightKg, model.StartedAtUtc);
+                => new(model.DesiredWeightKg, model.StartWeightKg, model.StartedAtUtc, model.Revision);
     }
 
     extension(WeightGoalHistoryModel model) {
@@ -65,7 +66,7 @@ public static class UserSharedHttpResponseMappings {
 
     extension(UserDesiredWaistModel model) {
         public UserDesiredWaistHttpResponse ToHttpResponse()
-                => new(model.DesiredWaistCm, model.StartWaistCm, model.StartedAtUtc);
+                => new(model.DesiredWaistCm, model.StartWaistCm, model.StartedAtUtc, model.Revision);
     }
 
     extension(WaistGoalHistoryModel model) {

@@ -84,10 +84,20 @@ provider or product in the route may address a replaceable relationship.
   FD0027 checks PUT and DELETE actions with the same explicit route template
   for a matching revision when either action declares a revision query parameter.
   A body revision is supported for upserts. The service checks the create case.
+- For PATCH `/api/v1/goals` and PUT `/api/v1/users/desired-weight` or
+  `/api/v1/users/desired-waist`, pass the observed goals `revision` as the
+  `expectedRevision` query parameter. A missing precondition returns 400.
+  A conflicting edit returns 409. Apply a combined change in one PATCH.
+  Omitted weight and waist targets stay unchanged. Explicit null clears them.
+  A PUT must include its value even when clearing it. Send the observed
+  `goalsRevision` as `expectedGoalsRevision` in the profile body when
+  specifying `hydrationGoal`. Profile hydration and `waterGoal` are one target.
 - Meal and recipe PATCH requests require the editor's original `expectedRevision`
   in the query. The opaque value covers editable children and the recipe publication
   draft where applicable. Missing revisions return 400. A stale editor gets 409.
   Omit both meal collections to retain food, AI sessions and their nutrition.
+  A meal change to manual totals or a switch of calculation mode requires
+  contents. Omitted meal type, comment, image and satiety stay unchanged.
   Omit recipe steps to keep them. Sending an explicit collection replaces it.
   Keep the user's draft on conflict and require review before resubmission.
 - USDA PUT and DELETE use the revision returned by the product save. Repeating
@@ -98,6 +108,17 @@ provider or product in the route may address a replaceable relationship.
   reference. A missing revision means the original basis (zero). A mismatch
   returns 409. Require a new amount before adopting a new basis. A returned
   `unknownNutrients` list distinguishes incomplete totals from measured zeros.
+- When selecting a recipe for a meal or another recipe, keep its
+  `servingRevision` with the quantity. Send it as `expectedRecipeRevision`.
+  New references without a matching serving basis return 409
+  (`Recipe.ServingConflict`). Preserve the draft and ask the user to check
+  the current serving. A meal's saved nutrition snapshot may be reused
+  for an edit of that meal. Never silently replace an old serving token
+  with today's token. A recipe's editor revision is a separate precondition.
+- For GET `/api/v1/ai/usage/me`, distinguish confirmed usage, pending
+  reservations and estimated charges. Display the server's remaining
+  allowance. A late confirmation replaces the estimate. Usage report totals
+  use 64-bit token counts and share a read snapshot with their breakdowns.
 - Supply the recorded date explicitly for meals, exercises, hydration and
   measurements. Missing and minimum dates are invalid. For product unit changes
   send an explicit portion and nutritional values for the new unit. Omitting a

@@ -54,11 +54,50 @@ public sealed class UserGoalHistoryTests {
         user.UpdateGoals(dailyCalorieTarget: 2500);
         user.UpdateActivity(hydrationGoal: null);
         user.UpdatePersonalInfo(firstName: "Changed");
+        Assert.Equal(version, user.NutritionProfile.GoalRevision);
         user.UpdateDesiredWeight(70);
         Assert.Throws<ArgumentOutOfRangeException>(() => user.UpdateGoals(proteinTarget: -1));
 
-        Assert.Equal(version, user.NutritionProfile.GoalRevision);
+        Assert.Equal(version + 1, user.NutritionProfile.GoalRevision);
         Assert.Equal(2, user.NutritionProfile.GoalHistory.Count);
+    }
+
+    [Fact]
+    public void WaterGoal_WritesThroughBothInputs_PreservePriorDaysAndPermitExplicitClear() {
+        var user = User.Create("water-history@example.test", "hash");
+        using (DomainTime.Override(new FixedTimeProvider(new DateTimeOffset(2026, 10, 28, 12, 0, 0, TimeSpan.Zero)))) {
+            user.UpdateGoals(waterGoal: 2200);
+        }
+        using (DomainTime.Override(new FixedTimeProvider(new DateTimeOffset(2026, 10, 29, 12, 0, 0, TimeSpan.Zero)))) {
+            user.UpdateActivity(hydrationGoal: 2000);
+            Assert.Equal(2000, user.WaterGoal);
+            user.UpdateGoals(waterGoal: 2500);
+            Assert.Equal(2500, user.HydrationGoal);
+            user.UpdateActivity(stepGoal: 9000);
+            Assert.Equal(2500, user.NutritionProfile.GetDailyGoals().EffectiveWaterGoal);
+        }
+        using (DomainTime.Override(new FixedTimeProvider(new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero)))) {
+            user.UpdateActivity(new UserActivityUpdate(HydrationGoalSpecified: true));
+        }
+        UserGoalRevision[] finalPerDay = [.. user.NutritionProfile.GoalHistory.OrderBy(item => item.Revision)
+            .GroupBy(item => item.EffectiveFrom).Select(group => group.Last())];
+        Assert.Equal(2200, finalPerDay[1].ToDailyGoals().EffectiveWaterGoal);
+        Assert.Equal(2500, finalPerDay[2].ToDailyGoals().EffectiveWaterGoal);
+        Assert.Null(finalPerDay[3].ToDailyGoals().EffectiveWaterGoal);
+    }
+
+    [Fact]
+    public void BodyGoals_ReplaceAndReactivate_AdvanceRevisionWithoutAddingDailySnapshots() {
+        var user = User.Create("body-goals@example.test", "hash");
+        user.UpdateDesiredWeight(70);
+        string pending = user.GoalsRevision;
+        user.StartWeightGoal(70, 80, DateTime.UtcNow.AddDays(-2));
+        Assert.NotEqual(pending, user.GoalsRevision, StringComparer.Ordinal);
+        string active = user.GoalsRevision;
+        user.StartWeightGoal(75, 83, DateTime.UtcNow.AddDays(-1));
+        user.StartWeightGoal(70, 81, DateTime.UtcNow);
+        Assert.NotEqual(active, user.GoalsRevision, StringComparer.Ordinal);
+        Assert.Single(user.NutritionProfile.GoalHistory);
     }
 
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider {

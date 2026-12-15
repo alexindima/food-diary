@@ -15,9 +15,7 @@ using FoodDiary.Modules.Users.Application.Queries.GetFilteredUsersForAdministrat
 using FoodDiary.Modules.Users.Application.Queries.GetUserAdministrationSummary;
 using FoodDiary.Modules.Users.Application.Queries.GetUserForAdministration;
 using FoodDiary.Modules.Users.Application.Queries.GetUsersForAdministration;
-using FoodDiary.Modules.Ai.Application.Queries.GetAiPromptRevisions;
 using FoodDiary.Modules.Ai.Application.Queries.GetAiPromptTemplates;
-using FoodDiary.Modules.Ai.Application.Queries.GetAiUsageForUser;
 using FoodDiary.Modules.Ai.Application.Queries.GetAiUsageSummary;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminUsers;
 using FoodDiary.Modules.Admin.Application.Services;
@@ -25,7 +23,6 @@ using FoodDiary.Modules.Admin.Application.Services;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Admin.Application.Abstractions.Models;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
-using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminAiUsageSummary;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminAiPrompts;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminBillingPayments;
@@ -266,7 +263,8 @@ public partial class AdminFeatureTests {
     [Fact]
     public async Task GetAdminAiPromptsQueryHandler_ReturnsTemplates() {
         var template = AiPromptTemplate.Create("meal_summary", "en", "Prompt text", isActive: true);
-        GetAdminAiPromptsQueryHandler handler = new(RequestTestSender.Create(new GetAiPromptRevisionsQueryHandler(new InMemoryAiPromptTemplateRepository(template)), new GetAiUsageForUserQueryHandler(Substitute.For<IAiUsageQuery>()), new GetAiUsageSummaryQueryHandler(Substitute.For<IAiUsageQuery>()), new GetAiPromptTemplatesQueryHandler(new InMemoryAiPromptTemplateRepository(template))));
+        GetAdminAiPromptsQueryHandler handler = new(RequestTestSender.Create(
+            new GetAiPromptTemplatesQueryHandler(new InMemoryAiPromptTemplateRepository(template))));
 
         Result<IReadOnlyList<AdminAiPromptModel>> result = await handler.Handle(new GetAdminAiPromptsQuery(), CancellationToken.None);
 
@@ -309,7 +307,7 @@ public partial class AdminFeatureTests {
     public async Task GetAdminAiUsageSummaryQueryHandler_WithInvertedRange_ReturnsValidationFailure() {
         var repository = new RecordingAiUsageRepository();
         var handler = new GetAdminAiUsageSummaryQueryHandler(
-            RequestTestSender.Create(new GetAiPromptRevisionsQueryHandler(Substitute.For<IAiPromptTemplateReadModelRepository>()), new GetAiUsageForUserQueryHandler(repository), new GetAiUsageSummaryQueryHandler(repository), new GetAiPromptTemplatesQueryHandler(Substitute.For<IAiPromptTemplateReadModelRepository>())),
+            RequestTestSender.Create(new GetAiUsageSummaryQueryHandler(repository, new AiReportTestSnapshot())),
             new FixedDateTimeProvider(new DateTime(2026, 3, 26, 10, 0, 0, DateTimeKind.Utc)));
 
         Result<AdminAiUsageSummaryModel> result = await handler.Handle(
@@ -327,7 +325,7 @@ public partial class AdminFeatureTests {
         var dateTimeProvider = new FixedDateTimeProvider(new DateTime(2026, 3, 26, 10, 0, 0, DateTimeKind.Utc));
         var aiUsageRepository = new RecordingAiUsageRepository();
         var handler = new GetAdminAiUsageSummaryQueryHandler(
-            RequestTestSender.Create(new GetAiPromptRevisionsQueryHandler(Substitute.For<IAiPromptTemplateReadModelRepository>()), new GetAiUsageForUserQueryHandler(aiUsageRepository), new GetAiUsageSummaryQueryHandler(aiUsageRepository), new GetAiPromptTemplatesQueryHandler(Substitute.For<IAiPromptTemplateReadModelRepository>())),
+            RequestTestSender.Create(new GetAiUsageSummaryQueryHandler(aiUsageRepository, new AiReportTestSnapshot())),
             dateTimeProvider);
 
         Result<AdminAiUsageSummaryModel> result = await handler.Handle(new GetAdminAiUsageSummaryQuery(From: null, To: null), CancellationToken.None);
@@ -349,7 +347,7 @@ public partial class AdminFeatureTests {
             ByModel: [new AiUsageBreakdown("gpt-test", 30, 12, 18)],
             ByUser: [new AiUsageUserSummary(userId, "user@example.com", 40, 16, 24)]);
         var handler = new GetAdminAiUsageSummaryQueryHandler(
-            RequestTestSender.Create(new GetAiPromptRevisionsQueryHandler(Substitute.For<IAiPromptTemplateReadModelRepository>()), new GetAiUsageForUserQueryHandler(new RecordingAiUsageRepository(summary)), new GetAiUsageSummaryQueryHandler(new RecordingAiUsageRepository(summary)), new GetAiPromptTemplatesQueryHandler(Substitute.For<IAiPromptTemplateReadModelRepository>())),
+            RequestTestSender.Create(new GetAiUsageSummaryQueryHandler(new RecordingAiUsageRepository(summary), new AiReportTestSnapshot())),
             new FixedDateTimeProvider(new DateTime(2026, 3, 26, 10, 0, 0, DateTimeKind.Utc)));
 
         Result<AdminAiUsageSummaryModel> result = await handler.Handle(

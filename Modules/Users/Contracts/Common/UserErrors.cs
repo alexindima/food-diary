@@ -3,6 +3,11 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Users.Contracts.Common;
 
 public static class UserErrors {
+    public static Error GoalsChanged => new(
+        "User.GoalsChanged",
+        "Your goals changed. Reload them before saving.",
+        Kind: ErrorKind.Conflict);
+
     public static Error AdministrationStateChanged => new(
         "User.AdministrationStateChanged",
         "The account changed after the operation was prepared.",

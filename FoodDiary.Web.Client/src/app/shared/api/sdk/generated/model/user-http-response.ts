@@ -26,6 +26,7 @@ export interface UserHttpResponse {
     fiberTarget?: number | null;
     firstName?: string | null;
     gender?: string | null;
+    goalsRevision?: string;
     hasGoogleIdentity?: boolean;
     hasPassword?: boolean;
     hasTelegramIdentity?: boolean;

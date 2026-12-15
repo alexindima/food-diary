@@ -14,6 +14,7 @@ export type DashboardLayoutSettings = {
 
 export type User = {
     id: UserId;
+    goalsRevision?: string;
     email: string | null;
     hasPassword: boolean;
     hasGoogleIdentity?: boolean;
@@ -69,6 +70,7 @@ export type UpdateUserFormValues = {
     activityLevel: ActivityLevelOption | null;
     stepGoal: number | null;
     hydrationGoal?: number | null;
+    expectedGoalsRevision?: string;
     profileImage: ImageSelectionFields | string | null;
     pushNotificationsEnabled?: boolean | null;
     fastingPushNotificationsEnabled?: boolean | null;
@@ -87,7 +89,8 @@ export class UpdateUserDto {
     public heightCm?: number | null;
     public activityLevel?: string;
     public stepGoal?: number;
-    public hydrationGoal?: number;
+    public hydrationGoal?: number | null;
+    public expectedGoalsRevision?: string;
     public language?: string;
     public theme?: string;
     public uiStyle?: string;
@@ -109,7 +112,8 @@ export class UpdateUserDto {
         this.heightCm = formValues.heightCm === null ? null : normalizeNumber(formValues.heightCm);
         this.activityLevel = normalizeActivityLevel(formValues.activityLevel);
         this.stepGoal = normalizeInteger(formValues.stepGoal);
-        this.hydrationGoal = normalizeNumber(formValues.hydrationGoal);
+        this.hydrationGoal = formValues.hydrationGoal === null ? null : normalizeNumber(formValues.hydrationGoal);
+        this.expectedGoalsRevision = formValues.expectedGoalsRevision;
         this.language = normalizeLanguage(formValues.language);
         this.theme = normalizeTheme(formValues.theme);
         this.uiStyle = normalizeUiStyle(formValues.uiStyle);
@@ -219,6 +223,7 @@ export type SetPasswordRequest = {
 };
 
 export type DesiredWeightResponse = {
+    revision?: string;
     desiredWeightKg: number | null;
     startWeightKg: number | null;
     startedAtUtc: UtcInstant | null;
@@ -235,6 +240,7 @@ export type WeightGoalHistoryItem = {
 };
 
 export type DesiredWaistResponse = {
+    revision?: string;
     desiredWaistCm: number | null;
     startWaistCm: number | null;
     startedAtUtc: UtcInstant | null;

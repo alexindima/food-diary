@@ -30,13 +30,13 @@ public static class UserHttpMappings {
     }
 
     extension(UpdateDesiredWeightHttpRequest request) {
-        public UpdateDesiredWeightCommand ToDesiredWeightCommand(Guid userId) =>
-                new(userId, request.DesiredWeightKg);
+        public UpdateDesiredWeightCommand ToDesiredWeightCommand(Guid userId, string expectedRevision) =>
+                new(userId, request.DesiredWeightKg, expectedRevision);
     }
 
     extension(UpdateDesiredWaistHttpRequest request) {
-        public UpdateDesiredWaistCommand ToDesiredWaistCommand(Guid userId) =>
-                new(userId, request.DesiredWaistCm);
+        public UpdateDesiredWaistCommand ToDesiredWaistCommand(Guid userId, string expectedRevision) =>
+                new(userId, request.DesiredWaistCm, expectedRevision);
     }
 
     extension(Guid userId) {
@@ -72,7 +72,9 @@ public static class UserHttpMappings {
                 TimeZoneId: request.TimeZoneId,
                 BirthDateSpecified: request.BirthDateSpecified,
                 ProfileImageSpecified: request.ProfileImageSpecified,
-                HeightCmSpecified: request.HeightCmSpecified
+                HeightCmSpecified: request.HeightCmSpecified,
+                ExpectedGoalsRevision: request.ExpectedGoalsRevision,
+                HydrationGoalSpecified: request.HydrationGoalSpecified
             );
         }
     }

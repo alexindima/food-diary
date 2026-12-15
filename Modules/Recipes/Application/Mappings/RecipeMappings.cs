@@ -3,6 +3,7 @@ using FoodDiary.Modules.Recipes.Domain.Contracts.Enums;
 using FoodDiary.Modules.Recipes.Domain.Nutrition;
 using FoodDiary.Modules.Products.FoodQuality.ValueObjects;
 using FoodDiary.Modules.Recipes.Application.Models;
+using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Recipes.Application.Services;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -10,6 +11,10 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Recipes.Application.Mappings;
 
 public static class RecipeMappings {
+    public static string GetServingRevision(this Recipe recipe) =>
+        RecipeServingRevision.Create(recipe.Id.Value, recipe.Servings, recipe.TotalCalories, recipe.TotalProteins,
+            recipe.TotalFats, recipe.TotalCarbs, recipe.TotalFiber, recipe.TotalAlcohol, recipe.UnknownNutrients);
+
     public static RecipeModel ToModel(
         this Recipe recipe,
         int usageCount,
@@ -63,6 +68,9 @@ public static class RecipeMappings {
             steps,
             isFavorite,
             favoriteRecipeId) {
+                ServingRevision = RecipeServingRevision.Create(recipe.Id.Value, recipe.Servings, nutrition.TotalCalories,
+                    nutrition.TotalProteins, nutrition.TotalFats, nutrition.TotalCarbs, nutrition.TotalFiber, nutrition.TotalAlcohol,
+                    nutrition.UnknownNutrients),
                 LanguageConfirmed = recipe.LanguageConfirmed,
                 Language = recipe.Language,
                 MissingIngredientCount = nutrition.MissingIngredientCount,
@@ -116,6 +124,7 @@ public static class RecipeMappings {
             nestedRecipe?.TotalCarbs,
             nestedRecipe?.TotalFiber,
             nestedRecipe?.TotalAlcohol) {
+            NestedRecipeRevision = nestedRecipe?.GetServingRevision(),
             ProductMeasurementRevision = product?.MeasurementRevision,
             UnknownNutrients = ProductNutrientFields.Format(product?.UnknownNutrients ?? nestedRecipe?.UnknownNutrients
                 ?? (ingredient.TextName is null ? ProductNutrient.None : ProductNutrientFields.All)),

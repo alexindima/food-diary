@@ -29,7 +29,9 @@ public sealed partial class RecipePostgresApiFlowTests {
         DateTime yesterday = DateTime.UtcNow.Date.AddDays(-1).AddHours(8);
         using HttpResponseMessage meal = await client.PostAsJsonAsync("/api/v1/meals", new CreateMealHttpRequest(
             yesterday, "Breakfast", Comment: null, ImageUrl: null, ImageAssetId: null,
-            [new MealItemHttpRequest(ProductId: null, recipeId, 1)]));
+            [new MealItemHttpRequest(ProductId: null, recipeId, 1) {
+                ExpectedRecipeRevision = await ReadServingRevisionAsync(client, recipeId),
+            }]));
         await AssertStatusCodeAsync(HttpStatusCode.Created, meal);
         Guid mealId = (await meal.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
         using HttpResponseMessage repeat = await client.PostAsJsonAsync($"/api/v1/meals/{mealId}/repeat",

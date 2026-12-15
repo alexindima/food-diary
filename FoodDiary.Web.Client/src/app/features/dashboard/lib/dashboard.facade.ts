@@ -404,7 +404,7 @@ export class DashboardFacade {
         });
     }
 
-    public async applyTdeeGoalAsync(target: number): Promise<boolean> {
+    public async applyTdeeGoalAsync(target: number, insight = this.tdeeInsight()): Promise<boolean> {
         if (this.destroyRef.destroyed) {
             return false;
         }
@@ -414,21 +414,23 @@ export class DashboardFacade {
         if (!Number.isFinite(target) || target <= 0) {
             return false;
         }
+        // Another card can finish saving while the dialog is open. Only use the live
+        // snapshot to suppress a no-op. A new write still needs the displayed revision.
         if (this.tdeeInsight()?.currentCalorieTarget === target) {
             return true;
         }
         this.isApplyingTdeeGoal.set(true);
-        this.tdeeGoalRequest = this.persistTdeeGoalAsync(target).finally(() => {
+        this.tdeeGoalRequest = this.persistTdeeGoalAsync(target, insight?.goalsRevision).finally(() => {
             this.tdeeGoalRequest = null;
             this.isApplyingTdeeGoal.set(false);
         });
         return this.tdeeGoalRequest;
     }
 
-    private async persistTdeeGoalAsync(target: number): Promise<boolean> {
+    private async persistTdeeGoalAsync(target: number, expectedRevision?: string): Promise<boolean> {
         try {
             const goals = await firstValueFrom(
-                this.goalsService.updateGoals({ dailyCalorieTarget: target }).pipe(takeUntilDestroyed(this.destroyRef)),
+                this.goalsService.updateGoals({ dailyCalorieTarget: target, expectedRevision }).pipe(takeUntilDestroyed(this.destroyRef)),
                 { defaultValue: null },
             );
             if (goals === null || this.destroyRef.destroyed) {
@@ -446,9 +448,10 @@ export class DashboardFacade {
         if (this.destroyRef.destroyed) {
             return;
         }
+        const insight = this.tdeeInsight();
         const dialog = this.dialogService.open<TdeeInsightDialogComponentType, TdeeInsightDialogData, TdeeInsightDialogAction>(
             TdeeInsightDialogComponent,
-            { size: 'md', data: { insight: this.tdeeInsight(), applyGoalAsync: this.applyTdeeGoalAsync.bind(this) } },
+            { size: 'md', data: { insight, applyGoalAsync: async target => this.applyTdeeGoalAsync(target, insight) } },
         );
         return firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyRef), { defaultValue: undefined });
     }

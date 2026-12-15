@@ -178,31 +178,25 @@ describe('Weight goal keyboard submission', () => {
 describe('Weight goal dialog during a page refresh', () => {
     it('keeps the rendered draft and submits it after the background summary is delivered', () => {
         const { close, fixture, formElement, http, input } = openRealGoalDialog('metric');
-        TestBed.inject(WeightHistoryFacade).initialize();
+        TestBed.inject(WeightHistoryFacade).retryPageLoad();
         TestBed.tick();
         const summary = http.expectOne(request => request.url === `${environment.apiUrls.weights}/page-summary`);
 
         input.value = '74,5';
         input.dispatchEvent(new Event('input', { bubbles: true }));
         fixture.detectChanges();
-        summary.flush({ entries: [], summary: [], goal: { desiredWeightKg: FIXTURE_TARGET_MEASUREMENT }, goalHistory: [] });
+        summary.flush({ entries: [], summary: [], goal: { desiredWeightKg: FIXTURE_TARGET_MEASUREMENT, revision: '8' }, goalHistory: [] });
         fixture.detectChanges();
 
         expect(input.value).toBe('74,5');
         formElement.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-        const request = http.expectOne({ method: 'PUT', url: `${environment.apiUrls.users}/desired-weight` });
-        const savedGoal = { desiredWeightKg: 74.5 };
-        expect(request.request.body).toEqual(savedGoal);
-        request.flush(savedGoal);
+        const request = http.expectOne({ method: 'PUT', url: `${environment.apiUrls.users}/desired-weight?expectedRevision=7` });
+        expect(request.request.body).toEqual({ desiredWeightKg: 74.5 });
+        request.flush('Changed', { status: 409, statusText: 'Conflict' });
         TestBed.tick();
-        http.expectOne(candidate => candidate.url === `${environment.apiUrls.weights}/page-summary`).flush({
-            entries: [],
-            summary: [],
-            goal: savedGoal,
-            goalHistory: [],
-        });
         fixture.detectChanges();
-        expect(close).toHaveBeenCalledOnce();
+        expect(close).not.toHaveBeenCalled();
+        expect(input.value).toBe('74,5');
         http.verify();
     });
 });
@@ -211,7 +205,7 @@ describe('Weight goal dialog with the real measurement facade', () => {
     it('shows a restored invalid target only after interaction and sends the corrected target in kilograms', () => {
         const { close, fixture, formElement, host, http, input } = openRealGoalDialog('metric', '0');
         const errorKey = 'WEIGHT_HISTORY.GOAL_VALUE_RANGE';
-        const endpoint = `${environment.apiUrls.users}/desired-weight`;
+        const endpoint = `${environment.apiUrls.users}/desired-weight?expectedRevision=7`;
 
         expect(host.textContent).not.toContain(errorKey);
         input.dispatchEvent(new FocusEvent('blur'));
@@ -247,7 +241,7 @@ describe('Weight goal dialog with the real measurement facade', () => {
 
     it('rejects pounds above the displayed maximum and saves the exact maximum in kilograms', () => {
         const { close, fixture, host, http, input } = openRealGoalDialog('imperial');
-        const endpoint = `${environment.apiUrls.users}/desired-weight`;
+        const endpoint = `${environment.apiUrls.users}/desired-weight?expectedRevision=7`;
         const rangeError = 'WEIGHT_HISTORY.GOAL_VALUE_RANGE';
         const submit = findGoalButton(host, 'WEIGHT_HISTORY.SET_GOAL');
         input.value = '1102,32';
@@ -304,8 +298,18 @@ function openRealGoalDialog(
         ],
     });
     TestBed.inject(MeasurementSystemService).setSystem(system);
-    TestBed.inject(WeightHistoryFacade).desiredWeightModel.set({ weight: initialTarget });
+    const facade = TestBed.inject(WeightHistoryFacade);
     const http = TestBed.inject(HttpTestingController);
+    facade.initialize();
+    TestBed.tick();
+    http.expectOne(item => item.url === `${environment.apiUrls.weights}/page-summary`).flush({
+        entries: [],
+        summary: [],
+        goal: { desiredWeightKg: null, revision: '7' },
+        goalHistory: [],
+    });
+    TestBed.tick();
+    facade.desiredWeightModel.set({ weight: initialTarget });
     const fixture = TestBed.createComponent(WeightHistoryGoalDialogComponent);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;

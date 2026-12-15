@@ -9,8 +9,7 @@ internal static class UpdateMealImageCleanup {
         ImageAssetId? oldAssetId,
         IImageAssetCleanupService imageAssetCleanupService,
         CancellationToken cancellationToken) {
-        bool imageAssetChanged = command.ImageAssetId.HasValue &&
-                                (!oldAssetId.HasValue || oldAssetId.Value.Value != command.ImageAssetId.Value);
+        bool imageAssetChanged = command.ImageSpecified && oldAssetId?.Value != command.ImageAssetId;
 
         if (oldAssetId.HasValue && imageAssetChanged) {
             await imageAssetCleanupService.DeleteIfUnusedAsync(oldAssetId.Value, cancellationToken);

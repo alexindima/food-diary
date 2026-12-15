@@ -341,8 +341,10 @@ public partial class MealsFeatureTests {
         Assert.Equal("Authentication.AccountDeleted", result.Error.Code);
     }
 
-    [Fact]
-    public async Task UpdateMealCommandHandler_WithoutImageChange_DoesNotCleanupExistingMealAsset() {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task UpdateMealCommandHandler_OnlyExplicitImageClearRequestsCleanup(bool specified) {
         var user = User.Create("meal-owner@example.com", "hash");
         var assetId = ImageAssetId.New();
         var meal = Meal.Create(
@@ -380,11 +382,17 @@ public partial class MealsFeatureTests {
                 ManualFiber: null,
                 ManualAlcohol: null,
                 3,
-                 4) { ExpectedRevision = meal.GetEditRevision() },
+                4) { ExpectedRevision = meal.GetEditRevision(), ImageSpecified = specified },
             CancellationToken.None);
 
         ResultAssert.Success(result);
-        Assert.Empty(cleanup.RequestedAssetIds);
+        if (specified) {
+            Assert.Null(meal.ImageAssetId);
+            Assert.Equal(assetId.Value, Assert.Single(cleanup.RequestedAssetIds));
+        } else {
+            Assert.Equal(assetId, meal.ImageAssetId);
+            Assert.Empty(cleanup.RequestedAssetIds);
+        }
     }
 
     [Fact]

@@ -10,7 +10,9 @@ using FoodDiary.Modules.Products.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Common;
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Application.Common;
+using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.Recipes.Application.Services;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -25,6 +27,7 @@ internal static class UpdateRecipeValuePreparer {
         IImageAssetAccessService imageAssetAccessService,
         IProductLookupService productLookupService,
         IRecipeLookupService recipeLookupService,
+        IRecipePublicationQueue? publicationQueue,
         CancellationToken cancellationToken) {
         Result<RecipeId> recipeIdResult = ParseRecipeId(command);
         if (recipeIdResult.IsFailure) {
@@ -58,9 +61,22 @@ internal static class UpdateRecipeValuePreparer {
             return Result.Failure<UpdateRecipeValues>(visibilityResult.Error);
         }
 
-        IReadOnlyList<RecipeStepInput> steps = command.Steps ?? Array.Empty<RecipeStepInput>();
+        RecipePublicationState? current = null;
+        bool restoreGallery = false;
+        if (command.ApprovedPublication is null) {
+            current = publicationQueue is null ? null : await publicationQueue.GetCurrentAsync(recipeId, cancellationToken);
+            string? revision = RecipePublicationDraft.EditRevision(recipe.GetEditRevision(), current);
+            if (!string.Equals(command.ExpectedRevision, revision, StringComparison.Ordinal)) {
+                return Result.Failure<UpdateRecipeValues>(RecipeErrors.Changed());
+            }
+            if (visibilityResult.Value == Visibility.Private && RecipePublicationDraft.Read(current?.ChangeJson) is { } draft) {
+                restoreGallery = command.ImageAssetIds is null;
+                command = draft.ApplyPrivatePatch(command);
+            }
+        }
+
         Result ingredientAccessResult = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
-            steps,
+            command.Steps ?? [],
             recipeId,
             userId,
             productLookupService,
@@ -89,7 +105,9 @@ internal static class UpdateRecipeValuePreparer {
             imageAssetResult.Value.ImageAsset,
             recipe.ImageAssetId,
             GetStepAssetIds(recipe),
-            steps,
+            command,
+            current,
+            restoreGallery,
             usageCount));
     }
 

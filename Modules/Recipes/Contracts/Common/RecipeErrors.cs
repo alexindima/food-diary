@@ -3,6 +3,9 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Recipes.Contracts.Common;
 
 public static class RecipeErrors {
+    public static Error ServingConflict => new(
+        "Recipe.ServingConflict", "Check the current recipe serving before saving the quantity.", ErrorKind.Conflict);
+
     public static Error Changed() => new("Recipe.Changed", "Reload the recipe before editing it.", ErrorKind.Conflict);
 
     public static Error NotFound(Guid id) => new(

@@ -10,6 +10,7 @@
 
 export interface UserDesiredWeightHttpResponse {
     desiredWeightKg?: number | null;
+    revision?: string;
     startWeightKg?: number | null;
     startedAtUtc?: string | null;
 }

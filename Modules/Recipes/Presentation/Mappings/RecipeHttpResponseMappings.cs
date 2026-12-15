@@ -46,6 +46,7 @@ public static class RecipeHttpResponseMappings {
                 LanguageConfirmed = model.LanguageConfirmed,
                 Language = model.Language,
                 Revision = model.Revision,
+                ServingRevision = model.ServingRevision,
                 MissingIngredientCount = model.MissingIngredientCount,
                 UnknownNutrients = model.UnknownNutrients,
                 Images = model.Images.Select(image => new RecipeImageHttpResponse(image.ImageAssetId, image.ImageUrl)).ToList(),
@@ -113,6 +114,7 @@ public static class RecipeHttpResponseMappings {
                 model.NestedRecipeTotalAlcohol
             ) {
                 ProductMeasurementRevision = model.ProductMeasurementRevision,
+                NestedRecipeRevision = model.NestedRecipeRevision,
                 UnknownNutrients = model.UnknownNutrients,
                 TextName = model.TextName,
                 AmountText = model.AmountText,

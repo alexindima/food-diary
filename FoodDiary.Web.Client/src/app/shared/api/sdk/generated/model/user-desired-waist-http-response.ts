@@ -10,6 +10,7 @@
 
 export interface UserDesiredWaistHttpResponse {
     desiredWaistCm?: number | null;
+    revision?: string;
     startWaistCm?: number | null;
     startedAtUtc?: string | null;
 }

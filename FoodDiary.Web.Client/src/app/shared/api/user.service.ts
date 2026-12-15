@@ -2,7 +2,7 @@ import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http
 import { inject, Service, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HTTP_STATUS } from 'fd-api/http-status';
-import { catchError, defer, finalize, map, type Observable, shareReplay, tap } from 'rxjs';
+import { catchError, defer, finalize, map, type Observable, shareReplay, tap, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { SKIP_GLOBAL_LOADING } from '../../constants/global-loading-context.tokens';
@@ -297,18 +297,20 @@ export class UserService {
             .pipe(map(weightGoalPageFromSdk));
     }
 
-    public updateDesiredWeight(value: number | null): Observable<number | null> {
-        return this.sdk.client
-            .putUsersDesiredWeight({ version: this.sdk.version, updateDesiredWeightHttpRequest: { desiredWeightKg: value } })
-            .pipe(
-                map(response => response.desiredWeightKg ?? null),
-                catchError((error: unknown) => rethrowApiError('Update desired weight error', error)),
-            );
+    public updateDesiredWeight(value: number | null, expectedRevision: string): Observable<number | null> {
+        return this.updateWeightGoal(value, expectedRevision).pipe(map(goal => goal.desiredWeightKg));
     }
 
-    public updateWeightGoal(value: number | null): Observable<DesiredWeightResponse> {
+    public updateWeightGoal(value: number | null, expectedRevision: string | undefined): Observable<DesiredWeightResponse> {
+        if (expectedRevision === undefined || expectedRevision.trim() === '') {
+            return throwError(() => new Error('Reload the goal before saving.'));
+        }
         return this.sdk.client
-            .putUsersDesiredWeight({ version: this.sdk.version, updateDesiredWeightHttpRequest: { desiredWeightKg: value } })
+            .putUsersDesiredWeight({
+                version: this.sdk.version,
+                expectedRevision,
+                updateDesiredWeightHttpRequest: { desiredWeightKg: value },
+            })
             .pipe(
                 map(weightGoalFromSdk),
                 catchError((error: unknown) => rethrowApiError('Update weight goal error', error)),
@@ -346,18 +348,16 @@ export class UserService {
             .pipe(map(waistGoalPageFromSdk));
     }
 
-    public updateDesiredWaist(value: number | null): Observable<number | null> {
-        return this.sdk.client
-            .putUsersDesiredWaist({ version: this.sdk.version, updateDesiredWaistHttpRequest: { desiredWaistCm: value } })
-            .pipe(
-                map(response => response.desiredWaistCm ?? null),
-                catchError((error: unknown) => rethrowApiError('Update desired waist error', error)),
-            );
+    public updateDesiredWaist(value: number | null, expectedRevision: string): Observable<number | null> {
+        return this.updateWaistGoal(value, expectedRevision).pipe(map(goal => goal.desiredWaistCm));
     }
 
-    public updateWaistGoal(value: number | null): Observable<DesiredWaistResponse> {
+    public updateWaistGoal(value: number | null, expectedRevision: string | undefined): Observable<DesiredWaistResponse> {
+        if (expectedRevision === undefined || expectedRevision.trim() === '') {
+            return throwError(() => new Error('Reload the goal before saving.'));
+        }
         return this.sdk.client
-            .putUsersDesiredWaist({ version: this.sdk.version, updateDesiredWaistHttpRequest: { desiredWaistCm: value } })
+            .putUsersDesiredWaist({ version: this.sdk.version, expectedRevision, updateDesiredWaistHttpRequest: { desiredWaistCm: value } })
             .pipe(
                 map(waistGoalFromSdk),
                 catchError((error: unknown) => rethrowApiError('Update waist goal error', error)),

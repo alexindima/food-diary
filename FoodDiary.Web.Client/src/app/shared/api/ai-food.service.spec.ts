@@ -21,6 +21,10 @@ const INPUT_LIMIT = 10000;
 const OUTPUT_LIMIT = 5000;
 const INPUT_USED = 2500;
 const OUTPUT_USED = 1200;
+const INPUT_RESERVED = 5;
+const OUTPUT_RESERVED = 2;
+const INPUT_ESTIMATED = 12;
+const OUTPUT_ESTIMATED = 3;
 
 let service: AiFoodService;
 let httpMock: HttpTestingController;
@@ -154,6 +158,12 @@ describe('AiFoodService usage', () => {
             outputLimit: OUTPUT_LIMIT,
             inputUsed: INPUT_USED,
             outputUsed: OUTPUT_USED,
+            inputReserved: INPUT_RESERVED,
+            outputReserved: OUTPUT_RESERVED,
+            inputEstimated: INPUT_ESTIMATED,
+            outputEstimated: OUTPUT_ESTIMATED,
+            inputRemaining: INPUT_LIMIT - INPUT_USED - INPUT_RESERVED - INPUT_ESTIMATED,
+            outputRemaining: OUTPUT_LIMIT - OUTPUT_USED - OUTPUT_RESERVED - OUTPUT_ESTIMATED,
             resetAtUtc: '2026-04-01T00:00:00Z',
         };
 
@@ -163,7 +173,7 @@ describe('AiFoodService usage', () => {
         expect(req.request.method).toBe('GET');
         req.flush(response);
         const result = await pending;
-        expect(result?.inputLimit).toBe(INPUT_LIMIT);
+        expect(result).toEqual(response);
         expect(result?.inputUsed).toBe(INPUT_USED);
         expect(result?.resetAtUtc).toBe('2026-04-01T00:00:00Z');
     });

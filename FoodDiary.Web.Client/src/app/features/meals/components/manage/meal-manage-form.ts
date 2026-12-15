@@ -40,6 +40,7 @@ import {
     MANUAL_NUTRITION_MAX_CALORIES,
     MANUAL_NUTRITION_MAX_NUTRIENT,
 } from '../../../../shared/lib/nutrition.constants';
+import { nutritionConflictKey } from '../../../../shared/lib/nutrition-conflict';
 import { calculateMacroBarState, checkCaloriesError, checkMacrosError } from '../../../../shared/lib/nutrition-form.utils';
 import { normalizeSatietyLevel } from '../../../../shared/lib/satiety-level.utils';
 import { patchSignalFormModel } from '../../../../shared/lib/signal-form-model.utils';
@@ -590,6 +591,7 @@ export class MealManageFormComponent implements UnsavedEditor {
 
     private buildMealManageDto(): MealManageDto {
         return buildMealManageDto(this.mealFormModel(), {
+            mode: this.meal() === null ? 'create' : 'update',
             aiSessions: this.aiSessions(),
             buildDateTime: () => this.buildDateTime(),
             manualTotals: this.mealManageFacade.getManualNutritionTotalsFromValue(this.mealFormModel()),
@@ -681,10 +683,11 @@ export class MealManageFormComponent implements UnsavedEditor {
             return false;
         }
         const code = getStringProperty(getRecordProperty(error, 'error'), 'error');
-        if (code !== 'Meal.Changed' && code !== 'Product.MeasurementConflict') {
+        const key = code === 'Meal.Changed' ? 'FORM_ERRORS.EDIT_CONFLICT' : nutritionConflictKey(code);
+        if (key === undefined) {
             return false;
         }
-        this.setGlobalError(code === 'Meal.Changed' ? 'FORM_ERRORS.EDIT_CONFLICT' : 'NUTRITION_COMPLETENESS.PRODUCT_CHANGED');
+        this.setGlobalError(key);
         return true;
     }
 

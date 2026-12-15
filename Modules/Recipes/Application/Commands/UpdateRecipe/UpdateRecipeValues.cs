@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Domain.Primitives;
+using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Application.Common;
 using FoodDiary.Modules.Images.Service.Contracts.Models;
 using FoodDiary.Modules.Recipes.Domain.Entities;
@@ -17,5 +18,9 @@ internal sealed record UpdateRecipeValues(
     ImageAssetReadModel? ImageAsset,
     ImageAssetId? OldAssetId,
     IReadOnlyList<ImageAssetId> OldStepAssetIds,
-    IReadOnlyList<RecipeStepInput> Steps,
-    int UsageCount);
+    UpdateRecipeCommand Command,
+    RecipePublicationState? CurrentPublication,
+    bool RestoreGallery,
+    int UsageCount) {
+    public IReadOnlyList<RecipeStepInput> Steps => Command.Steps ?? [];
+}

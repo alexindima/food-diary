@@ -22,6 +22,7 @@ export function tdeeInsightFromSdk(response: TdeeInsightHttpResponse): TdeeInsig
             'weightTrendPerWeek',
             'goalAdjustmentHint',
         ]),
+        goalsRevision: value.goalsRevision,
         confidence: sdkEnum(value.confidence, ['none', 'low', 'medium', 'high'] as const),
     };
 }

@@ -13,6 +13,7 @@ public static class PublicRecipeHttpMappings {
         recipe.Steps.Select(step => new PublicRecipeStepHttpResponse(step.StepNumber, step.Title, step.Instruction,
             step.Images, step.Ingredients.Select(item => new PublicRecipeIngredientHttpResponse(item.Name, item.Amount,
                 item.Unit, item.AmountText, item.RecipeId, item.IsAvailable) { ProductId = item.ProductId }).ToArray())).ToArray()) {
+        ServingRevision = recipe.ServingRevision,
         AuthorName = recipe.AuthorName,
         UnknownNutrients = recipe.UnknownNutrients,
         Language = recipe.Language,

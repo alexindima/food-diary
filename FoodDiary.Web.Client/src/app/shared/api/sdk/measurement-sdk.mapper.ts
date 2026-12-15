@@ -40,6 +40,7 @@ export function weightPageSummaryFromSdk(response: WeightHistoryPageSummaryHttpR
         summary: value.summary.map(weightSummaryFromSdk),
         heightCm: value.heightCm ?? null,
         goal: {
+            revision: value.goal.revision,
             desiredWeightKg: value.goal.desiredWeightKg ?? null,
             startWeightKg: value.goal.startWeightKg ?? null,
             startedAtUtc: optionalUtcInstant(value.goal.startedAtUtc ?? null),
@@ -66,6 +67,7 @@ export function waistPageSummaryFromSdk(response: WaistHistoryPageSummaryHttpRes
         summary: value.summary.map(waistSummaryFromSdk),
         heightCm: value.heightCm ?? null,
         goal: {
+            revision: value.goal.revision,
             desiredWaistCm: value.goal.desiredWaistCm ?? null,
             startWaistCm: value.goal.startWaistCm ?? null,
             startedAtUtc: optionalUtcInstant(value.goal.startedAtUtc ?? null),

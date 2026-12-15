@@ -195,6 +195,19 @@ function measurementForIngredient(ingredient: IngredientFormValues): Partial<Ret
     return product === null ? {} : productMeasurement(product);
 }
 
+function publicationFields(
+    ingredient: IngredientFormValues,
+    publish: boolean,
+): Pick<RecipeDto['steps'][number]['ingredients'][number], 'publicName' | 'publicUnit'> {
+    if (!publish || typeof ingredient.textName === 'string') {
+        return {};
+    }
+    return {
+        publicName: ingredient.foodName,
+        publicUnit: hasNestedRecipeId(ingredient) ? 'serving' : ingredient.food?.baseUnit,
+    };
+}
+
 function mapRecipeStepToDto(step: RecipeFormValues['steps'][number], publish: boolean): RecipeDto['steps'][number] {
     return {
         title: step.title ?? null,
@@ -205,15 +218,11 @@ function mapRecipeStepToDto(step: RecipeFormValues['steps'][number], publish: bo
         ingredients: step.ingredients
             .filter(ingredient => typeof ingredient.textName === 'string' || hasProductId(ingredient) || hasNestedRecipeId(ingredient))
             .map(ingredient => ({
-                ...(publish && typeof ingredient.textName !== 'string'
-                    ? {
-                          publicName: ingredient.foodName,
-                          publicUnit: hasNestedRecipeId(ingredient) ? 'serving' : ingredient.food?.baseUnit,
-                      }
-                    : {}),
+                ...publicationFields(ingredient, publish),
                 productId: resolveProductId(ingredient),
                 ...measurementForIngredient(ingredient),
                 nestedRecipeId: resolveNestedRecipeId(ingredient),
+                expectedRecipeRevision: ingredient.nestedRecipe?.servingRevision ?? undefined,
                 amount: typeof ingredient.textName === 'string' ? 0 : (ingredient.amount ?? 0),
                 ...(typeof ingredient.textName === 'string'
                     ? { textName: ingredient.textName.trim(), amountText: ingredient.amountText?.trim() ?? null }
@@ -308,6 +317,7 @@ function mapIngredientToFormValue(ingredient: RecipeIngredient, labels: RecipeIn
 function buildNestedRecipe(ingredient: RecipeIngredient, nestedRecipeId: RecipeId): Recipe {
     return {
         id: nestedRecipeId,
+        servingRevision: ingredient.nestedRecipeRevision,
         name: ingredient.nestedRecipeName ?? '',
         description: null,
         comment: null,

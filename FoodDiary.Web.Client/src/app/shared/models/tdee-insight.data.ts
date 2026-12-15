@@ -3,6 +3,7 @@ export type TdeeInsight = {
     adaptiveTdee: number | null;
     bmr: number | null;
     suggestedCalorieTarget: number | null;
+    goalsRevision?: string;
     currentCalorieTarget: number | null;
     weightTrendPerWeek: number | null;
     confidence: 'none' | 'low' | 'medium' | 'high';

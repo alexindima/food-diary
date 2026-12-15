@@ -30,11 +30,11 @@ public sealed partial class RecipePostgresApiFlowTests {
             Assert.Equal(0.02, recipe.GetProperty("totalCalories").GetDouble());
             Assert.Equal(0.01, recipe.GetProperty("totalCarbs").GetDouble());
             Guid parent = await CreateSingleIngredientRecipeAsync(client, "Nested " + recipe.GetProperty("name").GetString(),
-                new { nestedRecipeId = child, amount = 100 });
+                new { nestedRecipeId = child, amount = 100, expectedRecipeRevision = recipe.GetProperty("servingRevision").GetString() });
             JsonElement nested = await client.GetFromJsonAsync<JsonElement>($"/api/v1/recipes/{parent}");
             using HttpResponseMessage meal = await client.PostAsJsonAsync("/api/v1/meals", new CreateMealHttpRequest(
                 DateTime.UtcNow.Date, "Breakfast", Comment: null, ImageUrl: null, ImageAssetId: null,
-                [new MealItemHttpRequest(ProductId: null, child, 100)]));
+                [new MealItemHttpRequest(ProductId: null, child, 100) { ExpectedRecipeRevision = recipe.GetProperty("servingRevision").GetString() }]));
             await AssertStatusCodeAsync(HttpStatusCode.Created, meal);
             Guid mealId = (await meal.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
             JsonElement direct = await client.GetFromJsonAsync<JsonElement>($"/api/v1/meals/{mealId}");

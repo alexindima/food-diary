@@ -1,4 +1,5 @@
 using FluentValidation;
+using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
 using System.Globalization;
@@ -33,6 +34,14 @@ public sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserCom
                 .WithErrorCode("Validation.Invalid")
                 .WithMessage(string.Create(CultureInfo.InvariantCulture, $"HeightCm must be in range (0, {ProfileHeightCm.MaxValue}]"));
         });
+
+        RuleFor(x => x.BirthDate).Must(User.IsValidBirthDate)
+            .WithErrorCode("Validation.Invalid").WithMessage("BirthDate cannot be in the future.");
+        RuleFor(x => x.HydrationGoal).Must(UserActivityGoals.IsValidHydrationGoal)
+            .WithErrorCode("Validation.Invalid").WithMessage("HydrationGoal must be finite and non-negative.");
+        RuleFor(x => x.ExpectedGoalsRevision).NotEmpty()
+            .WithErrorCode("Validation.Invalid").WithMessage("Provide the version of the goals being changed.")
+            .When(x => x.HydrationGoal.HasValue || x.HydrationGoalSpecified);
 
         When(x => x.StepGoal.HasValue, () => {
             RuleFor(x => x.StepGoal)

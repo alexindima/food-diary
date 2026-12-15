@@ -115,11 +115,13 @@ export interface PostUsersAiConsentRequestParams {
 }
 
 export interface PutUsersDesiredWaistRequestParams {
+    expectedRevision: string;
     version: string;
     updateDesiredWaistHttpRequest?: UpdateDesiredWaistHttpRequest;
 }
 
 export interface PutUsersDesiredWeightRequestParams {
+    expectedRevision: string;
     version: string;
     updateDesiredWeightHttpRequest?: UpdateDesiredWeightHttpRequest;
 }
@@ -1379,11 +1381,25 @@ export class UsersSdk extends BaseService {
         reportProgress: boolean = false,
         options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling putUsersDesiredWaist.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putUsersDesiredWaist.');
         }
         const updateDesiredWaistHttpRequest = requestParameters?.updateDesiredWaistHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -1425,6 +1441,7 @@ export class UsersSdk extends BaseService {
         return this.httpClient.request<UserDesiredWaistHttpResponse>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: updateDesiredWaistHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
@@ -1465,11 +1482,25 @@ export class UsersSdk extends BaseService {
         reportProgress: boolean = false,
         options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling putUsersDesiredWeight.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putUsersDesiredWeight.');
         }
         const updateDesiredWeightHttpRequest = requestParameters?.updateDesiredWeightHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -1511,6 +1542,7 @@ export class UsersSdk extends BaseService {
         return this.httpClient.request<UserDesiredWeightHttpResponse>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: updateDesiredWeightHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

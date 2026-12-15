@@ -293,7 +293,7 @@ public partial class RecipesFeatureTests {
                         Title: null,
                         ImageUrl: null,
                         ImageAssetId: null,
-                        Ingredients: [new RecipeIngredientInput(ProductId: null, NestedRecipeId: nestedRecipeId.Value, Amount: 2)]),
+                        Ingredients: [TestRecipeOverview.Ingredient(CreateNestedRecipe(user.Id, nestedRecipeId), amount: 2)]),
                 ]),
             CancellationToken.None);
 

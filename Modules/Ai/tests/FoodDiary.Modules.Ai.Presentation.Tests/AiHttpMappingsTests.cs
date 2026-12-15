@@ -126,7 +126,11 @@ public sealed class AiHttpMappingsTests {
             OutputLimit: 2000,
             InputUsed: 100,
             OutputUsed: 200,
-            ResetAtUtc: resetAt);
+            ResetAtUtc: resetAt,
+            InputReserved: 50,
+            OutputReserved: 400,
+            InputEstimated: 120,
+            OutputEstimated: 1600);
 
         UserAiUsageHttpResponse response = model.ToHttpResponse();
 
@@ -135,6 +139,12 @@ public sealed class AiHttpMappingsTests {
             () => Assert.Equal(2000, response.OutputLimit),
             () => Assert.Equal(100, response.InputUsed),
             () => Assert.Equal(200, response.OutputUsed),
+            () => Assert.Equal(50, response.InputReserved),
+            () => Assert.Equal(400, response.OutputReserved),
+            () => Assert.Equal(120, response.InputEstimated),
+            () => Assert.Equal(1600, response.OutputEstimated),
+            () => Assert.Equal(730, response.InputRemaining),
+            () => Assert.Equal(0, response.OutputRemaining),
             () => Assert.Equal(resetAt, response.ResetAtUtc));
     }
 }

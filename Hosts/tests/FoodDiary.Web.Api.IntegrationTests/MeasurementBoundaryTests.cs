@@ -160,7 +160,7 @@ public sealed class MeasurementBoundaryTests(TestAuthApiWebApplicationFactory fa
         using HttpResponseMessage noCurrent = await client.GetAsync($"{route}/latest");
         Assert.Equal(HttpStatusCode.NoContent, noCurrent.StatusCode);
 
-        using HttpResponseMessage pending = await client.PutAsJsonAsync(goal, target);
+        using HttpResponseMessage pending = await client.PutAsJsonAsync(await EditorRoute.ForCurrentAsync(client, goal), target);
         Assert.Equal(HttpStatusCode.OK, pending.StatusCode);
         using HttpResponseMessage later = await PostAsync(client, route, Measurement(field, today.AddDays(2), 111));
         Assert.Equal(HttpStatusCode.Created, later.StatusCode);
@@ -175,7 +175,7 @@ public sealed class MeasurementBoundaryTests(TestAuthApiWebApplicationFactory fa
         JsonElement firstGoal = await client.GetFromJsonAsync<JsonElement>(goal);
         Assert.Equal(77, firstGoal.GetProperty(startField).GetDouble());
         target[targetField] = 69;
-        using HttpResponseMessage changed = await client.PutAsJsonAsync(goal, target);
+        using HttpResponseMessage changed = await client.PutAsJsonAsync(await EditorRoute.ForCurrentAsync(client, goal), target);
         Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
         JsonElement newGoal = await changed.Content.ReadFromJsonAsync<JsonElement>();
         JsonElement page = await client.GetFromJsonAsync<JsonElement>(
@@ -210,7 +210,7 @@ public sealed class MeasurementBoundaryTests(TestAuthApiWebApplicationFactory fa
         DateTime today = clock.Now.UtcDateTime.Date;
         using HttpResponseMessage forecast = await PostAsync(client, route, Measurement(field, today.AddDays(1), 81));
         Assert.Equal(HttpStatusCode.Created, forecast.StatusCode);
-        using HttpResponseMessage pending = await client.PutAsJsonAsync(goal, new Dictionary<string, int>(StringComparer.Ordinal) { [targetField] = 70 });
+        using HttpResponseMessage pending = await client.PutAsJsonAsync(await EditorRoute.ForCurrentAsync(client, goal), new Dictionary<string, int>(StringComparer.Ordinal) { [targetField] = 70 });
         Assert.Equal(HttpStatusCode.OK, pending.StatusCode);
         IPendingBodyGoalReader reader = scope.ServiceProvider.GetRequiredService<IPendingBodyGoalReader>();
         Assert.False(await reader.GetDueUserIdsAsync(clock.Now.UtcDateTime).ContainsAsync(user.Id.Value));
@@ -252,7 +252,7 @@ public sealed class MeasurementBoundaryTests(TestAuthApiWebApplicationFactory fa
         using HttpResponseMessage forecast = await PostAsync(client, route, Measurement(field, today.AddDays(1), 81));
         Assert.Equal(HttpStatusCode.Created, forecast.StatusCode);
         JsonElement row = await forecast.Content.ReadFromJsonAsync<JsonElement>();
-        using HttpResponseMessage pending = await client.PutAsJsonAsync(goal, new Dictionary<string, int>(StringComparer.Ordinal) { [targetField] = 70 });
+        using HttpResponseMessage pending = await client.PutAsJsonAsync(await EditorRoute.ForCurrentAsync(client, goal), new Dictionary<string, int>(StringComparer.Ordinal) { [targetField] = 70 });
         Assert.Equal(HttpStatusCode.OK, pending.StatusCode);
         clock.Now = clock.Now.AddSeconds(1);
 

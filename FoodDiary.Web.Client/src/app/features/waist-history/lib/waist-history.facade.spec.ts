@@ -406,7 +406,29 @@ describe('WaistHistoryFacade ranges', () => {
 });
 
 describe('WaistHistoryFacade desired waist', () => {
+    it('keeps cancellation tied to the edited target after a background refresh', () => {
+        facade.initialize();
+        TestBed.tick();
+        facade.desiredWaistForm.circumference().value.set('74,5');
+        facade.desiredWaistForm.circumference().markAsDirty();
+        const page = createWaistPageSummary();
+        waistEntriesService.getPageSummary.mockReturnValueOnce(
+            of({ ...page, goal: { ...page.goal, desiredWaistCm: UPDATED_TARGET_WAIST, revision: 'replacement' } }),
+        );
+        facade.retryPageLoad();
+        TestBed.tick();
+        expect(facade.waistGoal().revision).toBe('replacement');
+
+        userService.updateWaistGoal.mockReturnValueOnce(throwError(() => new Error('Conflict')));
+        facade.cancelWaistGoal();
+
+        expect(userService.updateWaistGoal).toHaveBeenCalledExactlyOnceWith(null, 'original-goal');
+        expect(facade.desiredWaistForm.circumference().value()).toBe('74,5');
+    });
+
     it('saves desired waist after validation', () => {
+        facade.initialize();
+        TestBed.tick();
         waistEntriesService.getPageSummary.mockReturnValue(
             of({
                 ...createWaistPageSummary(),
@@ -417,7 +439,7 @@ describe('WaistHistoryFacade desired waist', () => {
 
         facade.saveDesiredWaist();
 
-        expect(userService.updateWaistGoal).toHaveBeenCalledWith(UPDATED_TARGET_WAIST);
+        expect(userService.updateWaistGoal).toHaveBeenCalledWith(UPDATED_TARGET_WAIST, 'original-goal');
         expect(facade.desiredWaistCm()).toBe(UPDATED_TARGET_WAIST);
         expect(facade.desiredWaistModel().circumference).toBe(`${UPDATED_TARGET_WAIST}`);
     });
@@ -509,7 +531,12 @@ function createWaistPageSummary(): WaistHistoryPageSummary {
             { startDate: calendarDate('2026-04-01T00:00:00Z'), endDate: calendarDate('2026-04-01T23:59:59Z'), averageCircumferenceCm: 82 },
         ],
         heightCm: 180,
-        goal: { desiredWaistCm: TARGET_WAIST, startWaistCm: 84, startedAtUtc: utcInstant('2026-03-01T00:00:00Z') },
+        goal: {
+            revision: 'original-goal',
+            desiredWaistCm: TARGET_WAIST,
+            startWaistCm: 84,
+            startedAtUtc: utcInstant('2026-03-01T00:00:00Z'),
+        },
         goalHistory: [],
     };
 }
@@ -678,10 +705,10 @@ describe('Facade editing and goal boundaries', () => {
     it('treats blank goal as cancellation and converts comma decimals', () => {
         facade.desiredWaistModel.set({ circumference: '  ' });
         facade.saveDesiredWaist();
-        expect(userService.updateWaistGoal).toHaveBeenLastCalledWith(null);
+        expect(userService.updateWaistGoal).toHaveBeenLastCalledWith(null, undefined);
         facade.desiredWaistModel.set({ circumference: '75,5' });
         facade.saveDesiredWaist();
-        expect(userService.updateWaistGoal).toHaveBeenLastCalledWith(FIXTURE_LOCALIZED_DECIMAL);
+        expect(userService.updateWaistGoal).toHaveBeenLastCalledWith(FIXTURE_LOCALIZED_DECIMAL, undefined);
         expect(facade.desiredWaistSaveVersion()).toBe(2);
     });
     it('preserves a complete custom range and clears it when leaving custom mode', () => {
@@ -924,14 +951,16 @@ describe('WaistHistoryFacade pending entry edits', () => {
 describe('Waist goal pending draft', () => {
     const tenInchesInCentimeters = 25.4;
     it.each([
-        { system: 'metric', draft: '', expectedCalls: [[null]] },
+        { system: 'metric', draft: '', expectedCalls: [[null, 'original-goal']] },
         { system: 'metric', draft: 'not-a-number', expectedCalls: [] },
         { system: 'metric', draft: '0', expectedCalls: [] },
         { system: 'metric', draft: '301', expectedCalls: [] },
         { system: 'imperial', draft: '124', expectedCalls: [] },
-        { system: 'imperial', draft: '10', expectedCalls: [[tenInchesInCentimeters]] },
+        { system: 'imperial', draft: '10', expectedCalls: [[tenInchesInCentimeters, 'original-goal']] },
     ] as const)('sends only valid canonical $system goal values for $draft', ({ system, draft, expectedCalls }) => {
         measurements.setSystem(system);
+        facade.initialize();
+        TestBed.tick();
         facade.desiredWaistModel.set({ circumference: draft });
         facade.saveDesiredWaist();
         expect(userService.updateWaistGoal.mock.calls).toEqual(expectedCalls);

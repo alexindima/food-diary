@@ -110,6 +110,7 @@
       "qualityGrade",
       "qualityScore",
       "revision",
+      "servingRevision",
       "servings",
       "steps",
       "totalAlcohol",
@@ -144,6 +145,7 @@
       "nestedRecipeId",
       "nestedRecipeMissingIngredientCount",
       "nestedRecipeName",
+      "nestedRecipeRevision",
       "nestedRecipeServings",
       "nestedRecipeTotalAlcohol",
       "nestedRecipeTotalCalories",
@@ -326,9 +328,15 @@
   },
   "ai-usage-me": {
     "keys": [
+      "inputEstimated",
       "inputLimit",
+      "inputRemaining",
+      "inputReserved",
       "inputUsed",
+      "outputEstimated",
       "outputLimit",
+      "outputRemaining",
+      "outputReserved",
       "outputUsed",
       "resetAtUtc"
     ],
@@ -336,6 +344,12 @@
     "outputLimit": 1000000,
     "inputUsed": 0,
     "outputUsed": 0,
+    "inputReserved": 0,
+    "outputReserved": 0,
+    "inputEstimated": 0,
+    "outputEstimated": 0,
+    "inputRemaining": 5000000,
+    "outputRemaining": 1000000,
     "hasResetAtUtc": true
   },
   "hydration-daily": {
@@ -351,6 +365,7 @@
   "desired-waist": {
     "keys": [
       "desiredWaistCm",
+      "revision",
       "startWaistCm",
       "startedAtUtc"
     ],
@@ -361,6 +376,7 @@
   "desired-weight": {
     "keys": [
       "desiredWeightKg",
+      "revision",
       "startWeightKg",
       "startedAtUtc"
     ],
@@ -394,6 +410,7 @@
       "fiberTarget",
       "firstName",
       "gender",
+      "goalsRevision",
       "hasGoogleIdentity",
       "hasPassword",
       "hasTelegramIdentity",
@@ -462,6 +479,7 @@
       "fiberTarget",
       "firstName",
       "gender",
+      "goalsRevision",
       "hasGoogleIdentity",
       "hasPassword",
       "hasTelegramIdentity",

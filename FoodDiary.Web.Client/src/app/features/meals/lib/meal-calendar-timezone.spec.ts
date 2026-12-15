@@ -24,6 +24,7 @@ describe('Meal calendar round trip in the process timezone', () => {
             const instant = buildMealDateTime(date, time, new Date('2000-01-01T00:00:00Z'));
             const form = { ...createMealManageFormValue(instant), date, time };
             const payload = buildMealManageDto(form, {
+                mode: 'create',
                 aiSessions: [],
                 buildDateTime: () => instant,
                 manualTotals: NO_NUTRIENTS,

@@ -132,7 +132,7 @@ public sealed class RecipeHttpMappingsTests {
                     Description: "Chop vegetables",
                     Ingredients: [
                         new RecipeIngredientHttpRequest(productId, NestedRecipeId: null, 200),
-                        new RecipeIngredientHttpRequest(ProductId: null, nestedRecipeId, 50),
+                        new RecipeIngredientHttpRequest(ProductId: null, nestedRecipeId, 50) { ExpectedRecipeRevision = "observed" },
                     ],
                     ImageUrl: "https://cdn.example/step-1.png",
                     ImageAssetId: stepAssetId),
@@ -178,6 +178,7 @@ public sealed class RecipeHttpMappingsTests {
         Assert.Multiple(
             () => Assert.Null(secondIngredient.ProductId),
             () => Assert.Equal(nestedRecipeId, secondIngredient.NestedRecipeId),
+            () => Assert.Equal("observed", secondIngredient.ExpectedRecipeRevision),
             () => Assert.Equal(50, secondIngredient.Amount));
     }
 

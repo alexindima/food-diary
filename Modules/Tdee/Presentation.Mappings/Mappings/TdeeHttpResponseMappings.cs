@@ -15,6 +15,7 @@ public static class TdeeHttpResponseMappings {
                     model.WeightTrendPerWeek,
                     model.Confidence.ToString().ToLowerInvariant(),
                     model.DataDaysUsed,
-                    model.GoalAdjustmentHint);
+                    model.GoalAdjustmentHint,
+                    model.GoalsRevision);
     }
 }

@@ -15,6 +15,7 @@ export interface RecipeIngredientHttpResponse {
     nestedRecipeId?: string | null;
     nestedRecipeMissingIngredientCount?: number;
     nestedRecipeName?: string | null;
+    nestedRecipeRevision?: string | null;
     nestedRecipeServings?: number | null;
     nestedRecipeTotalAlcohol?: number | null;
     nestedRecipeTotalCalories?: number | null;

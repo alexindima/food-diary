@@ -784,8 +784,8 @@ describe('Meal editor photo upload route ownership', () => {
         expect({ savedId, preview, imageAssetId: firstPayload.imageAssetId, imageUrl: firstPayload.imageUrl }).toEqual({
             savedId: nextMeal.id,
             preview: null,
-            imageAssetId: undefined,
-            imageUrl: undefined,
+            imageAssetId: null,
+            imageUrl: null,
         });
 
         firstWrite.error(new HttpErrorResponse({ status: 503, statusText: 'Fixture save unavailable' }));

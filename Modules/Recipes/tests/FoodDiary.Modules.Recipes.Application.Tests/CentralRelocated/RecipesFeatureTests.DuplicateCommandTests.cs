@@ -70,8 +70,10 @@ public partial class RecipesFeatureTests {
         Assert.Equal("Authentication.AccountDeleted", result.Error.Code);
     }
 
-    [Fact]
-    public async Task DuplicateRecipeCommandHandler_WithExistingRecipe_CopiesFieldsAndClearsImageAsset() {
+    [Theory]
+    [InlineData(Visibility.Private)]
+    [InlineData(Visibility.Public)]
+    public async Task DuplicateRecipeCommandHandler_WithOwnCover_PreservesManagedAsset(Visibility visibility) {
         var user = User.Create("duplicate-recipe@example.com", "hash");
         var nestedRecipeId = RecipeId.New();
         var original = Recipe.Create(
@@ -85,7 +87,7 @@ public partial class RecipesFeatureTests {
             imageAssetId: ImageAssetId.New(),
             prepTime: 15,
             cookTime: 35,
-            visibility: Visibility.Public);
+            visibility: visibility);
         RecipeStep step = original.AddStep(1, "Boil water", "Prep", "https://cdn.test/step.png", ImageAssetId.New());
         step.AddProductIngredient(ProductId.New(), ProductUnitQuantity.FromUnits(200));
         step.AddNestedRecipeIngredient(nestedRecipeId, RecipeServingQuantity.FromServings(50));
@@ -100,7 +102,7 @@ public partial class RecipesFeatureTests {
         Assert.NotEqual(original.Id, repository.LastAddedRecipe.Id);
         Assert.Equal(original.Name, repository.LastAddedRecipe.Name);
         Assert.Equal(original.ImageUrl, repository.LastAddedRecipe.ImageUrl);
-        Assert.Null(repository.LastAddedRecipe.ImageAssetId);
+        Assert.Equal(original.ImageAssetId, repository.LastAddedRecipe.ImageAssetId);
         Assert.Equal("Original note", repository.LastAddedRecipe.Comment);
         Assert.NotNull(repository.LastAddedRecipe.Steps.Single().ImageAssetId);
         Assert.Equal(user.Id, repository.LastAddedRecipe.UserId);
@@ -118,6 +120,8 @@ public partial class RecipesFeatureTests {
             "Shared soup",
             servings: 2,
             comment: "Owner-only note",
+            imageUrl: "https://cdn.test/public.png",
+            imageAssetId: ImageAssetId.New(),
             visibility: Visibility.Public);
         RecipeStep step = original.AddStep(1, "Cook", imageAssetId: ImageAssetId.New());
         step.AddProductIngredient(ProductId.New(), ProductUnitQuantity.FromUnits(100));
@@ -132,6 +136,7 @@ public partial class RecipesFeatureTests {
         ResultAssert.Success(result);
         Assert.NotNull(repository.LastAddedRecipe);
         Assert.Null(repository.LastAddedRecipe.Comment);
+        Assert.Null(repository.LastAddedRecipe.ImageAssetId);
         Assert.Null(repository.LastAddedRecipe.Steps.Single().ImageAssetId);
         Assert.Empty(repository.LastAddedRecipe.Steps.Single().Ingredients);
         Assert.Equal(caller.Id, repository.LastAddedRecipe.UserId);

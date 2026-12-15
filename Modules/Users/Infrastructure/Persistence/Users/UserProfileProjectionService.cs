@@ -175,7 +175,8 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
         return await ReadAsync(userId, user => new UserTdeeProfileModel(
             User.CalculateBmrFromProfile(BmrCalculationInput.FromStoredProfile(currentWeightKg ?? user.NutritionProfile.WeightKg, user.NutritionProfile.HeightCm, user.NutritionProfile.BirthDate, user.NutritionProfile.Gender)),
             User.CalculateEstimatedTdee(User.CalculateBmrFromProfile(BmrCalculationInput.FromStoredProfile(currentWeightKg ?? user.NutritionProfile.WeightKg, user.NutritionProfile.HeightCm, user.NutritionProfile.BirthDate, user.NutritionProfile.Gender)), user.NutritionProfile.ActivityLevel),
-            currentWeightKg ?? user.NutritionProfile.WeightKg, user.NutritionProfile.DesiredWeightKg, user.NutritionProfile.DailyCalorieTarget), cancellationToken);
+            currentWeightKg ?? user.NutritionProfile.WeightKg, user.NutritionProfile.DesiredWeightKg, user.NutritionProfile.DailyCalorieTarget,
+            user.NutritionProfile.GoalRevision), cancellationToken);
     }
 
     public async Task<Result<UserWeeklyCheckInProfileModel>> GetWeeklyCheckInProfileAsync(UserId userId, CancellationToken cancellationToken = default,

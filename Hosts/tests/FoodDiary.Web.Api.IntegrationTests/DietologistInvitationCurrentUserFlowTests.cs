@@ -263,7 +263,7 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
         AuthenticatedUser unrelatedUser = await CreateAuthenticatedClientAsync("unrelated-dietologist");
         SetDietologistToken(unrelatedUser);
 
-        HttpResponseMessage goalsUpdate = await clientUser.Client.PatchAsJsonAsync("/api/v1/goals", new {
+        HttpResponseMessage goalsUpdate = await clientUser.Client.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(clientUser.Client, "/api/v1/goals"), new {
             dailyCalorieTarget = 2100,
             proteinTarget = 125,
             fatTarget = 60,
@@ -281,6 +281,7 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
             heightCm = 181,
             stepGoal = 6000,
             hydrationGoal = 2600,
+            expectedGoalsRevision = (await goalsUpdate.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("revision").GetString(),
         });
         await AssertStatusCodeAsync(HttpStatusCode.OK, profileUpdate);
 
@@ -382,7 +383,7 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
         Assert.Equal(60, goals.GetProperty("fatTarget").GetDouble());
         Assert.Equal(240, goals.GetProperty("carbTarget").GetDouble());
         Assert.Equal(0, goals.GetProperty("fiberTarget").GetDouble());
-        Assert.Equal(1800, goals.GetProperty("waterGoal").GetDouble());
+        Assert.Equal(2600, goals.GetProperty("waterGoal").GetDouble());
         Assert.Equal(2600, goals.GetProperty("hydrationGoal").GetDouble());
         Assert.Equal(65.5, goals.GetProperty("desiredWeightKg").GetDouble());
         Assert.Equal(78, goals.GetProperty("desiredWaistCm").GetDouble());

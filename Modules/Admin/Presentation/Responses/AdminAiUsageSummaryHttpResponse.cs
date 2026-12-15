@@ -1,9 +1,9 @@
 namespace FoodDiary.Modules.Admin.Presentation.Responses;
 
 public sealed record AdminAiUsageSummaryHttpResponse(
-    int TotalTokens,
-    int InputTokens,
-    int OutputTokens,
+    long TotalTokens,
+    long InputTokens,
+    long OutputTokens,
     IReadOnlyList<AdminAiUsageDailyHttpResponse> ByDay,
     IReadOnlyList<AdminAiUsageBreakdownHttpResponse> ByOperation,
     IReadOnlyList<AdminAiUsageBreakdownHttpResponse> ByModel,

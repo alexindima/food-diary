@@ -16,6 +16,7 @@ export interface TdeeInsightHttpResponse {
     dataDaysUsed?: number;
     estimatedTdee?: number | null;
     goalAdjustmentHint?: string | null;
+    goalsRevision?: string;
     suggestedCalorieTarget?: number | null;
     weightTrendPerWeek?: number | null;
 }

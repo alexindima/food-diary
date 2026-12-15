@@ -161,6 +161,7 @@ export class GoalsFacade {
         weight: 0,
         waist: 0,
     });
+    private loadedRevision?: string;
     private readonly goalsRequest = signal<number | undefined>(undefined);
     private readonly goalsResource = rxResource({
         params: this.goalsRequest,
@@ -212,7 +213,7 @@ export class GoalsFacade {
     public async saveManuallyAsync(request: UpdateGoalsRequest): Promise<boolean> {
         this.isSavingGoals.set(true);
         try {
-            const goals = await firstValueFrom(this.goalsService.updateGoals(request));
+            const goals = await firstValueFrom(this.goalsService.updateGoals({ ...request, expectedRevision: this.loadedRevision }));
             if (goals === null) {
                 return this.reportSaveFailure();
             }
@@ -242,6 +243,7 @@ export class GoalsFacade {
     }
 
     private applyLoadedGoals(goals: GoalsResponse | null): void {
+        this.loadedRevision = goals?.revision;
         this.applyLoadedCalorieTarget(goals);
         this.applyLoadedMacroTargets(goals);
         this.waterValue.set(this.clampOptionalValue(goals?.waterGoal, GOALS_MAX_CALORIES));

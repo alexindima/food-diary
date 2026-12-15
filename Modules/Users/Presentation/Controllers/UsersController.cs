@@ -10,6 +10,7 @@ using FoodDiary.Presentation.Api.Security;
 using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FoodDiary.Modules.Users.Presentation.Controllers;
 
@@ -27,6 +28,7 @@ public sealed class UsersController(ISender mediator) : AuthorizedController(med
     [ProducesResponseType<UserHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> UpdateCurrentUser([FromCurrentUser] Guid userId, [FromBody] UpdateUserHttpRequest request) =>
         HandleOk(request.ToCommand(userId), static value => value.ToHttpResponse());
 
@@ -49,8 +51,10 @@ public sealed class UsersController(ISender mediator) : AuthorizedController(med
     [ProducesResponseType<UserDesiredWeightHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> UpdateDesiredWeight([FromCurrentUser] Guid userId, [FromBody] UpdateDesiredWeightHttpRequest request) =>
-        HandleOk(request.ToDesiredWeightCommand(userId), static value => value.ToHttpResponse());
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> UpdateDesiredWeight([FromCurrentUser] Guid userId, [FromBody] UpdateDesiredWeightHttpRequest request,
+        [FromQuery, BindRequired] string expectedRevision) =>
+        HandleOk(request.ToDesiredWeightCommand(userId, expectedRevision), static value => value.ToHttpResponse());
 
     [HttpGet("desired-waist")]
     [ProducesResponseType<UserDesiredWaistHttpResponse>(StatusCodes.Status200OK)]
@@ -62,8 +66,10 @@ public sealed class UsersController(ISender mediator) : AuthorizedController(med
     [ProducesResponseType<UserDesiredWaistHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> UpdateDesiredWaist([FromCurrentUser] Guid userId, [FromBody] UpdateDesiredWaistHttpRequest request) =>
-        HandleOk(request.ToDesiredWaistCommand(userId), static value => value.ToHttpResponse());
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> UpdateDesiredWaist([FromCurrentUser] Guid userId, [FromBody] UpdateDesiredWaistHttpRequest request,
+        [FromQuery, BindRequired] string expectedRevision) =>
+        HandleOk(request.ToDesiredWaistCommand(userId, expectedRevision), static value => value.ToHttpResponse());
 
     [HttpDelete]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

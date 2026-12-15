@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.FoodQuality.ValueObjects;
 using FoodDiary.Modules.Meals.Contracts.Models;
+using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Meals.Service.Contracts.Models;
 
 namespace FoodDiary.Modules.Meals.Application.Mappings;
@@ -106,6 +107,10 @@ public static class MealMappings {
             quality?.Grade.ToString().ToLowerInvariant(),
             item.SourceAiItemId,
             item.Origin.ToString()) {
+            RecipeServingRevision = item.RecipeId is { } recipeId && item.RecipeServings is { } servings
+                ? RecipeServingRevision.Create(recipeId, servings, item.RecipeTotalCalories, item.RecipeTotalProteins,
+                    item.RecipeTotalFats, item.RecipeTotalCarbs, item.RecipeTotalFiber, item.RecipeTotalAlcohol, item.UnknownNutrients)
+                : null,
             ProductMeasurementRevision = item.ProductMeasurementRevision,
             UnknownNutrients = ProductNutrientFields.Format(item.UnknownNutrients),
         };

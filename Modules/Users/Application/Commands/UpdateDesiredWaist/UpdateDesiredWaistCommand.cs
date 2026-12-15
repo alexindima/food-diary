@@ -6,5 +6,6 @@ namespace FoodDiary.Modules.Users.Application.Commands.UpdateDesiredWaist;
 
 public record UpdateDesiredWaistCommand(
     Guid? UserId,
-    double? DesiredWaistCm
+    double? DesiredWaistCm,
+    string ExpectedRevision
 ) : ICommand<Result<UserDesiredWaistModel>>, IAtomicCommand, IUserRequest;

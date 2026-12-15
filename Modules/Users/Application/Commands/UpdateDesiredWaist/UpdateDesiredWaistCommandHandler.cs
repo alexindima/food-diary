@@ -38,6 +38,10 @@ public sealed class UpdateDesiredWaistCommandHandler(
         }
 
         User currentUser = userResult.Value;
+        if (!string.Equals(currentUser.GoalsRevision, command.ExpectedRevision, StringComparison.Ordinal)) {
+            return Result.Failure<UserDesiredWaistModel>(UserErrors.GoalsChanged);
+        }
+
         if (await WaistGoalTarget.ApplyAsync(currentUser, command.DesiredWaistCm, currentWaistProvider,
             timeProvider ?? TimeProvider.System, cancellationToken)) {
             await userContextService.UpdateUserAsync(currentUser, cancellationToken);
@@ -45,7 +49,7 @@ public sealed class UpdateDesiredWaistCommandHandler(
 
         WaistGoal? activeGoal = currentUser.WaistGoals.SingleOrDefault(
             goal => goal.Status == WaistGoalStatus.Active);
-        return Result.Success(new UserDesiredWaistModel(currentUser.DesiredWaistCm, activeGoal?.StartWaistCm, activeGoal?.StartedAtUtc));
+        return Result.Success(new UserDesiredWaistModel(currentUser.DesiredWaistCm, activeGoal?.StartWaistCm, activeGoal?.StartedAtUtc, currentUser.GoalsRevision));
     }
 
     private sealed class NullCurrentWaistProvider : IUserCurrentWaistProvider {

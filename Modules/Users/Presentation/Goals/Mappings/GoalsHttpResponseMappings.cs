@@ -22,7 +22,8 @@ public static class GoalsHttpResponseMappings {
                     model.ThursdayCalories,
                     model.FridayCalories,
                     model.SaturdayCalories,
-                    model.SundayCalories
+                    model.SundayCalories,
+                    model.Revision
                 );
     }
 }

@@ -12,6 +12,7 @@
 import { HttpClient, HttpContext, HttpEvent, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable, Optional } from '@angular/core';
 import { Observable } from 'rxjs';
+import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 import { GoalsHttpResponse } from '../model/goals-http-response';
 
@@ -26,6 +27,7 @@ export interface GetGoalsRequestParams {
 }
 
 export interface PatchGoalsRequestParams {
+    expectedRevision: string;
     version: string;
     updateGoalsHttpRequest?: UpdateGoalsHttpRequest;
 }
@@ -148,11 +150,25 @@ export class GoalsSdk extends BaseService {
         reportProgress: boolean = false,
         options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling patchGoals.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling patchGoals.');
         }
         const updateGoalsHttpRequest = requestParameters?.updateGoalsHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -194,6 +210,7 @@ export class GoalsSdk extends BaseService {
         return this.httpClient.request<GoalsHttpResponse>('patch', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: updateGoalsHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

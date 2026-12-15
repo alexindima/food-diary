@@ -44,19 +44,19 @@
       "sources": [
         {
           "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
-          "sha256": "5752a63477861d67c581a009dbbb3d5b9197e664f293f428405f70c9904dfb23",
-          "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
+          "sha256": "a2d49d107e6654708f597c5092f1f3523d076778829523528c9aa71bfaa43fa7",
+          "reviewReason": "Reviewed the user and admin SDK exports for original goal revisions, serving versions and wider usage totals. Existing SDK locations, scope and generation instructions in modules/frontend.md still apply."
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "6e430dbe89308a95bfe38326fac0b9d550b5c7e8223a9713909f8d3f964bde64",
-          "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
+          "sha256": "a3f83f350b447163cdc2eb28845c2ebf3a2e9ce134d348c6dc8b1cbb92efe7a4",
+          "reviewReason": "Reviewed the user and admin SDK exports for original goal revisions, serving versions and wider usage totals. Existing SDK locations, scope and generation instructions in modules/frontend.md still apply."
         }
       ],
-      "reason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate.",
-      "baseRef": "90c948812",
-      "gitHead": "90c94881282388357c0016b2db5550e0df987faf",
-      "reviewedAtUtc": "2026-12-15T18:20:36.4617978Z"
+      "reason": "Reviewed the user and admin SDK exports for original goal revisions, serving versions and wider usage totals. Existing SDK locations, scope and generation instructions in modules/frontend.md still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
+      "reviewedAtUtc": "2026-12-15T21:42:32.8344711Z"
     },
     {
       "pageId": "module.mail-services",
@@ -476,8 +476,8 @@
         },
         {
           "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
-          "sha256": "87d7a149ff364d01c50791355f6bfa3b1d879f0b20e34e0c3bdeeb26d1271268",
-          "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
+          "sha256": "5770ecaa6f4113386ed7c9c85561964b04e37de54dafeebcd973abe355f32c84",
+          "reviewReason": "Compared the full OpenAPI and DTO changes with BACKEND_API_CONTRACT_GOVERNANCE.md. New preconditions and counters are documented. The 35 structural findings remain visible for coordinated release review. No changes to the detection rules or acceptance workflow."
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApiSnapshots.cs",
@@ -486,14 +486,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "58759f2ab68feda96ad8521a61c9273c2dc0ee89c671677eaa8b76a77346cacc",
-          "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
+          "sha256": "bca580e9aa33e07f92e06d1361c53b91e8a14dd33b60b54ecde35f04776edde1",
+          "reviewReason": "Compared the full OpenAPI and DTO changes with BACKEND_API_CONTRACT_GOVERNANCE.md. New preconditions and counters are documented. The 35 structural findings remain visible for coordinated release review. No changes to the detection rules or acceptance workflow."
         }
       ],
-      "reason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate.",
-      "baseRef": "90c948812",
-      "gitHead": "90c94881282388357c0016b2db5550e0df987faf",
-      "reviewedAtUtc": "2026-12-15T18:20:38.0454229Z"
+      "reason": "Compared the full OpenAPI and DTO changes with BACKEND_API_CONTRACT_GOVERNANCE.md. New preconditions and counters are documented. The 35 structural findings remain visible for coordinated release review. No changes to the detection rules or acceptance workflow.",
+      "baseRef": "HEAD",
+      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
+      "reviewedAtUtc": "2026-12-15T21:42:34.2285019Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

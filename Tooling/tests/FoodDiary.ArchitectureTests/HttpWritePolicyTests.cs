@@ -84,6 +84,7 @@ public sealed class HttpWritePolicyTests {
     // These edits replace a complete owned collection or the target of an existing link.
     private static readonly string[] RevisionBoundReplacements = [
         "MealsController.Update", "RecipesController.Update", "UsdaController.LinkProduct",
+        "GoalsController.UpdateGoals", "UsersController.UpdateDesiredWeight", "UsersController.UpdateDesiredWaist",
     ];
 
     private static readonly string[] ResourceEdits = [
@@ -97,8 +98,7 @@ public sealed class HttpWritePolicyTests {
         "ShoppingListsController.Update", "NotificationPushController.UpsertWebPushSubscription",
         "NotificationsController.UpdateNotificationPreferences", "ProductsController.Update", "RecipeCommentsController.Update",
         "UserPrivacyController.UpdatePrivacy",
-        "UsersController.UpdateCurrentUser", "UsersController.UpdateAppearance", "UsersController.UpdateDesiredWeight",
-        "UsersController.UpdateDesiredWaist", "GoalsController.UpdateGoals", "WeeklyGoalsController.Upsert",
+        "UsersController.UpdateCurrentUser", "UsersController.UpdateAppearance", "WeeklyGoalsController.Upsert",
     ];
 
     // Existing workflow-specific transitions. Do not infer identical responses or automatic retry
@@ -198,6 +198,35 @@ public sealed class HttpWritePolicyTests {
                 HasAttribute(parameter.AttributeLists, "FromQuery") && HasAttribute(parameter.AttributeLists, "BindRequired")) &&
             writes.All(write => write.ArgumentList.Arguments.FirstOrDefault()?.Expression is InvocationExpressionSyntax mapping &&
                 mapping.ArgumentList.Arguments.Any(arg => arg.Expression is IdentifierNameSyntax id && id.Identifier.ValueText.Equals(name, StringComparison.Ordinal))));
+    }
+
+    [Fact]
+    public void PutReplacingOneNullableValue_MustDistinguishOmissionFromExplicitNull() {
+        var bodies = ReadPublicActions()
+            .Where(action => HasAttribute(action.AttributeLists, "HttpPut"))
+            .SelectMany(action => action.ParameterList.Parameters)
+            .Where(parameter => HasAttribute(parameter.AttributeLists, "FromBody"))
+            .Select(parameter => parameter.Type?.GetLastToken().ValueText ?? string.Empty)
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("UpdateDesiredWeightHttpRequest", bodies);
+        Assert.Contains("UpdateDesiredWaistHttpRequest", bodies);
+
+        string[] files = [.. Directory.GetDirectories(ArchitectureTestPaths.FromRoot("Modules"))
+            .Select(module => Path.Combine(module, "Presentation")).Where(Directory.Exists)
+            .SelectMany(SourceScanner.SourceFiles)
+            .Where(file => bodies.Contains(Path.GetFileNameWithoutExtension(file)))];
+        RecordDeclarationSyntax[] targets = [.. files
+            .SelectMany(file => CSharpSyntaxTree.ParseText(File.ReadAllText(file)).GetRoot().DescendantNodes().OfType<RecordDeclarationSyntax>())
+            .Where(record => bodies.Contains(record.Identifier.ValueText) &&
+                record.ParameterList?.Parameters is [{ Type: NullableTypeSyntax }])];
+        Assert.Contains(targets, record => record.Identifier.ValueText is "UpdateDesiredWeightHttpRequest");
+        Assert.Contains(targets, record => record.Identifier.ValueText is "UpdateDesiredWaistHttpRequest");
+        Assert.All(targets, record => {
+            ParameterSyntax value = Assert.Single(record.ParameterList!.Parameters);
+            Assert.True(value.AttributeLists.Any(list => list.Target?.Identifier.ValueText is "property" &&
+                list.Attributes.Any(attribute => attribute.Name.GetLastToken().ValueText is "JsonRequired" or "JsonRequiredAttribute")),
+                $"{record.Identifier.ValueText}.{value.Identifier.ValueText} must require presence so an empty PUT cannot clear it.");
+        });
     }
 
     private static MethodDeclarationSyntax[] ReadPublicActions() {

@@ -57,12 +57,19 @@ public static class MealHttpMappings {
                     request.PreMealSatietyLevel,
                     request.PostMealSatietyLevel) {
                         ExpectedRevision = expectedRevision,
+                        MealTypeSpecified = request.MealTypeSpecified,
+                        CommentSpecified = request.CommentSpecified,
+                        ImageSpecified = request.ImageSpecified,
+                        PreMealSatietyLevelSpecified = request.PreMealSatietyLevelSpecified,
+                        PostMealSatietyLevelSpecified = request.PostMealSatietyLevelSpecified,
+                        IsNutritionAutoCalculatedSpecified = request.IsNutritionAutoCalculatedSpecified,
                         PreserveContents = request.Items is null && request.AiSessions is null,
                     };
     }
 
     private static MealItemInput ToInput(MealItemHttpRequest request) =>
         new(request.ProductId, request.RecipeId, request.Amount, request.SourceAiItemId, request.Origin) {
+            ExpectedRecipeRevision = request.ExpectedRecipeRevision,
             ExpectedProductRevision = request.ExpectedProductRevision,
             ExpectedProductUnit = request.ExpectedProductUnit,
         };

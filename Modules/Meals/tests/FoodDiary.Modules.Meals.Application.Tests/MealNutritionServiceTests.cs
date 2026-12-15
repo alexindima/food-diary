@@ -123,7 +123,8 @@ public class MealNutritionServiceTests {
         recipe.SetManualNutrition(150, 5, 10, 8, 3, 0);
 
         meal.AddProduct(product.Id, ProductUnitQuantity.FromUnits(200));
-        meal.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1));
+        meal.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1))
+            .ExpectRecipeServing(TestRecipeOverview.From(recipe, userId).ServingRevision);
 
         MealNutritionService service = CreateService(
             products: new Dictionary<ProductId, Product> { [product.Id] = product },

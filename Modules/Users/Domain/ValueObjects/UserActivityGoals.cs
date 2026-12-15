@@ -36,12 +36,15 @@ public readonly record struct UserActivityGoals {
             : value;
     }
 
+    public static bool IsValidHydrationGoal(double? value) =>
+        value is null || (double.IsFinite(value.Value) && value.Value >= 0);
+
     private static double? EnsureNonNegative(double? value, string paramName) {
         if (value.HasValue && (double.IsNaN(value.Value) || double.IsInfinity(value.Value))) {
             throw new ArgumentOutOfRangeException(paramName, "Value must be a finite number.");
         }
 
-        return value is < 0
+        return !IsValidHydrationGoal(value)
             ? throw new ArgumentOutOfRangeException(paramName, "Value must be non-negative.")
             : value;
     }

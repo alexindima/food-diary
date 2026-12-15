@@ -204,18 +204,18 @@
                 "additionalProperties": false,
                 "properties": {
                     "inputTokens": {
-                        "format": "int32",
+                        "format": "int64",
                         "type": "integer"
                     },
                     "key": {
                         "type": "string"
                     },
                     "outputTokens": {
-                        "format": "int32",
+                        "format": "int64",
                         "type": "integer"
                     },
                     "totalTokens": {
-                        "format": "int32",
+                        "format": "int64",
                         "type": "integer"
                     }
                 },
@@ -229,15 +229,15 @@
                         "type": "string"
                     },
                     "inputTokens": {
-                        "format": "int32",
+                        "format": "int64",
                         "type": "integer"
                     },
                     "outputTokens": {
-                        "format": "int32",
+                        "format": "int64",
                         "type": "integer"
                     },
                     "totalTokens": {
-                        "format": "int32",
+                        "format": "int64",
                         "type": "integer"
                     }
                 },
@@ -271,15 +271,15 @@
                         "type": "array"
                     },
                     "inputTokens": {
-                        "format": "int32",
+                        "format": "int64",
                         "type": "integer"
                     },
                     "outputTokens": {
-                        "format": "int32",
+                        "format": "int64",
                         "type": "integer"
                     },
                     "totalTokens": {
-                        "format": "int32",
+                        "format": "int64",
                         "type": "integer"
                     }
                 },
@@ -297,15 +297,15 @@
                         "type": "string"
                     },
                     "inputTokens": {
-                        "format": "int32",
+                        "format": "int64",
                         "type": "integer"
                     },
                     "outputTokens": {
-                        "format": "int32",
+                        "format": "int64",
                         "type": "integer"
                     },
                     "totalTokens": {
-                        "format": "int32",
+                        "format": "int64",
                         "type": "integer"
                     }
                 },
@@ -3585,6 +3585,10 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "expectedRecipeRevision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "nestedRecipeId": {
                         "format": "uuid",
                         "nullable": true,
@@ -3626,6 +3630,10 @@
                         "type": "integer"
                     },
                     "expectedProductUnit": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "expectedRecipeRevision": {
                         "nullable": true,
                         "type": "string"
                     },
@@ -4769,6 +4777,9 @@
                     },
                     "gender": {
                         "nullable": true,
+                        "type": "string"
+                    },
+                    "goalsRevision": {
                         "type": "string"
                     },
                     "hasGoogleIdentity": {

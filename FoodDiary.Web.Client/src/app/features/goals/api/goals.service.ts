@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { catchError, concatMap, map, type Observable, of } from 'rxjs';
 
@@ -19,48 +20,26 @@ export class GoalsService {
 
     public getGoals(): Observable<GoalsResponse | null> {
         return this.sdk.client.getGoals({ version: this.sdk.version }).pipe(
-            map(response => requireSdkFields(response, ['calorieCyclingEnabled'])),
+            map(response => requireSdkFields(response, ['calorieCyclingEnabled', 'revision'])),
             catchError((error: unknown) => fallbackApiError('Get goals error', error, null)),
         );
     }
 
     public getGoalsStrict(): Observable<GoalsResponse> {
         return this.sdk.client.getGoals({ version: this.sdk.version }).pipe(
-            map(response => requireSdkFields(response, ['calorieCyclingEnabled'])),
+            map(response => requireSdkFields(response, ['calorieCyclingEnabled', 'revision'])),
             catchError((error: unknown) => rethrowApiError('Get goals error', error)),
         );
     }
 
-    public updateGoals(request: UpdateGoalsRequest): Observable<GoalsResponse | null> {
-        return this.sdk.client.patchGoals({ version: this.sdk.version, updateGoalsHttpRequest: request }).pipe(
-            map(response => requireSdkFields(response, ['calorieCyclingEnabled'])),
+    public updateGoals({ expectedRevision, ...request }: UpdateGoalsRequest): Observable<GoalsResponse | null> {
+        if (expectedRevision === undefined || expectedRevision.trim() === '') {
+            return of(null);
+        }
+        return this.sdk.client.patchGoals({ version: this.sdk.version, expectedRevision, updateGoalsHttpRequest: request }).pipe(
+            map(response => requireSdkFields(response, ['calorieCyclingEnabled', 'revision'])),
             catchError((error: unknown) => fallbackApiError('Update goals error', error, null)),
-            concatMap(goals =>
-                goals === null
-                    ? of(null)
-                    : this.clearBodyTargets(request, goals).pipe(
-                          concatMap(updated => this.userService.getInfoSilently({ fresh: true }).pipe(map(() => updated))),
-                      ),
-            ),
+            concatMap(goals => (goals === null ? of(null) : this.userService.getInfoSilently({ fresh: true }).pipe(map(() => goals)))),
         );
     }
-
-    private clearBodyTargets(request: UpdateGoalsRequest, goals: GoalsResponse): Observable<GoalsResponse> {
-        return this.clearWeightTarget(request, goals).pipe(concatMap(updated => this.clearWaistTarget(request, updated)));
-    }
-
-    private clearWeightTarget(request: UpdateGoalsRequest, goals: GoalsResponse): Observable<GoalsResponse> {
-        if (request.desiredWeightKg !== null || goals.desiredWeightKg === null) {
-            return of(goals);
-        }
-        return this.userService.updateWeightGoal(null).pipe(map(result => ({ ...goals, desiredWeightKg: result.desiredWeightKg })));
-    }
-
-    private clearWaistTarget(request: UpdateGoalsRequest, goals: GoalsResponse): Observable<GoalsResponse> {
-        if (request.desiredWaistCm !== null || goals.desiredWaistCm === null) {
-            return of(goals);
-        }
-        return this.userService.updateWaistGoal(null).pipe(map(result => ({ ...goals, desiredWaistCm: result.desiredWaistCm })));
-    }
 }
-import { HttpClient } from '@angular/common/http';

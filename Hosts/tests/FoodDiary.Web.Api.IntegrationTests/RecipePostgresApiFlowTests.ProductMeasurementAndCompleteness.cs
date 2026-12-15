@@ -59,13 +59,13 @@ public sealed partial class RecipePostgresApiFlowTests {
         var item = new { productId = partial.GetProperty("id").GetGuid(), amount = 100 };
         var zero = new { productId = measured.GetProperty("id").GetGuid(), amount = 100 };
         Guid child = await CreateSingleIngredientRecipeAsync(client, "Child with partial nutrition", item);
-        Guid parent = await CreateSingleIngredientRecipeAsync(client, "Parent with partial nutrition", new { nestedRecipeId = child, amount = 2 });
+        Guid parent = await CreateSingleIngredientRecipeAsync(client, "Parent with partial nutrition", new { nestedRecipeId = child, amount = 2, expectedRecipeRevision = await ReadServingRevisionAsync(client, child) });
         JsonElement recipe = await client.GetFromJsonAsync<JsonElement>($"/api/v1/recipes/{parent}");
         Assert.Equal(1, recipe.GetProperty("missingIngredientCount").GetInt32());
         Assert.Equal(300, recipe.GetProperty("totalCalories").GetDouble());
         AssertUnknownFields(recipe, "fiberPerBase");
 
-        JsonElement meal = await PostMeasuredMealAsync(client, item, zero, new { recipeId = parent, amount = 1 });
+        JsonElement meal = await PostMeasuredMealAsync(client, item, zero, new { recipeId = parent, amount = 1, expectedRecipeRevision = recipe.GetProperty("servingRevision").GetString() });
         string path = $"/api/v1/meals/{meal.GetProperty("id").GetGuid()}";
         AssertPartialMeal(meal);
         AssertPartialMeal(await client.GetFromJsonAsync<JsonElement>(path));
@@ -77,11 +77,16 @@ public sealed partial class RecipePostgresApiFlowTests {
         AssertPartialMeal(await repeated.Content.ReadFromJsonAsync<JsonElement>());
 
         Guid textRecipe = await CreateSingleIngredientRecipeAsync(client, "Text only", new { textName = "Chocolate", amountText = "120 g", amount = 0 });
-        JsonElement textMeal = await PostMeasuredMealAsync(client, new { recipeId = textRecipe, amount = 1 });
+        JsonElement textMeal = await PostMeasuredMealAsync(client, new { recipeId = textRecipe, amount = 1, expectedRecipeRevision = await ReadServingRevisionAsync(client, textRecipe) });
         AssertUnknownFields(textMeal, "caloriesPerBase", "proteinsPerBase", "fatsPerBase", "carbsPerBase", "fiberPerBase", "alcoholPerBase");
         JsonElement zeroMeal = await PostMeasuredMealAsync(client, zero);
         Assert.Equal(0, zeroMeal.GetProperty("totalCalories").GetDouble());
         AssertUnknownFields(zeroMeal);
+    }
+
+    private static async Task<string> ReadServingRevisionAsync(HttpClient client, Guid recipeId) {
+        JsonElement recipe = await client.GetFromJsonAsync<JsonElement>($"/api/v1/recipes/{recipeId}");
+        return recipe.GetProperty("servingRevision").GetString()!;
     }
 
     private static void AssertPartialMeal(JsonElement meal) {

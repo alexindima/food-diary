@@ -23,6 +23,7 @@ public static class ModuleRegistration {
         services.AddSingleton<IAiPromptProvider, AiPromptProvider>();
         services.AddSingleton<IAiPromptPreviewRenderer, AiPromptPreviewRenderer>();
         services.AddScoped<IAiQuotaRepository, AiQuotaRepository>();
+        services.AddScoped<IAiQuotaBalanceQuery, AiQuotaBalanceQuery>();
         services.AddScoped<FoodRecognitionJobStore>();
         services.AddScoped<IFoodRecognitionJobStore>(provider => provider.GetRequiredService<FoodRecognitionJobStore>());
         services.AddScoped<IFoodRecognitionJobReader>(provider => provider.GetRequiredService<FoodRecognitionJobStore>());

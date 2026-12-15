@@ -42,11 +42,13 @@ const NEW_ENTRY = {
     weightKg: SAVED_MEASUREMENT,
 };
 const ORIGINAL_GOAL = {
+    revision: '7',
     desiredWeightKg: ORIGINAL_TARGET,
     startWeightKg: INITIAL_MEASUREMENT,
     startedAtUtc: '2026-06-20T10:00:00Z',
 } satisfies UserDesiredWeightHttpResponse;
 const NEW_GOAL = {
+    revision: '8',
     desiredWeightKg: SAVED_TARGET,
     startWeightKg: SAVED_MEASUREMENT,
     startedAtUtc: '2026-06-21T10:00:00Z',
@@ -172,6 +174,7 @@ async function saveGoalAsync(harness: RouterTestingHarness): Promise<TestRequest
     harness.detectChanges();
     click(requiredHost(document.querySelector(GOAL_DIALOG)), 'button[type="submit"]');
     const request = expectHttp('PUT', GOAL_URL);
+    expect(request.request.params.get('expectedRevision')).toBe('7');
     expect(request.request.body).toEqual({ desiredWeightKg: SAVED_TARGET });
     request.flush(NEW_GOAL);
     await waitUntilClosedAsync(harness, GOAL_DIALOG);

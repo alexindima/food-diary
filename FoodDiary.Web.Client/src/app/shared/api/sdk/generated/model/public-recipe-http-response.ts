@@ -22,6 +22,7 @@ export interface PublicRecipeHttpResponse {
     missingIngredientNames?: Array<string>;
     name?: string;
     prepTime?: number | null;
+    servingRevision?: string | null;
     servings?: number;
     steps?: Array<PublicRecipeStepHttpResponse>;
     totalAlcohol?: number | null;

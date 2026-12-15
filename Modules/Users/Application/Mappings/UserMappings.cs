@@ -26,7 +26,7 @@ public static class UserMappings {
             user.CarbTarget,
             user.FiberTarget,
             user.StepGoal,
-            user.WaterGoal,
+            user.HydrationGoal ?? user.WaterGoal,
             user.HydrationGoal,
             user.CalorieCyclingEnabled,
             user.MondayCalories,
@@ -93,7 +93,7 @@ public static class UserMappings {
             user.CarbTarget,
             user.FiberTarget,
             user.StepGoal,
-            user.WaterGoal,
+            user.HydrationGoal ?? user.WaterGoal,
             user.HydrationGoal,
             user.Language ?? defaultLanguage,
             user.Theme ?? defaultTheme,
@@ -115,7 +115,8 @@ public static class UserMappings {
             !string.IsNullOrWhiteSpace(user.GoogleSubject),
             user.SurfaceStyle,
             user.TelegramUserId.HasValue,
-            user.TimeZoneId
+            user.TimeZoneId,
+            user.GoalsRevision
         );
     }
 
@@ -126,7 +127,7 @@ public static class UserMappings {
             user.FatTarget,
             user.CarbTarget,
             user.FiberTarget,
-            user.WaterGoal,
+            user.HydrationGoal ?? user.WaterGoal,
             user.DesiredWeightKg,
             user.DesiredWaistCm,
             user.CalorieCyclingEnabled,
@@ -138,7 +139,8 @@ public static class UserMappings {
             user.SaturdayCalories,
             user.SundayCalories,
             user.HydrationGoal,
-            user.StepGoal
+            user.StepGoal,
+            user.GoalsRevision
         );
     }
 }

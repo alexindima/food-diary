@@ -166,6 +166,7 @@ export type MealOverview = {
 
 export type MealItemResponseDto = {
     unknownNutrients?: string[] | null;
+    recipeServingRevision?: string | null;
     productMeasurementRevision?: number | null;
     id: string;
     mealId: string;
@@ -246,7 +247,7 @@ export type MealOverviewFilters = MealFilters & { dateToExclusive?: boolean };
 export type MealManageDto = {
     date: Date;
     mealType?: string | null;
-    comment?: string;
+    comment?: string | null;
     imageUrl?: string | null;
     imageAssetId?: string | null;
     items: MealItemManageDto[];
@@ -263,6 +264,7 @@ export type MealManageDto = {
 };
 
 export type MealItemManageDto = {
+    expectedRecipeRevision?: string;
     expectedProductRevision?: number;
     expectedProductUnit?: string;
     productId?: string | null;
