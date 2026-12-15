@@ -9,6 +9,7 @@ sources:
   - .llm-wiki/tools/LlmWiki.SqliteReader/LlmWiki.SqliteReader.csproj
   - .llm-wiki/tools/code-graph-path-layout.mjs
   - .llm-wiki/tools/roslyn-extractor/LlmWiki.RoslynExtractor.csproj
+  - .llm-wiki/tools/roslyn-extractor/ReadyToRun.props
   - .llm-wiki/tools/typescript-extractor.mjs
   - .llm-wiki/tools/Test-LlmWikiTypeScriptExtractor.ps1
   - FoodDiary.Development.Mcp/ChangeSets/ChangeSetSnapshotService.cs
@@ -248,6 +249,16 @@ Roslyn runtime preparation hashes its project, sources and shared build inputs,
 then checks the managed DLLs declared by its dependency manifest. A missing or
 changed dependency forces a fresh Release build, including in a read-only
 snapshot. A cache marker alone or a newer executable timestamp is insufficient.
+
+For repeated local C# edits, run
+`node .llm-wiki/tools/code-graph-dotnet-runtime.mjs --prepare-roslyn` once
+from the checkout root. This publishes a framework-dependent ReadyToRun copy
+for the current platform under `.artifacts/llm-wiki/roslyn-ready/`. Its SDK
+packs may require a one-time restore. Runtime-specific lock files and build
+intermediates stay inside the temporary publish directory. All graph writers
+in that checkout use the copy while its inputs and outputs match. When it is
+absent, damaged or stale, ordinary graph updates use the portable Release build
+without publishing. Repeat the preparation command after extractor changes.
 
 The public `context` facade delegates graph preparation to the resolver rather
 than eagerly forcing a full graph build. A backend request can therefore create
@@ -794,7 +805,10 @@ if rebuilding still fails, it returns `context_search_unavailable` with a
 recovery action and records `sqlite-unavailable` telemetry.
 
 Semantic enrichment is automatic for ordinary incremental updates. SQLite
-selects declaration files referenced by the changed C# identifiers, and Roslyn
+uses the symbol name index to select up to 300 distinct C# declaration files
+matching the exact spelling of changed files' identifiers. Only target files
+need a project lookup. Each project sees its own targets and the shared
+context declarations. Roslyn
 records fully-qualified declaration IDs, selected overloads, implemented types,
 and constructed types. A cold rebuild intentionally stays syntax-first so it
 does not turn graph bootstrap into a minute-long compilation; exact commands

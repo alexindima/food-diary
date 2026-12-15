@@ -12,8 +12,8 @@ import { englishMorphologicalVariants } from './code-graph-query-terms.mjs';
 import { findIdentityCandidates } from './code-graph-identity.mjs';
 import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors, hasDenseContextProjection } from './code-graph-context-projection.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
-import { ensureDotnetToolRuntime } from './code-graph-dotnet-runtime.mjs';
-import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontendResourceTerms } from './code-graph-inputs.mjs';
+import { resolveRoslynRuntime } from './code-graph-dotnet-runtime.mjs';
+import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontendResourceTerms, selectCSharpContextPaths } from './code-graph-inputs.mjs';
 import { discoverProjectOwnership, createProjectOwnershipResolver, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
@@ -25,8 +25,6 @@ const parserVersion = '15-named-import-function-consumers-v2';
 const contextSearchSchemaVersion = '10';
 const compiledIndexSchemaVersion = '4';
 const queryDocumentSchemaVersion = '11';
-const roslynProject = resolve(repositoryRoot, '.llm-wiki/tools/roslyn-extractor/LlmWiki.RoslynExtractor.csproj');
-const roslynDll = resolve(repositoryRoot, '.llm-wiki/tools/roslyn-extractor/bin/Release/net11.0/LlmWiki.RoslynExtractor.dll');
 const typescriptExtractor = resolve(repositoryRoot, '.llm-wiki/tools/typescript-extractor.mjs');
 const dependencyRoot = process.env.LLM_WIKI_READ_ONLY_SOURCE_ROOT
   ? resolve(process.env.LLM_WIKI_READ_ONLY_SOURCE_ROOT)
@@ -130,35 +128,16 @@ function isProcessAlive(pid) {
   }
 }
 
-async function ensureRoslynExtractor() {
-  await ensureDotnetToolRuntime({
-    repositoryRoot,
-    projectPath: roslynProject,
-    assemblyPath: roslynDll,
-    sourcePaths: [resolve(dirname(roslynProject), 'Program.cs')],
-    signal: graphCancellation.signal,
-  });
-}
-
 async function extractCSharp(database, candidates, knownPaths) {
   const paths = candidates.map((item) => item.path);
   if (paths.length === 0) return new Map();
-  await ensureRoslynExtractor();
+  const roslynDll = await resolveRoslynRuntime(repositoryRoot, { signal: graphCancellation.signal });
   let contextPaths;
   if (paths.length > 500) {
     contextPaths = [...knownPaths].filter((path) => path.endsWith('.cs'));
   } else {
     const identifiers = [...new Set(candidates.flatMap((item) => [...item.text.matchAll(/\b[A-Za-z_]\w{2,}\b/g)].map((match) => match[0])))];
-    const declarationPaths = new Set();
-    for (let offset = 0; offset < identifiers.length; offset += 400) {
-      const batch = identifiers.slice(offset, offset + 400);
-      const placeholders = batch.map(() => '?').join(',');
-      for (const row of database.prepare(`SELECT DISTINCT f.path FROM symbols s JOIN files f ON f.id=s.file_id WHERE s.name IN (${placeholders}) COLLATE NOCASE`).all(...batch)) {
-        declarationPaths.add(row.path);
-        if (declarationPaths.size >= 300) break;
-      }
-      if (declarationPaths.size >= 300) break;
-    }
+    const declarationPaths = selectCSharpContextPaths(database, identifiers);
     contextPaths = [...new Set([...paths, ...declarationPaths])].filter((path) => existsSync(resolve(repositoryRoot, path)));
   }
   const output = await runGraphProcess('dotnet', [roslynDll, '--stdin'], {

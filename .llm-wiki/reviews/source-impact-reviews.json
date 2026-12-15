@@ -523,14 +523,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "73e3d05388797e1b60196b159f852ffd4ac5fcfa2c87ec96e14edb801fda2878",
-          "reviewReason": "Search ranking and optional test hints reuse existing symbols and edges. They do not change contract extraction or the contract review procedure."
+          "sha256": "d167f53040117955cf30c00d18463aa142e972910e4752b71c75445199668d1a",
+          "reviewReason": "The C# selector and extractor runtime only affect graph enrichment. HTTP contracts, consumer discovery commands and review criteria stay the same."
         }
       ],
-      "reason": "Search ranking and optional test hints reuse existing symbols and edges. They do not change contract extraction or the contract review procedure.",
+      "reason": "The C# selector and extractor runtime only affect graph enrichment. HTTP contracts, consumer discovery commands and review criteria stay the same.",
       "baseRef": "HEAD",
-      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
-      "reviewedAtUtc": "2026-12-15T21:22:45.2229527Z"
+      "gitHead": "8f03fa4599a30c3e965f2ed574926068d4d69fa9",
+      "reviewedAtUtc": "2026-12-15T22:34:22.4862085Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -919,8 +919,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "73e3d05388797e1b60196b159f852ffd4ac5fcfa2c87ec96e14edb801fda2878",
-          "reviewReason": "Better subject coverage and scoped test hints fit the existing context, trace and test plan entrypoints. Their invocation and verification duties are unchanged."
+          "sha256": "d167f53040117955cf30c00d18463aa142e972910e4752b71c75445199668d1a",
+          "reviewReason": "The optional precompiled extractor requires no change to the ordinary graph build, recovery, verification or development route. The code graph guide covers local preparation."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
@@ -943,10 +943,10 @@
           "reviewReason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged."
         }
       ],
-      "reason": "Better subject coverage and scoped test hints fit the existing context, trace and test plan entrypoints. Their invocation and verification duties are unchanged.",
+      "reason": "The optional precompiled extractor requires no change to the ordinary graph build, recovery, verification or development route. The code graph guide covers local preparation.",
       "baseRef": "HEAD",
-      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
-      "reviewedAtUtc": "2026-12-15T21:22:51.6255414Z"
+      "gitHead": "8f03fa4599a30c3e965f2ed574926068d4d69fa9",
+      "reviewedAtUtc": "2026-12-15T22:34:23.1137066Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1076,8 +1076,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "73e3d05388797e1b60196b159f852ffd4ac5fcfa2c87ec96e14edb801fda2878",
-          "reviewReason": "Only test-plan impact opts into companion test hints. The ordinary impact simulation keeps its consumer traversal and output."
+          "sha256": "d167f53040117955cf30c00d18463aa142e972910e4752b71c75445199668d1a",
+          "reviewReason": "Selecting C# declarations before applying the context bound preserves the simulated change inputs, ownership rules and affected area output."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1090,10 +1090,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Only test-plan impact opts into companion test hints. The ordinary impact simulation keeps its consumer traversal and output.",
+      "reason": "Selecting C# declarations before applying the context bound preserves the simulated change inputs, ownership rules and affected area output.",
       "baseRef": "HEAD",
-      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
-      "reviewedAtUtc": "2026-12-15T21:22:54.365209Z"
+      "gitHead": "8f03fa4599a30c3e965f2ed574926068d4d69fa9",
+      "reviewedAtUtc": "2026-12-15T22:34:23.7525650Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1443,8 +1443,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "73e3d05388797e1b60196b159f852ffd4ac5fcfa2c87ec96e14edb801fda2878",
-          "reviewReason": "The new joins use existing source symbols, imports and calls. No user query, code or result text is added to telemetry."
+          "sha256": "d167f53040117955cf30c00d18463aa142e972910e4752b71c75445199668d1a",
+          "reviewReason": "The parser uses the existing local C# sources and emits the same graph records. Sensitive data fields, transfer checks and the privacy review procedure remain unchanged."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1452,10 +1452,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The new joins use existing source symbols, imports and calls. No user query, code or result text is added to telemetry.",
+      "reason": "The parser uses the existing local C# sources and emits the same graph records. Sensitive data fields, transfer checks and the privacy review procedure remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
-      "reviewedAtUtc": "2026-12-15T21:22:53.6211652Z"
+      "gitHead": "8f03fa4599a30c3e965f2ed574926068d4d69fa9",
+      "reviewedAtUtc": "2026-12-15T22:34:20.2199466Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -2037,15 +2037,20 @@
           "reviewReason": "The client qualifier applies to API and history queries. Evaluation requires achievement intent for a recalculation. The narrower usage stem distinguishes recent products from catalog overview. Existing scopes and limits still apply."
         },
         {
+          "path": ".llm-wiki/tools/code-graph.mjs",
+          "sha256": "d167f53040117955cf30c00d18463aa142e972910e4752b71c75445199668d1a",
+          "reviewReason": "The extractor keeps the graph schema, evidence kinds and context request format. The new runtime and C# declaration limit do not change search ranking or query options."
+        },
+        {
           "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
           "sha256": "6b07d3a11137aec57cfa9fa4b0b46725b3400debe2ab7815f2e42fa88c2a902a",
           "reviewReason": "The client qualifier applies to API and history queries. Evaluation requires achievement intent for a recalculation. The narrower usage stem distinguishes recent products from catalog overview. Existing scopes and limits still apply."
         }
       ],
-      "reason": "The client qualifier applies to API and history queries. Evaluation requires achievement intent for a recalculation. The narrower usage stem distinguishes recent products from catalog overview. Existing scopes and limits still apply.",
+      "reason": "The extractor keeps the graph schema, evidence kinds and context request format. The new runtime and C# declaration limit do not change search ranking or query options.",
       "baseRef": "HEAD",
-      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
-      "reviewedAtUtc": "2026-12-15T22:03:38.7502012Z"
+      "gitHead": "8f03fa4599a30c3e965f2ed574926068d4d69fa9",
+      "reviewedAtUtc": "2026-12-15T22:34:22.0009294Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2100,14 +2105,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "73e3d05388797e1b60196b159f852ffd4ac5fcfa2c87ec96e14edb801fda2878",
-          "reviewReason": "Test hints and bounded ranking use existing graph columns and indexes. No schema migration or new repair step is needed."
+          "sha256": "d167f53040117955cf30c00d18463aa142e972910e4752b71c75445199668d1a",
+          "reviewReason": "The prepared Roslyn copy is an optional local artifact. Graph build and recovery continue to support a clean checkout without published assets or extra maintenance steps."
         }
       ],
-      "reason": "Test hints and bounded ranking use existing graph columns and indexes. No schema migration or new repair step is needed.",
+      "reason": "The prepared Roslyn copy is an optional local artifact. Graph build and recovery continue to support a clean checkout without published assets or extra maintenance steps.",
       "baseRef": "HEAD",
-      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
-      "reviewedAtUtc": "2026-12-15T21:22:52.6337778Z"
+      "gitHead": "8f03fa4599a30c3e965f2ed574926068d4d69fa9",
+      "reviewedAtUtc": "2026-12-15T22:34:21.2022951Z"
     }
   ]
 }

@@ -65,6 +65,27 @@ internal sealed class RealCommand { }
     if (@($result.edges | Where-Object target -eq 'This is ordinary user-facing text').Count -ne 0) {
         throw 'Roslyn extractor classified ordinary text as a qualified code literal.'
     }
+    # Two independent targets deliberately declare the same type and method.
+    # Both must see the context-only helper, without seeing the other target.
+    $shared = Join-Path $fixtureRoot 'Shared.cs'
+    Set-Content -LiteralPath $shared -Value 'public static class Shared { public static void Pick(int i) {} }'
+    $targets = foreach ($projectName in 'One','Two') {
+        $directory = Join-Path $fixtureRoot $projectName
+        New-Item -ItemType Directory -Path $directory | Out-Null
+        Set-Content -LiteralPath (Join-Path $directory "$projectName.csproj") -Value '<Project Sdk="Microsoft.NET.Sdk" />'
+        $target = Join-Path $directory 'Handler.cs'
+        Set-Content -LiteralPath $target -Value 'public class Handler { void Local() {} void Run() { Local(); Shared.Pick(1); } }'
+        $target
+    }
+    $payload = @{ paths=$targets; contextPaths=@($shared) + $targets; semantic=$true } | ConvertTo-Json -Compress
+    $output = $payload | & dotnet $dlls[0].FullName --stdin
+    if ($LASTEXITCODE -ne 0) { throw 'Multi-project Roslyn extraction failed.' }
+    $records = @($output | ConvertFrom-Json)
+    if ($records.Count -ne 2) { throw 'Expected only the two requested targets.' }
+    foreach ($record in $records) {
+        $calls = @($record.edges | Where-Object kind -eq 'resolved-method-call' | ForEach-Object target)
+        if ('Local' -notin $calls -or 'Pick' -notin $calls) { throw "Missing project or shared context in $($record.path)." }
+    }
     $parallelPaths = @($fixture)
     foreach ($index in 1..12) {
         $path = Join-Path $fixtureDirectory "Concurrent$index.cs"

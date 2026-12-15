@@ -17,6 +17,28 @@ export async function buildStableSnapshot(build, snapshot, signal) {
   }
 }
 
+export function selectCSharpContextPaths(database, identifiers) {
+  const paths = new Set();
+  const limit = 300;
+  for (let offset = 0; offset < identifiers.length; offset += 400) {
+    const batch = identifiers.slice(offset, offset + 400);
+    // Probe ix_symbols_name with its NOCASE collation, then enforce exact C# spelling.
+    // A path may recur in several batches, so each query needs the full limit.
+    const rows = database.prepare(`
+      WITH identifiers(name) AS (VALUES ${batch.map(() => '(?)').join(',')})
+      SELECT DISTINCT f.path FROM identifiers i
+      JOIN symbols s ON s.name = i.name COLLATE NOCASE AND s.name = i.name
+      JOIN files f ON f.id = s.file_id
+      WHERE f.language = 'csharp'
+      ORDER BY f.path LIMIT ?`).iterate(...batch, limit);
+    for (const row of rows) {
+      paths.add(row.path);
+      if (paths.size === limit) return paths;
+    }
+  }
+  return paths;
+}
+
 export function frontendResourceKind(path) {
   if (!path.startsWith('FoodDiary.Web.Client/')) return null;
   if (path.endsWith('.scss')) return 'scss';

@@ -1,0 +1,7 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)../../../Directory.Build.props" />
+  <!-- Runtime-specific restore also visits the shared analyzer project. -->
+  <PropertyGroup>
+    <NuGetLockFilePath>$(ArtifactsPath)/locks/$(MSBuildProjectName).packages.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+</Project>

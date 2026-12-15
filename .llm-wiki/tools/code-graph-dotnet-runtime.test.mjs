@@ -1,27 +1,49 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import test from 'node:test';
-import { ensureDotnetToolRuntime } from './code-graph-dotnet-runtime.mjs';
+import { ensureDotnetToolRuntime, resolveRoslynRuntime, runtimeCache } from './code-graph-dotnet-runtime.mjs';
 
-test('private runtime recovers missing Roslyn dependencies and same-time source changes', { timeout: 120000 }, async () => {
+test('private runtime recovers missing Roslyn dependencies and same-time source changes', { timeout: 120000 }, async t => {
   const artifacts = resolve(import.meta.dirname, '../../.artifacts/llm-wiki/dotnet-bootstrap-regression');
   mkdirSync(artifacts, { recursive: true });
   const root = mkdtempSync(resolve(artifacts, 'runtime-'));
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 3 }));
   writeFileSync(resolve(root, 'Directory.Build.props'), '<Project><PropertyGroup><ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally></PropertyGroup></Project>');
   writeFileSync(resolve(root, 'Directory.Packages.props'), '<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup><ItemGroup><PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" /></ItemGroup></Project>');
-  const projectPath = resolve(root, 'Bootstrap.csproj');
+  const project = resolve(root, '.llm-wiki/tools/roslyn-extractor');
+  mkdirSync(project, { recursive: true });
+  const projectPath = resolve(project, 'LlmWiki.RoslynExtractor.csproj');
   writeFileSync(projectPath, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework></PropertyGroup><ItemGroup><PackageReference Include="Microsoft.CodeAnalysis.CSharp" /></ItemGroup></Project>');
-  const source = resolve(root, 'Program.cs');
+  const source = resolve(project, 'Program.cs');
   const first = 'System.Console.WriteLine("before:" + typeof(Microsoft.CodeAnalysis.CSharp.CSharpCompilation).Name);';
   writeFileSync(source, first);
-  const assemblyPath = resolve(root, 'bin/Release/net11.0/Bootstrap.dll');
+  const assemblyPath = resolve(project, 'bin/Release/net11.0/LlmWiki.RoslynExtractor.dll');
   const options = { repositoryRoot: root, projectPath, assemblyPath, sourcePaths: [source] };
   const run = () => execFileSync('dotnet', [assemblyPath], { encoding: 'utf8' }).trim();
   assert.equal(await ensureDotnetToolRuntime(options), true);
   assert.equal(run(), 'before:CSharpCompilation');
   assert.equal(await ensureDotnetToolRuntime(options), false);
+  assert.equal(await resolveRoslynRuntime(root), assemblyPath);
+  const ready = resolve(root, '.artifacts/llm-wiki/roslyn-ready', `${process.platform}-${process.arch}`, 'runtime/LlmWiki.RoslynExtractor.dll');
+  // Exercise selection and recovery without requiring a platform SDK pack in CI.
+  const publishProps = resolve(project, 'ReadyToRun.props');
+  writeFileSync(publishProps, '<Project />');
+  cpSync(dirname(assemblyPath), dirname(ready), { recursive: true });
+  const cache = runtimeCache({ ...options, assemblyPath: ready, sourcePaths: [source, publishProps] });
+  cache.record();
+  assert.equal(await resolveRoslynRuntime(root), ready);
+  writeFileSync(publishProps, '<Project><!-- changed --></Project>');
+  assert.throws(() => cache.record(), /inputs changed/);
+  assert.equal(await resolveRoslynRuntime(root), assemblyPath);
+  writeFileSync(publishProps, '<Project />');
+  assert.equal(await resolveRoslynRuntime(root), ready);
+  const stamp = statSync(ready);
+  writeFileSync(ready, 'incomplete publish');
+  utimesSync(ready, stamp.atime, stamp.mtime);
+  assert.equal(await resolveRoslynRuntime(root), assemblyPath);
+  assert.equal(readFileSync(ready, 'utf8'), 'incomplete publish');
   rmSync(resolve(dirname(assemblyPath), 'Microsoft.CodeAnalysis.dll'));
   assert.equal(await ensureDotnetToolRuntime(options), true);
   assert.equal(run(), 'before:CSharpCompilation');

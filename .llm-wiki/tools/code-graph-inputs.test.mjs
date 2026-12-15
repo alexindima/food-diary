@@ -7,8 +7,35 @@ import { randomUUID } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { collectGraphInputs, frontendResourceKind, frontendResourceTerms } from './code-graph-inputs.mjs';
+import { collectGraphInputs, frontendResourceKind, frontendResourceTerms, selectCSharpContextPaths } from './code-graph-inputs.mjs';
 import * as inputs from './code-graph-inputs.mjs';
+
+test('Roslyn context reserves its 300 paths for distinct C# declarations with exact names across batches', () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec(`
+      CREATE TABLE files(id INTEGER PRIMARY KEY, path TEXT UNIQUE, language TEXT);
+      CREATE TABLE symbols(file_id INTEGER, name TEXT);
+      CREATE INDEX ix_symbols_name ON symbols(name COLLATE NOCASE);
+      INSERT INTO files VALUES (1, 'A.ts', 'typescript'), (2, 'B.mjs', 'javascript'), (3, 'C.cs', 'csharp');
+      INSERT INTO symbols VALUES (1, 'Handle'), (2, 'Handle'), (3, 'handle');`);
+    assert.deepEqual([...selectCSharpContextPaths(db, ['Handle'])], []);
+    assert.deepEqual([...selectCSharpContextPaths(db, ['handle'])], ['C.cs']);
+
+    const file = db.prepare("INSERT INTO files VALUES (?, ?, 'csharp')");
+    const symbol = db.prepare('INSERT INTO symbols VALUES (?, ?)');
+    const paths = Array.from({ length: 301 }, (_, i) => `Target${1000 + i}.cs`);
+    for (let i = paths.length - 1; i >= 0; i--) {
+      file.run(10 + i, paths[i]);
+      symbol.run(10 + i, i < 299 ? 'Handle' : 'Save');
+    }
+    // Overloads and a second match in an earlier file must leave space for the last path.
+    symbol.run(10, 'Handle');
+    symbol.run(10, 'Save');
+    const identifiers = ['Handle', ...Array.from({ length: 399 }, (_, i) => `Other${i}`), 'Save'];
+    assert.deepEqual([...selectCSharpContextPaths(db, identifiers)], paths.slice(0, 300));
+  } finally { db.close(); }
+});
 
 test('a rolled-back graph build may retry once only after the snapshot stabilizes', async () => {
   assert.equal(typeof inputs.buildStableSnapshot, 'function');

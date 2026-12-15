@@ -74,12 +74,13 @@ if (!semantic) {
         .Select(path => MetadataReference.CreateFromFile(path))
         .ToArray();
     HashSet<string> targetPaths = paths.ToHashSet(StringComparer.OrdinalIgnoreCase);
-    Dictionary<string, string> projectKeys = contextPaths.Distinct(StringComparer.OrdinalIgnoreCase)
+    // Only competing targets need project isolation. Context declarations are shared by every group.
+    Dictionary<string, string> projectKeys = uniqueContextPaths.Where(targetPaths.Contains)
         .ToDictionary(path => path, ProjectKey, StringComparer.OrdinalIgnoreCase);
     foreach (IGrouping<string, string> group in paths.GroupBy(path => projectKeys[path], StringComparer.OrdinalIgnoreCase)) {
         string[] groupTargets = group.ToArray();
         SyntaxTree[] groupTrees = trees
-            .Where(item => string.Equals(projectKeys[item.Key], group.Key, StringComparison.OrdinalIgnoreCase) || !targetPaths.Contains(item.Key))
+            .Where(item => !projectKeys.TryGetValue(item.Key, out string? owner) || string.Equals(owner, group.Key, StringComparison.OrdinalIgnoreCase))
             .Select(item => item.Value)
             .ToArray();
         CSharpCompilation compilation = CSharpCompilation.Create($"LlmWiki.SemanticGraph.{results.Count}", groupTrees, references);
