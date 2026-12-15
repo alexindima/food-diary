@@ -37,6 +37,25 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         AddEdge("Modules/Recipes/Application/UnrelatedHandler.cs", "IUnrelated", ["Modules/Other/Contracts/IUnrelated.cs"]);
     }
 
+    [Fact]
+    public async Task ReadAsync_BroadSearchKeepsDirectPortsWhenEarlierSeedsUseManyValueTypes() {
+        const string first = "Modules/Meals/Application/Services/MealStatisticsReader.cs";
+        for (int i = 0; i < 7; i++) {
+            string valueType = FormattableString.Invariant($"CatalogItem{i}");
+            AddEdge(first, valueType, [$"Modules/Products/Contracts/{valueType}.cs"]);
+        }
+
+        ModuleContractScope result = await _reader.ReadAsync([first, Create], "current", CancellationToken.None);
+        Assert.True(result.Truncated);
+        Assert.Equal(6, result.Links.Count);
+        Assert.Contains(result.Links, link => string.Equals(link.Symbol, Symbol, StringComparison.Ordinal) &&
+            link.ConsumerPaths.Contains(Create, StringComparer.Ordinal));
+
+        var anchored = new SqliteModuleContractReader(_root, first);
+        ModuleContractScope exact = await anchored.ReadAsync([first, Create], "current", CancellationToken.None);
+        Assert.DoesNotContain(exact.Links, link => string.Equals(link.Symbol, Symbol, StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData(Create)]
     [InlineData(Definition)]

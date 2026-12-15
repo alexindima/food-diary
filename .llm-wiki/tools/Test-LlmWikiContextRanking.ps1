@@ -54,6 +54,8 @@ foreach ($scope in 'Modules/Recipes/Application', 'Modules/Recipes/Presentation'
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $graphStatus = & $manager status -SkipRefresh -Format Json | ConvertFrom-Json
 $normalizationCases = @(
+    @{ query = 'запуск голодания на клиенте API'; path = 'FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts' },
+    @{ query = 'история веса на клиенте'; path = 'FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history.facade.ts' },
     @{ query = 'WikiQueryService.GetDevelopmentContextAsync'; path = 'FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs' },
     @{ query = 'ProductOverviewReadItem CaloriesPerBase'; path = 'Modules/Products/Contracts/Models/ProductOverviewReadItem.cs' },
     @{ query = 'Сохранение распознанного блюда в дневник после анализа фото'; path = 'Modules/Meals/Application/Commands/CreateMealFromRecognition/CreateMealFromRecognitionCommandHandler.cs' },

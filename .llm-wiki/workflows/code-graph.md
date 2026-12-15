@@ -739,7 +739,10 @@ or stem keeps alternative search hits outside the planning scope.
 
 An exact module port lookup samples up to eight paths per group for
 implementations, external consumers, owner references and direct tests.
-Broad queries use smaller samples. Compare `ownerReferenceCount` with
+Broad queries use smaller samples. With multiple sources and no explicit
+path, direct consumers of another module's interface outrank incidental
+value types from earlier matches. Exact declarations and named implementations
+keep their priority. Compare `ownerReferenceCount` with
 `ownerReferencePaths` to see whether callers within the module were omitted.
 The reader samples implementations across module boundaries before adding
 more paths from the same area. For generated clients, a model namespace

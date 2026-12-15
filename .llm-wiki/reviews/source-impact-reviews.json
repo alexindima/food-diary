@@ -280,14 +280,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "0606db8a1b1a5190eab8acab26f330f445a73c28f051cfb2f5e848e134b1a086",
-          "reviewReason": "The inventory reflects additional MCP search tests in the existing project. The discovery and verification workflow has the same inputs and output format."
+          "sha256": "5413174d0926bcb86a4113e28c27542115d4e4a8a6a8938752c15661cba45236",
+          "reviewReason": "The risk score changed in the existing SQLite contract reader. Test project discovery, index format and workflow remain unchanged."
         }
       ],
-      "reason": "The inventory reflects additional MCP search tests in the existing project. The discovery and verification workflow has the same inputs and output format.",
+      "reason": "The risk score changed in the existing SQLite contract reader. Test project discovery, index format and workflow remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
-      "reviewedAtUtc": "2026-12-15T21:24:07.2486872Z"
+      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
+      "reviewedAtUtc": "2026-12-15T21:58:44.3122123Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -342,8 +342,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "a3859d0a3eb1e2e3843c5510bc5366ccde9666dbccb3ed7be61202782b85bf4e",
-          "reviewReason": "The search reader changes candidate ordering within the existing MCP process. No runtime boundary, service route or new connection was introduced."
+          "sha256": "c901cb920cbb7f12d3e2c30f5fba920a08d51dda49bf1327c46221bf31cc2d3f",
+          "reviewReason": "Only source provenance changed. The bounded contract ordering works in the existing MCP process without new endpoints or runtime connections."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -376,10 +376,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "The search reader changes candidate ordering within the existing MCP process. No runtime boundary, service route or new connection was introduced.",
+      "reason": "Only source provenance changed. The bounded contract ordering works in the existing MCP process without new endpoints or runtime connections.",
       "baseRef": "HEAD",
-      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
-      "reviewedAtUtc": "2026-12-15T21:24:09.4847115Z"
+      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
+      "reviewedAtUtc": "2026-12-15T21:58:44.9590595Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -1661,8 +1661,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "a3859d0a3eb1e2e3843c5510bc5366ccde9666dbccb3ed7be61202782b85bf4e",
-          "reviewReason": "The topology retains the same services and runtime relationships after the search reader update. Deployment analysis is unchanged."
+          "sha256": "c901cb920cbb7f12d3e2c30f5fba920a08d51dda49bf1327c46221bf31cc2d3f",
+          "reviewReason": "Direct interface prioritization changes navigation ordering without introducing deployment dependencies or service boundaries."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1675,10 +1675,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The topology retains the same services and runtime relationships after the search reader update. Deployment analysis is unchanged.",
+      "reason": "Direct interface prioritization changes navigation ordering without introducing deployment dependencies or service boundaries.",
       "baseRef": "HEAD",
-      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
-      "reviewedAtUtc": "2026-12-15T21:24:08.6824481Z"
+      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
+      "reviewedAtUtc": "2026-12-15T21:58:44.7304037Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1687,8 +1687,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "e8bdebd4ff98db0566b33068f5ff50be4205e8c13d5e6055f70c2b8f3eed929c",
-          "reviewReason": "Bilingual ranking synonyms affect source navigation only. Security evidence collection, scope filtering and review checks remain unchanged."
+          "sha256": "e8768771ac89b407ffa7aaa5b41bc3250b894fad7263dfbf23a5305e44fe7e54",
+          "reviewReason": "Russian source discovery terms affect navigation only. JWT, ownership and security evidence rules are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1706,10 +1706,10 @@
           "reviewReason": "Bilingual aliases and graph-based test discovery retain the rule budget and notification selector. The retired AI repository selector has no current path or module alias. Review still distinguishes provider data from technical transactions and requires source confirmation."
         }
       ],
-      "reason": "Bilingual ranking synonyms affect source navigation only. Security evidence collection, scope filtering and review checks remain unchanged.",
+      "reason": "Russian source discovery terms affect navigation only. JWT, ownership and security evidence rules are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
-      "reviewedAtUtc": "2026-12-15T21:22:49.3402515Z"
+      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
+      "reviewedAtUtc": "2026-12-15T22:03:38.3273166Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -2029,23 +2029,23 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "37f56f5bad4fef4111a004a9e7d67b7a833261b1e7349794fff34188fad17a00",
+      "pageSha256": "334187741fd9d02f2b5e46ccfe1ae2568520a0e12a9497e58c404ab99a9b0e2d",
       "sources": [
         {
-          "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "81635cdd9c53fdbb358d11b10930858c2148d0a2e016d1ce4eba5abcd5c31aed",
-          "reviewReason": "The waiter checks a completed publication before reading SQLite with a fresh snapshot. Query shape, ranking and stale result rejection are unchanged."
+          "path": ".llm-wiki/policies/context-search-ranking.json",
+          "sha256": "e8768771ac89b407ffa7aaa5b41bc3250b894fad7263dfbf23a5305e44fe7e54",
+          "reviewReason": "The client qualifier applies to API and history queries. Evaluation requires achievement intent for a recalculation. The narrower usage stem distinguishes recent products from catalog overview. Existing scopes and limits still apply."
         },
         {
-          "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-          "sha256": "05e7fb6b498b4f443f908199f901a28acdbec226dbbf2e0bb1e560f8d18034f3",
-          "reviewReason": "The waiter checks a completed publication before reading SQLite with a fresh snapshot. Query shape, ranking and stale result rejection are unchanged."
+          "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
+          "sha256": "6b07d3a11137aec57cfa9fa4b0b46725b3400debe2ab7815f2e42fa88c2a902a",
+          "reviewReason": "The client qualifier applies to API and history queries. Evaluation requires achievement intent for a recalculation. The narrower usage stem distinguishes recent products from catalog overview. Existing scopes and limits still apply."
         }
       ],
-      "reason": "The waiter checks a completed publication before reading SQLite with a fresh snapshot. Query shape, ranking and stale result rejection are unchanged.",
+      "reason": "The client qualifier applies to API and history queries. Evaluation requires achievement intent for a recalculation. The narrower usage stem distinguishes recent products from catalog overview. Existing scopes and limits still apply.",
       "baseRef": "HEAD",
-      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
-      "reviewedAtUtc": "2026-12-15T21:19:06.7365359Z"
+      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
+      "reviewedAtUtc": "2026-12-15T22:03:38.7502012Z"
     },
     {
       "pageId": "workflow.review-diff",

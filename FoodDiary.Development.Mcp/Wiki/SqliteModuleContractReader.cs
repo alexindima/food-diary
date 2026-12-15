@@ -184,6 +184,10 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
         Candidate[] matches = [.. candidates.Values.Where(c => c.Relevant(seeds))
             .OrderByDescending(c => seeds.Contains(c.Declaration, StringComparer.Ordinal))
             .ThenByDescending(c => c.NamedReference)
+            // An earlier search hit may reference enough value types to crowd
+            // direct calls across modules out of the bounded contract list.
+            .ThenByDescending(c => explicitSource is null && seeds.Length > 1 &&
+                c.IsPort && !c.Shared && c.Via is null && seeds.Any(c.Consumers.ContainsKey))
             .ThenBy(c => Array.FindIndex(seeds, path => string.Equals(path, c.Declaration, StringComparison.Ordinal) ||
                 c.Consumers.ContainsKey(path) || c.OwnerReferences.Contains(path) || c.Origins.Contains(path) ||
                 string.Equals(c.Via?.SourcePath, path, StringComparison.Ordinal)))
