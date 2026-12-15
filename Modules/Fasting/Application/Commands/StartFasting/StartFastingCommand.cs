@@ -1,4 +1,5 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Modules.Fasting.Contracts.Read.Models;
 
@@ -13,4 +14,6 @@ public record StartFastingCommand(
     int? CyclicEatDays,
     int? CyclicEatDayFastHours,
     int? CyclicEatDayEatingWindowHours,
-    string? Notes) : ICommand<Result<FastingSessionModel>>, IUserRequest;
+    string? Notes) : ICommand<Result<FastingSessionModel>>, IUserRequest, IIdempotentAtomicCommand {
+    public AtomicOperation? Operation { get; init; }
+}

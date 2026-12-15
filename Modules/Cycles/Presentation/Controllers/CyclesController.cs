@@ -35,6 +35,7 @@ public sealed class CyclesController(ISender mediator) : AuthorizedController(me
     [HttpPost]
     [ProducesResponseType<CycleHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     [BlockImpersonatedAccess]
     public Task<IActionResult> Create([FromCurrentUser] Guid userId, [FromBody] CreateCycleHttpRequest request) =>
         HandleOk(request.ToCommand(userId), static value => value.ToHttpResponse());
@@ -43,6 +44,7 @@ public sealed class CyclesController(ISender mediator) : AuthorizedController(me
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Delete(Guid cycleProfileId, [FromCurrentUser] Guid userId) =>
         HandleNoContent(cycleProfileId.ToDeleteCommand(userId));
 
@@ -50,6 +52,7 @@ public sealed class CyclesController(ISender mediator) : AuthorizedController(me
     [ProducesResponseType<CycleHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> UpdateSettings(
         Guid cycleProfileId,
         [FromCurrentUser] Guid userId,
@@ -60,6 +63,7 @@ public sealed class CyclesController(ISender mediator) : AuthorizedController(me
     [ProducesResponseType<CycleHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     [BlockImpersonatedAccess]
     public Task<IActionResult> UpdateConsent(
         Guid cycleProfileId,

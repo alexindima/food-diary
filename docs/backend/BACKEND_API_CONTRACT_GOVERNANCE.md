@@ -110,6 +110,7 @@ Three routes need additional checks when a response is replayed.
 | POST | `/api/v1/dietologist/recommendation-templates` | optional | receipt |
 | POST | `/api/v1/dietologist/recommendations/bulk` | optional | cache |
 | POST | `/api/v1/exercises` | optional | receipt |
+| POST | `/api/v1/fasting/start` | required | receipt |
 | POST | `/api/v1/hydrations` | required | receipt |
 | POST | `/api/v1/images/upload-url` | optional | cache |
 | POST | `/api/v1/images/{assetId:guid}/confirm` | optional | cache |
@@ -237,13 +238,24 @@ observed by the caller. Check the precondition again at persistence time. Cover
 a retry after a lost response and competing writes in behavior tests. The HTTP
 verb alone cannot guarantee safe retries.
 
-For a PUT or PATCH query precondition, use a non-nullable `expectedXxx`
+For a POST, PUT or PATCH query precondition, use a non-nullable `expectedXxx`
 parameter with `[FromQuery, BindRequired]` and pass it to the command.
 FD0027 checks this convention. The architecture test also inventories actions,
 so dropping the parameter altogether cannot silently bypass the convention.
 For each relative operation, send the same HTTP request twice and check the
 persisted result. Include an intervening state change and two independent
 writers when the operation can race.
+
+Classify a POST that changes an observed agreement or session as a
+conditional transition. For billing cancellation send the overview's
+`agreementVersion` as `expectedAgreementVersion`. Reject a mismatch before
+calling the provider. A first click from a stale tab needs this check even
+when an idempotency key is available.
+
+Fasting start requires an `Idempotency-Key` per intentional start. Preserve
+it on retry, even when the previous session has ended. The durable receipt
+identifies the original operation. Read the current session to determine
+what is active now.
 
 The six fasting mutations on an existing session require `expectedSessionId`.
 Extending and reducing also require `expectedDurationRevision` from

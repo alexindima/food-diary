@@ -234,7 +234,7 @@ export class FastingFacade {
     }
 
     public startFasting(): void {
-        if (this.isLoading() || this.overviewLoadError()) {
+        if (this.isStarting() || this.isLoading() || this.overviewLoadError() || this.isActive()) {
             return;
         }
         const intent = this.buildStartIntent();
@@ -244,6 +244,11 @@ export class FastingFacade {
             return;
         }
         this.trackRequest(this.isStarting, this.fastingService.start(intent), session => {
+            if (session === null) {
+                this.cancelOverviewRefresh();
+                this.initialize();
+                return;
+            }
             this.applyCurrentSessionUpdate(session);
             this.frontendObservability.recordFastingLifecycleEvent('session.started', {
                 sessionId: session.id,

@@ -18,8 +18,10 @@ public static class ModuleRegistration {
         services.AddScoped<IWearableConnectionReadRepository>(static provider => provider.GetRequiredService<IWearableConnectionRepository>());
         services.AddScoped<IWearableConnectionWriteRepository>(static provider => provider.GetRequiredService<IWearableConnectionRepository>());
         services.AddScoped<IWearableTransactionRunner, EfWearableTransactionRunner>();
-        services.AddScoped<IWearableSyncRepository>(provider =>
-            new WearableSyncRepository(provider.GetRequiredService<WearablesDbContext>().WearableSyncEntries));
+        services.AddScoped<IWearableSyncRepository>(static provider => {
+            WearablesDbContext owned = provider.GetRequiredService<WearablesDbContext>();
+            return new WearableSyncRepository(owned.WearableSyncEntries, owned.WearableConnections);
+        });
         services.AddScoped<IWearableSyncReadRepository>(static provider => provider.GetRequiredService<IWearableSyncRepository>());
         services.AddScoped<IWearableSyncReadModelRepository>(static provider => provider.GetRequiredService<IWearableSyncRepository>());
         services.AddScoped<IWearableSyncWriteRepository>(static provider => provider.GetRequiredService<IWearableSyncRepository>());

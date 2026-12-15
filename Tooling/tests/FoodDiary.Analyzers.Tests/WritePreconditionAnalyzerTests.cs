@@ -39,6 +39,15 @@ public sealed class WritePreconditionAnalyzerTests {
         Assert.Equal(WritePreconditionAnalyzer.DiagnosticId, issue.Id);
     }
 
+    [Theory]
+    [InlineData("[FromQuery] string? expectedAgreementVersion", "expectedAgreementVersion")]
+    [InlineData("[FromQuery, BindRequired] string expectedAgreementVersion", "null")]
+    public async Task PostTransitionsMustForwardRequiredPreconditionsAsync(string parameter, string value) {
+        Diagnostic issue = Assert.Single(await AnalyzeAsync(
+            $"[HttpPost] public object Cancel({parameter}) => HandleOk(new EditCommand({value}));"));
+        Assert.Equal(WritePreconditionAnalyzer.DiagnosticId, issue.Id);
+    }
+
     [Fact]
     public async Task QueryNameAliasesAndEveryPreconditionAreInspectedAsync() {
         Diagnostic issue = Assert.Single(await AnalyzeAsync("""
@@ -59,7 +68,8 @@ public sealed class WritePreconditionAnalyzerTests {
     [InlineData("[HttpPut] public object Edit([FromQuery, BindRequired] int expectedId, [FromQuery, BindRequired] int expectedRevision) => HandleOk(this.ToCommand(expectedId, expectedRevision));")]
     [InlineData("[HttpPut] public object Edit([FromQuery, BindRequired] int expectedVersion) => new EditCommand(expectedVersion);")]
     [InlineData("[HttpPut] public object Edit([FromQuery] string? note = null) => HandleOk(new EditCommand(note));")]
-    [InlineData("[HttpPost] public object Edit([FromQuery] int? expectedVersion) => HandleOk(new EditCommand(0));")]
+    [InlineData("[HttpPost] public object Edit([FromQuery, BindRequired] string expectedAgreementVersion) => HandleOk(new EditCommand(expectedAgreementVersion));")]
+    [InlineData("[HttpPost] public object Edit([FromQuery] string? note = null) => HandleOk(new EditCommand(note));")]
     [InlineData("[HttpPut, NonAction] public object Edit([FromQuery] int? expectedVersion) => HandleOk(new EditCommand(0));")]
     [InlineData("[HttpPut] public object Edit([Other.FromQuery] int? expectedVersion) => HandleOk(new EditCommand(0));")]
     [InlineData("[Other.HttpPut] public object Edit([FromQuery] int? expectedVersion) => HandleOk(new EditCommand(0));")]

@@ -316,6 +316,42 @@ public partial class FastingFeatureTests {
         Assert.Single(notificationPusher.ChangedUsers);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ProcessDueNotificationsAsync_AfterExtension_NotifiesEachReachedTargetOnce(bool reachedOriginalTarget) {
+        var user = User.Create("fasting-revision@example.com", "hash");
+        DateTime start = FixedNow.AddHours(-36);
+        var plan = FastingPlan.CreateExtended(user.Id, FastingProtocol.Fast36, 36, start);
+        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastDay, start, 1, 36);
+        occurrence.UpdateCheckIn(2, 4, 4, ["ok"], "checked", FixedNow.AddHours(-2));
+        AttachNavigation(occurrence, plan, user);
+        var notifications = new InMemorySchedulerNotificationRepository();
+        var push = new RecordingWebPushNotificationSender();
+        var occurrences = new InMemoryFastingOccurrenceRepository(occurrence);
+
+        Task<int> ProcessAtAsync(int elapsedHours) => new SendFastingNotificationsCommandHandler(
+            occurrences,
+            new InMemoryFastingCheckInRepository(),
+            notifications,
+            new InMemorySchedulerNotificationWriter(notifications, push),
+            new RecordingNotificationClientRefreshService(new RecordingNotificationPusher()),
+            CreateUnitOfWork(),
+            new ImmediatePostCommitActionQueue(),
+            new FixedDateTimeProvider(start.AddHours(elapsedHours)),
+            NullLogger<SendFastingNotificationsCommandHandler>.Instance)
+            .Handle(new SendFastingNotificationsCommand(), CancellationToken.None);
+
+        Assert.Equal(reachedOriginalTarget ? 1 : 0, await ProcessAtAsync(reachedOriginalTarget ? 36 : 35));
+        occurrence.Extend(4);
+        Assert.Equal(0, await ProcessAtAsync(39));
+        Assert.Equal(1, await ProcessAtAsync(40));
+        Assert.Equal(0, await ProcessAtAsync(41));
+        Assert.Equal(reachedOriginalTarget ? 2 : 1, notifications.Stored.Count);
+        Assert.Equal(notifications.Stored.Count, push.Sent.Count);
+        Assert.Equal($"fasting-completed:{occurrence.Id.Value}:1", notifications.Stored.Last().ReferenceId);
+    }
+
     [Fact]
     public async Task ProcessDueNotificationsAsync_WhenExtendedTargetMissing_SkipsCompletionNotification() {
         var user = User.Create("fasting-no-target@example.com", "hash");

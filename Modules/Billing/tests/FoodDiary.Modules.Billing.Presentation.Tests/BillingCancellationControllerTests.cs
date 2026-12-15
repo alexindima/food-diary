@@ -27,10 +27,11 @@ public sealed class BillingCancellationControllerTests {
         var controller = new BillingController(sender) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
         var id = Guid.NewGuid();
 
-        CancelSubscriptionHttpResponse response = Assert.IsType<CancelSubscriptionHttpResponse>(Assert.IsType<OkObjectResult>(await controller.CancelSubscription(id)).Value);
+        CancelSubscriptionHttpResponse response = Assert.IsType<CancelSubscriptionHttpResponse>(Assert.IsType<OkObjectResult>(await controller.CancelSubscription(id, "observed-agreement")).Value);
 
         Assert.Multiple(
             () => Assert.Equal(id, Assert.IsType<CancelSubscriptionCommand>(sender.Request).UserId),
+            () => Assert.Equal("observed-agreement", Assert.IsType<CancelSubscriptionCommand>(sender.Request).ExpectedAgreementVersion),
             () => Assert.Equal(model.CancellationId, response.CancellationId),
             () => Assert.True(response.Overview.IsPremium),
             () => Assert.True(response.Overview.CancelAtPeriodEnd),

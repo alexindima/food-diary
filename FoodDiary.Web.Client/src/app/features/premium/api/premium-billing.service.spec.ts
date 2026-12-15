@@ -47,8 +47,8 @@ afterEach(() => {
 
 describe('Premium cancellation adapter', () => {
     it('cancels without sending any survey data in the cancellation request', async () => {
-        const pending = firstValueFrom(service.cancelSubscription());
-        const request = httpMock.expectOne(`${baseUrl}/cancel`);
+        const pending = firstValueFrom(service.cancelSubscription('observed-version'));
+        const request = httpMock.expectOne(`${baseUrl}/cancel?expectedAgreementVersion=observed-version`);
         expect(request.request.method).toBe('POST');
         expect(request.request.body).toBeNull();
         request.flush({
@@ -170,6 +170,7 @@ describe('Billing overview with optional provider data', () => {
             currentPeriodEndUtc: '2026-04-08T07:55:00Z',
             nextBillingAttemptUtc: '2026-04-08T07:55:00Z',
             cancellationAvailable: true,
+            agreementVersion: 'displayed-version',
             renewalEnabled: true,
             manageBillingAvailable: true,
             canStartPremiumTrial: false,
@@ -184,6 +185,15 @@ describe('Billing overview with optional provider data', () => {
             premiumTrialEndUtc: null,
             paddleClientToken: null,
         });
+    });
+
+    it('keeps the overview usable but blocks cancellation without an agreement version', async () => {
+        const pending = firstValueFrom(service.getOverview());
+        httpMock.expectOne({ method: 'GET', url: `${baseUrl}/overview` }).flush({
+            ...NO_SUBSCRIPTION,
+            cancellationAvailable: true,
+        });
+        await expect(pending).resolves.toMatchObject({ cancellationAvailable: false });
     });
 
     it('accepts the lowest valid tariff while preserving an absent subscription', async () => {

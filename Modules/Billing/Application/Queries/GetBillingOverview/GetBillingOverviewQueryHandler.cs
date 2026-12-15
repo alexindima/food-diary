@@ -55,6 +55,13 @@ public sealed class GetBillingOverviewQueryHandler(
             (userProfile.TelegramUserId is null || userProfile.HasVerifiedTelegramLink) &&
             (string.IsNullOrWhiteSpace(userProfile.Email) || userProfile.IsEmailConfirmed);
 
+        string? agreementVersion = subscription is {
+            Provider: BillingProviderNames.Paddle or BillingProviderNames.TelegramStars, CancelAtPeriodEnd: false,
+            ExternalSubscriptionId: { } agreementId, Status: "active" or "trialing" or "past_due" or "paused",
+        } && !string.IsNullOrWhiteSpace(agreementId) && !string.IsNullOrWhiteSpace(subscription.ExternalCustomerId)
+            ? BillingAgreementVersion.Create(subscription.Id, subscription.Provider, subscription.ExternalCustomerId, agreementId)
+            : null;
+
         return Result.Success(new BillingOverviewModel(
             isPremium,
             subscriptionStatus,
@@ -79,11 +86,9 @@ public sealed class GetBillingOverviewQueryHandler(
             providers,
             publicConfig.PaddleMonthlyPriceId,
             publicConfig.PaddleYearlyPriceId,
-            subscription is {
-                Provider: BillingProviderNames.Paddle or BillingProviderNames.TelegramStars, CancelAtPeriodEnd: false,
-                ExternalSubscriptionId: not null, Status: "active" or "trialing" or "past_due" or "paused",
-            },
-            userProfile.TelegramUserId is > 0 ? publicConfig.TelegramStarsPrice : null));
+            agreementVersion is not null,
+            userProfile.TelegramUserId is > 0 ? publicConfig.TelegramStarsPrice : null,
+            agreementVersion));
     }
 
     private static bool IsExpiredProviderTrial(BillingSubscriptionOverviewReadModel? subscription, DateTime nowUtc) {

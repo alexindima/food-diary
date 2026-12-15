@@ -9,6 +9,8 @@ namespace FoodDiary.Modules.Cycles.PersistenceModel.Configurations;
 internal sealed class CycleProfileConfiguration : IEntityTypeConfiguration<CycleProfile> {
     public void Configure(EntityTypeBuilder<CycleProfile> builder) {
         builder.ToTable("CycleProfiles");
+        // Episode overlap and predictions depend on all children, even when two edits touch different rows.
+        builder.Property<uint>("xmin").IsRowVersion();
 
         builder.Property(e => e.Id).HasConversion(
             id => id.Value,

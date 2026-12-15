@@ -2,6 +2,7 @@ using FoodDiary.Mediator;
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
 using FoodDiary.Modules.Billing.Application.Abstractions.Models;
 using FoodDiary.Modules.Billing.Application.Commands.CancelSubscription;
+using FoodDiary.Modules.Billing.Application.Common;
 using FoodDiary.Modules.Billing.Application.Commands.SubmitCancellationFeedback;
 using FoodDiary.Modules.Billing.Application.Models;
 using FoodDiary.Modules.Billing.Application.Queries.GetBillingOverview;
@@ -24,6 +25,7 @@ public partial class BillingFeatureTests {
         Result<BillingOverviewModel> initial = await fixture.Sender.Send(new GetBillingOverviewQuery(fixture.UserId.Value), CancellationToken.None);
         ResultAssert.Success(initial);
         Assert.True(initial.Value.CancellationAvailable);
+        Assert.Equal(fixture.ObservedAgreementVersion, initial.Value.AgreementVersion);
         Result<BillingCancellationModel> first = await fixture.CancelAsync();
         Result<BillingCancellationModel> retry = await fixture.CancelAsync();
 
@@ -40,6 +42,7 @@ public partial class BillingFeatureTests {
             Assert.True(first.Value.Overview.IsPremium);
             Assert.False(first.Value.Overview.RenewalEnabled);
             Assert.False(first.Value.Overview.CancellationAvailable);
+            Assert.Null(first.Value.Overview.AgreementVersion);
             Assert.Null(history.ReasonCode);
             Assert.Null(history.FeedbackSubmittedAtUtc);
         });
@@ -72,6 +75,30 @@ public partial class BillingFeatureTests {
         ResultAssert.Failure(result);
         Assert.Equal("Billing.CancellationNotFound", result.Error.Code);
         Assert.Null(fixture.History[0].Comment);
+    }
+
+    [Fact]
+    public async Task Cancellation_ReplacedAgreementOnSameLocalRow_RequiresFreshOverviewBeforeProviderCall() {
+        var fixture = new CancellationFixture();
+        var query = new GetBillingOverviewQuery(fixture.UserId.Value);
+        BillingOverviewModel observed = ResultAssert.Success(await fixture.Sender.Send(query, CancellationToken.None));
+        fixture.Subscription.UpdateCheckoutContext(BillingProviderNames.Paddle, "ctm_owned", "price_monthly", "monthly");
+        fixture.Subscription.ApplyProviderSnapshot(BillingProviderNames.Paddle, "sub_replacement", externalPaymentMethodId: null,
+            "price_monthly", "monthly", "active", Now, Now.AddDays(30), cancelAtPeriodEnd: false, canceledAtUtc: null,
+            trialStartUtc: null, trialEndUtc: null, "evt_replacement", Now, webhookOccurredAtUtc: Now);
+
+        Assert.Equal(BillingErrors.CancellationUnavailable, ResultAssert.Failure(await fixture.CancelAsync()));
+        await fixture.Gateway.DidNotReceiveWithAnyArgs().CancelSubscriptionAsync(default!, default);
+        Assert.False(fixture.Subscription.CancelAtPeriodEnd);
+        Assert.Empty(fixture.History);
+
+        BillingOverviewModel current = ResultAssert.Success(await fixture.Sender.Send(query, CancellationToken.None));
+        Assert.NotEqual(observed.AgreementVersion, current.AgreementVersion, StringComparer.Ordinal);
+        Assert.NotNull(current.AgreementVersion);
+        ResultAssert.Success(await fixture.CancelAsync(expectedVersion: current.AgreementVersion));
+        await fixture.Gateway.Received(1).CancelSubscriptionAsync(
+            Arg.Is<BillingCancellationRequestModel>(request => request.ExternalSubscriptionId == "sub_replacement"),
+            Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -146,6 +173,7 @@ public partial class BillingFeatureTests {
         public IBillingCancellationRepository Cancellations { get; } = Substitute.For<IBillingCancellationRepository>();
         public List<BillingCancellation> History { get; } = [];
         public BillingSubscription Subscription { get; }
+        public string ObservedAgreementVersion { get; }
         public BillingCancellationSnapshotModel Snapshot { get; } = new("active", Now, Now.AddDays(30), CancelAtPeriodEnd: true, CanceledAtUtc: null, Now.AddDays(30), Now.AddMinutes(1));
         private readonly CancelSubscriptionCommandHandler _handler;
 
@@ -154,6 +182,7 @@ public partial class BillingFeatureTests {
             Subscription = BillingSubscription.CreatePending(UserId, BillingProviderNames.Paddle, "ctm_owned", "price_monthly", "monthly");
             Subscription.ApplyProviderSnapshot(BillingProviderNames.Paddle, "sub_owned", externalPaymentMethodId: null, "price_monthly", "monthly", "active",
                 Now, Now.AddDays(30), cancelAtPeriodEnd: false, canceledAtUtc: null, trialStartUtc: null, trialEndUtc: null, "evt_active", Now, webhookOccurredAtUtc: Now);
+            ObservedAgreementVersion = BillingAgreementVersion.FromSubscription(Subscription);
             var subscriptions = new InMemoryBillingSubscriptionRepository(Subscription);
             Sender.Send(Arg.Any<CheckUserAccessQuery>(), Arg.Any<CancellationToken>()).Returns((Error?)null);
             Sender.Send(Arg.Any<GetUserBillingProfileQuery>(), Arg.Any<CancellationToken>()).Returns(
@@ -178,7 +207,7 @@ public partial class BillingFeatureTests {
                 new BillingAccessService(Sender, subscriptions, time), time);
         }
 
-        public Task<Result<BillingCancellationModel>> CancelAsync(CancellationToken cancellationToken = default) =>
-            _handler.Handle(new CancelSubscriptionCommand(UserId.Value), cancellationToken);
+        public Task<Result<BillingCancellationModel>> CancelAsync(CancellationToken cancellationToken = default, string? expectedVersion = null) =>
+            _handler.Handle(new CancelSubscriptionCommand(UserId.Value, expectedVersion ?? ObservedAgreementVersion), cancellationToken);
     }
 }

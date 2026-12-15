@@ -17,6 +17,7 @@ public sealed class CycleLogsController(ISender mediator) : AuthorizedController
     [ProducesResponseType<CycleLogDayHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> UpsertDay(Guid cycleProfileId, [FromCurrentUser] Guid userId, [FromBody] UpsertCycleDayHttpRequest request) =>
         HandleOk(request.ToCommand(userId, cycleProfileId), static value => value.ToHttpResponse());
 
@@ -24,6 +25,7 @@ public sealed class CycleLogsController(ISender mediator) : AuthorizedController
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> ClearDay(Guid cycleProfileId, [FromCurrentUser] Guid userId, [FromQuery] DateTime date) =>
         HandleNoContent(cycleProfileId.ToClearDayCommand(userId, date));
 

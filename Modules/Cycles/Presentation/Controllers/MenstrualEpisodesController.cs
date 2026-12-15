@@ -17,6 +17,7 @@ public sealed class MenstrualEpisodesController(ISender mediator) : AuthorizedCo
     [ProducesResponseType<CycleHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> ConfirmPeriodStart(
         Guid cycleProfileId,
         [FromCurrentUser] Guid userId,
@@ -27,6 +28,7 @@ public sealed class MenstrualEpisodesController(ISender mediator) : AuthorizedCo
     [ProducesResponseType<CycleHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> UpdateMenstrualEpisode(
         [FromCurrentUser] Guid userId,
         Guid cycleProfileId,
@@ -38,6 +40,7 @@ public sealed class MenstrualEpisodesController(ISender mediator) : AuthorizedCo
     [ProducesResponseType<CycleHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> DeleteMenstrualEpisode(
         [FromCurrentUser] Guid userId,
         Guid cycleProfileId,

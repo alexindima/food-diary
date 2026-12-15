@@ -9,6 +9,7 @@
  */
 
 export interface BillingOverviewHttpResponse {
+    agreementVersion?: string | null;
     availableProviders?: Array<string>;
     canStartPremiumTrial?: boolean;
     cancelAtPeriodEnd?: boolean;

@@ -7,12 +7,21 @@ namespace FoodDiary.Web.Api.IntegrationTests;
 public sealed class BillingCancellationTransportTests(TransportApiWebApplicationFactory factory)
     : IClassFixture<TransportApiWebApplicationFactory> {
     [Theory]
-    [InlineData("/api/v1/billing/cancel")]
+    [InlineData("/api/v1/billing/cancel?expectedAgreementVersion=observed")]
     [InlineData("/api/v1/billing/cancellations/11111111-1111-1111-1111-111111111111/feedback")]
     public async Task AnonymousCancellationAndFeedback_AreRejectedBeforeDispatch(string path) {
         using HttpClient client = factory.CreateClient();
         using HttpResponseMessage response = await client.PostAsJsonAsync(path, new { });
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Cancellation_MissingObservedAgreement_IsRejectedBeforeDispatch() {
+        using HttpClient client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add(TestAuthenticationHandler.AuthenticateHeader, "true");
+        client.DefaultRequestHeaders.Add(TestAuthenticationHandler.UserIdHeader, Guid.NewGuid().ToString());
+        using HttpResponseMessage response = await client.PostAsync("/api/v1/billing/cancel", content: null);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -37,7 +46,7 @@ public sealed class BillingCancellationTransportTests(TransportApiWebApplication
     }
 
     [Theory]
-    [InlineData("/api/v1/billing/cancel")]
+    [InlineData("/api/v1/billing/cancel?expectedAgreementVersion=observed")]
     [InlineData("/api/v1/billing/cancellations/11111111-1111-1111-1111-111111111111/feedback")]
     public async Task Impersonation_CannotCancelOrSubmitFeedback(string path) {
         using HttpClient client = factory.CreateClient();

@@ -19,7 +19,9 @@ namespace FoodDiary.Modules.Users.Application.Commands.UpdateUser;
 public sealed class UpdateUserCommandHandler(
     IUserContextService userContextService,
     IUserProfileImageService profileImageService,
-    IUserCalendarAchievementEvaluationRequest evaluations)
+    IUserCalendarAchievementEvaluationRequest evaluations,
+    IUserCurrentWeightProvider currentWeightProvider,
+    TimeProvider? timeProvider = null)
     : ICommandHandler<UpdateUserCommand, Result<UserModel>> {
     private sealed record UpdateUserValues(
         User User,
@@ -55,6 +57,10 @@ public sealed class UpdateUserCommandHandler(
         bool wasActive = values.User.IsActive;
         string previousZone = values.User.TimeZoneId ?? "UTC";
         ApplyUpdates(values.User, command, values);
+        if (command.WeightKg.HasValue && values.User.DesiredWeightKg.HasValue) {
+            await WeightGoalTarget.ApplyAsync(values.User, values.User.DesiredWeightKg, currentWeightProvider,
+                timeProvider ?? TimeProvider.System, cancellationToken);
+        }
 
         await userContextService.UpdateUserAsync(values.User, cancellationToken);
         if (values.User.IsActive && (!wasActive || !string.Equals(previousZone, values.User.TimeZoneId ?? "UTC", StringComparison.Ordinal))) {

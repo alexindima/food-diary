@@ -26,7 +26,7 @@ internal sealed class WearableSyncEntryConfiguration : IEntityTypeConfiguration<
 
         builder.Property(e => e.Date).HasColumnType("date");
 
-        builder.HasIndex(e => new { e.UserId, e.Provider, e.DataType, e.Date }).IsUnique();
+        builder.HasIndex(e => new { e.UserId, e.Provider, e.SourceRevision, e.DataType, e.Date }).IsUnique();
         builder.HasIndex(e => new { e.UserId, e.Date });
     }
 }

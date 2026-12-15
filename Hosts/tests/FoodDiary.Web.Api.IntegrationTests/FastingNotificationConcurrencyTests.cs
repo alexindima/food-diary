@@ -57,8 +57,22 @@ public sealed class FastingNotificationConcurrencyTests(PostgresApiWebApplicatio
         clock.Now = clock.Now.AddHours(6);
         Assert.Equal(1, await RunSchedulerAsync(isolated));
         Assert.Equal(0, await RunSchedulerAsync(isolated));
-        Assert.Equal($"fasting-completed:{occurrence.Id.Value}", (await db.Notifications.AsNoTracking().SingleAsync()).ReferenceId);
+        string firstTarget = $"fasting-completed:{occurrence.Id.Value}:1";
+        Assert.Equal(firstTarget, (await db.Notifications.AsNoTracking().SingleAsync()).ReferenceId);
         Assert.Single(await db.NotificationWebPushOutbox.AsNoTracking().ToListAsync());
+
+        // Extending again after delivery creates a distinct target, including in the push outbox.
+        await db.Entry(occurrence).ReloadAsync();
+        occurrence.Extend(1);
+        await db.SaveChangesAsync();
+        clock.Now = clock.Now.AddHours(1);
+        Assert.Equal(1, await RunSchedulerAsync(isolated));
+        Assert.Equal(0, await RunSchedulerAsync(isolated));
+        string secondTarget = $"fasting-completed:{occurrence.Id.Value}:2";
+        Assert.Equal([firstTarget, secondTarget],
+            await db.Notifications.AsNoTracking().OrderBy(row => row.ReferenceId).Select(row => row.ReferenceId).ToListAsync(),
+            StringComparer.Ordinal);
+        Assert.Equal(2, await db.NotificationWebPushOutbox.CountAsync());
     }
 
     private static async Task<FastingOccurrence> SeedSessionAsync(FoodDiaryDbContext db, DateTime start) {

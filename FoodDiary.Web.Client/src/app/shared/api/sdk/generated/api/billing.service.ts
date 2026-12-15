@@ -12,6 +12,7 @@
 import { HttpClient, HttpContext, HttpEvent, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable, Optional } from '@angular/core';
 import { Observable } from 'rxjs';
+import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 import { BillingOverviewHttpResponse } from '../model/billing-overview-http-response';
 
@@ -38,6 +39,7 @@ export interface GetBillingOverviewRequestParams {
 }
 
 export interface PostBillingCancelRequestParams {
+    expectedAgreementVersion: string;
     version: string;
     /** Deduplicates retries of this POST request for 24 hours. */
     idempotencyKey?: string;
@@ -198,11 +200,25 @@ export class BillingSdk extends BaseService {
         reportProgress: boolean = false,
         options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
+        const expectedAgreementVersion = requestParameters?.expectedAgreementVersion;
+        if (expectedAgreementVersion === null || expectedAgreementVersion === undefined) {
+            throw new Error('Required parameter expectedAgreementVersion was null or undefined when calling postBillingCancel.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling postBillingCancel.');
         }
         const idempotencyKey = requestParameters?.idempotencyKey;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedAgreementVersion',
+            <any>expectedAgreementVersion,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
         if (idempotencyKey !== undefined && idempotencyKey !== null) {
@@ -239,6 +255,7 @@ export class BillingSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<CancelSubscriptionHttpResponse>('post', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

@@ -36,7 +36,9 @@ public sealed class WearableReadingTests {
 
     [Fact]
     public void UpdateReading_RejectsCrossMetricWithoutMutatingEntry() {
-        var entry = WearableSyncEntry.CreateWithReading(UserId.New(), WearableProvider.Fitbit,
+        var connection = WearableConnection.Create(UserId.New(), WearableProvider.Fitbit, "source",
+            ProtectedWearableToken.FromProtectedValue("fdp1:sample"), refreshToken: null, tokenExpiresAtUtc: null);
+        var entry = WearableSyncEntry.CreateWithReading(connection,
             WearableSyncDay.FromDate(new DateTime(2026, 10, 8, 16, 30, 0, DateTimeKind.Unspecified)), WearableReading.Steps(2.5));
         Assert.Throws<ArgumentException>(() => entry.UpdateReading(WearableReading.HeartRate(60)));
         Assert.Equal(2.5, entry.Value);

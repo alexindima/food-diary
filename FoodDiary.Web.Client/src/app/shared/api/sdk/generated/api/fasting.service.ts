@@ -62,6 +62,8 @@ export interface GetFastingStatsRequestParams {
 
 export interface PostFastingStartRequestParams {
     version: string;
+    /** Deduplicates retries of this POST request for 24 hours. */
+    idempotencyKey: string;
     startFastingHttpRequest?: StartFastingHttpRequest;
 }
 
@@ -546,9 +548,16 @@ export class FastingSdk extends BaseService {
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling postFastingStart.');
         }
+        const idempotencyKey = requestParameters?.idempotencyKey;
+        if (idempotencyKey === null || idempotencyKey === undefined) {
+            throw new Error('Required parameter idempotencyKey was null or undefined when calling postFastingStart.');
+        }
         const startFastingHttpRequest = requestParameters?.startFastingHttpRequest;
 
         let localVarHeaders = this.defaultHeaders;
+        if (idempotencyKey !== undefined && idempotencyKey !== null) {
+            localVarHeaders = localVarHeaders.set('Idempotency-Key', String(idempotencyKey));
+        }
 
         // authentication (Bearer) required
         localVarHeaders = this.configuration.addCredentialToHeaders('Bearer', 'Authorization', localVarHeaders, 'Bearer ');

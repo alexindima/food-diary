@@ -96,6 +96,15 @@ public sealed class AdditionalPersistenceRepositoryIntegrationTests(PostgresData
         Assert.Single(allConnections);
         Assert.Equal("Fitbit", Assert.Single(connectionModels).Provider);
 
+        DateTime date = DateTime.UtcNow.Date;
+        var syncRepository = new WearableSyncRepository(context.WearableSyncEntries, context.WearableConnections);
+        await syncRepository.AddAsync(WearableSyncEntry.CreateWithReading(savedConnection,
+            WearableSyncDay.FromDate(date), WearableReading.HeartRate(65)));
+        await syncRepository.AddAsync(WearableSyncEntry.CreateWithReading(savedConnection,
+            WearableSyncDay.FromDate(date), WearableReading.Steps(1000)));
+        savedConnection.MarkSynced();
+        await context.SaveChangesAsync();
+
         savedConnection.Deactivate();
         await connectionRepository.UpdateAsync(savedConnection);
         await context.SaveChangesAsync();
@@ -115,9 +124,10 @@ public sealed class AdditionalPersistenceRepositoryIntegrationTests(PostgresData
             () => Assert.Equal("external-user-reconnected", reconnected.ExternalUserId),
             () => Assert.Equal("fdp1:access-token-3", reconnected.AccessToken.Value));
 
-        var syncRepository = new WearableSyncRepository(context.WearableSyncEntries);
-        DateTime date = DateTime.UtcNow.Date;
-        var syncEntry = WearableSyncEntry.Create(user.Id, WearableProvider.Fitbit, WearableDataType.Steps, date.AddHours(9), 1200);
+        Assert.Null(reconnected.LastSyncedAtUtc);
+        Assert.Null(await syncRepository.GetAsync(user.Id, WearableProvider.Fitbit, WearableDataType.Steps, date));
+        Assert.Empty(await syncRepository.GetDailySummaryReadModelsAsync(user.Id, date));
+        var syncEntry = WearableSyncEntry.CreateWithReading(reconnected, WearableSyncDay.FromDate(date.AddHours(9)), WearableReading.Steps(1200));
 
         await syncRepository.AddAsync(syncEntry);
         await context.SaveChangesAsync();
@@ -134,6 +144,7 @@ public sealed class AdditionalPersistenceRepositoryIntegrationTests(PostgresData
         Assert.Equal(1500, savedEntry.Value);
         Assert.Single(summary);
         Assert.Equal(1500, Assert.Single(summaryReadModels).Value);
+        Assert.Equal(3, await context.WearableSyncEntries.CountAsync(entry => entry.UserId == user.Id));
     }
 
     [RequiresDockerFact]

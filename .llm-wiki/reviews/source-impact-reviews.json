@@ -44,14 +44,14 @@
       "sources": [
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "3406eeba479e1308fed72e2f3aa09af1937214c2dbc30c723c2624a54182cc56",
-          "reviewReason": "The user SDK regenerated from the host now forwards observed session IDs and check-in count. The fasting adapter and existing client boundary guidance still apply."
+          "sha256": "b57076ac68ab758831b3d889b5b8b6b7a4cf4bf773790c4e675e92920048f2bc",
+          "reviewReason": "The user SDK regenerated from the API now exposes agreementVersion for cancellation and the required Idempotency-Key for fasting start. The adapters remain under their feature roots and use the shared generated client. No feature enters the shared SDK."
         }
       ],
-      "reason": "The user SDK regenerated from the host now forwards observed session IDs and check-in count. The fasting adapter and existing client boundary guidance still apply.",
+      "reason": "The user SDK regenerated from the API now exposes agreementVersion for cancellation and the required Idempotency-Key for fasting start. The adapters remain under their feature roots and use the shared generated client. No feature enters the shared SDK.",
       "baseRef": "HEAD",
-      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
-      "reviewedAtUtc": "2026-12-15T03:09:25.7573231Z"
+      "gitHead": "24c6f2609f9f478a173a7af357484d507e71588f",
+      "reviewedAtUtc": "2026-12-15T10:56:37.0888185Z"
     },
     {
       "pageId": "module.mail-services",
@@ -485,15 +485,20 @@
       "pageSha256": "8c5cf2d6869fc05365e578b94c03826abe2b39ccbfaff62a505682d8ad552cec",
       "sources": [
         {
+          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApi.cs",
+          "sha256": "3d834246df2368d006ecfa95f0c160d8090f262350f9be6eac2674174f7f0584",
+          "reviewReason": "The refreshed OpenAPI snapshot includes required expectedAgreementVersion and additive cycle conflict responses. The compact snapshot represents query parameters. The separate Swagger assertion now pins the required start header. Both changes require a coordinated rollout, with no exception granted."
+        },
+        {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "3b97ff427e16be9f938e7f125ab0a50ca39057350cac9cb052f94f4b90ec5592",
-          "reviewReason": "The OpenAPI snapshot records the new fasting query requirements. The compatibility report still flags unapproved changes and requires a coordinated rollout. The workflow and approval policy did not change."
+          "sha256": "fb43ad06a730b9be0e81b28c61f58a410ffdf3f493393b52f8c182a25c3b9f73",
+          "reviewReason": "The refreshed OpenAPI snapshot includes required expectedAgreementVersion and additive cycle conflict responses. The compact snapshot represents query parameters. The separate Swagger assertion now pins the required start header. Both changes require a coordinated rollout, with no exception granted."
         }
       ],
-      "reason": "The OpenAPI snapshot records the new fasting query requirements. The compatibility report still flags unapproved changes and requires a coordinated rollout. The workflow and approval policy did not change.",
+      "reason": "The refreshed OpenAPI snapshot includes required expectedAgreementVersion and additive cycle conflict responses. The compact snapshot represents query parameters. The separate Swagger assertion now pins the required start header. Both changes require a coordinated rollout, with no exception granted.",
       "baseRef": "HEAD",
-      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
-      "reviewedAtUtc": "2026-12-15T03:09:30.2919357Z"
+      "gitHead": "24c6f2609f9f478a173a7af357484d507e71588f",
+      "reviewedAtUtc": "2026-12-15T10:56:38.0667147Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

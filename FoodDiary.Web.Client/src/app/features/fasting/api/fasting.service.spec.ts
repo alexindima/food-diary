@@ -122,7 +122,35 @@ describe('FastingService start encoding', () => {
         expect(request.request.body).toEqual(expectedBody);
         request.flush(SESSION_RESPONSE);
         const result = await pending;
-        expect(result.id).toBe(SESSION_RESPONSE.id);
+        expect(result).toMatchObject({ id: SESSION_RESPONSE.id });
+    });
+
+    it('reuses the original key for a lost response, but never offers a replayed start as the current session', async () => {
+        vi.useFakeTimers();
+        try {
+            const intent = intermittentFastingStart('Fast16Eat8', fastingDailyWindow(INTERMITTENT_FAST_HOURS));
+            const pending = firstValueFrom(service.start(intent));
+            const first = httpMock.expectOne(`${BASE_URL}/start`);
+            const key = first.request.headers.get('Idempotency-Key');
+            expect(key).toBeTruthy();
+            first.flush({ error: 'Idempotency.LeaseLost' }, { status: HttpStatusCode.Conflict, statusText: 'Conflict' });
+            await vi.runAllTimersAsync();
+
+            const retry = httpMock.expectOne(`${BASE_URL}/start`);
+            expect(retry.request.headers.get('Idempotency-Key')).toBe(key);
+            expect(retry.request.body).toEqual(first.request.body);
+            retry.flush(SESSION_RESPONSE);
+            await expect(pending).resolves.toBeNull();
+
+            const fresh = firstValueFrom(service.start(intent));
+            const next = httpMock.expectOne(`${BASE_URL}/start`);
+            expect(next.request.headers.get('Idempotency-Key')).toBeTruthy();
+            expect(next.request.headers.get('Idempotency-Key')).not.toBe(key);
+            next.flush(SESSION_RESPONSE);
+            await expect(fresh).resolves.toMatchObject({ id: SESSION_RESPONSE.id });
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
 
@@ -361,7 +389,7 @@ describe('FastingService session lifecycle operations', () => {
     it.each([
         [
             'start',
-            (): Observable<FastingSession> =>
+            (): Observable<FastingSession | null> =>
                 service.start(intermittentFastingStart('Fast16Eat8', fastingDailyWindow(INTERMITTENT_FAST_HOURS))),
         ],
         ['end', (): Observable<FastingSession> => service.end(SESSION_RESPONSE.id)],

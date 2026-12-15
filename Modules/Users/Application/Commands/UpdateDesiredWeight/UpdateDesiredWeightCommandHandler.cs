@@ -7,7 +7,6 @@ using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
-using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 
 namespace FoodDiary.Modules.Users.Application.Commands.UpdateDesiredWeight;
 
@@ -38,28 +37,12 @@ public sealed class UpdateDesiredWeightCommandHandler(
         }
 
         User currentUser = userResult.Value;
+        if (await WeightGoalTarget.ApplyAsync(currentUser, command.DesiredWeightKg, currentWeightProvider,
+            timeProvider ?? TimeProvider.System, cancellationToken)) {
+            await userContextService.UpdateUserAsync(currentUser, cancellationToken);
+        }
+
         WeightGoal? activeGoal = currentUser.WeightGoals.SingleOrDefault(
-            goal => goal.Status == WeightGoalStatus.Active);
-        if (command.DesiredWeightKg == currentUser.DesiredWeightKg) {
-            return Result.Success(new UserDesiredWeightModel(currentUser.DesiredWeightKg, activeGoal?.StartWeightKg, activeGoal?.StartedAtUtc));
-        }
-
-        DateTime nowUtc = (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime;
-        MeasuredWeightKg? currentWeight = command.DesiredWeightKg.HasValue || activeGoal is not null
-            ? currentUser.ResolveWeightForGoal(await currentWeightProvider.GetCurrentWeightAsync(userId, cancellationToken))
-            : null;
-        if (command.DesiredWeightKg.HasValue) {
-            if (currentWeight is not null) {
-                currentUser.StartWeightGoalWithMeasurements(DesiredWeightKg.Create(command.DesiredWeightKg.Value), currentWeight, nowUtc);
-            } else {
-                currentUser.UpdateDesiredWeight(command.DesiredWeightKg.Value);
-            }
-        } else {
-            currentUser.CancelWeightGoalWithMeasurement(nowUtc, currentWeight);
-        }
-        await userContextService.UpdateUserAsync(currentUser, cancellationToken);
-
-        activeGoal = currentUser.WeightGoals.SingleOrDefault(
             goal => goal.Status == WeightGoalStatus.Active);
         return Result.Success(new UserDesiredWeightModel(currentUser.DesiredWeightKg, activeGoal?.StartWeightKg, activeGoal?.StartedAtUtc));
     }

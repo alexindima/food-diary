@@ -4979,7 +4979,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts",
-      "line": 26
+      "line": 27
     },
     {
       "name": "FastingCheckInCardComponent",
@@ -5735,7 +5735,7 @@
       "role": "Component",
       "selector": "fd-premium-cancellation-actions",
       "path": "FoodDiary.Web.Client/src/app/features/premium/components/cancellation-actions/premium-cancellation-actions.ts",
-      "line": 24
+      "line": 28
     },
     {
       "name": "PremiumCancelDialogComponent",
@@ -7464,7 +7464,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/billing.service.ts",
-      "line": 84
+      "line": 86
     },
     {
       "name": "ClientTasksSdk",
@@ -7513,7 +7513,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/fasting.service.ts",
-      "line": 105
+      "line": 107
     },
     {
       "name": "FavoriteMealsSdk",

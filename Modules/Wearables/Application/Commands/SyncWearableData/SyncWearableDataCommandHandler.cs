@@ -84,6 +84,12 @@ public sealed class SyncWearableDataCommandHandler(
                 return Result.Failure<bool>(refreshed.Error);
             }
             WearableTokenResult refreshResult = refreshed.Value;
+            // A rotation cannot switch accounts. Only an explicit reconnect can advance the source revision.
+            if (!string.IsNullOrWhiteSpace(refreshResult.ExternalUserId) &&
+                !string.Equals(connection.ExternalUserId, refreshResult.ExternalUserId.Trim(), StringComparison.Ordinal)) {
+                return Result.Failure<bool>(WearableErrors.SyncFailed(command.Provider));
+            }
+
             ProtectedWearableToken protectedAccessToken = tokenProtector.Protect(refreshResult.AccessToken);
             ProtectedWearableToken? protectedRefreshToken = refreshResult.RefreshToken is null ? null : tokenProtector.Protect(refreshResult.RefreshToken);
             connection.UpdateTokens(protectedAccessToken, protectedRefreshToken, refreshResult.ExpiresAtUtc);
@@ -103,7 +109,7 @@ public sealed class SyncWearableDataCommandHandler(
 
         ProtectLegacyTokens(connection, accessToken);
 
-        await StoreDataPointsAsync(userId, provider, command.Date, dataResult.Value, cancellationToken);
+        await StoreDataPointsAsync(connection, command.Date, dataResult.Value, cancellationToken);
 
         connection.MarkSynced();
         await connectionRepository.UpdateAsync(connection, cancellationToken);
@@ -131,21 +137,20 @@ public sealed class SyncWearableDataCommandHandler(
     }
 
     private async Task StoreDataPointsAsync(
-        UserId userId,
-        WearableProvider provider,
+        WearableConnection connection,
         DateTime date,
         IReadOnlyList<WearableDataPoint> dataPoints,
         CancellationToken cancellationToken) {
         foreach (WearableDataPoint point in dataPoints) {
             WearableSyncEntry? existing = await syncRepository
-                .GetAsync(userId, provider, point.DataType, date, cancellationToken);
+                .GetAsync(connection.UserId, connection.Provider, point.DataType, date, cancellationToken);
             if (existing is not null) {
                 existing.UpdateReading(point.ToReading());
                 await syncRepository.UpdateAsync(existing, cancellationToken);
                 continue;
             }
 
-            var entry = WearableSyncEntry.CreateWithReading(userId, provider, WearableSyncDay.FromDate(date), point.ToReading());
+            var entry = WearableSyncEntry.CreateWithReading(connection, WearableSyncDay.FromDate(date), point.ToReading());
             await syncRepository.AddAsync(entry, cancellationToken);
         }
     }

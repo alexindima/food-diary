@@ -62,7 +62,13 @@ public sealed partial class SharedBillingContextIntegrationTests {
             new BillingCancellationRecorder(provider.GetRequiredService<IBillingCancellationRepository>(), TimeProvider.System),
             new BillingAccessService(sender, subscriptions, TimeProvider.System), TimeProvider.System);
 
-        var command = new CancelSubscriptionCommand(user.Id.Value);
+        IBillingPublicConfigProvider config = Substitute.For<IBillingPublicConfigProvider>();
+        config.GetPublicConfig().Returns(new BillingPublicConfigModel(BillingProviderNames.Paddle, PaddleClientToken: null, [BillingProviderNames.Paddle]));
+        var overviewHandler = new GetBillingOverviewQueryHandler(sender, provider.GetRequiredService<IBillingSubscriptionReadModelRepository>(),
+            config, TimeProvider.System);
+        BillingOverviewModel observed = ResultAssert.Success(await overviewHandler.Handle(new GetBillingOverviewQuery(user.Id.Value), CancellationToken.None));
+        Assert.NotNull(observed.AgreementVersion);
+        var command = new CancelSubscriptionCommand(user.Id.Value, observed.AgreementVersion);
         BillingCancellationModel canceled = ResultAssert.Success(await handler.Handle(command, request.Token));
         BillingCancellationModel replay = ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
 

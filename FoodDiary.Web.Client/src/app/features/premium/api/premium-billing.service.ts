@@ -27,8 +27,8 @@ export class PremiumBillingService {
     protected readonly baseUrl = environment.apiUrls.billing;
     private readonly sdk = createSdkConnection(BillingSdk, this.baseUrl, this.http);
 
-    public cancelSubscription(): Observable<CancellationConfirmation> {
-        return this.sdk.client.postBillingCancel({ version: this.sdk.version }).pipe(
+    public cancelSubscription(expectedAgreementVersion: string): Observable<CancellationConfirmation> {
+        return this.sdk.client.postBillingCancel({ version: this.sdk.version, expectedAgreementVersion }).pipe(
             map(response => {
                 const value = requireSdkFields(response, ['cancellationId', 'overview']);
                 return {
@@ -100,7 +100,7 @@ function billingOverviewFromSdk(response: BillingOverviewHttpResponse): BillingO
     ]);
     return {
         ...value,
-        cancellationAvailable: value.cancellationAvailable ?? false,
+        cancellationAvailable: canCancelSubscription(value),
         telegramStarsPrice: telegramStarsPriceFromSdk(value.telegramStarsPrice, value.availableProviders),
         plan: billingPlanFromSdk(value.plan),
         subscriptionStatus: value.subscriptionStatus ?? null,
@@ -112,6 +112,11 @@ function billingOverviewFromSdk(response: BillingOverviewHttpResponse): BillingO
         premiumTrialEndUtc: value.premiumTrialEndUtc ?? null,
         paddleClientToken: value.paddleClientToken ?? null,
     };
+}
+
+function canCancelSubscription(overview: BillingOverviewHttpResponse): boolean {
+    const version = overview.agreementVersion;
+    return overview.cancellationAvailable === true && typeof version === 'string' && version.trim().length > 0;
 }
 
 function telegramStarsPriceFromSdk(price: number | null | undefined, providers: string[]): number | null {

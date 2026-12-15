@@ -760,6 +760,37 @@ public sealed partial class WearablesFeatureTests {
     }
 
     [Fact]
+    public async Task SyncWearableData_RefreshForAnotherAccount_RejectsTokensBeforeImportAsync() {
+        var userId = UserId.New();
+        var connection = WearableConnection.Create(
+            userId, WearableProvider.Fitbit, "ext", StoredToken("old-access"), StoredToken("old-refresh"), DateTime.UtcNow.AddMinutes(-1));
+        var connections = new InMemoryWearableConnectionRepository();
+        connections.Seed(connection);
+        var client = new StubWearableClient(WearableProvider.Fitbit, tokenResult: null) {
+            RefreshTokenResult = new WearableTokenResult("new-access", "new-refresh", "EXT", DateTime.UtcNow.AddHours(1)),
+        };
+        IUnitOfWork unitOfWork = CreateUnitOfWork();
+        var handler = new SyncWearableDataCommandHandler(
+            [client], connections, new InMemoryWearableSyncRepository(), new SerializedWearableTransactionRunner(),
+            CreateCurrentUserAccessService(), CreateTokenProtector(), unitOfWork, privacy: PrivacyTestReader.Accepted());
+
+        Result<WearableDailySummaryModel> result = await handler.Handle(
+            new SyncWearableDataCommand(userId.Value, "Fitbit", DateTime.UtcNow.Date), CancellationToken.None);
+
+        ResultAssert.Failure(result);
+        Assert.Multiple(
+            () => Assert.Equal(WearableErrors.SyncFailed("Fitbit").Code, result.Error.Code),
+            () => Assert.Equal(1, client.RefreshCallCount),
+            () => Assert.Equal(0, client.DataCallCount),
+            () => Assert.Equal(0, connections.UpdateCallCount),
+            () => Assert.True(connection.IsActive),
+            () => Assert.Equal("fdp1:old-access", connection.AccessToken.Value),
+            () => Assert.Equal("fdp1:old-refresh", connection.RefreshToken?.Value),
+            () => Assert.Null(connection.LastSyncedAtUtc));
+        await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task SyncWearableData_WithExistingEntry_UpdatesValueAndBuildsFullSummary() {
         var userId = UserId.New();
         var date = new DateTime(2026, 5, 7, 0, 0, 0, DateTimeKind.Utc);

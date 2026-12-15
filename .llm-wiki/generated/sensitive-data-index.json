@@ -1114,14 +1114,14 @@
       "name": "AccessToken",
       "type": "ProtectedWearableToken",
       "path": "Modules/Wearables/Domain/Entities/WearableConnection.cs",
-      "line": 16
+      "line": 17
     },
     {
       "category": "credential",
       "name": "RefreshToken",
       "type": "ProtectedWearableToken?",
       "path": "Modules/Wearables/Domain/Entities/WearableConnection.cs",
-      "line": 17
+      "line": 18
     },
     {
       "category": "credential",
@@ -7155,28 +7155,28 @@
       "name": "ActivityLevel",
       "type": "ActivityLevel?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 27
+      "line": 29
     },
     {
       "category": "health",
       "name": "Gender",
       "type": "string?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 31
+      "line": 33
     },
     {
       "category": "health",
       "name": "ActivityLevel",
       "type": "ActivityLevel?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 37
+      "line": 39
     },
     {
       "category": "health",
       "name": "Gender",
       "type": "string?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 41
+      "line": 43
     },
     {
       "category": "health",
@@ -11740,7 +11740,7 @@
       "name": "Notes",
       "type": "string?",
       "path": "Modules/Fasting/Application/Commands/StartFasting/StartFastingCommand.cs",
-      "line": 16
+      "line": 17
     },
     {
       "category": "privateContent",
@@ -13490,7 +13490,7 @@
       "name": "ProfileImageAssetId",
       "type": "ImageAssetId?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 32
+      "line": 34
     },
     {
       "category": "privateContent",

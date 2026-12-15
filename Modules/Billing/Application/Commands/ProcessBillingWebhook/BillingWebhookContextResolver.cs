@@ -64,6 +64,7 @@ public sealed class BillingWebhookContextResolver(
             subscription = await billingSubscriptionRepository.GetByUserIdAsync(new UserId(ownerId), cancellationToken);
         }
         bool shouldUpdateSubscription = webhookEvent.UpdatesSubscription &&
+            !IsUnrelatedCheckoutCancellation(subscription, provider, webhookEvent) &&
             (subscription is null || await CanApplyAgreementSnapshotAsync(subscription, provider, webhookEvent, events, cancellationToken));
         if (webhookEvent.UpdatesSubscription &&
             subscription is not null &&
@@ -94,6 +95,20 @@ public sealed class BillingWebhookContextResolver(
             ? Result.Failure<BillingWebhookProcessingContext?>(
                 BillingErrors.WebhookValidationFailed("Webhook user could not be resolved."))
             : Result.Success<BillingWebhookProcessingContext?>(new BillingWebhookProcessingContext(subscription, user, shouldUpdateSubscription, webhookEvent));
+    }
+
+    private static bool IsUnrelatedCheckoutCancellation(
+        BillingSubscription? subscription, string provider, BillingWebhookEventModel observation) {
+        if (!string.Equals(provider, BillingProviderNames.YooKassa, StringComparison.OrdinalIgnoreCase) ||
+            observation is not { EventType: "payment.canceled", IsRenewal: false, Status: "canceled", FinancialAction: null }) {
+            return false;
+        }
+
+        // Each checkout has its own payment ID. Record its failure in the ledger without
+        // advancing the subscription clock past a delayed success from another checkout.
+        return subscription is null || subscription.Status is BillingSubscription.PendingCheckoutStatus ||
+            string.IsNullOrWhiteSpace(subscription.ExternalSubscriptionId) ||
+            !string.Equals(subscription.ExternalSubscriptionId, observation.ExternalPaymentId ?? observation.ExternalSubscriptionId, StringComparison.Ordinal);
     }
 
     private static async Task<bool> CanApplyAgreementSnapshotAsync(

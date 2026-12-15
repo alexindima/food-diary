@@ -171,7 +171,8 @@ public partial class BillingFeatureTests {
         var fixture = new StarsFixture();
         SetStarsSnapshot(fixture, "refunded", TelegramStarsBillingState.RefundCancellationPending);
 
-        Result<BillingCancellationModel> result = await fixture.Sender.Send(new CancelSubscriptionCommand(fixture.Profile.UserId.Value), CancellationToken.None);
+        Result<BillingCancellationModel> result = await fixture.Sender.Send(new CancelSubscriptionCommand(
+            fixture.Profile.UserId.Value, BillingAgreementVersion.FromSubscription(fixture.Subscription)), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Multiple(() => {

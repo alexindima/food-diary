@@ -34,7 +34,8 @@ public static class BillingHttpResponseMappings {
                     model.PaddleMonthlyPriceId,
                     model.PaddleYearlyPriceId,
                     model.CancellationAvailable,
-                    model.TelegramStarsPrice);
+                    model.TelegramStarsPrice,
+                    model.AgreementVersion);
     }
 
     extension(BillingCheckoutSessionModel model) {

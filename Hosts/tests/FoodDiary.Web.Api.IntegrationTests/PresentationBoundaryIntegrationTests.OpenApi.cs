@@ -97,6 +97,7 @@ public sealed partial class PresentationBoundaryIntegrationTests {
         (string Path, string Method)[] retrySensitiveOperations = [
             ("/api/v{version}/recipes/{recipeId}/likes/toggle", "post"),
             ("/api/v{version}/hydrations", "post"),
+            ("/api/v{version}/fasting/start", "post"),
             ("/api/v{version}/wearables/{provider}/connect", "post"),
             ("/api/v{version}/waist-entries", "post"),
             ("/api/v{version}/admin/lessons/import", "post"),

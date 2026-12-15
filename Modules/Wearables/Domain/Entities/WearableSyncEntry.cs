@@ -9,6 +9,7 @@ namespace FoodDiary.Modules.Wearables.Domain.Entities;
 public sealed class WearableSyncEntry : AggregateRoot<WearableSyncEntryId> {
     public UserId UserId { get; private set; }
     public WearableProvider Provider { get; private set; }
+    public int SourceRevision { get; private set; }
     public WearableDataType DataType { get; private set; }
     public DateTime Date { get; private set; }
     public double Value { get; private set; }
@@ -17,12 +18,13 @@ public sealed class WearableSyncEntry : AggregateRoot<WearableSyncEntryId> {
     }
 
     public static WearableSyncEntry CreateWithReading(
-        UserId userId, WearableProvider provider, WearableSyncDay day, WearableReading reading) {
-        EnsureUserId(userId);
-        DomainGuard.Defined(provider, nameof(provider));
+        WearableConnection connection, WearableSyncDay day, WearableReading reading) {
+        ArgumentNullException.ThrowIfNull(connection);
         ArgumentNullException.ThrowIfNull(day);
         ArgumentNullException.ThrowIfNull(reading);
-        return Create(userId, provider, reading.DataType, day.Value, reading.Value);
+        WearableSyncEntry entry = Create(connection.UserId, connection.Provider, reading.DataType, day.Value, reading.Value);
+        entry.SourceRevision = connection.SourceRevision;
+        return entry;
     }
 
     public void UpdateReading(WearableReading reading) {

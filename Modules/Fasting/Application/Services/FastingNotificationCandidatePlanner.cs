@@ -1,3 +1,4 @@
+using System.Globalization;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Fasting.Domain.Enums;
 using FoodDiary.Modules.Notifications.Contracts.Common;
@@ -49,10 +50,14 @@ internal static class FastingNotificationCandidatePlanner {
             return null;
         }
 
+        // Preserve deduplication of the original target across deployments.
+        string referenceId = occurrence.DurationRevision == 0
+            ? $"fasting-completed:{occurrence.Id.Value}"
+            : string.Create(CultureInfo.InvariantCulture, $"fasting-completed:{occurrence.Id.Value}:{occurrence.DurationRevision}");
         return FastingNotificationCandidate.Create(
             occurrence,
             plan,
             NotificationTypes.FastingCompleted,
-            $"fasting-completed:{occurrence.Id.Value}");
+            referenceId);
     }
 }

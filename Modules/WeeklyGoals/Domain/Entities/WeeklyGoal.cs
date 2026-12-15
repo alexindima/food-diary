@@ -16,6 +16,7 @@ public sealed class WeeklyGoal : Entity<WeeklyGoalId> {
     public bool ReminderEnabled { get; private set; }
     public int? ReminderTimeMinutes { get; private set; }
     public int? TimeZoneOffsetMinutes { get; private set; }
+    public DateTime ReminderScheduleChangedAtUtc { get; private set; }
     public DateOnly? LastReminderLocalDate { get; private set; }
 
     private WeeklyGoal() {
@@ -60,6 +61,7 @@ public sealed class WeeklyGoal : Entity<WeeklyGoalId> {
             TimeZoneOffsetMinutes = reminder.UtcOffsetMinutes,
         };
         goal.SetCreated();
+        goal.ReminderScheduleChangedAtUtc = goal.CreatedOnUtc;
         return goal;
     }
 
@@ -94,6 +96,7 @@ public sealed class WeeklyGoal : Entity<WeeklyGoalId> {
         ReminderTimeMinutes = normalizedReminderTimeMinutes;
         TimeZoneOffsetMinutes = normalizedTimeZoneOffsetMinutes;
         if (reminderConfigurationChanged) {
+            ReminderScheduleChangedAtUtc = normalizedModifiedAtUtc;
             LastReminderLocalDate = null;
         }
 
@@ -122,7 +125,7 @@ public sealed class WeeklyGoal : Entity<WeeklyGoalId> {
 
     private bool CanCatchUpAfterMidnight(DateTime localNow, DateTime due, int offset) =>
         localNow - due <= ReminderGracePeriod &&
-        (ModifiedOnUtc ?? CreatedOnUtc) < localNow.Date.AddMinutes(-offset);
+        ReminderScheduleChangedAtUtc < localNow.Date.AddMinutes(-offset);
 
     public void MarkReminderSent(DateOnly localDate, DateTime modifiedAtUtc) {
         if (!ReminderEnabled) {

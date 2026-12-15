@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5152,
-    "symbols": 5134,
+    "sourceFiles": 5154,
+    "symbols": 5136,
     "interfaceImplementationLinks": 236,
     "dependencyInjectionRegistrations": 86,
     "kinds": {
-      "class": 2631,
+      "class": 2633,
       "enum": 85,
       "interface": 473,
       "record": 1785,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2213,
+      "Other": 2215,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -8528,6 +8528,13 @@
       "line": 10
     },
     {
+      "name": "BillingAgreementVersion",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Billing/Application/Common/BillingAgreementVersion.cs",
+      "line": 7
+    },
+    {
       "name": "BillingCurrentUserAccessResolver",
       "kind": "class",
       "role": "Other",
@@ -9099,7 +9106,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Billing/Presentation/Controllers/BillingController.cs",
-      "line": 20
+      "line": 21
     },
     {
       "name": "BillingWebhookController",
@@ -14594,7 +14601,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Fasting/Application/Commands/StartFasting/StartFastingCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "StartFastingCommandHandler",
@@ -14902,7 +14909,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Fasting/Application/Services/FastingNotificationCandidatePlanner.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "FastingNotificationFactory",
@@ -15336,7 +15343,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Fasting/Presentation/Controllers/FastingController.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "FastingInsightsController",
@@ -29049,7 +29056,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Users/Application/Commands/UpdateDesiredWeight/UpdateDesiredWeightCommandHandler.cs",
-      "line": 14
+      "line": 13
     },
     {
       "name": "UpdateDesiredWeightCommandValidator",
@@ -29204,6 +29211,13 @@
       "role": "Other",
       "path": "Modules/Users/Application/Common/UserTimeZoneInput.cs",
       "line": 3
+    },
+    {
+      "name": "WeightGoalTarget",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Users/Application/Common/WeightGoalTarget.cs",
+      "line": 8
     },
     {
       "name": "DependencyInjection",

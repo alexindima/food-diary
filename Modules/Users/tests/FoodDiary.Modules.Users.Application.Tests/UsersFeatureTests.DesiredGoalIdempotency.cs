@@ -46,6 +46,40 @@ public partial class UsersFeatureTests {
         Assert.Equal(80.5, Assert.Single(user.WaistGoals).StartWaistCm);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReapplyingPendingWeightTarget_UsesProfileAndDoesNotRestartGoal(bool updateAllGoals) {
+        var user = User.Create("pending-profile@example.test", "hash");
+        var users = new SingleUserRepository(user);
+        user.UpdateDesiredWeight(68);
+        var goals = new UpdateGoalsCommandHandler(users);
+        var weight = new UpdateDesiredWeightCommandHandler(users);
+        async Task ApplyAsync() {
+            if (updateAllGoals) {
+                ResultAssert.Success(await goals.Handle(new UpdateGoalsCommand(user.Id.Value,
+                    DailyCalorieTarget: null, ProteinTarget: null, FatTarget: null, CarbTarget: null,
+                    FiberTarget: null, WaterGoal: null, DesiredWeightKg: 68, DesiredWaistCm: null), CancellationToken.None));
+            } else {
+                ResultAssert.Success(await weight.Handle(new UpdateDesiredWeightCommand(user.Id.Value, 68), CancellationToken.None));
+            }
+        }
+
+        await ApplyAsync();
+        Assert.Empty(user.WeightGoals);
+        user.UpdatePersonalInfo(weight: 76);
+        await ApplyAsync();
+        WeightGoal first = Assert.Single(user.WeightGoals);
+        user.UpdatePersonalInfo(weight: 73);
+        await ApplyAsync();
+
+        Assert.Same(first, Assert.Single(user.WeightGoals));
+        Assert.Multiple(
+            () => Assert.Equal(76, first.StartWeightKg),
+            () => Assert.Equal(68, first.TargetWeightKg),
+            () => Assert.Equal(WeightGoalStatus.Active, first.Status));
+    }
+
     [Fact]
     public async Task UpdateDesiredWeightHandler_WithUnchangedTarget_PreservesActiveGoal() {
         var user = User.Create("desired-weight-idempotent@example.com", "hash");

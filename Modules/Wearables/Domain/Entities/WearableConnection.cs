@@ -12,6 +12,7 @@ public sealed class WearableConnection : AggregateRoot<WearableConnectionId> {
 
     public UserId UserId { get; private set; }
     public WearableProvider Provider { get; private set; }
+    public int SourceRevision { get; private set; }
     public string ExternalUserId { get; private set; } = string.Empty;
     public ProtectedWearableToken AccessToken { get; private set; }
     public ProtectedWearableToken? RefreshToken { get; private set; }
@@ -79,6 +80,10 @@ public sealed class WearableConnection : AggregateRoot<WearableConnectionId> {
         EnsureProtected(refreshToken, nameof(refreshToken));
         DateTime? normalizedTokenExpiresAt = DomainGuard.OptionalUtc(tokenExpiresAtUtc, nameof(tokenExpiresAtUtc));
 
+        if (!string.Equals(ExternalUserId, normalizedExternalUserId, StringComparison.Ordinal)) {
+            SourceRevision = checked(SourceRevision + 1);
+            LastSyncedAtUtc = null;
+        }
         ExternalUserId = normalizedExternalUserId;
         AccessToken = accessToken;
         RefreshToken = refreshToken;

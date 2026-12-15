@@ -971,7 +971,7 @@ describe('Premium cancellation on the billing route', () => {
         nativeButton(dialog, `${CANCELLATION_KEY}.CONFIRM`).click();
         await redrawAsync(harness);
 
-        const write = http.expectOne({ method: 'POST', url: `${BILLING_URL}/cancel` });
+        const write = http.expectOne({ method: 'POST', url: `${BILLING_URL}/cancel?expectedAgreementVersion=displayed-version` });
         expect(write.request.body).toBeNull();
         expect(action.disabled).toBe(true);
         expect(root.querySelector('.premium-access-page__renewal-note')).toBeNull();
@@ -1009,7 +1009,7 @@ describe('Premium cancellation on the billing route', () => {
         expect(router.url).toBe(OTHER_ROUTE);
         expect(harness.routeNativeElement?.textContent).toContain('Another page');
         expect(document.body.querySelector('fd-premium-cancel-dialog')).toBeNull();
-        http.expectNone({ method: 'POST', url: `${BILLING_URL}/cancel` });
+        http.expectNone({ method: 'POST', url: `${BILLING_URL}/cancel?expectedAgreementVersion=displayed-version` });
         expect(refreshSession).not.toHaveBeenCalled();
         expect(toast.toasts()).toEqual([]);
         http.verify();
@@ -1041,6 +1041,7 @@ function cancellableSubscription(): BillingOverview {
         canStartPremiumTrial: false,
         manageBillingAvailable: true,
         cancellationAvailable: true,
+        agreementVersion: 'displayed-version',
         renewalEnabled: true,
     });
 }

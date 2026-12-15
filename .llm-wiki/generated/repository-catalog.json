@@ -15905,32 +15905,32 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/billing/overview",
-            "line": 21
+            "line": 22
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/billing/trial",
-            "line": 27
+            "line": 28
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/billing/checkout-session",
-            "line": 35
+            "line": 36
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/billing/portal-session",
-            "line": 49
+            "line": 50
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/billing/cancel",
-            "line": 60
+            "line": 61
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/billing/cancellations/{cancellationId:guid}/feedback",
-            "line": 70
+            "line": 74
           }
         ]
       },
@@ -16067,12 +16067,12 @@
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/cycles/{cycleProfileId:guid}/days",
-            "line": 23
+            "line": 24
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/cycles/{cycleProfileId:guid}/factors",
-            "line": 30
+            "line": 32
           }
         ]
       },
@@ -16099,17 +16099,17 @@
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/cycles/{cycleProfileId:guid}",
-            "line": 42
+            "line": 43
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/cycles/{cycleProfileId:guid}/settings",
-            "line": 49
+            "line": 51
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/cycles/{cycleProfileId:guid}/consents/{purpose:int}",
-            "line": 59
+            "line": 62
           }
         ]
       },
@@ -16126,12 +16126,12 @@
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/cycles/{cycleProfileId:guid}/menstrual-episodes/{menstrualEpisodeId:guid}",
-            "line": 26
+            "line": 27
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/cycles/{cycleProfileId:guid}/menstrual-episodes/{menstrualEpisodeId:guid}",
-            "line": 37
+            "line": 39
           }
         ]
       },
@@ -16447,37 +16447,37 @@
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/fasting/start",
-            "line": 18
+            "line": 19
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/end",
-            "line": 25
+            "line": 29
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/duration",
-            "line": 33
+            "line": 37
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/duration/reduce",
-            "line": 45
+            "line": 49
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/check-in",
-            "line": 57
+            "line": 61
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/skip-day",
-            "line": 69
+            "line": 73
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/postpone-day",
-            "line": 79
+            "line": 83
           }
         ]
       },

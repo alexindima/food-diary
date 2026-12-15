@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261215005558_IndexBillingAgreementHistory";
+        public override string LastMigrationId => "20261215101734_IsolateWearableSourcesAndReminderSchedules";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -1398,6 +1398,12 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.HasKey("Id");
 
@@ -5480,6 +5486,9 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasMaxLength(8192)
                         .HasColumnType("character varying(8192)");
 
+                    b.Property<int>("SourceRevision")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("TokenExpiresAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -5518,6 +5527,9 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
+                    b.Property<int>("SourceRevision")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
@@ -5528,7 +5540,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("UserId", "Date");
 
-                    b.HasIndex("UserId", "Provider", "DataType", "Date")
+                    b.HasIndex("UserId", "Provider", "SourceRevision", "DataType", "Date")
                         .IsUnique();
 
                     b.ToTable("WearableSyncEntries");
@@ -5550,6 +5562,9 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.Property<bool>("ReminderEnabled")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime>("ReminderScheduleChangedAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int?>("ReminderTimeMinutes")
                         .HasColumnType("integer");

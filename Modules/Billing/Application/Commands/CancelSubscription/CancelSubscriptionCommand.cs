@@ -6,4 +6,4 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Billing.Application.Commands.CancelSubscription;
 
 // Explicit transaction ownership keeps Paddle HTTP outside replayable database callbacks.
-public sealed record CancelSubscriptionCommand(Guid? UserId) : IRequest<Result<BillingCancellationModel>>, IIndependentlyCommittedRequest;
+public sealed record CancelSubscriptionCommand(Guid? UserId, string ExpectedAgreementVersion) : IRequest<Result<BillingCancellationModel>>, IIndependentlyCommittedRequest;

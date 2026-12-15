@@ -28,7 +28,7 @@ public sealed class WritePreconditionAnalyzer : DiagnosticAnalyzer {
         if (context.OwningSymbol is not IMethodSymbol {
                 MethodKind: MethodKind.Ordinary, DeclaredAccessibility: Accessibility.Public, IsStatic: false,
             } method || !method.GetAttributes().Any(a =>
-                a.AttributeClass?.ToDisplayString() is Mvc + "HttpPutAttribute" or Mvc + "HttpPatchAttribute") ||
+                a.AttributeClass?.ToDisplayString() is Mvc + "HttpPutAttribute" or Mvc + "HttpPatchAttribute" or Mvc + "HttpPostAttribute") ||
             method.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() is Mvc + "NonActionAttribute")) {
             return;
         }

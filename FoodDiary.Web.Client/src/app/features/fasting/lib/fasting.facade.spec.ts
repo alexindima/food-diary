@@ -514,6 +514,32 @@ describe('FastingFacade session start and cycle actions', () => {
     beforeEach(setupFacade);
     afterEach(teardownFacade);
 
+    it('reloads the current session after a retried start without showing the old receipt or accepting a queued click', () => {
+        const start = new Subject<FastingSession | null>();
+        const reload = new Subject<FastingOverview>();
+        fastingService.start.mockReturnValueOnce(start);
+        fastingService.getOverview.mockReturnValueOnce(reload);
+
+        facade.startFasting();
+        facade.startFasting();
+        expect(fastingService.start).toHaveBeenCalledOnce();
+        start.next(null);
+        start.complete();
+        TestBed.tick();
+        expect(facade.currentSession()).toBeNull();
+        expect(facade.isLoading()).toBe(true);
+        expect(fastingService.getOverview).toHaveBeenCalledOnce();
+        facade.startFasting();
+        expect(fastingService.start).toHaveBeenCalledOnce();
+
+        const replacement = { ...activeSession, id: entityId<'fasting-session'>('replacement') };
+        reload.next({ ...baseOverview, currentSession: replacement });
+        reload.complete();
+        TestBed.tick();
+        expect(facade.currentSession()).toEqual(replacement);
+        expect(frontendObservability.recordFastingLifecycleEvent).not.toHaveBeenCalled();
+    });
+
     it('shows started session even when overview refresh fails', () => {
         fastingService.start.mockReturnValueOnce(of(activeSession));
         fastingService.getOverviewStrict.mockReturnValueOnce(throwError(() => new Error('refresh failed')));

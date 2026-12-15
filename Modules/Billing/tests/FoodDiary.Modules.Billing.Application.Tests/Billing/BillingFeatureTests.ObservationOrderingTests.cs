@@ -4,12 +4,75 @@ using FoodDiary.Modules.Billing.Application.Commands.ProcessBillingWebhook;
 using FoodDiary.Modules.Billing.Application.Commands.ProcessQueuedBillingWebhook;
 using FoodDiary.Modules.Billing.Domain.Contracts;
 using FoodDiary.Modules.Billing.Domain.Entities;
+using FoodDiary.Modules.Billing.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Entities;
 
 namespace FoodDiary.Modules.Billing.Application.Tests.Billing;
 
 public partial class BillingFeatureTests {
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public async Task YooKassaInbox_UnpaidCheckoutCannotSupersedeAnotherPaidPeriod(bool canceledFirst, bool refundPaidPayment) {
+        const string provider = BillingProviderNames.YooKassa;
+        var owner = User.Create("checkout-order@example.com", "hash");
+        var subscription = BillingSubscription.CreatePending(owner.Id, provider, "customer", "price_monthly", "monthly");
+        var subscriptions = new InMemoryBillingSubscriptionRepository(subscription);
+        var payments = new RecordingBillingPaymentRepository();
+        foreach (string paymentId in new[] { "paid", "abandoned" }) {
+            await payments.AddAsync(BillingPayment.CreateWithFinancials(owner.Id, subscription.TypedId, provider, paymentId, "customer",
+                externalSubscriptionId: null, externalPaymentMethodId: null, "price_monthly", "monthly", BillingSubscription.PendingCheckoutStatus,
+                BillingPaymentKinds.Checkout, BillingPaymentFinancials.FromFields(300m, "RUB"),
+                currentPeriodStartUtc: null, currentPeriodEndUtc: null, webhookEventId: null, providerMetadataJson: null));
+        }
+        var inbox = new RecordingBillingWebhookEventRepository();
+        ProcessQueuedBillingWebhookCommandHandler worker = CreateResilientInboxHandler(inbox, new FakeUserRepository(owner), subscriptions, payments);
+        DateTime paidAt = Now.AddMinutes(-2);
+        BillingWebhookEventModel success = CreateWebhookPaymentEvent(owner, "succeeded", "paid") with {
+            ExternalCustomerId = "customer", ExternalPaymentMethodId = "method", Amount = 300m, Currency = "RUB",
+            CurrentPeriodStartUtc = paidAt, CurrentPeriodEndUtc = paidAt.AddMonths(1), OccurredAtUtc = paidAt, IsAuthoritativeSnapshot = true,
+        };
+        BillingWebhookEventModel cancellation = success with {
+            EventId = "canceled", EventType = "payment.canceled", Status = "canceled", ExternalSubscriptionId = "abandoned",
+            ExternalPaymentMethodId = "abandoned", CurrentPeriodStartUtc = null, CurrentPeriodEndUtc = null, OccurredAtUtc = paidAt.AddMinutes(1),
+        };
+
+        await ProcessAsync(canceledFirst ? cancellation : success);
+        Assert.Equal(!canceledFirst, owner.HasRole(RoleNames.Premium));
+        await ProcessAsync(canceledFirst ? success : cancellation);
+
+        Assert.Multiple(
+            () => Assert.Equal("paid", subscription.ExternalSubscriptionId),
+            () => Assert.Equal("active", subscription.Status),
+            () => Assert.Equal(paidAt.AddMonths(1), subscription.CurrentPeriodEndUtc),
+            () => Assert.Equal(paidAt, subscription.LastWebhookOccurredAtUtc),
+            () => Assert.True(owner.HasRole(RoleNames.Premium)),
+            () => Assert.Contains(payments.Payments, p => p is { ExternalPaymentId: "paid", Status: "active" }),
+            () => Assert.Contains(payments.Payments, p => p is { ExternalPaymentId: "abandoned", Status: "canceled" }));
+
+        // A normalized cancellation or refund of the payment that funded this period still revokes it.
+        BillingWebhookEventModel reversal = cancellation with {
+            EventId = "reversal", ExternalSubscriptionId = "paid", ExternalPaymentMethodId = "method", OccurredAtUtc = Now,
+        };
+        if (refundPaidPayment) {
+            reversal = reversal with { EventType = "refund.succeeded", FinancialAction = BillingPaymentKinds.Refund, Status = "refunded" };
+        }
+        await ProcessAsync(reversal);
+        Assert.Equal(reversal.Status, subscription.Status);
+        Assert.False(owner.HasRole(RoleNames.Premium));
+
+        async Task ProcessAsync(BillingWebhookEventModel message) {
+            BillingWebhookEvent stored = await inbox.AddAsync(BillingWebhookEvent.CreateReceived(provider, message.EventId, message.EventType,
+                message.GetExternalObjectId(), Now, "{}", JsonSerializer.Serialize(message)));
+            var command = new ProcessQueuedBillingWebhookCommand(stored.Id);
+            ResultAssert.Success(await worker.Handle(command, CancellationToken.None));
+            ResultAssert.Success(await worker.Handle(command, CancellationToken.None));
+            Assert.Equal(BillingWebhookEvent.ProcessedStatus, stored.Status);
+        }
+    }
+
     [Theory]
     [InlineData(25, 0)]
     [InlineData(25, 1)]

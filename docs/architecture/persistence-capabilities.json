@@ -1494,11 +1494,13 @@
     "Modules/Wearables/Infrastructure/Persistence/WearableSyncRepository.cs": {
       "module": "Wearables",
       "capabilities": [
+        "entity:WearableConnection",
         "entity:WearableSyncEntry",
+        "tracked:WearableConnection",
         "tracked:WearableSyncEntry",
         "write:WearableSyncEntry"
       ],
-      "reason": "Wearables-owned adapter persists/projects its declared owner entities or outbox records. Existing caller/shared engine retains SaveChanges and commit unless separately listed."
+      "reason": "Only writes sync entries. A correlated query against owner connections restricts updates and summaries to the current account revision. The existing unit of work owns commits."
     },
     "Modules/WeeklyGoals/Infrastructure/Persistence/EfWeeklyGoalReminderBatch.cs": {
       "module": "WeeklyGoals",
@@ -1731,7 +1733,7 @@
         "tracked:WearableSyncEntry"
       ],
       "reason": "Creates owner runtime context and passes only its two entity sets to repositories.",
-      "technicalSourceSha256": "7fa201cb1b12c09e70bed75aba06ae0bdb3d1596cb01bfa37be572ab65e65b32"
+      "technicalSourceSha256": "9cf73a50fd05107b72c082bd6f2fc22146cddedacda90a48a13c5df2a73ceaa4"
     },
     "FoodDiary.ReadModel.Composition/Favorites/FavoriteProductQuery.cs": {
       "module": "ReadModelComposition",

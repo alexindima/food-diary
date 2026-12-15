@@ -34,7 +34,8 @@ public sealed class CancelSubscriptionCommandHandler(
         BillingSubscription? before = await subscriptions.GetByUserIdAsync(userId, cancellationToken);
         if (before is not { Provider: BillingProviderNames.Paddle or BillingProviderNames.TelegramStars, ExternalSubscriptionId: { } externalId } ||
             !IsCancellationStateKnown(before.Status) ||
-            string.IsNullOrWhiteSpace(externalId) || string.IsNullOrWhiteSpace(before.ExternalCustomerId)) {
+            string.IsNullOrWhiteSpace(externalId) || string.IsNullOrWhiteSpace(before.ExternalCustomerId) ||
+            !string.Equals(request.ExpectedAgreementVersion, BillingAgreementVersion.FromSubscription(before), StringComparison.Ordinal)) {
             return Result.Failure<BillingCancellationModel>(BillingErrors.CancellationUnavailable);
         }
         Guid subscriptionId = before.Id;

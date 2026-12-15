@@ -7612,82 +7612,82 @@
       "type": "DomainGuard.Defined",
       "message": "DomainGuard.Defined(provider, nameof(provider))",
       "path": "Modules/Wearables/Domain/Entities/WearableConnection.cs",
-      "line": 35
+      "line": 36
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.RequiredText",
       "message": "DomainGuard.RequiredText(externalUserId, ExternalUserIdMaxLength, nameof(externalUserId))",
       "path": "Modules/Wearables/Domain/Entities/WearableConnection.cs",
-      "line": 37
+      "line": 38
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.OptionalUtc",
       "message": "DomainGuard.OptionalUtc(tokenExpiresAtUtc, nameof(tokenExpiresAtUtc))",
       "path": "Modules/Wearables/Domain/Entities/WearableConnection.cs",
-      "line": 40
+      "line": 41
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"Tokens cannot be updated for an inactive wearable connection.\")",
       "path": "Modules/Wearables/Domain/Entities/WearableConnection.cs",
-      "line": 58
+      "line": 59
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.OptionalUtc",
       "message": "DomainGuard.OptionalUtc(tokenExpiresAtUtc, nameof(tokenExpiresAtUtc))",
       "path": "Modules/Wearables/Domain/Entities/WearableConnection.cs",
-      "line": 64
+      "line": 65
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.RequiredText",
       "message": "DomainGuard.RequiredText(externalUserId, ExternalUserIdMaxLength, nameof(externalUserId))",
       "path": "Modules/Wearables/Domain/Entities/WearableConnection.cs",
-      "line": 77
+      "line": 78
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.OptionalUtc",
       "message": "DomainGuard.OptionalUtc(tokenExpiresAtUtc, nameof(tokenExpiresAtUtc))",
       "path": "Modules/Wearables/Domain/Entities/WearableConnection.cs",
-      "line": 80
+      "line": 81
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.RequiredText",
       "message": "DomainGuard.RequiredText(requestId, IdempotencyValueMaxLength, nameof(requestId))",
       "path": "Modules/Wearables/Domain/Entities/WearableConnection.cs",
-      "line": 91
+      "line": 96
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.RequiredText",
       "message": "DomainGuard.RequiredText(requestHash, IdempotencyValueMaxLength, nameof(requestHash))",
       "path": "Modules/Wearables/Domain/Entities/WearableConnection.cs",
-      "line": 92
+      "line": 97
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/Wearables/Domain/Entities/WearableConnection.cs",
-      "line": 122
+      "line": 127
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Wearable token must be protected before persistence.\", paramName)",
       "path": "Modules/Wearables/Domain/Entities/WearableConnection.cs",
-      "line": 128
+      "line": 133
     },
     {
       "area": "FoodDiary",
-      "type": "DomainGuard.Defined",
-      "message": "DomainGuard.Defined(provider, nameof(provider))",
+      "type": "ArgumentNullException.ThrowIfNull",
+      "message": "ArgumentNullException.ThrowIfNull(connection)",
       "path": "Modules/Wearables/Domain/Entities/WearableSyncEntry.cs",
       "line": 22
     },
@@ -7710,49 +7710,49 @@
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(reading)",
       "path": "Modules/Wearables/Domain/Entities/WearableSyncEntry.cs",
-      "line": 29
+      "line": 31
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Reading type must match the entry.\", nameof(reading))",
       "path": "Modules/Wearables/Domain/Entities/WearableSyncEntry.cs",
-      "line": 31
+      "line": 33
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.Defined",
       "message": "DomainGuard.Defined(provider, nameof(provider))",
       "path": "Modules/Wearables/Domain/Entities/WearableSyncEntry.cs",
-      "line": 43
+      "line": 45
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.Defined",
       "message": "DomainGuard.Defined(dataType, nameof(dataType))",
       "path": "Modules/Wearables/Domain/Entities/WearableSyncEntry.cs",
-      "line": 44
+      "line": 46
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.NonNegativeFinite",
       "message": "DomainGuard.NonNegativeFinite(value, nameof(value)),",
       "path": "Modules/Wearables/Domain/Entities/WearableSyncEntry.cs",
-      "line": 52
+      "line": 54
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.NonNegativeFinite",
       "message": "DomainGuard.NonNegativeFinite(value, nameof(value))",
       "path": "Modules/Wearables/Domain/Entities/WearableSyncEntry.cs",
-      "line": 59
+      "line": 61
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/Wearables/Domain/Entities/WearableSyncEntry.cs",
-      "line": 70
+      "line": 72
     },
     {
       "area": "FoodDiary",
@@ -7794,84 +7794,84 @@
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(reminder)",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 50
+      "line": 51
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(reminder)",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 79
+      "line": 81
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"A reminder cannot be marked for a goal with reminders disabled.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 129
+      "line": 132
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"A reminder time zone offset is required.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 144
+      "line": 147
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 151
+      "line": 154
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(localDate), \"Reminder date must match the scheduled local day.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 162
+      "line": 165
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(localDate), \"Reminder date must belong to the goal week.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 168
+      "line": 171
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"User id is required.\", nameof(userId))",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 174
+      "line": 177
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), \"Week start must be a Monday.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 183
+      "line": 186
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"UTC timestamp kind must be specified.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 191
+      "line": 194
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(type), \"Unsupported weekly goal type.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 197
+      "line": 200
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(targetDays), \"Target days must be 3, 5, or 7.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 203
+      "line": 206
     },
     {
       "area": "FoodDiary",
@@ -9451,7 +9451,7 @@
       "table": null,
       "indexes": [
         "e => new { e.UserId, e.Date })",
-        "e => new { e.UserId, e.Provider, e.DataType, e.Date }).IsUnique()"
+        "e => new { e.UserId, e.Provider, e.SourceRevision, e.DataType, e.Date }).IsUnique()"
       ],
       "relationships": [],
       "path": "Modules/Wearables/PersistenceModel/Configurations/Wearables/WearableSyncEntryConfiguration.cs"

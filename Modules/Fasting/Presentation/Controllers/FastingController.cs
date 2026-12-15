@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using FoodDiary.Modules.Fasting.Presentation.Mappings.Mappings;
 using FoodDiary.Modules.Fasting.Presentation.Mappings;
 using FoodDiary.Presentation.Api.Controllers;
+using FoodDiary.Presentation.Api.Filters;
 using FoodDiary.Modules.Fasting.Presentation.Requests;
 using FoodDiary.Modules.Fasting.Presentation.Contracts.Responses;
 using FoodDiary.Presentation.Api.Responses;
@@ -16,11 +17,14 @@ namespace FoodDiary.Modules.Fasting.Presentation.Controllers;
 [Route("api/v{version:apiVersion}/fasting")]
 public sealed class FastingController(ISender mediator) : AuthorizedController(mediator) {
     [HttpPost("start")]
+    [EnableIdempotency(requireKey: true, ReplayCommitted = true)]
     [ProducesResponseType<FastingSessionHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Start([FromCurrentUser] Guid userId, [FromBody] StartFastingHttpRequest request) =>
-        HandleOk(request.ToCommand(userId), static value => value.ToHttpResponse());
+        HandleOk(
+            request.ToCommand(userId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
+            static value => value.ToHttpResponse());
 
     [HttpPut("end")]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]

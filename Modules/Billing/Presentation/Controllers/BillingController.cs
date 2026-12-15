@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FoodDiary.Modules.Billing.Presentation.Controllers;
 
@@ -59,13 +60,16 @@ public sealed class BillingController(ISender mediator) : AuthorizedController(m
 
     [HttpPost("cancel")]
     [ProducesResponseType<CancelSubscriptionHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     [ProducesApiErrorResponse(StatusCodes.Status502BadGateway)]
     [BlockImpersonatedAccess]
     [EnableRateLimiting(PresentationPolicyNames.BillingRateLimitPolicyName)]
     [EnableIdempotency]
-    public Task<IActionResult> CancelSubscription([FromCurrentUser] Guid userId) =>
-        HandleOk(userId.ToCancelSubscriptionCommand(), static value => value.ToHttpResponse());
+    public Task<IActionResult> CancelSubscription(
+        [FromCurrentUser] Guid userId,
+        [FromQuery, BindRequired] string expectedAgreementVersion) =>
+        HandleOk(userId.ToCancelSubscriptionCommand(expectedAgreementVersion), static value => value.ToHttpResponse());
 
     [HttpPost("cancellations/{cancellationId:guid}/feedback")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

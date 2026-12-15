@@ -15,8 +15,8 @@ import type { CancellationConfirmation, CancellationFeedback, CancellationId } f
 export class PremiumBillingFacade {
     private readonly billingService = inject(PremiumBillingService);
 
-    public cancelSubscription(): Observable<CancellationConfirmation> {
-        return this.billingService.cancelSubscription();
+    public cancelSubscription(expectedAgreementVersion: string): Observable<CancellationConfirmation> {
+        return this.billingService.cancelSubscription(expectedAgreementVersion);
     }
 
     public submitCancellationFeedback(cancellationId: CancellationId, feedback: CancellationFeedback): Observable<unknown> {

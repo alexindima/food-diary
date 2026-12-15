@@ -58,13 +58,12 @@ public sealed class HttpWritePolicyTests {
         ["AuthTelegramController"] = ["ConfirmTelegramDisconnect", "DisconnectTelegram", "LinkTelegram", "RequestBackupEmail", "TelegramBotAuth", "TelegramLoginWidget", "TelegramVerify", "UnlinkTelegram"],
         ["AuthTelegramOnboardingController"] = ["Begin", "BeginLink", "Complete", "CompleteLink", "ExchangeOidc", "StartOidc", "StartOidcLink"],
         ["AuthTelegramUnlinkController"] = ["CompleteUnlink", "StartUnlink"],
-        ["BillingController"] = ["CancelSubscription", "StartPremiumTrial", "SubmitCancellationFeedback"],
+        ["BillingController"] = ["StartPremiumTrial", "SubmitCancellationFeedback"],
         ["BillingWebhookController"] = ["HandleWebhook"],
         ["BrowserSessionController"] = ["Restore"],
         ["DashboardController"] = ["SendTestEmail"],
         ["DietologistInvitationsController"] = ["Accept", "AcceptForCurrentUser", "Decline", "DeclineForCurrentUser"],
         ["ExportController"] = ["ExportSensitiveCycle"],
-        ["FastingController"] = ["Start"],
         ["FavoriteMealsController"] = ["Restore"],
         ["FoodRecognitionController"] = ["Start"],
         ["ImagesController"] = ["Confirm", "GetUploadUrl"],
@@ -107,6 +106,10 @@ public sealed class HttpWritePolicyTests {
         "NotificationsController.MarkAsRead", "NotificationsController.MarkAllAsRead",
         "UsersPasswordController.ChangePassword", "UsersPasswordController.SetPassword",
     ];
+
+    private static readonly Dictionary<string, string[]> ConditionalPosts = new(StringComparer.Ordinal) {
+        ["BillingController.CancelSubscription"] = ["expectedAgreementVersion"],
+    };
 
     private static readonly Dictionary<string, string[]> ConditionalTransitions = new(StringComparer.Ordinal) {
         ["FastingController.End"] = ["expectedSessionId"],
@@ -204,7 +207,11 @@ public sealed class HttpWritePolicyTests {
         string[] remaining = [.. actions.Where(method => HasAttribute(method.AttributeLists, "HttpPost") && !IsCreation(method))
             .Select(ActionName).Order(StringComparer.Ordinal)];
         Assert.Equal(OtherPostWorkflows.SelectMany(pair => pair.Value.Select(name => $"{pair.Key}.{name}"))
-            .Order(StringComparer.Ordinal).ToArray(), remaining);
+            .Concat(ConditionalPosts.Keys).Order(StringComparer.Ordinal).ToArray(), remaining);
+        foreach ((string name, string[] parameters) in ConditionalPosts) {
+            MethodDeclarationSyntax action = Assert.Single(actions, entry => ActionName(entry).Equals(name, StringComparison.Ordinal));
+            Assert.True(ForwardsRequiredQuery(action, parameters), $"{name} must forward every required write precondition.");
+        }
         using var db = new FoodDiaryDbContext(new DbContextOptionsBuilder<FoodDiaryDbContext>().UseNpgsql().Options);
         IModel model = db.GetService<IDesignTimeModel>().Model;
         foreach ((string action, (string Entity, string Columns, string? Filter) policy) in UniqueCreates) {
@@ -250,6 +257,7 @@ public sealed class HttpWritePolicyTests {
         Assert.Contains(Calls(TakePost(reviewed, "LogsController.Create")), call => NameOf(call.Expression) is "ProcessAsync");
 
         Assert.True(RequiresKey(reviewed["HydrationEntriesController.Create"]));
+        Assert.True(RequiresKey(reviewed["FastingController.Start"]));
         Assert.Equal(reviewed.Keys.Order(StringComparer.Ordinal), actions.Where(ReplaysCommitted).Select(ActionName).Order(StringComparer.Ordinal));
         Assert.Empty(reviewed.Values.Select(MissingReplay).OfType<string>().Order(StringComparer.Ordinal));
     }
@@ -358,7 +366,7 @@ public sealed class HttpWritePolicyTests {
                 && !HasAttribute(method.AttributeLists, "NonAction"));
 
     private static bool IsCreation(MethodDeclarationSyntax method) =>
-        method.AttributeLists.SelectMany(list => list.Attributes).Any(attribute =>
+        ReplaysCommitted(method) || method.AttributeLists.SelectMany(list => list.Attributes).Any(attribute =>
                 NameOf(attribute.Name) is "ProducesResponseType" or "ProducesResponseTypeAttribute"
                 && attribute.ArgumentList?.Arguments.Any(arg => arg.Expression is LiteralExpressionSyntax { Token.Value: 201 }
                     || NameOf(arg.Expression) is "Status201Created") == true)

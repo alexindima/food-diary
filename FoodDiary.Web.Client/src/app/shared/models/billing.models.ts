@@ -13,6 +13,7 @@ export type BillingOverview = {
     renewalEnabled: boolean;
     manageBillingAvailable: boolean;
     cancellationAvailable?: boolean;
+    agreementVersion?: string | null;
     premiumTrialStartUtc: string | null;
     premiumTrialEndUtc: string | null;
     premiumTrialActive: boolean;

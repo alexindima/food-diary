@@ -3,6 +3,7 @@ using FoodDiary.Results;
 using System.Text.Json;
 using FoodDiary.Modules.Billing.Application.Abstractions.Models;
 using FoodDiary.Modules.Billing.Application.Commands.CancelSubscription;
+using FoodDiary.Modules.Billing.Application.Common;
 using FoodDiary.Modules.Billing.Domain.Entities;
 
 namespace FoodDiary.Modules.Billing.Application.Tests.Billing;
@@ -107,7 +108,8 @@ public partial class BillingFeatureTests {
                     fixture.Now.AddDays(30), fixture.Now.AddSeconds(1)));
             });
 
-        ResultAssert.Success(await fixture.Sender.Send(new CancelSubscriptionCommand(fixture.Profile.UserId.Value), CancellationToken.None));
+        ResultAssert.Success(await fixture.Sender.Send(new CancelSubscriptionCommand(
+            fixture.Profile.UserId.Value, BillingAgreementVersion.FromSubscription(fixture.Subscription)), CancellationToken.None));
 
         Assert.Multiple(() => {
             Assert.True(fixture.Subscription.CancelAtPeriodEnd);
@@ -142,7 +144,8 @@ public partial class BillingFeatureTests {
         ResultAssert.Success(await fixture.SendAsync(renewal));
         ResultAssert.Success(await fixture.SendAsync(initial with { UpdateId = 22, PaymentChargeId = "different" }));
 
-        ResultAssert.Success(await fixture.Sender.Send(new CancelSubscriptionCommand(fixture.Profile.UserId.Value), CancellationToken.None));
+        ResultAssert.Success(await fixture.Sender.Send(new CancelSubscriptionCommand(
+            fixture.Profile.UserId.Value, BillingAgreementVersion.FromSubscription(fixture.Subscription)), CancellationToken.None));
 
         await fixture.Gateway.Received(1).CancelSubscriptionAsync(
             Arg.Is<BillingCancellationRequestModel>(request => request.ExternalPaymentMethodId == "first_charge" &&

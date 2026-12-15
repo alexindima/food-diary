@@ -1,5 +1,6 @@
 import { inject, Service } from '@angular/core';
-import { catchError, map, type Observable } from 'rxjs';
+import { replayableCreate } from 'fd-api/replayable-create';
+import { catchError, defer, map, type Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { fastingOverviewFromSdk, fastingSessionFromSdk } from '../../../shared/api/sdk/fasting-sdk.mapper';
@@ -30,12 +31,22 @@ export class FastingService {
     protected readonly baseUrl = environment.apiUrls.fasting;
     private readonly sdk = createSdkConnection(FastingSdk, this.baseUrl, this.http);
 
-    public start(intent: FastingStartIntent): Observable<FastingSession> {
+    public start(intent: FastingStartIntent): Observable<FastingSession | null> {
         const payload = fastingStartToSdk(intent);
-        return this.sdk.client.postFastingStart({ version: this.sdk.version, startFastingHttpRequest: payload }).pipe(
-            map(fastingSessionFromSdk),
-            catchError((error: unknown) => rethrowApiError('Start fasting error', error)),
-        );
+        let submitted = false;
+        return replayableCreate(idempotencyKey =>
+            defer(() => {
+                // A retry can return the original receipt after that session ended. Only an overview can confirm the current session.
+                const retry = submitted;
+                submitted = true;
+                return this.sdk.client
+                    .postFastingStart({ version: this.sdk.version, idempotencyKey, startFastingHttpRequest: payload })
+                    .pipe(
+                        map(fastingSessionFromSdk),
+                        map(session => (retry ? null : session)),
+                    );
+            }),
+        ).pipe(catchError((error: unknown) => rethrowApiError('Start fasting error', error)));
     }
 
     public end(expectedSessionId: FastingSession['id']): Observable<FastingSession> {

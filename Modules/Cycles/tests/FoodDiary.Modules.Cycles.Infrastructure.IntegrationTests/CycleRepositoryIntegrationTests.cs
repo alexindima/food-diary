@@ -58,6 +58,7 @@ public sealed class CycleRepositoryIntegrationTests(PostgresDatabaseFixture data
         await repository.UpdateAsync(tracked);
         await context.SaveChangesAsync();
 
+        context.ChangeTracker.Clear();
         CycleProfile? byId = await repository.GetByIdAsync(profile.Id, user.Id, includeDetails: true);
         CycleProfile? current = await repository.GetCurrentAsync(user.Id, includeDetails: true);
 
@@ -67,7 +68,17 @@ public sealed class CycleRepositoryIntegrationTests(PostgresDatabaseFixture data
         Assert.NotEmpty(byId.Factors);
         Assert.NotEmpty(byId.FertilitySignals);
         Assert.Equal("Daily note", Assert.Single(byId.DayNotes).Notes);
-        Assert.Equal(profile.Id, current?.Id);
+        Assert.NotNull(current);
+        Assert.Equal(profile.Id, current.Id);
+        Assert.Equal(EntityState.Unchanged, context.Entry(current).State);
+        current.ConfirmPeriodStart(today);
+        await repository.UpdateAsync(current);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        CycleProfile? updated = await repository.GetByIdAsync(profile.Id, user.Id, includeDetails: true);
+        Assert.NotNull(updated);
+        Assert.Contains(updated.MenstrualEpisodes,
+            episode => episode.StartDate == today && episode.Status == MenstrualEpisodeStatus.Confirmed);
     }
 
     [RequiresDockerFact]

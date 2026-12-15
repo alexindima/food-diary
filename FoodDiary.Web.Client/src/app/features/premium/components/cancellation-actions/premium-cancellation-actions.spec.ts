@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { type Observable, of, Subject, throwError } from 'rxjs';
@@ -11,6 +12,7 @@ import { PremiumBillingFacade } from '../../lib/premium-billing.facade';
 import type { CancellationConfirmation, CancellationFeedback } from '../../models/cancellation.models';
 import { PremiumCancellationActionsComponent } from './premium-cancellation-actions';
 
+const readOverview = vi.fn<PremiumBillingFacade['getOverview']>();
 const cancel = vi.fn<PremiumBillingFacade['cancelSubscription']>();
 const feedback = vi.fn<PremiumBillingFacade['submitCancellationFeedback']>();
 const toast = { success: vi.fn(), info: vi.fn(), error: vi.fn() };
@@ -27,6 +29,7 @@ const overview: BillingOverview = {
     renewalEnabled: true,
     manageBillingAvailable: true,
     cancellationAvailable: true,
+    agreementVersion: 'displayed-version',
     premiumTrialStartUtc: null,
     premiumTrialEndUtc: null,
     premiumTrialActive: false,
@@ -41,6 +44,7 @@ const confirmed: CancellationConfirmation = {
     overview: {
         ...overview,
         cancellationAvailable: false,
+        agreementVersion: null,
         cancelAtPeriodEnd: true,
         renewalEnabled: false,
         nextBillingAttemptUtc: null,
@@ -59,7 +63,10 @@ beforeEach(() => {
     TestBed.configureTestingModule({
         providers: [
             provideTranslateTesting(),
-            { provide: PremiumBillingFacade, useValue: { cancelSubscription: cancel, submitCancellationFeedback: feedback } },
+            {
+                provide: PremiumBillingFacade,
+                useValue: { getOverview: readOverview, cancelSubscription: cancel, submitCancellationFeedback: feedback },
+            },
             { provide: FdUiToastService, useValue: toast },
             { provide: AuthService, useValue: { refreshSession: (): Observable<boolean> => of(true) } },
         ],
@@ -160,7 +167,7 @@ describe('Premium cancellation', () => {
         confirm.click();
         confirm.click();
         await stabilizeAsync(fixture);
-        expect(cancel).toHaveBeenCalledOnce();
+        expect(cancel).toHaveBeenCalledExactlyOnceWith('displayed-version');
         expect(feedback).not.toHaveBeenCalled();
         expect(changed).toHaveBeenCalledWith(confirmed.overview);
         expect(toast.success).toHaveBeenCalledOnce();
@@ -208,6 +215,36 @@ describe('Premium cancellation', () => {
         expect(cancel).not.toHaveBeenCalled();
         expect(feedback).not.toHaveBeenCalled();
     });
+});
+
+describe('Premium cancellation conflicts and errors', () => {
+    it('does not confirm a replacement agreement when the displayed overview changes during the dialog', async () => {
+        const { fixture, action } = await setupAsync();
+        const dialog = await openDialogAsync(action, fixture);
+        fixture.componentRef.setInput('overview', { ...overview, agreementVersion: 'replacement' });
+        await stabilizeAsync(fixture);
+        findButton('CONFIRM', dialog).click();
+        await stabilizeAsync(fixture);
+        expect(cancel).not.toHaveBeenCalled();
+        expect(toast.error).toHaveBeenCalledOnce();
+    });
+
+    it('refreshes the overview after a stale confirmation without automatically canceling the replacement', async () => {
+        const replacement = { ...overview, agreementVersion: 'replacement' };
+        cancel.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })));
+        readOverview.mockReturnValue(of(replacement));
+        const { fixture, changed, action } = await setupAsync();
+        const dialog = await openDialogAsync(action, fixture);
+        findButton('CONFIRM', dialog).click();
+        await stabilizeAsync(fixture);
+        await waitForAvailableActionAsync(action, fixture);
+        expect(cancel).toHaveBeenCalledExactlyOnceWith('displayed-version');
+        expect(readOverview).toHaveBeenCalledOnce();
+        expect(changed).toHaveBeenCalledExactlyOnceWith(replacement);
+        expect(feedback).not.toHaveBeenCalled();
+        expect(toast.success).not.toHaveBeenCalled();
+        expect(toast.error).toHaveBeenCalledOnce();
+    });
 
     it('does not claim success or save feedback on failure and lets the user retry', async () => {
         cancel.mockReturnValueOnce(throwError(() => new Error('Paddle unavailable')));
@@ -226,6 +263,9 @@ describe('Premium cancellation', () => {
         findButton('CONFIRM', retry).click();
         await stabilizeAsync(fixture);
         expect(cancel).toHaveBeenCalledTimes(2);
+        const resultToast = { key: 'premium-cancellation-result' };
+        expect(toast.error).toHaveBeenCalledExactlyOnceWith('PREMIUM_PAGE.CANCELLATION.ERROR', resultToast);
+        expect(toast.success).toHaveBeenCalledExactlyOnceWith('PREMIUM_PAGE.CANCELLATION.SUCCESS', resultToast);
         expect(changed).toHaveBeenCalledExactlyOnceWith(confirmed.overview);
         fixture.componentRef.setInput('overview', confirmed.overview);
         await stabilizeAsync(fixture);

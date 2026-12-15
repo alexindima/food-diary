@@ -22,4 +22,5 @@ public sealed record BillingOverviewHttpResponse(
     string? PaddleMonthlyPriceId = null,
     string? PaddleYearlyPriceId = null,
     bool CancellationAvailable = false,
-    int? TelegramStarsPrice = null);
+    int? TelegramStarsPrice = null,
+    string? AgreementVersion = null);

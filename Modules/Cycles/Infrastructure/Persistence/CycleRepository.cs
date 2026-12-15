@@ -67,6 +67,7 @@ public sealed class CycleRepository(DbSet<CycleProfile> profiles) : ICycleWriteR
     }
 
     public async Task UpdateAsync(CycleProfile profile, CancellationToken cancellationToken = default) {
+        // Always update the root so child-only edits also compare its original PostgreSQL xmin.
         profiles.Update(profile);
         await Task.CompletedTask;
     }
@@ -92,7 +93,8 @@ public sealed class CycleRepository(DbSet<CycleProfile> profiles) : ICycleWriteR
         UserId userId,
         bool includeDetails = false,
         CancellationToken cancellationToken = default) {
-        IOrderedQueryable<CycleProfile> query = BuildQuery(includeDetails, asTracking: false)
+        // The create command can update an existing profile. Keep its shadow version in the tracker.
+        IOrderedQueryable<CycleProfile> query = BuildQuery(includeDetails, asTracking: true)
             .Where(profile => profile.UserId == userId)
             .OrderByDescending(profile => profile.CreatedOnUtc);
 
@@ -112,7 +114,7 @@ public sealed class CycleRepository(DbSet<CycleProfile> profiles) : ICycleWriteR
 
     private IQueryable<CycleProfile> BuildQuery(bool includeDetails, bool asTracking) {
         IQueryable<CycleProfile> query = asTracking
-            ? profiles.AsQueryable()
+            ? profiles.AsTracking()
             : profiles.AsNoTracking();
 
         if (includeDetails) {

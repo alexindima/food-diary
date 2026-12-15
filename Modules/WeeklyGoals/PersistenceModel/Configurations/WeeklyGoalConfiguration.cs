@@ -16,6 +16,7 @@ internal sealed class WeeklyGoalConfiguration : IEntityTypeConfiguration<WeeklyG
         builder.Property(goal => goal.TargetDays);
         builder.Property(goal => goal.ReminderTimeMinutes);
         builder.Property(goal => goal.TimeZoneOffsetMinutes);
+        builder.Property(goal => goal.ReminderScheduleChangedAtUtc).HasColumnType("timestamp with time zone");
         builder.Property(goal => goal.LastReminderLocalDate).HasColumnType("date");
         builder.HasIndex(goal => new { goal.UserId, goal.WeekStartUtc }).IsUnique();
         builder.HasIndex(goal => new { goal.ReminderEnabled, goal.WeekStartUtc });

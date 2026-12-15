@@ -102,7 +102,7 @@ public sealed partial class DatabaseNormalizationGuardrailTests {
         new("FavoriteProduct", ["UserId", "ProductId"]),
         new("FavoriteRecipe", ["UserId", "RecipeId"]),
         new("WearableConnection", ["UserId", "Provider"]),
-        new("WearableSyncEntry", ["UserId", "Provider", "DataType", "Date"]),
+        new("WearableSyncEntry", ["UserId", "Provider", "SourceRevision", "DataType", "Date"]),
         new("BillingSubscription", ["UserId"]),
         new("BillingSubscription", ["Provider", "ExternalCustomerId"]),
         new("BillingSubscription", ["Provider", "ExternalSubscriptionId"]),

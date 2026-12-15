@@ -59,16 +59,9 @@ public sealed class UpdateGoalsCommandHandler(
                 SaturdayCalories: command.SaturdayCalories,
                 SundayCalories: command.SundayCalories));
 
-            if (command.DesiredWeightKg.HasValue && command.DesiredWeightKg != currentUser.DesiredWeightKg) {
-                double? trackedWeight = await currentWeightProvider
-                    .GetCurrentWeightAsync(userId, cancellationToken);
-                MeasuredWeightKg? startWeight = currentUser.ResolveWeightForGoal(trackedWeight);
-                DateTime startedAtUtc = (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime;
-                if (startWeight is not null) {
-                    currentUser.StartWeightGoalWithMeasurements(DesiredWeightKg.Create(command.DesiredWeightKg.Value), startWeight, startedAtUtc);
-                } else {
-                    currentUser.UpdateDesiredWeight(command.DesiredWeightKg.Value);
-                }
+            if (command.DesiredWeightKg.HasValue) {
+                await WeightGoalTarget.ApplyAsync(currentUser, command.DesiredWeightKg, currentWeightProvider,
+                    timeProvider ?? TimeProvider.System, cancellationToken);
             }
 
             if (command.DesiredWaistCm.HasValue && command.DesiredWaistCm != currentUser.DesiredWaistCm) {

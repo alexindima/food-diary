@@ -11,6 +11,25 @@ public sealed class WearableConnectionStorageTests {
         ProtectedWearableToken.FromProtectedValue($"fdp1:{value}");
 
     [Fact]
+    public void Reconnect_ChangesSourceAndClearsSyncOnlyWhenAccountChanges() {
+        var connection = WearableConnection.Create(UserId.New(), WearableProvider.Fitbit,
+            "first", ProtectedToken("original"), refreshToken: null, tokenExpiresAtUtc: null);
+        connection.MarkSynced();
+        DateTime? syncedAt = connection.LastSyncedAtUtc;
+        Assert.NotNull(syncedAt);
+        connection.Deactivate();
+        connection.Reconnect(" first ", ProtectedToken("same"), refreshToken: null, tokenExpiresAtUtc: null);
+        Assert.Equal(0, connection.SourceRevision);
+        Assert.Equal(syncedAt, connection.LastSyncedAtUtc);
+
+        connection.Reconnect("second", ProtectedToken("new"), refreshToken: null, tokenExpiresAtUtc: null);
+        Assert.Equal(1, connection.SourceRevision);
+        Assert.Null(connection.LastSyncedAtUtc);
+        connection.Reconnect("first", ProtectedToken("again"), refreshToken: null, tokenExpiresAtUtc: null);
+        Assert.Equal(2, connection.SourceRevision);
+    }
+
+    [Fact]
     public void StorageBoundValues_AreValidatedAndUtcNormalized() {
         var localExpiry = DateTime.SpecifyKind(DateTime.Now.AddHours(1), DateTimeKind.Local);
         var wearable = WearableConnection.Create(

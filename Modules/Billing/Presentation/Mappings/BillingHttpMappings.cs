@@ -27,7 +27,7 @@ public static class BillingHttpMappings {
     }
 
     extension(Guid userId) {
-        public CancelSubscriptionCommand ToCancelSubscriptionCommand() => new(userId);
+        public CancelSubscriptionCommand ToCancelSubscriptionCommand(string expectedAgreementVersion) => new(userId, expectedAgreementVersion);
         public CreatePortalSessionCommand ToPortalSessionCommand() => new(userId);
         public StartPremiumTrialCommand ToStartPremiumTrialCommand() => new(userId);
         public GetBillingOverviewQuery ToBillingOverviewQuery() => new(userId);
