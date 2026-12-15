@@ -523,14 +523,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "d167f53040117955cf30c00d18463aa142e972910e4752b71c75445199668d1a",
-          "reviewReason": "The C# selector and extractor runtime only affect graph enrichment. HTTP contracts, consumer discovery commands and review criteria stay the same."
+          "sha256": "6a7e3a288fef4bc58e405721b3bd7081666e96933fef0d415bb69f5303a41a05",
+          "reviewReason": "Faster context indexing retains the same contract rows, payloads and public query keys. The contract review procedure and API snapshots remain unchanged."
         }
       ],
-      "reason": "The C# selector and extractor runtime only affect graph enrichment. HTTP contracts, consumer discovery commands and review criteria stay the same.",
+      "reason": "Faster context indexing retains the same contract rows, payloads and public query keys. The contract review procedure and API snapshots remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "8f03fa4599a30c3e965f2ed574926068d4d69fa9",
-      "reviewedAtUtc": "2026-12-15T22:34:22.4862085Z"
+      "gitHead": "d7f1a35d81369affe8044edae2805a90a0818cf1",
+      "reviewedAtUtc": "2026-12-15T23:36:13.6878842Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -919,8 +919,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "d167f53040117955cf30c00d18463aa142e972910e4752b71c75445199668d1a",
-          "reviewReason": "The optional precompiled extractor requires no change to the ordinary graph build, recovery, verification or development route. The code graph guide covers local preparation."
+          "sha256": "6a7e3a288fef4bc58e405721b3bd7081666e96933fef0d415bb69f5303a41a05",
+          "reviewReason": "The same graph and development commands still publish a validated SQLite snapshot. The graph guide documents overlapping Markdown reads and the extra document count check."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
@@ -943,10 +943,10 @@
           "reviewReason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged."
         }
       ],
-      "reason": "The optional precompiled extractor requires no change to the ordinary graph build, recovery, verification or development route. The code graph guide covers local preparation.",
+      "reason": "The same graph and development commands still publish a validated SQLite snapshot. The graph guide documents overlapping Markdown reads and the extra document count check.",
       "baseRef": "HEAD",
-      "gitHead": "8f03fa4599a30c3e965f2ed574926068d4d69fa9",
-      "reviewedAtUtc": "2026-12-15T22:34:23.1137066Z"
+      "gitHead": "d7f1a35d81369affe8044edae2805a90a0818cf1",
+      "reviewedAtUtc": "2026-12-15T23:36:12.7247699Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1076,8 +1076,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "d167f53040117955cf30c00d18463aa142e972910e4752b71c75445199668d1a",
-          "reviewReason": "Selecting C# declarations before applying the context bound preserves the simulated change inputs, ownership rules and affected area output."
+          "sha256": "6a7e3a288fef4bc58e405721b3bd7081666e96933fef0d415bb69f5303a41a05",
+          "reviewReason": "Projection updates preserve source order, module ownership and consumer identities used by impact simulation. No changes to simulation parameters or evidence requirements."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1090,10 +1090,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Selecting C# declarations before applying the context bound preserves the simulated change inputs, ownership rules and affected area output.",
+      "reason": "Projection updates preserve source order, module ownership and consumer identities used by impact simulation. No changes to simulation parameters or evidence requirements.",
       "baseRef": "HEAD",
-      "gitHead": "8f03fa4599a30c3e965f2ed574926068d4d69fa9",
-      "reviewedAtUtc": "2026-12-15T22:34:23.7525650Z"
+      "gitHead": "d7f1a35d81369affe8044edae2805a90a0818cf1",
+      "reviewedAtUtc": "2026-12-15T23:36:13.3244386Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1443,8 +1443,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "d167f53040117955cf30c00d18463aa142e972910e4752b71c75445199668d1a",
-          "reviewReason": "The parser uses the existing local C# sources and emits the same graph records. Sensitive data fields, transfer checks and the privacy review procedure remain unchanged."
+          "sha256": "6a7e3a288fef4bc58e405721b3bd7081666e96933fef0d415bb69f5303a41a05",
+          "reviewReason": "The writer reads the existing local Markdown and catalogue sources and emits the same search fields. Privacy selectors, evidence handling and data flows are unchanged."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1452,10 +1452,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The parser uses the existing local C# sources and emits the same graph records. Sensitive data fields, transfer checks and the privacy review procedure remain unchanged.",
+      "reason": "The writer reads the existing local Markdown and catalogue sources and emits the same search fields. Privacy selectors, evidence handling and data flows are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "8f03fa4599a30c3e965f2ed574926068d4d69fa9",
-      "reviewedAtUtc": "2026-12-15T22:34:20.2199466Z"
+      "gitHead": "d7f1a35d81369affe8044edae2805a90a0818cf1",
+      "reviewedAtUtc": "2026-12-15T23:36:12.1938221Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -2038,8 +2038,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "d167f53040117955cf30c00d18463aa142e972910e4752b71c75445199668d1a",
-          "reviewReason": "The extractor keeps the graph schema, evidence kinds and context request format. The new runtime and C# declaration limit do not change search ranking or query options."
+          "sha256": "6a7e3a288fef4bc58e405721b3bd7081666e96933fef0d415bb69f5303a41a05",
+          "reviewReason": "Query ranking and limits stay intact. The writer preserves canonical fingerprints and same-path ties while validating the size of a reusable projection."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
@@ -2047,10 +2047,10 @@
           "reviewReason": "The client qualifier applies to API and history queries. Evaluation requires achievement intent for a recalculation. The narrower usage stem distinguishes recent products from catalog overview. Existing scopes and limits still apply."
         }
       ],
-      "reason": "The extractor keeps the graph schema, evidence kinds and context request format. The new runtime and C# declaration limit do not change search ranking or query options.",
+      "reason": "Query ranking and limits stay intact. The writer preserves canonical fingerprints and same-path ties while validating the size of a reusable projection.",
       "baseRef": "HEAD",
-      "gitHead": "8f03fa4599a30c3e965f2ed574926068d4d69fa9",
-      "reviewedAtUtc": "2026-12-15T22:34:22.0009294Z"
+      "gitHead": "d7f1a35d81369affe8044edae2805a90a0818cf1",
+      "reviewedAtUtc": "2026-12-15T23:36:11.0522028Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2080,13 +2080,13 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph-context-projection.mjs",
-          "sha256": "6c1eca9d45c939135135a96c5051b63bd1215db55c0b0f66425f4fd0ea6679b4",
-          "reviewReason": "Writer ownership lookup keeps project priority and repair semantics. In-place layout updates preserve transactional recovery. Explicit builds still validate ownership and repair mirrors."
+          "sha256": "60a0759ba92d30e8e33af16dd697541f6238a2a8cc9d99e407d00272878b0435",
+          "reviewReason": "Density checks now cover truncation across mirrors and retain the legacy FTS fallback. Existing graph build, recovery and maintenance commands still repair missing projections."
         },
         {
           "path": ".llm-wiki/tools/code-graph-context-projection.test.mjs",
-          "sha256": "666bbeaa04d9fd1ce3f4ac61f349702032855f87ae76ef1617118419f3105f33",
-          "reviewReason": "Writer ownership lookup keeps project priority and repair semantics. In-place layout updates preserve transactional recovery. Explicit builds still validate ownership and repair mirrors."
+          "sha256": "7fe4e3aa0721b9d52577784dc1c8300e30598a4c4682f011b668bbf10b63e8f5",
+          "reviewReason": "Density checks now cover truncation across mirrors and retain the legacy FTS fallback. Existing graph build, recovery and maintenance commands still repair missing projections."
         },
         {
           "path": ".llm-wiki/tools/code-graph-maintenance-recovery.test.mjs",
@@ -2105,14 +2105,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "d167f53040117955cf30c00d18463aa142e972910e4752b71c75445199668d1a",
-          "reviewReason": "The prepared Roslyn copy is an optional local artifact. Graph build and recovery continue to support a clean checkout without published assets or extra maintenance steps."
+          "sha256": "6a7e3a288fef4bc58e405721b3bd7081666e96933fef0d415bb69f5303a41a05",
+          "reviewReason": "Density checks now cover truncation across mirrors and retain the legacy FTS fallback. Existing graph build, recovery and maintenance commands still repair missing projections."
         }
       ],
-      "reason": "The prepared Roslyn copy is an optional local artifact. Graph build and recovery continue to support a clean checkout without published assets or extra maintenance steps.",
+      "reason": "Density checks now cover truncation across mirrors and retain the legacy FTS fallback. Existing graph build, recovery and maintenance commands still repair missing projections.",
       "baseRef": "HEAD",
-      "gitHead": "8f03fa4599a30c3e965f2ed574926068d4d69fa9",
-      "reviewedAtUtc": "2026-12-15T22:34:21.2022951Z"
+      "gitHead": "d7f1a35d81369affe8044edae2805a90a0818cf1",
+      "reviewedAtUtc": "2026-12-15T23:36:11.7194119Z"
     }
   ]
 }

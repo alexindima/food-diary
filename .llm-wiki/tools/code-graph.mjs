@@ -1,5 +1,5 @@
 import { isUtf8 } from 'node:buffer';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, hash as digest, randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { contextDocumentCount, searchContextBatch } from './code-graph-batch.mjs
 import { refreshStandaloneIndexes, queryStandaloneIndex, querySecurityEvidence } from './code-graph-index-query.mjs';
 import { englishMorphologicalVariants } from './code-graph-query-terms.mjs';
 import { findIdentityCandidates } from './code-graph-identity.mjs';
-import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors, hasDenseContextProjection } from './code-graph-context-projection.mjs';
+import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
 import { resolveRoslynRuntime } from './code-graph-dotnet-runtime.mjs';
 import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontendResourceTerms, selectCSharpContextPaths } from './code-graph-inputs.mjs';
@@ -238,7 +238,7 @@ function gitPaths() {
 }
 
 function sha256(text) {
-  return createHash('sha256').update(text).digest('hex');
+  return digest('sha256', text);
 }
 
 function normalizedTextHash(text) {
@@ -1066,21 +1066,34 @@ function contextSearchFeatures(path, recordType, resolveOwner) {
   return { layer, module, role, isTest: isTest ? 1 : 0, extension };
 }
 
-function refreshContextSearch(database) {
+async function readContextDocumentation() {
+  // Always hash the actual Markdown, including dirty files with unchanged timestamps.
+  // Reuse the bounded reader so completion order cannot affect ranking.
+  const { candidates } = await collectGraphInputs({
+    repositoryRoot, paths: contextDocumentPaths(repositoryPaths()), force: true,
+    previousFiles: new Map(), dirtyPaths: new Set(),
+  });
+  return candidates;
+}
+
+function readContextCatalog(database) {
+  const query = database.prepare(`
+    SELECT category, record_key recordKey, search_key searchKey, path, source_path sourcePath, record_kind recordKind, payload_json payloadJson
+    FROM query_documents ORDER BY category, record_key, path
+  `);
+  // Avoid constructing tens of thousands of keyed objects in the SQLite binding.
+  if (!query.setReturnArrays) return query.all();
+  query.setReturnArrays(true);
+  return query.all().map(([category, recordKey, searchKey, path, sourcePath, recordKind, payloadJson]) =>
+    ({ category, recordKey, searchKey, path, sourcePath, recordKind, payloadJson }));
+}
+
+function refreshContextSearch(database, documentation) {
   const paths = repositoryPaths();
   const ownershipProjects = discoverProjectOwnership(paths);
   const resolveOwner = createProjectOwnershipResolver(ownershipProjects);
   const files = database.prepare('SELECT id, path, language, content_hash contentHash FROM files ORDER BY path').all();
-  const queryDocuments = database.prepare(`
-    SELECT category, record_key recordKey, search_key searchKey, path, source_path sourcePath, record_kind recordKind, payload_json payloadJson
-    FROM query_documents ORDER BY category, record_key, path
-  `).all();
-  const documentation = contextDocumentPaths(paths).flatMap((path) => {
-    const absolutePath = resolve(repositoryRoot, path);
-    if (!existsSync(absolutePath)) return [];
-    const text = readFileSync(absolutePath, 'utf8');
-    return [{ path, text, contentHash: sha256(text) }];
-  });
+  const queryDocuments = readContextCatalog(database);
   const environmentFingerprint = sha256(JSON.stringify({
     schema: contextSearchSchemaVersion,
     parserVersion,
@@ -1104,8 +1117,8 @@ function refreshContextSearch(database) {
     catalogKeys: queryDocuments.filter(item => item.searchKey).map(item => item.recordKey) }));
   const metadata = database.prepare("SELECT value FROM metadata WHERE key='context_search_fingerprint'").get()?.value;
   if (metadata === fingerprint) {
-    const existing = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search').get();
-    if (hasDenseContextProjection(database, existing)) {
+    const existing = contextRowRange(database);
+    if (hasDenseContextProjection(database, existing, records.length)) {
       return { refreshed: false, documents: existing.count, fingerprint };
     }
     const repair = repairMissingContextMirrors(database, records, { fingerprint, environmentFingerprint },
@@ -1195,8 +1208,8 @@ function currentGraphForWaiter(database, databasePath, current) {
       read.get('typescript_projection_complete')?.value !== 'true' ||
       !read.get('context_search_fingerprint')?.value) return null;
   if (current.fingerprint !== fingerprint || current.head !== read.get('change_set_git_head')?.value) return null;
-  const search = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search').get();
-  if (!hasDenseContextProjection(database, search)) return null;
+  const search = contextRowRange(database);
+  if (!hasDenseContextProjection(database, search, Number(read.get('context_search_document_count')?.value))) return null;
   return { action: 'build', reusedCurrent: true, graphDependencyFingerprint: publication,
     changeSetFingerprint: fingerprint, changeSetGitHead: current.head };
 }
@@ -1242,8 +1255,16 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   recordGraphPhase('sourceInventory', phaseStarted);
   phaseStarted = performance.now();
   if (!skipTypeScript && typescriptCandidates.length > 0) assertTypeScriptCompilerAvailable();
-  const roslynResults = await extractCSharp(database, candidates.filter((item) => !item.metadataOnly && languageOf(item.path) === 'csharp'), knownPaths);
-  recordGraphPhase('csharpExtraction', phaseStarted);
+  // Drain both operations under the writer lock, including on failure. Neither
+  // needs the other's output, and both are covered by the final snapshot check.
+  const [roslyn, docs] = await Promise.allSettled([
+    extractCSharp(database, candidates.filter((item) => !item.metadataOnly && languageOf(item.path) === 'csharp'), knownPaths)
+      .finally(() => recordGraphPhase('csharpExtraction', phaseStarted)),
+    readContextDocumentation().finally(() => recordGraphPhase('contextDocumentation', phaseStarted)),
+  ]);
+  if (roslyn.status === 'rejected') throw roslyn.reason;
+  if (docs.status === 'rejected') throw docs.reason;
+  const roslynResults = roslyn.value;
   phaseStarted = performance.now();
   const typescriptResults = skipTypeScript ? new Map() : await extractTypeScript(typescriptCandidates);
   recordGraphPhase('typescriptExtraction', phaseStarted);
@@ -1283,7 +1304,12 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     compiledIndexes = refreshCompiledIndexes(database);
     recordGraphPhase('compiledIndexes', phaseStarted);
     phaseStarted = performance.now();
-    contextSearch = refreshContextSearch(database);
+    contextSearch = refreshContextSearch(database, docs.value);
+    // A waiter cannot derive the expected length from a potentially truncated
+    // set of mirrors. Publish it in the same transaction, including on repair.
+    database.prepare(`INSERT INTO metadata(key, value) VALUES ('context_search_document_count', ?)
+      ON CONFLICT(key) DO UPDATE SET value=excluded.value WHERE value <> excluded.value`)
+      .run(String(contextSearch.documents));
     recordGraphPhase('contextSearch', phaseStarted);
     phaseStarted = performance.now();
     const completedChangeSet = changeSetSnapshot();

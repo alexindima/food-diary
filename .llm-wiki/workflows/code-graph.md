@@ -157,7 +157,9 @@ discovery calls on one MCP process wait for the active refresh and check the
 result against their own snapshot before requesting another build.
 Across sessions the Node writer checks again under the shared build lock
 when MCP reports a snapshot mismatch. Reuse requires matching worktree and
-HEAD fingerprints, a complete TypeScript projection and dense search mirrors.
+HEAD fingerprints, a complete TypeScript projection and dense search mirrors
+matching the document count published in the graph transaction. This prevents
+reuse after all three mirrors lose the same trailing row.
 The dependency file must also match the publication recorded in SQLite after
 ownership validation. An interrupted publication therefore needs a full check.
 The normal CLI build still runs its maintenance and PowerShell reader setup.
@@ -172,8 +174,13 @@ the original Git inventory order, regardless of completion order. The graph
 writer holds its build lock until all dispatched reads settle, including when
 an input fails. This pass-local scheduling does not weaken content freshness,
 change extraction order, or introduce a persistent source cache.
+Markdown pages and agent guides use the same bounded reader while Roslyn
+processes C# changes. Each build hashes their contents even when file size and
+modification time match. Both tasks finish before the write transaction starts.
 
 Search projection refresh reserves the dense row IDs of surviving documents.
+When the canonical sequence matches the physical layout except for at most
+one fingerprint, the writer can keep every slot without building a placement map.
 New documents and survivors displaced by a shorter range take free slots.
 The readers break ties by path before row ID, so the writer assigns each
 path's slots in canonical input order. Multiple documents for one path can
@@ -999,7 +1006,9 @@ provider. Latency measurements must distinguish query time from preparation,
 process startup and serialization, and record machine load caveats.
 
 For an incremental refresh the writer checks that both FTS tables cover the
-same dense range of unique row IDs. The feature table must contain each ID
+same dense range of unique row IDs. It uses FTS5's compact per-document size
+tables when available and reads the virtual tables for older projections with
+`columnsize=0`. The feature table must contain each ID
 exactly once. The ownership scan reuses its existing join to confirm coverage
 and reports detailed gaps or duplicates on inconsistent data. Adding a new
 path leaves the existing slots available to their current documents.
@@ -1026,5 +1035,7 @@ Set `LLM_WIKI_GRAPH_PROFILE_DIRECTORY` to an owned artifact directory to record
 per-process JSON timings for source snapshots, inventory, extraction, projections,
 transaction commit, ownership validation and build-lock waiting. Profiling keeps
 the command JSON unchanged and records successful and failed operations.
+`contextDocumentation` overlaps `csharpExtraction`. Use `totalMs` for elapsed
+time and `contextSearch` for the subsequent SQLite projection work.
 Related regression test plans may pass `-SkipRefresh` after an explicit build;
 the default test-plan call continues to verify freshness automatically.

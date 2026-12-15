@@ -13,16 +13,31 @@ export function createContextSourceReader(database) {
   };
 }
 
+// FTS5 maintains one compact docsize row per document, including empty bodies.
+// Legacy columnsize=0 projections have no such shadow. Check the table type
+// before trusting it, just like contextDocumentCount in the batch reader.
+export function contextRowRange(database, identity = false) {
+  const table = identity ? 'context_search_identity' : 'context_search';
+  const sizes = database.prepare("SELECT 1 FROM pragma_table_list(?) WHERE type = 'shadow'").get(`${table}_docsize`);
+  return database.prepare(sizes
+    ? `SELECT COUNT(*) count, MIN(id) first, MAX(id) last FROM ${table}_docsize`
+    : `SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM ${table}`).get();
+}
+
 // FTS rowids are unique integers. Dense, equally sized FTS ranges therefore
 // name exactly the same documents. Prove the same for the feature mirror,
 // even if a legacy table has no primary key, without rescanning either FTS.
-export function hasDenseContextProjection(database, search) {
-  if (!search.count || search.first !== 1 || search.last !== search.count) return false;
-  const identity = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search_identity').get();
+export function hasDenseContextProjection(database, search, expectedCount) {
+  if (!search.count || search.count !== expectedCount || search.first !== 1 || search.last !== search.count) return false;
+  const identity = contextRowRange(database, true);
   if (identity.count !== search.count || identity.first !== 1 || identity.last !== search.count) return false;
-  const features = database.prepare(`SELECT COUNT(*) count, COUNT(DISTINCT context_rowid) ids,
-    SUM(typeof(context_rowid) <> 'integer' OR context_rowid NOT BETWEEN 1 AND ?) invalid
-    FROM context_search_features`).get(search.count);
+  // Isolate DISTINCT so SQLite can exploit the integer primary key without
+  // sorting a temporary tree. Legacy mirrors still have to prove uniqueness.
+  const features = database.prepare(`SELECT
+    (SELECT COUNT(*) FROM context_search_features) count,
+    (SELECT COUNT(DISTINCT context_rowid) FROM context_search_features) ids,
+    EXISTS(SELECT 1 FROM context_search_features
+      WHERE typeof(context_rowid) <> 'integer' OR context_rowid NOT BETWEEN 1 AND ?) invalid`).get(search.count);
   return features.count === search.count && features.ids === search.count && features.invalid === 0;
 }
 
@@ -48,6 +63,15 @@ function readLayout(database, fingerprint, environmentFingerprint) {
 // tail), then assign each path's slots in canonical input order. This preserves
 // ties between code, query documents and guides sharing a path.
 function placeRecords(records, previous) {
+  // At most one unmatched slot in canonical order needs no remapping.
+  // A shifted layout or a second edit still uses the full tie-preserving pass.
+  if (records.length === previous.length) {
+    let differences = 0;
+    for (let i = 0; i < records.length; i++) {
+      if (records[i].fingerprint !== previous[i] && ++differences > 1) break;
+    }
+    if (differences <= 1) return records;
+  }
   const available = new Map();
   for (let index = 0; index < Math.min(previous.length, records.length); index++) {
     const fingerprint = previous[index];
@@ -86,7 +110,7 @@ export function repairMissingContextMirrors(database, records, { fingerprint, en
   const previous = readLayout(database, fingerprint, environmentFingerprint);
   if (previous?.length !== records.length
       || placeRecords(records, previous).some((record, index) => record.fingerprint !== previous[index])) return null;
-  const current = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search').get();
+  const current = contextRowRange(database);
   if (current.count !== records.length || current.count === 0 || current.first !== 1 || current.last !== current.count) return null;
   if (inspectProjectionCompleteness(database).some(finding => finding.kind !== 'missing-projection-features')) return null;
   if (database.prepare(`SELECT 1 FROM context_search_identity identity LEFT JOIN context_search search ON search.rowid=identity.rowid
@@ -113,8 +137,8 @@ export function repairMissingContextMirrors(database, records, { fingerprint, en
 export function replaceContextSearchRecords(database, records, { fingerprint, environmentFingerprint }, writeRecord) {
   const metadata = database.prepare("SELECT value FROM metadata WHERE key='context_search_fingerprint'").get()?.value;
   const previous = readLayout(database, metadata, environmentFingerprint);
-  const current = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search').get();
-  const incremental = previous?.length === current.count && hasDenseContextProjection(database, current);
+  const current = contextRowRange(database);
+  const incremental = hasDenseContextProjection(database, current, previous?.length);
   const layout = incremental ? placeRecords(records, previous) : records;
   let writtenRecords = 0;
   let deletedRecords = 0;

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, readdirSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { copyFileSync, readdirSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync, statSync, utimesSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { resolve, sep } from 'node:path';
@@ -249,7 +249,8 @@ test('catalogue insertions reuse FTS rows and expose current keys for duplicate,
       import { syncBuiltinESMExports } from 'node:module';
       childProcess.execFileSync = (command, args) => {
         if (command === 'git' && args.includes('rev-parse')) return 'a'.repeat(40);
-        if (command === 'git' && (args.includes('ls-files') || args.includes('status'))) return '';
+        if (command === 'git' && args.includes('ls-files')) return 'AGENTS.md\\0';
+        if (command === 'git' && args.includes('status')) return '';
         throw new Error('Unexpected fixture subprocess: ' + command);
       };
       syncBuiltinESMExports();
@@ -311,5 +312,27 @@ test('catalogue insertions reuse FTS rows and expose current keys for duplicate,
     assert.equal(removed.writtenRecords, 0);
     assert.deepEqual(read(), initial);
     assert.equal(search()[0].recordKey, 'consumer:Орбита:Area/Card.cs:1');
+
+    const guide = resolve(root, 'AGENTS.md');
+    writeFileSync(guide, '# Первая');
+    assert.equal(run('build').contextSearch.writtenRecords, 1);
+    const stamp = statSync(guide);
+    writeFileSync(guide, '# Вторая');
+    utimesSync(guide, stamp.atime, stamp.mtime);
+    const edited = run('build').contextSearch;
+    assert.equal(edited.writtenRecords, 1);
+    assert.equal(run('build', '--reuse-current').reusedCurrent, true);
+    const damaged = new DatabaseSync(dbPath);
+    try {
+      assert.equal(damaged.prepare("SELECT title FROM context_search WHERE path='AGENTS.md'").get().title, 'Вторая');
+      for (const [table, id] of [['context_search','rowid'], ['context_search_identity','rowid'], ['context_search_features','context_rowid']]) {
+        damaged.prepare(`DELETE FROM ${table} WHERE ${id}=?`).run(edited.documents);
+      }
+    } finally { damaged.close(); }
+    const restored = run('build', '--reuse-current');
+    assert.equal(restored.contextSearch.mode, 'full');
+    assert.equal(restored.contextSearch.documents, edited.documents);
+    assert.equal(restored.contextSearch.fingerprint, edited.fingerprint);
+    assert.equal(run('build', '--reuse-current').reusedCurrent, true);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

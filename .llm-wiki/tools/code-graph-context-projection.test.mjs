@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { findLexicalCandidates, findWeightedIdentityCandidates } from './code-graph-candidates.mjs';
 import { findIdentityCandidates } from './code-graph-identity.mjs';
 import { inspectProjectionOwnership } from './code-graph-maintenance.mjs';
-import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors } from './code-graph-context-projection.mjs';
+import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
 
 test('indexed source reads preserve duplicate symbols, binary ordering, empty files and live file changes', () => {
   const db = new DatabaseSync(':memory:');
@@ -120,6 +120,32 @@ test('healthy dense projections need no second join, even after a one-file edit'
     assert.equal(queries.filter(sql => /JOIN\s+context_search(?:_features)?\b/i.test(sql)).length, 1,
       'the ownership scan should be the only join between FTS and its feature mirror');
   } finally { db.close(); }
+});
+
+test('both FTS ranges detect gaps and truncated tails with or without a docsize shadow', () => {
+  for (const columnsize of [0, 1]) {
+    const db = new DatabaseSync(':memory:');
+    try {
+      db.exec('CREATE TABLE context_search_features(context_rowid INTEGER PRIMARY KEY); INSERT INTO context_search_features VALUES (1),(2),(3)');
+      for (const table of ['context_search', 'context_search_identity']) {
+        db.exec(`CREATE VIRTUAL TABLE ${table} USING fts5(body, columnsize=${columnsize});
+          INSERT INTO ${table}(rowid,body) VALUES (1,'one'),(2,''),(3,'три')`);
+      }
+      const queries = [];
+      const observed = { prepare(sql) { queries.push(sql); return db.prepare(sql); } };
+      const dense = () => hasDenseContextProjection(observed, contextRowRange(observed), 3);
+      assert.equal(dense(), true);
+      assert.equal(queries.filter(sql => /FROM context_search(?:_identity)?_docsize\b/.test(sql)).length, 2 * columnsize);
+      for (const table of ['context_search', 'context_search_identity']) {
+        db.exec(`UPDATE ${table} SET rowid=4 WHERE rowid=2`);
+        assert.equal(dense(), false);
+        db.exec(`UPDATE ${table} SET rowid=2 WHERE rowid=4`);
+      }
+      db.exec(`DELETE FROM context_search WHERE rowid=3; DELETE FROM context_search_identity WHERE rowid=3;
+        DELETE FROM context_search_features WHERE context_rowid=3`);
+      assert.equal(dense(), false);
+    } finally { db.close(); }
+  }
 });
 
 test('equal row counts cannot conceal gaps, duplicate feature ids, orphans or invalid legacy ids', () => {
