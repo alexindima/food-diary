@@ -112,6 +112,12 @@ For explicit instruction questions, a bounded subject-specific pool recalls long
 
 For compound subjects, adjacent query words are matched together in the path/title index. A bounded pool reserves distinct paths before limiting rows; only missing paths are appended, preserving existing lexical order and scores. This prevents repeated projection records from excluding another relevant file.
 
+For unscoped C# navigation the Node and .NET readers also consider singular
+forms and interface names such as `ISyncStore` for adjacent query terms.
+In a ten-result page, up to four lower positions can show strong filename
+matches displaced by role or module scoring. Look for `direct subject coverage`
+in the ranking reasons. Explicit module and path filters still take priority.
+
 ## Retrieval regression checks
 
 Application files are retrieval inputs: adding a renderer or moving a module can

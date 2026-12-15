@@ -149,19 +149,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "79b249676c43ea427ee0901ac968947108ca7db29a8ca1633cf53400b817d3cf",
-          "reviewReason": "The refreshed symbol index covers the final FD0027 reassignment check. No backend contract or consumer changed since reviewing the required End and check-in arguments. Symbol lookup and indexed usage examples still apply."
+          "sha256": "b0ff528feb6284e223f8dd96fa1ca5580d94fe3b8b8ed303a70e7f7a646f41b3",
+          "reviewReason": "The MCP response includes a generated client reference record and additional test consumer evidence. Contract extraction and the meaning of handler-test and production edges remain the same."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "41b9eeb019326679ecdd6796f74e7e31158e47358b1a4ac8ae4dd0a9219814ca",
-          "reviewReason": "The refreshed symbol index covers the final FD0027 reassignment check. No backend contract or consumer changed since reviewing the required End and check-in arguments. Symbol lookup and indexed usage examples still apply."
+          "sha256": "834c23a22f37f54eca47f5ca4b2391787cbbe42951a74d61d5b33692d81a3ea3",
+          "reviewReason": "The MCP response includes a generated client reference record and additional test consumer evidence. Contract extraction and the meaning of handler-test and production edges remain the same."
         }
       ],
-      "reason": "The refreshed symbol index covers the final FD0027 reassignment check. No backend contract or consumer changed since reviewing the required End and check-in arguments. Symbol lookup and indexed usage examples still apply.",
+      "reason": "The MCP response includes a generated client reference record and additional test consumer evidence. Contract extraction and the meaning of handler-test and production edges remain the same.",
       "baseRef": "HEAD",
-      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
-      "reviewedAtUtc": "2026-12-15T03:22:06.7828635Z"
+      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
+      "reviewedAtUtc": "2026-12-15T11:06:38.7747737Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -295,19 +295,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "41b9eeb019326679ecdd6796f74e7e31158e47358b1a4ac8ae4dd0a9219814ca",
-          "reviewReason": "Reviewed the regenerated quality and symbol indexes for the check-in dialog race and the overwritten-input tests in FD0027. Quality discovery still lists tests by the same rules."
+          "sha256": "834c23a22f37f54eca47f5ca4b2391787cbbe42951a74d61d5b33692d81a3ea3",
+          "reviewReason": "Navigation changes add the GeneratedClientReference protocol record and update MCP reader scores. The computation and limits of test-reference evidence stay the same."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "28dff57c88604b4a7e03acc855e79483fa9c1f7f1853de2acdab2f47437cb355",
-          "reviewReason": "The two structural metrics entries for Get-LlmWikiTestPlan changed with C# selection. The scoring formula, product filtering and meaning of test references stay unchanged."
+          "sha256": "6f37a6c645dc964cbe600a16dc56b4f8640c1a65668444d1dadbef327caec39b",
+          "reviewReason": "Navigation changes add the GeneratedClientReference protocol record and update MCP reader scores. The computation and limits of test-reference evidence stay the same."
         }
       ],
-      "reason": "The two structural metrics entries for Get-LlmWikiTestPlan changed with C# selection. The scoring formula, product filtering and meaning of test references stay unchanged.",
+      "reason": "Navigation changes add the GeneratedClientReference protocol record and update MCP reader scores. The computation and limits of test-reference evidence stay the same.",
       "baseRef": "HEAD",
-      "gitHead": "24c6f2609f9f478a173a7af357484d507e71588f",
-      "reviewedAtUtc": "2026-12-15T10:56:59.3362155Z"
+      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
+      "reviewedAtUtc": "2026-12-15T11:06:40.6343025Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -362,8 +362,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "ecb8306521e5d8a4533ef7b08a6e0731491bfcc459e4df1d9e9b914a6e512400",
-          "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
+          "sha256": "7d426a3f3a3c9b9e535e67e09c5c80d5062d3f6ccaf25ba579ffa74b459aed4b",
+          "reviewReason": "The new protocol record changes only the topology input count and source fingerprint. No worker, endpoint, deployment or client has been added."
         },
         {
           "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventProcessor.cs",
@@ -391,10 +391,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes.",
+      "reason": "The new protocol record changes only the topology input count and source fingerprint. No worker, endpoint, deployment or client has been added.",
       "baseRef": "HEAD",
-      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
-      "reviewedAtUtc": "2026-12-15T03:22:08.3431372Z"
+      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
+      "reviewedAtUtc": "2026-12-15T11:06:41.8428287Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -528,14 +528,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "9d67230cc28da0825cbbc627898613be1bc5bdcf75b0d4739f35d213c535d216",
-          "reviewReason": "The project-only test planning selection checks the same compiled sources. Backend contract queries and their consumer evidence are unchanged."
+          "sha256": "232e7268d3c4f6e82361bdd6806af9cf79309e7ab7fab047e5106d4218421a4c",
+          "reviewReason": "Changes to context candidate selection and ordering leave the declaration extractor, contract edges and HTTP inventory intact."
         }
       ],
-      "reason": "The project-only test planning selection checks the same compiled sources. Backend contract queries and their consumer evidence are unchanged.",
+      "reason": "Changes to context candidate selection and ordering leave the declaration extractor, contract edges and HTTP inventory intact.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:44.3498637Z"
+      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
+      "reviewedAtUtc": "2026-12-15T11:02:52.8497616Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -924,8 +924,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "9d67230cc28da0825cbbc627898613be1bc5bdcf75b0d4739f35d213c535d216",
-          "reviewReason": "MCP plans for scoped worktree paths skip the second response cache. The planner still reads check evidence. The optional Fast flag can be absent in strict PowerShell sessions. Fast graph requests and the public CLI surface are unchanged."
+          "sha256": "232e7268d3c4f6e82361bdd6806af9cf79309e7ab7fab047e5106d4218421a4c",
+          "reviewReason": "The compact search interface, cache ownership and refresh workflow are unchanged. Ranking details are covered in workflow.query-context."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
@@ -948,10 +948,10 @@
           "reviewReason": "Concurrent MCP queries share a graph refresh, with individual snapshot checks. Type and member lookup changes discovery ranking only."
         }
       ],
-      "reason": "The extended query-cache fixture compares fresh raw file digests with the portable route and checks read failures. Scope rules, cache storage and invalidation remain as described.",
+      "reason": "The compact search interface, cache ownership and refresh workflow are unchanged. Ranking details are covered in workflow.query-context.",
       "baseRef": "HEAD",
-      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
-      "reviewedAtUtc": "2026-12-14T02:04:00.6351809Z"
+      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
+      "reviewedAtUtc": "2026-12-15T11:02:53.9935195Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1081,8 +1081,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "9d67230cc28da0825cbbc627898613be1bc5bdcf75b0d4739f35d213c535d216",
-          "reviewReason": "The full diff and optional frontend feature catalog are unchanged. The reduced catalog is only used by test planning without feature requests."
+          "sha256": "232e7268d3c4f6e82361bdd6806af9cf79309e7ab7fab047e5106d4218421a4c",
+          "reviewReason": "The limited subject reserve applies to context ranking only. The impact query and its symbol and path boundaries remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1095,10 +1095,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "The full diff and optional frontend feature catalog are unchanged. The reduced catalog is only used by test planning without feature requests.",
+      "reason": "The limited subject reserve applies to context ranking only. The impact query and its symbol and path boundaries remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:47.212932Z"
+      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
+      "reviewedAtUtc": "2026-12-15T11:02:55.0884601Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1448,8 +1448,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "9d67230cc28da0825cbbc627898613be1bc5bdcf75b0d4739f35d213c535d216",
-          "reviewReason": "The new read-only planning selection omits symbols and controller details. No new persistent query data, logging or writers are introduced."
+          "sha256": "232e7268d3c4f6e82361bdd6806af9cf79309e7ab7fab047e5106d4218421a4c",
+          "reviewReason": "Query terms and ranking evidence remain request-local. No data columns, persistence paths, logging or privacy analysis change."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1457,10 +1457,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "Verified the transfer keeps the target health consent check, the guarded writes remain user-scoped and event history reads use existing metadata. No new disclosure or retention rule.",
+      "reason": "Query terms and ranking evidence remain request-local. No data columns, persistence paths, logging or privacy analysis change.",
       "baseRef": "HEAD",
-      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
-      "reviewedAtUtc": "2026-12-15T01:05:57.1416652Z"
+      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
+      "reviewedAtUtc": "2026-12-15T11:02:56.2279912Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1666,8 +1666,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "ecb8306521e5d8a4533ef7b08a6e0731491bfcc459e4df1d9e9b914a6e512400",
-          "reviewReason": "Checked the final runtime index after the dialog and compiler tests. The executable entry points and queue processors remain unchanged, so the published route for runtime checks still applies."
+          "sha256": "7d426a3f3a3c9b9e535e67e09c5c80d5062d3f6ccaf25ba579ffa74b459aed4b",
+          "reviewReason": "Only the topology freshness inputs change. Existing runtime links, lookup instructions and source verification rules remain valid."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1680,10 +1680,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Checked the final runtime index after the dialog and compiler tests. The executable entry points and queue processors remain unchanged, so the published route for runtime checks still applies.",
+      "reason": "Only the topology freshness inputs change. Existing runtime links, lookup instructions and source verification rules remain valid.",
       "baseRef": "HEAD",
-      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
-      "reviewedAtUtc": "2026-12-15T03:22:09.3006995Z"
+      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
+      "reviewedAtUtc": "2026-12-15T11:06:43.5796532Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1692,8 +1692,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "2c72bd92e3b8ebf3508ee0e1f91ea3e53272685f4d87efecdbdbf0c871ed6f2b",
-          "reviewReason": "Two common English terms no longer influence query ranking. Snapshot integrity, access checks, abstention rules, and the authority of retrieved material are unchanged."
+          "sha256": "41406d0ad87b7f277ca69945b18a1213e9ff03e4ba2691f96eb0f148a7e6603f",
+          "reviewReason": "The existing payment duplicate rule can use indexed file documents in Billing application code. Security evidence types, control-specific tests and the review guidance are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1711,10 +1711,10 @@
           "reviewReason": "Bilingual aliases and graph-based test discovery retain the rule budget and notification selector. The retired AI repository selector has no current path or module alias. Review still distinguishes provider data from technical transactions and requires source confirmation."
         }
       ],
-      "reason": "Two common English terms no longer influence query ranking. Snapshot integrity, access checks, abstention rules, and the authority of retrieved material are unchanged.",
+      "reason": "The existing payment duplicate rule can use indexed file documents in Billing application code. Security evidence types, control-specific tests and the review guidance are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
-      "reviewedAtUtc": "2026-12-14T06:03:07.335836Z"
+      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
+      "reviewedAtUtc": "2026-12-15T11:32:40.1855343Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -2075,14 +2075,14 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "9d67230cc28da0825cbbc627898613be1bc5bdcf75b0d4739f35d213c535d216",
-          "reviewReason": "The project selection uses the existing compiled-context readiness and recovery path. It keeps all three source checks and changes neither graph ownership nor writer recovery."
+          "sha256": "232e7268d3c4f6e82361bdd6806af9cf79309e7ab7fab047e5106d4218421a4c",
+          "reviewReason": "Search ranking changes no graph write, ownership, repair or freshness behavior. Existing maintenance instructions still apply."
         }
       ],
-      "reason": "The project selection uses the existing compiled-context readiness and recovery path. It keeps all three source checks and changes neither graph ownership nor writer recovery.",
+      "reason": "Search ranking changes no graph write, ownership, repair or freshness behavior. Existing maintenance instructions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:49.6860943Z"
+      "gitHead": "46019587d55b4fe64da7f12e38bca0350752d4f6",
+      "reviewedAtUtc": "2026-12-15T11:02:57.4956456Z"
     }
   ]
 }

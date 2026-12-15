@@ -101,9 +101,18 @@ the checkout produces `invalid_repository_path`.
   `IRecentItemUsageRecorder` from RecentItems to the CreateMeal and UpdateMeal
   handlers in Meals. Verify each link before adding paths to a plan. The reader
   checks the contract index hash and snapshot, reports ambiguous definitions
-  and returns up to six of `matchingContracts`. Each link samples up to four
-  consumer paths across distinct areas, twelve `consumerAreas`, two direct
-  test references and two `handlerTestPaths` for consuming handlers.
+  and returns up to six of `matchingContracts`. Broad lookups sample up to four
+  paths each for consumers, implementations and owner references, twelve
+  `consumerAreas`, two direct tests and two `handlerTestPaths`.
+  A single seed pointing at a module interface declaration raises the first
+  three path limits and the direct test limit to eight for that interface.
+  Implementations across different modules take priority over registrations.
+  `ownerReferencePaths` and `ownerReferenceCount` report uses within the
+  declaring module separately from external consumers.
+  For same-named server and generated client DTOs, inspect up to four
+  `moduleContracts.generatedClientReferences` for model imports and client
+  use sites. The two declarations remain ambiguous. Confirm the endpoint
+  and generated API method before assuming a runtime connection.
   For module ports, inspect `implementationPaths` for indexed inheritance
   evidence, including local implementations. A handler may reach a foreign
   participant through one uniquely implemented service in the contract owner's module.

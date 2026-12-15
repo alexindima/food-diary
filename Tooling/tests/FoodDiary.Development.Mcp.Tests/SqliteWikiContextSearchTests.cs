@@ -242,6 +242,61 @@ public sealed partial class SqliteWikiContextSearchTests : IDisposable {
             after.Candidates.Select(candidate => (candidate.Path, candidate.Score)));
     }
 
+    [Fact]
+    public async Task SearchAsync_KeepsCommandAndPortInNavigationWhenGenericHandlersDominateAsync() {
+        ExecuteBatchFixtureSql("""
+            DELETE FROM context_search;
+            DELETE FROM context_search_identity;
+            WITH RECURSIVE nums(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM nums WHERE x < 24)
+            INSERT INTO context_search
+              SELECT 'code',x,'Modules/Shipping/Application/Commands/Send'||x||'CommandHandler.cs',
+                'handler','csharp','Send Command Handler','start dispatch command shipping store'
+              FROM nums;
+            INSERT INTO context_search VALUES
+              ('code','request','Modules/Dispatch/Application/StartDispatchCommand.cs','request','csharp','Start Dispatch Command',''),
+              ('code','port','Shared/Contracts/IShippingStore.cs','port','csharp','IShipping Store','');
+            INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search;
+            """);
+        SqliteContextSearchReader reader = new(_fixtureRoot);
+        const string query = "start dispatch command shipping store";
+        WikiContextSearchResult result = await reader.SearchAsync(
+            query, 20, "Any", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+        WikiContextSearchResult first = await reader.SearchAsync(
+            query, 6, "Any", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+        string[] paths = [.. result.Candidates.Select(candidate => candidate.Path)];
+        Assert.Multiple(
+            () => Assert.Equal(20, paths.Distinct(StringComparer.Ordinal).Count()),
+            () => Assert.Equal(first.Candidates.Select(candidate => candidate.Path), paths.Take(6), StringComparer.Ordinal),
+            () => Assert.Contains("Modules/Dispatch/Application/StartDispatchCommand.cs", paths.Take(10), StringComparer.Ordinal),
+            () => Assert.Contains("Shared/Contracts/IShippingStore.cs", paths.Take(10), StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task SearchAsync_ReservesTestSubjectsWhenThePluralFeatureAlsoNamesAnotherModuleAsync() {
+        ExecuteBatchFixtureSql("""
+            DELETE FROM context_search;
+            DELETE FROM context_search_identity;
+            WITH RECURSIVE nums(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM nums WHERE x < 24)
+            INSERT INTO context_search
+              SELECT 'code',x,'Modules/Reminders/tests/Reminder'||x||'Tests.cs',
+                'other','csharp','Reminder Tests','reminders tests'
+              FROM nums;
+            INSERT INTO context_search VALUES
+              ('code','planner','Modules/Travel/tests/TravelReminderPlannerTests.cs','planner','csharp','Travel Reminder Planner Tests',''),
+              ('code','suite','Modules/Travel/tests/TravelFeatureTests.Reminders.cs','suite','csharp','Travel Feature Tests Reminders',''),
+              ('code','source','Modules/Travel/Application/TravelReminder.cs','source','csharp','Travel Reminder','');
+            INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search;
+            """);
+        WikiContextSearchResult result = await new SqliteContextSearchReader(_fixtureRoot).SearchAsync(
+            "travel reminders tests", 10, "Tests", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+        string[] paths = [.. result.Candidates.Select(candidate => candidate.Path)];
+        Assert.Multiple(
+            () => Assert.Equal(10, paths.Distinct(StringComparer.Ordinal).Count()),
+            () => Assert.Contains("Modules/Travel/tests/TravelReminderPlannerTests.cs", paths, StringComparer.Ordinal),
+            () => Assert.Contains("Modules/Travel/tests/TravelFeatureTests.Reminders.cs", paths, StringComparer.Ordinal),
+            () => Assert.DoesNotContain("Modules/Travel/Application/TravelReminder.cs", paths, StringComparer.Ordinal));
+    }
+
     [Theory]
     [InlineData("Domain/StockBalance.cs", true)]
     [InlineData("web/stock-balance.utils.ts", true)]

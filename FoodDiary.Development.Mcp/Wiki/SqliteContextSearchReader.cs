@@ -561,10 +561,21 @@ public sealed class SqliteContextSearchReader {
                 }
             }
         }
+        // The compact identity index splits "ISyncStore" into "ISync Store".
+        // Pair the port prefix with its role, and let plurals recall singular names.
+        static string PairTerm(string term, bool port) {
+            string stem = term is [.., 's'] ? GetEnglishMorphologicalVariants(term).FirstOrDefault() ?? term : term;
+            string literal = stem.Replace("\"", "\"\"", StringComparison.Ordinal);
+            string match = port ? $"(\"{literal}\"* OR \"i{literal}\"*)" : $"\"{literal}\"*";
+            // "day"* includes "days", but "entry"* does not include "entries".
+            return term.StartsWith(stem, StringComparison.Ordinal)
+                ? match
+                : $"({match} OR \"{term.Replace("\"", "\"\"", StringComparison.Ordinal)}\"*)";
+        }
         string[] compoundPairs = [.. directQueryTerms.Take(Math.Max(0, directQueryTerms.Count - 1))
             .Select((term, index) => (Term: term, Next: directQueryTerms[index + 1]))
             .Where(pair => pair.Term.Length >= 3 && pair.Next.Length >= 3)
-            .Select(pair => $"(\"{pair.Term.Replace("\"", "\"\"", StringComparison.Ordinal)}\"* AND \"{pair.Next.Replace("\"", "\"\"", StringComparison.Ordinal)}\"*)")
+            .Select(pair => $"({PairTerm(pair.Term, port: true)} AND {PairTerm(pair.Next, port: false)})")
             .Take(8)];
         if (compoundPairs.Length > 0) {
             SqliteCommand command = connection.CreateCommand();
@@ -822,6 +833,15 @@ public sealed class SqliteContextSearchReader {
             }
         }
         List<RankedCandidate> ranked = [];
+        Dictionary<string, int> subjectMatches = [with(StringComparer.Ordinal)];
+        bool preserveSubjects = normalizedScopes.Length == 0 && moduleTerm.Length == 0 &&
+            negativeRoleGroups.Count == 0 && !requestsGuidance && !frontendIntent && !wikiIntent &&
+            (string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(changeType, "Tests", StringComparison.OrdinalIgnoreCase));
+        HashSet<string> subjectTerms = [with(directTerms, StringComparer.Ordinal)];
+        foreach (string term in directTerms.Where(term => term is [.., 's'])) {
+            subjectTerms.UnionWith(directTermVariants[term]);
+        }
         Dictionary<string, int> lexicalPathRanks = [with(StringComparer.Ordinal)];
         HashSet<string> compoundModules = [with(
             candidates.Where(candidate => NormalizePath(candidate.Path).StartsWith("Modules/", StringComparison.OrdinalIgnoreCase))
@@ -1181,6 +1201,21 @@ public sealed class SqliteContextSearchReader {
             string[] fileWords = [.. Terms.Matches(Separators.Replace(
                 CamelBoundary.Replace(fileStem, "${left} ${right}"), " ").ToLowerInvariant())
                 .Select(match => match.Value)];
+            if (preserveSubjects && isTest == stronglyRequestsTest && normalizedPath.EndsWith(".cs", StringComparison.Ordinal) &&
+                directFileNameMatches.Length >= 2) {
+                bool port = InterfacePath.IsMatch(candidate.Path);
+                string[] words = [.. fileWords.Where(word => word is not ("test" or "tests"))];
+                if (port && words.Length > 0) { words[0] = words[0][1..]; }
+                int hits = words.Count(word => subjectTerms.Contains(word) ||
+                    (port && terms.Contains(word) && directTerms.Any(term => term.Length >= 4 && word.StartsWith(term, StringComparison.Ordinal))));
+                bool namedModule = subjectTerms.Contains(topLevelModuleIdentity) && words.Length > 0 &&
+                    (string.Equals(words[0], topLevelModuleIdentity, StringComparison.Ordinal) ||
+                     string.Equals(words[0] + "s", topLevelModuleIdentity, StringComparison.Ordinal));
+                if (hits >= 2 && (hits == words.Length || (hits + 1 == words.Length &&
+                    (namedModule || candidate.Path.StartsWith("Shared/", StringComparison.Ordinal))))) {
+                    subjectMatches[candidate.Path] = (hits * 2) + (hits == words.Length ? 1 : 0);
+                }
+            }
             int matchedFileWords = 0;
             foreach (string term in rankingTerms) {
                 if (matchedFileWords < fileWords.Length && string.Equals(fileWords[matchedFileWords], term, StringComparison.Ordinal)) {
@@ -1371,6 +1406,23 @@ public sealed class SqliteContextSearchReader {
             decorated,
             normalizedScopes,
             limit);
+        // The navigation packet reads ten paths. Keep the first six and use up
+        // to four slots for explicit file subjects buried by generic role boosts.
+        if (selected.Count >= 10 && decorated.Count > 10 && subjectMatches.Count != 0) {
+            WikiContextSearchCandidate[] subjects = [.. decorated.Where(item => subjectMatches.ContainsKey(item.Path))
+                .OrderByDescending(item => subjectMatches[item.Path]).Take(4)];
+            foreach (WikiContextSearchCandidate item in subjects.Reverse()) {
+                if (selected.Take(10).Contains(item)) { continue; }
+                int slot = 9;
+                while (slot >= 6 && (ExactFileIdentity(selected[slot].Path, query) ||
+                    subjects.Any(subject => string.Equals(subject.Path, selected[slot].Path, StringComparison.Ordinal)))) { slot--; }
+                if (slot < 6) { break; }
+                selected.Remove(item);
+                selected.Insert(10, selected[slot]);
+                selected[slot] = item with { Reasons = [.. item.Reasons, "direct subject coverage"] };
+                if (selected.Count > limit) { selected.RemoveAt(limit); }
+            }
+        }
         return [.. selected.Select((candidate, index) => candidate with { Rank = index + 1 })];
     }
 

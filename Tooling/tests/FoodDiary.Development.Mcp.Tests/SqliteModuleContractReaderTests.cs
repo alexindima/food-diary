@@ -206,11 +206,96 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
             AddEdge(FormattableString.Invariant($"Modules/Meals/tests/Z{i}Tests.cs"),
                 FormattableString.Invariant($"Z{i}Handler"), [handler], isTest: true);
         }
-        ModuleContractScope result = await _reader.ReadAsync([Definition], "current", CancellationToken.None);
+        ModuleContractScope result = await _reader.ReadAsync([Create], "current", CancellationToken.None);
         ModuleContractLink link = Assert.Single(result.Links);
         Assert.Equal(4, link.ConsumerPaths.Count);
         Assert.Equal(6, link.HandlerTestCount);
         Assert.Equal(2, link.HandlerTestPaths!.Count);
+    }
+
+    [Fact]
+    public async Task ReadAsync_PortDeclarationShowsOwnerCallersAndTheirTestsSeparatelyFromForeignConsumers() {
+        const string port = "Modules/Meals/Contracts/Common/IMealAchievementEvaluationRequest.cs";
+        const string foreign = "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutbox.cs";
+        const string service = "Modules/Meals/Application/Services/MealDateChange.cs";
+        const string transfer = "Modules/Meals/Infrastructure/Persistence/MealsDiaryContentTransfer.cs";
+        const string handlerTest = "Modules/Meals/tests/MealUpdateHandlerTests.cs";
+        const string symbol = "IMealAchievementEvaluationRequest";
+        foreach (string reference in new[] { Create, Update, service, transfer, foreign }) {
+            AddEdge(reference, symbol, [port]);
+        }
+        AddEdge(handlerTest, "UpdateMealCommandHandler", [Update], isTest: true);
+        for (int i = 0; i < 7; ++i) {
+            AddEdge(FormattableString.Invariant($"Modules/Meals/tests/MealTests.Operation{i}.cs"), symbol, [port], isTest: true);
+        }
+        ModuleContractScope scope = await _reader.ReadAsync([port], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(scope.Links);
+        ModuleContractLink fromService = Assert.Single((await _reader.ReadAsync([service], "current", CancellationToken.None)).Links);
+        Assert.Multiple(
+            () => Assert.Equal([Create, Update, service, transfer], link.OwnerReferencePaths),
+            () => Assert.Equal(4, link.OwnerReferenceCount),
+            () => Assert.Equal([foreign], link.ConsumerPaths),
+            () => Assert.Equal(1, link.ConsumerCount),
+            () => Assert.Equal(["Gamification"], link.ConsumerAreas),
+            () => Assert.Equal([handlerTest], link.HandlerTestPaths),
+            () => Assert.Equal(7, link.TestPaths.Count),
+            () => Assert.False(scope.Truncated),
+            () => Assert.Equal(port, fromService.DeclarationPath),
+            () => Assert.Equal(2, fromService.TestPaths.Count));
+    }
+
+    [Fact]
+    public async Task ReadAsync_GeneratedClientUsesImportedModelAndKeepsHttpAmbiguityExplicit() {
+        AddImplementationGraph();
+        const string symbol = "PaymentHttpRequest";
+        const string request = "Modules/Billing/Presentation/Requests/PaymentHttpRequest.cs";
+        const string model = "FoodDiary.Telegram.Bot/Api/Generated/Model/PaymentHttpRequest.cs";
+        const string caller = "FoodDiary.Telegram.Bot/Worker.Payments.cs";
+        const string controller = "Modules/Billing/Presentation/Controllers/PaymentController.cs";
+        foreach (string reference in new[] { caller, controller, "FoodDiary.Telegram.Bot/Api/Generated/Api/PaymentsApi.cs" }) {
+            AddEdge(reference, symbol, [model, request]);
+        }
+        Execute("""
+            INSERT INTO files VALUES (4, 'FoodDiary.Telegram.Bot/Api/Generated/Model/PaymentHttpRequest.cs'),
+                (5, 'FoodDiary.Telegram.Bot/Worker.Payments.cs'),
+                (6, 'FoodDiary.Telegram.Bot/Api/Generated/Api/PaymentsApi.cs'),
+                (7, 'Modules/Billing/Presentation/Requests/PaymentHttpRequest.cs');
+            INSERT INTO typed_edges VALUES (4,'declared-namespace','Bot.Generated.Model',4),
+                (5,'namespace-import','Bot.Generated.Model',2), (6,'namespace-import','Bot.Generated.Model',3),
+                (7,'declared-namespace','Billing.Requests',3);
+            """, "");
+        foreach (string seed in new[] { request, model, caller, controller }) {
+            ModuleContractScope scope = await _reader.ReadAsync([seed], "current", CancellationToken.None);
+            Assert.Multiple(
+                () => Assert.True(scope.Ready, scope.UnavailableReason),
+                () => Assert.Empty(scope.Links),
+                () => Assert.Equal(1, scope.AmbiguousContracts),
+                () => Assert.Equal([new GeneratedClientReference(symbol, request, model, caller)], scope.GeneratedClientReferences));
+        }
+        for (int i = 0; i < 5; ++i) {
+            string alternate = FormattableString.Invariant($"FoodDiary.Telegram.Bot/Other{i}.cs");
+            AddEdge(alternate, symbol, [model, request]);
+            Execute("""
+                INSERT INTO files(path) VALUES ($value);
+                INSERT INTO typed_edges VALUES (last_insert_rowid(), 'namespace-import', 'Bot.Generated.Model', 2);
+                """, alternate);
+        }
+        foreach (string[] seeds in new string[][] { [caller, request], [request, caller] }) {
+            ModuleContractScope crowded = await _reader.ReadAsync(seeds, "current", CancellationToken.None);
+            Assert.Multiple(
+                () => Assert.True(crowded.Truncated),
+                () => Assert.Equal(4, crowded.GeneratedClientReferences!.Count),
+                () => Assert.Equal(caller, crowded.GeneratedClientReferences![0].ConsumerPath));
+        }
+        Execute("""
+            DELETE FROM typed_edges WHERE file_id > 7;
+            INSERT INTO typed_edges VALUES (5,'namespace-import','Billing.Requests',3);
+            """, "");
+        ModuleContractScope ambiguous = await _reader.ReadAsync([request], "current", CancellationToken.None);
+        Assert.Empty(ambiguous.GeneratedClientReferences ?? []);
+        Execute("DELETE FROM typed_edges WHERE file_id=5", "");
+        ModuleContractScope unrelated = await _reader.ReadAsync([request], "current", CancellationToken.None);
+        Assert.Empty(unrelated.GeneratedClientReferences ?? []);
     }
 
     [Fact]
@@ -386,6 +471,31 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         Execute("DELETE FROM typed_edges WHERE target='IUserCleanup'", "");
         ModuleContractScope none = await _reader.ReadAsync([CleanupHandler], "current", CancellationToken.None);
         Assert.Empty(none.Links);
+    }
+
+    [Fact]
+    public async Task ReadAsync_FocusedPortPrefersDistinctImplementationsOverRegistrationsAndKeepsCounts() {
+        AddImplementationGraph();
+        for (int i = 0; i < 8; ++i) {
+            string root = FormattableString.Invariant($"Modules/M{i}/Infrastructure");
+            string path = $"{root}/Persistence/Provider.cs";
+            AddEdge(path, "IUserDataParticipant", [Participant]);
+            AddEdge($"{root}/ModuleRegistration.cs", "IUserDataParticipant", [Participant]);
+            Execute("""
+                INSERT INTO files(path) VALUES ($value);
+                INSERT INTO typed_edges VALUES (last_insert_rowid(),'type-inheritance','IUserDataParticipant',1);
+                INSERT INTO symbols SELECT id,'record',1 FROM files WHERE path=$value;
+                """, path);
+        }
+        ModuleContractScope scope = await _reader.ReadAsync([Participant], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(scope.Links);
+        Assert.Multiple(
+            () => Assert.True(scope.Truncated),
+            () => Assert.Equal(18, link.ConsumerCount),
+            () => Assert.Equal(9, link.ImplementationCount),
+            () => Assert.Equal(8, link.ConsumerPaths.Count),
+            () => Assert.Equal(link.ImplementationPaths, link.ConsumerPaths),
+            () => Assert.Equal(8, link.ConsumerPaths.Select(path => path.Split('/')[1]).Distinct(StringComparer.Ordinal).Count()));
     }
 
     [Fact]

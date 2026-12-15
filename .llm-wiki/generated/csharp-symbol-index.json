@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5151,
-    "symbols": 5133,
+    "sourceFiles": 5152,
+    "symbols": 5134,
     "interfaceImplementationLinks": 236,
     "dependencyInjectionRegistrations": 86,
     "kinds": {
       "class": 2631,
       "enum": 85,
       "interface": 473,
-      "record": 1784,
+      "record": 1785,
       "record class": 5,
       "record struct": 145,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2212,
+      "Other": 2213,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -328,6 +328,13 @@
       "kind": "record",
       "role": "Other",
       "path": "FoodDiary.Development.Mcp/Protocol/DevelopmentMcpResult.cs",
+      "line": 3
+    },
+    {
+      "name": "GeneratedClientReference",
+      "kind": "record",
+      "role": "Other",
+      "path": "FoodDiary.Development.Mcp/Protocol/GeneratedClientReference.cs",
       "line": 3
     },
     {

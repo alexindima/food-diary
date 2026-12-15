@@ -91,6 +91,10 @@ sources:
   - .llm-wiki/tools/Test-LlmWikiDevelopmentContextEvaluation.ps1
   - FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs
   - FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs
+  - FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs
+  - FoodDiary.Development.Mcp/Protocol/ModuleContractLink.cs
+  - FoodDiary.Development.Mcp/Protocol/ModuleContractScope.cs
+  - FoodDiary.Development.Mcp/Protocol/GeneratedClientReference.cs
   - .llm-wiki/evals/development-context-flow-coverage.json
   - FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs
   - .llm-wiki/tools/LlmWiki.SqliteReader/ContextSearchReader.cs
@@ -717,6 +721,15 @@ and example tests. Check ambiguity and truncation before choosing a change
 scope. Navigation skips the brief and test planner unless a complete Git
 range was requested. The default plan for an exact unambiguous filename
 or stem keeps alternative search hits outside the planning scope.
+
+An exact module port lookup samples up to eight paths per group for
+implementations, external consumers, owner references and direct tests.
+Broad queries use smaller samples. Compare `ownerReferenceCount` with
+`ownerReferencePaths` to see whether callers within the module were omitted.
+The reader samples implementations across module boundaries before adding
+more paths from the same area. For generated clients, a model namespace
+import can identify a client use of an ambiguous DTO. The separate
+`generatedClientReferences` hints leave the ambiguity count intact.
 
 The graph also indexes SCSS, locale JSON and TypeScript module files.
 An incomplete TypeScript projection can make a frontend search unavailable.

@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7486,
+    "productionFiles": 7487,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1094,
@@ -16,11 +16,11 @@
   "hotspots": [
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 1981,
-      "decisionPoints": 512,
+      "nonBlankLines": 2033,
+      "decisionPoints": 550,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 807.62
+      "structuralRiskScore": 865.66
     },
     {
       "path": ".llm-wiki/wiki.ps1",
@@ -159,6 +159,14 @@
       "structuralRiskScore": 214
     },
     {
+      "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
+      "nonBlankLines": 448,
+      "decisionPoints": 132,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 206.96
+    },
+    {
       "path": ".llm-wiki/tools/Get-LlmWikiResearchPacket.ps1",
       "nonBlankLines": 670,
       "decisionPoints": 123,
@@ -269,14 +277,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 180.04
-    },
-    {
-      "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
-      "nonBlankLines": 368,
-      "decisionPoints": 112,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 175.36
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/meals.service.ts",
@@ -2969,6 +2969,14 @@
       "structuralRiskScore": 0.14
     },
     {
+      "path": "FoodDiary.Development.Mcp/Protocol/GeneratedClientReference.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
       "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractBridge.cs",
       "nonBlankLines": 6,
       "decisionPoints": 0,
@@ -2978,19 +2986,19 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractLink.cs",
-      "nonBlankLines": 16,
+      "nonBlankLines": 18,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.32
+      "structuralRiskScore": 0.36
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractScope.cs",
-      "nonBlankLines": 11,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.22
+      "structuralRiskScore": 0.24
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/ModuleTransactionCall.cs",
@@ -3154,11 +3162,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 1981,
-      "decisionPoints": 512,
+      "nonBlankLines": 2033,
+      "decisionPoints": 550,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 807.62
+      "structuralRiskScore": 865.66
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
@@ -3170,11 +3178,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
-      "nonBlankLines": 368,
-      "decisionPoints": 112,
+      "nonBlankLines": 448,
+      "decisionPoints": 132,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 175.36
+      "structuralRiskScore": 206.96
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",

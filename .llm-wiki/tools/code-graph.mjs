@@ -2415,10 +2415,18 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   }
   // Require adjacent subject words together so common action words cannot
   // crowd a compound identity out of both broad OR candidate pools.
+  // "ISyncStore" is indexed as "ISync Store". Keep the port prefix paired
+  // with the next term and recall singular stems for plural query words.
+  const pairTerm = (term, port) => {
+    const stem = term.endsWith('s') ? englishMorphologicalVariants(term)[0] ?? term : term;
+    const literal = stem.replaceAll('"', '""');
+    const match = port ? `("${literal}"* OR "i${literal}"*)` : `"${literal}"*`;
+    return term.startsWith(stem) ? match : `(${match} OR "${term.replaceAll('"', '""')}"*)`;
+  };
   const compoundPairs = directTerms.slice(0, -1).flatMap((term, index) => {
     const next = directTerms[index + 1];
     return term.length >= 3 && next.length >= 3
-      ? [`("${term.replaceAll('"', '""')}"* AND "${next.replaceAll('"', '""')}"*)`] : [];
+      ? [`(${pairTerm(term, true)} AND ${pairTerm(next, false)})`] : [];
   }).slice(0, 8);
   if (compoundPairs.length > 0) {
     const compounds = findIdentityCandidates(database, compoundPairs.join(' OR '), identityLimit, true);
@@ -2560,6 +2568,10 @@ function searchContext(database, query, limit, filters = {}, batchState) {
     }
     return genericIntentCounts.get(intentTerms);
   };
+  const subjectMatches = new Map();
+  const preserveSubjects = !scopePaths.length && !moduleTerm && !negativeRoleGroups.length &&
+    !requestsGuidance && !frontendIntent && !wikiIntent && ['any', 'tests'].includes(changeType);
+  const subjectTerms = new Set([...directTerms, ...directTerms.filter(term => term.endsWith('s')).flatMap(term => directTermVariants.get(term))]);
   const compoundModules = new Set(candidates.filter(item => /^modules\//i.test(String(item.path).replaceAll('\\', '/'))).map(item => rankingModuleIdentity(item.path))
     .filter(module => module.length >= Number(contextSearchRanking.moduleIdentityMinimumLength ?? 8) && compoundModuleMention(module, directTerms)));
   for (const item of candidates) {
@@ -2794,6 +2806,21 @@ function searchContext(database, query, limit, filters = {}, batchState) {
         reasons.push(`matched-role file-name affinity ${fileNameMatches.join(', ')}`);
       }
     }
+    if (preserveSubjects && isTest === stronglyRequestsTest && normalizedPath.endsWith('.cs') &&
+        directFileNameMatches.length >= 2) {
+      const port = /\/I[A-Z][^/]*\.cs$/.test(path);
+      const words = (basename(path).slice(0, -3).replace(/([\p{Ll}\p{N}])([\p{Lu}])/gu, '$1 $2')
+        .toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter(word => !['test', 'tests'].includes(word));
+      if (port && words.length) words[0] = words[0].slice(1);
+      const hits = words.filter(word => subjectTerms.has(word) ||
+        (port && boostTerms.includes(word) && directTerms.some(term => term.length >= 4 && word.startsWith(term)))).length;
+      const namedModule = subjectTerms.has(topLevelModuleIdentity) && words.length &&
+        (words[0] === topLevelModuleIdentity || words[0] + 's' === topLevelModuleIdentity);
+      if (hits >= 2 && (hits === words.length || (hits + 1 === words.length &&
+          (namedModule || path.startsWith('Shared/'))))) {
+        subjectMatches.set(path, hits * 2 + (hits === words.length ? 1 : 0));
+      }
+    }
     if (!matchedRankingPolicy && completeFileIdentityMatches(path, boostTerms)) {
       score += Number(directFileNameAffinity.scorePerMatch ?? 0);
       reasons.push('complete compound file identity');
@@ -2885,6 +2912,24 @@ function searchContext(database, query, limit, filters = {}, batchState) {
     return normalizedPath === scope || normalizedPath.startsWith(`${scope}/`) || scope.startsWith(`${normalizedPath}/`);
   };
   const selectedRecords = records.slice(0, limit);
+  // Preserve the initial six navigation results, reserving at most four
+  // places in the first ten for directly named file subjects.
+  if (selectedRecords.length >= 10 && records.length > 10 && subjectMatches.size) {
+    const subjects = records.filter(item => subjectMatches.has(item.path))
+      .sort((left, right) => subjectMatches.get(right.path) - subjectMatches.get(left.path)).slice(0, 4);
+    for (const item of subjects.toReversed()) {
+      const index = selectedRecords.indexOf(item);
+      if (index >= 0 && index < 10) continue;
+      let slot = 9;
+      while (slot >= 6 && (exactFileIdentity(selectedRecords[slot].path, query) ||
+          subjects.some(subject => subject.path === selectedRecords[slot].path))) slot--;
+      if (slot < 6) break;
+      if (index >= 0) selectedRecords.splice(index, 1);
+      selectedRecords.splice(10, 0, selectedRecords[slot]);
+      selectedRecords[slot] = { ...item, reasons: [...item.reasons, 'direct subject coverage'] };
+      if (selectedRecords.length > limit) selectedRecords.pop();
+    }
+  }
   if (limit >= scopePaths.length) {
     for (const scope of scopePaths) {
       if (selectedRecords.some((item) => pathMatchesScope(item.path, scope))) continue;
