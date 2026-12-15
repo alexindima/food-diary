@@ -7,6 +7,29 @@ $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'Test-LlmWikiNativeTestDiscovery.ps1')
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $tool = Join-Path $PSScriptRoot 'Get-LlmWikiTestPlan.ps1'
+# A command handler can be covered through its request instead of its class.
+# Keep one compact mixed plan here so alphabetical fan-out is observable.
+$mixedSources = @(
+    'Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs'
+    'Modules/Dietologist/Application/Commands/SendClientTaskReminders/SendClientTaskRemindersCommandHandler.cs'
+    'Modules/Fasting/Presentation/Controllers/FastingController.cs'
+    'Modules/Identity/Application/Authentication/Commands/RestoreAccount/RestoreAccountCommandHandler.cs'
+    'Modules/Products/FoodQuality/ValueObjects/FoodQualityScore.cs'
+    'Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs'
+)
+$mixedDiff = [pscustomobject]@{ scopes = @('Backend'); modules = @(); focusedTests = @(); recommendedChecks = @(); changedPaths = $mixedSources }
+$mixedPolicy = [pscustomobject]@{ matchedRules = @(); requiredChecks = @(); reviewObligations = @() }
+$mixed = & $tool -DiffInput $mixedDiff -PolicyInput $mixedPolicy -ChangedPath $mixedSources -Limit 8 -NoBaseline -Format Json | ConvertFrom-Json
+foreach ($name in @('ClientTaskReminderConcurrencyTests', 'StarsAccountActivationApiTests', 'FastingApiIntegrationTests',
+    'AdditionalFeatureControllerTests', 'FoodQualityScoreTests', 'UpdateUserCommandHandlerTests')) {
+    if (-not ($mixed.focusedTestFiles -like "*/$name.cs")) {
+        throw "Compact mixed plan missed $name. Got $($mixed.focusedTestFiles -join ', ')"
+    }
+}
+if ($mixed.focusedTestFiles.Count -gt 8 -or -not ($mixed.focusedTestFiles -like 'Modules/Billing/tests/*') -or
+    -not ($mixed.commands.command -like 'dotnet test Hosts/tests/FoodDiary.Web.Api.IntegrationTests/*')) {
+    throw 'Mixed plan lost the owning module, executable integration project or result bound.'
+}
 $mealPlan = & $tool -ChangedPath 'Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs' -NoBaseline -Format Json | ConvertFrom-Json
 $requiredMealTests = @($mealPlan.focusedTestDetails | Where-Object priority -eq 'required' | ForEach-Object path)
 if (-not ($requiredMealTests -match '/MealsFeatureTests\.CreateCommandTests\.cs$') -or

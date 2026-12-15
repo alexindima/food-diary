@@ -91,6 +91,16 @@ Text output includes warnings about missing focused verification or baselines.
 Ranking-policy changes select the .NET reader rejection tests alongside the
 existing retrieval corpus and parity checks.
 
+For worktree C# changes the ordinary planner rotates through the changed
+declarations before giving a large suite another slot. Exact test class
+filenames and references from the owning module take precedence within that
+source. Record structs and record classes contribute their actual type name.
+The native scanner also checks qualified `WriteGuarantee` attributes for
+commands and their handlers, plus literal HTTP calls matching the controller
+route and verb. These links can surface integration tests that never construct
+the handler. Computed URLs and unresolved route templates still require source
+inspection. Directory order alone cannot establish a C# test relationship.
+
 Before executing a direct Docker-dependent test command, run
 `pwsh -NoProfile -File scripts/Ensure-Docker.ps1` and require success before
 starting the test process. Backend integration groups perform readiness before

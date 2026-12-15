@@ -42,6 +42,26 @@ try {
         throw "Native scanner changed legacy boundaries, casing, Unicode, file filters or hidden/build exclusion. Expected direct: $($expected -join ', '); actual: $($scan.Direct -join ', '); declared: $($scan.Declared.Count) (expected 3); contents: $($scan.Contents.Count) (expected 5)."
     }
     $symbolRoot = Join-Path $fixture 'symbol-tests'
+    $contracts = Join-Path $fixture 'contracts'
+    $null = New-Item -ItemType Directory -Path $contracts
+    $sources = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+    $sources['Handler.cs'] = 'using Shop.Cart; class ExampleHandler : ICommandHandler<CheckoutCommand, int> { }'
+    $sources['Controller.cs'] = '[Route("api/v{version:apiVersion}/cart")] class CartController { [HttpPut("items")] void Update() {} }'
+    $examples = @{
+        'Writes.cs' = '[Fact, WriteGuarantee("Shop.Cart.CheckoutCommand")] void Run() {}'
+        'Route.cs' = '[RequiresDockerTheory] void Run() => client.PutAsJsonAsync("/api/v1/cart/items?key=1", body);'
+        'Other.cs' = '[Fact, WriteGuarantee("Shop.Orders.CheckoutCommand")] void Run() => client.PostAsync("/api/v1/cart/items", body);'
+        'Child.cs' = '[Fact] void Run() => client.PutAsync("/api/v1/cart/items/history", body);'
+        'String.cs' = '[Fact] void Run() { string route = "/api/v1/cart/items"; /* WriteGuarantee("Shop.Cart.CheckoutCommand") */ }'
+    }
+    foreach ($example in $examples.GetEnumerator()) {
+        [IO.File]::WriteAllText((Join-Path $contracts $example.Key), "class Cases { $($example.Value) }")
+    }
+    $inventory = $scanner::Scan($fixture, [string[]]@('contracts'), [regex[]]$patterns, [regex[]]$declared)
+    $linked = $scanner::FocusedTests($fixture, $sources, $inventory)
+    if (($linked -join '|') -cne 'contracts/Writes.cs|contracts/Route.cs') {
+        throw "Only qualified command markers and matching HTTP calls should link. Got: $($linked -join ', ')"
+    }
     $null = New-Item -ItemType Directory -Path $symbolRoot
     [IO.File]::WriteAllText((Join-Path $symbolRoot 'Fixture.cs'), 'class Case { string path = @"src/BillingHandler.cs"; /* ExecuteAsync */ string raw = """BillingHandler"""; }')
     [IO.File]::WriteAllText((Join-Path $symbolRoot 'Code.cs'), 'class Case { string name = $"{nameof(BillingHandler)}"; }')

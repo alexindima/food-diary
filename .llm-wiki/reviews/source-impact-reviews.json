@@ -300,14 +300,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "64771b0a842954de6a666668c02518ed702bbc996abb55875f71cb2065e42c11",
-          "reviewReason": "Reviewed the regenerated quality and symbol indexes for the check-in dialog race and the overwritten-input tests in FD0027. Quality discovery still lists tests by the same rules."
+          "sha256": "28dff57c88604b4a7e03acc855e79483fa9c1f7f1853de2acdab2f47437cb355",
+          "reviewReason": "The two structural metrics entries for Get-LlmWikiTestPlan changed with C# selection. The scoring formula, product filtering and meaning of test references stay unchanged."
         }
       ],
-      "reason": "Reviewed the regenerated quality and symbol indexes for the check-in dialog race and the overwritten-input tests in FD0027. Quality discovery still lists tests by the same rules.",
+      "reason": "The two structural metrics entries for Get-LlmWikiTestPlan changed with C# selection. The scoring formula, product filtering and meaning of test references stay unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
-      "reviewedAtUtc": "2026-12-15T03:22:07.7931844Z"
+      "gitHead": "24c6f2609f9f478a173a7af357484d507e71588f",
+      "reviewedAtUtc": "2026-12-15T10:56:59.3362155Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -1194,8 +1194,8 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "5570c36c752baf4bcdc019f54ab677e81beab950402fdf6340af321014406b2e",
-          "reviewReason": "The planner can search for tests while checking policy and consumers. It waits for the scan before ranking or publishing any result. The four command groups, scoped Git searches, receipts and cache freshness checks still follow their documented rules."
+          "sha256": "3ff94271701dc41c9ba7ab2d6a955424df08633ae09d1a1b0d59b29c1964eff6",
+          "reviewReason": "C# evidence ranking uses the captured test inventory. Scope forwarding, smoke selection, index ownership and publication checks stay unchanged."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
@@ -1233,10 +1233,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged.",
+      "reason": "C# evidence ranking uses the captured test inventory. Scope forwarding, smoke selection, index ownership and publication checks stay unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
-      "reviewedAtUtc": "2026-12-14T06:03:06.1319509Z"
+      "gitHead": "24c6f2609f9f478a173a7af357484d507e71588f",
+      "reviewedAtUtc": "2026-12-15T10:48:42.6805742Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1754,19 +1754,19 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "5570c36c752baf4bcdc019f54ab677e81beab950402fdf6340af321014406b2e",
-          "reviewReason": "The planner still accepts the scoped diff, policy and frontend contracts from the brief. The mixed-scope regression checks the parallel scan against the consumer lookup and retains the backend-only guard."
+          "sha256": "3ff94271701dc41c9ba7ab2d6a955424df08633ae09d1a1b0d59b29c1964eff6",
+          "reviewReason": "The brief still supplies scoped diff and contract inputs to the same planner. C# evidence ordering does not change brief modes, prerequisites or the command format."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
-          "sha256": "d24394420ed36ef2d5c90eacc03f27c2d52c29d87ff5c4ae7231915de41ea678",
-          "reviewReason": "The planner still accepts the scoped diff, policy and frontend contracts from the brief. The mixed-scope regression checks the parallel scan against the consumer lookup and retains the backend-only guard."
+          "sha256": "862b2347af44c12dae5636615338573121cedd4cdcd885e52ea407a9f47bf95a",
+          "reviewReason": "The brief still supplies scoped diff and contract inputs to the same planner. C# evidence ordering does not change brief modes, prerequisites or the command format."
         }
       ],
-      "reason": "The planner still accepts the scoped diff, policy and frontend contracts from the brief. The mixed-scope regression checks the parallel scan against the consumer lookup and retains the backend-only guard.",
+      "reason": "The brief still supplies scoped diff and contract inputs to the same planner. C# evidence ordering does not change brief modes, prerequisites or the command format.",
       "baseRef": "HEAD",
-      "gitHead": "342f60ce6f44857cd7cc7acddbb88cfb1af37fdd",
-      "reviewedAtUtc": "2026-12-13T20:02:31.0698128Z"
+      "gitHead": "24c6f2609f9f478a173a7af357484d507e71588f",
+      "reviewedAtUtc": "2026-12-15T10:48:43.4726773Z"
     },
     {
       "pageId": "workflow-task-contract",

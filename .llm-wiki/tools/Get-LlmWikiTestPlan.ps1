@@ -396,6 +396,7 @@ foreach ($changedPath in @($effectivePaths | Where-Object {
 Write-TestPlanTiming 'selectors'
 
 $changedDeclaredTypeNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+$productionSources = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
 $changedCSharpConsumerNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 $changedTypeNames = @($effectivePaths | Where-Object {
     -not $historicalHead -and $_ -match '\.(cs|ts)$' -and $_ -notmatch '\.(spec|test)\.ts$'
@@ -404,6 +405,7 @@ $changedTypeNames = @($effectivePaths | Where-Object {
     $changedSourcePath = Join-Path $repositoryRoot $_
     if (Test-Path -LiteralPath $changedSourcePath -PathType Leaf) {
         $sourceText = [IO.File]::ReadAllText($changedSourcePath)
+        if ($searchCSharpConsumers) { $productionSources[$_.Replace('\','/')] = $sourceText }
         $patterns = if ($_ -match '\.ts$') {
             @(
                 '(?m)^(?:export\s+)?(?:default\s+)?(?:abstract\s+)?(?:class|interface|type|enum|function)\s+([A-Za-z_$][\w$]*)'
@@ -411,7 +413,7 @@ $changedTypeNames = @($effectivePaths | Where-Object {
             )
         } else {
             @(
-                '(?m)^\s*(?:public\s+|internal\s+|protected\s+|private\s+|sealed\s+|abstract\s+|static\s+|partial\s+)*(?:class|interface|record|struct|enum)\s+([A-Za-z_][\w]*)'
+                '(?m)^\s*(?:(?:public|internal|protected|private|sealed|abstract|static|partial|readonly|ref)\s+)*(?:class|interface|record(?:\s+(?:struct|class))?|struct|enum)\s+([A-Za-z_][\w]*)'
                 '(?m)^\s*(?:public\s+|internal\s+|protected\s+|private\s+)(?:static\s+|virtual\s+|override\s+|abstract\s+|async\s+)*(?:[A-Za-z_][\w.<>?\[\],]*\s+)+([A-Za-z_][\w]*)\s*\('
             )
         }
@@ -569,8 +571,12 @@ try {
 } finally {
     if ($null -ne $scanTask) { $scan = $scanTask.GetAwaiter().GetResult() }
 }
+$sourceTests = @()
 if ($null -ne $scanTask) {
     $testSourceContents = $scan.Contents
+    if ($productionSources.Count -gt 0) {
+        $sourceTests = $nativeScanner::FocusedTests($repositoryRoot, $productionSources, $scan)
+    }
     foreach ($relative in $scan.Direct) { $null = $directTests.Add($relative) }
     foreach ($relative in $scan.Declared) { $null = $declaredTypeTests.Add($relative) }
     Write-TestPlanTiming 'native-test-scan-wait-and-merge'
@@ -637,6 +643,9 @@ if ($repositoryAssessment) {
 Write-TestPlanTiming 'behavioral-test-discovery'
 $neighborsByDirectory = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
 foreach ($directTest in @($directTests)) {
+    # A large .NET project may put unrelated suites in the same folder. Its
+    # first four directory entries are neither deterministic nor evidence.
+    if ($productionSources.Count -gt 0 -and $directTest -match '\.cs$') { continue }
     $directory = Split-Path -Parent (Join-Path $repositoryRoot $directTest)
     if (-not (Test-Path -LiteralPath $directory -PathType Container)) { continue }
     if (-not $neighborsByDirectory.ContainsKey($directory)) {
@@ -679,6 +688,10 @@ Add-RankedTests $changedTestFiles 100 'changed-test'
 Add-RankedTests @($changedNodeTests) 100 'changed-test'
 Add-RankedTests $changedPowerShellTests 100 'changed-test'
 Add-RankedTests $solutionArchitectureTests 100 'solution-architecture-guardrail'
+foreach ($sourceTest in $sourceTests) {
+    $reason = if ($declaredTypeTests.Contains($sourceTest)) { 'references-changed-declared-type' } else { 'explicit-command-or-http-contract' }
+    Add-RankedTests $sourceTest 98 $reason
+}
 Add-RankedTests @($declaredTypeTests | Sort-Object) 98 'references-changed-declared-type'
 Add-RankedTests @($relatedNodeTests | Sort-Object) 97 'direct-node-test-owner'
 Add-RankedTests @($plannedDirectoryTests | Sort-Object) 95 'planned-directory-test'
