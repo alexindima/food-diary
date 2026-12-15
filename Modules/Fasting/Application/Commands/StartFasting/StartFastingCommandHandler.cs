@@ -42,6 +42,6 @@ public sealed class StartFastingCommandHandler(
         await fastingPlanRepository.AddAsync(plan, cancellationToken);
         await fastingOccurrenceRepository.AddAsync(occurrence, cancellationToken);
 
-        return Result.Success(occurrence.ToModel(plan));
+        return Result.Success(occurrence.ToModel(plan, checkIns: []));
     }
 }

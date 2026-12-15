@@ -17,7 +17,7 @@ public sealed class NutritionMappingCompatibilityTests {
         var meal = Meal.Create(userId, new DateTime(2026, 9, 2, 0, 0, 0, DateTimeKind.Utc));
         meal.ApplyNutrition(new MealNutritionUpdate(calories, 0, 0, 0, fiber, 0, IsAutoCalculated: true));
 
-        MealModel mealModel = meal.ToModel();
+        MealModel mealModel = MealsFeatureTests.ToMealProjectionReadModel(meal).ToModel();
 
         Assert.Multiple(
             () => Assert.Equal(expectedScore, mealModel.QualityScore),

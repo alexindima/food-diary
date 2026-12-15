@@ -53,6 +53,9 @@ internal sealed class BillingWebhookEventConfiguration : IEntityTypeConfiguratio
             .IsUnique();
 
         builder.HasIndex(e => e.ProcessedAtUtc);
+        builder.HasIndex(e => new { e.Provider, e.ExternalObjectId, e.ProcessedAtUtc })
+            .HasDatabaseName("IX_BillingWebhookEvents_ProcessedAgreement")
+            .HasFilter($"\"Status\" = '{BillingWebhookEvent.ProcessedStatus}'");
         builder.HasIndex(e => new { e.Status, e.NextAttemptAtUtc, e.ReceivedAtUtc });
     }
 }

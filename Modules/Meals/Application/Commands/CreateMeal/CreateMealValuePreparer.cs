@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Modules.Users.Contracts.Common.Validation;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Results;
@@ -20,6 +21,10 @@ internal static class CreateMealValuePreparer {
             cancellationToken);
         if (userIdResult.IsFailure) {
             return UserIdParser.ToFailure<CreateMealValues>(userIdResult);
+        }
+
+        if (!MealContents.HasFood(command.Items, command.AiSessions)) {
+            return Result.Failure<CreateMealValues>(Errors.Validation.Required("Items"));
         }
 
         UserId userId = userIdResult.Value;

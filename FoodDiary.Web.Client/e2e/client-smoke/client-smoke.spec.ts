@@ -2315,6 +2315,7 @@ function createDashboardRegressionFast(planType: 'Intermittent' | 'Extended' | '
         initialPlannedDurationHours: planType === 'Intermittent' ? DASHBOARD_FAST_HOURS : DASHBOARD_DAY_HOURS,
         plannedDurationHours: planType === 'Intermittent' ? DASHBOARD_FAST_HOURS : DASHBOARD_DAY_HOURS,
         addedDurationHours: 0,
+        durationRevision: 0,
         protocol: 'Custom',
         planType,
         occurrenceKind: planType === 'Cyclic' ? 'FastDay' : 'FastingWindow',

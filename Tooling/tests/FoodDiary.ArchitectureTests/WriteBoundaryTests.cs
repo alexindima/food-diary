@@ -37,6 +37,7 @@ public sealed class WriteBoundaryTests {
     [Fact]
     public void ImmediateWritePorts_RequireTransactionAndRegressionEvidence() {
         Assert.True(RequiresTransaction(typeof(IMealAchievementEvaluationRequest)));
+        Assert.True(RequiresTransaction(typeof(IUserCalendarAchievementEvaluationRequest)));
         Assert.True(RequiresTransaction(typeof(IDietologistRoleGrant)));
         Assert.True(RequiresTransaction(typeof(IUserRoleMembershipService)));
         Assert.DoesNotContain(Handlers.Value, handler =>

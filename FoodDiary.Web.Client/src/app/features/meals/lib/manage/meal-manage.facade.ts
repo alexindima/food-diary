@@ -7,6 +7,7 @@ import { finalize, firstValueFrom, forkJoin, map, type Observable, of } from 'rx
 
 import type { ConfirmDeleteDialogData } from '../../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
 import { NavigationService } from '../../../../services/navigation.service';
+import { isIncludedMealAiItem } from '../../../../shared/lib/meal-ai-item.utils';
 import { calculateCalorieMismatchWarning, roundNutrient } from '../../../../shared/lib/nutrition-form.utils';
 import type { ImageSelection } from '../../../../shared/models/image-upload.data';
 import { imageSelection } from '../../../../shared/models/image-upload.data';
@@ -191,6 +192,7 @@ export class MealManageFacade {
             recipe,
             amount: displayRecipeServings(servings, recipeMass).value,
             recipeMass,
+            originalRecipeServings: servings,
         };
     }
 
@@ -247,7 +249,7 @@ export class MealManageFacade {
             return this.addProductNutritionTotals(totals, item.product, amount);
         }
 
-        return this.addRecipeNutritionTotals(totals, item.recipe, amount, item.recipeMass);
+        return this.addRecipeNutritionTotals(totals, item, amount);
     }
 
     private addProductNutritionTotals(totals: NutritionTotals, food: Product | null, amount: number): NutritionTotals {
@@ -265,12 +267,8 @@ export class MealManageFacade {
         return totals;
     }
 
-    private addRecipeNutritionTotals(
-        totals: NutritionTotals,
-        recipe: Recipe | null,
-        amount: number,
-        mass: ServingMassResult,
-    ): NutritionTotals {
+    private addRecipeNutritionTotals(totals: NutritionTotals, item: MealItemFormValues, amount: number): NutritionTotals {
+        const recipe = item.recipe;
         if (recipe === null || !Number.isFinite(recipe.servings) || recipe.servings <= 0) {
             return totals;
         }
@@ -281,7 +279,7 @@ export class MealManageFacade {
         const carbsPerServing = (recipe.totalCarbs ?? 0) / recipe.servings;
         const fiberPerServing = (recipe.totalFiber ?? 0) / recipe.servings;
         const alcoholPerServing = (recipe.totalAlcohol ?? 0) / recipe.servings;
-        const servingsAmount = recipeServingsFromInput(amount, mass);
+        const servingsAmount = recipeServingsFromInput(amount, item.recipeMass, item.originalRecipeServings);
 
         totals.calories += caloriesPerServing * servingsAmount;
         totals.proteins += proteinsPerServing * servingsAmount;
@@ -295,19 +293,17 @@ export class MealManageFacade {
     private getAiNutritionTotals(aiSessions: MealAiSessionManageDto[]): NutritionTotals {
         return aiSessions.reduce(
             (totals, session) =>
-                session.items
-                    .filter(item => item.resolution !== 'Rejected')
-                    .reduce(
-                        (sessionTotals, item) => ({
-                            calories: sessionTotals.calories + item.calories,
-                            proteins: sessionTotals.proteins + item.proteins,
-                            fats: sessionTotals.fats + item.fats,
-                            carbs: sessionTotals.carbs + item.carbs,
-                            fiber: sessionTotals.fiber + item.fiber,
-                            alcohol: sessionTotals.alcohol + item.alcohol,
-                        }),
-                        totals,
-                    ),
+                session.items.filter(isIncludedMealAiItem).reduce(
+                    (sessionTotals, item) => ({
+                        calories: sessionTotals.calories + item.calories,
+                        proteins: sessionTotals.proteins + item.proteins,
+                        fats: sessionTotals.fats + item.fats,
+                        carbs: sessionTotals.carbs + item.carbs,
+                        fiber: sessionTotals.fiber + item.fiber,
+                        alcohol: sessionTotals.alcohol + item.alcohol,
+                    }),
+                    totals,
+                ),
             { calories: 0, proteins: 0, fats: 0, carbs: 0, fiber: 0, alcohol: 0 },
         );
     }

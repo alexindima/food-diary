@@ -3,6 +3,7 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
 using FoodDiary.Modules.Meals.Contracts.Common;
+using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.RecentItems.Contracts.Common;
 using FoodDiary.Modules.Images.Service.Contracts.Common;
 
@@ -106,7 +107,8 @@ public sealed class CreateMealCommandHandler(
             meal.Items.Where(x => x.RecipeId.HasValue).Select(x => x.RecipeId!.Value).ToList(),
             cancellationToken);
 
-        return Result.Success(meal.ToModel());
+        MealProjectionReadModel projection = await mealRepository.ProjectStagedAsync(meal, cancellationToken);
+        return Result.Success(projection.ToModel());
     }
 
 }

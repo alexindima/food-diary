@@ -2227,14 +2227,14 @@
       "name": "ExternalSubscriptionId",
       "type": "string?",
       "path": "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs",
-      "line": 375
+      "line": 357
     },
     {
       "category": "financial",
       "name": "NextBillingAttemptUtc",
       "type": "DateTime?",
       "path": "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs",
-      "line": 381
+      "line": 363
     },
     {
       "category": "financial",
@@ -2395,21 +2395,21 @@
       "name": "Amount",
       "type": "decimal?",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 231
+      "line": 260
     },
     {
       "category": "financial",
       "name": "Tax",
       "type": "decimal?",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 232
+      "line": 261
     },
     {
       "category": "financial",
       "name": "PayoutEarnings",
       "type": "decimal?",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 235
+      "line": 264
     },
     {
       "category": "financial",
@@ -7155,28 +7155,28 @@
       "name": "ActivityLevel",
       "type": "ActivityLevel?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 26
+      "line": 27
     },
     {
       "category": "health",
       "name": "Gender",
       "type": "string?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 30
+      "line": 31
     },
     {
       "category": "health",
       "name": "ActivityLevel",
       "type": "ActivityLevel?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 36
+      "line": 37
     },
     {
       "category": "health",
       "name": "Gender",
       "type": "string?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 40
+      "line": 41
     },
     {
       "category": "health",
@@ -11789,14 +11789,14 @@
       "name": "Notes",
       "type": "string?",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 29
+      "line": 30
     },
     {
       "category": "privateContent",
       "name": "CheckInNotes",
       "type": "string?",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 35
+      "line": 36
     },
     {
       "category": "privateContent",
@@ -13490,7 +13490,7 @@
       "name": "ProfileImageAssetId",
       "type": "ImageAssetId?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 31
+      "line": 32
     },
     {
       "category": "privateContent",

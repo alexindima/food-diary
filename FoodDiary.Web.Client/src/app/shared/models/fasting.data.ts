@@ -22,6 +22,7 @@ export type FastingSession = {
     endedAtUtc: UtcInstant | null;
     initialPlannedDurationHours: number;
     addedDurationHours: number;
+    durationRevision: number;
     plannedDurationHours: number;
     protocol: string;
     planType: FastingPlanType;

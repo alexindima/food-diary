@@ -67,16 +67,14 @@ public sealed class MealItemDisplayReadService(ICompositionReadContext context) 
     }
 
     private static MealItemDisplayReadModel ToReadModel(MealItemDisplayProjection item) {
-        FoodQualityScore? productQuality = item.ProductCaloriesPerBase is null
-            ? null
-            : FoodQualityScore.Calculate(
-                item.ProductCaloriesPerBase.Value,
-                item.ProductProteinsPerBase ?? 0,
-                item.ProductFatsPerBase ?? 0,
-                item.ProductCarbsPerBase ?? 0,
-                item.ProductFiberPerBase ?? 0,
-                item.ProductAlcoholPerBase ?? 0,
-                item.ProductType ?? ProductType.Unknown);
+        double? calories = item.SnapshotCaloriesPerBase ?? item.ProductCaloriesPerBase;
+        double? proteins = item.SnapshotProteinsPerBase ?? item.ProductProteinsPerBase;
+        double? fats = item.SnapshotFatsPerBase ?? item.ProductFatsPerBase;
+        double? carbs = item.SnapshotCarbsPerBase ?? item.ProductCarbsPerBase;
+        double? fiber = item.SnapshotFiberPerBase ?? item.ProductFiberPerBase;
+        double? alcohol = item.SnapshotAlcoholPerBase ?? item.ProductAlcoholPerBase;
+        FoodQualityScore? productQuality = FoodQualityScore.CalculateIfComplete(
+            calories, proteins, fats, carbs, fiber, alcohol, item.ProductType);
         bool hasNutritionSnapshot = item is { SnapshotBaseAmount: not null, SnapshotCaloriesPerBase: not null, SnapshotProteinsPerBase: not null, SnapshotFatsPerBase: not null, SnapshotCarbsPerBase: not null, SnapshotFiberPerBase: not null, SnapshotAlcoholPerBase: not null };
 
         return new MealItemDisplayReadModel(
@@ -88,12 +86,12 @@ public sealed class MealItemDisplayReadService(ICompositionReadContext context) 
             item.SnapshotImageUrl ?? item.ProductImageUrl,
             item.SnapshotUnit ?? item.ProductBaseUnit,
             item.SnapshotBaseAmount ?? item.ProductBaseAmount,
-            item.SnapshotCaloriesPerBase ?? item.ProductCaloriesPerBase,
-            item.SnapshotProteinsPerBase ?? item.ProductProteinsPerBase,
-            item.SnapshotFatsPerBase ?? item.ProductFatsPerBase,
-            item.SnapshotCarbsPerBase ?? item.ProductCarbsPerBase,
-            item.SnapshotFiberPerBase ?? item.ProductFiberPerBase,
-            item.SnapshotAlcoholPerBase ?? item.ProductAlcoholPerBase,
+            calories,
+            proteins,
+            fats,
+            carbs,
+            fiber,
+            alcohol,
             productQuality?.Score,
             productQuality?.Grade.ToString().ToLowerInvariant(),
             item.RecipeId,

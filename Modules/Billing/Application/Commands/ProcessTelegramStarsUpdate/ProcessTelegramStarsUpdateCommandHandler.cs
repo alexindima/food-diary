@@ -81,12 +81,16 @@ public sealed class ProcessTelegramStarsUpdateCommandHandler(IBillingPaymentWrit
                             result = Failure("Unknown Telegram subscription state.");
                             return;
                         }
-                        Apply(current, update.SubscriptionState is "failed" ? "past_due" : current.Status,
-                            current.CurrentPeriodStartUtc, current.CurrentPeriodEndUtc,
-                            update.SubscriptionState is "canceled" || (update.SubscriptionState is "failed" && current.CancelAtPeriodEnd),
-                            current.ExternalPaymentMethodId, eventId, now);
-                        await subscriptions.UpdateAsync(current, token);
-                        await SynchronizeAccessAsync(current, user, token);
+                        // A refunded period retains its end for payment ordering. Only a confirmed newer charge
+                        // can reopen it, even while the provider cancellation is still being retried.
+                        if (current.Status is not ("refunded" or "canceled")) {
+                            Apply(current, update.SubscriptionState is "failed" ? "past_due" : current.Status,
+                                current.CurrentPeriodStartUtc, current.CurrentPeriodEndUtc,
+                                update.SubscriptionState is "canceled" || (update.SubscriptionState is "failed" && current.CancelAtPeriodEnd),
+                                current.ExternalPaymentMethodId, eventId, now);
+                            await subscriptions.UpdateAsync(current, token);
+                            await SynchronizeAccessAsync(current, user, token);
+                        }
                         await SaveCursorAsync(order, new TelegramStarsInvoiceMetadata.StateCursor(update.UpdateId, now), now, token);
                     }
                 }

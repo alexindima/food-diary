@@ -2,9 +2,11 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
 using FoodDiary.Modules.Meals.Application.Common.Validation;
-using FoodDiary.Modules.Meals.Application.Mappings;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Meals.Application.Common;
 using FoodDiary.Modules.Meals.Application.Services;
 using FoodDiary.Modules.Meals.Contracts.Common;
+using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Entities;
@@ -22,7 +24,8 @@ public sealed class CorrectMealCommandHandler(
     IMealWriteRepository writes,
     ICurrentUserAccessService access,
     IMealNutritionService nutrition,
-    IMealAchievementEvaluationRequest achievementEvaluationOutbox) : ICommandHandler<CorrectMealCommand, Result<MealModel>> {
+    IMealAchievementEvaluationRequest achievementEvaluationOutbox,
+    ISender sender) : ICommandHandler<CorrectMealCommand, Result<MealModel>> {
     public async Task<Result<MealModel>> Handle(CorrectMealCommand command, CancellationToken cancellationToken) {
         if (command.ExpectedDate.Kind != DateTimeKind.Utc ||
             command.Date is { Kind: not DateTimeKind.Utc } ||
@@ -72,7 +75,8 @@ public sealed class CorrectMealCommandHandler(
         }
 
         await writes.UpdateAsync(meal, cancellationToken);
-        return Result.Success(meal.ToModel());
+        MealProjectionReadModel projection = await writes.ProjectStagedAsync(meal, cancellationToken);
+        return Result.Success(await MealReadSupport.ToModelWithFavoriteAsync(sender, owner.Value, projection, cancellationToken));
     }
 
     private static Result ApplyPortion(Meal meal, MealAmountCorrection correction) {

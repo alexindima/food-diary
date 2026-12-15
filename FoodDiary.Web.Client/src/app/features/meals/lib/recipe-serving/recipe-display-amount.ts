@@ -39,7 +39,11 @@ export function recipeDisplayFromInput(value: number, mass: ServingMassResult): 
         : { unit: 'servings', value: recipeServingsFromStored(value) };
 }
 
-export function recipeServingsFromInput(value: number, mass: ServingMassResult): RecipeServings {
+export function recipeServingsFromInput(value: number, mass: ServingMassResult, original?: RecipeServings): RecipeServings {
+    // A grams round trip can change the last bit of a saved quantity, replacing its historical snapshot.
+    if (original !== undefined && mass.kind === 'known' && value === original * mass.gramsPerServing) {
+        return original;
+    }
     // Match the gram limit displayed by the editor before division can round past the serving limit.
     if (mass.kind === 'known' && Number.isFinite(value) && value === MAXIMUM_CONSUMED_QUANTITY * mass.gramsPerServing) {
         return recipeServingsFromStored(MAXIMUM_CONSUMED_QUANTITY);

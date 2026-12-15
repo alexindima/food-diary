@@ -8,7 +8,7 @@ import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
 import { MealSourceType } from '../../../../../shared/models/meal.data';
-import { recipeServingsFromInput, type ServingMassResult } from '../../../lib/recipe-serving/recipe-display-amount';
+import { recipeServingsFromInput } from '../../../lib/recipe-serving/recipe-display-amount';
 import type { MealItemFormValues, NutritionTotals } from '../meal-manage-lib/meal-manage.types';
 import {
     formatMealManageAmount,
@@ -85,7 +85,7 @@ export class MealItemsListComponent {
             return this.getProductManualItemTotals(item.product, amount);
         }
 
-        return this.getRecipeManualItemTotals(item.recipe, amount, item.recipeMass);
+        return this.getRecipeManualItemTotals(item, amount);
     }
 
     private getProductManualItemTotals(product: MealItemFormValues['product'], amount: number): NutritionTotals {
@@ -104,12 +104,13 @@ export class MealItemsListComponent {
         };
     }
 
-    private getRecipeManualItemTotals(recipe: MealItemFormValues['recipe'], amount: number, mass: ServingMassResult): NutritionTotals {
+    private getRecipeManualItemTotals(item: MealItemFormValues, amount: number): NutritionTotals {
+        const recipe = item.recipe;
         if (recipe === null || recipe.servings <= 0) {
             return getEmptyNutritionTotals();
         }
 
-        const servingsAmount = recipeServingsFromInput(amount, mass);
+        const servingsAmount = recipeServingsFromInput(amount, item.recipeMass, item.originalRecipeServings);
         return {
             calories: ((recipe.totalCalories ?? 0) / recipe.servings) * servingsAmount,
             proteins: ((recipe.totalProteins ?? 0) / recipe.servings) * servingsAmount,

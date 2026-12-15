@@ -21,6 +21,14 @@ public sealed class BillingWebhookEventRepository(DbSet<BillingWebhookEvent> web
                 cancellationToken);
     }
 
+    public async Task<bool> WasProcessedForAgreementAsync(
+        string provider, string externalSubscriptionId, DateTime throughUtc, CancellationToken cancellationToken = default) {
+        await SynchronizeTransactionAsync(cancellationToken);
+        return await webhookEvents.AnyAsync(item => item.Provider == provider &&
+            item.ExternalObjectId == externalSubscriptionId && item.Status == BillingWebhookEvent.ProcessedStatus &&
+            item.ProcessedAtUtc <= throughUtc, cancellationToken);
+    }
+
     public Task<BillingWebhookEvent> AddAsync(
         BillingWebhookEvent webhookEvent,
         CancellationToken cancellationToken = default) {

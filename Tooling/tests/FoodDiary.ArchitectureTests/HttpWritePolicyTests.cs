@@ -80,6 +80,80 @@ public sealed class HttpWritePolicyTests {
         ["WearablesController"] = ["Connect", "Sync"],
     };
 
+    // A verb alone says nothing about retry safety. Review new PUT/PATCH actions explicitly,
+    // including those returning 200. These are assignments to an identified resource.
+    private static readonly string[] ResourceEdits = [
+        "AdminAchievementDefinitionsController.Update", "AdminAiPromptsController.Upsert", "AdminDailyAdvicesController.UpdateGroup",
+        "AdminEmailTemplatesController.Upsert", "AdminLessonsController.Update", "AdminUsersController.UpdateUser",
+        "WaistEntriesController.Update", "WeightEntriesController.Update", "CycleLogsController.UpsertDay",
+        "CycleLogsController.UpsertFactor", "CyclesController.UpdateSettings", "CyclesController.UpdateConsent",
+        "MenstrualEpisodesController.UpdateMenstrualEpisode", "DietologistAttentionController.SetAttentionSignalState",
+        "DietologistController.UpdatePermissions", "RecommendationTemplatesController.Update", "ExercisesController.Update",
+        "FavoriteProductsController.Update", "HydrationEntriesController.Update", "AdminMealPlansController.Update",
+        "ShoppingListsController.Update", "MealsController.Update", "NotificationPushController.UpsertWebPushSubscription",
+        "NotificationsController.UpdateNotificationPreferences", "ProductsController.Update", "RecipeCommentsController.Update",
+        "RecipesController.Update", "UsdaController.LinkProduct", "UserPrivacyController.UpdatePrivacy",
+        "UsersController.UpdateCurrentUser", "UsersController.UpdateAppearance", "UsersController.UpdateDesiredWeight",
+        "UsersController.UpdateDesiredWaist", "GoalsController.UpdateGoals", "WeeklyGoalsController.Upsert",
+    ];
+
+    // Existing workflow-specific transitions. Do not infer identical responses or automatic retry
+    // from this list. A new relative adjustment or phase change needs a precondition and a replay test.
+    private static readonly string[] ExistingTransitions = [
+        "AdminRecipeModerationController.PublishRules", "AdminUserPasswordController.SetPassword",
+        "AdminUserPremiumGrantController.SetUserPremiumGrant", "MenstrualEpisodesController.ConfirmPeriodStart",
+        "ClientTasksController.ChangeStatus", "DietologistClientTasksController.CancelTask",
+        "RecommendationsController.MarkAsRead",
+        "NotificationsController.MarkAsRead", "NotificationsController.MarkAllAsRead",
+        "UsersPasswordController.ChangePassword", "UsersPasswordController.SetPassword",
+    ];
+
+    private static readonly Dictionary<string, string[]> ConditionalTransitions = new(StringComparer.Ordinal) {
+        ["FastingController.End"] = ["expectedSessionId"],
+        ["FastingController.UpdateCheckIn"] = ["expectedSessionId", "expectedCheckInCount"],
+        ["FastingController.ExtendDuration"] = ["expectedSessionId", "expectedDurationRevision"],
+        ["FastingController.ReduceDuration"] = ["expectedSessionId", "expectedDurationRevision"],
+        ["FastingController.SkipCyclicDay"] = ["expectedSessionId"],
+        ["FastingController.PostponeCyclicDay"] = ["expectedSessionId"],
+    };
+
+    [Fact]
+    public void PutAndPatch_RequireReviewedSemanticsAndForwardPreconditions() {
+        var actions = ReadPublicActions()
+            .Where(action => HasAttribute(action.AttributeLists, "HttpPut") || HasAttribute(action.AttributeLists, "HttpPatch"))
+            .ToDictionary(ActionName, StringComparer.Ordinal);
+        Assert.NotEmpty(actions);
+        Assert.Equal(ResourceEdits.Concat(ExistingTransitions).Concat(ConditionalTransitions.Keys).Order(StringComparer.Ordinal),
+            actions.Keys.Order(StringComparer.Ordinal));
+        foreach ((string name, string[] parameters) in ConditionalTransitions) {
+            Assert.True(ForwardsRequiredQuery(actions[name], parameters), $"{name} must forward every required write precondition.");
+        }
+    }
+
+    [Theory]
+    [InlineData("[FromQuery, BindRequired] Guid expected", "expected", true)]
+    [InlineData("[FromQuery] Guid expected", "expected", false)]
+    [InlineData("[FromQuery, BindRequired] Guid? expected", "expected", false)]
+    [InlineData("[FromQuery, BindRequired] Guid expected", "Guid.Empty", false)]
+    public void WritePreconditions_MustReachTheDispatchedCommand(string parameter, string argument, bool valid) {
+        MethodDeclarationSyntax action = Assert.Single(PublicActions($$"""
+            class ExampleController {
+                [HttpPut] public object Advance({{parameter}}) => HandleOk(request.ToCommand({{argument}}));
+            }
+            """));
+        Assert.Equal(valid, ForwardsRequiredQuery(action, ["expected"]));
+    }
+
+    private static bool ForwardsRequiredQuery(MethodDeclarationSyntax action, string[] names) {
+        InvocationExpressionSyntax[] writes = [.. Calls(action).Where(call => NameOf(call.Expression) is "HandleOk" or "HandleNoContent")];
+        return writes.Length > 0 && names.All(name =>
+            action.ParameterList.Parameters.Any(parameter => parameter.Identifier.ValueText.Equals(name, StringComparison.Ordinal) &&
+                parameter.Type is not NullableTypeSyntax && parameter.Default is null &&
+                HasAttribute(parameter.AttributeLists, "FromQuery") && HasAttribute(parameter.AttributeLists, "BindRequired")) &&
+            writes.All(write => write.ArgumentList.Arguments.FirstOrDefault()?.Expression is InvocationExpressionSyntax mapping &&
+                mapping.ArgumentList.Arguments.Any(arg => arg.Expression is IdentifierNameSyntax id && id.Identifier.ValueText.Equals(name, StringComparison.Ordinal))));
+    }
+
     private static MethodDeclarationSyntax[] ReadPublicActions() {
         string[] roots = [
             ArchitectureTestPaths.FromRoot("FoodDiary.Presentation.Api"),

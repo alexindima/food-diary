@@ -10,7 +10,7 @@ public static class FastingSessionHttpResponseMappings {
                     model.Protocol, model.PlanType, model.OccurrenceKind, model.CyclicFastDays, model.CyclicEatDays, model.CyclicEatDayFastHours,
                     model.CyclicEatDayEatingWindowHours, model.CyclicPhaseDayNumber, model.CyclicPhaseDayTotal, model.IsCompleted, model.Status,
                     model.Notes, model.CheckInAtUtc, model.HungerLevel, model.EnergyLevel, model.MoodLevel, model.Symptoms, model.CheckInNotes,
-                    model.CheckIns.Select(static checkIn => checkIn.ToHttpResponse()).ToList());
+                    model.CheckIns.Select(static checkIn => checkIn.ToHttpResponse()).ToList(), model.DurationRevision);
     }
 
     extension(FastingCheckInModel model) {

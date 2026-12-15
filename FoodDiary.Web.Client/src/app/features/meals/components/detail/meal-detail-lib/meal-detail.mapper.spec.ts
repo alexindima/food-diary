@@ -203,6 +203,31 @@ describe('buildMealDetailViewModel item preview state', () => {
         const view = buildMealDetailViewModel(meal, translate, undefined, 'ru');
         expect(view.itemPreview[0]?.unitKey).toBe(`MEAL_DETAIL.SERVINGS_${category}`);
     });
+    it('keeps rejected estimates in recognition history only, even when accepted items have zero calories', () => {
+        const item = {
+            sessionId: 'session',
+            amount: 100,
+            unit: 'ml',
+            calories: 0,
+            proteins: 0,
+            fats: 0,
+            carbs: 0,
+            fiber: 0,
+            alcohol: 0,
+        };
+        const items = [
+            { ...item, id: 'soup', nameEn: 'Soup', calories: 333, resolution: 'Rejected' },
+            { ...item, id: 'water', nameEn: 'Water', resolution: 'Accepted' },
+        ];
+        const meal = createMeal({
+            totalCalories: 0,
+            aiSessions: [{ id: 'session', mealId: 'meal-1', recognizedAtUtc: '2026-05-14T08:05:00Z', items }],
+        });
+
+        expect(buildMealDetailViewModel(meal, translate).itemPreview.map(entry => entry.name)).toEqual(['Water']);
+        expect(items).toHaveLength(2);
+    });
+
     it('combines manual and AI item previews with translated fallback names and known units', () => {
         const viewModel = buildMealDetailViewModel(createMealWithItemPreview(), translate);
 

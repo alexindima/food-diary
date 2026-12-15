@@ -60,7 +60,8 @@ public partial class MealsFeatureTests {
             currentUserAccessService,
             dateTimeProvider,
             imageAssetAccessService,
-            achievementOutbox ?? Substitute.For<IMealAchievementEvaluationRequest>());
+            achievementOutbox ?? Substitute.For<IMealAchievementEvaluationRequest>(),
+            CreateFavoriteSender());
 
     private static DeleteMealCommandHandler DeleteMealHandler(IMealRepository repository) =>
         new(repository, repository, Substitute.For<ICurrentUserAccessService>());
@@ -206,7 +207,7 @@ public partial class MealsFeatureTests {
             new StubDateTimeProvider(),
             imageAccess ?? AllowImageAssetAccessService.Instance);
 
-    private static MealProjectionReadModel ToMealProjectionReadModel(Meal meal) =>
+    internal static MealProjectionReadModel ToMealProjectionReadModel(Meal meal) =>
         new(
             meal.Id.Value,
             meal.Date,
@@ -329,6 +330,9 @@ public partial class MealsFeatureTests {
             CancellationToken cancellationToken = default) =>
             Task.FromResult(FindById(id, userId));
 
+        public Task<MealProjectionReadModel> ProjectStagedAsync(Meal pending, CancellationToken cancellationToken) =>
+            Task.FromResult(ToMealProjectionReadModel(pending));
+
         public Task<MealProjectionReadModel?> GetByIdMealProjectionAsync(
             MealId id,
             UserId userId,
@@ -434,6 +438,9 @@ public partial class MealsFeatureTests {
             CancellationToken cancellationToken = default) =>
             Task.FromResult<Meal?>(_reloadStarted ? null : meal);
 
+        public Task<MealProjectionReadModel> ProjectStagedAsync(Meal pending, CancellationToken cancellationToken) =>
+            Task.FromResult(ToMealProjectionReadModel(pending));
+
         public Task<MealProjectionReadModel?> GetByIdMealProjectionAsync(
             MealId id,
             UserId userId,
@@ -526,6 +533,9 @@ public partial class MealsFeatureTests {
             bool asTracking = false,
             CancellationToken cancellationToken = default) =>
             Task.FromResult<Meal?>(StoredMeal is not null && StoredMeal.Id == id && StoredMeal.UserId == userId ? StoredMeal : null);
+
+        public Task<MealProjectionReadModel> ProjectStagedAsync(Meal pending, CancellationToken cancellationToken) =>
+            Task.FromResult(ToMealProjectionReadModel(pending));
 
         public Task<MealProjectionReadModel?> GetByIdMealProjectionAsync(
             MealId id,
@@ -622,6 +632,9 @@ public partial class MealsFeatureTests {
             bool includeItems = false,
             bool asTracking = false,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<MealProjectionReadModel> ProjectStagedAsync(Meal pending, CancellationToken cancellationToken) =>
+            Task.FromResult(ToMealProjectionReadModel(pending));
 
         public Task<MealProjectionReadModel?> GetByIdMealProjectionAsync(
             MealId id,

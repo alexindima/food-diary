@@ -4,4 +4,4 @@ using FoodDiary.Modules.Fasting.Contracts.Read.Models;
 
 namespace FoodDiary.Modules.Fasting.Application.Commands.PostponeCyclicDay;
 
-public sealed record PostponeCyclicDayCommand(Guid? UserId) : ICommand<Result<FastingSessionModel>>;
+public sealed record PostponeCyclicDayCommand(Guid? UserId, Guid ExpectedSessionId) : ICommand<Result<FastingSessionModel>>;

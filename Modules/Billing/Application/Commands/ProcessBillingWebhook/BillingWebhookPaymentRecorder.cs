@@ -25,35 +25,19 @@ public sealed class BillingWebhookPaymentRecorder(IBillingPaymentWriteRepository
             provider,
             externalPaymentId,
             cancellationToken);
+        var financials = BillingPaymentFinancials.FromFields(
+            webhookEvent.Amount, webhookEvent.Currency, webhookEvent.Tax, webhookEvent.Fee,
+            webhookEvent.Earnings, webhookEvent.PayoutCurrency, webhookEvent.PayoutEarnings);
+        string kind = ResolvePaymentKind(webhookEvent);
         if (existingPayment is not null) {
-            if (existingPayment.OccurredAtUtc is { } lastOccurredAtUtc &&
-                webhookEvent.OccurredAtUtc is { } occurredAtUtc && occurredAtUtc < lastOccurredAtUtc) {
-                return;
+            bool applied = existingPayment.ApplyProviderObservation(
+                subscription?.TypedId, webhookEvent.ExternalCustomerId, webhookEvent.ExternalSubscriptionId,
+                webhookEvent.ExternalPaymentMethodId, webhookEvent.ExternalPriceId, webhookEvent.Plan, webhookEvent.Status,
+                kind, financials, webhookEvent.CurrentPeriodStartUtc, webhookEvent.CurrentPeriodEndUtc,
+                webhookEvent.EventId, webhookEvent.ProviderMetadataJson, webhookEvent.OccurredAtUtc);
+            if (applied) {
+                await billingPaymentRepository.UpdateAsync(existingPayment, cancellationToken);
             }
-
-            existingPayment.ApplyProviderObservation(
-            billingSubscriptionId: subscription?.TypedId,
-            externalCustomerId: webhookEvent.ExternalCustomerId,
-            externalSubscriptionId: webhookEvent.ExternalSubscriptionId,
-            externalPaymentMethodId: webhookEvent.ExternalPaymentMethodId,
-            externalPriceId: webhookEvent.ExternalPriceId,
-            plan: webhookEvent.Plan,
-            status: webhookEvent.Status,
-            kind: ResolvePaymentKind(webhookEvent),
-            financials: BillingPaymentFinancials.FromFields(
-            amount: webhookEvent.Amount,
-            currency: webhookEvent.Currency,
-            tax: webhookEvent.Tax,
-            fee: webhookEvent.Fee,
-            earnings: webhookEvent.Earnings,
-            payoutCurrency: webhookEvent.PayoutCurrency,
-            payoutEarnings: webhookEvent.PayoutEarnings),
-            currentPeriodStartUtc: webhookEvent.CurrentPeriodStartUtc,
-            currentPeriodEndUtc: webhookEvent.CurrentPeriodEndUtc,
-            webhookEventId: webhookEvent.EventId,
-            providerMetadataJson: webhookEvent.ProviderMetadataJson,
-            occurredAtUtc: webhookEvent.OccurredAtUtc);
-            await billingPaymentRepository.UpdateAsync(existingPayment, cancellationToken);
             return;
         }
 
@@ -68,15 +52,8 @@ public sealed class BillingWebhookPaymentRecorder(IBillingPaymentWriteRepository
             externalPriceId: webhookEvent.ExternalPriceId,
             plan: webhookEvent.Plan,
             status: webhookEvent.Status,
-            kind: ResolvePaymentKind(webhookEvent),
-            financials: BillingPaymentFinancials.FromFields(
-            amount: webhookEvent.Amount,
-            currency: webhookEvent.Currency,
-            tax: webhookEvent.Tax,
-            fee: webhookEvent.Fee,
-            earnings: webhookEvent.Earnings,
-            payoutCurrency: webhookEvent.PayoutCurrency,
-            payoutEarnings: webhookEvent.PayoutEarnings),
+            kind: kind,
+            financials: financials,
             currentPeriodStartUtc: webhookEvent.CurrentPeriodStartUtc,
             currentPeriodEndUtc: webhookEvent.CurrentPeriodEndUtc,
             webhookEventId: webhookEvent.EventId,

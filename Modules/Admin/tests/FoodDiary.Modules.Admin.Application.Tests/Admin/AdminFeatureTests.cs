@@ -455,9 +455,17 @@ public partial class AdminFeatureTests {
         return user;
     }
 
+    private static ISender CreateUserCommandSender(InMemoryUserRepository repository) =>
+        RequestTestSender.Create(
+            new CreateUserByAdministratorCommandHandler(repository, repository, repository, new PrefixPasswordHasher()),
+            new UpdateUserByAdministratorCommandHandler(repository, repository, repository,
+                Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>(),
+                Substitute.For<IUserCalendarAchievementEvaluationRequest>()),
+            new SetUserPasswordByAdministratorCommandHandler(repository, repository, new PrefixPasswordHasher()));
+
     private static UpdateAdminUserCommandHandler CreateUpdateAdminUserHandler(InMemoryUserRepository userRepository) =>
         new(
-            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
+            CreateUserCommandSender(userRepository),
             new NullAuditLogger(),
             new FixedDateTimeProvider(new DateTime(2026, 3, 26, 10, 0, 0, DateTimeKind.Utc)));
 
@@ -477,7 +485,8 @@ public partial class AdminFeatureTests {
         FixedDateTimeProvider dateTimeProvider,
         StubImpersonationTokenIssuer? issuer = null) =>
         new(
-            new UserAuthenticationIdentityService(repository, repository, repository, new PrefixPasswordHasher(), Substitute.For<IUserPremiumActivationService>()),
+            new UserAuthenticationIdentityService(repository, repository, repository, new PrefixPasswordHasher(), Substitute.For<IUserPremiumActivationService>(),
+                Substitute.For<IUserCalendarAchievementEvaluationRequest>()),
             sessionRepository,
             new StubImpersonationHandoffService(),
             issuer ?? new StubImpersonationTokenIssuer(),

@@ -297,6 +297,7 @@ function createSession(): FastingSession {
         endedAtUtc: null,
         initialPlannedDurationHours: HOURS_PER_DAY,
         addedDurationHours: 0,
+        durationRevision: 0,
         plannedDurationHours: HOURS_PER_DAY,
         protocol: 'Fast24',
         planType: 'Extended',

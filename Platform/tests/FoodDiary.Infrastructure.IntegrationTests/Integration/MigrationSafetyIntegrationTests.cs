@@ -157,8 +157,9 @@ public sealed partial class MigrationSafetyIntegrationTests(PostgresDatabaseFixt
         var failed = BillingWebhookEvent.CreateReceived("Paddle", "evt_cutover", "transaction.completed",
             externalObjectId: null, start, "{}", "{}");
         failed.MarkFailed(start, "expired");
-        context.AddRange(user, plan, occurrence, failed);
+        context.AddRange(user, plan, failed);
         await context.SaveChangesAsync();
+        await SeedLegacyOccurrencesAsync(context, occurrence);
         context.ChangeTracker.Clear();
 
         await migrator.MigrateAsync(previous);
@@ -168,8 +169,8 @@ public sealed partial class MigrationSafetyIntegrationTests(PostgresDatabaseFixt
             """);
         DateTime cutover = await context.Database.SqlQuery<DateTime>($"""SELECT CURRENT_TIMESTAMP AS "Value" """).SingleAsync();
         await migrator.MigrateAsync(migration);
-        FastingOccurrence migrated = await context.FastingOccurrences.AsNoTracking().SingleAsync();
-        Assert.True(migrated.NotificationsProcessedThroughUtc >= cutover);
+        DateTime? processedThrough = await context.FastingOccurrences.Select(o => o.NotificationsProcessedThroughUtc).SingleAsync();
+        Assert.True(processedThrough >= cutover);
         BillingWebhookEvent retired = await context.BillingWebhookEvents.AsNoTracking().SingleAsync();
         Assert.Equal(failed.Id, retired.Id);
         Assert.Equal(BillingWebhookEvent.MaximumAttempts, retired.AttemptCount);

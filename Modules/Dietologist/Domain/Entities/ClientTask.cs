@@ -59,9 +59,7 @@ public sealed class ClientTask : Entity<ClientTaskId> {
             return;
         }
 
-        Status = ClientTaskStatus.Cancelled;
-        StatusChangedAtUtc = DomainTime.UtcNow;
-        SetModified();
+        ChangeStatus(ClientTaskStatus.Cancelled);
     }
 
     public void MarkDueReminderSent(DateTime sentAtUtc) {
@@ -82,9 +80,21 @@ public sealed class ClientTask : Entity<ClientTaskId> {
             return;
         }
 
+        ChangeStatus(status);
+    }
+
+    private void ChangeStatus(ClientTaskStatus status) {
+        // The transition timestamp is also the concurrency token. Keep it strictly increasing
+        // at PostgreSQL's microsecond precision even when the clock stalls or moves backwards.
+        DateTime now = DomainTime.UtcNow;
+        DateTime changedAt = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMicrosecond));
+        if (StatusChangedAtUtc is { } previous && changedAt <= previous) {
+            changedAt = previous.AddMicroseconds(1);
+        }
+
         Status = status;
-        StatusChangedAtUtc = DomainTime.UtcNow;
-        SetModified();
+        StatusChangedAtUtc = changedAt;
+        SetModified(changedAt);
     }
 
     private static string NormalizeRequired(string value, int maxLength, string paramName) {

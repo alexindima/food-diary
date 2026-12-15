@@ -85,7 +85,7 @@
         "tracked:UserAchievement"
       ],
       "reason": "Creates the owned runtime context and supplies owner sets. Worker entry checks the shared scope; replay and purge retain shared transactional coordination.",
-      "technicalSourceSha256": "66d869d59f7a05ef1859c33046d4c7cb06cca1e46bd51816b6b6f1ca4e0a9e8a"
+      "technicalSourceSha256": "96a8228f46a17fa219525389c49b610e40459675cb7a9ade2f52131f7289ec4f"
     },
     "Modules/Images/Infrastructure/DependencyInjection.cs": {
       "module": "Images",
@@ -825,7 +825,7 @@
         "write:AchievementEvaluationOutboxMessage"
       ],
       "reason": "Gamification owns evaluation outbox rows; conflict upsert coalesces requests and preserves revisions.",
-      "technicalSourceSha256": "dc37da4b08de500cadd280c32331fe083be8094f9b3567e9cb20ea03456d0566"
+      "technicalSourceSha256": "0e3ff21bcd60c0220e7eb41ce57398dda8ce621189936cbb900d24777e7a444f"
     },
     "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutboxProcessor.cs": {
       "module": "Gamification",
@@ -1964,8 +1964,8 @@
       "capabilities": [
         "context:SaveChangesAsync"
       ],
-      "reason": "The owner delegates saving to EF and translates only the public FastingPlans active-slot uniqueness violation to a concurrency conflict. The shared unit of work retains rollback ownership.",
-      "technicalSourceSha256": "a36e7ee9f4bcdeee9728705adee35657d506708dce61fec53b20c37eea7ca626"
+      "reason": "The owner delegates saving to EF and translates unique constraint violations for the active fasting plan and the next period of the same plan into concurrency conflicts. The shared unit of work retains rollback ownership.",
+      "technicalSourceSha256": "1637fa1fcc66ea17acf4faab6599131029e4be7a72bb63e285a90583892fc2c1"
     },
     "Modules/BodyMetrics/Infrastructure/Persistence/BodyMetricsDbContext.cs": {
       "module": "BodyMetrics",
@@ -2199,14 +2199,16 @@
         "call:User.AdoptDiaryPremiumTrial",
         "call:User.BindTelegramOidcIdentity",
         "call:User.HasRole",
+        "call:User.InitializePendingBodyGoals",
         "call:User.LinkTelegram",
+        "call:User.ResolveWeightForGoal",
         "call:User.RetireTelegramDiary",
         "context:CurrentTransaction",
         "context:Database",
         "entity:User"
       ],
       "reason": "Locks both Users rows in stable ID order, checks the browser-bound account proofs and coordinates source-filtered owner transfers in the caller transaction. The intermediate unit-of-work save releases the source identity keys before linking the target. No independent commit.",
-      "technicalSourceSha256": "21ae59febd5b8dbe20b4ace931b1a7ab34b482e6f3d260d97cb6f70e5ff5efa7"
+      "technicalSourceSha256": "80d5090fac9407a1560de0e7525233730ccf305edc63d5bf577e865828fa1937"
     },
     "Modules/Recipes/Infrastructure/Moderation/RecipePublicationStore.cs": {
       "module": "Recipes",

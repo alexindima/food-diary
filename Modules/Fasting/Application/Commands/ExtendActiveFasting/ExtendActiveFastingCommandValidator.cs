@@ -4,6 +4,9 @@ namespace FoodDiary.Modules.Fasting.Application.Commands.ExtendActiveFasting;
 
 public sealed class ExtendActiveFastingCommandValidator : AbstractValidator<ExtendActiveFastingCommand> {
     public ExtendActiveFastingCommandValidator() {
+        RuleFor(x => x.ExpectedSessionId).NotEmpty().WithErrorCode("Validation.Invalid");
+        RuleFor(x => x.ExpectedDurationRevision).GreaterThanOrEqualTo(0).WithErrorCode("Validation.Invalid");
+
         RuleFor(x => x.UserId)
             .NotNull()
             .WithErrorCode("Authentication.InvalidToken")

@@ -74,6 +74,7 @@ public partial class BillingFeatureTests {
         Result<BillingWebhookProcessingContext?> result = await resolver.ResolveAsync(
             BillingProviderNames.Paddle,
             webhookModel,
+            new RecordingBillingWebhookEventRepository(),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -108,6 +109,7 @@ public partial class BillingFeatureTests {
         Result<BillingWebhookProcessingContext?> result = await resolver.ResolveAsync(
             BillingProviderNames.YooKassa,
             webhookModel,
+            new RecordingBillingWebhookEventRepository(),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -561,6 +563,12 @@ public partial class BillingFeatureTests {
 
         public Task<bool> ExistsAsync(string provider, string eventId, CancellationToken cancellationToken = default) =>
             Task.FromResult(ProcessedEventIds.Contains(eventId));
+
+        public Task<bool> WasProcessedForAgreementAsync(
+            string provider, string externalSubscriptionId, DateTime throughUtc, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Events.Any(item => string.Equals(item.Provider, provider, StringComparison.Ordinal) &&
+                string.Equals(item.ExternalObjectId, externalSubscriptionId, StringComparison.Ordinal) &&
+                item.Status is BillingWebhookEvent.ProcessedStatus && item.ProcessedAtUtc <= throughUtc));
 
         public Task<BillingWebhookEvent> AddAsync(
             BillingWebhookEvent webhookEvent,

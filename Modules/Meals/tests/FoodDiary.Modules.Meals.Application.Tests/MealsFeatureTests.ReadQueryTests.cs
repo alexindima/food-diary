@@ -50,6 +50,7 @@ public partial class MealsFeatureTests {
 
         var handler = new GetMealByIdQueryHandler(
             new SingleMealRepository(meal),
+            CreateFavoriteSender(),
             CreateCurrentUserAccessService(User.Create("meal-empty-id@example.com", "hash")));
 
         Result<MealModel> result = await handler.Handle(
@@ -74,6 +75,7 @@ public partial class MealsFeatureTests {
 
         var handler = new GetMealByIdQueryHandler(
             new SingleMealRepository(meal),
+            CreateFavoriteSender(),
             CreateCurrentUserAccessService(User.Create("meal-existing@example.com", "hash")));
 
         Result<MealModel> result = await handler.Handle(new GetMealByIdQuery(userId.Value, meal.Id.Value), CancellationToken.None);
@@ -259,6 +261,7 @@ public partial class MealsFeatureTests {
     public async Task GetMealByIdQueryHandler_WithMissingUserId_ReturnsInvalidToken() {
         var handler = new GetMealByIdQueryHandler(
             new CreatingMealRepository(),
+            CreateFavoriteSender(),
             Substitute.For<ICurrentUserAccessService>());
 
         Result<MealModel> result = await handler.Handle(

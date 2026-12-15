@@ -36,6 +36,7 @@ public sealed class BillingWebhookEventProcessor(
                 Result<BillingWebhookProcessingContext?> contextResult = await billingWebhookContextResolver.ResolveAsync(
                     provider,
                     webhookEvent,
+                    billingWebhookEventRepository,
                     ct);
                 if (contextResult.IsFailure) {
                     processingResult = Result.Failure(contextResult.Error);

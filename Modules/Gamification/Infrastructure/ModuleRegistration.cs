@@ -5,6 +5,7 @@ using FoodDiary.Persistence.Abstractions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using FoodDiary.Modules.Meals.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Gamification.Application.Abstractions.Achievements.Common;
 using FoodDiary.Modules.Gamification.Contracts.Achievements.Common;
 using FoodDiary.Modules.Gamification.Application;
@@ -37,6 +38,7 @@ public static class ModuleRegistration {
             return new AchievementEvaluationOutbox(owned, owned.AchievementEvaluationOutbox, provider.GetRequiredService<TimeProvider>(), () => coordinator.CurrentTransaction);
         });
         services.AddScoped<IMealAchievementEvaluationRequest>(static provider => (AchievementEvaluationOutbox)provider.GetRequiredService<IAchievementEvaluationOutbox>());
+        services.AddScoped<IUserCalendarAchievementEvaluationRequest>(static provider => (AchievementEvaluationOutbox)provider.GetRequiredService<IAchievementEvaluationOutbox>());
         services.AddScoped<IAchievementEvaluationOutboxProcessor>(static provider => {
             GamificationDbContext owned = provider.GetRequiredService<GamificationDbContext>();
             IModuleScopeGuard scopeGuard = provider.GetRequiredService<IModuleScopeGuard>();

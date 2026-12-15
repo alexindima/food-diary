@@ -408,7 +408,7 @@ describe('Fasting confirmation after the active session changes', () => {
 });
 
 describe('Fasting safety approval after the extension target changes', () => {
-    it.each(['replaced', 'retargeted'] as const)('keeps the active session unchanged after it is %s', change => {
+    it.each(['replaced', 'retargeted', 'restored'] as const)('keeps the active session unchanged after it is %s', change => {
         const session = { ...createExtendedSession(), plannedDurationHours: WARNING_PLANNED_DURATION_HOURS };
         facade.isActive.set(true);
         facade.currentSession.set(session);
@@ -420,11 +420,12 @@ describe('Fasting safety approval after the extension target changes', () => {
         fixture.detectChanges();
         getNativeButtonByText(fixture, 'FASTING.ADD_36_HOURS').click();
         expect(dialogService.open).toHaveBeenCalledOnce();
-        facade.currentSession.set(
-            change === 'replaced'
-                ? { ...session, id: entityId<'fasting-session'>('replacement-extended') }
-                : { ...session, plannedDurationHours: HARD_STOP_PLANNED_DURATION_HOURS },
-        );
+        const updated = {
+            replaced: { ...session, id: entityId<'fasting-session'>('replacement-extended') },
+            retargeted: { ...session, plannedDurationHours: HARD_STOP_PLANNED_DURATION_HOURS },
+            restored: { ...session, durationRevision: session.durationRevision + 2 },
+        };
+        facade.currentSession.set(updated[change]);
         result.next('confirm');
         result.complete();
 
@@ -650,6 +651,7 @@ function createCyclicSession(): FastingSession {
         endedAtUtc: null,
         initialPlannedDurationHours: DEFAULT_EXTEND_HOURS,
         addedDurationHours: 0,
+        durationRevision: 0,
         plannedDurationHours: DEFAULT_EXTEND_HOURS,
         protocol: 'Cyclic',
         planType: 'Cyclic',

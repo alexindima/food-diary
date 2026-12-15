@@ -7,12 +7,41 @@ using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.ReadModel.Composition.Meals;
+using FoodDiary.Domain.Primitives;
 
 namespace FoodDiary.Modules.Meals.Infrastructure.IntegrationTests.Integration;
 
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class MealItemDisplayReadServiceIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+    [RequiresDockerFact]
+    public async Task BatchDisplay_ScoresSavedNutritionWithOnlyTheVisibleProductTypeAsync() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create("diary@example.test", "hash");
+        var owner = User.Create("catalogue@example.test", "hash");
+        var product = Product.Create(owner.Id, "Updated", MeasurementUnit.G, 100, 100, 180, 3, 1, 20, 3, 0, productType: ProductType.Vegetable);
+        var meal = Meal.Create(user.Id, DateTime.UtcNow);
+        MealItem item = meal.AddProduct(product.Id, ProductUnitQuantity.FromUnits(100));
+        item.ApplyProductSnapshot("Stored", imageUrl: null, MeasurementUnit.G, 100, 100, 3, 1, 20, 3, 0);
+        context.AddRange(user, owner, product, meal);
+        await context.SaveChangesAsync();
+        var service = new MealItemDisplayReadService(context);
+
+        MealItemDisplayReadModel visible = Assert.Single(await service.GetByMealIdsAsync(user.Id, [meal.Id], CancellationToken.None));
+        product.ChangeVisibility(Visibility.Private);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        MealItemDisplayReadModel hidden = Assert.Single(await service.GetByMealIdsAsync(user.Id, [meal.Id], CancellationToken.None));
+
+        Assert.Multiple(
+            () => Assert.Equal(100, visible.ProductCaloriesPerBase),
+            () => Assert.Equal(72, visible.ProductQualityScore),
+            () => Assert.Equal("green", visible.ProductQualityGrade),
+            () => Assert.Equal(100, hidden.ProductCaloriesPerBase),
+            () => Assert.Equal(57, hidden.ProductQualityScore),
+            () => Assert.Equal("yellow", hidden.ProductQualityGrade));
+    }
+
     [RequiresDockerFact]
     public async Task BatchDisplay_PreservesSnapshotsLegacyFallbackAndTenantIsolationWithoutTracking() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();

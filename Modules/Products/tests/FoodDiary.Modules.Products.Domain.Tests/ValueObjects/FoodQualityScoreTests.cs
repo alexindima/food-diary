@@ -5,6 +5,29 @@ namespace FoodDiary.Modules.Products.Domain.Tests.ValueObjects;
 
 [ExcludeFromCodeCoverage]
 public class FoodQualityScoreTests {
+    [Fact]
+    public void CalculateIfComplete_DistinguishesIncompleteDataFromZeroAndHiddenType() {
+        Assert.Multiple(
+            () => Assert.Null(FoodQualityScore.CalculateIfComplete(100, 3, 1, 20, 3, alcoholPerBase: null, ProductType.Vegetable)),
+            () => Assert.Equal(50, FoodQualityScore.CalculateIfComplete(0, 0, 0, 0, 0, 0, productType: null)?.Score),
+            () => Assert.Equal(57, FoodQualityScore.CalculateIfComplete(100, 3, 1, 20, 3, 0, productType: null)?.Score),
+            () => Assert.Equal(72, FoodQualityScore.CalculateIfComplete(100, 3, 1, 20, 3, 0, ProductType.Vegetable)?.Score));
+    }
+
+    [Theory]
+    [InlineData(19.996)]
+    [InlineData(20)]
+    [InlineData(20.004)]
+    [InlineData(30)]
+    [InlineData(40)]
+    public void MacroBalance_WithSaturatedProteinDensity_NeverExceedsFifteenPoints(double protein) {
+        // 25 for protein density, 18.33 for energy density and 15 for macro balance.
+        var score = FoodQualityScore.Calculate(200, protein, 0, 40 - protein, 0, 0);
+
+        Assert.Equal(58, score.Score);
+        Assert.Equal(FoodQualityGrade.Yellow, score.Grade);
+    }
+
     // --- FoodQualityScore ---
 
     [Fact]

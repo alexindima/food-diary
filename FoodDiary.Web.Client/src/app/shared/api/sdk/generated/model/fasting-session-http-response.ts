@@ -20,6 +20,7 @@ export interface FastingSessionHttpResponse {
     cyclicFastDays?: number | null;
     cyclicPhaseDayNumber?: number | null;
     cyclicPhaseDayTotal?: number | null;
+    durationRevision?: number;
     endedAtUtc?: string | null;
     energyLevel?: number | null;
     hungerLevel?: number | null;

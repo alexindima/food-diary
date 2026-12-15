@@ -30,24 +30,24 @@ public static class FastingHttpMappings {
     }
 
     extension(Guid userId) {
-        public EndFastingCommand ToEndCommand(Guid? expectedSessionId = null) => new(userId, expectedSessionId);
-        public SkipCyclicDayCommand ToSkipCyclicDayCommand() => new(userId);
-        public PostponeCyclicDayCommand ToPostponeCyclicDayCommand() => new(userId);
+        public EndFastingCommand ToEndCommand(Guid expectedSessionId) => new(userId, expectedSessionId);
+        public SkipCyclicDayCommand ToSkipCyclicDayCommand(Guid expectedSessionId) => new(userId, expectedSessionId);
+        public PostponeCyclicDayCommand ToPostponeCyclicDayCommand(Guid expectedSessionId) => new(userId, expectedSessionId);
     }
 
     extension(ExtendActiveFastingHttpRequest request) {
-        public ExtendActiveFastingCommand ToExtendCommand(Guid userId) =>
-                new(userId, request.AdditionalHours);
+        public ExtendActiveFastingCommand ToExtendCommand(Guid userId, Guid expectedSessionId, int expectedDurationRevision) =>
+                new(userId, request.AdditionalHours, expectedSessionId, expectedDurationRevision);
     }
 
     extension(ReduceActiveFastingTargetHttpRequest request) {
-        public ReduceActiveFastingTargetCommand ToReduceCommand(Guid userId) =>
-                new(userId, request.ReducedHours);
+        public ReduceActiveFastingTargetCommand ToReduceCommand(Guid userId, Guid expectedSessionId, int expectedDurationRevision) =>
+                new(userId, request.ReducedHours, expectedSessionId, expectedDurationRevision);
     }
 
     extension(UpdateFastingCheckInHttpRequest request) {
-        public UpdateCurrentFastingCheckInCommand ToCheckInCommand(Guid userId, Guid? expectedSessionId = null) =>
-                new(userId, request.HungerLevel, request.EnergyLevel, request.MoodLevel, request.Symptoms, request.CheckInNotes, expectedSessionId);
+        public UpdateCurrentFastingCheckInCommand ToCheckInCommand(Guid userId, Guid expectedSessionId, int expectedCheckInCount) =>
+                new(userId, request.HungerLevel, request.EnergyLevel, request.MoodLevel, request.Symptoms, request.CheckInNotes, expectedSessionId, expectedCheckInCount);
     }
 
     extension(Guid userId) {

@@ -9,6 +9,7 @@ using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Service
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.RefreshToken;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
@@ -315,7 +316,8 @@ public sealed class RefreshTokenCommandHandlerTests {
         InMemoryRefreshTokenSessionRepository refreshSessions,
         FakeAuthenticationTokenService authenticationTokenService) =>
         new(
-            new UserAuthenticationIdentityService(repository, repository, repository, hasher, Substitute.For<IUserPremiumActivationService>()),
+            new UserAuthenticationIdentityService(repository, repository, repository, hasher, Substitute.For<IUserPremiumActivationService>(),
+                Substitute.For<IUserCalendarAchievementEvaluationRequest>()),
             new FixedDateTimeProvider(),
             jwt,
             hasher,

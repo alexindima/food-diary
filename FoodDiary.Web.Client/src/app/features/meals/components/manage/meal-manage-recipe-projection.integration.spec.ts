@@ -59,6 +59,35 @@ const UPDATED_SOUP: Recipe = {
 };
 
 describe('Saved meal recipe quantities in the editor and its registered development screen', () => {
+    it('submits the original fractional serving after a comment-only edit with a different serving mass', async () => {
+        const gramsPerServing = 100;
+        const savedGrams = 50;
+        const servings = savedGrams / DISPLAY_GRAMS;
+        await setupEditorAsync(
+            () => of({ id: SOUP.id, servings: 1, steps: [{ ingredients: [{ amount: gramsPerServing, productBaseUnit: 'G' }] }] }),
+            { attach: (): (() => void) => (): void => undefined },
+        );
+        const fixture = TestBed.createComponent(MealManageFormComponent);
+        const host = fixture.nativeElement as HTMLElement;
+        const stored = savedMeal([SOUP], servings);
+        fixture.componentRef.setInput('meal', stored);
+        fixture.detectChanges();
+
+        const note = requiredElement(host.querySelector('textarea'));
+        note.value = 'Only a comment';
+        note.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+        requiredElement(host.querySelector('form')).requestSubmit();
+
+        const http = TestBed.inject(HttpTestingController);
+        const privacy = await vi.waitFor(() => http.expectOne(request => request.url.endsWith('/api/v1/users/privacy')));
+        privacy.flush({ noticeVersion: PRIVACY_NOTICE_VERSION, healthAcceptedAtUtc: '2026-11-21T09:00:00Z' });
+        const update = await vi.waitFor(() => http.expectOne(request => request.method === 'PATCH' && request.url.endsWith(stored.id)));
+        expect(update.request.body).toMatchObject({ comment: note.value, items: [{ recipeId: SOUP.id, amount: servings }] });
+        update.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' });
+        await fixture.whenStable();
+    });
+
     it('reports grams for a measured recipe and servings for an instruction-only recipe', async () => {
         const measured = new Subject<RecipeLookup>();
         const instructionOnly = new Subject<RecipeLookup>();
@@ -234,7 +263,7 @@ function recipeSnapshot(id: string, name: string): Recipe {
     return { ...createEmptyRecipeSnapshot(), id: entityId<'recipe'>(id), name, servings: RECIPE_SERVINGS };
 }
 
-function savedMeal(recipes: readonly Recipe[]): Meal {
+function savedMeal(recipes: readonly Recipe[], servings = STORED_SERVINGS): Meal {
     const id = entityId<'meal'>('recipe-portion-projection');
     return {
         id,
@@ -251,7 +280,7 @@ function savedMeal(recipes: readonly Recipe[]): Meal {
             id: entityId<'meal-item'>(`item-${recipe.id}`),
             mealId: id,
             sourceType: MealSourceType.Recipe,
-            amount: recipeServingsFromStored(STORED_SERVINGS),
+            amount: recipeServingsFromStored(servings),
             recipe,
             product: null,
         })),

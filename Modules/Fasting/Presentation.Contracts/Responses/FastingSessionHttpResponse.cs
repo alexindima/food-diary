@@ -25,4 +25,5 @@ public sealed record FastingSessionHttpResponse(
     int? MoodLevel,
     IReadOnlyList<string> Symptoms,
     string? CheckInNotes,
-    IReadOnlyList<FastingCheckInHttpResponse> CheckIns);
+    IReadOnlyList<FastingCheckInHttpResponse> CheckIns,
+    int DurationRevision);

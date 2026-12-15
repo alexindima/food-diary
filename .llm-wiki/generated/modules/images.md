@@ -31,7 +31,7 @@ sources:
 | Ai | `Images.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:3` |
 | Ai | `Images.Service.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:11` |
 | Meals | `Images.Contracts` | `Modules/Meals/Application/Commands/CreateMeal/CreateMealValues.cs:2` |
-| Meals | `Images.Service.Contracts` | `Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs:7` |
+| Meals | `Images.Service.Contracts` | `Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs:8` |
 | Products | `Images.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductValues.cs:3` |
 | Products | `Images.Service.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductCommandHandler.cs:7` |
 | Recipes | `Images.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeValues.cs:1` |

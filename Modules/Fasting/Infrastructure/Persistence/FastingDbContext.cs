@@ -22,6 +22,14 @@ public sealed class FastingDbContext(DbContextOptions<FastingDbContext> options)
             ConstraintName: "IX_FastingPlans_OneActivePerUser",
         }) {
             throw new DbUpdateConcurrencyException("Another request already started a fasting plan for this user.", exception);
+        } catch (DbUpdateException exception) when (exception.InnerException is PostgresException {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            SchemaName: "public",
+            TableName: "FastingOccurrences",
+            ConstraintName: "IX_FastingOccurrences_PlanId_SequenceNumber",
+        }) {
+            // EF may insert the next period before the old period's status check runs.
+            throw new DbUpdateConcurrencyException("Another request already advanced this fasting plan.", exception);
         }
     }
 

@@ -129,14 +129,16 @@ public partial class BillingFeatureTests {
             model.ExternalSubscriptionId, Now, "{}", JsonSerializer.Serialize(model));
 
     private static ProcessQueuedBillingWebhookCommandHandler CreateResilientInboxHandler(
-        IBillingWebhookEventWriteRepository events, ISender users) {
-        var subscriptions = new InMemoryBillingSubscriptionRepository();
+        IBillingWebhookEventWriteRepository events, ISender users,
+        InMemoryBillingSubscriptionRepository? subscriptions = null, RecordingBillingPaymentRepository? payments = null) {
+        subscriptions ??= new InMemoryBillingSubscriptionRepository();
+        payments ??= new RecordingBillingPaymentRepository();
         var transactions = new NoOpBillingTransactionRunner();
         var clock = new FixedDateTimeProvider(Now);
-        var resolver = new BillingWebhookContextResolver(subscriptions, users);
+        var resolver = new BillingWebhookContextResolver(subscriptions, users, payments);
         var processor = new BillingWebhookEventProcessor(events, transactions, resolver,
             new BillingWebhookSubscriptionWriter(subscriptions, clock),
-            new BillingWebhookPaymentRecorder(new RecordingBillingPaymentRepository()),
+            new BillingWebhookPaymentRecorder(payments),
             new BillingWebhookPremiumRoleSyncer(new BillingAccessService(users, subscriptions, clock),
                 new NoOpMarketingConversionRecorder()), clock, new BillingCancellationRecorder(
             Substitute.For<IBillingCancellationRepository>(), TimeProvider.System));

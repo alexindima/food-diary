@@ -105,7 +105,8 @@ public sealed class UserAdministrationMutationServiceTests {
         IUserRoleCatalogService roles) =>
         RequestTestSender.Create(
             new CreateUserByAdministratorCommandHandler(lookup, writer, roles, new PrefixPasswordHasher()),
-            new UpdateUserByAdministratorCommandHandler(lookup, writer, roles, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()),
+            new UpdateUserByAdministratorCommandHandler(lookup, writer, roles, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>(),
+                Substitute.For<IUserCalendarAchievementEvaluationRequest>()),
             new SetUserPasswordByAdministratorCommandHandler(lookup, writer, new PrefixPasswordHasher()));
 
     private static UserAdminCreateModel CreateRequest() => new(

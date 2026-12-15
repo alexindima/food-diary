@@ -228,6 +228,43 @@ Repository process support:
 
 - the repository PR template now includes an `API Contract Review` section so intentional contract changes are called out during review instead of being hidden only inside snapshot diffs
 
+## Concurrent changes and retries
+
+Classify every PUT and PATCH action in `HttpWritePolicyTests` as a resource
+edit, a workflow transition or a conditional transition. For a relative change
+or a move to another phase, send the identity and, where necessary, the revision
+observed by the caller. Check the precondition again at persistence time. Cover
+a retry after a lost response and competing writes in behavior tests. The HTTP
+verb alone cannot guarantee safe retries.
+
+For a PUT or PATCH query precondition, use a non-nullable `expectedXxx`
+parameter with `[FromQuery, BindRequired]` and pass it to the command.
+FD0027 checks this convention. The architecture test also inventories actions,
+so dropping the parameter altogether cannot silently bypass the convention.
+For each relative operation, send the same HTTP request twice and check the
+persisted result. Include an intervening state change and two independent
+writers when the operation can race.
+
+The six fasting mutations on an existing session require `expectedSessionId`.
+Extending and reducing also require `expectedDurationRevision` from
+`durationRevision`. A check-in appends one row to the session history and
+requires `expectedCheckInCount` from the observed `checkIns.length`. Zero
+is valid for either precondition. This count identifies a position only while
+the history is append-only. Before adding removal or pagination, introduce a
+persistent revision independent of the returned rows. Successful check-in and
+duration responses include every check-in in the session.
+
+A missing precondition returns 400. A stale revision, check-in position or
+different active session returns 409. Re-read the current session before
+making a new decision. Do not automatically repeat an operation against the
+refreshed state. Apply the duration revision migration before enabling these
+writes, coordinate the API and web release, and reload open clients.
+
+When a client task changes between read and save, the API checks the observed
+status and its last transition timestamp. This covers a return to the original
+status, even with a frozen clock. On conflict the API returns 409 and rolls
+back the notification. Fetch the task again before choosing the next action.
+
 ## Notes
 
 - The repo already had the technical mechanism; this document formalizes how to use it.

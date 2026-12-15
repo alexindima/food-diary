@@ -25,6 +25,7 @@ public sealed class FastingOccurrence : AggregateRoot<FastingOccurrenceId> {
     public DateTime? NotificationsProcessedThroughUtc { get; private set; }
     public int? InitialTargetHours { get; private set; }
     public int AddedTargetHours { get; private set; }
+    public int DurationRevision { get; private set; }
     public int? TargetHours => InitialTargetHours + AddedTargetHours;
     public string? Notes { get; private set; }
     public DateTime? CheckInAtUtc { get; private set; }
@@ -183,6 +184,7 @@ public sealed class FastingOccurrence : AggregateRoot<FastingOccurrenceId> {
 
         EnsureTargetHours(TargetHours.GetValueOrDefault() + additionalHours);
         AddedTargetHours += additionalHours;
+        DurationRevision++;
         SetModified();
     }
 
@@ -201,6 +203,7 @@ public sealed class FastingOccurrence : AggregateRoot<FastingOccurrenceId> {
 
         EnsureTargetHours(TargetHours.GetValueOrDefault() - reducedHours);
         AddedTargetHours -= reducedHours;
+        DurationRevision++;
         SetModified();
     }
 

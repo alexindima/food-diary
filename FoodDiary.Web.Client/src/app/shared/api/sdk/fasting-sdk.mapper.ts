@@ -12,6 +12,7 @@ export function fastingSessionFromSdk(response: FastingSessionHttpResponse): Fas
         'startedAtUtc',
         'initialPlannedDurationHours',
         'addedDurationHours',
+        'durationRevision',
         'plannedDurationHours',
         'protocol',
         'planType',

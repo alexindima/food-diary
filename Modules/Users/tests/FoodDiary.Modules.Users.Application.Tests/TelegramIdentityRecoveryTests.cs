@@ -1,5 +1,6 @@
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Application.Services;
@@ -22,7 +23,7 @@ public sealed class TelegramIdentityRecoveryTests {
         IUserWriteRepository writer = Substitute.For<IUserWriteRepository>();
         using var cancellation = new CancellationTokenSource();
         lookup.GetByIdAsync(user.Id, cancellation.Token).Returns(user);
-        var service = new UserAuthenticationIdentityService(lookup, writer, Substitute.For<IUserGoogleIdentityRepository>(), Substitute.For<IPasswordHasher>(), Substitute.For<IUserPremiumActivationService>());
+        UserAuthenticationIdentityService service = CreateService(lookup, writer);
 
         UserModel first = ResultAssert.Success(await service.LinkTelegramAsync(user.Id, 123, cancellation.Token));
         UserModel repeated = ResultAssert.Success(await service.LinkTelegramAsync(user.Id, 123, cancellation.Token));
@@ -43,7 +44,7 @@ public sealed class TelegramIdentityRecoveryTests {
         IUserLookupRepository lookup = Substitute.For<IUserLookupRepository>();
         IUserWriteRepository writer = Substitute.For<IUserWriteRepository>();
         using var cancellation = new CancellationTokenSource();
-        var service = new UserAuthenticationIdentityService(lookup, writer, Substitute.For<IUserGoogleIdentityRepository>(), Substitute.For<IPasswordHasher>(), Substitute.For<IUserPremiumActivationService>());
+        UserAuthenticationIdentityService service = CreateService(lookup, writer);
 
         Error error = ResultAssert.Failure(await service.LinkTelegramAsync(user, 123, cancellation.Token));
 
@@ -62,7 +63,7 @@ public sealed class TelegramIdentityRecoveryTests {
         IUserLookupRepository lookup = Substitute.For<IUserLookupRepository>();
         IUserWriteRepository writer = Substitute.For<IUserWriteRepository>();
         lookup.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
-        var service = new UserAuthenticationIdentityService(lookup, writer, Substitute.For<IUserGoogleIdentityRepository>(), Substitute.For<IPasswordHasher>(), Substitute.For<IUserPremiumActivationService>());
+        UserAuthenticationIdentityService service = CreateService(lookup, writer);
 
         Result<UserModel> result = await service.LinkTelegramAsync(user.Id, 123, CancellationToken.None);
 
@@ -78,7 +79,7 @@ public sealed class TelegramIdentityRecoveryTests {
         IUserLookupRepository lookup = Substitute.For<IUserLookupRepository>();
         IUserWriteRepository writer = Substitute.For<IUserWriteRepository>();
         lookup.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
-        var service = new UserAuthenticationIdentityService(lookup, writer, Substitute.For<IUserGoogleIdentityRepository>(), Substitute.For<IPasswordHasher>(), Substitute.For<IUserPremiumActivationService>());
+        UserAuthenticationIdentityService service = CreateService(lookup, writer);
         ResultAssert.Success(await service.LinkTelegramAsync(user.Id, 123, CancellationToken.None));
         Assert.Empty(writer.ReceivedCalls());
     }
@@ -105,7 +106,7 @@ public sealed class TelegramIdentityRecoveryTests {
         if (emailTaken) {
             lookup.GetByEmailIncludingDeletedAsync("google@example.com", Arg.Any<CancellationToken>()).Returns(User.Create("google@example.com", "hash"));
         }
-        var service = new UserAuthenticationIdentityService(lookup, writer, Substitute.For<IUserGoogleIdentityRepository>(), Substitute.For<IPasswordHasher>(), Substitute.For<IUserPremiumActivationService>());
+        UserAuthenticationIdentityService service = CreateService(lookup, writer);
 
         Result<UserModel> result = await service.LinkGoogleAsync(user.Id, "google@example.com", "https://accounts.google.com", "subject", CancellationToken.None);
 
@@ -129,7 +130,7 @@ public sealed class TelegramIdentityRecoveryTests {
         IUserLookupRepository lookup = Substitute.For<IUserLookupRepository>();
         IUserWriteRepository writer = Substitute.For<IUserWriteRepository>();
         lookup.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
-        var service = new UserAuthenticationIdentityService(lookup, writer, Substitute.For<IUserGoogleIdentityRepository>(), Substitute.For<IPasswordHasher>(), Substitute.For<IUserPremiumActivationService>());
+        UserAuthenticationIdentityService service = CreateService(lookup, writer);
         DateTime now = DateTime.UtcNow;
 
         Result<UserEmailVerificationDeliveryModel?> email = await service.IssueEmailVerificationAsync(user.Id, "hash", now.AddHours(1), now, TimeSpan.FromMinutes(1), CancellationToken.None);
@@ -152,4 +153,9 @@ public sealed class TelegramIdentityRecoveryTests {
 
     [Fact]
     public void TimeZoneInput_RejectsOversizedValue() => Assert.False(UserTimeZoneInput.IsValid(new string('x', 101)));
+
+    private static UserAuthenticationIdentityService CreateService(IUserLookupRepository lookup, IUserWriteRepository writer) =>
+        new(lookup, writer, Substitute.For<IUserGoogleIdentityRepository>(), Substitute.For<IPasswordHasher>(),
+            Substitute.For<IUserPremiumActivationService>(),
+            Substitute.For<IUserCalendarAchievementEvaluationRequest>());
 }

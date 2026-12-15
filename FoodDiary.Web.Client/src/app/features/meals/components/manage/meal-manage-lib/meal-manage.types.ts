@@ -2,6 +2,7 @@ import type { ImageSelection } from '../../../../../shared/models/image-upload.d
 import type { MealSourceType } from '../../../../../shared/models/meal.data';
 import type { Product } from '../../../../../shared/models/product.data';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
+import type { RecipeServings } from '../../../../../shared/models/semantics/meal-quantity';
 import type { ServingMassResult } from '../../../lib/recipe-serving/recipe-display-amount';
 
 export type MealFormValues = {
@@ -29,6 +30,7 @@ export type MealItemFormValues = {
     amount: number | null;
     // The unit and conversion rate of the current recipe input. Empty and product rows carry unknown.
     recipeMass: ServingMassResult;
+    originalRecipeServings?: RecipeServings;
 };
 
 export type CommittedMealItemFormValues = MealItemFormValues & ({ recipe: null } | { recipe: Recipe; amount: number });

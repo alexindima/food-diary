@@ -3,6 +3,7 @@ using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Billing.Domain.Contracts;
 using FoodDiary.Modules.Billing.Domain.Entities;
+using FoodDiary.Modules.Gamification.Infrastructure;
 using FoodDiary.Modules.Users.Contracts.Commands.UpdateUserByAdministrator;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
@@ -22,6 +23,7 @@ public sealed partial class SharedBillingContextIntegrationTests {
     [InlineData(true, false)]
     [InlineData(false, false)]
     [InlineData(true, true)]
+    [InlineData(false, true)]
     public async Task ActivatingAfterStarsPayment_ReturnsTimedRoleBeforeFirstSessionAndCommitsTogetherAsync(bool deleted, bool rollback) {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         DateTime now = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds()).UtcDateTime;
@@ -69,6 +71,8 @@ public sealed partial class SharedBillingContextIntegrationTests {
         Assert.Equal(!rollback, persisted.HasRole(RoleNames.Premium));
         Assert.Equal(rollback ? null : ends, persisted.PremiumAccessEndsAtUtc);
         Assert.Equal(!rollback, (await context.BillingSubscriptions.AsNoTracking().SingleAsync()).PremiumRoleManagedByBilling);
+        Assert.Equal(rollback ? 0 : 1, await context.AchievementEvaluationOutbox.AsNoTracking()
+            .CountAsync(message => message.UserId == user.Id));
         if (!rollback) {
             if (issuedVersion.HasValue) {
                 Assert.Equal(issuedVersion, persisted.SecurityVersion);
@@ -83,6 +87,7 @@ public sealed partial class SharedBillingContextIntegrationTests {
         IPasswordHasher hasher = Substitute.For<IPasswordHasher>();
         hasher.Verify("password", "hash").Returns(returnThis: true);
         services.AddUsersModule();
+        services.AddGamificationModule();
         services.AddSingleton(hasher);
         services.AddSingleton(Substitute.For<IUserSessionRevocationService>());
     }

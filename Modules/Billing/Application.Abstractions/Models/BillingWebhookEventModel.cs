@@ -31,4 +31,8 @@ public sealed record BillingWebhookEventModel(
     string? PayoutCurrency = null,
     decimal? PayoutEarnings = null,
     bool IsAuthoritativeSnapshot = false,
-    bool IsRenewal = false);
+    bool IsRenewal = false) {
+    // A payment can arrive before the first subscription event. Record the payment's own
+    // identity in both inbox and immediate processing so it cannot claim the agreement.
+    public string? GetExternalObjectId() => ExternalPaymentId ?? ExternalSubscriptionId ?? ExternalPaymentMethodId;
+}

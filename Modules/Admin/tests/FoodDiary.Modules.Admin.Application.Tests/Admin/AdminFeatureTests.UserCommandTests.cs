@@ -1,10 +1,5 @@
-using FoodDiary.Modules.Users.Application.Abstractions.Common;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
-using FoodDiary.Testing;
-using FoodDiary.Modules.Users.Application.Commands.CreateUserByAdministrator;
-using FoodDiary.Modules.Users.Application.Commands.SetUserPasswordByAdministrator;
-using FoodDiary.Modules.Users.Application.Commands.UpdateUserByAdministrator;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Admin.Application.Commands.UpdateAdminUser;
 using FoodDiary.Modules.Admin.Application.Commands.SetAdminUserPassword;
@@ -36,7 +31,7 @@ public partial class AdminFeatureTests {
         var userRepository = new InMemoryUserRepository(user, availableRoles: []);
         IUserSessionRevocationService revocation = Substitute.For<IUserSessionRevocationService>();
         var handler = new SetAdminUserPasswordCommandHandler(
-            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
+            CreateUserCommandSender(userRepository),
             revocation,
             TimeProvider.System,
             Substitute.For<IAuditLogger>());
@@ -59,7 +54,7 @@ public partial class AdminFeatureTests {
         var userRepository = new InMemoryUserRepository(user, availableRoles: []);
         IUserSessionRevocationService revocation = Substitute.For<IUserSessionRevocationService>();
         var handler = new SetAdminUserPasswordCommandHandler(
-            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
+            CreateUserCommandSender(userRepository),
             revocation,
             TimeProvider.System,
             Substitute.For<IAuditLogger>());
@@ -83,7 +78,7 @@ public partial class AdminFeatureTests {
         var userRepository = new InMemoryUserRepository(user, availableRoles: [roleName]);
         IUserSessionRevocationService revocation = Substitute.For<IUserSessionRevocationService>();
         var handler = new SetAdminUserPasswordCommandHandler(
-            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
+            CreateUserCommandSender(userRepository),
             revocation,
             TimeProvider.System,
             Substitute.For<IAuditLogger>());
@@ -106,7 +101,7 @@ public partial class AdminFeatureTests {
         var userRepository = new InMemoryUserRepository(user, availableRoles: []);
         IUserSessionRevocationService revocation = Substitute.For<IUserSessionRevocationService>();
         var handler = new SetAdminUserPasswordCommandHandler(
-            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
+            CreateUserCommandSender(userRepository),
             revocation,
             TimeProvider.System,
             Substitute.For<IAuditLogger>());
@@ -127,7 +122,7 @@ public partial class AdminFeatureTests {
         var userRepository = new InMemoryUserRepository(user, availableRoles: []);
         IUserSessionRevocationService revocation = Substitute.For<IUserSessionRevocationService>();
         var handler = new SetAdminUserPasswordCommandHandler(
-            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
+            CreateUserCommandSender(userRepository),
             revocation,
             TimeProvider.System,
             Substitute.For<IAuditLogger>());
@@ -530,7 +525,7 @@ public partial class AdminFeatureTests {
             availableRoles: [RoleNames.Admin, RoleNames.Premium, RoleNames.Support]);
         IAuditLogger auditLogger = Substitute.For<IAuditLogger>();
         var handler = new UpdateAdminUserCommandHandler(
-            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
+            CreateUserCommandSender(userRepository),
             auditLogger,
             new FixedDateTimeProvider(timestamp));
 

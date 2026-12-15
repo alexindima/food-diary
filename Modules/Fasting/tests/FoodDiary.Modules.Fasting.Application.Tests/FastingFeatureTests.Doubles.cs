@@ -40,7 +40,8 @@ public partial class FastingFeatureTests {
             occurrence.EnergyLevel,
             occurrence.MoodLevel,
             occurrence.Symptoms,
-            occurrence.CheckInNotes);
+            occurrence.CheckInNotes,
+            occurrence.DurationRevision);
 
     private static FastingCheckInReadModel ToReadModel(FastingCheckIn checkIn) =>
         new(

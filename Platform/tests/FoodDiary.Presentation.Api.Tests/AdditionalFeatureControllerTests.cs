@@ -331,30 +331,31 @@ public sealed class AdditionalFeatureControllerTests {
 
         CapturedSender extendSender = SubstituteSender.Capture(Result.Success(session));
         FastingController extendController = CreateController(new FastingController(extendSender));
-        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await extendController.ExtendDuration(userId, new ExtendActiveFastingHttpRequest(2))).Value);
-        Assert.Equal(2, Assert.IsType<ExtendActiveFastingCommand>(extendSender.Request).AdditionalHours);
+        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await extendController.ExtendDuration(userId, new ExtendActiveFastingHttpRequest(2), session.Id, 4)).Value);
+        Assert.Equal(new ExtendActiveFastingCommand(userId, 2, session.Id, 4), Assert.IsType<ExtendActiveFastingCommand>(extendSender.Request));
 
         CapturedSender reduceSender = SubstituteSender.Capture(Result.Success(session));
         FastingController reduceController = CreateController(new FastingController(reduceSender));
-        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await reduceController.ReduceDuration(userId, new ReduceActiveFastingTargetHttpRequest(1))).Value);
-        Assert.Equal(1, Assert.IsType<ReduceActiveFastingTargetCommand>(reduceSender.Request).ReducedHours);
+        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await reduceController.ReduceDuration(userId, new ReduceActiveFastingTargetHttpRequest(1), session.Id, 4)).Value);
+        Assert.Equal(new ReduceActiveFastingTargetCommand(userId, 1, session.Id, 4), Assert.IsType<ReduceActiveFastingTargetCommand>(reduceSender.Request));
 
         CapturedSender checkInSender = SubstituteSender.Capture(Result.Success(session));
         FastingController checkInController = CreateController(new FastingController(checkInSender));
-        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await checkInController.UpdateCheckIn(userId, new UpdateFastingCheckInHttpRequest(1, 2, 3, ["headache"], "ok"), session.Id)).Value);
+        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await checkInController.UpdateCheckIn(userId, new UpdateFastingCheckInHttpRequest(1, 2, 3, ["headache"], "ok"), session.Id, 2)).Value);
         UpdateCurrentFastingCheckInCommand checkIn = Assert.IsType<UpdateCurrentFastingCheckInCommand>(checkInSender.Request);
         Assert.Equal(3, checkIn.MoodLevel);
         Assert.Equal(session.Id, checkIn.ExpectedSessionId);
+        Assert.Equal(2, checkIn.ExpectedCheckInCount);
 
         CapturedSender skipSender = SubstituteSender.Capture(Result.Success(session));
         FastingController skipController = CreateController(new FastingController(skipSender));
-        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await skipController.SkipCyclicDay(userId)).Value);
-        Assert.IsType<SkipCyclicDayCommand>(skipSender.Request);
+        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await skipController.SkipCyclicDay(userId, session.Id)).Value);
+        Assert.Equal(session.Id, Assert.IsType<SkipCyclicDayCommand>(skipSender.Request).ExpectedSessionId);
 
         CapturedSender postponeSender = SubstituteSender.Capture(Result.Success(session));
         FastingController postponeController = CreateController(new FastingController(postponeSender));
-        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await postponeController.PostponeCyclicDay(userId)).Value);
-        Assert.IsType<PostponeCyclicDayCommand>(postponeSender.Request);
+        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await postponeController.PostponeCyclicDay(userId, session.Id)).Value);
+        Assert.Equal(session.Id, Assert.IsType<PostponeCyclicDayCommand>(postponeSender.Request).ExpectedSessionId);
     }
 
     [Fact]

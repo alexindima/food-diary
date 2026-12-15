@@ -97,6 +97,34 @@ describe('FastingFacade request failures', () => {
         expect(fastingService.start).not.toHaveBeenCalled();
     });
 
+    it('disables stale session controls and retries only the overview when the reload after a conflict fails', async () => {
+        const reload = new Subject<FastingOverview>();
+        const updated = { ...activeSession, durationRevision: activeSession.durationRevision + 1 };
+        facade.currentSession.set(activeSession);
+        fastingService.extend.mockReturnValueOnce(
+            throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { error: 'Fasting.SessionChanged' } })),
+        );
+        fastingService.getOverview.mockReturnValueOnce(reload).mockReturnValueOnce(of({ ...baseOverview, currentSession: updated }));
+
+        facade.extendByHours(CUSTOM_REDUCE_HOURS);
+        TestBed.tick();
+        expect(facade.isLoading()).toBe(true);
+        expect(facade.isActive()).toBe(false);
+
+        reload.error(new Error('offline'));
+        await waitForAsyncTasksAsync();
+        expect(facade.overviewLoadError()).toBe(true);
+        expect(facade.isLoading()).toBe(false);
+        facade.extendByHours(CUSTOM_REDUCE_HOURS);
+
+        facade.initialize();
+        TestBed.tick();
+        expect(facade.overviewLoadError()).toBe(false);
+        expect(facade.currentSession()).toEqual(updated);
+        expect(fastingService.getOverview).toHaveBeenCalledTimes(2);
+        expect(fastingService.extend).toHaveBeenCalledOnce();
+    });
+
     it('reports an incompatible draft mode without emitting a malformed request', () => {
         facade.selectMode('intermittent');
         facade.selectProtocol('Fast36');
@@ -130,6 +158,7 @@ describe('FastingFacade bootstrap request ownership', () => {
     });
 
     it('keeps the latest cyclic update when the previous overview arrives before cancellation runs', () => {
+        facade.currentSession.set(activeSession);
         const previous = new Subject<FastingOverview>();
         const current = { ...activeSession, id: entityId<'fasting-session'>('latest-cycle-session') };
         fastingService.skipCyclicDay.mockReturnValueOnce(of(activeSession)).mockReturnValueOnce(of(current));
@@ -315,6 +344,7 @@ describe('FastingFacade check-ins', () => {
                 checkInNotes: 'steady',
             },
             facade.currentSession()?.id,
+            activeSession.checkIns.length,
         );
         TestBed.tick();
         expect(fastingService.getOverviewStrict).toHaveBeenCalledTimes(1);
@@ -365,6 +395,9 @@ describe('FastingFacade check-in conflicts', () => {
         expect(facade.checkInError()).toBe('FASTING.SESSION_CHANGED');
         expect(facade.checkInNotes()).toBe('Synthetic note');
         expect(facade.checkInSavedVersion()).toBe(0);
+        TestBed.tick();
+        expect(fastingService.updateCheckIn).toHaveBeenCalledOnce();
+        expect(fastingService.getOverview).toHaveBeenCalledOnce();
     });
 });
 
@@ -421,14 +454,14 @@ describe('FastingFacade session completion', () => {
                     }),
             ),
         );
-        fastingService.getOverviewStrict.mockReturnValueOnce(of(baseOverview));
+        fastingService.getOverview.mockReturnValueOnce(of(baseOverview));
 
         facade.endFasting();
         TestBed.tick();
 
         expect(fastingService.end).toHaveBeenCalledExactlyOnceWith(activeSession.id);
         expect(toastService.error).toHaveBeenCalledWith('FASTING.SESSION_CHANGED');
-        expect(fastingService.getOverviewStrict).toHaveBeenCalledOnce();
+        expect(fastingService.getOverview).toHaveBeenCalledOnce();
     });
 
     it('ends fasting and resets draft state when overview returns idle state', () => {
@@ -498,6 +531,7 @@ describe('FastingFacade session start and cycle actions', () => {
     });
 
     it('applies cyclic day updates before refreshing overview', () => {
+        facade.currentSession.set(activeSession);
         const nextSession = {
             ...activeSession,
             id: entityId<'fasting-session'>('session-2'),
@@ -568,7 +602,10 @@ describe('FastingFacade setup modes and target changes', () => {
         );
         facade.reduceTargetByHours(CUSTOM_REDUCE_HOURS);
 
-        expect(fastingService.reduceTarget).toHaveBeenCalledWith({ reducedHours: CUSTOM_REDUCE_HOURS });
+        expect(fastingService.reduceTarget).toHaveBeenCalledWith(
+            { reducedHours: CUSTOM_REDUCE_HOURS },
+            expect.objectContaining({ id: activeSession.id, durationRevision: activeSession.durationRevision }),
+        );
         expect(fastingService.getOverview).not.toHaveBeenCalled();
         expect(facade.currentSession()?.plannedDurationHours).toBe(REDUCED_PLANNED_HOURS);
     });
@@ -669,11 +706,28 @@ describe('FastingFacade lifecycle regression (2)', () => {
         fastingService.extend.mockReturnValueOnce(of(updated));
         facade.setExtendHours(CUSTOM_REDUCE_HOURS);
         facade.extendByHours(facade.extendHours());
-        expect(fastingService.extend).toHaveBeenCalledWith({ additionalHours: 8 });
+        expect(fastingService.extend).toHaveBeenCalledWith({ additionalHours: 8 }, activeSession);
         expect(facade.currentSession()).toEqual(updated);
         expect(facade.history()).toEqual([updated]);
         expect(facade.isExtending()).toBe(false);
     });
+    it.each(['Fasting.SessionChanged', 'Concurrency.Conflict', 'Fasting.NoActiveSession'])(
+        'reloads the session without reapplying a duration change after %s',
+        code => {
+            const updated = { ...activeSession, durationRevision: activeSession.durationRevision + 1 };
+            facade.currentSession.set(activeSession);
+            fastingService.extend.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ error: { error: code } })));
+            fastingService.getOverview.mockReturnValueOnce(of({ ...baseOverview, currentSession: updated }));
+
+            facade.extendByHours(CUSTOM_REDUCE_HOURS);
+            TestBed.tick();
+
+            expect(fastingService.extend).toHaveBeenCalledOnce();
+            expect(fastingService.getOverview).toHaveBeenCalledOnce();
+            expect(facade.currentSession()).toEqual(updated);
+            expect(toastService.error).toHaveBeenCalledWith('FASTING.SESSION_CHANGED');
+        },
+    );
     it('preserves the session after failed extension and releases loading', () => {
         facade.currentSession.set(activeSession);
         fastingService.extend.mockReturnValueOnce(throwError(() => new Error('offline')));
@@ -687,6 +741,7 @@ describe('FastingFacade lifecycle regression (3)', () => {
     beforeEach(setupFacade);
     afterEach(teardownFacade);
     it.each(['skip', 'postpone'] as const)('updates the cyclic day after %s', action => {
+        facade.currentSession.set(activeSession);
         const updated = { ...activeSession, planType: 'Cyclic' as const, cyclicPhaseDayNumber: 2 };
         fastingService.skipCyclicDay.mockReturnValueOnce(of(updated));
         fastingService.postponeCyclicDay.mockReturnValueOnce(of(updated));
@@ -702,6 +757,7 @@ describe('FastingFacade lifecycle regression (3)', () => {
         expect(facade.isUpdatingCycle()).toBe(false);
     });
     it('cancels pending cycle mutations on destruction', () => {
+        facade.currentSession.set(activeSession);
         const pending = new Subject<FastingSession>();
         fastingService.postponeCyclicDay.mockReturnValueOnce(pending);
         facade.postponeCyclicDay();
@@ -848,6 +904,7 @@ function createActiveSession(): FastingSession {
         endedAtUtc: null,
         initialPlannedDurationHours: DEFAULT_FASTING_HOURS,
         addedDurationHours: 0,
+        durationRevision: 0,
         plannedDurationHours: DEFAULT_FASTING_HOURS,
         protocol: 'Fast16Eat8',
         planType: 'Intermittent',

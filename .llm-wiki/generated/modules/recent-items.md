@@ -26,7 +26,7 @@ sources:
 
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
-| Meals | `RecentItems.Contracts` | `Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs:6` |
+| Meals | `RecentItems.Contracts` | `Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs:7` |
 | Products | `RecentItems.Contracts` | `Modules/Products/Application/Services/RecentProductLoader.cs:4` |
 | Recipes | `RecentItems.Contracts` | `Modules/Recipes/Application/Services/RecentRecipeLoader.cs:2` |
 

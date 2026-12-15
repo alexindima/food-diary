@@ -604,6 +604,7 @@ function activeFast(): FastingSession {
         endedAtUtc: null,
         initialPlannedDurationHours: 24,
         addedDurationHours: 0,
+        durationRevision: 0,
         plannedDurationHours: 24,
         protocol: 'Fast24',
         planType: 'Extended',

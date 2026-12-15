@@ -73,7 +73,7 @@ public sealed class CreateMealFromRecognitionTests {
         reader.Send(new GetCompletedFoodRecognitionQuery(UserId: owner.Value, JobId: job.Id), Arg.Any<CancellationToken>()).Returns(Result.Success(job));
         IRequestHandler<CreateMealCommand, Result<MealModel>> create = Substitute.For<IRequestHandler<CreateMealCommand, Result<MealModel>>>();
         CreateMealCommand? input = null;
-        create.Handle(Arg.Do<CreateMealCommand>(command => input = command), Arg.Any<CancellationToken>()).Returns(Result.Success(meal.ToModel()));
+        create.Handle(Arg.Do<CreateMealCommand>(command => input = command), Arg.Any<CancellationToken>()).Returns(Result.Success(MealsFeatureTests.ToMealProjectionReadModel(meal).ToModel()));
         var handler = new CreateMealFromRecognitionCommandHandler(new InlineTransactions(), receipts, reader, create,
             Substitute.For<ICurrentUserAccessService>(), TimeProvider.System);
 

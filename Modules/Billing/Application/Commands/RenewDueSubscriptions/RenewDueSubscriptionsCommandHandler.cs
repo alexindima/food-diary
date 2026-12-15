@@ -256,31 +256,13 @@ public sealed class RenewDueSubscriptionsCommandHandler(
             cancellationToken);
         if (existingPayment is not null) {
             // Payment history has its own ordering; a provider switch must not discard a verified payment outcome.
-            bool isCurrentPayment = existingPayment.OccurredAtUtc is not { } recordedAt ||
-                (renewal.OccurredAtUtc is { } receivedAt && receivedAt >= recordedAt);
-            if (isCurrentPayment && existingPayment.Status is "pending" or "past_due") {
+            if (existingPayment.Status is "pending" or "past_due" &&
                 existingPayment.ApplyProviderObservation(
-            billingSubscriptionId: existingPayment.SubscriptionReference,
-            externalCustomerId: snapshot.Request.CustomerId,
-            externalSubscriptionId: renewal.PaymentId,
-            externalPaymentMethodId: renewal.PaymentMethodId,
-            externalPriceId: renewal.PriceId,
-            plan: renewal.Plan,
-            status: renewal.Status,
-            kind: BillingPaymentKinds.Renewal,
-            financials: BillingPaymentFinancials.FromFields(
-            amount: renewal.Amount,
-            currency: renewal.Currency,
-            tax: null,
-            fee: null,
-            earnings: null,
-            payoutCurrency: null,
-            payoutEarnings: null),
-            currentPeriodStartUtc: renewal.CurrentPeriodStartUtc,
-            currentPeriodEndUtc: renewal.CurrentPeriodEndUtc,
-            webhookEventId: renewal.EventId,
-            providerMetadataJson: renewal.ProviderMetadataJson,
-            occurredAtUtc: renewal.OccurredAtUtc);
+                    existingPayment.SubscriptionReference, snapshot.Request.CustomerId, renewal.PaymentId,
+                    renewal.PaymentMethodId, renewal.PriceId, renewal.Plan, renewal.Status, BillingPaymentKinds.Renewal,
+                    BillingPaymentFinancials.FromFields(renewal.Amount, renewal.Currency),
+                    renewal.CurrentPeriodStartUtc, renewal.CurrentPeriodEndUtc, renewal.EventId,
+                    renewal.ProviderMetadataJson, renewal.OccurredAtUtc)) {
                 await billingPaymentRepository.UpdateAsync(existingPayment, cancellationToken);
             }
             return;

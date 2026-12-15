@@ -17,13 +17,13 @@ describe('FastingCheckInDialogComponent', () => {
     let dialogRef: { close: ReturnType<typeof vi.fn> };
     let savedVersion: ReturnType<typeof signal<number>>;
     let saveCheckIn: ReturnType<typeof vi.fn>;
-    let currentSession: ReturnType<typeof signal<{ id: typeof OPENED_SESSION_ID }>>;
+    let currentSession: ReturnType<typeof signal<{ id: typeof OPENED_SESSION_ID; checkIns: readonly string[] }>>;
 
     beforeEach(async () => {
         dialogRef = { close: vi.fn() };
         savedVersion = signal(0);
         saveCheckIn = vi.fn();
-        currentSession = signal({ id: OPENED_SESSION_ID });
+        currentSession = signal({ id: OPENED_SESSION_ID, checkIns: [] as readonly string[] });
 
         await TestBed.configureTestingModule({
             imports: [FastingCheckInDialogComponent],
@@ -67,8 +67,11 @@ describe('FastingCheckInDialogComponent', () => {
         expect(dialogRef.close).toHaveBeenCalledWith('saved');
     });
 
-    it('does not transfer an open draft to a replacement session', () => {
-        currentSession.set({ id: entityId<'fasting-session'>('replacement') });
+    it.each([
+        { scenario: 'a replacement session', session: { id: entityId<'fasting-session'>('replacement'), checkIns: [] } },
+        { scenario: 'a later check-in in the same session', session: { id: OPENED_SESSION_ID, checkIns: ['another-tab'] } },
+    ])('does not transfer an open draft to $scenario', ({ session }) => {
+        currentSession.set(session);
         fixture.detectChanges();
 
         const host = fixture.nativeElement as HTMLElement;

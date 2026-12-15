@@ -47,7 +47,7 @@ public partial class MealsFeatureTests {
         var repository = new SingleMealRepository(meal);
         IMealAchievementEvaluationRequest outbox = Substitute.For<IMealAchievementEvaluationRequest>();
         var handler = new CorrectMealCommandHandler(repository, repository, CreateCurrentUserAccessService(user),
-            new NoopMealNutritionService(), outbox);
+            new NoopMealNutritionService(), outbox, CreateFavoriteSender());
         DateTime original = meal.Date;
         var command = new CorrectMealCommand(user.Id.Value, meal.Id.Value, stale ? original.AddHours(-1) : original,
             MealType.Lunch, original.AddHours(hours), MealType: null, Portion: null);

@@ -93,6 +93,7 @@ function createHistoryItem(overrides: Partial<FastingHistorySessionViewModel> = 
             endedAtUtc: utcInstant('2026-05-16T18:00:00.000Z'),
             initialPlannedDurationHours: 16,
             addedDurationHours: 0,
+            durationRevision: 0,
             plannedDurationHours: 16,
             protocol: 'Fast16Eat8',
             planType: 'Intermittent',

@@ -42,7 +42,7 @@ public partial class BillingFeatureTests {
         };
 
         Result<BillingWebhookProcessingContext?> result = await resolver.ResolveAsync(BillingProviderNames.Paddle,
-            message, CancellationToken.None);
+            message, new RecordingBillingWebhookEventRepository(), CancellationToken.None);
 
         Assert.Equal(accepted, result.IsSuccess);
         if (accepted) {
@@ -58,7 +58,7 @@ public partial class BillingFeatureTests {
         BillingWebhookEventModel message = CreateWebhookPaymentEvent(user, "evt_unbound", "sub_unbound");
 
         Result<BillingWebhookProcessingContext?> result = await resolver.ResolveAsync(
-            BillingProviderNames.Paddle, message, CancellationToken.None);
+            BillingProviderNames.Paddle, message, new RecordingBillingWebhookEventRepository(), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Empty(subscriptions.Subscriptions);
@@ -78,7 +78,7 @@ public partial class BillingFeatureTests {
         };
 
         Result<BillingWebhookProcessingContext?> result = await resolver.ResolveAsync(
-            BillingProviderNames.Paddle, message, CancellationToken.None);
+            BillingProviderNames.Paddle, message, new RecordingBillingWebhookEventRepository(), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal(owner.Id, Assert.IsType<BillingWebhookProcessingContext>(result.Value).User.UserId);

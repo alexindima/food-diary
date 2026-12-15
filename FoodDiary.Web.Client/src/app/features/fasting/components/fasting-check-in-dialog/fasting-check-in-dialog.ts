@@ -30,7 +30,11 @@ export class FastingCheckInDialogComponent {
     private readonly dialogRef = inject<FdUiDialogRef<FastingCheckInDialogComponent, FastingCheckInDialogResult>>(FdUiDialogRef);
     private readonly initialSavedVersion = this.facade.checkInSavedVersion();
     private readonly openedSessionId = this.facade.currentSession()?.id;
-    private readonly sessionChanged = computed(() => this.facade.currentSession()?.id !== this.openedSessionId);
+    private readonly openedCheckInCount = this.facade.currentSession()?.checkIns.length;
+    private readonly sessionChanged = computed(() => {
+        const session = this.facade.currentSession();
+        return session?.id !== this.openedSessionId || session?.checkIns.length !== this.openedCheckInCount;
+    });
 
     protected readonly isSaving = this.facade.isSavingCheckIn;
     protected readonly saveError = computed(() => (this.sessionChanged() ? 'FASTING.SESSION_CHANGED' : this.facade.checkInError()));

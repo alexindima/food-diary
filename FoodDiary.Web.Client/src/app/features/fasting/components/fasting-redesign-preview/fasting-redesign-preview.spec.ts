@@ -533,6 +533,7 @@ function createSession(overrides: Partial<FastingSession> = {}): FastingSession 
         endedAtUtc: null,
         initialPlannedDurationHours: 16,
         addedDurationHours: 0,
+        durationRevision: 0,
         plannedDurationHours: 16,
         protocol: 'Fast16Eat8',
         planType: 'Intermittent',

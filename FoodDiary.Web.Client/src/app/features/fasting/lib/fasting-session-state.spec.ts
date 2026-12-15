@@ -69,6 +69,7 @@ function createSession(): FastingSession {
         endedAtUtc: null,
         initialPlannedDurationHours: HOURS_16,
         addedDurationHours: 0,
+        durationRevision: 0,
         plannedDurationHours: HOURS_16,
         protocol: 'Fast16Eat8',
         planType: 'Intermittent',

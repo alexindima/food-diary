@@ -40,28 +40,18 @@
     {
       "pageId": "module.frontend",
       "pagePath": ".llm-wiki/modules/frontend.md",
-      "pageSha256": "542b690bcd8cee54d289830d6aa8f03772c3444f125f3026e167e98abb45381f",
+      "pageSha256": "893773e887e35513ab181e563b60296a00acf2b6201de3b7f2006a306bba0e9a",
       "sources": [
         {
-          "path": "FoodDiary.Telegram.Bot/Api/bot.openapi.json",
-          "sha256": "3bf6472bb93a60d85d857159cd22cfcae933182b1e4d14de0a1c78ec51556047",
-          "reviewReason": "The refreshed user, admin, and bot OpenAPI exports add text/json and text/plain representations of the existing ApiErrorHttpResponse on 409 responses. The generated Angular and C# clients, adapter responsibilities, and SDK generation instructions are unchanged."
-        },
-        {
-          "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
-          "sha256": "db0ea3eaf9ad739c65e16dadd09f5b3aadcd1bcc924c4e8e2f4d98cf6608d76d",
-          "reviewReason": "The refreshed user, admin, and bot OpenAPI exports add text/json and text/plain representations of the existing ApiErrorHttpResponse on 409 responses. The generated Angular and C# clients, adapter responsibilities, and SDK generation instructions are unchanged."
-        },
-        {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "6e37066bf0d8410c17ead14b20c2e32b6ace127bbcc9d0664b37cd4457293ab8",
-          "reviewReason": "The refreshed user, admin, and bot OpenAPI exports add text/json and text/plain representations of the existing ApiErrorHttpResponse on 409 responses. The generated Angular and C# clients, adapter responsibilities, and SDK generation instructions are unchanged."
+          "sha256": "3406eeba479e1308fed72e2f3aa09af1937214c2dbc30c723c2624a54182cc56",
+          "reviewReason": "The user SDK regenerated from the host now forwards observed session IDs and check-in count. The fasting adapter and existing client boundary guidance still apply."
         }
       ],
-      "reason": "The refreshed user, admin, and bot OpenAPI exports add text/json and text/plain representations of the existing ApiErrorHttpResponse on 409 responses. The generated Angular and C# clients, adapter responsibilities, and SDK generation instructions are unchanged.",
+      "reason": "The user SDK regenerated from the host now forwards observed session IDs and check-in count. The fasting adapter and existing client boundary guidance still apply.",
       "baseRef": "HEAD",
-      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
-      "reviewedAtUtc": "2026-12-14T06:10:18.2814019Z"
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T03:09:25.7573231Z"
     },
     {
       "pageId": "module.mail-services",
@@ -118,18 +108,18 @@
     {
       "pageId": "system.architecture",
       "pagePath": ".llm-wiki/system/architecture.md",
-      "pageSha256": "eff65d26561a77a012cca04ca3f3579dfb65d2f54571792dad7063609f5801b6",
+      "pageSha256": "b8ca0765c5e6bdf10847f737d6c55ab930ca9466b6daf5d9167972a7cab795b2",
       "sources": [
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "3e76928180835c39c0975efb87aec7989ee90b4658538cba536f44c51550400b",
-          "reviewReason": "Reviewed the two direct Dietologist test references against the host matrix. ClientTaskReminderConcurrencyTests exercises the owner request via the existing mediator. No production layer or runtime owner changed."
+          "sha256": "62abd6013e4b7b2333d60f2eb3be85f0d294a69438b9a1ab15f99f2a7d963d32",
+          "reviewReason": "Verified the Gamification to Users.Contracts reference is consumed by the existing outbox adapter. The Users application issues its own narrow request inside a caller-owned transaction."
         }
       ],
-      "reason": "Reviewed the two direct Dietologist test references against the host matrix. ClientTaskReminderConcurrencyTests exercises the owner request via the existing mediator. No production layer or runtime owner changed.",
+      "reason": "Verified the Gamification to Users.Contracts reference is consumed by the existing outbox adapter. The Users application issues its own narrow request inside a caller-owned transaction.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T16:18:50.0311683Z"
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T00:51:33.3776887Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -138,19 +128,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "bf0e3f8eef6400158ae052fe570cdf2b032be20a9b6a02ebfad3695b0ff30a87",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes."
+          "sha256": "870f65f135e5a637db9f92e6c22d6171e6e8f31642dd676139ea0decb544e2b6",
+          "reviewReason": "Inspected the Gamification infrastructure dependency on Users.Contracts. The evaluation outbox implements the new user calendar request and no foreign domain project reference was added."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "63fcf1375fb710db502bd9c972967339ed34384791edd3e0c051c5e17b2f507a",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes."
+          "sha256": "62abd6013e4b7b2333d60f2eb3be85f0d294a69438b9a1ab15f99f2a7d963d32",
+          "reviewReason": "Inspected the Gamification infrastructure dependency on Users.Contracts. The evaluation outbox implements the new user calendar request and no foreign domain project reference was added."
         }
       ],
-      "reason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes.",
+      "reason": "Inspected the Gamification infrastructure dependency on Users.Contracts. The evaluation outbox implements the new user calendar request and no foreign domain project reference was added.",
       "baseRef": "HEAD",
-      "gitHead": "eb6077b845f6b1bd539e7dc11cad82ef38578469",
-      "reviewedAtUtc": "2026-12-12T22:25:31.4975586Z"
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T00:51:33.1857342Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -159,19 +149,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "39ea64605df3dd6f73e12b9a423107251cc8da4332350a834ef36146a92868f1",
-          "reviewReason": "Reviewed the added private ClientErrorDiagnostics record and two ClientTelemetryLogHttpRequest consumer edges in the regenerated indexes. No wire shape, public capability or module ownership changed. The page still accurately explains static consumer navigation and source verification."
+          "sha256": "79b249676c43ea427ee0901ac968947108ca7db29a8ca1633cf53400b817d3cf",
+          "reviewReason": "The refreshed symbol index covers the final FD0027 reassignment check. No backend contract or consumer changed since reviewing the required End and check-in arguments. Symbol lookup and indexed usage examples still apply."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "57b4ef99f3aa0363687303d8d27cb0413044072568991793c6fd23df42987b38",
-          "reviewReason": "Reviewed the added private ClientErrorDiagnostics record and two ClientTelemetryLogHttpRequest consumer edges in the regenerated indexes. No wire shape, public capability or module ownership changed. The page still accurately explains static consumer navigation and source verification."
+          "sha256": "41b9eeb019326679ecdd6796f74e7e31158e47358b1a4ac8ae4dd0a9219814ca",
+          "reviewReason": "The refreshed symbol index covers the final FD0027 reassignment check. No backend contract or consumer changed since reviewing the required End and check-in arguments. Symbol lookup and indexed usage examples still apply."
         }
       ],
-      "reason": "Reviewed the added private ClientErrorDiagnostics record and two ClientTelemetryLogHttpRequest consumer edges in the regenerated indexes. No wire shape, public capability or module ownership changed. The page still accurately explains static consumer navigation and source verification.",
-      "baseRef": "ae79e9c18c226a4b5db0f5c7aa817c96703220a9",
-      "gitHead": "5ce0b6c9988f2628c34863272c0242bcaab1eb6e",
-      "reviewedAtUtc": "2026-12-14T08:33:03.6130997Z"
+      "reason": "The refreshed symbol index covers the final FD0027 reassignment check. No backend contract or consumer changed since reviewing the required End and check-in arguments. Symbol lookup and indexed usage examples still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T03:22:06.7828635Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -206,14 +196,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "af690c2ce9eef5c8b7e80c665e3ec26eb9a48f3b695916688b05d9fbea9f34c0",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes."
+          "sha256": "768dc430ccad7ea7d9127c981b9fb87edfdfc5d1eecd7b70448ebe9cc23e4569",
+          "reviewReason": "ClientTask.StatusChangedAtUtc now joins Status for concurrency. The regenerated ownership inventory retains the existing schema and points to the same mapping."
         }
       ],
-      "reason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes.",
+      "reason": "ClientTask.StatusChangedAtUtc now joins Status for concurrency. The regenerated ownership inventory retains the existing schema and points to the same mapping.",
       "baseRef": "HEAD",
-      "gitHead": "eb6077b845f6b1bd539e7dc11cad82ef38578469",
-      "reviewedAtUtc": "2026-12-12T22:25:33.6206564Z"
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T03:09:27.7887992Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -222,8 +212,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "e898756858882c6e21c470d9e2f337097b265eebb257de3cfdbe5bfb75de8b97",
-          "reviewReason": "The edit-list accessibility label now uses the existing translation key through the template pipe. The selector and consumer edges and API call inventory stay unchanged."
+          "sha256": "64299b1741b3adbad791246c822e02d6702ee3c159d2b0636ef04ed234323f05",
+          "reviewReason": "The fasting service forwards a third check-in argument. The generated API client and frontend capabilities use the existing scanner and routing rules."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -231,10 +221,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The edit-list accessibility label now uses the existing translation key through the template pipe. The selector and consumer edges and API call inventory stay unchanged.",
+      "reason": "The fasting service forwards a third check-in argument. The generated API client and frontend capabilities use the existing scanner and routing rules.",
       "baseRef": "HEAD",
-      "gitHead": "3d9c35aa4ea57b801184e0734523984d7e4ce07e",
-      "reviewedAtUtc": "2026-12-12T22:01:35.5896124Z"
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T03:09:28.3866894Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -305,19 +295,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "57b4ef99f3aa0363687303d8d27cb0413044072568991793c6fd23df42987b38",
-          "reviewReason": "Reviewed the added bounded sanitizer risk entry, updated processor line count and additional LogsController test reference. Scores and exact-symbol test counts retain their documented static meaning, not runtime coverage; page descriptions and query guidance remain accurate."
+          "sha256": "41b9eeb019326679ecdd6796f74e7e31158e47358b1a4ac8ae4dd0a9219814ca",
+          "reviewReason": "Reviewed the regenerated quality and symbol indexes for the check-in dialog race and the overwritten-input tests in FD0027. Quality discovery still lists tests by the same rules."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "f1e6d7b65657be3b7bf2d604ef86a8305cf83239c77e003c174abfde8fc54f46",
-          "reviewReason": "Reviewed the added bounded sanitizer risk entry, updated processor line count and additional LogsController test reference. Scores and exact-symbol test counts retain their documented static meaning, not runtime coverage; page descriptions and query guidance remain accurate."
+          "sha256": "64771b0a842954de6a666668c02518ed702bbc996abb55875f71cb2065e42c11",
+          "reviewReason": "Reviewed the regenerated quality and symbol indexes for the check-in dialog race and the overwritten-input tests in FD0027. Quality discovery still lists tests by the same rules."
         }
       ],
-      "reason": "Reviewed the added bounded sanitizer risk entry, updated processor line count and additional LogsController test reference. Scores and exact-symbol test counts retain their documented static meaning, not runtime coverage; page descriptions and query guidance remain accurate.",
-      "baseRef": "ae79e9c18c226a4b5db0f5c7aa817c96703220a9",
-      "gitHead": "5ce0b6c9988f2628c34863272c0242bcaab1eb6e",
-      "reviewedAtUtc": "2026-12-14T08:33:04.3089173Z"
+      "reason": "Reviewed the regenerated quality and symbol indexes for the check-in dialog race and the overwritten-input tests in FD0027. Quality discovery still lists tests by the same rules.",
+      "baseRef": "HEAD",
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T03:22:07.7931844Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -372,8 +362,13 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "61ccffd34b5336457fd76bb5ef15d4eacc15f7d5b3acbf157c618a88e04e9603",
-          "reviewReason": "The topology diff changes only freshness fingerprint and source-file count for the new pure telemetry sanitizer. No services, networking, workers, jobs or billing paths changed; the topology and billing recovery guidance remain accurate."
+          "sha256": "ecb8306521e5d8a4533ef7b08a6e0731491bfcc459e4df1d9e9b914a6e512400",
+          "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
+        },
+        {
+          "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventProcessor.cs",
+          "sha256": "ee5eb61b03bc634078cf9815fcf05b73da1b7d9a43fe01ae2e9b43c952a4552c",
+          "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         },
         {
           "path": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
@@ -381,15 +376,25 @@
           "reviewReason": "The same user payment lock protects reconciliation on restoration and on administrative changes to active account roles. I checked the subscription expiry calculation and independent role handling. The documented restoration and webhook paths, deployment units and job registration stay current."
         },
         {
+          "path": "Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs",
+          "sha256": "ff2cd4fe74953c2933dca31166b49dd6d600418bc27021fa622e851a342dcccb",
+          "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
+        },
+        {
           "path": "Modules/Users/Application/Services/UserPremiumActivationService.cs",
           "sha256": "c2b14eb04a9d88f4e839d20f10b09d48d48f2295373afa095c9bda68e2f088a8",
           "reviewReason": "The same user payment lock protects reconciliation on restoration and on administrative changes to active account roles. I checked the subscription expiry calculation and independent role handling. The documented restoration and webhook paths, deployment units and job registration stay current."
+        },
+        {
+          "path": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/PersistenceRepositoryCoverageIntegrationTests.Billing.cs",
+          "sha256": "5f76e129a04339d4959a81064040fd6b2039778ac0acd0360bf5a7ecebe4f5a0",
+          "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "The topology diff changes only freshness fingerprint and source-file count for the new pure telemetry sanitizer. No services, networking, workers, jobs or billing paths changed; the topology and billing recovery guidance remain accurate.",
-      "baseRef": "ae79e9c18c226a4b5db0f5c7aa817c96703220a9",
-      "gitHead": "5ce0b6c9988f2628c34863272c0242bcaab1eb6e",
-      "reviewedAtUtc": "2026-12-14T08:33:04.6971616Z"
+      "reason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes.",
+      "baseRef": "HEAD",
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T03:22:08.3431372Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -398,14 +403,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "8b8b4ff37bde059d60435e3bcc0ecea461d7cb3307e369db4de7c4d474d8697e",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes. The additional financial candidate is the TransactionCalls member of a local code navigation response. Its record contains only the relative source path, method name and line number. It carries no payment transaction, user identity or application data."
+          "sha256": "91d5d2a77d2a1d6d5a3c03da9b824a47d58f0e583c0d6ceddb4eff3af91b19f1",
+          "reviewReason": "Reviewed the regenerated sensitive-field locations and the transfer and meal ownership checks. No additional personal field or payload is logged by the fixes."
         }
       ],
-      "reason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes. The additional financial candidate is the TransactionCalls member of a local code navigation response. Its record contains only the relative source path, method name and line number. It carries no payment transaction, user identity or application data.",
+      "reason": "Reviewed the regenerated sensitive-field locations and the transfer and meal ownership checks. No additional personal field or payload is logged by the fixes.",
       "baseRef": "HEAD",
-      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
-      "reviewedAtUtc": "2026-12-13T03:33:16.5258623Z"
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T01:05:56.5003821Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -477,33 +482,18 @@
     {
       "pageId": "workflow-api-compatibility",
       "pagePath": ".llm-wiki/workflows/api-compatibility.md",
-      "pageSha256": "c841f6725d88ac70e4f4b3cb503f035a4317dcb7a3dee7ed662c58fe4735ff1c",
+      "pageSha256": "8c5cf2d6869fc05365e578b94c03826abe2b39ccbfaff62a505682d8ad552cec",
       "sources": [
         {
-          "path": ".llm-wiki/tools/LlmWikiGitPaths.ps1",
-          "sha256": "2896c1b4e3cfaaafa3a11aed2ab007445e4c0e954f9bbd854dc791c469245097",
-          "reviewReason": "The helper locates local cache files only. Revision selection, historical path enumeration and API comparison still use the requested Git objects."
-        },
-        {
-          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.cs",
-          "sha256": "4ac2a08863866425b074f97ce6629f8929abade9ac29b92248342391e1a67599",
-          "reviewReason": "The boundary class now separates Swagger assertions and snapshot builders into partial files. OpenApiSdkExportTests still compares all three shared snapshots and the transport suites retain request and status assertions. The 64 transferred methods match their original bodies and attributes. No route, DTO or snapshot changed."
-        },
-        {
-          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApi.cs",
-          "sha256": "ffcca58adb813f7eab35351d790d1c78c37583ca9b1943430708180fb68c572c",
-          "reviewReason": "The boundary class now separates Swagger assertions and snapshot builders into partial files. OpenApiSdkExportTests still compares all three shared snapshots and the transport suites retain request and status assertions. The 64 transferred methods match their original bodies and attributes. No route, DTO or snapshot changed."
-        },
-        {
-          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApiSnapshots.cs",
-          "sha256": "3dcc1237fe01a92c931625a257d965cfbe1cf4968e70caa7b188bb3e99e5a04e",
-          "reviewReason": "The boundary class now separates Swagger assertions and snapshot builders into partial files. OpenApiSdkExportTests still compares all three shared snapshots and the transport suites retain request and status assertions. The 64 transferred methods match their original bodies and attributes. No route, DTO or snapshot changed."
+          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
+          "sha256": "3b97ff427e16be9f938e7f125ab0a50ca39057350cac9cb052f94f4b90ec5592",
+          "reviewReason": "The OpenAPI snapshot records the new fasting query requirements. The compatibility report still flags unapproved changes and requires a coordinated rollout. The workflow and approval policy did not change."
         }
       ],
-      "reason": "The boundary class now separates Swagger assertions and snapshot builders into partial files. OpenApiSdkExportTests still compares all three shared snapshots and the transport suites retain request and status assertions. The 64 transferred methods match their original bodies and attributes. No route, DTO or snapshot changed. Canonical Git paths and paths with prefixes are still normalized to the same ordered set. DTO scope, baseline comparisons, glob selection and compatibility rules are unchanged. The helper locates local cache files only. Revision selection, historical path enumeration and API comparison still use the requested Git objects.",
+      "reason": "The OpenAPI snapshot records the new fasting query requirements. The compatibility report still flags unapproved changes and requires a coordinated rollout. The workflow and approval policy did not change.",
       "baseRef": "HEAD",
-      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
-      "reviewedAtUtc": "2026-12-13T14:44:21.7499898Z"
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T03:09:30.2919357Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -512,19 +502,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "bf0e3f8eef6400158ae052fe570cdf2b032be20a9b6a02ebfad3695b0ff30a87",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes."
+          "sha256": "870f65f135e5a637db9f92e6c22d6171e6e8f31642dd676139ea0decb544e2b6",
+          "reviewReason": "Verified the explicit Users.Contracts dependency against the transaction-bound calendar request, the consuming adapter and module matrix. Review steps remain applicable."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "63fcf1375fb710db502bd9c972967339ed34384791edd3e0c051c5e17b2f507a",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes."
+          "sha256": "62abd6013e4b7b2333d60f2eb3be85f0d294a69438b9a1ab15f99f2a7d963d32",
+          "reviewReason": "Verified the explicit Users.Contracts dependency against the transaction-bound calendar request, the consuming adapter and module matrix. Review steps remain applicable."
         }
       ],
-      "reason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes.",
+      "reason": "Verified the explicit Users.Contracts dependency against the transaction-bound calendar request, the consuming adapter and module matrix. Review steps remain applicable.",
       "baseRef": "HEAD",
-      "gitHead": "eb6077b845f6b1bd539e7dc11cad82ef38578469",
-      "reviewedAtUtc": "2026-12-12T22:25:41.3572793Z"
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T00:51:34.1709324Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -970,8 +960,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "af690c2ce9eef5c8b7e80c665e3ec26eb9a48f3b695916688b05d9fbea9f34c0",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes."
+          "sha256": "768dc430ccad7ea7d9127c981b9fb87edfdfc5d1eecd7b70448ebe9cc23e4569",
+          "reviewReason": "Reviewed the ClientTask timestamp token and fasting append concurrency against their EF configurations and PostgreSQL tests. Both reuse existing columns and leave discovery commands intact."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -979,10 +969,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes.",
+      "reason": "Reviewed the ClientTask timestamp token and fasting append concurrency against their EF configurations and PostgreSQL tests. Both reuse existing columns and leave discovery commands intact.",
       "baseRef": "HEAD",
-      "gitHead": "eb6077b845f6b1bd539e7dc11cad82ef38578469",
-      "reviewedAtUtc": "2026-12-12T22:25:42.6179725Z"
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T03:09:30.8772909Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1066,7 +1056,7 @@
       "reason": "The frontend package replaces angularx-qrcode with uqr for the lazy public recipe QR dialog. The browser tooling, Playwright commands and visual evidence workflow are unchanged.",
       "baseRef": "HEAD",
       "gitHead": "3bf679f56fa6c4ee4e26fa8843ac1a9820db8e14",
-      "reviewedAtUtc": "2026-12-14T18:38:05.8861290Z"
+      "reviewedAtUtc": "2026-12-14T18:38:05.886129Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -1453,8 +1443,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "8b8b4ff37bde059d60435e3bcc0ecea461d7cb3307e369db4de7c4d474d8697e",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes. Reviewed the additional TransactionCalls candidate against the reader and wire record. Only repository-relative code locations and method names are returned to the local developer. No customer data, saved request bodies, provider traffic or authorization changes are involved."
+          "sha256": "91d5d2a77d2a1d6d5a3c03da9b824a47d58f0e583c0d6ceddb4eff3af91b19f1",
+          "reviewReason": "Verified the transfer keeps the target health consent check, the guarded writes remain user-scoped and event history reads use existing metadata. No new disclosure or retention rule."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1467,10 +1457,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes. Reviewed the additional TransactionCalls candidate against the reader and wire record. Only repository-relative code locations and method names are returned to the local developer. No customer data, saved request bodies, provider traffic or authorization changes are involved. The existing sensitive-data projection is still content-verified and scoped by normalized paths. The shared read adds no persistent cache, payload logging or external transfers. The new read-only planning selection omits symbols and controller details. No new persistent query data, logging or writers are introduced.",
+      "reason": "Verified the transfer keeps the target health consent check, the guarded writes remain user-scoped and event history reads use existing metadata. No new disclosure or retention rule.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:48.1789048Z"
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T01:05:57.1416652Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1676,8 +1666,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "61ccffd34b5336457fd76bb5ef15d4eacc15f7d5b3acbf157c618a88e04e9603",
-          "reviewReason": "Reviewed the runtime inventory freshness-only update for the private sanitizer. No runtime binding or persistence flow changed. The workflow still correctly requires source tracing, provider diagnostics and compiled-index validation; no procedural claim needs modification."
+          "sha256": "ecb8306521e5d8a4533ef7b08a6e0731491bfcc459e4df1d9e9b914a6e512400",
+          "reviewReason": "Checked the final runtime index after the dialog and compiler tests. The executable entry points and queue processors remain unchanged, so the published route for runtime checks still applies."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1690,10 +1680,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Reviewed the runtime inventory freshness-only update for the private sanitizer. No runtime binding or persistence flow changed. The workflow still correctly requires source tracing, provider diagnostics and compiled-index validation; no procedural claim needs modification.",
-      "baseRef": "ae79e9c18c226a4b5db0f5c7aa817c96703220a9",
-      "gitHead": "5ce0b6c9988f2628c34863272c0242bcaab1eb6e",
-      "reviewedAtUtc": "2026-12-14T08:33:05.3721739Z"
+      "reason": "Checked the final runtime index after the dialog and compiler tests. The executable entry points and queue processors remain unchanged, so the published route for runtime checks still applies.",
+      "baseRef": "HEAD",
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T03:22:09.3006995Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1959,8 +1949,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "8b8b4ff37bde059d60435e3bcc0ecea461d7cb3307e369db4de7c4d474d8697e",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes. The field-name heuristic identifies TransactionCalls as a financial candidate. Reading the protocol and the SQL selection confirmed this is a bounded source location for navigating database transaction code. The existing privacy check remains appropriate."
+          "sha256": "91d5d2a77d2a1d6d5a3c03da9b824a47d58f0e583c0d6ceddb4eff3af91b19f1",
+          "reviewReason": "Compared sensitive-data index shifts with the user transfer, billing and fasting boundaries. Existing data lifecycle, migration pair and contract review obligations still apply."
         },
         {
           "path": "AGENTS.md",
@@ -1968,10 +1958,10 @@
           "reviewReason": "Recording feedback is optional when unavailable and does not change classification, verification or delivery requirements."
         }
       ],
-      "reason": "Recording feedback is optional when unavailable and does not change classification, verification or delivery requirements.",
+      "reason": "Compared sensitive-data index shifts with the user transfer, billing and fasting boundaries. Existing data lifecycle, migration pair and contract review obligations still apply.",
       "baseRef": "HEAD",
-      "gitHead": "65ff56f4432e089aff2f52c0231070f37d47a193",
-      "reviewedAtUtc": "2026-12-14T16:33:56.8729498Z"
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T01:05:56.6496394Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2044,33 +2034,18 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "79590d6a0bb481fd86947c92cfff46bdf3a36805ff38522ae974497e4963ea57",
+      "pageSha256": "72857af40c8d41487f42f47548d200ece376f443a26098aa7642847d0caf98a5",
       "sources": [
         {
-          "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "2c72bd92e3b8ebf3508ee0e1f91ea3e53272685f4d87efecdbdbf0c871ed6f2b",
-          "reviewReason": "The page now explains explicit scope precedence with a two-layer Recipes example. Ranking excludes generic English words, tests check layer coverage, and reader formatting leaves write-guarantee results unchanged."
-        },
-        {
-          "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
-          "sha256": "7d1bd25bbdb62dd01299c797053ca5a2ae50d0fcdd7fc7b6205ed72984610533",
-          "reviewReason": "The page now explains explicit scope precedence with a two-layer Recipes example. Ranking excludes generic English words, tests check layer coverage, and reader formatting leaves write-guarantee results unchanged."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
-          "sha256": "03ad6781c23bd30fbb0f5076343aa15aac4b92323a8a6a0b7ee8d2ff643522c2",
-          "reviewReason": "The page now explains explicit scope precedence with a two-layer Recipes example. Ranking excludes generic English words, tests check layer coverage, and reader formatting leaves write-guarantee results unchanged."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/SqliteWriteGuaranteeReader.cs",
-          "sha256": "b526a92d51484f0193620ec85f79fdaaa42356b75ed4a13ae9a7773e6fa0414f",
-          "reviewReason": "The page now explains explicit scope precedence with a two-layer Recipes example. Ranking excludes generic English words, tests check layer coverage, and reader formatting leaves write-guarantee results unchanged."
+          "path": ".llm-wiki/generated/repository-catalog.json",
+          "sha256": "5d61a35ba3742897316a71500ae0f8088457731d54cee413fde4c359e994c213",
+          "reviewReason": "Reviewed the refreshed catalog with the new analyzer and tests. Fasting handlers still resolve through their module and the same MCP and Wiki lookup workflow."
         }
       ],
-      "reason": "The page now explains explicit scope precedence with a two-layer Recipes example. Ranking excludes generic English words, tests check layer coverage, and reader formatting leaves write-guarantee results unchanged.",
+      "reason": "Reviewed the refreshed catalog with the new analyzer and tests. Fasting handlers still resolve through their module and the same MCP and Wiki lookup workflow.",
       "baseRef": "HEAD",
-      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
-      "reviewedAtUtc": "2026-12-14T06:21:36.7137488Z"
+      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
+      "reviewedAtUtc": "2026-12-15T03:09:31.61473Z"
     },
     {
       "pageId": "workflow.review-diff",

@@ -25,4 +25,5 @@ public sealed record FastingSessionModel(
     int? MoodLevel,
     IReadOnlyList<string> Symptoms,
     string? CheckInNotes,
-    IReadOnlyList<FastingCheckInModel> CheckIns);
+    IReadOnlyList<FastingCheckInModel> CheckIns,
+    int DurationRevision = 0);

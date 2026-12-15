@@ -22,6 +22,23 @@ internal static class MealReadSupport {
 
         return await sender.Send(new ReadMealFavoriteIdsQuery(userId, mealIds), cancellationToken);
     }
+
+    internal static async Task<MealModel> ToModelWithFavoriteAsync(
+        ISender sender,
+        UserId userId,
+        MealProjectionReadModel meal,
+        CancellationToken cancellationToken) {
+        IReadOnlyDictionary<MealId, FavoriteMealId> favorites =
+            await GetFavoritesByMealIdAsync(sender, userId, [meal], cancellationToken);
+        return ToModelWithFavorite(meal, favorites);
+    }
+
+    private static MealModel ToModelWithFavorite(
+        MealProjectionReadModel meal, IReadOnlyDictionary<MealId, FavoriteMealId> favorites) {
+        bool isFavorite = favorites.TryGetValue((MealId)meal.Id, out FavoriteMealId favoriteMealId);
+        return meal.ToModel(isFavorite: isFavorite, favoriteMealId: isFavorite ? favoriteMealId.Value : null);
+    }
+
     internal static PagedResponse<MealModel> ToPagedResponse(
         IReadOnlyList<MealProjectionReadModel> meals,
         IReadOnlyDictionary<MealId, FavoriteMealId> favoritesByMealId,
@@ -30,12 +47,7 @@ internal static class MealReadSupport {
         int totalItems) {
         int totalPages = (int)Math.Ceiling(totalItems / (double)limit);
         var items = meals
-            .Select(meal => {
-                bool isFavorite = favoritesByMealId.TryGetValue((MealId)meal.Id, out FavoriteMealId favoriteMealId);
-                return meal.ToModel(
-                    isFavorite: isFavorite,
-                    favoriteMealId: isFavorite ? favoriteMealId.Value : null);
-            })
+            .Select(meal => ToModelWithFavorite(meal, favoritesByMealId))
             .ToList();
 
         return new PagedResponse<MealModel>(items, page, limit, totalPages, totalItems);

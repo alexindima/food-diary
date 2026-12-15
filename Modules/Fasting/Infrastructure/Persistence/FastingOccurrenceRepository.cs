@@ -51,7 +51,8 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
             occurrence.EnergyLevel,
             occurrence.MoodLevel,
             occurrence.Symptoms,
-            occurrence.CheckInNotes);
+            occurrence.CheckInNotes,
+            occurrence.DurationRevision);
 
     public async Task<IReadOnlyList<FastingActiveOccurrenceModel>> GetActiveAsync(CancellationToken cancellationToken = default) {
         List<FastingOccurrence> occurrences = await entries

@@ -6,6 +6,7 @@ using FoodDiary.Modules.Meals.Domain.ValueObjects;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Results;
 using FoodDiary.Modules.Meals.Application.Common.Validation;
 
@@ -13,6 +14,7 @@ using FoodDiary.Modules.Meals.Service.Contracts.Models;
 using FoodDiary.Modules.Meals.Application.Services;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
 using FoodDiary.Modules.Meals.Contracts.Common;
+using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -60,7 +62,8 @@ public sealed class RepeatMealCommandHandler(
 
         await mealWriteRepository.AddAsync(newMeal, cancellationToken);
         await achievementEvaluationOutbox.EnqueueAsync(values.UserId, cancellationToken);
-        return Result.Success(newMeal.ToModel());
+        MealProjectionReadModel projection = await mealWriteRepository.ProjectStagedAsync(newMeal, cancellationToken);
+        return Result.Success(projection.ToModel());
     }
 
     private async Task<Result<RepeatMealValues>> PrepareRepeatValuesAsync(
@@ -88,6 +91,11 @@ public sealed class RepeatMealCommandHandler(
         Meal? sourceMeal = await mealReadRepository.GetRepeatSourceAsync(sourceMealId, userId, cancellationToken);
         if (sourceMeal is null) {
             return Result.Failure<RepeatMealValues>(MealErrors.NotFound(command.MealId));
+        }
+
+        if (sourceMeal.Items.Count == 0 && sourceMeal.AiSessions.Count > 0 &&
+            !sourceMeal.AiSessions.Any(session => session.Items.Any(item => MealContents.CountsAsFood(item.Resolution)))) {
+            return Result.Failure<RepeatMealValues>(Errors.Validation.Required("Items"));
         }
 
         Result<MealType?> mealTypeResult = EnumValueParser.ParseOptional<MealType>(

@@ -11,4 +11,5 @@ public record UpdateCurrentFastingCheckInCommand(
     int MoodLevel,
     IReadOnlyList<string>? Symptoms,
     string? CheckInNotes,
-    Guid? ExpectedSessionId = null) : ICommand<Result<FastingSessionModel>>, IUserRequest;
+    Guid ExpectedSessionId,
+    int ExpectedCheckInCount) : ICommand<Result<FastingSessionModel>>, IUserRequest;

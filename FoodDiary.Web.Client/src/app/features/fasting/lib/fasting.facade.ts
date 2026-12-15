@@ -263,35 +263,23 @@ export class FastingFacade {
             return;
         }
 
-        this.trackRequest(
-            this.isEnding,
-            this.fastingService.end(activeSession.id),
-            session => {
-                // A successful End request returns a terminal occurrence.
-                this.applyCompletedSessionUpdate(session);
-                this.frontendObservability.recordFastingLifecycleEvent('session.completed', {
-                    sessionId: session.id,
-                    protocol: session.protocol,
-                    planType: session.planType,
-                    status: session.status,
-                    plannedDurationHours: session.plannedDurationHours,
-                    actualDurationHours: getFastingSessionDurationHours(session),
-                    hadCheckIn: session.checkInAtUtc !== null,
-                    ...this.getReminderTelemetryDetails(),
-                });
-                this.clearPromptStateForSession(session.id);
-                this.resetDraftState();
-                this.refreshOverview();
-            },
-            (error: unknown): void => {
-                if (this.isSessionConflict(error)) {
-                    this.reportRequestError('FASTING.SESSION_CHANGED');
-                    this.refreshOverview();
-                } else {
-                    this.reportRequestError();
-                }
-            },
-        );
+        this.trackRequest(this.isEnding, this.fastingService.end(activeSession.id), session => {
+            // A successful End request returns a terminal occurrence.
+            this.applyCompletedSessionUpdate(session);
+            this.frontendObservability.recordFastingLifecycleEvent('session.completed', {
+                sessionId: session.id,
+                protocol: session.protocol,
+                planType: session.planType,
+                status: session.status,
+                plannedDurationHours: session.plannedDurationHours,
+                actualDurationHours: getFastingSessionDurationHours(session),
+                hadCheckIn: session.checkInAtUtc !== null,
+                ...this.getReminderTelemetryDetails(),
+            });
+            this.clearPromptStateForSession(session.id);
+            this.resetDraftState();
+            this.refreshOverview();
+        });
     }
 
     public selectProtocol(protocol: FastingProtocol): void {
@@ -390,19 +378,29 @@ export class FastingFacade {
     }
 
     public extendByHours(hours: number): void {
+        const activeSession = this.currentSession();
+        if (activeSession?.endedAtUtc !== null) {
+            return;
+        }
+
         const additionalHours = this.clampFastingHours(hours);
-        this.trackRequest(this.isExtending, this.fastingService.extend({ additionalHours }), session => {
+        this.trackRequest(this.isExtending, this.fastingService.extend({ additionalHours }, activeSession), session => {
             this.applyCurrentSessionUpdate(session);
         });
     }
 
     public reduceTargetByHours(hours: number): void {
+        const activeSession = this.currentSession();
+        if (activeSession?.endedAtUtc !== null) {
+            return;
+        }
+
         const reducedHours = this.clampFastingHours(hours);
         if (reducedHours > this.maxReducibleHours()) {
             return;
         }
 
-        this.trackRequest(this.isReducing, this.fastingService.reduceTarget({ reducedHours }), session => {
+        this.trackRequest(this.isReducing, this.fastingService.reduceTarget({ reducedHours }, activeSession), session => {
             if (session.endedAtUtc !== null) {
                 this.resetDraftState();
                 this.applyCompletedSessionUpdate(session);
@@ -439,6 +437,7 @@ export class FastingFacade {
                     checkInNotes: notes.length > 0 ? notes : null,
                 },
                 session.id,
+                session.checkIns.length,
             ),
             updated => {
                 const current = activeCheckInOwner();
@@ -473,7 +472,12 @@ export class FastingFacade {
             },
             (error: unknown): void => {
                 if (activeCheckInOwner() !== null) {
-                    this.checkInError.set(this.isSessionConflict(error) ? 'FASTING.SESSION_CHANGED' : 'FASTING.REQUEST_ERROR');
+                    if (this.isSessionConflict(error)) {
+                        this.checkInError.set('FASTING.SESSION_CHANGED');
+                        this.reloadAfterSessionConflict();
+                    } else {
+                        this.checkInError.set('FASTING.REQUEST_ERROR');
+                    }
                 }
             },
         );
@@ -521,14 +525,24 @@ export class FastingFacade {
     }
 
     public skipCyclicDay(): void {
-        this.trackRequest(this.isUpdatingCycle, this.fastingService.skipCyclicDay(), session => {
+        const activeSession = this.currentSession();
+        if (activeSession?.endedAtUtc !== null) {
+            return;
+        }
+
+        this.trackRequest(this.isUpdatingCycle, this.fastingService.skipCyclicDay(activeSession.id), session => {
             this.applyCurrentSessionUpdate(session);
             this.refreshOverview();
         });
     }
 
     public postponeCyclicDay(): void {
-        this.trackRequest(this.isUpdatingCycle, this.fastingService.postponeCyclicDay(), session => {
+        const activeSession = this.currentSession();
+        if (activeSession?.endedAtUtc !== null) {
+            return;
+        }
+
+        this.trackRequest(this.isUpdatingCycle, this.fastingService.postponeCyclicDay(activeSession.id), session => {
             this.applyCurrentSessionUpdate(session);
             this.refreshOverview();
         });
@@ -556,6 +570,14 @@ export class FastingFacade {
         this.overviewRefreshRequest.set(Symbol());
     }
 
+    private reloadAfterSessionConflict(): void {
+        this.cancelOverviewRefresh();
+        this.stopTimer();
+        this.currentSession.set(null);
+        this.initialize();
+        this.reportRequestError('FASTING.SESSION_CHANGED');
+    }
+
     private cancelOverviewRefresh(): void {
         this.overviewRefreshRequest.set(undefined);
         this.overviewRefresh.set(undefined);
@@ -566,7 +588,10 @@ export class FastingFacade {
         this.stats.set(overview.stats);
         this.applyHistoryOverview(overview.history);
         this.insightsData.set(overview.insights);
-        this.syncCheckInFromSession(overview.currentSession);
+        // The dialog still owns its draft after a rejected save. Only closing it adopts the new reading.
+        if (this.checkInError() !== 'FASTING.SESSION_CHANGED') {
+            this.syncCheckInFromSession(overview.currentSession);
+        }
 
         if (overview.currentSession !== null && overview.currentSession.endedAtUtc === null) {
             this.startTimer();
@@ -689,14 +714,19 @@ export class FastingFacade {
             next,
             error:
                 error ??
-                ((): void => {
+                ((cause: unknown): void => {
+                    if (this.isSessionConflict(cause)) {
+                        this.reloadAfterSessionConflict();
+                        return;
+                    }
                     this.reportRequestError();
                 }),
         });
     }
 
     private isSessionConflict(error: unknown): boolean {
-        return getStringProperty(getRecordProperty(error, 'error'), 'error') === 'Fasting.SessionChanged';
+        const code = getStringProperty(getRecordProperty(error, 'error'), 'error');
+        return code === 'Fasting.SessionChanged' || code === 'Fasting.NoActiveSession' || code === 'Concurrency.Conflict';
     }
 
     private reportRequestError(message = 'FASTING.REQUEST_ERROR'): void {

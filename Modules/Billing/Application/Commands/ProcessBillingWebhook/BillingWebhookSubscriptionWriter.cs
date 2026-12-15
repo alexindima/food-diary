@@ -16,7 +16,7 @@ public sealed class BillingWebhookSubscriptionWriter(
             provider,
             webhookEvent.EventId,
             webhookEvent.EventType,
-            webhookEvent.ExternalSubscriptionId ?? webhookEvent.ExternalPaymentMethodId,
+            webhookEvent.GetExternalObjectId(),
             dateTimeProvider.GetUtcNow().UtcDateTime,
             payload);
 

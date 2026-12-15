@@ -25,7 +25,7 @@ public partial class BillingFeatureTests {
             OccurredAtUtc = Now.AddMinutes(1),
         };
         var resolver = new BillingWebhookContextResolver(new InMemoryBillingSubscriptionRepository(subscription), new FakeUserRepository(user));
-        Result<BillingWebhookProcessingContext?> result = await resolver.ResolveAsync(BillingProviderNames.YooKassa, webhook, CancellationToken.None);
+        Result<BillingWebhookProcessingContext?> result = await resolver.ResolveAsync(BillingProviderNames.YooKassa, webhook, new RecordingBillingWebhookEventRepository(), CancellationToken.None);
         ResultAssert.Success(result);
         Assert.NotNull(result.Value);
         Assert.Equal(Now, result.Value.EffectiveEvent.CurrentPeriodStartUtc);
@@ -65,7 +65,7 @@ public partial class BillingFeatureTests {
         var user = User.Create("legacy-invalid@example.com", "hash");
         BillingWebhookEventModel webhook = CreateWebhookPaymentEvent(user, "evt_legacy", "pay_legacy") with { ProviderMetadataJson = metadata };
         var resolver = new BillingWebhookContextResolver(new InMemoryBillingSubscriptionRepository(), new FakeUserRepository(user));
-        Result<BillingWebhookProcessingContext?> result = await resolver.ResolveAsync(BillingProviderNames.YooKassa, webhook, CancellationToken.None);
+        Result<BillingWebhookProcessingContext?> result = await resolver.ResolveAsync(BillingProviderNames.YooKassa, webhook, new RecordingBillingWebhookEventRepository(), CancellationToken.None);
         ResultAssert.Success(result);
         Assert.NotNull(result.Value);
         Assert.False(result.Value.EffectiveEvent.IsRenewal);
@@ -87,7 +87,7 @@ public partial class BillingFeatureTests {
             ProviderMetadataJson = """{"metadata":{"renewal":"true"}}""",
         };
         var resolver = new BillingWebhookContextResolver(new InMemoryBillingSubscriptionRepository(), new FakeUserRepository(user));
-        Result<BillingWebhookProcessingContext?> result = await resolver.ResolveAsync(BillingProviderNames.YooKassa, webhook, CancellationToken.None);
+        Result<BillingWebhookProcessingContext?> result = await resolver.ResolveAsync(BillingProviderNames.YooKassa, webhook, new RecordingBillingWebhookEventRepository(), CancellationToken.None);
         ResultAssert.Success(result);
         Assert.NotNull(result.Value);
         Assert.True(result.Value.EffectiveEvent.IsRenewal);

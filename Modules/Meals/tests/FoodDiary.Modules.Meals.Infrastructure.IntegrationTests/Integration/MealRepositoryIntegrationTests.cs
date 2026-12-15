@@ -183,14 +183,18 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
             40, 0.2, 0.1, 10, 2, 0);
         context.Users.Add(user);
         context.Products.Add(product);
-        context.Meals.Add(meal);
         await context.SaveChangesAsync();
 
         var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        await repository.AddAsync(meal);
+        MealProjectionReadModel staged = await repository.ProjectStagedAsync(meal, CancellationToken.None);
+        Assert.False(await context.Meals.AnyAsync(row => row.Id == meal.Id));
+        await context.SaveChangesAsync();
         MealProjectionReadModel? projection = await repository.GetByIdMealProjectionAsync(meal.Id, user.Id);
 
         Assert.NotNull(projection);
         MealItemProjectionReadModel projected = Assert.Single(projection.Items);
+        Assert.Equal(projected, Assert.Single(staged.Items));
         Assert.Equal(125.5, projected.Amount);
         Assert.Equal(ProductType.Fruit, projected.ProductType);
         Assert.Equal(40, projected.ProductCaloriesPerBase);

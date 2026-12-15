@@ -1,5 +1,6 @@
 using FoodDiary.Modules.Billing.Domain.Contracts;
 using FoodDiary.Modules.Billing.Domain.Entities;
+using FoodDiary.Modules.Billing.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Billing.Domain.Tests;
@@ -85,5 +86,46 @@ public sealed class BillingProviderSnapshotAtomicityTests {
             () => Assert.Null(payment.BillingSubscriptionId),
             () => Assert.Equal("customer_1", payment.ExternalCustomerId),
             () => Assert.Null(payment.CurrentPeriodStartUtc));
+    }
+
+    [Theory]
+    [InlineData("ready", "completed", null, false)]
+    [InlineData("ready", "completed", -1, false)]
+    [InlineData("ready", "completed", 0, true)]
+    [InlineData("ready", "completed", 1, true)]
+    [InlineData("paid", "completed", 0, true)]
+    [InlineData("completed", "paid", 1, false)]
+    [InlineData("completed", "ready", 1, false)]
+    [InlineData("completed", "completed", null, false)]
+    [InlineData("completed", "completed", 0, false)]
+    [InlineData("completed", "completed", 1, true)]
+    [InlineData("pending_approval", "approved", 0, true)]
+    [InlineData("pending_approval", "rejected", 0, true)]
+    public void PaymentObservation_OrdersByProviderTimeAndKeepsRejectedSnapshotsIntact(
+        string original, string next, int? offset, bool accepted) {
+        string kind = original is "pending_approval" ? BillingPaymentKinds.Refund : BillingPaymentKinds.Transaction;
+        var payment = BillingPayment.CreateWithFinancials(
+            UserId.New(), billingSubscriptionId: null, BillingProviderNames.Paddle, "payment_1", "customer",
+            "subscription", externalPaymentMethodId: null, "price", "monthly", original, kind,
+            BillingPaymentFinancials.FromFields(20m, "USD"), currentPeriodStartUtc: null, currentPeriodEndUtc: null,
+            "initial", providerMetadataJson: null, Now);
+        DateTime? observed = offset.HasValue ? Now.AddMinutes(offset.Value) : null;
+        DateTime? modified = payment.ModifiedOnUtc;
+
+        bool applied = payment.ApplyProviderObservation(
+            billingSubscriptionId: null, "customer", "subscription", externalPaymentMethodId: null, "price", "monthly",
+            next, kind, BillingPaymentFinancials.FromFields(25m, "USD", tax: 2m), Now, Now.AddMonths(1),
+            "updated", providerMetadataJson: null, observed);
+
+        Assert.Equal(accepted, applied);
+        Assert.Equal(accepted ? next : original, payment.Status);
+        Assert.Equal(accepted ? observed : Now, payment.OccurredAtUtc);
+        Assert.Equal(accepted ? "updated" : "initial", payment.WebhookEventId);
+        Assert.Equal(accepted ? 25m : 20m, payment.Amount);
+        Assert.Equal(accepted ? 2m : null, payment.Tax);
+        Assert.Equal(accepted ? Now : null, payment.CurrentPeriodStartUtc);
+        if (!accepted) {
+            Assert.Equal(modified, payment.ModifiedOnUtc);
+        }
     }
 }

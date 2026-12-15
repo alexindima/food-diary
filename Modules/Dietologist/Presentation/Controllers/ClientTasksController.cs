@@ -24,6 +24,7 @@ public sealed class ClientTasksController(ISender mediator) : AuthorizedControll
     [ProducesResponseType<ClientTaskHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> ChangeStatus(
         Guid taskId,
         [FromCurrentUser] Guid userId,

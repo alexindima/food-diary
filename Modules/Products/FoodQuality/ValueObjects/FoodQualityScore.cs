@@ -23,6 +23,22 @@ public readonly record struct FoodQualityScore {
         Grade = grade;
     }
 
+    // The caller supplies the nutrients displayed for the item, including any saved snapshot.
+    // Missing nutrition is distinct from a measured zero, even when the product is no longer visible.
+    public static FoodQualityScore? CalculateIfComplete(
+        double? caloriesPerBase,
+        double? proteinsPerBase,
+        double? fatsPerBase,
+        double? carbsPerBase,
+        double? fiberPerBase,
+        double? alcoholPerBase,
+        ProductType? productType) =>
+        caloriesPerBase is { } calories && proteinsPerBase is { } proteins &&
+        fatsPerBase is { } fats && carbsPerBase is { } carbs &&
+        fiberPerBase is { } fiber && alcoholPerBase is { } alcohol
+            ? Calculate(calories, proteins, fats, carbs, fiber, alcohol, productType ?? ProductType.Unknown)
+            : null;
+
     public static FoodQualityScore Calculate(
         double caloriesPerBase,
         double proteinsPerBase,
@@ -67,9 +83,8 @@ public readonly record struct FoodQualityScore {
         double totalMacroGrams = proteinsPerBase + fatsPerBase + carbsPerBase;
         if (totalMacroGrams > 0) {
             double proteinRatio = proteinsPerBase / totalMacroGrams;
-            // Ideal protein ratio ~0.3, good range 0.2-0.5
             score += proteinRatio switch {
-                >= 0.2 and <= 0.5 => 15.0,
+                >= 0.2 => 15.0,
                 >= 0.1 => 15.0 * (proteinRatio / 0.2),
                 _ => 0,
             };

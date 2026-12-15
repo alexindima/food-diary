@@ -132,6 +132,7 @@ function setActiveSessionWithPrivateDetails(owner: FastingFacade, overrides: Par
         endedAtUtc: null,
         initialPlannedDurationHours: 24,
         addedDurationHours: 0,
+        durationRevision: 0,
         plannedDurationHours: 24,
         protocol: 'Cyclic',
         planType: 'Cyclic',

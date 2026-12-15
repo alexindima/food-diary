@@ -212,7 +212,8 @@ public sealed class UserBillingServiceTests {
         subscriptions.ReconcileAsync(user.Id, submittedPremium, paidEnd, CancellationToken.None)
             .Returns(new UserSubscriptionAccess(Granted: true, paidEnd));
         var handler = new UpdateUserByAdministratorCommandHandler(lookup, writer, roles, Substitute.For<IUserSessionRevocationService>(),
-            new UserPremiumActivationService(subscriptions, roles));
+            new UserPremiumActivationService(subscriptions, roles),
+            Substitute.For<IUserCalendarAchievementEvaluationRequest>());
         var update = new UserAdminUpdateModel(user.Id, IsActive: true, IsEmailConfirmed: null,
             Roles: submittedPremium ? [RoleNames.Premium, RoleNames.Support] : [RoleNames.Support],
             Language: "en", AiInputTokenLimit: null, AiOutputTokenLimit: null, ActorUserId: UserId.New(), UpdatedAtUtc: Now);

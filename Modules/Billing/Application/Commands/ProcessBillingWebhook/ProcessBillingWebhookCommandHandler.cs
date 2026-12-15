@@ -58,7 +58,7 @@ public sealed class ProcessBillingWebhookCommandHandler(
             billingProvider.Provider,
             webhookEvent.EventId,
             webhookEvent.EventType,
-            webhookEvent.ExternalPaymentId ?? webhookEvent.ExternalSubscriptionId ?? webhookEvent.ExternalPaymentMethodId,
+            webhookEvent.GetExternalObjectId(),
             timeProvider.GetUtcNow().UtcDateTime,
             request.Payload,
             JsonSerializer.Serialize(webhookEvent));

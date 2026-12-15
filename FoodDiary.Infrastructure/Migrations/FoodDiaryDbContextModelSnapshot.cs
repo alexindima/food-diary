@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261213010000_EnforceSingleActiveFastingPlan";
+        public override string LastMigrationId => "20261215005558_IndexBillingAgreementHistory";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -984,6 +984,10 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("Provider", "EventId")
                         .IsUnique();
 
+                    b.HasIndex("Provider", "ExternalObjectId", "ProcessedAtUtc")
+                        .HasDatabaseName("IX_BillingWebhookEvents_ProcessedAgreement")
+                        .HasFilter("\"Status\" = 'processed'");
+
                     b.HasIndex("Status", "NextAttemptAtUtc", "ReceivedAtUtc");
 
                     b.ToTable("BillingWebhookEvents", (string)null);
@@ -1596,11 +1600,13 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
                     b.Property<DateTime?>("StatusChangedAtUtc")
+                        .IsConcurrencyToken()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Title")
@@ -1963,6 +1969,12 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DurationRevision")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<DateTime?>("EndedAtUtc")
                         .HasColumnType("timestamp with time zone");

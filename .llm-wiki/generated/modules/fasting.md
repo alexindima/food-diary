@@ -139,18 +139,19 @@ Source: `Modules/Fasting/Presentation/Features/Logs/LogsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 41 matching test files across 7 layers.
+Showing 30 of 42 matching test files across 7 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/FastingNotificationJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FastingApiIntegrationTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingErrorContractTests.cs`
 - [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingCheckInChronologyTests.cs`
-- [infrastructure] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Infrastructure.Tests/ModuleRegistrationTests.cs`
+- [infrastructure] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Infrastructure.Tests/FastingOccurrenceConcurrencyTests.cs`
 - [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientErrorDiagnosticsTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/FastingModuleExtractionTests.cs`
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/FastingTelemetryCleanupJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FastingNotificationConcurrencyTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Adjustments.cs`
 - [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingCheckInInvariantTests.cs`
+- [infrastructure] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Infrastructure.Tests/ModuleRegistrationTests.cs`
 - [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientTelemetryLogHttpRequestValidationTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/FastingReminderSemanticBoundaryTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FastingNotificationReliabilityIntegrationTests.cs`
@@ -169,7 +170,6 @@ Showing 30 of 41 matching test files across 7 layers.
 - [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/FastingTelemetrySummaryServiceTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Notifications.cs`
 - [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingSessionInvariantTests.cs`
-- [presentation] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/LogsControllerTests.cs`
 
 ## Working Rule
 

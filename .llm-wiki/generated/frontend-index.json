@@ -8,7 +8,7 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3101,
+    "typescriptFiles": 3102,
     "symbols": 938,
     "routes": 117,
     "features": 46,
@@ -3894,7 +3894,7 @@
       "role": "Component",
       "selector": "fd-meal-card",
       "path": "FoodDiary.Web.Client/src/app/components/shared/meal-card/meal-card.ts",
-      "line": 51
+      "line": 52
     },
     {
       "name": "MealDetailsFieldsComponent",
@@ -4979,7 +4979,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts",
-      "line": 24
+      "line": 26
     },
     {
       "name": "FastingCheckInCardComponent",
@@ -5651,7 +5651,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/manage/meal-manage.facade.ts",
-      "line": 41
+      "line": 42
     },
     {
       "name": "QuickMealService",
@@ -7513,7 +7513,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/fasting.service.ts",
-      "line": 98
+      "line": 105
     },
     {
       "name": "FavoriteMealsSdk",

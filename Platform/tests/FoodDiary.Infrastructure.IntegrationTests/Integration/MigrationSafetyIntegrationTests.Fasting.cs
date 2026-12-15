@@ -35,8 +35,9 @@ public sealed partial class MigrationSafetyIntegrationTests {
         var active = FastingOccurrence.Create(older.Id, owner.Id, FastingOccurrenceKind.FastingWindow, start.AddDays(1), 2, 16);
         var current = FastingOccurrence.Create(winner.Id, owner.Id, FastingOccurrenceKind.FastingWindow, start.AddDays(2), 1, 16);
         var scheduled = FastingOccurrence.Schedule(idle.Id, owner.Id, FastingOccurrenceKind.FastingWindow, start.AddDays(4), 1, 16);
-        context.AddRange(owner, other, older, winner, idle, independent, history, active, current, scheduled);
+        context.AddRange(owner, other, older, winner, idle, independent);
         await context.SaveChangesAsync();
+        await SeedLegacyOccurrencesAsync(context, history, active, current, scheduled);
         context.ChangeTracker.Clear();
 
         await migrator.MigrateAsync(migration);
@@ -48,7 +49,9 @@ public sealed partial class MigrationSafetyIntegrationTests {
         Assert.Equal(FastingPlanStatus.Stopped, plans[older.Id].Status);
         Assert.NotNull(plans[older.Id].StoppedAtUtc);
         Assert.Equal(FastingPlanStatus.Stopped, plans[idle.Id].Status);
-        Dictionary<FastingOccurrenceId, FastingOccurrence> occurrences = await context.FastingOccurrences.AsNoTracking().ToDictionaryAsync(o => o.Id);
+        var occurrences = await context.FastingOccurrences.AsNoTracking()
+            .Select(o => new { o.Id, o.Status, o.EndedAtUtc })
+            .ToDictionaryAsync(o => o.Id);
         Assert.Equal(4, occurrences.Count);
         Assert.Equal(FastingOccurrenceStatus.Completed, occurrences[history.Id].Status);
         Assert.Equal(history.EndedAtUtc, occurrences[history.Id].EndedAtUtc);
@@ -63,6 +66,25 @@ public sealed partial class MigrationSafetyIntegrationTests {
         await context.SaveChangesAsync();
         await migrator.MigrateAsync(migration);
         Assert.Equal(1, await context.FastingPlans.CountAsync(p => p.UserId == owner.Id && p.Status == FastingPlanStatus.Active));
+
+        await migrator.MigrateAsync("20261214205455_GuardFastingDurationRevision");
+        int[] revisions = await context.FastingOccurrences.Select(o => o.DurationRevision).ToArrayAsync();
+        Assert.Equal(4, revisions.Length);
+        Assert.All(revisions, revision => Assert.Equal(0, revision));
+    }
+
+    // Historical migrations must not require columns added by a later version of the EF model.
+    private static async Task SeedLegacyOccurrencesAsync(FoodDiaryDbContext context, params FastingOccurrence[] occurrences) {
+        foreach (FastingOccurrence row in occurrences) {
+            await context.Database.ExecuteSqlAsync($"""
+                INSERT INTO "FastingOccurrences"
+                    ("Id", "PlanId", "UserId", "Kind", "Status", "SequenceNumber", "ScheduledForUtc", "StartedAtUtc",
+                     "EndedAtUtc", "InitialTargetHours", "AddedTargetHours", "CreatedOnUtc")
+                VALUES ({row.Id.Value}, {row.PlanId.Value}, {row.UserId.Value}, {row.Kind.ToString()}, {row.Status.ToString()},
+                    {row.SequenceNumber}, {row.ScheduledForUtc}, {row.StartedAtUtc}, {row.EndedAtUtc},
+                    {row.InitialTargetHours}, {row.AddedTargetHours}, {row.CreatedOnUtc})
+                """);
+        }
     }
 
     [RequiresDockerFact]

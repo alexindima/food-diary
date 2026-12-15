@@ -18,11 +18,12 @@ public partial class FastingFeatureTests {
         var handler = new EndFastingCommandHandler(
             new InMemoryFastingPlanRepository(active: plan),
             new InMemoryFastingOccurrenceRepository(current: occurrence),
+            new InMemoryFastingCheckInRepository(),
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new EndFastingCommand(userId.Value), CancellationToken.None);
+            new EndFastingCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.True(result.Value.IsCompleted);
@@ -38,11 +39,12 @@ public partial class FastingFeatureTests {
         var handler = new EndFastingCommandHandler(
             new InMemoryFastingPlanRepository(active: plan),
             occurrenceRepo,
+            new InMemoryFastingCheckInRepository(),
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new EndFastingCommand(userId.Value), CancellationToken.None);
+            new EndFastingCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("FastDay", result.Value.OccurrenceKind);
@@ -64,11 +66,12 @@ public partial class FastingFeatureTests {
         var handler = new EndFastingCommandHandler(
             new InMemoryFastingPlanRepository(active: plan),
             occurrenceRepo,
+            new InMemoryFastingCheckInRepository(),
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new EndFastingCommand(userId.Value), CancellationToken.None);
+            new EndFastingCommand(userId.Value, current.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("FastDay", result.Value.OccurrenceKind);
@@ -85,11 +88,12 @@ public partial class FastingFeatureTests {
         var handler = new EndFastingCommandHandler(
             new InMemoryFastingPlanRepository(active: plan),
             new InMemoryFastingOccurrenceRepository(current: occurrence),
+            new InMemoryFastingCheckInRepository(),
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new EndFastingCommand(userId.Value), CancellationToken.None);
+            new EndFastingCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.True(result.Value.IsCompleted);
@@ -102,11 +106,12 @@ public partial class FastingFeatureTests {
         var handler = new EndFastingCommandHandler(
             new InMemoryFastingPlanRepository(),
             new InMemoryFastingOccurrenceRepository(),
+            new InMemoryFastingCheckInRepository(),
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new EndFastingCommand(userId.Value), CancellationToken.None);
+            new EndFastingCommand(userId.Value, Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Contains("NoActiveSession", result.Error.Code, StringComparison.Ordinal);
@@ -117,10 +122,11 @@ public partial class FastingFeatureTests {
         var handler = new EndFastingCommandHandler(
             new InMemoryFastingPlanRepository(),
             new InMemoryFastingOccurrenceRepository(),
+            new InMemoryFastingCheckInRepository(),
             CreateCurrentUserAccessService(user: null),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(UserId: null), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(UserId: null, Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.InvalidToken", result.Error.Code);
@@ -133,10 +139,11 @@ public partial class FastingFeatureTests {
         var handler = new EndFastingCommandHandler(
             new InMemoryFastingPlanRepository(),
             new InMemoryFastingOccurrenceRepository(occurrence),
+            new InMemoryFastingCheckInRepository(),
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(userId.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Fasting.NoActiveSession", result.Error.Code);
@@ -151,10 +158,11 @@ public partial class FastingFeatureTests {
         var handler = new EndFastingCommandHandler(
             new InMemoryFastingPlanRepository(active: plan),
             new InMemoryFastingOccurrenceRepository(current: occurrence),
+            new InMemoryFastingCheckInRepository(),
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(userId.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("Completed", result.Value.Status);
@@ -170,11 +178,12 @@ public partial class FastingFeatureTests {
         var handler = new EndFastingCommandHandler(
             new InMemoryFastingPlanRepository(active: plan),
             new InMemoryFastingOccurrenceRepository(current: occurrence),
+            new InMemoryFastingCheckInRepository(),
             CreateCurrentUserAccessService(user),
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new EndFastingCommand(user.Id.Value), CancellationToken.None);
+            new EndFastingCommand(user.Id.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.AccountDeleted", result.Error.Code);

@@ -14,6 +14,7 @@ namespace FoodDiary.Modules.Fasting.Application.Commands.ExtendActiveFasting;
 public sealed class ExtendActiveFastingCommandHandler(
     IFastingPlanWriteRepository fastingPlanRepository,
     IFastingOccurrenceWriteRepository fastingOccurrenceRepository,
+    IFastingCheckInReadRepository checkInReader,
     ICurrentUserAccessService currentUserAccessService)
     : ICommandHandler<ExtendActiveFastingCommand, Result<FastingSessionModel>> {
     public async Task<Result<FastingSessionModel>> Handle(
@@ -30,6 +31,9 @@ public sealed class ExtendActiveFastingCommandHandler(
         FastingOccurrence? current = await fastingOccurrenceRepository.GetCurrentAsync(userId, asTracking: true, cancellationToken);
         if (current is null) {
             return Result.Failure<FastingSessionModel>(FastingErrors.NoActiveSession);
+        }
+        if (current.Id.Value != command.ExpectedSessionId || current.DurationRevision != command.ExpectedDurationRevision) {
+            return Result.Failure<FastingSessionModel>(FastingErrors.SessionChanged);
         }
 
         FastingPlan? plan = current.Plan ?? await fastingPlanRepository.GetActiveAsync(userId, asTracking: true, cancellationToken);
@@ -51,6 +55,7 @@ public sealed class ExtendActiveFastingCommandHandler(
         }
 
         await fastingOccurrenceRepository.UpdateAsync(current, cancellationToken);
-        return Result.Success(current.ToModel(plan));
+        IReadOnlyList<FastingCheckIn> checkIns = await checkInReader.GetByOccurrenceIdsAsync([current.Id], cancellationToken);
+        return Result.Success(current.ToModel(plan, checkIns));
     }
 }

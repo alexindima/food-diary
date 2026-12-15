@@ -18,7 +18,10 @@ internal sealed class ClientTaskConfiguration : IEntityTypeConfiguration<ClientT
             .HasConversion(id => id.Value, value => new UserId(value));
         builder.Property(task => task.Title).IsRequired().HasMaxLength(200);
         builder.Property(task => task.Details).HasMaxLength(2000);
-        builder.Property(task => task.Status).HasConversion<string>().HasMaxLength(32);
+        // The status alone can repeat after a completion and reopen. A reminder must not
+        // invalidate a pending transition, so version the status independently of the row.
+        builder.Property(task => task.Status).IsConcurrencyToken().HasConversion<string>().HasMaxLength(32);
+        builder.Property(task => task.StatusChangedAtUtc).IsConcurrencyToken();
 
         builder.HasIndex(task => new { task.ClientUserId, task.CreatedOnUtc });
         builder.HasIndex(task => new { task.DietologistUserId, task.ClientUserId });

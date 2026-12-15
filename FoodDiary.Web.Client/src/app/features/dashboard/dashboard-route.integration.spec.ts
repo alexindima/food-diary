@@ -422,6 +422,7 @@ it('changes fasting card visibility by keyboard in edit mode and opens fasting o
             endedAtUtc: null,
             initialPlannedDurationHours: durationHours,
             addedDurationHours: 0,
+            durationRevision: 0,
             plannedDurationHours: durationHours,
             protocol: 'Fast16Eat8',
             planType: 'Intermittent',

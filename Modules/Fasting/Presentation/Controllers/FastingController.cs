@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using FoodDiary.Modules.Fasting.Presentation.Mappings.Mappings;
 using FoodDiary.Modules.Fasting.Presentation.Mappings;
 using FoodDiary.Presentation.Api.Controllers;
@@ -7,6 +8,7 @@ using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FoodDiary.Modules.Fasting.Presentation.Controllers;
 
@@ -21,25 +23,36 @@ public sealed class FastingController(ISender mediator) : AuthorizedController(m
         HandleOk(request.ToCommand(userId), static value => value.ToHttpResponse());
 
     [HttpPut("end")]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<FastingSessionHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
-    public Task<IActionResult> End([FromCurrentUser] Guid userId, [FromQuery] Guid? expectedSessionId) =>
+    public Task<IActionResult> End([FromCurrentUser] Guid userId, [FromQuery, BindRequired] Guid expectedSessionId) =>
         HandleOk(userId.ToEndCommand(expectedSessionId), static value => value.ToHttpResponse());
 
     [HttpPut("current/duration")]
     [ProducesResponseType<FastingSessionHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> ExtendDuration([FromCurrentUser] Guid userId, [FromBody] ExtendActiveFastingHttpRequest request) =>
-        HandleOk(request.ToExtendCommand(userId), static value => value.ToHttpResponse());
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> ExtendDuration(
+        [FromCurrentUser] Guid userId,
+        [FromBody] ExtendActiveFastingHttpRequest request,
+        [FromQuery, BindRequired] Guid expectedSessionId,
+        [FromQuery, BindRequired, Range(0, int.MaxValue)] int expectedDurationRevision) =>
+        HandleOk(request.ToExtendCommand(userId, expectedSessionId, expectedDurationRevision), static value => value.ToHttpResponse());
 
     [HttpPut("current/duration/reduce")]
     [ProducesResponseType<FastingSessionHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> ReduceDuration([FromCurrentUser] Guid userId, [FromBody] ReduceActiveFastingTargetHttpRequest request) =>
-        HandleOk(request.ToReduceCommand(userId), static value => value.ToHttpResponse());
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> ReduceDuration(
+        [FromCurrentUser] Guid userId,
+        [FromBody] ReduceActiveFastingTargetHttpRequest request,
+        [FromQuery, BindRequired] Guid expectedSessionId,
+        [FromQuery, BindRequired, Range(0, int.MaxValue)] int expectedDurationRevision) =>
+        HandleOk(request.ToReduceCommand(userId, expectedSessionId, expectedDurationRevision), static value => value.ToHttpResponse());
 
     [HttpPut("current/check-in")]
     [ProducesResponseType<FastingSessionHttpResponse>(StatusCodes.Status200OK)]
@@ -47,21 +60,30 @@ public sealed class FastingController(ISender mediator) : AuthorizedController(m
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> UpdateCheckIn(
-        [FromCurrentUser] Guid userId, [FromBody] UpdateFastingCheckInHttpRequest request, [FromQuery] Guid? expectedSessionId) =>
-        HandleOk(request.ToCheckInCommand(userId, expectedSessionId), static value => value.ToHttpResponse());
+        [FromCurrentUser] Guid userId,
+        [FromBody] UpdateFastingCheckInHttpRequest request,
+        [FromQuery, BindRequired] Guid expectedSessionId,
+        [FromQuery, BindRequired, Range(0, int.MaxValue)] int expectedCheckInCount) =>
+        HandleOk(request.ToCheckInCommand(userId, expectedSessionId, expectedCheckInCount), static value => value.ToHttpResponse());
 
     [HttpPut("current/skip-day")]
     [ProducesResponseType<FastingSessionHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> SkipCyclicDay([FromCurrentUser] Guid userId) =>
-        HandleOk(userId.ToSkipCyclicDayCommand(), static value => value.ToHttpResponse());
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> SkipCyclicDay(
+        [FromCurrentUser] Guid userId,
+        [FromQuery, BindRequired] Guid expectedSessionId) =>
+        HandleOk(userId.ToSkipCyclicDayCommand(expectedSessionId), static value => value.ToHttpResponse());
 
     [HttpPut("current/postpone-day")]
     [ProducesResponseType<FastingSessionHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> PostponeCyclicDay([FromCurrentUser] Guid userId) =>
-        HandleOk(userId.ToPostponeCyclicDayCommand(), static value => value.ToHttpResponse());
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> PostponeCyclicDay(
+        [FromCurrentUser] Guid userId,
+        [FromQuery, BindRequired] Guid expectedSessionId) =>
+        HandleOk(userId.ToPostponeCyclicDayCommand(expectedSessionId), static value => value.ToHttpResponse());
 
 }

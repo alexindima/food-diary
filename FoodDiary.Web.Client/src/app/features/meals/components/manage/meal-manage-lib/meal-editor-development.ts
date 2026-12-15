@@ -97,7 +97,7 @@ function readDevelopmentItem(item: CommittedMealItemFormValues): unknown {
         name: item.recipe.name,
         productId: null,
         recipeId: item.recipe.id,
-        servings: recipeServingsFromInput(item.amount, item.recipeMass),
+        servings: recipeServingsFromInput(item.amount, item.recipeMass, item.originalRecipeServings),
         amount: item.amount,
         unit: item.recipeMass.kind === 'known' ? 'grams' : 'servings',
     };

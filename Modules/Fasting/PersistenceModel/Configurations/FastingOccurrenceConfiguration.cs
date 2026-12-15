@@ -36,6 +36,11 @@ internal sealed class FastingOccurrenceConfiguration : IEntityTypeConfiguration<
         builder.Property(occurrence => occurrence.AddedTargetHours)
             .IsConcurrencyToken();
 
+        // A duration can return to its previous value between a read and a write.
+        builder.Property(occurrence => occurrence.DurationRevision)
+            .HasDefaultValue(0)
+            .IsConcurrencyToken();
+
         builder.Property(occurrence => occurrence.CheckInAtUtc)
             .IsConcurrencyToken();
 

@@ -46,6 +46,7 @@ const SESSION_RESPONSE = {
     endedAtUtc: null,
     initialPlannedDurationHours: 16,
     addedDurationHours: 0,
+    durationRevision: 3,
     plannedDurationHours: 16,
     protocol: 'Fast16Eat8',
     planType: 'Intermittent',
@@ -266,11 +267,12 @@ describe('FastingService current session', () => {
             checkInNotes: 'steady',
         };
 
-        const pending = firstValueFrom(service.updateCheckIn(payload, SESSION_RESPONSE.id));
+        const pending = firstValueFrom(service.updateCheckIn(payload, SESSION_RESPONSE.id, 2));
 
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/current/check-in`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.params.get('expectedSessionId')).toBe(SESSION_RESPONSE.id);
+        expect(req.request.params.get('expectedCheckInCount')).toBe('2');
         expect(req.request.body).toEqual(payload);
         req.flush(SESSION_RESPONSE);
         await expect(pending).resolves.toEqual(SESSION_RESPONSE);
@@ -293,9 +295,11 @@ describe('FastingService current session', () => {
             checkInNotes: null,
         };
 
-        const pending = firstValueFrom(service.reduceTarget({ reducedHours: 8 }));
+        const pending = firstValueFrom(service.reduceTarget({ reducedHours: 8 }, SESSION_RESPONSE));
 
-        const req = httpMock.expectOne(`${BASE_URL}/current/duration/reduce`);
+        const req = httpMock.expectOne(request => request.url === `${BASE_URL}/current/duration/reduce`);
+        expect(req.request.params.get('expectedSessionId')).toBe(SESSION_RESPONSE.id);
+        expect(req.request.params.get('expectedDurationRevision')).toBe(String(SESSION_RESPONSE.durationRevision));
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toEqual({ reducedHours: 8 });
         req.flush(response);
@@ -314,7 +318,7 @@ describe('FastingService session lifecycle operations', () => {
         },
         {
             action: 'extend the fast',
-            perform: (): Observable<FastingSession> => service.extend({ additionalHours: EXTENSION_HOURS }),
+            perform: (): Observable<FastingSession> => service.extend({ additionalHours: EXTENSION_HOURS }, SESSION_RESPONSE),
             path: 'current/duration',
             body: { additionalHours: EXTENSION_HOURS },
             session: {
@@ -328,14 +332,14 @@ describe('FastingService session lifecycle operations', () => {
         },
         {
             action: 'skip a cyclic day',
-            perform: (): Observable<FastingSession> => service.skipCyclicDay(),
+            perform: (): Observable<FastingSession> => service.skipCyclicDay(SESSION_RESPONSE.id),
             path: 'current/skip-day',
             body: null,
             session: { ...NEXT_CYCLIC_PHASE_SESSION, id: entityId<'fasting-session'>('first-eating-day') },
         },
         {
             action: 'postpone a cyclic day',
-            perform: (): Observable<FastingSession> => service.postponeCyclicDay(),
+            perform: (): Observable<FastingSession> => service.postponeCyclicDay(SESSION_RESPONSE.id),
             path: 'current/postpone-day',
             body: null,
             session: { ...NEXT_CYCLIC_PHASE_SESSION, id: entityId<'fasting-session'>('deferred-first-eating-day') },
@@ -343,8 +347,9 @@ describe('FastingService session lifecycle operations', () => {
     ] as const)('uses the returned session when asked to $action', async ({ perform, path, body, session }) => {
         const result = firstValueFrom(perform());
         const request = httpMock.expectOne(candidate => candidate.method === 'PUT' && candidate.url === `${BASE_URL}/${path}`);
-        if (path === 'end') {
-            expect(request.request.params.get('expectedSessionId')).toBe(SESSION_RESPONSE.id);
+        expect(request.request.params.get('expectedSessionId')).toBe(SESSION_RESPONSE.id);
+        if (path === 'current/duration') {
+            expect(request.request.params.get('expectedDurationRevision')).toBe(String(SESSION_RESPONSE.durationRevision));
         }
         expect(request.request.body).toEqual(body);
 
@@ -360,15 +365,15 @@ describe('FastingService session lifecycle operations', () => {
                 service.start(intermittentFastingStart('Fast16Eat8', fastingDailyWindow(INTERMITTENT_FAST_HOURS))),
         ],
         ['end', (): Observable<FastingSession> => service.end(SESSION_RESPONSE.id)],
-        ['current/duration', (): Observable<FastingSession> => service.extend({ additionalHours: EXTENSION_HOURS })],
-        ['current/duration/reduce', (): Observable<FastingSession> => service.reduceTarget({ reducedHours: 1 })],
+        ['current/duration', (): Observable<FastingSession> => service.extend({ additionalHours: EXTENSION_HOURS }, SESSION_RESPONSE)],
+        ['current/duration/reduce', (): Observable<FastingSession> => service.reduceTarget({ reducedHours: 1 }, SESSION_RESPONSE)],
         [
             'current/check-in',
             (): Observable<FastingSession> =>
-                service.updateCheckIn({ hungerLevel: 2, energyLevel: 2, moodLevel: 2, symptoms: [] }, SESSION_RESPONSE.id),
+                service.updateCheckIn({ hungerLevel: 2, energyLevel: 2, moodLevel: 2, symptoms: [] }, SESSION_RESPONSE.id, 0),
         ],
-        ['current/skip-day', (): Observable<FastingSession> => service.skipCyclicDay()],
-        ['current/postpone-day', (): Observable<FastingSession> => service.postponeCyclicDay()],
+        ['current/skip-day', (): Observable<FastingSession> => service.skipCyclicDay(SESSION_RESPONSE.id)],
+        ['current/postpone-day', (): Observable<FastingSession> => service.postponeCyclicDay(SESSION_RESPONSE.id)],
     ] as const)('preserves the conflict response for %s so the UI can handle a rejected operation', async (path, perform) => {
         const error = { detail: 'Session changed before the operation completed.' };
         const result = expect(firstValueFrom(perform())).rejects.toMatchObject({ status: HttpStatusCode.Conflict, error });

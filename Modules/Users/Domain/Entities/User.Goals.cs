@@ -1,3 +1,5 @@
+using DesiredWaistValueObject = FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.DesiredWaistCm;
+using DesiredWeightValueObject = FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.DesiredWeightKg;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Users.Domain.Entities.Tracking;
@@ -86,6 +88,27 @@ public sealed partial class User {
         if (ApplyAiTokenLimitChanges(new UserAiTokenLimitUpdate(inputLimit, outputLimit))) {
             SetModified();
         }
+    }
+
+    public MeasuredWeightKg? ResolveWeightForGoal(double? latestMeasurementKg) {
+        double? value = latestMeasurementKg ?? WeightKg
+            ?? _weightGoals.SingleOrDefault(goal => goal.Status == WeightGoalStatus.Active)?.StartWeightKg;
+        return value.HasValue ? MeasuredWeightKg.FromGoalValue(value.Value) : null;
+    }
+
+    public bool InitializePendingBodyGoals(MeasuredWeightKg? weight, MeasuredWaistCm? waist, DateTime startedAtUtc) {
+        bool changed = false;
+        if (weight is not null && DesiredWeightKg is { } weightTarget &&
+            !_weightGoals.Any(goal => goal.Status == WeightGoalStatus.Active)) {
+            StartWeightGoalWithMeasurements(DesiredWeightValueObject.Create(weightTarget), weight, startedAtUtc);
+            changed = true;
+        }
+        if (waist is not null && DesiredWaistCm is { } waistTarget &&
+            !_waistGoals.Any(goal => goal.Status == WaistGoalStatus.Active)) {
+            StartWaistGoalWithMeasurements(DesiredWaistValueObject.Create(waistTarget), waist, startedAtUtc);
+            changed = true;
+        }
+        return changed;
     }
 
     public void UpdateDesiredWeight(double? desiredWeight) {

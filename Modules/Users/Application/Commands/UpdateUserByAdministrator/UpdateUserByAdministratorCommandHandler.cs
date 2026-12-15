@@ -20,7 +20,8 @@ public sealed class UpdateUserByAdministratorCommandHandler(IUserLookupRepositor
     IUserWriteRepository userWriteRepository,
     IUserRoleCatalogService roleCatalogService,
     IUserSessionRevocationService sessions,
-    IUserPremiumActivationService premiumActivation) : IRequestHandler<UpdateUserByAdministratorCommand, Result<UserAdminReadModel>> {
+    IUserPremiumActivationService premiumActivation,
+    IUserCalendarAchievementEvaluationRequest evaluations) : IRequestHandler<UpdateUserByAdministratorCommand, Result<UserAdminReadModel>> {
     public async Task<Result<UserAdminReadModel>> Handle(UpdateUserByAdministratorCommand request, CancellationToken cancellationToken) {
         UserAdminUpdateModel input = request.Request;
         if (input.UserId == SystemContentOwner.Id) {
@@ -74,6 +75,10 @@ public sealed class UpdateUserByAdministratorCommandHandler(IUserLookupRepositor
         // Reactivation also clears sessions left by deactivations on older deployments.
         if (wasActive != user.IsActive) {
             await sessions.RevokeAllAsync(user.Id, input.UpdatedAtUtc, cancellationToken);
+            if (user.IsActive) {
+                // Evaluation may have finished without a visible profile during deactivation.
+                await evaluations.EnqueueAsync(user.Id, cancellationToken);
+            }
         }
         return Result.Success(user.ToAdminReadModel());
 

@@ -18,6 +18,15 @@ const GRAMS_PER_SERVING = RECIPE_TOTAL_GRAMS / RECIPE_BATCH_SERVINGS;
 const DISPLAY_GRAMS = 50;
 
 describe('recipe display quantity basis', () => {
+    it('keeps the saved fraction only while the displayed grams remain unchanged', () => {
+        const original = recipeServingsFromStored(1 / RECIPE_BATCH_SERVINGS);
+        const mass = servingMassFromObservation(RECIPE_TOTAL_GRAMS);
+        const grams = displayRecipeServings(original, mass).value;
+        expect(grams / RECIPE_TOTAL_GRAMS).not.toBe(original);
+        expect(recipeServingsFromInput(grams, mass, original)).toBe(original);
+        expect(recipeServingsFromInput(DISPLAY_GRAMS, mass, original)).toBe(DISPLAY_GRAMS / RECIPE_TOTAL_GRAMS);
+    });
+
     it('keeps unknown mass in servings, including fractional amounts', () => {
         const display = displayRecipeServings(recipeServingsFromStored(FRACTIONAL_SERVINGS), UNKNOWN_SERVING_MASS);
         expect(display).toEqual({ unit: 'servings', value: FRACTIONAL_SERVINGS });

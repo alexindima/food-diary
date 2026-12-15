@@ -63,9 +63,13 @@ public sealed class FastingHttpMappingsTests {
     [Fact]
     public void ExtendActiveFastingRequest_ToCommand_MapsFields() {
         var userId = Guid.NewGuid();
+        var sessionId = Guid.NewGuid();
         var request = new ExtendActiveFastingHttpRequest(24);
 
-        ExtendActiveFastingCommand command = request.ToExtendCommand(userId);
+        ExtendActiveFastingCommand command = request.ToExtendCommand(userId, sessionId, 7);
+
+        Assert.Equal(sessionId, command.ExpectedSessionId);
+        Assert.Equal(7, command.ExpectedDurationRevision);
 
         Assert.Equal(userId, command.UserId);
         Assert.Equal(24, command.AdditionalHours);
@@ -74,9 +78,13 @@ public sealed class FastingHttpMappingsTests {
     [Fact]
     public void ReduceActiveFastingRequest_ToCommand_MapsFields() {
         var userId = Guid.NewGuid();
+        var sessionId = Guid.NewGuid();
         var request = new ReduceActiveFastingTargetHttpRequest(8);
 
-        ReduceActiveFastingTargetCommand command = request.ToReduceCommand(userId);
+        ReduceActiveFastingTargetCommand command = request.ToReduceCommand(userId, sessionId, 7);
+
+        Assert.Equal(sessionId, command.ExpectedSessionId);
+        Assert.Equal(7, command.ExpectedDurationRevision);
 
         Assert.Equal(userId, command.UserId);
         Assert.Equal(8, command.ReducedHours);
@@ -104,7 +112,9 @@ public sealed class FastingHttpMappingsTests {
     public void EndFasting_ToCommand_MapsUserId() {
         var userId = Guid.NewGuid();
 
-        EndFastingCommand command = userId.ToEndCommand();
+        var expectedSessionId = Guid.NewGuid();
+        EndFastingCommand command = userId.ToEndCommand(expectedSessionId);
+        Assert.Equal(expectedSessionId, command.ExpectedSessionId);
 
         Assert.Equal(userId, command.UserId);
     }
@@ -124,7 +134,10 @@ public sealed class FastingHttpMappingsTests {
     public void SkipCyclicDay_ToCommand_MapsUserId() {
         var userId = Guid.NewGuid();
 
-        var command = userId.ToSkipCyclicDayCommand();
+        var sessionId = Guid.NewGuid();
+        var command = userId.ToSkipCyclicDayCommand(sessionId);
+
+        Assert.Equal(sessionId, command.ExpectedSessionId);
 
         Assert.Equal(userId, command.UserId);
     }
@@ -133,7 +146,10 @@ public sealed class FastingHttpMappingsTests {
     public void PostponeCyclicDay_ToCommand_MapsUserId() {
         var userId = Guid.NewGuid();
 
-        var command = userId.ToPostponeCyclicDayCommand();
+        var sessionId = Guid.NewGuid();
+        var command = userId.ToPostponeCyclicDayCommand(sessionId);
+
+        Assert.Equal(sessionId, command.ExpectedSessionId);
 
         Assert.Equal(userId, command.UserId);
     }
@@ -174,7 +190,8 @@ public sealed class FastingHttpMappingsTests {
                     5,
                     ["good"],
                     "Hydration was fine"),
-            ]);
+            ],
+            DurationRevision: 3);
 
         FastingSessionHttpResponse response = model.ToHttpResponse();
 
@@ -183,6 +200,7 @@ public sealed class FastingHttpMappingsTests {
             () => Assert.True(response.IsCompleted),
             () => Assert.Equal(16, response.InitialPlannedDurationHours),
             () => Assert.Equal(8, response.AddedDurationHours),
+            () => Assert.Equal(3, response.DurationRevision),
             () => Assert.Equal(24, response.PlannedDurationHours),
             () => Assert.Equal("Intermittent", response.PlanType),
             () => Assert.Equal("FastingWindow", response.OccurrenceKind),

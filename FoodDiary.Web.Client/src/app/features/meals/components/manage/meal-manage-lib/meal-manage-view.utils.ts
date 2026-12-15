@@ -1,6 +1,7 @@
 import type { TranslateService } from '@ngx-translate/core';
 
 import { resolveTranslateLanguage } from '../../../../../shared/i18n/translate-language.utils';
+import { isIncludedMealAiItem } from '../../../../../shared/lib/meal-ai-item.utils';
 import type { MealAiItemManageDto, MealAiSessionManageDto } from '../../../../../shared/models/meal.data';
 import type { NutritionTotals } from './meal-manage.types';
 
@@ -61,9 +62,7 @@ export function getEmptyNutritionTotals(): NutritionTotals {
 }
 
 export function getAiSessionTotals(session: MealAiSessionManageDto): NutritionTotals {
-    return session.items
-        .filter(item => item.resolution !== 'Rejected')
-        .reduce((totals, item) => addAiItemTotals(totals, item), getEmptyNutritionTotals());
+    return session.items.filter(isIncludedMealAiItem).reduce((totals, item) => addAiItemTotals(totals, item), getEmptyNutritionTotals());
 }
 
 function addAiItemTotals(totals: NutritionTotals, item: MealAiItemManageDto): NutritionTotals {

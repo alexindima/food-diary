@@ -387,6 +387,16 @@ function createItemCollageMeal(): MealCardItem {
 }
 
 describe('MealCardComponent item description', () => {
+    it('counts accepted water and legacy entries but excludes rejected estimates from the description', async () => {
+        const { component, fixture } = await setupMealCardAsync();
+        const items = [{ nameEn: 'Soup', resolution: 'Rejected' }, { nameEn: 'Water', resolution: 'Accepted' }, { nameEn: 'Tea' }];
+        fixture.componentRef.setInput('meal', { ...MOCK_MEAL, items: [], aiSessions: [{ items }] });
+
+        expect(component['description']()).toBe('Water, Tea');
+        expect(component['itemCount']()).toBe(items.length - 1);
+        expect(requiredItem(items, 0).nameEn).toBe('Soup');
+    });
+
     it('capitalizes recognized names without changing their remaining spelling or stored values', async () => {
         const { component, fixture } = await setupMealCardAsync();
         const recognizedItems = [{ nameLocal: '  груша  ' }, { nameEn: 'iPhone-shaped cake' }, { nameEn: 'BBQ chicken' }];

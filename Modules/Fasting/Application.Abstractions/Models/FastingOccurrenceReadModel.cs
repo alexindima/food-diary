@@ -23,6 +23,7 @@ public sealed record FastingOccurrenceReadModel(
     int? EnergyLevel,
     int? MoodLevel,
     string? Symptoms,
-    string? CheckInNotes) {
+    string? CheckInNotes,
+    int DurationRevision = 0) {
     public int? TargetHours => InitialTargetHours + AddedTargetHours;
 }

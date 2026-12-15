@@ -20,6 +20,8 @@ import type { FastingStartIntent } from '../models/fasting-start-intent';
 import { FASTING_API_LIMITS } from './fasting-api.tokens';
 import { fastingStartToSdk } from './fasting-start-sdk.mapper';
 
+type DurationSnapshot = Pick<FastingSession, 'id' | 'durationRevision'>;
+
 @Service()
 export class FastingService {
     private readonly defaultLimits = inject(FASTING_API_LIMITS);
@@ -43,40 +45,61 @@ export class FastingService {
         );
     }
 
-    public extend(payload: ExtendFastingPayload): Observable<FastingSession> {
-        return this.sdk.client.putFastingCurrentDuration({ version: this.sdk.version, extendActiveFastingHttpRequest: payload }).pipe(
-            map(fastingSessionFromSdk),
-            catchError((error: unknown) => rethrowApiError('Extend fasting error', error)),
-        );
+    public extend(payload: ExtendFastingPayload, session: DurationSnapshot): Observable<FastingSession> {
+        return this.sdk.client
+            .putFastingCurrentDuration({
+                version: this.sdk.version,
+                extendActiveFastingHttpRequest: payload,
+                expectedSessionId: session.id,
+                expectedDurationRevision: session.durationRevision,
+            })
+            .pipe(
+                map(fastingSessionFromSdk),
+                catchError((error: unknown) => rethrowApiError('Extend fasting error', error)),
+            );
     }
 
-    public reduceTarget(payload: ReduceFastingTargetPayload): Observable<FastingSession> {
+    public reduceTarget(payload: ReduceFastingTargetPayload, session: DurationSnapshot): Observable<FastingSession> {
         return this.sdk.client
-            .putFastingCurrentDurationReduce({ version: this.sdk.version, reduceActiveFastingTargetHttpRequest: payload })
+            .putFastingCurrentDurationReduce({
+                version: this.sdk.version,
+                reduceActiveFastingTargetHttpRequest: payload,
+                expectedSessionId: session.id,
+                expectedDurationRevision: session.durationRevision,
+            })
             .pipe(
                 map(fastingSessionFromSdk),
                 catchError((error: unknown) => rethrowApiError('Reduce fasting target error', error)),
             );
     }
 
-    public updateCheckIn(payload: UpdateFastingCheckInPayload, expectedSessionId: FastingSession['id']): Observable<FastingSession> {
+    public updateCheckIn(
+        payload: UpdateFastingCheckInPayload,
+        expectedSessionId: FastingSession['id'],
+        expectedCheckInCount: number,
+    ): Observable<FastingSession> {
         return this.sdk.client
-            .putFastingCurrentCheckIn({ version: this.sdk.version, updateFastingCheckInHttpRequest: payload, expectedSessionId })
+            .putFastingCurrentCheckIn({
+                version: this.sdk.version,
+                updateFastingCheckInHttpRequest: payload,
+                expectedSessionId,
+                expectedCheckInCount,
+            })
             .pipe(
                 map(fastingSessionFromSdk),
                 catchError((error: unknown) => rethrowApiError('Update fasting check-in error', error)),
             );
     }
 
-    public skipCyclicDay(): Observable<FastingSession> {
-        return this.sdk.client.putFastingCurrentSkipDay({ version: this.sdk.version }).pipe(
+    public skipCyclicDay(expectedSessionId: FastingSession['id']): Observable<FastingSession> {
+        return this.sdk.client.putFastingCurrentSkipDay({ version: this.sdk.version, expectedSessionId }).pipe(
             map(fastingSessionFromSdk),
             catchError((error: unknown) => rethrowApiError('Skip cyclic day error', error)),
         );
     }
 
-    public postponeCyclicDay(): Observable<FastingSession> {
-        return this.sdk.client.putFastingCurrentPostponeDay({ version: this.sdk.version }).pipe(
+    public postponeCyclicDay(expectedSessionId: FastingSession['id']): Observable<FastingSession> {
+        return this.sdk.client.putFastingCurrentPostponeDay({ version: this.sdk.version, expectedSessionId }).pipe(
             map(fastingSessionFromSdk),
             catchError((error: unknown) => rethrowApiError('Postpone cyclic day error', error)),
         );

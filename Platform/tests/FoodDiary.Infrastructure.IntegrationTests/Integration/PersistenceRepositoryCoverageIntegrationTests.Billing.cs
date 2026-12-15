@@ -90,6 +90,28 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
     }
 
     [RequiresDockerFact]
+    public async Task AgreementHistory_OnlyIncludesProcessedEventsOfThisProviderAtTheCutoffAsync() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var events = new BillingWebhookEventRepository(context.BillingWebhookEvents);
+        DateTime cutoff = new(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc);
+        string agreement = $"sub_{Guid.NewGuid():N}";
+        var received = BillingWebhookEvent.CreateReceived(
+            BillingProviderNames.Paddle, $"evt_{Guid.NewGuid():N}", "subscription.updated",
+            agreement, cutoff.AddMinutes(-1), "{}", "{}");
+        context.BillingWebhookEvents.Add(received);
+        await context.SaveChangesAsync();
+        Assert.False(await events.WasProcessedForAgreementAsync(BillingProviderNames.Paddle, agreement, cutoff));
+
+        received.MarkProcessed(cutoff);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        Assert.True(await events.WasProcessedForAgreementAsync(BillingProviderNames.Paddle, agreement, cutoff));
+        Assert.False(await events.WasProcessedForAgreementAsync(BillingProviderNames.Paddle, agreement, cutoff.AddSeconds(-1)));
+        Assert.False(await events.WasProcessedForAgreementAsync(BillingProviderNames.Stripe, agreement, cutoff));
+        Assert.False(await events.WasProcessedForAgreementAsync(BillingProviderNames.Paddle, agreement + "_new", cutoff));
+    }
+
+    [RequiresDockerFact]
     public async Task DuplicateProcessedWebhook_ReportsTheDuplicateAndClearsTracking() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         DateTime now = DateTime.UtcNow;

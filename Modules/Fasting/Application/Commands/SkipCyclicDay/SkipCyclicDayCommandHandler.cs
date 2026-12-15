@@ -32,6 +32,9 @@ public sealed class SkipCyclicDayCommandHandler(
         if (current is null) {
             return Result.Failure<FastingSessionModel>(FastingErrors.NoActiveSession);
         }
+        if (current.Id.Value != command.ExpectedSessionId) {
+            return Result.Failure<FastingSessionModel>(FastingErrors.SessionChanged);
+        }
 
         FastingPlan? plan = current.Plan ?? await fastingPlanRepository.GetActiveAsync(userId, asTracking: true, cancellationToken);
         if (plan is null) {
@@ -55,6 +58,6 @@ public sealed class SkipCyclicDayCommandHandler(
         await fastingPlanRepository.UpdateAsync(plan, cancellationToken);
         await fastingOccurrenceRepository.AddAsync(nextOccurrence, cancellationToken);
 
-        return Result.Success(nextOccurrence.ToModel(plan));
+        return Result.Success(nextOccurrence.ToModel(plan, checkIns: []));
     }
 }

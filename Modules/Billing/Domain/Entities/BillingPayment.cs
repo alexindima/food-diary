@@ -69,18 +69,47 @@ public sealed class BillingPayment : Entity<Guid> {
         SetModified(changedAtUtc);
     }
 
-    public void ApplyProviderObservation(
+    public bool ApplyProviderObservation(
         BillingSubscriptionId? billingSubscriptionId, string? externalCustomerId, string? externalSubscriptionId,
         string? externalPaymentMethodId, string? externalPriceId, string? plan, string status, string kind,
         BillingPaymentFinancials financials, DateTime? currentPeriodStartUtc, DateTime? currentPeriodEndUtc,
         string? webhookEventId, string? providerMetadataJson, DateTime? occurredAtUtc = null) {
         ArgumentNullException.ThrowIfNull(financials);
+        if (!AcceptsObservation(NormalizeRequired(status, StatusMaxLength, nameof(status)),
+                NormalizeOptionalUtc(occurredAtUtc, nameof(occurredAtUtc)))) {
+            return false;
+        }
+
         ApplyProviderResult(billingSubscriptionId?.Value, externalCustomerId, externalSubscriptionId,
             externalPaymentMethodId, externalPriceId, plan, status, kind,
             financials.Transaction.Amount?.Value, financials.Transaction.Currency?.Value,
             currentPeriodStartUtc, currentPeriodEndUtc, webhookEventId, providerMetadataJson,
             financials.Tax?.Value, financials.Fee?.Value, financials.Earnings?.Value,
             financials.Payout.Currency?.Value, financials.Payout.Amount?.Value, occurredAtUtc);
+        return true;
+    }
+
+    private bool AcceptsObservation(string nextStatus, DateTime? observedAtUtc) {
+        if (OccurredAtUtc is { } recorded && (observedAtUtc is null || observedAtUtc < recorded)) {
+            return false;
+        }
+
+        // Providers may timestamp several transitions identically. A paid transaction cannot go
+        // back to checkout, even with a later delivery. Refunds and adjustments use their own IDs.
+        if (Status is "paid" or "completed" or "active" or "canceled" or "refunded" &&
+            nextStatus is BillingSubscription.PendingCheckoutStatus or "draft" or "ready" or "billed" or "pending" or "past_due") {
+            return false;
+        }
+        if (Status is "completed" && nextStatus is "paid") {
+            return false;
+        }
+        return OccurredAtUtc is null || observedAtUtc > OccurredAtUtc || Status switch {
+            BillingSubscription.PendingCheckoutStatus or "draft" or "ready" or "billed" or "pending" or "past_due" =>
+                nextStatus is "active" or "paid" or "completed" or "canceled",
+            "paid" => nextStatus is "completed",
+            "pending_approval" => nextStatus is "approved" or "rejected",
+            _ => false,
+        };
     }
 
     public static BillingPayment Create(

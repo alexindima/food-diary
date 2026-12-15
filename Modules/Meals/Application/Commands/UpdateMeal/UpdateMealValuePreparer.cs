@@ -25,9 +25,8 @@ internal static class UpdateMealValuePreparer {
             return RequiredIdParser.ToFailure<UpdateMealValues, MealId>(mealIdResult);
         }
 
-        Result itemsValidation = ValidateItems(command);
-        if (itemsValidation.IsFailure) {
-            return Result.Failure<UpdateMealValues>(itemsValidation.Error);
+        if (!MealContents.HasFood(command.Items, command.AiSessions)) {
+            return Result.Failure<UpdateMealValues>(Errors.Validation.Required("Items"));
         }
 
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
@@ -85,12 +84,4 @@ internal static class UpdateMealValuePreparer {
             nameof(command.MealId),
             "Meal id must not be empty.",
             value => new MealId(value));
-
-    private static Result ValidateItems(UpdateMealCommand command) {
-        bool hasManualItems = command.Items is { Count: > 0 };
-        bool hasAiItems = command.AiSessions is { Count: > 0 } && command.AiSessions.Any(session => session.Items.Count > 0);
-        return hasManualItems || hasAiItems
-            ? Result.Success()
-            : Result.Failure(Errors.Validation.Required("Items"));
-    }
 }

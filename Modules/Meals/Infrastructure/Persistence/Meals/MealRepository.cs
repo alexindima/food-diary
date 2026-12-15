@@ -223,9 +223,18 @@ public sealed class MealRepository(DbSet<Meal> records, IMealProductNutritionQue
             return null;
         }
 
-        IReadOnlyList<MealProjectionReadModel> projections = await ToMealProjectionReadModelsAsync(
-            [meal],
-            cancellationToken);
+        return await ProjectSingleAsync(meal, cancellationToken);
+    }
+
+    public async Task<MealProjectionReadModel> ProjectStagedAsync(Meal meal, CancellationToken cancellationToken) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+        return await ProjectSingleAsync(meal, cancellationToken);
+    }
+
+    private async Task<MealProjectionReadModel> ProjectSingleAsync(Meal meal, CancellationToken cancellationToken) {
+        IReadOnlyList<MealProjectionReadModel> projections = await ToMealProjectionReadModelsAsync([meal], cancellationToken);
         return projections[0];
     }
 

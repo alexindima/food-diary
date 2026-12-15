@@ -18,7 +18,8 @@ namespace FoodDiary.Modules.Users.Application.Commands.UpdateUser;
 
 public sealed class UpdateUserCommandHandler(
     IUserContextService userContextService,
-    IUserProfileImageService profileImageService)
+    IUserProfileImageService profileImageService,
+    IUserCalendarAchievementEvaluationRequest evaluations)
     : ICommandHandler<UpdateUserCommand, Result<UserModel>> {
     private sealed record UpdateUserValues(
         User User,
@@ -51,9 +52,14 @@ public sealed class UpdateUserCommandHandler(
 
         UpdateUserValues values = valuesResult.Value;
         ImageAssetId? oldAssetId = values.User.ProfileImageAssetId;
+        bool wasActive = values.User.IsActive;
+        string previousZone = values.User.TimeZoneId ?? "UTC";
         ApplyUpdates(values.User, command, values);
 
         await userContextService.UpdateUserAsync(values.User, cancellationToken);
+        if (values.User.IsActive && (!wasActive || !string.Equals(previousZone, values.User.TimeZoneId ?? "UTC", StringComparison.Ordinal))) {
+            await evaluations.EnqueueAsync(values.UserId, cancellationToken);
+        }
         await CleanupOldProfileImageAssetAsync(oldAssetId, values.User.ProfileImageAssetId, cancellationToken);
 
         return Result.Success(values.User.ToModel());

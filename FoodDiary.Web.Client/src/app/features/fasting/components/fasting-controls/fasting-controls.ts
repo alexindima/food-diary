@@ -468,7 +468,7 @@ export class FastingControlsComponent {
             })
                 .pipe(takeUntilDestroyed(this.destroyRef))
                 .subscribe(result => {
-                    if (result === 'confirm' && this.matchesActiveSession(sessionId, currentDuration)) {
+                    if (result === 'confirm' && this.matchesActiveSession(sessionId, session)) {
                         this.facade.extendByHours(normalizedHours);
                     }
                 });
@@ -521,13 +521,14 @@ export class FastingControlsComponent {
             });
     }
 
-    private matchesActiveSession(sessionId: FastingSession['id'], plannedDurationHours?: number): boolean {
+    private matchesActiveSession(sessionId: FastingSession['id'], expected?: FastingSession): boolean {
         const session = this.currentSession();
         return (
             session !== null &&
             session.id === sessionId &&
             session.endedAtUtc === null &&
-            (plannedDurationHours === undefined || session.plannedDurationHours === plannedDurationHours)
+            (expected === undefined ||
+                (session.plannedDurationHours === expected.plannedDurationHours && session.durationRevision === expected.durationRevision))
         );
     }
 

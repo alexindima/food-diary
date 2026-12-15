@@ -13,6 +13,9 @@ public sealed class UpdateCurrentFastingCheckInCommandValidator : AbstractValida
     ];
 
     public UpdateCurrentFastingCheckInCommandValidator() {
+        RuleFor(x => x.ExpectedSessionId).NotEmpty().WithErrorCode("Validation.Invalid");
+        RuleFor(x => x.ExpectedCheckInCount).GreaterThanOrEqualTo(0).WithErrorCode("Validation.Invalid");
+
         RuleFor(x => x.UserId)
             .NotNull()
             .WithErrorCode("Authentication.InvalidToken")

@@ -3,6 +3,7 @@ import { DEFAULT_HUNGER_LEVELS, DEFAULT_SATIETY_LEVELS } from 'fd-ui-kit/satiety
 import type { NutritionFormModel, NutritionMacroState } from '../../../../../components/shared/nutrition-editor/nutrition-editor';
 import { CHART_COLORS, type ChartColorPalette } from '../../../../../constants/chart-colors';
 import { resolveAiPhotoUnitKey } from '../../../../../shared/lib/ai-photo-edit.utils';
+import { isIncludedMealAiItem } from '../../../../../shared/lib/meal-ai-item.utils';
 import { normalizeMealType } from '../../../../../shared/lib/meal-type.util';
 import { PERCENT_MULTIPLIER } from '../../../../../shared/lib/nutrition.constants';
 import { normalizeSatietyLevel } from '../../../../../shared/lib/satiety-level.utils';
@@ -138,7 +139,7 @@ function buildItemPreview(meal: Meal, translate: (key: string) => string, langua
         };
     });
     const aiItems = (meal.aiSessions ?? []).flatMap(session =>
-        session.items.map(item => {
+        session.items.filter(isIncludedMealAiItem).map(item => {
             const unitKey = resolveAiPhotoUnitKey(item.unit);
             return {
                 name: getAiItemName(item, translate),

@@ -1,6 +1,6 @@
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
+using FoodDiary.Modules.Meals.Application.Common.Validation;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Products.Contracts.Models;
 using FoodDiary.Modules.Recipes.Contracts.Models;
@@ -31,7 +31,7 @@ public static class MealNutritionCalculator {
 
         foreach (MealAiSession session in meal.AiSessions) {
             foreach (MealAiItem aiItem in session.Items) {
-                if (aiItem.Resolution == MealAiItemResolution.Rejected) {
+                if (!MealContents.CountsAsFood(aiItem.Resolution)) {
                     continue;
                 }
 

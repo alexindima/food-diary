@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Fasting.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Fasting.Domain.Enums;
 using FoodDiary.Results;
@@ -11,6 +12,32 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Fasting.Application.Tests;
 
 public partial class FastingFeatureTests {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CyclicDayChange_RetryDoesNotChangeTheNewOccurrenceAsync(bool postpone) {
+        var userId = UserId.New();
+        var plan = FastingPlan.CreateCyclic(userId, 1, 3, 16, 8, FixedNow, FixedNow);
+        var occurrence = FastingOccurrence.Create(plan.Id, userId, FastingOccurrenceKind.FastDay, FixedNow, 1, 24);
+        var plans = new InMemoryFastingPlanRepository(plan);
+        var occurrences = new InMemoryFastingOccurrenceRepository(occurrence);
+        ICurrentUserAccessService access = CreateCurrentUserAccessService(userId);
+        var clock = new FixedDateTimeProvider();
+        var skipHandler = new SkipCyclicDayCommandHandler(plans, occurrences, access, clock);
+        var postponeHandler = new PostponeCyclicDayCommandHandler(plans, occurrences, access, clock);
+        Task<Result<FastingSessionModel>> ApplyAsync(CancellationToken token) => postpone
+            ? postponeHandler.Handle(new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), token)
+            : skipHandler.Handle(new SkipCyclicDayCommand(userId.Value, occurrence.Id.Value), token);
+
+        Result<FastingSessionModel> first = await ApplyAsync(CancellationToken.None);
+        ResultAssert.Success(first);
+        Result<FastingSessionModel> repeated = await ApplyAsync(CancellationToken.None);
+        Assert.Equal("Fasting.SessionChanged", repeated.Error.Code);
+        Assert.Equal(2, occurrences.StoredOccurrences.Count);
+        FastingOccurrence active = Assert.Single(occurrences.StoredOccurrences, item => item.Status == FastingOccurrenceStatus.Active);
+        Assert.Equal(first.Value.Id, active.Id.Value);
+    }
+
     [Fact]
     public async Task SkipCyclicDay_WhenActiveFastDay_CreatesEatDayOccurrence() {
         var userId = UserId.New();
@@ -24,7 +51,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new SkipCyclicDayCommand(userId.Value), CancellationToken.None);
+            new SkipCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("EatDay", result.Value.OccurrenceKind);
@@ -48,7 +75,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new SkipCyclicDayCommand(userId.Value), CancellationToken.None);
+            new SkipCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("FastDay", result.Value.OccurrenceKind);
@@ -73,7 +100,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new SkipCyclicDayCommand(user.Id.Value), CancellationToken.None);
+            new SkipCyclicDayCommand(user.Id.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.AccountDeleted", result.Error.Code);
@@ -89,7 +116,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(UserId.New()),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(Guid.Empty), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(Guid.Empty, Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.InvalidToken", result.Error.Code);
@@ -105,7 +132,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(userId.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(userId.Value, Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Fasting.NoActiveSession", result.Error.Code);
@@ -121,7 +148,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(userId.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Fasting.NoActiveSession", result.Error.Code);
@@ -138,7 +165,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(userId.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Fasting.InvalidCyclicAction", result.Error.Code);
@@ -156,7 +183,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(userId.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Fasting.InvalidCyclicAction", result.Error.Code);
@@ -176,7 +203,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new PostponeCyclicDayCommand(userId.Value), CancellationToken.None);
+            new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("EatDay", result.Value.OccurrenceKind);
@@ -198,7 +225,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new PostponeCyclicDayCommand(userId.Value), CancellationToken.None);
+            new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("FastDay", result.Value.OccurrenceKind);
@@ -222,7 +249,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new PostponeCyclicDayCommand(userId.Value), CancellationToken.None);
+            new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("FastDay", result.Value.OccurrenceKind);
@@ -246,7 +273,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new PostponeCyclicDayCommand(userId.Value), CancellationToken.None);
+            new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("EatDay", result.Value.OccurrenceKind);
@@ -271,7 +298,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new PostponeCyclicDayCommand(user.Id.Value), CancellationToken.None);
+            new PostponeCyclicDayCommand(user.Id.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.AccountDeleted", result.Error.Code);
@@ -287,7 +314,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(UserId.New()),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(Guid.Empty), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(Guid.Empty, Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.InvalidToken", result.Error.Code);
@@ -303,7 +330,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value, Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Fasting.NoActiveSession", result.Error.Code);
@@ -319,7 +346,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Fasting.NoActiveSession", result.Error.Code);
@@ -336,7 +363,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Fasting.InvalidCyclicAction", result.Error.Code);
@@ -354,7 +381,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
-        Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Fasting.InvalidCyclicAction", result.Error.Code);
@@ -373,7 +400,7 @@ public partial class FastingFeatureTests {
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider(now));
 
-        Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Fasting.InvalidCyclicAction", result.Error.Code);

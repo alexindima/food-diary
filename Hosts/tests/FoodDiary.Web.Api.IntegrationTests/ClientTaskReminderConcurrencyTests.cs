@@ -1,8 +1,13 @@
+using System.Net;
+using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Dietologist.Contracts.Commands.SendClientTaskReminders;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Notifications.Contracts.Common;
+using FoodDiary.Modules.Users.Domain.Contracts.Enums;
+using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -12,8 +17,107 @@ using Microsoft.Extensions.DependencyInjection;
 namespace FoodDiary.Web.Api.IntegrationTests;
 
 [ExcludeFromCodeCoverage]
-public sealed class ClientTaskReminderConcurrencyTests(PostgresApiWebApplicationFactory factory)
-    : IClassFixture<PostgresApiWebApplicationFactory> {
+public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplicationFactory factory)
+    : IClassFixture<TestAuthApiWebApplicationFactory> {
+    [ExcludeFromCodeCoverage]
+    private sealed class FrozenClock(DateTimeOffset now) : TimeProvider {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    [RequiresDockerFact]
+    public Task ConcurrentCancellation_RejectsReopenAndRollsBackItsNotificationAsync() =>
+        AssertStaleWriteRejectedAsync(cancel: true);
+
+    [RequiresDockerFact]
+    public Task ReopenedTask_RejectsStaleCompletionAndRollsBackItsNotificationEvenWithFrozenClockAsync() =>
+        AssertStaleWriteRejectedAsync(cancel: false);
+
+    private async Task AssertStaleWriteRejectedAsync(bool cancel) {
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        await using FoodDiaryDbContext db = TransactionWait.CreateWriter(scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>());
+        var owner = User.Create($"owner-{Guid.NewGuid():N}@example.com", "hash");
+        var client = User.Create($"client-{Guid.NewGuid():N}@example.com", "hash");
+        client.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true,
+            PrivacyNoticeVersions.Current, DateTime.UtcNow);
+        var invitation = DietologistInvitation.Create(client.Id, owner.Email!, Guid.NewGuid().ToString("N"),
+            DateTime.UtcNow.AddDays(1), DietologistPermissions.AllEnabled);
+        invitation.Accept(owner.Id);
+        // Start with a non-null timestamp, then exercise another round-trip within one clock tick.
+        using IDisposable clock = DomainTime.Override(new FrozenClock(DateTimeOffset.UtcNow));
+        var task = ClientTask.Create(owner.Id, client.Id, "Status race", details: null, dueAtUtc: null);
+        task.Complete();
+        if (!cancel) {
+            task.Reopen();
+        }
+        db.AddRange(owner, client, invitation, task);
+        await db.SaveChangesAsync();
+        DateTime? observedAt = task.StatusChangedAtUtc;
+        using HttpClient browser = factory.CreateClient();
+        browser.DefaultRequestHeaders.Add(TestAuthenticationHandler.AuthenticateHeader, "true");
+        browser.DefaultRequestHeaders.Add(TestAuthenticationHandler.UserIdHeader, client.Id.Value.ToString());
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        CancellationToken token = timeout.Token;
+
+        await using IDbContextTransaction edit = await db.Database.BeginTransactionAsync(token);
+        if (cancel) {
+            task.Cancel();
+        } else {
+            task.Complete();
+            await db.SaveChangesAsync(token);
+            task.Reopen();
+        }
+        await db.SaveChangesAsync(token);
+        Task<HttpResponseMessage> staleWrite = browser.PutAsJsonAsync(
+            $"/api/v1/client-tasks/{task.Id.Value}/status", new { status = cancel ? "Open" : "Completed" }, token);
+        bool blocked;
+        try {
+            blocked = await TransactionWait.ObserveAsync(db, staleWrite, token);
+        } finally {
+            await edit.CommitAsync(token);
+        }
+
+        using HttpResponseMessage result = await staleWrite;
+        Assert.True(blocked, $"Expected a competing status write, got {result.StatusCode}.");
+        Assert.Equal(HttpStatusCode.Conflict, result.StatusCode);
+        ClientTask persisted = await db.ClientTasks.AsNoTracking().SingleAsync(t => t.Id == task.Id, token);
+        Assert.Equal(task.Status, persisted.Status);
+        Assert.Equal(task.StatusChangedAtUtc, persisted.StatusChangedAtUtc);
+        Assert.True(persisted.StatusChangedAtUtc > observedAt);
+        Assert.False(await db.Notifications.AnyAsync(n => n.UserId == owner.Id &&
+            n.Type == NotificationTypes.ClientTaskChangedForDietologist, token));
+    }
+
+    [RequiresDockerTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ConcurrentStatusChanges_RejectStaleChangesAsync(bool cancel) {
+        await using AsyncServiceScope first = factory.Services.CreateAsyncScope();
+        await using AsyncServiceScope second = factory.Services.CreateAsyncScope();
+        FoodDiaryDbContext writer = first.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        FoodDiaryDbContext clientWriter = second.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        var owner = User.Create($"owner-{Guid.NewGuid():N}@example.com", "hash");
+        var client = User.Create($"client-{Guid.NewGuid():N}@example.com", "hash");
+        var task = ClientTask.Create(owner.Id, client.Id, "Status race", details: null, dueAtUtc: null);
+        if (cancel) {
+            task.Complete();
+        }
+        writer.AddRange(owner, client, task);
+        await writer.SaveChangesAsync();
+        ClientTask stale = await clientWriter.ClientTasks.SingleAsync(row => row.Id == task.Id);
+        if (cancel) {
+            task.Cancel();
+            stale.Reopen();
+        } else {
+            task.Complete();
+            stale.Complete();
+        }
+
+        await writer.SaveChangesAsync();
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => clientWriter.SaveChangesAsync());
+        ClientTask stored = await writer.ClientTasks.AsNoTracking().SingleAsync(row => row.Id == task.Id);
+        Assert.Equal(task.Status, stored.Status);
+    }
+
     [RequiresDockerTheory]
     [InlineData(false)]
     [InlineData(true)]

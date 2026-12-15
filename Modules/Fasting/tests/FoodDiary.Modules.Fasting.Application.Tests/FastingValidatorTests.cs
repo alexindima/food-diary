@@ -62,7 +62,7 @@ public class FastingValidatorTests {
     [Fact]
     public async Task EndFasting_WithEmptyUserId_HasError() {
         var validator = new EndFastingCommandValidator();
-        TestValidationResult<EndFastingCommand> result = await validator.TestValidateAsync(new EndFastingCommand(Guid.Empty));
+        TestValidationResult<EndFastingCommand> result = await validator.TestValidateAsync(new EndFastingCommand(Guid.Empty, Guid.NewGuid()));
 
         result.ShouldHaveValidationErrorFor(x => x.UserId);
     }
@@ -70,7 +70,7 @@ public class FastingValidatorTests {
     [Fact]
     public async Task SkipCyclicDay_WithNullUserId_HasError() {
         var validator = new SkipCyclicDayCommandValidator();
-        TestValidationResult<SkipCyclicDayCommand> result = await validator.TestValidateAsync(new SkipCyclicDayCommand(UserId: null));
+        TestValidationResult<SkipCyclicDayCommand> result = await validator.TestValidateAsync(new SkipCyclicDayCommand(UserId: null, Guid.NewGuid()));
 
         result.ShouldHaveValidationErrorFor(x => x.UserId);
     }
@@ -78,7 +78,7 @@ public class FastingValidatorTests {
     [Fact]
     public async Task SkipCyclicDay_WithEmptyUserId_HasError() {
         var validator = new SkipCyclicDayCommandValidator();
-        TestValidationResult<SkipCyclicDayCommand> result = await validator.TestValidateAsync(new SkipCyclicDayCommand(Guid.Empty));
+        TestValidationResult<SkipCyclicDayCommand> result = await validator.TestValidateAsync(new SkipCyclicDayCommand(Guid.Empty, Guid.NewGuid()));
 
         result.ShouldHaveValidationErrorFor(x => x.UserId);
     }
@@ -86,7 +86,7 @@ public class FastingValidatorTests {
     [Fact]
     public async Task PostponeCyclicDay_WithEmptyUserId_HasError() {
         var validator = new PostponeCyclicDayCommandValidator();
-        TestValidationResult<PostponeCyclicDayCommand> result = await validator.TestValidateAsync(new PostponeCyclicDayCommand(Guid.Empty));
+        TestValidationResult<PostponeCyclicDayCommand> result = await validator.TestValidateAsync(new PostponeCyclicDayCommand(Guid.Empty, Guid.NewGuid()));
 
         result.ShouldHaveValidationErrorFor(x => x.UserId);
     }
@@ -94,7 +94,7 @@ public class FastingValidatorTests {
     [Fact]
     public async Task ReduceActiveFastingTarget_WithInvalidHours_HasError() {
         var validator = new ReduceActiveFastingTargetCommandValidator();
-        TestValidationResult<ReduceActiveFastingTargetCommand> result = await validator.TestValidateAsync(new ReduceActiveFastingTargetCommand(Guid.NewGuid(), 0));
+        TestValidationResult<ReduceActiveFastingTargetCommand> result = await validator.TestValidateAsync(new ReduceActiveFastingTargetCommand(Guid.NewGuid(), 0, Guid.NewGuid(), 0));
 
         result.ShouldHaveValidationErrorFor(x => x.ReducedHours);
     }
@@ -102,7 +102,7 @@ public class FastingValidatorTests {
     [Fact]
     public async Task ExtendActiveFasting_WithNullUserId_HasInvalidTokenError() {
         var validator = new ExtendActiveFastingCommandValidator();
-        TestValidationResult<ExtendActiveFastingCommand> result = await validator.TestValidateAsync(new ExtendActiveFastingCommand(UserId: null, 4));
+        TestValidationResult<ExtendActiveFastingCommand> result = await validator.TestValidateAsync(new ExtendActiveFastingCommand(UserId: null, 4, Guid.NewGuid(), 0));
 
         result.ShouldHaveValidationErrorFor(x => x.UserId)
             .WithErrorCode("Authentication.InvalidToken");
@@ -111,7 +111,7 @@ public class FastingValidatorTests {
     [Fact]
     public async Task ExtendActiveFasting_WithInvalidHours_HasError() {
         var validator = new ExtendActiveFastingCommandValidator();
-        TestValidationResult<ExtendActiveFastingCommand> result = await validator.TestValidateAsync(new ExtendActiveFastingCommand(Guid.NewGuid(), 0));
+        TestValidationResult<ExtendActiveFastingCommand> result = await validator.TestValidateAsync(new ExtendActiveFastingCommand(Guid.NewGuid(), 0, Guid.NewGuid(), 0));
 
         result.ShouldHaveValidationErrorFor(x => x.AdditionalHours)
             .WithErrorCode("Validation.Invalid");
@@ -120,7 +120,7 @@ public class FastingValidatorTests {
     [Fact]
     public async Task ExtendActiveFasting_WithValidCommand_HasNoErrors() {
         var validator = new ExtendActiveFastingCommandValidator();
-        TestValidationResult<ExtendActiveFastingCommand> result = await validator.TestValidateAsync(new ExtendActiveFastingCommand(Guid.NewGuid(), 4));
+        TestValidationResult<ExtendActiveFastingCommand> result = await validator.TestValidateAsync(new ExtendActiveFastingCommand(Guid.NewGuid(), 4, Guid.NewGuid(), 0));
 
         result.ShouldNotHaveAnyValidationErrors();
     }
@@ -220,7 +220,7 @@ public class FastingValidatorTests {
     public async Task UpdateCurrentFastingCheckIn_WithNullUserId_HasInvalidTokenError() {
         var validator = new UpdateCurrentFastingCheckInCommandValidator();
         TestValidationResult<UpdateCurrentFastingCheckInCommand> result = await validator.TestValidateAsync(
-            new UpdateCurrentFastingCheckInCommand(UserId: null, 3, 3, 3, Symptoms: null, CheckInNotes: null));
+            new UpdateCurrentFastingCheckInCommand(UserId: null, 3, 3, 3, Symptoms: null, CheckInNotes: null, Guid.NewGuid(), 0));
 
         result.ShouldHaveValidationErrorFor(command => command.UserId)
             .WithErrorCode("Authentication.InvalidToken");
@@ -230,7 +230,7 @@ public class FastingValidatorTests {
     public async Task UpdateCurrentFastingCheckIn_WithInvalidLevels_HasErrors() {
         var validator = new UpdateCurrentFastingCheckInCommandValidator();
         TestValidationResult<UpdateCurrentFastingCheckInCommand> result = await validator.TestValidateAsync(
-            new UpdateCurrentFastingCheckInCommand(Guid.NewGuid(), 0, 6, 0, Symptoms: null, CheckInNotes: null));
+            new UpdateCurrentFastingCheckInCommand(Guid.NewGuid(), 0, 6, 0, Symptoms: null, CheckInNotes: null, Guid.NewGuid(), 0));
 
         result.ShouldHaveValidationErrorFor(command => command.HungerLevel);
         result.ShouldHaveValidationErrorFor(command => command.EnergyLevel);
@@ -247,7 +247,7 @@ public class FastingValidatorTests {
                 3,
                 3,
                 ["good", "unknown", " ", "headache", "weakness", "dizziness", "cravings", "irritability", "extra"],
-                new string('n', 501)));
+                new string('n', 501), Guid.NewGuid(), 0));
 
         Assert.Contains(result.Errors, error => string.Equals(error.PropertyName, "Symptoms[1]", StringComparison.Ordinal));
         Assert.Contains(result.Errors, error => string.Equals(error.PropertyName, "Symptoms[2]", StringComparison.Ordinal));
@@ -265,7 +265,7 @@ public class FastingValidatorTests {
                 4,
                 5,
                 [" good ", "Headache"],
-                "steady"));
+                "steady", Guid.NewGuid(), 0));
 
         result.ShouldNotHaveAnyValidationErrors();
     }

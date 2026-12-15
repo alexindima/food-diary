@@ -13,6 +13,7 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Contracts.Common;
@@ -70,7 +71,8 @@ public sealed partial class AuthenticationCommandHandlerTests : IDisposable {
     private static UserAuthenticationIdentityService CreateUserAuthenticationIdentityService(
         StubUserRepository userRepository,
         IPasswordHasher? passwordHasher = null) =>
-        new(userRepository, userRepository, userRepository, passwordHasher ?? new StubPasswordHasher(), Substitute.For<IUserPremiumActivationService>());
+        new(userRepository, userRepository, userRepository, passwordHasher ?? new StubPasswordHasher(), Substitute.For<IUserPremiumActivationService>(),
+            Substitute.For<IUserCalendarAchievementEvaluationRequest>());
 
     private static IPasswordLoginThrottle CreatePasswordLoginThrottle() {
         IPasswordLoginThrottle throttle = Substitute.For<IPasswordLoginThrottle>();

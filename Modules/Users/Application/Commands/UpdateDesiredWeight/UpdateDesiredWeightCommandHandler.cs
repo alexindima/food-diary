@@ -45,18 +45,17 @@ public sealed class UpdateDesiredWeightCommandHandler(
         }
 
         DateTime nowUtc = (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime;
-        double? trackedWeight = await currentWeightProvider
-            .GetCurrentWeightAsync(userId, cancellationToken);
-        double? activeGoalStartWeight = activeGoal?.StartWeightKg;
-        double? currentWeight = trackedWeight ?? currentUser.WeightKg ?? activeGoalStartWeight;
+        MeasuredWeightKg? currentWeight = command.DesiredWeightKg.HasValue || activeGoal is not null
+            ? currentUser.ResolveWeightForGoal(await currentWeightProvider.GetCurrentWeightAsync(userId, cancellationToken))
+            : null;
         if (command.DesiredWeightKg.HasValue) {
-            if (currentWeight.HasValue) {
-                currentUser.StartWeightGoalWithMeasurements(DesiredWeightKg.Create(command.DesiredWeightKg.Value), MeasuredWeightKg.FromGoalValue(currentWeight.Value), nowUtc);
+            if (currentWeight is not null) {
+                currentUser.StartWeightGoalWithMeasurements(DesiredWeightKg.Create(command.DesiredWeightKg.Value), currentWeight, nowUtc);
             } else {
                 currentUser.UpdateDesiredWeight(command.DesiredWeightKg.Value);
             }
         } else {
-            currentUser.CancelWeightGoalWithMeasurement(nowUtc, activeGoal is null ? null : MeasuredWeightKg.FromGoalValue(currentWeight!.Value));
+            currentUser.CancelWeightGoalWithMeasurement(nowUtc, currentWeight);
         }
         await userContextService.UpdateUserAsync(currentUser, cancellationToken);
 

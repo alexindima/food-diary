@@ -154,7 +154,7 @@ function mapMealItem(item: MealItemFormValues): MealItemManageDto[] {
             {
                 recipeId: item.recipe.id,
                 productId: null,
-                amount: recipeServingsFromInput(amount, item.recipeMass),
+                amount: recipeServingsFromInput(amount, item.recipeMass, item.originalRecipeServings),
                 origin: 'Manual',
             },
         ];

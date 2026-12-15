@@ -13,6 +13,7 @@ namespace FoodDiary.Modules.Fasting.Application.Commands.EndFasting;
 public sealed class EndFastingCommandHandler(
     IFastingPlanWriteRepository fastingPlanRepository,
     IFastingOccurrenceWriteRepository fastingOccurrenceRepository,
+    IFastingCheckInReadRepository checkInReader,
     ICurrentUserAccessService currentUserAccessService,
     TimeProvider dateTimeProvider)
     : ICommandHandler<EndFastingCommand, Result<FastingSessionModel>> {
@@ -31,7 +32,7 @@ public sealed class EndFastingCommandHandler(
         if (current is null) {
             return Result.Failure<FastingSessionModel>(FastingErrors.NoActiveSession);
         }
-        if (command.ExpectedSessionId is { } expectedSessionId && current.Id.Value != expectedSessionId) {
+        if (current.Id.Value != command.ExpectedSessionId) {
             return Result.Failure<FastingSessionModel>(FastingErrors.SessionChanged);
         }
 
@@ -45,6 +46,7 @@ public sealed class EndFastingCommandHandler(
         await fastingOccurrenceRepository.UpdateAsync(current, cancellationToken);
         await fastingPlanRepository.UpdateAsync(plan, cancellationToken);
 
-        return Result.Success(current.ToModel(plan));
+        IReadOnlyList<FastingCheckIn> checkIns = await checkInReader.GetByOccurrenceIdsAsync([current.Id], cancellationToken);
+        return Result.Success(current.ToModel(plan, checkIns));
     }
 }

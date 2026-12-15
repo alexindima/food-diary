@@ -13,6 +13,7 @@ namespace FoodDiary.Modules.Fasting.Application.Commands.UpdateCurrentFastingChe
 public sealed class UpdateCurrentFastingCheckInCommandHandler(
     IFastingOccurrenceWriteRepository fastingOccurrenceRepository,
     IFastingCheckInWriteRepository fastingCheckInRepository,
+    IFastingCheckInReadRepository checkInReader,
     ICurrentUserAccessService currentUserAccessService,
     TimeProvider dateTimeProvider)
     : ICommandHandler<UpdateCurrentFastingCheckInCommand, Result<FastingSessionModel>> {
@@ -31,13 +32,23 @@ public sealed class UpdateCurrentFastingCheckInCommandHandler(
         if (current is null) {
             return Result.Failure<FastingSessionModel>(FastingErrors.NoActiveSession);
         }
-        if (command.ExpectedSessionId is { } expectedSessionId && current.Id.Value != expectedSessionId) {
+        if (current.Id.Value != command.ExpectedSessionId) {
+            return Result.Failure<FastingSessionModel>(FastingErrors.SessionChanged);
+        }
+
+        // Check-ins are append-only for a given occurrence. A retry must still refer to its original position.
+        IReadOnlyList<FastingCheckIn> previous = await checkInReader.GetByOccurrenceIdsAsync([current.Id], cancellationToken);
+        if (previous.Count != command.ExpectedCheckInCount) {
             return Result.Failure<FastingSessionModel>(FastingErrors.SessionChanged);
         }
 
         FastingCheckIn checkIn;
         try {
             DateTime checkedInAtUtc = dateTimeProvider.GetUtcNow().UtcDateTime;
+            // CheckInAtUtc is the optimistic concurrency token. PostgreSQL stores microseconds.
+            if (current.CheckInAtUtc is { } last && checkedInAtUtc < last.AddMicroseconds(1)) {
+                checkedInAtUtc = last.AddMicroseconds(1);
+            }
             checkIn = FastingCheckIn.Create(
                 current.Id,
                 userId,
@@ -61,6 +72,6 @@ public sealed class UpdateCurrentFastingCheckInCommandHandler(
         await fastingCheckInRepository.AddAsync(checkIn, cancellationToken);
         await fastingOccurrenceRepository.UpdateAsync(current, cancellationToken);
 
-        return Result.Success(current.ToModel(current.Plan, [checkIn]));
+        return Result.Success(current.ToModel(current.Plan, [.. previous, checkIn]));
     }
 }

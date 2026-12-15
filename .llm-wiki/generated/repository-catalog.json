@@ -5025,7 +5025,9 @@
         "projectReferences": [
           "FoodDiary.Initializer/FoodDiary.Initializer.csproj",
           "Modules/Fasting/Application.Abstractions/FoodDiary.Modules.Fasting.Application.Abstractions.csproj",
+          "Modules/Fasting/Domain/FoodDiary.Modules.Fasting.Domain.csproj",
           "Modules/Fasting/Infrastructure/FoodDiary.Modules.Fasting.Infrastructure.csproj",
+          "Modules/Users/Domain/FoodDiary.Modules.Users.Domain.csproj",
           "Tooling/FoodDiary.Testing/FoodDiary.Testing.csproj"
         ],
         "packageReferences": [
@@ -5569,6 +5571,7 @@
           "Modules/Gamification/Domain/FoodDiary.Modules.Gamification.Domain.csproj",
           "Modules/Gamification/PersistenceModel/FoodDiary.Modules.Gamification.PersistenceModel.csproj",
           "Modules/Meals/Contracts/FoodDiary.Modules.Meals.Contracts.csproj",
+          "Modules/Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
           "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Outbox.Abstractions/FoodDiary.Outbox.Abstractions.csproj",
@@ -16444,37 +16447,37 @@
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/fasting/start",
-            "line": 16
+            "line": 18
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/end",
-            "line": 23
+            "line": 25
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/duration",
-            "line": 30
+            "line": 33
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/duration/reduce",
-            "line": 37
+            "line": 45
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/check-in",
-            "line": 44
+            "line": 57
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/skip-day",
-            "line": 53
+            "line": 69
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/postpone-day",
-            "line": 60
+            "line": 79
           }
         ]
       },

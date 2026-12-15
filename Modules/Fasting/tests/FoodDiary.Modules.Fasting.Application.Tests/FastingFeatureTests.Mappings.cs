@@ -186,7 +186,7 @@ public partial class FastingFeatureTests {
             targetHours: 8,
             notes: null);
 
-        FastingSessionModel model = occurrence.ToModel(plan);
+        FastingSessionModel model = occurrence.ToModel(plan, checkIns: []);
 
         Assert.Equal("Cyclic", model.PlanType);
         Assert.Equal("EatingWindow", model.OccurrenceKind);
@@ -253,7 +253,7 @@ public partial class FastingFeatureTests {
             FixedNow,
             sequenceNumber: 4);
 
-        FastingSessionModel model = occurrence.ToModel(plan);
+        FastingSessionModel model = occurrence.ToModel(plan, checkIns: []);
 
         Assert.Equal("Cyclic", model.PlanType);
         Assert.Equal("EatDay", model.OccurrenceKind);
@@ -275,7 +275,7 @@ public partial class FastingFeatureTests {
             sequenceNumber: 1);
         occurrence.UpdateCheckIn(3, 4, 5, ["weakness", "Weakness"], "fallback", FixedNow.AddHours(-1));
 
-        FastingSessionModel model = occurrence.ToModel(plan: null);
+        FastingSessionModel model = occurrence.ToModel(plan: null, checkIns: []);
 
         Assert.Equal("Custom", model.Protocol);
         Assert.Equal("Extended", model.PlanType);
@@ -383,7 +383,7 @@ public partial class FastingFeatureTests {
             Symptoms: null,
             CheckInNotes: null);
 
-        FastingSessionModel model = occurrence.ToModel(plan);
+        FastingSessionModel model = occurrence.ToModel(plan, checkIns: []);
 
         Assert.Equal(18, model.InitialPlannedDurationHours);
         Assert.Equal(2, model.CyclicPhaseDayNumber);

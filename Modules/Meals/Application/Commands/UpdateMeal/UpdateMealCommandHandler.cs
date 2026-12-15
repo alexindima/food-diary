@@ -1,5 +1,7 @@
-using FoodDiary.Modules.Meals.Application.Mappings;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Meals.Application.Common;
 using FoodDiary.Modules.Meals.Contracts.Common;
+using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
@@ -21,7 +23,8 @@ public sealed class UpdateMealCommandHandler(
     ICurrentUserAccessService currentUserAccessService,
     TimeProvider dateTimeProvider,
     IImageAssetAccessService imageAssetAccessService,
-    IMealAchievementEvaluationRequest achievementEvaluationOutbox)
+    IMealAchievementEvaluationRequest achievementEvaluationOutbox,
+    ISender sender)
     : ICommandHandler<UpdateMealCommand, Result<MealModel>> {
     public async Task<Result<MealModel>> Handle(UpdateMealCommand command, CancellationToken cancellationToken) {
         Result<UpdateMealValues> valuesResult = await UpdateMealValuePreparer.PrepareAsync(
@@ -61,7 +64,8 @@ public sealed class UpdateMealCommandHandler(
             imageAssetCleanupService,
             cancellationToken);
         // The command pipeline persists staged changes after this handler returns.
-        return Result.Success(values.Meal.ToModel());
+        MealProjectionReadModel projection = await mealWriteRepository.ProjectStagedAsync(values.Meal, cancellationToken);
+        return Result.Success(await MealReadSupport.ToModelWithFavoriteAsync(sender, values.UserId, projection, cancellationToken));
     }
 
 }

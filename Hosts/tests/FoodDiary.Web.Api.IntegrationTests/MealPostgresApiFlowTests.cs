@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Favorites.Presentation.Features.FavoriteMeals.Requests;
 using FoodDiary.Modules.Gamification.Application.Abstractions.Achievements.Common;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Requests;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
@@ -76,6 +77,59 @@ public sealed class MealPostgresApiFlowTests(PostgresApiWebApplicationFactory fa
         await AssertMealDetailAsync(client, meal.Id, product.Id, updatedExpected);
         await AssertMealListAsync(client, meal.Id, product.Id, updatedExpected);
         await AssertMealOverviewAsync(client, meal.Id, product.Id, updatedExpected);
+    }
+
+    [RequiresDockerFact]
+    public async Task HiddenIngredient_CommentEditPreservesTheMealSnapshotAndFavoriteAsync() {
+        using HttpClient owner = factory.CreateClient();
+        using HttpClient diarist = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(owner, await RegisterAndGetBrowserSessionAsync(owner));
+        AuthenticationResponseCookies.ApplyBrowserSession(diarist, await RegisterAndGetBrowserSessionAsync(diarist));
+        using HttpResponseMessage product = await owner.PostAsJsonAsync("/api/v1/products",
+            new CreateProductHttpRequest(Barcode: null, "Garden greens", Brand: null, "Vegetable",
+                Category: null, Description: null, Comment: null, ImageUrl: null, ImageAssetId: null,
+                "G", 100, 100, 100, 3, 1, 20, 3, 0, "Public"));
+        await AssertStatusCodeAsync(HttpStatusCode.Created, product);
+        Guid productId = (await product.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var date = new DateTime(2026, 6, 20, 12, 0, 0, DateTimeKind.Utc);
+        MealItemHttpRequest[] items = [new(productId, RecipeId: null, 120)];
+        using HttpResponseMessage added = await diarist.PostAsJsonAsync("/api/v1/meals",
+            new CreateMealHttpRequest(date, "Lunch", "Original", ImageUrl: null, ImageAssetId: null, items));
+        await AssertStatusCodeAsync(HttpStatusCode.Created, added);
+        JsonElement meal = await added.Content.ReadFromJsonAsync<JsonElement>();
+        Guid mealId = meal.GetProperty("id").GetGuid();
+        string path = $"/api/v1/meals/{mealId}";
+        JsonElement row = meal.GetProperty("items")[0];
+        Assert.Equal(72, row.GetProperty("productQualityScore").GetInt32());
+        Assert.Equal("green", row.GetProperty("productQualityGrade").GetString());
+        using HttpResponseMessage favorite = await diarist.PostAsJsonAsync("/api/v1/favorite-meals",
+            new AddFavoriteMealHttpRequest(mealId, "Saved lunch"));
+        favorite.EnsureSuccessStatusCode();
+        JsonElement detail = await diarist.GetFromJsonAsync<JsonElement>(path);
+        Assert.True(detail.GetProperty("isFavorite").GetBoolean());
+        Guid favoriteId = detail.GetProperty("favoriteMealId").GetGuid();
+        Assert.NotEqual(Guid.Empty, favoriteId);
+        Assert.Equal(72, detail.GetProperty("items")[0].GetProperty("productQualityScore").GetInt32());
+
+        using HttpResponseMessage hidden = await owner.PatchAsJsonAsync($"/api/v1/products/{productId}", new { visibility = "Private" });
+        await AssertStatusCodeAsync(HttpStatusCode.OK, hidden);
+        using HttpResponseMessage edited = await diarist.PatchAsJsonAsync(path,
+            new UpdateMealHttpRequest(date, "Lunch", "Updated", ImageUrl: null, ImageAssetId: null, items));
+        await AssertStatusCodeAsync(HttpStatusCode.OK, edited);
+        JsonElement result = await edited.Content.ReadFromJsonAsync<JsonElement>();
+        JsonElement reloaded = await diarist.GetFromJsonAsync<JsonElement>(path);
+        JsonElement listed = await diarist.GetFromJsonAsync<JsonElement>("/api/v1/meals?page=1&limit=10");
+        foreach (JsonElement saved in new[] { result, reloaded, listed.GetProperty("data")[0] }) {
+            Assert.Equal("Updated", saved.GetProperty("comment").GetString());
+            Assert.True(saved.GetProperty("isFavorite").GetBoolean());
+            Assert.Equal(favoriteId, saved.GetProperty("favoriteMealId").GetGuid());
+            Assert.Equal(120, saved.GetProperty("totalCalories").GetDouble());
+            JsonElement item = saved.GetProperty("items")[0];
+            Assert.Equal(row.GetProperty("id").GetGuid(), item.GetProperty("id").GetGuid());
+            Assert.Equal("Garden greens", item.GetProperty("productName").GetString());
+            // Nutrition is historical. The private catalog no longer supplies its 15-point type bonus.
+            Assert.Equal(57, item.GetProperty("productQualityScore").GetInt32());
+        }
     }
 
     [RequiresDockerFact]

@@ -8,14 +8,14 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5148,
-    "symbols": 5130,
+    "sourceFiles": 5151,
+    "symbols": 5133,
     "interfaceImplementationLinks": 236,
     "dependencyInjectionRegistrations": 86,
     "kinds": {
-      "class": 2629,
+      "class": 2631,
       "enum": 85,
-      "interface": 472,
+      "interface": 473,
       "record": 1784,
       "record class": 5,
       "record struct": 145,
@@ -35,13 +35,13 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2210,
+      "Other": 2212,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 112,
-      "Request": 194,
+      "Request": 195,
       "Response": 293,
       "Service": 188,
       "Validator": 243,
@@ -161,6 +161,13 @@
       "role": "Other",
       "path": "FoodDiary.Analyzers/UseExtensionBlockAnalyzer.cs",
       "line": 10
+    },
+    {
+      "name": "WritePreconditionAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/WritePreconditionAnalyzer.cs",
+      "line": 11
     },
     {
       "name": "ChangeSetSnapshot",
@@ -15322,7 +15329,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Fasting/Presentation/Controllers/FastingController.cs",
-      "line": 15
+      "line": 17
     },
     {
       "name": "FastingInsightsController",
@@ -16673,7 +16680,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Gamification/Infrastructure/ModuleRegistration.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "AchievementDefinitionStore",
@@ -16687,7 +16694,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutbox.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "AchievementEvaluationOutboxProcessor",
@@ -22490,7 +22497,7 @@
       "kind": "interface",
       "role": "WriteRepository",
       "path": "Modules/Meals/Application.Abstractions/Common/IMealWriteRepository.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "MealErrors",
@@ -22525,7 +22532,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs",
-      "line": 20
+      "line": 22
     },
     {
       "name": "MealAmountCorrection",
@@ -22546,7 +22553,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs",
-      "line": 18
+      "line": 19
     },
     {
       "name": "CreateMealCommandValidator",
@@ -22560,7 +22567,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Application/Commands/CreateMeal/CreateMealValuePreparer.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "CreateMealValues",
@@ -22609,7 +22616,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/RepeatMeal/RepeatMealCommandHandler.cs",
-      "line": 23
+      "line": 25
     },
     {
       "name": "RepeatMealCommandValidator",
@@ -22651,7 +22658,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/UpdateMeal/UpdateMealCommandHandler.cs",
-      "line": 15
+      "line": 17
     },
     {
       "name": "UpdateMealCommandValidator",
@@ -22745,6 +22752,13 @@
       "line": 7
     },
     {
+      "name": "MealContents",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Application/Common/Validation/MealContents.cs",
+      "line": 5
+    },
+    {
       "name": "OptionalEntityIdValidator",
       "kind": "class",
       "role": "Validator",
@@ -22784,7 +22798,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Application/Mappings/MealMappings.cs",
-      "line": 9
+      "line": 7
     },
     {
       "name": "MealOverviewModel",
@@ -22819,7 +22833,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Meals/Application/Queries/GetMealById/GetMealByIdQueryHandler.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "GetMealsQueryHandler",
@@ -28909,7 +28923,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Users/Application/Commands/InitializePendingBodyGoals/InitializePendingBodyGoalsCommandHandler.cs",
-      "line": 11
+      "line": 9
     },
     {
       "name": "PurgeOwnedFixtureUsersCommandHandler",
@@ -29652,6 +29666,13 @@
       "role": "Service",
       "path": "Modules/Users/Contracts/Common/IUserBodyMetricHistoryReadService.cs",
       "line": 7
+    },
+    {
+      "name": "IUserCalendarAchievementEvaluationRequest",
+      "kind": "interface",
+      "role": "Request",
+      "path": "Modules/Users/Contracts/Common/IUserCalendarAchievementEvaluationRequest.cs",
+      "line": 6
     },
     {
       "name": "IUserCommentAuthorReadService",
@@ -30463,7 +30484,7 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/Users/Domain/Entities/User.Goals.cs",
-      "line": 9
+      "line": 11
     },
     {
       "name": "User",
@@ -30946,7 +30967,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserTelegramDiaryTransfer.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "UsersDbContext",

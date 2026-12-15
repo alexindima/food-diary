@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1728,
+    "productionProjectEdges": 1729,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -13,7 +13,7 @@
     "selectorUnreferencedComponents": 123,
     "routedStandaloneComponents": 76,
     "componentsWithoutDirectSpecs": 160,
-    "criticalSymbolsWithoutTestReferences": 53,
+    "criticalSymbolsWithoutTestReferences": 52,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -7143,16 +7143,6 @@
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/UpdateAdminDailyAdviceGroup/UpdateAdminDailyAdviceGroupCommandHandler.cs",
       "line": 10,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
-      "name": "AdminUserPremiumGrantController",
-      "role": "Controller",
-      "path": "Modules/Admin/Presentation/Controllers/AdminUserPremiumGrantController.cs",
-      "line": 18,
       "testReferenceCount": 0,
       "testReferences": [],
       "coverageKind": "none",

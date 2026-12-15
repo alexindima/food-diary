@@ -30,4 +30,4 @@ public record UpdateUserCommand(
     bool BirthDateSpecified = false,
     bool ProfileImageSpecified = false,
     bool HeightCmSpecified = false
-) : ICommand<Result<UserModel>>, IUserRequest;
+) : ICommand<Result<UserModel>>, IAtomicCommand, IUserRequest;

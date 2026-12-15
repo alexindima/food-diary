@@ -551,6 +551,10 @@ dotnet_diagnostic.FD0016.severity = error
 dotnet_diagnostic.FD0019.severity = error
 dotnet_diagnostic.FD0023.severity = error
 
+# A conditional write must require and forward its expected query values.
+[Modules/*/Presentation/**/*.cs]
+dotnet_diagnostic.FD0027.severity = error
+
 # Composed SQL projections must not acquire write/tracking capabilities.
 [FoodDiary.ReadModel.Composition/**/*.cs]
 dotnet_diagnostic.FD0018.severity = error

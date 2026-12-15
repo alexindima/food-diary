@@ -6,7 +6,7 @@
     "valueObjects": 143,
     "invariants": 841,
     "persistenceMappings": 108,
-    "indexes": 200,
+    "indexes": 201,
     "relationships": 44
   },
   "domainTypes": [
@@ -2453,175 +2453,175 @@
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 111
+      "line": 140
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Billing subscription id cannot be empty.\", nameof(billingSubscriptionId))",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 115
+      "line": 144
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(amount, nameof(amount)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 135
+      "line": 164
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalCurrencyCode",
       "message": "BillingDomainGuard.OptionalCurrencyCode(currency, nameof(currency)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 136
+      "line": 165
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(tax, nameof(tax)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 137
+      "line": 166
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(fee, nameof(fee)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 138
+      "line": 167
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(earnings, nameof(earnings)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 139
+      "line": 168
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalCurrencyCode",
       "message": "BillingDomainGuard.OptionalCurrencyCode(payoutCurrency, nameof(payoutCurrency)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 140
+      "line": 169
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(payoutEarnings, nameof(payoutEarnings)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 141
+      "line": 170
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.OptionalJson",
       "message": "DomainGuard.OptionalJson(providerMetadataJson, JsonMaxLength, nameof(providerMetadataJson)),",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 146
+      "line": 175
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Billing subscription id cannot be empty.\", nameof(billingSubscriptionId))",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 174
+      "line": 203
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalCurrencyCode",
       "message": "BillingDomainGuard.OptionalCurrencyCode(currency, nameof(currency)) ?? Currency",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 186
+      "line": 215
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalCurrencyCode",
       "message": "BillingDomainGuard.OptionalCurrencyCode(payoutCurrency, nameof(payoutCurrency)) ?? PayoutCurrency",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 187
+      "line": 216
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.OptionalJson",
       "message": "DomainGuard.OptionalJson(providerMetadataJson, JsonMaxLength, nameof(providerMetadataJson)) ?? ProviderMetadataJson",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 193
+      "line": 222
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(amount, nameof(amount)) ?? Amount,",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 224
+      "line": 253
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(tax, nameof(tax)) ?? Tax,",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 225
+      "line": 254
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(fee, nameof(fee)) ?? Fee,",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 226
+      "line": 255
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(earnings, nameof(earnings)) ?? Earnings,",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 227
+      "line": 256
     },
     {
       "area": "FoodDiary",
       "type": "BillingDomainGuard.OptionalNumeric19Scale3",
       "message": "BillingDomainGuard.OptionalNumeric19Scale3(payoutEarnings, nameof(payoutEarnings)) ?? PayoutEarnings)",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 228
+      "line": 257
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Unsupported billing provider.\", nameof(provider))",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 249
+      "line": 278
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Value is required.\", paramName)",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 265
+      "line": 294
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 268
+      "line": 297
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 279
+      "line": 308
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"UTC timestamp kind must be specified.\") : value.ToUniversalTime()",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 284
+      "line": 313
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Start timestamp cannot be after end timestamp.\", paramName)",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 295
+      "line": 324
     },
     {
       "area": "FoodDiary",
@@ -3517,35 +3517,35 @@
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"A cancelled task cannot be changed by the client.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 78
+      "line": 76
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Task title is required.\", paramName)",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 92
+      "line": 102
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, maxLength, \"Value is too long.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 97
+      "line": 107
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, maxLength, \"Value is too long.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 108
+      "line": 118
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"UTC timestamp kind must be specified.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 114
+      "line": 124
     },
     {
       "area": "FoodDiary",
@@ -3881,175 +3881,175 @@
       "type": "FastingDomainGuard.Defined",
       "message": "FastingDomainGuard.Defined(kind, nameof(kind))",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 53
+      "line": 54
     },
     {
       "area": "FoodDiary",
       "type": "FastingDomainGuard.Defined",
       "message": "FastingDomainGuard.Defined(kind, nameof(kind))",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 86
+      "line": 87
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"Only scheduled or postponed occurrences can be started.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 116
+      "line": 117
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(throughUtc), \"Notification progress cannot precede the start or move backwards.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 129
+      "line": 130
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(nextScheduledForUtc), \"The next scheduled time must be later than the postponement time.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 162
+      "line": 163
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"Only active occurrences can be extended.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 173
+      "line": 174
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"This occurrence does not have a target duration.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 177
+      "line": 178
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(additionalHours), \"Additional hours must be greater than zero.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 181
+      "line": 182
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"Only active occurrences can be adjusted.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 191
+      "line": 193
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"This occurrence does not have a target duration.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 195
+      "line": 197
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(reducedHours), \"Reduced hours must be greater than zero.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 199
+      "line": 201
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(checkedInAtUtc), \"Check-in timestamp cannot be earlier than the occurrence start timestamp.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 233
+      "line": 236
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException($\"Only active fasting occurrences can be {action}.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 247
+      "line": 250
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException($\"A finalized fasting occurrence cannot be {action}.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 253
+      "line": 256
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"End timestamp cannot be earlier than the occurrence start timestamp.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 260
+      "line": 263
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"PlanId is required.\", nameof(planId))",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 268
+      "line": 271
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 274
+      "line": 277
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(sequenceNumber), \"Sequence number must be greater than zero.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 280
+      "line": 283
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(targetHours), $\"Target hours must be between 1 and {MaxTargetHours}.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 289
+      "line": 292
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"UTC timestamp kind must be specified.\") : value.ToUniversalTime()",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 294
+      "line": 297
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Notes must be at most {NotesMaxLength} characters.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 304
+      "line": 307
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, $\"Check-in value must be between {MinCheckInScale} and {MaxCheckInScale}.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 310
+      "line": 313
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(values), $\"A maximum of {MaxSymptomsCount} symptoms is allowed.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 328
+      "line": 331
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(values), $\"Symptoms must be at most {CheckInSymptomsMaxLength} characters in total.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 332
+      "line": 335
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Check-in notes must be at most {CheckInNotesMaxLength} characters.\")",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 344
+      "line": 347
     },
     {
       "area": "FoodDiary",
@@ -7220,42 +7220,42 @@
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(targetWeight)",
       "path": "Modules/Users/Domain/Entities/User.Goals.cs",
-      "line": 106
+      "line": 129
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(startWeight)",
       "path": "Modules/Users/Domain/Entities/User.Goals.cs",
-      "line": 107
+      "line": 130
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(endWeight)",
       "path": "Modules/Users/Domain/Entities/User.Goals.cs",
-      "line": 131
+      "line": 154
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(targetWaist)",
       "path": "Modules/Users/Domain/Entities/User.Goals.cs",
-      "line": 152
+      "line": 175
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(startWaist)",
       "path": "Modules/Users/Domain/Entities/User.Goals.cs",
-      "line": 153
+      "line": 176
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(endWaist)",
       "path": "Modules/Users/Domain/Entities/User.Goals.cs",
-      "line": 177
+      "line": 200
     },
     {
       "area": "FoodDiary",
@@ -8272,6 +8272,7 @@
       "indexes": [
         "e => e.ProcessedAtUtc)",
         "e => new { e.Provider, e.EventId })",
+        "e => new { e.Provider, e.ExternalObjectId, e.ProcessedAtUtc })",
         "e => new { e.Status, e.NextAttemptAtUtc, e.ReceivedAtUtc })"
       ],
       "relationships": [],

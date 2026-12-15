@@ -4,5 +4,5 @@ using FoodDiary.Modules.Fasting.Contracts.Read.Models;
 
 namespace FoodDiary.Modules.Fasting.Application.Commands.ReduceActiveFastingTarget;
 
-public sealed record ReduceActiveFastingTargetCommand(Guid? UserId, int ReducedHours)
+public sealed record ReduceActiveFastingTargetCommand(Guid? UserId, int ReducedHours, Guid ExpectedSessionId, int ExpectedDurationRevision)
     : ICommand<Result<FastingSessionModel>>, IUserRequest;

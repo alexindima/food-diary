@@ -4,6 +4,8 @@ namespace FoodDiary.Modules.Fasting.Application.Commands.EndFasting;
 
 public sealed class EndFastingCommandValidator : AbstractValidator<EndFastingCommand> {
     public EndFastingCommandValidator() {
+        RuleFor(x => x.ExpectedSessionId).NotEmpty().WithErrorCode("Validation.Invalid");
+
         RuleFor(x => x.UserId)
             .Cascade(CascadeMode.Stop)
             .NotNull()

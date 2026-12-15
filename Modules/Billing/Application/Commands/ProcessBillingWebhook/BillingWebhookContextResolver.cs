@@ -38,6 +38,7 @@ public sealed class BillingWebhookContextResolver(
     public async Task<Result<BillingWebhookProcessingContext?>> ResolveAsync(
         string provider,
         BillingWebhookEventModel webhookEvent,
+        IBillingWebhookEventWriteRepository events,
         CancellationToken cancellationToken) {
         BillingSubscription? subscription = await ResolveSubscriptionAsync(
             provider,
@@ -63,7 +64,7 @@ public sealed class BillingWebhookContextResolver(
             subscription = await billingSubscriptionRepository.GetByUserIdAsync(new UserId(ownerId), cancellationToken);
         }
         bool shouldUpdateSubscription = webhookEvent.UpdatesSubscription &&
-            (subscription is null || string.Equals(subscription.Provider, provider, StringComparison.OrdinalIgnoreCase));
+            (subscription is null || await CanApplyAgreementSnapshotAsync(subscription, provider, webhookEvent, events, cancellationToken));
         if (webhookEvent.UpdatesSubscription &&
             subscription is not null &&
             string.Equals(subscription.LastWebhookEventId, webhookEvent.EventId, StringComparison.Ordinal)) {
@@ -93,6 +94,43 @@ public sealed class BillingWebhookContextResolver(
             ? Result.Failure<BillingWebhookProcessingContext?>(
                 BillingErrors.WebhookValidationFailed("Webhook user could not be resolved."))
             : Result.Success<BillingWebhookProcessingContext?>(new BillingWebhookProcessingContext(subscription, user, shouldUpdateSubscription, webhookEvent));
+    }
+
+    private static async Task<bool> CanApplyAgreementSnapshotAsync(
+        BillingSubscription current, string provider, BillingWebhookEventModel observation,
+        IBillingWebhookEventWriteRepository events, CancellationToken cancellationToken) {
+        if (!string.Equals(current.Provider, provider, StringComparison.OrdinalIgnoreCase)) {
+            return false;
+        }
+        // Paddle and Stripe identify a durable agreement. YooKassa uses a new payment ID on every renewal.
+        if (current.Provider is not (BillingProviderNames.Paddle or BillingProviderNames.Stripe)) {
+            return true;
+        }
+        if (string.IsNullOrWhiteSpace(observation.ExternalSubscriptionId) ||
+            !string.Equals(current.ExternalCustomerId, observation.ExternalCustomerId, StringComparison.Ordinal)) {
+            return false;
+        }
+        bool sameAgreement = string.Equals(current.ExternalSubscriptionId, observation.ExternalSubscriptionId, StringComparison.Ordinal);
+        if (current.Status is not BillingSubscription.PendingCheckoutStatus) {
+            // Stripe snapshots are authoritative at receipt, not necessarily on inbox replay.
+            // A canceled agreement cannot resume. A scheduled cancellation can still be undone.
+            if (current.Provider is BillingProviderNames.Stripe && current.Status is "canceled" && observation.Status is not "canceled") {
+                return false;
+            }
+            return sameAgreement;
+        }
+
+        // A same-provider checkout retains the previous ID. Its events must not consume the new reservation.
+        // Match the reserved plan even if the new agreement's cancellation arrives before its activation.
+        if (sameAgreement || !string.Equals(current.Plan, observation.Plan, StringComparison.Ordinal)) {
+            return false;
+        }
+
+        // A provider switch clears the snapshot, but returning to the same customer can revive
+        // events for its old agreements. In that case use the local checkout time as the history cutoff.
+        DateTime historyThroughUtc = current.LastSyncedAtUtc ?? current.ModifiedOnUtc ?? current.CreatedOnUtc;
+        return !await events.WasProcessedForAgreementAsync(
+            current.Provider, observation.ExternalSubscriptionId, historyThroughUtc, cancellationToken);
     }
 
     private static BillingWebhookEventModel NormalizeRenewal(string provider, BillingWebhookEventModel webhookEvent,

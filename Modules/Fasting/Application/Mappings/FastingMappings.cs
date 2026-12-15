@@ -105,13 +105,14 @@ public static class FastingMappings {
             latestCheckIn?.MoodLevel ?? occurrence.MoodLevel,
             latestCheckIn is not null ? ParseSymptoms(latestCheckIn.Symptoms) : ParseSymptoms(occurrence.Symptoms),
             latestCheckIn?.Notes ?? occurrence.CheckInNotes,
-            sortedCheckIns.ConvertAll(static checkIn => checkIn.ToModel()));
+            sortedCheckIns.ConvertAll(static checkIn => checkIn.ToModel()),
+            occurrence.DurationRevision);
     }
 
     public static FastingSessionModel ToModel(
         this FastingOccurrence occurrence,
         FastingPlan? plan,
-        IReadOnlyList<FastingCheckIn>? checkIns = null) {
+        IReadOnlyList<FastingCheckIn>? checkIns) {
         FastingProtocol protocol = plan?.Protocol ?? FastingProtocol.Custom;
         int initialPlannedDurationHours = occurrence.InitialTargetHours ?? ResolveDefaultHours(occurrence, plan);
         int addedDurationHours = occurrence.AddedTargetHours;
@@ -150,7 +151,8 @@ public static class FastingMappings {
             latestCheckIn?.MoodLevel ?? occurrence.MoodLevel,
             latestCheckIn is not null ? ParseSymptoms(latestCheckIn.Symptoms) : ParseSymptoms(occurrence.Symptoms),
             latestCheckIn?.Notes ?? occurrence.CheckInNotes,
-            sortedCheckIns.ConvertAll(static checkIn => checkIn.ToModel()));
+            sortedCheckIns.ConvertAll(static checkIn => checkIn.ToModel()),
+            occurrence.DurationRevision);
     }
 
     private static IReadOnlyList<string> ParseSymptoms(string? value) {

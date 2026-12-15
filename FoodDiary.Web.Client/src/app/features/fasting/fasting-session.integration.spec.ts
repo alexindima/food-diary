@@ -145,6 +145,7 @@ function makeSession(overrides: Partial<FastingSession> = {}): FastingSession {
         endedAtUtc: null,
         initialPlannedDurationHours: INTERMITTENT_HOURS,
         addedDurationHours: 0,
+        durationRevision: 0,
         plannedDurationHours: INTERMITTENT_HOURS,
         protocol: 'Fast16Eat8',
         planType: 'Intermittent',
@@ -503,6 +504,46 @@ describe('Rendered fasting check-in lifecycle', () => {
     });
 });
 
+describe('Fasting check-in after a concurrent save', () => {
+    it('keeps the rejected draft visible without resubmitting on the refreshed position', async () => {
+        const session = makeSession();
+        const { harness, api } = await renderFastingAsync(session);
+        const saving = new Subject<FastingSession>();
+        api.updateCheckIn.mockReturnValueOnce(saving);
+        const dialog = openFastingCheckIn(harness);
+        const notes = checkInNotesField(dialog);
+        notes.value = SAVED_NOTE;
+        notes.dispatchEvent(new Event('input', { bubbles: true }));
+        const save = getButton(dialog, 'FASTING.CHECK_IN.SAVE');
+        save.click();
+        redraw(harness);
+
+        const latest = makeSession({
+            checkInNotes: 'Another tab',
+            checkIns: [
+                {
+                    id: 'checkin-1',
+                    checkedInAtUtc: FIXTURE_TIME,
+                    hungerLevel: 2,
+                    energyLevel: 3,
+                    moodLevel: 3,
+                    symptoms: [],
+                    notes: 'Another tab',
+                },
+            ],
+        });
+        api.getOverview.mockReturnValueOnce(of(makeOverview(latest)));
+        saving.error({ error: { error: 'Fasting.SessionChanged' } });
+        redraw(harness);
+
+        expect(api.getOverview).toHaveBeenCalledTimes(2);
+        expect(checkInNotesField(dialog).value).toBe(SAVED_NOTE);
+        expect(save.disabled).toBe(true);
+        save.click();
+        expect(api.updateCheckIn).toHaveBeenCalledOnce();
+    });
+});
+
 describe('Rendered fasting check-in during an ending request', () => {
     it('keeps check-in save disabled while an ending request is pending', async () => {
         const session = makeSession({ startedAtUtc: utcInstant('2026-05-19T08:00:00Z') });
@@ -546,7 +587,11 @@ describe('Fasting check-in ownership after ending', () => {
 
         saveAndDismissFastingCheckIn(harness);
         expect(saving.observed).toBe(true);
-        expect(api.updateCheckIn).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ checkInNotes: SAVED_NOTE }), session.id);
+        expect(api.updateCheckIn).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ checkInNotes: SAVED_NOTE }),
+            session.id,
+            session.checkIns.length,
+        );
         confirmFastingEnd(harness);
         expect(ending.observed).toBe(true);
         ending.next(ended);
@@ -674,6 +719,7 @@ describe('Mounted fasting check-in translations', () => {
         expect(api.updateCheckIn).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ hungerLevel: 4, symptoms: ['headache'], checkInNotes: SAVED_NOTE }),
             session.id,
+            session.checkIns.length,
         );
     });
 });
@@ -713,6 +759,7 @@ describe('Recording another check-in from the fasting route', () => {
         expect(api.updateCheckIn).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ symptoms: [], checkInNotes: null }),
             session.id,
+            session.checkIns.length,
         );
         expect(reportEvent).toHaveBeenCalledWith('check-in.saved', expect.objectContaining({ hadNotes: false, symptomsCount: 0 }));
         expect(document.querySelector('fd-fasting-check-in-dialog')).toBeNull();
@@ -770,7 +817,10 @@ describe('Fasting actions with an older overview request pending', () => {
         expect(olderOverview.observed).toBe(true);
         const page = pageRoot(harness);
         extendFastingByOneDay(harness);
-        expect(api.extend).toHaveBeenCalledExactlyOnceWith({ additionalHours: EXTEND_ONE_DAY_HOURS });
+        expect(api.extend).toHaveBeenCalledExactlyOnceWith(
+            { additionalHours: EXTEND_ONE_DAY_HOURS },
+            expect.objectContaining({ id: session.id, durationRevision: session.durationRevision }),
+        );
         const extendedTarget = `${extended.plannedDurationHours} FASTING.HOURS`;
         expect(page.querySelector('.fasting-redesign__protocol')?.textContent.trim()).toBe(extendedTarget);
 
@@ -808,7 +858,10 @@ describe('Fasting check-in and extension response ordering', () => {
         saveAndDismissFastingCheckIn(harness);
         expect(saving.observed).toBe(true);
         extendFastingByOneDay(harness);
-        expect(api.extend).toHaveBeenCalledExactlyOnceWith({ additionalHours: EXTEND_ONE_DAY_HOURS });
+        expect(api.extend).toHaveBeenCalledExactlyOnceWith(
+            { additionalHours: EXTEND_ONE_DAY_HOURS },
+            expect.objectContaining({ id: session.id, durationRevision: session.durationRevision }),
+        );
         const protocol = pageRoot(harness).querySelector('.fasting-redesign__protocol');
         const extendedTarget = `${extended.plannedDurationHours} FASTING.HOURS`;
         expect(protocol?.textContent.trim()).toBe(extendedTarget);
@@ -1115,7 +1168,10 @@ describe('Rendered fasting actions during an extended target change', () => {
         getButton(dialog, scenario.action).click();
         redraw(harness);
         expect(pending.observed).toBe(true);
-        expect(api[scenario.request]).toHaveBeenCalledExactlyOnceWith(scenario.payload);
+        expect(api[scenario.request]).toHaveBeenCalledExactlyOnceWith(
+            scenario.payload,
+            expect.objectContaining({ id: session.id, durationRevision: session.durationRevision }),
+        );
         dialog.querySelector<HTMLButtonElement>('button[aria-label="COMMON.CLOSE"]')?.click();
         redraw(harness);
         expect(document.querySelector('fd-fasting-session-management-dialog')).toBeNull();
@@ -1236,9 +1292,10 @@ describe('Visible fasting target controls during an overview refresh', () => {
         const { harness, api } = await renderFastingAsync(session);
         const transport = TestBed.runInInjectionContext(() => new FastingService());
         const http = TestBed.inject(HttpTestingController);
-        api.extend.mockImplementation(payload => transport.extend(payload));
-        api.reduceTarget.mockImplementation(payload => transport.reduceTarget(payload));
-        const request = { method: 'PUT', url: `${environment.apiUrls.fasting}/${target.endpoint}` };
+        api.extend.mockImplementation((payload, snapshot) => transport.extend(payload, snapshot));
+        api.reduceTarget.mockImplementation((payload, snapshot) => transport.reduceTarget(payload, snapshot));
+        const request = (candidate: HttpRequest<unknown>): boolean =>
+            candidate.method === 'PUT' && candidate.url === `${environment.apiUrls.fasting}/${target.endpoint}`;
         const overview = new Subject<FastingOverview>();
         api.updateCheckIn.mockReturnValueOnce(of({ ...session, checkInAtUtc: utcInstant(FIXTURE_TIME), checkInNotes: SAVED_NOTE }));
         api.getOverviewStrict.mockReturnValueOnce(overview);
@@ -1270,6 +1327,8 @@ describe('Visible fasting target controls during an overview refresh', () => {
         if (transition === 'replacement') {
             getButton(dialog, target.label).click();
             const updated = http.expectOne(request);
+            expect(updated.request.params.get('expectedSessionId')).toBe(replacement.id);
+            expect(updated.request.params.get('expectedDurationRevision')).toBe(String(replacement.durationRevision));
             expect(updated.request.body).toEqual(target.body);
             updated.flush({
                 ...replacement,
@@ -1311,7 +1370,10 @@ describe('Rendered fasting target changes', () => {
         expect(reduce.disabled).toBe(false);
         reduce.click();
         redraw(harness);
-        expect(api.reduceTarget).toHaveBeenCalledExactlyOnceWith({ reducedHours: REDUCED_HOURS });
+        expect(api.reduceTarget).toHaveBeenCalledExactlyOnceWith(
+            { reducedHours: REDUCED_HOURS },
+            expect.objectContaining({ id: session.id, durationRevision: session.durationRevision }),
+        );
         expect(reduce.disabled).toBe(true);
 
         response.next({
@@ -1424,7 +1486,10 @@ describe('Custom extended fasting adjustments from the session dialog', () => {
         expect(apply.disabled).toBe(false);
         apply.click();
         redraw(harness);
-        expect(request).toHaveBeenCalledExactlyOnceWith({ [scenario.payload]: correctedHours });
+        expect(request).toHaveBeenCalledExactlyOnceWith(
+            { [scenario.payload]: correctedHours },
+            expect.objectContaining({ id: session.id, durationRevision: session.durationRevision }),
+        );
         expect(apply.disabled).toBe(true);
     });
 });
@@ -1768,7 +1833,10 @@ describe('Routed extended fasting confirmations', () => {
         redraw(harness);
         getButton(getDialog('fd-fasting-safety-dialog'), 'FASTING.CONFIRM_ADD_ACTION').click();
         redraw(harness);
-        expect(api.extend).toHaveBeenCalledExactlyOnceWith({ additionalHours: EXTEND_ONE_DAY_HOURS });
+        expect(api.extend).toHaveBeenCalledExactlyOnceWith(
+            { additionalHours: EXTEND_ONE_DAY_HOURS },
+            expect.objectContaining({ id: active.id, durationRevision: active.durationRevision }),
+        );
         expect(addDay.disabled).toBe(true);
 
         response.next({
@@ -2129,7 +2197,10 @@ describe('Fasting operation dialogs when leaving the route', () => {
         redraw(harness);
         getButton(dialog, 'FASTING.REDUCE_4_HOURS').click();
         redraw(harness);
-        expect(api.reduceTarget).toHaveBeenCalledExactlyOnceWith({ reducedHours: REDUCED_HOURS });
+        expect(api.reduceTarget).toHaveBeenCalledExactlyOnceWith(
+            { reducedHours: REDUCED_HOURS },
+            expect.objectContaining({ id: session.id, durationRevision: session.durationRevision }),
+        );
         expect(reducing.observed).toBe(true);
 
         await harness.navigateByUrl('/another-page', AnotherPageComponent);
@@ -2260,9 +2331,10 @@ describe('Rendered cyclic day actions during an overview refresh', () => {
             const { harness, api } = await renderFastingAsync(day);
             const transport = TestBed.runInInjectionContext(() => new FastingService());
             const http = TestBed.inject(HttpTestingController);
-            const request = { method: 'PUT', url: `${environment.apiUrls.fasting}/current/${endpoint}` };
+            const request = (candidate: HttpRequest<unknown>): boolean =>
+                candidate.method === 'PUT' && candidate.url === `${environment.apiUrls.fasting}/current/${endpoint}`;
             const overview = new Subject<FastingOverview>();
-            api[method].mockImplementation(() => transport[method]());
+            api[method].mockImplementation(expectedSessionId => transport[method](expectedSessionId));
             api.updateCheckIn.mockReturnValueOnce(of({ ...day, checkInAtUtc: utcInstant(FIXTURE_TIME), checkInNotes: SAVED_NOTE }));
             api.getOverviewStrict.mockReturnValueOnce(overview);
 
@@ -2300,7 +2372,9 @@ describe('Rendered cyclic day actions during an overview refresh', () => {
                 startedAtUtc: utcInstant(FIXTURE_TIME),
             } satisfies FastingSession;
             api.getOverviewStrict.mockReturnValueOnce(of(makeOverview(next)));
-            http.expectOne(request).flush(next);
+            const update = http.expectOne(request);
+            expect(update.request.params.get('expectedSessionId')).toBe(replacement.id);
+            update.flush(next);
             redraw(harness);
             expect(getButton(management, 'FASTING.START_FAST_NOW').disabled).toBe(false);
             http.verify();

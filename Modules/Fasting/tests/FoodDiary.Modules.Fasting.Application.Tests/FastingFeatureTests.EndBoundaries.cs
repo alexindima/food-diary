@@ -24,10 +24,11 @@ public partial class FastingFeatureTests {
         var handler = new EndFastingCommandHandler(
             new InMemoryFastingPlanRepository(active: plan),
             new InMemoryFastingOccurrenceRepository(current: occurrence),
+            new InMemoryFastingCheckInRepository(),
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider(endedAt));
 
-        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(userId.Value), CancellationToken.None);
+        Result<FastingSessionModel> result = await handler.Handle(new EndFastingCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Multiple(

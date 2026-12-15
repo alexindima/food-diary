@@ -6,6 +6,7 @@ import { FdUiImagePreviewDialogComponent } from 'fd-ui-kit/image-preview-dialog/
 
 import { AuthService } from '../../../services/auth.service';
 import { resolveAppLocale } from '../../../shared/lib/locale.constants';
+import { isIncludedMealAiItem } from '../../../shared/lib/meal-ai-item.utils';
 import { resolveMealImageUrl } from '../../../shared/lib/meal-image.util';
 import { normalizeQualityScore } from '../../../shared/lib/quality-score.utils';
 import type { QualityGrade } from '../../../shared/models/quality-grade.data';
@@ -35,7 +36,7 @@ export type MealCardItem = {
     aiSessions?: Array<{
         imageUrl?: string | null;
         notes?: string | null;
-        items?: Array<{ nameEn?: string; nameLocal?: string | null }> | null;
+        items?: Array<{ nameEn?: string; nameLocal?: string | null; resolution?: string | null }> | null;
     } | null> | null;
 };
 
@@ -107,26 +108,20 @@ export class MealCardComponent {
     protected readonly hasPreviewImage = computed(() => this.resolvePreviewImage() !== undefined || this.collageImages().length > 0);
     protected readonly previewImageCount = computed(() => (this.resolvePreviewImage() !== undefined ? 1 : this.resolveItemImages().length));
 
-    protected readonly itemCount = computed(() => {
-        const meal = this.meal();
-        const manualCount = meal.items?.length ?? 0;
-        const aiCount = meal.aiSessions?.reduce((total, session) => total + (session?.items?.length ?? 0), 0) ?? 0;
-        return manualCount + aiCount;
-    });
+    private readonly recognizedItems = computed(
+        () => this.meal().aiSessions?.flatMap(session => session?.items?.filter(isIncludedMealAiItem) ?? []) ?? [],
+    );
+    protected readonly itemCount = computed(() => (this.meal().items?.length ?? 0) + this.recognizedItems().length);
     protected readonly description = computed(() => {
         const names =
             this.meal().items?.flatMap(item => {
                 const name = item?.product?.name?.trim() ?? item?.recipe?.name?.trim();
                 return name !== undefined && name.length > 0 ? [name] : [];
             }) ?? [];
-        const recognizedNames =
-            this.meal().aiSessions?.flatMap(
-                session =>
-                    session?.items?.flatMap(item => {
-                        const name = item.nameLocal?.trim() ?? item.nameEn?.trim();
-                        return name !== undefined && name.length > 0 ? [name.charAt(0).toLocaleUpperCase() + name.slice(1)] : [];
-                    }) ?? [],
-            ) ?? [];
+        const recognizedNames = this.recognizedItems().flatMap(item => {
+            const name = item.nameLocal?.trim() ?? item.nameEn?.trim();
+            return name !== undefined && name.length > 0 ? [name.charAt(0).toLocaleUpperCase() + name.slice(1)] : [];
+        });
         names.push(...recognizedNames);
         return names.length > 0 ? names.join(', ') : `${this.translateService.instant('MEAL_CARD.ITEM_COUNT')}: ${this.itemCount()}`;
     });

@@ -3,6 +3,7 @@ using FoodDiary.Modules.Users.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Enums;
 using FoodDiary.Persistence.Abstractions;
@@ -17,6 +18,8 @@ internal sealed class UserTelegramDiaryTransfer(
     IUnitOfWork unitOfWork,
     IUserLookupRepository users,
     ITelegramDiaryTransferReader reader,
+    IUserCurrentWeightProvider weights,
+    IUserCurrentWaistProvider waists,
     IEnumerable<ITelegramDiaryContentTransfer> content,
     IUserSessionRevocationService sessions,
     TimeProvider timeProvider) : IUserTelegramDiaryTransfer {
@@ -100,6 +103,20 @@ internal sealed class UserTelegramDiaryTransfer(
         }
         if (useTelegramGoals.Value) {
             target.AdoptDiaryGoals(source);
+        }
+        if (records.Value.Measurements > 0 || useTelegramGoals.Value) {
+            // Read the combined diary inside this transaction, after choosing which targets survive.
+            double? weight = target.DesiredWeightKg.HasValue
+                ? await weights.GetCurrentWeightAsync(target.Id, cancellationToken)
+                : null;
+            double? waist = target.DesiredWaistCm.HasValue
+                ? await waists.GetCurrentWaistAsync(target.Id, cancellationToken)
+                : null;
+            // Only adopting a new target can use the recipient's profile without a diary measurement.
+            target.InitializePendingBodyGoals(
+                useTelegramGoals.Value || weight.HasValue ? target.ResolveWeightForGoal(weight) : null,
+                waist.HasValue ? MeasuredWaistCm.Create(waist.Value) : null,
+                now);
         }
         target.AdoptDiaryPremiumTrial(source);
         await sessions.RevokeAllAsync(target.Id, now, cancellationToken);

@@ -66,32 +66,39 @@ export interface PostFastingStartRequestParams {
 }
 
 export interface PutFastingCurrentCheckInRequestParams {
+    expectedSessionId: string;
+    expectedCheckInCount: number;
     version: string;
-    expectedSessionId?: string;
     updateFastingCheckInHttpRequest?: UpdateFastingCheckInHttpRequest;
 }
 
 export interface PutFastingCurrentDurationRequestParams {
+    expectedSessionId: string;
+    expectedDurationRevision: number;
     version: string;
     extendActiveFastingHttpRequest?: ExtendActiveFastingHttpRequest;
 }
 
 export interface PutFastingCurrentDurationReduceRequestParams {
+    expectedSessionId: string;
+    expectedDurationRevision: number;
     version: string;
     reduceActiveFastingTargetHttpRequest?: ReduceActiveFastingTargetHttpRequest;
 }
 
 export interface PutFastingCurrentPostponeDayRequestParams {
+    expectedSessionId: string;
     version: string;
 }
 
 export interface PutFastingCurrentSkipDayRequestParams {
+    expectedSessionId: string;
     version: string;
 }
 
 export interface PutFastingEndRequestParams {
+    expectedSessionId: string;
     version: string;
-    expectedSessionId?: string;
 }
 
 @Injectable()
@@ -621,11 +628,18 @@ export class FastingSdk extends BaseService {
         reportProgress: boolean = false,
         options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
+        const expectedSessionId = requestParameters?.expectedSessionId;
+        if (expectedSessionId === null || expectedSessionId === undefined) {
+            throw new Error('Required parameter expectedSessionId was null or undefined when calling putFastingCurrentCheckIn.');
+        }
+        const expectedCheckInCount = requestParameters?.expectedCheckInCount;
+        if (expectedCheckInCount === null || expectedCheckInCount === undefined) {
+            throw new Error('Required parameter expectedCheckInCount was null or undefined when calling putFastingCurrentCheckIn.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putFastingCurrentCheckIn.');
         }
-        const expectedSessionId = requestParameters?.expectedSessionId;
         const updateFastingCheckInHttpRequest = requestParameters?.updateFastingCheckInHttpRequest;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
@@ -634,6 +648,14 @@ export class FastingSdk extends BaseService {
             localVarQueryParameters,
             'expectedSessionId',
             <any>expectedSessionId,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedCheckInCount',
+            <any>expectedCheckInCount,
             QueryParamStyle.Form,
             true,
         );
@@ -719,11 +741,37 @@ export class FastingSdk extends BaseService {
         reportProgress: boolean = false,
         options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
+        const expectedSessionId = requestParameters?.expectedSessionId;
+        if (expectedSessionId === null || expectedSessionId === undefined) {
+            throw new Error('Required parameter expectedSessionId was null or undefined when calling putFastingCurrentDuration.');
+        }
+        const expectedDurationRevision = requestParameters?.expectedDurationRevision;
+        if (expectedDurationRevision === null || expectedDurationRevision === undefined) {
+            throw new Error('Required parameter expectedDurationRevision was null or undefined when calling putFastingCurrentDuration.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putFastingCurrentDuration.');
         }
         const extendActiveFastingHttpRequest = requestParameters?.extendActiveFastingHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedSessionId',
+            <any>expectedSessionId,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedDurationRevision',
+            <any>expectedDurationRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -765,6 +813,7 @@ export class FastingSdk extends BaseService {
         return this.httpClient.request<FastingSessionHttpResponse>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: extendActiveFastingHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
@@ -805,11 +854,39 @@ export class FastingSdk extends BaseService {
         reportProgress: boolean = false,
         options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
+        const expectedSessionId = requestParameters?.expectedSessionId;
+        if (expectedSessionId === null || expectedSessionId === undefined) {
+            throw new Error('Required parameter expectedSessionId was null or undefined when calling putFastingCurrentDurationReduce.');
+        }
+        const expectedDurationRevision = requestParameters?.expectedDurationRevision;
+        if (expectedDurationRevision === null || expectedDurationRevision === undefined) {
+            throw new Error(
+                'Required parameter expectedDurationRevision was null or undefined when calling putFastingCurrentDurationReduce.',
+            );
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putFastingCurrentDurationReduce.');
         }
         const reduceActiveFastingTargetHttpRequest = requestParameters?.reduceActiveFastingTargetHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedSessionId',
+            <any>expectedSessionId,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedDurationRevision',
+            <any>expectedDurationRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -851,6 +928,7 @@ export class FastingSdk extends BaseService {
         return this.httpClient.request<FastingSessionHttpResponse>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: reduceActiveFastingTargetHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
@@ -891,10 +969,24 @@ export class FastingSdk extends BaseService {
         reportProgress: boolean = false,
         options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
+        const expectedSessionId = requestParameters?.expectedSessionId;
+        if (expectedSessionId === null || expectedSessionId === undefined) {
+            throw new Error('Required parameter expectedSessionId was null or undefined when calling putFastingCurrentPostponeDay.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putFastingCurrentPostponeDay.');
         }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedSessionId',
+            <any>expectedSessionId,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -928,6 +1020,7 @@ export class FastingSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<FastingSessionHttpResponse>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
@@ -968,10 +1061,24 @@ export class FastingSdk extends BaseService {
         reportProgress: boolean = false,
         options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
+        const expectedSessionId = requestParameters?.expectedSessionId;
+        if (expectedSessionId === null || expectedSessionId === undefined) {
+            throw new Error('Required parameter expectedSessionId was null or undefined when calling putFastingCurrentSkipDay.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putFastingCurrentSkipDay.');
         }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedSessionId',
+            <any>expectedSessionId,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -1005,6 +1112,7 @@ export class FastingSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<FastingSessionHttpResponse>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
@@ -1045,11 +1153,14 @@ export class FastingSdk extends BaseService {
         reportProgress: boolean = false,
         options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
+        const expectedSessionId = requestParameters?.expectedSessionId;
+        if (expectedSessionId === null || expectedSessionId === undefined) {
+            throw new Error('Required parameter expectedSessionId was null or undefined when calling putFastingEnd.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putFastingEnd.');
         }
-        const expectedSessionId = requestParameters?.expectedSessionId;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 

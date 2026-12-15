@@ -62,10 +62,10 @@ public sealed class UpdateGoalsCommandHandler(
             if (command.DesiredWeightKg.HasValue && command.DesiredWeightKg != currentUser.DesiredWeightKg) {
                 double? trackedWeight = await currentWeightProvider
                     .GetCurrentWeightAsync(userId, cancellationToken);
-                double? startWeight = trackedWeight ?? currentUser.WeightKg ?? currentUser.WeightGoals.SingleOrDefault(goal => goal.Status == WeightGoalStatus.Active)?.StartWeightKg;
+                MeasuredWeightKg? startWeight = currentUser.ResolveWeightForGoal(trackedWeight);
                 DateTime startedAtUtc = (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime;
-                if (startWeight.HasValue) {
-                    currentUser.StartWeightGoalWithMeasurements(DesiredWeightKg.Create(command.DesiredWeightKg.Value), MeasuredWeightKg.FromGoalValue(startWeight.Value), startedAtUtc);
+                if (startWeight is not null) {
+                    currentUser.StartWeightGoalWithMeasurements(DesiredWeightKg.Create(command.DesiredWeightKg.Value), startWeight, startedAtUtc);
                 } else {
                     currentUser.UpdateDesiredWeight(command.DesiredWeightKg.Value);
                 }
