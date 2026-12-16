@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -73,6 +74,34 @@ test('a fresh maintenance pass does not reuse matches or misses after a project 
     inventory.splice(0, 1, ...discoverProjectOwnership(['Moved/FoodDiary.Modules.Ai.Application.csproj']));
     assert.equal(inspectProjectionOwnership(db, inventory, true).repairedRecords, 1);
     assert.deepEqual({ ...db.prepare('SELECT module,layer FROM context_search_features').get() }, { module: 'Ai', layer: 'application' });
+  } finally { db.close(); }
+});
+
+test('ownership uses the search path and preserves ordered fingerprints with both SQLite row formats', () => {
+  const db = new DatabaseSync(':memory:');
+  const projects = discoverProjectOwnership(['Moved/FoodDiary.Modules.Identity.Domain.csproj']);
+  // Older Node bindings only return keyed objects. Keep that route covered on newer runtimes too.
+  const keyed = { prepare(sql) {
+    const statement = db.prepare(sql);
+    return { all: () => statement.all(), get: () => statement.get() };
+  } };
+  try {
+    db.exec(`CREATE VIRTUAL TABLE context_search USING fts5(path);
+      CREATE TABLE context_search_features(context_rowid INTEGER PRIMARY KEY, path, module, layer);
+      INSERT INTO context_search VALUES ('Moved/Юзер.cs'), ('A.md'), ('A.md');
+      INSERT INTO context_search_features VALUES
+        (1,'Old/Юзер.cs','Old','other'), (2,'A.md','First','docs'), (3,'A.md','Second','docs');`);
+    const fingerprint = (module, layer) => createHash('sha256').update(JSON.stringify([
+      ['A.md', 'First', 'docs'], ['A.md', 'Second', 'docs'], ['Moved/Юзер.cs', module, layer],
+    ])).digest('hex');
+    const audit = inspectProjectionOwnership(db, projects);
+    assert.deepEqual(inspectProjectionOwnership(keyed, projects), audit);
+    assert.equal(audit.fingerprint, fingerprint('Old', 'other'));
+    assert.equal(audit.findings[0].path, 'Moved/Юзер.cs');
+    const repaired = inspectProjectionOwnership(db, projects, true);
+    assert.equal(repaired.repairedRecords, 1);
+    assert.equal(repaired.fingerprint, fingerprint('Identity', 'domain'));
+    assert.equal(inspectProjectionOwnership(keyed, projects).fingerprint, repaired.fingerprint);
   } finally { db.close(); }
 });
 

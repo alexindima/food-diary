@@ -238,7 +238,13 @@ Source symbols and tokens are read through their existing `file_id` indexes
 only when a code record is rendered. Partial refreshes therefore avoid loading
 source features for unchanged files; full refreshes retain the same symbol and
 token ordering, including duplicate symbol names and empty files. Each refresh
-uses one Git path inventory for project roots and documentation paths.
+uses one Git path inventory for project roots and documentation paths. The
+writer takes untracked paths from its initial NUL-delimited Git status with
+`--untracked-files=all`, then appends the tracked paths from `git ls-files --cached`.
+This keeps the two blocks in Git order and avoids a second directory walk.
+The writer still checks each source's metadata. A retry takes a new snapshot
+and rebuilds both blocks. Standalone ownership audits and build plans request
+both blocks from Git because they have no initial status snapshot.
 
 Each build also publishes
 `.artifacts/llm-wiki/code-graph/code-graph.fingerprint`. Query caches hash this
@@ -830,6 +836,10 @@ its original project boundaries and reuses runtime references within that call.
 Regression checks compare complete serial and parallel results in both modes.
 The graph writer uses a connection-local page cache capped at 64 MiB, growing
 on demand, to reduce repeated page churn during projection and recovery writes.
+It also asks SQLite to map up to 512 MiB of the local database file for
+reads during the build, including the ownership scan. The mapping limit
+controls virtual address space. SQLite can use its ordinary page reads
+when mapping is unavailable.
 This does not change stored records, transactions or read-connection settings.
 Independent ranking assertions in the graph regression share one read-only
 search batch, while a single-command request retains transport and full-response
@@ -1009,8 +1019,10 @@ For an incremental refresh the writer checks that both FTS tables cover the
 same dense range of unique row IDs. It uses FTS5's compact per-document size
 tables when available and reads the virtual tables for older projections with
 `columnsize=0`. The feature table must contain each ID
-exactly once. The ownership scan reuses its existing join to confirm coverage
-and reports detailed gaps or duplicates on inconsistent data. Adding a new
+exactly once. The ownership scan reads paths directly from the search table,
+checks the corresponding feature rows and prepares the ownership fingerprint
+in the same pass. It preserves path order for ties and reports detailed gaps
+or duplicates on inconsistent data. Adding a new
 path leaves the existing slots available to their current documents.
 Git status probes from the writer and Development MCP disable optional index
 writes to avoid contending with a developer staging files.

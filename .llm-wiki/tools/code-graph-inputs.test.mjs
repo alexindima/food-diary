@@ -71,7 +71,9 @@ test('the graph writer inventories new sources, documentation and projects again
     }
     mkdirSync(join(root, 'Moved'));
     mkdirSync(join(root, 'docs'));
+    writeFileSync(join(root, 'Tracked.ps1'), 'function Get-Tracked {}');
     writeFileSync(join(root, 'Moved/New.ps1'), 'function New-Sample {}');
+    writeFileSync(join(root, 'Moved/Новый файл.ps1'), 'function Get-New {}');
     writeFileSync(join(root, 'Moved/FoodDiary.Modules.Sample.Application.csproj'), '<Project />');
     writeFileSync(join(root, 'docs/new.md'), '# Newly added');
     // Make the first Git inventory obsolete before the final snapshot, deterministically.
@@ -79,27 +81,35 @@ test('the graph writer inventories new sources, documentation and projects again
     const script = `
       import childProcess from 'node:child_process';
       import { syncBuiltinESMExports } from 'node:module';
-      const paths = ['Moved/New.ps1', 'Moved/FoodDiary.Modules.Sample.Application.csproj', 'docs/new.md'];
+      const paths = ['Moved/FoodDiary.Modules.Sample.Application.csproj', 'Moved/New.ps1', 'Moved/Новый файл.ps1', 'docs/new.md'];
+      const audit = process.argv[1] === 'audit';
       let changed = false;
       childProcess.execFileSync = (command, args) => {
         if (command === 'git' && args.includes('rev-parse')) return 'a'.repeat(40);
-        if (command === 'git' && args.includes('status')) return changed ? paths.map(p => '?? ' + p + '\\0').join('') : '';
+        if (command === 'git' && args.includes('status')) {
+          if (!args.includes('--untracked-files=all')) throw new Error('Incomplete status inventory');
+          return 'R  Tracked.ps1\\0Old.ps1\\0 D Deleted.ps1\\0' + (changed ? paths.map(p => '?? ' + p + '\\0').join('') : '');
+        }
         if (command === 'git' && args.includes('ls-files')) {
-          const inventory = changed ? paths.join('\\0') : '';
+          if (args.includes('--others') !== audit) throw new Error('Unexpected untracked scan');
           changed = true;
-          return inventory;
+          return [...(audit ? paths : []), 'Deleted.ps1', 'Tracked.ps1'].join('\\0');
         }
         throw new Error('Unexpected fixture subprocess: ' + command);
       };
       syncBuiltinESMExports();
-      process.argv = [process.execPath, 'code-graph.mjs', 'build'];
+      process.argv = [process.execPath, 'code-graph.mjs', audit ? 'ownership-audit' : 'build'];
       await import('./.llm-wiki/tools/code-graph.mjs');
     `;
-    execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: root, timeout: 15000 });
+    const run = action => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script, action],
+      { cwd: root, timeout: 15000, encoding: 'utf8' }));
+    const build = run('build');
+    assert.deepEqual(run('audit'), build.ownership);
+    assert.equal(build.verifiedDirtyFiles, 4);
     const db = new DatabaseSync(join(root, '.artifacts/llm-wiki/code-graph/code-graph.sqlite'), { readOnly: true });
     try {
-      assert.deepEqual(db.prepare('SELECT path FROM files ORDER BY path').all().map(row => row.path),
-        ['Moved/FoodDiary.Modules.Sample.Application.csproj', 'Moved/New.ps1']);
+      assert.deepEqual(db.prepare('SELECT path FROM files ORDER BY id').all().map(row => row.path),
+        ['Moved/FoodDiary.Modules.Sample.Application.csproj', 'Moved/New.ps1', 'Moved/Новый файл.ps1', 'Tracked.ps1']);
       assert.equal(db.prepare("SELECT module FROM context_search_features WHERE path='Moved/New.ps1'").get()?.module, 'Sample');
       assert.equal(db.prepare("SELECT record_type FROM context_search WHERE path='docs/new.md'").get()?.record_type, 'documentation');
     } finally { db.close(); }

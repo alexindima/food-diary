@@ -129,12 +129,15 @@ export function createProjectOwnershipResolver(projects) {
 
 export function inspectProjectionOwnership(database, projects, repair = false) {
   const resolveOwner = createProjectOwnershipResolver(projects);
-  const rows = database.prepare(`SELECT search.rowid id, search.path, features.context_rowid featureId, features.module, features.layer
-    FROM context_search search LEFT JOIN context_search_features features ON features.context_rowid = search.rowid`).all();
+  const query = database.prepare(`SELECT search.rowid id, search.path, features.context_rowid featureId, features.module, features.layer
+    FROM context_search search LEFT JOIN context_search_features features ON features.context_rowid = search.rowid`);
+  query.setReturnArrays?.(true);
+  const rows = query.setReturnArrays ? query.all()
+    : query.all().map(row => [row.id, row.path, row.featureId, row.module, row.layer]);
   // Reuse the ownership scan. Exactly one joined feature per dense search id
   // and no extra feature rows prove that there are no gaps, duplicates or orphans.
   // Unordered or damaged data still receives the full diagnostic scan.
-  const complete = rows.every((row, index) => row.id === index + 1 && row.featureId === row.id)
+  const complete = rows.every((row, index) => row[0] === index + 1 && row[2] === row[0])
     && database.prepare('SELECT COUNT(*) count FROM context_search_features').get().count === rows.length;
   const findings = complete ? [] : inspectProjectionCompleteness(database);
   for (const project of projects.filter(project => project.layer === 'unknown')) {
@@ -142,13 +145,15 @@ export function inspectProjectionOwnership(database, projects, repair = false) {
       repairable: false, action: 'Define the architectural role from the owning project guide; add its classification and regression before rebuilding.' });
   }
   const repairs = [];
-  for (const row of rows) {
-    if (row.module === null || row.layer === null) continue;
-    const owner = resolveOwner(row.path);
-    if (!owner || owner.layer === 'unknown' || (row.module === owner.module && row.layer === owner.layer)) continue;
-    repairs.push({ id: row.id, module: owner.module, layer: owner.layer });
-    findings.push({ kind: 'projection-ownership-drift', path: row.path, project: owner.project,
-      actual: { module: row.module, layer: row.layer }, expected: { module: owner.module, layer: owner.layer },
+  const fingerprintRows = [];
+  for (const [id, path, , module, layer] of rows) {
+    const owner = resolveOwner(path);
+    const known = owner && owner.layer !== 'unknown';
+    fingerprintRows.push(repair && known ? [path, owner.module, owner.layer] : [path, module, layer]);
+    if (!known || module === null || layer === null || (module === owner.module && layer === owner.layer)) continue;
+    repairs.push({ id, module: owner.module, layer: owner.layer });
+    findings.push({ kind: 'projection-ownership-drift', path, project: owner.project,
+      actual: { module, layer }, expected: { module: owner.module, layer: owner.layer },
       repairable: true, action: 'Rebuild derived ownership from the current project identity.' });
   }
   if (repair && repairs.length > 0) {
@@ -160,11 +165,7 @@ export function inspectProjectionOwnership(database, projects, repair = false) {
     } catch (error) { database.exec('ROLLBACK'); throw error; }
   }
   return { checkedProjects: projects.length, checkedRecords: rows.length, findingCount: findings.length,
-    fingerprint: createHash('sha256').update(JSON.stringify(rows.map(row => {
-      const owner = repair && resolveOwner(row.path);
-      return [row.path, owner && owner.layer !== 'unknown' ? owner.module : row.module,
-        owner && owner.layer !== 'unknown' ? owner.layer : row.layer];
-    }).sort((a, b) => a[0].localeCompare(b[0])))).digest('hex'),
+    fingerprint: createHash('sha256').update(JSON.stringify(fingerprintRows.sort((a, b) => a[0].localeCompare(b[0])))).digest('hex'),
     repairedRecords: repair ? repairs.length : 0, unresolvedCount: findings.length - (repair ? repairs.length : 0),
     findings };
 }

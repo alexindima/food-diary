@@ -176,16 +176,21 @@ function assertTypeScriptCompilerAvailable() {
 
 let repositoryPathsCache;
 
-function repositoryPaths() {
+function repositoryPaths(untrackedPaths) {
   if (repositoryPathsCache) return repositoryPathsCache;
-  const output = execFileSync('git', ['-C', repositoryRoot, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+  // The build already enumerated untracked paths with status -uall. Standalone
+  // ownership audits have no snapshot and still need the complete Git inventory.
+  const others = untrackedPaths === undefined ? ['--others', '--exclude-standard'] : [];
+  const output = execFileSync('git', ['-C', repositoryRoot, 'ls-files', '-z', '--cached', ...others], {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024, timeout: 30000,
   });
-  repositoryPathsCache = output
+  const listed = output
     .split('\0')
     .map((path) => path.replaceAll('\\', '/'))
     .filter(Boolean);
+  // ls-files --others --cached emits the untracked block first, in Git order.
+  repositoryPathsCache = untrackedPaths?.length ? untrackedPaths.concat(listed) : listed;
   return repositoryPathsCache;
 }
 
@@ -197,11 +202,14 @@ function changeSetSnapshot() {
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 30000 });
   const records = status.split('\0').filter(Boolean);
   const changedPaths = new Set();
+  const untrackedPaths = [];
   for (let index = 0; index < records.length; index += 1) {
     const record = records[index];
     if (record.length < 4) continue;
     const changeStatus = record.slice(0, 2);
-    changedPaths.add(record.slice(3).replaceAll('\\', '/'));
+    const path = record.slice(3).replaceAll('\\', '/');
+    changedPaths.add(path);
+    if (changeStatus === '??') untrackedPaths.push(path);
     if ((['R', 'C'].includes(changeStatus[0]) || ['R', 'C'].includes(changeStatus[1])) && index + 1 < records.length) {
       index += 1;
       if (changeStatus[0] === 'R' || changeStatus[1] === 'R') {
@@ -221,11 +229,11 @@ function changeSetSnapshot() {
     if (existsSync(absolutePath)) hash.update(createHash('sha256').update(readFileSync(absolutePath)).digest());
     else hash.update('<missing>', 'utf8');
   }
-  return { head, fingerprint: hash.digest('hex'), changedPaths: orderedPaths };
+  return { head, fingerprint: hash.digest('hex'), changedPaths: orderedPaths, untrackedPaths };
 }
 
-function gitPaths() {
-  return repositoryPaths()
+function gitPaths(untrackedPaths) {
+  return repositoryPaths(untrackedPaths)
     .filter((path) => /\.(?:cs|csproj|props|targets|ts|js|mjs|cjs|html|ps1|conf)$/.test(path)
       || frontendResourceKind(path)
       || /(^|\/)(?:appsettings(?:\.[^.\/]+)?|package|angular|backend-modules|module-dependencies)\.json$/.test(path)
@@ -1223,6 +1231,9 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     throw new Error('Graph write cache must be an integer from 2048 to 65536 KiB.');
   }
   database.exec(`PRAGMA cache_size = -${writeCacheKiB}`);
+  // Let SQLite map up to 512 MiB of the local graph for read-heavy scans,
+  // including ownership validation. This is separate from the page cache.
+  database.exec('PRAGMA mmap_size = 536870912');
   const startingChangeSet = changeSetSnapshot();
   // A retry after rollback must include paths added or moved since the first inventory.
   repositoryPathsCache = undefined;
@@ -1248,7 +1259,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   let contextSearch;
   const dirtyPaths = new Set(startingChangeSet.changedPaths);
   const { knownPaths, candidates, scanned, unchanged, verifiedDirtyFiles } = await collectGraphInputs({
-    repositoryRoot, paths: gitPaths(), previousFiles: existing, dirtyPaths, force,
+    repositoryRoot, paths: gitPaths(startingChangeSet.untrackedPaths), previousFiles: existing, dirtyPaths, force,
     skipRead: path => skipTypeScript && languageOf(path) === 'typescript',
   });
   const typescriptCandidates = candidates.filter((item) => !item.metadataOnly && languageOf(item.path) === 'typescript');

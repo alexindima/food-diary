@@ -523,14 +523,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "6a7e3a288fef4bc58e405721b3bd7081666e96933fef0d415bb69f5303a41a05",
-          "reviewReason": "Faster context indexing retains the same contract rows, payloads and public query keys. The contract review procedure and API snapshots remain unchanged."
+          "sha256": "10705f09a8306557674f521e7ea0b3104f1960afb7f7a26dfdc08c5036c21a99",
+          "reviewReason": "Graph builds combine the same tracked and untracked inputs and still inspect per-file metadata. The contract review commands, HTTP evidence and compatibility rules do not change."
         }
       ],
-      "reason": "Faster context indexing retains the same contract rows, payloads and public query keys. The contract review procedure and API snapshots remain unchanged.",
+      "reason": "Graph builds combine the same tracked and untracked inputs and still inspect per-file metadata. The contract review commands, HTTP evidence and compatibility rules do not change.",
       "baseRef": "HEAD",
-      "gitHead": "d7f1a35d81369affe8044edae2805a90a0818cf1",
-      "reviewedAtUtc": "2026-12-15T23:36:13.6878842Z"
+      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
+      "reviewedAtUtc": "2026-12-16T00:32:51.838165Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -919,8 +919,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "6a7e3a288fef4bc58e405721b3bd7081666e96933fef0d415bb69f5303a41a05",
-          "reviewReason": "The same graph and development commands still publish a validated SQLite snapshot. The graph guide documents overlapping Markdown reads and the extra document count check."
+          "sha256": "10705f09a8306557674f521e7ea0b3104f1960afb7f7a26dfdc08c5036c21a99",
+          "reviewReason": "The graph still validates a complete status snapshot and joins the same search and feature rows. No new developer setup or recovery step is needed."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
@@ -943,10 +943,10 @@
           "reviewReason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged."
         }
       ],
-      "reason": "The same graph and development commands still publish a validated SQLite snapshot. The graph guide documents overlapping Markdown reads and the extra document count check.",
+      "reason": "The graph still validates a complete status snapshot and joins the same search and feature rows. No new developer setup or recovery step is needed.",
       "baseRef": "HEAD",
-      "gitHead": "d7f1a35d81369affe8044edae2805a90a0818cf1",
-      "reviewedAtUtc": "2026-12-15T23:36:12.7247699Z"
+      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
+      "reviewedAtUtc": "2026-12-16T00:32:50.2673154Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1076,8 +1076,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "6a7e3a288fef4bc58e405721b3bd7081666e96933fef0d415bb69f5303a41a05",
-          "reviewReason": "Projection updates preserve source order, module ownership and consumer identities used by impact simulation. No changes to simulation parameters or evidence requirements."
+          "sha256": "10705f09a8306557674f521e7ea0b3104f1960afb7f7a26dfdc08c5036c21a99",
+          "reviewReason": "Reusing the status inventory and reading SQLite rows as arrays preserves changed paths, project layers, owners and consumer evidence. Simulation inputs and results remain the same."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1090,10 +1090,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Projection updates preserve source order, module ownership and consumer identities used by impact simulation. No changes to simulation parameters or evidence requirements.",
+      "reason": "Reusing the status inventory and reading SQLite rows as arrays preserves changed paths, project layers, owners and consumer evidence. Simulation inputs and results remain the same.",
       "baseRef": "HEAD",
-      "gitHead": "d7f1a35d81369affe8044edae2805a90a0818cf1",
-      "reviewedAtUtc": "2026-12-15T23:36:13.3244386Z"
+      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
+      "reviewedAtUtc": "2026-12-16T00:32:56.2809216Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1184,8 +1184,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "225d5f9041f84dadee46518a97b5b4918bd1fb26a0d6f8338781008faf911ded",
-          "reviewReason": "Prefix lookup regression tests cover project ownership parity. Index stages, dependency declarations and output locations remain unchanged."
+          "sha256": "3c1ef7ec0b81f6b1cd7c645db2b137a3720ed70955afed5e1c49844f79c95668",
+          "reviewReason": "The new ownership regression checks both SQLite row formats and the resulting path-based fingerprint. It changes no generator, publication dependency or index pipeline command."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
@@ -1233,10 +1233,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "Test plan ranking uses syntax discovery on selected sources and existing graph edges without adding a generator or changing pipeline order.",
+      "reason": "The new ownership regression checks both SQLite row formats and the resulting path-based fingerprint. It changes no generator, publication dependency or index pipeline command.",
       "baseRef": "HEAD",
-      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
-      "reviewedAtUtc": "2026-12-15T21:22:46.6251484Z"
+      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
+      "reviewedAtUtc": "2026-12-16T00:33:03.5058671Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1443,8 +1443,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "6a7e3a288fef4bc58e405721b3bd7081666e96933fef0d415bb69f5303a41a05",
-          "reviewReason": "The writer reads the existing local Markdown and catalogue sources and emits the same search fields. Privacy selectors, evidence handling and data flows are unchanged."
+          "sha256": "10705f09a8306557674f521e7ea0b3104f1960afb7f7a26dfdc08c5036c21a99",
+          "reviewReason": "The same repository paths and ownership metadata are processed locally. The change adds no data collection, external transfer, disclosure or privacy review requirement."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1452,10 +1452,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The writer reads the existing local Markdown and catalogue sources and emits the same search fields. Privacy selectors, evidence handling and data flows are unchanged.",
+      "reason": "The same repository paths and ownership metadata are processed locally. The change adds no data collection, external transfer, disclosure or privacy review requirement.",
       "baseRef": "HEAD",
-      "gitHead": "d7f1a35d81369affe8044edae2805a90a0818cf1",
-      "reviewedAtUtc": "2026-12-15T23:36:12.1938221Z"
+      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
+      "reviewedAtUtc": "2026-12-16T00:33:08.0906807Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -2038,8 +2038,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "6a7e3a288fef4bc58e405721b3bd7081666e96933fef0d415bb69f5303a41a05",
-          "reviewReason": "Query ranking and limits stay intact. The writer preserves canonical fingerprints and same-path ties while validating the size of a reusable projection."
+          "sha256": "10705f09a8306557674f521e7ea0b3104f1960afb7f7a26dfdc08c5036c21a99",
+          "reviewReason": "The inventory preserves Git ordering and the ownership fingerprint keeps the existing path order for ties. Ranking, query filters and document identity are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
@@ -2047,10 +2047,10 @@
           "reviewReason": "The client qualifier applies to API and history queries. Evaluation requires achievement intent for a recalculation. The narrower usage stem distinguishes recent products from catalog overview. Existing scopes and limits still apply."
         }
       ],
-      "reason": "Query ranking and limits stay intact. The writer preserves canonical fingerprints and same-path ties while validating the size of a reusable projection.",
+      "reason": "The inventory preserves Git ordering and the ownership fingerprint keeps the existing path order for ties. Ranking, query filters and document identity are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "d7f1a35d81369affe8044edae2805a90a0818cf1",
-      "reviewedAtUtc": "2026-12-15T23:36:11.0522028Z"
+      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
+      "reviewedAtUtc": "2026-12-16T00:32:53.6197488Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2095,24 +2095,24 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph-maintenance.mjs",
-          "sha256": "132ddfd7e1acd82bee316ab5c05ad14768471951916857ab17bb7bcf1f328385",
-          "reviewReason": "Writer ownership lookup keeps project priority and repair semantics. In-place layout updates preserve transactional recovery. Explicit builds still validate ownership and repair mirrors."
+          "sha256": "539f7dafc888b48570cfe8c74ff01a5a31f025acb8ae09dfdce58af50af55ad9",
+          "reviewReason": "Ownership validation still reads the search path, detects missing and extra feature rows, reports unknown roles and repairs current project identities. The independent audit still discovers untracked projects without a build snapshot."
         },
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "225d5f9041f84dadee46518a97b5b4918bd1fb26a0d6f8338781008faf911ded",
-          "reviewReason": "Writer ownership lookup keeps project priority and repair semantics. In-place layout updates preserve transactional recovery. Explicit builds still validate ownership and repair mirrors."
+          "sha256": "3c1ef7ec0b81f6b1cd7c645db2b137a3720ed70955afed5e1c49844f79c95668",
+          "reviewReason": "Ownership validation still reads the search path, detects missing and extra feature rows, reports unknown roles and repairs current project identities. The independent audit still discovers untracked projects without a build snapshot."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "6a7e3a288fef4bc58e405721b3bd7081666e96933fef0d415bb69f5303a41a05",
-          "reviewReason": "Density checks now cover truncation across mirrors and retain the legacy FTS fallback. Existing graph build, recovery and maintenance commands still repair missing projections."
+          "sha256": "10705f09a8306557674f521e7ea0b3104f1960afb7f7a26dfdc08c5036c21a99",
+          "reviewReason": "Ownership validation still reads the search path, detects missing and extra feature rows, reports unknown roles and repairs current project identities. The independent audit still discovers untracked projects without a build snapshot."
         }
       ],
-      "reason": "Density checks now cover truncation across mirrors and retain the legacy FTS fallback. Existing graph build, recovery and maintenance commands still repair missing projections.",
+      "reason": "Ownership validation still reads the search path, detects missing and extra feature rows, reports unknown roles and repairs current project identities. The independent audit still discovers untracked projects without a build snapshot.",
       "baseRef": "HEAD",
-      "gitHead": "d7f1a35d81369affe8044edae2805a90a0818cf1",
-      "reviewedAtUtc": "2026-12-15T23:36:11.7194119Z"
+      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
+      "reviewedAtUtc": "2026-12-16T00:33:08.7606098Z"
     }
   ]
 }

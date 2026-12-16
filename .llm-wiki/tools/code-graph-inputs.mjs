@@ -1,7 +1,13 @@
 import { createHash } from 'node:crypto';
-import { stat, readFile } from 'node:fs/promises';
+import { stat as statFile } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { promisify } from 'node:util';
+
+// Keep the asynchronous worker bound while using the lower-overhead stat
+// binding for the thousands of metadata-only checks in a warm inventory.
+const stat = promisify(statFile);
 
 // The caller holds the writer lock. A retry starts a new transaction and
 // validates its own complete snapshot, never the prior build's output.
