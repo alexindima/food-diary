@@ -17,28 +17,88 @@ const EMPTY_INBOX: AdminMailInboxUnreadCounts = { totalUnread: 0, commonUnread: 
 
 function setupSummary(): {
     user: WritableSignal<AdminId<'user'> | null>;
+    isAdmin: WritableSignal<boolean>;
+    sessionUnavailable: WritableSignal<boolean>;
     hiddenRecipients: WritableSignal<IncomingMailbox[]>;
     getUnreadSummary: Mock<AdminMailInboxService['getUnreadSummary']>;
     summary: AdminMailUnreadSummary;
 } {
     const user = signal<AdminId<'user'> | null>(FIRST_ADMIN);
+    const isAdmin = signal(true);
+    const sessionUnavailable = signal(false);
     const hiddenRecipients = signal<IncomingMailbox[]>([]);
     const getUnreadSummary = vi.fn<AdminMailInboxService['getUnreadSummary']>().mockReturnValue(of(BEFORE));
     TestBed.configureTestingModule({
         providers: [
             AdminMailUnreadSummary,
-            { provide: AdminAuthService, useValue: { getUserId: user } },
+            { provide: AdminAuthService, useValue: { getUserId: user, isAdmin, sessionUnavailable } },
             { provide: AdminMailInboxService, useValue: { getUnreadSummary } },
             { provide: AdminMailInboxPreferences, useValue: { hiddenRecipients } },
         ],
     });
 
-    return { user, hiddenRecipients, getUnreadSummary, summary: TestBed.inject(AdminMailUnreadSummary) };
+    return { user, isAdmin, sessionUnavailable, hiddenRecipients, getUnreadSummary, summary: TestBed.inject(AdminMailUnreadSummary) };
 }
+
+it('only loads counts for an available administrator session', () => {
+    const { summary, isAdmin, sessionUnavailable, getUnreadSummary } = setupSummary();
+    isAdmin.set(false);
+    summary.setMode('sidebar');
+    TestBed.tick();
+    expect(getUnreadSummary).not.toHaveBeenCalled();
+
+    isAdmin.set(true);
+    TestBed.tick();
+    expect(summary.value()).toEqual(BEFORE);
+    sessionUnavailable.set(true);
+    TestBed.tick();
+    expect(summary.value()).toBeNull();
+    expect(getUnreadSummary).toHaveBeenCalledOnce();
+});
+
+it('uses one timer, polling the sidebar every 30 seconds and open mail every 10 seconds', async () => {
+    const sidebarInterval = 30_000;
+    const mailInterval = 10_000;
+    vi.useFakeTimers();
+    try {
+        const { summary, getUnreadSummary } = setupSummary();
+        summary.setMode('sidebar');
+        TestBed.tick();
+        await vi.advanceTimersByTimeAsync(sidebarInterval - 1);
+        expect(getUnreadSummary).toHaveBeenCalledOnce();
+        getUnreadSummary.mockReturnValueOnce(of(EMPTY_INBOX));
+        await vi.advanceTimersByTimeAsync(1);
+        TestBed.tick();
+        expect(summary.value()).toEqual(EMPTY_INBOX);
+
+        getUnreadSummary.mockClear();
+        summary.setMode('mail');
+        TestBed.tick();
+        expect(getUnreadSummary).toHaveBeenCalledOnce();
+        await vi.advanceTimersByTimeAsync(mailInterval);
+        TestBed.tick();
+        expect(getUnreadSummary).toHaveBeenCalledTimes(2);
+
+        getUnreadSummary.mockClear();
+        summary.setMode('sidebar');
+        TestBed.tick();
+        await vi.advanceTimersByTimeAsync(sidebarInterval);
+        TestBed.tick();
+        expect(getUnreadSummary).toHaveBeenCalledOnce();
+        summary.setMode('off');
+        TestBed.tick();
+        await vi.advanceTimersByTimeAsync(sidebarInterval);
+        TestBed.tick();
+        expect(getUnreadSummary).toHaveBeenCalledOnce();
+        expect(summary.value()).toBeNull();
+    } finally {
+        vi.useRealTimers();
+    }
+});
 
 it('preserves counts while refreshing one admin and clears them when the account changes', async () => {
     const { user, hiddenRecipients, getUnreadSummary, summary } = setupSummary();
-    summary.setEnabled(true);
+    summary.setMode('mail');
     TestBed.tick();
     expect(summary.value()).toEqual(BEFORE);
 
@@ -73,7 +133,7 @@ it('refreshes unread counts when the tab becomes visible', async () => {
     const visibility = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
     try {
         const { getUnreadSummary, summary } = setupSummary();
-        summary.setEnabled(true);
+        summary.setMode('sidebar');
         TestBed.tick();
         expect(summary.value()).toEqual(BEFORE);
 

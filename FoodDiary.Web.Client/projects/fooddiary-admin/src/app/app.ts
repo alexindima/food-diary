@@ -3,7 +3,13 @@ import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyR
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { isActive, type IsActiveMatchOptions, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiSelectComponent, FdUiSidebarComponent, type FdUiSidebarSection, FdUiTabsComponent } from 'fd-ui-kit';
+import {
+    FdUiSelectComponent,
+    FdUiSidebarComponent,
+    type FdUiSidebarRouteItem,
+    type FdUiSidebarSection,
+    FdUiTabsComponent,
+} from 'fd-ui-kit';
 
 import { AdminMailInboxPreferences } from './features/admin-mail-inbox/lib/admin-mail-inbox-preferences';
 import { AdminMailUnreadSummary } from './features/admin-mail-inbox/lib/admin-mail-unread-summary';
@@ -51,7 +57,6 @@ const ADMIN_TOOL_LINKS = [
     { id: 'acquisition', icon: 'campaign', key: 'ADMIN_NAV.ACQUISITION', route: '/acquisition' },
     { id: 'billing', icon: 'payments', key: 'ADMIN_NAV.BILLING', route: '/billing' },
     { id: 'email-templates', icon: 'mail', key: 'ADMIN_NAV.TEMPLATES', route: '/email-templates' },
-    { id: 'mail-inbox', icon: 'inbox', key: 'ADMIN_OUTGOING.MAIL', route: '/mail-inbox' },
     { id: 'feedback', icon: 'feedback', key: 'ADMIN_FEEDBACK.TITLE', route: '/feedback' },
     { id: 'daily-advices', icon: 'lightbulb', key: 'ADMIN_NAV.DAILY_ADVICES', route: '/daily-advices' },
     { id: 'lessons', icon: 'school', key: 'ADMIN_NAV.LESSONS', route: '/lessons' },
@@ -93,9 +98,10 @@ export class AppComponent {
                 ?.route ?? this.currentPath(),
     );
     protected readonly isMailRoute = computed(() => ['/mail-inbox', '/outgoing-emails', '/mail-dmarc'].includes(this.currentPath()));
+    private readonly unreadCount = computed(() => this.mailUnread.value()?.totalUnread ?? 0);
     protected readonly mailTabs = computed(() => {
         this.language();
-        const count = this.mailUnread.value()?.totalUnread ?? 0;
+        const count = this.unreadCount();
         return [
             {
                 value: '/mail-inbox',
@@ -113,7 +119,12 @@ export class AppComponent {
             : (ADMIN_PAGE_HEADERS[this.currentSection()] ?? null),
     );
     protected readonly mobileItems = computed(() => [
-        ...this.sidebarSections().flatMap(section => section.items.map(({ route, label }) => ({ route, label }))),
+        ...this.sidebarSections().flatMap(section =>
+            section.items.map(({ route, label, badge = 0 }: FdUiSidebarRouteItem) => ({
+                route,
+                label: badge > 0 ? `${label} (${badge})` : label,
+            })),
+        ),
         { route: '/outgoing-emails', label: String(this.translate.instant('ADMIN_OUTGOING.OUTGOING')) },
         { route: '/mail-dmarc', label: String(this.translate.instant('ADMIN_DMARC.TAB')) },
     ]);
@@ -136,7 +147,7 @@ export class AppComponent {
                 id: 'users',
                 title: String(this.translate.instant('ADMIN_NAV.USERS')),
                 collapsible: true,
-                expanded: this.isUsersRoute() || this.isUsersSectionExpanded(),
+                expanded: this.isUsersRoute() || this.isMailRoute() || this.isUsersSectionExpanded(),
                 secondary: true,
                 items: [
                     {
@@ -145,6 +156,13 @@ export class AppComponent {
                         label: String(this.translate.instant('ADMIN_NAV.ACCOUNTS')),
                         route: '/users',
                         activeMatchOptions: exactAdminPath,
+                    },
+                    {
+                        id: 'mail-inbox',
+                        icon: 'inbox',
+                        label: String(this.translate.instant('ADMIN_OUTGOING.MAIL')),
+                        route: '/mail-inbox',
+                        badge: this.unreadCount(),
                     },
                     {
                         id: 'users-login-activity',
@@ -174,7 +192,8 @@ export class AppComponent {
 
     public constructor() {
         effect(() => {
-            this.mailUnread.setEnabled(this.isMailRoute());
+            const active = this.router.lastSuccessfulNavigation() !== null && !this.isSignIn() && this.currentPath() !== '/unauthorized';
+            this.mailUnread.setMode(active ? (this.isMailRoute() ? 'mail' : 'sidebar') : 'off');
         });
         this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
             if (event instanceof NavigationEnd) {

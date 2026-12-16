@@ -2452,7 +2452,7 @@
       "role": "Component",
       "selector": "app-root",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.ts",
-      "line": 70
+      "line": 75
     },
     {
       "name": "AdminAchievementsService",
@@ -2928,7 +2928,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/lib/admin-mail-unread-summary.ts",
-      "line": 13
+      "line": 16
     },
     {
       "name": "AdminDmarcComponent",

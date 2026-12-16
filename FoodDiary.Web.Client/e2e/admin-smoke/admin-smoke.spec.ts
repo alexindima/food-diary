@@ -10,6 +10,55 @@ const GUIDANCE_MOBILE_WIDTH = 390;
 const GUIDANCE_DESKTOP_WIDTH = 1440;
 const GUIDANCE_TIMEOUT_MS = 120_000;
 const FEEDBACK_TOKEN = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+const MAIL_MESSAGES = '**/api/v1/admin/mail-inbox/messages';
+const UNREAD_SUMMARY = `${MAIL_MESSAGES}/unread-summary**`;
+
+test.beforeEach(async ({ page }) => {
+    await page.route(UNREAD_SUMMARY, async route => route.fulfill(jsonResponse({ totalUnread: 0, commonUnread: 0, byMailbox: {} })));
+});
+
+test('shows unread mail on Accounts and clears both badges after reading the last message', async ({ page }) => {
+    const message = {
+        id: '00000000-0000-4000-8000-000000000107',
+        subject: 'New inbox message',
+        fromAddress: 'sender@example.test',
+        toRecipients: ['admin@fooddiary.club'],
+        receivedAtUtc: '2026-12-06T22:05:00Z',
+        isTrustedRelay: false,
+        category: 'general',
+        status: 'received',
+    };
+    let readAtUtc: string | null = null;
+    await authenticateAdminAsync(page, 'en');
+    await mockAdminApiAsync(page);
+    await page.route(UNREAD_SUMMARY, async route => {
+        const count = readAtUtc === null ? 1 : 0;
+        await route.fulfill(jsonResponse({ totalUnread: count, commonUnread: count, byMailbox: { 'admin@fooddiary.club': count } }));
+    });
+    await page.route(`${MAIL_MESSAGES}/page**`, async route =>
+        route.fulfill(jsonResponse({ items: [{ ...message, readAtUtc }], totalItems: 1 })),
+    );
+    await page.route(`${MAIL_MESSAGES}/${message.id}`, async route => route.fulfill(jsonResponse({ ...message, readAtUtc })));
+    await page.route(`${MAIL_MESSAGES}/${message.id}/read`, async route => {
+        expect(route.request().method()).toBe('POST');
+        readAtUtc = '2026-12-06T22:06:00Z';
+        await route.fulfill({ status: 204 });
+    });
+
+    await page.goto('/users');
+    const mail = page.locator('fd-ui-sidebar a[href="/mail-inbox"]');
+    const sidebarBadge = mail.locator('.fd-ui-sidebar__badge');
+    const inboxBadge = page.locator('fd-ui-tabs a[href="/mail-inbox"] fd-ui-status-badge');
+    await expect(sidebarBadge).toBeVisible();
+    await expect(sidebarBadge).toHaveText('1');
+    await mail.click();
+    await expect(inboxBadge).toHaveText('1');
+    await page.getByRole('row').getByText(message.subject, { exact: true }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(inboxBadge).toHaveCount(0);
+    await expect(sidebarBadge).toHaveCount(0);
+    expect(readAtUtc).not.toBeNull();
+});
 
 for (const [language, width, replyLabel, bodyLabel, sendLabel, queuedLabel] of [
     ['en', GUIDANCE_DESKTOP_WIDTH, 'Reply', 'Your reply', 'Send', 'Reply queued for sending.'],
@@ -31,7 +80,7 @@ for (const [language, width, replyLabel, bodyLabel, sendLabel, queuedLabel] of [
         let replies = 0;
         await page.setViewportSize({ width, height: 850 });
         await authenticateAdminAsync(page, language);
-        await page.route('**/api/v1/admin/mail-inbox/messages/**', async route => {
+        await page.route(`${MAIL_MESSAGES}/**`, async route => {
             const pathname = new URL(route.request().url()).pathname;
             if (pathname.endsWith('/reply')) {
                 expect(route.request().postDataJSON()).toEqual({ textBody: 'Thanks!', submissionId: expect.any(String) });
@@ -48,7 +97,7 @@ for (const [language, width, replyLabel, bodyLabel, sendLabel, queuedLabel] of [
                     }),
                 );
             } else {
-                await route.fulfill(jsonResponse({ totalUnread: 0, commonUnread: 0, byMailbox: {} }));
+                await route.fallback();
             }
         });
 
@@ -595,7 +644,7 @@ test.describe('shared Admin reporting period', () => {
         await page.clock.setFixedTime(new Date('2026-12-06T22:05:00Z'));
         await authenticateAdminAsync(page, 'en');
         await mockAdminApiAsync(page);
-        await page.route('**/api/v1/admin/mail-inbox/messages/page**', async route =>
+        await page.route(`${MAIL_MESSAGES}/page**`, async route =>
             route.fulfill(jsonResponse({ data: [], page: 1, limit: 20, totalItems: 0, totalPages: 1 })),
         );
         const navigation = page.getByRole('navigation', { name: 'FoodDiary' });

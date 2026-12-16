@@ -7,7 +7,7 @@ import { NavigationEnd, provideRouter, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { FdUiSelectComponent, FdUiSidebarComponent } from 'fd-ui-kit';
 import { EMPTY, filter, firstValueFrom, type Observable, of } from 'rxjs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../src/testing/dom-testing';
 import { AppComponent } from './app';
@@ -41,15 +41,23 @@ async function createShellAsync(totalUnread: number | null = UNREAD_COUNT): Prom
                 { path: 'mail-dmarc', component: AdminSectionStubComponent },
                 { path: 'outgoing-emails', component: AdminSectionStubComponent },
                 { path: 'sign-in', component: AdminSectionStubComponent },
+                { path: 'unauthorized', component: AdminSectionStubComponent },
             ]),
             provideLocationMocks(),
             provideTranslateService(),
-            { provide: AdminAuthService, useValue: { getUserId: (): AdminId<'user'> => adminId<'user'>('mail-admin') } },
+            {
+                provide: AdminAuthService,
+                useValue: {
+                    getUserId: (): AdminId<'user'> => adminId<'user'>('mail-admin'),
+                    isAdmin: (): boolean => true,
+                    sessionUnavailable: (): boolean => false,
+                },
+            },
             {
                 provide: AdminMailInboxService,
                 useValue: {
                     getUnreadSummary: (): Observable<AdminMailInboxUnreadCounts> =>
-                        totalUnread === null ? EMPTY : of({ totalUnread, commonUnread: totalUnread, byMailbox: {} }),
+                        totalUnread === null ? EMPTY : of({ totalUnread, commonUnread: 0, byMailbox: {} }),
                 },
             },
         ],
@@ -141,6 +149,44 @@ it('keeps the Users navigation expanded on account pages and restores its previo
     expect(host.querySelector('h1')?.textContent.trim()).toBe('ADMIN_NAV.DASHBOARD');
 });
 
+describe('admin mail navigation', () => {
+    it('places Mail after Accounts and shows the total unread count before visiting the inbox', async () => {
+        const fixture = await createShellAsync();
+        const router = TestBed.inject(Router);
+        const getUnreadSummary = vi.spyOn(TestBed.inject(AdminMailInboxService), 'getUnreadSummary');
+        await router.navigateByUrl('/users');
+        await renderShellAsync(fixture);
+        const host = fixture.nativeElement as HTMLElement;
+        const links = Array.from(host.querySelectorAll('fd-ui-sidebar a'), link => link.getAttribute('href'));
+        const firstRoutes = ['/', '/users', '/mail-inbox', '/users/login-activity'];
+        expect(links.slice(0, firstRoutes.length)).toEqual(firstRoutes);
+        expect(links.filter(route => route === '/mail-inbox')).toHaveLength(1);
+        const badge = host.querySelector('fd-ui-sidebar a[href="/mail-inbox"] .fd-ui-sidebar__badge');
+        expect(badge?.textContent.trim()).toBe(String(UNREAD_COUNT));
+
+        const select = fixture.debugElement.query(By.directive(FdUiSelectComponent)).injector.get(FdUiSelectComponent);
+        expect(select.options().find(option => option.value === '/mail-inbox')?.label).toBe('ADMIN_OUTGOING.MAIL (3)');
+        await router.navigateByUrl('/users/login-activity');
+        await renderShellAsync(fixture);
+        expect(getUnreadSummary).toHaveBeenCalledOnce();
+    });
+
+    it.each(['/sign-in', '/unauthorized'])('does not load mail on %s or expose a previous count', async url => {
+        const fixture = await createShellAsync();
+        const router = TestBed.inject(Router);
+        const getUnreadSummary = vi.spyOn(TestBed.inject(AdminMailInboxService), 'getUnreadSummary');
+        await router.navigateByUrl(url);
+        await renderShellAsync(fixture);
+        expect(getUnreadSummary).not.toHaveBeenCalled();
+        await router.navigateByUrl('/');
+        await renderShellAsync(fixture);
+        expect(getUnreadSummary).toHaveBeenCalledOnce();
+        await router.navigateByUrl(url);
+        await renderShellAsync(fixture);
+        expect((fixture.nativeElement as HTMLElement).querySelector('fd-ui-sidebar .fd-ui-sidebar__badge')).toBeNull();
+    });
+});
+
 describe('admin shell navigation', () => {
     it('keeps the bookmarked section and filters when the mobile navigation model is cleared', async () => {
         const fixture = await createShellAsync();
@@ -191,6 +237,8 @@ describe('admin shell navigation', () => {
         const inboxTab = element.querySelector('fd-ui-tabs a[href="/mail-inbox"]');
         expect(inboxTab).not.toBeNull();
         expect(inboxTab?.querySelector('fd-ui-status-badge')).toBeNull();
+        expect(element.querySelector('fd-ui-sidebar a[href="/mail-inbox"]')).toBeInstanceOf(HTMLAnchorElement);
+        expect(element.querySelector('fd-ui-sidebar .fd-ui-sidebar__badge')).toBeNull();
     });
 
     it('keeps the mail tabs in sync and removes admin navigation on the sign-in screen', async () => {
