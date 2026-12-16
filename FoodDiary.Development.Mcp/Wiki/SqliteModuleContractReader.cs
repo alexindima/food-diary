@@ -48,10 +48,17 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
             if (await command.ExecuteScalarAsync(cancellationToken) is not string { Length: > 0 } projectedHash) {
                 return Unavailable("backend-contract-projection-missing");
             }
-            if (!string.Equals(projectedHash, await ReadIndexHashAsync(index, cancellationToken), StringComparison.Ordinal)) {
+            // Hash the complete source while reading links in the pinned SQLite
+            // transaction. Join both operations before disposing it, then observe
+            // results in order so a stale source takes precedence over bad edges.
+            Task<string> hash = ReadIndexHashAsync(index, cancellationToken);
+            Task<ModuleContractScope> links = ReadLinksAsync(command, seeds, cancellationToken);
+            await Task.WhenAll(hash, links).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!string.Equals(projectedHash, await hash, StringComparison.Ordinal)) {
                 return Unavailable("backend-contract-projection-stale");
             }
-            return await ReadLinksAsync(command, seeds, cancellationToken);
+            return await links;
         } catch (SqliteException exception) {
             return Unavailable(FormattableString.Invariant($"sqlite-error-{exception.SqliteErrorCode}"));
         } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {

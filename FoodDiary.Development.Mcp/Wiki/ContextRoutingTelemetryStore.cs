@@ -13,9 +13,7 @@ public sealed class ContextRoutingTelemetryStore(
     int maximumEvents = 1000) {
     private const int MinimumRetirementSamples = 100;
     private const double MaximumRetirementJsonFallbackRate = 0.01;
-    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web) {
-        WriteIndented = true,
-    };
+    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
     private readonly string _filePath = Path.GetFullPath(
         string.IsNullOrWhiteSpace(filePath)
             ? throw new ArgumentException("A telemetry file path is required.", nameof(filePath))
@@ -196,8 +194,8 @@ public sealed class ContextRoutingTelemetryStore(
         if (!File.Exists(_filePath)) {
             return [];
         }
-        string json = File.ReadAllText(_filePath, Encoding.UTF8);
-        ContextRoutingEnvelope? envelope = JsonSerializer.Deserialize<ContextRoutingEnvelope>(json, SerializerOptions);
+        using FileStream input = File.OpenRead(_filePath);
+        ContextRoutingEnvelope? envelope = JsonSerializer.Deserialize<ContextRoutingEnvelope>(input, SerializerOptions);
         return envelope?.SchemaVersion == 1 ? envelope.Events ?? [] : [];
     }
 
@@ -213,7 +211,7 @@ public sealed class ContextRoutingTelemetryStore(
                 CultureInfo.InvariantCulture,
                 $".{Path.GetFileName(_filePath)}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp"));
         try {
-            string json = JsonSerializer.Serialize(
+            byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(
                 new ContextRoutingEnvelope(1, [.. events]),
                 SerializerOptions);
             using (FileStream stream = new(
@@ -223,7 +221,6 @@ public sealed class ContextRoutingTelemetryStore(
                 FileShare.None,
                 bufferSize: 4096,
                 FileOptions.WriteThrough)) {
-                byte[] bytes = Encoding.UTF8.GetBytes(json);
                 stream.Write(bytes);
                 stream.Flush(flushToDisk: true);
             }

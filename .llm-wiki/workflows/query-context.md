@@ -154,9 +154,12 @@ Files named after the type rank ahead of topical matches. Check the reason
 `file and declared member` against the source. The weaker `file in member lookup`
 only identifies the file. Neither reason proves that a particular overload runs.
 
-The MCP reader keeps at most 32 recent small rankings in memory. Each lookup
-still checks the current policy, projection metadata and worktree fingerprint.
-The service reads contract links separately and verifies the final snapshot.
+The MCP reader keeps at most 32 recent small rankings in memory. Identical
+requests under the same policy can reuse the parsed terms. Each lookup
+checks the current policy, projection metadata, required language coverage
+and worktree fingerprint before returning a ranking. The service reads
+contract links in a pinned transaction while hashing the source index.
+A stale hash discards those links. The final worktree check still applies.
 The scoped planner cache includes policy and graph inputs. A response that
 reports a satisfied check goes back through the planner for receipt validation.
 

@@ -373,6 +373,20 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
     }
 
     [Fact]
+    public async Task ReadAsync_ReportsStaleSourceBeforeInvalidEdgesAndSurfacesErrorsForCurrentSource() {
+        Execute("ALTER TABLE module_contract_edges RENAME COLUMN consumer TO invalid_consumer;", "");
+        await File.WriteAllTextAsync(_index, "{}");
+        ModuleContractScope stale = await _reader.ReadAsync([Create], "current", CancellationToken.None);
+        await File.WriteAllTextAsync(_index, Source);
+        ModuleContractScope invalid = await _reader.ReadAsync([Create], "current", CancellationToken.None);
+        Assert.Multiple(
+            () => Assert.Equal("backend-contract-projection-stale", stale.UnavailableReason),
+            () => Assert.Empty(stale.Links),
+            () => Assert.Equal("sqlite-error-1", invalid.UnavailableReason),
+            () => Assert.Empty(invalid.Links));
+    }
+
+    [Fact]
     public async Task ReadAsync_RejectsMissingFilesAndHonoursCancellation() {
         File.Delete(_index);
         ModuleContractScope missingSource = await _reader.ReadAsync([Create], "current", CancellationToken.None);

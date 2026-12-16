@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1809,
     "ambiguousContracts": 35,
-    "consumerEdges": 18968,
+    "consumerEdges": 18970,
     "productionConsumerEdges": 10769,
-    "testConsumerEdges": 8199,
+    "testConsumerEdges": 8201,
     "consumedContracts": 1809,
     "unconsumedContracts": 0
   },
@@ -99986,6 +99986,19 @@
       "referenceCount": 2
     },
     {
+      "contract": "IChangeSetSnapshotService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "FoodDiary.Development.Mcp/ChangeSets/IChangeSetSnapshotService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiRuntimeTelemetryTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
       "contract": "IClientTaskReadModelRepository",
       "roles": [
         "ReadModelRepository"
@@ -189312,6 +189325,19 @@
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiQueryServiceTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "IWikiCommandExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "FoodDiary.Development.Mcp/Wiki/IWikiCommandExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiRuntimeTelemetryTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "IWikiContextSearch",

@@ -87,7 +87,12 @@ the checkout produces `invalid_repository_path`.
   This ranks a matching file with the declared member first. A file-only match
   may still need source inspection for inherited members or record properties.
   Follow up with a file path to anchor planning. Repeating a small query can
-  reuse an in-memory ranking after checking the policy and current SQLite snapshot.
+  reuse query terms under the same policy. Reusing the ranking also requires
+  current SQLite metadata, a matching worktree and a complete projection for
+  the requested language. Each sequential lookup still verifies Git at the end.
+  Concurrent full checks already waiting when a scan starts can share its result
+  while the watcher generation and HEAD remain unchanged. A later request needs
+  a new scan. Failed or cancelled scans leave no snapshot to reuse.
   A unique, unambiguous filename or stem such as `CreateMealCommandHandler`
   bounds an unscoped plan to that source. Alternative lexical matches stay
   visible in `expandedScopePaths`. Explicit paths and flow requests retain
@@ -100,7 +105,9 @@ the checkout produces `invalid_repository_path`.
   consumers from other modules, jobs, read models and tests. For example, follow
   `IRecentItemUsageRecorder` from RecentItems to the CreateMeal and UpdateMeal
   handlers in Meals. Verify each link before adding paths to a plan. The reader
-  checks the contract index hash and snapshot, reports ambiguous definitions
+  hashes the contract index while reading links in a verified SQLite snapshot.
+  A stale index discards the links even if the filename, size and modification
+  time are unchanged. The reader reports ambiguous definitions
   and returns up to six of `matchingContracts`. Broad lookups sample up to four
   paths each for consumers, implementations and owner references, twelve
   `consumerAreas`, two direct tests and two `handlerTestPaths`.

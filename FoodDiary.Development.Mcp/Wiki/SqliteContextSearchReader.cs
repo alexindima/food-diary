@@ -166,24 +166,23 @@ public sealed class SqliteContextSearchReader {
             }
 
             RankingPolicy policy = batch?.Policy.Value ?? ReadPolicy();
-            IReadOnlyList<HashSet<string>> negativeRoleGroups = GetNegatedRoleTermGroups(query, policy);
-            HashSet<string> negativeRoleTerms = [with(
-                negativeRoleGroups.SelectMany(group => group),
-                StringComparer.Ordinal)];
-            string[] alternativeTerms = GetNegatedRoleAlternatives(negativeRoleGroups, policy);
-            string[] queryTerms = [.. ExpandQueryTerms(query, policy)
-                .Where(term => !negativeRoleTerms.Contains(term))
-                .Concat(alternativeTerms)
-                .Distinct(StringComparer.Ordinal)
-                .Take(policy.MaximumQueryTerms)];
-            string[] directQueryTerms = [.. GetDirectQueryTerms(query, policy)
-                .Where(term => !negativeRoleTerms.Contains(term))];
-            string[] rankingTerms = [.. ExpandRankingTerms(query, policy)
-                .Where(term => !negativeRoleTerms.Contains(term))
-                .Concat(alternativeTerms)
-                .Distinct(StringComparer.Ordinal)
-                .Take(policy.MaximumQueryTerms)];
-            if (queryTerms.Length == 0) {
+            // Terms only depend on the query and policy. The ranking additionally
+            // needs a matching projection in this request's read transaction.
+            string? rankingKey = null;
+            WikiContextSearchResult? previous = null;
+            ProjectionMetadata? previousProjection = null;
+            if (limit <= 20 && !string.IsNullOrWhiteSpace(expectedChangeSetFingerprint)) {
+                string[] keyParts = [changeType, query, limit.ToString(CultureInfo.InvariantCulture), module ?? "", .. scopePaths ?? []];
+                rankingKey = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(keyParts, JsonOptions)));
+                lock (_policyGate) {
+                    if (ReferenceEquals(_policy, policy) && _recent.TryGetValue(rankingKey, out previous)) {
+                        previousProjection = _recentProjection;
+                    }
+                }
+            }
+            SearchTerms? prepared = previous is null ? PrepareTerms(query, policy) : null;
+            IReadOnlyList<string> queryTerms = previous?.QueryTerms ?? prepared!.Query;
+            if (queryTerms.Count == 0) {
                 return Unavailable("query-has-no-search-terms", stopwatch, queryTerms);
             }
 
@@ -239,28 +238,18 @@ public sealed class SqliteContextSearchReader {
                     indexedDocuments, fingerprint, updatedAtUtc, changeSetFingerprint, gitHead);
             }
 
-            // Reuse only the ranking step. The read transaction, current policy, worktree
-            // fingerprint, projection metadata and final MCP snapshot are still checked.
-            string? rankingKey = null;
-            if (limit <= 20 && !string.IsNullOrWhiteSpace(expectedChangeSetFingerprint) &&
-                !string.IsNullOrWhiteSpace(updatedAtUtc)) {
-                string[] keyParts = [changeType, query, limit.ToString(CultureInfo.InvariantCulture), module ?? "", .. scopePaths ?? []];
-                rankingKey = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(keyParts, JsonOptions)));
-                lock (_policyGate) {
-                    if (ReferenceEquals(_policy, policy) && _recentProjection == projection &&
-                        _recent.TryGetValue(rankingKey, out WikiContextSearchResult? previous)) {
-                        cancellationToken.ThrowIfCancellationRequested();
-                        return previous with { QueryDurationMilliseconds = ElapsedMilliseconds(stopwatch) };
-                    }
-                }
+            if (previous is not null && previousProjection == projection) {
+                cancellationToken.ThrowIfCancellationRequested();
+                return previous with { QueryDurationMilliseconds = ElapsedMilliseconds(stopwatch) };
             }
+            prepared ??= PrepareTerms(query, policy);
             int candidateLimit = policy.CandidatePoolLimit;
             List<RawCandidate> rawCandidates = await ReadCandidatesAsync(
                 connection,
                 query,
                 queryTerms,
-                directQueryTerms,
-                rankingTerms,
+                prepared.Direct,
+                prepared.Ranking,
                 candidateLimit,
                 policy.IdentityCandidatePoolLimit,
                 cancellationToken, hasCompactFeatures, transaction);
@@ -268,9 +257,9 @@ public sealed class SqliteContextSearchReader {
                 rawCandidates,
                 query,
                 queryTerms,
-                directQueryTerms,
-                rankingTerms,
-                negativeRoleGroups,
+                prepared.Direct,
+                prepared.Ranking,
+                prepared.NegativeRoles,
                 limit,
                 candidateLimit,
                 changeType,
@@ -287,10 +276,10 @@ public sealed class SqliteContextSearchReader {
                 ChangeSetFingerprint: changeSetFingerprint,
                 GitHead: gitHead,
                 Fresh: !string.IsNullOrWhiteSpace(expectedChangeSetFingerprint),
-                QueryTerms: Array.AsReadOnly(queryTerms),
+                QueryTerms: Array.AsReadOnly(prepared.Query),
                 Candidates: Array.AsReadOnly(candidates),
                 QueryDurationMilliseconds: ElapsedMilliseconds(stopwatch));
-            if (rankingKey is not null && candidates.Length > 0) {
+            if (rankingKey is not null && !string.IsNullOrWhiteSpace(updatedAtUtc) && candidates.Length > 0) {
                 lock (_policyGate) {
                     if (ReferenceEquals(_policy, policy)) {
                         if (_recentProjection != projection) {
@@ -1500,26 +1489,29 @@ public sealed class SqliteContextSearchReader {
             normalizedScope.StartsWith($"{normalizedPath}/", StringComparison.Ordinal);
     }
 
-    private static string[] ExpandQueryTerms(string query, RankingPolicy policy) {
-        string[] directTerms = GetDirectQueryTerms(query, policy);
-        List<string> terms = [.. directTerms];
-        HashSet<string> seen = [with(terms, StringComparer.Ordinal)];
-        foreach (string term in directTerms) {
-            AddExpansions(GetEnglishMorphologicalVariants(term), terms, seen);
-        }
-        AddConfiguredExpansions(directTerms, policy, terms, seen);
-        return [.. terms.Take(policy.MaximumQueryTerms)];
-    }
+    private sealed record SearchTerms(string[] Query, string[] Direct, string[] Ranking, IReadOnlyList<HashSet<string>> NegativeRoles);
 
-    private static string[] ExpandRankingTerms(string query, RankingPolicy policy) {
+    private static SearchTerms PrepareTerms(string query, RankingPolicy policy) {
+        IReadOnlyList<HashSet<string>> groups = GetNegatedRoleTermGroups(query, policy);
+        HashSet<string> negative = [with(groups.SelectMany(group => group), StringComparer.Ordinal)];
+        string[] alternatives = GetNegatedRoleAlternatives(groups, policy);
         string[] directTerms = GetDirectQueryTerms(query, policy);
-        List<string> terms = [.. directTerms];
-        HashSet<string> seen = [with(terms, StringComparer.Ordinal)];
-        if (query.Contains('?', StringComparison.Ordinal) || Regex.IsMatch(query, @"^(?:where|find|locate|which|где|как|какие|найди|нужно|хочу)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100))) {
-            foreach (string term in directTerms) { AddExpansions(GetEnglishMorphologicalVariants(term), terms, seen); }
+        string[] Expand(bool morphology) {
+            List<string> terms = [.. directTerms];
+            HashSet<string> seen = [with(terms, StringComparer.Ordinal)];
+            if (morphology) {
+                foreach (string term in directTerms) { AddExpansions(GetEnglishMorphologicalVariants(term), terms, seen); }
+            }
+            AddConfiguredExpansions(directTerms, policy, terms, seen);
+            return [.. terms.Take(policy.MaximumQueryTerms)
+                .Where(term => !negative.Contains(term)).Concat(alternatives)
+                .Distinct(StringComparer.Ordinal).Take(policy.MaximumQueryTerms)];
         }
-        AddConfiguredExpansions(directTerms, policy, terms, seen);
-        return [.. terms.Take(policy.MaximumQueryTerms)];
+        string[] expanded = Expand(morphology: true);
+        bool question = query.Contains('?', StringComparison.Ordinal) || Regex.IsMatch(query,
+            @"^(?:where|find|locate|which|где|как|какие|найди|нужно|хочу)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+        return new SearchTerms(expanded, [.. directTerms.Where(term => !negative.Contains(term))],
+            question ? expanded : Expand(morphology: false), groups);
     }
 
     private static string[] GetDirectQueryTerms(string query, RankingPolicy policy) {

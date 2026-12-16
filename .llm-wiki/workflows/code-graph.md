@@ -148,6 +148,11 @@ Every incremental build hashes dirty source paths even when size and modificatio
 Development MCP hashes up to four changed files concurrently for larger
 snapshots. It still reads every changed file and combines the digests in the
 same ordinal path order as the Node writer, including missing rename sources.
+Full Git checks already queued when a scan starts can share its successful
+result within that MCP process. A later request, changed HEAD or new watcher
+generation requires another scan. An interrupted scan invalidates the old
+snapshot before pending changes can be cleared.
+
 The TypeScript extractor indexes computed and numeric method names by their
 bounded source spelling without evaluating the expressions.
 
@@ -803,7 +808,8 @@ standalone tool. `get_server_status` exposes both
 process-local timings and the last 1000 persistent route decisions. Persistent
 events contain no query, intent, path, fingerprint, content, or payload data;
 they record only route, normalized fallback category, duration, refresh
-outcome, and timestamp. Status derives SQLite-unavailable count/rate, refresh
+outcome, and timestamp. MCP persists the same bounded history as compact
+UTF-8 JSON and accepts previously indented files. Status derives SQLite-unavailable count/rate, refresh
 attempt/success/failure counts, the current SQLite-primary streak, and the
 historical retirement threshold without expanding the stored event schema. See
 ADR 0014 for the freshness protocol and completed compatibility-trace retirement.

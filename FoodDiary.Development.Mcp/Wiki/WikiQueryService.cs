@@ -261,14 +261,15 @@ public sealed class WikiQueryService(
             }
         }
         routingStopwatch.Stop();
-        if (!hasRevisionRange) {
-            _telemetry.RecordContextRoute(
+        // Persist alongside link resolution and planning. Even an exceptional
+        // exit must join the write, which can wait on a cross-process mutex.
+        await using PendingObservation observation = hasRevisionRange ? default :
+            new(Task.Run(() => _telemetry.RecordContextRoute(
                 useSqlContext ? ContextRoutingOutcome.SqlitePrimary : ContextRoutingOutcome.SqliteUnavailable,
                 contextUnavailableReason,
                 routingStopwatch.Elapsed,
                 refreshAttempted,
-                refreshSucceeded);
-        }
+                refreshSucceeded), CancellationToken.None));
         string? exactSource = useSqlContext && explicitPath is null && !requestsFlow && !requestsTests
             ? GetExactSource(query, sqlContext!.Candidates)
             : null;
@@ -299,6 +300,7 @@ public sealed class WikiQueryService(
             }
         }
         if (navigationOnly && !hasRevisionRange) {
+            await observation.WaitAsync(cancellationToken);
             await EnsureSnapshotUnchangedAsync(fullSnapshot, relevantPaths: null, cancellationToken);
             string[] layers = InferLayers(expandedScopePaths);
             return new DevelopmentContext(
@@ -357,6 +359,7 @@ public sealed class WikiQueryService(
                 "No changed, planned, or traced repository paths were available for test planning."));
         }
         await Task.WhenAll(briefTask, testPlanTask);
+        await observation.WaitAsync(cancellationToken);
         await EnsureSnapshotUnchangedAsync(snapshot, planningScopePaths, cancellationToken);
         if (useSqlContext) {
             await EnsureSnapshotUnchangedAsync(
@@ -395,6 +398,17 @@ public sealed class WikiQueryService(
             FlowScope: flowScope,
             PlanningScopePaths: planningScopePaths,
             ModuleContracts: moduleContracts, ExactFileNameMatch: GetFileNameMatch(query, sqlContext));
+    }
+
+    private readonly record struct PendingObservation(Task? Write) : IAsyncDisposable {
+        // The final Git scan must cover changes made while persistence was blocked.
+        public async ValueTask WaitAsync(CancellationToken cancellationToken) {
+            if (Write is not null) { await Write; }
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
+        public ValueTask DisposeAsync() => Write is { IsCompletedSuccessfully: false }
+            ? new ValueTask(Write) : ValueTask.CompletedTask;
     }
 
     private static IEnumerable<string> GetNamedNavigationPaths(string query, IReadOnlyList<WikiContextSearchCandidate> candidates) {

@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using NSubstitute;
 
 namespace FoodDiary.Development.Mcp.Tests;
 
@@ -65,6 +66,76 @@ public sealed class WikiRuntimeTelemetryTests {
         Assert.Equal(80, stageTiming.P95Milliseconds);
         Assert.Equal(80, stageTiming.MaximumMilliseconds);
         Assert.Equal(ContextRoutingHealth.Empty, metrics.ContextRouting);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ContextRoutingTelemetry_FinalCheckCoversCancellationOrEditsDuringWrite(bool cancel) {
+        string directory = Directory.CreateTempSubdirectory().FullName;
+        using var cancellation = new CancellationTokenSource();
+        using var release = new ManualResetEventSlim();
+        var writing = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        TimeProvider clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(_ => {
+            writing.TrySetResult();
+            if (!release.Wait(TimeSpan.FromSeconds(10), CancellationToken.None)) { throw new TimeoutException(); }
+            return DateTimeOffset.UtcNow;
+        });
+        IChangeSetSnapshotService snapshots = Substitute.For<IChangeSetSnapshotService>();
+        ChangeSetSnapshot before = new("abc123", "before", [], DateTimeOffset.UtcNow);
+        snapshots.GetAsync(relevantPaths: null, cancellation.Token).Returns(before);
+        snapshots.RefreshAsync(relevantPaths: null, cancellation.Token).Returns(_ =>
+            release.IsSet ? before with { Fingerprint = "after" } : before);
+        var store = new ContextRoutingTelemetryStore(Path.Combine(directory, "routing.json"), clock);
+        var service = new WikiQueryService(Substitute.For<IWikiCommandExecutor>(), snapshots,
+            telemetry: new WikiRuntimeTelemetry(store));
+        try {
+            Task<DevelopmentContext> request = service.GetDevelopmentContextAsync(
+                "Find handler", "LoginCommandHandler", plannedPath: null, baseRevision: null, headRevision: null,
+                navigationOnly: true, cancellation.Token);
+            await writing.Task.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, cancellation.Token);
+            if (cancel) { await cancellation.CancelAsync(); }
+            release.Set();
+            if (cancel) {
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => request);
+            } else {
+                DevelopmentMcpException error = await Assert.ThrowsAsync<DevelopmentMcpException>(() => request);
+                Assert.Equal(DevelopmentMcpErrorCodes.SnapshotChanged, error.ErrorCode);
+            }
+            Assert.Equal(1, store.Capture().SampleCount);
+        } finally {
+            release.Set();
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ContextRoutingTelemetry_RetainsIndentedUtf8HistoryAcrossCompactWrites() {
+        string directory = Directory.CreateTempSubdirectory().FullName;
+        string path = Path.Combine(directory, "context-routing.json");
+        try {
+            await File.WriteAllTextAsync(path, """
+                {
+                  "schemaVersion": 1,
+                  "events": [
+                    { "recordedAtUtc": "2026-01-01T00:00:00Z", "route": "sqlite-primary", "durationMilliseconds": 5 }
+                  ]
+                }
+                """, Encoding.UTF8);
+            ContextRoutingTelemetryStore store = new(path);
+            store.Record(ContextRoutingOutcome.SqliteUnavailable, "snapshot-mismatch", TimeSpan.FromMilliseconds(4),
+                refreshAttempted: true, refreshSucceeded: false);
+            ContextRoutingHealth health = new ContextRoutingTelemetryStore(path).Capture();
+            Assert.Multiple(
+                () => Assert.True(health.PersistenceHealthy),
+                () => Assert.Equal(2, health.SampleCount),
+                () => Assert.Equal(1, health.SqlitePrimaryCount),
+                () => Assert.Equal(1, health.SqliteUnavailableCount),
+                () => Assert.Equal(1, health.RefreshFailureCount));
+        } finally {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Fact]

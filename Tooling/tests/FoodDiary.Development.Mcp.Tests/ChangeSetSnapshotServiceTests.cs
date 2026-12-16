@@ -1,4 +1,5 @@
 using FoodDiary.Development.Mcp.Infrastructure;
+using NSubstitute;
 using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -120,6 +121,149 @@ public sealed class ChangeSetSnapshotServiceTests {
             Assert.Equal(DevelopmentMcpErrorCodes.RepositoryNotFound, exception.ErrorCode);
         } finally {
             Directory.Delete(repositoryRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task RefreshAsync_SharesOnlyFullRequestsQueuedBeforeTheScanStarts() {
+        await WithSnapshotServiceAsync(async (_, service, clock, token) => {
+            int scans = 0;
+            Task<ChangeSetSnapshot>? second = null, sameBatch = null, later = null, cancelled = null;
+            using CancellationTokenSource waiter = new();
+            // The clock is sampled after Git and content hashing, with the gate
+            // still held. Queue requests at that boundary without timing races.
+            clock.GetUtcNow().Returns(_ => {
+                switch (++scans) {
+                    case 1:
+                        second = service.RefreshAsync(token);
+                        cancelled = service.RefreshAsync(waiter.Token);
+                        sameBatch = service.RefreshAsync([], token);
+                        waiter.Cancel();
+                        break;
+                    case 2:
+                        later = service.RefreshAsync(token);
+                        break;
+                }
+                return DateTimeOffset.UnixEpoch.AddSeconds(scans);
+            });
+
+            ChangeSetSnapshot first = await service.RefreshAsync(token);
+            ChangeSetSnapshot next = await second!;
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelled!);
+            ChangeSetSnapshot shared = await sameBatch!;
+            ChangeSetSnapshot following = await later!;
+            ChangeSetSnapshot sequential = await service.RefreshAsync([], token);
+            Assert.Multiple(
+                () => Assert.NotSame(first, next),
+                () => Assert.Same(next, shared),
+                () => Assert.NotSame(next, following),
+                () => Assert.NotSame(following, sequential),
+                () => Assert.Equal(4, scans));
+        });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RefreshAsync_QueuedWaiterRechecksWatcherAndHead(bool switchHead) {
+        await WithSnapshotServiceAsync(async (root, service, clock, token) => {
+            string original = (await RunGitAsync(root, "rev-parse", "HEAD")).Trim();
+            if (switchHead) {
+                await CommitEmptyAsync(root);
+            }
+            int scans = 0;
+            Task<ChangeSetSnapshot>? owner = null, waiter = null;
+            clock.GetUtcNow().Returns(_ => {
+                if (++scans == 1) {
+                    owner = service.RefreshAsync(token);
+                    waiter = service.RefreshAsync(token);
+                } else if (scans == 2) {
+                    if (switchHead) {
+                        File.WriteAllText(Path.Combine(root, ".git", "HEAD"), original + "\n");
+                    } else {
+                        File.WriteAllText(Path.Combine(root, "added.cs"), "after scan");
+                        InvalidateWatcher(service);
+                    }
+                }
+                return DateTimeOffset.UnixEpoch.AddSeconds(scans);
+            });
+
+            await service.RefreshAsync(token);
+            ChangeSetSnapshot before = await owner!;
+            ChangeSetSnapshot after = await waiter!;
+            Assert.Multiple(
+                () => Assert.Equal(3, scans),
+                () => Assert.NotEqual(before.Fingerprint, after.Fingerprint, StringComparer.Ordinal),
+                () => Assert.Equal(original, after.GitHead),
+                () => Assert.Equal(switchHead ? [] : new[] { "added.cs" }, after.ChangedPaths));
+        });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GetAsync_ScopedReaderCannotReuseInvalidatedSnapshotDuringFailedRefresh(bool cancel) {
+        await WithSnapshotServiceAsync(async (root, service, clock, token) => {
+            using var owner = CancellationTokenSource.CreateLinkedTokenSource(token);
+            int scans = 0;
+            Task<ChangeSetSnapshot>? reader = null;
+            clock.GetUtcNow().Returns(_ => {
+                if (++scans == 2) {
+                    reader = service.GetAsync(["added.cs"], token);
+                    if (!cancel) {
+                        throw new IOException("Snapshot capture failed.");
+                    }
+                    owner.Cancel();
+                }
+                return DateTimeOffset.UnixEpoch.AddSeconds(scans);
+            });
+
+            ChangeSetSnapshot original = await service.GetAsync(token);
+            Assert.Empty(original.ChangedPaths);
+            await File.WriteAllTextAsync(Path.Combine(root, "added.cs"), "changed", token);
+            InvalidateWatcher(service);
+            if (cancel) {
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.RefreshAsync(owner.Token));
+            } else {
+                await Assert.ThrowsAsync<IOException>(() => service.RefreshAsync(owner.Token));
+            }
+            ChangeSetSnapshot scoped = await reader!;
+            ChangeSetSnapshot current = await service.GetAsync(token);
+            Assert.Multiple(
+                () => Assert.Equal(3, scans),
+                () => Assert.Equal(["added.cs"], scoped.ChangedPaths),
+                () => Assert.Equal(scoped.ChangedPaths, current.ChangedPaths),
+                () => Assert.NotEqual(original.Fingerprint, current.Fingerprint, StringComparer.Ordinal));
+        });
+    }
+
+    private static void InvalidateWatcher(ChangeSetSnapshotService service) =>
+        typeof(ChangeSetSnapshotService).GetMethod("OnWatcherError", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(service, [service, new ErrorEventArgs(new IOException("watcher overflow"))]);
+
+    private static Task<string> CommitEmptyAsync(string root) =>
+        RunGitAsync(root, "-c", "user.name=Snapshot Test", "-c", "user.email=snapshot@example.invalid",
+            "commit", "--allow-empty", "--quiet", "-m", "snapshot");
+
+    private static async Task WithSnapshotServiceAsync(
+        Func<string, ChangeSetSnapshotService, TimeProvider, CancellationToken, Task> check) {
+        string root = Directory.CreateTempSubdirectory("snapshot-queue-").FullName;
+        try {
+            await RunGitAsync(root, "init", "--quiet");
+            await CommitEmptyAsync(root);
+            TimeProvider clock = Substitute.For<TimeProvider>();
+            using var service = new ChangeSetSnapshotService(clock, root);
+            // Deliver watcher changes explicitly so HEAD and generation checks are independent.
+            var watcher = (FileSystemWatcher)typeof(ChangeSetSnapshotService)
+                .GetField("_watcher", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(service)!;
+            watcher.EnableRaisingEvents = false;
+            using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(30));
+            await check(root, service, clock, timeout.Token);
+        } finally {
+            foreach (string path in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)) {
+                File.SetAttributes(path, FileAttributes.Normal);
+            }
+            Directory.Delete(root, recursive: true);
         }
     }
 

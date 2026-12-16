@@ -18,6 +18,8 @@ public sealed class ChangeSetSnapshotService : IChangeSetSnapshotService, IDispo
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly FileSystemWatcher _watcher;
     private long _generation;
+    private long _refreshRequests;
+    private long _publishedThrough;
     private long _cachedGeneration = -1;
     private ChangeSetSnapshot? _cached;
     private ConcurrentDictionary<string, byte> _pendingChangedPaths = new(StringComparer.OrdinalIgnoreCase);
@@ -48,59 +50,51 @@ public sealed class ChangeSetSnapshotService : IChangeSetSnapshotService, IDispo
     public Task<ChangeSetSnapshot> GetAsync(CancellationToken cancellationToken) =>
         GetAsync(relevantPaths: null, cancellationToken);
 
-    public async Task<ChangeSetSnapshot> GetAsync(
+    public Task<ChangeSetSnapshot> GetAsync(
         IReadOnlyList<string>? relevantPaths,
-        CancellationToken cancellationToken) {
-        long generation = Interlocked.Read(ref _generation);
-        ChangeSetSnapshot? cached = _cached;
-        if (cached is not null &&
-            (generation == Interlocked.Read(ref _cachedGeneration) || !HasRelevantPendingChange(relevantPaths)) &&
-            await MatchesCurrentHeadAsync(cached, cancellationToken)) {
-            return await ProjectToScopeAsync(cached, relevantPaths, cancellationToken);
-        }
-
-        await _gate.WaitAsync(cancellationToken);
-        try {
-            generation = Interlocked.Read(ref _generation);
-            if (_cached is not null &&
-                (generation == Interlocked.Read(ref _cachedGeneration) || !HasRelevantPendingChange(relevantPaths)) &&
-                await MatchesCurrentHeadAsync(_cached, cancellationToken)) {
-                return await ProjectToScopeAsync(_cached, relevantPaths, cancellationToken);
-            }
-
-            _ = Interlocked.Exchange(
-                ref _pendingChangedPaths,
-                new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase));
-            ChangeSetSnapshot snapshot = await CreateAsync(cancellationToken);
-            _cached = snapshot;
-            Interlocked.Exchange(ref _cachedGeneration, generation);
-            return await ProjectToScopeAsync(snapshot, relevantPaths, cancellationToken);
-        } finally {
-            _gate.Release();
-        }
-    }
+        CancellationToken cancellationToken) =>
+        ReadAsync(relevantPaths, refresh: false, cancellationToken);
 
     public Task<ChangeSetSnapshot> RefreshAsync(CancellationToken cancellationToken) =>
         RefreshAsync(relevantPaths: null, cancellationToken);
 
-    public async Task<ChangeSetSnapshot> RefreshAsync(
+    public Task<ChangeSetSnapshot> RefreshAsync(
         IReadOnlyList<string>? relevantPaths,
+        CancellationToken cancellationToken) =>
+        ReadAsync(relevantPaths, refresh: true, cancellationToken);
+
+    private async Task<ChangeSetSnapshot> ReadAsync(
+        IReadOnlyList<string>? relevantPaths,
+        bool refresh,
         CancellationToken cancellationToken) {
+        bool scoped = relevantPaths is { Count: > 0 };
+        long request = refresh && !scoped ? Interlocked.Increment(ref _refreshRequests) : 0;
         await _gate.WaitAsync(cancellationToken);
         try {
             long generation = Interlocked.Read(ref _generation);
-            if (_cached is not null && relevantPaths is { Count: > 0 } &&
-                !HasRelevantPendingChange(relevantPaths) &&
-                await MatchesCurrentHeadAsync(_cached, cancellationToken)) {
+            if (_cached is not null && request <= _publishedThrough &&
+                (scoped ? !HasRelevantPendingChange(relevantPaths) : generation == _cachedGeneration) &&
+                await MatchesCurrentHeadAsync(_cached, cancellationToken) &&
+                generation == Interlocked.Read(ref _generation)) {
                 return await ProjectToScopeAsync(_cached, relevantPaths, cancellationToken);
             }
+
+            // Clear the old result under the same gate as pending paths. A failed
+            // scan must not make an old snapshot look clean to a scoped reader.
+            _cached = null;
             _ = Interlocked.Exchange(
                 ref _pendingChangedPaths,
                 new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase));
+            // Only full refreshes already queued before this scan started can
+            // share its result. Every later request needs a newer Git check.
+            long cutoff = request == 0 ? 0 : Interlocked.Read(ref _refreshRequests);
             ChangeSetSnapshot snapshot = await CreateAsync(cancellationToken);
+            ChangeSetSnapshot result = await ProjectToScopeAsync(snapshot, relevantPaths, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             _cached = snapshot;
-            Interlocked.Exchange(ref _cachedGeneration, generation);
-            return await ProjectToScopeAsync(snapshot, relevantPaths, cancellationToken);
+            _cachedGeneration = generation;
+            _publishedThrough = cutoff;
+            return result;
         } finally {
             _gate.Release();
         }

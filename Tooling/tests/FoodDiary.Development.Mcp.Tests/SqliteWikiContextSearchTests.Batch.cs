@@ -13,9 +13,16 @@ public sealed partial class SqliteWikiContextSearchTests {
         WikiContextSearchResult first = await SearchAsync();
         Assert.True(first.Fresh);
         Assert.NotEmpty(first.Candidates);
-        Assert.Same(first.Candidates, (await SearchAsync()).Candidates);
+        WikiContextSearchResult hit = await SearchAsync();
+        Assert.Multiple(
+            () => Assert.Same(first.Candidates, hit.Candidates),
+            () => Assert.Same(first.QueryTerms, hit.QueryTerms));
         Assert.NotSame(first.Candidates, (await SearchAsync(limit: 1)).Candidates);
-        Assert.Equal("snapshot-mismatch", (await SearchAsync("different")).UnavailableReason);
+        WikiContextSearchResult mismatch = await SearchAsync("different");
+        Assert.Multiple(
+            () => Assert.Equal("snapshot-mismatch", mismatch.UnavailableReason),
+            () => Assert.Equal(first.QueryTerms, mismatch.QueryTerms),
+            () => Assert.Empty(mismatch.Candidates));
         string path = Path.Combine(_fixtureRoot, ".llm-wiki", "policies", "context-search-ranking.json");
         await File.AppendAllTextAsync(path, " ");
         WikiContextSearchResult updated = await SearchAsync();
