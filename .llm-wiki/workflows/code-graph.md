@@ -819,8 +819,14 @@ recovery action and records `sqlite-unavailable` telemetry.
 
 Semantic enrichment is automatic for ordinary incremental updates. SQLite
 uses the symbol name index to select up to 300 distinct C# declaration files
-matching the exact spelling of changed files' identifiers. Only target files
-need a project lookup. Each project sees its own targets and the shared
+matching the exact spelling of changed files' identifiers. Types and constructors
+take priority across all identifier batches. A method name contributes additional
+context when it occurs in at most eight distinct C# files or its declaring
+namespace matches a namespace or import in a target. This keeps extension
+methods such as `ToQuery` visible while preventing unrelated declarations of
+`Handle` from crowding out interfaces. Overloads in one file count once.
+Targets are always included. Only target files need a project lookup.
+Each project sees its own targets and the shared
 context declarations. Roslyn
 records fully-qualified declaration IDs, selected overloads, implemented types,
 and constructed types. A cold rebuild intentionally stays syntax-first so it
@@ -829,8 +835,9 @@ remain available immediately, while files touched by normal development gain
 semantic edges without an extra flag. Syntax edges remain the fallback when a
 bounded compilation contains unresolved external types.
 
-Syntax-tree parsing and cold syntax extraction use at most four workers, divided
-against the enclosing smoke concurrency and available processors. Indexed result
+Syntax-tree parsing and runtime metadata loading share up to four workers,
+bounded by the enclosing smoke concurrency and available processors. Cold
+syntax extraction uses the same limit and skips runtime references. Indexed result
 slots preserve source, symbol and edge order; semantic compilation still owns
 its original project boundaries and reuses runtime references within that call.
 Regression checks compare complete serial and parallel results in both modes.

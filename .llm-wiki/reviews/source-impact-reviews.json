@@ -523,14 +523,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "10705f09a8306557674f521e7ea0b3104f1960afb7f7a26dfdc08c5036c21a99",
-          "reviewReason": "Graph builds combine the same tracked and untracked inputs and still inspect per-file metadata. The contract review commands, HTTP evidence and compatibility rules do not change."
+          "sha256": "4ec4d89010adcc8f4ee94712afe58c130ee5ec453a5a42b2d73aeb87b86da876",
+          "reviewReason": "The writer passes current source text to bounded declaration selection for Roslyn. It preserves backend contract definitions, verification routes and review gates."
         }
       ],
-      "reason": "Graph builds combine the same tracked and untracked inputs and still inspect per-file metadata. The contract review commands, HTTP evidence and compatibility rules do not change.",
+      "reason": "The writer passes current source text to bounded declaration selection for Roslyn. It preserves backend contract definitions, verification routes and review gates.",
       "baseRef": "HEAD",
-      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
-      "reviewedAtUtc": "2026-12-16T00:32:51.838165Z"
+      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
+      "reviewedAtUtc": "2026-12-16T08:51:59.386738Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -918,6 +918,11 @@
       "pageSha256": "1a1116dfacb2bd4d0bc4081c2ca4d23820968029eb88f228520a849494beddb5",
       "sources": [
         {
+          "path": ".llm-wiki/tools/code-graph.mjs",
+          "sha256": "4ec4d89010adcc8f4ee94712afe58c130ee5ec453a5a42b2d73aeb87b86da876",
+          "reviewReason": "Incremental extraction prioritizes types and includes method hits in visible namespaces. Anchored navigation retains named lexical paths. Both preserve the existing entry points, scope constraints, verification commands and recovery workflow."
+        },
+        {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
           "sha256": "bd32dee45e2737c944c9da18b3a4324c47756a502f31a728ed232973988cfd2b",
           "reviewReason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged."
@@ -935,13 +940,13 @@
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
           "sha256": "1c56197d23aceaec0fbdbbea28ccf2ab6a2d6237eb19dee7992e24215b7c69a7",
-          "reviewReason": "File-anchored navigation retains explicitly named candidates within the existing path limit. The MCP workflow, planning scope and check execution rules remain unchanged."
+          "reviewReason": "Incremental extraction prioritizes types and includes method hits in visible namespaces. Anchored navigation retains named lexical paths. Both preserve the existing entry points, scope constraints, verification commands and recovery workflow."
         }
       ],
-      "reason": "File-anchored navigation retains explicitly named candidates within the existing path limit. The MCP workflow, planning scope and check execution rules remain unchanged.",
+      "reason": "Incremental extraction prioritizes types and includes method hits in visible namespaces. Anchored navigation retains named lexical paths. Both preserve the existing entry points, scope constraints, verification commands and recovery workflow.",
       "baseRef": "HEAD",
       "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
-      "reviewedAtUtc": "2026-12-16T08:51:53.1474479Z"
+      "reviewedAtUtc": "2026-12-16T08:51:59.5677721Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1071,8 +1076,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "10705f09a8306557674f521e7ea0b3104f1960afb7f7a26dfdc08c5036c21a99",
-          "reviewReason": "Reusing the status inventory and reading SQLite rows as arrays preserves changed paths, project layers, owners and consumer evidence. Simulation inputs and results remain the same."
+          "sha256": "4ec4d89010adcc8f4ee94712afe58c130ee5ec453a5a42b2d73aeb87b86da876",
+          "reviewReason": "The changed Roslyn input selection improves declaration coverage without changing the simulation interface, dependency query format, or requirement to check callers in source."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1085,10 +1090,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Reusing the status inventory and reading SQLite rows as arrays preserves changed paths, project layers, owners and consumer evidence. Simulation inputs and results remain the same.",
+      "reason": "The changed Roslyn input selection improves declaration coverage without changing the simulation interface, dependency query format, or requirement to check callers in source.",
       "baseRef": "HEAD",
-      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
-      "reviewedAtUtc": "2026-12-16T00:32:56.2809216Z"
+      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
+      "reviewedAtUtc": "2026-12-16T08:51:59.753223Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1179,8 +1184,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "3c1ef7ec0b81f6b1cd7c645db2b137a3720ed70955afed5e1c49844f79c95668",
-          "reviewReason": "The new ownership regression checks both SQLite row formats and the resulting path-based fingerprint. It changes no generator, publication dependency or index pipeline command."
+          "sha256": "489ac5bcaae0ede3bce87af94efcfc9192487e7b94ea5d0d113a3843a0e48d64",
+          "reviewReason": "The relocated provider regression extends the existing graph suite without changing the build stages, cache policy or test entry points."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
@@ -1228,10 +1233,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "The new ownership regression checks both SQLite row formats and the resulting path-based fingerprint. It changes no generator, publication dependency or index pipeline command.",
+      "reason": "The relocated provider regression extends the existing graph suite without changing the build stages, cache policy or test entry points.",
       "baseRef": "HEAD",
-      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
-      "reviewedAtUtc": "2026-12-16T00:33:03.5058671Z"
+      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
+      "reviewedAtUtc": "2026-12-16T08:51:59.9449281Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1438,8 +1443,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "10705f09a8306557674f521e7ea0b3104f1960afb7f7a26dfdc08c5036c21a99",
-          "reviewReason": "The same repository paths and ownership metadata are processed locally. The change adds no data collection, external transfer, disclosure or privacy review requirement."
+          "sha256": "4ec4d89010adcc8f4ee94712afe58c130ee5ec453a5a42b2d73aeb87b86da876",
+          "reviewReason": "The graph writer inspects target namespace declarations locally and passes file paths to the same extractor. No telemetry fields, personal data handling or privacy review steps changed."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1447,10 +1452,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The same repository paths and ownership metadata are processed locally. The change adds no data collection, external transfer, disclosure or privacy review requirement.",
+      "reason": "The graph writer inspects target namespace declarations locally and passes file paths to the same extractor. No telemetry fields, personal data handling or privacy review steps changed.",
       "baseRef": "HEAD",
-      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
-      "reviewedAtUtc": "2026-12-16T00:33:08.0906807Z"
+      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
+      "reviewedAtUtc": "2026-12-16T08:52:00.1510292Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -2024,28 +2029,23 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "334187741fd9d02f2b5e46ccfe1ae2568520a0e12a9497e58c404ab99a9b0e2d",
+      "pageSha256": "bfb00d2abe1eedc40128caeb05da4afc9ce0bfda222757b0ecedb3a6d4d5e083",
       "sources": [
         {
-          "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "e8768771ac89b407ffa7aaa5b41bc3250b894fad7263dfbf23a5305e44fe7e54",
-          "reviewReason": "The client qualifier applies to API and history queries. Evaluation requires achievement intent for a recalculation. The narrower usage stem distinguishes recent products from catalog overview. Existing scopes and limits still apply."
-        },
-        {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "10705f09a8306557674f521e7ea0b3104f1960afb7f7a26dfdc08c5036c21a99",
-          "reviewReason": "The inventory preserves Git ordering and the ownership fingerprint keeps the existing path order for ties. Ranking, query filters and document identity are unchanged."
+          "sha256": "4ec4d89010adcc8f4ee94712afe58c130ee5ec453a5a42b2d73aeb87b86da876",
+          "reviewReason": "Named lexical sources remain visible in compact navigation within the existing path budget. Roslyn uses current imports to retain extension methods during type-first selection. The search schema and graph links remain compatible."
         },
         {
-          "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
-          "sha256": "6b07d3a11137aec57cfa9fa4b0b46725b3400debe2ab7815f2e42fa88c2a902a",
-          "reviewReason": "The client qualifier applies to API and history queries. Evaluation requires achievement intent for a recalculation. The narrower usage stem distinguishes recent products from catalog overview. Existing scopes and limits still apply."
+          "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
+          "sha256": "1c56197d23aceaec0fbdbbea28ccf2ab6a2d6237eb19dee7992e24215b7c69a7",
+          "reviewReason": "Named lexical sources remain visible in compact navigation within the existing path budget. Roslyn uses current imports to retain extension methods during type-first selection. The search schema and graph links remain compatible."
         }
       ],
-      "reason": "The inventory preserves Git ordering and the ownership fingerprint keeps the existing path order for ties. Ranking, query filters and document identity are unchanged.",
+      "reason": "Named lexical sources remain visible in compact navigation within the existing path budget. Roslyn uses current imports to retain extension methods during type-first selection. The search schema and graph links remain compatible.",
       "baseRef": "HEAD",
-      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
-      "reviewedAtUtc": "2026-12-16T00:32:53.6197488Z"
+      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
+      "reviewedAtUtc": "2026-12-16T08:52:00.3558319Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2090,24 +2090,24 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph-maintenance.mjs",
-          "sha256": "539f7dafc888b48570cfe8c74ff01a5a31f025acb8ae09dfdce58af50af55ad9",
-          "reviewReason": "Ownership validation still reads the search path, detects missing and extra feature rows, reports unknown roles and repairs current project identities. The independent audit still discovers untracked projects without a build snapshot."
+          "sha256": "8c35afe290449eaee170e154e0408d0b08d13bc7c9fcdf30481459ce719551c4",
+          "reviewReason": "The shared PostgreSQL transaction verifier now maps to persistence by project identity, including after relocation. Unknown identities remain diagnostic. Roslyn selection and reference loading preserve the ownership and repair workflow."
         },
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "3c1ef7ec0b81f6b1cd7c645db2b137a3720ed70955afed5e1c49844f79c95668",
-          "reviewReason": "Ownership validation still reads the search path, detects missing and extra feature rows, reports unknown roles and repairs current project identities. The independent audit still discovers untracked projects without a build snapshot."
+          "sha256": "489ac5bcaae0ede3bce87af94efcfc9192487e7b94ea5d0d113a3843a0e48d64",
+          "reviewReason": "The shared PostgreSQL transaction verifier now maps to persistence by project identity, including after relocation. Unknown identities remain diagnostic. Roslyn selection and reference loading preserve the ownership and repair workflow."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "10705f09a8306557674f521e7ea0b3104f1960afb7f7a26dfdc08c5036c21a99",
-          "reviewReason": "Ownership validation still reads the search path, detects missing and extra feature rows, reports unknown roles and repairs current project identities. The independent audit still discovers untracked projects without a build snapshot."
+          "sha256": "4ec4d89010adcc8f4ee94712afe58c130ee5ec453a5a42b2d73aeb87b86da876",
+          "reviewReason": "The shared PostgreSQL transaction verifier now maps to persistence by project identity, including after relocation. Unknown identities remain diagnostic. Roslyn selection and reference loading preserve the ownership and repair workflow."
         }
       ],
-      "reason": "Ownership validation still reads the search path, detects missing and extra feature rows, reports unknown roles and repairs current project identities. The independent audit still discovers untracked projects without a build snapshot.",
+      "reason": "The shared PostgreSQL transaction verifier now maps to persistence by project identity, including after relocation. Unknown identities remain diagnostic. Roslyn selection and reference loading preserve the ownership and repair workflow.",
       "baseRef": "HEAD",
-      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
-      "reviewedAtUtc": "2026-12-16T00:33:08.7606098Z"
+      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
+      "reviewedAtUtc": "2026-12-16T08:52:00.5572489Z"
     }
   ]
 }

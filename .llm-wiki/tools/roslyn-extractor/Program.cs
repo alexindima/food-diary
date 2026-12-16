@@ -52,7 +52,18 @@ var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolic
 string[] uniqueContextPaths = contextPaths.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 var parsedTrees = new SyntaxTree[uniqueContextPaths.Length];
 var parallelOptions = new ParallelOptions { MaxDegreeOfParallelism = maximumConcurrency };
-Parallel.For(0, uniqueContextPaths.Length, parallelOptions, index => {
+string[] referencePaths = semantic
+    ? ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? string.Empty)
+        .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+    : [];
+var references = new MetadataReference[referencePaths.Length];
+// Share the worker budget and preserve both source and reference order.
+Parallel.For(0, uniqueContextPaths.Length + referencePaths.Length, parallelOptions, index => {
+    if (index >= uniqueContextPaths.Length) {
+        int referenceIndex = index - uniqueContextPaths.Length;
+        references[referenceIndex] = MetadataReference.CreateFromFile(referencePaths[referenceIndex]);
+        return;
+    }
     string path = uniqueContextPaths[index];
     parsedTrees[index] = CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path);
 });
@@ -69,10 +80,6 @@ if (!semantic) {
     // Indexed slots preserve the input order and every edge's existing order.
     results.AddRange(syntaxResults);
 } else {
-    MetadataReference[] references = ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? string.Empty)
-        .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-        .Select(path => MetadataReference.CreateFromFile(path))
-        .ToArray();
     HashSet<string> targetPaths = paths.ToHashSet(StringComparer.OrdinalIgnoreCase);
     // Only competing targets need project isolation. Context declarations are shared by every group.
     Dictionary<string, string> projectKeys = uniqueContextPaths.Where(targetPaths.Contains)

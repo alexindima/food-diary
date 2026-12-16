@@ -210,12 +210,16 @@ test('physical module ownership covers sibling layers, tests and misleading name
 test('project discovery includes services, shared libraries, hosts and unknown identities after relocation', () => {
   const projects = discoverProjectOwnership([
     'Moved/Shared/FoodDiary.Email.PersistenceModel.csproj',
+    'Moved/Provider/FoodDiary.Persistence.PostgreSql.csproj',
     'Moved/Service/FoodDiary.MailRelay.Application.csproj',
     'Moved/Host/FoodDiary.Web.Api.csproj',
     'Moved/Unknown/Future.Component.csproj',
   ]);
-  assert.equal(projects.length, 4);
+  assert.equal(projects.length, 5);
   assert.equal(projectOwnership('Moved/Shared/Email.cs', projects).layer, 'persistence');
+  const provider = projectOwnership('Moved/Provider/VerifiedTransactionCommit.cs', projects);
+  assert.equal(provider.module, 'FoodDiary.Persistence.PostgreSql');
+  assert.equal(provider.layer, 'persistence');
   assert.equal(projectOwnership('Moved/Service/Send.cs', projects).layer, 'application');
   assert.equal(projectOwnership('Moved/Host/Program.cs', projects).layer, 'api');
   assert.equal(projectOwnership('Moved/Unknown/Thing.cs', projects).layer, 'unknown');

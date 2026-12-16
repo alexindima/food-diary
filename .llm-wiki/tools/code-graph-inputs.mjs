@@ -23,24 +23,52 @@ export async function buildStableSnapshot(build, snapshot, signal) {
   }
 }
 
-export function selectCSharpContextPaths(database, identifiers) {
+export function selectCSharpContextPaths(database, identifiers, candidates = []) {
   const paths = new Set();
+  const methodPaths = new Set();
   const limit = 300;
+  // A common method like Handle can match hundreds of unrelated classes.
+  // Extension methods can be called without naming the declaring class, so
+  // retain even common names from the caller's own or imported namespaces.
+  const maxMethodFiles = 8;
+  const namespaces = new Set();
+  for (const { text } of candidates) {
+    for (const match of text.matchAll(/\b(?:using|namespace)\s+(?:global::)?([\w.]+)\s*[;{]/g)) {
+      namespaces.add(match[1]);
+    }
+  }
+  const namespaceJson = JSON.stringify([...namespaces]);
   for (let offset = 0; offset < identifiers.length; offset += 400) {
     const batch = identifiers.slice(offset, offset + 400);
     // Probe ix_symbols_name with its NOCASE collation, then enforce exact C# spelling.
-    // A path may recur in several batches, so each query needs the full limit.
+    // Count distinct files per method name so overloads don't consume the budget.
     const rows = database.prepare(`
-      WITH identifiers(name) AS (VALUES ${batch.map(() => '(?)').join(',')})
-      SELECT DISTINCT f.path FROM identifiers i
-      JOIN symbols s ON s.name = i.name COLLATE NOCASE AND s.name = i.name
-      JOIN files f ON f.id = s.file_id
-      WHERE f.language = 'csharp'
-      ORDER BY f.path LIMIT ?`).iterate(...batch, limit);
+      WITH identifiers(name) AS (VALUES ${batch.map(() => '(?)').join(',')}),
+      matches AS (
+        SELECT DISTINCT s.name, f.id AS file_id, f.path, s.kind = 'method' AS method
+        FROM identifiers i
+        JOIN symbols s ON s.name = i.name COLLATE NOCASE AND s.name = i.name
+        JOIN files f ON f.id = s.file_id
+        WHERE f.language = 'csharp'
+      ), counted AS (
+        SELECT file_id, path, method, COUNT(*) OVER (PARTITION BY name, method) AS files FROM matches
+      )
+      SELECT path, MIN(method) AS methodOnly FROM counted
+      WHERE NOT method OR files <= ? OR file_id IN (
+        SELECT e.file_id FROM json_each(?) n CROSS JOIN typed_edges e
+        WHERE e.kind = 'declared-namespace' AND e.target = n.value COLLATE NOCASE AND e.target = n.value
+      )
+      GROUP BY path ORDER BY methodOnly, path LIMIT ?`).iterate(...batch, maxMethodFiles, namespaceJson, limit);
     for (const row of rows) {
-      paths.add(row.path);
+      if (!row.methodOnly) paths.add(row.path);
+      else if (methodPaths.size < limit) methodPaths.add(row.path);
       if (paths.size === limit) return paths;
     }
+  }
+  // Types in a later identifier batch outrank method-only hits in earlier batches.
+  for (const path of methodPaths) {
+    paths.add(path);
+    if (paths.size === limit) break;
   }
   return paths;
 }

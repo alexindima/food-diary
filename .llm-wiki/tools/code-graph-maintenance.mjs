@@ -70,6 +70,7 @@ export function discoverProjectOwnership(paths) {
       role = name.replace(/^FoodDiary\./, '');
       const suffixRoles = { ...layers, 'Domain.Primitives': 'domain', 'Presentation.Api': 'api',
         'Application.Runtime': 'application', 'Persistence.Runtime': 'persistence',
+        'Persistence.PostgreSql': 'persistence',
         'Persistence.Abstractions': 'abstractions', Abstractions: 'abstractions',
         'Integrations.Http': 'infrastructure', 'Email.MailRelay': 'infrastructure',
         'ReadModel.Composition': 'persistence', Client: 'contracts', WebApi: 'api',

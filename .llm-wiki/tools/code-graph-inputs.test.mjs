@@ -15,15 +15,16 @@ test('Roslyn context reserves its 300 paths for distinct C# declarations with ex
   try {
     db.exec(`
       CREATE TABLE files(id INTEGER PRIMARY KEY, path TEXT UNIQUE, language TEXT);
-      CREATE TABLE symbols(file_id INTEGER, name TEXT);
+      CREATE TABLE symbols(file_id INTEGER, name TEXT, kind TEXT DEFAULT 'class');
+      CREATE TABLE typed_edges(file_id INTEGER, kind TEXT, target TEXT);
       CREATE INDEX ix_symbols_name ON symbols(name COLLATE NOCASE);
       INSERT INTO files VALUES (1, 'A.ts', 'typescript'), (2, 'B.mjs', 'javascript'), (3, 'C.cs', 'csharp');
-      INSERT INTO symbols VALUES (1, 'Handle'), (2, 'Handle'), (3, 'handle');`);
+      INSERT INTO symbols(file_id, name) VALUES (1, 'Handle'), (2, 'Handle'), (3, 'handle');`);
     assert.deepEqual([...selectCSharpContextPaths(db, ['Handle'])], []);
     assert.deepEqual([...selectCSharpContextPaths(db, ['handle'])], ['C.cs']);
 
     const file = db.prepare("INSERT INTO files VALUES (?, ?, 'csharp')");
-    const symbol = db.prepare('INSERT INTO symbols VALUES (?, ?)');
+    const symbol = db.prepare('INSERT INTO symbols(file_id, name) VALUES (?, ?)');
     const paths = Array.from({ length: 301 }, (_, i) => `Target${1000 + i}.cs`);
     for (let i = paths.length - 1; i >= 0; i--) {
       file.run(10 + i, paths[i]);
@@ -34,6 +35,49 @@ test('Roslyn context reserves its 300 paths for distinct C# declarations with ex
     symbol.run(10, 'Save');
     const identifiers = ['Handle', ...Array.from({ length: 399 }, (_, i) => `Other${i}`), 'Save'];
     assert.deepEqual([...selectCSharpContextPaths(db, identifiers)], paths.slice(0, 300));
+  } finally { db.close(); }
+});
+
+test('common method names cannot crowd out types, overloads or a rare extension method', () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec(`
+      CREATE TABLE files(id INTEGER PRIMARY KEY, path TEXT UNIQUE, language TEXT);
+      CREATE TABLE symbols(file_id INTEGER, name TEXT, kind TEXT);
+      CREATE TABLE typed_edges(file_id INTEGER, kind TEXT, target TEXT);
+      CREATE INDEX ix_edges_kind_target ON typed_edges(kind, target COLLATE NOCASE);
+      CREATE INDEX ix_symbols_name ON symbols(name COLLATE NOCASE);
+      INSERT INTO files VALUES (1, 'Z/IHandler.cs', 'csharp'), (2, 'Z/Handle.cs', 'csharp'),
+        (3, 'Extensions.cs', 'csharp'), (4, 'Extensions.ts', 'typescript'), (5, 'Other.cs', 'csharp');
+      INSERT INTO symbols VALUES (1, 'IHandler', 'interface'), (2, 'Handle', 'record'),
+        (3, 'Handle', 'method'), (4, 'Pick', 'method'), (5, 'pick', 'method');`);
+    const file = db.prepare("INSERT INTO files VALUES (?, ?, 'csharp')");
+    const symbol = db.prepare("INSERT INTO symbols VALUES (?, ?, 'method')");
+    for (let i = 0; i < 310; i++) {
+      file.run(i + 10, `A/Handler${i}.cs`);
+      symbol.run(i + 10, 'Handle');
+      symbol.run(i + 10, `Unique${i}`);
+    }
+    for (let i = 0; i < 12; i++) symbol.run(3, 'Pick');
+    for (let i = 0; i < 7; i++) symbol.run(i + 10, 'Pick');
+    const paths = selectCSharpContextPaths(db, ['Handle', 'Pick', 'IHandler']);
+    assert.deepEqual([...paths], ['Z/Handle.cs', 'Z/IHandler.cs',
+      ...Array.from({ length: 7 }, (_, i) => `A/Handler${i}.cs`), 'Extensions.cs']);
+
+    // A caller does not mention the class containing a ToQuery extension.
+    for (let i = 0; i < 30; i++) symbol.run(i + 10, 'ToQuery');
+    db.exec(`INSERT INTO typed_edges VALUES (10, 'declared-namespace', 'Admin.Mappings'),
+      (11, 'declared-namespace', 'Admin.Controllers'), (12, 'declared-namespace', 'admin.mappings'),
+      (13, 'namespace-import', 'Admin.Mappings'), (14, 'declared-namespace', 'Unrelated.Mappings')`);
+    const source = 'using global::Admin.Mappings; namespace Admin.Controllers; class Controller { void Run() => query.ToQuery(); }';
+    assert.deepEqual([...selectCSharpContextPaths(db, ['ToQuery'], [{ text: source }])],
+      ['A/Handler0.cs', 'A/Handler1.cs']);
+
+    // A whole batch of distinct method hits must still yield to a later type.
+    const ids = [...Array.from({ length: 400 }, (_, i) => `Unique${i}`), 'IHandler'];
+    const acrossBatches = [...selectCSharpContextPaths(db, ids)];
+    assert.equal(acrossBatches[0], 'Z/IHandler.cs');
+    assert.equal(acrossBatches.length, 300);
   } finally { db.close(); }
 });
 

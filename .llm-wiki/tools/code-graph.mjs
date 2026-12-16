@@ -137,7 +137,7 @@ async function extractCSharp(database, candidates, knownPaths) {
     contextPaths = [...knownPaths].filter((path) => path.endsWith('.cs'));
   } else {
     const identifiers = [...new Set(candidates.flatMap((item) => [...item.text.matchAll(/\b[A-Za-z_]\w{2,}\b/g)].map((match) => match[0])))];
-    const declarationPaths = selectCSharpContextPaths(database, identifiers);
+    const declarationPaths = selectCSharpContextPaths(database, identifiers, candidates);
     contextPaths = [...new Set([...paths, ...declarationPaths])].filter((path) => existsSync(resolve(repositoryRoot, path)));
   }
   const output = await runGraphProcess('dotnet', [roslynDll, '--stdin'], {
