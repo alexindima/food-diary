@@ -523,14 +523,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "4ec4d89010adcc8f4ee94712afe58c130ee5ec453a5a42b2d73aeb87b86da876",
-          "reviewReason": "The writer passes current source text to bounded declaration selection for Roslyn. It preserves backend contract definitions, verification routes and review gates."
+          "sha256": "cfe6dffca412b32957edd69d5f7aaaa2a8fe550578f30d95ea396fb8411d6d71",
+          "reviewReason": "The graph now supports a warm local extractor for incremental C# updates. HTTP DTO extraction still uses the existing isolated command and preserves the contract review process."
         }
       ],
-      "reason": "The writer passes current source text to bounded declaration selection for Roslyn. It preserves backend contract definitions, verification routes and review gates.",
+      "reason": "The graph now supports a warm local extractor for incremental C# updates. HTTP DTO extraction still uses the existing isolated command and preserves the contract review process.",
       "baseRef": "HEAD",
-      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
-      "reviewedAtUtc": "2026-12-16T08:51:59.386738Z"
+      "gitHead": "f06ba06cc36d74a5b8090e20b8fd07ed5c08f75d",
+      "reviewedAtUtc": "2026-12-16T09:28:03.5784866Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -919,8 +919,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "4ec4d89010adcc8f4ee94712afe58c130ee5ec453a5a42b2d73aeb87b86da876",
-          "reviewReason": "Incremental extraction prioritizes types and includes method hits in visible namespaces. Anchored navigation retains named lexical paths. Both preserve the existing entry points, scope constraints, verification commands and recovery workflow."
+          "sha256": "cfe6dffca412b32957edd69d5f7aaaa2a8fe550578f30d95ea396fb8411d6d71",
+          "reviewReason": "The new Windows reuse path is internal to the prepared local graph writer. Read-only snapshots, tool APIs, cancellation and planned checks retain their existing behavior."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
@@ -943,10 +943,10 @@
           "reviewReason": "Incremental extraction prioritizes types and includes method hits in visible namespaces. Anchored navigation retains named lexical paths. Both preserve the existing entry points, scope constraints, verification commands and recovery workflow."
         }
       ],
-      "reason": "Incremental extraction prioritizes types and includes method hits in visible namespaces. Anchored navigation retains named lexical paths. Both preserve the existing entry points, scope constraints, verification commands and recovery workflow.",
+      "reason": "The new Windows reuse path is internal to the prepared local graph writer. Read-only snapshots, tool APIs, cancellation and planned checks retain their existing behavior.",
       "baseRef": "HEAD",
-      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
-      "reviewedAtUtc": "2026-12-16T08:51:59.5677721Z"
+      "gitHead": "f06ba06cc36d74a5b8090e20b8fd07ed5c08f75d",
+      "reviewedAtUtc": "2026-12-16T09:28:04.1991321Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1076,8 +1076,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "4ec4d89010adcc8f4ee94712afe58c130ee5ec453a5a42b2d73aeb87b86da876",
-          "reviewReason": "The changed Roslyn input selection improves declaration coverage without changing the simulation interface, dependency query format, or requirement to check callers in source."
+          "sha256": "cfe6dffca412b32957edd69d5f7aaaa2a8fe550578f30d95ea396fb8411d6d71",
+          "reviewReason": "Only the process lifetime for small local C# graph updates changed. Impact estimates still read the same typed edges and project-aware identifiers."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1090,10 +1090,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "The changed Roslyn input selection improves declaration coverage without changing the simulation interface, dependency query format, or requirement to check callers in source.",
+      "reason": "Only the process lifetime for small local C# graph updates changed. Impact estimates still read the same typed edges and project-aware identifiers.",
       "baseRef": "HEAD",
-      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
-      "reviewedAtUtc": "2026-12-16T08:51:59.753223Z"
+      "gitHead": "f06ba06cc36d74a5b8090e20b8fd07ed5c08f75d",
+      "reviewedAtUtc": "2026-12-16T09:28:04.7792314Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1443,8 +1443,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "4ec4d89010adcc8f4ee94712afe58c130ee5ec453a5a42b2d73aeb87b86da876",
-          "reviewReason": "The graph writer inspects target namespace declarations locally and passes file paths to the same extractor. No telemetry fields, personal data handling or privacy review steps changed."
+          "sha256": "cfe6dffca412b32957edd69d5f7aaaa2a8fe550578f30d95ea396fb8411d6d71",
+          "reviewReason": "The current-user local pipe carries the same source paths and extraction results as stdin. The marker contains a random instance ID and optional graph profiles only add the execution mode. No source text or query is logged by the worker."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1452,10 +1452,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The graph writer inspects target namespace declarations locally and passes file paths to the same extractor. No telemetry fields, personal data handling or privacy review steps changed.",
+      "reason": "The current-user local pipe carries the same source paths and extraction results as stdin. The marker contains a random instance ID and optional graph profiles only add the execution mode. No source text or query is logged by the worker.",
       "baseRef": "HEAD",
-      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
-      "reviewedAtUtc": "2026-12-16T08:52:00.1510292Z"
+      "gitHead": "f06ba06cc36d74a5b8090e20b8fd07ed5c08f75d",
+      "reviewedAtUtc": "2026-12-16T09:28:05.5432277Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -2033,8 +2033,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "4ec4d89010adcc8f4ee94712afe58c130ee5ec453a5a42b2d73aeb87b86da876",
-          "reviewReason": "Named lexical sources remain visible in compact navigation within the existing path budget. Roslyn uses current imports to retain extension methods during type-first selection. The search schema and graph links remain compatible."
+          "sha256": "cfe6dffca412b32957edd69d5f7aaaa2a8fe550578f30d95ea396fb8411d6d71",
+          "reviewReason": "The build selects a warm worker only for prepared local Windows semantic refreshes. Source snapshots, lookup ranking and result schema are unchanged and tests compare complete extraction results."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
@@ -2042,10 +2042,10 @@
           "reviewReason": "Named lexical sources remain visible in compact navigation within the existing path budget. Roslyn uses current imports to retain extension methods during type-first selection. The search schema and graph links remain compatible."
         }
       ],
-      "reason": "Named lexical sources remain visible in compact navigation within the existing path budget. Roslyn uses current imports to retain extension methods during type-first selection. The search schema and graph links remain compatible.",
+      "reason": "The build selects a warm worker only for prepared local Windows semantic refreshes. Source snapshots, lookup ranking and result schema are unchanged and tests compare complete extraction results.",
       "baseRef": "HEAD",
-      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
-      "reviewedAtUtc": "2026-12-16T08:52:00.3558319Z"
+      "gitHead": "f06ba06cc36d74a5b8090e20b8fd07ed5c08f75d",
+      "reviewedAtUtc": "2026-12-16T09:28:06.0554225Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2100,14 +2100,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "4ec4d89010adcc8f4ee94712afe58c130ee5ec453a5a42b2d73aeb87b86da876",
-          "reviewReason": "The shared PostgreSQL transaction verifier now maps to persistence by project identity, including after relocation. Unknown identities remain diagnostic. Roslyn selection and reference loading preserve the ownership and repair workflow."
+          "sha256": "cfe6dffca412b32957edd69d5f7aaaa2a8fe550578f30d95ea396fb8411d6d71",
+          "reviewReason": "The validated runtime marker and checkout identify the local worker. Runtime retirement is bounded and independent of graph ownership auditing, quarantine and snapshot recovery."
         }
       ],
-      "reason": "The shared PostgreSQL transaction verifier now maps to persistence by project identity, including after relocation. Unknown identities remain diagnostic. Roslyn selection and reference loading preserve the ownership and repair workflow.",
+      "reason": "The validated runtime marker and checkout identify the local worker. Runtime retirement is bounded and independent of graph ownership auditing, quarantine and snapshot recovery.",
       "baseRef": "HEAD",
-      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
-      "reviewedAtUtc": "2026-12-16T08:52:00.5572489Z"
+      "gitHead": "f06ba06cc36d74a5b8090e20b8fd07ed5c08f75d",
+      "reviewedAtUtc": "2026-12-16T09:28:06.5972165Z"
     }
   ]
 }

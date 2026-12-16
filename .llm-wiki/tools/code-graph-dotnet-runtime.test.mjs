@@ -1,9 +1,77 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import test from 'node:test';
-import { ensureDotnetToolRuntime, resolveRoslynRuntime, runtimeCache } from './code-graph-dotnet-runtime.mjs';
+import { ensureDotnetToolRuntime, extractWithRoslyn, resolveRoslynRuntime, roslynIdleMs,
+  roslynPipeName, runtimeCache } from './code-graph-dotnet-runtime.mjs';
+
+test('warm workers are limited to prepared local Windows semantic updates on the primary database', () => {
+  const local = { prepared: true, semantic: true, primary: true, platform: 'win32', env: {} };
+  assert.equal(roslynIdleMs(local), 300000);
+  for (const change of [{ prepared: false }, { semantic: false }, { primary: false }, { platform: 'linux' }]) {
+    assert.equal(roslynIdleMs({ ...local, ...change }), 0);
+  }
+  for (const env of [{ CI: 'true' }, { LLM_WIKI_READ_ONLY_SOURCE_ROOT: '/snapshot' },
+    { LLM_WIKI_SMOKE_MAX_CONCURRENCY: '1' }, ...['0', '-1', '999', '300001', 'NaN'].map(LLM_WIKI_ROSLYN_IDLE_MS => ({ LLM_WIKI_ROSLYN_IDLE_MS }))]) {
+    assert.equal(roslynIdleMs({ ...local, env }), 0);
+  }
+  assert.equal(roslynIdleMs({ ...local, env: { LLM_WIKI_ROSLYN_IDLE_MS: '1500' } }), 1500);
+});
+
+test('a copied pipe marker cannot reuse another checkout or another runtime', t => {
+  const root = mkdtempSync(resolve(tmpdir(), 'wiki-runtime-key-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const a = resolve(root, 'one.dll'), b = resolve(root, 'two.dll');
+  for (const dll of [a, b]) writeFileSync(dll + '.build-inputs.json', 'original');
+  const key = roslynPipeName(a, 'worker');
+  assert.notEqual(key, roslynPipeName(b, 'worker'));
+  assert.notEqual(key, roslynPipeName(a, 'new worker'));
+  writeFileSync(a + '.build-inputs.json', 'modified');
+  assert.notEqual(key, roslynPipeName(a, 'worker'));
+});
+
+test('the Windows client accepts fragmented project-grouped responses and closes on cancellation',
+  { skip: process.platform !== 'win32', timeout: 15000 }, async t => {
+    const root = mkdtempSync(resolve(tmpdir(), 'wiki-pipe-test-'));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const dll = resolve(root, '.artifacts/llm-wiki/roslyn-ready', process.platform + '-' + process.arch,
+      'runtime/LlmWiki.RoslynExtractor.dll');
+    mkdirSync(dirname(dll), { recursive: true });
+    const instance = randomUUID();
+    writeFileSync(dll + '.build-inputs.json', 'test');
+    writeFileSync(dll + '.pipe', instance);
+    const request = { paths: ['A/One.cs', 'B/Два.cs', 'A/Three.cs'], semantic: true };
+    const records = [0, 2, 1].map(i => ({ path: request.paths[i], tokens: [], symbols: [], edges: [] }));
+    const body = Buffer.from(JSON.stringify(records));
+    const header = Buffer.alloc(4);
+    header.writeUInt32LE(body.length);
+    const controller = new AbortController();
+    let calls = 0;
+    const server = createServer(client => {
+      client.once('data', () => {
+        if (++calls === 2) return controller.abort(new Error('writer cancelled'));
+        client.write(header.subarray(0, 2));
+        setImmediate(() => client.write(Buffer.concat([header.subarray(2), body])));
+      });
+    });
+    t.after(() => server.close());
+    server.listen('\\\\.\\pipe\\' + roslynPipeName(dll, instance));
+    await once(server, 'listening');
+    for (const key of ['CI', 'LLM_WIKI_SMOKE_MAX_CONCURRENCY', 'LLM_WIKI_READ_ONLY_SOURCE_ROOT', 'LLM_WIKI_ROSLYN_IDLE_MS']) {
+      const previous = process.env[key];
+      delete process.env[key];
+      if (previous !== undefined) t.after(() => { process.env[key] = previous; });
+    }
+    const run = () => extractWithRoslyn(dll, root, request, { primary: true, signal: controller.signal });
+    assert.deepEqual(await run(), { records, mode: 'warm' });
+    await assert.rejects(run(), /writer cancelled/);
+    assert.equal(calls, 2);
+  });
 
 test('private runtime recovers missing Roslyn dependencies and same-time source changes', { timeout: 120000 }, async t => {
   const artifacts = resolve(import.meta.dirname, '../../.artifacts/llm-wiki/dotnet-bootstrap-regression');

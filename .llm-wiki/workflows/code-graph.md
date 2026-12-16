@@ -273,6 +273,26 @@ in that checkout use the copy while its inputs and outputs match. When it is
 absent, damaged or stale, ordinary graph updates use the portable Release build
 without publishing. Repeat the preparation command after extractor changes.
 
+On Windows the local writer can reuse the prepared Roslyn process across
+incremental semantic updates to the default database. A short-lived .NET
+launcher starts the worker with private streams so it cannot keep a closing
+MCP session open. Each request opens its own current-user named pipe connection.
+The pipe name depends on the checkout, validated runtime manifest and a random
+instance identifier. The graph writer lock serializes requests. Only runtime
+metadata references survive between compilations. Every request reads the
+current source files and context, builds new syntax trees and resolves project
+boundaries again, even for edits that preserve size and modification time.
+
+The worker exits after five idle minutes. Set `LLM_WIKI_ROSLYN_IDLE_MS=0` to
+bypass it, or set 1000–300000 milliseconds before startup to tune its lifetime.
+An existing process keeps its original timeout. Loss of the client during
+analysis ends the worker. An unavailable worker or an invalid response falls
+back to the ordinary extractor unless the writer has been cancelled.
+CI, smoke groups, read-only snapshots, custom databases, unprepared runtimes
+and syntax-only rebuilds use separate processes. When graph profiling is
+enabled, `roslynMode` records `once`, `started`, `warm` or `fallback` for builds
+that actually run C# extraction.
+
 The public `context` facade delegates graph preparation to the resolver rather
 than eagerly forcing a full graph build. A backend request can therefore create
 a C#-only projection on a clean checkout without frontend dependencies; an

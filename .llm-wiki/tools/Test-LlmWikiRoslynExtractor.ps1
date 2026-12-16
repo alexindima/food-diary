@@ -86,6 +86,84 @@ internal sealed class RealCommand { }
         $calls = @($record.edges | Where-Object kind -eq 'resolved-method-call' | ForEach-Object target)
         if ('Local' -notin $calls -or 'Pick' -notin $calls) { throw "Missing project or shared context in $($record.path)." }
     }
+    if ($IsWindows) {
+        function Invoke-RoslynWorkerRequest([string]$PipeName, [string]$Payload) {
+            $pipe = [IO.Pipes.NamedPipeClientStream]::new('.', $PipeName, [IO.Pipes.PipeDirection]::InOut,
+                [IO.Pipes.PipeOptions]::Asynchronous -bor [IO.Pipes.PipeOptions]::CurrentUserOnly)
+            $deadline = [Threading.CancellationTokenSource]::new(30000)
+            try {
+                $pipe.Connect(10000)
+                $bytes = [Text.Encoding]::UTF8.GetBytes($Payload)
+                $header = [BitConverter]::GetBytes($bytes.Length)
+                $pipe.Write($header, 0, 4)
+                $pipe.Write($bytes, 0, $bytes.Length)
+                [void]$pipe.ReadExactlyAsync($header, $deadline.Token).AsTask().GetAwaiter().GetResult()
+                $length = [BitConverter]::ToInt32($header, 0)
+                if ($length -lt 1 -or $length -gt 1MB) { throw "Unexpected Roslyn fixture response length $length." }
+                $response = [byte[]]::new($length)
+                [void]$pipe.ReadExactlyAsync($response, $deadline.Token).AsTask().GetAwaiter().GetResult()
+                return [Text.Encoding]::UTF8.GetString($response)
+            } finally {
+                $pipe.Dispose()
+                $deadline.Dispose()
+            }
+        }
+
+        # Change both a target and a context-only overload without changing their size or timestamps.
+        $stamp = [IO.File]::GetLastWriteTimeUtc($shared)
+        function Set-RoslynWorkerRevision([int]$Revision) {
+            $method = @('First', 'Other')[$Revision]
+            $type = @('int ', 'long')[$Revision]
+            [IO.File]::WriteAllText($targets[0], "public class Handler { void $method() { Shared.Pick(1); } }")
+            [IO.File]::WriteAllText($shared, "public static class Shared { public static void Pick($type i) {} public static void Pick(double i) {} }")
+            [IO.File]::SetLastWriteTimeUtc($targets[0], $stamp)
+            [IO.File]::SetLastWriteTimeUtc($shared, $stamp)
+        }
+
+        $payload = @{ paths=@('Two/Handler.cs', 'One/Handler.cs'); contextPaths=@('Shared.cs', 'One/Handler.cs', 'Two/Handler.cs'); semantic=$true } | ConvertTo-Json -Compress
+        # Resolve both baselines before starting the short idle timer.
+        Push-Location -LiteralPath $fixtureRoot
+        try {
+            $expected = foreach ($revision in 0, 1) {
+                Set-RoslynWorkerRevision $revision
+                $json = $payload | & dotnet $dlls[0].FullName --stdin
+                $parameter = @('int', 'long')[$revision]
+                if ($LASTEXITCODE -ne 0 -or !$json.Contains("Shared.Pick($parameter)")) { throw 'Invalid Roslyn overload baseline.' }
+                $json
+            }
+        } finally { Pop-Location }
+
+        $pipeName = 'fd-roslyn-' + [guid]::NewGuid().ToString('N')
+        $start = [Diagnostics.ProcessStartInfo]::new('dotnet')
+        $start.UseShellExecute = $false
+        $start.CreateNoWindow = $true
+        $start.WorkingDirectory = $fixtureRoot
+        $start.RedirectStandardOutput = $true
+        foreach ($argument in $dlls[0].FullName, '--start-worker', $pipeName, '1000') { $start.ArgumentList.Add($argument) }
+        $launcher = [Diagnostics.Process]::Start($start)
+        try {
+            # The caller must see EOF while the worker is still available.
+            $output = $launcher.StandardOutput.ReadToEndAsync()
+            if (!$launcher.WaitForExit(10000) -or $launcher.ExitCode -ne 0 -or !$output.Wait(3000)) {
+                throw 'Roslyn launcher did not release its output stream.'
+            }
+            $worker = [Diagnostics.Process]::GetProcessById([int]$output.Result.Trim())
+            [void]$worker.Handle
+        } finally {
+            $launcher.Dispose()
+        }
+        try {
+            foreach ($revision in 0, 1) {
+                Set-RoslynWorkerRevision $revision
+                $actual = Invoke-RoslynWorkerRequest $pipeName $payload
+                if ($actual -cne $expected[$revision]) { throw "Warm Roslyn changed output or returned stale evidence at revision $revision." }
+            }
+            if (!$worker.WaitForExit(10000) -or $worker.ExitCode -ne 0) { throw 'Roslyn worker failed to exit cleanly after idle expiry.' }
+        } finally {
+            if (!$worker.HasExited) { $worker.Kill(); [void]$worker.WaitForExit(5000) }
+            $worker.Dispose()
+        }
+    }
     $parallelPaths = @($fixture)
     foreach ($index in 1..12) {
         $path = Join-Path $fixtureDirectory "Concurrent$index.cs"

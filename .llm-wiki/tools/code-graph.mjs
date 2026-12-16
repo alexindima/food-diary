@@ -12,7 +12,7 @@ import { englishMorphologicalVariants } from './code-graph-query-terms.mjs';
 import { findIdentityCandidates } from './code-graph-identity.mjs';
 import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
-import { resolveRoslynRuntime } from './code-graph-dotnet-runtime.mjs';
+import { extractWithRoslyn, resolveRoslynRuntime } from './code-graph-dotnet-runtime.mjs';
 import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontendResourceTerms, selectCSharpContextPaths } from './code-graph-inputs.mjs';
 import { discoverProjectOwnership, createProjectOwnershipResolver, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
@@ -36,6 +36,7 @@ if (contextSearchRanking.schemaVersion !== 1) throw new Error(`Unsupported conte
 const graphProfileDirectory = process.env.LLM_WIKI_GRAPH_PROFILE_DIRECTORY;
 const graphProfileStarted = performance.now();
 const graphPhaseMs = {};
+let roslynMode;
 function recordGraphPhase(name, started) {
   if (graphProfileDirectory) graphPhaseMs[name] = (graphPhaseMs[name] ?? 0) + performance.now() - started;
 }
@@ -140,14 +141,11 @@ async function extractCSharp(database, candidates, knownPaths) {
     const declarationPaths = selectCSharpContextPaths(database, identifiers, candidates);
     contextPaths = [...new Set([...paths, ...declarationPaths])].filter((path) => existsSync(resolve(repositoryRoot, path)));
   }
-  const output = await runGraphProcess('dotnet', [roslynDll, '--stdin'], {
-    cwd: repositoryRoot,
-    input: JSON.stringify({ paths, contextPaths, semantic: paths.length <= 500 }),
-    encoding: 'utf8',
-    maxBuffer: 128 * 1024 * 1024,
-    signal: graphCancellation.signal,
-  });
-  return new Map(JSON.parse(output).map((result) => [result.path, { language: 'csharp', ...result, projectReferences: [] }]));
+  const { records, mode } = await extractWithRoslyn(roslynDll, repositoryRoot,
+    { paths, contextPaths, semantic: paths.length <= 500 },
+    { primary: databasePath === defaultDatabasePath, signal: graphCancellation.signal });
+  roslynMode = mode;
+  return new Map(records.map((result) => [result.path, { language: 'csharp', ...result, projectReferences: [] }]));
 }
 
 async function extractTypeScript(candidates) {
@@ -3366,7 +3364,7 @@ try {
     mkdirSync(graphProfileDirectory, { recursive: true });
     writeFileSync(resolve(graphProfileDirectory, `${process.pid}-${randomUUID()}.json`), JSON.stringify({
       schemaVersion: 1, action, databasePath, succeeded: graphProfileSucceeded,
-      totalMs: performance.now() - graphProfileStarted, phasesMs: graphPhaseMs,
+      totalMs: performance.now() - graphProfileStarted, phasesMs: graphPhaseMs, roslynMode,
     }));
   }
 }

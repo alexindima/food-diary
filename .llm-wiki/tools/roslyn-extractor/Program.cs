@@ -1,3 +1,6 @@
+using System.Buffers.Binary;
+using System.Diagnostics;
+using System.IO.Pipes;
 using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -15,87 +18,177 @@ if (args.Length == 1 && args[0] == "--http-dto-stdin") {
     return 0;
 }
 
-string[] paths;
-string[] contextPaths;
-bool semantic = true;
-bool hasOuterConcurrency = int.TryParse(Environment.GetEnvironmentVariable("LLM_WIKI_SMOKE_MAX_CONCURRENCY"), out int outerLimit);
-int outerConcurrency = hasOuterConcurrency
-    ? Math.Clamp(outerLimit, 1, 8)
-    : 1;
-int maximumConcurrency = Math.Min(4, Math.Max(1, Environment.ProcessorCount / outerConcurrency));
-if (hasOuterConcurrency) { maximumConcurrency = Math.Min(maximumConcurrency, outerConcurrency); }
-if (args.Length == 1 && args[0] == "--stdin") {
-    using JsonDocument input = JsonDocument.Parse(Console.In.ReadToEnd());
-    if (input.RootElement.ValueKind == JsonValueKind.Array) {
-        paths = input.RootElement.Deserialize<string[]>() ?? [];
-        contextPaths = paths;
-    } else {
-        paths = input.RootElement.GetProperty("paths").Deserialize<string[]>() ?? [];
-        contextPaths = input.RootElement.TryGetProperty("contextPaths", out JsonElement context)
-            ? context.Deserialize<string[]>() ?? paths
-            : paths;
-        semantic = !input.RootElement.TryGetProperty("semantic", out JsonElement semanticElement) || semanticElement.GetBoolean();
-        if (input.RootElement.TryGetProperty("maxConcurrency", out JsonElement concurrencyElement)) {
-            maximumConcurrency = Math.Clamp(concurrencyElement.GetInt32(), 1, 4);
-        }
+var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+MetadataReference[]? cachedReferences = null;
+if (args is ["--worker" or "--start-worker", var pipeName, var timeout]) {
+    if (!OperatingSystem.IsWindows() || !pipeName.StartsWith("fd-roslyn-", StringComparison.Ordinal) ||
+        !Guid.TryParseExact(pipeName["fd-roslyn-".Length..], "N", out _) ||
+        !int.TryParse(timeout, out int idleMs) || idleMs is < 1000 or > 300000) return 2;
+    if (args[0] == "--start-worker") {
+        // A detached Node child can still inherit the outer MCP client's stdout
+        // on Windows. Allow only private standard streams into the idle worker.
+        var start = new ProcessStartInfo(Environment.ProcessPath!) {
+            ArgumentList = { typeof(Program).Assembly.Location, "--worker", pipeName, timeout },
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            InheritedHandles = [],
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        using var worker = Process.Start(start) ?? throw new InvalidOperationException("Failed to start Roslyn.");
+        Console.WriteLine(worker.Id);
+        return 0;
     }
-} else {
-    paths = args;
-    contextPaths = paths;
+    return await ServeAsync(pipeName, idleMs);
 }
-if (paths.Length == 0) {
-    Console.Error.WriteLine("Pass one or more C# source paths.");
+
+try {
+    string? json = args is ["--stdin"] ? Console.In.ReadToEnd() : null;
+    Console.WriteLine(JsonSerializer.Serialize(ExtractBatch(json, args, worker: false), options));
+    return 0;
+} catch (ArgumentException error) {
+    Console.Error.WriteLine(error.Message);
     return 2;
 }
 
-var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-string[] uniqueContextPaths = contextPaths.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-var parsedTrees = new SyntaxTree[uniqueContextPaths.Length];
-var parallelOptions = new ParallelOptions { MaxDegreeOfParallelism = maximumConcurrency };
-string[] referencePaths = semantic
-    ? ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? string.Empty)
-        .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-    : [];
-var references = new MetadataReference[referencePaths.Length];
-// Share the worker budget and preserve both source and reference order.
-Parallel.For(0, uniqueContextPaths.Length + referencePaths.Length, parallelOptions, index => {
-    if (index >= uniqueContextPaths.Length) {
-        int referenceIndex = index - uniqueContextPaths.Length;
-        references[referenceIndex] = MetadataReference.CreateFromFile(referencePaths[referenceIndex]);
-        return;
+List<ExtractionResult> ExtractBatch(string? json, string[] arguments, bool worker) {
+    string[] paths;
+    string[] contextPaths;
+    bool semantic = true;
+    bool hasOuterConcurrency = int.TryParse(Environment.GetEnvironmentVariable("LLM_WIKI_SMOKE_MAX_CONCURRENCY"), out int outerLimit);
+    int outerConcurrency = hasOuterConcurrency
+        ? Math.Clamp(outerLimit, 1, 8)
+        : 1;
+    int maximumConcurrency = Math.Min(4, Math.Max(1, Environment.ProcessorCount / outerConcurrency));
+    if (hasOuterConcurrency) { maximumConcurrency = Math.Min(maximumConcurrency, outerConcurrency); }
+    if (json is not null) {
+        using JsonDocument input = JsonDocument.Parse(json);
+        if (input.RootElement.ValueKind == JsonValueKind.Array) {
+            paths = input.RootElement.Deserialize<string[]>() ?? [];
+            contextPaths = paths;
+        } else {
+            paths = input.RootElement.GetProperty("paths").Deserialize<string[]>() ?? [];
+            contextPaths = input.RootElement.TryGetProperty("contextPaths", out JsonElement context)
+                ? context.Deserialize<string[]>() ?? paths
+                : paths;
+            semantic = !input.RootElement.TryGetProperty("semantic", out JsonElement semanticElement) || semanticElement.GetBoolean();
+            if (input.RootElement.TryGetProperty("maxConcurrency", out JsonElement concurrencyElement)) {
+                maximumConcurrency = Math.Clamp(concurrencyElement.GetInt32(), 1, 4);
+            }
+        }
+    } else {
+        paths = arguments;
+        contextPaths = paths;
     }
-    string path = uniqueContextPaths[index];
-    parsedTrees[index] = CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path);
-});
-Dictionary<string, SyntaxTree> trees = uniqueContextPaths
-    .Select((path, index) => (Path: path, Tree: parsedTrees[index]))
-    .ToDictionary(item => item.Path, item => item.Tree, StringComparer.OrdinalIgnoreCase);
-var results = new List<ExtractionResult>();
-if (!semantic) {
-    var syntaxResults = new ExtractionResult[paths.Length];
-    Parallel.For(0, paths.Length, parallelOptions, index => {
-        string path = paths[index];
-        syntaxResults[index] = Extract(path, trees[path], null, null);
+    if (paths.Length == 0) {
+        throw new ArgumentException("Pass one or more C# source paths.");
+    }
+
+    if (worker && (!semantic || paths.Length > 500 || contextPaths.Length > 800 ||
+        !paths.All(IsLocalSource) || !contextPaths.All(IsLocalSource))) {
+        throw new InvalidDataException("Invalid local semantic request.");
+    }
+    string[] uniqueContextPaths = contextPaths.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    var parsedTrees = new SyntaxTree[uniqueContextPaths.Length];
+    var parallelOptions = new ParallelOptions { MaxDegreeOfParallelism = maximumConcurrency };
+    string[] referencePaths = semantic && cachedReferences is null
+        ? ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? string.Empty)
+            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+        : [];
+    var references = cachedReferences ?? new MetadataReference[referencePaths.Length];
+    // Share the worker budget and preserve both source and reference order.
+    Parallel.For(0, uniqueContextPaths.Length + referencePaths.Length, parallelOptions, index => {
+        if (index >= uniqueContextPaths.Length) {
+            int referenceIndex = index - uniqueContextPaths.Length;
+            references[referenceIndex] = MetadataReference.CreateFromFile(referencePaths[referenceIndex]);
+            return;
+        }
+        string path = uniqueContextPaths[index];
+        parsedTrees[index] = CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path);
     });
-    // Indexed slots preserve the input order and every edge's existing order.
-    results.AddRange(syntaxResults);
-} else {
-    HashSet<string> targetPaths = paths.ToHashSet(StringComparer.OrdinalIgnoreCase);
-    // Only competing targets need project isolation. Context declarations are shared by every group.
-    Dictionary<string, string> projectKeys = uniqueContextPaths.Where(targetPaths.Contains)
-        .ToDictionary(path => path, ProjectKey, StringComparer.OrdinalIgnoreCase);
-    foreach (IGrouping<string, string> group in paths.GroupBy(path => projectKeys[path], StringComparer.OrdinalIgnoreCase)) {
-        string[] groupTargets = group.ToArray();
-        SyntaxTree[] groupTrees = trees
-            .Where(item => !projectKeys.TryGetValue(item.Key, out string? owner) || string.Equals(owner, group.Key, StringComparison.OrdinalIgnoreCase))
-            .Select(item => item.Value)
-            .ToArray();
-        CSharpCompilation compilation = CSharpCompilation.Create($"LlmWiki.SemanticGraph.{results.Count}", groupTrees, references);
-        results.AddRange(groupTargets.Select(path => Extract(path, trees[path], compilation, group.Key)));
+    Dictionary<string, SyntaxTree> trees = uniqueContextPaths
+        .Select((path, index) => (Path: path, Tree: parsedTrees[index]))
+        .ToDictionary(item => item.Path, item => item.Tree, StringComparer.OrdinalIgnoreCase);
+    var results = new List<ExtractionResult>();
+    if (!semantic) {
+        var syntaxResults = new ExtractionResult[paths.Length];
+        Parallel.For(0, paths.Length, parallelOptions, index => {
+            string path = paths[index];
+            syntaxResults[index] = Extract(path, trees[path], null, null);
+        });
+        // Indexed slots preserve the input order and every edge's existing order.
+        results.AddRange(syntaxResults);
+    } else {
+        cachedReferences = references;
+        HashSet<string> targetPaths = paths.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Only competing targets need project isolation. Context declarations are shared by every group.
+        Dictionary<string, string> projectKeys = uniqueContextPaths.Where(targetPaths.Contains)
+            .ToDictionary(path => path, ProjectKey, StringComparer.OrdinalIgnoreCase);
+        foreach (IGrouping<string, string> group in paths.GroupBy(path => projectKeys[path], StringComparer.OrdinalIgnoreCase)) {
+            string[] groupTargets = group.ToArray();
+            SyntaxTree[] groupTrees = trees
+                .Where(item => !projectKeys.TryGetValue(item.Key, out string? owner) || string.Equals(owner, group.Key, StringComparison.OrdinalIgnoreCase))
+                .Select(item => item.Value)
+                .ToArray();
+            CSharpCompilation compilation = CSharpCompilation.Create($"LlmWiki.SemanticGraph.{results.Count}", groupTrees, references);
+            results.AddRange(groupTargets.Select(path => Extract(path, trees[path], compilation, group.Key)));
+        }
+    }
+    return results;
+}
+
+static bool IsLocalSource(string path) =>
+    path.EndsWith(".cs", StringComparison.Ordinal) && !Path.IsPathRooted(path) &&
+    !path.Contains(':') && !path.Split('/', '\\').Contains("..");
+
+// One graph writer holds the checkout lock. Use a separate connection per
+// request so a dropped client can never consume the next writer's response.
+async Task<int> ServeAsync(string name, int idleMs) {
+    try {
+        using var pipe = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte,
+            PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+        byte[] header = new byte[4];
+        // A cancelled launch must not leave a long-lived unclaimed worker.
+        int waitMs = Math.Min(5000, idleMs);
+        while (true) {
+            using (var idle = new CancellationTokenSource(waitMs)) {
+                await pipe.WaitForConnectionAsync(idle.Token);
+            }
+            waitMs = idleMs;
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            CancellationToken token = deadline.Token;
+            await pipe.ReadExactlyAsync(header, token);
+            int size = BinaryPrimitives.ReadInt32LittleEndian(header);
+            if (size is <= 0 or > 1048576) return 0;
+            var payload = new byte[size];
+            await pipe.ReadExactlyAsync(payload, token);
+
+            // No more input is expected. On disconnect or timeout leave the
+            // process, including the work on the background thread pool.
+            Task<int> closed = pipe.ReadAsync(new byte[1], token).AsTask();
+            Task<byte[]> extraction = Task.Run(() => {
+                string json = System.Text.Encoding.UTF8.GetString(payload);
+                return JsonSerializer.SerializeToUtf8Bytes(ExtractBatch(json, [], worker: true), options);
+            }, token);
+            if (await Task.WhenAny(closed, extraction) == closed) return 0;
+            byte[] result = await extraction;
+            if (result.Length > 128 * 1024 * 1024) return 2;
+            BinaryPrimitives.WriteInt32LittleEndian(header, result.Length);
+            await pipe.WriteAsync(header, token);
+            await pipe.WriteAsync(result, token);
+            // Disconnecting before the reader closes can discard buffered data.
+            await closed;
+            pipe.Disconnect();
+        }
+    } catch (OperationCanceledException) {
+        return 0;
+    } catch (Exception) {
+        // No diagnostics or payloads persist in the background. The caller
+        // retries through the regular extractor with its normal error stream.
+        return 1;
     }
 }
-Console.WriteLine(JsonSerializer.Serialize(results, options));
-return 0;
 
 static ExtractionResult Extract(string path, SyntaxTree tree, CSharpCompilation? compilation, string? projectRoot) {
     var root = tree.GetRoot();
