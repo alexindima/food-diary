@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { randomUUID } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { collectGraphInputs, frontendResourceKind, frontendResourceTerms, selectCSharpContextPaths } from './code-graph-inputs.mjs';
@@ -260,6 +260,60 @@ test('bounded input reads preserve every serial candidate and counter in invento
     }
   }
   assert.notEqual(completed[0], paths[0], 'fixture must finish out of order');
+});
+
+test('local stat threads preserve file order, timestamps, dirty reads and missing paths', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'wiki-inventory-'));
+  try {
+    const names = ['new.cs', 'Путь с пробелами.cs', 'clean.cs', 'stamp.cs', 'skip.ts'];
+    const previousFiles = new Map();
+    for (const path of names) {
+      const file = join(root, path);
+      writeFileSync(file, 'test');
+      utimesSync(file, 1711111111, 1711111111.123456);
+      const stat = statSync(file);
+      if (path !== 'new.cs') previousFiles.set(path, {
+        size: stat.size, mtime_ms: path === 'stamp.cs' ? 0 : stat.mtimeMs, content_hash: hash('test'),
+      });
+    }
+    const dirty = names[1];
+    const options = { repositoryRoot: root, previousFiles, dirtyPaths: new Set([dirty]), skipRead: p => p.endsWith('.ts'),
+      paths: ['missing.cs', ...names, 'clean.cs/child.cs', 'new.cs'] };
+    const comparable = result => ({ ...result, knownPaths: [...result.knownPaths],
+      candidates: result.candidates.map(({ stat: { size, mtimeMs }, ...item }) => ({ ...item, size, mtimeMs })) });
+    for (const text of ['next', 'same']) {
+      const file = join(root, dirty);
+      writeFileSync(file, text);
+      utimesSync(file, 1711111111, 1711111111.123456);
+      const baseline = await collectGraphInputs(options);
+      const parallel = await collectGraphInputs({ ...options, statThreads: 3 });
+      assert.deepEqual(comparable(parallel), comparable(baseline));
+      assert.equal(parallel.candidates[1].text, text);
+      assert.equal(parallel.candidates[2].metadataOnly, true);
+      assert.equal(parallel.verifiedDirtyFiles, 1);
+    }
+    await assert.rejects(collectGraphInputs({ ...options, statThreads: 2, paths: ['clean.cs', 'bad\0path'] }),
+      error => error.code === 'ERR_INVALID_ARG_VALUE');
+    await assert.rejects(collectGraphInputs({ ...options, statThreads: 3, concurrency: 2 }), /concurrency/);
+    const input = `
+      import { collectGraphInputs } from ${JSON.stringify(new URL('./code-graph-inputs.mjs', import.meta.url).href)};
+      const result = await collectGraphInputs({ repositoryRoot: process.cwd(), paths: ['clean.cs'],
+        previousFiles: new Map(), dirtyPaths: new Set(), statThreads: 2 });
+      console.log(result.candidates[0].text);
+    `;
+    assert.equal(execFileSync(process.execPath, ['--input-type=module'], { input, cwd: root, encoding: 'utf8' }).trim(), 'test');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('stat threads are reserved for large local Windows updates', () => {
+  const { inventoryThreads } = inputs;
+  assert.equal(inventoryThreads(8191, false, 'win32', {}), 0);
+  assert.equal(inventoryThreads(9000, true, 'win32', {}), 0);
+  assert.equal(inventoryThreads(9000, false, 'linux', {}), 0);
+  for (const key of ['CI', 'LLM_WIKI_SMOKE_MAX_CONCURRENCY', 'LLM_WIKI_READ_ONLY_SOURCE_ROOT']) {
+    assert.equal(inventoryThreads(9000, false, 'win32', { [key]: '1' }), 0);
+  }
+  assert.ok(inventoryThreads(9000, false, 'win32', {}) <= 8);
 });
 
 test('dirty same-size and same-time edits are read again in each pass; clean metadata avoids reading', async () => {

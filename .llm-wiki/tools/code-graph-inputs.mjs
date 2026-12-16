@@ -1,13 +1,70 @@
 import { createHash } from 'node:crypto';
-import { readFile as readFileCallback, stat as statFile } from 'node:fs';
+import { readFile as readFileCallback, stat as statFile, statSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 
 // Keep the asynchronous worker bound while using the lower-overhead stat
 // binding for the thousands of metadata-only checks in a warm inventory.
 const stat = promisify(statFile);
 const readFile = promisify(readFileCallback);
+const localFiles = { stat, readFile };
+
+// Large Windows checkouts spend more time scheduling individual stat callbacks
+// than reading metadata. Keep only size and full-precision mtime in Git order.
+if (!isMainThread && workerData?.task === 'wiki-source-stats') {
+  const { root, paths } = workerData;
+  const data = new Float64Array(2 * paths.length);
+  for (let i = 0; i < paths.length; i++) {
+    try {
+      const info = statSync(resolve(root, paths[i]));
+      data[2 * i] = info.size;
+      data[2 * i + 1] = info.mtimeMs;
+    } catch (error) {
+      if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
+      data[2 * i] = -1;
+    }
+  }
+  parentPort.postMessage(data, [data.buffer]);
+}
+
+export function inventoryThreads(count, force, platform = process.platform, env = process.env) {
+  if (count < 8192 || force || platform !== 'win32' || env.CI || env.LLM_WIKI_SMOKE_MAX_CONCURRENCY ||
+      env.LLM_WIKI_READ_ONLY_SOURCE_ROOT || availableParallelism() < 2) return 0;
+  return Math.min(8, availableParallelism());
+}
+
+async function collectSourceStats(root, paths, concurrency) {
+  const data = new Float64Array(2 * paths.length);
+  const width = Math.ceil(paths.length / concurrency);
+  const chunks = [];
+  for (let start = 0; start < paths.length; start += width) {
+    chunks.push(() => new Promise((accept, reject) => {
+      const chunk = paths.slice(start, start + width);
+      const worker = new Worker(new URL(import.meta.url), {
+        // This entry is always a file, even when the caller uses --input-type.
+        execArgv: [],
+        workerData: { task: 'wiki-source-stats', root, paths: chunk },
+      });
+      let result, failure;
+      worker.once('message', stats => { result = stats; });
+      worker.once('error', error => { failure = error; });
+      // Drain every thread before releasing the graph lock, even on failure.
+      worker.once('exit', code => {
+        if (failure || code || !(result instanceof Float64Array) || result.length !== 2 * chunk.length) {
+          reject(failure ?? new Error('Incomplete source inventory.'));
+        } else {
+          data.set(result, 2 * start);
+          accept();
+        }
+      });
+    }));
+  }
+  await joinGraphTasks(...chunks);
+  return data;
+}
 
 // Never release the writer lock or roll back a transaction while a sibling
 // task is still using the checkout. Preserve input order and the first error.
@@ -108,11 +165,25 @@ export function frontendResourceTerms(kind, text) {
 // determines database ids and extraction batches. All state belongs to this pass.
 export async function collectGraphInputs({
   repositoryRoot, paths, previousFiles, dirtyPaths, force = false,
-  skipRead = () => false, concurrency = 8, fileSystem = { stat, readFile },
+  skipRead = () => false, concurrency = 8, fileSystem = localFiles, statThreads = 0,
 }) {
   if (!Number.isInteger(concurrency) || concurrency < 1) throw new Error('Graph input concurrency must be positive.');
-  const inventory = [...new Set(paths)];
-  const records = new Array(inventory.length);
+  if (!Number.isInteger(statThreads) || statThreads < 0 || statThreads > Math.min(8, concurrency)) {
+    throw new Error('Inventory threads must fit the input concurrency limit and cannot exceed eight.');
+  }
+  const knownPaths = new Set(paths);
+  const inventory = [...knownPaths];
+  const candidates = new Array(inventory.length);
+  let batch;
+  if (statThreads && fileSystem === localFiles) {
+    try {
+      batch = await collectSourceStats(repositoryRoot, inventory, statThreads);
+    } catch (error) {
+      // Thread capacity is optional. Never suppress a filesystem error.
+      if (error.code !== 'ERR_WORKER_INIT_FAILED') throw error;
+    }
+  }
+  let scanned = 0, unchanged = 0, verifiedDirtyFiles = 0;
   let next = 0;
   let failed = false;
   let failure;
@@ -121,35 +192,39 @@ export async function collectGraphInputs({
       const index = next++;
       if (index >= inventory.length) return;
       const path = inventory[index];
-      const absolutePath = resolve(repositoryRoot, path);
+      let absolutePath;
       try {
         let fileStat;
-        try { fileStat = await fileSystem.stat(absolutePath); } catch (error) {
-          if (error.code === 'ENOENT' || error.code === 'ENOTDIR') continue;
-          throw error;
+        if (batch) {
+          if (batch[2 * index] < 0) { knownPaths.delete(path); continue; }
+          fileStat = { size: batch[2 * index], mtimeMs: batch[2 * index + 1] };
+        } else {
+          absolutePath = resolve(repositoryRoot, path);
+          try { fileStat = await fileSystem.stat(absolutePath); } catch (error) {
+            if (error.code === 'ENOENT' || error.code === 'ENOTDIR') { knownPaths.delete(path); continue; }
+            throw error;
+          }
         }
-        const record = { path, scanned: 0, unchanged: 0, verifiedDirtyFiles: 0 };
-        records[index] = record;
         if (skipRead(path)) continue;
         const prior = previousFiles.get(path);
         const metadataMatches = prior && prior.size === fileStat.size && Math.abs(prior.mtime_ms - fileStat.mtimeMs) < 0.001;
         if (!force && metadataMatches && !dirtyPaths.has(path)) {
-          record.unchanged = 1;
+          unchanged++;
           continue;
         }
-        const text = await fileSystem.readFile(absolutePath, 'utf8');
+        const text = await fileSystem.readFile(absolutePath ?? resolve(repositoryRoot, path), 'utf8');
         const contentHash = createHash('sha256').update(text).digest('hex');
-        if (dirtyPaths.has(path)) record.verifiedDirtyFiles = 1;
+        if (dirtyPaths.has(path)) verifiedDirtyFiles++;
         if (!force && prior && prior.content_hash === contentHash) {
-          record.unchanged = 1;
+          unchanged++;
           if (!metadataMatches) {
-            record.scanned = 1;
-            record.candidate = { path, stat: fileStat, prior, text: null, contentHash, metadataOnly: true };
+            scanned++;
+            candidates[index] = { path, stat: fileStat, prior, text: null, contentHash, metadataOnly: true };
           }
           continue;
         }
-        record.scanned = 1;
-        record.candidate = { path, stat: fileStat, prior, text, contentHash, metadataOnly: false };
+        scanned++;
+        candidates[index] = { path, stat: fileStat, prior, text, contentHash, metadataOnly: false };
       } catch (error) {
         if (!failed) { failed = true; failure = error; }
       }
@@ -159,12 +234,5 @@ export async function collectGraphInputs({
   // retains its lock until every worker settles, including on input failures.
   await Promise.all(workers);
   if (failed) throw failure;
-  const present = records.filter(Boolean);
-  return {
-    knownPaths: new Set(present.map(record => record.path)),
-    candidates: present.flatMap(record => record.candidate ? [record.candidate] : []),
-    scanned: present.reduce((total, record) => total + record.scanned, 0),
-    unchanged: present.reduce((total, record) => total + record.unchanged, 0),
-    verifiedDirtyFiles: present.reduce((total, record) => total + record.verifiedDirtyFiles, 0),
-  };
+  return { knownPaths, candidates: candidates.filter(Boolean), scanned, unchanged, verifiedDirtyFiles };
 }

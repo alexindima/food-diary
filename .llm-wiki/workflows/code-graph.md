@@ -174,12 +174,20 @@ can overtake publication. MCP checks the published fingerprint against SQLite
 and retries once if the new worktree settles. A further change invalidates
 the result.
 
-Input discovery and source reads use at most eight asynchronous file operations
-per build. Each path is inspected once; candidates and counters are published in
-the original Git inventory order, regardless of completion order. The graph
-writer holds its build lock until all dispatched reads settle, including when
-an input fails. This pass-local scheduling does not weaken content freshness,
-change extraction order, or introduce a persistent source cache.
+Input discovery and source reads use at most eight concurrent file operations.
+Local incremental Windows builds with at least 8192 paths can split metadata
+checks across up to eight short-lived Node threads. Each thread returns sizes
+and modification times in Git order. Reads of dirty files still verify their
+contents. Smaller inventories, forced builds, CI, smoke runs and read-only
+snapshots retain the bounded asynchronous reader. The graph writer holds its
+lock until dispatched reads and threads finish, even when an input fails.
+
+While these threads run, the writer reads the SQLite search catalog once for
+this attempt. The `sourceInventory` profile includes `catalogPrefetch`.
+Inside the write transaction, a local catalog refresh or a change in SQLite
+`data_version` on the same connection forces a fresh catalog read. A retry
+discards both the file metadata and the catalog from the previous attempt.
+
 Markdown pages and agent guides use the same bounded reader while Roslyn
 processes C# changes. Each build hashes their contents even when file size and
 modification time match. Both tasks finish before the write transaction starts.
@@ -203,6 +211,9 @@ search rows it needs to render, including repairs.
 
 The search fingerprint covers canonical inputs. The version 2 cache stores
 fingerprints in physical order with a separate checksum for that layout.
+For FTS document sizes and a true integer rowid key, the writer checks
+density with a count and both key endpoints. Legacy feature tables still
+require distinct IDs and an explicit range and type check.
 Content, identity, features and the cache commit in the same transaction.
 Updating the layout in place lets SQLite keep unchanged pages out of its
 write-ahead log. Owner lookup uses a prefix tree to match project roots.

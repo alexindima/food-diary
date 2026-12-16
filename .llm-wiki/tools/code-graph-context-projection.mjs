@@ -1,6 +1,17 @@
 import { createHash } from 'node:crypto';
 import { inspectProjectionCompleteness } from './code-graph-maintenance.mjs';
 
+// A prefetch belongs to a single writer attempt and connection. Verify its
+// version inside BEGIN IMMEDIATE. SQLite's data_version detects commits from
+// other connections, while refreshQueryLayer reports our own catalog changes.
+export function prefetchContextCatalog(database, read) {
+  const version = database.prepare('PRAGMA data_version');
+  const before = version.get().data_version;
+  const catalog = read(database, false);
+  return changed => !changed && Number.isInteger(before) && version.get().data_version === before
+    ? catalog : read(database, true);
+}
+
 // Both lookups use existing file_id indexes. Read source features only when a
 // code record is rendered, including on full rebuilds, without hydrating maps
 // of every token and symbol in the repository.
@@ -19,9 +30,15 @@ export function createContextSourceReader(database) {
 export function contextRowRange(database, identity = false) {
   const table = identity ? 'context_search_identity' : 'context_search';
   const sizes = database.prepare("SELECT 1 FROM pragma_table_list(?) WHERE type = 'shadow'").get(`${table}_docsize`);
-  return database.prepare(sizes
-    ? `SELECT COUNT(*) count, MIN(id) first, MAX(id) last FROM ${table}_docsize`
-    : `SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM ${table}`).get();
+  return sizes ? integerKeyRange(database, table + '_docsize', 'id')
+    : database.prepare(`SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM ${table}`).get();
+}
+
+// Separate scalar subqueries let SQLite use its fast count and two B-tree
+// endpoints. Combining all three aggregates would scan every row.
+function integerKeyRange(database, table, column) {
+  return database.prepare(`SELECT (SELECT COUNT(*) FROM ${table}) count,
+    (SELECT MIN(${column}) FROM ${table}) first, (SELECT MAX(${column}) FROM ${table}) last`).get();
 }
 
 // FTS rowids are unique integers. Dense, equally sized FTS ranges therefore
@@ -31,6 +48,15 @@ export function hasDenseContextProjection(database, search, expectedCount) {
   if (!search.count || search.count !== expectedCount || search.first !== 1 || search.last !== search.count) return false;
   const identity = contextRowRange(database, true);
   if (identity.count !== search.count || identity.first !== 1 || identity.last !== search.count) return false;
+  // An INTEGER PRIMARY KEY alias is unique, integral and non-null. Exclude
+  // composite keys, WITHOUT ROWID and PRIMARY KEY DESC (separate PK index).
+  const rowid = database.prepare(`SELECT 1 FROM pragma_table_info('context_search_features')
+    WHERE name='context_rowid' AND type='INTEGER' AND pk=1
+      AND NOT EXISTS (SELECT 1 FROM pragma_index_list('context_search_features') WHERE origin='pk')`).get();
+  if (rowid) {
+    const features = integerKeyRange(database, 'context_search_features', 'context_rowid');
+    return features.count === search.count && features.first === 1 && features.last === search.count;
+  }
   // Isolate DISTINCT so SQLite can exploit the integer primary key without
   // sorting a temporary tree. Legacy mirrors still have to prove uniqueness.
   const features = database.prepare(`SELECT
@@ -47,13 +73,17 @@ function layoutHash(fingerprint, environmentFingerprint, records) {
   return createHash('sha256').update(JSON.stringify([fingerprint, environmentFingerprint, records])).digest('hex');
 }
 
-function readLayout(database, fingerprint, environmentFingerprint) {
+function readLayout(database, fingerprint, environmentFingerprint, records) {
   if (typeof fingerprint !== 'string') return null;
   let cache;
   try { cache = JSON.parse(database.prepare("SELECT value FROM metadata WHERE key='context_search_record_cache'").get()?.value); }
   catch { return null; }
   if (cache?.schemaVersion !== 2 || cache.fingerprint !== fingerprint || cache.environmentFingerprint !== environmentFingerprint
-      || !Array.isArray(cache.records) || !cache.records.every(value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value))
+      || !Array.isArray(cache.records)
+      // Matching freshly computed SHA-256 values are already known to be hex.
+      // Moved and stale slots still require validation, as does the full checksum.
+      || !cache.records.every((value, i) => typeof value === 'string' &&
+        (value === records[i]?.fingerprint || /^[a-f0-9]{64}$/.test(value)))
       || cache.layoutHash !== layoutHash(fingerprint, environmentFingerprint, cache.records)) return null;
   return cache.records;
 }
@@ -107,7 +137,7 @@ function placeRecords(records, previous) {
 export function repairMissingContextMirrors(database, records, { fingerprint, environmentFingerprint }, featuresFor) {
   const metadata = database.prepare("SELECT value FROM metadata WHERE key='context_search_fingerprint'").get()?.value;
   if (metadata !== fingerprint) return null;
-  const previous = readLayout(database, fingerprint, environmentFingerprint);
+  const previous = readLayout(database, fingerprint, environmentFingerprint, records);
   if (previous?.length !== records.length
       || placeRecords(records, previous).some((record, index) => record.fingerprint !== previous[index])) return null;
   const current = contextRowRange(database);
@@ -136,7 +166,7 @@ export function repairMissingContextMirrors(database, records, { fingerprint, en
 // projection, so a failed write cannot make a later refresh skip missing rows.
 export function replaceContextSearchRecords(database, records, { fingerprint, environmentFingerprint }, writeRecord) {
   const metadata = database.prepare("SELECT value FROM metadata WHERE key='context_search_fingerprint'").get()?.value;
-  const previous = readLayout(database, metadata, environmentFingerprint);
+  const previous = readLayout(database, metadata, environmentFingerprint, records);
   const current = contextRowRange(database);
   const incremental = hasDenseContextProjection(database, current, previous?.length);
   const layout = incremental ? placeRecords(records, previous) : records;

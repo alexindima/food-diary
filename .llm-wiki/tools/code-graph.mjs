@@ -10,10 +10,10 @@ import { contextDocumentCount, searchContextBatch } from './code-graph-batch.mjs
 import { captureIndexSources, refreshStandaloneIndexes, queryStandaloneIndex, querySecurityEvidence } from './code-graph-index-query.mjs';
 import { englishMorphologicalVariants } from './code-graph-query-terms.mjs';
 import { findIdentityCandidates } from './code-graph-identity.mjs';
-import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
+import { createContextSourceReader, prefetchContextCatalog, replaceContextSearchRecords, repairMissingContextMirrors, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
 import { extractWithRoslyn, resolveRoslynRuntime } from './code-graph-dotnet-runtime.mjs';
-import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontendResourceTerms, joinGraphTasks, selectCSharpContextPaths } from './code-graph-inputs.mjs';
+import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontendResourceTerms, inventoryThreads, joinGraphTasks, selectCSharpContextPaths } from './code-graph-inputs.mjs';
 import { discoverProjectOwnership, createProjectOwnershipResolver, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
@@ -1092,10 +1092,18 @@ function readContextCatalog(database, includeBodies) {
     FROM query_documents ORDER BY category, record_key, path
   `);
   // Avoid constructing tens of thousands of keyed objects in the SQLite binding.
-  if (!query.setReturnArrays) return query.all(Number(includeBodies));
-  query.setReturnArrays(true);
-  return query.all(Number(includeBodies)).map(([category, recordKey, searchKey, path, sourcePath, recordKind, payloadJson]) =>
-    ({ category, recordKey, searchKey, path, sourcePath, recordKind, payloadJson }));
+  query.setReturnArrays?.(true);
+  const records = [], catalogKeys = [];
+  for (const row of query.all(Number(includeBodies))) {
+    let item = row;
+    if (Array.isArray(row)) {
+      const [category, recordKey, searchKey, path, sourcePath, recordKind, payloadJson] = row;
+      item = { category, recordKey, searchKey, path, sourcePath, recordKind, payloadJson };
+    }
+    records.push({ kind: 'query-document', source: item, fingerprint: catalogFingerprint(item) });
+    if (item.searchKey) catalogKeys.push(item.recordKey);
+  }
+  return { records, catalogKeys };
 }
 
 function catalogFingerprint(item) {
@@ -1106,12 +1114,12 @@ function catalogFingerprint(item) {
   return /^@catalog:([a-f0-9]{64}):0$/.exec(item.searchKey)?.[1] ?? sha256(item.searchKey);
 }
 
-function refreshContextSearch(database, documentation, catalogChanged) {
+function refreshContextSearch(database, documentation, catalogChanged, prefetched) {
   const paths = repositoryPaths();
   const ownershipProjects = discoverProjectOwnership(paths);
   const resolveOwner = createProjectOwnershipResolver(ownershipProjects);
   const files = database.prepare('SELECT id, path, language, content_hash contentHash FROM files ORDER BY path').all();
-  const queryDocuments = readContextCatalog(database, catalogChanged);
+  const catalog = prefetched ? prefetched(catalogChanged) : readContextCatalog(database, catalogChanged);
   const environmentFingerprint = sha256(JSON.stringify({
     schema: contextSearchSchemaVersion,
     parserVersion,
@@ -1124,13 +1132,13 @@ function refreshContextSearch(database, documentation, catalogChanged) {
   const records = [
     ...files.map(file => ({ kind: 'code', source: file,
       fingerprint: sha256(JSON.stringify(['code', file.path, file.language, file.contentHash])) })),
-    ...queryDocuments.map(item => ({ kind: 'query-document', source: item, fingerprint: catalogFingerprint(item) })),
+    ...catalog.records,
     ...documentation.map(item => ({ kind: 'documentation', source: item,
       fingerprint: sha256(JSON.stringify(['documentation', item.path, item.contentHash])) })),
   ];
   // A renumbering changes the public snapshot even when every FTS row is reusable.
   const fingerprint = sha256(JSON.stringify({ environmentFingerprint, records: records.map(record => record.fingerprint),
-    catalogKeys: queryDocuments.filter(item => item.searchKey).map(item => item.recordKey) }));
+    catalogKeys: catalog.catalogKeys }));
   const metadata = database.prepare("SELECT value FROM metadata WHERE key='context_search_fingerprint'").get()?.value;
   if (metadata === fingerprint) {
     const existing = contextRowRange(database);
@@ -1262,7 +1270,15 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   phaseStarted = performance.now();
   const storedParserVersion = database.prepare("SELECT value FROM metadata WHERE key='parser_version'").get()?.value;
   if (storedParserVersion !== parserVersion) force = true;
-  const existing = new Map(database.prepare('SELECT id, path, size, mtime_ms, content_hash FROM files').all().map((item) => [item.path, item]));
+  const previous = database.prepare('SELECT id, path, size, mtime_ms, content_hash FROM files');
+  previous.setReturnArrays?.(true);
+  const existing = new Map();
+  for (const row of previous.all()) {
+    if (Array.isArray(row)) {
+      const [id, path, size, mtime_ms, content_hash] = row;
+      existing.set(path, { id, size, mtime_ms, content_hash });
+    } else existing.set(row.path, row);
+  }
   const deleteFile = database.prepare('DELETE FROM files WHERE id = ?');
   const insertFile = database.prepare('INSERT INTO files(path, language, size, mtime_ms, content_hash) VALUES (?, ?, ?, ?, ?)');
   const insertSymbol = database.prepare('INSERT INTO symbols(file_id, kind, name, line, symbol_id) VALUES (?, ?, ?, ?, ?)');
@@ -1276,10 +1292,21 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   let contextSearch;
   let ownership;
   const dirtyPaths = new Set(startingChangeSet.changedPaths);
-  const { knownPaths, candidates, scanned, unchanged, verifiedDirtyFiles } = await collectGraphInputs({
-    repositoryRoot, paths: gitPaths(), previousFiles: existing, dirtyPaths, force,
-    skipRead: path => skipTypeScript && languageOf(path) === 'typescript',
-  });
+  const paths = gitPaths();
+  const statThreads = inventoryThreads(paths.length, force);
+  const [inventory, prefetched] = await joinGraphTasks(
+    () => collectGraphInputs({
+      repositoryRoot, paths, previousFiles: existing, dirtyPaths, force, statThreads,
+      skipRead: path => skipTypeScript && languageOf(path) === 'typescript',
+    }),
+    () => {
+      if (!statThreads) return;
+      const started = performance.now();
+      const catalog = prefetchContextCatalog(database, readContextCatalog);
+      recordGraphPhase('catalogPrefetch', started);
+      return catalog;
+    });
+  const { knownPaths, candidates, scanned, unchanged, verifiedDirtyFiles } = inventory;
   const typescriptCandidates = candidates.filter((item) => !item.metadataOnly && languageOf(item.path) === 'typescript');
   recordGraphPhase('sourceInventory', phaseStarted);
   phaseStarted = performance.now();
@@ -1329,7 +1356,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     compiledIndexes = refreshCompiledIndexes(database, indexSources);
     recordGraphPhase('compiledIndexes', phaseStarted);
     phaseStarted = performance.now();
-    contextSearch = refreshContextSearch(database, docs, queryCategoriesRefreshed > 0);
+    contextSearch = refreshContextSearch(database, docs, queryCategoriesRefreshed > 0, prefetched);
     // A waiter cannot derive the expected length from a potentially truncated
     // set of mirrors. Publish it in the same transaction, including on repair.
     database.prepare(`INSERT INTO metadata(key, value) VALUES ('context_search_document_count', ?)

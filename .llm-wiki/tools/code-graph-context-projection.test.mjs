@@ -8,7 +8,43 @@ import { test } from 'node:test';
 import { findLexicalCandidates, findWeightedIdentityCandidates } from './code-graph-candidates.mjs';
 import { findIdentityCandidates } from './code-graph-identity.mjs';
 import { inspectProjectionOwnership } from './code-graph-maintenance.mjs';
-import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
+import { createContextSourceReader, prefetchContextCatalog, replaceContextSearchRecords, repairMissingContextMirrors, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
+
+test('catalog prefetch survives only an unchanged snapshot on the writer connection', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'wiki-catalog-snapshot-'));
+  const path = join(directory, 'graph.sqlite');
+  const db = new DatabaseSync(path);
+  const other = new DatabaseSync(path);
+  try {
+    db.exec("PRAGMA journal_mode=WAL; CREATE TABLE query_documents(body); INSERT INTO query_documents VALUES ('initial')");
+    const reads = [];
+    const read = (connection, full) => {
+      reads.push(full);
+      return connection.prepare('SELECT body FROM query_documents').get().body;
+    };
+    const stable = prefetchContextCatalog(db, read);
+    db.exec('BEGIN IMMEDIATE');
+    assert.equal(stable(false), 'initial');
+    db.exec('COMMIT');
+    assert.deepEqual(reads, [false]);
+
+    const concurrent = prefetchContextCatalog(db, read);
+    other.exec("UPDATE query_documents SET body='another writer'");
+    db.exec('BEGIN IMMEDIATE');
+    assert.equal(concurrent(false), 'another writer');
+    db.exec('COMMIT');
+    const local = prefetchContextCatalog(db, read);
+    db.exec("BEGIN IMMEDIATE; UPDATE query_documents SET body='this writer'");
+    assert.equal(local(true), 'this writer');
+    db.exec('ROLLBACK');
+    assert.equal(prefetchContextCatalog(db, read)(false), 'another writer');
+    assert.deepEqual(reads, [false, false, true, false, true, false]);
+  } finally {
+    other.close();
+    db.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 test('indexed source reads preserve duplicate symbols, binary ordering, empty files and live file changes', () => {
   const db = new DatabaseSync(':memory:');
@@ -144,6 +180,23 @@ test('both FTS ranges detect gaps and truncated tails with or without a docsize 
       db.exec(`DELETE FROM context_search WHERE rowid=3; DELETE FROM context_search_identity WHERE rowid=3;
         DELETE FROM context_search_features WHERE context_rowid=3`);
       assert.equal(dense(), false);
+    } finally { db.close(); }
+  }
+});
+
+test('feature endpoints prove density only for a true integer rowid alias', () => {
+  for (const key of ['INTEGER PRIMARY KEY DESC', 'INT PRIMARY KEY', 'INTEGER UNIQUE', 'INTEGER PRIMARY KEY']) {
+    const db = fixture();
+    try {
+      refresh(db, [descriptor('a'), descriptor('b'), descriptor('c')]);
+      db.exec(`DROP TABLE context_search_features; CREATE TABLE context_search_features(context_rowid ${key});
+        INSERT INTO context_search_features VALUES (1),(2),(3)`);
+      const dense = () => hasDenseContextProjection(db, contextRowRange(db), 3);
+      assert.equal(dense(), true);
+      // A separate key index can contain NULL without changing count, min or max.
+      db.prepare('UPDATE context_search_features SET context_rowid=? WHERE context_rowid=2')
+        .run(key === 'INTEGER PRIMARY KEY' ? 4 : null);
+      assert.equal(dense(), false, key);
     } finally { db.close(); }
   }
 });
