@@ -120,7 +120,7 @@
       "reason": "Checked the updated project matrix, regenerated architecture index and passing architecture suite. Only test projects gained explicit references to Meals.Contracts and Billing.Domain. Production ownership and aggregate boundaries remain unchanged.",
       "baseRef": "HEAD",
       "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
-      "reviewedAtUtc": "2026-12-16T00:53:52.2393050Z"
+      "reviewedAtUtc": "2026-12-16T00:53:52.239305Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -129,14 +129,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "a50bf4539dc90c2075ebb893b6ccc604271db5ebe470d0c96cb19b5d8c89ed10",
-          "reviewReason": "The regenerated index reflects MCP implementation inputs. Its contract categories, ownership and lookup commands remain unchanged."
+          "sha256": "d548905b5ef5464a621dd5432cdfd8f6b99e665d7fb19280e014af9564914347",
+          "reviewReason": "The anchored navigation regression uses the same two search interfaces as other MCP tests. Only their test reference counts change, with no product contract or consumer change."
+        },
+        {
+          "path": ".llm-wiki/generated/csharp-symbol-index.json",
+          "sha256": "49bf7160805f03d65880300bca8a5713bd41464a2d636bc92dd151e35f900552",
+          "reviewReason": "The anchored navigation regression uses the same two search interfaces as other MCP tests. Only their test reference counts change, with no product contract or consumer change."
         }
       ],
-      "reason": "The regenerated index reflects MCP implementation inputs. Its contract categories, ownership and lookup commands remain unchanged.",
+      "reason": "The anchored navigation regression uses the same two search interfaces as other MCP tests. Only their test reference counts change, with no product contract or consumer change.",
       "baseRef": "HEAD",
-      "gitHead": "548a692951887358842f5002e6fc91c632d1d8f6",
-      "reviewedAtUtc": "2026-12-15T21:19:05.6385269Z"
+      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
+      "reviewedAtUtc": "2026-12-16T08:51:51.5896649Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -269,15 +274,20 @@
       "pageSha256": "3267886afdde55adba6dc5f88a736d87b332315e7229ce0fa40dcc8d11a8614f",
       "sources": [
         {
+          "path": ".llm-wiki/generated/csharp-symbol-index.json",
+          "sha256": "49bf7160805f03d65880300bca8a5713bd41464a2d636bc92dd151e35f900552",
+          "reviewReason": "The navigation helper updates line and decision counts for WikiQueryService and derived quality rankings. The metric definitions and existing interpretation remain valid."
+        },
+        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "5413174d0926bcb86a4113e28c27542115d4e4a8a6a8938752c15661cba45236",
-          "reviewReason": "The risk score changed in the existing SQLite contract reader. Test project discovery, index format and workflow remain unchanged."
+          "sha256": "376365dae0ebfbdba48bd3ddb3b68a7d6b5fab3fde4d057c3717310028d9b2fd",
+          "reviewReason": "The navigation helper updates line and decision counts for WikiQueryService and derived quality rankings. The metric definitions and existing interpretation remain valid."
         }
       ],
-      "reason": "The risk score changed in the existing SQLite contract reader. Test project discovery, index format and workflow remain unchanged.",
+      "reason": "The navigation helper updates line and decision counts for WikiQueryService and derived quality rankings. The metric definitions and existing interpretation remain valid.",
       "baseRef": "HEAD",
-      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
-      "reviewedAtUtc": "2026-12-15T21:58:44.3122123Z"
+      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
+      "reviewedAtUtc": "2026-12-16T08:51:52.1783093Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -332,8 +342,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "c901cb920cbb7f12d3e2c30f5fba920a08d51dda49bf1327c46221bf31cc2d3f",
-          "reviewReason": "Only source provenance changed. The bounded contract ordering works in the existing MCP process without new endpoints or runtime connections."
+          "sha256": "bd263daa49e0e95e4f9731ad743911867198b649c2635dfa79f1556da1124e75",
+          "reviewReason": "Only the source fingerprint changes for WikiQueryService. Runtime endpoints, dispatch relationships, recurring jobs and topology counts remain unchanged."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -366,10 +376,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Only source provenance changed. The bounded contract ordering works in the existing MCP process without new endpoints or runtime connections.",
+      "reason": "Only the source fingerprint changes for WikiQueryService. Runtime endpoints, dispatch relationships, recurring jobs and topology counts remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
-      "reviewedAtUtc": "2026-12-15T21:58:44.9590595Z"
+      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
+      "reviewedAtUtc": "2026-12-16T08:51:52.4022939Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -908,11 +918,6 @@
       "pageSha256": "1a1116dfacb2bd4d0bc4081c2ca4d23820968029eb88f228520a849494beddb5",
       "sources": [
         {
-          "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "10705f09a8306557674f521e7ea0b3104f1960afb7f7a26dfdc08c5036c21a99",
-          "reviewReason": "The graph still validates a complete status snapshot and joins the same search and feature rows. No new developer setup or recovery step is needed."
-        },
-        {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
           "sha256": "bd32dee45e2737c944c9da18b3a4324c47756a502f31a728ed232973988cfd2b",
           "reviewReason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged."
@@ -929,14 +934,14 @@
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-          "sha256": "05e7fb6b498b4f443f908199f901a28acdbec226dbbf2e0bb1e560f8d18034f3",
-          "reviewReason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged."
+          "sha256": "1c56197d23aceaec0fbdbbea28ccf2ab6a2d6237eb19dee7992e24215b7c69a7",
+          "reviewReason": "File-anchored navigation retains explicitly named candidates within the existing path limit. The MCP workflow, planning scope and check execution rules remain unchanged."
         }
       ],
-      "reason": "The graph still validates a complete status snapshot and joins the same search and feature rows. No new developer setup or recovery step is needed.",
+      "reason": "File-anchored navigation retains explicitly named candidates within the existing path limit. The MCP workflow, planning scope and check execution rules remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
-      "reviewedAtUtc": "2026-12-16T00:32:50.2673154Z"
+      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
+      "reviewedAtUtc": "2026-12-16T08:51:53.1474479Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1651,8 +1656,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "c901cb920cbb7f12d3e2c30f5fba920a08d51dda49bf1327c46221bf31cc2d3f",
-          "reviewReason": "Direct interface prioritization changes navigation ordering without introducing deployment dependencies or service boundaries."
+          "sha256": "bd263daa49e0e95e4f9731ad743911867198b649c2635dfa79f1556da1124e75",
+          "reviewReason": "Regeneration for the MCP source edit changed only the topology fingerprint. Runtime impact queries and their evidence sources remain unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1665,10 +1670,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Direct interface prioritization changes navigation ordering without introducing deployment dependencies or service boundaries.",
+      "reason": "Regeneration for the MCP source edit changed only the topology fingerprint. Runtime impact queries and their evidence sources remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
-      "reviewedAtUtc": "2026-12-15T21:58:44.7304037Z"
+      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
+      "reviewedAtUtc": "2026-12-16T08:51:52.8200438Z"
     },
     {
       "pageId": "workflow-security-review",

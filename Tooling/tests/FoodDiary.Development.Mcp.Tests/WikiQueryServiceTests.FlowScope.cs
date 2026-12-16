@@ -258,6 +258,41 @@ public sealed partial class WikiQueryServiceTests {
     }
 
     [Fact]
+    public async Task GetDevelopmentContextAsync_CompactAnchoredFlowKeepsNamedSourcesAlongsideTests() {
+        const string anchor = ".llm-wiki/tools/code-graph.mjs";
+        const string tests = ".llm-wiki/tools/code-graph-inputs.test.mjs";
+        const string helper = ".llm-wiki/tools/code-graph-inputs.mjs";
+        const string maintenance = ".llm-wiki/tools/code-graph-maintenance.mjs";
+        const string query = "collectGraphInputs inspectProjectionOwnership source inventory code-graph-maintenance code-graph-inputs tests";
+        string[] paths = [
+            "tools/Get-TestPlan.ps1", "tools/Get-GraphTestPlan.ps1", maintenance, helper,
+            "tools/source.mjs", "tools/code-graph-input.mjs", "tools/graph-inputs.mjs", tests,
+        ];
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch, IWikiFlowScopeSearch>();
+        search.SearchAsync(query, Arg.Any<int>(), "Backend", Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(CreateSqlContext(ready: true, fresh: true) with {
+                Candidates = [.. paths.Select((path, index) =>
+                    new WikiContextSearchCandidate(index + 1, path, "code", "script", 100 - index, -1, ["lexical match"]))],
+            });
+        DevelopmentFlowScope flow = new(Ready: true, [anchor, tests], [], ["handler"], Truncated: false, DurationMilliseconds: 1);
+        ((IWikiFlowScopeSearch)search).ExpandFlowScopeAsync(query, Arg.Any<IReadOnlyList<string>>(),
+            Arg.Any<IReadOnlyList<string>>(), includeTests: true, Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(flow);
+
+        DevelopmentContext result = (await new WikiQueryService(_executor, _snapshots, contextSearch: search)
+            .GetDevelopmentContextAsync("Inspect source inventory", query, anchor, baseRevision: null, headRevision: null,
+                navigationOnly: true, cancellationToken: CancellationToken.None)).ToCompact();
+
+        Assert.NotNull(result.SqlContextSearch);
+        Assert.NotNull(result.FlowScope);
+        Assert.Multiple(
+            () => Assert.Equal([anchor, tests, maintenance, helper], result.ExpandedScopePaths),
+            () => Assert.Equal(paths.Take(3), result.SqlContextSearch.Candidates.Select(candidate => candidate.Path), StringComparer.Ordinal),
+            () => Assert.Equal(flow.Paths, result.FlowScope.Paths),
+            () => Assert.Empty(result.PlanningScopePaths!));
+    }
+
+    [Fact]
     public async Task GetDevelopmentContextAsync_TestOnlyFlowQueryDoesNotExpandProductionScope() {
         IWikiContextSearch search = Substitute.For<IWikiContextSearch, IWikiFlowScopeSearch>();
         search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),

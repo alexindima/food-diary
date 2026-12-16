@@ -189402,7 +189402,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiQueryServiceTests.FlowScope.cs",
       "isTest": true,
-      "referenceCount": 20
+      "referenceCount": 22
     },
     {
       "contract": "IWikiFlowScopeSearch",
@@ -189441,7 +189441,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiQueryServiceTests.FlowScope.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 8
     },
     {
       "contract": "IWriteCapability",

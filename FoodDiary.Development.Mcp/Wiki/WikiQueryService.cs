@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using FoodDiary.Development.Mcp.ChangeSets;
 using FoodDiary.Development.Mcp.Protocol;
 
@@ -241,7 +242,12 @@ public sealed class WikiQueryService(
                 flowScope = await flowSearch.ExpandFlowScopeAsync(query, flowSeeds, sqlContext.QueryTerms,
                     requestsTests, fullSnapshot.Fingerprint, cancellationToken);
                 if (flowScope.Ready) {
-                    expandedScopePaths = [.. NormalizePaths(initialRelevantPaths.Concat(flowScope.Paths)).Take(20)];
+                    // An anchored flow follows only the planned file. Keep explicitly named
+                    // lexical hits visible in compact navigation, separate from graph evidence.
+                    IEnumerable<string> namedPaths = navigationOnly && plannedFile
+                        ? GetNamedNavigationPaths(query, sqlContext.Candidates)
+                        : [];
+                    expandedScopePaths = [.. NormalizePaths(initialRelevantPaths.Concat(flowScope.Paths).Concat(namedPaths)).Take(20)];
                 } else {
                     errors.Add(new DevelopmentContextComponentError("flow-scope",
                         DevelopmentMcpErrorCodes.ContextSearchUnavailable,
@@ -389,6 +395,21 @@ public sealed class WikiQueryService(
             FlowScope: flowScope,
             PlanningScopePaths: planningScopePaths,
             ModuleContracts: moduleContracts, ExactFileNameMatch: GetFileNameMatch(query, sqlContext));
+    }
+
+    private static IEnumerable<string> GetNamedNavigationPaths(string query, IReadOnlyList<WikiContextSearchCandidate> candidates) {
+        var names = Regex.Matches(query.Replace('\\', '/'), @"[\p{L}\p{N}_./-]+",
+                RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100))
+            .Select(match => match.Value.TrimEnd('.')).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (WikiContextSearchCandidate candidate in candidates.Take(10)) {
+            string file = Path.GetFileName(candidate.Path);
+            string stem = Path.GetFileNameWithoutExtension(file);
+            // A bare word like "source" or "client" is not a file request.
+            bool compound = stem.IndexOfAny(['-', '_', '.']) >= 0 || stem.Skip(1).Any(char.IsUpper);
+            if (names.Contains(candidate.Path) || names.Contains(file) || (compound && names.Contains(stem))) {
+                yield return candidate.Path;
+            }
+        }
     }
 
     private static bool? GetFileNameMatch(string query, WikiContextSearchResult? context) {

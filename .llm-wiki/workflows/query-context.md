@@ -89,7 +89,12 @@ mixed requests. Explicit flow requests expand from source-name anchors into
 bounded SQLite type and mediator relationships. `flowScope` reports relationship
 evidence, missing stages, and truncation; it does not certify a complete runtime
 chain. Ordinary navigation keeps ten paths; flow requests including tests or
-background jobs allow twelve. Compact output keeps forty links and preserves
+background jobs allow twelve. When navigation starts from a planned file,
+`expandedScopePaths` also retains explicitly named files from the first ten
+lexical candidates after the flow paths, up to twenty paths overall. A file
+name, repository path or compound stem such as `code-graph-inputs` can match.
+These extra paths leave the graph links and planning scope unchanged.
+Compact output keeps forty links and preserves
 the missing-stage warnings. The flow-coverage corpus checks every required form,
 handler, service, and worker from the observed assessment failures, including
 English paraphrases. It measures source coverage separately from packet assembly.

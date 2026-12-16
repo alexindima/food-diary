@@ -161,6 +161,11 @@ the checkout produces `invalid_repository_path`.
   interface implementations/consumers, and mediator dispatch links. The same
   exact snapshot is required for each read. Ordinary client/server navigation
   keeps ten paths; requests with tests or background jobs allow twelve.
+  With `navigationOnly` and a planned file, `expandedScopePaths` can also include
+  files named in the query among the first ten lexical candidates. These follow
+  the flow paths within the twenty-path limit. For example, naming a compound
+  stem such as `code-graph-inputs` keeps the implementation visible alongside
+  a test returned by the graph. These hints add no links to `flowScope`.
   `missingStages` and `truncated` expose discovery gaps and budget limits.
   Supplying both `baseRevision` and `headRevision` uses committed Git evidence.
   Without `plannedPath`, the committed diff supplies `planningScopePaths`.
