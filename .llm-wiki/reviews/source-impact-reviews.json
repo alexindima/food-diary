@@ -523,14 +523,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "cfe6dffca412b32957edd69d5f7aaaa2a8fe550578f30d95ea396fb8411d6d71",
-          "reviewReason": "The graph now supports a warm local extractor for incremental C# updates. HTTP DTO extraction still uses the existing isolated command and preserves the contract review process."
+          "sha256": "ca8c6f48c1cd68198a4380bbfc83b70b62c39ca81aee7db2d2cc884e757d2cc8",
+          "reviewReason": "The graph writer shares backend contract JSON across its existing SQLite projections. The generated source, contract evidence and API review checks remain unchanged."
         }
       ],
-      "reason": "The graph now supports a warm local extractor for incremental C# updates. HTTP DTO extraction still uses the existing isolated command and preserves the contract review process.",
+      "reason": "The graph writer shares backend contract JSON across its existing SQLite projections. The generated source, contract evidence and API review checks remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "f06ba06cc36d74a5b8090e20b8fd07ed5c08f75d",
-      "reviewedAtUtc": "2026-12-16T09:28:03.5784866Z"
+      "gitHead": "2bfe5e813011c5bb126c69f9cf34d98e11a3f424",
+      "reviewedAtUtc": "2026-12-16T10:21:16.2672446Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -919,8 +919,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "cfe6dffca412b32957edd69d5f7aaaa2a8fe550578f30d95ea396fb8411d6d71",
-          "reviewReason": "The new Windows reuse path is internal to the prepared local graph writer. Read-only snapshots, tool APIs, cancellation and planned checks retain their existing behavior."
+          "sha256": "ca8c6f48c1cd68198a4380bbfc83b70b62c39ca81aee7db2d2cc884e757d2cc8",
+          "reviewReason": "The writer overlaps Git reads and validation internally. Development commands, MCP navigation and the existing refresh and verification entry points are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
@@ -943,10 +943,10 @@
           "reviewReason": "Incremental extraction prioritizes types and includes method hits in visible namespaces. Anchored navigation retains named lexical paths. Both preserve the existing entry points, scope constraints, verification commands and recovery workflow."
         }
       ],
-      "reason": "The new Windows reuse path is internal to the prepared local graph writer. Read-only snapshots, tool APIs, cancellation and planned checks retain their existing behavior.",
+      "reason": "The writer overlaps Git reads and validation internally. Development commands, MCP navigation and the existing refresh and verification entry points are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "f06ba06cc36d74a5b8090e20b8fd07ed5c08f75d",
-      "reviewedAtUtc": "2026-12-16T09:28:04.1991321Z"
+      "gitHead": "2bfe5e813011c5bb126c69f9cf34d98e11a3f424",
+      "reviewedAtUtc": "2026-12-16T10:21:16.5427281Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1076,8 +1076,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "cfe6dffca412b32957edd69d5f7aaaa2a8fe550578f30d95ea396fb8411d6d71",
-          "reviewReason": "Only the process lifetime for small local C# graph updates changed. Impact estimates still read the same typed edges and project-aware identifiers."
+          "sha256": "ca8c6f48c1cd68198a4380bbfc83b70b62c39ca81aee7db2d2cc884e757d2cc8",
+          "reviewReason": "The initial and final Git checks retain the same status and dirty byte hashes. A changed snapshot rolls back the entire update before impact consumers can reuse it."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1090,10 +1090,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Only the process lifetime for small local C# graph updates changed. Impact estimates still read the same typed edges and project-aware identifiers.",
+      "reason": "The initial and final Git checks retain the same status and dirty byte hashes. A changed snapshot rolls back the entire update before impact consumers can reuse it.",
       "baseRef": "HEAD",
-      "gitHead": "f06ba06cc36d74a5b8090e20b8fd07ed5c08f75d",
-      "reviewedAtUtc": "2026-12-16T09:28:04.7792314Z"
+      "gitHead": "2bfe5e813011c5bb126c69f9cf34d98e11a3f424",
+      "reviewedAtUtc": "2026-12-16T10:21:16.8285393Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1183,9 +1183,14 @@
       "pageSha256": "5ca0961f5ac8eed96b51b21d15bb4f253e14125da1d71a3921a0fee90800ed8f",
       "sources": [
         {
+          "path": ".llm-wiki/tools/code-graph-index-query.mjs",
+          "sha256": "7263ef2b2239f98d968bc93e1ff027e2fc483e14a754f5723a1c5fe8a40093ca",
+          "reviewReason": "The graph writer captures the same generated JSON and hashes once per attempt. Generator inputs, standalone freshness validation, lookup contracts and deletion handling remain unchanged."
+        },
+        {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "489ac5bcaae0ede3bce87af94efcfc9192487e7b94ea5d0d113a3843a0e48d64",
-          "reviewReason": "The relocated provider regression extends the existing graph suite without changing the build stages, cache policy or test entry points."
+          "sha256": "aedb132ab7d77ccb3e3905bccb7355c26cdc99fca3def7984c1cc8c83601b1dd",
+          "reviewReason": "The graph writer captures the same generated JSON and hashes once per attempt. Generator inputs, standalone freshness validation, lookup contracts and deletion handling remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
@@ -1233,10 +1238,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "The relocated provider regression extends the existing graph suite without changing the build stages, cache policy or test entry points.",
+      "reason": "The graph writer captures the same generated JSON and hashes once per attempt. Generator inputs, standalone freshness validation, lookup contracts and deletion handling remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "1a9f60a7dd5fb2523fd4e805825141017d38963e",
-      "reviewedAtUtc": "2026-12-16T08:51:59.9449281Z"
+      "gitHead": "2bfe5e813011c5bb126c69f9cf34d98e11a3f424",
+      "reviewedAtUtc": "2026-12-16T10:12:13.2549527Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1443,8 +1448,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "cfe6dffca412b32957edd69d5f7aaaa2a8fe550578f30d95ea396fb8411d6d71",
-          "reviewReason": "The current-user local pipe carries the same source paths and extraction results as stdin. The marker contains a random instance ID and optional graph profiles only add the execution mode. No source text or query is logged by the worker."
+          "sha256": "ca8c6f48c1cd68198a4380bbfc83b70b62c39ca81aee7db2d2cc884e757d2cc8",
+          "reviewReason": "The writer shares only local source reads during the active transaction. SQLite remains the sole projection and no new telemetry fields contain input data."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1452,10 +1457,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The current-user local pipe carries the same source paths and extraction results as stdin. The marker contains a random instance ID and optional graph profiles only add the execution mode. No source text or query is logged by the worker.",
+      "reason": "The writer shares only local source reads during the active transaction. SQLite remains the sole projection and no new telemetry fields contain input data.",
       "baseRef": "HEAD",
-      "gitHead": "f06ba06cc36d74a5b8090e20b8fd07ed5c08f75d",
-      "reviewedAtUtc": "2026-12-16T09:28:05.5432277Z"
+      "gitHead": "2bfe5e813011c5bb126c69f9cf34d98e11a3f424",
+      "reviewedAtUtc": "2026-12-16T10:21:17.5294304Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -2033,8 +2038,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "cfe6dffca412b32957edd69d5f7aaaa2a8fe550578f30d95ea396fb8411d6d71",
-          "reviewReason": "The build selects a warm worker only for prepared local Windows semantic refreshes. Source snapshots, lookup ranking and result schema are unchanged and tests compare complete extraction results."
+          "sha256": "ca8c6f48c1cd68198a4380bbfc83b70b62c39ca81aee7db2d2cc884e757d2cc8",
+          "reviewReason": "Deferred catalog bodies are fetched by unique search key when writing a row. The public ordinal, body, tie order and ranking remain covered by the search and mirror repair regressions."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
@@ -2042,10 +2047,10 @@
           "reviewReason": "Named lexical sources remain visible in compact navigation within the existing path budget. Roslyn uses current imports to retain extension methods during type-first selection. The search schema and graph links remain compatible."
         }
       ],
-      "reason": "The build selects a warm worker only for prepared local Windows semantic refreshes. Source snapshots, lookup ranking and result schema are unchanged and tests compare complete extraction results.",
+      "reason": "Deferred catalog bodies are fetched by unique search key when writing a row. The public ordinal, body, tie order and ranking remain covered by the search and mirror repair regressions.",
       "baseRef": "HEAD",
-      "gitHead": "f06ba06cc36d74a5b8090e20b8fd07ed5c08f75d",
-      "reviewedAtUtc": "2026-12-16T09:28:06.0554225Z"
+      "gitHead": "2bfe5e813011c5bb126c69f9cf34d98e11a3f424",
+      "reviewedAtUtc": "2026-12-16T10:21:17.9374488Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2090,24 +2095,24 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph-maintenance.mjs",
-          "sha256": "8c35afe290449eaee170e154e0408d0b08d13bc7c9fcdf30481459ce719551c4",
-          "reviewReason": "The shared PostgreSQL transaction verifier now maps to persistence by project identity, including after relocation. Unknown identities remain diagnostic. Roslyn selection and reference loading preserve the ownership and repair workflow."
+          "sha256": "1e0c4809b7059e7bb938355f8597d799331af84da7c1b6746d1253618d13a14c",
+          "reviewReason": "Ownership still checks the full join. The repair savepoint participates in the outer writer transaction so snapshot drift rolls it back. Standalone audit and recovery behavior remains covered."
         },
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "489ac5bcaae0ede3bce87af94efcfc9192487e7b94ea5d0d113a3843a0e48d64",
-          "reviewReason": "The shared PostgreSQL transaction verifier now maps to persistence by project identity, including after relocation. Unknown identities remain diagnostic. Roslyn selection and reference loading preserve the ownership and repair workflow."
+          "sha256": "aedb132ab7d77ccb3e3905bccb7355c26cdc99fca3def7984c1cc8c83601b1dd",
+          "reviewReason": "Ownership still checks the full join. The repair savepoint participates in the outer writer transaction so snapshot drift rolls it back. Standalone audit and recovery behavior remains covered."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "cfe6dffca412b32957edd69d5f7aaaa2a8fe550578f30d95ea396fb8411d6d71",
-          "reviewReason": "The validated runtime marker and checkout identify the local worker. Runtime retirement is bounded and independent of graph ownership auditing, quarantine and snapshot recovery."
+          "sha256": "ca8c6f48c1cd68198a4380bbfc83b70b62c39ca81aee7db2d2cc884e757d2cc8",
+          "reviewReason": "Ownership still checks the full join. The repair savepoint participates in the outer writer transaction so snapshot drift rolls it back. Standalone audit and recovery behavior remains covered."
         }
       ],
-      "reason": "The validated runtime marker and checkout identify the local worker. Runtime retirement is bounded and independent of graph ownership auditing, quarantine and snapshot recovery.",
+      "reason": "Ownership still checks the full join. The repair savepoint participates in the outer writer transaction so snapshot drift rolls it back. Standalone audit and recovery behavior remains covered.",
       "baseRef": "HEAD",
-      "gitHead": "f06ba06cc36d74a5b8090e20b8fd07ed5c08f75d",
-      "reviewedAtUtc": "2026-12-16T09:28:06.5972165Z"
+      "gitHead": "2bfe5e813011c5bb126c69f9cf34d98e11a3f424",
+      "reviewedAtUtc": "2026-12-16T10:21:18.5305679Z"
     }
   ]
 }

@@ -151,6 +151,12 @@ same ordinal path order as the Node writer, including missing rename sources.
 The TypeScript extractor indexes computed and numeric method names by their
 bounded source spelling without evaluating the expressions.
 
+The graph writer runs the Git HEAD and status queries concurrently for each
+snapshot. Once all source reads finish, the final Git scan overlaps the
+SQLite ownership check. The writer waits for both checks before committing.
+A changed worktree rolls back the projection and any ownership repairs
+together. The profile times for these two checks overlap.
+
 If the worktree changes during a build, the retry enumerates Git paths again,
 including new files, documentation and project ownership inputs. Concurrent
 discovery calls on one MCP process wait for the active refresh and check the
@@ -186,6 +192,14 @@ The readers break ties by path before row ID, so the writer assigns each
 path's slots in canonical input order. Multiple documents for one path can
 still move together. Physical IDs are local to the projection. Compare
 records across builds by path, type and key.
+
+The writer reads and hashes generated JSON files once per build attempt
+while Git lists tracked paths. Query, compiled and standalone projections
+share the captured contents, including missing files. A retry captures new
+inputs. Stable catalog keys already contain the payload digest. The first
+occurrence uses that digest directly and duplicates retain distinct hashes.
+When the catalog is unchanged, the writer loads keyed payloads only for
+search rows it needs to render, including repairs.
 
 The search fingerprint covers canonical inputs. The version 2 cache stores
 fingerprints in physical order with a separate checksum for that layout.

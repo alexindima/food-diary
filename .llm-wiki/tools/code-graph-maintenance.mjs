@@ -158,12 +158,17 @@ export function inspectProjectionOwnership(database, projects, repair = false) {
       repairable: true, action: 'Rebuild derived ownership from the current project identity.' });
   }
   if (repair && repairs.length > 0) {
-    database.exec('BEGIN IMMEDIATE');
+    // A graph refresh owns the outer transaction and can still roll back on
+    // source drift. A standalone repair owns just this savepoint.
+    database.exec('SAVEPOINT graph_ownership');
     try {
       const update = database.prepare('UPDATE context_search_features SET module = ?, layer = ? WHERE context_rowid = ?');
       for (const row of repairs) update.run(row.module, row.layer, row.id);
-      database.exec('COMMIT');
-    } catch (error) { database.exec('ROLLBACK'); throw error; }
+      database.exec('RELEASE graph_ownership');
+    } catch (error) {
+      database.exec('ROLLBACK TO graph_ownership; RELEASE graph_ownership');
+      throw error;
+    }
   }
   return { checkedProjects: projects.length, checkedRecords: rows.length, findingCount: findings.length,
     fingerprint: createHash('sha256').update(JSON.stringify(fingerprintRows.sort((a, b) => a[0].localeCompare(b[0])))).digest('hex'),

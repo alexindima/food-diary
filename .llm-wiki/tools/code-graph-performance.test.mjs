@@ -72,6 +72,11 @@ test('a fresh maintenance pass does not reuse matches or misses after a project 
     assert.equal(result.repairedRecords, 1);
     assert.equal(inspectProjectionOwnership(db, inventory).fingerprint, result.fingerprint);
     inventory.splice(0, 1, ...discoverProjectOwnership(['Moved/FoodDiary.Modules.Ai.Application.csproj']));
+    db.exec('BEGIN IMMEDIATE');
+    assert.equal(inspectProjectionOwnership(db, inventory, true).repairedRecords, 1);
+    assert.equal(db.prepare('SELECT module FROM context_search_features').get().module, 'Ai');
+    db.exec('ROLLBACK');
+    assert.equal(db.prepare('SELECT module FROM context_search_features').get().module, 'Identity');
     assert.equal(inspectProjectionOwnership(db, inventory, true).repairedRecords, 1);
     assert.deepEqual({ ...db.prepare('SELECT module,layer FROM context_search_features').get() }, { module: 'Ai', layer: 'application' });
   } finally { db.close(); }

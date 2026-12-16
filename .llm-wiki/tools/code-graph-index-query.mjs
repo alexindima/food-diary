@@ -25,10 +25,28 @@ function readSource(root, index) {
   }
   const file = sources.get(index);
   if (!file) throw new Error(`Unsupported compiled index: ${index}`);
-  const sourcePath = `.llm-wiki/generated/${file}`;
+  return readIndexFile(root, `.llm-wiki/generated/${file}`);
+}
+
+function readIndexFile(root, sourcePath) {
   if (!existsSync(resolve(root, sourcePath))) return null;
   const text = readFileSync(resolve(root, sourcePath), 'utf8');
   return { sourcePath, text, contentHash: hash(text) };
+}
+
+// One capture per writer attempt. Missing files are part of the snapshot too.
+// The standalone modules directory is independent of the backend module map.
+export function captureIndexSources(root) {
+  const byIndex = new Map();
+  const byPath = new Map();
+  for (const [index, file] of sources) {
+    const source = readSource(root, index);
+    byIndex.set(index, source);
+    byPath.set(`.llm-wiki/generated/${file}`, source);
+  }
+  const modules = 'docs/architecture/backend-modules.json';
+  byPath.set(modules, readIndexFile(root, modules));
+  return { byIndex, byPath };
 }
 
 function collectSections(document, prefix = '', depth = 0, sections = []) {

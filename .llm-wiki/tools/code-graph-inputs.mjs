@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
-import { stat as statFile } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { readFile as readFileCallback, stat as statFile } from 'node:fs';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
@@ -8,6 +7,16 @@ import { promisify } from 'node:util';
 // Keep the asynchronous worker bound while using the lower-overhead stat
 // binding for the thousands of metadata-only checks in a warm inventory.
 const stat = promisify(statFile);
+const readFile = promisify(readFileCallback);
+
+// Never release the writer lock or roll back a transaction while a sibling
+// task is still using the checkout. Preserve input order and the first error.
+export async function joinGraphTasks(...tasks) {
+  const results = await Promise.allSettled(tasks.map(async task => task()));
+  const failure = results.find(result => result.status === 'rejected');
+  if (failure) throw failure.reason;
+  return results.map(result => result.value);
+}
 
 // The caller holds the writer lock. A retry starts a new transaction and
 // validates its own complete snapshot, never the prior build's output.
@@ -17,7 +26,7 @@ export async function buildStableSnapshot(build, snapshot, signal) {
   } catch (error) {
     if (error.code !== 'WIKI_SNAPSHOT_CHANGED' || error.rollbackError || !error.fingerprint) throw error;
     await delay(200, undefined, { signal });
-    if (snapshot().fingerprint !== error.fingerprint) throw error;
+    if ((await snapshot()).fingerprint !== error.fingerprint) throw error;
     signal.throwIfAborted();
     return await build();
   }

@@ -1,19 +1,19 @@
 import { isUtf8 } from 'node:buffer';
 import { createHash, hash as digest, randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { findLexicalCandidates, findWeightedIdentityCandidates } from './code-graph-candidates.mjs';
 import { contextDocumentCount, searchContextBatch } from './code-graph-batch.mjs';
-import { refreshStandaloneIndexes, queryStandaloneIndex, querySecurityEvidence } from './code-graph-index-query.mjs';
+import { captureIndexSources, refreshStandaloneIndexes, queryStandaloneIndex, querySecurityEvidence } from './code-graph-index-query.mjs';
 import { englishMorphologicalVariants } from './code-graph-query-terms.mjs';
 import { findIdentityCandidates } from './code-graph-identity.mjs';
 import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
 import { extractWithRoslyn, resolveRoslynRuntime } from './code-graph-dotnet-runtime.mjs';
-import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontendResourceTerms, selectCSharpContextPaths } from './code-graph-inputs.mjs';
+import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontendResourceTerms, joinGraphTasks, selectCSharpContextPaths } from './code-graph-inputs.mjs';
 import { discoverProjectOwnership, createProjectOwnershipResolver, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
@@ -174,30 +174,33 @@ function assertTypeScriptCompilerAvailable() {
 
 let repositoryPathsCache;
 
-function repositoryPaths(untrackedPaths) {
-  if (repositoryPathsCache) return repositoryPathsCache;
-  // The build already enumerated untracked paths with status -uall. Standalone
-  // ownership audits have no snapshot and still need the complete Git inventory.
-  const others = untrackedPaths === undefined ? ['--others', '--exclude-standard'] : [];
-  const output = execFileSync('git', ['-C', repositoryRoot, 'ls-files', '-z', '--cached', ...others], {
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024, timeout: 30000,
-  });
-  const listed = output
+function parseRepositoryPaths(output) {
+  return output
     .split('\0')
     .map((path) => path.replaceAll('\\', '/'))
     .filter(Boolean);
-  // ls-files --others --cached emits the untracked block first, in Git order.
-  repositoryPathsCache = untrackedPaths?.length ? untrackedPaths.concat(listed) : listed;
-  return repositoryPathsCache;
 }
 
-function changeSetSnapshot() {
-  const head = execFileSync('git', ['-C', repositoryRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8', timeout: 30000 }).trim();
-  const status = execFileSync(
-    'git',
-    ['-c', 'core.fsmonitor=false', '--no-optional-locks', '-C', repositoryRoot, 'status', '--porcelain=v1', '-z', '--untracked-files=all'],
-    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 30000 });
+function repositoryPaths() {
+  // Standalone plans and audits have no writer snapshot.
+  return repositoryPathsCache ??= parseRepositoryPaths(execFileSync('git',
+    ['-C', repositoryRoot, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 30000 }));
+}
+
+function readGit(args) {
+  return new Promise((accept, reject) => {
+    execFile('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 30000, windowsHide: true,
+      signal: graphCancellation.signal }, (error, stdout) => error ? reject(error) : accept(stdout));
+  });
+}
+
+async function changeSetSnapshot() {
+  const [revision, status] = await joinGraphTasks(
+    () => readGit(['-C', repositoryRoot, 'rev-parse', 'HEAD']),
+    () => readGit(['-c', 'core.fsmonitor=false', '--no-optional-locks', '-C', repositoryRoot, 'status',
+      '--porcelain=v1', '-z', '--untracked-files=all']));
+  const head = revision.trim();
   const records = status.split('\0').filter(Boolean);
   const changedPaths = new Set();
   const untrackedPaths = [];
@@ -230,8 +233,8 @@ function changeSetSnapshot() {
   return { head, fingerprint: hash.digest('hex'), changedPaths: orderedPaths, untrackedPaths };
 }
 
-function gitPaths(untrackedPaths) {
-  return repositoryPaths(untrackedPaths)
+function gitPaths() {
+  return repositoryPaths()
     .filter((path) => /\.(?:cs|csproj|props|targets|ts|js|mjs|cjs|html|ps1|conf)$/.test(path)
       || frontendResourceKind(path)
       || /(^|\/)(?:appsettings(?:\.[^.\/]+)?|package|angular|backend-modules|module-dependencies)\.json$/.test(path)
@@ -529,7 +532,7 @@ function openDatabaseForBuild(databasePath) {
   }
 }
 
-function refreshQueryLayer(database) {
+function refreshQueryLayer(database, { byPath }) {
   const hasContractTable = database.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'module_contract_edges'").get();
   // Store the navigation keys alongside the full query documents, within
   // the same writer transaction. Include every definition of ambiguous types.
@@ -561,17 +564,16 @@ function refreshQueryLayer(database) {
   const schemaChanged = database.prepare("SELECT value FROM metadata WHERE key = 'query_document_schema_version'").get()?.value !== queryDocumentSchemaVersion;
   let refreshed = 0;
   for (const [category, sourcePath] of sources) {
-    const absolutePath = resolve(repositoryRoot, sourcePath);
+    const source = byPath.get(sourcePath);
     const metadataKey = 'query_source:' + category;
-    if (!existsSync(absolutePath)) {
+    if (source === null) {
       if (category === 'contracts') database.exec('DELETE FROM module_contract_edges');
       const records = replaceCategory.run(category).changes;
       const hashes = database.prepare('DELETE FROM metadata WHERE key = ?').run(metadataKey).changes;
       if (records || hashes) refreshed += 1;
       continue;
     }
-    const text = readFileSync(absolutePath, 'utf8');
-    const contentHash = normalizedTextHash(text);
+    const { text, contentHash } = source;
     if (!schemaChanged && (category !== 'contracts' || hasContractTable) &&
         database.prepare('SELECT value FROM metadata WHERE key = ?').get(metadataKey)?.value === contentHash) continue;
     const document = JSON.parse(text);
@@ -663,8 +665,8 @@ function refreshQueryLayer(database) {
   return refreshed;
 }
 
-function refreshCompiledIndexes(database) {
-  refreshStandaloneIndexes(database, repositoryRoot);
+function refreshCompiledIndexes(database, { byPath, byIndex }) {
+  refreshStandaloneIndexes(database, repositoryRoot, undefined, byIndex);
   const sources = [
     ['repository-catalog', '.llm-wiki/generated/repository-catalog.json'],
     ['csharp-symbols', '.llm-wiki/generated/csharp-symbol-index.json'],
@@ -682,15 +684,14 @@ function refreshCompiledIndexes(database) {
   let refreshed = 0;
   const schemaChanged = database.prepare("SELECT value FROM metadata WHERE key = 'compiled_index_schema_version'").get()?.value !== compiledIndexSchemaVersion;
   for (const [indexName, sourcePath] of sources) {
-    const absolutePath = resolve(repositoryRoot, sourcePath);
-    if (!existsSync(absolutePath)) {
+    const source = byPath.get(sourcePath);
+    if (source === null) {
       const records = deleteRecords.run(indexName).changes;
       const indexes = database.prepare('DELETE FROM compiled_indexes WHERE index_name = ?').run(indexName).changes;
       if (records || indexes) refreshed += 1;
       continue;
     }
-    const text = readFileSync(absolutePath, 'utf8');
-    const contentHash = sha256(text.replaceAll('\r\n', '\n'));
+    const { text, contentHash } = source;
     const existingHash = database.prepare('SELECT content_hash contentHash FROM compiled_indexes WHERE index_name = ?').get(indexName)?.contentHash;
     if (!schemaChanged && existingHash === contentHash) continue;
     const document = JSON.parse(text);
@@ -1082,24 +1083,35 @@ async function readContextDocumentation() {
   return candidates;
 }
 
-function readContextCatalog(database) {
+function readContextCatalog(database, includeBodies) {
+  // A stable search key already covers the payload. For an unchanged catalog,
+  // transfer those bodies from SQLite only if placement needs to rewrite them.
   const query = database.prepare(`
-    SELECT category, record_key recordKey, search_key searchKey, path, source_path sourcePath, record_kind recordKind, payload_json payloadJson
+    SELECT category, record_key recordKey, search_key searchKey, path, source_path sourcePath, record_kind recordKind,
+      CASE WHEN ? OR search_key IS NULL OR search_key = '' THEN payload_json END payloadJson
     FROM query_documents ORDER BY category, record_key, path
   `);
   // Avoid constructing tens of thousands of keyed objects in the SQLite binding.
-  if (!query.setReturnArrays) return query.all();
+  if (!query.setReturnArrays) return query.all(Number(includeBodies));
   query.setReturnArrays(true);
-  return query.all().map(([category, recordKey, searchKey, path, sourcePath, recordKind, payloadJson]) =>
+  return query.all(Number(includeBodies)).map(([category, recordKey, searchKey, path, sourcePath, recordKind, payloadJson]) =>
     ({ category, recordKey, searchKey, path, sourcePath, recordKind, payloadJson }));
 }
 
-function refreshContextSearch(database, documentation) {
+function catalogFingerprint(item) {
+  if (!item.searchKey) return sha256(JSON.stringify(['query-document', item.category, item.recordKey, item.path,
+    item.sourcePath, item.recordKind, sha256(item.payloadJson)]));
+  // refreshQueryLayer already hashed the stable fields. Duplicate occurrences
+  // need their own fingerprints even when their payloads are byte-identical.
+  return /^@catalog:([a-f0-9]{64}):0$/.exec(item.searchKey)?.[1] ?? sha256(item.searchKey);
+}
+
+function refreshContextSearch(database, documentation, catalogChanged) {
   const paths = repositoryPaths();
   const ownershipProjects = discoverProjectOwnership(paths);
   const resolveOwner = createProjectOwnershipResolver(ownershipProjects);
   const files = database.prepare('SELECT id, path, language, content_hash contentHash FROM files ORDER BY path').all();
-  const queryDocuments = readContextCatalog(database);
+  const queryDocuments = readContextCatalog(database, catalogChanged);
   const environmentFingerprint = sha256(JSON.stringify({
     schema: contextSearchSchemaVersion,
     parserVersion,
@@ -1112,9 +1124,7 @@ function refreshContextSearch(database, documentation) {
   const records = [
     ...files.map(file => ({ kind: 'code', source: file,
       fingerprint: sha256(JSON.stringify(['code', file.path, file.language, file.contentHash])) })),
-    ...queryDocuments.map(item => ({ kind: 'query-document', source: item,
-      fingerprint: item.searchKey ? sha256(item.searchKey) : sha256(JSON.stringify(['query-document', item.category, item.recordKey, item.path,
-        item.sourcePath, item.recordKind, sha256(item.payloadJson)])) })),
+    ...queryDocuments.map(item => ({ kind: 'query-document', source: item, fingerprint: catalogFingerprint(item) })),
     ...documentation.map(item => ({ kind: 'documentation', source: item,
       fingerprint: sha256(JSON.stringify(['documentation', item.path, item.contentHash])) })),
   ];
@@ -1133,6 +1143,7 @@ function refreshContextSearch(database, documentation) {
   }
 
   const sourceReader = createContextSourceReader(database);
+  const readBody = database.prepare('SELECT payload_json FROM query_documents WHERE search_key = ?');
 
   const insertIdentity = database.prepare('INSERT INTO context_search_identity(rowid, path, title) VALUES (?, ?, ?)');
   const insert = database.prepare(`
@@ -1180,7 +1191,7 @@ function refreshContextSearch(database, documentation) {
         item.category,
         // Preserve BM25 token counts without matching arbitrary catalogue positions.
         expandSearchText(item.searchKey ? item.recordKey.replace(/:\d+$/, ':0') : item.recordKey),
-        expandSearchText(item.payloadJson));
+        expandSearchText(item.payloadJson ?? readBody.get(item.searchKey).payload_json));
     } else {
       const item = record.source;
       const recordType = /(^|\/)AGENTS\.md$/i.test(item.path)
@@ -1232,7 +1243,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   // Let SQLite map up to 512 MiB of the local graph for read-heavy scans,
   // including ownership validation. This is separate from the page cache.
   database.exec('PRAGMA mmap_size = 536870912');
-  const startingChangeSet = changeSetSnapshot();
+  const startingChangeSet = await changeSetSnapshot();
   // A retry after rollback must include paths added or moved since the first inventory.
   repositoryPathsCache = undefined;
   recordGraphPhase('sourceSnapshot', started);
@@ -1241,6 +1252,14 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     if (current) return current;
   }
   let phaseStarted = performance.now();
+  // Wait for the initial snapshot first, including its untracked files. Read
+  // generated inputs once while Git enumerates the tracked block.
+  const [listed, indexSources] = await joinGraphTasks(
+    () => readGit(['-C', repositoryRoot, 'ls-files', '-z', '--cached']),
+    () => captureIndexSources(repositoryRoot));
+  repositoryPathsCache = startingChangeSet.untrackedPaths.concat(parseRepositoryPaths(listed));
+  recordGraphPhase('inventoryAndIndexInputs', phaseStarted);
+  phaseStarted = performance.now();
   const storedParserVersion = database.prepare("SELECT value FROM metadata WHERE key='parser_version'").get()?.value;
   if (storedParserVersion !== parserVersion) force = true;
   const existing = new Map(database.prepare('SELECT id, path, size, mtime_ms, content_hash FROM files').all().map((item) => [item.path, item]));
@@ -1255,9 +1274,10 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   let queryCategoriesRefreshed = 0;
   let compiledIndexes;
   let contextSearch;
+  let ownership;
   const dirtyPaths = new Set(startingChangeSet.changedPaths);
   const { knownPaths, candidates, scanned, unchanged, verifiedDirtyFiles } = await collectGraphInputs({
-    repositoryRoot, paths: gitPaths(startingChangeSet.untrackedPaths), previousFiles: existing, dirtyPaths, force,
+    repositoryRoot, paths: gitPaths(), previousFiles: existing, dirtyPaths, force,
     skipRead: path => skipTypeScript && languageOf(path) === 'typescript',
   });
   const typescriptCandidates = candidates.filter((item) => !item.metadataOnly && languageOf(item.path) === 'typescript');
@@ -1266,14 +1286,10 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   if (!skipTypeScript && typescriptCandidates.length > 0) assertTypeScriptCompilerAvailable();
   // Drain both operations under the writer lock, including on failure. Neither
   // needs the other's output, and both are covered by the final snapshot check.
-  const [roslyn, docs] = await Promise.allSettled([
-    extractCSharp(database, candidates.filter((item) => !item.metadataOnly && languageOf(item.path) === 'csharp'), knownPaths)
-      .finally(() => recordGraphPhase('csharpExtraction', phaseStarted)),
-    readContextDocumentation().finally(() => recordGraphPhase('contextDocumentation', phaseStarted)),
-  ]);
-  if (roslyn.status === 'rejected') throw roslyn.reason;
-  if (docs.status === 'rejected') throw docs.reason;
-  const roslynResults = roslyn.value;
+  const [docs, roslynResults] = await joinGraphTasks(
+    () => readContextDocumentation().finally(() => recordGraphPhase('contextDocumentation', phaseStarted)),
+    () => extractCSharp(database, candidates.filter((item) => !item.metadataOnly && languageOf(item.path) === 'csharp'), knownPaths)
+      .finally(() => recordGraphPhase('csharpExtraction', phaseStarted)));
   phaseStarted = performance.now();
   const typescriptResults = skipTypeScript ? new Map() : await extractTypeScript(typescriptCandidates);
   recordGraphPhase('typescriptExtraction', phaseStarted);
@@ -1307,13 +1323,13 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)').run('typescript_projection_complete', skipTypeScript ? 'false' : 'true');
     recordGraphPhase('sourceRows', phaseStarted);
     phaseStarted = performance.now();
-    queryCategoriesRefreshed = refreshQueryLayer(database);
+    queryCategoriesRefreshed = refreshQueryLayer(database, indexSources);
     recordGraphPhase('queryProjections', phaseStarted);
     phaseStarted = performance.now();
-    compiledIndexes = refreshCompiledIndexes(database);
+    compiledIndexes = refreshCompiledIndexes(database, indexSources);
     recordGraphPhase('compiledIndexes', phaseStarted);
     phaseStarted = performance.now();
-    contextSearch = refreshContextSearch(database, docs.value);
+    contextSearch = refreshContextSearch(database, docs, queryCategoriesRefreshed > 0);
     // A waiter cannot derive the expected length from a potentially truncated
     // set of mirrors. Publish it in the same transaction, including on repair.
     database.prepare(`INSERT INTO metadata(key, value) VALUES ('context_search_document_count', ?)
@@ -1321,8 +1337,16 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
       .run(String(contextSearch.documents));
     recordGraphPhase('contextSearch', phaseStarted);
     phaseStarted = performance.now();
-    const completedChangeSet = changeSetSnapshot();
-    recordGraphPhase('finalSourceSnapshot', phaseStarted);
+    // All source reads are complete. Validate the SQLite projection while Git
+    // scans the worktree. A mismatch rolls back ownership repairs as well.
+    const [completedChangeSet, checkedOwnership] = await joinGraphTasks(
+      () => changeSetSnapshot().finally(() => recordGraphPhase('finalSourceSnapshot', phaseStarted)),
+      () => {
+        const checked = inspectProjectionOwnership(database, discoverProjectOwnership(repositoryPaths()), true);
+        recordGraphPhase('ownershipValidation', phaseStarted);
+        return checked;
+      });
+    ownership = checkedOwnership;
     phaseStarted = performance.now();
     if (completedChangeSet.fingerprint !== startingChangeSet.fingerprint) {
       throw Object.assign(new Error('WIKI_SNAPSHOT_CHANGED: Worktree changed while the code graph was being refreshed. Retry after edits settle.'),
@@ -1359,6 +1383,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     queryCategoriesRefreshed,
     compiledIndexes,
     contextSearch,
+    ownership,
     changeSetFingerprint: startingChangeSet.fingerprint,
     changeSetGitHead: startingChangeSet.head,
     durationMs: Math.round((performance.now() - started) * 100) / 100,
@@ -3240,15 +3265,11 @@ try {
               options['reuse-current'] === 'true' && !opened.recoveredFromCorruption),
             changeSetSnapshot, graphCancellation.signal);
           if (buildResult.reusedCurrent) return buildResult;
-          const ownershipStarted = performance.now();
-          const ownership = inspectProjectionOwnership(database, discoverProjectOwnership(repositoryPaths()), true);
-          recordGraphPhase('ownershipValidation', ownershipStarted);
-          const graphDependencyFingerprint = publishGraphDependencyFingerprint(databasePath, { ...buildResult, ownership });
+          const graphDependencyFingerprint = publishGraphDependencyFingerprint(databasePath, buildResult);
           database.prepare('INSERT INTO metadata(key, value) VALUES (?, ?)')
             .run('published_graph_dependency_fingerprint', graphDependencyFingerprint);
           return {
             ...buildResult,
-            ownership,
             graphDependencyFingerprint,
             recoveredFromCorruption: opened.recoveredFromCorruption,
             quarantinedPaths: opened.quarantinedPaths,
@@ -3322,7 +3343,7 @@ try {
   });
   else if (action === 'security-evidence') result = querySecurityEvidence(database, repositoryRoot, Number(options.limit ?? 12));
   else {
-    const currentChangeSet = changeSetSnapshot();
+    const currentChangeSet = await changeSetSnapshot();
     const indexedChangeSetFingerprint = database.prepare("SELECT value FROM metadata WHERE key='change_set_fingerprint'").get()?.value ?? null;
     result = {
     action: 'status',

@@ -6,7 +6,7 @@ import { copyFileSync, readdirSync, existsSync, mkdirSync, mkdtempSync, readFile
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { resolve, sep } from 'node:path';
-import { refreshStandaloneIndexes, queryStandaloneIndex, queryStandaloneIndexSnapshot, querySecurityEvidence, readStandaloneIndexSource } from './code-graph-index-query.mjs';
+import { captureIndexSources, refreshStandaloneIndexes, queryStandaloneIndex, queryStandaloneIndexSnapshot, querySecurityEvidence, readStandaloneIndexSource } from './code-graph-index-query.mjs';
 
 test('removing and restoring generated JSON invalidates all query and compiled records and fingerprints', () => {
   const root = mkdtempSync(resolve(tmpdir(), 'wiki-removed-index-'));
@@ -17,10 +17,10 @@ test('removing and restoring generated JSON invalidates all query and compiled r
     const source = readFileSync(new URL('./code-graph.mjs', import.meta.url), 'utf8');
     const writer = source.slice(source.indexOf('function refreshQueryLayer('), source.indexOf('\n}', source.indexOf('function refreshCompiledIndexes(')) + 2);
     const hash = text => createHash('sha256').update(text).digest('hex');
-    const refresh = new Function('repositoryRoot', 'resolve', 'existsSync', 'readFileSync', 'refreshStandaloneIndexes',
-      'normalizedTextHash', 'sha256', 'queryDocumentSchemaVersion', 'compiledIndexSchemaVersion',
-      writer + '; return database => [refreshQueryLayer(database), refreshCompiledIndexes(database).refreshed];')(
-      root, resolve, existsSync, readFileSync, refreshStandaloneIndexes, hash, hash, 'test', 'test');
+    const refresh = new Function('repositoryRoot', 'captureIndexSources', 'refreshStandaloneIndexes',
+      'sha256', 'queryDocumentSchemaVersion', 'compiledIndexSchemaVersion',
+      writer + '; return (database, inputs = captureIndexSources(repositoryRoot)) => [refreshQueryLayer(database, inputs), refreshCompiledIndexes(database, inputs).refreshed];')(
+      root, captureIndexSources, refreshStandaloneIndexes, hash, 'test', 'test');
     database.exec(`
       CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
       CREATE TABLE query_documents(category,record_key,path,source_path,record_kind,source_ordinal,payload_json,search_key);
@@ -36,8 +36,11 @@ test('removing and restoring generated JSON invalidates all query and compiled r
       assert.equal(database.prepare('SELECT COUNT(*) n FROM compiled_index_records').get().n, 1);
     };
     populate();
+    const captured = captureIndexSources(root);
     rmSync(resolve(generated, 'frontend-contract-index.json'));
     rmSync(resolve(generated, 'frontend-index.json'));
+    assert.deepEqual(refresh(database, captured), [0, 0]);
+    assert.equal(database.prepare('SELECT COUNT(*) n FROM standalone_indexes').get().n, 2);
     assert.deepEqual(refresh(database), [1, 1]);
     assert.deepEqual(refresh(database), [0, 0]);
     for (const table of ['query_documents', 'compiled_indexes', 'compiled_index_records', 'standalone_indexes']) {
@@ -253,6 +256,7 @@ test('catalogue insertions reuse FTS rows and expose current keys for duplicate,
         if (command === 'git' && args.includes('status')) return '';
         throw new Error('Unexpected fixture subprocess: ' + command);
       };
+      childProcess.execFile = (command, args, options, done) => done(null, childProcess.execFileSync(command, args));
       syncBuiltinESMExports();
       await import('./.llm-wiki/tools/code-graph.mjs');
     `;
@@ -273,7 +277,7 @@ test('catalogue insertions reuse FTS rows and expose current keys for duplicate,
       try {
         const plan = db.prepare('EXPLAIN QUERY PLAN SELECT record_key FROM query_documents WHERE search_key=?').all('key');
         assert.match(plan[0].detail, /ix_query_documents_search_key/);
-        return db.prepare(`SELECT q.record_key, q.search_key, s.rowid, s.title, i.title identity_title
+        return db.prepare(`SELECT q.record_key, q.search_key, s.rowid, s.title, s.body, i.title identity_title
           FROM query_documents q JOIN context_search s ON s.record_key=coalesce(q.search_key,q.record_key)
           JOIN context_search_identity i ON s.rowid=i.rowid ORDER BY q.category, q.source_ordinal`).all();
       } finally { db.close(); }
@@ -333,6 +337,8 @@ test('catalogue insertions reuse FTS rows and expose current keys for duplicate,
     assert.equal(restored.contextSearch.mode, 'full');
     assert.equal(restored.contextSearch.documents, edited.documents);
     assert.equal(restored.contextSearch.fingerprint, edited.fingerprint);
+    // No catalog changed during repair. Deferred payloads must still reach FTS.
+    assert.deepEqual(read(), initial);
     assert.equal(run('build', '--reuse-current').reusedCurrent, true);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

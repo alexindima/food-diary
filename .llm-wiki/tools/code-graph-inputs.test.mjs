@@ -81,6 +81,25 @@ test('common method names cannot crowd out types, overloads or a rare extension 
   } finally { db.close(); }
 });
 
+test('graph tasks start immediately and a synchronous failure drains pending checks', async () => {
+  const events = [];
+  let release;
+  const pending = inputs.joinGraphTasks(
+    () => inputs.joinGraphTasks(() => new Promise(resolve => {
+      events.push('git');
+      release = () => { events.push('finished'); resolve(); };
+    })),
+    () => { events.push('ownership'); throw new Error('drift'); });
+  assert.deepEqual(events, ['git', 'ownership']);
+  const checked = assert.rejects(pending, error => {
+    assert.deepEqual(events, ['git', 'ownership', 'finished']);
+    return error.message === 'drift';
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  release();
+  await checked;
+});
+
 test('a rolled-back graph build may retry once only after the snapshot stabilizes', async () => {
   assert.equal(typeof inputs.buildStableSnapshot, 'function');
   const signal = new AbortController().signal;
@@ -89,13 +108,13 @@ test('a rolled-back graph build may retry once only after the snapshot stabilize
   const run = () => inputs.buildStableSnapshot(async () => {
     if (++calls === 1) throw conflict;
     return { changeSetFingerprint: 'B' };
-  }, () => ({ fingerprint: 'B' }), signal);
+  }, async () => ({ fingerprint: 'B' }), signal);
   assert.equal((await run()).changeSetFingerprint, 'B');
   assert.equal(calls, 2);
   for (const [error, after, expected] of [[conflict, 'B', 2], [conflict, 'C', 1],
     [new Error('bad index'), 'B', 1], [Object.assign(new Error(), conflict, { rollbackError: 'busy' }), 'B', 1]]) {
     calls = 0;
-    await assert.rejects(inputs.buildStableSnapshot(async () => { calls++; throw error; }, () => ({ fingerprint: after }), signal),
+    await assert.rejects(inputs.buildStableSnapshot(async () => { calls++; throw error; }, async () => ({ fingerprint: after }), signal),
       e => e === error);
     assert.equal(calls, expected);
   }
@@ -141,6 +160,7 @@ test('the graph writer inventories new sources, documentation and projects again
         }
         throw new Error('Unexpected fixture subprocess: ' + command);
       };
+      childProcess.execFile = (command, args, options, done) => done(null, childProcess.execFileSync(command, args));
       syncBuiltinESMExports();
       process.argv = [process.execPath, 'code-graph.mjs', audit ? 'ownership-audit' : 'build'];
       await import('./.llm-wiki/tools/code-graph.mjs');
