@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { randomUUID } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { collectGraphInputs, frontendResourceKind, frontendResourceTerms, selectCSharpContextPaths } from './code-graph-inputs.mjs';
@@ -118,6 +118,48 @@ test('a rolled-back graph build may retry once only after the snapshot stabilize
       e => e === error);
     assert.equal(calls, expected);
   }
+});
+
+test('tracked names are reusable only while the same ordinary Git index survives status', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'wiki-git-index-'));
+  const index = join(root, '.git/index');
+  let reads = 0;
+  const list = async () => { reads++; return 'sample.cs\0'; };
+  try {
+    writeFileSync(join(root, '.git'), 'gitdir: linked');
+    assert.equal(await inputs.prefetchTrackedPaths(root, list, {}), undefined);
+    rmSync(join(root, '.git'));
+    mkdirSync(join(root, '.git'));
+    writeFileSync(index, 'index');
+    for (const key of ['GIT_INDEX_FILE', 'GIT_DIR', 'GIT_WORK_TREE']) {
+      assert.equal(await inputs.prefetchTrackedPaths(root, list, { [key]: 'elsewhere' }), undefined);
+    }
+    assert.equal(reads, 0);
+    const stable = await inputs.prefetchTrackedPaths(root, list, {});
+    assert.equal(stable(), 'sample.cs\0');
+    writeFileSync(index + '.lock', 'other');
+    renameSync(index + '.lock', index);
+    assert.equal(stable(), undefined);
+    const replaceDuringRead = () => {
+      writeFileSync(index + '.lock', 'fresh');
+      renameSync(index + '.lock', index);
+    };
+    const raced = await inputs.prefetchTrackedPaths(root, async () => {
+      replaceDuringRead();
+      return 'obsolete.cs\0';
+    }, {});
+    assert.equal(raced?.(), undefined);
+    const fail = async () => { throw new Error('ls-files failed'); };
+    await assert.rejects(inputs.prefetchTrackedPaths(root, fail, {}), /ls-files failed/);
+    assert.equal(await inputs.prefetchTrackedPaths(root, async () => {
+      replaceDuringRead();
+      return fail();
+    }, {}), undefined);
+    const replaced = await inputs.prefetchTrackedPaths(root, list, {});
+    rmSync(index);
+    assert.equal(replaced(), undefined);
+    assert.equal(reads, 2);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test('the graph writer inventories new sources, documentation and projects again after rollback', () => {

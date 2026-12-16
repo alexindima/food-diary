@@ -75,6 +75,29 @@ export async function joinGraphTasks(...tasks) {
   return results.map(result => result.value);
 }
 
+// Git replaces the index on each write. Only speculate about tracked names
+// for an ordinary checkout, and discard them if the index changed during status.
+export async function prefetchTrackedPaths(root, list, env = process.env) {
+  if (env.GIT_DIR || env.GIT_INDEX_FILE || env.GIT_WORK_TREE) return;
+  const version = () => {
+    try {
+      const index = statSync(resolve(root, '.git/index'), { bigint: true });
+      if (index.isFile() && index.ino) return `${index.dev}:${index.ino}:${index.size}:${index.mtimeNs}:${index.ctimeNs}`;
+    } catch {
+      // Missing index, linked worktree or inaccessible metadata. Let Git decide.
+    }
+  };
+  const before = version();
+  if (!before) return;
+  try {
+    const paths = await list();
+    return () => version() === before ? paths : undefined;
+  } catch (error) {
+    if (version() === before || error.name === 'AbortError') throw error;
+    // Let the normal post-status read handle an intervening index replacement.
+  }
+}
+
 // The caller holds the writer lock. A retry starts a new transaction and
 // validates its own complete snapshot, never the prior build's output.
 export async function buildStableSnapshot(build, snapshot, signal) {

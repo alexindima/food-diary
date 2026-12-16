@@ -8,6 +8,23 @@ import { tmpdir } from 'node:os';
 import { resolve, sep } from 'node:path';
 import { captureIndexSources, refreshStandaloneIndexes, queryStandaloneIndex, queryStandaloneIndexSnapshot, querySecurityEvidence, readStandaloneIndexSource } from './code-graph-index-query.mjs';
 
+test('captured index digests preserve newline normalization, UTF-8 decoding and the captured bytes', () => {
+  const root = mkdtempSync(resolve(tmpdir(), 'wiki-index-bytes-'));
+  const file = resolve(root, '.llm-wiki/generated/frontend-index.json');
+  try {
+    mkdirSync(resolve(root, '.llm-wiki/generated'), { recursive: true });
+    for (const bytes of [Buffer.from('{"name":"Пример"}\n'), Buffer.from('{"name":"Пример"}\r\n'),
+      Buffer.from('one\rtwo'), Buffer.from([0xfe, 0x61, 0xc3]), Buffer.alloc(0)]) {
+      writeFileSync(file, bytes);
+      const source = captureIndexSources(root).byIndex.get('frontend');
+      writeFileSync(file, 'changed after capture');
+      const expected = bytes.toString('utf8');
+      assert.equal(source.contentHash, createHash('sha256').update(expected.replaceAll('\r\n', '\n')).digest('hex'));
+      assert.equal(source.text, expected);
+    }
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
 test('removing and restoring generated JSON invalidates all query and compiled records and fingerprints', () => {
   const root = mkdtempSync(resolve(tmpdir(), 'wiki-removed-index-'));
   const generated = resolve(root, '.llm-wiki/generated');

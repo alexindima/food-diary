@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { isUtf8 } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 
@@ -30,7 +31,15 @@ function readSource(root, index) {
 
 function readIndexFile(root, sourcePath) {
   if (!existsSync(resolve(root, sourcePath))) return null;
-  const text = readFileSync(resolve(root, sourcePath), 'utf8');
+  const bytes = readFileSync(resolve(root, sourcePath));
+  // An unchanged index only needs its normalized digest. For ordinary UTF-8
+  // with LF endings the original bytes are exactly what hash(text) consumes.
+  if (!bytes.includes(13) && isUtf8(bytes)) {
+    let decoded;
+    return { sourcePath, get text() { return decoded ??= bytes.toString('utf8'); },
+      contentHash: createHash('sha256').update(bytes).digest('hex') };
+  }
+  const text = bytes.toString('utf8');
   return { sourcePath, text, contentHash: hash(text) };
 }
 

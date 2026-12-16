@@ -13,7 +13,7 @@ import { findIdentityCandidates } from './code-graph-identity.mjs';
 import { createContextSourceReader, prefetchContextCatalog, replaceContextSearchRecords, repairMissingContextMirrors, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
 import { extractWithRoslyn, resolveRoslynRuntime } from './code-graph-dotnet-runtime.mjs';
-import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontendResourceTerms, inventoryThreads, joinGraphTasks, selectCSharpContextPaths } from './code-graph-inputs.mjs';
+import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontendResourceTerms, inventoryThreads, joinGraphTasks, prefetchTrackedPaths, selectCSharpContextPaths } from './code-graph-inputs.mjs';
 import { discoverProjectOwnership, createProjectOwnershipResolver, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
@@ -573,10 +573,10 @@ function refreshQueryLayer(database, { byPath }) {
       if (records || hashes) refreshed += 1;
       continue;
     }
-    const { text, contentHash } = source;
+    const { contentHash } = source;
     if (!schemaChanged && (category !== 'contracts' || hasContractTable) &&
         database.prepare('SELECT value FROM metadata WHERE key = ?').get(metadataKey)?.value === contentHash) continue;
-    const document = JSON.parse(text);
+    const document = JSON.parse(source.text);
     const records = [];
     if (category === 'modules') {
       for (const [ordinal, [name, value]] of Object.entries(document.modules ?? {}).entries()) records.push({ key: name, path: value?.sourceMappings?.applicationProjects?.[0] ?? '', kind: 'module', ordinal, value: { name, ...value } });
@@ -691,9 +691,10 @@ function refreshCompiledIndexes(database, { byPath, byIndex }) {
       if (records || indexes) refreshed += 1;
       continue;
     }
-    const { text, contentHash } = source;
+    const { contentHash } = source;
     const existingHash = database.prepare('SELECT content_hash contentHash FROM compiled_indexes WHERE index_name = ?').get(indexName)?.contentHash;
     if (!schemaChanged && existingHash === contentHash) continue;
+    const { text } = source;
     const document = JSON.parse(text);
     replaceIndex.run(indexName, sourcePath, contentHash, text);
     deleteRecords.run(indexName);
@@ -1114,9 +1115,7 @@ function catalogFingerprint(item) {
   return /^@catalog:([a-f0-9]{64}):0$/.exec(item.searchKey)?.[1] ?? sha256(item.searchKey);
 }
 
-function refreshContextSearch(database, documentation, catalogChanged, prefetched) {
-  const paths = repositoryPaths();
-  const ownershipProjects = discoverProjectOwnership(paths);
+function refreshContextSearch(database, documentation, catalogChanged, prefetched, ownershipProjects) {
   const resolveOwner = createProjectOwnershipResolver(ownershipProjects);
   const files = database.prepare('SELECT id, path, language, content_hash contentHash FROM files ORDER BY path').all();
   const catalog = prefetched ? prefetched(catalogChanged) : readContextCatalog(database, catalogChanged);
@@ -1239,6 +1238,19 @@ function currentGraphForWaiter(database, databasePath, current) {
     changeSetFingerprint: fingerprint, changeSetGitHead: current.head };
 }
 
+function previousFiles(database) {
+  const previous = database.prepare('SELECT id, path, size, mtime_ms, content_hash FROM files');
+  previous.setReturnArrays?.(true);
+  const existing = new Map();
+  for (const row of previous.all()) {
+    if (Array.isArray(row)) {
+      const [id, path, size, mtime_ms, content_hash] = row;
+      existing.set(path, { id, size, mtime_ms, content_hash });
+    } else existing.set(row.path, row);
+  }
+  return existing;
+}
+
 async function build(database, force = false, skipTypeScript = false, reuseCurrent = false) {
   const started = performance.now();
   // Bound this writer connection's on-demand page cache. Full projection and
@@ -1251,34 +1263,31 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   // Let SQLite map up to 512 MiB of the local graph for read-heavy scans,
   // including ownership validation. This is separate from the page cache.
   database.exec('PRAGMA mmap_size = 536870912');
-  const startingChangeSet = await changeSetSnapshot();
   // A retry after rollback must include paths added or moved since the first inventory.
   repositoryPathsCache = undefined;
+  const storedParserVersion = database.prepare("SELECT value FROM metadata WHERE key='parser_version'").get()?.value;
+  if (storedParserVersion !== parserVersion) force = true;
+  const early = inventoryThreads(database.prepare('SELECT COUNT(*) count FROM files').get().count, force) > 0;
+  const list = () => readGit(['-C', repositoryRoot, 'ls-files', '-z', '--cached']);
+  const [startingChangeSet, speculative, existing] = await joinGraphTasks(
+    changeSetSnapshot,
+    () => early ? prefetchTrackedPaths(repositoryRoot, list) : undefined,
+    () => previousFiles(database));
   recordGraphPhase('sourceSnapshot', started);
   if (reuseCurrent && !force && !skipTypeScript) {
     const current = currentGraphForWaiter(database, databasePath, startingChangeSet);
     if (current) return current;
   }
   let phaseStarted = performance.now();
-  // Wait for the initial snapshot first, including its untracked files. Read
-  // generated inputs once while Git enumerates the tracked block.
-  const [listed, indexSources] = await joinGraphTasks(
-    () => readGit(['-C', repositoryRoot, 'ls-files', '-z', '--cached']),
-    () => captureIndexSources(repositoryRoot));
+  // Only the tracked block can be prefetched. Untracked paths and generated
+  // input contents must reflect the completed worktree snapshot.
+  const cached = speculative?.();
+  const [listed, captured] = cached === undefined
+    ? await joinGraphTasks(list, () => captureIndexSources(repositoryRoot))
+    : [cached];
   repositoryPathsCache = startingChangeSet.untrackedPaths.concat(parseRepositoryPaths(listed));
   recordGraphPhase('inventoryAndIndexInputs', phaseStarted);
   phaseStarted = performance.now();
-  const storedParserVersion = database.prepare("SELECT value FROM metadata WHERE key='parser_version'").get()?.value;
-  if (storedParserVersion !== parserVersion) force = true;
-  const previous = database.prepare('SELECT id, path, size, mtime_ms, content_hash FROM files');
-  previous.setReturnArrays?.(true);
-  const existing = new Map();
-  for (const row of previous.all()) {
-    if (Array.isArray(row)) {
-      const [id, path, size, mtime_ms, content_hash] = row;
-      existing.set(path, { id, size, mtime_ms, content_hash });
-    } else existing.set(row.path, row);
-  }
   const deleteFile = database.prepare('DELETE FROM files WHERE id = ?');
   const insertFile = database.prepare('INSERT INTO files(path, language, size, mtime_ms, content_hash) VALUES (?, ?, ?, ?, ?)');
   const insertSymbol = database.prepare('INSERT INTO symbols(file_id, kind, name, line, symbol_id) VALUES (?, ?, ?, ?, ?)');
@@ -1294,11 +1303,13 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   const dirtyPaths = new Set(startingChangeSet.changedPaths);
   const paths = gitPaths();
   const statThreads = inventoryThreads(paths.length, force);
-  const [inventory, prefetched] = await joinGraphTasks(
+  // Never read worktree contents before the initial snapshot.
+  const [inventory, indexSources, prefetched] = await joinGraphTasks(
     () => collectGraphInputs({
       repositoryRoot, paths, previousFiles: existing, dirtyPaths, force, statThreads,
       skipRead: path => skipTypeScript && languageOf(path) === 'typescript',
     }),
+    () => captured ?? captureIndexSources(repositoryRoot),
     () => {
       if (!statThreads) return;
       const started = performance.now();
@@ -1356,7 +1367,8 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     compiledIndexes = refreshCompiledIndexes(database, indexSources);
     recordGraphPhase('compiledIndexes', phaseStarted);
     phaseStarted = performance.now();
-    contextSearch = refreshContextSearch(database, docs, queryCategoriesRefreshed > 0, prefetched);
+    const projects = discoverProjectOwnership(repositoryPaths());
+    contextSearch = refreshContextSearch(database, docs, queryCategoriesRefreshed > 0, prefetched, projects);
     // A waiter cannot derive the expected length from a potentially truncated
     // set of mirrors. Publish it in the same transaction, including on repair.
     database.prepare(`INSERT INTO metadata(key, value) VALUES ('context_search_document_count', ?)
@@ -1369,7 +1381,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     const [completedChangeSet, checkedOwnership] = await joinGraphTasks(
       () => changeSetSnapshot().finally(() => recordGraphPhase('finalSourceSnapshot', phaseStarted)),
       () => {
-        const checked = inspectProjectionOwnership(database, discoverProjectOwnership(repositoryPaths()), true);
+        const checked = inspectProjectionOwnership(database, projects, true);
         recordGraphPhase('ownershipValidation', phaseStarted);
         return checked;
       });

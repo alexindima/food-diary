@@ -152,7 +152,13 @@ The TypeScript extractor indexes computed and numeric method names by their
 bounded source spelling without evaluating the expressions.
 
 The graph writer runs the Git HEAD and status queries concurrently for each
-snapshot. Once all source reads finish, the final Git scan overlaps the
+snapshot. During the first scan it also reads the previous file metadata
+from SQLite. Large local Windows updates can start `git ls-files --cached`
+with the scan. Only an ordinary checkout with the same Git index file
+identity, size and timestamps can use that list. A replacement, missing
+index, alternate Git paths or a linked worktree causes a fresh listing
+after the scan. Untracked names still come from the complete status output.
+Once all source reads finish, the final Git scan overlaps the
 SQLite ownership check. The writer waits for both checks before committing.
 A changed worktree rolls back the projection and any ownership repairs
 together. The profile times for these two checks overlap.
@@ -202,8 +208,12 @@ still move together. Physical IDs are local to the projection. Compare
 records across builds by path, type and key.
 
 The writer reads and hashes generated JSON files once per build attempt
-while Git lists tracked paths. Query, compiled and standalone projections
-share the captured contents, including missing files. A retry captures new
+after the first snapshot, alongside either the tracked path listing or the
+file metadata checks. For UTF-8 without carriage returns the writer hashes
+the bytes and decodes them only if a projection needs the text. All other
+inputs retain the same UTF-8 decoding and CRLF normalization for hashing.
+Query, compiled and standalone projections share the captured contents,
+including missing files. A retry captures new
 inputs. Stable catalog keys already contain the payload digest. The first
 occurrence uses that digest directly and duplicates retain distinct hashes.
 When the catalog is unchanged, the writer loads keyed payloads only for
@@ -1071,9 +1081,11 @@ For an incremental refresh the writer checks that both FTS tables cover the
 same dense range of unique row IDs. It uses FTS5's compact per-document size
 tables when available and reads the virtual tables for older projections with
 `columnsize=0`. The feature table must contain each ID
-exactly once. The ownership scan reads paths directly from the search table,
-checks the corresponding feature rows and prepares the ownership fingerprint
-in the same pass. It preserves path order for ties and reports detailed gaps
+exactly once. The ownership scan reads paths from the search table, using
+its FTS5 content table directly when the stored path column matches the
+expected layout. It checks the corresponding feature rows and sorts distinct
+paths for the ownership fingerprint. Distinct spellings that collate equally
+require a stable sort of all rows. This preserves order for ties and reports detailed gaps
 or duplicates on inconsistent data. Adding a new
 path leaves the existing slots available to their current documents.
 Git status probes from the writer and Development MCP disable optional index

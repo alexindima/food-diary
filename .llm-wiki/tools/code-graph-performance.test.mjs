@@ -110,6 +110,35 @@ test('ownership uses the search path and preserves ordered fingerprints with bot
   } finally { db.close(); }
 });
 
+test('FTS ownership uses the actual path column and keeps collating ties in scan order', () => {
+  const projects = discoverProjectOwnership(['New/FoodDiary.Modules.Identity.Domain.csproj']);
+  for (const layout of ['kind, key, path, body', 'kind, path, key, body']) {
+    const db = new DatabaseSync(':memory:');
+    try {
+      db.exec(`CREATE VIRTUAL TABLE context_search USING fts5(${layout});
+        CREATE TABLE context_search_features(context_rowid INTEGER PRIMARY KEY, path, module, layer);`);
+      const add = db.prepare("INSERT INTO context_search(path, key) VALUES (?, 'Wrong/key')");
+      const feature = db.prepare("INSERT INTO context_search_features VALUES (?, 'Old/stale', ?, ?)");
+      const rows = ['é.md', 'e\u0301.md', 'é.md', 'New/Юзер.cs', 'A.md'].map((path, i) => {
+        add.run(path);
+        feature.run(i + 1, String(i), 'legacy');
+        return [path, String(i), 'legacy'];
+      });
+      const expected = () => createHash('sha256').update(JSON.stringify(
+        [...rows].sort((a, b) => a[0].localeCompare(b[0])))).digest('hex');
+      assert.equal(inspectProjectionOwnership(db, projects).fingerprint, expected());
+      db.exec('BEGIN IMMEDIATE');
+      const result = inspectProjectionOwnership(db, projects, true);
+      assert.equal(result.repairedRecords, 1);
+      rows[3] = [rows[3][0], 'Identity', 'domain'];
+      assert.equal(result.fingerprint, expected());
+      assert.equal(inspectProjectionOwnership(db, projects).findingCount, 0);
+      db.exec('ROLLBACK');
+      assert.equal(inspectProjectionOwnership(db, projects).findings[0].path, rows[3][0]);
+    } finally { db.close(); }
+  }
+});
+
 test('maintenance detects missing, orphaned and duplicate feature rows without pretending repair succeeded', () => {
   const db = new DatabaseSync(':memory:');
   try {

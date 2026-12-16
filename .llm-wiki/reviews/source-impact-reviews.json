@@ -523,14 +523,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "dc5606d19457671ae642193d5a1b50fc5b38a1750225dc74acfb2d378ef73af2",
-          "reviewReason": "The catalog prefetch is checked in the write transaction and discarded on a local refresh or an external commit. The generated contract data, lookup keys and review rules are unchanged."
+          "sha256": "baf282dd6a0cc5983b4215498492b14cba2df591a92d6bbd0ace62b792c0dc78",
+          "reviewReason": "SQL query and compiled indexes still consume the same captured JSON content. The digest fast path preserves UTF-8 decoding and CRLF normalization, so contract lineage and the public surface are unchanged."
         }
       ],
-      "reason": "The catalog prefetch is checked in the write transaction and discarded on a local refresh or an external commit. The generated contract data, lookup keys and review rules are unchanged.",
+      "reason": "SQL query and compiled indexes still consume the same captured JSON content. The digest fast path preserves UTF-8 decoding and CRLF normalization, so contract lineage and the public surface are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "a40e4d383e7a92fac8d2b4fa6c89f99cf211af02",
-      "reviewedAtUtc": "2026-12-16T11:41:21.6321059Z"
+      "gitHead": "9ac06c76a08e4d76c8a579bed58325d2249506cd",
+      "reviewedAtUtc": "2026-12-16T12:16:08.1955675Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -919,8 +919,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "dc5606d19457671ae642193d5a1b50fc5b38a1750225dc74acfb2d378ef73af2",
-          "reviewReason": "The graph still uses one writer lock and the same CLI and MCP commands. Local stat threads drain before content reads and publication. CI and private snapshots retain the bounded asynchronous reader."
+          "sha256": "baf282dd6a0cc5983b4215498492b14cba2df591a92d6bbd0ace62b792c0dc78",
+          "reviewReason": "The same CLI and MCP calls still wait under the writer lock. The optional list of tracked names is rechecked against the Git index and retries still take a new complete status snapshot."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
@@ -943,10 +943,10 @@
           "reviewReason": "Incremental extraction prioritizes types and includes method hits in visible namespaces. Anchored navigation retains named lexical paths. Both preserve the existing entry points, scope constraints, verification commands and recovery workflow."
         }
       ],
-      "reason": "The graph still uses one writer lock and the same CLI and MCP commands. Local stat threads drain before content reads and publication. CI and private snapshots retain the bounded asynchronous reader.",
+      "reason": "The same CLI and MCP calls still wait under the writer lock. The optional list of tracked names is rechecked against the Git index and retries still take a new complete status snapshot.",
       "baseRef": "HEAD",
-      "gitHead": "a40e4d383e7a92fac8d2b4fa6c89f99cf211af02",
-      "reviewedAtUtc": "2026-12-16T11:41:22.0559203Z"
+      "gitHead": "9ac06c76a08e4d76c8a579bed58325d2249506cd",
+      "reviewedAtUtc": "2026-12-16T12:16:08.6541315Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1076,8 +1076,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "dc5606d19457671ae642193d5a1b50fc5b38a1750225dc74acfb2d378ef73af2",
-          "reviewReason": "Worker metadata preserves Git order and full modification times. Dirty inputs are still read and hashed even at identical size and time, as the new regression demonstrates."
+          "sha256": "baf282dd6a0cc5983b4215498492b14cba2df591a92d6bbd0ace62b792c0dc78",
+          "reviewReason": "Project discovery is shared within one writer attempt. The ownership query reads the FTS path even if the feature path disagrees. Repair and rollback remain transactional and the impact paths are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1090,10 +1090,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Worker metadata preserves Git order and full modification times. Dirty inputs are still read and hashed even at identical size and time, as the new regression demonstrates.",
+      "reason": "Project discovery is shared within one writer attempt. The ownership query reads the FTS path even if the feature path disagrees. Repair and rollback remain transactional and the impact paths are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "a40e4d383e7a92fac8d2b4fa6c89f99cf211af02",
-      "reviewedAtUtc": "2026-12-16T11:41:22.4355367Z"
+      "gitHead": "9ac06c76a08e4d76c8a579bed58325d2249506cd",
+      "reviewedAtUtc": "2026-12-16T12:16:09.1303714Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1184,13 +1184,13 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph-index-query.mjs",
-          "sha256": "7263ef2b2239f98d968bc93e1ff027e2fc483e14a754f5723a1c5fe8a40093ca",
-          "reviewReason": "The graph writer captures the same generated JSON and hashes once per attempt. Generator inputs, standalone freshness validation, lookup contracts and deletion handling remain unchanged."
+          "sha256": "c7c21dab59957a2f9b3d75501aa76487dfd8ab7e7663f9ed463f579edce54af0",
+          "reviewReason": "Generated sources are captured only after the first snapshot. Valid UTF-8 without carriage returns has the same byte and text digest. Other inputs use the previous decoding and normalized hash. Query and compiled records remain keyed by those same hashes."
         },
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "aedb132ab7d77ccb3e3905bccb7355c26cdc99fca3def7984c1cc8c83601b1dd",
-          "reviewReason": "The graph writer captures the same generated JSON and hashes once per attempt. Generator inputs, standalone freshness validation, lookup contracts and deletion handling remain unchanged."
+          "sha256": "e3e7de37dfe967f0da9473323f126cebc2ae04f6137a4ca9027de55c4a90537a",
+          "reviewReason": "Generated sources are captured only after the first snapshot. Valid UTF-8 without carriage returns has the same byte and text digest. Other inputs use the previous decoding and normalized hash. Query and compiled records remain keyed by those same hashes."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
@@ -1238,10 +1238,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "The graph writer captures the same generated JSON and hashes once per attempt. Generator inputs, standalone freshness validation, lookup contracts and deletion handling remain unchanged.",
+      "reason": "Generated sources are captured only after the first snapshot. Valid UTF-8 without carriage returns has the same byte and text digest. Other inputs use the previous decoding and normalized hash. Query and compiled records remain keyed by those same hashes.",
       "baseRef": "HEAD",
-      "gitHead": "2bfe5e813011c5bb126c69f9cf34d98e11a3f424",
-      "reviewedAtUtc": "2026-12-16T10:12:13.2549527Z"
+      "gitHead": "9ac06c76a08e4d76c8a579bed58325d2249506cd",
+      "reviewedAtUtc": "2026-12-16T12:16:09.924323Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1448,8 +1448,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "dc5606d19457671ae642193d5a1b50fc5b38a1750225dc74acfb2d378ef73af2",
-          "reviewReason": "Inventory threads only inspect file metadata for the current checkout. No file list, source contents or search text are logged. The catalog prefetch is scoped to one database connection and attempt."
+          "sha256": "baf282dd6a0cc5983b4215498492b14cba2df591a92d6bbd0ace62b792c0dc78",
+          "reviewReason": "The tracked path list and Git index identity are held only for one local attempt. No checkout contents, index identities or raw search payloads are added to logs, telemetry or output."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1457,10 +1457,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Inventory threads only inspect file metadata for the current checkout. No file list, source contents or search text are logged. The catalog prefetch is scoped to one database connection and attempt.",
+      "reason": "The tracked path list and Git index identity are held only for one local attempt. No checkout contents, index identities or raw search payloads are added to logs, telemetry or output.",
       "baseRef": "HEAD",
-      "gitHead": "a40e4d383e7a92fac8d2b4fa6c89f99cf211af02",
-      "reviewedAtUtc": "2026-12-16T11:41:22.8399853Z"
+      "gitHead": "9ac06c76a08e4d76c8a579bed58325d2249506cd",
+      "reviewedAtUtc": "2026-12-16T12:16:10.4590643Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -2038,8 +2038,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "dc5606d19457671ae642193d5a1b50fc5b38a1750225dc74acfb2d378ef73af2",
-          "reviewReason": "The writer builds the same ordered catalog records and public keys. An intervening commit invalidates the speculative read. Fingerprints, role and ranking contracts are preserved."
+          "sha256": "baf282dd6a0cc5983b4215498492b14cba2df591a92d6bbd0ace62b792c0dc78",
+          "reviewReason": "The same raw porcelain status, ordered dirty-path contents and HEAD form the MCP snapshot fingerprint. The same search paths and module assignments feed the ranking reader. Current-graph reuse still validates the full mirrors."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
@@ -2047,10 +2047,10 @@
           "reviewReason": "Named lexical sources remain visible in compact navigation within the existing path budget. Roslyn uses current imports to retain extension methods during type-first selection. The search schema and graph links remain compatible."
         }
       ],
-      "reason": "The writer builds the same ordered catalog records and public keys. An intervening commit invalidates the speculative read. Fingerprints, role and ranking contracts are preserved.",
+      "reason": "The same raw porcelain status, ordered dirty-path contents and HEAD form the MCP snapshot fingerprint. The same search paths and module assignments feed the ranking reader. Current-graph reuse still validates the full mirrors.",
       "baseRef": "HEAD",
-      "gitHead": "a40e4d383e7a92fac8d2b4fa6c89f99cf211af02",
-      "reviewedAtUtc": "2026-12-16T11:41:23.297956Z"
+      "gitHead": "9ac06c76a08e4d76c8a579bed58325d2249506cd",
+      "reviewedAtUtc": "2026-12-16T12:16:11.0410351Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2095,24 +2095,24 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph-maintenance.mjs",
-          "sha256": "1e0c4809b7059e7bb938355f8597d799331af84da7c1b6746d1253618d13a14c",
-          "reviewReason": "Ownership still checks the full join. The repair savepoint participates in the outer writer transaction so snapshot drift rolls it back. Standalone audit and recovery behavior remains covered."
+          "sha256": "2a58643621ff9697723409b009fdbfe0c2f34a0804f6f76fb07bf94a881144c1",
+          "reviewReason": "The ownership check reads FTS5 content only for the recognized layout and uses the original search table otherwise. Gaps, duplicates, extra features and unknown roles remain visible. Stable sorting on collating ties and rollback are covered by the new test."
         },
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "aedb132ab7d77ccb3e3905bccb7355c26cdc99fca3def7984c1cc8c83601b1dd",
-          "reviewReason": "Ownership still checks the full join. The repair savepoint participates in the outer writer transaction so snapshot drift rolls it back. Standalone audit and recovery behavior remains covered."
+          "sha256": "e3e7de37dfe967f0da9473323f126cebc2ae04f6137a4ca9027de55c4a90537a",
+          "reviewReason": "The ownership check reads FTS5 content only for the recognized layout and uses the original search table otherwise. Gaps, duplicates, extra features and unknown roles remain visible. Stable sorting on collating ties and rollback are covered by the new test."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "dc5606d19457671ae642193d5a1b50fc5b38a1750225dc74acfb2d378ef73af2",
-          "reviewReason": "The writer verifies the complete layout checksum and dense ranges. The optimized feature check requires a true rowid alias. Legacy key constraints still receive distinct ID and type checks, including null and orphan regressions."
+          "sha256": "baf282dd6a0cc5983b4215498492b14cba2df591a92d6bbd0ace62b792c0dc78",
+          "reviewReason": "The ownership check reads FTS5 content only for the recognized layout and uses the original search table otherwise. Gaps, duplicates, extra features and unknown roles remain visible. Stable sorting on collating ties and rollback are covered by the new test."
         }
       ],
-      "reason": "The writer verifies the complete layout checksum and dense ranges. The optimized feature check requires a true rowid alias. Legacy key constraints still receive distinct ID and type checks, including null and orphan regressions.",
+      "reason": "The ownership check reads FTS5 content only for the recognized layout and uses the original search table otherwise. Gaps, duplicates, extra features and unknown roles remain visible. Stable sorting on collating ties and rollback are covered by the new test.",
       "baseRef": "HEAD",
-      "gitHead": "a40e4d383e7a92fac8d2b4fa6c89f99cf211af02",
-      "reviewedAtUtc": "2026-12-16T11:41:23.7845133Z"
+      "gitHead": "9ac06c76a08e4d76c8a579bed58325d2249506cd",
+      "reviewedAtUtc": "2026-12-16T12:16:11.5908085Z"
     }
   ]
 }

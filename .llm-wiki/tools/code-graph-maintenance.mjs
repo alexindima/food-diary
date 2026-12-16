@@ -130,8 +130,15 @@ export function createProjectOwnershipResolver(projects) {
 
 export function inspectProjectionOwnership(database, projects, repair = false) {
   const resolveOwner = createProjectOwnershipResolver(projects);
-  const query = database.prepare(`SELECT search.rowid id, search.path, features.context_rowid featureId, features.module, features.layer
-    FROM context_search search LEFT JOIN context_search_features features ON features.context_rowid = search.rowid`);
+  // FTS5 stores our path in the third content column. Read it directly only
+  // for that layout. A feature's own path can be stale during a repair.
+  const stored = database.prepare(`SELECT 1 FROM pragma_table_list('context_search_content')
+    WHERE type='shadow' AND EXISTS (SELECT 1 FROM pragma_table_info('context_search') WHERE cid=2 AND name='path')
+      AND EXISTS (SELECT 1 FROM pragma_table_info('context_search_content') WHERE name='c2')`).get();
+  const query = database.prepare(`SELECT search.rowid id, search.${stored ? 'c2' : 'path'} path,
+      features.context_rowid featureId, features.module, features.layer
+    FROM ${stored ? 'context_search_content' : 'context_search'} search
+    LEFT JOIN context_search_features features ON features.context_rowid = search.rowid`);
   query.setReturnArrays?.(true);
   const rows = query.setReturnArrays ? query.all()
     : query.all().map(row => [row.id, row.path, row.featureId, row.module, row.layer]);
@@ -147,10 +154,15 @@ export function inspectProjectionOwnership(database, projects, repair = false) {
   }
   const repairs = [];
   const fingerprintRows = [];
+  const byPath = new Map();
   for (const [id, path, , module, layer] of rows) {
     const owner = resolveOwner(path);
     const known = owner && owner.layer !== 'unknown';
-    fingerprintRows.push(repair && known ? [path, owner.module, owner.layer] : [path, module, layer]);
+    let group = byPath.get(path);
+    if (!group) byPath.set(path, group = []);
+    const row = repair && known ? [path, owner.module, owner.layer] : [path, module, layer];
+    group.push(row);
+    fingerprintRows.push(row);
     if (!known || module === null || layer === null || (module === owner.module && layer === owner.layer)) continue;
     repairs.push({ id, module: owner.module, layer: owner.layer });
     findings.push({ kind: 'projection-ownership-drift', path, project: owner.project,
@@ -170,8 +182,22 @@ export function inspectProjectionOwnership(database, projects, repair = false) {
       throw error;
     }
   }
+  // Sort each distinct path once. Canonically equivalent Unicode strings may
+  // collate equally despite different spellings. Keep their original interleaving.
+  let ties = false;
+  const ordered = [...byPath.keys()].sort((a, b) => {
+    const order = a.localeCompare(b);
+    if (order === 0) ties = true;
+    return order;
+  });
+  if (ties) {
+    fingerprintRows.sort((a, b) => a[0].localeCompare(b[0]));
+  } else {
+    let i = 0;
+    for (const path of ordered) for (const row of byPath.get(path)) fingerprintRows[i++] = row;
+  }
   return { checkedProjects: projects.length, checkedRecords: rows.length, findingCount: findings.length,
-    fingerprint: createHash('sha256').update(JSON.stringify(fingerprintRows.sort((a, b) => a[0].localeCompare(b[0])))).digest('hex'),
+    fingerprint: createHash('sha256').update(JSON.stringify(fingerprintRows)).digest('hex'),
     repairedRecords: repair ? repairs.length : 0, unresolvedCount: findings.length - (repair ? repairs.length : 0),
     findings };
 }
