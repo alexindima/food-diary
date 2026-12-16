@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Billing.Domain.Renewals;
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
 using System.Globalization;
 using System.Net.Http.Headers;
@@ -29,7 +30,12 @@ internal sealed class YooKassaApiClient(HttpClient httpClient, YooKassaOptions o
         request.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(authBytes));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         if (method != HttpMethod.Get) {
-            request.Headers.Add("Idempotence-Key", ResolveIdempotenceKey(idempotenceKey));
+            string key = ResolveIdempotenceKey(idempotenceKey);
+            if (key.Length > BillingRenewalPolicy.MaximumKeyLength) {
+                return Result.Failure<TResponse>(BillingErrors.ProviderOperationFailed(
+                    BillingProviderNames.YooKassa, "The payment idempotence key exceeds the provider limit."));
+            }
+            request.Headers.Add("Idempotence-Key", key);
         }
 
         if (body is not null) {

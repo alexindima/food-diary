@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Notifications.Infrastructure.Services;
 using FoodDiary.Modules.Notifications.PersistenceModel;
 using FoodDiary.Outbox.Infrastructure.Options;
 using FoodDiary.Outbox.Infrastructure.Persistence;
@@ -38,7 +39,14 @@ internal sealed class NotificationWebPushOutboxProcessor(
             logger,
             messages.Include(message => message.Notification),
             cancellationToken, ensureCleanEntry: ensureCleanEntry,
-            selectMessageIdsAsync: SelectNextMessageIdsAsync);
+            selectMessageIdsAsync: SelectNextMessageIdsAsync,
+            tryRecordProgress: static (message, cancellation) => {
+                if (cancellation is not WebPushDeliveryInterruptedException partial) {
+                    return false;
+                }
+                message.RecordCompletedSubscriptions(partial.CompletedSubscriptionIds);
+                return true;
+            });
 
     private async Task<IReadOnlyCollection<Guid>> SelectNextMessageIdsAsync(DateTime nowUtc, CancellationToken cancellationToken) {
         // Keep retry scheduling separate from actual service history. Recompute after

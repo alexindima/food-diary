@@ -135,6 +135,28 @@ function registerIncompleteMassTests(): void {
 }
 
 describe('Recipe serving weight after recipe changes', () => {
+    it('never joins the saved serving revision to a fresh mass or a cached mass from another revision', async () => {
+        const original = createRecipe({ steps: [], servingRevision: 'original' });
+        const diluted = { ...original, servingRevision: 'diluted' };
+        const lookup = {
+            ...createRecipeLookup(),
+            servingRevision: 'diluted',
+            steps: [{ ingredients: [{ amount: UPDATED_WEIGHT, productBaseUnit: 'G' }] }],
+        };
+        setupService({ ...createRecipeLookup(), servingRevision: 'original' });
+        expect(await firstValueFrom(service.loadServingMass(original))).toEqual(servingMassFromObservation(SERVING_WEIGHT));
+        recipeLookupService.getById.mockReturnValue(of(lookup));
+
+        const current = await firstValueFrom(service.loadServingMass(diluted));
+        expect(current).toEqual(servingMassFromObservation(UPDATED_WEIGHT / SERVINGS));
+        expect(recipeServingsFromInput(FIRST_AMOUNT, current)).toBe(FIRST_AMOUNT / SECOND_AMOUNT);
+        const saved = await firstValueFrom(service.loadServingMass(original));
+        expect(saved).toEqual(UNKNOWN_SERVING_MASS);
+        expect(displayRecipeServings(recipeServingsFromStored(1), saved)).toEqual({ unit: 'servings', value: 1 });
+        expect(await firstValueFrom(service.loadServingMass(diluted))).toEqual(current);
+        expect(recipeLookupService.getById.mock.calls).toEqual([[original.id], [diluted.id], [original.id]]);
+    });
+
     it('refreshes the cached mass when ingredient amounts and serving count change', async () => {
         setupService();
         const original = createRecipe();

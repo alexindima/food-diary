@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Statistics.Application.Mappings;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionStatistics;
 using FoodDiary.Mediator;
@@ -18,11 +19,17 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Statistics.Application.Queries.GetStatisticsSummary;
 
 public sealed class GetStatisticsSummaryQueryHandler(
-    ISender sender, ICurrentUserAccessService currentUserAccessService)
+    ISender sender, ICurrentUserAccessService currentUserAccessService, IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetStatisticsSummaryQuery, Result<StatisticsSummaryModel>> {
-    public async Task<Result<StatisticsSummaryModel>> Handle(
+    private static readonly ReadSnapshotBudget Budget = new(TimeSpan.FromSeconds(15), MaximumQueries: 16);
+
+    public Task<Result<StatisticsSummaryModel>> Handle(
         GetStatisticsSummaryQuery request,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken) =>
+        snapshots.ExecuteAsync(Budget, token => ReadSnapshotAsync(request, token), cancellationToken);
+
+    private async Task<Result<StatisticsSummaryModel>> ReadSnapshotAsync(
+        GetStatisticsSummaryQuery request, CancellationToken cancellationToken) {
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
             request.UserId,
             currentUserAccessService,
@@ -55,14 +62,15 @@ public sealed class GetStatisticsSummaryQueryHandler(
                     $"Value must be between 1 and {TemporalRangePolicy.MaxQuantizationDays}."));
         }
 
-        if (!BodyMetricDateRangePolicy.IsValid(request.BodyDateFrom, request.BodyDateTo)) {
+        var bodyPeriod = StatisticsBodyPeriod.TryResolve(request.BodyDateFrom, request.BodyDateTo,
+            request.DateFrom, request.DateTo, request.TimeZoneId);
+        if (bodyPeriod is null) {
             return Result.Failure<StatisticsSummaryModel>(Errors.Validation.Invalid(
                 nameof(request.BodyDateFrom), "Provide both body dates in ascending order within the allowed period."));
         }
 
         UserId userId = userIdResult.Value;
         var statisticsPeriod = StatisticsInstantPeriod.FromRequest(request.DateFrom, request.DateTo, request.TimeZoneId);
-        var bodyPeriod = StatisticsBodyPeriod.Resolve(request.BodyDateFrom, request.BodyDateTo, request.DateFrom, request.DateTo);
 
         Result<IReadOnlyList<MealNutritionStatisticsBucket>> statisticsResult = await sender.Send(new ReadMealNutritionStatisticsQuery(
             userId,

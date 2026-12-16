@@ -7,11 +7,14 @@ public sealed record AiQuotaUsage {
     public string Model { get; }
     public AiTokenUsage Tokens { get; }
 
-    public AiQuotaUsage(string operation, string model, AiTokenUsage tokens) {
+    public bool IsEstimated { get; }
+
+    public AiQuotaUsage(string operation, string model, AiTokenUsage tokens, bool isEstimated = false) {
         ArgumentNullException.ThrowIfNull(tokens);
         Operation = operation;
         Model = model;
         Tokens = tokens;
+        IsEstimated = isEstimated;
     }
     public int InputTokens => Tokens.InputTokens;
     public int OutputTokens => Tokens.OutputTokens;

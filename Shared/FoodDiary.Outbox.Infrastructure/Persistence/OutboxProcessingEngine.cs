@@ -24,7 +24,8 @@ public static class OutboxProcessingEngine {
         Func<TMessage, CancellationToken, Task<OutboxCompletionResult>>? tryReleaseUpdatedRevisionAsync = null,
         Action? ensureCleanEntry = null,
         IReadOnlyCollection<Guid>? allowedMessageIds = null,
-        Func<DateTime, CancellationToken, Task<IReadOnlyCollection<Guid>>>? selectMessageIdsAsync = null)
+        Func<DateTime, CancellationToken, Task<IReadOnlyCollection<Guid>>>? selectMessageIdsAsync = null,
+        Func<TMessage, OperationCanceledException, bool>? tryRecordProgress = null)
         where TMessage : class, IOutboxMessage {
         if (batchSize <= 0 || allowedMessageIds is { Count: 0 }) {
             return 0;
@@ -80,6 +81,7 @@ public static class OutboxProcessingEngine {
                         messageIdentity,
                         logger,
                         tryReleaseUpdatedRevisionAsync,
+                        tryRecordProgress,
                         cancellationToken).ConfigureAwait(false)) {
                     processed++;
                 }
@@ -109,19 +111,33 @@ public static class OutboxProcessingEngine {
         Func<TMessage, object?> messageIdentity,
         ILogger logger,
         Func<TMessage, CancellationToken, Task<OutboxCompletionResult>>? tryReleaseUpdatedRevisionAsync,
+        Func<TMessage, OperationCanceledException, bool>? tryRecordProgress,
         CancellationToken cancellationToken)
         where TMessage : class, IOutboxMessage {
         string outcome;
         Exception? dispatchFailure = null;
         try {
-            using var dispatchTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            dispatchTimeout.CancelAfter(options.DispatchTimeout);
+            using var deadline = new CancellationTokenSource(options.DispatchTimeout, timeProvider);
+            using var dispatchTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
             await dispatchAsync(message, dispatchTimeout.Token).ConfigureAwait(false);
             message.MarkProcessed(timeProvider.GetUtcNow().UtcDateTime);
             outcome = "processed";
-        } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
-            throw;
         } catch (OperationCanceledException ex) {
+            bool checkpoint = tryRecordProgress?.Invoke(message, ex) == true;
+            if (cancellationToken.IsCancellationRequested) {
+                // A graceful stop must not count as a failed dispatch. Only an explicit partial
+                // acknowledgement may be persisted here, fenced by the current lease owner.
+                if (checkpoint) {
+                    using var checkpointTimeout = new CancellationTokenSource(options.FinalizationTimeout);
+                    try {
+                        await context.SaveChangesAsync(checkpointTimeout.Token).ConfigureAwait(false);
+                    } catch (DbUpdateConcurrencyException conflict) when (conflict.Entries.Any(entry => ReferenceEquals(entry.Entity, message))) {
+                        ReleaseLostClaim(context, outboxName);
+                    }
+                }
+                throw;
+            }
+
             OutboxTelemetry.RecordOutboxMessages(outboxName, "dispatch_timeout", 1);
             dispatchFailure = new TimeoutException("Outbox dispatch exceeded its configured time budget.", ex);
             outcome = ApplyFailure(message, dispatchFailure, timeProvider);

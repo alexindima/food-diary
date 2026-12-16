@@ -1,6 +1,9 @@
+using FoodDiary.Modules.Billing.Domain.Renewals;
 using FoodDiary.Integrations.Http.Http;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
@@ -46,7 +49,7 @@ public sealed class YooKassaBillingGateway(
                     ["user_id"] = request.UserId.ToString(),
                     ["plan"] = request.Plan,
                 }),
-                request.IdempotencyKey,
+            NormalizeCheckoutKey(request.IdempotencyKey),
             cancellationToken);
         if (paymentResponse.IsFailure) {
             return Result.Failure<BillingCheckoutSessionModel>(paymentResponse.Error);
@@ -68,6 +71,14 @@ public sealed class YooKassaBillingGateway(
             request.Plan));
     }
 
+    private static string? NormalizeCheckoutKey(string? key) {
+        string? trimmed = key?.Trim();
+        // Preserve previously accepted keys. Hash the entire value, including the checkout fallback prefix.
+        return trimmed is { Length: > BillingRenewalPolicy.MaximumKeyLength }
+            ? Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"yookassa:checkout:{trimmed}")))
+            : trimmed;
+    }
+
     public Task<Result<BillingPortalSessionModel>> CreatePortalSessionAsync(
         BillingPortalSessionRequestModel request,
         CancellationToken cancellationToken = default) =>
@@ -79,6 +90,10 @@ public sealed class YooKassaBillingGateway(
         CancellationToken cancellationToken = default) {
         if (!IsConfiguredForCheckout()) {
             return Result.Failure<BillingRecurringPaymentModel>(BillingErrors.ProviderNotConfigured(Provider));
+        }
+
+        if (string.IsNullOrWhiteSpace(request.IdempotenceKey)) {
+            return Result.Failure<BillingRecurringPaymentModel>(Errors.Validation.Required(nameof(request.IdempotenceKey)));
         }
 
         if (string.IsNullOrWhiteSpace(request.PaymentMethodId)) {
@@ -143,7 +158,9 @@ public sealed class YooKassaBillingGateway(
         if (status is null) {
             return Result.Failure<BillingRecurringPaymentModel>(BillingErrors.ProviderOperationFailed(Provider, "Unexpected payment state."));
         }
-        DateTime? periodStart = string.Equals(status, "active", StringComparison.Ordinal) ? ReadRenewalPeriodStart(payment.Metadata) ?? request.CurrentPeriodEndUtc ?? payment.CapturedAt ?? payment.CreatedAt
+        DateTime? periodStart = string.Equals(status, "active", StringComparison.Ordinal)
+            ? BillingRenewalPolicy.PaidPeriodStart(ReadRenewalPeriodStart(payment.Metadata) ?? request.CurrentPeriodEndUtc,
+                payment.CapturedAt ?? payment.CreatedAt) ?? payment.CapturedAt ?? payment.CreatedAt
             : null;
         DateTime? periodEnd = ResolvePeriodEnd(periodStart, request.Plan);
 
@@ -222,7 +239,9 @@ public sealed class YooKassaBillingGateway(
         string? plan = ReadMetadata(metadata, "plan");
         bool isRenewal = string.Equals(ReadMetadata(metadata, "renewal"), "true", StringComparison.OrdinalIgnoreCase);
         // Legacy renewals without the anchor are resolved from the stored payment/subscription by the application.
-        DateTime? periodStart = isRenewal ? ReadRenewalPeriodStart(metadata) : payment.CapturedAt ?? payment.CreatedAt;
+        DateTime? periodStart = isRenewal
+            ? BillingRenewalPolicy.PaidPeriodStart(ReadRenewalPeriodStart(metadata), payment.CapturedAt ?? payment.CreatedAt)
+            : payment.CapturedAt ?? payment.CreatedAt;
         DateTime? periodEnd = ResolvePeriodEnd(periodStart, plan);
         string verifiedEventType = ResolveVerifiedEventType(payment);
         string status = MapStatus(payment);

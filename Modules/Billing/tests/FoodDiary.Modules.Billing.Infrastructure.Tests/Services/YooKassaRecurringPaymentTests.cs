@@ -1,4 +1,6 @@
+using FoodDiary.Modules.Billing.Domain.Renewals;
 using FoodDiary.Modules.Billing.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Testing.Assertions;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -14,6 +16,55 @@ namespace FoodDiary.Modules.Billing.Infrastructure.Tests.Services;
 [ExcludeFromCodeCoverage]
 public sealed class YooKassaRecurringPaymentTests {
     private static readonly DateTime PeriodEnd = new(2026, 8, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    [Theory]
+    [InlineData("monthly")]
+    [InlineData("yearly")]
+    public async Task RenewalRequest_UsesProviderCompatibleKeyForEachAttempt(string plan) {
+        using var http = new PaymentHttpHandler("payment", "succeeded", paid: true);
+        using var client = new HttpClient(http);
+        BillingRecurringPaymentRequestModel request = CreateRequest() with { Plan = plan };
+        string key = BillingRenewalPolicy.AttemptKey(request.BillingSubscriptionId, PeriodEnd, request.Plan);
+
+        ResultAssert.Success(await CreateGateway(client).CreateRecurringPaymentAsync(request with { IdempotenceKey = key }, CancellationToken.None));
+
+        Assert.Multiple(
+            () => Assert.Equal(64, key.Length),
+            () => Assert.Equal(key, http.IdempotenceKey),
+            () => Assert.Equal(key, BillingRenewalPolicy.AttemptKey(request.BillingSubscriptionId, PeriodEnd, request.Plan)),
+            () => Assert.NotEqual(key, BillingRenewalPolicy.AttemptKey(request.BillingSubscriptionId, PeriodEnd, request.Plan, "declined"), StringComparer.Ordinal),
+            () => Assert.NotEqual(key, BillingRenewalPolicy.AttemptKey(request.BillingSubscriptionId, PeriodEnd.AddMonths(1), request.Plan), StringComparer.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(65)]
+    public async Task InvalidRenewalKey_NeverReachesProvider(int length) {
+        using var http = new PaymentHttpHandler("payment", "succeeded", paid: true);
+        using var client = new HttpClient(http);
+        BillingRecurringPaymentRequestModel request = CreateRequest() with { IdempotenceKey = new string('f', length) };
+        ResultAssert.Failure(await CreateGateway(client).CreateRecurringPaymentAsync(request, CancellationToken.None));
+        Assert.Null(http.Method);
+    }
+
+    [Fact]
+    public async Task DelayedCapture_AppliesOneNewPeriodFromPaymentAcrossBothObservations() {
+        using var http = new PaymentHttpHandler("pay_legacy", "succeeded", paid: true,
+            """{"renewal":"true","plan":"monthly","renewal_period_start":"2026-06-01T00:00:00Z"}""");
+        using var client = new HttpClient(http);
+        YooKassaBillingGateway gateway = CreateGateway(client);
+        BillingRecurringPaymentModel payment = ResultAssert.Success(await gateway.GetRecurringPaymentAsync(
+            "pay_legacy", CreateRequest() with { CurrentPeriodEndUtc = PeriodEnd.AddMonths(-2) }, CancellationToken.None));
+        BillingWebhookEventModel webhook = Assert.IsType<BillingWebhookEventModel>(ResultAssert.Success(await gateway.ParseWebhookEventAsync(
+            """{"event":"payment.succeeded","object":{"id":"pay_legacy"}}""", string.Empty, CancellationToken.None)));
+
+        Assert.Multiple(
+            () => Assert.Equal(PeriodEnd.AddHours(10), payment.CurrentPeriodStartUtc),
+            () => Assert.Equal(PeriodEnd.AddMonths(1).AddHours(10), payment.CurrentPeriodEndUtc),
+            () => Assert.Equal(payment.CurrentPeriodStartUtc, webhook.CurrentPeriodStartUtc),
+            () => Assert.Equal(payment.CurrentPeriodEndUtc, webhook.CurrentPeriodEndUtc),
+            () => Assert.Equal(HttpMethod.Get, http.Method));
+    }
 
     [Theory]
     [InlineData("pending", false, "pending")]

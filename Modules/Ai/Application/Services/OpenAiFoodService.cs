@@ -253,7 +253,8 @@ public sealed partial class OpenAiFoodService(
             new AiQuotaUsage(
                 response.Operation,
                 response.Model,
-                usage),
+                usage,
+                isEstimated: response.Usage is null),
             timeout.Token);
         ApplicationAiTelemetry.RecordQuotaReconciliation(response.Operation, response.Usage is null ? "estimated" : "actual");
         return response.Output;

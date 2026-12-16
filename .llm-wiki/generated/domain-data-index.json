@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "domainTypes": 316,
+    "domainTypes": 317,
     "entities": 104,
     "valueObjects": 145,
-    "invariants": 845,
+    "invariants": 848,
     "persistenceMappings": 108,
     "indexes": 201,
     "relationships": 44
@@ -16,6 +16,13 @@
       "role": "domain-type",
       "path": "Shared/FoodDiary.Domain.Primitives/AggregateRoot.cs",
       "line": 3
+    },
+    {
+      "area": "FoodDiary",
+      "name": "BillingRenewalPolicy",
+      "role": "domain-type",
+      "path": "Modules/Billing/Domain/Renewals/BillingRenewalPolicy.cs",
+      "line": 8
     },
     {
       "area": "FoodDiary",
@@ -246,7 +253,7 @@
       "name": "BillingSubscription",
       "role": "entity",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 9
+      "line": 10
     },
     {
       "area": "FoodDiary",
@@ -2317,24 +2324,38 @@
     },
     {
       "area": "FoodDiary",
+      "type": "ArgumentNullException.ThrowIfNull",
+      "message": "ArgumentNullException.ThrowIfNull(tokens)",
+      "path": "Modules/Ai/Domain/Entities/AiUsage.cs",
+      "line": 66
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentOutOfRangeException",
+      "message": "throw new ArgumentOutOfRangeException(nameof(tokens), \"Reported usage exceeds the estimated budget.\")",
+      "path": "Modules/Ai/Domain/Entities/AiUsage.cs",
+      "line": 68
+    },
+    {
+      "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/Ai/Domain/Entities/AiUsage.cs",
-      "line": 67
+      "line": 79
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Value is required.\", paramName)",
       "path": "Modules/Ai/Domain/Entities/AiUsage.cs",
-      "line": 73
+      "line": 85
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Ai/Domain/Entities/AiUsage.cs",
-      "line": 78
+      "line": 90
     },
     {
       "area": "FoodDiary",
@@ -2649,70 +2670,77 @@
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 49
+      "line": 53
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.OptionalJson",
       "message": "DomainGuard.OptionalJson(providerMetadataJson, JsonMaxLength, nameof(providerMetadataJson))",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 138
+      "line": 143
+    },
+    {
+      "area": "FoodDiary",
+      "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException(\"A renewal is still awaiting confirmation.\")",
+      "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
+      "line": 189
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.OptionalJson",
       "message": "DomainGuard.OptionalJson(providerMetadataJson, JsonMaxLength, nameof(providerMetadataJson))",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 181
+      "line": 220
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.OptionalJson",
       "message": "DomainGuard.OptionalJson(providerMetadataJson, JsonMaxLength, nameof(providerMetadataJson))",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 197
+      "line": 236
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Unsupported billing provider.\", nameof(provider))",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 215
+      "line": 254
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Value is required.\", paramName)",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 231
+      "line": 270
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 234
+      "line": 273
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 249
+      "line": 288
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"UTC timestamp kind must be specified.\")",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 255
+      "line": 294
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Start timestamp cannot be after end timestamp.\", paramName)",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 283
+      "line": 322
     },
     {
       "area": "FoodDiary",

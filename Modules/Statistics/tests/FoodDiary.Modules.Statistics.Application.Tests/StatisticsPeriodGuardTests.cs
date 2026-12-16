@@ -9,9 +9,7 @@ public sealed class StatisticsPeriodGuardTests {
         var from = new DateOnly(2026, 10, 21);
         var to = new DateOnly(2026, 10, 20);
 
-        ArgumentException error = Assert.Throws<ArgumentException>(() => StatisticsBodyPeriod.Resolve(from, to, DateTime.UnixEpoch, DateTime.UnixEpoch));
-
-        Assert.Equal("from", error.ParamName);
+        Assert.Null(StatisticsBodyPeriod.TryResolve(from, to, DateTime.UnixEpoch, DateTime.UnixEpoch, "UTC"));
     }
 
     [Theory]

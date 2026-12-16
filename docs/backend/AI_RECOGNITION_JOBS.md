@@ -16,7 +16,7 @@ Photo recognition started from the meal dialog, product dialog, or shared AI inp
 
 The worker reuses the existing AI command handlers, consent checks, quota reservations, provider timeout, and usage reconciliation. Vision and nutrition have distinct deterministic quota request IDs derived from the job UUID. Vision is persisted before nutrition begins. A nutrition failure preserves the recognized items and exposes a separate error code. Opening a completed result does not calculate nutrition again.
 
-Running jobs without a checkpoint for five minutes become `Failed` with `Ai.RecognitionInterrupted`. They are never automatically replayed: after a lost provider response or process restart, the system cannot know whether a paid call completed. The user can explicitly start a new attempt. A late worker cannot overwrite an expired terminal job or begin nutrition after losing the vision checkpoint fence. Queued jobs expire after one day.
+Running jobs without a checkpoint for five minutes become `Failed` with `Ai.RecognitionInterrupted`. They are never automatically replayed: after a lost provider response or process restart, the system cannot know whether a paid call completed. The user can explicitly start a new attempt. The database checks the claim ID, running state and age of the latest checkpoint in both the vision and completion updates. Once five minutes elapse, the worker can neither save the checkpoint nor start nutrition from a rejected update, even if queue maintenance has not marked the job failed yet. Queued jobs expire after one day.
 
 ## Data lifecycle and delivery
 

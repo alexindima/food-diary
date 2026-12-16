@@ -58,6 +58,8 @@ public sealed class BillingWebhookSubscriptionWriter(
             webhookEvent.OccurredAtUtc);
         if (failedRenewal) {
             currentSubscription.MarkRenewalFailed(retryAt ?? now.AddHours(1), webhookEvent.EventId, now, webhookEvent.ProviderMetadataJson);
+        } else if (webhookEvent.IsRenewal && currentSubscription.CurrentPeriodEndUtc <= now) {
+            currentSubscription.SuspendRenewal(now);
         }
 
         if (subscription is null) {

@@ -29,7 +29,7 @@ sources:
 | Hydration | `Users.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:1` |
 | Hydration | `Users.Domain.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:13` |
 | Dashboard | `Hydration.Contracts` | `Modules/Dashboard/Application/Services/DashboardSnapshotBuilder.cs:10` |
-| Statistics | `Hydration.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:1` |
+| Statistics | `Hydration.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:2` |
 | WeeklyCheckIn | `Hydration.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:3` |
 
 ## Source Areas

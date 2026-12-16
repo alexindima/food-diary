@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Billing.Domain.Renewals;
 using FoodDiary.Modules.Billing.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Billing.Domain.Contracts;
 using System.Globalization;
@@ -10,6 +11,7 @@ public sealed class BillingSubscription : Entity<Guid> {
     public BillingSubscriptionId TypedId => new(Id);
     private const int JsonMaxLength = 65536;
     public const string PendingCheckoutStatus = "pending_checkout";
+    public const int RenewalAttemptKeyMaxLength = BillingRenewalPolicy.MaximumKeyLength;
     private const int ProviderMaxLength = 32;
     private const int ExternalIdMaxLength = 255;
     private const int PlanMaxLength = 32;
@@ -30,6 +32,8 @@ public sealed class BillingSubscription : Entity<Guid> {
     public DateTime? TrialStartUtc { get; private set; }
     public DateTime? TrialEndUtc { get; private set; }
     public DateTime? NextBillingAttemptUtc { get; private set; }
+    public string? RenewalAttemptKey { get; private set; }
+    public DateTime? RenewalAttemptStartedAtUtc { get; private set; }
     public string? ProviderMetadataJson { get; private set; }
     public string? LastWebhookEventId { get; private set; }
     public DateTime? LastWebhookOccurredAtUtc { get; private set; }
@@ -87,6 +91,7 @@ public sealed class BillingSubscription : Entity<Guid> {
             ProviderMetadataJson = null;
         }
         NextBillingAttemptUtc = null;
+        ClearRenewalAttempt();
         Provider = normalizedProvider;
         ExternalCustomerId = normalizedCustomerId;
         ExternalPriceId = normalizedPriceId;
@@ -140,6 +145,12 @@ public sealed class BillingSubscription : Entity<Guid> {
         DateTime? normalizedWebhookOccurredAt = NormalizeOptionalUtc(webhookOccurredAtUtc, nameof(webhookOccurredAtUtc));
         DateTime normalizedSyncedAt = NormalizeRequiredUtc(syncedAtUtc, nameof(syncedAtUtc));
 
+        // A replay of the prior observation must not reset the retry clock of an in-flight charge.
+        if (!string.Equals(Provider, normalizedProvider, StringComparison.Ordinal) ||
+            !string.Equals(ExternalSubscriptionId, normalizedSubscriptionId, StringComparison.Ordinal) ||
+            CurrentPeriodEndUtc != normalizedPeriodEnd || normalizedCanceledAt.HasValue || cancelAtPeriodEnd) {
+            ClearRenewalAttempt();
+        }
         Provider = normalizedProvider;
         ExternalSubscriptionId = normalizedSubscriptionId;
         ExternalPaymentMethodId = normalizedPaymentMethodId;
@@ -168,6 +179,34 @@ public sealed class BillingSubscription : Entity<Guid> {
 
         PremiumRoleManagedByBilling = value;
         SetModified(normalizedChangedAt);
+    }
+
+    public void BeginRenewalAttempt(string key, DateTime startedAtUtc) {
+        string normalizedKey = NormalizeRequired(key, RenewalAttemptKeyMaxLength, nameof(key));
+        DateTime now = NormalizeRequiredUtc(startedAtUtc, nameof(startedAtUtc));
+        if (RenewalAttemptKey is not null) {
+            if (!string.Equals(RenewalAttemptKey, normalizedKey, StringComparison.Ordinal)) {
+                throw new InvalidOperationException("A renewal is still awaiting confirmation.");
+            }
+            return;
+        }
+
+        RenewalAttemptKey = normalizedKey;
+        // The snapshot taken before commit must compare equal after a PostgreSQL round trip.
+        RenewalAttemptStartedAtUtc = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMicrosecond));
+        SetModified(now);
+    }
+
+    private void ClearRenewalAttempt() {
+        RenewalAttemptKey = null;
+        RenewalAttemptStartedAtUtc = null;
+    }
+
+    public void SuspendRenewal(DateTime nowUtc) {
+        DateTime now = NormalizeRequiredUtc(nowUtc, nameof(nowUtc));
+        Status = "past_due";
+        NextBillingAttemptUtc = null;
+        SetModified(now);
     }
 
     public void MarkRenewalFailed(

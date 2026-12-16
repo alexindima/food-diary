@@ -43,7 +43,7 @@ internal sealed class AiQuotaPeriod {
         UpdatedOnUtc = nowUtc;
     }
 
-    public void ReconcileOrphan(
+    public void ReconcileEstimate(
         long reservedInputTokens,
         long reservedOutputTokens,
         long actualInputTokens,

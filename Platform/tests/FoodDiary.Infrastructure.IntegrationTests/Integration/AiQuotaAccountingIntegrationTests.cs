@@ -120,6 +120,48 @@ public sealed class AiQuotaAccountingIntegrationTests(PostgresDatabaseFixture da
             () => Assert.Equal(0, period.ReservedOutputTokens));
     }
 
+    [RequiresDockerFact]
+    public async Task Usage_DistinguishesMissingCountersFromIdenticalRealCountersAndCorrectsTheOriginalEntry() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var clock = new Clock(new DateTime(2027, 2, 12, 11, 0, 0, DateTimeKind.Utc));
+        using IDisposable time = DomainTime.Override(clock);
+        (User user, DbContextOptions<AiDbContext> options) = await CreateAccountAsync(context);
+        var repository = new AiQuotaRepository(options, clock);
+        IUserAiProfileReadService profiles = Substitute.For<IUserAiProfileReadService>();
+        profiles.GetAiProfileAsync(user.Id, Arg.Any<CancellationToken>()).Returns(Result.Success(
+            new UserAiProfileModel(user.Id, "en", 5000, 9000, HasAcceptedAiConsent: true, HasAssignedPremium: true)));
+        IAiPromptProvider prompts = Substitute.For<IAiPromptProvider>();
+        prompts.GetPromptAsync("text-parse", "en", Arg.Any<CancellationToken>()).Returns("prompt");
+        using var transport = new MeteredResponses(compareEstimates: true);
+        using var http = new HttpClient(transport);
+        var client = new OpenAiFoodClient(http, Options.Create(new OpenAiOptions { ApiKey = "offline", MaxOutputTokens = 4096 }),
+            NullLogger<OpenAiFoodClient>.Instance);
+        var service = new OpenAiFoodService(client, repository, profiles, clock, prompts);
+        await using ServiceProvider provider = CreateSnapshotProvider(context);
+        await using AiDbContext reader = context.CreateModuleContext<AiDbContext>(scopedOptions => new AiDbContext(scopedOptions));
+        var summary = new GetUserAiUsageSummaryQueryHandler(profiles, new AiUsageQuery(context), new AiQuotaBalanceQuery(reader),
+            provider.GetRequiredService<IReadSnapshotExecutor>(), clock);
+        var query = new GetUserAiUsageSummaryQuery(user.Id.Value);
+
+        string estimatedRequest = new('a', 64);
+        ResultAssert.Success(await service.ParseFoodTextAsync("apple", user.Id, estimatedRequest, CancellationToken.None));
+        ResultAssert.Success(await service.ParseFoodTextAsync("bread", user.Id, new string('b', 64), CancellationToken.None));
+        UserAiUsageModel before = ResultAssert.Success(await summary.Handle(query, CancellationToken.None));
+        var actual = new AiQuotaUsage("text-parse", "model", AiTokenUsage.FromCounts(100, 40, 140));
+        await repository.ReconcileAsync(estimatedRequest, actual);
+        await repository.ReconcileAsync(estimatedRequest, actual);
+        UserAiUsageModel after = ResultAssert.Success(await summary.Handle(query, CancellationToken.None));
+        AiUsageTotals report = await new AiUsageQuery(context).GetUserTotalsAsync(
+            user.Id, clock.Now.Date, clock.Now.Date.AddDays(1), isTrial: false);
+        Assert.Multiple(
+            () => Assert.Equal((150L, 4096L), (before.InputEstimated, before.OutputEstimated)),
+            () => Assert.Equal((150L, 4096L), (before.InputUsed, before.OutputUsed)),
+            () => Assert.Equal((4700L, 808L), (before.InputRemaining, before.OutputRemaining)),
+            () => Assert.Equal((0L, 0L), (after.InputEstimated, after.OutputEstimated)),
+            () => Assert.Equal((250L, 4136L), (after.InputUsed, after.OutputUsed)),
+            () => Assert.Equal(new AiUsageTotals(250, 4136), report));
+    }
+
     [RequiresDockerTheory]
     [InlineData(false)]
     [InlineData(true)]
@@ -144,7 +186,8 @@ public sealed class AiQuotaAccountingIntegrationTests(PostgresDatabaseFixture da
         var request = new GetUserAiUsageSummaryQuery(user.Id.Value);
         Assert.Equal(AiQuotaReservationStatus.Acquired, await ledger.ReserveAsync(reservation));
         UserAiUsageModel held = ResultAssert.Success(await handler.Handle(request, CancellationToken.None));
-        clock.Now = clock.Now.AddMinutes(16);
+        clock.Now = reservation.ExpiresOnUtc;
+        UserAiUsageModel onExpiry = ResultAssert.Success(await handler.Handle(request, CancellationToken.None));
         Assert.Equal(AiQuotaReservationStatus.QuotaExceeded, await ledger.ReserveAsync(reservation with {
             RequestId = new string('b', 64), InputTokens = 1, OutputTokens = 1, ExpiresOnUtc = clock.Now.AddMinutes(15),
         }));
@@ -157,6 +200,7 @@ public sealed class AiQuotaAccountingIntegrationTests(PostgresDatabaseFixture da
             () => Assert.Equal((100L, 50L), (held.InputReserved, held.OutputReserved)),
             () => Assert.Equal((0L, 0L), (held.InputRemaining, held.OutputRemaining)),
             () => Assert.Equal((0L, 0L), (held.InputEstimated, held.OutputEstimated)),
+            () => Assert.Equal(expired, onExpiry),
             () => Assert.Equal((0L, 0L), (expired.InputReserved, expired.OutputReserved)),
             () => Assert.Equal((100L, 50L), (expired.InputEstimated, expired.OutputEstimated)),
             () => Assert.Equal((0L, 0L), (expired.InputUsed, expired.OutputUsed)),
@@ -255,17 +299,19 @@ public sealed class AiQuotaAccountingIntegrationTests(PostgresDatabaseFixture da
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class MeteredResponses : HttpMessageHandler {
+    private sealed class MeteredResponses(bool compareEstimates = false) : HttpMessageHandler {
         public int Calls { get; private set; }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) {
             if (request.RequestUri!.AbsolutePath.EndsWith("/input_tokens", StringComparison.Ordinal)) {
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"input_tokens":150}""") });
             }
-            string text = ++Calls == 1 ? "{}" : """{"items":[]}""";
+            Calls++;
+            string text = Calls == 1 && !compareEstimates ? "{}" : """{"items":[]}""";
+            int outputTokens = compareEstimates ? 4096 : 64;
             string body = JsonSerializer.Serialize(new {
                 output = new[] { new { content = new[] { new { type = "output_text", text } } } },
-                usage = new { input_tokens = 150, output_tokens = 64, total_tokens = 214 },
+                usage = compareEstimates && Calls == 1 ? null : new { input_tokens = 150, output_tokens = outputTokens, total_tokens = 150 + outputTokens },
             });
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
         }

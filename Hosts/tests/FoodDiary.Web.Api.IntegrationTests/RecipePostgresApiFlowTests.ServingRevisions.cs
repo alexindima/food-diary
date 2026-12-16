@@ -52,6 +52,58 @@ public sealed partial class RecipePostgresApiFlowTests {
     }
 
     [RequiresDockerFact]
+    public async Task ServingRevision_RejectsStaleGramsEvenWhenAllNutrientsAndYieldAreUnchangedAsync() {
+        using HttpClient client = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));
+        Guid baseId = (await CreateMeasuredProductAsync(client, "Stock", calories: 150)).GetProperty("id").GetGuid();
+        Guid waterId = (await CreateMeasuredProductAsync(client, "Water", calories: 0)).GetProperty("id").GetGuid();
+        object Soup(params object[] ingredients) => new {
+            name = "Broth", servings = 4, visibility = "Private", language = "en", languageConfirmed = true,
+            calculateNutritionAutomatically = true, steps = new[] { new { description = "Mix", ingredients } },
+        };
+
+        var stock = new { productId = baseId, amount = 400 };
+        using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/recipes", Soup(stock));
+        await AssertStatusCodeAsync(HttpStatusCode.Created, created);
+        JsonElement original = await created.Content.ReadFromJsonAsync<JsonElement>();
+        Guid id = original.GetProperty("id").GetGuid();
+        string before = await ReadServingRevisionAsync(client, id);
+        Assert.Equal(original.GetProperty("servingRevision").GetString(), before);
+        string path = $"/api/v1/recipes/{id}";
+        using HttpResponseMessage changed = await client.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(client, path),
+            Soup(stock, new { productId = waterId, amount = 400 }));
+        await AssertStatusCodeAsync(HttpStatusCode.OK, changed);
+        JsonElement diluted = await changed.Content.ReadFromJsonAsync<JsonElement>();
+        string after = await ReadServingRevisionAsync(client, id);
+        Assert.Equal(diluted.GetProperty("servingRevision").GetString(), after);
+        Assert.Equal(600, diluted.GetProperty("totalCalories").GetDouble());
+        Assert.Equal(4, diluted.GetProperty("servings").GetInt32());
+        Assert.NotEqual(before, after, StringComparer.Ordinal);
+
+        using HttpResponseMessage oldMeal = await client.PostAsJsonAsync("/api/v1/meals",
+            MealWith(new { recipeId = id, amount = 1, expectedRecipeRevision = before }));
+        using HttpResponseMessage oldParent = await client.PostAsJsonAsync("/api/v1/recipes",
+            RecipeWith(new { nestedRecipeId = id, amount = 1, expectedRecipeRevision = before }));
+        foreach (HttpResponseMessage stale in new[] { oldMeal, oldParent }) {
+            await AssertStatusCodeAsync(HttpStatusCode.Conflict, stale);
+            Assert.Equal("Recipe.ServingConflict", (await stale.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error").GetString());
+        }
+
+        // A 100 g bowl is now half of a 200 g serving. Both consumers must use the new basis.
+        JsonElement meal = await PostMeasuredMealAsync(client, new { recipeId = id, amount = 0.5, expectedRecipeRevision = after });
+        Assert.Equal(75, meal.GetProperty("totalCalories").GetDouble());
+        using HttpResponseMessage parent = await client.PostAsJsonAsync("/api/v1/recipes",
+            RecipeWith(new { nestedRecipeId = id, amount = 0.5, expectedRecipeRevision = after }));
+        await AssertStatusCodeAsync(HttpStatusCode.Created, parent);
+        JsonElement saved = await parent.Content.ReadFromJsonAsync<JsonElement>();
+        JsonElement read = await client.GetFromJsonAsync<JsonElement>($"/api/v1/recipes/{saved.GetProperty("id").GetGuid()}");
+        foreach (JsonElement model in new[] { saved, read }) {
+            Assert.Equal(75, model.GetProperty("totalCalories").GetDouble());
+            Assert.Equal(after, model.GetProperty("steps")[0].GetProperty("ingredients")[0].GetProperty("nestedRecipeRevision").GetString());
+        }
+    }
+
+    [RequiresDockerFact]
     public async Task MealPatch_RescalesPersistedServingWithoutReplacingItsSourceAsync() {
         using HttpClient client = factory.CreateClient();
         AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));

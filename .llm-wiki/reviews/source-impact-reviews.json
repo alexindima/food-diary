@@ -77,28 +77,18 @@
     {
       "pageId": "module.primary-backend",
       "pagePath": ".llm-wiki/modules/primary-backend.md",
-      "pageSha256": "0d7af1f2b0acb8619aca374a7a5c9f62c62f4d7b95654f5f68b6f4709aba83b4",
+      "pageSha256": "6ad87a003ed468b2a1425b1caa9a4150e822632beeaf0fb4a10378f9b316fe8f",
       "sources": [
         {
-          "path": "docs/architecture/backend-modules.json",
-          "sha256": "df20e80e9bcab63176ff55f5b75af2750d7b0010a75b8999a946fdcfe1dc19c2",
-          "reviewReason": "Reviewed the current module guide against BillingCancellation ownership: Billing owns domain, commands and tracked persistence; Admin joins remain read composition, shared user transactions remain coordinated, and the manifest adds only the owned cancellation aggregate. Rechecked after moving transport construction into the existing mapping helpers; command arguments and HTTP contracts remain unchanged."
-        },
-        {
-          "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "ae906e398791f446dacee973a09164ae9074c2ea03c60f6529cbea5ea0c6af42",
-          "reviewReason": "The backend module map adds MCP transport hosted in FoodDiary.Web.Api. The page describes the same composition roots and module-owned boundaries."
-        },
-        {
-          "path": "FoodDiary.ReadModel.Composition/AGENTS.md",
-          "sha256": "43a602429458c0aa6856104f3690b7a5ad4bcfe29efa15c91fb3320529e7009a",
-          "reviewReason": "Login Activity adds SQL ordering of the existing read-only projection before pagination. The inner join, filters and UTC bounds are preserved and PostgreSQL tests passed."
+          "path": "Modules/Billing/Infrastructure/AGENTS.md",
+          "sha256": "22afb114faf82410a4456c0f8b2308f88ec14cef42d42581fcc6e49530850af3",
+          "reviewReason": "Reviewed the Billing infrastructure guide and renewal path. The provider still runs outside the serialized transaction and the gateway owns its HTTP key limits. The primary module map remains accurate."
         }
       ],
-      "reason": "Login Activity adds SQL ordering of the existing read-only projection before pagination. The inner join, filters and UTC bounds are preserved and PostgreSQL tests passed.",
+      "reason": "Reviewed the Billing infrastructure guide and renewal path. The provider still runs outside the serialized transaction and the gateway owns its HTTP key limits. The primary module map remains accurate.",
       "baseRef": "HEAD",
-      "gitHead": "498e80e74cc5216f5957d8e49ae2e14c0519ee8a",
-      "reviewedAtUtc": "2026-12-06T12:27:48.7003102Z"
+      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
+      "reviewedAtUtc": "2026-12-16T00:53:26.0973781Z"
     },
     {
       "pageId": "system.architecture",
@@ -107,14 +97,14 @@
       "sources": [
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "9793d2233e43188729ecd50a71650c320b2ca83be7bf3e73488fbe1624177a69",
-          "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
+          "sha256": "c74e03f2de3ab2eef80c67bc528f4b2abc5b9461d02f817bbe9a77e0ed321b88",
+          "reviewReason": "Checked the updated project matrix, regenerated architecture index and passing architecture suite. Only test projects gained explicit references to Meals.Contracts and Billing.Domain. Production ownership and aggregate boundaries remain unchanged."
         }
       ],
-      "reason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate.",
-      "baseRef": "90c948812",
-      "gitHead": "90c94881282388357c0016b2db5550e0df987faf",
-      "reviewedAtUtc": "2026-12-15T18:20:37.2344346Z"
+      "reason": "Checked the updated project matrix, regenerated architecture index and passing architecture suite. Only test projects gained explicit references to Meals.Contracts and Billing.Domain. Production ownership and aggregate boundaries remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
+      "reviewedAtUtc": "2026-12-16T00:53:52.8009531Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -123,14 +113,14 @@
       "sources": [
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "9793d2233e43188729ecd50a71650c320b2ca83be7bf3e73488fbe1624177a69",
-          "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
+          "sha256": "c74e03f2de3ab2eef80c67bc528f4b2abc5b9461d02f817bbe9a77e0ed321b88",
+          "reviewReason": "Checked the updated project matrix, regenerated architecture index and passing architecture suite. Only test projects gained explicit references to Meals.Contracts and Billing.Domain. Production ownership and aggregate boundaries remain unchanged."
         }
       ],
-      "reason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate.",
-      "baseRef": "90c948812",
-      "gitHead": "90c94881282388357c0016b2db5550e0df987faf",
-      "reviewedAtUtc": "2026-12-15T18:20:36.9828132Z"
+      "reason": "Checked the updated project matrix, regenerated architecture index and passing architecture suite. Only test projects gained explicit references to Meals.Contracts and Billing.Domain. Production ownership and aggregate boundaries remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
+      "reviewedAtUtc": "2026-12-16T00:53:52.2393050Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -476,8 +466,8 @@
         },
         {
           "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
-          "sha256": "5770ecaa6f4113386ed7c9c85561964b04e37de54dafeebcd973abe355f32c84",
-          "reviewReason": "Compared the full OpenAPI and DTO changes with BACKEND_API_CONTRACT_GOVERNANCE.md. New preconditions and counters are documented. The 35 structural findings remain visible for coordinated release review. No changes to the detection rules or acceptance workflow."
+          "sha256": "310bcfe5a62f5a410d6fd308b828a5f170e1e9851651b93951b9e26209bfbfab",
+          "reviewReason": "Checked the API governance changes for omitted meal fields, local reporting dates, serving revisions and estimates. Behavioural constraints use existing HTTP statuses and the contract snapshot tests passed. The review workflow is unchanged."
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApiSnapshots.cs",
@@ -490,10 +480,10 @@
           "reviewReason": "Compared the full OpenAPI and DTO changes with BACKEND_API_CONTRACT_GOVERNANCE.md. New preconditions and counters are documented. The 35 structural findings remain visible for coordinated release review. No changes to the detection rules or acceptance workflow."
         }
       ],
-      "reason": "Compared the full OpenAPI and DTO changes with BACKEND_API_CONTRACT_GOVERNANCE.md. New preconditions and counters are documented. The 35 structural findings remain visible for coordinated release review. No changes to the detection rules or acceptance workflow.",
+      "reason": "Checked the API governance changes for omitted meal fields, local reporting dates, serving revisions and estimates. Behavioural constraints use existing HTTP statuses and the contract snapshot tests passed. The review workflow is unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
-      "reviewedAtUtc": "2026-12-15T21:42:34.2285019Z"
+      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
+      "reviewedAtUtc": "2026-12-16T00:53:53.9372904Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -502,14 +492,14 @@
       "sources": [
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "9793d2233e43188729ecd50a71650c320b2ca83be7bf3e73488fbe1624177a69",
-          "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
+          "sha256": "c74e03f2de3ab2eef80c67bc528f4b2abc5b9461d02f817bbe9a77e0ed321b88",
+          "reviewReason": "Checked the updated project matrix, regenerated architecture index and passing architecture suite. Only test projects gained explicit references to Meals.Contracts and Billing.Domain. Production ownership and aggregate boundaries remain unchanged."
         }
       ],
-      "reason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate.",
-      "baseRef": "90c948812",
-      "gitHead": "90c94881282388357c0016b2db5550e0df987faf",
-      "reviewedAtUtc": "2026-12-15T18:20:38.2918199Z"
+      "reason": "Checked the updated project matrix, regenerated architecture index and passing architecture suite. Only test projects gained explicit references to Meals.Contracts and Billing.Domain. Production ownership and aggregate boundaries remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
+      "reviewedAtUtc": "2026-12-16T00:53:53.3373934Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Ai.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -10,6 +11,9 @@ internal sealed class AiQuotaReservationConfiguration : IEntityTypeConfiguration
         builder.Property(x => x.RequestId).HasMaxLength(64);
         builder.Property(x => x.UserId).HasConversion(id => id.Value, value => new UserId(value));
         builder.Property(x => x.Operation).HasMaxLength(32);
+        builder.Property(x => x.EstimatedUsageId).HasConversion(
+            id => id.HasValue ? id.Value.Value : (Guid?)null,
+            value => value.HasValue ? new AiUsageId(value.Value) : null);
         builder.Property(x => x.State).HasConversion<string>().HasMaxLength(16);
         builder.HasOne<AiQuotaPeriod>()
             .WithMany()

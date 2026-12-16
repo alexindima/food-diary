@@ -53,14 +53,20 @@ public sealed class WebPushNotificationSender(
             return WebPushDeliveryOutcome.Skipped;
         }
 
-        (List<Guid> deliveredSubscriptions, List<WebPushDeliverySubscription> invalidSubscriptions) =
-            await SendToSubscriptionsAsync(notification, subscriptions, cancellationToken);
-        if (invalidSubscriptions.Count > 0) {
-            try {
-                await deliveryAudienceService.RemoveInvalidSubscriptionsAsync(notification.UserId, invalidSubscriptions, cancellationToken);
-            } catch (Exception ex) when (ex is DbException or TimeoutException) {
-                logger.LogWarning("Invalid push subscription cleanup failed ({ErrorType}).", ex.GetType().Name);
+        var deliveredSubscriptions = new ConcurrentBag<Guid>();
+        var invalidSubscriptions = new ConcurrentBag<WebPushDeliverySubscription>();
+        try {
+            await SendToSubscriptionsAsync(notification, subscriptions, deliveredSubscriptions, invalidSubscriptions, cancellationToken);
+            if (!invalidSubscriptions.IsEmpty) {
+                try {
+                    await deliveryAudienceService.RemoveInvalidSubscriptionsAsync(notification.UserId, invalidSubscriptions, cancellationToken);
+                } catch (Exception ex) when (ex is DbException or TimeoutException) {
+                    logger.LogWarning("Invalid push subscription cleanup failed ({ErrorType}).", ex.GetType().Name);
+                }
             }
+        } catch (OperationCanceledException ex) when (cancellationToken.IsCancellationRequested && !deliveredSubscriptions.IsEmpty) {
+            // Keep only provider acknowledgements. Invalid subscriptions may still need cleanup.
+            throw new WebPushDeliveryInterruptedException([.. deliveredSubscriptions], ex, cancellationToken);
         }
 
         logger.LogDebug(
@@ -85,13 +91,13 @@ public sealed class WebPushNotificationSender(
         return true;
     }
 
-    private async Task<(List<Guid> DeliveredSubscriptions, List<WebPushDeliverySubscription> InvalidSubscriptions)> SendToSubscriptionsAsync(
+    private async Task SendToSubscriptionsAsync(
         Notification notification,
         IReadOnlyCollection<WebPushDeliverySubscription> subscriptions,
+        ConcurrentBag<Guid> deliveredSubscriptions,
+        ConcurrentBag<WebPushDeliverySubscription> invalidSubscriptions,
         CancellationToken cancellationToken) {
         var vapidDetails = new VapidDetails(_options.Subject, _options.PublicKey, _options.PrivateKey);
-        var invalidSubscriptions = new ConcurrentBag<WebPushDeliverySubscription>();
-        var deliveredSubscriptions = new ConcurrentBag<Guid>();
 
         using var deliveryTimeout = new CancellationTokenSource(DeliveryDeadline, timeProvider);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deliveryTimeout.Token);
@@ -153,8 +159,6 @@ public sealed class WebPushNotificationSender(
                 notification.Id.Value,
                 notification.UserId.Value);
         }
-
-        return ([.. deliveredSubscriptions], [.. invalidSubscriptions]);
     }
 
     private bool IsConfigured() {

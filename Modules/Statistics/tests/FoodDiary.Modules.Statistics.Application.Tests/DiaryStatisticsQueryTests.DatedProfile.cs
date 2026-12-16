@@ -19,7 +19,7 @@ public sealed partial class DiaryStatisticsQueryTests {
             Arg.Is<DateOnly?>(date => date.HasValue), Arg.Is<DateOnly?>(date => date.HasValue))
             .Returns(Result.Failure<UserDashboardProfileModel>(failure));
         ISender sender = Substitute.For<ISender>();
-        var handler = new GetDiaryStatisticsQueryHandler(Substitute.For<ICurrentUserAccessService>(), profiles, sender, new Clock());
+        var handler = new GetDiaryStatisticsQueryHandler(Substitute.For<ICurrentUserAccessService>(), profiles, sender, new Clock(), new TestReadSnapshot());
 
         Result<DiaryStatisticsSummaryModel> result = await handler.Handle(new GetDiaryStatisticsQuery(owner.Value, 7), CancellationToken.None);
 

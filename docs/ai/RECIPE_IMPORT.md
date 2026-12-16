@@ -73,9 +73,14 @@ Transcription and recipe parsing have separate idempotent quota reservations. Au
 reserves a conservative estimate of 64 quota units per second in each direction:
 input audio and output transcript. Both budgets must be positive, and both user
 limits apply before transcription. The text token counter cannot count audio.
-Reported token usage replaces the estimate; absent or
-duration-only usage retains the estimate and is marked estimated by existing quota
-telemetry. This is an application quota estimate, not a provider billing amount.
+When counters are missing or only duration is available, the ledger records an
+estimated charge and links the usage entry to its reservation. A late report
+corrects that same entry in its original period. The quota summary also shows
+reservations past their deadline as estimates immediately, even before the next
+writer processes them. Neither transition charges the same amount twice.
+Existing completed entries retain their previous classification because their
+provider counters cannot be reconstructed. Quota units describe the application
+allowance and do not represent provider invoices.
 A completed transcription is reconciled even if no speech/recipe is found or the
 later parsing call cannot proceed. Uploaded content is included in the request hash.
 

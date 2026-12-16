@@ -67,6 +67,12 @@ public sealed class MealNutritionStatisticsReadService(DbSet<Meal> records, Func
         DateTime[] bucketStarts = [.. buckets.Select(bucket => bucket.Start)];
         List<MealNutritionProjection>[] mealsByBucket = [.. buckets.Select(_ => new List<MealNutritionProjection>())];
         foreach (MealNutritionProjection meal in meals) {
+            // PostgreSQL parameters lose fractional microseconds. Reapply the inclusive .NET
+            // bounds before binary search, including ranges with no representable database instant.
+            if (meal.Date < normalizedFrom || meal.Date > normalizedTo) {
+                continue;
+            }
+
             int bucketIndex = Array.BinarySearch(bucketStarts, meal.Date);
             if (bucketIndex < 0) {
                 bucketIndex = ~bucketIndex - 1;

@@ -57,7 +57,7 @@ internal static class MealManualItemAppender {
             .OrderBy(item => item.Id.Value)
             .GroupBy(item => RecipeServingRevision.Create(item.RecipeId!.Value.Value, 1, item.SnapshotCaloriesPerBase,
                 item.SnapshotProteinsPerBase, item.SnapshotFatsPerBase, item.SnapshotCarbsPerBase, item.SnapshotFiberPerBase,
-                item.SnapshotAlcoholPerBase, item.SnapshotUnknownNutrients), StringComparer.Ordinal)
+                item.SnapshotAlcoholPerBase, item.SnapshotUnknownNutrients, totalGrams: null), StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => new Queue<MealItem>(group), StringComparer.Ordinal);
         List<MealItemInput> newLines = [];
         foreach (MealItemInput input in added) {

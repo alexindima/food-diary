@@ -96,8 +96,11 @@ provider or product in the route may address a replaceable relationship.
   in the query. The opaque value covers editable children and the recipe publication
   draft where applicable. Missing revisions return 400. A stale editor gets 409.
   Omit both meal collections to retain food, AI sessions and their nutrition.
-  A meal change to manual totals or a switch of calculation mode requires
-  contents. Omitted meal type, comment, image and satiety stay unchanged.
+  To replace food, send both `items` and `aiSessions`. An empty array explicitly
+  clears that collection. Omitting a populated collection during replacement
+  returns 400, as does omitting `isNutritionAutoCalculated` for an existing manual
+  meal or a replacement with manual values. Include the contents to change totals
+  or switch calculation mode. Omitted meal type, comment, image and satiety stay unchanged.
   Omit recipe steps to keep them. Sending an explicit collection replaces it.
   Keep the user's draft on conflict and require review before resubmission.
 - USDA PUT and DELETE use the revision returned by the product save. Repeating
@@ -115,9 +118,17 @@ provider or product in the route may address a replaceable relationship.
   the current serving. A meal's saved nutrition snapshot may be reused
   for an edit of that meal. Never silently replace an old serving token
   with today's token. A recipe's editor revision is a separate precondition.
+  The serving basis includes the total ingredient mass when all units are grams.
+  Only convert grams with a matching serving version. Keep portions for historical
+  rows without a matching mass. A pre-upgrade draft may require reselecting a recipe.
+- Statistics use inclusive instant bounds. The summary derives missing body dates
+  in the supplied reporting zone, defaulting to UTC. At most 366 calendar labels
+  are accepted, counting both end dates. For a shifted 366-day window pass the
+  reporting zone or explicit body dates. Composite summaries share a read snapshot.
 - For GET `/api/v1/ai/usage/me`, distinguish confirmed usage, pending
   reservations and estimated charges. Display the server's remaining
-  allowance. A late confirmation replaces the estimate. Usage report totals
+  allowance. A missing provider count and a pending reservation past its expiry
+  are estimates. A late confirmation replaces the estimate. Usage report totals
   use 64-bit token counts and share a read snapshot with their breakdowns.
 - Supply the recorded date explicitly for meals, exercises, hydration and
   measurements. Missing and minimum dates are invalid. For product unit changes

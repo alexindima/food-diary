@@ -44,9 +44,10 @@ public sealed class GetUserAiUsageSummaryQueryHandler(
         }
 
         UserAiProfileModel context = contextResult.Value;
-        var window = AiQuotaWindow.Resolve(context, dateTimeProvider.GetUtcNow().UtcDateTime);
+        DateTime asOfUtc = dateTimeProvider.GetUtcNow().UtcDateTime;
+        var window = AiQuotaWindow.Resolve(context, asOfUtc);
         // The first reservation initializes the ledger from historical usage.
-        AiUsageTotals totals = await quotaBalances.GetQuotaBalanceAsync(userId, window.ReservationKeyUtc, cancellationToken)
+        AiUsageTotals totals = await quotaBalances.GetQuotaBalanceAsync(userId, window.ReservationKeyUtc, asOfUtc, cancellationToken)
             ?? await aiUsageRepository.GetUserTotalsAsync(userId, window.StartUtc, window.EndUtc, window.IsTrial, cancellationToken);
 
         return Result.Success(new UserAiUsageModel(

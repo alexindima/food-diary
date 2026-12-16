@@ -109,7 +109,7 @@ public static class MealMappings {
             item.Origin.ToString()) {
             RecipeServingRevision = item.RecipeId is { } recipeId && item.RecipeServings is { } servings
                 ? RecipeServingRevision.Create(recipeId, servings, item.RecipeTotalCalories, item.RecipeTotalProteins,
-                    item.RecipeTotalFats, item.RecipeTotalCarbs, item.RecipeTotalFiber, item.RecipeTotalAlcohol, item.UnknownNutrients)
+                    item.RecipeTotalFats, item.RecipeTotalCarbs, item.RecipeTotalFiber, item.RecipeTotalAlcohol, item.UnknownNutrients, totalGrams: null)
                 : null,
             ProductMeasurementRevision = item.ProductMeasurementRevision,
             UnknownNutrients = ProductNutrientFields.Format(item.UnknownNutrients),

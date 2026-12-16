@@ -9,6 +9,7 @@ using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Modules.Recipes.Domain.Contracts.Enums;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Recipes.Domain.Entities;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Recipes.Application.Services;
 
@@ -43,7 +44,7 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
             recipe.ManualCarbs,
             recipe.ManualFiber,
             recipe.ManualAlcohol,
-            recipe.Steps.OrderBy(step => step.StepNumber).Select(step => ToStepInput(step, inputs?[step.StepNumber])).ToArray()) {
+            recipe.Steps.OrderBy(step => step.StepNumber).Select(step => ToStepInput(step, inputs?[step.StepNumber], recipe.UserId)).ToArray()) {
             ClearPrepTime = recipe.PrepTime is null,
             ClearCookTime = recipe.CookTime is null,
             Language = recipe.Language,
@@ -190,11 +191,11 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
         return new RecipeModerationContent(string.Join('\n', text), images, recipe.UserId.Value);
     }
 
-    private static RecipeStepInput ToStepInput(RecipeStep step, RecipeStepInput? input) =>
+    private static RecipeStepInput ToStepInput(RecipeStep step, RecipeStepInput? input, UserId ownerId) =>
         new(step.StepNumber, step.Instruction, step.Title, step.ImageUrl, step.ImageAssetId?.Value,
             step.Ingredients.Select((ingredient, index) =>
                 new RecipeIngredientInput(ingredient.ProductId?.Value, ingredient.NestedRecipeId?.Value, ingredient.Amount) {
-                    ExpectedRecipeRevision = input?.Ingredients[index].ExpectedRecipeRevision ?? ingredient.NestedRecipe?.GetServingRevision(),
+                    ExpectedRecipeRevision = input?.Ingredients[index].ExpectedRecipeRevision ?? ingredient.NestedRecipe?.GetServingRevision(ownerId),
                     ExpectedProductRevision = input?.Ingredients[index].ExpectedProductRevision ?? ingredient.ProductSnapshot?.MeasurementRevision ?? 0,
                     ExpectedProductUnit = input?.Ingredients[index].ExpectedProductUnit ?? ingredient.ProductSnapshot?.BaseUnit.ToString(),
                     PublicName = ingredient.PublicName,

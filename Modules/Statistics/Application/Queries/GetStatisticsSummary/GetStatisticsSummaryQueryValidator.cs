@@ -27,7 +27,9 @@ public sealed class GetStatisticsSummaryQueryValidator : AbstractValidator<GetSt
             .WithMessage($"The period must not exceed {TemporalRangePolicy.MaxPeriodDays} days.");
 
         RuleFor(x => x.BodyDateFrom)
-            .Must((query, _) => BodyMetricDateRangePolicy.IsValid(query.BodyDateFrom, query.BodyDateTo))
+            .Must((query, _) => StatisticsBodyPeriod.TryResolve(query.BodyDateFrom, query.BodyDateTo,
+                query.DateFrom, query.DateTo, query.TimeZoneId) is not null)
+            .When(query => query.DateFrom <= query.DateTo && StatisticsCalendarRangePolicy.IsTimeZoneValid(query.TimeZoneId))
             .WithErrorCode("Validation.Invalid")
             .WithMessage("Provide both body dates in ascending order within the allowed period.");
 

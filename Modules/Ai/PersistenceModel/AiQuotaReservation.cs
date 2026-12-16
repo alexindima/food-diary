@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Ai.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Ai.PersistenceModel;
@@ -11,6 +12,8 @@ internal sealed class AiQuotaReservation {
     public long ReservedOutputTokens { get; private set; }
     public long? ActualInputTokens { get; private set; }
     public long? ActualOutputTokens { get; private set; }
+    // The link allows a late provider report to correct the original usage row exactly once.
+    public AiUsageId? EstimatedUsageId { get; private set; }
     public AiQuotaReservationState State { get; private set; }
     public DateTime ExpiresOnUtc { get; private set; }
     public DateTime CreatedOnUtc { get; private set; }
@@ -48,7 +51,14 @@ internal sealed class AiQuotaReservation {
         UpdatedOnUtc = nowUtc;
     }
 
+    public void Estimate(AiUsageId usageId, DateTime nowUtc) {
+        EstimatedUsageId = usageId;
+        State = AiQuotaReservationState.Estimated;
+        UpdatedOnUtc = nowUtc;
+    }
+
     public void Complete(long inputTokens, long outputTokens, DateTime nowUtc) {
+        EstimatedUsageId = null;
         ActualInputTokens = inputTokens;
         ActualOutputTokens = outputTokens;
         State = AiQuotaReservationState.Completed;

@@ -86,6 +86,7 @@
     <ProjectReference Include="../../../Modules/MealPlanning/Application/FoodDiary.Modules.MealPlanning.Application.csproj" />
     <ProjectReference Include="../../../Modules/MealPlanning/Domain/FoodDiary.Modules.MealPlanning.Domain.csproj" />
     <ProjectReference Include="../../../Modules/MealPlanning/Presentation/FoodDiary.Modules.MealPlanning.Presentation.csproj" />
+    <ProjectReference Include="../../../Modules/Meals/Contracts/FoodDiary.Modules.Meals.Contracts.csproj" />
     <ProjectReference Include="../../../Modules/Meals/Domain.Contracts/FoodDiary.Modules.Meals.Domain.Contracts.csproj" />
     <ProjectReference Include="../../../Modules/Meals/Domain/FoodDiary.Modules.Meals.Domain.csproj" />
     <ProjectReference Include="../../../Modules/Meals/Presentation/FoodDiary.Modules.Meals.Presentation.csproj" />

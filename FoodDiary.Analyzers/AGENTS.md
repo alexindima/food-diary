@@ -64,3 +64,8 @@ including attributes and static member access. It reports even when the import i
 missing or short names conflict; use an alias to preserve the intended type.
 Namespace/type aliases and nested types remain valid. Generated code is skipped;
 the root .editorconfig also excludes EF migration implementations explicitly.
+
+FD0029 checks explicit non-nullable value defaults on record bodies of MVC PATCH
+actions marked with FromBody. Use nullable inputs, JsonRequired or a JsonIgnore
+boolean named after the property with the Specified suffix. Regression tests must
+still exercise mapping, omitted fields, explicit resets and persisted results.

@@ -31,5 +31,7 @@ public record UpdateMealCommand(
     public bool PreMealSatietyLevelSpecified { get; init; } = true;
     public bool PostMealSatietyLevelSpecified { get; init; } = true;
     public bool IsNutritionAutoCalculatedSpecified { get; init; } = true;
-    public bool PreserveContents { get; init; }
+    public bool ItemsSpecified { get; init; } = true;
+    public bool AiSessionsSpecified { get; init; } = true;
+    public bool PreserveContents => !ItemsSpecified && !AiSessionsSpecified;
 }

@@ -6,14 +6,14 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1956,
+    "candidateFields": 1955,
     "credential": 188,
     "identity": 229,
     "health": 908,
-    "financial": 210,
+    "financial": 209,
     "privateContent": 421,
     "boundaryFiles": 269,
-    "potentialLoggingLeads": 1,
+    "potentialLoggingLeads": 0,
     "externalTransferLeads": 3
   },
   "fields": [
@@ -846,9 +846,9 @@
     {
       "category": "credential",
       "name": "LeaseToken",
-      "type": "Guid",
+      "type": "Guid?",
       "path": "Modules/Recipes/Infrastructure/Moderation/RecipeModerationProcessor.cs",
-      "line": 212
+      "line": 216
     },
     {
       "category": "credential",
@@ -2227,14 +2227,14 @@
       "name": "ExternalSubscriptionId",
       "type": "string?",
       "path": "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs",
-      "line": 357
+      "line": 378
     },
     {
       "category": "financial",
       "name": "NextBillingAttemptUtc",
       "type": "DateTime?",
       "path": "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs",
-      "line": 363
+      "line": 384
     },
     {
       "category": "financial",
@@ -2416,42 +2416,42 @@
       "name": "ExternalCustomerId",
       "type": "string",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 20
+      "line": 22
     },
     {
       "category": "financial",
       "name": "ExternalSubscriptionId",
       "type": "string?",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 21
+      "line": 23
     },
     {
       "category": "financial",
       "name": "ExternalPaymentMethodId",
       "type": "string?",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 22
+      "line": 24
     },
     {
       "category": "financial",
       "name": "ExternalPriceId",
       "type": "string?",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 23
+      "line": 25
     },
     {
       "category": "financial",
       "name": "NextBillingAttemptUtc",
       "type": "DateTime?",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 32
+      "line": 34
     },
     {
       "category": "financial",
       "name": "PremiumRoleManagedByBilling",
       "type": "bool",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 37
+      "line": 41
     },
     {
       "category": "financial",
@@ -2542,56 +2542,56 @@
       "name": "Amount",
       "type": "AmountRequest",
       "path": "Modules/Billing/Infrastructure/Providers/Billing/YooKassaBillingGateway.cs",
-      "line": 343
+      "line": 362
     },
     {
       "category": "financial",
       "name": "SavePaymentMethod",
       "type": "bool",
       "path": "Modules/Billing/Infrastructure/Providers/Billing/YooKassaBillingGateway.cs",
-      "line": 346
+      "line": 365
     },
     {
       "category": "financial",
       "name": "Amount",
       "type": "AmountRequest",
       "path": "Modules/Billing/Infrastructure/Providers/Billing/YooKassaBillingGateway.cs",
-      "line": 351
+      "line": 370
     },
     {
       "category": "financial",
       "name": "PaymentMethodId",
       "type": "string",
       "path": "Modules/Billing/Infrastructure/Providers/Billing/YooKassaBillingGateway.cs",
-      "line": 353
+      "line": 372
     },
     {
       "category": "financial",
       "name": "Currency",
       "type": "string",
       "path": "Modules/Billing/Infrastructure/Providers/Billing/YooKassaBillingGateway.cs",
-      "line": 359
+      "line": 378
     },
     {
       "category": "financial",
       "name": "Amount",
       "type": "AmountResponse?",
       "path": "Modules/Billing/Infrastructure/Providers/Billing/YooKassaBillingGateway.cs",
-      "line": 373
+      "line": 392
     },
     {
       "category": "financial",
       "name": "PaymentMethod",
       "type": "PaymentMethodResponse?",
       "path": "Modules/Billing/Infrastructure/Providers/Billing/YooKassaBillingGateway.cs",
-      "line": 375
+      "line": 394
     },
     {
       "category": "financial",
       "name": "Currency",
       "type": "string?",
       "path": "Modules/Billing/Infrastructure/Providers/Billing/YooKassaBillingGateway.cs",
-      "line": 382
+      "line": 401
     },
     {
       "category": "financial",
@@ -2770,17 +2770,10 @@
     },
     {
       "category": "financial",
-      "name": "DeliveredSubscriptions",
-      "type": "List<Guid>",
-      "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 88
-    },
-    {
-      "category": "financial",
-      "name": "InvalidSubscriptions",
-      "type": "List<WebPushDeliverySubscription>",
-      "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 88
+      "name": "CompletedSubscriptionIds",
+      "type": "IReadOnlyCollection<Guid>",
+      "path": "Modules/Notifications/Infrastructure/Services/WebPushDeliveryInterruptedException.cs",
+      "line": 6
     },
     {
       "category": "financial",
@@ -3032,21 +3025,21 @@
       "name": "TotalCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 360
+      "line": 395
     },
     {
       "category": "health",
       "name": "IsNutritionAutoCalculated",
       "type": "bool",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 366
+      "line": 401
     },
     {
       "category": "health",
       "name": "ManualCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 367
+      "line": 402
     },
     {
       "category": "health",
@@ -5916,7 +5909,7 @@
       "name": "TotalCalories",
       "type": "double",
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealNutritionStatisticsReadService.cs",
-      "line": 135
+      "line": 141
     },
     {
       "category": "health",
@@ -10893,21 +10886,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 353
+      "line": 388
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 355
+      "line": 390
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 356
+      "line": 391
     },
     {
       "category": "privateContent",
@@ -15663,16 +15656,7 @@
       "fieldCount": 1
     }
   ],
-  "potentialLogging": [
-    {
-      "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 66,
-      "fieldNames": [
-        "DeliveredSubscriptions",
-        "InvalidSubscriptions"
-      ]
-    }
-  ],
+  "potentialLogging": [],
   "externalTransfers": [
     {
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",

@@ -54,6 +54,7 @@ describe('RecipeLookupService', () => {
         const mockResponse: RecipeLookup = {
             id: entityId<'recipe'>(recipeId),
             servings: SERVINGS,
+            servingRevision: 'source-version',
             steps: [
                 {
                     ingredients: [{ amount: 200, productBaseUnit: 'g' }],
@@ -69,6 +70,7 @@ describe('RecipeLookupService', () => {
         const response = await pending;
         expect(response.id).toBe(recipeId);
         expect(response.servings).toBe(SERVINGS);
+        expect(response.servingRevision).toBe('source-version');
         expect(response.steps).toHaveLength(1);
     });
 

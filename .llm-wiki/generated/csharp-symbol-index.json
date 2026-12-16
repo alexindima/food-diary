@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5182,
-    "symbols": 5164,
+    "sourceFiles": 5184,
+    "symbols": 5166,
     "interfaceImplementationLinks": 239,
     "dependencyInjectionRegistrations": 86,
     "kinds": {
-      "class": 2652,
+      "class": 2654,
       "enum": 85,
       "interface": 478,
       "record": 1789,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2235,
+      "Other": 2237,
       "Query": 333,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -104,6 +104,13 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Analyzers/ParameterNamingAnalyzer.cs",
+      "line": 10
+    },
+    {
+      "name": "PatchValueDefaultAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/PatchValueDefaultAnalyzer.cs",
       "line": 10
     },
     {
@@ -7783,7 +7790,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/PersistenceModel/AiQuotaReservation.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "AiQuotaReservationState",
@@ -7811,7 +7818,7 @@
       "kind": "class",
       "role": "Configuration",
       "path": "Modules/Ai/PersistenceModel/Configurations/AiQuotaReservationConfiguration.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "AiUsageConfiguration",
@@ -8399,7 +8406,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookContextResolver.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "BillingWebhookEventProcessor",
@@ -8518,7 +8525,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs",
-      "line": 21
+      "line": 20
     },
     {
       "name": "ReplayFailedPaddleNotificationsCommandHandler",
@@ -8854,7 +8861,7 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/Billing/Domain/Entities/BillingSubscription.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "BillingWebhookEvent",
@@ -8869,6 +8876,13 @@
       "role": "Other",
       "path": "Modules/Billing/Domain/Enums/BillingWebhookProcessingState.cs",
       "line": 3
+    },
+    {
+      "name": "BillingRenewalPolicy",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Billing/Domain/Renewals/BillingRenewalPolicy.cs",
+      "line": 8
     },
     {
       "name": "BillingAmount",
@@ -9043,14 +9057,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Infrastructure/Providers/Billing/YooKassaApiClient.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "YooKassaBillingGateway",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Infrastructure/Providers/Billing/YooKassaBillingGateway.cs",
-      "line": 15
+      "line": 18
     },
     {
       "name": "DependencyInjection",
@@ -24534,7 +24548,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Notifications/Infrastructure/Persistence/NotificationWebPushOutboxProcessor.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "WebPushOutboxReplayStream",
@@ -24584,6 +24598,13 @@
       "role": "Other",
       "path": "Modules/Notifications/Infrastructure/Services/WebPushClientAdapter.cs",
       "line": 7
+    },
+    {
+      "name": "WebPushDeliveryInterruptedException",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Notifications/Infrastructure/Services/WebPushDeliveryInterruptedException.cs",
+      "line": 3
     },
     {
       "name": "WebPushEndpointValidationHandler",
@@ -27131,7 +27152,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Application/Services/RecipePublicationDraft.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "RecipePublicationPhotos",
@@ -27967,13 +27988,6 @@
       "line": 3
     },
     {
-      "name": "BodyMetricDateRangePolicy",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Statistics/Application/Common/BodyMetricDateRangePolicy.cs",
-      "line": 5
-    },
-    {
       "name": "LocalStatisticsCalendar",
       "kind": "class",
       "role": "Other",
@@ -27992,7 +28006,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Statistics/Application/Common/StatisticsBodyPeriod.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "StatisticsCalendarRangePolicy",
@@ -28069,7 +28083,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "GetStatisticsQuery",
@@ -28104,7 +28118,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Statistics/Application/Queries/GetStatisticsSummary/GetStatisticsSummaryQueryHandler.cs",
-      "line": 20
+      "line": 21
     },
     {
       "name": "GetStatisticsSummaryQueryValidator",

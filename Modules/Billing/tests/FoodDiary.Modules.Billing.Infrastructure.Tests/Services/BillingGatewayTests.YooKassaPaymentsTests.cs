@@ -11,8 +11,16 @@ using MsOptions = Microsoft.Extensions.Options.Options;
 namespace FoodDiary.Modules.Billing.Infrastructure.Tests.Services;
 
 public sealed partial class BillingGatewayTests {
-    [Fact]
-    public async Task YooKassaCreateCheckoutSession_SendsPaymentRequestWithIdempotenceKeyAndMapsConfirmationUrl() {
+    private const string MaximumCheckoutKey = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+
+    [Theory]
+    [InlineData("checkout-request-id", "checkout-request-id")]
+    [InlineData(MaximumCheckoutKey, MaximumCheckoutKey)]
+    [InlineData("checkout-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "BDF3B5BB592EBA7270256A547AD2461456F9C0D03A42A694F5FBD070AA94276C")]
+    [InlineData(MaximumCheckoutKey + "c", "7CEE4B7F05166B45423BC3CCBA4A023950C2160BC1232D884B07868DD53C0AA6")]
+    [InlineData(MaximumCheckoutKey + "d", "87AA3356F281A5215E194D2B75C3A4D77868F5536B3C5C4B670889D2F52F8C23")]
+    public async Task YooKassaCreateCheckoutSession_SendsPaymentRequestWithIdempotenceKeyAndMapsConfirmationUrl(
+        string key, string expectedHeader) {
         var handler = new RecordingHttpMessageHandler(new HttpResponseMessage(HttpStatusCode.OK) {
             Content = JsonContent("""
                 {
@@ -45,7 +53,7 @@ public sealed partial class BillingGatewayTests {
                 "buyer@example.com",
                 "monthly",
                 ExistingCustomerId: null,
-                IdempotencyKey: "checkout-request-id"),
+                IdempotencyKey: key),
             CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -56,7 +64,7 @@ public sealed partial class BillingGatewayTests {
         Assert.Equal(HttpMethod.Post, handler.LastRequest.Method);
         Assert.Equal("https://api.yookassa.test/v3/payments", handler.LastRequest.RequestUri?.ToString());
         Assert.True(handler.LastRequest.Headers.Contains("Idempotence-Key"));
-        Assert.Equal("checkout-request-id", handler.LastRequest.Headers.GetValues("Idempotence-Key").Single());
+        Assert.Equal(expectedHeader, handler.LastRequest.Headers.GetValues("Idempotence-Key").Single());
         Assert.Equal("Basic", handler.LastRequest.Headers.Authorization?.Scheme);
         Assert.Contains("\"plan\":\"monthly\"", handler.LastRequestBody, StringComparison.Ordinal);
         Assert.Contains(userId.ToString(), handler.LastRequestBody, StringComparison.Ordinal);

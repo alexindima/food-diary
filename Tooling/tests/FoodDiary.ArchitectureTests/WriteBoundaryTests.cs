@@ -1,3 +1,5 @@
+using FoodDiary.Modules.Statistics.Application.Queries.GetDiaryStatistics;
+using FoodDiary.Modules.Statistics.Application.Queries.GetStatisticsSummary;
 using System.Reflection;
 using System.Xml.Linq;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
@@ -125,6 +127,8 @@ public sealed class WriteBoundaryTests {
     [Fact]
     public void SnapshotConsumers_KeepConsistentReadsAcrossExecutionModes() {
         Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetWeeklyCheckInQueryHandler)));
+        Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetDiaryStatisticsQueryHandler)));
+        Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetStatisticsSummaryQueryHandler)));
         Type[] usageReports = [.. Handlers.Value.Where(handler =>
             DependsOn<IAiUsageQuery>(handler) || DependsOn<IAiQuotaBalanceQuery>(handler))];
         Assert.NotEmpty(usageReports);

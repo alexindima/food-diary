@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { catchError, defer, map, type Observable, of, tap } from 'rxjs';
+import { catchError, defer, map, type Observable, of } from 'rxjs';
 
 import { RecipeLookupService } from '../../../../shared/api/recipe-lookup.service';
 import type { Recipe, RecipeIngredient } from '../../../../shared/models/recipe.data';
@@ -34,13 +34,18 @@ export class RecipeServingWeightService {
             const revision = ++this.observationRevision;
             return this.recipeLookupService.getById(recipe.id).pipe(
                 map(fullRecipe => {
+                    // The lookup may now refer to another yield. Keep the original quantity in
+                    // servings instead of assigning today's mass to a saved or stale snapshot.
+                    if (fullRecipe.id !== recipe.id || (fullRecipe.servingRevision ?? null) !== (recipe.servingRevision ?? null)) {
+                        return UNKNOWN_SERVING_MASS;
+                    }
                     const computedWeight = this.calculateRecipeWeight(fullRecipe);
-                    return computedWeight !== null && computedWeight > 0 && fullRecipe.servings > 0
-                        ? servingMassFromObservation(computedWeight / fullRecipe.servings)
-                        : UNKNOWN_SERVING_MASS;
-                }),
-                tap(mass => {
+                    const mass =
+                        computedWeight !== null && computedWeight > 0 && fullRecipe.servings > 0
+                            ? servingMassFromObservation(computedWeight / fullRecipe.servings)
+                            : UNKNOWN_SERVING_MASS;
                     this.storeServingMass(recipe.id, recipeKey, mass, revision);
+                    return mass;
                 }),
                 catchError(() => of(UNKNOWN_SERVING_MASS)),
             );
@@ -57,6 +62,7 @@ export class RecipeServingWeightService {
 
     private recipeWeightKey(recipe: Recipe): string {
         return JSON.stringify([
+            recipe.servingRevision,
             recipe.servings,
             recipe.steps.flatMap(step =>
                 step.ingredients.map(ingredient => [ingredient.amount, ingredient.productBaseUnit?.toString().toUpperCase()]),

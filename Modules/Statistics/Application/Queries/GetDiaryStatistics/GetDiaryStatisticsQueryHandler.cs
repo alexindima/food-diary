@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationInterval;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionStatistics;
@@ -13,10 +14,12 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Statistics.Application.Queries.GetDiaryStatistics;
 
 public sealed class GetDiaryStatisticsQueryHandler(ICurrentUserAccessService accessService, IUserDashboardProfileReadService profiles,
-    ISender sender, TimeProvider timeProvider)
+    ISender sender, TimeProvider timeProvider, IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetDiaryStatisticsQuery, Result<DiaryStatisticsSummaryModel>> {
+    private static readonly ReadSnapshotBudget Budget = new(TimeSpan.FromSeconds(15), MaximumQueries: 32);
+
     public Task<Result<DiaryStatisticsSummaryModel>> Handle(GetDiaryStatisticsQuery query, CancellationToken cancellationToken) =>
-        HandleAsync(query, TimeZoneInfo.FindSystemTimeZoneById, cancellationToken);
+        snapshots.ExecuteAsync(Budget, token => HandleAsync(query, TimeZoneInfo.FindSystemTimeZoneById, token), cancellationToken);
 
     internal async Task<Result<DiaryStatisticsSummaryModel>> HandleAsync(GetDiaryStatisticsQuery query,
         Func<string, TimeZoneInfo> resolveTimeZone, CancellationToken cancellationToken) {

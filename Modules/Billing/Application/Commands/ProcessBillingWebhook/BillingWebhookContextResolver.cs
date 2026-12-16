@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Billing.Domain.Renewals;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfileIncludingDeleted;
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
@@ -169,18 +170,23 @@ public sealed class BillingWebhookContextResolver(
             string.Equals(subscription.ExternalSubscriptionId, webhookEvent.ExternalSubscriptionId, StringComparison.Ordinal)) {
             start = subscription.CurrentPeriodStartUtc;
             end = subscription.CurrentPeriodEndUtc;
-        } else if (start is null) {
+        } else {
             // Compatibility with payments created before renewal_period_start metadata was introduced.
             bool currentPayment = subscription?.LastWebhookOccurredAtUtc is not { } lastOccurred ||
                 webhookEvent.OccurredAtUtc > lastOccurred ||
                 (webhookEvent.OccurredAtUtc == lastOccurred && string.Equals(subscription.ExternalSubscriptionId,
                     webhookEvent.ExternalSubscriptionId, StringComparison.Ordinal));
-            start = payment?.CurrentPeriodEndUtc ?? (currentPayment ? subscription?.CurrentPeriodEndUtc : null) ?? webhookEvent.OccurredAtUtc;
-            end = webhookEvent.Plan switch {
-                "monthly" => start?.AddMonths(1),
-                "yearly" => start?.AddYears(1),
-                _ => null,
-            };
+            DateTime? anchor = start ?? payment?.CurrentPeriodEndUtc ??
+                (currentPayment ? subscription?.CurrentPeriodEndUtc : null) ?? webhookEvent.OccurredAtUtc;
+            DateTime? paidStart = BillingRenewalPolicy.PaidPeriodStart(anchor, webhookEvent.OccurredAtUtc);
+            if (start is null || start != paidStart) {
+                start = paidStart;
+                end = webhookEvent.Plan switch {
+                    "monthly" => start?.AddMonths(1),
+                    "yearly" => start?.AddYears(1),
+                    _ => null,
+                };
+            }
         }
         return webhookEvent with { IsRenewal = true, CurrentPeriodStartUtc = start, CurrentPeriodEndUtc = end };
     }

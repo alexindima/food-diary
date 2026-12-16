@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Billing.Domain.Renewals;
 using FoodDiary.Modules.Billing.Application.Commands.RenewDueSubscriptions;
 using FoodDiary.Modules.Billing.Contracts.Commands.RenewDueSubscriptions;
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
@@ -119,12 +120,15 @@ public partial class BillingFeatureTests {
         RenewDueSubscriptionsCommandHandler service = CreateRenewalHandler(new InMemoryBillingSubscriptionRepository(subscription),
             payments, users, gateway, new ReplayingBillingTransactionRunner(() => {
                 if (payments.Payments.Count == 0) {
-                    return; // The eligibility preflight has no business writes to roll back.
+                    return; // Replaying the intent is idempotent.
                 }
                 // Model rollback before retry; independently changed user roles must be reloaded.
                 subscription.ApplyProviderSnapshot(BillingProviderNames.YooKassa, "pay_initial", "pm_replay", "price_monthly",
                     "monthly", "active", Now.AddMonths(-1), Now.AddMinutes(-1), cancelAtPeriodEnd: false, canceledAtUtc: null, trialStartUtc: null, trialEndUtc: null,
                     "evt_initial", Now.AddMonths(-1), providerMetadataJson: null, Now.AddMonths(-1));
+                // The attempt was committed before the provider call, outside this rollback.
+                subscription.BeginRenewalAttempt(BillingRenewalPolicy.AttemptKey(subscription.TypedId,
+                    subscription.CurrentPeriodEndUtc, subscription.Plan), Now);
                 payments.Payments.Clear();
                 user.ReplaceRoles([]);
             }));

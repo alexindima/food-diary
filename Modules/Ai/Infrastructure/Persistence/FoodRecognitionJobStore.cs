@@ -110,9 +110,13 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
         return claim;
     }
 
-    private static IQueryable<FoodRecognitionJob> RunningClaim(AiDbContext context, FoodRecognitionClaim claim) =>
-        context.FoodRecognitionJobs.Where(job => job.Id == claim.JobId.Value &&
-            job.ClaimId == claim.ClaimId && job.Status == FoodRecognitionLifecycle.Running);
+    private static DateTime CheckpointCutoff(DateTime nowUtc) => nowUtc.AddMinutes(-5);
+
+    private static IQueryable<FoodRecognitionJob> RunningClaim(AiDbContext context, FoodRecognitionClaim claim, DateTime nowUtc) {
+        DateTime interrupted = CheckpointCutoff(nowUtc);
+        return context.FoodRecognitionJobs.Where(job => job.Id == claim.JobId.Value &&
+            job.ClaimId == claim.ClaimId && job.Status == FoodRecognitionLifecycle.Running && job.UpdatedOnUtc > interrupted);
+    }
 
     public async Task<bool> SaveVisionAsync(FoodRecognitionClaim claim, FoodVisionModel vision, CancellationToken cancellationToken) {
         var context = new AiDbContext(options);
@@ -121,7 +125,7 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
         DateTime now = timeProvider.GetUtcNow().UtcDateTime;
         string target = FoodRecognitionLifecycle.Encode(FoodRecognitionLifecycle.Next(
             FoodRecognitionStatus.Running, FoodRecognitionAction.CheckpointVision)!.Value);
-        return await RunningClaim(context, claim)
+        return await RunningClaim(context, claim, now)
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.Status, target).SetProperty(x => x.VisionJson, json).SetProperty(x => x.UpdatedOnUtc, now),
                 cancellationToken) == 1;
     }
@@ -132,7 +136,7 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
         string? json = completion.Nutrition is null ? null : JsonSerializer.Serialize(completion.Nutrition, JsonOptions);
         DateTime now = timeProvider.GetUtcNow().UtcDateTime;
         string status = completion.Status;
-        await RunningClaim(context, claim)
+        await RunningClaim(context, claim, now)
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.Status, status)
                 .SetProperty(x => x.NutritionJson, json).SetProperty(x => x.ErrorCode, completion.ErrorCode)
                 .SetProperty(x => x.NutritionErrorCode, completion.NutritionErrorCode).SetProperty(x => x.UpdatedOnUtc, now),
@@ -158,13 +162,13 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
         var context = new AiDbContext(options);
         await using IAsyncDisposable contextDisposal = context;
         DateTime now = timeProvider.GetUtcNow().UtcDateTime;
-        DateTime interrupted = now.AddMinutes(-5);
+        DateTime interrupted = CheckpointCutoff(now);
         DateTime queued = now.AddDays(-1);
         DateTime retention = now.AddDays(-7);
         string interruptedStatus = FoodRecognitionLifecycle.Encode(FoodRecognitionLifecycle.Next(
             FoodRecognitionStatus.Running, FoodRecognitionAction.Interrupt)!.Value);
         await context.Set<FoodRecognitionJob>()
-            .Where(x => (x.Status == FoodRecognitionLifecycle.Running && x.UpdatedOnUtc < interrupted) || (x.Status == FoodRecognitionLifecycle.Queued && x.CreatedOnUtc < queued))
+            .Where(x => (x.Status == FoodRecognitionLifecycle.Running && x.UpdatedOnUtc <= interrupted) || (x.Status == FoodRecognitionLifecycle.Queued && x.CreatedOnUtc < queued))
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.Status, interruptedStatus)
                 .SetProperty(x => x.ErrorCode, "Ai.RecognitionInterrupted").SetProperty(x => x.UpdatedOnUtc, now), cancellationToken);
         await context.Set<FoodRecognitionJob>()

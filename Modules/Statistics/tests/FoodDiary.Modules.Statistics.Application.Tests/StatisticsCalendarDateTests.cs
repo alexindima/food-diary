@@ -47,7 +47,7 @@ public sealed class StatisticsCalendarDateTests {
         using var cancellation = new CancellationTokenSource();
         var query = new GetStatisticsSummaryQuery(userId.Value, from, to, 1, day, day, zoneId);
 
-        Result<StatisticsSummaryModel> result = await new GetStatisticsSummaryQueryHandler(sender, access).Handle(query, cancellation.Token);
+        Result<StatisticsSummaryModel> result = await new GetStatisticsSummaryQueryHandler(sender, access, new TestReadSnapshot()).Handle(query, cancellation.Token);
 
         ResultAssert.Success(result);
         Assert.Multiple(
@@ -57,6 +57,12 @@ public sealed class StatisticsCalendarDateTests {
         await sender.Received(1).Send(Arg.Is<ReadWaistSummariesQuery>(q => q.UserId == userId && q.DateFrom == calendarDate && q.DateTo == calendarDate), cancellation.Token);
         await sender.Received(1).Send(Arg.Is<ReadMealNutritionStatisticsQuery>(q => q.UserId == userId && q.DateFrom == from && q.DateTo == to && q.TimeZoneId == zoneId), cancellation.Token);
         Assert.True((await new GetStatisticsSummaryQueryValidator().ValidateAsync(query, cancellation.Token)).IsValid);
+
+        sender.ClearReceivedCalls();
+        ResultAssert.Success(await new GetStatisticsSummaryQueryHandler(sender, access, new TestReadSnapshot())
+            .Handle(query with { BodyDateFrom = null, BodyDateTo = null }, cancellation.Token));
+        await sender.Received(1).Send(Arg.Is<ReadWeightSummariesQuery>(q => q.DateFrom == calendarDate && q.DateTo == calendarDate), cancellation.Token);
+        await sender.Received(1).Send(Arg.Is<ReadWaistSummariesQuery>(q => q.DateFrom == calendarDate && q.DateTo == calendarDate), cancellation.Token);
     }
 
     [Theory]
@@ -64,6 +70,7 @@ public sealed class StatisticsCalendarDateTests {
     [InlineData(null, "2026-09-21")]
     [InlineData("2026-09-22", "2026-09-21")]
     [InlineData("2024-01-01", "2026-01-01")]
+    [InlineData("2025-01-01", "2026-01-02")]
     public async Task Summary_RejectsIncompleteInvertedAndExcessiveBodyRanges(string? fromText, string? toText) {
         DateOnly? from = fromText is null ? null : DateOnly.ParseExact(fromText, "yyyy-MM-dd", CultureInfo.InvariantCulture);
         DateOnly? to = toText is null ? null : DateOnly.ParseExact(toText, "yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -71,7 +78,7 @@ public sealed class StatisticsCalendarDateTests {
         ISender sender = Substitute.For<ISender>();
         ICurrentUserAccessService access = Substitute.For<ICurrentUserAccessService>();
         access.EnsureCanAccessAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<Error?>(null));
-        Result<StatisticsSummaryModel> result = await new GetStatisticsSummaryQueryHandler(sender, access).Handle(query, CancellationToken.None);
+        Result<StatisticsSummaryModel> result = await new GetStatisticsSummaryQueryHandler(sender, access, new TestReadSnapshot()).Handle(query, CancellationToken.None);
         ResultAssert.Failure(result, "Validation.Invalid");
         Assert.Empty(sender.ReceivedCalls());
         Assert.False((await new GetStatisticsSummaryQueryValidator().ValidateAsync(query)).IsValid);

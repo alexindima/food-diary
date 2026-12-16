@@ -366,7 +366,7 @@ public sealed class OpenAiFoodServiceTests {
 
         ResultAssert.Success(result);
         AiQuotaUsage usage = Assert.Single(quotaRepository.Reconciliations);
-        Assert.Equal(new AiQuotaUsage("vision", "test-model", AiTokenUsage.FromCounts(11, 4_096, 4_107)), usage);
+        Assert.Equal(new AiQuotaUsage("vision", "test-model", AiTokenUsage.FromCounts(11, 4_096, 4_107), isEstimated: true), usage);
     }
 
     [Fact]

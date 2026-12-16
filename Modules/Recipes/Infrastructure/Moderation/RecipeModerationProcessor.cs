@@ -46,7 +46,11 @@ internal sealed class RecipeModerationProcessor(
             return false;
         }
 
-        (RecipePublicationRevision revision, Guid leaseToken) = claimed;
+        if (claimed.LeaseToken is not { } leaseToken) {
+            // The expired final attempt was retired inside the locked claim, without another provider call.
+            return true;
+        }
+        RecipePublicationRevision revision = claimed.Revision;
         if (!observation && revision.Status is RecipePublicationStatuses.Approved) {
             await PublishAsync(revision, new RecipePublicationClaim(revision.Id, leaseToken), cancellationToken);
             return true;
@@ -209,7 +213,7 @@ internal sealed class RecipeModerationProcessor(
         }
     }
 
-    private async Task<(RecipePublicationRevision Revision, Guid LeaseToken)?> ClaimAsync(
+    private async Task<(RecipePublicationRevision Revision, Guid? LeaseToken)?> ClaimAsync(
         bool observation, CancellationToken cancellationToken) {
         DateTimeOffset now = clock.GetUtcNow();
         FormattableString sql = observation
@@ -227,6 +231,22 @@ internal sealed class RecipeModerationProcessor(
         RecipePublicationRevision? revision = rows.SingleOrDefault();
         if (revision is null) {
             return null;
+        }
+
+        if (observation && revision.ShadowAttempts >= MaximumAttempts) {
+            revision.ShadowNextAttemptAt = null;
+            revision.ShadowLeaseToken = null;
+            revision.ShadowLeaseUntil = null;
+            return (revision, null);
+        }
+        if (!observation && revision.Status is RecipePublicationStatuses.Pending && revision.Attempts >= MaximumAttempts) {
+            revision.Status = RecipePublicationStatuses.CheckDelayed;
+            revision.Reason = "CheckUnavailable";
+            revision.NextAttemptAt = null;
+            revision.LeaseToken = null;
+            revision.LeaseUntil = null;
+            revision.UpdatedAt = now;
+            return (revision, null);
         }
 
         var leaseToken = Guid.NewGuid();

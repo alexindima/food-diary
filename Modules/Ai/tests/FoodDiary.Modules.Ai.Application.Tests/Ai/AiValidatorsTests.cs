@@ -414,7 +414,7 @@ public class AiValidatorsTests {
             userId, "en", 100, 50, HasAcceptedAiConsent: true, HasAssignedPremium: true)));
         IAiUsageQuery usage = Substitute.For<IAiUsageQuery>();
         IAiQuotaBalanceQuery balances = Substitute.For<IAiQuotaBalanceQuery>();
-        balances.GetQuotaBalanceAsync(userId, start, CancellationToken.None).Returns(new AiUsageTotals(10, 20) {
+        balances.GetQuotaBalanceAsync(userId, start, start.AddDays(3), CancellationToken.None).Returns(new AiUsageTotals(10, 20) {
             ReservedInputTokens = 5, ReservedOutputTokens = 9,
             EstimatedInputTokens = 30, EstimatedOutputTokens = 1,
         });
@@ -450,7 +450,7 @@ public class AiValidatorsTests {
             () => Assert.Equal(500_000, summary.InputLimit),
             () => Assert.Equal(100_000, summary.OutputLimit),
             () => Assert.Equal(trialEnd, summary.ResetAtUtc));
-        await balances.Received(1).GetQuotaBalanceAsync(userId, AiQuotaReservationRequest.TrialPeriodKeyUtc, CancellationToken.None);
+        await balances.Received(1).GetQuotaBalanceAsync(userId, AiQuotaReservationRequest.TrialPeriodKeyUtc, trialStart.AddDays(4), CancellationToken.None);
         await usage.Received(1).GetUserTotalsAsync(userId, trialStart, trialEnd, isTrial: true, CancellationToken.None);
     }
 

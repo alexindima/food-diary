@@ -11,9 +11,13 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Recipes.Application.Mappings;
 
 public static class RecipeMappings {
-    public static string GetServingRevision(this Recipe recipe) =>
+    public static string GetServingRevision(this Recipe recipe, UserId? viewer = null) =>
         RecipeServingRevision.Create(recipe.Id.Value, recipe.Servings, recipe.TotalCalories, recipe.TotalProteins,
-            recipe.TotalFats, recipe.TotalCarbs, recipe.TotalFiber, recipe.TotalAlcohol, recipe.UnknownNutrients);
+            recipe.TotalFats, recipe.TotalCarbs, recipe.TotalFiber, recipe.TotalAlcohol, recipe.UnknownNutrients,
+            RecipeServingRevision.TotalGrams(recipe.Steps.OrderBy(step => step.StepNumber)
+                .SelectMany(step => step.Ingredients.OrderBy(item => item.Position))
+                .Select(item => (item.Amount, item.ProductSnapshot is { } product && RecipeIngredientAccess.CanRead(product, viewer)
+                    ? product.BaseUnit.ToString() : null))));
 
     public static RecipeModel ToModel(
         this Recipe recipe,
@@ -70,7 +74,8 @@ public static class RecipeMappings {
             favoriteRecipeId) {
                 ServingRevision = RecipeServingRevision.Create(recipe.Id.Value, recipe.Servings, nutrition.TotalCalories,
                     nutrition.TotalProteins, nutrition.TotalFats, nutrition.TotalCarbs, nutrition.TotalFiber, nutrition.TotalAlcohol,
-                    nutrition.UnknownNutrients),
+                    nutrition.UnknownNutrients, RecipeServingRevision.TotalGrams(
+                        steps.SelectMany(step => step.Ingredients).Select(item => (item.Amount, item.ProductBaseUnit)))),
                 LanguageConfirmed = recipe.LanguageConfirmed,
                 Language = recipe.Language,
                 MissingIngredientCount = nutrition.MissingIngredientCount,
@@ -124,7 +129,7 @@ public static class RecipeMappings {
             nestedRecipe?.TotalCarbs,
             nestedRecipe?.TotalFiber,
             nestedRecipe?.TotalAlcohol) {
-            NestedRecipeRevision = nestedRecipe?.GetServingRevision(),
+            NestedRecipeRevision = nestedRecipe?.GetServingRevision(viewer),
             ProductMeasurementRevision = product?.MeasurementRevision,
             UnknownNutrients = ProductNutrientFields.Format(product?.UnknownNutrients ?? nestedRecipe?.UnknownNutrients
                 ?? (ingredient.TextName is null ? ProductNutrient.None : ProductNutrientFields.All)),

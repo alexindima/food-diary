@@ -17,8 +17,8 @@ public sealed class RecipeRepository(RecipesDbContext context, IProductSnapshotR
             await synchronizeTransactionAsync(cancellationToken);
         }
         await context.Recipes.AddAsync(recipe, cancellationToken);
-        await LoadProductSnapshotsAsync(recipe, cancellationToken);
         await LoadNestedRecipesAsync(recipe, cancellationToken);
+        await LoadProductSnapshotsAsync(recipe, cancellationToken);
         return recipe;
     }
 
@@ -27,7 +27,9 @@ public sealed class RecipeRepository(RecipesDbContext context, IProductSnapshotR
             .Where(ingredient => ingredient.NestedRecipeId.HasValue)
             .Select(ingredient => ingredient.NestedRecipeId!.Value).Distinct()];
         if (nestedIds.Length > 0) {
-            await context.Recipes.Where(nested => Enumerable.Contains(nestedIds, nested.Id)).LoadAsync(cancellationToken);
+            await context.Recipes.Where(nested => Enumerable.Contains(nestedIds, nested.Id))
+                .AsSplitQuery().Include(nested => nested.Steps).ThenInclude(step => step.Ingredients)
+                .LoadAsync(cancellationToken);
         }
     }
 
@@ -35,7 +37,9 @@ public sealed class RecipeRepository(RecipesDbContext context, IProductSnapshotR
         query.AsSplitQuery()
             .Include(r => r.Steps)
             .ThenInclude(s => s.Ingredients)
-            .ThenInclude(i => i.NestedRecipe);
+            .ThenInclude(i => i.NestedRecipe)
+            .ThenInclude(nested => nested!.Steps)
+            .ThenInclude(step => step.Ingredients);
 
     public async Task<Recipe?> GetByIdAsync(
         RecipeId id,
@@ -102,7 +106,11 @@ public sealed class RecipeRepository(RecipesDbContext context, IProductSnapshotR
     }
 
     private async Task LoadProductSnapshotsAsync(Recipe recipe, CancellationToken cancellationToken) {
-        RecipeIngredient[] ingredients = [.. recipe.Steps.SelectMany(step => step.Ingredients)];
+        // Only direct children can contribute a complete gram mass. A nested ingredient
+        // inside the child makes its mass unknown, so this is deliberately not recursive.
+        RecipeIngredient[] direct = [.. recipe.Steps.SelectMany(step => step.Ingredients)];
+        RecipeIngredient[] ingredients = [.. direct, .. direct.Select(item => item.NestedRecipe).OfType<Recipe>()
+            .Distinct().SelectMany(nested => nested.Steps).SelectMany(step => step.Ingredients)];
         ProductId[] ids = [.. ingredients.Where(ingredient => ingredient.ProductId.HasValue)
             .Select(ingredient => ingredient.ProductId!.Value).Distinct()];
         if (ids.Length == 0) { return; }

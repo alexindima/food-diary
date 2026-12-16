@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Billing.Domain.Renewals;
 using FoodDiary.Modules.Billing.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfileIncludingDeleted;
 using FoodDiary.Mediator;
@@ -6,8 +7,6 @@ using FoodDiary.Modules.Billing.Contracts.Models;
 using FoodDiary.Modules.Billing.Application.Services;
 using System.Globalization;
 using System.Text.Json;
-using System.Security.Cryptography;
-using System.Text;
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
 using FoodDiary.Modules.Billing.Application.Abstractions.Models;
 using FoodDiary.Modules.Users.Contracts.Models;
@@ -90,15 +89,20 @@ public sealed class RenewDueSubscriptionsCommandHandler(
         CancellationToken cancellationToken) {
         UserId userId = subscription.UserId;
         RenewalSnapshot? snapshot = null;
+        string? verifyPaymentId = null;
         await billingTransactionRunner.ExecuteSerializedAsync(BillingOperationLockKeys.ForUser(userId.Value), async ct => {
             // The batch may be stale after another payment or cancellation. Reload after acquiring the user lock.
             snapshot = null;
+            verifyPaymentId = null;
             BillingSubscription? current = await billingSubscriptionRepository.GetByUserIdAsync(userId, ct);
             if (current is not null &&
                 string.Equals(current.Provider, recurringGateway.Provider, StringComparison.OrdinalIgnoreCase) &&
                 current.Status is "active" or "trialing" or "past_due" &&
                 !current.CancelAtPeriodEnd && current.NextBillingAttemptUtc <= now) {
                 subscription = current;
+                if (!HasIncompleteBillingDetails(current)) {
+                    verifyPaymentId = await PrepareRenewalAsync(current, ct);
+                }
                 snapshot = Capture(current);
             }
         }, cancellationToken);
@@ -119,7 +123,18 @@ public sealed class RenewDueSubscriptionsCommandHandler(
             return RenewalOutcome.Failed;
         }
 
-        Result<BillingRecurringPaymentModel> renewalResult = await ResolveRecurringPaymentAsync(snapshot, recurringGateway, cancellationToken);
+        // Check the clock again after committing the intent. A slow batch can cross either cutoff.
+        if (verifyPaymentId is null &&
+            (snapshot.Request.IdempotenceKey.Length == 0 || snapshot.AttemptStartedAtUtc is null || !BillingRenewalPolicy.CanCharge(
+                snapshot.Request.CurrentPeriodEndUtc, snapshot.AttemptStartedAtUtc, dateTimeProvider.GetUtcNow().UtcDateTime))) {
+            await MarkRenewalFailedAsync(snapshot, "Automatic renewal stopped. Reconcile the prior payment or resume via checkout.",
+                cancellationToken, suspend: true);
+            return RenewalOutcome.Failed;
+        }
+
+        Result<BillingRecurringPaymentModel> renewalResult = verifyPaymentId is null
+            ? await recurringGateway.CreateRecurringPaymentAsync(snapshot.Request, cancellationToken)
+            : await recurringGateway.GetRecurringPaymentAsync(verifyPaymentId, snapshot.Request, cancellationToken);
         if (renewalResult.IsFailure) {
             await MarkRenewalFailedAsync(snapshot, renewalResult.Error.Message, cancellationToken);
             return RenewalOutcome.Failed;
@@ -130,7 +145,7 @@ public sealed class RenewDueSubscriptionsCommandHandler(
                 snapshot,
                 renewalResult.Value,
                 recurringGateway.Provider,
-                now,
+                dateTimeProvider.GetUtcNow().UtcDateTime,
                 cancellationToken);
         } catch (BillingPaymentAlreadyExistsException) {
             return RenewalOutcome.Renewed;
@@ -165,26 +180,31 @@ public sealed class RenewDueSubscriptionsCommandHandler(
         }, cancellationToken);
     }
 
-    private async Task<Result<BillingRecurringPaymentModel>> ResolveRecurringPaymentAsync(
-        RenewalSnapshot snapshot,
-        IBillingRecurringProviderGateway recurringGateway,
-        CancellationToken cancellationToken) {
-        BillingPayment? previous = string.IsNullOrWhiteSpace(snapshot.ExternalSubscriptionId)
+    private async Task<string?> PrepareRenewalAsync(BillingSubscription subscription, CancellationToken cancellationToken) {
+        BillingPayment? previous = string.IsNullOrWhiteSpace(subscription.ExternalSubscriptionId)
             ? null
-            : await billingPaymentRepository.GetByExternalPaymentIdAsync(snapshot.Provider, snapshot.ExternalSubscriptionId, cancellationToken);
-        BillingRecurringPaymentRequestModel request = snapshot.Request;
-        if (previous is { Kind: BillingPaymentKinds.Renewal }) {
-            // Also verify legacy past_due records, whose provider outcome was not distinguished.
-            if (previous.Status is "pending" or "past_due") {
-                return await recurringGateway.GetRecurringPaymentAsync(previous.ExternalPaymentId, request, cancellationToken);
-            }
-            if (string.Equals(previous.Status, "canceled", StringComparison.Ordinal)) {
-                // Only a confirmed final decline opens a new attempt. Transport failures retain this key.
-                string nextAttempt = $"{request.IdempotenceKey}:after:{previous.ExternalPaymentId}";
-                request = request with { IdempotenceKey = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(nextAttempt))) };
-            }
+            : await billingPaymentRepository.GetByExternalPaymentIdAsync(subscription.Provider, subscription.ExternalSubscriptionId, cancellationToken);
+        if (previous is { Kind: BillingPaymentKinds.Renewal, Status: "pending" or "past_due" }) {
+            // Reading a known payment remains safe even after the POST deadline.
+            return previous.ExternalPaymentId;
         }
-        return await recurringGateway.CreateRecurringPaymentAsync(request, cancellationToken);
+        DateTime now = dateTimeProvider.GetUtcNow().UtcDateTime;
+        if (subscription.RenewalAttemptKey is not null ||
+            !BillingRenewalPolicy.CanCharge(subscription.CurrentPeriodEndUtc, subscription.RenewalAttemptStartedAtUtc, now)) {
+            return null;
+        }
+
+        string? decline = previous is { Kind: BillingPaymentKinds.Renewal, Status: "canceled" }
+            ? previous.ExternalPaymentId : null;
+        if (subscription.Status is "past_due" && (decline is null ||
+            subscription.LastWebhookEventId?.StartsWith("billing-renewal-failed:", StringComparison.Ordinal) == true)) {
+            // An old installation may have sent a charge without recording its first dispatch time.
+            return null;
+        }
+        // The owner transaction saves this tracked entity before the provider call, including on worker restart.
+        subscription.BeginRenewalAttempt(BillingRenewalPolicy.AttemptKey(
+            subscription.TypedId, subscription.CurrentPeriodEndUtc, subscription.Plan, decline), now);
+        return null;
     }
 
     private async Task ApplyRenewalResultAsync(
@@ -223,6 +243,9 @@ public sealed class RenewDueSubscriptionsCommandHandler(
             if (!succeeded) {
                 DateTime completedAtUtc = dateTimeProvider.GetUtcNow().UtcDateTime;
                 subscription.MarkRenewalFailed(completedAtUtc.Add(FailedRenewalRetryDelay), renewal.EventId, completedAtUtc, renewal.ProviderMetadataJson);
+            } else if (subscription.CurrentPeriodEndUtc <= renewedAtUtc) {
+                // A late GET may reconcile a payment for a period which already elapsed.
+                subscription.SuspendRenewal(renewedAtUtc);
             }
             await billingSubscriptionRepository.UpdateAsync(subscription, ct);
 
@@ -296,11 +319,6 @@ public sealed class RenewDueSubscriptionsCommandHandler(
         await billingPaymentRepository.AddAsync(payment, cancellationToken);
     }
 
-    private static string BuildRenewalIdempotenceKey(BillingSubscription subscription) {
-        string periodKey = subscription.CurrentPeriodEndUtc?.ToUniversalTime().ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) ?? "initial";
-        return $"billing-renewal:{subscription.Id:N}:{periodKey}:{subscription.Plan}";
-    }
-
     private static string BuildRenewalFailureEventId(BillingSubscription subscription, DateTime failedAtUtc) =>
         string.Create(CultureInfo.InvariantCulture, $"billing-renewal-failed:{subscription.Id:N}:{failedAtUtc:yyyyMMddHHmmss}");
 
@@ -310,7 +328,7 @@ public sealed class RenewDueSubscriptionsCommandHandler(
     private async Task MarkRenewalFailedAsync(
         RenewalSnapshot snapshot,
         string reason,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken, bool suspend = false) {
         DateTime now = dateTimeProvider.GetUtcNow().UtcDateTime;
         await billingTransactionRunner.ExecuteSerializedAsync(BillingOperationLockKeys.ForUser(snapshot.Request.UserId), async ct => {
             BillingSubscription subscription = await billingSubscriptionRepository.GetByUserIdAsync(new UserId(snapshot.Request.UserId), ct)
@@ -323,6 +341,9 @@ public sealed class RenewDueSubscriptionsCommandHandler(
                 BuildRenewalFailureEventId(subscription, now),
                 now,
                 SerializeReason(reason));
+            if (suspend) {
+                subscription.SuspendRenewal(now);
+            }
             await billingSubscriptionRepository.UpdateAsync(subscription, ct);
 
             UserBillingProfileModel? failedRenewalUser = await billingUserContextService.Send(new GetUserBillingProfileIncludingDeletedQuery(UserId: subscription.UserId), ct);
@@ -346,10 +367,10 @@ public sealed class RenewDueSubscriptionsCommandHandler(
     private static RenewalSnapshot Capture(BillingSubscription subscription) => new(
         new BillingRecurringPaymentRequestModel(subscription.UserId.Value, subscription.TypedId,
             subscription.ExternalCustomerId, subscription.ExternalPaymentMethodId!, subscription.Plan!,
-            subscription.CurrentPeriodEndUtc, BuildRenewalIdempotenceKey(subscription)),
+            subscription.CurrentPeriodEndUtc, subscription.RenewalAttemptKey ?? string.Empty),
         subscription.Provider, subscription.ExternalSubscriptionId, subscription.LastWebhookEventId,
         subscription.LastSyncedAtUtc, subscription.LastWebhookOccurredAtUtc, subscription.Status,
-        subscription.CancelAtPeriodEnd, subscription.NextBillingAttemptUtc);
+        subscription.CancelAtPeriodEnd, subscription.NextBillingAttemptUtc, subscription.RenewalAttemptStartedAtUtc);
 
     private sealed record RenewalSnapshot(
         BillingRecurringPaymentRequestModel Request,
@@ -360,5 +381,6 @@ public sealed class RenewDueSubscriptionsCommandHandler(
         DateTime? LastWebhookOccurredAtUtc,
         string Status,
         bool CancelAtPeriodEnd,
-        DateTime? NextBillingAttemptUtc);
+        DateTime? NextBillingAttemptUtc,
+        DateTime? AttemptStartedAtUtc);
 }

@@ -92,6 +92,68 @@ public sealed class NotificationWebPushOutboxTests {
             () => Assert.Empty(client.ReceivedCalls()));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ActualSender_InterruptedBatchResumesOnlyUnfinishedDevices(bool stopWorker) {
+        await using FoodDiaryDbContext context = CreateContext();
+        Notification notification = await SeedNotificationAsync(context, "interrupted-push@example.com");
+        TimeProvider time = Substitute.For<TimeProvider>();
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        time.GetUtcNow().Returns(_ => now);
+        var dispatchTimeout = TimeSpan.FromSeconds(10);
+        Action? interrupt = null;
+        time.CreateTimer(Arg.Any<TimerCallback>(), Arg.Any<object?>(), Arg.Any<TimeSpan>(), Arg.Any<TimeSpan>())
+            .Returns(call => {
+                if (call.ArgAt<TimeSpan>(2) == dispatchTimeout) {
+                    TimerCallback callback = call.ArgAt<TimerCallback>(0);
+                    object? state = call.ArgAt<object?>(1);
+                    interrupt = () => callback(state);
+                }
+                return Substitute.For<ITimer>();
+            });
+        context.NotificationWebPushOutbox.Add(NotificationWebPushOutboxMessage.Create(notification.Id, now.AddMinutes(-1).UtcDateTime));
+        await context.SaveChangesAsync();
+        var delivered = Guid.NewGuid();
+        IWebPushDeliveryAudienceService audience = Substitute.For<IWebPushDeliveryAudienceService>();
+        IReadOnlyList<WebPushDeliverySubscription> devices = [
+            new(delivered, "https://push.example.com/delivered", PushTestKeys.PublicKey, PushTestKeys.Auth, "en"),
+            new(Guid.NewGuid(), "https://push.example.com/retry", PushTestKeys.PublicKey, PushTestKeys.Auth, "en"),
+        ];
+        audience.GetActiveAudienceAsync(notification.UserId, notification.Type, Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(devices));
+        INotificationTextRenderer renderer = Substitute.For<INotificationTextRenderer>();
+        renderer.RenderFromPayload(notification.Type, notification.PayloadJson, "en").Returns(new NotificationText("Test", "Body"));
+        var client = new InterruptedPushClient();
+        var sender = new WebPushNotificationSender(audience, renderer,
+            MsOptions.Create(new WebPushOptions { Enabled = true, Subject = "https://example.com", PublicKey = "public", PrivateKey = "private" }),
+            client, time, NullLogger<WebPushNotificationSender>.Instance);
+        NotificationWebPushOutboxProcessor CreateProcessor() => new(context, context.NotificationWebPushOutbox, sender,
+            MsOptions.Create(new OutboxProcessingOptions { DispatchTimeout = dispatchTimeout }), time,
+            NullLogger<NotificationWebPushOutboxProcessor>.Instance);
+        using var caller = new CancellationTokenSource();
+        Task<int> batch = CreateProcessor().ProcessDueAsync(1, caller.Token);
+        await Task.WhenAll(client.Delivered.Task, client.Blocked.Task).WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, caller.Token);
+        if (stopWorker) {
+            await caller.CancelAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => batch);
+        } else {
+            Assert.NotNull(interrupt);
+            interrupt();
+            Assert.Equal(0, await batch.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, caller.Token));
+        }
+
+        context.ChangeTracker.Clear();
+        NotificationWebPushOutboxMessage checkpoint = await context.NotificationWebPushOutbox.AsNoTracking().SingleAsync(CancellationToken.None);
+        Assert.Equal(delivered, Assert.Single(checkpoint.GetCompletedSubscriptionIds()));
+        Assert.Null(checkpoint.ProcessedOnUtc);
+        Assert.Equal(stopWorker ? 0 : 1, checkpoint.AttemptCount);
+        now = now.AddMinutes(6);
+        Assert.Equal(1, await CreateProcessor().ProcessDueAsync(1, CancellationToken.None));
+        Assert.Equal(1, client.DeliveredCalls);
+        Assert.Equal(2, client.RetryCalls);
+    }
+
     [Fact]
     public async Task ActualSender_PersistsPartialSuccessAndRetriesOnlyTheFailedSubscription() {
         await using FoodDiaryDbContext context = CreateContext();
@@ -347,6 +409,27 @@ public sealed class NotificationWebPushOutboxTests {
     private sealed class MutableTimeProvider : TimeProvider {
         public DateTimeOffset UtcNow { get; set; } = DateTimeOffset.UtcNow;
         public override DateTimeOffset GetUtcNow() => UtcNow;
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class InterruptedPushClient : IWebPushClientAdapter {
+        public readonly TaskCompletionSource Delivered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public readonly TaskCompletionSource Blocked = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public int DeliveredCalls;
+        public int RetryCalls;
+
+        public Task SendNotificationAsync(PushSubscription subscription, string payload, VapidDetails vapidDetails, CancellationToken cancellationToken) {
+            if (subscription.Endpoint.EndsWith("/retry", StringComparison.Ordinal)) {
+                if (Interlocked.Increment(ref RetryCalls) == 1) {
+                    Blocked.SetResult();
+                    return Task.Delay(Timeout.InfiniteTimeSpan, TimeProvider.System, cancellationToken);
+                }
+            } else {
+                Interlocked.Increment(ref DeliveredCalls);
+                Delivered.TrySetResult();
+            }
+            return Task.CompletedTask;
+        }
     }
 
     [ExcludeFromCodeCoverage]

@@ -401,15 +401,17 @@
       "capabilities": [
         "call:AiQuotaPeriod.CanReserve",
         "call:AiQuotaPeriod.ConsumeReserved",
-        "call:AiQuotaPeriod.ReconcileOrphan",
+        "call:AiQuotaPeriod.ReconcileEstimate",
         "call:AiQuotaPeriod.Release",
         "call:AiQuotaPeriod.Reserve",
         "call:AiQuotaReservation.BelongsTo",
         "call:AiQuotaReservation.Complete",
         "call:AiQuotaReservation.Create",
+        "call:AiQuotaReservation.Estimate",
         "call:AiQuotaReservation.MarkOrphaned",
         "call:AiQuotaReservation.Reacquire",
         "call:AiQuotaReservation.Release",
+        "call:AiUsage.ConfirmEstimatedTokens",
         "call:AiUsage.CreateWithTokens",
         "context:Database",
         "context:SaveChangesAsync",
@@ -422,8 +424,8 @@
         "write:AiQuotaReservation",
         "write:AiUsage"
       ],
-      "reason": "AI owns per-operation quota contexts, retry strategy, row locks and independent transactions. The provider-only verified COMMIT helper preserves the original Reserve result on confirmed commit and forbids replay on unknown outcome. Period seed SQL remains scoped to one user and excludes trial usage from monthly totals. Trial initialization counts legacy usage in the trial window. The validated UTC reservation instant dates reconciled usage even if the response arrives in a later month. Lock order, transaction, orphan and compensation boundaries are preserved. ADR 0054.",
-      "technicalSourceSha256": "c3bf7ac5927768b094bb085389fb83cfd97f500cabefd090f6f86e1239c02838"
+      "reason": "AI owns per-operation quota contexts, retry strategy, row locks and independent transactions. The provider-only verified COMMIT helper preserves the original Reserve result on confirmed commit and forbids replay on unknown outcome. Period seed SQL remains scoped to one user and excludes trial usage from monthly totals. Trial initialization counts legacy usage in the trial window. The validated UTC reservation instant dates reconciled usage even if the response arrives in a later month. Late counters replace only the matching owned estimated entry under the reservation lock. Lock order, transaction, orphan and compensation boundaries are preserved. ADR 0054.",
+      "technicalSourceSha256": "7a15ebd08f84c1e532c6999233e9cf1319c1e657aa4499626849d42535ed3ca3"
     },
     "Modules/Ai/Infrastructure/Persistence/AiUserDataPurgeParticipant.cs": {
       "module": "Ai",
@@ -1326,7 +1328,7 @@
         "write:Recipe"
       ],
       "reason": "Recipes owns recipe writes, row locks and tracked-instance reconciliation. DetectChanges registers replacement owned steps/ingredients before nested recipe hydration and nutrition calculation. Usage counts delegate to IRecipeUsageQuery in host composition. Product snapshots remain transient immutable projections; no foreign aggregate tracking or writes.",
-      "technicalSourceSha256": "a756525f677666d1a5c55d3c3fb91fe901aa8c08d9629c78a0d30c51b591b9f7"
+      "technicalSourceSha256": "81a49f3c8d2928dfdabb2efa3eedb1f6d279af4579fc841a09086d9d36db7e40"
     },
     "Modules/Recipes/Infrastructure/Persistence/RecipesUserDataPurgeParticipant.cs": {
       "module": "Recipes",
@@ -1572,7 +1574,7 @@
         "write:FoodRecognitionJob"
       ],
       "reason": "Ai-owned durable recognition queue. Fresh contexts and retry strategy wrap short admission and SKIP LOCKED claim transactions; user-scoped admission lock bounds outstanding tasks. Provider-only verified COMMIT preserves the original claimed job on confirmed commit and forbids replay on unknown outcome. External AI calls occur after committed claim. A fresh server-generated ClaimId is committed with Running. Both values fence checkpoints and completion against old workers even when a deleted job ID is reused. Maintenance expires ambiguous work without replay and removes retained results after seven days. Explicit collection loading reads only Ai-owned job images after the row lock, avoiding nullable joins in FOR UPDATE. History pagination counts and reads the same owner-scoped, seven-day no-tracking query with optional label filtering and deterministic CreatedOnUtc/Id ordering. No foreign aggregate writes.",
-      "technicalSourceSha256": "73bb31d762f722e93e7c6de568a083ee0ed5821f1d21e62652df61e932142917"
+      "technicalSourceSha256": "24d07c0a6b7d80a4bbeeabe452f84eab6ddefbdf3da3c27f6dfafcc244db8f47"
     },
     "FoodDiary.ReadModel.Composition/Admin/AdminBillingRepository.cs": {
       "module": "ReadModelComposition",
@@ -1656,9 +1658,10 @@
         "entity:MealPlanMeal",
         "entity:Product",
         "entity:Recipe",
+        "entity:RecipeStep",
         "entity:User"
       ],
-      "reason": "ADR 0038: host-composed no-tracking SQL projection. Recipes overview projects diary, nested recipe and all meal-plan usage counters; author first name from Users; no foreign writes."
+      "reason": "ADR 0038: host-composed no-tracking SQL projection. Recipes overview projects diary, nested recipe and all meal-plan usage counters; author first name from Users; a single batch reads immediate nested serving masses from ordered steps and accessible product units. No foreign writes."
     },
     "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayReadService.cs": {
       "module": "ReadModelComposition",
@@ -2275,7 +2278,7 @@
         "write:RecipePublicationRevision"
       ],
       "reason": "Claims due publication rows using PostgreSQL row locks and expiring leases. Provider counters update atomically by time window. Moderation requests run outside database transactions. After approval commits, the worker checks the exact active lease before each Images-owned photo promotion. Promotion retries preserve approval, and Recipes verifies the same lease while applying the version.",
-      "technicalSourceSha256": "755dae8b166f23c1a8e49129a5c6eee264453420d8034a28a28451aea8740f2d"
+      "technicalSourceSha256": "9d9594dbbf6a9aeac30253159d4b9c4fbb0d36886881832ffda79fb3dfb39079"
     },
     "Modules/Recipes/Infrastructure/Moderation/RecipeModerationAdministration.cs": {
       "module": "Recipes",

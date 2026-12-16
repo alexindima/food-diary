@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261215174818_PreserveNutritionCompletenessAndProductBasis";
+        public override string LastMigrationId => "20261216002626_TrackRenewalAttemptsAndAiUsageEstimates";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -470,6 +470,9 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("EstimatedUsageId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("ExpiresOnUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -888,6 +891,13 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.Property<string>("ProviderMetadataJson")
                         .HasColumnType("jsonb");
+
+                    b.Property<string>("RenewalAttemptKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("RenewalAttemptStartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
                         .IsRequired()

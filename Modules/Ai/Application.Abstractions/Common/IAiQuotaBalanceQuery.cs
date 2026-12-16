@@ -6,5 +6,6 @@ public interface IAiQuotaBalanceQuery {
     Task<AiUsageTotals?> GetQuotaBalanceAsync(
         UserId userId,
         DateTime periodStartUtc,
+        DateTime asOfUtc,
         CancellationToken cancellationToken);
 }

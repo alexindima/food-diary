@@ -15,11 +15,9 @@ internal static class UpdateMealApplier {
         IImageAssetAccessService imageAssetAccessService,
         TimeProvider dateTimeProvider,
         CancellationToken cancellationToken) {
-        if (command.PreserveContents &&
-            ((command.IsNutritionAutoCalculatedSpecified && command.IsNutritionAutoCalculated != meal.IsNutritionAutoCalculated) ||
-                command.ManualCalories.HasValue || command.ManualProteins.HasValue || command.ManualFats.HasValue ||
-                command.ManualCarbs.HasValue || command.ManualFiber.HasValue || command.ManualAlcohol.HasValue)) {
-            return Result.Failure(Errors.Validation.Invalid(nameof(command.Items), "Include meal contents to change nutrition."));
+        Result contents = ValidateReplacement(meal, command);
+        if (contents.IsFailure) {
+            return contents;
         }
 
         if (command.MealTypeSpecified) {
@@ -74,6 +72,32 @@ internal static class UpdateMealApplier {
             mealNutritionService,
             CreateNutritionInput(command),
             cancellationToken);
+    }
+
+    // The two collections form a single replacement. Missing fields may never erase existing food.
+    private static Result ValidateReplacement(Meal meal, UpdateMealCommand command) {
+        bool manualValues = command.ManualCalories.HasValue || command.ManualProteins.HasValue ||
+            command.ManualFats.HasValue || command.ManualCarbs.HasValue ||
+            command.ManualFiber.HasValue || command.ManualAlcohol.HasValue;
+        if (command.PreserveContents) {
+            return manualValues || (command.IsNutritionAutoCalculatedSpecified &&
+                command.IsNutritionAutoCalculated != meal.IsNutritionAutoCalculated)
+                ? Result.Failure(Errors.Validation.Invalid(nameof(command.Items), "Include meal contents to change nutrition."))
+                : Result.Success();
+        }
+
+        if (!command.ItemsSpecified && meal.Items.Count != 0) {
+            return Result.Failure(Errors.Validation.Invalid(nameof(command.Items), "Include existing items or an empty array to remove them."));
+        }
+        if (!command.AiSessionsSpecified && meal.AiSessions.Count != 0) {
+            return Result.Failure(Errors.Validation.Invalid(nameof(command.AiSessions), "Include existing AI sessions or an empty array to remove them."));
+        }
+        if (!command.IsNutritionAutoCalculatedSpecified && (!meal.IsNutritionAutoCalculated || manualValues)) {
+            return Result.Failure(Errors.Validation.Invalid(nameof(command.IsNutritionAutoCalculated),
+                "Specify the calculation mode when replacing manual nutrition."));
+        }
+
+        return Result.Success();
     }
 
     private static MealNutritionInput CreateNutritionInput(UpdateMealCommand command) =>

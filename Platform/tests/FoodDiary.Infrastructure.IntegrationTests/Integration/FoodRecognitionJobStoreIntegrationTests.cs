@@ -180,6 +180,28 @@ public sealed class FoodRecognitionJobStoreIntegrationTests(PostgresDatabaseFixt
     }
 
     [RequiresDockerFact]
+    public async Task ExpiredClaim_RejectsCheckpointAndCompletionBeforeMaintenance() {
+        (DbContextOptions<AiDbContext> options, FoodRecognitionJobModel job) = await CreateDatabaseAsync();
+        var clock = new TestClock(DateTimeOffset.UtcNow);
+        var store = new FoodRecognitionJobStore(options, clock);
+        await store.CreateAsync(job, CancellationToken.None);
+        FoodRecognitionClaim claim = Assert.IsType<FoodRecognitionClaim>(await store.ClaimAsync(CancellationToken.None));
+        var vision = new FoodVisionModel([new FoodVisionItemModel("Apple", NameLocal: null, 100, "g", 1)]);
+        clock.Now = clock.Now.AddMinutes(5).AddSeconds(-1);
+        Assert.True(await store.SaveVisionAsync(claim, vision, CancellationToken.None));
+        clock.Now = clock.Now.AddMinutes(5);
+        Assert.False(await store.SaveVisionAsync(claim, new FoodVisionModel([]), CancellationToken.None));
+        await store.CompleteAsync(claim, FoodRecognitionCompletion.WithoutNutrition, CancellationToken.None);
+        await store.MaintainAsync(CancellationToken.None);
+        FoodRecognitionJobModel? interrupted = await store.GetAsync(new UserId(job.UserId), new FoodRecognitionJobId(job.Id), CancellationToken.None);
+        Assert.NotNull(interrupted);
+        Assert.Multiple(
+            () => Assert.Equal("Failed", interrupted.Status),
+            () => Assert.Equal("Ai.RecognitionInterrupted", interrupted.ErrorCode),
+            () => Assert.Equal("Apple", Assert.Single(interrupted.Vision!.Items).NameEn));
+    }
+
+    [RequiresDockerFact]
     public async Task InterruptedTask_PreservesCheckpointRejectsLateCompletionAndEventuallyReleasesImage() {
         (DbContextOptions<AiDbContext> options, FoodRecognitionJobModel job) = await CreateDatabaseAsync();
         var clock = new TestClock(DateTimeOffset.UtcNow);

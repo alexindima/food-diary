@@ -79,6 +79,41 @@ public sealed partial class RecipeModerationIntegrationTests {
     }
 
     [RequiresDockerFact]
+    public async Task ExpiredLastAttemptStopsBothChecksWithoutAnotherProviderCallAsync() {
+        await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();
+        User author = await CreateModerationAuthorAsync(database);
+        IRecipeModerationProvider openAi = CreateProviderStub("OpenAi");
+        IRecipeModerationProvider mistral = CreateProviderStub("Mistral");
+        var clock = new ModerationClock(new DateTimeOffset(2026, 11, 20, 12, 0, 0, TimeSpan.Zero));
+        await using ServiceProvider provider = CreateProvider(database.Database.GetConnectionString()!, openAi, mistral, clock: clock);
+        await PublishPolicyAsync(provider, author.Id, "harassment");
+        Guid revisionId = GetRevisionId(await CreatePendingAsync(provider, author.Id));
+        RecipePublicationRevision row = await database.Set<RecipePublicationRevision>().SingleAsync(item => item.Id == revisionId);
+        row.Attempts = row.ShadowAttempts = 6;
+        row.LeaseToken = Guid.NewGuid();
+        row.ShadowLeaseToken = Guid.NewGuid();
+        row.LeaseUntil = row.ShadowLeaseUntil = clock.GetUtcNow().AddMinutes(5);
+        await database.SaveChangesAsync();
+
+        clock.Advance(TimeSpan.FromMinutes(5));
+        Assert.True(await ProcessAsync(provider));
+        Assert.True(await ProcessAsync(provider, observation: true));
+        Assert.False(await ProcessAsync(provider));
+        Assert.False(await ProcessAsync(provider, observation: true));
+        RecipePublicationRevision exhausted = await ReadRevisionAsync(database, revisionId);
+        Assert.Multiple(
+            () => Assert.Equal(RecipePublicationStatuses.CheckDelayed, exhausted.Status),
+            () => Assert.Equal("CheckUnavailable", exhausted.Reason),
+            () => Assert.Equal((6, 6), (exhausted.Attempts, exhausted.ShadowAttempts)),
+            () => Assert.Null(exhausted.LeaseToken),
+            () => Assert.Null(exhausted.ShadowLeaseToken),
+            () => Assert.Null(exhausted.NextAttemptAt),
+            () => Assert.Null(exhausted.ShadowNextAttemptAt));
+        await openAi.DidNotReceive().CheckAsync(Arg.Any<RecipeModerationContent>(), Arg.Any<CancellationToken>());
+        await mistral.DidNotReceive().CheckAsync(Arg.Any<RecipeModerationContent>(), Arg.Any<CancellationToken>());
+    }
+
+    [RequiresDockerFact]
     public async Task RetryAfterAndLocalBackoffRequeueBeforeAttemptsAreExhaustedAsync() {
         await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();
         User author = await CreateModerationAuthorAsync(database);

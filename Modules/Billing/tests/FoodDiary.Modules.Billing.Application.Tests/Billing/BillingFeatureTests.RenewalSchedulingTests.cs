@@ -189,9 +189,135 @@ public partial class BillingFeatureTests {
 
         Assert.Multiple(
             () => Assert.Equal(3, keys.Count),
+            () => Assert.All(keys, key => Assert.Equal(64, key.Length)),
             () => Assert.NotEqual(keys[0], keys[1], StringComparer.Ordinal),
             () => Assert.Equal(keys[1], keys[2]),
             () => Assert.Equal("canceled", Assert.Single(payments.Payments).Status),
             () => Assert.Equal(Now.AddHours(3), subscriptions.Subscriptions[0].NextBillingAttemptUtc));
+    }
+
+    [Theory]
+    [InlineData(22, true)]
+    [InlineData(23, false)]
+    [InlineData(25, false)]
+    public async Task RenewalTimeout_RetryClockStartsWithFirstAttemptAndSurvivesRestarts(int hours, bool retry) {
+        User user = CreatePremiumUser("renewal-window@example.com");
+        BillingSubscription subscription = CreateSubscriptionSnapshot(user, BillingProviderNames.YooKassa,
+            "customer", "previous", "pm", "active", Now.AddMonths(-1), Now.AddMinutes(-1), "initial", Now.AddMonths(-1));
+        var subscriptions = new InMemoryBillingSubscriptionRepository(subscription);
+        var users = new FakeUserRepository(user);
+        var payments = new RecordingBillingPaymentRepository();
+        TimeProvider clock = Substitute.For<TimeProvider>();
+        var requests = new List<string>();
+        IBillingRecurringProviderGateway gateway = Substitute.For<IBillingRecurringProviderGateway>();
+        gateway.Provider.Returns(BillingProviderNames.YooKassa);
+        gateway.CreateRecurringPaymentAsync(Arg.Any<BillingRecurringPaymentRequestModel>(), Arg.Any<CancellationToken>())
+            .Returns(call => {
+                requests.Add(call.Arg<BillingRecurringPaymentRequestModel>().IdempotenceKey);
+                return Result.Failure<BillingRecurringPaymentModel>(BillingErrors.ProviderOperationFailed(BillingProviderNames.YooKassa, "timeout"));
+            });
+
+        foreach (int elapsed in new[] { 0, 1, hours }) {
+            clock.GetUtcNow().Returns(new DateTimeOffset(Now.AddHours(elapsed)));
+            var handler = new RenewDueSubscriptionsCommandHandler(subscriptions, payments, users, new NoOpBillingTransactionRunner(),
+                [gateway], new BillingAccessService(users, subscriptions, clock), clock);
+            await handler.Handle(new RenewDueSubscriptionsCommand(BillingProviderNames.YooKassa, 10), CancellationToken.None);
+        }
+
+        Assert.Multiple(
+            () => Assert.Equal(retry ? 3 : 2, requests.Count),
+            () => Assert.All(requests, key => Assert.Equal(subscription.RenewalAttemptKey, key)),
+            () => Assert.Equal(Now, subscription.RenewalAttemptStartedAtUtc),
+            () => Assert.Equal(retry ? Now.AddHours(hours + 1) : (DateTime?)null, subscription.NextBillingAttemptUtc),
+            () => Assert.Empty(payments.Payments));
+    }
+
+    [Theory]
+    [InlineData("active", 72)]
+    [InlineData("past_due", 1)]
+    [InlineData("past_due", 1440)]
+    public async Task StaleOrUntrackedAttempt_RequiresReconciliationBeforeCharging(string status, int hours) {
+        User user = CreatePremiumUser("reconcile-renewal@example.com");
+        DateTime end = Now.AddHours(-hours);
+        BillingSubscription subscription = CreateSubscriptionSnapshot(user, BillingProviderNames.YooKassa,
+            "customer", "previous", "pm", status, end.AddMonths(-1), end, "unknown", end.AddMonths(-1));
+        var subscriptions = new InMemoryBillingSubscriptionRepository(subscription);
+        IBillingRecurringProviderGateway gateway = Substitute.For<IBillingRecurringProviderGateway>();
+        gateway.Provider.Returns(BillingProviderNames.YooKassa);
+        RenewDueSubscriptionsCommandHandler handler = CreateRenewalHandler(subscriptions, new RecordingBillingPaymentRepository(), new FakeUserRepository(user), gateway);
+        var command = new RenewDueSubscriptionsCommand(BillingProviderNames.YooKassa, 10);
+
+        BillingRenewalRunResult first = await handler.Handle(command, CancellationToken.None);
+        BillingRenewalRunResult second = await handler.Handle(command, CancellationToken.None);
+
+        Assert.Multiple(
+            () => Assert.Equal(1, first.Failed),
+            () => Assert.Equal(0, second.Processed),
+            () => Assert.Equal("past_due", subscription.Status),
+            () => Assert.Null(subscription.NextBillingAttemptUtc));
+        await gateway.DidNotReceive().CreateRecurringPaymentAsync(Arg.Any<BillingRecurringPaymentRequestModel>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ConfirmedDecline_DoesNotOpenANewChargeAfterCollectionWindow() {
+        User user = CreatePremiumUser("old-decline@example.com");
+        BillingSubscription subscription = CreateSubscriptionSnapshot(user, BillingProviderNames.YooKassa, "customer", "initial", "pm",
+            "active", Now.AddMonths(-1), Now.AddMinutes(-1), "initial", Now.AddMonths(-1));
+        var subscriptions = new InMemoryBillingSubscriptionRepository(subscription);
+        var users = new FakeUserRepository(user);
+        TimeProvider clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(new DateTimeOffset(Now));
+        IBillingRecurringProviderGateway gateway = Substitute.For<IBillingRecurringProviderGateway>();
+        gateway.Provider.Returns(BillingProviderNames.YooKassa);
+        gateway.CreateRecurringPaymentAsync(Arg.Any<BillingRecurringPaymentRequestModel>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success(CreateRenewalPayment("declined", "pm", "declined") with { Status = "canceled" }));
+        var handler = new RenewDueSubscriptionsCommandHandler(subscriptions, new RecordingBillingPaymentRepository(), users,
+            new NoOpBillingTransactionRunner(), [gateway], new BillingAccessService(users, subscriptions, clock), clock);
+        var command = new RenewDueSubscriptionsCommand(BillingProviderNames.YooKassa, 10);
+
+        await handler.Handle(command, CancellationToken.None);
+        Assert.Equal(Now.AddHours(1), subscription.NextBillingAttemptUtc);
+        clock.GetUtcNow().Returns(new DateTimeOffset(Now.AddMonths(2)));
+        await handler.Handle(command, CancellationToken.None);
+        Assert.Null(subscription.NextBillingAttemptUtc);
+        await gateway.Received(1).CreateRecurringPaymentAsync(Arg.Any<BillingRecurringPaymentRequestModel>(), Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OldPendingRenewal_IsVerifiedByIdWithoutChargingForMissedPeriods(bool alreadyExpired) {
+        User user = CreatePremiumUser("poll-old-renewal@example.com");
+        DateTime expired = Now.AddMonths(-2);
+        BillingSubscription subscription = CreateSubscriptionSnapshot(user, BillingProviderNames.YooKassa,
+            "customer", "pending", "pm", "past_due", expired.AddMonths(-1), expired, "initial", expired);
+        var subscriptions = new InMemoryBillingSubscriptionRepository(subscription);
+        var payments = new RecordingBillingPaymentRepository();
+        payments.Payments.Add(BillingPayment.Create(user.Id, subscription.Id, BillingProviderNames.YooKassa,
+            "pending", "customer", "pending", "pm", "price_monthly", "monthly", "pending",
+            BillingPaymentKinds.Renewal, 7.99m, "USD", currentPeriodStartUtc: null, currentPeriodEndUtc: null,
+            "initial", providerMetadataJson: null, occurredAtUtc: expired));
+        DateTime paid = alreadyExpired ? expired.AddHours(1) : Now;
+        IBillingRecurringProviderGateway gateway = Substitute.For<IBillingRecurringProviderGateway>();
+        gateway.Provider.Returns(BillingProviderNames.YooKassa);
+        gateway.GetRecurringPaymentAsync("pending", Arg.Any<BillingRecurringPaymentRequestModel>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success(CreateRenewalPayment("pending", "pm", "succeeded") with {
+                CurrentPeriodStartUtc = paid,
+                CurrentPeriodEndUtc = paid.AddMonths(1),
+                OccurredAtUtc = paid,
+            }));
+        RenewDueSubscriptionsCommandHandler handler = CreateRenewalHandler(subscriptions, payments, new FakeUserRepository(user), gateway);
+        var command = new RenewDueSubscriptionsCommand(BillingProviderNames.YooKassa, 10);
+
+        await handler.Handle(command, CancellationToken.None);
+        BillingRenewalRunResult nextRun = await handler.Handle(command, CancellationToken.None);
+
+        Assert.Multiple(
+            () => Assert.Equal(0, nextRun.Processed),
+            () => Assert.Equal("active", Assert.Single(payments.Payments).Status),
+            () => Assert.Equal(alreadyExpired ? "past_due" : "active", subscription.Status),
+            () => Assert.Equal(alreadyExpired ? (DateTime?)null : paid.AddMonths(1), subscription.NextBillingAttemptUtc));
+        await gateway.Received(1).GetRecurringPaymentAsync("pending", Arg.Any<BillingRecurringPaymentRequestModel>(), Arg.Any<CancellationToken>());
+        await gateway.DidNotReceive().CreateRecurringPaymentAsync(Arg.Any<BillingRecurringPaymentRequestModel>(), Arg.Any<CancellationToken>());
     }
 }

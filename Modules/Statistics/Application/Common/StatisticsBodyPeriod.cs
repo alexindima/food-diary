@@ -1,3 +1,5 @@
+using FoodDiary.Application.Contracts.Common.Validation;
+
 namespace FoodDiary.Modules.Statistics.Application.Common;
 
 internal sealed record StatisticsBodyPeriod {
@@ -9,12 +11,17 @@ internal sealed record StatisticsBodyPeriod {
         To = to;
     }
 
-    public static StatisticsBodyPeriod Resolve(DateOnly? from, DateOnly? to, DateTime fallbackFrom, DateTime fallbackTo) {
-        if (!BodyMetricDateRangePolicy.IsValid(from, to)) {
-            throw new ArgumentException("Invalid body metric calendar period.", nameof(from));
+    public static StatisticsBodyPeriod? TryResolve(DateOnly? from, DateOnly? to,
+        DateTime fallbackFrom, DateTime fallbackTo, string? timeZoneId) {
+        if (from.HasValue != to.HasValue || !LocalCalendar.TryResolve(timeZoneId, offsetMinutes: null, out TimeZoneInfo zone)) {
+            return null;
         }
-        return new StatisticsBodyPeriod(
-            from?.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) ?? UtcDateNormalizer.NormalizeDatePreservingUnspecifiedAsUtc(fallbackFrom),
-            to?.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) ?? UtcDateNormalizer.NormalizeDatePreservingUnspecifiedAsUtc(fallbackTo));
+
+        // Body metrics store calendar labels at UTC midnight, even in a non-UTC reporting zone.
+        DateOnly Day(DateTime instant) =>
+            LocalCalendar.DateAt(UtcDateNormalizer.NormalizeInstantPreservingUnspecifiedAsUtc(instant), zone);
+        var first = (from ?? Day(fallbackFrom)).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var last = (to ?? Day(fallbackTo)).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        return TemporalRangePolicy.IsPeriodWithinLimit(first, last) ? new StatisticsBodyPeriod(first, last) : null;
     }
 }

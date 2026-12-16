@@ -67,6 +67,12 @@ internal sealed class BillingSubscriptionConfiguration : IEntityTypeConfiguratio
         builder.Property(e => e.NextBillingAttemptUtc)
             .HasColumnType("timestamp with time zone");
 
+        builder.Property(e => e.RenewalAttemptKey)
+            .HasMaxLength(BillingSubscription.RenewalAttemptKeyMaxLength);
+
+        builder.Property(e => e.RenewalAttemptStartedAtUtc)
+            .HasColumnType("timestamp with time zone");
+
         builder.Property(e => e.ProviderMetadataJson)
             .HasColumnType("jsonb");
 

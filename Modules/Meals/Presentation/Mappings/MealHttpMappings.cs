@@ -63,7 +63,8 @@ public static class MealHttpMappings {
                         PreMealSatietyLevelSpecified = request.PreMealSatietyLevelSpecified,
                         PostMealSatietyLevelSpecified = request.PostMealSatietyLevelSpecified,
                         IsNutritionAutoCalculatedSpecified = request.IsNutritionAutoCalculatedSpecified,
-                        PreserveContents = request.Items is null && request.AiSessions is null,
+                        ItemsSpecified = request.Items is not null,
+                        AiSessionsSpecified = request.AiSessions is not null,
                     };
     }
 

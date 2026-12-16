@@ -36,7 +36,8 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
                 .Take(pageSize), userId)
             .ToListAsync(cancellationToken);
 
-        return (rows.ConvertAll(row => ToReadItem(row, userId)), totalItems);
+        IReadOnlyDictionary<Guid, double?> masses = await ReadNestedMassesAsync(rows, userId, cancellationToken);
+        return (rows.ConvertAll(row => ToReadItem(row, userId, masses)), totalItems);
     }
 
     public async Task<IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem>> GetByIdsWithUsageAsync(
@@ -53,7 +54,8 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
                 .Where(r => recipeIds.Contains(r.Id)), userId)
             .ToListAsync(cancellationToken);
 
-        return rows.ToDictionary(row => row.Id, row => ToReadItem(row, userId));
+        IReadOnlyDictionary<Guid, double?> masses = await ReadNestedMassesAsync(rows, userId, cancellationToken);
+        return rows.ToDictionary(row => row.Id, row => ToReadItem(row, userId, masses));
     }
 
     public async Task<(IReadOnlyList<RecipeOverviewReadItem> Items, int TotalItems)> GetExplorePagedAsync(
@@ -89,7 +91,8 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
                 .Take(pageSize), currentUserId)
             .ToListAsync(cancellationToken);
 
-        return (rows.ConvertAll(row => ToReadItem(row, currentUserId)), totalItems);
+        IReadOnlyDictionary<Guid, double?> masses = await ReadNestedMassesAsync(rows, currentUserId, cancellationToken);
+        return (rows.ConvertAll(row => ToReadItem(row, currentUserId, masses)), totalItems);
     }
 
     private IQueryable<Recipe> CreateBaseQuery(UserId userId, bool includePublic) =>
@@ -233,7 +236,36 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
                         .ToList()) { Images = step.Images.OrderBy(image => image.Position).Select(image => new RecipeImageReadItem(image.ImageAssetId.Value, image.ImageUrl)).ToList() })
                 .ToList(), recipe.Images.OrderBy(image => image.Position).Select(image => new RecipeImageReadItem(image.ImageAssetId.Value, image.ImageUrl)).ToList()));
 
-    private static RecipeOverviewReadItem ToReadItem(RecipeOverviewReadRow row, UserId currentUserId) {
+    private async Task<IReadOnlyDictionary<Guid, double?>> ReadNestedMassesAsync(
+        IEnumerable<RecipeOverviewReadRow> rows, UserId viewer, CancellationToken cancellationToken) {
+        // One batch for all accessible direct references, including multiple parents sharing a recipe.
+        RecipeId[] ids = [.. rows.SelectMany(row => row.Steps).SelectMany(step => step.Ingredients)
+            .Where(item => item.NestedRecipeIsAccessible && item.NestedRecipeId.HasValue)
+            .Select(item => new RecipeId(item.NestedRecipeId!.Value)).Distinct()];
+        if (ids.Length == 0) {
+            return new Dictionary<Guid, double?>();
+        }
+
+        var ingredients = await CreateBaseQuery(viewer, includePublic: true).AsNoTracking()
+            .Where(recipe => Enumerable.Contains(ids, recipe.Id))
+            .SelectMany(recipe => recipe.Steps, (recipe, step) => new { recipe.Id, step })
+            .SelectMany(row => row.step.Ingredients, (row, item) => new {
+                row.Id,
+                row.step.StepNumber,
+                item.Position,
+                item.Amount,
+                Unit = context.Products.AsNoTracking()
+                    .Where(product => product.Id == item.ProductId && (product.UserId == viewer || product.Visibility == Visibility.Public))
+                    .Select(product => (MeasurementUnit?)product.BaseUnit).FirstOrDefault(),
+            })
+            .ToListAsync(cancellationToken);
+        return ingredients.GroupBy(item => item.Id.Value).ToDictionary(group => group.Key, group =>
+            RecipeServingRevision.TotalGrams(group.OrderBy(item => item.StepNumber).ThenBy(item => item.Position)
+                .Select(item => (item.Amount, item.Unit?.ToString()))));
+    }
+
+    private static RecipeOverviewReadItem ToReadItem(RecipeOverviewReadRow row, UserId currentUserId,
+        IReadOnlyDictionary<Guid, double?> nestedMasses) {
         RecipeNutritionValues nutrition = GetEffectiveNutrition(row);
         var quality = FoodQualityScore.Calculate(
             nutrition.TotalCalories ?? 0,
@@ -275,7 +307,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
             isOwnedByCurrentUser,
             quality.Score,
             quality.Grade.ToString().ToLowerInvariant(),
-            SanitizeSteps(row.Steps)) { AuthorName = string.IsNullOrWhiteSpace(row.AuthorName) ? null : row.AuthorName.Trim(), LanguageConfirmed = row.LanguageConfirmed, Language = row.Language,
+            SanitizeSteps(row.Steps, nestedMasses)) { AuthorName = string.IsNullOrWhiteSpace(row.AuthorName) ? null : row.AuthorName.Trim(), LanguageConfirmed = row.LanguageConfirmed, Language = row.Language,
             MissingIngredientCount = row.IsNutritionAutoCalculated
                 ? (int)Math.Min(int.MaxValue, row.Steps.SelectMany(step => step.Ingredients).Sum(ingredient => (long)ingredient.MissingIngredientCount))
                 : 0,
@@ -287,13 +319,16 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
     }
 
     private static IReadOnlyList<RecipeOverviewStepReadItem> SanitizeSteps(
-        IReadOnlyList<RecipeOverviewStepReadItem> steps) =>
+        IReadOnlyList<RecipeOverviewStepReadItem> steps, IReadOnlyDictionary<Guid, double?> nestedMasses) =>
         [.. steps.Select(step => step with {
-            Ingredients = [.. step.Ingredients.Select(SanitizeIngredient)],
+            Ingredients = [.. step.Ingredients.Select(item => SanitizeIngredient(item, nestedMasses))],
         })];
 
-    private static RecipeOverviewIngredientReadItem SanitizeIngredient(RecipeOverviewIngredientReadItem ingredient) =>
+    private static RecipeOverviewIngredientReadItem SanitizeIngredient(RecipeOverviewIngredientReadItem ingredient,
+        IReadOnlyDictionary<Guid, double?> nestedMasses) =>
         ingredient with {
+            NestedRecipeTotalGrams = ingredient.NestedRecipeIsAccessible && ingredient.NestedRecipeId is { } id
+                ? nestedMasses.GetValueOrDefault(id) : null,
             ProductMeasurementRevision = ingredient.ProductIsAccessible ? ingredient.ProductMeasurementRevision : null,
             UnknownNutrients = ingredient.ProductIsAccessible && ingredient.NestedRecipeIsAccessible ? ingredient.UnknownNutrients : ProductNutrient.None,
             ProductId = ingredient.ProductIsAccessible ? ingredient.ProductId : null,

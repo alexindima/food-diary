@@ -62,6 +62,18 @@ public sealed class AiUsage : Entity<AiUsageId> {
         return usage;
     }
 
+    public void ConfirmEstimatedTokens(AiTokenUsage tokens) {
+        ArgumentNullException.ThrowIfNull(tokens);
+        if (tokens.InputTokens > InputTokens || tokens.OutputTokens > OutputTokens) {
+            throw new ArgumentOutOfRangeException(nameof(tokens), "Reported usage exceeds the estimated budget.");
+        }
+
+        InputTokens = tokens.InputTokens;
+        OutputTokens = tokens.OutputTokens;
+        TotalTokens = tokens.TotalTokens;
+        SetModified();
+    }
+
     private static void EnsureUserId(UserId userId) {
         if (userId == UserId.Empty) {
             throw new ArgumentException("UserId is required.", nameof(userId));

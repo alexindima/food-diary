@@ -5,4 +5,5 @@ internal enum AiQuotaReservationState {
     Completed = 1,
     Released = 2,
     Orphaned = 3,
+    Estimated = 4,
 }

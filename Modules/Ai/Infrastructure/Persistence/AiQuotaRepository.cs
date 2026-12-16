@@ -38,6 +38,7 @@ public sealed class AiQuotaRepository(
                 switch (existing.State) {
                     case AiQuotaReservationState.Pending:
                         return AiQuotaReservationStatus.InProgress;
+                    case AiQuotaReservationState.Estimated:
                     case AiQuotaReservationState.Completed:
                     case AiQuotaReservationState.Orphaned:
                         return AiQuotaReservationStatus.Duplicate;
@@ -75,12 +76,13 @@ public sealed class AiQuotaRepository(
         await ExecuteInTransactionAsync(async (context, token) => {
             AiQuotaReservation reservation = await GetReservationForUpdateAsync(context, requestId, token);
 
-            if (reservation.State == AiQuotaReservationState.Completed) {
+            if (reservation.State == AiQuotaReservationState.Completed ||
+                (reservation.State == AiQuotaReservationState.Estimated && usage.IsEstimated)) {
                 return;
             }
 
-            if (reservation.State is not (AiQuotaReservationState.Pending or AiQuotaReservationState.Orphaned)) {
-                throw new InvalidOperationException("Only pending or orphaned AI quota reservations can be reconciled.");
+            if (reservation.State is not (AiQuotaReservationState.Pending or AiQuotaReservationState.Orphaned or AiQuotaReservationState.Estimated)) {
+                throw new InvalidOperationException("Only pending, orphaned or estimated AI quota reservations can be reconciled.");
             }
 
             if (!string.Equals(reservation.Operation, usage.Operation, StringComparison.Ordinal) ||
@@ -88,7 +90,9 @@ public sealed class AiQuotaRepository(
                 usage.OutputTokens < 0 ||
                 usage.TotalTokens < (long)usage.InputTokens + usage.OutputTokens ||
                 usage.InputTokens > reservation.ReservedInputTokens ||
-                usage.OutputTokens > reservation.ReservedOutputTokens) {
+                usage.OutputTokens > reservation.ReservedOutputTokens ||
+                (usage.IsEstimated && (usage.InputTokens != reservation.ReservedInputTokens ||
+                    usage.OutputTokens != reservation.ReservedOutputTokens))) {
                 throw new InvalidOperationException("AI usage cannot be reconciled outside its reserved token budget.");
             }
 
@@ -105,7 +109,7 @@ public sealed class AiQuotaRepository(
                     usage.OutputTokens,
                     nowUtc);
             } else {
-                period.ReconcileOrphan(
+                period.ReconcileEstimate(
                     reservation.ReservedInputTokens,
                     reservation.ReservedOutputTokens,
                     usage.InputTokens,
@@ -113,16 +117,35 @@ public sealed class AiQuotaRepository(
                     nowUtc);
             }
 
-            reservation.Complete(usage.InputTokens, usage.OutputTokens, nowUtc);
-            context.AiUsages.Add(AiUsage.CreateWithTokens(
-                reservation.UserId,
-                usage.Operation,
-                usage.Model,
-                usage.Tokens,
-                isTrial: reservation.PeriodStartUtc == AiQuotaReservationRequest.TrialPeriodKeyUtc,
-                reservedAtUtc: reservation.CreatedOnUtc));
+            await RecordUsageAsync(context, reservation, usage, nowUtc, token);
             await context.SaveChangesAsync(token);
         }, cancellationToken);
+    }
+
+    private static async Task RecordUsageAsync(
+        AiDbContext context, AiQuotaReservation reservation, AiQuotaUsage usage, DateTime nowUtc, CancellationToken cancellationToken) {
+        if (reservation.State == AiQuotaReservationState.Estimated) {
+            // The reservation row is locked. Correct the original entry, preserving its accounting window.
+            AiUsage estimate = await context.AiUsages.SingleAsync(
+                entry => entry.Id == reservation.EstimatedUsageId && entry.UserId == reservation.UserId, cancellationToken);
+            estimate.ConfirmEstimatedTokens(usage.Tokens);
+            reservation.Complete(usage.InputTokens, usage.OutputTokens, nowUtc);
+            return;
+        }
+
+        var entry = AiUsage.CreateWithTokens(
+            reservation.UserId,
+            usage.Operation,
+            usage.Model,
+            usage.Tokens,
+            isTrial: reservation.PeriodStartUtc == AiQuotaReservationRequest.TrialPeriodKeyUtc,
+            reservedAtUtc: reservation.CreatedOnUtc);
+        context.AiUsages.Add(entry);
+        if (usage.IsEstimated) {
+            reservation.Estimate(entry.Id, nowUtc);
+        } else {
+            reservation.Complete(usage.InputTokens, usage.OutputTokens, nowUtc);
+        }
     }
 
     public async Task ReleaseAsync(string requestId, CancellationToken cancellationToken = default) {
