@@ -11,7 +11,6 @@ import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
 import { FdUiConfirmDialogComponent, type FdUiConfirmDialogData } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiFormDirective, focusFirstInvalidField } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
@@ -797,20 +796,8 @@ export class ClientDashboardComponent {
         }
 
         this.disconnecting.set(true);
-        const dialogRef = this.openDisconnectConfirmation();
-        const unregisterCleanup = this.destroyRef.onDestroy(() => {
-            dialogRef.close();
-        });
-        const clientChange = this.clientChanged.subscribe(() => {
-            dialogRef.close();
-        });
-        dialogRef
-            .afterClosed()
+        this.openDisconnectConfirmation()
             .pipe(
-                finalize(() => {
-                    clientChange.unsubscribe();
-                    unregisterCleanup();
-                }),
                 filter(confirmed => confirmed === true),
                 switchMap(() => this.dietologistFacade.disconnectClient(client.userId, client.invitationId)),
                 takeUntil(this.clientChanged),
@@ -833,8 +820,8 @@ export class ClientDashboardComponent {
             });
     }
 
-    private openDisconnectConfirmation(): FdUiDialogRef<FdUiConfirmDialogComponent, boolean> {
-        return this.dialogService.open<FdUiConfirmDialogComponent, FdUiConfirmDialogData, boolean>(FdUiConfirmDialogComponent, {
+    private openDisconnectConfirmation(): Observable<boolean | undefined> {
+        const dialogRef = this.dialogService.open<FdUiConfirmDialogComponent, FdUiConfirmDialogData, boolean>(FdUiConfirmDialogComponent, {
             preset: 'confirm',
             data: {
                 title: this.translateService.instant('DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT_TITLE'),
@@ -844,6 +831,17 @@ export class ClientDashboardComponent {
                 danger: true,
             },
         });
+        const closeDialog = (): void => {
+            dialogRef.close();
+        };
+        const unregisterCleanup = this.destroyRef.onDestroy(closeDialog);
+        const clientChange = this.clientChanged.subscribe(closeDialog);
+        return dialogRef.afterClosed().pipe(
+            finalize(() => {
+                clientChange.unsubscribe();
+                unregisterCleanup();
+            }),
+        );
     }
 
     private localizeProfileValue(value: string, client: ClientSummary | null): string {

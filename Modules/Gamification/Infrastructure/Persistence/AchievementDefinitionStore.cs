@@ -14,6 +14,7 @@ public sealed class AchievementDefinitionStore(DbContext context, DbSet<Achievem
         CancellationToken cancellationToken = default) {
         List<AchievementDefinitionAdminModel> models = await definitions.AsNoTracking()
             .OrderBy(item => item.SortOrder).ThenBy(item => item.Key)
+            .ThenBy(item => item.Id)
             .Skip((page - 1) * limit)
             .Take(limit)
             .Select(item => new AchievementDefinitionAdminModel(

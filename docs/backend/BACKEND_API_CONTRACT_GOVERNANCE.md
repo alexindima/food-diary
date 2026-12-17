@@ -103,6 +103,11 @@ provider or product in the route may address a replaceable relationship.
   or switch calculation mode. Omitted meal type, comment, image and satiety stay unchanged.
   Omit recipe steps to keep them. Sending an explicit collection replaces it.
   Keep the user's draft on conflict and require review before resubmission.
+- Product PATCH expects the original `expectedRevision` in the request body
+  when `imageAssetIds` is supplied, including an empty array. The same rule
+  applies to a cover change or clear that replaces existing gallery rows.
+  Missing or blank revisions return 400, stale revisions return 409. Preserve
+  the draft for review on conflict. Scalar-only edits may omit the revision.
 - USDA PUT and DELETE use the revision returned by the product save. Repeating
   the current link succeeds without changing the product. A different link is
   applied only after provider validation and a revision check on the owned row.

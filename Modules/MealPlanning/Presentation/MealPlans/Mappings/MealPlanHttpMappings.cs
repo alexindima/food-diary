@@ -37,7 +37,7 @@ public static class MealPlanHttpMappings {
         public MealPlanHttpResponse ToHttpResponse() =>
                 new(model.Id, model.Name, model.Description, model.DietType,
                     model.DurationDays, model.TargetCaloriesPerDay, model.IsCurated,
-                    model.Days.Select(d => d.ToHttpResponse()).ToList());
+                    model.Days.Select(d => d.ToHttpResponse()).ToList()) { Revision = model.Revision };
     }
 
     extension(MealPlanDayModel day) {

@@ -13,7 +13,7 @@ namespace FoodDiary.MailRelay.IntegrationTests;
 
 [Collection("mailrelay-environment")]
 [ExcludeFromCodeCoverage]
-public sealed class MailRelayQueueStoreIntegrationTests(MailRelayEnvironmentFixture fixture) {
+public sealed partial class MailRelayQueueStoreIntegrationTests(MailRelayEnvironmentFixture fixture) {
     [RequiresDockerFact]
     public async Task ReclaimedMessage_RejectsEveryStaleAcknowledgementAndRetry() {
         fixture.EnsureAvailable();
@@ -265,11 +265,11 @@ public sealed class MailRelayQueueStoreIntegrationTests(MailRelayEnvironmentFixt
     public async Task Outbox_WhenPublishFailsAtMaxAttempts_IsMarkedFailedAndNotClaimedAgain() {
         fixture.EnsureAvailable();
         await using NpgsqlDataSource dataSource = await CreateDataSourceAsync();
-        MailRelayQueueStore store = CreateStore(dataSource);
+        MailRelayQueueStore store = CreateStore(dataSource, maxAttempts: 1);
         await store.EnqueueAsync(CreateRequest(), CancellationToken.None);
         MailRelayOutboxMessage outboxMessage = (await store.ClaimOutboxBatchAsync(CancellationToken.None)).Single();
 
-        await store.MarkOutboxFailedAsync(outboxMessage.Id, attemptCount: 2, "publish failed", CancellationToken.None);
+        await store.MarkOutboxFailedAsync(outboxMessage.Id, outboxMessage.AttemptCount, "publish failed", CancellationToken.None);
 
         Assert.Equal("failed", await GetScalarAsync<string>(dataSource, "select status from mailrelay_outbox_messages where id = @id", outboxMessage.Id.Value));
         Assert.Empty(await store.ClaimOutboxBatchAsync(CancellationToken.None));
@@ -380,6 +380,7 @@ public sealed class MailRelayQueueStoreIntegrationTests(MailRelayEnvironmentFixt
 
         MailRelayDeliveryEventEntry deliveryEvent = await store.RecordDeliveryEventAsync(
             new IngestMailEventRequest("bounce", "user@example.com", "test", "hard", "provider-id", "hard-bounce"),
+            "hard-bounce",
             CancellationToken.None);
         IReadOnlyList<MailRelayDeliveryEventEntry> deliveryEvents = await store.GetDeliveryEventsAsync("user@example.com", CancellationToken.None);
 
@@ -405,12 +406,14 @@ public sealed class MailRelayQueueStoreIntegrationTests(MailRelayEnvironmentFixt
             "hard-bounce",
             ProviderEventId: "provider-event-1");
 
-        MailRelayDeliveryEventEntry first = await store.RecordDeliveryEventAsync(request, CancellationToken.None);
+        MailRelayDeliveryEventEntry first = await store.RecordDeliveryEventAsync(request, "hard-bounce", CancellationToken.None);
         MailRelayDeliveryEventEntry replay = await store.RecordDeliveryEventAsync(
             request with { Email = "user@EXAMPLE.com", Reason = "replayed payload" },
+            "replayed payload",
             CancellationToken.None);
 
-        Assert.Equal(first.Id, replay.Id);
+        Assert.Equal(first, replay);
+        Assert.Equal("hard-bounce", Assert.Single(await store.GetSuppressionsAsync(email: null, CancellationToken.None)).Reason);
         Assert.Equal(1, await CountRowsAsync(dataSource, "mailrelay_delivery_events"));
     }
 

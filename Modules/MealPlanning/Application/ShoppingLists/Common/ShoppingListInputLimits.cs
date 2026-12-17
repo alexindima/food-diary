@@ -8,6 +8,7 @@ internal static class ShoppingListInputLimits {
     public const int NameMaxLength = 128;
     public const int ItemsMaxCount = ShoppingList.MaximumItemCount;
     public static Error TooManyItems => Errors.Validation.Invalid("items", $"A shopping list must contain at most {ItemsMaxCount} items.");
+    public static Error RecipeGraphTooComplex => Errors.Validation.Invalid("items", "The plan has too many nested recipe references to generate a shopping list.");
     public const int ItemNameMaxLength = 256;
     public const int CategoryMaxLength = 128;
     public const int NoteMaxLength = 512;

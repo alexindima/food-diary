@@ -1,5 +1,4 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
-using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Email.Contracts.Email.Common;
@@ -13,7 +12,7 @@ namespace FoodDiary.Modules.Admin.Application.Commands.QueueAdminDiaryFeedback;
 
 public sealed class QueueAdminDiaryFeedbackCommandHandler(
     AdminDiaryFeedbackDrafts drafts, IDiaryFeedbackReceipts receipts, IEmailOutbox outbox,
-    IAuditLogger audit, IPostCommitActionQueue postCommitActions, TimeProvider clock)
+    IAuditLogger audit, TimeProvider clock)
     : ICommandHandler<QueueAdminDiaryFeedbackCommand, Result> {
     public async Task<Result> Handle(QueueAdminDiaryFeedbackCommand request, CancellationToken cancellationToken) {
         Result<UserId> user = UserIdParser.Parse(request.UserId, Errors.Validation.Invalid(nameof(request.UserId), "User id must not be empty."));
@@ -39,11 +38,7 @@ public sealed class QueueAdminDiaryFeedbackCommandHandler(
 
         await outbox.EnqueueAsync(message, cancellationToken);
         const string action = "admin.user.diary_feedback.queue";
-        postCommitActions.Enqueue(action, token => {
-            token.ThrowIfCancellationRequested();
-            audit.Log(action, actor.Value, "User", user.Value.Value.ToString("D"), $"language={draft.Value.Preview.Language}");
-            return Task.CompletedTask;
-        });
+        audit.Log(action, actor.Value, "User", user.Value.Value.ToString("D"), $"language={draft.Value.Preview.Language}");
         return Result.Success();
     }
 }

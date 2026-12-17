@@ -63,6 +63,7 @@ public sealed class ShoppingListRepository(DbSet<ShoppingList> entries) : IShopp
         return await query
             .Where(list => list.UserId == userId)
             .OrderByDescending(list => list.CreatedOnUtc)
+            .ThenByDescending(list => list.Id)
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -72,7 +73,8 @@ public sealed class ShoppingListRepository(DbSet<ShoppingList> entries) : IShopp
         return await ProjectReadModel(entries
                 .AsNoTracking()
                 .Where(list => list.UserId == userId)
-                .OrderByDescending(list => list.CreatedOnUtc))
+                .OrderByDescending(list => list.CreatedOnUtc)
+                .ThenByDescending(list => list.Id))
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -89,6 +91,7 @@ public sealed class ShoppingListRepository(DbSet<ShoppingList> entries) : IShopp
         return await query
             .Where(list => list.UserId == userId)
             .OrderByDescending(list => list.CreatedOnUtc)
+            .ThenByDescending(list => list.Id)
             .ToListAsync(cancellationToken);
     }
 

@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 using FoodDiary.Modules.Meals.Contracts.Models;
@@ -15,8 +16,11 @@ namespace FoodDiary.Modules.Meals.Application.Queries.GetMealById;
 public sealed class GetMealByIdQueryHandler(
     IMealProjectionReadRepository mealRepository,
     ISender sender,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetMealByIdQuery, Result<MealModel>> {
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 32);
+
     public async Task<Result<MealModel>> Handle(GetMealByIdQuery request, CancellationToken cancellationToken) {
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
             request.UserId,
@@ -38,9 +42,13 @@ public sealed class GetMealByIdQueryHandler(
         UserId userId = userIdResult.Value;
         MealId mealId = mealIdResult.Value;
 
+        return await snapshots.ExecuteAsync(SnapshotBudget, token => ReadAsync(userId, mealId, token), cancellationToken);
+    }
+
+    private async Task<Result<MealModel>> ReadAsync(UserId userId, MealId mealId, CancellationToken cancellationToken) {
         MealProjectionReadModel? meal = await mealRepository.GetByIdMealProjectionAsync(mealId, userId, cancellationToken);
         return meal is null
-            ? Result.Failure<MealModel>(MealErrors.NotFound(request.MealId))
+            ? Result.Failure<MealModel>(MealErrors.NotFound(mealId.Value))
             : Result.Success(await MealReadSupport.ToModelWithFavoriteAsync(sender, userId, meal, cancellationToken));
     }
 }

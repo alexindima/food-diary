@@ -29,7 +29,7 @@ sources:
 | Identity | `Notifications.Contracts` | `Modules/Identity/Application/Authentication/Commands/GoogleLogin/GoogleLoginCommandHandler.cs:10` |
 | Identity | `Users.Contracts` | `Modules/Identity/Application/Authentication/Commands/AcquireTelegramOperation/AcquireTelegramOperationCommandHandler.cs:3` |
 | Identity | `Users.Domain.Contracts` | `Modules/Identity/Application/Authentication/Commands/AdminSsoExchange/AdminSsoExchangeCommandHandler.cs:12` |
-| Admin | `Identity.Contracts` | `Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs:11` |
+| Admin | `Identity.Contracts` | `Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs:10` |
 | Billing | `Identity.Contracts` | `Modules/Billing/Application/Commands/SendCancellationConfirmations/SendCancellationConfirmationsCommandHandler.cs:8` |
 | Dashboard | `Identity.Contracts` | `Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs:2` |
 | Dietologist | `Identity.Contracts` | `Modules/Dietologist/Application/Services/DietologistEmailSender.cs:1` |

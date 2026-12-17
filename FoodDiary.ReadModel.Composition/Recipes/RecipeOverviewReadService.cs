@@ -83,8 +83,8 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
         IQueryable<Recipe> orderedQuery = string.Equals(sortBy, "popular", StringComparison.OrdinalIgnoreCase)
             ? query.AsNoTracking().OrderByDescending(r => context.MealItems.AsNoTracking().Count(item => item.RecipeId == r.Id) + r.NestedRecipeUsages.Count +
                 context.MealPlans.AsNoTracking().SelectMany(plan => plan.Days).SelectMany(day => day.Meals)
-                    .Count(meal => meal.RecipeId == r.Id)).ThenByDescending(r => r.CreatedOnUtc)
-            : query.AsNoTracking().OrderByDescending(r => r.CreatedOnUtc);
+                    .Count(meal => meal.RecipeId == r.Id)).ThenByDescending(r => r.CreatedOnUtc).ThenBy(r => r.Id)
+            : query.AsNoTracking().OrderByDescending(r => r.CreatedOnUtc).ThenBy(r => r.Id);
 
         List<RecipeOverviewReadRow> rows = await ProjectRows(orderedQuery.AsNoTracking()
                 .Skip((pageNumber - 1) * pageSize)

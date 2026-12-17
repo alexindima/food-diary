@@ -32,12 +32,12 @@ public sealed class ConfirmImageUploadCommandHandler(
             return Result.Failure<ConfirmImageUploadResult>(assetIdResult.Error);
         }
 
-        return await transactionRunner.ExecuteSerializedAsync(assetIdResult.Value,
+        return await transactionRunner.WithStorageLeaseAsync(assetIdResult.Value, userIdResult.Value,
             token => ConfirmAsync(assetIdResult.Value, userIdResult.Value, token), cancellationToken);
     }
 
     private async Task<Result<ConfirmImageUploadResult>> ConfirmAsync(ImageAssetId assetId, UserId userId, CancellationToken cancellationToken) {
-        ImageAsset? asset = await imageAssetRepository.GetOwnedForUpdateAsync(
+        ImageAsset? asset = await imageAssetRepository.GetOwnedByIdAsync(
             assetId,
             userId,
             cancellationToken);
@@ -45,24 +45,39 @@ public sealed class ConfirmImageUploadCommandHandler(
             return Result.Failure<ConfirmImageUploadResult>(ImageErrors.NotFound(assetId.Value));
         }
 
+        if (asset.IsConfirmed) {
+            return Result.Success(new ConfirmImageUploadResult(asset.Id.Value, asset.Url));
+        }
+
+        ImageObjectValidationResult validation;
+        var key = ObjectStorageKey.FromStoredValue(asset.ObjectKey);
+        bool keepPrivate = asset.IsPrivate;
+        try {
+            validation = keepPrivate
+                ? await imageStorageService.ConfirmPrivateUploadedObjectAsync(key, cancellationToken)
+                : await imageStorageService.ConfirmUploadedObjectAsync(key, cancellationToken);
+        } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+            throw;
+        } catch (Exception) {
+            return Result.Failure<ConfirmImageUploadResult>(ImageErrors.StorageError());
+        }
+
+        if (validation is not ImageObjectValidationResult.Valid) {
+            return Result.Failure<ConfirmImageUploadResult>(ImageErrors.InvalidData(
+                validation.Message ?? "Image upload has not completed or is invalid."));
+        }
+
+        return await transactionRunner.ExecuteSerializedAsync(assetId,
+            token => SaveConfirmationAsync(assetId, userId, key, keepPrivate, token), cancellationToken);
+    }
+
+    private async Task<Result<ConfirmImageUploadResult>> SaveConfirmationAsync(
+        ImageAssetId assetId, UserId userId, ObjectStorageKey key, bool keepPrivate, CancellationToken cancellationToken) {
+        ImageAsset? asset = await imageAssetRepository.GetOwnedForUpdateAsync(assetId, userId, cancellationToken);
+        if (asset is null || !string.Equals(asset.ObjectKey, key.Value, StringComparison.Ordinal) || asset.IsPrivate != keepPrivate) {
+            return Result.Failure<ConfirmImageUploadResult>(ImageErrors.NotFound(assetId.Value));
+        }
         if (!asset.IsConfirmed) {
-            ImageObjectValidationResult validation;
-            var key = ObjectStorageKey.FromStoredValue(asset.ObjectKey);
-            try {
-                validation = asset.IsPrivate
-                    ? await imageStorageService.ConfirmPrivateUploadedObjectAsync(key, cancellationToken)
-                    : await imageStorageService.ConfirmUploadedObjectAsync(key, cancellationToken);
-            } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
-                throw;
-            } catch (Exception) {
-                return Result.Failure<ConfirmImageUploadResult>(ImageErrors.StorageError());
-            }
-
-            if (validation is not ImageObjectValidationResult.Valid) {
-                return Result.Failure<ConfirmImageUploadResult>(ImageErrors.InvalidData(
-                    validation.Message ?? "Image upload has not completed or is invalid."));
-            }
-
             asset.Confirm();
             await deletionOutbox.EnqueueAsync(key, isConfirmed: false, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);

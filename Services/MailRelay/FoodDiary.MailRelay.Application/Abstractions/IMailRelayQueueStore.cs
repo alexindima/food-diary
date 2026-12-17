@@ -5,7 +5,8 @@ public interface IMailRelayQueueStore {
     Task<IReadOnlyList<QueuedEmailMessage>> ClaimDueBatchAsync(CancellationToken cancellationToken);
     Task<QueuedEmailMessage?> TryClaimMessageByIdAsync(QueuedEmailId id, CancellationToken cancellationToken);
     Task<IReadOnlyList<MailRelayOutboxMessage>> ClaimOutboxBatchAsync(CancellationToken cancellationToken);
-    Task MarkOutboxPublishedAsync(MailRelayOutboxId id, CancellationToken cancellationToken);
+    Task<bool> RenewOutboxClaimAsync(MailRelayOutboxId id, int attemptCount, CancellationToken cancellationToken);
+    Task MarkOutboxPublishedAsync(MailRelayOutboxId id, int attemptCount, CancellationToken cancellationToken);
     Task MarkOutboxFailedAsync(MailRelayOutboxId id, int attemptCount, string error, CancellationToken cancellationToken);
     Task<MailRelayInboxClaimResult> TryClaimInboxMessageAsync(
         string consumerName,
@@ -28,9 +29,6 @@ public interface IMailRelayQueueStore {
         return new MailRelayPage<MailRelaySuppressionEntry>(data, normalizedPage, normalizedLimit, totalPages, all.Count);
     }
     Task UpsertSuppressionAsync(CreateSuppressionRequest request, CancellationToken cancellationToken);
-    Task<MailRelayDeliveryEventEntry> RecordDeliveryEventAsync(
-        IngestMailEventRequest request,
-        CancellationToken cancellationToken);
     Task<IReadOnlyList<MailRelayDeliveryEventEntry>> GetDeliveryEventsAsync(string? email, CancellationToken cancellationToken);
     async Task<MailRelayPage<MailRelayDeliveryEventEntry>> GetDeliveryEventsPageAsync(
         string? email, int page, int limit, CancellationToken cancellationToken) {

@@ -193,6 +193,9 @@ public sealed partial class JobsTests {
         : IBillingSubscriptionReadModelRepository, IBillingSubscriptionWriteRepository {
         public List<BillingSubscription> Subscriptions { get; } = [.. subscriptions];
 
+        public Task<bool> HasUnresolvedRefundAsync(UserId userId, string pendingMetadata, CancellationToken cancellationToken) =>
+            Task.FromResult(false);
+
         public Task<BillingSubscription?> GetByUserIdAsync(UserId userId, CancellationToken cancellationToken = default) =>
             Task.FromResult(Subscriptions.FirstOrDefault(subscription => subscription.UserId == userId));
         public Task<BillingSubscriptionOverviewReadModel?> GetOverviewReadModelByUserIdAsync(

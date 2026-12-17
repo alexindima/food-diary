@@ -132,6 +132,7 @@ public sealed class MailRelayApplicationValidationTests {
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<IMailRelayQueueStore>(queueStore);
+        services.AddSingleton<IMailRelayDeliveryEventWriter>(queueStore);
         services.AddSingleton<IMailRelayDispatchNotifier, NoOpDispatchNotifier>();
         services.AddMailRelayApplication();
         return services.BuildServiceProvider();
@@ -161,7 +162,7 @@ public sealed class MailRelayApplicationValidationTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class RecordingQueueStore : IMailRelayQueueStore {
+    private sealed class RecordingQueueStore : IMailRelayQueueStore, IMailRelayDeliveryEventWriter {
         public bool EnqueueCalled { get; private set; }
         public List<IngestMailEventRequest> RecordedEvents { get; } = [];
 
@@ -179,7 +180,9 @@ public sealed class MailRelayApplicationValidationTests {
         public Task<IReadOnlyList<MailRelayOutboxMessage>> ClaimOutboxBatchAsync(CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<MailRelayOutboxMessage>>([]);
 
-        public Task MarkOutboxPublishedAsync(MailRelayOutboxId id, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task<bool> RenewOutboxClaimAsync(MailRelayOutboxId id, int attemptCount, CancellationToken cancellationToken) => Task.FromResult(true);
+
+        public Task MarkOutboxPublishedAsync(MailRelayOutboxId id, int attemptCount, CancellationToken cancellationToken) => Task.CompletedTask;
 
         public Task MarkOutboxFailedAsync(MailRelayOutboxId id, int attemptCount, string error, CancellationToken cancellationToken) =>
             Task.CompletedTask;
@@ -209,6 +212,7 @@ public sealed class MailRelayApplicationValidationTests {
 
         public Task<MailRelayDeliveryEventEntry> RecordDeliveryEventAsync(
             IngestMailEventRequest request,
+            string? suppressionReason,
             CancellationToken cancellationToken) {
             RecordedEvents.Add(request);
             return Task.FromResult(new MailRelayDeliveryEventEntry(

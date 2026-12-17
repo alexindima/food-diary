@@ -77,6 +77,9 @@ public partial class FastingFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class InMemoryFastingOccurrenceRepository(FastingOccurrence? current = null) : IFastingOccurrenceRepository {
+        public Task<FastingNotificationState?> GetActiveNotificationStateAsync(UserId userId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public void StageNotificationProgress(FastingOccurrence occurrence, DateTime throughUtc) =>
             occurrence.AdvanceNotificationProgress(throughUtc);
 
@@ -182,6 +185,9 @@ public partial class FastingFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class PassthroughCurrentFastingOccurrenceRepository(FastingOccurrence current) : IFastingOccurrenceRepository {
+        public Task<FastingNotificationState?> GetActiveNotificationStateAsync(UserId userId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public void StageNotificationProgress(FastingOccurrence occurrence, DateTime throughUtc) =>
             occurrence.AdvanceNotificationProgress(throughUtc);
 

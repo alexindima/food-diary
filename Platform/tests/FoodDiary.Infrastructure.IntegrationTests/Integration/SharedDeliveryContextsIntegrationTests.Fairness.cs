@@ -1,3 +1,4 @@
+using System.Data.Common;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
@@ -6,11 +7,83 @@ using FoodDiary.Modules.Notifications.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Notifications.PersistenceModel;
 using FoodDiary.Modules.Users.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 public sealed partial class SharedDeliveryContextsIntegrationTests {
+    [RequiresDockerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task WebPushHistoryIsReadOncePerBatchAndLostClaimsDoNotBlockPeersAsync(bool competingClaim) {
+        await using FoodDiaryDbContext observer = await databaseFixture.CreateDbContextAsync();
+        var noisy = User.Create($"noisy-{Guid.NewGuid():N}@example.com", "hash");
+        var other = User.Create($"other-{Guid.NewGuid():N}@example.com", "hash");
+        observer.Users.AddRange(noisy, other);
+        var first = Notification.Create(noisy.Id, "test", "{}");
+        var second = Notification.Create(noisy.Id, "test", "{}");
+        var peer = Notification.Create(other.Id, "test", "{}");
+        observer.Notifications.AddRange(first, second, peer);
+        DateTime now = DateTime.UtcNow;
+        var oldest = NotificationWebPushOutboxMessage.Create(first.Id, now.AddMinutes(-3));
+        observer.NotificationWebPushOutbox.AddRange(oldest,
+            NotificationWebPushOutboxMessage.Create(second.Id, now.AddMinutes(-2)),
+            NotificationWebPushOutboxMessage.Create(peer.Id, now.AddMinutes(-1)));
+        await observer.SaveChangesAsync();
+        var probe = new WebPushHistoryProbe(async token => {
+            if (competingClaim) {
+                await observer.NotificationWebPushOutbox.Where(message => message.Id == oldest.Id)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(message => message.LockedBy, "peer")
+                        .SetProperty(message => message.LockedUntilUtc, now.AddHours(1)), token);
+            }
+        });
+        DbContextOptions<FoodDiaryDbContext> options = new DbContextOptionsBuilder<FoodDiaryDbContext>()
+            .UseNpgsql(observer.Database.GetConnectionString()).AddInterceptors(probe).Options;
+        await using var worker = new FoodDiaryDbContext(options);
+        await using ServiceProvider provider = CreateProvider(worker);
+        var delivered = new List<NotificationId>();
+        provider.GetRequiredService<IWebPushNotificationSender>()
+            .SendBatchAsync(Arg.Any<Notification>(), Arg.Any<IReadOnlySet<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(call => {
+                delivered.Add(call.Arg<Notification>().Id);
+                return WebPushDeliveryOutcome.Skipped;
+            });
+
+        int processed = await provider.GetRequiredService<INotificationWebPushOutboxProcessor>().ProcessDueAsync(3);
+
+        Assert.Equal(1, probe.HistoryReads);
+        Assert.Equal(competingClaim ? 2 : 3, processed);
+        NotificationId[] expected = competingClaim ? [peer.Id, second.Id] : [first.Id, peer.Id, second.Id];
+        Assert.Equal(expected, delivered);
+        if (competingClaim) {
+            NotificationWebPushOutboxMessage untouched = await observer.NotificationWebPushOutbox.AsNoTracking()
+                .SingleAsync(message => message.Id == oldest.Id);
+            Assert.Null(untouched.ProcessedOnUtc);
+            Assert.Equal("peer", untouched.LockedBy);
+        }
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class WebPushHistoryProbe(Func<CancellationToken, Task> beforeFirstClaim) : DbCommandInterceptor {
+        private bool _claimed;
+        public int HistoryReads { get; private set; }
+
+        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result,
+            CancellationToken cancellationToken = default) {
+            if (command.CommandText.Contains("MAX(", StringComparison.OrdinalIgnoreCase) &&
+                command.CommandText.Contains("LastAttemptOnUtc", StringComparison.Ordinal)) {
+                HistoryReads++;
+            }
+            if (!_claimed && command.CommandText.Contains("FOR UPDATE SKIP LOCKED", StringComparison.Ordinal)) {
+                _claimed = true;
+                await beforeFirstClaim(cancellationToken);
+            }
+            return result;
+        }
+    }
+
     [RequiresDockerTheory]
     [InlineData(false)]
     [InlineData(true)]

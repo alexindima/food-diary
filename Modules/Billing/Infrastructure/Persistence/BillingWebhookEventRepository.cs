@@ -29,6 +29,12 @@ public sealed class BillingWebhookEventRepository(DbSet<BillingWebhookEvent> web
             item.ProcessedAtUtc <= throughUtc, cancellationToken);
     }
 
+    public async Task<BillingWebhookEvent?> FindByEventIdAsync(string provider, string eventId, CancellationToken cancellationToken) {
+        await SynchronizeTransactionAsync(cancellationToken);
+        return await webhookEvents.AsNoTracking()
+            .SingleOrDefaultAsync(item => item.Provider == provider && item.EventId == eventId, cancellationToken);
+    }
+
     public Task<BillingWebhookEvent> AddAsync(
         BillingWebhookEvent webhookEvent,
         CancellationToken cancellationToken = default) {

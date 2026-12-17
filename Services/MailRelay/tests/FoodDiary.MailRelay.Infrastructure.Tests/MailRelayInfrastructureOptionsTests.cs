@@ -267,7 +267,8 @@ public sealed class MailRelayInfrastructureOptionsTests {
         services.AddOptions();
         services.AddMailRelayServices(configuration);
 
-        Assert.Contains(services, static descriptor => descriptor.ServiceType == typeof(IMailRelayQueueStore));
+        using ServiceProvider provider = services.BuildServiceProvider();
+        Assert.Same(provider.GetRequiredService<IMailRelayQueueStore>(), provider.GetRequiredService<IMailRelayDeliveryEventWriter>());
         Assert.Contains(services, static descriptor => descriptor.ServiceType == typeof(IRelayDeliveryTransport));
         Assert.Contains(services, static descriptor => descriptor.ServiceType == typeof(IHostedService));
     }

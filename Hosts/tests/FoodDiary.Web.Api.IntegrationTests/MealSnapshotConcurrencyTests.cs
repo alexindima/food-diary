@@ -4,14 +4,25 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Mediator;
+using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Commands.AddFavoriteMeal;
+using FoodDiary.Modules.Favorites.Contracts.FavoriteMeals.Models;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AdoptMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.GenerateShoppingList;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.SaveCatalogMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.GetCatalogMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Models;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.Shopping;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
+using FoodDiary.Modules.Meals.Application.Queries.GetMealById;
+using FoodDiary.Modules.Meals.Application.Queries.GetMealsOverview;
+using FoodDiary.Modules.Meals.Application.Models;
+using FoodDiary.Modules.Meals.Service.Contracts.Models;
+using FoodDiary.Modules.Meals.Service.Contracts.Queries.GetMeals;
+using FoodDiary.Modules.Recipes.Application.Models;
+using FoodDiary.Modules.Recipes.Application.Queries.GetRecipeById;
+using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Meals.Domain.ValueObjects;
@@ -21,6 +32,7 @@ using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyCheckIn;
 using FoodDiary.Persistence.Runtime.Persistence;
 using FoodDiary.Results;
+using FoodDiary.Testing.Assertions;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -53,9 +65,14 @@ public sealed class MealSnapshotConcurrencyTests(PostgresApiWebApplicationFactor
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
+        Result<MealPlanModel> opened = await writer.ServiceProvider.GetRequiredService<ISender>()
+            .Send(new GetCatalogMealPlanQuery(plan.Id.Value), CancellationToken.None);
+        Assert.True(opened.IsSuccess, opened.Error.Message);
         race.Edit = async token => {
             var replacement = new SaveCatalogMealPlanCommand(plan.Id.Value, "Revised", Description: null, "Balanced", 1, 2000, IsPublished: true,
-                [new CatalogDayInput(1, [new CatalogMealInput("Breakfast", nextRecipe.Id.Value, 1)])]);
+                [new CatalogDayInput(1, [new CatalogMealInput("Breakfast", nextRecipe.Id.Value, 1)])]) {
+                ExpectedRevision = opened.Value.Revision,
+            };
             SaveCatalogMealPlanCommand change = withKey ? replacement : replacement with { IsPublished = false, Days = [] };
             Result<MealPlanModel> result = await writer.ServiceProvider.GetRequiredService<ISender>().Send(change, token);
             Assert.True(result.IsSuccess, result.Error.Message);
@@ -171,6 +188,163 @@ public sealed class MealSnapshotConcurrencyTests(PostgresApiWebApplicationFactor
         Assert.Equal(150, second.Value.LastWeek.TotalCalories);
     }
 
+    [RequiresDockerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RecipeEditAndPublicationBetweenReads_ReturnOneSavedRevisionAsync(bool nested) {
+        var race = new AfterFirstRead("Recipes");
+        await using WebApplicationFactory<Program> host = WithInterceptor(race);
+        await using AsyncServiceScope writer = host.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = writer.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        var user = User.Create($"recipe-read-{Guid.NewGuid():N}@example.com", "test");
+        var recipe = Recipe.Create(user.Id, "One", 1);
+        RecipeStep step = recipe.AddStep(1, "Old");
+        step.AddTextIngredient("Salt", "to taste");
+        db.AddRange(user, recipe);
+        await db.SaveChangesAsync();
+
+        var query = new GetRecipeByIdQuery(user.Id.Value, recipe.Id.Value, IncludePublic: false);
+        RecipeModel before = await ReadAsync(inSnapshot: false);
+        var revisionId = Guid.NewGuid();
+        race.Edit = async token => {
+            recipe.UpdateIdentity(name: "Two");
+            step.Update("New");
+            db.Add(new RecipePublicationRevision {
+                Id = revisionId, RecipeId = recipe.Id, OwnerId = user.Id.Value, PolicyVersionId = Guid.NewGuid(),
+                CreatedAt = DateTimeOffset.UtcNow, ChangeJson = "null", ContentJson = "{}", Status = "Pending", IsCurrent = true,
+            });
+            await db.SaveChangesAsync(token);
+        };
+
+        RecipeModel read = await ReadAsync(nested);
+        RecipeModel after = await ReadAsync(inSnapshot: false);
+        Assert.True(race.Edited);
+        Assert.Equal(IsolationLevel.RepeatableRead, race.Isolation);
+        Assert.Equivalent(before, read, strict: true);
+        Assert.Multiple(
+            () => Assert.Equal("One", read.Name),
+            () => Assert.Equal("Old", Assert.Single(read.Steps).Instruction),
+            () => Assert.Null(read.PublicationRevisionId),
+            () => Assert.Equal("Two", after.Name),
+            () => Assert.Equal("New", Assert.Single(after.Steps).Instruction),
+            () => Assert.Equal(revisionId, after.PublicationRevisionId),
+            () => Assert.Equal("Pending", after.PublicationStatus),
+            () => Assert.NotEqual(read.Revision, after.Revision, StringComparer.Ordinal));
+
+        async Task<RecipeModel> ReadAsync(bool inSnapshot) {
+            await using AsyncServiceScope reader = host.Services.CreateAsyncScope();
+            ISender sender = reader.ServiceProvider.GetRequiredService<ISender>();
+            return ResultAssert.Success(inSnapshot
+                ? await reader.ServiceProvider.GetRequiredService<IReadSnapshotExecutor>().ExecuteAsync(
+                    new ReadSnapshotBudget(TimeSpan.FromSeconds(15), MaximumQueries: 24),
+                    token => sender.Send(query, token), CancellationToken.None)
+                : await sender.Send(query, CancellationToken.None));
+        }
+    }
+
+    [RequiresDockerFact]
+    public async Task AddFavoriteDuringEdit_ProjectsTotalsAndItemCountInOneStatementAsync() {
+        var race = new AfterFirstRead("Meals");
+        await using WebApplicationFactory<Program> host = WithInterceptor(race);
+        await using AsyncServiceScope writer = host.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = writer.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        var user = User.Create($"favorite-read-{Guid.NewGuid():N}@example.com", "test");
+        var other = User.Create($"favorite-other-{Guid.NewGuid():N}@example.com", "test");
+        var recipe = Recipe.Create(user.Id, "First", 1);
+        var second = Recipe.Create(user.Id, "Second", 1);
+        var meal = Meal.Create(user.Id, new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc), MealType.Lunch);
+        meal.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1));
+        meal.ApplyNutrition(new MealNutritionUpdate(150, 10, 5, 15, 2, 0, IsAutoCalculated: false));
+        db.AddRange(user, other, recipe, second, meal);
+        await db.SaveChangesAsync();
+        race.Edit = async token => {
+            db.Add(meal.AddRecipe(second.Id, RecipeServingQuantity.FromServings(1)));
+            meal.ApplyNutrition(new MealNutritionUpdate(300, 20, 10, 30, 4, 0, IsAutoCalculated: false));
+            await db.SaveChangesAsync(token);
+        };
+
+        await using AsyncServiceScope reader = host.Services.CreateAsyncScope();
+        FavoriteMealModel favorite = ResultAssert.Success(await reader.ServiceProvider.GetRequiredService<ISender>().Send(
+            new AddFavoriteMealCommand(user.Id.Value, meal.Id.Value, "Lunch"), CancellationToken.None));
+        Assert.True(race.Edited);
+        Assert.Equal(1, race.Reads);
+        Assert.Contains("count(", race.EditSql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("\"MealItems\"", race.EditSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"Comment\"", race.EditSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"MealAiSessions\"", race.EditSql, StringComparison.Ordinal);
+        Assert.Multiple(
+            () => Assert.Equal(150, favorite.TotalCalories),
+            () => Assert.Equal(10, favorite.TotalProteins),
+            () => Assert.Equal(5, favorite.TotalFats),
+            () => Assert.Equal(15, favorite.TotalCarbs),
+            () => Assert.Equal(1, favorite.ItemCount),
+            () => Assert.Equal("Lunch", favorite.MealType));
+        var saved = await db.Meals.AsNoTracking().Where(value => value.Id == meal.Id)
+            .Select(value => new { value.TotalCalories, value.Items.Count }).SingleAsync();
+        Assert.Equal(300, saved.TotalCalories);
+        Assert.Equal(2, saved.Count);
+        await using AsyncServiceScope foreign = host.Services.CreateAsyncScope();
+        ResultAssert.Failure(await foreign.ServiceProvider.GetRequiredService<ISender>().Send(
+            new AddFavoriteMealCommand(other.Id.Value, meal.Id.Value, "Lunch"), CancellationToken.None), "Meal.NotFound");
+    }
+
+    [RequiresDockerTheory]
+    [InlineData("detail")]
+    [InlineData("overview")]
+    [InlineData("page-in-snapshot")]
+    public async Task MealEditBetweenReads_ReturnsOneRevisionAsync(string view) {
+        var race = new AfterFirstRead("Meals");
+        await using WebApplicationFactory<Program> host = WithInterceptor(race);
+        await using AsyncServiceScope writer = host.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = writer.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        var user = User.Create($"meal-read-{Guid.NewGuid():N}@example.com", "test");
+        var recipe = Recipe.Create(user.Id, "Example", 1);
+        var meal = Meal.Create(user.Id, new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc), comment: "one");
+        MealItem item = meal.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1));
+        meal.ApplyNutrition(new MealNutritionUpdate(150, 10, 5, 15, 2, 0, IsAutoCalculated: false));
+        db.AddRange(user, recipe, meal);
+        await db.SaveChangesAsync();
+        string original = meal.GetEditRevision();
+        race.Edit = async token => {
+            meal.UpdateComment("two");
+            item.UpdateRecipeServings(RecipeServingQuantity.FromServings(2));
+            meal.ApplyNutrition(new MealNutritionUpdate(300, 20, 10, 30, 4, 0, IsAutoCalculated: false));
+            await db.SaveChangesAsync(token).ConfigureAwait(false);
+        };
+        var query = new GetMealByIdQuery(user.Id.Value, meal.Id.Value);
+        await using AsyncServiceScope reader = host.Services.CreateAsyncScope();
+        ISender sender = reader.ServiceProvider.GetRequiredService<ISender>();
+        MealModel read;
+        if (view is "overview") {
+            MealOverviewModel overview = ResultAssert.Success(await sender.Send(
+                new GetMealsOverviewQuery(user.Id.Value, 1, 10, DateFrom: null, DateTo: null), CancellationToken.None));
+            read = Assert.Single(overview.AllMeals.Data);
+            Assert.Equal(150, Assert.Single(overview.DaySummaries).TotalCalories);
+        } else if (view is "page-in-snapshot") {
+            IReadSnapshotExecutor outer = reader.ServiceProvider.GetRequiredService<IReadSnapshotExecutor>();
+            var page = new GetMealsQuery(user.Id.Value, 1, 10, DateFrom: null, DateTo: null);
+            read = Assert.Single(ResultAssert.Success(await outer.ExecuteAsync(
+                new ReadSnapshotBudget(TimeSpan.FromSeconds(15), MaximumQueries: 32),
+                token => sender.Send(page, token), CancellationToken.None)).Data);
+        } else {
+            read = ResultAssert.Success(await sender.Send(query, CancellationToken.None));
+        }
+
+        Assert.True(race.Edited);
+        Assert.Equal(IsolationLevel.RepeatableRead, race.Isolation);
+        Assert.Equal("one", read.Comment);
+        Assert.Equal(150, read.TotalCalories);
+        Assert.Equal(1, Assert.Single(read.Items).Amount);
+        Assert.Equal(original, read.Revision);
+
+        await using AsyncServiceScope fresh = host.Services.CreateAsyncScope();
+        MealModel after = ResultAssert.Success(await fresh.ServiceProvider.GetRequiredService<ISender>().Send(query, CancellationToken.None));
+        Assert.Equal("two", after.Comment);
+        Assert.Equal(300, after.TotalCalories);
+        Assert.Equal(2, Assert.Single(after.Items).Amount);
+        Assert.NotEqual(original, after.Revision, StringComparer.Ordinal);
+    }
+
     private WebApplicationFactory<Program> WithInterceptor(DbCommandInterceptor interceptor) =>
         factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             services.AddDbContext<SharedPersistenceDbContext>(options => options.AddInterceptors(interceptor))));
@@ -180,6 +354,7 @@ public sealed class MealSnapshotConcurrencyTests(PostgresApiWebApplicationFactor
         public Func<CancellationToken, Task>? Edit { get; set; }
         public bool Edited { get; private set; }
         public int Reads { get; private set; }
+        public string EditSql { get; private set; } = string.Empty;
         public IsolationLevel? Isolation { get; private set; }
 
         public override async ValueTask<DbDataReader> ReaderExecutedAsync(
@@ -189,6 +364,7 @@ public sealed class MealSnapshotConcurrencyTests(PostgresApiWebApplicationFactor
                 Reads++;
                 if (Edit is { } edit) {
                     Edit = null;
+                    EditSql = command.CommandText;
                     Isolation = command.Transaction?.IsolationLevel;
                     await edit(cancellationToken);
                     Edited = true;

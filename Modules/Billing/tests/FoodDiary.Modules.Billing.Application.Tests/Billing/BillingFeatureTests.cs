@@ -444,6 +444,11 @@ public partial class BillingFeatureTests {
     private sealed class InMemoryBillingSubscriptionRepository(params BillingSubscription[] subscriptions)
         : IBillingSubscriptionReadModelRepository, IBillingSubscriptionWriteRepository {
         public List<BillingSubscription> Subscriptions { get; } = [.. subscriptions];
+        public UserId? UnresolvedRefundOwner { get; set; }
+
+        public Task<bool> HasUnresolvedRefundAsync(UserId userId, string pendingMetadata, CancellationToken cancellationToken) =>
+            Task.FromResult(UnresolvedRefundOwner == userId);
+
         public int UpdateCount { get; private set; }
 
         public Task<BillingSubscription?> GetByUserIdAsync(UserId userId, CancellationToken cancellationToken = default) =>
@@ -560,6 +565,12 @@ public partial class BillingFeatureTests {
         public HashSet<string> ProcessedEventIds { get; } = [with(StringComparer.Ordinal)];
         public List<BillingWebhookEvent> Events { get; } = [];
         public bool ThrowAlreadyProcessedOnAdd { get; init; }
+        public bool SimulateConcurrentReceipt { get; init; }
+        public bool FailOnAdd { get; set; }
+
+        public Task<BillingWebhookEvent?> FindByEventIdAsync(string provider, string eventId, CancellationToken cancellationToken) =>
+            Task.FromResult(Events.SingleOrDefault(item => string.Equals(item.Provider, provider, StringComparison.Ordinal) &&
+                string.Equals(item.EventId, eventId, StringComparison.Ordinal)));
 
         public Task<bool> ExistsAsync(string provider, string eventId, CancellationToken cancellationToken = default) =>
             Task.FromResult(ProcessedEventIds.Contains(eventId));
@@ -573,6 +584,13 @@ public partial class BillingFeatureTests {
         public Task<BillingWebhookEvent> AddAsync(
             BillingWebhookEvent webhookEvent,
             CancellationToken cancellationToken = default) {
+            if (FailOnAdd) {
+                throw new InvalidOperationException("Inbox storage unavailable.");
+            }
+            if (SimulateConcurrentReceipt) {
+                Events.Add(webhookEvent);
+                throw new BillingWebhookEventAlreadyProcessedException(webhookEvent.Provider, webhookEvent.EventId);
+            }
             if (ThrowAlreadyProcessedOnAdd) {
                 throw new BillingWebhookEventAlreadyProcessedException(webhookEvent.Provider, webhookEvent.EventId);
             }

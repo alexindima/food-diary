@@ -9,4 +9,6 @@ public sealed record MealPlanReadModel(
     int DurationDays,
     double? TargetCaloriesPerDay,
     bool IsCurated,
-    IReadOnlyList<MealPlanDayReadModel> Days);
+    IReadOnlyList<MealPlanDayReadModel> Days) {
+    public string? CatalogRevision { get; init; }
+}

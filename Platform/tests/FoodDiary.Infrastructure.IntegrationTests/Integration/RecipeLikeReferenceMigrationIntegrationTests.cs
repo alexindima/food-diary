@@ -1,7 +1,6 @@
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.RecipeCommunity.Domain.Entities.Social;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -21,12 +20,11 @@ public sealed class RecipeLikeReferenceMigrationIntegrationTests(PostgresDatabas
         await context.GetService<IMigrator>().MigrateAsync(Baseline);
         UserId authorId = await InitialBaselineUserFixture.InsertAsync(context, "recipe-like-author@example.test");
         UserId readerId = await InitialBaselineUserFixture.InsertAsync(context, "recipe-like-reader@example.test");
-        var recipe = Recipe.Create(authorId, "Liked recipe", 1);
-        var otherRecipe = Recipe.Create(authorId, "Other liked recipe", 1);
-        var valid = RecipeLike.Create(readerId, recipe.Id);
-        var otherValid = RecipeLike.Create(readerId, otherRecipe.Id);
+        RecipeId recipeId = await InsertBaselineRecipeAsync(context, authorId, "Liked recipe");
+        RecipeId otherRecipeId = await InsertBaselineRecipeAsync(context, authorId, "Other liked recipe");
+        var valid = RecipeLike.Create(readerId, recipeId);
+        var otherValid = RecipeLike.Create(readerId, otherRecipeId);
         var orphan = RecipeLike.Create(readerId, RecipeId.New());
-        context.Recipes.AddRange(recipe, otherRecipe);
         context.RecipeLikes.AddRange(valid, otherValid, orphan);
         await context.SaveChangesAsync();
         string[] validRowsBefore = await ReadLikesAsync(context, valid.Id.Value, otherValid.Id.Value);
@@ -52,15 +50,25 @@ public sealed class RecipeLikeReferenceMigrationIntegrationTests(PostgresDatabas
             () => Assert.Equal("FK_RecipeLikes_Recipes_RecipeId", databaseError.ConstraintName));
         context.ChangeTracker.Clear();
 
-        Assert.Equal(1, await context.Recipes.Where(item => item.Id == recipe.Id).ExecuteDeleteAsync());
+        Assert.Equal(1, await context.Recipes.Where(item => item.Id == recipeId).ExecuteDeleteAsync());
 
         RecipeLike remaining = Assert.Single(await context.RecipeLikes.AsNoTracking().ToListAsync());
         Assert.Multiple(
             () => Assert.Equal(otherValid.Id, remaining.Id),
-            () => Assert.Equal(otherRecipe.Id, remaining.RecipeId),
+            () => Assert.Equal(otherRecipeId, remaining.RecipeId),
             () => Assert.Equal(readerId, remaining.UserId));
         Assert.Equal(2, await context.Users.CountAsync());
-        Assert.True(await context.Recipes.AnyAsync(item => item.Id == otherRecipe.Id));
+        Assert.True(await context.Recipes.AnyAsync(item => item.Id == otherRecipeId));
+    }
+
+    private static async Task<RecipeId> InsertBaselineRecipeAsync(FoodDiaryDbContext context, UserId authorId, string name) {
+        // Only columns present in InitialBaseline exist before the upgrade.
+        var id = RecipeId.New();
+        await context.Database.ExecuteSqlAsync($"""
+            INSERT INTO "Recipes" ("Id", "UserId", "Name", "LanguageConfirmed", "Servings", "MissingIngredientCount", "CreatedOnUtc")
+            VALUES ({id.Value}, {authorId.Value}, {name}, FALSE, 1, 0, CURRENT_TIMESTAMP)
+            """);
+        return id;
     }
 
     private static Task<string[]> ReadLikesAsync(FoodDiaryDbContext context, Guid firstId, Guid secondId) =>

@@ -1,5 +1,4 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
-using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
@@ -21,7 +20,7 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Admin.Application.Commands.ConfirmAdminMcpOperation;
 
 public sealed class ConfirmAdminMcpOperationCommandHandler(IAdminMcpOperationRepository operations, ISender users,
-    IAuditLogger audit, IPostCommitActionQueue postCommitActions, TimeProvider clock)
+    IAuditLogger audit, TimeProvider clock)
     : ICommandHandler<ConfirmAdminMcpOperationCommand, Result<AdminMcpOperationModel>> {
     public async Task<Result<AdminMcpOperationModel>> Handle(ConfirmAdminMcpOperationCommand request, CancellationToken cancellationToken) {
         Result<UserId> actorId = UserIdParser.Parse(request.ActorUserId, AdminMcpOperationErrors.InvalidActor);
@@ -64,11 +63,7 @@ public sealed class ConfirmAdminMcpOperationCommandHandler(IAdminMcpOperationRep
 
         operation.MarkApplied(now);
         string action = operation.PremiumEndsAtUtc.HasValue ? "admin.mcp.user.premium.extend" : "admin.mcp.user.deactivate";
-        postCommitActions.Enqueue(action, token => {
-            token.ThrowIfCancellationRequested();
-            audit.Log(action, operation.ActorUserId, "User", operation.TargetUserId.ToString(), $"operationId={operation.Id}");
-            return Task.CompletedTask;
-        });
+        audit.Log(action, operation.ActorUserId, "User", operation.TargetUserId.ToString(), $"operationId={operation.Id}");
         return Result.Success(operation.ToReadModel().ToMcpModel(AdminMcpOperationStatus.Applied));
     }
 

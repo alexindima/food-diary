@@ -24,6 +24,8 @@ sources:
   - docs/adr/0058-browser-sessions-in-the-existing-api.md
   - docs/frontend/API_SDK.md
   - docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md
+  - Modules/MealPlanning/Presentation/MealPlans/Requests/SaveCatalogMealPlanHttpRequest.cs
+  - Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandValidator.cs
 ---
 
 # Review API compatibility
@@ -39,6 +41,12 @@ For admin AI prompt edits, verify both OpenAPI views and the generated admin
 client. Existing templates require their current revision. Omitting it is
 valid for creation. Check that an outdated editor receives a conflict even
 when only the activation flag has changed.
+
+Catalog meal plans use the same request model for creation and replacement.
+Check both operations even when the OpenAPI field is optional. The editor
+sends the original `expectedRevision` on PUT. Missing values return 400 and
+stale values return 409. Verify that a stale edit cannot restore a day removed
+by a different editor.
 
 JSON property lookups use direct named-property access instead of enumerating
 every property through a pipeline. Compatibility rules and missing-property

@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.MealPlanning.Domain.Enums;
 
 namespace FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 
@@ -10,5 +11,8 @@ public sealed record MealPlanRecipeSnapshot(
     double? TotalCalories = null,
     double? TotalProteins = null,
     double? TotalFats = null,
-    double? TotalCarbs = null);
+    double? TotalCarbs = null) {
+    // The plan still needs the visible recipe's name and nutrition when a complete shopping list is impossible.
+    public RecipeIngredientStatus IngredientStatus { get; init; }
+}
 

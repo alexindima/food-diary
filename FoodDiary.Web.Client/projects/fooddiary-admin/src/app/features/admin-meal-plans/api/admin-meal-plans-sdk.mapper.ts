@@ -18,7 +18,7 @@ export function mealPlanSummaryFromSdk(response: MealPlanSummaryHttpResponse): C
 }
 
 export function mealPlanFromSdk(response: MealPlanHttpResponse): CatalogPlan {
-    const value = requireSdkFields(response, ['id', 'name', 'dietType', 'durationDays', 'isCurated', 'days']);
+    const value = requireSdkFields(response, ['id', 'name', 'dietType', 'durationDays', 'isCurated', 'days', 'revision']);
     return {
         ...value,
         description: value.description ?? null,

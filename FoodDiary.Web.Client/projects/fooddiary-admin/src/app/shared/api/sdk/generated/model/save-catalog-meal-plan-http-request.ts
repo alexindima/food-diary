@@ -14,6 +14,7 @@ export interface SaveCatalogMealPlanHttpRequest {
     description?: string | null;
     dietType?: string;
     durationDays?: number;
+    expectedRevision?: string | null;
     isPublished?: boolean;
     name?: string;
     targetCaloriesPerDay?: number | null;

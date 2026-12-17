@@ -5005,6 +5005,10 @@
                     "name": {
                         "type": "string"
                     },
+                    "revision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "targetCaloriesPerDay": {
                         "format": "double",
                         "nullable": true,

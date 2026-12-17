@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Recipes.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 
@@ -16,6 +17,8 @@ public sealed partial class DatabaseNormalizationGuardrailTests {
         // Minute and day counters can start at the same UTC instant. The request count belongs
         // to the full provider, start time, and window size key.
         "RecipeModerationBudget.Requests",
+        // Only a live (revision, image) pair protects the asset. Its history survives release.
+        "RecipePublicationImageReference.ActiveAssetId",
     ];
 
     private static readonly HashSet<string> AllowedDocumentColumns = [with(StringComparer.Ordinal),
@@ -148,6 +151,17 @@ public sealed partial class DatabaseNormalizationGuardrailTests {
             "Raw SQL schemas should not add JSON columns without an explicit normalization exception. Violations:" +
             Environment.NewLine +
             string.Join(Environment.NewLine, violations));
+    }
+
+    [Fact]
+    public void Moderation_OnlyTheActiveReferenceRestrictsImageDeletion() {
+        IEntityType reference = Assert.Single(RelationalEntityTypes(), entity => entity.ClrType == typeof(RecipePublicationImageReference));
+        IForeignKey link = Assert.Single(reference.GetForeignKeys(), key => key.PrincipalEntityType.ClrType.Name is "ImageAsset");
+        IProperty asset = Assert.Single(link.Properties);
+        Assert.Equal(nameof(RecipePublicationImageReference.ActiveAssetId), asset.Name);
+        Assert.True(asset.IsNullable);
+        Assert.True(link.DeleteBehavior is DeleteBehavior.ClientNoAction or DeleteBehavior.Restrict or DeleteBehavior.NoAction);
+        Assert.Contains(reference.FindPrimaryKey()!.Properties, property => property.Name is nameof(RecipePublicationImageReference.AssetId));
     }
 
     [Fact]

@@ -65,6 +65,8 @@
     <ProjectReference Include="../../../Modules/Fasting/Contracts/FoodDiary.Modules.Fasting.Contracts.csproj" />
     <ProjectReference Include="../../../Modules/Fasting/Domain/FoodDiary.Modules.Fasting.Domain.csproj" />
     <ProjectReference Include="../../../Modules/Fasting/Presentation/FoodDiary.Modules.Fasting.Presentation.csproj" />
+    <ProjectReference Include="../../../Modules/Favorites/Application/FoodDiary.Modules.Favorites.Application.csproj" />
+    <ProjectReference Include="../../../Modules/Favorites/Contracts/FoodDiary.Modules.Favorites.Contracts.csproj" />
     <ProjectReference Include="../../../Modules/Favorites/Presentation/FoodDiary.Modules.Favorites.Presentation.csproj" />
     <ProjectReference Include="../../../Modules/Gamification/Application.Abstractions/FoodDiary.Modules.Gamification.Application.Abstractions.csproj" />
     <ProjectReference Include="../../../Modules/Gamification/Domain/FoodDiary.Modules.Gamification.Domain.csproj" />
@@ -98,6 +100,7 @@
     <ProjectReference Include="../../../Modules/Products/Domain.Contracts/FoodDiary.Modules.Products.Domain.Contracts.csproj" />
     <ProjectReference Include="../../../Modules/Products/Presentation/FoodDiary.Modules.Products.Presentation.csproj" />
     <ProjectReference Include="../../../Modules/RecipeCommunity/Presentation/FoodDiary.Modules.RecipeCommunity.Presentation.csproj" />
+    <ProjectReference Include="../../../Modules/Recipes/Application/FoodDiary.Modules.Recipes.Application.csproj" />
     <ProjectReference Include="../../../Modules/Recipes/Contracts/FoodDiary.Modules.Recipes.Contracts.csproj" />
     <ProjectReference Include="../../../Modules/Recipes/Domain/FoodDiary.Modules.Recipes.Domain.csproj" />
     <ProjectReference Include="../../../Modules/Recipes/Presentation/FoodDiary.Modules.Recipes.Presentation.csproj" />

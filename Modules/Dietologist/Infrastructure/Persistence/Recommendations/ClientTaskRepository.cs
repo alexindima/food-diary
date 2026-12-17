@@ -70,6 +70,7 @@ internal sealed class ClientTaskRepository(DbSet<ClientTask> records) : IClientT
         query
             .AsNoTracking()
             .OrderByDescending(task => task.CreatedOnUtc)
+            .ThenByDescending(task => task.Id)
             .Select(task => new ClientTaskReadModel(
                 task.Id.Value,
                 task.DietologistUserId.Value,

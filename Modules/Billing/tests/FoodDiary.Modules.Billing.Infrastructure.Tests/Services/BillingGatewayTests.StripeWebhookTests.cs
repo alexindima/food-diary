@@ -47,6 +47,24 @@ public sealed partial class BillingGatewayTests {
     }
 
     [Fact]
+    public async Task StripeReplay_RefreshesTheAgreementAndRejectsChangedCustomer() {
+        var start = new DateTimeOffset(2026, 5, 1, 0, 0, 0, TimeSpan.Zero);
+        string payload = CreateStripeSubscriptionUpdatedPayload(Guid.NewGuid(), start, start.AddMonths(1));
+        StripeBillingGateway gateway = CreateConfiguredStripeWebhookGateway(payload);
+        Result<BillingWebhookEventModel?> parsed = await gateway.ParseWebhookEventAsync(
+            payload, CreateStripeSignature(payload, "whsec_test"), CancellationToken.None);
+        BillingWebhookEventModel observation = Assert.IsType<BillingWebhookEventModel>(parsed.Value);
+
+        Result<BillingWebhookEventModel> refreshed = await CreateConfiguredStripeWebhookGateway(payload)
+            .RefreshAsync(observation with { Status = "past_due" }, CancellationToken.None);
+        Assert.True(refreshed.IsSuccess);
+        Assert.Equal(observation, refreshed.Value);
+        Result<BillingWebhookEventModel> mismatch = await CreateConfiguredStripeWebhookGateway(payload).RefreshAsync(
+            observation with { ExternalCustomerId = "another" }, CancellationToken.None);
+        Assert.True(mismatch.IsFailure);
+    }
+
+    [Fact]
     public async Task StripeWebhook_WhenSubscriptionUpdated_MapsSubscriptionEvent() {
         var userId = Guid.NewGuid();
         var currentPeriodStart = new DateTimeOffset(2026, 5, 1, 0, 0, 0, TimeSpan.Zero);

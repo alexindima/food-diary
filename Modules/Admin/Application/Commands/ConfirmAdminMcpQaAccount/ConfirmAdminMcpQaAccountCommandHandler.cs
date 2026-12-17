@@ -1,5 +1,4 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
-using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
@@ -18,7 +17,7 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Admin.Application.Commands.ConfirmAdminMcpQaAccount;
 
 public sealed class ConfirmAdminMcpQaAccountCommandHandler(IAdminMcpQaAccountRepository accounts, ISender users,
-    IAuditLogger audit, IPostCommitActionQueue postCommitActions, TimeProvider clock)
+    IAuditLogger audit, TimeProvider clock)
     : ICommandHandler<ConfirmAdminMcpQaAccountCommand, Result<AdminMcpQaAccountModel>> {
     public async Task<Result<AdminMcpQaAccountModel>> Handle(ConfirmAdminMcpQaAccountCommand request, CancellationToken cancellationToken) {
         Result<UserId> actor = UserIdParser.Parse(request.ActorUserId, AdminMcpOperationErrors.InvalidActor);
@@ -46,11 +45,7 @@ public sealed class ConfirmAdminMcpQaAccountCommandHandler(IAdminMcpQaAccountRep
         var userId = new UserId(result.Value.Id);
         account.Apply(userId, now);
         const string action = "admin.mcp.user.qa.create";
-        postCommitActions.Enqueue(action, token => {
-            token.ThrowIfCancellationRequested();
-            audit.Log(action, actor.Value, "User", userId.Value.ToString("D"), $"operationId={account.OperationId:D}");
-            return Task.CompletedTask;
-        });
+        audit.Log(action, actor.Value, "User", userId.Value.ToString("D"), $"operationId={account.OperationId:D}");
         return Result.Success(account.ToMcpModel(now));
     }
 }

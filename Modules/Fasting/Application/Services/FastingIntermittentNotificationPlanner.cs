@@ -5,6 +5,12 @@ using FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting;
 namespace FoodDiary.Modules.Fasting.Application.Services;
 
 internal static class FastingIntermittentNotificationPlanner {
+    public static string EatingReference(Guid occurrenceId, int cycle) =>
+        string.Create(CultureInfo.InvariantCulture, $"eating-window-started:{occurrenceId}:{cycle}");
+
+    public static string FastingReference(Guid occurrenceId, int cycle) =>
+        string.Create(CultureInfo.InvariantCulture, $"fasting-window-started:{occurrenceId}:{cycle}");
+
     public static IReadOnlyList<FastingWindowNotificationPlan> GetDueNotifications(
         FastingOccurrence occurrence,
         FastingPlan plan,
@@ -44,7 +50,7 @@ internal static class FastingIntermittentNotificationPlanner {
 
         notifications.Add(new FastingWindowNotificationPlan(
             NotificationTypes.EatingWindowStarted,
-            string.Create(CultureInfo.InvariantCulture, $"eating-window-started:{occurrence.Id.Value}:{cycleIndex + 1}")));
+            EatingReference(occurrence.Id.Value, cycleIndex + 1)));
     }
 
     private static void AddFastingWindowNotification(
@@ -59,6 +65,6 @@ internal static class FastingIntermittentNotificationPlanner {
 
         notifications.Add(new FastingWindowNotificationPlan(
             NotificationTypes.FastingWindowStarted,
-            $"fasting-window-started:{occurrence.Id.Value}:{(cycleIndex + 2).ToString(CultureInfo.InvariantCulture)}"));
+            FastingReference(occurrence.Id.Value, cycleIndex + 2)));
     }
 }

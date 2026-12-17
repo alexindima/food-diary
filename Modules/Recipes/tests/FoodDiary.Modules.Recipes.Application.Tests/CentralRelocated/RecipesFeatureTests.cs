@@ -110,6 +110,8 @@ public partial class RecipesFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class ImmediateRecipeMutationTransactionRunner : IRecipeMutationTransactionRunner {
+        public Task FlushImageReferencesAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
         public Task<T> ExecuteAsync<T>(
             Func<CancellationToken, Task<T>> operation,
             CancellationToken cancellationToken = default) =>

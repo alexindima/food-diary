@@ -46,7 +46,12 @@ public sealed class ModuleAggregateIsolationTests {
         using FoodDiaryDbContext context = CreateContext();
         IForeignKey[] imageLinks = [.. context.Model.GetEntityTypes().SelectMany(entity => entity.GetForeignKeys())
             .Where(key => string.Equals(key.PrincipalEntityType.ClrType.Name, "ImageAsset", StringComparison.Ordinal))];
-        Assert.Equal(11, imageLinks.Length);
+        Assert.Equal(12, imageLinks.Length);
+        IForeignKey publication = Assert.Single(imageLinks, key =>
+            string.Equals(key.DeclaringEntityType.ClrType.Name, "RecipePublicationImageReference", StringComparison.Ordinal));
+        Assert.Equal("ActiveAssetId", Assert.Single(publication.Properties).Name);
+        Assert.Equal("FK_RecipePublicationImages_ActiveAsset", publication.GetConstraintName());
+        Assert.False(publication.IsRequired);
         Assert.Contains(imageLinks, key => string.Equals(key.DeclaringEntityType.ClrType.Name, "RecipeImage", StringComparison.Ordinal));
         Assert.Contains(imageLinks, key => string.Equals(key.DeclaringEntityType.GetTableName(), "RecipeStepImages", StringComparison.Ordinal));
         Assert.Contains(imageLinks, key => string.Equals(key.DeclaringEntityType.ClrType.Name, "FoodRecognitionJobImage", StringComparison.Ordinal));

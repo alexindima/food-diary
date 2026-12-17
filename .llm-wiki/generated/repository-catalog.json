@@ -22,7 +22,7 @@
     "controllers": 118,
     "endpoints": 398,
     "agentGuides": 299,
-    "documentationPages": 256
+    "documentationPages": 259
   },
   "dotnet": {
     "projects": [
@@ -928,6 +928,8 @@
           "Modules/Fasting/Contracts/FoodDiary.Modules.Fasting.Contracts.csproj",
           "Modules/Fasting/Domain/FoodDiary.Modules.Fasting.Domain.csproj",
           "Modules/Fasting/Presentation/FoodDiary.Modules.Fasting.Presentation.csproj",
+          "Modules/Favorites/Application/FoodDiary.Modules.Favorites.Application.csproj",
+          "Modules/Favorites/Contracts/FoodDiary.Modules.Favorites.Contracts.csproj",
           "Modules/Favorites/Presentation/FoodDiary.Modules.Favorites.Presentation.csproj",
           "Modules/Gamification/Application.Abstractions/FoodDiary.Modules.Gamification.Application.Abstractions.csproj",
           "Modules/Gamification/Domain/FoodDiary.Modules.Gamification.Domain.csproj",
@@ -961,6 +963,7 @@
           "Modules/Products/Domain.Contracts/FoodDiary.Modules.Products.Domain.Contracts.csproj",
           "Modules/Products/Presentation/FoodDiary.Modules.Products.Presentation.csproj",
           "Modules/RecipeCommunity/Presentation/FoodDiary.Modules.RecipeCommunity.Presentation.csproj",
+          "Modules/Recipes/Application/FoodDiary.Modules.Recipes.Application.csproj",
           "Modules/Recipes/Contracts/FoodDiary.Modules.Recipes.Contracts.csproj",
           "Modules/Recipes/Domain/FoodDiary.Modules.Recipes.Domain.csproj",
           "Modules/Recipes/Presentation/FoodDiary.Modules.Recipes.Presentation.csproj",
@@ -13944,6 +13947,7 @@
         "isTestProject": false,
         "projectReferences": [
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Audit.Contracts/FoodDiary.Audit.Contracts.csproj",
           "Shared/FoodDiary.Audit.PersistenceModel/FoodDiary.Audit.PersistenceModel.csproj",
           "Shared/FoodDiary.Persistence.Runtime/FoodDiary.Persistence.Runtime.csproj"
@@ -18473,6 +18477,9 @@
       "docs/adr/0060-single-host-blue-green-deployment.md",
       "docs/adr/0061-frontend-release-retention.md",
       "docs/adr/0062-mcp-integration-boundary.md",
+      "docs/adr/0063-backend-consistency-and-recovery.md",
+      "docs/adr/0064-backend-recovery-and-concurrency.md",
+      "docs/adr/0065-settlement-and-delivery.md",
       "docs/adr/README.md",
       "docs/adr/template.md",
       "docs/ai/AGENT_GUIDE_CATALOG.md",

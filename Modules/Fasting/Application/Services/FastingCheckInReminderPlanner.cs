@@ -16,10 +16,11 @@ internal static class FastingCheckInReminderPlanner {
 
         return [.. reminderDelays.DueHours
             .Where(hour => FastingNotificationWindow.IsDue(occurrence, hour, nowUtc))
-            .Select(hour => string.Create(
-                CultureInfo.InvariantCulture,
-                $"fasting-check-in-reminder:{occurrence.Id.Value}:{hour}"))];
+            .Select(hour => Reference(occurrence.Id.Value, hour))];
     }
+
+    public static string Reference(Guid occurrenceId, int hour) =>
+        string.Create(CultureInfo.InvariantCulture, $"fasting-check-in-reminder:{occurrenceId}:{hour}");
 
     private static bool HasExistingCheckIn(FastingOccurrence occurrence, IReadOnlyList<FastingCheckIn>? checkIns) =>
         checkIns is { Count: > 0 } || occurrence.CheckInAtUtc.HasValue;

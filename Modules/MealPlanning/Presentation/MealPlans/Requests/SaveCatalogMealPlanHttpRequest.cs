@@ -9,4 +9,6 @@ public sealed record SaveCatalogMealPlanHttpRequest(
     [Range(1, 31)] int DurationDays,
     double? TargetCaloriesPerDay,
     bool IsPublished,
-    [Required, MaxLength(31)] IReadOnlyList<CatalogDayHttpRequest> Days);
+    [Required, MaxLength(31)] IReadOnlyList<CatalogDayHttpRequest> Days) {
+    public string? ExpectedRevision { get; init; }
+}

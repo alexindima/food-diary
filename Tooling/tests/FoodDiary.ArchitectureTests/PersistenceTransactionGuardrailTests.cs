@@ -36,6 +36,11 @@ public sealed class PersistenceTransactionGuardrailTests {
             ArchitectureTestPaths.FromRoot("Modules", "ContentReports", "Infrastructure", "Persistence", "ContentReportsDbContext.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "ContentReports", "Infrastructure", "Persistence", "ContentReportsDbContext.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Images", "Infrastructure", "Persistence", "Images", "ImageAssetCleanupBatch.cs"),
+            // Flush detached links through the shared unit of work before checking cross-module usage.
+            ArchitectureTestPaths.FromRoot("Modules", "Products", "Infrastructure", "Persistence", "Products", "EfProductMutationTransactionRunner.cs"),
+            ArchitectureTestPaths.FromRoot("Modules", "Recipes", "Infrastructure", "Persistence", "Recipes", "EfRecipeMutationTransactionRunner.cs"),
+            // ImageStorageTransactionBoundaryTests requires the delete fence to delegate to the framework exactly once.
+            ArchitectureTestPaths.FromRoot("Modules", "Images", "Infrastructure", "Persistence", "ImagesDbContext.cs"),
             ArchitectureTestPaths.FromRoot("Shared", "FoodDiary.Persistence.Runtime", "Persistence", "EfUnitOfWork.cs"),
             ArchitectureTestPaths.FromRoot("Shared", "FoodDiary.Persistence.Runtime", "Persistence", "SharedPersistenceDbContext.Session.cs"),
             ArchitectureTestPaths.FromRoot("Shared", "FoodDiary.Persistence.Runtime", "Persistence", "Shared", "ModuleContextSaveCoordinator.cs"),
@@ -171,7 +176,7 @@ public sealed class PersistenceTransactionGuardrailTests {
         Assert.Equal(["DeleteExpiredDraftBatchAsync.ExecuteDeleteAsync"], ReadBulkMutationMethods(adminMcpOperationStore));
         // The persistence capability manifest also pins the reviewed source fingerprint.
         Assert.Equal(
-            ["CancelAsync.ExecuteUpdateAsync", "SupersedeAsync.ExecuteUpdateAsync"],
+            ["CancelAsync.ExecuteUpdateAsync", "ReleaseImagesAsync.ExecuteUpdateAsync", "SupersedeAsync.ExecuteUpdateAsync"],
             ReadBulkMutationMethods(recipePublicationStore));
     }
 

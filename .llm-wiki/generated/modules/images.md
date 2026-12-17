@@ -117,17 +117,18 @@ Source: `Modules/Images/Presentation/Controllers/ImagesController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 27 of 27 matching test files across 6 layers.
+Showing 28 of 28 matching test files across 6 layers.
 - [application] `Modules/Images/tests/FoodDiary.Modules.Images.Application.Tests/CleanupOrphanImagesCommandHandlerTests.cs`
 - [domain] `Modules/Images/tests/FoodDiary.Modules.Images.Domain.Tests/IdentifierCopyContractTests.cs`
 - [integration] `Modules/Images/tests/FoodDiary.Modules.Images.Infrastructure.IntegrationTests/Integration/ImageAssetRepositoryIntegrationTests.cs`
 - [infrastructure] `Modules/Images/tests/FoodDiary.Modules.Images.Infrastructure.Tests/Integrations/ProviderOptionsTests.cs`
 - [presentation] `Modules/Images/tests/FoodDiary.Modules.Images.Presentation.Tests/ImageHttpMappingsTests.cs`
-- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/ImagesModuleExtractionTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/ImageStorageTransactionBoundaryTests.cs`
 - [application] `Modules/Images/tests/FoodDiary.Modules.Images.Application.Tests/FeatureErrorContractTests.cs`
 - [domain] `Modules/Images/tests/FoodDiary.Modules.Images.Domain.Tests/ImageAssetInvariantTests.cs`
 - [integration] `Modules/Images/tests/FoodDiary.Modules.Images.Infrastructure.IntegrationTests/Integration/ImageObjectDeletionOutboxMessageTests.cs`
 - [infrastructure] `Modules/Images/tests/FoodDiary.Modules.Images.Infrastructure.Tests/Integrations/ProviderRegistrationTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/ImagesModuleExtractionTests.cs`
 - [application] `Modules/Images/tests/FoodDiary.Modules.Images.Application.Tests/ImagesFeatureTests.Publication.cs`
 - [domain] `Modules/Images/tests/FoodDiary.Modules.Images.Domain.Tests/ImageAssetNormalizationTests.cs`
 - [integration] `Modules/Images/tests/FoodDiary.Modules.Images.Infrastructure.IntegrationTests/Integration/ImageOutboxModelIntegrationTests.cs`

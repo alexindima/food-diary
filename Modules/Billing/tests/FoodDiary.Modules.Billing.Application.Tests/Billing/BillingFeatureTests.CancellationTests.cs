@@ -202,7 +202,7 @@ public partial class BillingFeatureTests {
                 return Task.CompletedTask;
             });
             Gateways.GetProviderOrDefault(BillingProviderNames.Paddle).Returns(Gateway);
-            _handler = new CancelSubscriptionCommandHandler(Sender, subscriptions, Gateways, new NoopBillingCheckoutLock(),
+            _handler = new CancelSubscriptionCommandHandler(Sender, subscriptions, Substitute.For<IBillingPaymentReadRepository>(), Gateways, new NoopBillingCheckoutLock(),
                 new NoOpBillingTransactionRunner(), new BillingCancellationRecorder(Cancellations, time),
                 new BillingAccessService(Sender, subscriptions, time), time);
         }

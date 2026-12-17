@@ -20,7 +20,7 @@ internal sealed class ShoppingListCreationService(IShoppingListWriteRepository s
 
         var shoppingList = ShoppingList.CreateForPlan(request.UserId, request.Name);
         foreach (ShoppingListCreationItem item in request.Items.OrderBy(static item => item.SortOrder)) {
-            if (item.Amount is double amount && (!double.IsFinite(amount) || amount is <= 0 or > ShoppingQuantity.MaximumAmount)) {
+            if (item.Amount is double amount && !GeneratedShoppingQuantity.IsValidItem(amount)) {
                 return Result.Failure<ShoppingListModel>(ShoppingListErrors.InvalidGeneratedQuantity);
             }
 
@@ -34,7 +34,7 @@ internal sealed class ShoppingListCreationService(IShoppingListWriteRepository s
                 note: item.Note);
 
             foreach (ShoppingListCreationSource source in item.Sources) {
-                if (!double.IsFinite(source.Amount) || source.Amount <= 0) {
+                if (!GeneratedShoppingQuantity.IsValidSource(source.Amount)) {
                     return Result.Failure<ShoppingListModel>(ShoppingListErrors.InvalidGeneratedQuantity);
                 }
 

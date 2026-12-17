@@ -6,7 +6,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Notifications.Application.Services;
 
-public sealed class NotificationUserContextService(IUserNotificationProfileService userProfileService) : INotificationUserContextService {
+public sealed class NotificationUserContextService(IUserNotificationProfileReadService userProfileService) : INotificationUserContextService {
     public async Task<Result<NotificationUserContext>> GetAsync(UserId userId, CancellationToken cancellationToken = default) {
         Result<UserNotificationProfileModel> result = await userProfileService.GetAsync(userId, cancellationToken);
         if (result.IsFailure) {

@@ -38,5 +38,12 @@ internal static class RecipesCrossModuleRelationships {
             .HasForeignKey(e => e.ImageAssetId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.ClientNoAction);
+
+        modelBuilder.Entity<RecipePublicationImageReference>().HasOne<ImageAsset>()
+            .WithMany()
+            .HasForeignKey(image => image.ActiveAssetId)
+            .HasConstraintName("FK_RecipePublicationImages_ActiveAsset")
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.ClientNoAction);
     }
 }

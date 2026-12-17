@@ -783,7 +783,24 @@ describe('ClientDashboardComponent shared diary details', () => {
     });
 });
 
-describe('ClientDashboardComponent disconnect retry', () => {
+describe('ClientDashboardComponent disconnect', () => {
+    it('closes the pending confirmation when the dashboard is destroyed and ignores late approval', () => {
+        const confirm = new Subject<boolean>();
+        const close = vi.fn();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => confirm, close });
+        createComponent('client-1', true);
+
+        dashboardButton('DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT').click();
+        expect(confirm.observed).toBe(true);
+        fixture.destroy();
+        expect(close).toHaveBeenCalledOnce();
+        expect(confirm.observed).toBe(false);
+
+        confirm.next(true);
+        expect(dietologistService.disconnectClient).not.toHaveBeenCalled();
+        expect(router.navigate).not.toHaveBeenCalled();
+    });
+
     it('keeps the dashboard after a confirmed disconnect fails and exits only after a successful retry', () => {
         const confirm = new Subject<boolean>();
         dialogService.open.mockReturnValueOnce({ afterClosed: () => confirm, close: vi.fn() });

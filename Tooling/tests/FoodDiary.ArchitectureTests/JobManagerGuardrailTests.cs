@@ -1,4 +1,6 @@
 using System.Globalization;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace FoodDiary.ArchitectureTests;
 
@@ -36,15 +38,40 @@ public sealed class JobManagerGuardrailTests {
             "AddUsersModule",
             "AddWeeklyGoalsModule",
         ];
-        string[] actualRegistrations = [.. program.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
-            .Select(static line => line.Trim())
-            .Where(static line => line.StartsWith("builder.Services.Add", StringComparison.Ordinal))
-            .Select(static line => line[(line.IndexOf(".Add", StringComparison.Ordinal) + 1)..line.IndexOf('(', StringComparison.Ordinal)])
-            .Where(static method => method is "AddApplicationRuntime" || method.EndsWith("Module", StringComparison.Ordinal))
-            .Order(StringComparer.Ordinal)];
+        string[] actualRegistrations = ReadApplicationRegistrations(program);
 
         Assert.Equal(expectedRegistrations.Order(StringComparer.Ordinal), actualRegistrations, StringComparer.Ordinal);
     }
+
+    [Fact]
+    public void JobManagerCompositionTests_UseTheHostRegistrationsWithoutRebuildingTheModuleList() {
+        string program = File.ReadAllText(ArchitectureTestPaths.FromRoot("FoodDiary.JobManager/Program.cs"));
+        string tests = File.ReadAllText(ArchitectureTestPaths.FromRoot("Hosts/tests/FoodDiary.JobManager.Tests/DependencyInjectionTests.cs"));
+        foreach (string source in new[] { program, tests }) {
+            Assert.Single(CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                call => call.Expression is MemberAccessExpressionSyntax {
+                    Expression: IdentifierNameSyntax { Identifier.ValueText: "Program" },
+                    Name.Identifier.ValueText: "ConfigureServices",
+                });
+        }
+        Assert.Empty(ReadApplicationRegistrations(tests));
+    }
+
+    [Fact]
+    public void ApplicationRegistrations_IncludeChainedCallsAndIgnoreComments() {
+        Assert.Equal(["AddAiModule", "AddUsersModule"], ReadApplicationRegistrations(
+            "services.AddUsersModule().AddAiModule(); // services.AddUnusedModule();"));
+    }
+
+    private static string[] ReadApplicationRegistrations(string source) =>
+        [.. CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes()
+            .OfType<InvocationExpressionSyntax>()
+            .Select(call => call.Expression)
+            .OfType<MemberAccessExpressionSyntax>()
+            .Select(access => access.Name.Identifier.ValueText)
+            .Where(method => method is "AddApplicationRuntime" ||
+                (method.StartsWith("Add", StringComparison.Ordinal) && method.EndsWith("Module", StringComparison.Ordinal)))
+            .Order(StringComparer.Ordinal)];
 
     [Fact]
     public void JobManagerJobs_InvokeApplicationCapabilities_NotRepositories() {

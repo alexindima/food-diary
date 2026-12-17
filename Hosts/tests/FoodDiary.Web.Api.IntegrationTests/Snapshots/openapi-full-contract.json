@@ -3993,6 +3993,7 @@
             "401",
             "403",
             "404",
+            "409",
             "413",
             "500"
           ],
@@ -35781,6 +35782,12 @@
           "Nullable": true
         },
         {
+          "Name": "revision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "targetCaloriesPerDay",
           "Required": false,
           "Type": "number",
@@ -38855,6 +38862,12 @@
           "Type": "integer",
           "Format": "int32",
           "Nullable": false
+        },
+        {
+          "Name": "expectedRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
         },
         {
           "Name": "isPublished",

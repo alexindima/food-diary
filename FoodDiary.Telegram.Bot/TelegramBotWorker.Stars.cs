@@ -1,3 +1,4 @@
+using System.Net;
 using FoodDiary.Telegram.Bot.Api;
 using FoodDiary.Telegram.Bot.Api.Generated.Api;
 using FoodDiary.Telegram.Bot.Api.Generated.Model;
@@ -102,6 +103,14 @@ public sealed partial class TelegramBotWorker {
         }
         var sdk = new BotStarsApi(new BotApiTransport(httpClientFactory.CreateClient("TelegramBilling"), baseUri!));
         using HttpResponseMessage response = await sdk.ProcessUpdateAsync("1", request, new BotApiRequestContext(ApiSecret: _options.ApiSecret), token);
+        if (request.Kind is "payment" or "refund" or "subscription" && response.StatusCode == HttpStatusCode.BadRequest) {
+            await response.Content.LoadIntoBufferAsync(8192, token);
+            ApiErrorHttpResponse? error = await response.Content.ReadFromJsonAsync<ApiErrorHttpResponse>(token);
+            if (error?.Error is "Billing.TelegramUpdateQuarantined") {
+                logger.LogWarning("Telegram Stars update was durably quarantined for billing reconciliation.");
+                return new TelegramStarsUpdateHttpResponse { CheckoutApproved = false, Error = error.Error };
+            }
+        }
         response.EnsureSuccessStatusCode();
         await response.Content.LoadIntoBufferAsync(8192, token);
         return await response.Content.ReadFromJsonAsync<TelegramStarsUpdateHttpResponse>(token)

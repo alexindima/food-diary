@@ -20,11 +20,14 @@ public sealed class QueryReadBoundaryScannerTests {
     [InlineData("IAchievementAwardService", true)]
     [InlineData("System.Func<IAchievementAwardService>", true)]
     [InlineData("IAchievementBadgeReader", false)]
+    [InlineData("IUserNotificationProfileService", true)]
+    [InlineData("IUserNotificationProfileReadService", false)]
     [InlineData("System.Func<IAchievementBadgeReader>", false)]
     public void QueryDependencies_AreCheckedEvenWhenOnlyScalarsAreReturned(string dependency, bool violates) {
         string source = $$"""
             using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
             using FoodDiary.Modules.Gamification.Application.Common;
+            using FoodDiary.Modules.Users.Contracts.Common;
             class Query({{dependency}} service) { int Handle() => 0; }
             """;
         string[] violations = QueryReadBoundaryScanner.FindViolations([("Query.cs", source)]);

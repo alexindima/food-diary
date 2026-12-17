@@ -1,5 +1,6 @@
 using FluentValidation.Results;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
+using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.SaveCatalogMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
@@ -34,6 +35,47 @@ public sealed class SaveCatalogMealPlanTests {
     }
 
     [Fact]
+    public void Revision_TracksEditableChildrenAndPublicationButIgnoresOrderingAndRecipeDetails() {
+        var lunch = new MealPlanMealReadModel(Guid.NewGuid(), "Lunch", Guid.NewGuid(), "Soup", 1, 1, 120, 2, 3, 4);
+        MealPlanMealReadModel snack = lunch with { Id = Guid.NewGuid(), MealType = "Snack" };
+        var day = new MealPlanDayReadModel(Guid.NewGuid(), 1, [lunch, snack]);
+        var plan = new MealPlanReadModel(Guid.NewGuid(), UserId: null, "Plan", Description: null, "Balanced", 2, 2000, IsCurated: false, [day]);
+        string revision = CatalogMealPlanRevision.Compute(plan);
+
+        Assert.True(CatalogMealPlanRevision.IsValid(revision));
+        Assert.Equal(revision, CatalogMealPlanRevision.Compute(plan with {
+            Days = [day with { Meals = [snack, lunch with { RecipeName = "Broth", RecipeTotalCalories = 175 }] }],
+        }));
+        Assert.NotEqual(revision, CatalogMealPlanRevision.Compute(plan with { IsCurated = true }), StringComparer.Ordinal);
+        Assert.NotEqual(revision, CatalogMealPlanRevision.Compute(plan with { Days = [day with { DayNumber = 2 }] }), StringComparer.Ordinal);
+        Assert.NotEqual(revision, CatalogMealPlanRevision.Compute(plan with {
+            Days = [day with { Meals = [lunch with { Servings = 2 }, snack] }],
+        }), StringComparer.Ordinal);
+        Assert.NotEqual(revision, CatalogMealPlanRevision.Compute(plan with {
+            Days = [day with { Meals = [lunch with { RecipeAccessible = false }, snack] }],
+        }), StringComparer.Ordinal);
+        Assert.NotEqual(revision, CatalogMealPlanRevision.Compute(plan with {
+            Days = [day with { Meals = [lunch with { RecipeId = Guid.NewGuid() }, snack] }],
+        }), StringComparer.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("invalid")]
+    public async Task Revision_RequiredOnlyForAnUpdate(string? revision) {
+        var command = new SaveCatalogMealPlanCommand(Guid.NewGuid(), "Plan", Description: null, "Balanced", 1, TargetCaloriesPerDay: null, IsPublished: false, []) {
+            ExpectedRevision = revision,
+        };
+        var validator = new SaveCatalogMealPlanCommandValidator();
+        ValidationResult result = await validator.ValidateAsync(command);
+
+        Assert.Equal(nameof(command.ExpectedRevision), Assert.Single(result.Errors).PropertyName);
+        Assert.True((await validator.ValidateAsync(command with { Id = null })).IsValid);
+    }
+
+    [Fact]
     public async Task Save_RejectsMissingOrPrivateRecipeBeforeMutatingTemplate() {
         IMealPlanCatalogRepository catalog = Substitute.For<IMealPlanCatalogRepository>();
         IMealPlanWriteRepository repository = Substitute.For<IMealPlanWriteRepository>();
@@ -45,7 +87,9 @@ public sealed class SaveCatalogMealPlanTests {
         var plan = MealPlan.CreateCurated("Original", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
         reader.GetPublicIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>()).Returns(new HashSet<Guid>());
         var command = new SaveCatalogMealPlanCommand(plan.Id.Value, "Changed", Description: null, "Balanced", 1, TargetCaloriesPerDay: null, IsPublished: true,
-            [new CatalogDayInput(1, [new CatalogMealInput("Lunch", Guid.NewGuid(), Servings: 1)])]);
+            [new CatalogDayInput(1, [new CatalogMealInput("Lunch", Guid.NewGuid(), Servings: 1)])]) {
+            ExpectedRevision = CatalogMealPlanRevision.Compute(plan),
+        };
         var handler = new SaveCatalogMealPlanCommandHandler(catalog, repository, reader, composition, transactionRunner);
 
         Result<MealPlanModel> result = await handler.Handle(command, CancellationToken.None);

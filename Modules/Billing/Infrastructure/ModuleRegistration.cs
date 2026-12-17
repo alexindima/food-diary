@@ -17,6 +17,8 @@ public static class ModuleRegistration {
                 provider.GetRequiredService<BillingDbContext>().BillingPayments,
                 CreateTransactionSynchronizer(provider)));
         services.AddScoped<IBillingSubscriptionReadModelRepository>(static provider => provider.GetRequiredService<BillingSubscriptionRepository>());
+        services.AddScoped<IStarsRefundRecoveryReadRepository>(static provider => provider.GetRequiredService<BillingSubscriptionRepository>());
+        services.AddScoped<IBillingSettlementReadRepository>(static provider => provider.GetRequiredService<BillingSubscriptionRepository>());
         services.AddScoped<IBillingSubscriptionWriteRepository>(static provider => provider.GetRequiredService<BillingSubscriptionRepository>());
         services.AddScoped<BillingPaymentRepository>(static provider =>
             new BillingPaymentRepository(provider.GetRequiredService<BillingDbContext>().BillingPayments,

@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Recipes.Contracts.Models;
@@ -17,8 +18,11 @@ namespace FoodDiary.Modules.Recipes.Application.Queries.GetRecipeById;
 public sealed class GetRecipeByIdQueryHandler(
     IRecipeOverviewReadService recipeOverviewReadService,
     ICurrentUserAccessService currentUserAccessService,
+    IReadSnapshotExecutor snapshots,
     IRecipePublicationQueue? publicationQueue = null)
     : IQueryHandler<GetRecipeByIdQuery, Result<RecipeModel>> {
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 16);
+
     public async Task<Result<RecipeModel>> Handle(GetRecipeByIdQuery query, CancellationToken cancellationToken) {
         Result<RecipeId> recipeIdResult = RecipeRequiredIdParser.Parse(
             query.RecipeId,
@@ -37,18 +41,20 @@ public sealed class GetRecipeByIdQueryHandler(
             return CurrentUserAccessResolver.ToFailure<RecipeModel>(userIdResult);
         }
 
-        UserId userId = userIdResult.Value;
-        RecipeId recipeId = recipeIdResult.Value;
+        return await snapshots.ExecuteAsync(SnapshotBudget,
+            token => ReadAsync(userIdResult.Value, recipeIdResult.Value, query.IncludePublic, token), cancellationToken);
+    }
 
+    private async Task<Result<RecipeModel>> ReadAsync(UserId userId, RecipeId recipeId, bool includePublic, CancellationToken cancellationToken) {
         IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem> recipesById = await recipeOverviewReadService.GetByIdsWithUsageAsync(
             [recipeId],
             userId,
-            includePublic: query.IncludePublic,
+            includePublic,
             cancellationToken);
         RecipeOverviewReadItem? recipe = recipesById.GetValueOrDefault(recipeId);
 
         if (recipe is null) {
-            return Result.Failure<RecipeModel>(RecipeErrors.NotFound(query.RecipeId));
+            return Result.Failure<RecipeModel>(RecipeErrors.NotFound(recipeId.Value));
         }
 
         RecipeModel model = recipe.ToModel();

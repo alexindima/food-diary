@@ -68,6 +68,7 @@ public sealed class DeliverTestNotificationCommandHandlerTests {
         ResultAssert.Success(result);
         Assert.NotNull(notification);
         Assert.Equal(string.Equals(type, "unsupported", StringComparison.Ordinal) ? NotificationTypes.FastingCompleted : type, notification.Type);
+        Assert.True(NotificationTestReference.Matches(notification.Type, notification.ReferenceId));
         Assert.Equal(userId, notification.UserId.Value);
         await unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
         await refresh.Received(1).RefreshAsync(notification.UserId, pushChanged: true, Arg.Any<CancellationToken>());

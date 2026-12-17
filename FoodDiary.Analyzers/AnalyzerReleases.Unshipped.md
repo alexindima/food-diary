@@ -33,3 +33,9 @@ FD0026 | Reliability | Disabled | Reject trivial xUnit assertions that compare o
 FD0027 | Reliability | Disabled | Require non-nullable BindRequired expected query parameters and forward them to POST/PUT/PATCH/DELETE writes and pair revision-bound PUT/DELETE routes
 FD0028 | Reliability | Disabled | Cast AI usage token selectors to long before LINQ Sum or EF Core SumAsync
 FD0029 | Reliability | Disabled | Require presence tracking for defaulted value-type fields in PATCH request records
+FD0030 | Reliability | Disabled | Require row identity before Queryable.Skip and reject anonymous sort aliases named Id
+FD0031 | Reliability | Disabled | Reject write capabilities injected into query handlers, including inherited and generic dependencies
+FD0032 | Reliability | Disabled | Require an editor revision for commands replacing child collections, including Save and Replace operations
+FD0033 | Reliability | Disabled | Reject grouping an unfiltered outbox history directly in dispatch processors
+FD0034 | Reliability | Disabled | Restrict checkout replacement to the owning billing command
+FD0035 | Reliability | Disabled | Reject billing gateway calls in billing transaction callbacks

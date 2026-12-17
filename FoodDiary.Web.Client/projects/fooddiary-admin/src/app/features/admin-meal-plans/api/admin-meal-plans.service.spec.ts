@@ -12,7 +12,7 @@ const planId = adminId<'meal-plan'>('meal-plan-1');
 const recipeId = adminId<'recipe'>('recipe-1');
 const planSummary = { id: planId, name: 'Starter plan', dietType: 'Balanced', durationDays: 1, isCurated: false };
 const days = [{ dayNumber: 1, meals: [{ mealType: 'Lunch', recipeId, servings: 2 }] }];
-const detail = { ...planSummary, days };
+const detail = { ...planSummary, days, revision: 'revision-1' };
 const path = '/admin/meal-plans';
 
 describe('AdminMealPlansService', () => {
@@ -65,11 +65,19 @@ describe('AdminMealPlansService', () => {
         expect(receiveRecipes).toHaveBeenCalledExactlyOnceWith([recipe]);
     });
 
+    it('rejects incomplete plan details before opening an editor without a revision', () => {
+        const error = vi.fn();
+        service.get(planId).subscribe({ error });
+        http.expectOne(request => request.url.endsWith(`${path}/${planId}`)).flush({ ...planSummary, days });
+        expect(error).toHaveBeenCalledOnce();
+    });
+
     it.each([
         ['POST', null, path],
         ['PUT', planId, `${path}/${planId}`],
     ] as const)('uses %s to save the correct draft and preserves optional response fields', (method, id, url) => {
         const draft: CatalogPlanRequest = {
+            ...(id === null ? {} : { expectedRevision: detail.revision }),
             name: 'Starter plan',
             description: 'Lunch for two',
             dietType: 'Balanced',

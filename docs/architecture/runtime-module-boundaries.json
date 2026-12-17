@@ -3,6 +3,18 @@
   "description": "Static inventory of consumer-owned ports with foreign implementations. Complements the acyclic Application contract-reference graph; dependency inversion does not remove runtime collaboration. Constructor/method parameter consumers are conservatively discovered. This is not a dynamic call trace or proof that every DI binding is reachable. Transaction modes are reviewed policy, verified by owner/provider integration tests.",
   "consumerOwnedPorts": [
     {
+      "contract": "IUserPurgeGuard",
+      "contractOwner": "Users",
+      "provider": "Billing",
+      "implementation": "BillingUserPurgeGuard",
+      "source": "Modules/Billing/Application/Services/BillingUserPurgeGuard.cs",
+      "consumers": [
+        "Users"
+      ],
+      "transaction": "owner-purge-transaction",
+      "reason": "Billing acquires the payment lock before the Users row lock and defers purge while a refund needs reconciliation or cancellation. Users owns the transaction. See ADR 0064 and SharedBillingContextIntegrationTests."
+    },
+    {
       "contract": "IUserSubscriptionActivation",
       "contractOwner": "Users",
       "provider": "Billing",
@@ -109,6 +121,18 @@
       ],
       "transaction": "read-only",
       "reason": "Owner-supplied implementation of a consumer-owned capability; see source and module registration."
+    },
+    {
+      "contract": "IFastingPushEligibility",
+      "contractOwner": "Notifications",
+      "provider": "Fasting",
+      "implementation": "FastingPushEligibility",
+      "source": "Modules/Fasting/Application/Services/FastingPushEligibility.cs",
+      "consumers": [
+        "Notifications"
+      ],
+      "transaction": "read-only",
+      "reason": "The delivery worker asks Fasting to recheck the current occurrence, phase and target before each push attempt."
     },
     {
       "contract": "IProfileNotificationReadService",

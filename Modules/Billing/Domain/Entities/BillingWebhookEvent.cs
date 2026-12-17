@@ -94,6 +94,26 @@ public sealed class BillingWebhookEvent : Entity<Guid> {
         return webhookEvent;
     }
 
+    public static BillingWebhookEvent CreateQuarantined(
+        string provider, string eventId, string eventType, string? externalObjectId, DateTime receivedAtUtc, string parsedEventJson, string reason) {
+        // Non-retryable observations go straight to the existing exhausted inbox. No automatic
+        // attempt is appropriate, but the bounded envelope must survive for manual reconciliation.
+        BillingWebhookEvent item = CreateReceived(provider, eventId, eventType, externalObjectId, receivedAtUtc, "{}", parsedEventJson);
+        item.SetProcessingState(BillingWebhookProcessingState.Failed);
+        item.AttemptCount = MaximumAttempts;
+        item.ErrorMessage = NormalizeError(reason);
+        return item;
+    }
+
+    public void ResolveQuarantine(DateTime processedAtUtc, string receiptKey) {
+        if (ProcessingState != BillingWebhookProcessingState.Failed || AttemptCount != MaximumAttempts) {
+            throw new InvalidOperationException("Only an exhausted receipt can be reconciled.");
+        }
+        string key = NormalizeRequired(receiptKey, ExternalObjectIdMaxLength, nameof(receiptKey));
+        MarkProcessed(processedAtUtc);
+        ExternalObjectId = key;
+    }
+
     public void MarkProcessed(DateTime processedAtUtc) {
         if (ProcessingState == BillingWebhookProcessingState.Processed) {
             return;

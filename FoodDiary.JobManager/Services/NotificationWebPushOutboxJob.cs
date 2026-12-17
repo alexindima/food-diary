@@ -21,7 +21,7 @@ public sealed class NotificationWebPushOutboxJob(
         try {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (!settings.Enabled) {
+            if (!settings.Enabled || processor.IsDeliveryPaused) {
                 JobExecutionObserver.RecordDisabled(JobName);
                 return;
             }

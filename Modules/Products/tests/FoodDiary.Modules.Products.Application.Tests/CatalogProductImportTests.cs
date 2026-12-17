@@ -81,6 +81,8 @@ public sealed class CatalogProductImportTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class ImmediateTransactionRunner : IProductMutationTransactionRunner {
+        public Task FlushImageReferencesAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
         public Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken = default) =>
             operation(cancellationToken);
     }

@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using FoodDiary.Modules.Notifications.Infrastructure.Persistence;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
+using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Notifications.Infrastructure.Resources;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -45,7 +46,7 @@ public static class ModuleRegistration {
             return new NotificationWebPushOutboxProcessor(owned, owned.NotificationWebPushOutbox,
                 provider.GetRequiredService<IWebPushNotificationSender>(), provider.GetRequiredService<IOptions<OutboxProcessingOptions>>(),
                 provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<ILogger<NotificationWebPushOutboxProcessor>>(),
-                scopeGuard.EnsureCleanEntry);
+                provider.GetRequiredService<IFastingPushEligibility>(), scopeGuard.EnsureCleanEntry);
         });
         services.AddScoped<IWebPushSubscriptionLock, WebPushSubscriptionLock>();
         services.AddScoped<IWebPushSubscriptionCleanup, WebPushSubscriptionCleanup>();

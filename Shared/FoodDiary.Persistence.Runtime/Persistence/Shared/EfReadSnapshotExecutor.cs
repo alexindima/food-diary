@@ -12,11 +12,27 @@ internal sealed class EfReadSnapshotExecutor(SharedPersistenceDbContext context,
     private static readonly Histogram<int> QueryCount = Meter.CreateHistogram<int>("fooddiary.read_snapshot.queries");
     private static readonly Histogram<double> Duration = Meter.CreateHistogram<double>("fooddiary.read_snapshot.duration", "ms");
 
+    private CancellationToken? _activeSnapshot;
+
     public async Task<T> ExecuteAsync<T>(ReadSnapshotBudget budget, Func<CancellationToken, Task<T>> operation,
         CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(operation);
         if (budget.Timeout <= TimeSpan.Zero || budget.MaximumQueries <= 0) {
             throw new ArgumentOutOfRangeException(nameof(budget));
+        }
+        // A composed read can dispatch a query which also needs a snapshot. Only
+        // join a read-only scope opened by this executor, never a caller's write.
+        if (_activeSnapshot is { } outer && budgetInterceptor.MaximumQueries is { } maximum) {
+            using var nestedDeadline = new CancellationTokenSource(budget.Timeout, timeProvider);
+            using var nested = CancellationTokenSource.CreateLinkedTokenSource(outer, cancellationToken, nestedDeadline.Token);
+            budgetInterceptor.MaximumQueries = (int)Math.Min(maximum, (long)budgetInterceptor.QueryCount + budget.MaximumQueries);
+            _activeSnapshot = nested.Token;
+            try {
+                return await operation(nested.Token);
+            } finally {
+                _activeSnapshot = outer;
+                budgetInterceptor.MaximumQueries = maximum;
+            }
         }
         SharedTransactionBoundary.EnsureCleanEntry(context);
         using var deadline = new CancellationTokenSource(budget.Timeout, timeProvider);
@@ -31,7 +47,12 @@ internal sealed class EfReadSnapshotExecutor(SharedPersistenceDbContext context,
                     await context.Database.ExecuteSqlRawAsync("SET TRANSACTION READ ONLY", bounded.Token);
                     budgetInterceptor.QueryCount = 0;
                     budgetInterceptor.MaximumQueries = budget.MaximumQueries;
-                    return await context.Session.WithTransactionAsync(transaction.GetDbTransaction(), () => operation(bounded.Token), bounded.Token);
+                    _activeSnapshot = bounded.Token;
+                    try {
+                        return await context.Session.WithTransactionAsync(transaction.GetDbTransaction(), () => operation(bounded.Token), bounded.Token);
+                    } finally {
+                        _activeSnapshot = null;
+                    }
                 }
             });
         } finally {

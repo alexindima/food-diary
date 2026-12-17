@@ -8,6 +8,9 @@ using FoodDiary.Modules.Billing.Application.Abstractions.Models;
 using FoodDiary.Modules.Billing.Application.Commands.ProcessBillingWebhook;
 using FoodDiary.Modules.Billing.Application.Commands.ProcessBillingWebhookInbox;
 using FoodDiary.Modules.Billing.Application.Commands.ProcessQueuedBillingWebhook;
+using FoodDiary.Modules.Billing.Application.Commands.RecoverStarsRefundCancellation;
+using FoodDiary.Modules.Billing.Application.Common;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Billing.Application.Services;
 using FoodDiary.Modules.Billing.Contracts.Commands.ProcessBillingWebhookInbox;
 using FoodDiary.Modules.Billing.Contracts.Models;
@@ -19,6 +22,27 @@ using Microsoft.Extensions.DependencyInjection;
 namespace FoodDiary.Modules.Billing.Application.Tests.Billing;
 
 public partial class BillingFeatureTests {
+    [Fact]
+    public async Task Inbox_RecoveryContinuesAfterProviderFailureAndCountsBothOutcomes() {
+        var first = UserId.New();
+        var second = UserId.New();
+        IStarsRefundRecoveryReadRepository refunds = Substitute.For<IStarsRefundRecoveryReadRepository>();
+        refunds.GetPendingStarsRefundsAsync(TelegramStarsBillingState.RefundCancellationPending, 2, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<UserId>>([first, second]));
+        ISender sender = Substitute.For<ISender>();
+        sender.Send(new RecoverStarsRefundCancellationCommand(first), Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<Unit>(BillingErrors.CancellationUnavailable));
+        sender.Send(new RecoverStarsRefundCancellationCommand(second), Arg.Any<CancellationToken>())
+            .Returns(Result.Success(Unit.Value));
+        var inbox = new ProcessBillingWebhookInboxCommandHandler(new RecordingBillingWebhookEventRepository(), sender, refunds);
+
+        BillingWebhookInboxRunResult result = await inbox.Handle(new ProcessBillingWebhookInboxCommand(2), CancellationToken.None);
+
+        Assert.Equal(1, result.Failed);
+        Assert.Equal(1, result.Processed);
+        await sender.Received(1).Send(new RecoverStarsRefundCancellationCommand(second), Arg.Any<CancellationToken>());
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(BillingWebhookEvent.MaximumAttempts)]
@@ -59,7 +83,8 @@ public partial class BillingFeatureTests {
         ProcessQueuedBillingWebhookCommandHandler handler = CreateResilientInboxHandler(events, users);
         await using ServiceProvider provider = new ServiceCollection().AddFoodDiaryMediator(_ => { })
             .AddSingleton<IRequestHandler<ProcessQueuedBillingWebhookCommand, Result>>(handler).BuildServiceProvider();
-        var batch = new ProcessBillingWebhookInboxCommandHandler(events, provider.GetRequiredService<ISender>());
+        var batch = new ProcessBillingWebhookInboxCommandHandler(events, provider.GetRequiredService<ISender>(),
+            Substitute.For<IStarsRefundRecoveryReadRepository>());
         var command = new ProcessBillingWebhookInboxCommand(10);
 
         if (canceled) {

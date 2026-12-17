@@ -1,3 +1,4 @@
+using Npgsql;
 using NpgsqlTypes;
 
 namespace FoodDiary.MailRelay.Infrastructure.Services;
@@ -9,13 +10,12 @@ public sealed partial class MailRelayQueueStore {
 
     public async Task<MailRelayDeliveryEventEntry> RecordDeliveryEventAsync(
         IngestMailEventRequest request,
+        string? suppressionReason,
         CancellationToken cancellationToken) {
         string normalizedEmail = MailRelayQueueRowMapper.NormalizeEmail(request.Email)
                               ?? throw new InvalidOperationException("Delivery event email must be provided.");
         DateTimeOffset occurredAtUtc = request.OccurredAtUtc ?? timeProvider.GetUtcNow();
-        var id = Guid.NewGuid();
-
-        const string sql = """
+        const string insert = """
                            insert into mailrelay_delivery_events (
                                    id,
                                    event_type,
@@ -41,40 +41,55 @@ public sealed partial class MailRelayQueueStore {
                                    now()
                            )
                            on conflict (source, provider_event_id, email, event_type) where provider_event_id is not null
-                           do update set provider_event_id = excluded.provider_event_id
-                           returning id, created_at_utc;
+                           do nothing
+                           returning id, event_type, email, source, classification, provider_message_id,
+                                     provider_event_id, reason, occurred_at_utc, created_at_utc;
                            """;
 
-        (Guid EventId, DateTimeOffset CreatedAtUtc) storedEvent = await _executor.QueryAsync(
-            sql,
-            command => {
-                command.Parameters.AddWithValue("id", id);
-                command.Parameters.AddWithValue("eventType", request.EventType);
-                command.Parameters.AddWithValue("email", normalizedEmail);
-                command.Parameters.AddWithValue("source", request.Source);
-                command.Parameters.AddWithValue("classification", (object?)request.Classification ?? DBNull.Value);
-                command.Parameters.AddWithValue("providerMessageId", (object?)request.ProviderMessageId ?? DBNull.Value);
-                command.Parameters.AddWithValue("providerEventId", (object?)request.ProviderEventId ?? DBNull.Value);
-                command.Parameters.AddWithValue("reason", (object?)request.Reason ?? DBNull.Value);
-                command.Parameters.AddWithValue("occurredAtUtc", occurredAtUtc);
-            },
-            async (reader, token) => {
-                await RequireReturnedRowAsync(reader, token, "Delivery event insert did not return an event.");
-                return (reader.GetGuid(0), MailRelayQueueRowMapper.GetDateTimeOffset(reader, 1));
-            },
-            cancellationToken);
+        const string existing = """
+            select id, event_type, email, source, classification, provider_message_id,
+                   provider_event_id, reason, occurred_at_utc, created_at_utc
+            from mailrelay_delivery_events
+            where source = @source and provider_event_id = @providerEventId
+              and email = @email and event_type = @eventType;
+            """;
 
-        return new MailRelayDeliveryEventEntry(
-            storedEvent.EventId,
-            request.EventType,
-            normalizedEmail,
-            request.Source,
-            request.Classification,
-            request.ProviderMessageId,
-            request.Reason,
-            occurredAtUtc,
-            storedEvent.CreatedAtUtc,
-            request.ProviderEventId);
+        return await _executor.InTransactionAsync(async (connection, transaction, token) => {
+            MailRelayDeliveryEventEntry? inserted = await _executor.QueryInTransactionAsync(
+                connection, transaction, insert,
+                command => {
+                    BindEventKey(command);
+                    command.Parameters.AddWithValue("id", Guid.NewGuid());
+                    command.Parameters.AddWithValue("classification", (object?)request.Classification ?? DBNull.Value);
+                    command.Parameters.AddWithValue("providerMessageId", (object?)request.ProviderMessageId ?? DBNull.Value);
+                    command.Parameters.AddWithValue("reason", (object?)request.Reason ?? DBNull.Value);
+                    command.Parameters.AddWithValue("occurredAtUtc", occurredAtUtc);
+                },
+                async (reader, ct) => await reader.ReadAsync(ct) ? await MailRelayQueueRowMapper.ReadDeliveryEventEntryAsync(reader, ct) : null,
+                token);
+
+            if (inserted is null) {
+                // A concurrent insert may have committed while ON CONFLICT waited. Read its row in a fresh statement.
+                return await _executor.QueryInTransactionAsync(connection, transaction, existing, BindEventKey,
+                    async (reader, ct) => {
+                        await RequireReturnedRowAsync(reader, ct, "Replayed delivery event could not be loaded.");
+                        return await MailRelayQueueRowMapper.ReadDeliveryEventEntryAsync(reader, ct);
+                    }, token);
+            }
+
+            if (suppressionReason is not null) {
+                await UpsertSuppressionAsync(connection, transaction,
+                    new CreateSuppressionRequest(inserted.Email, suppressionReason, inserted.Source), token);
+            }
+            return inserted;
+        }, cancellationToken);
+
+        void BindEventKey(NpgsqlCommand command) {
+            command.Parameters.AddWithValue("eventType", request.EventType);
+            command.Parameters.AddWithValue("email", normalizedEmail);
+            command.Parameters.AddWithValue("source", request.Source);
+            command.Parameters.AddWithValue("providerEventId", (object?)request.ProviderEventId ?? DBNull.Value);
+        }
     }
 
     public async Task<MailRelayPage<MailRelayDeliveryEventEntry>> GetDeliveryEventsPageAsync(

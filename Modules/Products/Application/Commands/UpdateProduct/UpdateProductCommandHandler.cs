@@ -49,9 +49,22 @@ public sealed class UpdateProductCommandHandler(
         if (product is null) {
             return Result.Failure<ProductModel>(ProductErrors.NotAccessible(command.ProductId));
         }
+        // Legacy clients can edit scalar fields and a standalone cover. A cover
+        // command also replaces the gallery once the product has gallery rows.
+        bool replacesCover = command.ImageAssetId.HasValue || command.ClearImageAssetId || command.ClearImageUrl;
+        if ((command.ImageAssetIds is not null || (replacesCover && product.Images.Count > 0)) &&
+            string.IsNullOrWhiteSpace(command.ExpectedRevision)) {
+            return Result.Failure<ProductModel>(Errors.Validation.Invalid(
+                nameof(command.ExpectedRevision), "The original product revision is required to replace the gallery."));
+        }
         if (command.ExpectedRevision is { } revision &&
             !string.Equals(revision, product.ToModel(isOwnedByCurrentUser: true).Revision, StringComparison.Ordinal)) {
             return Result.Failure<ProductModel>(ProductErrors.RevisionConflict);
+        }
+        if (product.Images.Count > 0 && !replacesCover && command.ImageAssetIds is null &&
+            command.ImageUrl is not null && !string.Equals(command.ImageUrl, product.ImageUrl, StringComparison.Ordinal)) {
+            return Result.Failure<ProductModel>(Errors.Validation.Invalid(
+                nameof(command.ImageUrl), "Select an image asset to change the gallery cover."));
         }
 
         int usageCount = await productReadRepository.GetUsageCountAsync(
@@ -74,14 +87,23 @@ public sealed class UpdateProductCommandHandler(
         if (product.ImageAssetId is { } coverId) { previousImages.Add(coverId); }
         DateTime? modifiedOnBefore = product.ModifiedOnUtc;
         ProductUpdateApplier.Apply(product, command, values);
-        if (values.Images is { } images) { product.ReplaceImages(images); } else if (command.ImageAssetId.HasValue || command.ClearImageAssetId || command.ClearImageUrl) {
+        if (values.Images is { } images) {
+            product.ReplaceImages(images);
+        } else if (replacesCover) {
             product.ReplaceImages(values.ImageAssetId is { } imageId && values.ImageUrl is { } imageUrl
                 ? [new ProductImage(imageId, imageUrl, 0)] : []);
         }
         if (product.ModifiedOnUtc != modifiedOnBefore) {
             await productRepository.UpdateAsync(product, cancellationToken);
-            foreach (ImageAssetId removed in previousImages.Where(id => id != product.ImageAssetId && !product.Images.Any(image => image.ImageAssetId == id))) {
-                await imageAssetCleanupService.DeleteIfUnusedAsync(removed, cancellationToken);
+            previousImages.ExceptWith(product.Images.Select(image => image.ImageAssetId));
+            if (product.ImageAssetId is { } currentCover) {
+                previousImages.Remove(currentCover);
+            }
+            if (previousImages.Count > 0) {
+                await transactionRunner.FlushImageReferencesAsync(cancellationToken);
+                foreach (ImageAssetId removed in previousImages.OrderBy(id => id.Value)) {
+                    await imageAssetCleanupService.DeleteIfUnusedAsync(removed, cancellationToken);
+                }
             }
         }
 

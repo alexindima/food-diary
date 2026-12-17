@@ -16,7 +16,8 @@ public sealed partial class UserCleanupService(
     ILogger<UserCleanupService> logger,
     IModuleTransactionCoordinator transactionCoordinator,
     IModuleScopeGuard scopeGuard,
-    IEnumerable<IUserContentRetentionParticipant>? contentRetentionParticipants = null) : IUserCleanupService {
+    IEnumerable<IUserContentRetentionParticipant>? contentRetentionParticipants = null,
+    IEnumerable<IUserPurgeGuard>? purgeGuards = null) : IUserCleanupService {
     private readonly IReadOnlyList<IUserDataPurgeParticipant> _participants = ValidateParticipants(participants);
     private readonly IReadOnlyList<IUserContentRetentionParticipant> _contentRetentionParticipants =
         ValidateContentRetentionParticipants(contentRetentionParticipants ?? []);
@@ -156,6 +157,12 @@ public sealed partial class UserCleanupService(
         UserId? retainedContentOwner = null) {
         return transactionCoordinator.ExecuteItemAsync(async (transaction, token) => {
             await dbContext.Database.UseTransactionAsync(transaction, token);
+            // Take owner locks before the user row, in the same order as the owner's commands.
+            foreach (IUserPurgeGuard guard in purgeGuards ?? []) {
+                if (!await guard.CanPurgeAsync(userId, token)) {
+                    return false;
+                }
+            }
             FormattableString eligibilitySql = $"""
                 SELECT 1 AS "Value"
                 FROM "Users"

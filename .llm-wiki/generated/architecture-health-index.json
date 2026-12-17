@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1730,
+    "productionProjectEdges": 1731,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -7102,7 +7102,7 @@
       "name": "QueueAdminDiaryFeedbackCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommandHandler.cs",
-      "line": 14,
+      "line": 13,
       "testReferenceCount": 0,
       "testReferences": [],
       "coverageKind": "none",
@@ -7632,7 +7632,7 @@
     },
     {
       "path": "Modules/MealPlanning/Infrastructure/Persistence/ShoppingLists/ShoppingListRepository.cs",
-      "line": 102,
+      "line": 105,
       "marker": "#pragma warning disable"
     },
     {

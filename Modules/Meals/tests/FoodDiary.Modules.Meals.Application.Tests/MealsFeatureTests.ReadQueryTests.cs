@@ -51,7 +51,7 @@ public partial class MealsFeatureTests {
         var handler = new GetMealByIdQueryHandler(
             new SingleMealRepository(meal),
             CreateFavoriteSender(),
-            CreateCurrentUserAccessService(User.Create("meal-empty-id@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("meal-empty-id@example.com", "hash")), new TestReadSnapshot());
 
         Result<MealModel> result = await handler.Handle(
             new GetMealByIdQuery(userId.Value, Guid.Empty),
@@ -76,7 +76,7 @@ public partial class MealsFeatureTests {
         var handler = new GetMealByIdQueryHandler(
             new SingleMealRepository(meal),
             CreateFavoriteSender(),
-            CreateCurrentUserAccessService(User.Create("meal-existing@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("meal-existing@example.com", "hash")), new TestReadSnapshot());
 
         Result<MealModel> result = await handler.Handle(new GetMealByIdQuery(userId.Value, meal.Id.Value), CancellationToken.None);
 
@@ -90,7 +90,7 @@ public partial class MealsFeatureTests {
     public async Task GetMealsQueryHandler_WithMissingUserId_ReturnsInvalidToken() {
         var handler = new GetMealsQueryHandler(
             new CreatingMealRepository(), CreateFavoriteSender(),
-            CreateCurrentUserAccessService(User.Create("user@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("user@example.com", "hash")), new TestReadSnapshot());
 
         Result<PagedResponse<MealModel>> result = await handler.Handle(
             new GetMealsQuery(UserId: null, 1, 10, DateFrom: null, DateTo: null),
@@ -105,7 +105,7 @@ public partial class MealsFeatureTests {
         var repository = new RecordingMealPageRepository();
         var handler = new GetMealsQueryHandler(
             repository, CreateFavoriteSender(),
-            CreateCurrentUserAccessService(User.Create("user@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("user@example.com", "hash")), new TestReadSnapshot());
         var userId = UserId.New();
         var from = new DateTime(2026, 4, 4, 20, 0, 0, DateTimeKind.Utc);
         var to = new DateTime(2026, 4, 5, 19, 59, 59, 999, DateTimeKind.Utc);
@@ -128,7 +128,7 @@ public partial class MealsFeatureTests {
         var repository = new RecordingMealPageRepository();
         var handler = new GetMealsQueryHandler(
             repository, CreateFavoriteSender(),
-            CreateCurrentUserAccessService(User.Create("meal-type-filter@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("meal-type-filter@example.com", "hash")), new TestReadSnapshot());
         var userId = UserId.New();
         IReadOnlyCollection<string>? mealTypes = mealType is null ? null : [mealType];
 
@@ -145,7 +145,7 @@ public partial class MealsFeatureTests {
         var repository = new RecordingMealPageRepository();
         var handler = new GetMealsQueryHandler(
             repository, CreateFavoriteSender(),
-            CreateCurrentUserAccessService(User.Create("meal-type-distinct@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("meal-type-distinct@example.com", "hash")), new TestReadSnapshot());
         var userId = UserId.New();
 
         Result<PagedResponse<MealModel>> result = await handler.Handle(
@@ -174,7 +174,7 @@ public partial class MealsFeatureTests {
 
                 new RecordingMealPageRepository([lunch, dinner], totalItems: 2), CreateFavoriteSender(
                 new StubFavoriteMealRepository([favorite], dinner)),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user), new TestReadSnapshot());
 
         Result<PagedResponse<MealModel>> result = await handler.Handle(
             new GetMealsQuery(user.Id.Value, 1, 10, DateFrom: null, DateTo: null),
@@ -202,7 +202,7 @@ public partial class MealsFeatureTests {
         var repository = new RecordingMealPageRepository([breakfast, dinner], totalItems: 2);
         var handler = new GetMealsOverviewQueryHandler(
             repository, CreateFavoriteSender(new StubFavoriteMealRepository([favorite], dinner)),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user), new TestReadSnapshot());
 
         Result<MealOverviewModel> result = await handler.Handle(
             new GetMealsOverviewQuery(user.Id.Value, 1, 10, DateFrom: null, DateTo: null, 10),
@@ -223,7 +223,7 @@ public partial class MealsFeatureTests {
         var repository = new RecordingMealPageRepository();
         var handler = new GetMealsOverviewQueryHandler(
             repository, CreateFavoriteSender(),
-            CreateCurrentUserAccessService(User.Create("overview-meal-type-filter@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("overview-meal-type-filter@example.com", "hash")), new TestReadSnapshot());
         var userId = UserId.New();
         IReadOnlyCollection<string>? mealTypes = mealType is null ? null : [mealType];
 
@@ -240,7 +240,7 @@ public partial class MealsFeatureTests {
         var repository = new RecordingMealPageRepository();
         var handler = new GetMealsOverviewQueryHandler(
             repository, CreateFavoriteSender(),
-            CreateCurrentUserAccessService(User.Create("overview-meal-type-distinct@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("overview-meal-type-distinct@example.com", "hash")), new TestReadSnapshot());
         var userId = UserId.New();
 
         Result<MealOverviewModel> result = await handler.Handle(
@@ -262,7 +262,7 @@ public partial class MealsFeatureTests {
         var handler = new GetMealByIdQueryHandler(
             new CreatingMealRepository(),
             CreateFavoriteSender(),
-            Substitute.For<ICurrentUserAccessService>());
+            Substitute.For<ICurrentUserAccessService>(), new TestReadSnapshot());
 
         Result<MealModel> result = await handler.Handle(
             new GetMealByIdQuery(UserId: null, Guid.NewGuid()),
@@ -276,7 +276,7 @@ public partial class MealsFeatureTests {
     public async Task GetMealsOverviewQueryHandler_WithMissingUserId_ReturnsInvalidToken() {
         var handler = new GetMealsOverviewQueryHandler(
             new RecordingMealPageRepository(), CreateFavoriteSender(),
-            CreateCurrentUserAccessService(User.Create("user@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("user@example.com", "hash")), new TestReadSnapshot());
 
         Result<MealOverviewModel> result = await handler.Handle(
             new GetMealsOverviewQuery(UserId: null, 1, 10, DateFrom: null, DateTo: null, 10),
@@ -292,7 +292,7 @@ public partial class MealsFeatureTests {
         user.DeleteAccount(DateTime.UtcNow);
         var handler = new GetMealsOverviewQueryHandler(
             new RecordingMealPageRepository(), CreateFavoriteSender(),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user), new TestReadSnapshot());
 
         Result<MealOverviewModel> result = await handler.Handle(
             new GetMealsOverviewQuery(user.Id.Value, 1, 10, DateFrom: null, DateTo: null, 10),
@@ -308,7 +308,7 @@ public partial class MealsFeatureTests {
         user.DeleteAccount(DateTime.UtcNow);
         var handler = new GetMealsQueryHandler(
             new CreatingMealRepository(), CreateFavoriteSender(),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user), new TestReadSnapshot());
 
         Result<PagedResponse<MealModel>> result = await handler.Handle(
             new GetMealsQuery(user.Id.Value, 1, 10, DateFrom: null, DateTo: null),

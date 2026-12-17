@@ -26,7 +26,7 @@ sources:
 
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
-| MealPlanning | `Meals.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs:12` |
+| MealPlanning | `Meals.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs:14` |
 | MealPlanning | `Products.Contracts` | `Modules/MealPlanning/Application/ShoppingLists/Commands/CreateShoppingList/CreateShoppingListCommandHandler.cs:6` |
 | MealPlanning | `Products.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs:1` |
 | MealPlanning | `Recipes.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs:2` |
@@ -84,25 +84,28 @@ Source: `Modules/MealPlanning/Presentation/ShoppingLists/Controllers/ShoppingLis
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: MealPlan, MealPlanDay, MealPlanMeal, ShoppingList, ShoppingListItem, ShoppingListItemSource
-- Public contract files: 23
+- Public contract files: 25
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 23
+- Public contract types: 25
 - Interfaces: 12
 - DTO/read-model/projection types: 9
 - Enums: 0
 - Exported repository-shaped contracts: 9
-- Contracts referencing domain entities: 6
+- Contracts referencing domain entities: 7
+- `CatalogMealPlanRevision` references `MealPlan` in `Modules/MealPlanning/Application.Abstractions/MealPlans/Common/CatalogMealPlanRevision.cs`
 - `IMealPlanCatalogRepository` references `MealPlan` in `Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanCatalogRepository.cs`
 - `IMealPlanCompositionReader` references `MealPlanRecipeSnapshot` in `Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanCompositionReader.cs`
 - `IMealPlanReadRepository` references `MealPlan` in `Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanReadRepository.cs`
 - `IMealPlanWriteRepository` references `MealPlan` in `Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanWriteRepository.cs`
 - `IShoppingListReadRepository` references `ShoppingList` in `Modules/MealPlanning/Application.Abstractions/ShoppingLists/Common/IShoppingListReadRepository.cs`
 - `IShoppingListWriteRepository` references `ShoppingList` in `Modules/MealPlanning/Application.Abstractions/ShoppingLists/Common/IShoppingListWriteRepository.cs`
+- `class CatalogMealPlanRevision`
 - `class MealPlanErrors`
+- `class MealPlanIngredientBudget`
 - `class ShoppingListErrors`
 - `interface IMealPlanCatalogRecipeReader`
 - `interface IMealPlanCatalogRepository`

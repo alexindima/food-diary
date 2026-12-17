@@ -7,6 +7,7 @@ sources:
   - docs/backend/BROWSER_SESSIONS.md
   - docs/adr/0054-independent-commit-verification-and-notification-reconciliation.md
   - docs/adr/0052-backend-transaction-and-delivery-reliability.md
+  - docs/adr/0064-backend-recovery-and-concurrency.md
   - docs/adr/0048-atomic-command-and-nutrition-boundaries.md
   - docs/adr/0041-owner-requests-for-module-use-cases.md
   - docs/adr/0039-presentation-contracts-and-mappings.md
@@ -59,6 +60,11 @@ Notifications owns subscription mutation and the per-user database lock.
 Its application port declares the transaction requirement through
 FoodDiary.Application.Contracts. The outbox sender reads eligible devices
 without holding this lock across the provider call.
+
+[Proposed ADR 0064](../../docs/adr/0064-backend-recovery-and-concurrency.md)
+links the regression tests for financial recovery, catalog edits, consistent
+reads, image references, recipe expansion and Web Push scheduling. Check the
+owning tests and deployment prerequisites when changing these flows.
 
 Primary backend dependency direction is inward:
 

@@ -17,5 +17,6 @@ export interface MealPlanHttpResponse {
     id?: string;
     isCurated?: boolean;
     name?: string;
+    revision?: string | null;
     targetCaloriesPerDay?: number | null;
 }

@@ -14,14 +14,21 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FluentValidation.Results;
 using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Application.Contracts.Common.Models;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 
 namespace FoodDiary.Modules.Recipes.Application.Tests.CentralRelocated;
 
 public partial class RecipesFeatureTests {
+    [ExcludeFromCodeCoverage]
+    private sealed class TestReadSnapshot : IReadSnapshotExecutor {
+        public Task<T> ExecuteAsync<T>(ReadSnapshotBudget budget, Func<CancellationToken, Task<T>> operation,
+            CancellationToken cancellationToken = default) => operation(cancellationToken);
+    }
+
     [Fact]
     public async Task GetRecipeByIdQueryHandler_WhenMissing_ReturnsNotFound() {
         var user = User.Create("missing-recipe@example.com", "hash");
-        var handler = new GetRecipeByIdQueryHandler(new OverviewRecipeReadService(), new StubUserRepository(user));
+        var handler = new GetRecipeByIdQueryHandler(new OverviewRecipeReadService(), new StubUserRepository(user), new TestReadSnapshot());
 
         Result<RecipeModel> result = await handler.Handle(
             new GetRecipeByIdQuery(user.Id.Value, Guid.NewGuid(), IncludePublic: true), CancellationToken.None);
@@ -52,7 +59,7 @@ public partial class RecipesFeatureTests {
 
     [Fact]
     public async Task GetRecipeByIdQueryHandler_WithEmptyRecipeId_ReturnsValidationFailure() {
-        var handler = new GetRecipeByIdQueryHandler(new OverviewRecipeReadService(), new StubUserRepository(User.Create("user@example.com", "hash")));
+        var handler = new GetRecipeByIdQueryHandler(new OverviewRecipeReadService(), new StubUserRepository(User.Create("user@example.com", "hash")), new TestReadSnapshot());
 
         Result<RecipeModel> result = await handler.Handle(
             new GetRecipeByIdQuery(Guid.NewGuid(), Guid.Empty, IncludePublic: false),
@@ -65,7 +72,7 @@ public partial class RecipesFeatureTests {
 
     [Fact]
     public async Task GetRecipeByIdQueryHandler_WithMissingUserId_ReturnsInvalidToken() {
-        var handler = new GetRecipeByIdQueryHandler(new OverviewRecipeReadService(), new StubUserRepository(User.Create("user@example.com", "hash")));
+        var handler = new GetRecipeByIdQueryHandler(new OverviewRecipeReadService(), new StubUserRepository(User.Create("user@example.com", "hash")), new TestReadSnapshot());
 
         Result<RecipeModel> result = await handler.Handle(
             new GetRecipeByIdQuery(UserId: null, Guid.NewGuid(), IncludePublic: false),
@@ -84,7 +91,7 @@ public partial class RecipesFeatureTests {
             new OverviewRecipeReadService(recipesByIdWithUsage: new Dictionary<RecipeId, (Recipe Recipe, int UsageCount)> {
                 [recipe.Id] = (recipe, 0),
             }),
-            new StubUserRepository(user));
+            new StubUserRepository(user), new TestReadSnapshot());
 
         Result<RecipeModel> result = await handler.Handle(
             new GetRecipeByIdQuery(user.Id.Value, recipe.Id.Value, IncludePublic: false),
@@ -111,7 +118,7 @@ public partial class RecipesFeatureTests {
             new OverviewRecipeReadService(recipesByIdWithUsage: new Dictionary<RecipeId, (Recipe Recipe, int UsageCount)> {
                 [recipe.Id] = (recipe, 3),
             }),
-            new StubUserRepository(user));
+            new StubUserRepository(user), new TestReadSnapshot());
 
         Result<RecipeModel> result = await handler.Handle(new GetRecipeByIdQuery(user.Id.Value, recipe.Id.Value, IncludePublic: false), CancellationToken.None);
 

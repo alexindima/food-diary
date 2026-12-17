@@ -9,5 +9,6 @@ public sealed record SaveCatalogMealPlanCommand(Guid? Id, string Name, string? D
     int DurationDays, double? TargetCaloriesPerDay, bool IsPublished,
     IReadOnlyList<CatalogDayInput> Days) : ICommand<Result<MealPlanModel>>, IUserRequest, ISerializableReplayableCommand {
     public Guid? UserId { get; init; }
+    public string? ExpectedRevision { get; init; }
     public AtomicOperation? Operation { get; init; }
 }

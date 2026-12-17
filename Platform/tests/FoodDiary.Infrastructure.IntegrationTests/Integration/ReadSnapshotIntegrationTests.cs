@@ -55,6 +55,23 @@ public sealed class ReadSnapshotIntegrationTests(PostgresDatabaseFixture databas
     }
 
     [RequiresDockerFact]
+    public async Task NestedSnapshot_ConsumesTheOuterQueryBudget() {
+        await using FoodDiaryDbContext seed = await databaseFixture.CreateDbContextAsync();
+        await using ServiceProvider provider = CreateProvider(seed.Database.GetConnectionString()!);
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        IReadSnapshotExecutor executor = scope.ServiceProvider.GetRequiredService<IReadSnapshotExecutor>();
+        SharedPersistenceDbContext root = scope.ServiceProvider.GetRequiredService<SharedPersistenceDbContext>();
+        int first = 0;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => executor.ExecuteAsync(new ReadSnapshotBudget(TimeSpan.FromSeconds(10), 1), async token => {
+            first = await executor.ExecuteAsync(new ReadSnapshotBudget(TimeSpan.FromSeconds(10), 5),
+                inner => root.Database.SqlQuery<int>($"SELECT 1 AS \"Value\"").SingleAsync(inner), token);
+            return await root.Database.SqlQuery<int>($"SELECT 2 AS \"Value\"").SingleAsync(token);
+        }));
+        Assert.Equal(1, first);
+        Assert.Null(root.Database.CurrentTransaction);
+    }
+
+    [RequiresDockerFact]
     public async Task Snapshot_IsReadOnlyAndHasARealDatabaseDeadline() {
         await using FoodDiaryDbContext seed = await databaseFixture.CreateDbContextAsync();
         await using ServiceProvider provider = CreateProvider(seed.Database.GetConnectionString()!);

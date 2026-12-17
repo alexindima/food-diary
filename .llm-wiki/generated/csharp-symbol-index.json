@@ -8,17 +8,17 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5184,
-    "symbols": 5166,
-    "interfaceImplementationLinks": 239,
-    "dependencyInjectionRegistrations": 86,
+    "sourceFiles": 5208,
+    "symbols": 5190,
+    "interfaceImplementationLinks": 241,
+    "dependencyInjectionRegistrations": 87,
     "kinds": {
-      "class": 2654,
-      "enum": 85,
-      "interface": 478,
-      "record": 1789,
+      "class": 2667,
+      "enum": 86,
+      "interface": 485,
+      "record": 1791,
       "record class": 5,
-      "record struct": 145,
+      "record struct": 146,
       "struct": 1,
       "union": 9
     },
@@ -35,15 +35,15 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2237,
+      "Other": 2258,
       "Query": 333,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
-      "ReadRepository": 39,
+      "ReadRepository": 41,
       "Repository": 112,
       "Request": 195,
       "Response": 293,
-      "Service": 188,
+      "Service": 189,
       "Validator": 243,
       "ValueObject": 185,
       "WriteRepository": 47
@@ -56,6 +56,20 @@
       "role": "Other",
       "path": "FoodDiary.Analyzers/AiTokenSumAnalyzer.cs",
       "line": 11
+    },
+    {
+      "name": "BillingSettlementAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/BillingSettlementAnalyzer.cs",
+      "line": 9
+    },
+    {
+      "name": "CollectionRevisionAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/CollectionRevisionAnalyzer.cs",
+      "line": 10
     },
     {
       "name": "DictionaryCollectionExpressionCompatibilityAnalyzer",
@@ -100,6 +114,13 @@
       "line": 12
     },
     {
+      "name": "OutboxHistoryAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/OutboxHistoryAnalyzer.cs",
+      "line": 11
+    },
+    {
       "name": "ParameterNamingAnalyzer",
       "kind": "class",
       "role": "Other",
@@ -135,6 +156,13 @@
       "line": 13
     },
     {
+      "name": "QueryWriteCapabilityAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/QueryWriteCapabilityAnalyzer.cs",
+      "line": 9
+    },
+    {
       "name": "ReadModelWriteBoundaryAnalyzer",
       "kind": "class",
       "role": "Other",
@@ -154,6 +182,13 @@
       "role": "Other",
       "path": "FoodDiary.Analyzers/RequiresTransactionAnalyzer.cs",
       "line": 11
+    },
+    {
+      "name": "StablePagingAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/StablePagingAnalyzer.cs",
+      "line": 12
     },
     {
       "name": "TestQualityAnalyzer",
@@ -993,7 +1028,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 116
+      "line": 53
     },
     {
       "name": "AchievementEvaluationOutboxJob",
@@ -2036,7 +2071,14 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.ReadModel.Composition/MealPlanning/MealPlanCompositionReader.cs",
-      "line": 15
+      "line": 16
+    },
+    {
+      "name": "MealPlanCompositionReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.ReadModel.Composition/MealPlanning/MealPlanCompositionReader.Ingredients.cs",
+      "line": 8
     },
     {
       "name": "MealItemDisplayProjection",
@@ -2792,7 +2834,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Telegram.Bot/TelegramBotWorker.Stars.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "ApiBuildInfo",
@@ -2855,7 +2897,7 @@
       "kind": "class",
       "role": "Handler",
       "path": "FoodDiary.Web.Api/Extensions/ApiExceptionHandler.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "ApiHostServiceCollectionExtensions",
@@ -3590,14 +3632,14 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
-      "line": 23
+      "line": 22
     },
     {
       "name": "ConfirmAdminMcpQaAccountCommandHandler",
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
-      "line": 20
+      "line": 19
     },
     {
       "name": "CreateAdminAchievementDefinitionCommand",
@@ -3842,7 +3884,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommandHandler.cs",
-      "line": 14
+      "line": 13
     },
     {
       "name": "ReviewContentReportCommand",
@@ -3940,7 +3982,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/SetAdminUserPremiumGrant/SetAdminUserPremiumGrantCommandHandler.cs",
-      "line": 14
+      "line": 13
     },
     {
       "name": "StartAdminImpersonationCommand",
@@ -8150,6 +8192,13 @@
       "line": 6
     },
     {
+      "name": "IBillingSettlementReadRepository",
+      "kind": "interface",
+      "role": "ReadRepository",
+      "path": "Modules/Billing/Application.Abstractions/Common/IBillingSettlementReadRepository.cs",
+      "line": 5
+    },
+    {
       "name": "IBillingSubscriptionReadModelRepository",
       "kind": "interface",
       "role": "ReadModelRepository",
@@ -8204,6 +8253,20 @@
       "role": "Other",
       "path": "Modules/Billing/Application.Abstractions/Common/IPaddleNotificationRecoveryGateway.cs",
       "line": 5
+    },
+    {
+      "name": "IStarsRefundRecoveryReadRepository",
+      "kind": "interface",
+      "role": "ReadRepository",
+      "path": "Modules/Billing/Application.Abstractions/Common/IStarsRefundRecoveryReadRepository.cs",
+      "line": 5
+    },
+    {
+      "name": "IStripeSubscriptionReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Billing/Application.Abstractions/Common/IStripeSubscriptionReader.cs",
+      "line": 6
     },
     {
       "name": "ITelegramStarsBotAuthenticator",
@@ -8413,7 +8476,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventProcessor.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "BillingWebhookEventValidator",
@@ -8476,7 +8539,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhookInbox/ProcessBillingWebhookInboxCommandHandler.cs",
-      "line": 11
+      "line": 14
     },
     {
       "name": "ProcessQueuedBillingWebhookCommand",
@@ -8504,7 +8567,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/ProcessTelegramStarsUpdate/ProcessTelegramStarsUpdateCommandHandler.cs",
-      "line": 20
+      "line": 19
     },
     {
       "name": "RecoverStarsRefundCancellationCommand",
@@ -8623,7 +8686,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Application/Common/TelegramStarsBillingState.cs",
-      "line": 3
+      "line": 7
     },
     {
       "name": "TelegramStarsInvoiceMetadata",
@@ -8701,6 +8764,13 @@
       "role": "Other",
       "path": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
       "line": 11
+    },
+    {
+      "name": "BillingUserPurgeGuard",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Billing/Application/Services/BillingUserPurgeGuard.cs",
+      "line": 8
     },
     {
       "name": "ProcessBillingWebhookInboxCommand",
@@ -8847,7 +8917,7 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "line": 10
+      "line": 12
     },
     {
       "name": "BillingPaymentKinds",
@@ -8945,7 +9015,7 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Billing/Infrastructure/Persistence/BillingSubscriptionRepository.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "BillingWebhookEventRepository",
@@ -14513,6 +14583,13 @@
       "line": 5
     },
     {
+      "name": "FastingNotificationState",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Fasting/Application.Abstractions/Models/FastingNotificationState.cs",
+      "line": 6
+    },
+    {
       "name": "FastingOccurrenceReadModel",
       "kind": "record",
       "role": "Other",
@@ -14741,7 +14818,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Fasting/Application/DependencyInjection.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "FastingMappings",
@@ -15008,6 +15085,13 @@
       "role": "Other",
       "path": "Modules/Fasting/Application/Services/FastingOccurrenceAnalysisBuilder.cs",
       "line": 5
+    },
+    {
+      "name": "FastingPushEligibility",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Fasting/Application/Services/FastingPushEligibility.cs",
+      "line": 9
     },
     {
       "name": "FastingStatsCalculator",
@@ -20012,7 +20096,7 @@
       "kind": "interface",
       "role": "Other",
       "path": "Modules/Images/Application.Abstractions/Common/IImageConfirmationTransactionRunner.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "IImageObjectDeletionOutbox",
@@ -20271,7 +20355,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Images/Infrastructure/Persistence/EfImageConfirmationTransactionRunner.cs",
-      "line": 10
+      "line": 13
     },
     {
       "name": "ImageAssetCleanupBatch",
@@ -20285,7 +20369,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Images/Infrastructure/Persistence/Images/ImageAssetOwnershipService.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "ImageAssetRepository",
@@ -20320,7 +20404,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Images/Infrastructure/Persistence/ImagesDbContext.cs",
-      "line": 8
+      "line": 10
     },
     {
       "name": "ImagesUserDataPurgeParticipant",
@@ -21359,6 +21443,13 @@
       "line": 24
     },
     {
+      "name": "CatalogMealPlanRevision",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/CatalogMealPlanRevision.cs",
+      "line": 11
+    },
+    {
       "name": "IMealPlanCatalogRecipeReader",
       "kind": "interface",
       "role": "Other",
@@ -21420,6 +21511,13 @@
       "role": "Other",
       "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/MealPlanErrors.cs",
       "line": 5
+    },
+    {
+      "name": "MealPlanIngredientBudget",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/MealPlanIngredientBudget.cs",
+      "line": 4
     },
     {
       "name": "CatalogRecipeReadModel",
@@ -21608,7 +21706,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs",
-      "line": 18
+      "line": 19
     },
     {
       "name": "GenerateShoppingListCommandValidator",
@@ -21643,21 +21741,21 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs",
-      "line": 18
+      "line": 20
     },
     {
       "name": "SaveCatalogMealPlanCommandValidator",
       "kind": "class",
       "role": "Validator",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandValidator.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "MealPlanMappings",
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Application/MealPlans/Mappings/MealPlanMappings.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "MealPlanDayModel",
@@ -21877,6 +21975,13 @@
       "line": 6
     },
     {
+      "name": "GeneratedShoppingQuantity",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Common/GeneratedShoppingQuantity.cs",
+      "line": 5
+    },
+    {
       "name": "IShoppingListCreationService",
       "kind": "interface",
       "role": "Service",
@@ -21903,6 +22008,13 @@
       "role": "Other",
       "path": "Modules/MealPlanning/Application/ShoppingLists/Common/ShoppingListCreationSource.cs",
       "line": 7
+    },
+    {
+      "name": "ShoppingListIngredientKey",
+      "kind": "record struct",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Common/ShoppingListIngredientKey.cs",
+      "line": 6
     },
     {
       "name": "ShoppingListInputLimits",
@@ -22035,7 +22147,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/MealPlanning/Application/ShoppingLists/Queries/GetShoppingListOverview/GetShoppingListOverviewQueryHandler.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "GetShoppingListsQuery",
@@ -22112,7 +22224,7 @@
       "kind": "record",
       "role": "Entity",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanRecipeSnapshot.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "ShoppingList",
@@ -22140,6 +22252,13 @@
       "kind": "enum",
       "role": "Other",
       "path": "Modules/MealPlanning/Domain/Enums/DietType.cs",
+      "line": 3
+    },
+    {
+      "name": "RecipeIngredientStatus",
+      "kind": "enum",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Domain/Enums/RecipeIngredientStatus.cs",
       "line": 3
     },
     {
@@ -22413,7 +22532,7 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/MealPlanHttpResponse.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "MealPlanMealHttpResponse",
@@ -22617,6 +22736,13 @@
       "role": "Other",
       "path": "Modules/Meals/Application.Abstractions/Models/MealRecipeSourceReadModel.cs",
       "line": 3
+    },
+    {
+      "name": "MealSummaryReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Application.Abstractions/Models/MealSummaryReadModel.cs",
+      "line": 5
     },
     {
       "name": "CorrectMealCommand",
@@ -22931,14 +23057,14 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Meals/Application/Queries/GetMealById/GetMealByIdQueryHandler.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "GetMealsQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Meals/Application/Queries/GetMeals/GetMealsQueryHandler.cs",
-      "line": 22
+      "line": 23
     },
     {
       "name": "GetMealsOverviewQuery",
@@ -22952,7 +23078,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Meals/Application/Queries/GetMealsOverview/GetMealsOverviewQueryHandler.cs",
-      "line": 24
+      "line": 25
     },
     {
       "name": "GetMealsOverviewQueryValidator",
@@ -24376,6 +24502,13 @@
       "line": 3
     },
     {
+      "name": "IFastingPushEligibility",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Notifications/Contracts/Common/IFastingPushEligibility.cs",
+      "line": 6
+    },
+    {
       "name": "INotificationClientRefreshService",
       "kind": "interface",
       "role": "Service",
@@ -24439,6 +24572,13 @@
       "line": 7
     },
     {
+      "name": "NotificationTestReference",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Notifications/Contracts/Common/NotificationTestReference.cs",
+      "line": 3
+    },
+    {
       "name": "NotificationTypes",
       "kind": "class",
       "role": "Other",
@@ -24499,7 +24639,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Notifications/Infrastructure/ModuleRegistration.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "WebPushOptions",
@@ -24548,7 +24688,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Notifications/Infrastructure/Persistence/NotificationWebPushOutboxProcessor.cs",
-      "line": 13
+      "line": 17
     },
     {
       "name": "WebPushOutboxReplayStream",
@@ -25745,7 +25885,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Products/Infrastructure/Persistence/Products/EfProductMutationTransactionRunner.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "ProductRepository",
@@ -26662,7 +26802,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Recipes/Application/Commands/DeleteRecipe/DeleteRecipeCommandHandler.cs",
-      "line": 18
+      "line": 19
     },
     {
       "name": "DeleteRecipeCommandValidator",
@@ -26714,13 +26854,6 @@
       "line": 7
     },
     {
-      "name": "RecipeUpdateAssetCleanup",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Recipes/Application/Commands/UpdateRecipe/RecipeUpdateAssetCleanup.cs",
-      "line": 6
-    },
-    {
       "name": "UpdateRecipeCommand",
       "kind": "record",
       "role": "Command",
@@ -26746,7 +26879,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeValuePreparer.cs",
-      "line": 22
+      "line": 21
     },
     {
       "name": "UpdateRecipeValues",
@@ -27033,7 +27166,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/GetRecipeById/GetRecipeByIdQueryHandler.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "GetRecipeByIdQueryValidator",
@@ -27090,6 +27223,13 @@
       "role": "Other",
       "path": "Modules/Recipes/Application/Services/RecentRecipeLoader.cs",
       "line": 11
+    },
+    {
+      "name": "RecipeImageReferences",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Application/Services/RecipeImageReferences.cs",
+      "line": 6
     },
     {
       "name": "RecipeIngredientAccess",
@@ -27586,7 +27726,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Infrastructure/Persistence/Recipes/EfRecipeMutationTransactionRunner.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "RecipeRepository",
@@ -29962,11 +30102,18 @@
       "line": 7
     },
     {
+      "name": "IUserNotificationProfileReadService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Users/Contracts/Common/IUserNotificationProfileReadService.cs",
+      "line": 7
+    },
+    {
       "name": "IUserNotificationProfileService",
       "kind": "interface",
       "role": "Service",
       "path": "Modules/Users/Contracts/Common/IUserNotificationProfileService.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "IUserPrivacyStateReader",
@@ -29988,6 +30135,13 @@
       "role": "Service",
       "path": "Modules/Users/Contracts/Common/IUserProfileReadService.cs",
       "line": 7
+    },
+    {
+      "name": "IUserPurgeGuard",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/IUserPurgeGuard.cs",
+      "line": 6
     },
     {
       "name": "IUserRoleMembershipService",
@@ -33588,6 +33742,13 @@
       "line": 45
     },
     {
+      "name": "IMailRelayDeliveryEventWriter",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Application/Abstractions/IMailRelayDeliveryEventWriter.cs",
+      "line": 3
+    },
+    {
       "name": "IMailRelayDeliveryPolicy",
       "kind": "interface",
       "role": "Other",
@@ -34425,7 +34586,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayQueueStore.DeliveryEvents.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "MailRelayQueueStore",
@@ -34439,7 +34600,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayQueueStore.Outbox.cs",
-      "line": 6
+      "line": 5
     },
     {
       "name": "MailRelayQueueStore",
@@ -35272,7 +35433,7 @@
       "kind": "interface",
       "role": "Other",
       "path": "Shared/FoodDiary.Audit.Contracts/Common/Abstractions/Audit/IAuditLogger.cs",
-      "line": 5
+      "line": 7
     },
     {
       "name": "AuditInfrastructureRegistration",
@@ -35289,11 +35450,18 @@
       "line": 10
     },
     {
+      "name": "PostCommitAuditLogger",
+      "kind": "class",
+      "role": "Other",
+      "path": "Shared/FoodDiary.Audit.Infrastructure/Persistence/PostCommitAuditLogger.cs",
+      "line": 8
+    },
+    {
       "name": "StructuredAuditLogger",
       "kind": "class",
       "role": "Other",
       "path": "Shared/FoodDiary.Audit.Infrastructure/Persistence/StructuredAuditLogger.cs",
-      "line": 7
+      "line": 6
     },
     {
       "name": "AuditEntry",
@@ -36775,6 +36943,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IFastingPushEligibility",
+      "interfacePath": "Modules/Notifications/Contracts/Common/IFastingPushEligibility.cs",
+      "implementation": "FastingPushEligibility",
+      "implementationPath": "Modules/Fasting/Application/Services/FastingPushEligibility.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IFastingSessionRepository",
       "interfacePath": "Modules/Fasting/Application.Abstractions/Common/IFastingSessionRepository.cs",
       "implementation": "FastingSessionRepository",
@@ -37094,6 +37269,13 @@
       "interfacePath": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanCompositionReader.cs",
       "implementation": "MealPlanCompositionReader",
       "implementationPath": "FoodDiary.ReadModel.Composition/MealPlanning/MealPlanCompositionReader.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IMealPlanCompositionReader",
+      "interfacePath": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanCompositionReader.cs",
+      "implementation": "MealPlanCompositionReader",
+      "implementationPath": "FoodDiary.ReadModel.Composition/MealPlanning/MealPlanCompositionReader.Ingredients.cs",
       "confidence": "naming-convention"
     },
     {
@@ -37943,7 +38125,7 @@
       "implementation": "HangfireRecurringJobRegistrationVerifier",
       "lifetime": "Singleton",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 105
+      "line": 112
     },
     {
       "service": "IEmailVerificationNotifier",
@@ -38030,6 +38212,13 @@
       "line": 18
     },
     {
+      "service": "IUserPurgeGuard",
+      "implementation": "BillingUserPurgeGuard",
+      "lifetime": "Scoped",
+      "path": "Modules/Billing/Application/DependencyInjection.cs",
+      "line": 19
+    },
+    {
       "service": "ITelegramStarsBotAuthenticator",
       "implementation": "TelegramStarsBotAuthenticator",
       "lifetime": "Singleton",
@@ -38044,18 +38233,11 @@
       "line": 22
     },
     {
-      "service": "IBillingProviderGateway",
-      "implementation": "StripeBillingGateway",
-      "lifetime": "Scoped",
-      "path": "Modules/Billing/Infrastructure/Providers/DependencyInjection.Billing.cs",
-      "line": 30
-    },
-    {
       "service": "IBillingProviderGatewayAccessor",
       "implementation": "ConfigurableBillingProviderGatewayAccessor",
       "lifetime": "Scoped",
       "path": "Modules/Billing/Infrastructure/Providers/DependencyInjection.Billing.cs",
-      "line": 41
+      "line": 43
     },
     {
       "service": "IDashboardBodyReadService",
@@ -38125,7 +38307,14 @@
       "implementation": "FastingAnalyticsService",
       "lifetime": "Scoped",
       "path": "Modules/Fasting/Application/DependencyInjection.cs",
-      "line": 14
+      "line": 15
+    },
+    {
+      "service": "IFastingPushEligibility",
+      "implementation": "FastingPushEligibility",
+      "lifetime": "Scoped",
+      "path": "Modules/Fasting/Application/DependencyInjection.cs",
+      "line": 16
     },
     {
       "service": "IAchievementBadgeReader",
@@ -38440,35 +38629,35 @@
       "implementation": "MailRelayReadinessChecker",
       "lifetime": "Singleton",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayServiceCollectionExtensions.cs",
-      "line": 72
+      "line": 73
     },
     {
       "service": "IMailRelayDeliveryPolicy",
       "implementation": "ConfiguredMailRelayDeliveryPolicy",
       "lifetime": "Singleton",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayServiceCollectionExtensions.cs",
-      "line": 76
+      "line": 77
     },
     {
       "service": "IMxResolver",
       "implementation": "DnsClientMxResolver",
       "lifetime": "Singleton",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayServiceCollectionExtensions.cs",
-      "line": 77
+      "line": 78
     },
     {
       "service": "IRelayDeliveryTransport",
       "implementation": "ConfigurableRelayDeliveryTransport",
       "lifetime": "Singleton",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayServiceCollectionExtensions.cs",
-      "line": 78
+      "line": 79
     },
     {
       "service": "IMailRelayDispatchNotifier",
       "implementation": "RabbitMqMailRelayDispatchNotifier",
       "lifetime": "Singleton",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayServiceCollectionExtensions.cs",
-      "line": 80
+      "line": 81
     },
     {
       "service": "IPostCommitActionQueue",

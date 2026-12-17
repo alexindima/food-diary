@@ -58,6 +58,8 @@ public partial class ProductsFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class ImmediateProductMutationTransactionRunner : IProductMutationTransactionRunner {
+        public Task FlushImageReferencesAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
         public Task<T> ExecuteAsync<T>(
             Func<CancellationToken, Task<T>> operation,
             CancellationToken cancellationToken = default) =>

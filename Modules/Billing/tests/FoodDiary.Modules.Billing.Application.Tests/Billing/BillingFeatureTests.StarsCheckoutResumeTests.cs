@@ -152,6 +152,37 @@ public partial class BillingFeatureTests {
         await fixture.Gateway.Received(2).CreateCheckoutSessionAsync(Arg.Any<BillingCheckoutSessionRequestModel>(), Arg.Any<CancellationToken>());
     }
 
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public async Task StarsCheckout_UnmatchedRefundProtectsOriginalInvoiceEvenAfterExpiry(bool expired, bool beforeRequest) {
+        var fixture = new StarsResumeFixture();
+        BillingCheckoutSessionModel first = ResultAssert.Success(await fixture.AttemptAsync("first"));
+        BillingPayment order = Assert.Single(fixture.Payments.Payments);
+        DateTime? modified = fixture.Subscription.ModifiedOnUtc;
+        fixture.Gateway.CreateCheckoutSessionAsync(Arg.Any<BillingCheckoutSessionRequestModel>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success(first with { SessionId = "replacement", Url = "https://t.me/$replacement" }));
+        if (beforeRequest) {
+            fixture.Subscriptions.UnresolvedRefundOwner = fixture.Profile.UserId;
+        }
+        IBillingTransactionRunner transaction = Substitute.For<IBillingTransactionRunner>();
+        transaction.ExecuteSerializedAsync(Arg.Any<string>(), Arg.Any<Func<CancellationToken, Task>>(), Arg.Any<CancellationToken>())
+            .Returns(call => {
+                fixture.Subscriptions.UnresolvedRefundOwner = fixture.Profile.UserId;
+                return call.Arg<Func<CancellationToken, Task>>()(call.Arg<CancellationToken>());
+            });
+        var clock = new FixedDateTimeProvider(DateTime.UtcNow.AddMinutes(expired ? 16 : 1));
+        Result<BillingCheckoutSessionModel> result = await fixture.AttemptAsync("retry", clock, transaction);
+
+        Assert.Equal("Billing.CheckoutAlreadyInProgress", ResultAssert.Failure(result).Code);
+        Assert.Same(order, Assert.Single(fixture.Payments.Payments));
+        Assert.Equal(modified, fixture.Subscription.ModifiedOnUtc);
+        await fixture.Gateway.Received(expired && !beforeRequest ? 2 : 1)
+            .CreateCheckoutSessionAsync(Arg.Any<BillingCheckoutSessionRequestModel>(), Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task StarsCheckout_PaddleRetainsItsCheckoutCooldown() {
         var fixture = new StarsResumeFixture(BillingProviderNames.Paddle);

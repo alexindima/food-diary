@@ -1,5 +1,6 @@
 using FluentValidation;
 using FoodDiary.Modules.Fasting.Application.Services;
+using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Mediator;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,6 +13,7 @@ public static class DependencyInjection {
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
 
         services.AddScoped<IFastingAnalyticsService, FastingAnalyticsService>();
+        services.AddScoped<IFastingPushEligibility, FastingPushEligibility>();
 
         return services;
     }

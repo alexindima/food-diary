@@ -2,6 +2,7 @@ using FoodDiary.Modules.Billing.Application.Abstractions.Common;
 using FoodDiary.Modules.Billing.Application.Abstractions.Models;
 using FoodDiary.Results;
 using FoodDiary.Modules.Billing.Application.Services;
+using FoodDiary.Modules.Billing.Domain.Contracts;
 using FoodDiary.Modules.Billing.Domain.Entities;
 
 namespace FoodDiary.Modules.Billing.Application.Commands.ProcessBillingWebhook;
@@ -14,7 +15,8 @@ public sealed class BillingWebhookEventProcessor(
     BillingWebhookPaymentRecorder billingWebhookPaymentRecorder,
     BillingWebhookPremiumRoleSyncer billingWebhookPremiumRoleSyncer,
     TimeProvider timeProvider,
-    BillingCancellationRecorder cancellationRecorder) {
+    BillingCancellationRecorder cancellationRecorder,
+    IStripeSubscriptionReader? stripeSubscriptions = null) {
     public async Task<Result> ProcessAsync(
         string provider,
         string payload,
@@ -23,6 +25,25 @@ public sealed class BillingWebhookEventProcessor(
         CancellationToken cancellationToken) {
         var processingResult = Result.Success();
         string serializationKey = await billingWebhookContextResolver.GetSerializationKeyAsync(provider, webhookEvent, cancellationToken);
+        // A stored snapshot was current at ingress only. Opaque event IDs cannot order ties.
+        BillingWebhookEventModel received = webhookEvent;
+        bool checkStripe = inboxEvent is not null && provider is BillingProviderNames.Stripe &&
+            received is { UpdatesSubscription: true, IsAuthoritativeSnapshot: true, OccurredAtUtc: not null, Status: not "canceled" };
+        AgreementVersion? refreshedFrom = null;
+        if (checkStripe) {
+            BillingSubscription? before = await billingWebhookContextResolver.ResolveSubscriptionAsync(provider, received, cancellationToken);
+            refreshedFrom = TiedAgreement(before, received);
+            if (refreshedFrom is not null) {
+                if (stripeSubscriptions is null) {
+                    return Result.Failure(BillingErrors.WebhookProcessingFailed);
+                }
+                Result<BillingWebhookEventModel> latest = await stripeSubscriptions.RefreshAsync(received, cancellationToken);
+                if (latest.IsFailure) {
+                    return Result.Failure(latest.Error);
+                }
+                webhookEvent = latest.Value;
+            }
+        }
         try {
             await billingTransactionRunner.ExecuteSerializedAsync(serializationKey, async ct => {
                 processingResult = Result.Success();
@@ -40,6 +61,13 @@ public sealed class BillingWebhookEventProcessor(
                     ct);
                 if (contextResult.IsFailure) {
                     processingResult = Result.Failure(contextResult.Error);
+                    return;
+                }
+
+                // A commit during the provider GET invalidates that read. Use inbox backoff to fetch again.
+                if (checkStripe && contextResult.Value is { ShouldUpdateSubscription: true } resolved &&
+                    TiedAgreement(resolved.Subscription, received) != refreshedFrom) {
+                    processingResult = Result.Failure(BillingErrors.WebhookProcessingFailed);
                     return;
                 }
 
@@ -82,6 +110,17 @@ public sealed class BillingWebhookEventProcessor(
 
         return processingResult;
     }
+
+    private sealed record AgreementVersion(Guid Id, string? LastEventId, DateTime? SyncedAt, DateTime? ModifiedAt);
+
+    private static AgreementVersion? TiedAgreement(BillingSubscription? current, BillingWebhookEventModel received) =>
+        current is { Provider: BillingProviderNames.Stripe, Status: not ("canceled" or BillingSubscription.PendingCheckoutStatus) } &&
+        current.LastWebhookOccurredAtUtc == received.OccurredAtUtc &&
+        !string.Equals(current.LastWebhookEventId, received.EventId, StringComparison.Ordinal) &&
+        string.Equals(current.ExternalSubscriptionId, received.ExternalSubscriptionId, StringComparison.Ordinal) &&
+        string.Equals(current.ExternalCustomerId, received.ExternalCustomerId, StringComparison.Ordinal)
+            ? new AgreementVersion(current.Id, current.LastWebhookEventId, current.LastSyncedAtUtc, current.ModifiedOnUtc)
+            : null;
 
     private async Task ApplyBusinessEffectsAsync(
         string provider,

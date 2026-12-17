@@ -34,7 +34,7 @@ public partial class MealsFeatureTests {
         repository.GetDaySummariesAsync(user.Id, Arg.Any<IReadOnlyCollection<DateOnly>>(), Arg.Any<TimeZoneInfo>(), cancellation.Token).Returns(summaries);
         ISender sender = Substitute.For<ISender>();
         sender.Send(Arg.Any<ReadMealFavoriteIdsQuery>(), cancellation.Token).Returns(new Dictionary<MealId, FavoriteMealId>());
-        var handler = new GetMealsOverviewQueryHandler(repository, sender, CreateCurrentUserAccessService(user));
+        var handler = new GetMealsOverviewQueryHandler(repository, sender, CreateCurrentUserAccessService(user), new TestReadSnapshot());
         Result<MealOverviewModel> result = await handler.Handle(new GetMealsOverviewQuery(user.Id.Value, 2, 2, DateFrom: null, DateTo: null, MealTypes: ["Dinner"], TimeZoneId: zoneId, TimeZoneOffsetMinutes: offset, IncludeFavorites: false), cancellation.Token);
         ResultAssert.Success(result);
         Assert.Same(summaries, result.Value.DaySummaries);
@@ -48,7 +48,7 @@ public partial class MealsFeatureTests {
         IMealProjectionReadRepository repository = Substitute.For<IMealProjectionReadRepository>();
         var user = User.Create("empty-summary@example.com", "hash");
         repository.GetPagedMealProjectionsAsync(user.Id, 1, 10, Arg.Any<MealQueryFilters>(), Arg.Any<CancellationToken>()).Returns((Array.Empty<MealProjectionReadModel>(), 0));
-        var handler = new GetMealsOverviewQueryHandler(repository, CreateFavoriteSender(), CreateCurrentUserAccessService(user));
+        var handler = new GetMealsOverviewQueryHandler(repository, CreateFavoriteSender(), CreateCurrentUserAccessService(user), new TestReadSnapshot());
         Result<MealOverviewModel> result = await handler.Handle(new GetMealsOverviewQuery(user.Id.Value, 1, 10, DateFrom: null, DateTo: null), CancellationToken.None);
         ResultAssert.Success(result);
         Assert.Empty(result.Value.DaySummaries);
@@ -64,7 +64,7 @@ public partial class MealsFeatureTests {
         var user = User.Create("invalid-summary@example.com", "hash");
         var query = new GetMealsOverviewQuery(user.Id.Value, 1, 10, DateFrom: null, DateTo: null, TimeZoneId: zoneId, TimeZoneOffsetMinutes: offset);
         Assert.False((await new GetMealsOverviewQueryValidator().ValidateAsync(query)).IsValid);
-        var handler = new GetMealsOverviewQueryHandler(repository, CreateFavoriteSender(), CreateCurrentUserAccessService(user));
+        var handler = new GetMealsOverviewQueryHandler(repository, CreateFavoriteSender(), CreateCurrentUserAccessService(user), new TestReadSnapshot());
         ResultAssert.Failure(await handler.Handle(query, CancellationToken.None));
         Assert.Empty(repository.ReceivedCalls());
     }

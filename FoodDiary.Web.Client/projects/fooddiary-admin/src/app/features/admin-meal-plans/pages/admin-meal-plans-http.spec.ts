@@ -28,7 +28,7 @@ it('loads and saves a selected catalog draft through the page facade, then refre
     expect(edit).not.toBeNull();
     edit?.click();
     fixture.detectChanges();
-    http.expectOne({ method: 'GET', url: `${url}/${id}` }).flush({ ...summary, days });
+    http.expectOne({ method: 'GET', url: `${url}/${id}` }).flush({ ...summary, days, revision: 'revision-1' });
     await vi.waitFor(() => {
         fixture.detectChanges();
         expect(host.querySelector('fd-admin-meal-plan-editor')).not.toBeNull();
@@ -58,6 +58,7 @@ it('loads and saves a selected catalog draft through the page facade, then refre
         throw new Error('Expected JSON meal plan request');
     }
     expect(JSON.parse(requestBody)).toEqual({
+        expectedRevision: 'revision-1',
         name: 'Revised plan',
         description: null,
         dietType: 'Balanced',
@@ -67,7 +68,7 @@ it('loads and saves a selected catalog draft through the page facade, then refre
         days,
     });
     const revised = { ...summary, name: 'Revised plan' };
-    update.flush({ ...revised, days });
+    update.flush({ ...revised, days, revision: 'revision-2' });
     fixture.detectChanges();
     http.expectOne(request => request.url === url && request.params.get('page') === '1').flush([revised]);
     fixture.detectChanges();

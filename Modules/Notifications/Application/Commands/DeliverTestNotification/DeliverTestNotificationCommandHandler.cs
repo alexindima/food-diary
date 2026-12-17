@@ -21,8 +21,10 @@ public sealed class DeliverTestNotificationCommandHandler(
         }
 
         UserId userId = userIdResult.Value;
-        string referenceId = $"test-notification:{command.Type}:{Guid.NewGuid():N}";
-        NotificationIntent intent = command.Type switch {
+        string type = command.Type is NotificationTypes.FastingCheckInReminder or NotificationTypes.EatingWindowStarted
+            or NotificationTypes.FastingWindowStarted ? command.Type : NotificationTypes.FastingCompleted;
+        string referenceId = NotificationTestReference.Create(type);
+        NotificationIntent intent = type switch {
             NotificationTypes.FastingCheckInReminder => NotificationIntent.FastingCheckInReminder(referenceId),
             NotificationTypes.EatingWindowStarted => NotificationIntent.EatingWindowStarted(new FastingPhaseNotificationPayload("Intermittent", "EatingWindow"), referenceId),
             NotificationTypes.FastingWindowStarted => NotificationIntent.FastingWindowStarted(new FastingPhaseNotificationPayload("Intermittent", "FastingWindow"), referenceId),

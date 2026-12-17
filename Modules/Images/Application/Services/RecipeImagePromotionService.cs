@@ -16,10 +16,10 @@ internal sealed class RecipeImagePromotionService(
     IImageObjectDeletionOutbox deletionOutbox,
     IUnitOfWork unitOfWork) : IRecipeImagePromotionService {
     public Task<Result> PromoteAsync(ImageAssetId assetId, UserId ownerId, CancellationToken cancellationToken) =>
-        transactionRunner.ExecuteSerializedAsync(assetId, token => PromoteOwnedAsync(assetId, ownerId, token), cancellationToken);
+        transactionRunner.WithStorageLeaseAsync(assetId, ownerId, token => PromoteOwnedAsync(assetId, ownerId, token), cancellationToken);
 
     private async Task<Result> PromoteOwnedAsync(ImageAssetId assetId, UserId ownerId, CancellationToken cancellationToken) {
-        ImageAsset? asset = await images.GetOwnedForUpdateAsync(assetId, ownerId, cancellationToken);
+        ImageAsset? asset = await images.GetOwnedByIdAsync(assetId, ownerId, cancellationToken);
         if (asset is null) {
             return Result.Failure(ImageErrors.NotFound(assetId.Value));
         }
@@ -46,6 +46,19 @@ internal sealed class RecipeImagePromotionService(
 
         if (result is not ImageObjectValidationResult.Valid) {
             return Result.Failure(ImageErrors.StorageError());
+        }
+
+        return await transactionRunner.ExecuteSerializedAsync(assetId,
+            token => SavePromotionAsync(assetId, ownerId, key, token), cancellationToken);
+    }
+
+    private async Task<Result> SavePromotionAsync(ImageAssetId assetId, UserId ownerId, ObjectStorageKey key, CancellationToken cancellationToken) {
+        ImageAsset? asset = await images.GetOwnedForUpdateAsync(assetId, ownerId, cancellationToken);
+        if (asset?.IsConfirmed != true || !string.Equals(asset.ObjectKey, key.Value, StringComparison.Ordinal)) {
+            return Result.Failure(ImageErrors.NotFound(assetId.Value));
+        }
+        if (!asset.IsPrivate) {
+            return Result.Success();
         }
 
         asset.Promote();

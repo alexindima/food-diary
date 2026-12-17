@@ -1,8 +1,10 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Images.Domain.Entities.Assets;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Common;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Application.Models;
+using FoodDiary.Modules.Recipes.Contracts.Moderation;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Recipes.Infrastructure.Moderation;
@@ -18,6 +20,46 @@ using Microsoft.Extensions.DependencyInjection;
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 public sealed partial class RecipeModerationIntegrationTests {
+    [RequiresDockerFact]
+    public async Task ChangesRequested_KeepsTheEditablePhotoUntilItsAuthorCancelsAsync() {
+        await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();
+        User author = await CreateModerationAuthorAsync(database);
+        var live = Recipe.Create(author.Id, "Original", 2);
+        live.AddStep(1, "Mix");
+        var photo = ImageAsset.Create(author.Id, "draft/photo.jpg", "https://example.test/photo.jpg", keepPrivate: true);
+        photo.Confirm();
+        database.AddRange(live, photo);
+        await database.SaveChangesAsync();
+        IRecipeModerationProvider moderation = CreateProviderStub("OpenAi");
+        moderation.CheckAsync(Arg.Any<RecipeModerationContent>(), Arg.Any<CancellationToken>()).Returns(Check(flagged: true));
+        await using ServiceProvider provider = CreateProvider(database.Database.GetConnectionString()!, moderation, privateAssets: [photo]);
+        RecipeModel pending = await ReplacePendingAsync(provider, author.Id, live.Id.Value, "Revised", [photo.Id.Value]);
+        Guid id = GetRevisionId(pending);
+        Assert.True(await ProcessAsync(provider));
+        await using (AsyncServiceScope reviewer = provider.CreateAsyncScope()) {
+            RecipeModerationActionOutcome decision = await reviewer.ServiceProvider.GetRequiredService<IRecipeModerationAdministration>()
+                .ResolveAsync(id, author.Id.Value, approve: false, reason: "Replace the photo", CancellationToken.None);
+            Assert.Equal(RecipeModerationActionOutcome.Applied, decision);
+        }
+        Assert.Equal(RecipePublicationStatuses.ChangesRequested, (await GetItemAsync(provider, id)).Status);
+        Assert.Equal(photo.Id, (await ReadImageAsync()).ActiveAssetId);
+        await using AsyncServiceScope writer = provider.CreateAsyncScope();
+        Result cancelled = await writer.ServiceProvider.GetRequiredService<IRecipeMutationTransactionRunner>().ExecuteAsync(async token => {
+            await writer.ServiceProvider.GetRequiredService<IRecipePublicationQueue>().CancelAsync(live.Id, token);
+            return Result.Success();
+        });
+        ResultAssert.Success(cancelled);
+        RecipePublicationImageReference retired = await ReadImageAsync();
+        Assert.Equal(photo.Id, retired.AssetId);
+        Assert.Null(retired.ActiveAssetId);
+        database.ImageAssets.Remove(photo);
+        await database.SaveChangesAsync();
+        Assert.Equal(photo.Id, (await ReadImageAsync()).AssetId);
+
+        Task<RecipePublicationImageReference> ReadImageAsync() =>
+            database.Set<RecipePublicationImageReference>().AsNoTracking().SingleAsync(item => item.RevisionId == id);
+    }
+
     [RequiresDockerTheory]
     [InlineData(false)]
     [InlineData(true)]

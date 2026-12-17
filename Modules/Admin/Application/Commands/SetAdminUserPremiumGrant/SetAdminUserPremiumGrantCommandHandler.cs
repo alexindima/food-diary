@@ -1,5 +1,4 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
-using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Mediator;
@@ -11,7 +10,7 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Admin.Application.Commands.SetAdminUserPremiumGrant;
 
-public sealed class SetAdminUserPremiumGrantCommandHandler(ISender users, IAuditLogger audit, IPostCommitActionQueue postCommitActions)
+public sealed class SetAdminUserPremiumGrantCommandHandler(ISender users, IAuditLogger audit)
     : ICommandHandler<SetAdminUserPremiumGrantCommand, Result<UserManualPremiumGrantModel>> {
     public async Task<Result<UserManualPremiumGrantModel>> Handle(SetAdminUserPremiumGrantCommand command, CancellationToken cancellationToken) {
         Result<UserId> target = UserIdParser.Parse(command.UserId, Errors.Validation.Invalid("userId", "User id must not be empty."));
@@ -27,11 +26,7 @@ public sealed class SetAdminUserPremiumGrantCommandHandler(ISender users, IAudit
             new SetUserManualPremiumGrantCommand(target.Value, command.EndsAtUtc, command.Reason), cancellationToken);
         if (result.IsSuccess) {
             string action = command.EndsAtUtc.HasValue ? "admin.user.premium_grant.set" : "admin.user.premium_grant.revoke";
-            postCommitActions.Enqueue(action, token => {
-                token.ThrowIfCancellationRequested();
-                audit.Log(action, actor.Value, "User", command.UserId.ToString(), result.Value.EndsAtUtc?.ToString("O"));
-                return Task.CompletedTask;
-            });
+            audit.Log(action, actor.Value, "User", command.UserId.ToString(), result.Value.EndsAtUtc?.ToString("O"));
         }
         return result;
     }

@@ -2095,6 +2095,8 @@
         "INVALID": "Check the name, duration, calories and each recipe. Servings must be a whole number from 1 to 100.",
         "INCOMPLETE": "Fill every day with at least one recipe before publishing.",
         "SAVE_ERROR": "Could not save the plan. Check that selected recipes are still public and available, then retry. Your changes are preserved.",
+        "CONFLICT": "Someone else changed this plan. Your draft is still here. Copy your changes, then reopen the plan to see the latest version.",
+        "HIDDEN_RECIPES": "The plan contains recipes you can’t see. To avoid deleting them, restore access and reopen the plan. Your draft is still here.",
         "DIET_TYPE": {
             "BALANCED": "Balanced",
             "HIGHPROTEIN": "High Protein",

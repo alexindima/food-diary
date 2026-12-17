@@ -20,7 +20,7 @@ namespace FoodDiary.Modules.Billing.Infrastructure.Providers.Billing;
 
 public sealed class StripeBillingGateway(
     IOptions<StripeOptions> options,
-    IStripeClient stripeClient) : IBillingProviderGateway {
+    IStripeClient stripeClient) : IBillingProviderGateway, IStripeSubscriptionReader {
     private const string PreviousWebhookApiVersion = "2026-04-22.dahlia";
     private readonly StripeOptions _options = options.Value;
 
@@ -207,7 +207,28 @@ public sealed class StripeBillingGateway(
         Subscription currentSubscription = await subscriptionService.GetAsync(
             eventSubscription.Id,
             cancellationToken: cancellationToken);
-        return MapSubscriptionEvent(currentSubscription, stripeEvent) with { IsAuthoritativeSnapshot = true };
+        return MapSubscriptionEvent(currentSubscription, stripeEvent.Id, stripeEvent.Type, stripeEvent.Created);
+    }
+
+    public async Task<Result<BillingWebhookEventModel>> RefreshAsync(BillingWebhookEventModel observation, CancellationToken cancellationToken) {
+        if (string.IsNullOrWhiteSpace(observation.ExternalSubscriptionId) || observation.OccurredAtUtc is not { } occurredAt) {
+            return Result.Failure<BillingWebhookEventModel>(BillingErrors.WebhookValidationFailed("Missing Stripe subscription identity."));
+        }
+        try {
+            var service = new SubscriptionService(stripeClient);
+            Subscription current = await service.GetAsync(observation.ExternalSubscriptionId, cancellationToken: cancellationToken);
+            BillingWebhookEventModel snapshot = MapSubscriptionEvent(current, observation.EventId, observation.EventType, occurredAt);
+            if (!string.Equals(snapshot.ExternalSubscriptionId, observation.ExternalSubscriptionId, StringComparison.Ordinal) ||
+                !string.Equals(snapshot.ExternalCustomerId, observation.ExternalCustomerId, StringComparison.Ordinal) ||
+                (observation.UserId.HasValue && snapshot.UserId.HasValue && observation.UserId != snapshot.UserId)) {
+                return Result.Failure<BillingWebhookEventModel>(BillingErrors.WebhookValidationFailed("Stripe subscription identity changed."));
+            }
+            return Result.Success(snapshot with { UserId = snapshot.UserId ?? observation.UserId });
+        } catch (Exception exception) when (IsProviderRequestFailure(exception, cancellationToken)) {
+            return Result.Failure<BillingWebhookEventModel>(BillingErrors.ProviderOperationFailed(Provider, "Stripe subscription lookup failed."));
+        } catch (Exception exception) when (exception is InvalidOperationException or NullReferenceException) {
+            return Result.Failure<BillingWebhookEventModel>(BillingErrors.WebhookValidationFailed("Invalid Stripe subscription."));
+        }
     }
 
     private BillingWebhookEventModel? MapPaidInvoiceEvent(Invoice invoice, Event stripeEvent) {
@@ -255,12 +276,14 @@ public sealed class StripeBillingGateway(
 
         var subscriptionService = new SubscriptionService(stripeClient);
         Subscription subscription = await subscriptionService.GetAsync(session.SubscriptionId, cancellationToken: cancellationToken);
-        return MapSubscriptionEvent(subscription, stripeEvent, session.Metadata) with { IsAuthoritativeSnapshot = true };
+        return MapSubscriptionEvent(subscription, stripeEvent.Id, stripeEvent.Type, stripeEvent.Created, session.Metadata);
     }
 
     private BillingWebhookEventModel MapSubscriptionEvent(
         Subscription subscription,
-        Event stripeEvent,
+        string eventId,
+        string eventType,
+        DateTime occurredAtUtc,
         IReadOnlyDictionary<string, string>? fallbackMetadata = null) {
         IReadOnlyDictionary<string, string>? metadata = subscription.Metadata?.Count > 0 ? subscription.Metadata : fallbackMetadata;
         SubscriptionItem? firstItem = subscription.Items.Data.FirstOrDefault();
@@ -269,8 +292,8 @@ public sealed class StripeBillingGateway(
             ?? throw new InvalidOperationException($"Stripe subscription price '{externalPriceId}' is not an approved Premium price.");
 
         return new BillingWebhookEventModel(
-            stripeEvent.Id,
-            stripeEvent.Type,
+            eventId,
+            eventType,
             subscription.CustomerId,
             subscription.Id,
             ExternalPaymentMethodId: null,
@@ -287,7 +310,8 @@ public sealed class StripeBillingGateway(
             Currency: null,
             ProviderMetadataJson: null,
             ParseUserId(ReadMetadata(metadata, "user_id")),
-            stripeEvent.Created);
+            occurredAtUtc,
+            IsAuthoritativeSnapshot: true);
     }
 
     private string ResolvePriceId(string plan) {

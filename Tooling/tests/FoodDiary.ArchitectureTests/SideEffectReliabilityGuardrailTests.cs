@@ -7,6 +7,25 @@ namespace FoodDiary.ArchitectureTests;
 [ExcludeFromCodeCoverage]
 public sealed class SideEffectReliabilityGuardrailTests {
     [Fact]
+    public void AuditInfrastructure_QueuesWritesInTheCommandScope() {
+        string project = ArchitectureTestPaths.FromRoot("Shared", "FoodDiary.Audit.Infrastructure");
+        static IEnumerable<InvocationExpressionSyntax> Calls(string path) => CSharpSyntaxTree
+            .ParseText(File.ReadAllText(path)).GetCompilationUnitRoot().DescendantNodes().OfType<InvocationExpressionSyntax>();
+
+        InvocationExpressionSyntax registration = Assert.Single(
+            Calls(Path.Combine(project, "AuditInfrastructureRegistration.cs")),
+            static call => call.Expression is MemberAccessExpressionSyntax { Name: GenericNameSyntax name }
+                && name.TypeArgumentList.Arguments.FirstOrDefault()?.ToString() is "IAuditLogger");
+        Assert.Equal("services.AddScoped<IAuditLogger, PostCommitAuditLogger>", registration.Expression.ToString());
+
+        InvocationExpressionSyntax write = Assert.Single(
+            Calls(Path.Combine(project, "Persistence", "PostCommitAuditLogger.cs")),
+            static call => call.Expression.ToString() is "writer.Log");
+        LambdaExpressionSyntax callback = Assert.Single(write.Ancestors().OfType<LambdaExpressionSyntax>());
+        Assert.Equal("actions.Enqueue", callback.Ancestors().OfType<InvocationExpressionSyntax>().First().Expression.ToString());
+    }
+
+    [Fact]
     public void MediatorNotificationDispatch_IsSequentialForSharedTransactionalScopes() {
         string mediatorPath = ArchitectureTestPaths.FromRoot(
             "Shared",

@@ -34,7 +34,35 @@ Keep exactly one polling bot instance per token. Do not install a competing
 webhook or test poller against the production token. The durable receiver requests
 `message`, `callback_query`, `pre_checkout_query`, and `subscription` updates even
 when diary operations are disabled. It advances the polling offset only after
-financial updates have committed in the API. A failed API call retries the update.
+the API commits either the financial result or a quarantined observation.
+For a payment, refund or subscription update the bot recognizes exactly one
+non-success acknowledgement, HTTP 400 with `Billing.TelegramUpdateQuarantined`.
+All other HTTP failures, invalid responses and storage exceptions leave the
+update unacknowledged. Pre-checkout still requires immediate approval or rejection.
+
+### Reconcile a quarantined update
+
+An authenticated, bounded financial envelope can be valid on the wire and still
+fail a business check, for example when Telegram sends a new subscription state.
+Billing saves the normalized envelope in `BillingWebhookEvents.ParsedEventJson`
+under the original `TelegramStars` and `stars-update:<updateId>` key. The row is
+failed with its retry budget exhausted. The billing exhausted-queue alert covers
+it, and the generic webhook worker cannot claim it. No raw Telegram message is
+stored. Keep one bot identity per billing store and Telegram environment.
+
+1. Review the failed Stars receipt and its reason in the restricted billing
+   environment. Verify the invoice, payer, charge and provider state independently.
+   Keep identifiers and the stored envelope out of logs, tickets and chat.
+2. Correct the cause first. An authorized operator can resubmit the original
+   bounded envelope through the authenticated bot endpoint
+   `POST /api/v1/billing/telegram-stars/updates` from the same environment.
+   Preserve every field, timestamp and the original update ID. Never reset the
+   attempt counter or feed the envelope to the generic webhook parser.
+3. Verify the same receipt is processed, the saved envelope is erased and
+   payment history and access agree. Another quarantine acknowledgement leaves
+   it pending review. A different envelope with the same ID is a conflict.
+   Escalate irreconcilable observations for manual review without editing the
+   original receipt or granting access from an unverified observation.
 
 ## Payment and access
 
@@ -53,7 +81,35 @@ including after an app reload. The bounded provider URL is kept with the protect
 checkout quote and is never logged. Resume does not call Telegram, create a row,
 change the quoted price/period or restart its 15-minute lifetime. Approved or
 paid invoices cannot be reopened through this path. Legacy orders without a saved
-URL keep the original cooldown; expired orders use normal checkout creation.
+URL keep the original cooldown. Expired orders that were never approved use
+normal checkout creation. An approved pending invoice reserves the account
+across retries and provider changes until the outcome is reconciled. The
+15-minute window limits approval of a new charge, not delivery of an existing
+charge. A retry receives the existing checkout-in-progress response.
+
+### Uncertain pre-checkout outcomes
+
+1. Confirm the environment, account, invoice and original approval update.
+   Check the bot receiver, intake offset, quarantined updates, payment ledger,
+   pending refunds and the protected transaction history for that exact payer.
+   A timed-out bot response or an expired query can also be a duplicate answer.
+   Neither proves that the charge failed.
+2. If payment succeeded, recover the original provider update through the
+   existing intake path. Verify the receipt, one charge, the original invoice,
+   the paid expiration and the user role from a fresh scope. A previously
+   processed payment for a displaced invoice needs a separate reconciliation
+   against all later charges, refunds and agreements. Replaying a processed
+   receipt alone cannot restore a historical entitlement.
+3. If the provider confirms that no payment was or can be collected, record
+   that evidence and the observed subscription version in the support case.
+   Only an authorized operator may close this reservation as canceled under
+   the billing user transaction lock. Recheck the exact owner, provider,
+   pending status, invoice and approval event, version, absence of charges,
+   refunds and queued observations. Stop if any check changed. Preserve the
+   invoice and receipts. Verify a fresh checkout is allowed and no Premium
+   or recurring cancellation was issued. Never clear a refund intent.
+4. If the outcome remains uncertain, keep the reservation and escalate for
+   provider reconciliation. Do not replace it based on elapsed time.
 
 Only a confirmed recurring payment grants access. Neither an invoice link,
 pre-checkout approval, nor the Mini App's `paid` callback grants Premium. The
@@ -100,13 +156,44 @@ saved original Telegram charge ID. The bot's `refunded_payment` update records
 the refund. A refund of the current paid period revokes its access immediately
 and cancels renewal; an older-period refund preserves a newer paid period.
 
-Revocation and a pending cancellation intent commit before Telegram cancellation
-HTTP. If cancellation fails, intake remains unacknowledged and retries the durable
-intent; a duplicate refund does not duplicate the financial record. Do not clear
-that intent manually to unblock checkout. Refund-before-payment delivery cannot
-restore refunded access when the delayed payment arrives.
+Revocation and a pending cancellation intent commit before the bot acknowledges
+the refund. The minute-based billing inbox job processes ordinary webhook rows
+first, then selects up to three pending Stars cancellations with a known first
+charge, including intents saved before this change. A provider failure contributes
+to the job's failed count and leaves the marker available on subsequent runs.
+Recovery rechecks the marker under the checkout lease. Telegram HTTP runs outside
+the database transaction and the ordered polling loop. A duplicate refund does
+not duplicate the financial record. Do not clear the intent manually to unblock
+checkout. Refund-before-payment delivery cannot restore refunded access when the
+delayed payment arrives.
 Financial recovery uses the saved subscription rather than browser account
 authorization, so cancellation also completes for an inactive or deleted account.
+
+An out-of-order refund is an unmatched financial observation until the matching
+payment arrives. Only a confirmed first recurring transaction for the same user,
+customer, invoice and subscription identifies the cancellation agreement. A later
+paid period supersedes an unsent cancellation for an older period. A cancellation
+already confirmed by Telegram still disables renewal for that same agreement.
+
+While a refund is unmatched, the original checkout must remain available for
+reconciliation. This blocks reopening or replacing it even after the 15-minute
+approval window expires. The checkout handler rechecks under the billing lock
+after provider calls. Before rollout, reconcile historical subscriptions whose
+first charge is missing or points to a renewal against confirmed transactions.
+Never authorize cancellation using a renewal identifier.
+
+Physical account cleanup takes the billing transaction lock before the user row.
+It skips an account with an unmatched refund or pending cancellation and retries on
+the next pass. Monitor skipped accounts. Reconcile missing payment evidence through
+the existing billing process. Never fabricate a charge or clear the marker manually.
+
+Newly completed Stars receipts retain a versioned SHA-256 fingerprint in
+`ExternalObjectId` instead of the raw update. Exact repeats remain recognizable
+after the checkout and payments have been purged. Reuse of an update ID with
+different fields fails validation. Older receipts without a fingerprint still
+need the invoice to validate a repeat. Reconcile such historical failures before
+advancing the cursor. Deploy the matching API, workers and bot together and
+drain older writers before enabling receipt creation with the new format.
 
 ## Rollout and acceptance
 

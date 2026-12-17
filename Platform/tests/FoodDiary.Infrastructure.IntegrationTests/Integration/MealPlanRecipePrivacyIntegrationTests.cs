@@ -120,6 +120,8 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDataba
             .Handle(new GetCatalogMealPlanQuery(catalog.Id.Value), CancellationToken.None);
         ResultAssert.Success(admin);
         Assert.Equal(published.Id.Value, Assert.Single(Assert.Single(admin.Value.Days).Meals).RecipeId);
+        Assert.True(CatalogMealPlanRevision.IsValid(admin.Value.Revision));
+        Assert.NotEqual(CatalogMealPlanRevision.Compute(catalog), admin.Value.Revision, StringComparer.Ordinal);
         var adoption = new AdoptMealPlanCommandHandler(provider.GetRequiredService<IMealPlanWriteRepository>(),
             access, provider.GetRequiredService<IMealPlanCatalogTransactionRunner>());
         Result<MealPlanModel> created = await adoption.Handle(new AdoptMealPlanCommand(viewer.Id.Value, catalog.Id.Value), CancellationToken.None);
@@ -153,6 +155,19 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDataba
                 () => Assert.DoesNotContain(item.Sources, source => source.RecipeId == hidden.Id.Value || string.Equals(source.Label, hidden.Name, StringComparison.Ordinal)));
             context.ChangeTracker.Clear();
         }
+
+        var save = new SaveCatalogMealPlanCommandHandler(provider.GetRequiredService<IMealPlanCatalogRepository>(),
+            provider.GetRequiredService<IMealPlanWriteRepository>(), provider.GetRequiredService<IMealPlanCatalogRecipeReader>(),
+            reader, provider.GetRequiredService<IMealPlanCatalogTransactionRunner>());
+        var edit = new SaveCatalogMealPlanCommand(catalog.Id.Value, "Edited", Description: null, "Balanced", 1, TargetCaloriesPerDay: null,
+            IsPublished: true, [new CatalogDayInput(1, [new CatalogMealInput("Lunch", published.Id.Value, 1)])]) {
+            ExpectedRevision = admin.Value.Revision,
+        };
+        Result<MealPlanModel> rejected = await save.Handle(edit, CancellationToken.None);
+        ResultAssert.Failure(rejected, "MealPlan.HiddenRecipeReferences");
+        MealPlan unchanged = await context.MealPlans.AsNoTracking().Include(plan => plan.Days).ThenInclude(d => d.Meals)
+            .SingleAsync(plan => plan.Id == catalog.Id);
+        Assert.Equal(CatalogMealPlanRevision.Compute(catalog), CatalogMealPlanRevision.Compute(unchanged));
     }
 
     [RequiresDockerFact]
@@ -341,6 +356,8 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDataba
 
     [ExcludeFromCodeCoverage]
     private sealed class GatedRecipeTransaction(IRecipeMutationTransactionRunner inner, Func<CancellationToken, Task> beforeRead) : IRecipeMutationTransactionRunner {
+        public Task FlushImageReferencesAsync(CancellationToken cancellationToken) => inner.FlushImageReferencesAsync(cancellationToken);
+
         public int Attempts { get; private set; }
 
         public Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken = default) =>

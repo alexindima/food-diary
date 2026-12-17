@@ -41,9 +41,11 @@ public sealed class RecipeCompositionIsolationIntegrationTests(PostgresDatabaseF
             recipe.AddStep(1, "Mix").AddNestedRecipeIngredient(to, RecipeServingQuantity.FromServings(1));
             return Result.Success();
         }
-        Task<Result> firstAttempt = new EfRecipeMutationTransactionRunner(new EfModuleTransactionCoordinator(left, new UnitOfWork(left)))
+        var leftWork = new UnitOfWork(left);
+        var rightWork = new UnitOfWork(right);
+        Task<Result> firstAttempt = new EfRecipeMutationTransactionRunner(new EfModuleTransactionCoordinator(left, leftWork), leftWork)
             .ExecuteAsync(token => AddEdgeAsync(left, first.Id, second.Id, token));
-        Task<Result> secondAttempt = new EfRecipeMutationTransactionRunner(new EfModuleTransactionCoordinator(right, new UnitOfWork(right)))
+        Task<Result> secondAttempt = new EfRecipeMutationTransactionRunner(new EfModuleTransactionCoordinator(right, rightWork), rightWork)
             .ExecuteAsync(token => AddEdgeAsync(right, second.Id, first.Id, token));
         Result[] results = await Task.WhenAll(firstAttempt, secondAttempt).WaitAsync(TimeSpan.FromSeconds(45));
         Assert.Single(results, result => result.IsSuccess);
@@ -69,7 +71,8 @@ public sealed class RecipeCompositionIsolationIntegrationTests(PostgresDatabaseF
             if (Interlocked.Increment(ref reads) == 2) { bothRead.TrySetResult(); }
             await bothRead.Task.WaitAsync(TimeSpan.FromSeconds(15), token);
         }
-        Task<Result> edit = new EfProductMutationTransactionRunner(new EfModuleTransactionCoordinator(editing, new UnitOfWork(editing))).ExecuteAsync(async token => {
+        var editWork = new UnitOfWork(editing);
+        Task<Result> edit = new EfProductMutationTransactionRunner(new EfModuleTransactionCoordinator(editing, editWork), editWork).ExecuteAsync(async token => {
             Product current = await editing.Products.SingleAsync(item => item.Id == product.Id, token);
             bool used = await editing.RecipeIngredients.AsNoTracking().AnyAsync(item => item.ProductId == product.Id, token);
             await SynchronizeAsync(token);
@@ -77,7 +80,8 @@ public sealed class RecipeCompositionIsolationIntegrationTests(PostgresDatabaseF
             current.UpdateCoreIdentity(name: "After");
             return Result.Success();
         });
-        Task<Result> link = new EfRecipeMutationTransactionRunner(new EfModuleTransactionCoordinator(linking, new UnitOfWork(linking))).ExecuteAsync(async token => {
+        var linkingWork = new UnitOfWork(linking);
+        Task<Result> link = new EfRecipeMutationTransactionRunner(new EfModuleTransactionCoordinator(linking, linkingWork), linkingWork).ExecuteAsync(async token => {
             linkedName = await linking.Products.AsNoTracking().Where(item => item.Id == product.Id).Select(item => item.Name).SingleAsync(token);
             Recipe current = await linking.Recipes.SingleAsync(item => item.Id == recipe.Id, token);
             await SynchronizeAsync(token);

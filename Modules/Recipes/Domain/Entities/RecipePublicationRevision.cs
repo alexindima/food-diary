@@ -33,5 +33,6 @@ public sealed class RecipePublicationRevision {
     public void AddImage(Guid assetId) => _images.Add(new RecipePublicationImageReference {
         RevisionId = Id,
         AssetId = (ImageAssetId)assetId,
+        ActiveAssetId = IsCurrent ? (ImageAssetId)assetId : null,
     });
 }

@@ -9,6 +9,7 @@ using FoodDiary.Persistence.Runtime.Persistence;
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Lessons.Application.Abstractions.Common;
+using FoodDiary.Modules.Lessons.Application.Abstractions.Models;
 using FoodDiary.Modules.Lessons.Domain.Entities.Content;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Domain.Primitives;
@@ -35,6 +36,31 @@ public sealed class SharedLessonsContextCompositionIntegrationTests(PostgresData
         Assert.Multiple(
             () => Assert.Equal("NutritionLessons", context.Model.FindEntityType(typeof(NutritionLesson))!.GetTableName()),
             () => Assert.Equal("UserLessonProgress", context.Model.FindEntityType(typeof(UserLessonProgress))!.GetTableName()));
+    }
+
+    [RequiresDockerFact]
+    public async Task PageBoundaries_KeepEqualRankLessonsInIdentityOrderAsync() {
+        await using FoodDiaryDbContext central = await databaseFixture.CreateDbContextAsync();
+        await using ServiceProvider provider = CreateProvider(central);
+        INutritionLessonRepository repository = provider.GetRequiredService<INutritionLessonRepository>();
+        NutritionLesson[] lessons = [.. Enumerable.Range(0, 7).Select(_ =>
+            NutritionLesson.Create("Equal rank", "Content", summary: null, "en",
+                LessonCategory.NutritionBasics, LessonDifficulty.Beginner, estimatedReadMinutes: 2))];
+        foreach (NutritionLesson lesson in lessons.OrderByDescending(item => item.Id.Value)) {
+            lesson.SetPublication(isPublished: true);
+            await repository.AddAsync(lesson);
+        }
+        await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        Guid[] expected = [.. lessons.Select(lesson => lesson.Id.Value).Order()];
+        foreach (LessonSortOption order in Enum.GetValues<LessonSortOption>()) {
+            var actual = new List<Guid>();
+            for (int offset = 0; offset < expected.Length; offset += 3) {
+                LessonSummaryPageReadModel page = await repository.GetSummaryPageByLocaleAsync("en",
+                    category: null, difficulty: null, search: "Equal rank", order, offset, take: 3);
+                actual.AddRange(page.Items.Select(row => row.Id));
+            }
+            Assert.Equal(expected, actual);
+        }
     }
 
     [RequiresDockerFact]

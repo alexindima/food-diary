@@ -322,7 +322,7 @@ public sealed class AiQuotaRepositoryIntegrationTests(PostgresDatabaseFixture da
         InvalidOperationException exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             repository.ReconcileAsync(requestId, new AiQuotaUsage("nutrition", "gpt-test", AiTokenUsage.FromCounts(5, 5, 10))));
 
-        Assert.Equal("Only pending or orphaned AI quota reservations can be reconciled.", exception.Message);
+        Assert.Equal("Only pending, orphaned or estimated AI quota reservations can be reconciled.", exception.Message);
     }
 
     [RequiresDockerFact]

@@ -10,7 +10,7 @@ namespace FoodDiary.Modules.Images.Infrastructure.Tests.Services;
 public sealed class ImageAssetCleanupBatchTests {
     [Fact]
     public async Task ReassignAsync_EmptyAssetsDoesNotAccessPersistence() {
-        var service = new ImageAssetOwnershipService(null!);
+        var service = new ImageAssetOwnershipService(null!, null!);
         await service.ReassignAsync([], UserId.New(), UserId.New(), CancellationToken.None);
     }
     [Fact]

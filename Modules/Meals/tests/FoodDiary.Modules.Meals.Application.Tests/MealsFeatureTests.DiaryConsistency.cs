@@ -213,7 +213,7 @@ public partial class MealsFeatureTests {
         repository.GetByIdMealProjectionAsync(meal.Id, user.Id, Arg.Any<CancellationToken>()).Returns(projection);
         var nutrition = new MealNutritionService(new NoopProductLookupService(), new NoopRecipeLookupService());
         IMealAchievementEvaluationRequest outbox = Substitute.For<IMealAchievementEvaluationRequest>();
-        var detail = new GetMealByIdQueryHandler(repository, sender, CreateCurrentUserAccessService(user));
+        var detail = new GetMealByIdQueryHandler(repository, sender, CreateCurrentUserAccessService(user), new TestReadSnapshot());
         var edit = new UpdateMealCommandHandler(repository, repository, nutrition, new RecordingRecentItemRepository(),
             new RecordingCleanupService(), CreateCurrentUserAccessService(user),
             new StubDateTimeProvider(), AllowImageAssetAccessService.Instance, outbox, sender);

@@ -61,8 +61,7 @@ public sealed partial class FoodDiaryDbContext : ICompositionReadContext {
     IQueryable<RecipeLike> ICompositionReadContext.RecipeLikes => RecipeLikes.AsNoTracking();
     IQueryable<RecipeStep> ICompositionReadContext.RecipeSteps => RecipeSteps.AsNoTracking();
     IQueryable<ImageAsset> ICompositionReadContext.ActiveRecipePublicationImages => ImageAssets.AsNoTracking()
-        .Where(asset => Set<RecipePublicationRevision>().AsNoTracking().Where(revision => revision.IsCurrent)
-            .SelectMany(revision => revision.Images).Any(image => image.AssetId == asset.Id));
+        .Where(asset => Set<RecipePublicationImageReference>().AsNoTracking().Any(image => image.ActiveAssetId == asset.Id));
     IQueryable<Recipe> ICompositionReadContext.Recipes => Recipes.AsNoTracking();
     IQueryable<ShoppingList> ICompositionReadContext.ShoppingLists => ShoppingLists.AsNoTracking();
     IQueryable<RecommendationComment> ICompositionReadContext.RecommendationComments => RecommendationComments.AsNoTracking();

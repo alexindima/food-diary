@@ -198,8 +198,14 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
 
         IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> snapshots = await composition
             .GetRecipeSnapshotsAsync(ids, viewerId, cancellationToken);
+        var budget = new MealPlanIngredientBudget();
         foreach (MealPlanMeal meal in meals) {
-            meal.SetRecipeSnapshot(snapshots.GetValueOrDefault(meal.RecipeId));
+            cancellationToken.ThrowIfCancellationRequested();
+            MealPlanRecipeSnapshot? snapshot = snapshots.GetValueOrDefault(meal.RecipeId);
+            if (snapshot is not null && !budget.TryReserve(snapshot.Ingredients.Count)) {
+                snapshot = snapshot with { Ingredients = [], IngredientStatus = RecipeIngredientStatus.GraphLimitExceeded };
+            }
+            meal.SetRecipeSnapshot(snapshot);
         }
     }
 }

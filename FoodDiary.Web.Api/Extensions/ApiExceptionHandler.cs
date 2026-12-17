@@ -5,6 +5,7 @@ using FoodDiary.Presentation.Api.Controllers;
 using FoodDiary.Presentation.Api.Responses;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace FoodDiary.Web.Api.Extensions;
 
@@ -42,6 +43,12 @@ public sealed class ApiExceptionHandler(
                 }
             // The diary insert guard rechecks account state under a row lock, including for a first write.
             case DbUpdateException { InnerException: DbException { SqlState: "FD001" } }:
+            // An image was deleted after validation, or the draft started using it after the usage check.
+            case DbUpdateException {
+                InnerException: PostgresException {
+                    SqlState: PostgresErrorCodes.ForeignKeyViolation, ConstraintName: "FK_RecipePublicationImages_ActiveAsset",
+                },
+            }:
             case DbUpdateConcurrencyException:
                 return await HandleConcurrencyAsync(httpContext, exception, cancellationToken);
         }

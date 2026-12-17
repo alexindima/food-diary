@@ -225,7 +225,9 @@ public sealed class RabbitMqMailRelayConsumerIntegrationTests(MailRelayEnvironme
         public Task<IReadOnlyList<MailRelayOutboxMessage>> ClaimOutboxBatchAsync(CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<MailRelayOutboxMessage>>([]);
 
-        public Task MarkOutboxPublishedAsync(MailRelayOutboxId id, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task<bool> RenewOutboxClaimAsync(MailRelayOutboxId id, int attemptCount, CancellationToken cancellationToken) => Task.FromResult(true);
+
+        public Task MarkOutboxPublishedAsync(MailRelayOutboxId id, int attemptCount, CancellationToken cancellationToken) => Task.CompletedTask;
 
         public Task MarkOutboxFailedAsync(MailRelayOutboxId id, int attemptCount, string error, CancellationToken cancellationToken) =>
             Task.CompletedTask;
@@ -252,18 +254,6 @@ public sealed class RabbitMqMailRelayConsumerIntegrationTests(MailRelayEnvironme
 
         public Task UpsertSuppressionAsync(CreateSuppressionRequest request, CancellationToken cancellationToken) =>
             Task.CompletedTask;
-
-        public Task<MailRelayDeliveryEventEntry> RecordDeliveryEventAsync(IngestMailEventRequest request, CancellationToken cancellationToken) =>
-            Task.FromResult(new MailRelayDeliveryEventEntry(
-                Guid.NewGuid(),
-                request.EventType,
-                request.Email,
-                request.Source,
-                request.Classification,
-                request.ProviderMessageId,
-                request.Reason,
-                request.OccurredAtUtc ?? DateTimeOffset.UtcNow,
-                DateTimeOffset.UtcNow));
 
         public Task<IReadOnlyList<MailRelayDeliveryEventEntry>> GetDeliveryEventsAsync(string? email, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<MailRelayDeliveryEventEntry>>([]);

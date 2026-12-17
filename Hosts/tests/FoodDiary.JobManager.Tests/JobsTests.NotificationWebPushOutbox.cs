@@ -45,14 +45,16 @@ public sealed partial class JobsTests {
             () => Assert.Equal(now, tracker.GetSnapshot("notifications.web_push_outbox")?.LastSucceededAtUtc));
     }
 
-    [Fact]
-    public async Task NotificationWebPushOutboxJob_WhenDisabled_RecordsDisabledWithoutProcessing() {
-        var processor = new RecordingNotificationWebPushOutboxProcessor(processed: 4);
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public async Task NotificationWebPushOutboxJob_WhenDisabled_RecordsDisabledWithoutProcessing(bool jobEnabled, bool transportPaused) {
+        var processor = new RecordingNotificationWebPushOutboxProcessor(processed: 4) { IsDeliveryPaused = transportPaused };
         var now = new DateTime(2026, 2, 23, 12, 0, 0, DateTimeKind.Utc);
         var tracker = new JobExecutionStateTracker();
         var job = new NotificationWebPushOutboxJob(
             processor,
-            Options.Create(new NotificationWebPushOutboxOptions { Enabled = false, BatchSize = 9 }),
+            Options.Create(new NotificationWebPushOutboxOptions { Enabled = jobEnabled, BatchSize = 9 }),
             new JobExecutionObserver(new FixedDateTimeProvider(now), tracker),
             NullLogger<NotificationWebPushOutboxJob>.Instance);
 
@@ -143,6 +145,7 @@ public sealed partial class JobsTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class RecordingNotificationWebPushOutboxProcessor(int processed) : INotificationWebPushOutboxProcessor {
+        public bool IsDeliveryPaused { get; init; }
         public int? BatchSize { get; private set; }
 
         public Task<int> ProcessDueAsync(int batchSize, CancellationToken cancellationToken = default) {

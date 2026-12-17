@@ -10,7 +10,8 @@ public static class AuditInfrastructureRegistration {
     public static IServiceCollection AddAuditInfrastructure(this IServiceCollection services) {
         services.AddLogging();
         services.TryAddSingleton(TimeProvider.System);
-        services.AddSingleton<IAuditLogger, StructuredAuditLogger>();
+        services.AddSingleton<StructuredAuditLogger>();
+        services.AddScoped<IAuditLogger, PostCommitAuditLogger>();
         services.AddScoped<AuditEntryService>();
         services.AddScoped<IAuditEntryReadService>(services => services.GetRequiredService<AuditEntryService>());
         services.AddScoped<IAuditEntryJournal>(services => services.GetRequiredService<AuditEntryService>());

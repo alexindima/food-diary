@@ -72,16 +72,16 @@ public sealed class DeleteProductCommandHandler(
                 "Product is already used and cannot be deleted"));
         }
 
-        var galleryAssets = product.Images.Select(image => image.ImageAssetId).ToList();
-        ImageAssetId? assetId = product.ImageAssetId;
-        await productRepository.DeleteAsync(product, cancellationToken);
-
-        if (assetId.HasValue) {
-            await imageAssetCleanupService.DeleteIfUnusedAsync(assetId.Value, cancellationToken);
+        var galleryAssets = product.Images.Select(image => image.ImageAssetId).ToHashSet();
+        if (product.ImageAssetId is { } cover) {
+            galleryAssets.Add(cover);
         }
-
-        foreach (ImageAssetId id in galleryAssets.Where(id => id != assetId)) {
-            await imageAssetCleanupService.DeleteIfUnusedAsync(id, cancellationToken);
+        await productRepository.DeleteAsync(product, cancellationToken);
+        if (galleryAssets.Count > 0) {
+            await transactionRunner.FlushImageReferencesAsync(cancellationToken);
+            foreach (ImageAssetId id in galleryAssets.OrderBy(id => id.Value)) {
+                await imageAssetCleanupService.DeleteIfUnusedAsync(id, cancellationToken);
+            }
         }
         return Result.Success();
     }

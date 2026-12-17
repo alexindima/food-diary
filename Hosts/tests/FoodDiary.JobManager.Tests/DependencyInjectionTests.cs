@@ -1,48 +1,19 @@
-using FoodDiary.Modules.Wearables.Infrastructure;
-using FoodDiary.Modules.Users.Infrastructure;
-using FoodDiary.Modules.WeeklyGoals.Infrastructure;
-using FoodDiary.Modules.Usda.Infrastructure;
-using FoodDiary.Modules.RecentItems.Infrastructure;
-using FoodDiary.Modules.Recipes.Infrastructure;
-using FoodDiary.Modules.Products.Infrastructure;
-using FoodDiary.Modules.Meals.Infrastructure;
-using FoodDiary.Modules.Marketing.Infrastructure;
-using FoodDiary.Modules.Notifications.Infrastructure;
-using FoodDiary.Modules.OpenFoodFacts.Infrastructure;
-using FoodDiary.Outbox.Infrastructure;
-using FoodDiary.Persistence.Runtime;
-using FoodDiary.Audit.Infrastructure;
-using FoodDiary.Email.Infrastructure;
-using FoodDiary.Modules.Identity.Infrastructure;
-using FoodDiary.Modules.Gamification.Infrastructure;
-using FoodDiary.Authentication.Infrastructure;
-
-using FoodDiary.Modules.Billing.Infrastructure.Providers;
-using FoodDiary.Modules.Billing.Infrastructure;
-using FoodDiary.Modules.Ai.Infrastructure;
-
-using FoodDiary.ReadModel.Composition;
-
 using System.Diagnostics.Metrics;
-using OpenTelemetry;
-using FoodDiary.Application.Runtime;
-using FoodDiary.Modules.Dietologist.Infrastructure;
-using FoodDiary.Modules.Fasting.Infrastructure;
-using FoodDiary.Modules.Favorites.Infrastructure;
-
-using FoodDiary.Modules.Identity.Application;
-using FoodDiary.Modules.Images.Application;
-using FoodDiary.Modules.Images.Infrastructure;
-
-using FoodDiary.Modules.Notifications.Application;
-
-using FoodDiary.Infrastructure;
-using FoodDiary.Modules.Admin.Infrastructure.Integrations;
-using FoodDiary.Email.MailRelay;
+using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
 using FoodDiary.JobManager.Services;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Admin.Contracts.Commands.CleanupAdminMcpDrafts;
+using FoodDiary.Modules.Recipes.Infrastructure.Moderation;
+using FoodDiary.Modules.Users.Contracts.Common;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 
@@ -51,32 +22,69 @@ namespace FoodDiary.JobManager.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class DependencyInjectionTests {
     [Fact]
-    public void JobManagerProductionRegistrations_CanResolveRecurringJobs() {
+    public async Task JobManagerProductionRegistrations_CanResolveRecurringJobs() {
         IConfiguration configuration = CreateConfiguration();
-        ServiceCollection services = CreateProductionServices(configuration);
+        IServiceCollection services = CreateProductionServices(configuration);
 
-        using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions {
+        await using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions {
             ValidateOnBuild = true,
             ValidateScopes = true,
         });
-        using IServiceScope scope = provider.CreateScope();
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
 
-        Assert.Multiple(
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<JobManagerHealth>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<ImageCleanupJob>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<BillingRenewalJob>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<FastingNotificationJob>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<AchievementEvaluationOutboxJob>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<ImageObjectDeletionOutboxJob>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<NotificationWebPushOutboxJob>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<NotificationCleanupJob>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<UserCleanupJob>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<PendingBodyGoalsJob>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<AtomicCommandReceiptCleanupJob>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<UserLoginEventCleanupJob>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<UserSessionCleanupJob>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<MarketingAttributionCleanupJob>()),
-            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<FastingTelemetryCleanupJob>()));
+        Type[] jobs = [.. typeof(UserCleanupJob).Assembly.GetTypes().Where(type =>
+            type.IsClass && !type.IsAbstract && string.Equals(type.Namespace, typeof(UserCleanupJob).Namespace, StringComparison.Ordinal) &&
+            type.Name.EndsWith("Job", StringComparison.Ordinal))];
+        Assert.NotEmpty(jobs);
+        Assert.All(jobs, job => Assert.NotNull(scope.ServiceProvider.GetRequiredService(job)));
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<JobManagerHealth>());
+        // An unregistered IEnumerable resolves to an empty list and would silently allow purge.
+        Assert.Single(scope.ServiceProvider.GetServices<IUserPurgeGuard>(), guard =>
+            string.Equals(guard.GetType().FullName, "FoodDiary.Modules.Billing.Application.Services.BillingUserPurgeGuard", StringComparison.Ordinal));
+        Assert.IsNotAssignableFrom<IUserNotificationProfileService>(
+            scope.ServiceProvider.GetRequiredService<IUserNotificationProfileReadService>());
+        Assert.Contains(services, registration => registration.ServiceType == typeof(IHostedService) && registration.ImplementationType == typeof(RecipeModerationWorker));
+        Assert.Contains(services, registration => registration.ServiceType == typeof(IHostedService) && registration.ImplementationType == typeof(FoodRecognitionWorker));
+        _ = scope.ServiceProvider.GetRequiredService<IRecipeModerationProcessor>();
+        ResolveDeferredDependencies(scope.ServiceProvider);
+    }
+
+    [Fact]
+    public async Task DeferredResolution_DetectsMissingHandlerEvenWhenJobItselfResolves() {
+        IServiceCollection services = CreateProductionServices(CreateConfiguration());
+        services.RemoveAll<IRequestHandler<CleanupAdminMcpDraftsCommand, int>>();
+        await using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions {
+            ValidateOnBuild = true,
+            ValidateScopes = true,
+        });
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<AdminMcpDraftCleanupJob>());
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => ResolveDeferredDependencies(scope.ServiceProvider));
+        Assert.Contains(nameof(CleanupAdminMcpDraftsCommand), error.Message, StringComparison.Ordinal);
+    }
+
+    private static void ResolveDeferredDependencies(IServiceProvider services) {
+        // Discover requests in the compiled host, independently of what DI happened to register.
+        Assembly host = typeof(UserCleanupJob).Assembly;
+        using FileStream file = File.OpenRead(host.Location);
+        using var image = new PEReader(file);
+        MetadataReader metadata = image.GetMetadataReader();
+        Type[] requests = [.. metadata.TypeReferences
+            .Where(handle => metadata.GetString(metadata.GetTypeReference(handle).Namespace)
+                .StartsWith("FoodDiary.Modules.", StringComparison.Ordinal))
+            .Select(handle => host.ManifestModule.ResolveType(MetadataTokens.GetToken(handle)))
+            .Where(type => !type.IsAbstract && type.IsClass && type.GetInterfaces().Any(IsRequest))];
+        Assert.Contains(typeof(CleanupAdminMcpDraftsCommand), requests);
+        foreach (Type request in requests) {
+            Type response = request.GetInterfaces().Single(IsRequest).GenericTypeArguments[0];
+            Type handler = typeof(IRequestHandler<,>).MakeGenericType(request, response);
+            if (services.GetServices(handler).Count() != 1) {
+                throw new InvalidOperationException($"Expected exactly one handler for {request.FullName}.");
+            }
+        }
+
+        static bool IsRequest(Type type) => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IRequest<>);
     }
 
     [Fact]
@@ -90,7 +98,7 @@ public sealed class DependencyInjectionTests {
     [Fact]
     public void JobManagerProductionOptions_AreValidAtStartup() {
         IConfiguration configuration = CreateConfiguration();
-        ServiceCollection services = CreateProductionServices(configuration);
+        IServiceCollection services = CreateProductionServices(configuration);
 
         using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions {
             ValidateScopes = true,
@@ -113,7 +121,7 @@ public sealed class DependencyInjectionTests {
     [Fact]
     public void JobManagerProductionRegistrations_ConfigureMetricsExporter() {
         IConfiguration configuration = CreateConfiguration();
-        ServiceCollection services = CreateProductionServices(configuration);
+        IServiceCollection services = CreateProductionServices(configuration);
 
         using ServiceProvider provider = services.BuildServiceProvider();
 
@@ -172,42 +180,11 @@ public sealed class DependencyInjectionTests {
         Assert.True(exporter.SawExpectedMetric);
     }
 
-    private static ServiceCollection CreateProductionServices(IConfiguration configuration) {
-        var services = new ServiceCollection();
-
-        services.AddApplicationRuntime();
-        services.AddAiModule();
-        services.AddReadModelComposition();
-        services.AddUsersModule();
-        services.AddBillingModule();
-        services.AddDietologistModule();
-        services.AddFastingModule();
-        services.AddFavoritesModule();
-        services.AddGamificationModule();
-        services.AddIdentityModule();
-        services.AddImagesModule();
-        services.AddImagesInfrastructure();
-        services.AddMarketingModule();
-        services.AddMealsModule();
-        services.AddRecentItemsModule();
-        services.AddNotificationsModule().AddNotificationsInfrastructure(configuration);
-        services.AddWeeklyGoalsModule();
-        services.AddInfrastructure(configuration).AddOutboxProcessing(configuration).AddAuditInfrastructure().AddEmailInfrastructure().AddOutboxReplayManagement().AddSharedAuthentication(configuration).AddIdentityEmailOptions(configuration).AddAiPersistence().AddRecipesPersistence().AddIdentityPersistence().AddIdentityAuthenticationInfrastructure().AddProductsPersistence();
-        services.AddBillingIntegrations(configuration)
-            .AddAdminMailInboxIntegration(configuration)
-            .AddMailRelayIntegration(configuration)
-            .AddIdentityProvider(configuration)
-            .AddImagesProvider(configuration)
-            .AddAiProvider(configuration)
-            .AddUsdaProvider(configuration)
-            .AddOpenFoodFactsProvider(configuration)
-            .AddWearablesProvider(configuration);
-        services.AddDataProtection();
-        services.AddNotificationResources();
-        services.AddJobManagerServices(configuration);
-        services.AddJobManagerOpenTelemetry(configuration);
-
-        return services;
+    private static IServiceCollection CreateProductionServices(IConfiguration configuration) {
+        HostApplicationBuilder builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
+        builder.Configuration.AddConfiguration(configuration);
+        Program.ConfigureServices(builder);
+        return builder.Services;
     }
 
     private static IConfiguration CreateConfiguration() {
@@ -221,6 +198,7 @@ public sealed class DependencyInjectionTests {
             ["Jwt:RefreshTokenExpirationDays"] = "30",
             ["Jwt:RememberMeRefreshTokenExpirationDays"] = "90",
             ["Email:FrontendBaseUrl"] = "https://example.test",
+            ["MailRelayClient:BaseUrl"] = "https://relay.example.test",
             ["Email:VerificationPath"] = "/verify-email",
             ["Email:PasswordResetPath"] = "/reset-password",
             ["S3:AccessKeyId"] = "test-access-key",

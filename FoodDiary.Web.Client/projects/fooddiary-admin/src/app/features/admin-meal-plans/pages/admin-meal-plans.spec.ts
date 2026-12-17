@@ -12,6 +12,7 @@ import { AdminMealPlansComponent } from './admin-meal-plans';
 
 const plan: CatalogPlan = {
     id: adminId<'meal-plan'>('existing-plan'),
+    revision: 'version-at-open',
     name: 'Old server plan',
     description: null,
     dietType: 'Balanced',

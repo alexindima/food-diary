@@ -1,9 +1,13 @@
+using System.Runtime.InteropServices;
 using FoodDiary.Modules.Notifications.Infrastructure.Services;
 using FoodDiary.Modules.Notifications.PersistenceModel;
 using FoodDiary.Outbox.Infrastructure.Options;
 using FoodDiary.Outbox.Infrastructure.Persistence;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
+using FoodDiary.Modules.Notifications.Contracts.Common;
+using FoodDiary.Modules.Notifications.Domain.Entities;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -16,9 +20,18 @@ internal sealed class NotificationWebPushOutboxProcessor(
     IWebPushNotificationSender webPushNotificationSender,
     IOptions<OutboxProcessingOptions> options,
     TimeProvider timeProvider,
-    ILogger<NotificationWebPushOutboxProcessor> logger, Action? ensureCleanEntry = null) : INotificationWebPushOutboxProcessor {
-    public Task<int> ProcessDueAsync(int batchSize, CancellationToken cancellationToken = default) =>
-        OutboxProcessingEngine.ProcessDueAsync(
+    ILogger<NotificationWebPushOutboxProcessor> logger,
+    IFastingPushEligibility fastingEligibility,
+    Action? ensureCleanEntry = null) : INotificationWebPushOutboxProcessor {
+    public bool IsDeliveryPaused => webPushNotificationSender.IsDeliveryPaused;
+
+    public Task<int> ProcessDueAsync(int batchSize, CancellationToken cancellationToken = default) {
+        if (IsDeliveryPaused) {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(0);
+        }
+        Queue<Recipient>? recipients = null;
+        return OutboxProcessingEngine.ProcessDueAsync(
             context,
             messages,
             "\"NotificationWebPushOutbox\"",
@@ -27,8 +40,18 @@ internal sealed class NotificationWebPushOutboxProcessor(
             options.Value,
             timeProvider,
             async (message, token) => {
-                message.RecordDeliveryAttempt(timeProvider.GetUtcNow().UtcDateTime);
-                WebPushDeliveryOutcome outcome = await webPushNotificationSender.SendBatchAsync(message.Notification,
+                DateTime now = timeProvider.GetUtcNow().UtcDateTime;
+                Notification notification = message.Notification;
+                if (notification.Type is NotificationTypes.EatingWindowStarted or NotificationTypes.FastingWindowStarted
+                    or NotificationTypes.FastingCompleted or NotificationTypes.FastingCheckInReminder) {
+                    if (!NotificationTestReference.Matches(notification.Type, notification.ReferenceId) &&
+                        !await fastingEligibility.IsCurrentAsync(notification.UserId, notification.Type, notification.ReferenceId, now, token)) {
+                        // Complete stale work without recording a delivery attempt or deleting the feed item.
+                        return;
+                    }
+                }
+                message.RecordDeliveryAttempt(now);
+                WebPushDeliveryOutcome outcome = await webPushNotificationSender.SendBatchAsync(notification,
                     message.GetCompletedSubscriptionIds(), token);
                 message.RecordCompletedSubscriptions(outcome.CompletedSubscriptionIds);
                 if (outcome.RequiresRetry) {
@@ -48,23 +71,59 @@ internal sealed class NotificationWebPushOutboxProcessor(
                 return true;
             });
 
-    private async Task<IReadOnlyCollection<Guid>> SelectNextMessageIdsAsync(DateTime nowUtc, CancellationToken cancellationToken) {
-        // Keep retry scheduling separate from actual service history. Recompute after
-        // every bounded delivery so an old backlog cannot monopolize later claims.
+        async Task<IReadOnlyCollection<Guid>> SelectNextMessageIdsAsync(DateTime nowUtc, CancellationToken token) {
+            // Plan after the shared scope guard, then check availability again before each fenced claim.
+            recipients ??= await LoadRecipientsAsync(nowUtc, batchSize, token);
+            while (recipients.TryDequeue(out Recipient recipient)) {
+                Guid? id = await DueAt(nowUtc)
+                    .Where(message => message.Notification.UserId == recipient.UserId)
+                    .OrderBy(message => message.CreatedOnUtc).ThenBy(message => message.Id)
+                    .Select(message => (Guid?)message.Id)
+                    .FirstOrDefaultAsync(token);
+                if (!id.HasValue) {
+                    continue;
+                }
+                if (recipient.Remaining > 1) {
+                    recipients.Enqueue(recipient with { Remaining = recipient.Remaining - 1 });
+                }
+                return [id.Value];
+            }
+            return [];
+        }
+    }
+
+    private IQueryable<NotificationWebPushOutboxMessage> DueAt(DateTime nowUtc) =>
+        messages.AsNoTracking().Where(message => message.ProcessedOnUtc == null && message.DeadLetteredOnUtc == null &&
+            message.NextAttemptOnUtc <= nowUtc && (message.LockedUntilUtc == null || message.LockedUntilUtc <= nowUtc));
+
+    private async Task<Queue<Recipient>> LoadRecipientsAsync(DateTime nowUtc, int batchSize, CancellationToken cancellationToken) {
+        // Each batch starts from persisted service times, including failed attempts. Within
+        // the batch, one turn per recipient precedes any second attempt for that recipient.
+        IQueryable<NotificationWebPushOutboxMessage> due = DueAt(nowUtc);
+        IQueryable<UserId> activeUsers = due.Select(message => message.Notification.UserId);
+        var eligible = due.GroupBy(message => message.Notification.UserId)
+            .Select(group => new {
+                UserId = group.Key,
+                Oldest = group.Min(message => message.CreatedOnUtc),
+                Remaining = group.Count(),
+            });
         var history = messages.AsNoTracking()
+            .Where(message => activeUsers.Contains(message.Notification.UserId))
             .GroupBy(message => message.Notification.UserId)
             .Select(group => new {
                 UserId = group.Key,
                 LastAttemptOnUtc = group.Max(message => message.LastAttemptOnUtc ?? message.ProcessedOnUtc ?? message.DeadLetteredOnUtc),
             });
-        Guid? nextId = await (
-            from message in messages.AsNoTracking()
-            join userHistory in history on message.Notification.UserId equals userHistory.UserId
-            where message.ProcessedOnUtc == null && message.DeadLetteredOnUtc == null &&
-                  message.NextAttemptOnUtc <= nowUtc &&
-                  (message.LockedUntilUtc == null || message.LockedUntilUtc <= nowUtc)
-            orderby userHistory.LastAttemptOnUtc.HasValue, userHistory.LastAttemptOnUtc, message.CreatedOnUtc, message.Id
-            select (Guid?)message.Id).FirstOrDefaultAsync(cancellationToken);
-        return nextId.HasValue ? [nextId.Value] : [];
+        List<Recipient> recipients = await (
+            from recipient in eligible
+            join userHistory in history on recipient.UserId equals userHistory.UserId
+            orderby userHistory.LastAttemptOnUtc.HasValue, userHistory.LastAttemptOnUtc, recipient.Oldest, recipient.UserId
+            select new Recipient(recipient.UserId, recipient.Remaining))
+            .Take(batchSize)
+            .ToListAsync(cancellationToken);
+        return new Queue<Recipient>(recipients);
     }
+
+    [StructLayout(LayoutKind.Auto)]
+    private readonly record struct Recipient(UserId UserId, int Remaining);
 }

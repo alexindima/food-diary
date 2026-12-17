@@ -16,6 +16,7 @@ public sealed class GetCatalogMealPlanQueryHandler(IMealPlanCompositionReader re
         if (id.IsFailure) { return Result.Failure<MealPlanModel>(id.Error); }
         MealPlanReadModel? plan = await reader.GetReadModelByIdAsync(id.Value, viewerId: null, cancellationToken);
         return plan?.UserId.HasValue != false
-            ? Result.Failure<MealPlanModel>(MealPlanErrors.NotFound(query.Id)) : Result.Success(plan.ToModel());
+            ? Result.Failure<MealPlanModel>(MealPlanErrors.NotFound(query.Id))
+            : Result.Success(plan.ToModel() with { Revision = plan.CatalogRevision ?? CatalogMealPlanRevision.Compute(plan) });
     }
 }

@@ -14,6 +14,33 @@ namespace FoodDiary.Telegram.Bot.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class TelegramIntakeDeliveryTests {
+    [Theory]
+    [InlineData(HttpStatusCode.BadRequest, "Billing.TelegramUpdateQuarantined", true)]
+    [InlineData(HttpStatusCode.BadRequest, "Billing.WebhookValidationFailed", false)]
+    [InlineData(HttpStatusCode.Unauthorized, "Billing.TelegramUpdateQuarantined", false)]
+    [InlineData(HttpStatusCode.ServiceUnavailable, "Billing.TelegramUpdateQuarantined", false)]
+    public async Task Stars_OnlyDurableQuarantineAllowsTheNextDiaryUpdate(HttpStatusCode status, string code, bool acknowledge) {
+        using var scenario = new IntakeScenario { StarsError = code, StarsStatus = status };
+        var observation = new Update {
+            Id = 11,
+            Subscription = new BotSubscriptionUpdated {
+                User = new User { Id = 123, FirstName = "Synthetic" },
+                InvoicePayload = "invoice_owned",
+                State = "unknown",
+            },
+        };
+        Update[] batch = [MessageUpdate(10, 200, "/today"), observation, MessageUpdate(12, 300, "/today")];
+        if (!acknowledge) {
+            await Assert.ThrowsAsync<HttpRequestException>(() => scenario.Receiver.ProcessBatchAsync(batch, CancellationToken.None));
+            Assert.Equal(11, scenario.Receiver.NextOffset);
+            Assert.Equal(new long[] { 200 }, scenario.PersistedUsers);
+            scenario.StarsError = null;
+        }
+        await scenario.Receiver.ProcessBatchAsync(batch, CancellationToken.None);
+        Assert.Equal(13, scenario.Receiver.NextOffset);
+        Assert.Equal(new long[] { 200, 300 }, scenario.PersistedUsers);
+    }
+
     [Fact]
     public async Task LegacyWater_IsPersistedDespiteAPendingReplyAndIsNotRetriedWithTheReply() {
         using var scenario = new IntakeScenario(operationsEnabled: false) { AuthorizeLegacy = true, TelegramErrorCode = 503, ErrorMethod = "answerCallbackQuery" };
@@ -299,6 +326,8 @@ public sealed class TelegramIntakeDeliveryTests {
 
         public string? RegistrationError { get; set; }
         public HttpStatusCode RegistrationStatus { get; init; } = HttpStatusCode.Unauthorized;
+        public HttpStatusCode StarsStatus { get; init; }
+        public string? StarsError { get; set; }
         public int? TelegramErrorCode { get; set; }
         public string ErrorMethod { get; init; } = "sendMessage";
         public Exception? TelegramFailure { get; init; }
@@ -338,6 +367,9 @@ public sealed class TelegramIntakeDeliveryTests {
         private async Task<HttpResponseMessage> RespondApiAsync(HttpRequestMessage request, CancellationToken cancellationToken) {
             if (request.RequestUri!.AbsolutePath.EndsWith("/telegram-stars/updates", StringComparison.Ordinal)) {
                 Events.Add("stars:validate");
+                if (StarsError is not null) {
+                    return new HttpResponseMessage(StarsStatus) { Content = JsonContent.Create(new { error = StarsError }) };
+                }
                 return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(new { checkoutApproved = true }) };
             }
             if (request.RequestUri!.AbsolutePath.EndsWith("/bot/auth", StringComparison.Ordinal)) {

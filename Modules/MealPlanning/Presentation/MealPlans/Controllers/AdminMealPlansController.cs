@@ -50,6 +50,7 @@ public sealed class AdminMealPlansController(ISender mediator) : BaseApiControll
     [ProducesResponseType<MealPlanHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Update(Guid id, [FromBody] SaveCatalogMealPlanHttpRequest request) =>
         HandleOk(request.ToCatalogCommand(id), static plan => plan.ToHttpResponse());
 }

@@ -206,7 +206,7 @@ public sealed class BillingWebhookContextResolver(
         }
     }
 
-    private async Task<BillingSubscription?> ResolveSubscriptionAsync(
+    internal async Task<BillingSubscription?> ResolveSubscriptionAsync(
         string provider,
         BillingWebhookEventModel webhookEvent,
         CancellationToken cancellationToken) {

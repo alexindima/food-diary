@@ -99,7 +99,8 @@ public sealed class ImageAssetRepositoryIntegrationTests(PostgresDatabaseFixture
         coordinator.ExecuteAsync(Arg.Any<Func<DbTransaction, CancellationToken, Task<bool>>>(), Arg.Any<CancellationToken>())
             .Returns(call => call.Arg<Func<DbTransaction, CancellationToken, Task<bool>>>()(
                 transaction.GetDbTransaction(), call.Arg<CancellationToken>()));
-        var runner = new EfImageConfirmationTransactionRunner(coordinator);
+        await using ImagesDbContext images = context.CreateModuleContext<ImagesDbContext>(options => new ImagesDbContext(options));
+        var runner = new EfImageConfirmationTransactionRunner(coordinator, images, context);
 
         Assert.True(await runner.ExecuteSerializedAsync(asset.Id, async token => {
             await using IDbContextTransaction deleteTransaction = await deleting.Database.BeginTransactionAsync(token);

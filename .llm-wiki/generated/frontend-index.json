@@ -8,7 +8,7 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3103,
+    "typescriptFiles": 3104,
     "symbols": 938,
     "routes": 117,
     "features": 46,
@@ -2963,7 +2963,7 @@
       "role": "Component",
       "selector": "fd-admin-meal-plan-editor",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-meal-plans/pages/admin-meal-plan-editor.ts",
-      "line": 63
+      "line": 73
     },
     {
       "name": "AdminMealPlansComponent",
@@ -4839,7 +4839,7 @@
       "role": "Component",
       "selector": "fd-client-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.ts",
-      "line": 155
+      "line": 154
     },
     {
       "name": "ClientDashboardFastingCardComponent",
@@ -8942,8 +8942,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2038,
-      "russianProperties": 2038,
+      "englishProperties": 2040,
+      "russianProperties": 2040,
       "countsMatch": true
     },
     {

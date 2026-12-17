@@ -2,6 +2,7 @@ using FoodDiary.Modules.Images.Service.Contracts.Common;
 using FoodDiary.Modules.Images.Service.Contracts.Models;
 using FoodDiary.Results;
 using FoodDiary.Modules.Products.Application.Models;
+using FoodDiary.Modules.Products.Application.Mappings;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Application.Abstractions.Common;
 using FoodDiary.Modules.Products.Application.Commands.CreateProduct;
@@ -84,7 +85,10 @@ public partial class ProductsFeatureTests {
         RecordingImageAssetAccessService access = new RecordingImageAssetAccessService().WithAsset(second.ImageAssetId, second.ImageUrl).WithAsset(third, "https://example.test/third.jpg");
         var update = new UpdateProductCommandHandler(repository, repository, cleanup, new StubUserRepository(user), access, ProductTransactionRunner);
 
-        Result<ProductModel> result = await update.Handle(CreateUpdateProductCommand(user.Id.Value, product.Id.Value) with { ImageAssetIds = [second.ImageAssetId.Value, third.Value] }, CancellationToken.None);
+        Result<ProductModel> result = await update.Handle(CreateUpdateProductCommand(user.Id.Value, product.Id.Value) with {
+            ImageAssetIds = [second.ImageAssetId.Value, third.Value],
+            ExpectedRevision = product.ToModel(isOwnedByCurrentUser: true).Revision,
+        }, CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Multiple(
@@ -98,6 +102,42 @@ public partial class ProductsFeatureTests {
         ResultAssert.Success(await delete.Handle(new DeleteProductCommand(user.Id.Value, product.Id.Value), CancellationToken.None));
         Assert.True(repository.DeleteCalled);
         Assert.Equal(new[] { second.ImageAssetId, third }, deleteCleanup.RequestedAssetIds);
+    }
+
+    [Theory]
+    [InlineData("clear", "Validation.Invalid")]
+    [InlineData("legacy-cover", "Validation.Invalid")]
+    [InlineData("url-only", "Validation.Invalid")]
+    [InlineData("stale", "Product.RevisionConflict")]
+    public async Task Gallery_ReplacementRequiresTheEditorsRevisionBeforeMutation(string operation, string code) {
+        var user = User.Create("editor@example.test", "hash");
+        var product = Product.Create(user.Id, "Apple", MeasurementUnit.G, 100, 100, 52, 0, 0, 14, 0, 0);
+        var first = new ProductImage(ImageAssetId.New(), "https://example.test/first.jpg", 0);
+        var added = new ProductImage(ImageAssetId.New(), "https://example.test/added.jpg", 1);
+        product.ReplaceImages([first]);
+        string? original = product.ToModel(isOwnedByCurrentUser: true).Revision;
+        product.ReplaceImages([first, added]);
+        var repository = new SingleProductRepository(product);
+        var cleanup = new RecordingCleanupService();
+        var handler = new UpdateProductCommandHandler(repository, repository, cleanup, new StubUserRepository(user),
+            new RecordingImageAssetAccessService(), ProductTransactionRunner);
+        UpdateProductCommand change = CreateUpdateProductCommand(user.Id.Value, product.Id.Value) with {
+            ImageAssetIds = operation is "legacy-cover" or "url-only" ? null : [],
+            ImageUrl = operation is "url-only" ? "https://example.test/old.jpg" : null,
+            ClearImageAssetId = operation is "legacy-cover",
+            ExpectedRevision = operation is "stale" ? original : null,
+            Name = "Older draft",
+        };
+
+        Error error = ResultAssert.Failure(await handler.Handle(change, CancellationToken.None));
+
+        Assert.Multiple(
+            () => Assert.Equal(code, error.Code),
+            () => Assert.Equal("Apple", product.Name),
+            () => Assert.Equal(first.ImageUrl, product.ImageUrl),
+            () => Assert.Equal(new[] { first.ImageAssetId, added.ImageAssetId }, product.Images.Select(image => image.ImageAssetId)),
+            () => Assert.False(repository.UpdateCalled),
+            () => Assert.Empty(cleanup.RequestedAssetIds));
     }
 
     [Fact]

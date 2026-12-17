@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FdUiButtonComponent } from 'fd-ui-kit';
@@ -13,6 +14,7 @@ import { AdminMealPlanEditorComponent } from './admin-meal-plan-editor';
 
 const plan: CatalogPlan = {
     id: adminId<'meal-plan'>('plan-id'),
+    revision: 'version-at-open',
     name: 'Weekly plan',
     description: null,
     dietType: 'Balanced',
@@ -155,6 +157,33 @@ describe('AdminMealPlanEditorComponent', () => {
 });
 
 describe('AdminMealPlanEditorComponent pending saves', () => {
+    it.each([
+        ['MealPlan.RevisionConflict', 'ADMIN_MEAL_PLANS.CONFLICT'],
+        ['MealPlan.HiddenRecipeReferences', 'ADMIN_MEAL_PLANS.HIDDEN_RECIPES'],
+    ])('keeps the draft and explains %s without retrying', (code, message) => {
+        const fixture = TestBed.createComponent(AdminMealPlanEditorComponent);
+        fixture.componentRef.setInput('plan', plan);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const name = requiredItem(host.querySelectorAll<HTMLInputElement>('form input'), 0);
+        enterValue(name, 'Local draft');
+        fixture.detectChanges();
+        const saved = vi.fn();
+        fixture.componentInstance.saved.subscribe(saved);
+        api.save.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { error: code } })));
+
+        editorButton(host, 'SAVE').click();
+        fixture.detectChanges();
+
+        expect(api.save).toHaveBeenCalledExactlyOnceWith(
+            plan.id,
+            expect.objectContaining({ name: 'Local draft', expectedRevision: plan.revision }),
+        );
+        expect(saved).not.toHaveBeenCalled();
+        expect(name.value).toBe('Local draft');
+        expect(host.textContent).toContain(message);
+    });
+
     it('locks the editor during a pending save and restores the draft controls after a failure', () => {
         const fixture = TestBed.createComponent(AdminMealPlanEditorComponent);
         fixture.componentRef.setInput('plan', plan);

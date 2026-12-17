@@ -94,3 +94,6 @@ Architecture Decision Records (ADRs) capture significant decisions that constrai
 - [0060: Single-host blue-green API and SSR deployment](0060-single-host-blue-green-deployment.md)
 - [0061: Retain full frontend releases for seven days](0061-frontend-release-retention.md)
 - [0062: MCP integration boundary](0062-mcp-integration-boundary.md)
+- [0063. Backend consistency and recovery](0063-backend-consistency-and-recovery.md) (Proposed)
+- [0064. Recovery, concurrent editors and bounded backend work](0064-backend-recovery-and-concurrency.md) (Proposed)
+- [0065. Pending payments, consistent reads and delivery retries](0065-settlement-and-delivery.md) (Proposed)

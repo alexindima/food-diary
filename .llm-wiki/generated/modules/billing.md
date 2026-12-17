@@ -71,17 +71,17 @@ Source: `Modules/Billing/Presentation/Controllers/TelegramStarsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: BillingSubscription, BillingPayment, BillingWebhookEvent, BillingCancellation
-- Public contract files: 38
+- Public contract files: 41
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 41
-- Interfaces: 17
+- Public contract types: 44
+- Interfaces: 20
 - DTO/read-model/projection types: 16
 - Enums: 1
-- Exported repository-shaped contracts: 7
+- Exported repository-shaped contracts: 9
 - Contracts referencing domain entities: 5
 - `IBillingCancellationRepository` references `BillingCancellation` in `Modules/Billing/Application.Abstractions/Common/IBillingCancellationRepository.cs`
 - `IBillingPaymentReadRepository` references `BillingPayment` in `Modules/Billing/Application.Abstractions/Common/IBillingPaymentReadRepository.cs`
@@ -101,6 +101,7 @@ Source: `Modules/Billing/Presentation/Controllers/TelegramStarsController.cs`
 - `interface IBillingProviderGatewayAccessor`
 - `interface IBillingPublicConfigProvider`
 - `interface IBillingRecurringProviderGateway`
+- `interface IBillingSettlementReadRepository`
 - `interface IBillingSubscriptionReadModelRepository`
 - `interface IBillingSubscriptionWriteRepository`
 - `interface IBillingTelegramMessageSender`
@@ -109,22 +110,21 @@ Source: `Modules/Billing/Presentation/Controllers/TelegramStarsController.cs`
 - `interface IBillingWebhookEventReadRepository`
 - `interface IBillingWebhookEventWriteRepository`
 - `interface IPaddleNotificationRecoveryGateway`
+- `interface IStarsRefundRecoveryReadRepository`
+- `interface IStripeSubscriptionReader`
 - `interface ITelegramStarsBotAuthenticator`
 - `record Approved`
 - `record BillingCancellationEmailCandidateModel`
 - `record BillingCancellationRequestModel`
 - `record BillingCancellationSnapshotModel`
 - `record BillingCancellationTelegramCandidateModel`
-- `record BillingCancellationTelegramSnapshotModel`
-- `record BillingCheckoutSessionModel`
-- `record BillingCheckoutSessionRequestModel`
-- ... 11 more type(s)
+- ... 14 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 87 matching test files across 7 layers.
+Showing 30 of 92 matching test files across 7 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/BillingCancellationEmailJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/BillingCancellationTransportTests.cs`
 - [application] `Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.AccessRevocationSecurityTests.cs`

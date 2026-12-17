@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261216002626_TrackRenewalAttemptsAndAiUsageEstimates";
+        public override string LastMigrationId => "20261216234810_ProtectActiveRecipePublicationImages";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -66,7 +66,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("SubjectClientUserId", "CreatedAtUtc");
 
-                    b.ToTable("AuditEntries", (string)null);
+                    b.ToTable("AuditEntries");
                 });
 
             modelBuilder.Entity("FoodDiary.Email.PersistenceModel.EmailOutboxMessage", b =>
@@ -155,7 +155,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("ProcessedOnUtc", "DeadLetteredOnUtc", "NextAttemptOnUtc", "LockedUntilUtc")
                         .HasDatabaseName("IX_EmailOutbox_DueLease");
 
-                    b.ToTable("EmailOutbox", (string)null);
+                    b.ToTable("EmailOutbox");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Admin.Domain.Entities.AdminImpersonationSession", b =>
@@ -253,7 +253,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("ExpiresAtUtc", "Id")
                         .HasFilter("\"AppliedAtUtc\" IS NULL");
 
-                    b.ToTable("AdminMcpOperations", (string)null);
+                    b.ToTable("AdminMcpOperations");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Admin.Domain.Entities.AdminMcpQaAccount", b =>
@@ -291,7 +291,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("AdminMcpQaAccounts", null, t =>
+                    b.ToTable("AdminMcpQaAccounts", t =>
                         {
                             t.HasCheckConstraint("CK_AdminMcpQaAccounts_AppliedAccount", "(\"UserId\" IS NULL) = (\"AppliedAtUtc\" IS NULL)");
 
@@ -307,7 +307,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasKey("InboxId");
 
-                    b.ToTable("BugAcknowledgementReceipts", (string)null);
+                    b.ToTable("BugAcknowledgementReceipts");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Admin.PersistenceModel.DiaryFeedbackReceipt", b =>
@@ -320,7 +320,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasKey("UserId");
 
-                    b.ToTable("DiaryFeedbackReceipts", (string)null);
+                    b.ToTable("DiaryFeedbackReceipts");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Ai.Domain.Entities.AiPromptTemplate", b =>
@@ -575,7 +575,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("UserId", "CreatedOnUtc");
 
-                    b.ToTable("FoodRecognitionJobs", (string)null);
+                    b.ToTable("FoodRecognitionJobs");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Ai.PersistenceModel.FoodRecognitionJobImage", b =>
@@ -601,7 +601,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("JobId", "Position")
                         .IsUnique();
 
-                    b.ToTable("FoodRecognitionJobImages", (string)null);
+                    b.ToTable("FoodRecognitionJobImages");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Billing.Domain.Entities.BillingCancellation", b =>
@@ -698,7 +698,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("UserId", "Provider", "ExternalSubscriptionId", "RequestedAtUtc");
 
-                    b.ToTable("BillingCancellations", (string)null);
+                    b.ToTable("BillingCancellations");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Billing.Domain.Entities.BillingPayment", b =>
@@ -818,7 +818,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("Provider", "ExternalSubscriptionId");
 
-                    b.ToTable("BillingPayments", (string)null);
+                    b.ToTable("BillingPayments");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Billing.Domain.Entities.BillingSubscription", b =>
@@ -926,7 +926,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("Provider", "ExternalSubscriptionId")
                         .IsUnique();
 
-                    b.ToTable("BillingSubscriptions", (string)null);
+                    b.ToTable("BillingSubscriptions");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Billing.Domain.Entities.BillingWebhookEvent", b =>
@@ -1000,7 +1000,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("Status", "NextAttemptAtUtc", "ReceivedAtUtc");
 
-                    b.ToTable("BillingWebhookEvents", (string)null);
+                    b.ToTable("BillingWebhookEvents");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.BodyMetrics.Domain.Entities.Tracking.WaistEntry", b =>
@@ -1168,7 +1168,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("CycleProfileId", "Date", "Type")
                         .IsUnique();
 
-                    b.ToTable("CycleBleedingEntries", (string)null);
+                    b.ToTable("CycleBleedingEntries");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Cycles.Domain.Entities.CycleConsent", b =>
@@ -1201,7 +1201,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("CycleProfileId", "Purpose")
                         .IsUnique();
 
-                    b.ToTable("CycleConsents", (string)null);
+                    b.ToTable("CycleConsents");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Cycles.Domain.Entities.CycleDayNote", b =>
@@ -1231,7 +1231,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("CycleProfileId", "Date")
                         .IsUnique();
 
-                    b.ToTable("CycleDayNotes", (string)null);
+                    b.ToTable("CycleDayNotes");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Cycles.Domain.Entities.CycleFactor", b =>
@@ -1268,7 +1268,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("CycleProfileId", "Type", "StartDate")
                         .IsUnique();
 
-                    b.ToTable("CycleFactors", (string)null);
+                    b.ToTable("CycleFactors");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Cycles.Domain.Entities.CyclePredictionRevision", b =>
@@ -1335,7 +1335,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("CycleProfileId", "GeneratedAtUtc");
 
-                    b.ToTable("CyclePredictionRevisions", (string)null);
+                    b.ToTable("CyclePredictionRevisions");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Cycles.Domain.Entities.CycleProfile", b =>
@@ -1420,7 +1420,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("CycleProfiles", (string)null);
+                    b.ToTable("CycleProfiles");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Cycles.Domain.Entities.CycleSymptomEntry", b =>
@@ -1461,7 +1461,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("CycleProfileId", "Date", "Category")
                         .IsUnique();
 
-                    b.ToTable("CycleSymptomEntries", (string)null);
+                    b.ToTable("CycleSymptomEntries");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Cycles.Domain.Entities.FertilitySignal", b =>
@@ -1504,7 +1504,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("CycleProfileId", "Date")
                         .IsUnique();
 
-                    b.ToTable("FertilitySignals", (string)null);
+                    b.ToTable("FertilitySignals");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Cycles.Domain.Entities.MenstrualEpisode", b =>
@@ -1540,7 +1540,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("CycleProfileId", "StartDate")
                         .IsUnique();
 
-                    b.ToTable("CycleMenstrualEpisodes", (string)null);
+                    b.ToTable("CycleMenstrualEpisodes");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.DailyAdvices.Domain.Entities.Content.DailyAdvice", b =>
@@ -1963,7 +1963,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("UserId", "CheckedInAtUtc");
 
-                    b.ToTable("FastingCheckIns", (string)null);
+                    b.ToTable("FastingCheckIns");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting.FastingOccurrence", b =>
@@ -2065,7 +2065,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("UserId", "Status");
 
-                    b.ToTable("FastingOccurrences", (string)null);
+                    b.ToTable("FastingOccurrences");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting.FastingPlan", b =>
@@ -2143,7 +2143,7 @@ namespace FoodDiary.Infrastructure.Migrations
                         .IsUnique()
                         .HasFilter("\"Status\" = 'Active'");
 
-                    b.ToTable("FastingPlans", (string)null);
+                    b.ToTable("FastingPlans");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting.FastingSession", b =>
@@ -2470,7 +2470,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("IsActive", "SortOrder");
 
-                    b.ToTable("AchievementDefinitions", (string)null);
+                    b.ToTable("AchievementDefinitions");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Gamification.Domain.Entities.Achievements.UserAchievement", b =>
@@ -2508,7 +2508,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("UserId", "EarnedAtUtc");
 
-                    b.ToTable("UserAchievements", (string)null);
+                    b.ToTable("UserAchievements");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Gamification.PersistenceModel.Achievements.AchievementEvaluationOutboxMessage", b =>
@@ -2559,7 +2559,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("ProcessedOnUtc", "DeadLetteredOnUtc", "NextAttemptOnUtc", "LockedUntilUtc")
                         .HasDatabaseName("IX_AchievementEvaluationOutbox_DueLease");
 
-                    b.ToTable("AchievementEvaluationOutbox", (string)null);
+                    b.ToTable("AchievementEvaluationOutbox");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Hydration.Domain.Entities.Tracking.HydrationEntry", b =>
@@ -2621,7 +2621,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("EntryId")
                         .IsUnique();
 
-                    b.ToTable("HydrationOperationReceipts", (string)null);
+                    b.ToTable("HydrationOperationReceipts");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Identity.Domain.Entities.Content.EmailTemplate", b =>
@@ -2828,7 +2828,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("ExpiresAtUtc");
 
-                    b.ToTable("ConsumedTelegramAssertions", null, t =>
+                    b.ToTable("ConsumedTelegramAssertions", t =>
                         {
                             t.HasCheckConstraint("CK_ConsumedTelegramAssertions_V2", "\"Fingerprint\" LIKE 'v2:%'");
                         });
@@ -2844,7 +2844,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TelegramAssertionPolicies", null, t =>
+                    b.ToTable("TelegramAssertionPolicies", t =>
                         {
                             t.HasCheckConstraint("CK_TelegramAssertionPolicies_Singleton", "\"Id\" = 1");
                         });
@@ -2878,7 +2878,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("ExpiresAtUtc");
 
-                    b.ToTable("TelegramLoginTickets", (string)null);
+                    b.ToTable("TelegramLoginTickets");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Identity.PersistenceModel.Authentication.TelegramOperation", b =>
@@ -2937,7 +2937,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("BotId", "Completed", "NextAttemptAtUtc");
 
-                    b.ToTable("TelegramOperations", (string)null);
+                    b.ToTable("TelegramOperations");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Images.Domain.Entities.Assets.ImageAsset", b =>
@@ -3024,7 +3024,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("ProcessedOnUtc", "DeadLetteredOnUtc", "NextAttemptOnUtc", "LockedUntilUtc")
                         .HasDatabaseName("IX_ImageObjectDeletionOutbox_DueLease");
 
-                    b.ToTable("ImageObjectDeletionOutbox", (string)null);
+                    b.ToTable("ImageObjectDeletionOutbox");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Lessons.Domain.Entities.Content.NutritionLesson", b =>
@@ -3802,7 +3802,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("UserId", "RecognitionId")
                         .IsUnique();
 
-                    b.ToTable("MealRecognitionReceipts", (string)null);
+                    b.ToTable("MealRecognitionReceipts");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Notifications.Domain.Entities.Notification", b =>
@@ -3950,7 +3950,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("ProcessedOnUtc", "DeadLetteredOnUtc", "NextAttemptOnUtc", "LockedUntilUtc")
                         .HasDatabaseName("IX_NotificationWebPushOutbox_DueLease");
 
-                    b.ToTable("NotificationWebPushOutbox", (string)null);
+                    b.ToTable("NotificationWebPushOutbox");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.OpenFoodFacts.Domain.Entities.OpenFoodFactsProduct", b =>
@@ -4002,24 +4002,24 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasKey("Barcode");
 
-                    b.HasIndex("Brand");
+                    var index = b.HasIndex("Brand");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Brand"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Brand"), new[] { "gin_trgm_ops" });
+                    NpgsqlIndexBuilderExtensions.HasMethod(index, "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(index, new[] { "gin_trgm_ops" });
 
-                    b.HasIndex("Category");
+                    var index0 = b.HasIndex("Category");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Category"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Category"), new[] { "gin_trgm_ops" });
+                    NpgsqlIndexBuilderExtensions.HasMethod(index0, "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(index0, new[] { "gin_trgm_ops" });
 
                     b.HasIndex("LastSeenAtUtc");
 
-                    b.HasIndex("Name");
+                    var index1 = b.HasIndex("Name");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Name"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Name"), new[] { "gin_trgm_ops" });
+                    NpgsqlIndexBuilderExtensions.HasMethod(index1, "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(index1, new[] { "gin_trgm_ops" });
 
-                    b.ToTable("OpenFoodFactsProducts", (string)null);
+                    b.ToTable("OpenFoodFactsProducts");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Products.Domain.Entities.Product", b =>
@@ -4121,33 +4121,33 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Barcode");
+                    var index = b.HasIndex("Barcode");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Barcode"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Barcode"), new[] { "gin_trgm_ops" });
+                    NpgsqlIndexBuilderExtensions.HasMethod(index, "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(index, new[] { "gin_trgm_ops" });
 
-                    b.HasIndex("Brand");
+                    var index0 = b.HasIndex("Brand");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Brand"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Brand"), new[] { "gin_trgm_ops" });
+                    NpgsqlIndexBuilderExtensions.HasMethod(index0, "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(index0, new[] { "gin_trgm_ops" });
 
-                    b.HasIndex("Category");
+                    var index1 = b.HasIndex("Category");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Category"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Category"), new[] { "gin_trgm_ops" });
+                    NpgsqlIndexBuilderExtensions.HasMethod(index1, "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(index1, new[] { "gin_trgm_ops" });
 
                     b.HasIndex("ImageAssetId");
 
-                    b.HasIndex("Name");
+                    var index2 = b.HasIndex("Name");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Name"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Name"), new[] { "gin_trgm_ops" });
+                    NpgsqlIndexBuilderExtensions.HasMethod(index2, "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(index2, new[] { "gin_trgm_ops" });
 
-                    b.HasIndex("UsdaEnglishName")
+                    var index3 = b.HasIndex("UsdaEnglishName")
                         .HasFilter("\"UsdaEnglishName\" IS NOT NULL");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("UsdaEnglishName"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("UsdaEnglishName"), new[] { "gin_trgm_ops" });
+                    NpgsqlIndexBuilderExtensions.HasMethod(index3, "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(index3, new[] { "gin_trgm_ops" });
 
                     b.HasIndex("UsdaFdcId");
 
@@ -4370,22 +4370,22 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Category");
+                    var index = b.HasIndex("Category");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Category"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Category"), new[] { "gin_trgm_ops" });
+                    NpgsqlIndexBuilderExtensions.HasMethod(index, "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(index, new[] { "gin_trgm_ops" });
 
-                    b.HasIndex("Description");
+                    var index0 = b.HasIndex("Description");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Description"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Description"), new[] { "gin_trgm_ops" });
+                    NpgsqlIndexBuilderExtensions.HasMethod(index0, "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(index0, new[] { "gin_trgm_ops" });
 
                     b.HasIndex("ImageAssetId");
 
-                    b.HasIndex("Name");
+                    var index1 = b.HasIndex("Name");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Name"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Name"), new[] { "gin_trgm_ops" });
+                    NpgsqlIndexBuilderExtensions.HasMethod(index1, "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(index1, new[] { "gin_trgm_ops" });
 
                     b.HasIndex("UserId", "CreatedOnUtc");
 
@@ -4469,7 +4469,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasKey("Provider", "WindowStart", "WindowSeconds");
 
-                    b.ToTable("RecipeModerationBudgets", (string)null);
+                    b.ToTable("RecipeModerationBudgets");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Recipes.Domain.Entities.RecipePublicationImageReference", b =>
@@ -4480,11 +4480,19 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<Guid>("AssetId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ActiveAssetId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("RevisionId", "AssetId");
+
+                    b.HasIndex("ActiveAssetId");
 
                     b.HasIndex("AssetId");
 
-                    b.ToTable("RecipePublicationImageReferences", (string)null);
+                    b.ToTable("RecipePublicationImageReferences", t =>
+                        {
+                            t.HasCheckConstraint("CK_RecipePublicationImages_ActiveAsset", "\"ActiveAssetId\" IS NULL OR \"ActiveAssetId\" = \"AssetId\"");
+                        });
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Recipes.Domain.Entities.RecipePublicationPolicy", b =>
@@ -4506,7 +4514,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("PublishedAt");
 
-                    b.ToTable("RecipePublicationPolicies", (string)null);
+                    b.ToTable("RecipePublicationPolicies");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Recipes.Domain.Entities.RecipePublicationRevision", b =>
@@ -4605,7 +4613,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("Status", "CreatedAt");
 
-                    b.ToTable("RecipePublicationRevisions", (string)null);
+                    b.ToTable("RecipePublicationRevisions");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Recipes.Domain.Entities.RecipeStep", b =>
@@ -4649,11 +4657,11 @@ namespace FoodDiary.Infrastructure.Migrations
 
             modelBuilder.Entity("FoodDiary.Modules.Usda.Domain.Entities.DailyReferenceValue", b =>
                 {
-                    b.Property<int>("Id")
+                    var id = b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                     b.Property<string>("AgeGroup")
                         .IsRequired()
@@ -4681,7 +4689,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("NutrientId", "AgeGroup", "Gender")
                         .IsUnique();
 
-                    b.ToTable("DailyReferenceValues", (string)null);
+                    b.ToTable("DailyReferenceValues");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Usda.Domain.Entities.UsdaFood", b =>
@@ -4703,14 +4711,14 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasKey("FdcId");
 
-                    b.HasIndex("Description");
+                    var index = b.HasIndex("Description");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Description"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Description"), new[] { "gin_trgm_ops" });
+                    NpgsqlIndexBuilderExtensions.HasMethod(index, "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(index, new[] { "gin_trgm_ops" });
 
                     b.HasIndex("FoodCategoryId");
 
-                    b.ToTable("UsdaFoods", (string)null);
+                    b.ToTable("UsdaFoods");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Usda.Domain.Entities.UsdaFoodNutrient", b =>
@@ -4734,7 +4742,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("FdcId", "NutrientId")
                         .IsUnique();
 
-                    b.ToTable("UsdaFoodNutrients", (string)null);
+                    b.ToTable("UsdaFoodNutrients");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Usda.Domain.Entities.UsdaFoodPortion", b =>
@@ -4768,7 +4776,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("FdcId");
 
-                    b.ToTable("UsdaFoodPortions", (string)null);
+                    b.ToTable("UsdaFoodPortions");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Usda.Domain.Entities.UsdaNutrient", b =>
@@ -4788,7 +4796,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("UsdaNutrients", (string)null);
+                    b.ToTable("UsdaNutrients");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Users.Domain.Entities.Role", b =>
@@ -5097,7 +5105,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("LastActiveAtUtc");
 
-                    b.ToTable("UserActivities", (string)null);
+                    b.ToTable("UserActivities");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Users.Domain.Entities.UserGoalRevision", b =>
@@ -5171,7 +5179,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("UserId", "EffectiveFrom", "Revision");
 
-                    b.ToTable("UserGoalHistory", (string)null);
+                    b.ToTable("UserGoalHistory");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Users.Domain.Entities.UserNutritionProfile", b =>
@@ -5266,7 +5274,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("UserNutritionProfiles", (string)null);
+                    b.ToTable("UserNutritionProfiles");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Users.Domain.Entities.UserPreferences", b =>
@@ -5343,7 +5351,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("UserPreferences", (string)null);
+                    b.ToTable("UserPreferences");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Users.Domain.Entities.UserPrivacyConsentEvent", b =>
@@ -5380,7 +5388,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("UserId", "OccurredAtUtc");
 
-                    b.ToTable("UserPrivacyConsentEvents", (string)null);
+                    b.ToTable("UserPrivacyConsentEvents");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Users.Domain.Entities.UserRole", b =>
@@ -5461,7 +5469,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasKey("TelegramUserId");
 
-                    b.ToTable("TelegramPremiumTrialRedemptions", (string)null);
+                    b.ToTable("TelegramPremiumTrialRedemptions");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Wearables.Domain.Entities.WearableConnection", b =>
@@ -5615,7 +5623,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("UserId", "WeekStartUtc")
                         .IsUnique();
 
-                    b.ToTable("WeeklyGoals", (string)null);
+                    b.ToTable("WeeklyGoals");
                 });
 
             modelBuilder.Entity("FoodDiary.Outbox.PersistenceModel.OutboxReplayAudit", b =>
@@ -5656,7 +5664,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("OutboxName", "MessageId", "RequestedOnUtc");
 
-                    b.ToTable("OutboxReplayAudits", (string)null);
+                    b.ToTable("OutboxReplayAudits");
                 });
 
             modelBuilder.Entity("FoodDiary.Persistence.Runtime.Persistence.Shared.AtomicCommandReceipt", b =>
@@ -5691,7 +5699,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AtomicCommandReceipts", (string)null);
+                    b.ToTable("AtomicCommandReceipts");
                 });
 
             modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreApplication", b =>
@@ -5756,7 +5764,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("ClientId")
                         .IsUnique();
 
-                    b.ToTable("OpenIddictApplications", (string)null);
+                    b.ToTable("OpenIddictApplications");
                 });
 
             modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreAuthorization", b =>
@@ -5798,7 +5806,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("ApplicationId", "Status", "Subject", "Type");
 
-                    b.ToTable("OpenIddictAuthorizations", (string)null);
+                    b.ToTable("OpenIddictAuthorizations");
                 });
 
             modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreScope", b =>
@@ -5839,7 +5847,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("OpenIddictScopes", (string)null);
+                    b.ToTable("OpenIddictScopes");
                 });
 
             modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreToken", b =>
@@ -5899,7 +5907,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("ApplicationId", "Status", "Subject", "Type");
 
-                    b.ToTable("OpenIddictTokens", (string)null);
+                    b.ToTable("OpenIddictTokens");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Admin.Domain.Entities.AdminImpersonationSession", b =>
@@ -5985,7 +5993,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                             b1.HasIndex("TemplateId", "ArchivedOnUtc");
 
-                            b1.ToTable("AiPromptRevisions", (string)null);
+                            b1.ToTable("AiPromptRevisions");
 
                             b1.WithOwner()
                                 .HasForeignKey("TemplateId");
@@ -6467,7 +6475,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                             b1.HasIndex("TemplateId", "ArchivedOnUtc");
 
-                            b1.ToTable("EmailTemplateRevisions", (string)null);
+                            b1.ToTable("EmailTemplateRevisions");
 
                             b1.WithOwner()
                                 .HasForeignKey("TemplateId");
@@ -6723,7 +6731,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                             b1.HasIndex("ImageAssetId");
 
-                            b1.ToTable("ProductImages", (string)null);
+                            b1.ToTable("ProductImages");
 
                             b1.HasOne("FoodDiary.Modules.Images.Domain.Entities.Assets.ImageAsset", null)
                                 .WithMany()
@@ -6810,7 +6818,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                             b1.HasIndex("ImageAssetId");
 
-                            b1.ToTable("RecipeImages", (string)null);
+                            b1.ToTable("RecipeImages");
 
                             b1.HasOne("FoodDiary.Modules.Images.Domain.Entities.Assets.ImageAsset", null)
                                 .WithMany()
@@ -6849,6 +6857,12 @@ namespace FoodDiary.Infrastructure.Migrations
 
             modelBuilder.Entity("FoodDiary.Modules.Recipes.Domain.Entities.RecipePublicationImageReference", b =>
                 {
+                    b.HasOne("FoodDiary.Modules.Images.Domain.Entities.Assets.ImageAsset", null)
+                        .WithMany()
+                        .HasForeignKey("ActiveAssetId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .HasConstraintName("FK_RecipePublicationImages_ActiveAsset");
+
                     b.HasOne("FoodDiary.Modules.Recipes.Domain.Entities.RecipePublicationRevision", null)
                         .WithMany("Images")
                         .HasForeignKey("RevisionId")
@@ -6898,7 +6912,7 @@ namespace FoodDiary.Infrastructure.Migrations
 
                             b1.HasIndex("ImageAssetId");
 
-                            b1.ToTable("RecipeStepImages", (string)null);
+                            b1.ToTable("RecipeStepImages");
 
                             b1.HasOne("FoodDiary.Modules.Images.Domain.Entities.Assets.ImageAsset", null)
                                 .WithMany()

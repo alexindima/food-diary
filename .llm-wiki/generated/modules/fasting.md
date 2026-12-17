@@ -82,13 +82,13 @@ Source: `Modules/Fasting/Presentation/Features/Logs/LogsController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: FastingPlan, FastingOccurrence, FastingCheckIn, FastingSession, FastingTelemetryEvent
-- Public contract files: 37
+- Public contract files: 38
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 37
+- Public contract types: 38
 - Interfaces: 17
 - DTO/read-model/projection types: 12
 - Enums: 0
@@ -127,19 +127,19 @@ Source: `Modules/Fasting/Presentation/Features/Logs/LogsController.cs`
 - `record FastingCheckInReadModel`
 - `record FastingInsightsModel`
 - `record FastingMessageModel`
+- `record FastingNotificationState`
 - `record FastingOccurrenceReadModel`
 - `record FastingOverviewModel`
 - `record FastingPlanReadModel`
 - `record FastingSessionModel`
 - `record FastingStatsModel`
-- `record FastingTelemetryEventRecord`
-- ... 7 more type(s)
+- ... 8 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 42 matching test files across 7 layers.
+Showing 30 of 43 matching test files across 7 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/FastingNotificationJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FastingApiIntegrationTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingErrorContractTests.cs`

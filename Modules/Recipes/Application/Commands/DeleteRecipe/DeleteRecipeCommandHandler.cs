@@ -10,6 +10,7 @@ using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Common;
+using FoodDiary.Modules.Recipes.Application.Services;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 
@@ -70,31 +71,19 @@ public sealed class DeleteRecipeCommandHandler(
                 "Recipe is already used and cannot be deleted"));
         }
 
-        ImageAssetId? recipeAssetId = recipe.ImageAssetId;
-        IReadOnlyList<ImageAssetId> stepAssetIds = GetStepAssetIds(recipe);
+        HashSet<ImageAssetId> detached = RecipeImageReferences.Collect(recipe);
         if (publicationQueue is not null) {
             await publicationQueue.CancelAsync(recipe.Id, cancellationToken);
         }
         await recipeWriteRepository.DeleteAsync(recipe, cancellationToken);
 
-        if (recipeAssetId.HasValue) {
-            await imageAssetCleanupService.DeleteIfUnusedAsync(recipeAssetId.Value, cancellationToken);
-        }
-
-        foreach (ImageAssetId stepAssetId in stepAssetIds) {
-            await imageAssetCleanupService.DeleteIfUnusedAsync(stepAssetId, cancellationToken);
+        if (detached.Count > 0) {
+            await transactionRunner.FlushImageReferencesAsync(cancellationToken);
+            foreach (ImageAssetId id in detached) {
+                await imageAssetCleanupService.DeleteIfUnusedAsync(id, cancellationToken);
+            }
         }
 
         return Result.Success();
     }
-
-    private static IReadOnlyList<ImageAssetId> GetStepAssetIds(Recipe recipe) =>
-        recipe.Steps
-            .Select(step => step.ImageAssetId)
-            .Where(id => id.HasValue)
-            .Select(id => id!.Value)
-            .Concat(recipe.Steps.SelectMany(step => step.Images).Select(image => image.ImageAssetId))
-            .Concat(recipe.Images.Select(image => image.ImageAssetId))
-            .Distinct()
-            .ToList();
 }

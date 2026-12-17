@@ -8,7 +8,7 @@ namespace FoodDiary.MailRelay.Infrastructure.Services;
 public sealed partial class MailRelayQueueStore(
     NpgsqlDataSource dataSource,
     IOptions<MailRelayQueueOptions> queueOptions,
-    TimeProvider timeProvider) : IMailRelayQueueStore, IMailRelaySchemaInitializer {
+    TimeProvider timeProvider) : IMailRelayQueueStore, IMailRelayDeliveryEventWriter, IMailRelaySchemaInitializer {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly MailRelayPostgresExecutor _executor = new(dataSource);
     private readonly MailRelayQueueOptions _queueOptions = queueOptions.Value;

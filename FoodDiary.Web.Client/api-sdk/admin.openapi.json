@@ -4315,6 +4315,10 @@
                     "name": {
                         "type": "string"
                     },
+                    "revision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "targetCaloriesPerDay": {
                         "format": "double",
                         "nullable": true,
@@ -4602,6 +4606,10 @@
                     "durationDays": {
                         "format": "int32",
                         "type": "integer"
+                    },
+                    "expectedRevision": {
+                        "nullable": true,
+                        "type": "string"
                     },
                     "isPublished": {
                         "type": "boolean"
@@ -12818,6 +12826,26 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "413": {
                         "content": {

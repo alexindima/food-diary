@@ -4,6 +4,8 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Billing.Application.Abstractions.Common;
 
 public interface IBillingSubscriptionWriteRepository {
+    Task<bool> HasUnresolvedRefundAsync(UserId userId, string pendingMetadata, CancellationToken cancellationToken);
+
     Task<BillingSubscription?> GetByUserIdAsync(UserId userId, CancellationToken cancellationToken = default);
 
     Task<BillingSubscription?> GetByExternalCustomerIdAsync(string provider, string externalCustomerId, CancellationToken cancellationToken = default);

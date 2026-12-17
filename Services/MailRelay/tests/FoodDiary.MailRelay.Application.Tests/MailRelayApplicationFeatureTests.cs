@@ -212,9 +212,8 @@ public sealed class MailRelayApplicationFeatureTests {
         Assert.True(result.IsSuccess);
         IngestMailEventRequest recorded = Assert.Single(store.RecordedEvents);
         Assert.Equal(MailRelayDeliveryEventType.Bounce, recorded.EventType);
-        CreateSuppressionRequest suppression = Assert.Single(store.UpsertSuppressions);
-        Assert.Equal("user@example.com", suppression.Email);
-        Assert.Equal(MailRelaySuppressionPolicy.HardBounceReason, suppression.Reason);
+        Assert.Equal(MailRelaySuppressionPolicy.HardBounceReason, store.EventSuppressionReason);
+        Assert.Null(store.UpsertSuppressionRequest);
     }
 
     [Fact]
@@ -231,7 +230,8 @@ public sealed class MailRelayApplicationFeatureTests {
             CancellationToken.None);
 
         Assert.True(result.IsSuccess);
-        Assert.Empty(store.UpsertSuppressions);
+        Assert.Null(store.EventSuppressionReason);
+        Assert.Null(store.UpsertSuppressionRequest);
     }
 
     [Fact]
@@ -325,12 +325,12 @@ public sealed class MailRelayApplicationFeatureTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class RecordingQueueStore : IMailRelayQueueStore {
+    private sealed class RecordingQueueStore : IMailRelayQueueStore, IMailRelayDeliveryEventWriter {
         public Guid QueuedEmailId { get; init; } = Guid.NewGuid();
         public bool EnqueueCalled { get; private set; }
         public RelayEmailMessageRequest? EnqueueRequest { get; private set; }
         public CreateSuppressionRequest? UpsertSuppressionRequest { get; private set; }
-        public List<CreateSuppressionRequest> UpsertSuppressions { get; } = [];
+        public string? EventSuppressionReason { get; private set; }
         public List<IngestMailEventRequest> RecordedEvents { get; } = [];
         public bool RemoveSuppressionResult { get; init; }
         public MailRelayMessageDetails? MessageDetails { get; init; }
@@ -353,7 +353,9 @@ public sealed class MailRelayApplicationFeatureTests {
         public Task<IReadOnlyList<MailRelayOutboxMessage>> ClaimOutboxBatchAsync(CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<MailRelayOutboxMessage>>([]);
 
-        public Task MarkOutboxPublishedAsync(MailRelayOutboxId id, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task<bool> RenewOutboxClaimAsync(MailRelayOutboxId id, int attemptCount, CancellationToken cancellationToken) => Task.FromResult(true);
+
+        public Task MarkOutboxPublishedAsync(MailRelayOutboxId id, int attemptCount, CancellationToken cancellationToken) => Task.CompletedTask;
 
         public Task MarkOutboxFailedAsync(MailRelayOutboxId id, int attemptCount, string error, CancellationToken cancellationToken) =>
             Task.CompletedTask;
@@ -382,14 +384,15 @@ public sealed class MailRelayApplicationFeatureTests {
 
         public Task UpsertSuppressionAsync(CreateSuppressionRequest request, CancellationToken cancellationToken) {
             UpsertSuppressionRequest = request;
-            UpsertSuppressions.Add(request);
             return Task.CompletedTask;
         }
 
         public Task<MailRelayDeliveryEventEntry> RecordDeliveryEventAsync(
             IngestMailEventRequest request,
+            string? suppressionReason,
             CancellationToken cancellationToken) {
             RecordedEvents.Add(request);
+            EventSuppressionReason = suppressionReason;
             return Task.FromResult(new MailRelayDeliveryEventEntry(
                 Guid.NewGuid(),
                 request.EventType,

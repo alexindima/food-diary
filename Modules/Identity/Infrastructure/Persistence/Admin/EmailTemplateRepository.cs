@@ -70,6 +70,7 @@ public sealed class EmailTemplateRepository(DbSet<EmailTemplate> emailTemplates,
         return await emailTemplates.AsNoTracking()
             .OrderBy(t => t.Key)
             .ThenBy(t => t.Locale)
+            .ThenBy(t => t.Id)
             .Skip((page - 1) * limit)
             .Take(limit)
             .Select(t => new EmailTemplateReadModel(t.Id, t.Key, t.Locale, t.Subject, t.HtmlBody, t.TextBody,

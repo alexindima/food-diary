@@ -34,6 +34,14 @@ Shared outbox claiming, processing, policy, options and telemetry now belong to 
 
 Use canonical FoodDiary.Modules.Images project identities and folder namespaces, including tests. Projects are siblings. Preserve historical migration metadata and relational schema.
 
-Confirmation and promotion hold the asset advisory lock and row lock through
-commit. Deletion waits for any in-flight object writes. Pending assets are
-reclaimed through the two-bucket cleanup when confirmation or promotion fails.
+Confirmation and promotion hold a bounded session advisory lock on the asset
+and a shared owner lock on the same scoped connection. Read the authorized
+owner before writing storage. Run storage exactly once per invocation and
+outside PostgreSQL transactions. Only the final database operation may retry.
+It rechecks owner, key and state under FOR UPDATE and persists the transition
+and cleanup message together. Never delete the object on an uncertain commit.
+
+Ordinary cleanup fences staged deletions at coordinated save using the same
+asset key. Ownership transfer and account purge take the exclusive owner lock
+in their caller's transaction before selecting assets. Retain cleanup of all
+potential storage variants after an interrupted upload or promotion.

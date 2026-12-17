@@ -191,11 +191,13 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         var service = new UserProfileProjectionService(context.Users);
 
         Result<UserAiProfileModel> ai = await service.GetAiProfileAsync(userId, CancellationToken.None);
+        Result<UserNotificationProfileModel> notifications = await service.GetAsync(userId, CancellationToken.None);
         Result<UserDashboardProfileModel> dashboard = await service.GetDashboardProfileAsync(userId, CancellationToken.None);
         Result<UserTdeeProfileModel> tdee = await service.GetTdeeProfileAsync(userId, CancellationToken.None);
 
         Assert.Multiple(
             () => Assert.Equal("Authentication.InvalidToken", Failure(ai).Code),
+            () => Assert.Equal("Authentication.InvalidToken", Failure(notifications).Code),
             () => Assert.Equal("Authentication.InvalidToken", Failure(dashboard).Code),
             () => Assert.Equal("Authentication.InvalidToken", Failure(tdee).Code));
     }
@@ -205,6 +207,7 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var active = User.Create("profile-active@example.com", "hash");
         active.UpdateActivity(hydrationGoal: 2.5);
+        active.UpdatePreferences(new UserPreferenceUpdate(language: "en", pushNotificationsEnabled: true));
         var inactive = User.Create("profile-inactive@example.com", "hash");
         inactive.Deactivate();
         var deleted = User.Create("profile-deleted@example.com", "hash");
@@ -212,13 +215,19 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         context.Users.AddRange(active, inactive, deleted);
         await context.SaveChangesAsync();
         active.UpdateActivity(hydrationGoal: 9);
+        active.UpdatePreferences(new UserPreferenceUpdate(language: "ru", pushNotificationsEnabled: false));
         active.Deactivate();
         var service = new UserProfileProjectionService(context.Users);
 
         Assert.Null(await service.EnsureCanAccessAsync(active.Id));
         Assert.Equal(2.5, Success(await service.GetHydrationProfileAsync(active.Id)).EffectiveWaterGoal);
+        UserNotificationProfileModel notifications = Success(await service.GetAsync(active.Id));
+        Assert.Equal("en", notifications.Language);
+        Assert.Equal(active.HasPassword, notifications.HasPassword);
+        Assert.True(notifications.PushNotificationsEnabled);
         foreach (User excluded in new[] { inactive, deleted }) {
             Assert.Equal("Authentication.InvalidToken", (await service.EnsureCanAccessAsync(excluded.Id))?.Code);
+            Assert.Equal("Authentication.InvalidToken", Failure(await service.GetAsync(excluded.Id)).Code);
             Assert.True((await service.GetDashboardProfileAsync(excluded.Id)).IsFailure);
             Assert.Null(await service.FindByIdAsync(excluded.Id, CancellationToken.None));
             Assert.NotNull(excluded.Email);
@@ -229,6 +238,7 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetHydrationProfileAsync(active.Id, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(active.Id, cancelled.Token));
     }
 
     [RequiresDockerFact]

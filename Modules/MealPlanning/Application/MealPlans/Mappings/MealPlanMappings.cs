@@ -1,12 +1,13 @@
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
+using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Mappings;
 
 public static class MealPlanMappings {
     extension(MealPlan plan) {
-        public MealPlanModel ToModel() {
+        public MealPlanModel ToModel(IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot>? recipes = null) {
             return new MealPlanModel(
                 plan.Id.Value,
                 plan.Name,
@@ -17,7 +18,7 @@ public static class MealPlanMappings {
                 plan.IsCurated,
                 plan.Days
                     .OrderBy(d => d.DayNumber)
-                    .Select(d => d.ToModel())
+                    .Select(d => d.ToModel(recipes))
                     .ToList());
         }
         public MealPlanSummaryModel ToSummaryModel() {
@@ -70,18 +71,17 @@ public static class MealPlanMappings {
         }
     }
 
-    private static MealPlanDayModel ToModel(this MealPlanDay day) {
+    private static MealPlanDayModel ToModel(this MealPlanDay day, IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot>? recipes) {
         return new MealPlanDayModel(
             day.Id.Value,
             day.DayNumber,
             day.Meals
                 .OrderBy(m => m.MealType)
-                .Select(m => m.ToModel())
+                .Select(m => m.ToModel(recipes?.GetValueOrDefault(m.RecipeId) ?? m.RecipeSnapshot))
                 .ToList());
     }
 
-    private static MealPlanMealModel ToModel(this MealPlanMeal meal) {
-        MealPlanRecipeSnapshot? recipe = meal.RecipeSnapshot;
+    private static MealPlanMealModel ToModel(this MealPlanMeal meal, MealPlanRecipeSnapshot? recipe) {
         int servings = recipe?.Servings > 0 ? recipe.Servings : 1;
         double multiplier = (double)meal.Servings / servings;
 

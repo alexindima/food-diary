@@ -94,6 +94,23 @@ public sealed class MailRelayHostedServiceTests {
     }
 
     [Fact]
+    public async Task OutboxPublisher_SkipsLostClaimAndKeepsProcessingItsBatch() {
+        var expired = new MailRelayOutboxMessage(new MailRelayOutboxId(Guid.NewGuid()), QueuedEmailId.New(), AttemptCount: 3);
+        var owned = new MailRelayOutboxMessage(new MailRelayOutboxId(Guid.NewGuid()), QueuedEmailId.New(), AttemptCount: 1);
+        var store = new RecordingQueueStore { OutboxBatch = [expired, owned], ExpiredClaim = expired.Id };
+        MailRelayBrokerOptions options = CreateRabbitOptions(port: 1);
+        using var service = new MailRelayOutboxPublisherHostedService(
+            CreateBroker(options), MsOptions.Create(options), store, NullLogger<MailRelayOutboxPublisherHostedService>.Instance);
+
+        await service.StartAsync(CancellationToken.None);
+        await store.WaitForOutboxFailureAsync();
+        await service.StopAsync(CancellationToken.None);
+
+        Assert.Equal([(expired.Id, expired.AttemptCount), (owned.Id, owned.AttemptCount)], store.OutboxRenewals);
+        Assert.Equal(owned.Id, Assert.Single(store.FailedOutboxIds));
+    }
+
+    [Fact]
     public async Task QueueProcessor_WhenRabbitMqBackendHasNoPollingFallback_ReturnsWithoutPollingStore() {
         var store = new RecordingQueueStore();
         using var service = new MailRelayQueueProcessorHostedService(
@@ -698,6 +715,9 @@ public sealed class MailRelayHostedServiceTests {
         public QueuedEmailMessage? ClaimedMessage { get; init; }
         public IReadOnlyList<string> SuppressedRecipients { get; init; } = [];
         public IReadOnlyList<MailRelayOutboxMessage> OutboxBatch { get; init; } = [];
+        public MailRelayOutboxId? ExpiredClaim { get; init; }
+        public List<(MailRelayOutboxId Id, int AttemptCount)> OutboxRenewals { get; } = [];
+        public List<MailRelayOutboxId> FailedOutboxIds { get; } = [];
         public int QueueClaimCount { get; private set; }
         public int OutboxClaimCount { get; private set; }
         public bool MessageClaimed { get; private set; }
@@ -741,12 +761,21 @@ public sealed class MailRelayHostedServiceTests {
                 cancellationToken.ThrowIfCancellationRequested();
             }
 
-            return ClaimOutboxException is null ? OutboxBatch : throw ClaimOutboxException;
+            if (ClaimOutboxException is not null) {
+                throw ClaimOutboxException;
+            }
+            return OutboxClaimCount == 1 ? OutboxBatch : [];
         }
 
-        public Task MarkOutboxPublishedAsync(MailRelayOutboxId id, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task<bool> RenewOutboxClaimAsync(MailRelayOutboxId id, int attemptCount, CancellationToken cancellationToken) {
+            OutboxRenewals.Add((id, attemptCount));
+            return Task.FromResult(id != ExpiredClaim);
+        }
+
+        public Task MarkOutboxPublishedAsync(MailRelayOutboxId id, int attemptCount, CancellationToken cancellationToken) => Task.CompletedTask;
 
         public Task MarkOutboxFailedAsync(MailRelayOutboxId id, int attemptCount, string error, CancellationToken cancellationToken) {
+            FailedOutboxIds.Add(id);
             FailedOutboxAttemptCount = attemptCount;
             FailedOutboxError = error;
             _outboxFailed.TrySetResult();
@@ -780,20 +809,6 @@ public sealed class MailRelayHostedServiceTests {
 
         public Task UpsertSuppressionAsync(CreateSuppressionRequest request, CancellationToken cancellationToken) =>
             Task.CompletedTask;
-
-        public Task<MailRelayDeliveryEventEntry> RecordDeliveryEventAsync(
-            IngestMailEventRequest request,
-            CancellationToken cancellationToken) =>
-            Task.FromResult(new MailRelayDeliveryEventEntry(
-                Guid.NewGuid(),
-                request.EventType,
-                request.Email,
-                request.Source,
-                request.Classification,
-                request.ProviderMessageId,
-                request.Reason,
-                request.OccurredAtUtc ?? DateTimeOffset.UtcNow,
-                DateTimeOffset.UtcNow));
 
         public Task<IReadOnlyList<MailRelayDeliveryEventEntry>> GetDeliveryEventsAsync(string? email, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<MailRelayDeliveryEventEntry>>([]);

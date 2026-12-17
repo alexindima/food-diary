@@ -57,7 +57,7 @@ public sealed partial class SharedBillingContextIntegrationTests {
         IBillingProviderGatewayAccessor gateways = Substitute.For<IBillingProviderGatewayAccessor>();
         gateways.GetProviderOrDefault(BillingProviderNames.Paddle).Returns(gateway);
         IBillingSubscriptionWriteRepository subscriptions = provider.GetRequiredService<IBillingSubscriptionWriteRepository>();
-        var handler = new CancelSubscriptionCommandHandler(sender, subscriptions, gateways,
+        var handler = new CancelSubscriptionCommandHandler(sender, subscriptions, provider.GetRequiredService<IBillingPaymentReadRepository>(), gateways,
             provider.GetRequiredService<IBillingCheckoutLock>(), provider.GetRequiredService<IBillingTransactionRunner>(),
             new BillingCancellationRecorder(provider.GetRequiredService<IBillingCancellationRepository>(), TimeProvider.System),
             new BillingAccessService(sender, subscriptions, TimeProvider.System), TimeProvider.System);

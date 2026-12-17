@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Favorites.Domain.Contracts.ValueObjects.Ids;
@@ -21,8 +22,11 @@ namespace FoodDiary.Modules.Meals.Application.Queries.GetMeals;
 
 public sealed class GetMealsQueryHandler(
     IMealProjectionReadRepository mealRepository, ISender sender,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetMealsQuery, Result<PagedResponse<MealModel>>> {
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 32);
+
     public async Task<Result<PagedResponse<MealModel>>> Handle(GetMealsQuery request, CancellationToken cancellationToken) {
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
             request.UserId,
@@ -43,12 +47,13 @@ public sealed class GetMealsQueryHandler(
             : null;
         MealQueryFilters filters = CreateFilters(request, normalizedFrom, normalizedTo);
 
-        PagedResponse<MealModel> response = await GetPagedAsync(
-            userId,
-            sanitizedPage,
-            sanitizedLimit,
-            filters,
-            cancellationToken);
+        PagedResponse<MealModel> response = await snapshots.ExecuteAsync(SnapshotBudget,
+            token => GetPagedAsync(
+                userId,
+                sanitizedPage,
+                sanitizedLimit,
+                filters,
+                token), cancellationToken);
 
         return Result.Success(response);
     }

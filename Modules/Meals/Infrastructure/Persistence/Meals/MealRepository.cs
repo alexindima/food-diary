@@ -164,7 +164,8 @@ public sealed class MealRepository(DbSet<Meal> records, IMealProductNutritionQue
 
         IOrderedQueryable<Meal> itemsQuery = IncludeMealGraph(filteredQuery)
             .OrderByDescending(m => m.Date)
-            .ThenByDescending(m => m.CreatedOnUtc);
+            .ThenByDescending(m => m.CreatedOnUtc)
+            .ThenByDescending(m => m.Id);
 
         List<Meal> items = await itemsQuery
             .Skip(skip)
@@ -198,6 +199,7 @@ public sealed class MealRepository(DbSet<Meal> records, IMealProductNutritionQue
         List<Meal> meals = await IncludeMealGraph(filteredQuery)
             .OrderByDescending(m => m.Date)
             .ThenByDescending(m => m.CreatedOnUtc)
+            .ThenByDescending(m => m.Id)
             .Skip(skip)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
@@ -206,6 +208,17 @@ public sealed class MealRepository(DbSet<Meal> records, IMealProductNutritionQue
             meals,
             cancellationToken);
         return (projections, totalItems);
+    }
+
+    public async Task<MealSummaryReadModel?> GetSummaryAsync(MealId id, UserId userId, CancellationToken cancellationToken) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+        return await records.AsNoTracking()
+            .Where(meal => meal.Id == id && meal.UserId == userId)
+            .Select(meal => new MealSummaryReadModel(meal.Date, meal.MealType, meal.TotalCalories,
+                meal.TotalProteins, meal.TotalFats, meal.TotalCarbs, meal.Items.Count))
+            .SingleOrDefaultAsync(cancellationToken);
     }
 
     public async Task<MealProjectionReadModel?> GetByIdMealProjectionAsync(

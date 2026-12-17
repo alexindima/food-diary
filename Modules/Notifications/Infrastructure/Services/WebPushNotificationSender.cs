@@ -27,8 +27,10 @@ public sealed class WebPushNotificationSender(
 
     internal TimeSpan DeliveryDeadline { get; init; } = DefaultDeliveryDeadline;
 
+    public bool IsDeliveryPaused => !_options.Enabled || !IsConfigured();
+
     public WebPushClientConfiguration GetClientConfiguration() {
-        return new WebPushClientConfiguration(_options.Enabled && IsConfigured(), _options.PublicKey);
+        return new WebPushClientConfiguration(!IsDeliveryPaused, _options.PublicKey);
     }
 
     public async Task SendAsync(Notification notification, CancellationToken cancellationToken = default) {
@@ -81,7 +83,7 @@ public sealed class WebPushNotificationSender(
     }
 
     private bool ShouldSkipForConfiguration(Notification notification) {
-        if (_options.Enabled && IsConfigured()) {
+        if (!IsDeliveryPaused) {
             return false;
         }
 

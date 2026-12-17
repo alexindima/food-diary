@@ -1,6 +1,5 @@
 using FoodDiary.Modules.Users.Contracts.Common.Validation;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
@@ -103,22 +102,11 @@ internal static class UpdateRecipeValuePreparer {
             visibilityResult.Value,
             imageAssetResult.Value.ImageAssetId,
             imageAssetResult.Value.ImageAsset,
-            recipe.ImageAssetId,
-            GetStepAssetIds(recipe),
             command,
             current,
             restoreGallery,
             usageCount));
     }
-
-    private static IReadOnlyList<ImageAssetId> GetStepAssetIds(Recipe recipe) =>
-        recipe.Steps
-            .Select(step => step.ImageAssetId)
-            .Where(id => id.HasValue)
-            .Select(id => id!.Value)
-            .Concat(recipe.Steps.SelectMany(step => step.Images).Select(image => image.ImageAssetId))
-            .Distinct()
-            .ToList();
 
     private static Result<RecipeId> ParseRecipeId(UpdateRecipeCommand command) =>
         RecipeRequiredIdParser.Parse(

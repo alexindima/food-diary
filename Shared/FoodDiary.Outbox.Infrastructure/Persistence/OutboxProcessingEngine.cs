@@ -66,6 +66,11 @@ public static class OutboxProcessingEngine {
                         selectedMessageIds)
                     .ConfigureAwait(false);
                 if (claim.Messages.Count == 0) {
+                    // A scoped candidate may have been claimed by a peer since selection.
+                    // Give the next candidate its turn within the same bounded loop.
+                    if (selectMessageIdsAsync is not null) {
+                        continue;
+                    }
                     break;
                 }
 

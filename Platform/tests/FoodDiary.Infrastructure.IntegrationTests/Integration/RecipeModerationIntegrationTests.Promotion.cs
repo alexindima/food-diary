@@ -75,6 +75,7 @@ public sealed partial class RecipeModerationIntegrationTests {
         RecipePublicationImageReference reference = Assert.Single(staged.Images);
         Assert.Multiple(
             () => Assert.Equal(photo.Id, reference.AssetId),
+            () => Assert.Equal(photo.Id, reference.ActiveAssetId),
             () => Assert.Equal(revisionId, reference.RevisionId));
         Assert.True(await ProcessAsync(provider));
         await photoPromotion.DidNotReceive().PromoteAsync(photo.Id, author.Id, Arg.Any<CancellationToken>());
@@ -118,6 +119,10 @@ public sealed partial class RecipeModerationIntegrationTests {
         Recipe visible = Assert.IsType<Recipe>(await ReadRecipeAsync(provider, live.Id, reader.Id));
         Assert.Equal("Revised recipe", visible.Name);
         Assert.Equal(photo.Id, visible.ImageAssetId);
+        RecipePublicationImageReference history = await database.Set<RecipePublicationImageReference>().AsNoTracking()
+            .SingleAsync(image => image.RevisionId == revisionId);
+        Assert.Equal(photo.Id, history.AssetId);
+        Assert.Null(history.ActiveAssetId);
         await openAi.Received(1).CheckAsync(Arg.Any<RecipeModerationContent>(), Arg.Any<CancellationToken>());
         await photoPromotion.Received(automaticAttempts + 1).PromoteAsync(photo.Id, author.Id, Arg.Any<CancellationToken>());
     }
@@ -153,6 +158,10 @@ public sealed partial class RecipeModerationIntegrationTests {
 
         Assert.NotEqual(Guid.Empty, replacementId);
         Assert.Equal(RecipePublicationStatuses.Superseded, (await GetItemAsync(provider, revisionId)).Status);
+        List<RecipePublicationImageReference> history = await database.Set<RecipePublicationImageReference>().AsNoTracking()
+            .Where(image => image.RevisionId == revisionId).ToListAsync();
+        Assert.Equal(2, history.Count);
+        Assert.All(history, image => Assert.Null(image.ActiveAssetId));
         Assert.Equal(RecipePublicationStatuses.Pending, (await GetItemAsync(provider, replacementId)).Status);
         Assert.Equal("Approved recipe", (await ReadRecipeAsync(provider, live.Id, reader.Id))?.Name);
         await photoPromotion.Received(1).PromoteAsync(firstPhoto.Id, author.Id, Arg.Any<CancellationToken>());

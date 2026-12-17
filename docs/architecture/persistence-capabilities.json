@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "description": "Reviewed source-level persistence capability inventory. entity = acquisition/read; tracked = query path without explicit AsNoTracking (potential tracking, not proof of materialization); write = collection/bulk/property mutation; call = exact domain operation; context = technical escape API. SQL semantics require source review. Fingerprints are SHA256 of LF-normalized trimmed source.",
   "adapters": {
+    "Modules/Images/Infrastructure/Persistence/ImagesDbContext.cs": {
+      "module": "Images",
+      "capabilities": [
+        "context:SaveChangesAsync",
+        "entity:ImageAsset"
+      ],
+      "reason": "Orders staged owner deletions with active storage leases at the caller-owned save. Uses transaction advisory locks for deletes and bulk ownership changes and delegates to the original EF save without owning commit or retry.",
+      "technicalSourceSha256": "d02130a67ff5ccef2b29fc2aff7c24cab1b5a3624a3d5e6dbe9c301643a41663"
+    },
     "FoodDiary.ReadModel.Composition/Recipes/RecipeUserPurgeRetentionReadService.cs": {
       "module": "ReadModelComposition",
       "capabilities": [
@@ -59,10 +68,13 @@
     "Modules/Images/Infrastructure/Persistence/EfImageConfirmationTransactionRunner.cs": {
       "module": "Images",
       "capabilities": [
-        "context:ExecuteAsync"
+        "context:AssetLockKey",
+        "context:Database",
+        "context:ExecuteAsync",
+        "context:OwnerLockKey"
       ],
-      "reason": "Serializes owner image storage transitions with a transaction-scoped PostgreSQL advisory lock and locks the asset row until the coordinated transaction completes. The row lock orders concurrent deletion after the object write. The shared coordinator owns commit, rollback and retries.",
-      "technicalSourceSha256": "ce2b5c8fef6f3bb9a975cd32e8ff85066c7f32d2717da8e47df86eefe17a45d7"
+      "reason": "Shares owner and asset key builders with deletion and transfer. Pins the existing connection under session advisory locks. Only the final row-locked database change is retriable. Clean entry excludes caller transactions and shared pending writes.",
+      "technicalSourceSha256": "088932337e8f50f9a01983978f077041a3a87b19c7ea353631a7a7e5cce78a36"
     },
     "Modules/Ai/Infrastructure/Persistence/AiDbContext.cs": {
       "module": "Ai",
@@ -457,8 +469,8 @@
         "tracked:BillingSubscription",
         "tracked:BillingWebhookEvent"
       ],
-      "reason": "Billing owns cancellation history writes. The owner repository synchronizes the shared transaction before reads; the caller retains per-user serialization and final commit. Registration supplies only the Billing owner entity set.",
-      "technicalSourceSha256": "f8a6a1872c0bfe45ebcea09ad2a0f715b3676c8c0e90f671770564267514ee4d"
+      "reason": "Billing owns cancellation history writes. The purge guard reads unresolved settlements through the same scoped owner repository. It synchronizes the shared transaction before reads. The caller retains per-user serialization and final commit. Registration supplies only Billing entity sets.",
+      "technicalSourceSha256": "01b132959ee1a95c5cecd38ea32c9442f401f3d2e88c3ef26b8b16d43824fe3d"
     },
     "Modules/Billing/Infrastructure/Persistence/BillingPaymentRepository.cs": {
       "module": "Billing",
@@ -814,7 +826,7 @@
         "write:AchievementDefinition"
       ],
       "reason": "Gamification owns achievement definitions; conflict-safe SQL insertion and owner updates preserve key uniqueness. Added owner-only no-tracking aggregate of distinct award recipients by achievement key. Reviewed existing SQL insert, tracking lookup and update remain unchanged.",
-      "technicalSourceSha256": "3cc4712fda8460ba94660594a5cad5f8ea187027685782d800ee808c0d4f85d1"
+      "technicalSourceSha256": "a1957c6b7010b36198345fc4cb482a82b88dbfcfbab196f10538f5f104d39f93"
     },
     "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutbox.cs": {
       "module": "Gamification",
@@ -963,11 +975,15 @@
     "Modules/Images/Infrastructure/Persistence/Images/ImageAssetOwnershipService.cs": {
       "module": "Images",
       "capabilities": [
+        "context:CurrentTransaction",
+        "context:Database",
+        "context:LockOwnerAsync",
         "entity:ImageAsset",
         "tracked:ImageAsset",
         "write:ImageAsset"
       ],
-      "reason": "Images owner updates only requested IDs whose persisted UserId matches the explicit source owner. Uses the shared caller transaction without saving/committing; linked foreign assets cannot change ownership. ADR 0054."
+      "reason": "Orders reassignment against in-flight storage writes with the source owner lock. Updates only the supplied owned IDs inside the caller transaction. ADR 0054.",
+      "technicalSourceSha256": "3465aac70428adc86dea6f964a6e0b52d3eb25abaf6e3b99059ef14495faab6a"
     },
     "Modules/Images/Infrastructure/Persistence/Images/ImageAssetRepository.cs": {
       "module": "Images",
@@ -1001,12 +1017,13 @@
       "capabilities": [
         "context:CurrentTransaction",
         "context:Database",
+        "context:LockOwnerAsync",
         "entity:ImageAsset",
         "tracked:ImageAsset",
         "write:ImageAsset"
       ],
-      "reason": "Diary transfer locks pending source uploads before moving confirmed rows. Pending row deletions and storage cleanup messages are staged together. Account purge queues raw, private and published copies as appropriate. Users owns the shared transaction and save after the Ai participant.",
-      "technicalSourceSha256": "94214d8839db551f6c4f9306213ec83edde2ad02510b92779f176dfd4dd01618"
+      "reason": "Fences in-flight storage writes by source owner before diary transfer or account purge. Retires pending uploads and enqueues raw, private and public deletion as applicable. Users owns the transaction and save.",
+      "technicalSourceSha256": "2eeb10f9ba5b245856709c43d90d2c196fb7d78f0014f72f4e4a3ae60bbab1f5"
     },
     "Modules/Lessons/Infrastructure/Persistence/NutritionLessonRepository.cs": {
       "module": "Lessons",
@@ -1148,7 +1165,7 @@
         "tracked:WebPushSubscription"
       ],
       "reason": "Creates the owned runtime context and supplies owner sets. Worker entry checks the shared scope; replay and purge retain shared transactional coordination.",
-      "technicalSourceSha256": "58972859bb37e92c45ebd526ea8c1647fc44ecf69af2cf562146c815f532cbbc"
+      "technicalSourceSha256": "7dc652fbb1f472b46e6b8cbc2aa1a2e4d002e692315be935995f20e1162155eb"
     },
     "Modules/Notifications/Infrastructure/Persistence/NotificationReadStatusRepository.cs": {
       "module": "Notifications",
@@ -1234,10 +1251,11 @@
     "Modules/Products/Infrastructure/Persistence/Products/EfProductMutationTransactionRunner.cs": {
       "module": "Products",
       "capabilities": [
+        "context:CurrentTransaction",
         "context:ExecuteSerializableAsync"
       ],
-      "reason": "Delegate Serializable mutation execution, retries, reset and Result rollback to the scoped host coordinator; no direct context, independent save or transaction.",
-      "technicalSourceSha256": "652eca421e1e14a06ef22d357109ee52594a2fe306b9c10baea44f665bace529"
+      "reason": "The coordinator owns retries and completion. Flush detached gallery references through the shared unit of work inside the live transaction before checking cross-module usage.",
+      "technicalSourceSha256": "8f76f7c58d39074ad9d4b9aa6f11d705f34fcd8f41a05c8e1493d1a91ce74e0b"
     },
     "Modules/Products/Infrastructure/Persistence/Products/ProductRepository.cs": {
       "module": "Products",
@@ -1311,10 +1329,11 @@
     "Modules/Recipes/Infrastructure/Persistence/Recipes/EfRecipeMutationTransactionRunner.cs": {
       "module": "Recipes",
       "capabilities": [
+        "context:CurrentTransaction",
         "context:ExecuteSerializableAsync"
       ],
-      "reason": "Delegate Serializable mutation execution, retries, reset and Result rollback to the scoped host coordinator; no direct context, independent save or transaction.",
-      "technicalSourceSha256": "b22987ac16c2ab64637090bd25f399035f66bc905f33877285f9f3e84faaa9d8"
+      "reason": "The coordinator owns Serializable retries and rollback. Flush staged recipe and step references through the shared unit of work inside the active transaction before checking image usage.",
+      "technicalSourceSha256": "4dbae62362beb9a10b2722875d11cce1a044a4943e1c2887d08f7aefd8e7d3ca"
     },
     "Modules/Recipes/Infrastructure/Persistence/Recipes/RecipeRepository.cs": {
       "module": "Recipes",
@@ -1412,7 +1431,7 @@
         "write:UserRole"
       ],
       "reason": "Users owner context executes eligibility SQL, profile unlink and User/UserRole deletion. Ordered owner participants lock all source-owned content before fresh reference selection; a late reference after negative preflight defers deletion without side effects. Strict fixture cleanup refuses transfer and retries only remaining validated fixtures for bounded progress. The shared item coordinator owns retries, UoW save, verified commit and tracker reset. Participants never save or commit; no foreign aggregate writes. ADR 0054.",
-      "technicalSourceSha256": "8387a61af85540f06a47ca997de50d40e5c815df148cdd6264cc690df19be74b"
+      "technicalSourceSha256": "f5f40fef4c41b89c8910e62afdc6f68accf04b5ebcfeecd8e882d4ceba1ebd96"
     },
     "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.cs": {
       "module": "Users",
@@ -1983,7 +2002,7 @@
         "tracked:WeightGoal"
       ],
       "reason": "Owner context saves before shared and dependent contexts using the declared AccountPrincipals priority. It registers owned sets, transaction synchronizers, Telegram conflict and account lifecycle write guards, and an owner purge participant for atomic receipts. Registration performs no queries or writes.",
-      "technicalSourceSha256": "dc35d84bb56601edc7b270e6c0027bd66ee4699435a468fe6b63d1b4a4f88edd"
+      "technicalSourceSha256": "68a30bf8e4a4d6fee4cf2d2852a6588a6fe8226ce7af8b49cbef05b83408c3e6"
     },
     "Modules/ContentReports/Infrastructure/Persistence/ContentReportsDbContext.cs": {
       "module": "ContentReports",
@@ -2257,16 +2276,19 @@
       "module": "Recipes",
       "capabilities": [
         "call:RecipePublicationRevision.AddImage",
+        "context:CurrentTransaction",
         "context:ExecuteSerializableAsync",
         "entity:RecipePublicationImageReference",
         "entity:RecipePublicationPolicy",
         "entity:RecipePublicationRevision",
+        "tracked:RecipePublicationImageReference",
         "tracked:RecipePublicationPolicy",
         "tracked:RecipePublicationRevision",
+        "write:RecipePublicationImageReference",
         "write:RecipePublicationRevision"
       ],
-      "reason": "Reads and writes only Recipes-owned version and policy tables. Published image references are read without tracking for the same owner and recipe, with candidate IDs filtered in SQL. The shared transaction still binds submission, supersession and completion to the matching unexpired approval lease. Snapshot text and asset pointers are immutable once stored.",
-      "technicalSourceSha256": "c9918279cca9ab6452dc9e7eb3634c4b5efce352e17658d6116e69288112c989"
+      "reason": "Reads and writes Recipes-owned revisions, policies and image references. An active FK protects each current draft photo. Supersession and approved completion clear only that FK inside the owning transaction, preserving the immutable historical asset ID and content. Published image lookups are scoped to the owner, recipe and candidate IDs.",
+      "technicalSourceSha256": "8f7cd1c65212e3acf5f509eaa58f8af4ff99614f9f0638ce3de6906f3684b87d"
     },
     "Modules/Recipes/Infrastructure/Moderation/RecipeModerationProcessor.cs": {
       "module": "Recipes",

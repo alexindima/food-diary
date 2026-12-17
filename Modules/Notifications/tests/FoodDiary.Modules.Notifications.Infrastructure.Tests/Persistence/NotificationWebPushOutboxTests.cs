@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Notifications.Contracts.Common;
 using MsOptions = Microsoft.Extensions.Options.Options;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Notifications.Domain.ValueObjects.Ids;
@@ -18,6 +19,68 @@ namespace FoodDiary.Modules.Notifications.Infrastructure.Tests.Persistence;
 
 [ExcludeFromCodeCoverage]
 public sealed class NotificationWebPushOutboxTests {
+    [Fact]
+    public async Task ProcessDueAsync_PausedTransportPreservesRetryUntilDeliveryResumes() {
+        await using FoodDiaryDbContext context = CreateContext();
+        Notification notification = await SeedNotificationAsync(context, "paused@example.com");
+        var time = new MutableTimeProvider();
+        var message = NotificationWebPushOutboxMessage.Create(notification.Id, time.UtcNow.AddMinutes(-5).UtcDateTime);
+        DateTime retry = time.UtcNow.AddMinutes(-1).UtcDateTime;
+        var completed = Guid.NewGuid();
+        message.RecordCompletedSubscriptions([completed]);
+        message.MarkFailed("retry", retry);
+        context.NotificationWebPushOutbox.Add(message);
+        await context.SaveChangesAsync();
+        var pausedSender = new WebPushNotificationSender(Substitute.For<IWebPushDeliveryAudienceService>(),
+            Substitute.For<INotificationTextRenderer>(), MsOptions.Create(new WebPushOptions { Enabled = false }),
+            Substitute.For<IWebPushClientAdapter>(), time, NullLogger<WebPushNotificationSender>.Instance);
+        NotificationWebPushOutboxProcessor Processor(IWebPushNotificationSender sender) => new(
+            context, context.NotificationWebPushOutbox, sender, MsOptions.Create(new OutboxProcessingOptions()), time,
+            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
+        NotificationWebPushOutboxProcessor paused = Processor(pausedSender);
+        Assert.True(paused.IsDeliveryPaused);
+        Assert.Equal(0, await paused.ProcessDueAsync(1));
+        NotificationWebPushOutboxMessage pending = await context.NotificationWebPushOutbox.AsNoTracking().SingleAsync();
+        Assert.Multiple(() => {
+            Assert.Null(pending.ProcessedOnUtc);
+            Assert.Null(pending.LockedBy);
+            Assert.Null(pending.LastAttemptOnUtc);
+            Assert.Equal(retry, pending.NextAttemptOnUtc);
+            Assert.Equal(1, pending.AttemptCount);
+            Assert.Equal(completed, Assert.Single(pending.GetCompletedSubscriptionIds()));
+        });
+
+        var resumedSender = new RecordingWebPushNotificationSender();
+        Assert.Equal(1, await Processor(resumedSender).ProcessDueAsync(1));
+        Assert.Equal(notification.Id, Assert.Single(resumedSender.NotificationIds));
+    }
+
+    [Fact]
+    public async Task ProcessDueAsync_BatchLimitAppliesAfterOrderingAllReadyUsersByPersistedServiceTime() {
+        await using FoodDiaryDbContext context = CreateContext();
+        var time = new MutableTimeProvider();
+        var firstRound = new List<NotificationId>();
+        for (int index = 0; index < 52; index++) {
+            var user = User.Create($"recipient-{Guid.NewGuid():N}@example.com", "hash");
+            context.Users.Add(user);
+            var first = Notification.Create(user.Id, "info", "{}");
+            var second = Notification.Create(user.Id, "info", "{}");
+            firstRound.Add(first.Id);
+            context.Notifications.AddRange(first, second);
+            DateTime created = time.UtcNow.AddMinutes(-120 + (2 * index)).UtcDateTime;
+            context.NotificationWebPushOutbox.AddRange(NotificationWebPushOutboxMessage.Create(first.Id, created),
+                NotificationWebPushOutboxMessage.Create(second.Id, created.AddSeconds(1)));
+        }
+        await context.SaveChangesAsync();
+        var sender = new RecordingWebPushNotificationSender();
+        var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
+            MsOptions.Create(new OutboxProcessingOptions()), time, NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
+        Assert.Equal(50, await processor.ProcessDueAsync(50));
+        time.UtcNow = time.UtcNow.AddMinutes(1);
+        Assert.Equal(2, await processor.ProcessDueAsync(2));
+        Assert.Equal(firstRound, sender.NotificationIds);
+    }
+
     [Theory]
     [InlineData(false, 1)]
     [InlineData(true, 1)]
@@ -48,7 +111,7 @@ public sealed class NotificationWebPushOutboxTests {
                     : Task.FromResult(WebPushDeliveryOutcome.Skipped);
             });
         var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
-            MsOptions.Create(new OutboxProcessingOptions()), TimeProvider.System, NullLogger<NotificationWebPushOutboxProcessor>.Instance);
+            MsOptions.Create(new OutboxProcessingOptions()), TimeProvider.System, NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
 
         await processor.ProcessDueAsync(batchSize);
         if (batchSize == 1) {
@@ -78,7 +141,7 @@ public sealed class NotificationWebPushOutboxTests {
             MsOptions.Create(new WebPushOptions { Enabled = true, Subject = "https://example.com", PublicKey = "public", PrivateKey = "private" }),
             client, time, NullLogger<WebPushNotificationSender>.Instance);
         var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
-            MsOptions.Create(new OutboxProcessingOptions()), time, NullLogger<NotificationWebPushOutboxProcessor>.Instance);
+            MsOptions.Create(new OutboxProcessingOptions()), time, NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
 
         int processed = await processor.ProcessDueAsync(10);
 
@@ -130,7 +193,7 @@ public sealed class NotificationWebPushOutboxTests {
             client, time, NullLogger<WebPushNotificationSender>.Instance);
         NotificationWebPushOutboxProcessor CreateProcessor() => new(context, context.NotificationWebPushOutbox, sender,
             MsOptions.Create(new OutboxProcessingOptions { DispatchTimeout = dispatchTimeout }), time,
-            NullLogger<NotificationWebPushOutboxProcessor>.Instance);
+            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
         using var caller = new CancellationTokenSource();
         Task<int> batch = CreateProcessor().ProcessDueAsync(1, caller.Token);
         await Task.WhenAll(client.Delivered.Task, client.Blocked.Task).WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, caller.Token);
@@ -180,7 +243,7 @@ public sealed class NotificationWebPushOutboxTests {
             MsOptions.Create(new WebPushOptions { Enabled = true, Subject = "https://example.com", PublicKey = "public", PrivateKey = "private" }),
             client, time, NullLogger<WebPushNotificationSender>.Instance);
         var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
-            MsOptions.Create(new OutboxProcessingOptions()), time, NullLogger<NotificationWebPushOutboxProcessor>.Instance);
+            MsOptions.Create(new OutboxProcessingOptions()), time, NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
         Assert.Equal(0, await processor.ProcessDueAsync(10));
         NotificationWebPushOutboxMessage checkpoint = await context.NotificationWebPushOutbox.AsNoTracking().SingleAsync();
         Assert.Null(checkpoint.ProcessedOnUtc);
@@ -217,6 +280,52 @@ public sealed class NotificationWebPushOutboxTests {
         Assert.Equal(0, message.AttemptCount);
     }
 
+    [Theory]
+    [InlineData(NotificationTypes.EatingWindowStarted)]
+    [InlineData(NotificationTypes.FastingWindowStarted)]
+    [InlineData(NotificationTypes.FastingCompleted)]
+    [InlineData(NotificationTypes.FastingCheckInReminder)]
+    public async Task ProcessDueAsync_ObsoleteFastingNotificationCompletesWithoutSendingAsync(string type) {
+        await using FoodDiaryDbContext context = CreateContext();
+        var user = User.Create("obsolete-notification@example.com", "hash");
+        var notification = Notification.Create(user.Id, type, "{}", $"test-notification:{type}:invalid");
+        var clock = new MutableTimeProvider();
+        context.AddRange(user, notification, NotificationWebPushOutboxMessage.Create(notification.Id, clock.UtcNow.UtcDateTime));
+        await context.SaveChangesAsync();
+        var sender = new RecordingWebPushNotificationSender();
+        IFastingPushEligibility eligibility = Substitute.For<IFastingPushEligibility>();
+        var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
+            MsOptions.Create(new OutboxProcessingOptions()), clock, NullLogger<NotificationWebPushOutboxProcessor>.Instance, eligibility);
+
+        Assert.Equal(1, await processor.ProcessDueAsync(1));
+        await eligibility.Received(1).IsCurrentAsync(user.Id, type, notification.ReferenceId, clock.UtcNow.UtcDateTime, Arg.Any<CancellationToken>());
+        NotificationWebPushOutboxMessage stored = Assert.Single(context.NotificationWebPushOutbox);
+        Assert.Multiple(
+            () => Assert.NotNull(stored.ProcessedOnUtc),
+            () => Assert.Null(stored.LastAttemptOnUtc),
+            () => Assert.Equal(0, stored.AttemptCount),
+            () => Assert.Empty(sender.NotificationIds));
+    }
+
+    [Fact]
+    public async Task ProcessDueAsync_ExplicitTestPushUsesNoFastingOccurrenceAsync() {
+        await using FoodDiaryDbContext context = CreateContext();
+        var user = User.Create("test-notification@example.com", "hash");
+        const string type = NotificationTypes.FastingCompleted;
+        var notification = Notification.Create(user.Id, type, "{}", NotificationTestReference.Create(type));
+        var clock = new MutableTimeProvider();
+        context.AddRange(user, notification, NotificationWebPushOutboxMessage.Create(notification.Id, clock.UtcNow.UtcDateTime));
+        await context.SaveChangesAsync();
+        var sender = new RecordingWebPushNotificationSender();
+        IFastingPushEligibility eligibility = Substitute.For<IFastingPushEligibility>();
+        var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
+            MsOptions.Create(new OutboxProcessingOptions()), clock, NullLogger<NotificationWebPushOutboxProcessor>.Instance, eligibility);
+
+        Assert.Equal(1, await processor.ProcessDueAsync(1));
+        Assert.Equal([notification.Id], sender.NotificationIds);
+        Assert.Empty(eligibility.ReceivedCalls());
+    }
+
     [Fact]
     public async Task ProcessDueAsync_WhenSendSucceeds_MarksMessageProcessed() {
         await using FoodDiaryDbContext context = CreateContext();
@@ -229,7 +338,7 @@ public sealed class NotificationWebPushOutboxTests {
             sender,
             MsOptions.Create(new OutboxProcessingOptions()),
             TimeProvider.System,
-            NullLogger<NotificationWebPushOutboxProcessor>.Instance);
+            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
 
         int processed = await processor.ProcessDueAsync(batchSize: 10, CancellationToken.None);
 
@@ -251,7 +360,7 @@ public sealed class NotificationWebPushOutboxTests {
             new ThrowingWebPushNotificationSender(),
             MsOptions.Create(new OutboxProcessingOptions()),
             TimeProvider.System,
-            NullLogger<NotificationWebPushOutboxProcessor>.Instance);
+            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
 
         int processed = await processor.ProcessDueAsync(batchSize: 10, CancellationToken.None);
 
@@ -279,7 +388,7 @@ public sealed class NotificationWebPushOutboxTests {
             new ThrowingWebPushNotificationSender(),
             MsOptions.Create(new OutboxProcessingOptions()),
             TimeProvider.System,
-            NullLogger<NotificationWebPushOutboxProcessor>.Instance);
+            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
 
         int processed = await processor.ProcessDueAsync(batchSize: 10, CancellationToken.None);
 
@@ -301,7 +410,7 @@ public sealed class NotificationWebPushOutboxTests {
             new RecordingWebPushNotificationSender(),
             MsOptions.Create(new OutboxProcessingOptions()),
             TimeProvider.System,
-            NullLogger<NotificationWebPushOutboxProcessor>.Instance);
+            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
 
         int processed = await processor.ProcessDueAsync(batchSize: 0, CancellationToken.None);
 

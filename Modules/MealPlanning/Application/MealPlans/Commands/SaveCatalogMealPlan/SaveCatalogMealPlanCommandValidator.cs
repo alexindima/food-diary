@@ -1,5 +1,6 @@
 using FoodDiary.Application.Contracts.Common.Validation;
 using FluentValidation;
+using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 
@@ -8,6 +9,10 @@ namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.SaveCata
 public sealed class SaveCatalogMealPlanCommandValidator : AbstractValidator<SaveCatalogMealPlanCommand> {
     public SaveCatalogMealPlanCommandValidator() {
         RuleFor(x => x.Id).NotEqual(Guid.Empty).WithErrorCode("Validation.Invalid").When(x => x.Id.HasValue);
+        RuleFor(x => x.ExpectedRevision).Cascade(CascadeMode.Stop)
+            .NotEmpty().WithErrorCode("Validation.Required").WithMessage("The original catalog plan revision is required.")
+            .Must(CatalogMealPlanRevision.IsValid).WithErrorCode("Validation.Invalid").WithMessage("Provide the current catalog plan revision.")
+            .When(x => x.Id.HasValue);
         RuleFor(x => x.Name).NotEmpty().WithErrorCode("Validation.Required").MaximumLength(256).WithErrorCode("Validation.Invalid");
         RuleFor(x => x.Description).MaximumLength(2048).WithErrorCode("Validation.Invalid");
         RuleFor(x => x.DietType).Must(value => SharedEnumValueParser.CanParseDefined<DietType>(value))

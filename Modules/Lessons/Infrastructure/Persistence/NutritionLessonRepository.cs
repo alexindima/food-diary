@@ -95,6 +95,7 @@ public sealed class NutritionLessonRepository(DbSet<NutritionLesson> lessonSet, 
             ? filteredQuery.OrderBy(lesson => lesson.EstimatedReadMinutes).ThenBy(lesson => lesson.Category).ThenBy(lesson => lesson.SortOrder)
             : filteredQuery.OrderBy(lesson => lesson.Category).ThenBy(lesson => lesson.SortOrder);
         IReadOnlyList<LessonSummaryReadModel> items = await orderedQuery
+            .ThenBy(lesson => lesson.Id)
             .Skip(skip)
             .Take(take)
             .Select(lesson => new LessonSummaryReadModel(
@@ -155,6 +156,7 @@ public sealed class NutritionLessonRepository(DbSet<NutritionLesson> lessonSet, 
             .ThenBy(l => l.Category)
             .ThenBy(l => l.SortOrder)
             .ThenBy(l => l.CreatedOnUtc)
+            .ThenBy(l => l.Id)
             .Skip((page - 1) * limit)
             .Take(limit)
             .Select(l => new LessonAdminReadModel(

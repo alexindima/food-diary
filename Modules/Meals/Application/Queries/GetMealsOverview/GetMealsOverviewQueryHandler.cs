@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Modules.Meals.Application.Abstractions.Models;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
@@ -23,8 +24,11 @@ namespace FoodDiary.Modules.Meals.Application.Queries.GetMealsOverview;
 
 public sealed class GetMealsOverviewQueryHandler(
     IMealProjectionReadRepository mealRepository, ISender sender,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetMealsOverviewQuery, Result<MealOverviewModel>> {
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 32);
+
     public async Task<Result<MealOverviewModel>> Handle(
         GetMealsOverviewQuery request,
         CancellationToken cancellationToken) {
@@ -51,13 +55,14 @@ public sealed class GetMealsOverviewQueryHandler(
             return Result.Failure<MealOverviewModel>(Errors.Validation.Invalid(nameof(request.TimeZoneId), "Invalid time zone."));
         }
 
-        MealOverviewModel overview = await GetOverviewAsync(
-            userId,
-            sanitizedPage,
-            sanitizedLimit,
-            favoriteLimit,
-            filters, timeZone, request.IncludeFavorites,
-            cancellationToken);
+        MealOverviewModel overview = await snapshots.ExecuteAsync(SnapshotBudget,
+            token => GetOverviewAsync(
+                userId,
+                sanitizedPage,
+                sanitizedLimit,
+                favoriteLimit,
+                filters, timeZone, request.IncludeFavorites,
+                token), cancellationToken);
 
         return Result.Success(overview);
     }

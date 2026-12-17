@@ -45,6 +45,7 @@ internal sealed class RecipeCommentRepository(DbSet<RecipeComment> entries, IUse
 
         List<RecipeComment> items = await query
             .OrderByDescending(c => c.CreatedOnUtc)
+            .ThenByDescending(c => c.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
@@ -67,6 +68,7 @@ internal sealed class RecipeCommentRepository(DbSet<RecipeComment> entries, IUse
 
         var pageItems = await query
             .OrderByDescending(c => c.CreatedOnUtc)
+            .ThenByDescending(c => c.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .Select(c => new { c.Id, c.RecipeId, c.UserId, c.Text, c.CreatedOnUtc, c.ModifiedOnUtc })

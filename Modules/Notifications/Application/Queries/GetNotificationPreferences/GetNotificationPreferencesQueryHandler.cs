@@ -9,7 +9,7 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 namespace FoodDiary.Modules.Notifications.Application.Queries.GetNotificationPreferences;
 
 public sealed class GetNotificationPreferencesQueryHandler(
-    IUserNotificationProfileService userProfileService,
+    IUserNotificationProfileReadService userProfileService,
     ICurrentUserAccessService notificationUserAccessService)
     : IQueryHandler<GetNotificationPreferencesQuery, Result<NotificationPreferencesModel>> {
     public async Task<Result<NotificationPreferencesModel>> Handle(

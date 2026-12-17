@@ -18,6 +18,7 @@ import { FdUiButtonComponent, FdUiCheckboxComponent, FdUiInputComponent, FdUiSel
 import { finalize, tap } from 'rxjs';
 
 import { adminId } from '../../../shared/models/semantics/admin-meaning';
+import { adminMealPlanSaveFailureKey } from '../lib/admin-meal-plan-failure';
 import { AdminMealPlansFacade } from '../lib/admin-meal-plans.facade';
 import {
     CATALOG_DIETS,
@@ -33,7 +34,16 @@ const MAX_MEALS = 20;
 const MAX_SERVINGS = 100;
 const NAME_LENGTH = 256;
 const DESCRIPTION_LENGTH = 2048;
-type EditorModel = Omit<CatalogPlanRequest, 'description'> & { description: string };
+type EditorModel = Omit<CatalogPlanRequest, 'description' | 'expectedRevision'> & { description: string };
+
+function saveRequest(value: EditorModel, original: CatalogPlan | null): CatalogPlanRequest {
+    const description = value.description.trim();
+    return {
+        ...value,
+        description: description.length > 0 ? description : null,
+        ...(original === null ? {} : { expectedRevision: original.revision }),
+    };
+}
 const emptyModel = (): EditorModel => ({
     name: '',
     description: '',
@@ -242,9 +252,9 @@ export class AdminMealPlanEditorComponent {
             return;
         }
         this.saving.set(true);
-        const description = value.description.trim();
+        const original = this.plan();
         this.api
-            .save(this.plan()?.id ?? null, { ...value, description: description.length > 0 ? description : null })
+            .save(original?.id ?? null, saveRequest(value, original))
             .pipe(
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => {
@@ -255,8 +265,8 @@ export class AdminMealPlanEditorComponent {
                 next: () => {
                     this.saved.emit();
                 },
-                error: () => {
-                    this.saveErrorKey.set('ADMIN_MEAL_PLANS.SAVE_ERROR');
+                error: (error: unknown) => {
+                    this.saveErrorKey.set(adminMealPlanSaveFailureKey(error));
                 },
             });
     }

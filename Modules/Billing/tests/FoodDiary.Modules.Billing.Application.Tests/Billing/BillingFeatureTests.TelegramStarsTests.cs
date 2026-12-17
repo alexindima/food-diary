@@ -7,6 +7,9 @@ using FoodDiary.Modules.Billing.Application.Commands.ProcessTelegramStarsUpdate;
 using FoodDiary.Modules.Billing.Application.Commands.CreateCheckoutSession;
 using FoodDiary.Modules.Billing.Application.Commands.CancelSubscription;
 using FoodDiary.Modules.Billing.Application.Commands.RecoverStarsRefundCancellation;
+using FoodDiary.Modules.Billing.Application.Commands.ProcessBillingWebhookInbox;
+using FoodDiary.Modules.Billing.Contracts.Commands.ProcessBillingWebhookInbox;
+using FoodDiary.Modules.Billing.Contracts.Models;
 using FoodDiary.Modules.Billing.Application.Queries.GetBillingOverview;
 using FoodDiary.Modules.Billing.Application.Services;
 using FoodDiary.Modules.Billing.Domain.Contracts;
@@ -210,6 +213,8 @@ public partial class BillingFeatureTests {
         Assert.Equal(fixture.Now.AddDays(60), fixture.Subscription.CurrentPeriodEndUtc);
         await fixture.SendAsync(fixture.Refund(50, "renewal_charge"));
         Assert.False(fixture.Profile.HasPaidPremium);
+        Assert.Equal("refunded", fixture.Subscription.Status);
+        Assert.Equal(1, (await fixture.RecoverAsync()).Processed);
         Assert.Equal("canceled", fixture.Subscription.Status);
         Assert.Equal(-500, fixture.Payments.Payments.Last().Amount);
     }
@@ -230,10 +235,14 @@ public partial class BillingFeatureTests {
         string charge = new('x', 255);
         await fixture.SendAsync(fixture.Payment() with { PaymentChargeId = charge });
         TelegramStarsUpdateModel refund = fixture.Refund(30, charge);
-        Assert.True((await fixture.SendAsync(refund)).IsFailure);
+        ResultAssert.Success(await fixture.SendAsync(refund));
+        await fixture.Gateway.DidNotReceiveWithAnyArgs().CancelSubscriptionAsync(default!, default);
         Assert.False(fixture.Profile.HasPaidPremium);
+        Assert.Equal(1, (await fixture.RecoverAsync()).Failed);
         Assert.Equal("refunded", fixture.Subscription.Status);
         ResultAssert.Success(await fixture.SendAsync(refund));
+        Assert.Equal("refunded", fixture.Subscription.Status);
+        Assert.Equal(1, (await fixture.RecoverAsync()).Processed);
         Assert.Equal("canceled", fixture.Subscription.Status);
         Assert.Null(fixture.Subscription.ProviderMetadataJson);
         Assert.Equal(3, fixture.Payments.Payments.Count);
@@ -248,6 +257,7 @@ public partial class BillingFeatureTests {
         fixture.Profile = fixture.Profile with { IsActive = false, IsDeleted = true };
         ResultAssert.Success(await fixture.SendAsync(fixture.Refund(30, "first_charge")));
         Assert.False(fixture.Profile.HasPaidPremium);
+        Assert.Equal(1, (await fixture.RecoverAsync()).Processed);
         Assert.Equal("canceled", fixture.Subscription.Status);
         Assert.Null(fixture.Subscription.ProviderMetadataJson);
     }
@@ -383,11 +393,11 @@ public partial class BillingFeatureTests {
             });
             IBillingProviderGatewayAccessor gateways = Substitute.For<IBillingProviderGatewayAccessor>();
             gateways.GetProviderOrDefault(BillingProviderNames.TelegramStars).Returns(gateway);
-            var cancel = new CancelSubscriptionCommandHandler(sender, subscriptions, gateways, new NoopBillingCheckoutLock(),
+            var cancel = new CancelSubscriptionCommandHandler(sender, subscriptions, Payments, gateways, new NoopBillingCheckoutLock(),
                 new NoOpBillingTransactionRunner(), recorder, access, clock);
             sender.Send(Arg.Any<CancelSubscriptionCommand>(), Arg.Any<CancellationToken>())
                 .Returns(call => cancel.Handle(call.Arg<CancelSubscriptionCommand>(), call.Arg<CancellationToken>()));
-            var recovery = new RecoverStarsRefundCancellationCommandHandler(subscriptions, gateways, new NoopBillingCheckoutLock(),
+            var recovery = new RecoverStarsRefundCancellationCommandHandler(subscriptions, Payments, gateways, new NoopBillingCheckoutLock(),
                 new NoOpBillingTransactionRunner(), access, recorder, clock);
             sender.Send(Arg.Any<RecoverStarsRefundCancellationCommand>(), Arg.Any<CancellationToken>())
                 .Returns(call => recovery.Handle(call.Arg<RecoverStarsRefundCancellationCommand>(), call.Arg<CancellationToken>()));
@@ -414,5 +424,13 @@ public partial class BillingFeatureTests {
         public TelegramStarsUpdateModel State(long id, string state) => new(id, 123, "subscription", "invoice_owned", SubscriptionState: state);
         public Task<Result<TelegramStarsUpdateResultModel>> SendAsync(TelegramStarsUpdateModel update) =>
             _handler.Handle(new ProcessTelegramStarsUpdateCommand(update), CancellationToken.None);
+
+        public Task<BillingWebhookInboxRunResult> RecoverAsync() {
+            IStarsRefundRecoveryReadRepository refunds = Substitute.For<IStarsRefundRecoveryReadRepository>();
+            refunds.GetPendingStarsRefundsAsync(Arg.Any<string>(), 3, Arg.Any<CancellationToken>())
+                .Returns(Task.FromResult<IReadOnlyList<UserId>>([Profile.UserId]));
+            return new ProcessBillingWebhookInboxCommandHandler(Events, Sender, refunds)
+                .Handle(new ProcessBillingWebhookInboxCommand(100), CancellationToken.None);
+        }
     }
 }

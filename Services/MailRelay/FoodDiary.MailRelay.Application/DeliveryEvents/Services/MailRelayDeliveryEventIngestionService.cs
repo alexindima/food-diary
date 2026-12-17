@@ -1,6 +1,6 @@
 namespace FoodDiary.MailRelay.Application.DeliveryEvents.Services;
 
-public sealed class MailRelayDeliveryEventIngestionService(IMailRelayQueueStore queueStore) {
+public sealed class MailRelayDeliveryEventIngestionService(IMailRelayDeliveryEventWriter writer) {
     public async Task<Result<MailRelayDeliveryEventEntry>> IngestAsync(
         IngestMailEventRequest request,
         CancellationToken cancellationToken) {
@@ -9,17 +9,10 @@ public sealed class MailRelayDeliveryEventIngestionService(IMailRelayQueueStore 
         }
 
         IngestMailEventRequest normalizedRequest = request with { EventType = eventType };
-        MailRelayDeliveryEventEntry deliveryEvent = await queueStore.RecordDeliveryEventAsync(normalizedRequest, cancellationToken);
-
-        if (MailRelaySuppressionPolicy.ShouldSuppress(eventType, request.Classification)) {
-            await queueStore.UpsertSuppressionAsync(
-                new CreateSuppressionRequest(
-                    request.Email,
-                    request.Reason ?? MailRelaySuppressionPolicy.GetDefaultReason(eventType),
-                    request.Source),
-                cancellationToken);
-        }
-
+        string? suppressionReason = MailRelaySuppressionPolicy.ShouldSuppress(eventType, request.Classification)
+            ? request.Reason ?? MailRelaySuppressionPolicy.GetDefaultReason(eventType)
+            : null;
+        MailRelayDeliveryEventEntry deliveryEvent = await writer.RecordDeliveryEventAsync(normalizedRequest, suppressionReason, cancellationToken);
         return Result.Success(deliveryEvent);
     }
 

@@ -69,3 +69,26 @@ FD0029 checks explicit non-nullable value defaults on record bodies of MVC PATCH
 actions marked with FromBody. Use nullable inputs, JsonRequired or a JsonIgnore
 boolean named after the property with the Specified suffix. Regression tests must
 still exercise mapping, omitted fields, explicit resets and persisted results.
+
+FD0030 checks Queryable.Skip in module Infrastructure and composed SQL reads.
+Finish the ordering with the row's Id. A distinct scalar set may order by that
+scalar. Keep helpers in the same file so the analyzer can inspect every return.
+Test tied keys across page boundaries against PostgreSQL.
+An anonymous Id must forward an identity. A renamed date does not establish a tie-breaker.
+
+FD0031 rejects write-capable constructor parameters on IQueryHandler implementations,
+including inherited markers, arrays and generic wrappers. Mark mutating interfaces
+with IWriteCapability and provide a separate read port. The architecture suite also
+checks usage within query bodies.
+
+FD0032 requires a public readable string ExpectedRevision on Update, Save, Edit and
+Replace commands carrying non-scalar child sequences. Check the observed revision
+in the handler before mutating an existing aggregate. Creation may omit the value.
+
+FD0033 flags a direct Queryable.GroupBy over unfiltered IOutboxMessage sources in
+outbox processors. Verify actual SQL frequency and recipient fairness on PostgreSQL.
+The diagnostic cannot prove query cost or reason about arbitrary helper methods.
+
+FD0034 confines BillingSubscription.UpdateCheckoutContext calls and method groups to the checkout command owner.
+FD0035 checks direct provider calls and method groups inside IBillingTransactionRunner delegate arguments.
+They do not follow arbitrary helper calls. Keep owner lock ordering, settlement and retry tests in the runtime projects.

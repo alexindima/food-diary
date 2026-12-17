@@ -333,6 +333,9 @@ public partial class MealsFeatureTests {
         public Task<MealProjectionReadModel> ProjectStagedAsync(Meal pending, CancellationToken cancellationToken) =>
             Task.FromResult(ToMealProjectionReadModel(pending));
 
+        public Task<MealSummaryReadModel?> GetSummaryAsync(MealId id, UserId userId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task<MealProjectionReadModel?> GetByIdMealProjectionAsync(
             MealId id,
             UserId userId,
@@ -441,6 +444,9 @@ public partial class MealsFeatureTests {
         public Task<MealProjectionReadModel> ProjectStagedAsync(Meal pending, CancellationToken cancellationToken) =>
             Task.FromResult(ToMealProjectionReadModel(pending));
 
+        public Task<MealSummaryReadModel?> GetSummaryAsync(MealId id, UserId userId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task<MealProjectionReadModel?> GetByIdMealProjectionAsync(
             MealId id,
             UserId userId,
@@ -536,6 +542,9 @@ public partial class MealsFeatureTests {
 
         public Task<MealProjectionReadModel> ProjectStagedAsync(Meal pending, CancellationToken cancellationToken) =>
             Task.FromResult(ToMealProjectionReadModel(pending));
+
+        public Task<MealSummaryReadModel?> GetSummaryAsync(MealId id, UserId userId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
 
         public Task<MealProjectionReadModel?> GetByIdMealProjectionAsync(
             MealId id,
@@ -635,6 +644,9 @@ public partial class MealsFeatureTests {
 
         public Task<MealProjectionReadModel> ProjectStagedAsync(Meal pending, CancellationToken cancellationToken) =>
             Task.FromResult(ToMealProjectionReadModel(pending));
+
+        public Task<MealSummaryReadModel?> GetSummaryAsync(MealId id, UserId userId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
 
         public Task<MealProjectionReadModel?> GetByIdMealProjectionAsync(
             MealId id,

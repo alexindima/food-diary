@@ -16,8 +16,6 @@ internal sealed record UpdateRecipeValues(
     Visibility? Visibility,
     ImageAssetId? ImageAssetId,
     ImageAssetReadModel? ImageAsset,
-    ImageAssetId? OldAssetId,
-    IReadOnlyList<ImageAssetId> OldStepAssetIds,
     UpdateRecipeCommand Command,
     RecipePublicationState? CurrentPublication,
     bool RestoreGallery,

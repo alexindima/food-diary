@@ -14,6 +14,7 @@ using FoodDiary.Modules.Hydration.Application.Commands.CreateHydrationFromOperat
 using FoodDiary.Modules.Hydration.Application.Models;
 using FoodDiary.Modules.Hydration.Infrastructure;
 using FoodDiary.Modules.Images.Application.Abstractions.Common;
+using FoodDiary.Modules.Images.Application;
 using FoodDiary.Modules.Images.Application.Commands.ConfirmUpload;
 using FoodDiary.Modules.Images.Domain.Entities.Assets;
 using FoodDiary.Modules.Images.Infrastructure;
@@ -29,7 +30,7 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
-public sealed class SerializedOwnerCommandsIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+public sealed partial class SerializedOwnerCommandsIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     [RequiresDockerTheory]
     [InlineData(250)]
     [InlineData(500)]
@@ -113,7 +114,7 @@ public sealed class SerializedOwnerCommandsIntegrationTests(PostgresDatabaseFixt
         new(provider.GetRequiredService<IImageAssetWriteRepository>(), storage, provider.GetRequiredService<IImageObjectDeletionOutbox>(),
             provider.GetRequiredService<IUnitOfWork>(), provider.GetRequiredService<IImageConfirmationTransactionRunner>());
 
-    private static ServiceProvider CreateProvider(FoodDiaryDbContext context) {
+    private static ServiceProvider CreateProvider(FoodDiaryDbContext context, IImageStorageService? storage = null) {
         var services = new ServiceCollection();
         services.AddInfrastructure(new ConfigurationBuilder().Build()).AddOutboxProcessing(new ConfigurationBuilder().Build()).AddOutboxProcessing(new ConfigurationBuilder().Build()).AddAuditInfrastructure().AddEmailInfrastructure().AddOutboxReplayManagement();
         services.AddSingleton(context);
@@ -121,6 +122,8 @@ public sealed class SerializedOwnerCommandsIntegrationTests(PostgresDatabaseFixt
         services.AddSingleton<IDomainEventPublisher, NoEvents>();
         services.AddSingleton(TimeProvider.System);
         services.AddHydrationModule();
+        services.AddImagesModule();
+        services.AddSingleton(storage ?? Substitute.For<IImageStorageService>());
         services.AddImagesInfrastructure();
         services.AddReadModelComposition();
         return services.BuildServiceProvider();

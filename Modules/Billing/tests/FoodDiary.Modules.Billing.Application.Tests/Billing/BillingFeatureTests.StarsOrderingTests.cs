@@ -77,7 +77,8 @@ public partial class BillingFeatureTests {
             cancelAtPeriodEnd: false, canceledAtUtc: null, trialStartUtc: null, trialEndUtc: null,
             "stars-update:30", fixture.Now, webhookOccurredAtUtc: fixture.Now);
 
-        ResultAssert.Success(await fixture.SendAsync(fixture.Payment() with { UpdateId = 30, PaymentChargeId = "renewal" }));
+        ResultAssert.Failure(await fixture.SendAsync(fixture.Payment() with { UpdateId = 30, PaymentChargeId = "renewal" }),
+            "Billing.WebhookValidationFailed");
         Assert.Null(subscription.ExternalPaymentMethodId);
         ResultAssert.Success(await fixture.SendAsync(fixture.Payment() with { UpdateId = duplicateId }));
 

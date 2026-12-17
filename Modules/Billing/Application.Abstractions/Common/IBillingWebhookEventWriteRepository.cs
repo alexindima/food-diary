@@ -6,6 +6,8 @@ namespace FoodDiary.Modules.Billing.Application.Abstractions.Common;
 public interface IBillingWebhookEventWriteRepository {
     Task<bool> ExistsAsync(string provider, string eventId, CancellationToken cancellationToken = default);
 
+    Task<BillingWebhookEvent?> FindByEventIdAsync(string provider, string eventId, CancellationToken cancellationToken);
+
     Task<bool> WasProcessedForAgreementAsync(
         string provider, string externalSubscriptionId, DateTime throughUtc, CancellationToken cancellationToken = default);
 

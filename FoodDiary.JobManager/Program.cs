@@ -44,73 +44,75 @@ using Hangfire.PostgreSql;
 using System.Diagnostics.CodeAnalysis;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-
-builder.Services.AddApplicationRuntime();
-builder.Services.AddAiModule();
-builder.Services.AddDietologistModule();
-builder.Services.AddFastingModule();
-builder.Services.AddFavoritesModule();
-builder.Services.AddGamificationModule();
-builder.Services.AddIdentityModule();
-builder.Services.AddImagesModule();
-builder.Services.AddWeeklyGoalsModule();
-builder.Services.AddNotificationsModule().AddNotificationsInfrastructure(builder.Configuration);
-builder.Services.AddUsersModule().AddReadModelComposition();
-builder.Services.AddBillingModule();
-builder.Services.AddMarketingModule();
-builder.Services.AddMealsModule();
-builder.Services.AddRecentItemsModule();
-builder.Services.AddInfrastructure(builder.Configuration)
-    .AddOutboxProcessing(builder.Configuration)
-    .AddAuditInfrastructure()
-    .AddEmailInfrastructure()
-    .AddOutboxReplayManagement()
-    .AddSharedAuthentication(builder.Configuration)
-    .AddIdentityEmailOptions(builder.Configuration)
-    .AddExportInfrastructure()
-    .AddRecipesPersistence()
-    .AddRecipePublicationWorker(builder.Configuration)
-    .AddAdminPersistence()
-    .AddAdminMcpDraftCleanup()
-    .AddIdentityPersistence()
-    .AddIdentityAuthenticationInfrastructure()
-    .AddProductsPersistence();
-builder.Services.AddImagesInfrastructure();
-builder.Services.AddBillingIntegrations(builder.Configuration)
-    .AddAdminMailInboxIntegration(builder.Configuration)
-    .AddMailRelayIntegration(builder.Configuration)
-    .AddIdentityProvider(builder.Configuration)
-    .AddImagesProvider(builder.Configuration)
-    .AddAiProvider(builder.Configuration)
-    .AddUsdaProvider(builder.Configuration)
-    .AddOpenFoodFactsProvider(builder.Configuration)
-    .AddWearablesProvider(builder.Configuration);
-builder.Services.AddDataProtection();
-builder.Services.AddNotificationResources();
-builder.Services.AddJobManagerServices(builder.Configuration);
-builder.Services.AddJobManagerOpenTelemetry(builder.Configuration);
-
-builder.Services.AddHangfire((_, config) => {
-    string? connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    if (string.IsNullOrWhiteSpace(connectionString)) {
-        throw new InvalidOperationException("DefaultConnection must be supplied through environment variables or user secrets.");
-    }
-
-    config
-        .UseSimpleAssemblyNameTypeSerializer()
-        .UseRecommendedSerializerSettings()
-        .UsePostgreSqlStorage(options => options.UseNpgsqlConnection(connectionString));
-});
-builder.Services.AddHangfireServer();
-builder.Services.AddSingleton<IRecurringJobRegistrationVerifier, HangfireRecurringJobRegistrationVerifier>();
-// Pollers do not depend on the Hangfire registration lock.
-builder.Services.AddHostedService<FoodRecognitionWorker>();
-builder.Services.AddHostedService<RecipeModerationWorker>();
-builder.Services.AddHostedService<RecurringJobsHostedService>();
+Program.ConfigureServices(builder);
 
 IHost app = builder.Build();
-
 await app.RunAsync();
 
 [ExcludeFromCodeCoverage]
-public partial class Program;
+public partial class Program {
+    public static void ConfigureServices(HostApplicationBuilder builder) {
+        builder.Services.AddApplicationRuntime();
+        builder.Services.AddAiModule();
+        builder.Services.AddDietologistModule();
+        builder.Services.AddFastingModule();
+        builder.Services.AddFavoritesModule();
+        builder.Services.AddGamificationModule();
+        builder.Services.AddIdentityModule();
+        builder.Services.AddImagesModule();
+        builder.Services.AddWeeklyGoalsModule();
+        builder.Services.AddNotificationsModule().AddNotificationsInfrastructure(builder.Configuration);
+        builder.Services.AddUsersModule().AddReadModelComposition();
+        builder.Services.AddBillingModule();
+        builder.Services.AddMarketingModule();
+        builder.Services.AddMealsModule();
+        builder.Services.AddRecentItemsModule();
+        builder.Services.AddInfrastructure(builder.Configuration)
+            .AddOutboxProcessing(builder.Configuration)
+            .AddAuditInfrastructure()
+            .AddEmailInfrastructure()
+            .AddOutboxReplayManagement()
+            .AddSharedAuthentication(builder.Configuration)
+            .AddIdentityEmailOptions(builder.Configuration)
+            .AddExportInfrastructure()
+            .AddRecipesPersistence()
+            .AddRecipePublicationWorker(builder.Configuration)
+            .AddAdminPersistence()
+            .AddAdminMcpDraftCleanup()
+            .AddIdentityPersistence()
+            .AddIdentityAuthenticationInfrastructure()
+            .AddProductsPersistence();
+        builder.Services.AddImagesInfrastructure();
+        builder.Services.AddBillingIntegrations(builder.Configuration)
+            .AddAdminMailInboxIntegration(builder.Configuration)
+            .AddMailRelayIntegration(builder.Configuration)
+            .AddIdentityProvider(builder.Configuration)
+            .AddImagesProvider(builder.Configuration)
+            .AddAiProvider(builder.Configuration)
+            .AddUsdaProvider(builder.Configuration)
+            .AddOpenFoodFactsProvider(builder.Configuration)
+            .AddWearablesProvider(builder.Configuration);
+        builder.Services.AddDataProtection();
+        builder.Services.AddNotificationResources();
+        builder.Services.AddJobManagerServices(builder.Configuration);
+        builder.Services.AddJobManagerOpenTelemetry(builder.Configuration);
+
+        builder.Services.AddHangfire((_, config) => {
+            string? connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(connectionString)) {
+                throw new InvalidOperationException("DefaultConnection must be supplied through environment variables or user secrets.");
+            }
+
+            config
+                .UseSimpleAssemblyNameTypeSerializer()
+                .UseRecommendedSerializerSettings()
+                .UsePostgreSqlStorage(options => options.UseNpgsqlConnection(connectionString));
+        });
+        builder.Services.AddHangfireServer();
+        builder.Services.AddSingleton<IRecurringJobRegistrationVerifier, HangfireRecurringJobRegistrationVerifier>();
+        // Pollers do not depend on the Hangfire registration lock.
+        builder.Services.AddHostedService<FoodRecognitionWorker>();
+        builder.Services.AddHostedService<RecipeModerationWorker>();
+        builder.Services.AddHostedService<RecurringJobsHostedService>();
+    }
+}

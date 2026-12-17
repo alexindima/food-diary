@@ -50,14 +50,17 @@ internal static class FastingNotificationCandidatePlanner {
             return null;
         }
 
-        // Preserve deduplication of the original target across deployments.
-        string referenceId = occurrence.DurationRevision == 0
-            ? $"fasting-completed:{occurrence.Id.Value}"
-            : string.Create(CultureInfo.InvariantCulture, $"fasting-completed:{occurrence.Id.Value}:{occurrence.DurationRevision}");
+        string referenceId = CompletionReference(occurrence.Id.Value, occurrence.DurationRevision);
         return FastingNotificationCandidate.Create(
             occurrence,
             plan,
             NotificationTypes.FastingCompleted,
             referenceId);
     }
+
+    // Preserve deduplication of the original target across deployments.
+    public static string CompletionReference(Guid occurrenceId, int durationRevision) =>
+        durationRevision == 0
+            ? $"fasting-completed:{occurrenceId}"
+            : string.Create(CultureInfo.InvariantCulture, $"fasting-completed:{occurrenceId}:{durationRevision}");
 }

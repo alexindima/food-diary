@@ -13,6 +13,15 @@ using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Commands.UpdateWei
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Commands.CreateWaistEntry;
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Commands.UpdateWaistEntry;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.SaveCatalogMealPlan;
+using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Queries.GetShoppingListOverview;
+using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
+using FoodDiary.Modules.Meals.Application.Abstractions.Common;
+using FoodDiary.Modules.Meals.Application.Services;
+using FoodDiary.Modules.Recipes.Application.Queries.GetRecipeById;
+using FoodDiary.Modules.Meals.Application.Queries.GetMealById;
+using FoodDiary.Modules.Meals.Application.Queries.GetMeals;
+using FoodDiary.Modules.Meals.Application.Queries.GetMealsOverview;
 using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyCheckIn;
@@ -32,6 +41,23 @@ public sealed class WriteBoundaryTests {
             ?? Path.GetFileNameWithoutExtension(project)))
         .SelectMany(assembly => assembly.GetTypes())
         .Where(type => !type.IsAbstract && !type.ContainsGenericParameters && Requests(type).Any())]);
+
+    [Fact]
+    public void EditableChildCollections_RequireAnEditorRevision() {
+        Type[] replacements = [.. Handlers.Value.SelectMany(Requests).Distinct()
+            .Where(request => request.Name.EndsWith("Command", StringComparison.Ordinal) &&
+                new[] { "Update", "Save", "Edit", "Replace" }.Any(prefix => request.Name.StartsWith(prefix, StringComparison.Ordinal)))
+            .Where(request => request.GetProperties(BindingFlags.Instance | BindingFlags.Public).Any(property =>
+                property.PropertyType.GetInterfaces().Append(property.PropertyType).Any(sequence =>
+                    sequence.IsGenericType && sequence.GetGenericTypeDefinition() == typeof(IEnumerable<>) &&
+                    sequence.GetGenericArguments()[0] != typeof(string) && sequence.GetGenericArguments()[0] != typeof(char) &&
+                    sequence.GetGenericArguments()[0] != typeof(byte))))];
+        Assert.Contains(replacements, type => type.Name is "UpdateProductCommand");
+        Assert.Contains(typeof(SaveCatalogMealPlanCommand), replacements);
+        Assert.All(replacements, request => Assert.True(request.GetProperty("ExpectedRevision") is { GetMethod.IsPublic: true } revision &&
+            revision.PropertyType == typeof(string),
+            $"{request.Name} replaces owned children and must carry the editor's original ExpectedRevision."));
+    }
 
     [Fact]
     public void EveryCommand_DeclaresOneCommitOwner() {
@@ -125,7 +151,42 @@ public sealed class WriteBoundaryTests {
     }
 
     [Fact]
+    public void ShoppingLists_RejectIncompleteSnapshotsBeforeEnumeratingIngredients() {
+        SyntaxTree[] trees = [.. ModuleSourceCatalog.ApplicationFiles(ModuleSourceCatalog.ApplicationRoot("MealPlanning"))
+            .Select(path => (Path: path, Source: File.ReadAllText(path)))
+            .Where(file => file.Source.Contains(nameof(MealPlanRecipeSnapshot.Ingredients), StringComparison.Ordinal))
+            .Select(file => CSharpSyntaxTree.ParseText(file.Source, path: file.Path))];
+        CSharpCompilation compilation = ArchitectureSourceCompilation.Create(trees);
+        var consumers = new HashSet<string>(StringComparer.Ordinal);
+        foreach (SyntaxTree tree in trees) {
+            SemanticModel model = compilation.GetSemanticModel(tree);
+            foreach (MemberAccessExpressionSyntax access in tree.GetRoot().DescendantNodes().OfType<MemberAccessExpressionSyntax>()) {
+                if (model.GetSymbolInfo(access).Symbol is not IPropertySymbol { Name: nameof(MealPlanRecipeSnapshot.Ingredients) } property ||
+                    !string.Equals(property.ContainingType.ToDisplayString(), typeof(MealPlanRecipeSnapshot).FullName, StringComparison.Ordinal)) {
+                    continue;
+                }
+                consumers.Add(Path.GetFileName(tree.FilePath));
+                ISymbol? recipe = model.GetSymbolInfo(access.Expression).Symbol;
+                Assert.NotNull(recipe);
+                Assert.Contains(access.Ancestors().OfType<BlockSyntax>().SelectMany(block => block.Statements.OfType<IfStatementSyntax>()),
+                    guard => guard.Span.End < access.SpanStart && guard.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>().Any() &&
+                        guard.Condition.DescendantNodesAndSelf().OfType<MemberAccessExpressionSyntax>().Any(check =>
+                            check.Name.Identifier.ValueText is nameof(MealPlanRecipeSnapshot.IngredientStatus) &&
+                            SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(check.Expression).Symbol, recipe)));
+            }
+        }
+        Assert.Contains("GenerateShoppingListCommandHandler.cs", consumers);
+        Assert.Contains("SaveCatalogMealPlanCommandHandler.cs", consumers);
+    }
+
+    [Fact]
     public void SnapshotConsumers_KeepConsistentReadsAcrossExecutionModes() {
+        Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetRecipeByIdQueryHandler)));
+        Assert.True(DependsOn<IMealProjectionReadRepository>(typeof(FavoriteMealSourceReadService)));
+        Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetMealByIdQueryHandler)));
+        Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetMealsQueryHandler)));
+        Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetMealsOverviewQueryHandler)));
+        Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetShoppingListOverviewQueryHandler)));
         Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetWeeklyCheckInQueryHandler)));
         Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetDiaryStatisticsQueryHandler)));
         Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetStatisticsSummaryQueryHandler)));
@@ -167,6 +228,7 @@ public sealed class WriteBoundaryTests {
         || typeof(IBillingTelegramMessageSender).IsAssignableFrom(dependency)
         || typeof(IBillingProviderGateway).IsAssignableFrom(dependency)
         || typeof(IBillingRecurringProviderGateway).IsAssignableFrom(dependency)
+        || typeof(IStripeSubscriptionReader).IsAssignableFrom(dependency)
         || typeof(IOpenAiFoodClient).IsAssignableFrom(dependency)
         || dependency.FullName is "FoodDiary.Modules.Notifications.Application.Abstractions.Common.IWebPushNotificationSender"
         || dependency.GetGenericArguments().Any(IsExternalTransport)
@@ -175,6 +237,7 @@ public sealed class WriteBoundaryTests {
     [Fact]
     public void Guards_DistinguishStagingFromImmediateWritesAndRejectConflictingModes() {
         Assert.True(IsExternalTransport(typeof(IEnumerable<IBillingRecurringProviderGateway>)));
+        Assert.True(IsExternalTransport(typeof(IStripeSubscriptionReader)));
         Assert.True(IsExternalTransport(typeof(HttpClient)));
         Assert.True(IsExternalTransport(typeof(IEmailTransport)));
         Assert.False(IsExternalTransport(typeof(IMealAchievementEvaluationRequest)));

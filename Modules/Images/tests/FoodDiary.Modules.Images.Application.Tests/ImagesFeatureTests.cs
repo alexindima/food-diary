@@ -836,6 +836,9 @@ public partial class ImagesFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class InlineImageTransactionRunner(Exception? commitFailure = null) : IImageConfirmationTransactionRunner {
+        public Task<T> WithStorageLeaseAsync<T>(ImageAssetId assetId, UserId ownerId, Func<CancellationToken, Task<T>> operation,
+            CancellationToken cancellationToken = default) => operation(cancellationToken);
+
         public async Task<T> ExecuteSerializedAsync<T>(ImageAssetId assetId, Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken = default) {
             T result = await operation(cancellationToken);
             if (commitFailure is not null) { throw commitFailure; }

@@ -1,5 +1,7 @@
 using FoodDiary.Modules.Billing.Domain.Contracts;
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Billing.Domain.Contracts.ValueObjects.Ids;
@@ -58,6 +60,29 @@ public sealed class BillingPayment : Entity<Guid> {
             currentPeriodStartUtc, currentPeriodEndUtc, webhookEventId, providerMetadataJson,
             financials.Tax?.Value, financials.Fee?.Value, financials.Earnings?.Value,
             financials.Payout.Currency?.Value, financials.Payout.Amount?.Value, occurredAtUtc);
+    }
+
+    public static string StarsRefundId(string charge) =>
+        "refund:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(charge)));
+
+    // A refund may arrive without its payment. Its occurrence time, amount and event identity
+    // remain those of the refund when the confirmed charge supplies the missing period.
+    public void CompleteStarsRefundPeriod(BillingPayment charge, DateTime changedAtUtc) {
+        ArgumentNullException.ThrowIfNull(charge);
+        if (Provider is not BillingProviderNames.TelegramStars || Kind is not BillingPaymentKinds.Refund ||
+            CurrentPeriodEndUtc is not null || charge.Provider is not BillingProviderNames.TelegramStars ||
+            charge.Kind is not (BillingPaymentKinds.Transaction or BillingPaymentKinds.Renewal) ||
+            charge.CurrentPeriodStartUtc is null || charge.CurrentPeriodEndUtc is null ||
+            charge.UserId != UserId || charge.BillingSubscriptionId != BillingSubscriptionId ||
+            !string.Equals(charge.ExternalCustomerId, ExternalCustomerId, StringComparison.Ordinal) ||
+            ExternalSubscriptionId is null || !string.Equals(charge.ExternalSubscriptionId, ExternalSubscriptionId, StringComparison.Ordinal) ||
+            !string.Equals(StarsRefundId(charge.ExternalPaymentId), ExternalPaymentId, StringComparison.Ordinal)) {
+            throw new InvalidOperationException("A pending Stars refund requires its matching invoice and charge.");
+        }
+        DateTime changedAt = NormalizeRequiredUtc(changedAtUtc, nameof(changedAtUtc));
+        CurrentPeriodStartUtc = charge.CurrentPeriodStartUtc;
+        CurrentPeriodEndUtc = charge.CurrentPeriodEndUtc;
+        SetModified(changedAt);
     }
 
     public void UpdateStarsInvoiceMetadata(string metadata, DateTime changedAtUtc) {

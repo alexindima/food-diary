@@ -296,8 +296,10 @@ public sealed class RecipeRepositoryIntegrationTests(PostgresDatabaseFixture dat
         await using var firstContext = new FoodDiaryDbContext(options);
         await using var secondContext = new FoodDiaryDbContext(options);
         await firstContext.Database.MigrateAsync();
-        var recipeRunner = new EfRecipeMutationTransactionRunner(new EfModuleTransactionCoordinator(firstContext, Substitute.For<IUnitOfWork>()));
-        var productRunner = new EfProductMutationTransactionRunner(new EfModuleTransactionCoordinator(secondContext, Substitute.For<IUnitOfWork>()));
+        IUnitOfWork recipeWork = Substitute.For<IUnitOfWork>();
+        var recipeRunner = new EfRecipeMutationTransactionRunner(new EfModuleTransactionCoordinator(firstContext, recipeWork), recipeWork);
+        IUnitOfWork productWork = Substitute.For<IUnitOfWork>();
+        var productRunner = new EfProductMutationTransactionRunner(new EfModuleTransactionCoordinator(secondContext, productWork), productWork);
         var firstEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var releaseFirst = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var secondEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

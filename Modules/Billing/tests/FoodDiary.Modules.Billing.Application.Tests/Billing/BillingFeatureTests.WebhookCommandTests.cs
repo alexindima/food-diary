@@ -193,7 +193,8 @@ public partial class BillingFeatureTests {
 
         await using ServiceProvider provider = new ServiceCollection().AddFoodDiaryMediator(_ => { })
             .AddSingleton<IRequestHandler<ProcessQueuedBillingWebhookCommand, Result>>(service).BuildServiceProvider();
-        var batch = new ProcessBillingWebhookInboxCommandHandler(repository, provider.GetRequiredService<ISender>());
+        var batch = new ProcessBillingWebhookInboxCommandHandler(repository, provider.GetRequiredService<ISender>(),
+            Substitute.For<IStarsRefundRecoveryReadRepository>());
         BillingWebhookInboxRunResult result = await batch.Handle(new ProcessBillingWebhookInboxCommand(10), CancellationToken.None);
 
         Assert.Equal(new BillingWebhookInboxRunResult(Processed: 1, Failed: 1), result);

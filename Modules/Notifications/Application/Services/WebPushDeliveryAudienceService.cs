@@ -12,7 +12,7 @@ namespace FoodDiary.Modules.Notifications.Application.Services;
 public sealed class WebPushDeliveryAudienceService(
     IWebPushSubscriptionReadRepository subscriptionReadRepository,
     IWebPushSubscriptionCleanup cleanup,
-    IUserNotificationProfileService userProfileService) : IWebPushDeliveryAudienceService {
+    IUserNotificationProfileReadService userProfileService) : IWebPushDeliveryAudienceService {
     public async Task<bool> HasActiveAudienceAsync(UserId userId, string notificationType, DateTime utcNow, CancellationToken cancellationToken) {
         IReadOnlyList<WebPushSubscription> subscriptions = await GetEligibleSubscriptionsAsync(userId, notificationType, cancellationToken);
         return subscriptions.Any(subscription => subscription.ExpirationTimeUtc is null || subscription.ExpirationTimeUtc > utcNow);

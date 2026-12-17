@@ -54,6 +54,15 @@ public sealed partial class MailRelayQueueStore {
     }
 
     public async Task UpsertSuppressionAsync(CreateSuppressionRequest request, CancellationToken cancellationToken) {
+        await using NpgsqlConnection connection = await DataSource.OpenConnectionAsync(cancellationToken);
+        await UpsertSuppressionAsync(connection, transaction: null, request, cancellationToken);
+    }
+
+    private static async Task UpsertSuppressionAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction? transaction,
+        CreateSuppressionRequest request,
+        CancellationToken cancellationToken) {
         string normalizedEmail = MailRelayQueueRowMapper.NormalizeEmail(request.Email)
                               ?? throw new InvalidOperationException("Suppression email must be provided.");
 
@@ -82,17 +91,12 @@ public sealed partial class MailRelayQueueStore {
                                expires_at_utc = excluded.expires_at_utc;
                            """;
 
-        NpgsqlConnection connection = await DataSource.OpenConnectionAsync(cancellationToken);
-        await using (connection) {
-            var command = new NpgsqlCommand(sql, connection);
-            await using (command) {
-                command.Parameters.AddWithValue("email", normalizedEmail);
-                command.Parameters.AddWithValue("reason", request.Reason);
-                command.Parameters.AddWithValue("source", request.Source);
-                command.Parameters.AddWithValue("expiresAtUtc", (object?)request.ExpiresAtUtc ?? DBNull.Value);
-                await command.ExecuteNonQueryAsync(cancellationToken);
-            }
-        }
+        await using var command = new NpgsqlCommand(sql, connection, transaction);
+        command.Parameters.AddWithValue("email", normalizedEmail);
+        command.Parameters.AddWithValue("reason", request.Reason);
+        command.Parameters.AddWithValue("source", request.Source);
+        command.Parameters.AddWithValue("expiresAtUtc", (object?)request.ExpiresAtUtc ?? DBNull.Value);
+        await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
     public async Task<bool> RemoveSuppressionAsync(string email, CancellationToken cancellationToken) {

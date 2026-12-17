@@ -18,8 +18,8 @@ internal sealed class ImagesUserDataPurgeParticipant(
         await context.Database.UseTransactionAsync(
             coordinator.CurrentTransaction ?? throw new InvalidOperationException("Image transfer requires a caller transaction."),
             cancellationToken);
-        // A confirmation holds the asset row through its storage write and commit. Wait for it
-        // before taking the confirmed set, or retire the pending upload before it can publish.
+        // Wait for prior storage transitions and exclude new ones until ownership commits.
+        await context.LockOwnerAsync(sourceId, cancellationToken);
         List<ImageAsset> pending = await context.ImageAssets.FromSql($"""
             SELECT * FROM "ImageAssets"
             WHERE "UserId" = {sourceId.Value} AND NOT "IsConfirmed"
@@ -37,6 +37,7 @@ internal sealed class ImagesUserDataPurgeParticipant(
 
     public async Task PurgeAsync(UserId userId, UserId? reassignTarget, CancellationToken cancellationToken) {
         await context.Database.UseTransactionAsync(coordinator.CurrentTransaction, cancellationToken);
+        await context.LockOwnerAsync(userId, cancellationToken);
         var deletedImages = await context.ImageAssets
             .Where(asset => asset.UserId == userId)
             .Select(asset => new { asset.ObjectKey, asset.IsConfirmed, asset.IsPrivate })

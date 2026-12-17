@@ -2,6 +2,11 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Images.Domain.Entities.Assets;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Requests;
 using FoodDiary.Modules.Products.Presentation.Requests;
@@ -217,6 +222,73 @@ public sealed class AuthAndProductsFlowTests(ApiWebApplicationFactory factory, I
     }
 
     [RequiresDockerFact]
+    public async Task UpdateProduct_ProtectsGalleryReplacementWhileAllowingScalarPatches() {
+        HttpClient client = await CreateAuthenticatedClientAsync();
+        Guid id = await CreateProductAsync(client, "Editable");
+        string url = $"/api/v1/products/{id}";
+        using var initial = JsonDocument.Parse(await client.GetStringAsync(url));
+        string? original = initial.RootElement.GetProperty("revision").GetString();
+        using HttpResponseMessage scalar = await client.PatchAsJsonAsync(url, new { name = "Current" });
+        Assert.Equal(HttpStatusCode.OK, scalar.StatusCode);
+        using var current = JsonDocument.Parse(await scalar.Content.ReadAsStringAsync());
+        string? revision = current.RootElement.GetProperty("revision").GetString();
+        Assert.NotEqual(original, revision, StringComparer.Ordinal);
+
+        Guid[] empty = [];
+        using HttpResponseMessage missing = await client.PatchAsJsonAsync(url, new { imageAssetIds = empty, name = "Blind" });
+        using HttpResponseMessage stale = await client.PatchAsJsonAsync(url, new { imageAssetIds = empty, name = "Old", expectedRevision = original });
+        using HttpResponseMessage accepted = await client.PatchAsJsonAsync(url, new { imageAssetIds = empty, expectedRevision = revision });
+        Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+        using var saved = JsonDocument.Parse(await accepted.Content.ReadAsStringAsync());
+        Assert.Equal("Current", saved.RootElement.GetProperty("name").GetString());
+    }
+
+    [RequiresDockerFact]
+    public async Task Gallery_OnlyTheLastDetachQueuesStorageDeletionAsync() {
+        string email = $"gallery-{Guid.NewGuid():N}@example.com";
+        using HttpClient client = await CreateAuthenticatedClientAsync(email);
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        UserId userId = await db.Users.Where(user => user.Email == email).Select(user => user.Id).SingleAsync();
+        string key = $"products/{Guid.NewGuid():N}.png";
+        var photo = ImageAsset.Create(userId, key, "https://example.com/" + key);
+        photo.Confirm();
+        db.ImageAssets.Add(photo);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        async Task<string> AttachAsync(string name) {
+            string url = $"/api/v1/products/{await CreateProductAsync(client, name)}";
+            using var initial = JsonDocument.Parse(await client.GetStringAsync(url));
+            using HttpResponseMessage add = await client.PatchAsJsonAsync(url, new {
+                expectedRevision = initial.RootElement.GetProperty("revision").GetString(),
+                imageAssetIds = new[] { photo.Id.Value },
+            });
+            add.EnsureSuccessStatusCode();
+            return url;
+        }
+
+        string first = await AttachAsync("First");
+        string second = await AttachAsync("Second");
+        using HttpResponseMessage deleted = await client.DeleteAsync(first);
+        deleted.EnsureSuccessStatusCode();
+        Assert.True(await db.ImageAssets.AnyAsync(asset => asset.Id == photo.Id));
+        Assert.False(await db.ImageObjectDeletionOutbox.AnyAsync(row => row.ObjectKey == key));
+
+        using var current = JsonDocument.Parse(await client.GetStringAsync(second));
+        Guid[] empty = [];
+        using HttpResponseMessage clear = await client.PatchAsJsonAsync(second, new {
+            expectedRevision = current.RootElement.GetProperty("revision").GetString(),
+            imageAssetIds = empty,
+        });
+        clear.EnsureSuccessStatusCode();
+        Assert.False(await db.ImageAssets.AnyAsync(asset => asset.Id == photo.Id));
+        Assert.Equal(1, await db.ImageObjectDeletionOutbox.CountAsync(row => row.ObjectKey == key && row.IsConfirmed));
+    }
+
+    [RequiresDockerFact]
     public async Task UpdateProduct_PersistsPatchedValues() {
         HttpClient client = await CreateAuthenticatedClientAsync();
         Guid productId = await CreateProductAsync(client, "Patchable Product");
@@ -331,9 +403,9 @@ public sealed class AuthAndProductsFlowTests(ApiWebApplicationFactory factory, I
         Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
     }
 
-    private async Task<HttpClient> CreateAuthenticatedClientAsync() {
+    private async Task<HttpClient> CreateAuthenticatedClientAsync(string? email = null) {
         HttpClient client = factory.CreateClient();
-        string email = $"api-tests-{Guid.NewGuid():N}@example.com";
+        email ??= $"api-tests-{Guid.NewGuid():N}@example.com";
         HttpResponseMessage registerResponse = await client.PostAsJsonAsync(
             "/api/v1/auth/register",
             new RegisterHttpRequest(email, "Password123!", "en")).ConfigureAwait(false);

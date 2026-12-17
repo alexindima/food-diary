@@ -163,6 +163,44 @@ public sealed partial class HttpCreationReplayTests(TestAuthApiWebApplicationFac
     }
 
     [RequiresDockerFact]
+    public async Task CatalogUpdate_RequiresTheOriginalRevisionAndRejectsRestoringStaleDaysAsync() {
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        using HttpClient first = Client(factory, await CreateUserAsync(db), RoleNames.Admin);
+        using HttpClient second = Client(factory, await CreateUserAsync(db), RoleNames.Admin);
+        Guid productId = await CreateAsync(first, "/api/v1/products", Product());
+        Guid recipeId = await CreateAsync(first, "/api/v1/recipes", Recipe(productId));
+        var published = new SaveCatalogMealPlanHttpRequest("Lunch plan", Description: null, "Balanced", 1, 2000, IsPublished: true,
+            [new CatalogDayHttpRequest(1, [new CatalogMealHttpRequest("Lunch", recipeId, 1)])]);
+        const string catalog = "/api/v1/admin/meal-plans";
+        using HttpResponseMessage created = await first.PostAsJsonAsync(catalog, published);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        JsonElement initial = await created.Content.ReadFromJsonAsync<JsonElement>();
+        string path = $"{catalog}/{initial.GetProperty("id").GetGuid()}";
+        JsonElement opened = await second.GetFromJsonAsync<JsonElement>(path);
+        string? revision = opened.GetProperty("revision").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(revision));
+        Assert.Equal(initial.GetProperty("revision").GetString(), revision);
+
+        using HttpResponseMessage withoutRevision = await first.PutAsJsonAsync(path, published);
+        Assert.Equal(HttpStatusCode.BadRequest, withoutRevision.StatusCode);
+        using HttpResponseMessage hidden = await first.PutAsJsonAsync(path, published with {
+            ExpectedRevision = revision, IsPublished = false, Days = [],
+        });
+        Assert.Equal(HttpStatusCode.OK, hidden.StatusCode);
+        JsonElement updated = await hidden.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.NotEqual(revision, updated.GetProperty("revision").GetString(), StringComparer.Ordinal);
+
+        using HttpResponseMessage stale = await second.PutAsJsonAsync(path, published with { ExpectedRevision = revision, Name = "Stale title" });
+        await AssertConflictAsync(stale, "MealPlan.RevisionConflict");
+        JsonElement current = await second.GetFromJsonAsync<JsonElement>(path);
+        Assert.True(JsonElement.DeepEquals(updated, current));
+        Assert.Equal(published.Name, current.GetProperty("name").GetString());
+        Assert.False(current.GetProperty("isCurated").GetBoolean());
+        Assert.Equal(0, current.GetProperty("days").GetArrayLength());
+    }
+
+    [RequiresDockerFact]
     [WriteGuarantee("FoodDiary.Modules.Admin.Application.Commands.CreateAdminLesson.CreateAdminLessonCommand")]
     [WriteGuarantee("FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.SaveCatalogMealPlan.SaveCatalogMealPlanCommand")]
     [WriteGuarantee("FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AdoptMealPlan.AdoptMealPlanCommand")]

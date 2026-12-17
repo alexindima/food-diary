@@ -75,7 +75,9 @@ public sealed class AdminMealPlansControllerTests {
         MealPlanModel plan = CreatePlan();
         MealPlanMealModel meal = plan.Days[0].Meals[0];
         var request = new SaveCatalogMealPlanHttpRequest("Weekly", "Description", "Balanced", 1, 2100, IsPublished: true,
-            [new CatalogDayHttpRequest(1, [new CatalogMealHttpRequest("Lunch", meal.RecipeId, 3)])]);
+            [new CatalogDayHttpRequest(1, [new CatalogMealHttpRequest("Lunch", meal.RecipeId, 3)])]) {
+            ExpectedRevision = update ? new string('a', 64) : null,
+        };
         using var cancellation = new CancellationTokenSource();
         ISender sender = CreatePlanSender(plan, cancellation.Token);
         AdminMealPlansController controller = CreateController(sender, cancellation.Token);
@@ -92,6 +94,7 @@ public sealed class AdminMealPlansControllerTests {
         CatalogMealInput savedMeal = Assert.Single(day.Meals);
         Assert.Multiple(
             () => Assert.Equal(update ? plan.Id : (Guid?)null, command.Id),
+            () => Assert.Equal(request.ExpectedRevision, command.ExpectedRevision),
             () => Assert.Equal(update ? (Guid?)null : actor, command.UserId),
             () => Assert.Equal("Weekly", command.Name),
             () => Assert.Equal("Description", command.Description),
@@ -104,7 +107,9 @@ public sealed class AdminMealPlansControllerTests {
     }
 
     private static MealPlanModel CreatePlan() => new(Guid.NewGuid(), "Weekly", "Description", "Balanced", 1, 2100, IsCurated: true,
-        [new MealPlanDayModel(Guid.NewGuid(), 1, [new MealPlanMealModel(Guid.NewGuid(), "Lunch", Guid.NewGuid(), "Soup", 3, 321.5, 12.25, 8.5, 49.75)])]);
+        [new MealPlanDayModel(Guid.NewGuid(), 1, [new MealPlanMealModel(Guid.NewGuid(), "Lunch", Guid.NewGuid(), "Soup", 3, 321.5, 12.25, 8.5, 49.75)])]) {
+        Revision = new string('b', 64),
+    };
 
     private static ISender CreatePlanSender(MealPlanModel plan, CancellationToken cancellationToken) {
         ISender sender = Substitute.For<ISender>();
@@ -117,6 +122,7 @@ public sealed class AdminMealPlansControllerTests {
         MealPlanMealHttpResponse meal = Assert.Single(day.Meals);
         Assert.Multiple(
             () => Assert.Equal(expected.Id, response.Id),
+            () => Assert.Equal(expected.Revision, response.Revision),
             () => Assert.Equal("Weekly", response.Name),
             () => Assert.Equal("Description", response.Description),
             () => Assert.Equal("Balanced", response.DietType),

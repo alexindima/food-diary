@@ -92,10 +92,10 @@ public sealed class BoundaryReliabilityIntegrationTests(PostgresDatabaseFixture 
                 });
                 break;
             case "Products":
-                await new EfProductMutationTransactionRunner(new EfModuleTransactionCoordinator(context, unitOfWork, queue)).ExecuteAsync(MutateAsync);
+                await new EfProductMutationTransactionRunner(new EfModuleTransactionCoordinator(context, unitOfWork, queue), unitOfWork).ExecuteAsync(MutateAsync);
                 break;
             case "Recipes":
-                await new EfRecipeMutationTransactionRunner(new EfModuleTransactionCoordinator(context, unitOfWork, queue)).ExecuteAsync(MutateAsync);
+                await new EfRecipeMutationTransactionRunner(new EfModuleTransactionCoordinator(context, unitOfWork, queue), unitOfWork).ExecuteAsync(MutateAsync);
                 break;
             case "WeeklyGoals":
                 await new EfWeeklyGoalTransactionRunner(new EfModuleTransactionCoordinator(context, unitOfWork, queue)).ExecuteSerializedAsync(user.Id, weekStartUtc, MutateAsync);

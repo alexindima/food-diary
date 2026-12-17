@@ -12,7 +12,7 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Notifications.Application.Commands.ScheduleAdminTestNotification;
 
 public sealed class ScheduleAdminTestNotificationCommandHandler(
-    IUserNotificationProfileService userProfileService,
+    IUserNotificationProfileReadService userProfileService,
     INotificationTestScheduler notificationTestScheduler,
     IAuditLogger auditLogger)
     : ICommandHandler<ScheduleAdminTestNotificationCommand, Result<ScheduledNotificationModel>> {

@@ -1,6 +1,6 @@
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
-using FoodDiary.Modules.Meals.Contracts.Models;
+using FoodDiary.Modules.Meals.Application.Abstractions.Models;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteMeals.Common;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteMeals.Models;
@@ -19,7 +19,7 @@ public sealed class FavoriteMealSourceReadService(IMealProjectionReadRepository 
         UserId userId,
         MealId mealId,
         CancellationToken cancellationToken) {
-        MealProjectionReadModel? meal = await mealRepository.GetByIdMealProjectionAsync(
+        MealSummaryReadModel? meal = await mealRepository.GetSummaryAsync(
             mealId,
             userId,
             cancellationToken);
@@ -33,6 +33,6 @@ public sealed class FavoriteMealSourceReadService(IMealProjectionReadRepository 
                 meal.TotalProteins,
                 meal.TotalFats,
                 meal.TotalCarbs,
-                meal.Items.Count);
+                meal.ItemCount);
     }
 }

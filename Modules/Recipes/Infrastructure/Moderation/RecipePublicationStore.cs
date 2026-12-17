@@ -103,6 +103,7 @@ internal sealed class RecipePublicationStore(
             return false;
         }
 
+        await ReleaseImagesAsync(Revisions.Where(item => item.Id == revision.Id), cancellationToken);
         revision.Status = RecipePublicationStatuses.Published;
         revision.IsCurrent = false;
         revision.UpdatedAt = clock.GetUtcNow();
@@ -141,16 +142,29 @@ internal sealed class RecipePublicationStore(
     internal Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken) =>
         transactions.ExecuteSerializableAsync(operation, cancellationToken);
 
-    private Task<int> SupersedeAsync(RecipeId id, DateTimeOffset now, CancellationToken cancellationToken) =>
-        Revisions.Where(revision => revision.RecipeId == id && revision.IsCurrent)
-            .ExecuteUpdateAsync(update => update
-                .SetProperty(revision => revision.IsCurrent, valueExpression: false)
-                .SetProperty(revision => revision.Status, RecipePublicationStatuses.Superseded)
-                .SetProperty(revision => revision.UpdatedAt, now)
-                .SetProperty(revision => revision.NextAttemptAt, (DateTimeOffset?)null)
-                .SetProperty(revision => revision.ShadowNextAttemptAt, (DateTimeOffset?)null)
-                .SetProperty(revision => revision.LeaseToken, (Guid?)null)
-                .SetProperty(revision => revision.ShadowLeaseToken, (Guid?)null), cancellationToken);
+    private async Task SupersedeAsync(RecipeId id, DateTimeOffset now, CancellationToken cancellationToken) {
+        IQueryable<RecipePublicationRevision> current = Revisions.Where(revision => revision.RecipeId == id && revision.IsCurrent);
+        await ReleaseImagesAsync(current, cancellationToken);
+        await current.ExecuteUpdateAsync(update => update
+            .SetProperty(revision => revision.IsCurrent, valueExpression: false)
+            .SetProperty(revision => revision.Status, RecipePublicationStatuses.Superseded)
+            .SetProperty(revision => revision.UpdatedAt, now)
+            .SetProperty(revision => revision.NextAttemptAt, (DateTimeOffset?)null)
+            .SetProperty(revision => revision.ShadowNextAttemptAt, (DateTimeOffset?)null)
+            .SetProperty(revision => revision.LeaseToken, (Guid?)null)
+            .SetProperty(revision => revision.ShadowLeaseToken, (Guid?)null), cancellationToken);
+    }
+
+    private Task<int> ReleaseImagesAsync(IQueryable<RecipePublicationRevision> revisions, CancellationToken cancellationToken) {
+        // ChangesRequested is still the author's current draft. Only supersession, cancellation
+        // and completed publication may release these references in their owning transaction.
+        if (transactions.CurrentTransaction is null) {
+            throw new InvalidOperationException("Releasing publication images requires the recipe transaction.");
+        }
+        return context.Set<RecipePublicationImageReference>()
+            .Where(image => revisions.Any(revision => revision.Id == image.RevisionId))
+            .ExecuteUpdateAsync(update => update.SetProperty(image => image.ActiveAssetId, (ImageAssetId?)null), cancellationToken);
+    }
 
     internal static RecipeModerationPolicyVersion ToPolicyVersion(RecipePublicationPolicy policy) =>
         new(policy.Id, policy.PublishedAt, policy.PublishedBy, RecipeModerationPolicyRules.Deserialize(policy.RulesJson));

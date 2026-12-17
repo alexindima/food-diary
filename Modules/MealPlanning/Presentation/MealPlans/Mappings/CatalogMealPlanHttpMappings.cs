@@ -29,6 +29,6 @@ public static class CatalogMealPlanHttpMappings {
                     : new CatalogDayInput(day.DayNumber,
                         [.. day.Meals.Select(meal => meal is null
                             ? new CatalogMealInput(string.Empty, Guid.Empty, Servings: 0)
-                            : new CatalogMealInput(meal.MealType, meal.RecipeId, meal.Servings))]))]);
+                            : new CatalogMealInput(meal.MealType, meal.RecipeId, meal.Servings))]))]) { ExpectedRevision = request.ExpectedRevision };
     }
 }

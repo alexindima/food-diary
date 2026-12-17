@@ -1,4 +1,3 @@
-using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Application.Commands.SetAdminUserPremiumGrant;
@@ -17,8 +16,7 @@ public sealed class AdminUserManualPremiumTests {
     public async Task Set_RequiresBothActorAndTargetBeforeDispatchingOrSchedulingAudit(bool targetIsEmpty) {
         ISender users = Substitute.For<ISender>();
         IAuditLogger logger = Substitute.For<IAuditLogger>();
-        IPostCommitActionQueue actions = Substitute.For<IPostCommitActionQueue>();
-        var handler = new SetAdminUserPremiumGrantCommandHandler(users, logger, actions);
+        var handler = new SetAdminUserPremiumGrantCommandHandler(users, logger);
         var command = new SetAdminUserPremiumGrantCommand(
             targetIsEmpty ? Guid.Empty : Guid.NewGuid(),
             targetIsEmpty ? Guid.NewGuid() : Guid.Empty,
@@ -28,7 +26,6 @@ public sealed class AdminUserManualPremiumTests {
 
         Assert.Equal(ErrorKind.Validation, error.Kind);
         Assert.Empty(users.ReceivedCalls());
-        Assert.Empty(actions.ReceivedCalls());
         Assert.Empty(logger.ReceivedCalls());
     }
 

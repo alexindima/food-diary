@@ -97,6 +97,20 @@ it would otherwise drop the whole application schema, including an adopted
 database. Recover with the verified backup and its matching images/history.
 Do not start a pre-baseline migrator after adoption.
 
+## Active publication image preflight
+
+Before applying `20261216234810_ProtectActiveRecipePublicationImages` to a database with recipe moderation, check for missing images in current drafts. Use a read-only connection.
+
+```sql
+SELECT i."RevisionId", i."AssetId"
+FROM "RecipePublicationImageReferences" AS i
+JOIN "RecipePublicationRevisions" AS r ON r."Id" = i."RevisionId"
+LEFT JOIN "ImageAssets" AS a ON a."Id" = i."AssetId"
+WHERE r."IsCurrent" AND a."Id" IS NULL;
+```
+
+An empty result passes. If any rows appear, pause deployment and review each affected draft with its owner. Restore the verified original asset and its stored content from a trusted backup, or arrange an authorized replacement or cancellation through the existing application before retrying. Never invent an asset row or silently discard a draft. The migration repeats the check inside its transaction and fails before backfilling if any current reference is broken. Historical references retain the original asset ID and may point to deleted images.
+
 ## Required Validation
 
 Every schema-affecting backend change should preserve these checks:

@@ -1,13 +1,52 @@
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
 using FoodDiary.Modules.Billing.Application.Abstractions.Models;
 using FoodDiary.Modules.Billing.Domain.Entities;
+using FoodDiary.Modules.Billing.Domain.Contracts;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.Modules.Billing.Infrastructure.Persistence;
 
 public sealed class BillingSubscriptionRepository(DbSet<BillingSubscription> subscriptions, DbSet<BillingPayment> payments,
-    Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IBillingSubscriptionReadModelRepository, IBillingSubscriptionWriteRepository {
+    Func<CancellationToken, Task>? synchronizeTransactionAsync = null)
+    : IBillingSubscriptionReadModelRepository, IBillingSubscriptionWriteRepository, IStarsRefundRecoveryReadRepository, IBillingSettlementReadRepository {
+    public async Task<bool> HasUnsettledPaymentAsync(UserId userId, CancellationToken cancellationToken) {
+        await SynchronizeTransactionAsync(cancellationToken);
+        return await subscriptions.AsNoTracking().AnyAsync(item => item.UserId == userId &&
+                ((item.Provider == BillingProviderNames.TelegramStars && item.Status == BillingSubscription.PendingCheckoutStatus &&
+                    item.ExternalSubscriptionId != null) ||
+                 (item.Provider == BillingProviderNames.YooKassa && item.RenewalAttemptKey != null)), cancellationToken) ||
+            await payments.AsNoTracking().AnyAsync(item => item.UserId == userId && item.Provider == BillingProviderNames.YooKassa &&
+                item.Kind == BillingPaymentKinds.Renewal && (item.Status == "pending" || item.Status == "past_due"), cancellationToken);
+    }
+
+    public async Task<bool> HasUnresolvedRefundAsync(UserId userId, string pendingMetadata, CancellationToken cancellationToken) {
+        await SynchronizeTransactionAsync(cancellationToken);
+        // An early refund still needs its payment even when recovery cannot call the provider yet.
+        return await subscriptions.AsNoTracking().AnyAsync(item => item.UserId == userId &&
+                item.Provider == BillingProviderNames.TelegramStars && item.ProviderMetadataJson == pendingMetadata, cancellationToken) ||
+            await payments.AsNoTracking().AnyAsync(item => item.UserId == userId && item.Provider == BillingProviderNames.TelegramStars &&
+                item.Kind == BillingPaymentKinds.Refund && item.CurrentPeriodEndUtc == null, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<UserId>> GetPendingStarsRefundsAsync(string pendingMetadata, int limit, CancellationToken cancellationToken) {
+        await SynchronizeTransactionAsync(cancellationToken);
+        // Compare jsonb in PostgreSQL. Vary the bounded sample so a failing first cohort
+        // cannot monopolize every run. Legacy refund-first rows could contain the renewal
+        // charge in the agreement field. Only a confirmed first transaction can authorize it.
+        return await subscriptions.AsNoTracking()
+            .Where(item => item.Provider == BillingProviderNames.TelegramStars && item.ProviderMetadataJson == pendingMetadata &&
+                item.CurrentPeriodEndUtc != null && item.ExternalSubscriptionId != null && item.ExternalPaymentMethodId != null &&
+                payments.Any(payment => payment.Provider == item.Provider && payment.ExternalPaymentId == item.ExternalPaymentMethodId &&
+                    payment.Kind == BillingPaymentKinds.Transaction && payment.UserId == item.UserId &&
+                    payment.BillingSubscriptionId == item.Id && payment.ExternalSubscriptionId == item.ExternalSubscriptionId &&
+                    payment.ExternalCustomerId == item.ExternalCustomerId))
+            .OrderBy(_ => EF.Functions.Random())
+            .Take(limit)
+            .Select(item => item.UserId)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<BillingSubscription?> GetByUserIdAsync(UserId userId, CancellationToken cancellationToken = default) {
         await SynchronizeTransactionAsync(cancellationToken);
         return await subscriptions

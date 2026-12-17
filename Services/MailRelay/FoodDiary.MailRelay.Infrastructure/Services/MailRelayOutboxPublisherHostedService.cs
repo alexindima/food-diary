@@ -26,11 +26,9 @@ public sealed class MailRelayOutboxPublisherHostedService(
 
                 foreach (MailRelayOutboxMessage message in batch) {
                     try {
-                        await broker.PublishOutboundAsync(message.EmailId, stoppingToken);
-                        await queueStore.MarkOutboxPublishedAsync(message.Id, stoppingToken);
-                    } catch (Exception ex) {
-                        await queueStore.MarkOutboxFailedAsync(message.Id, message.AttemptCount, ex.ToString(), stoppingToken);
-                        logger.LogWarning(ex, "Mail relay outbox publish failed for outbox message {OutboxMessageId}.", message.Id);
+                        await PublishClaimAsync(message, stoppingToken);
+                    } catch (MailRelayClaimLostException) {
+                        logger.LogWarning("Mail relay outbox claim expired for {OutboxMessageId}.", message.Id);
                     }
                 }
             } catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) {
@@ -39,5 +37,22 @@ public sealed class MailRelayOutboxPublisherHostedService(
                 logger.LogError(ex, "Mail relay outbox publisher iteration failed.");
             }
         } while (await timer.WaitForNextTickAsync(stoppingToken));
+    }
+
+    private async Task PublishClaimAsync(MailRelayOutboxMessage message, CancellationToken cancellationToken) {
+        // Later items may already have expired while the first was being published.
+        if (!await queueStore.RenewOutboxClaimAsync(message.Id, message.AttemptCount, cancellationToken)) {
+            return;
+        }
+
+        try {
+            await broker.PublishOutboundAsync(message.EmailId, cancellationToken);
+        } catch (Exception ex) when (!cancellationToken.IsCancellationRequested) {
+            await queueStore.MarkOutboxFailedAsync(message.Id, message.AttemptCount, ex.ToString(), cancellationToken);
+            logger.LogWarning(ex, "Mail relay outbox publish failed for outbox message {OutboxMessageId}.", message.Id);
+            return;
+        }
+
+        await queueStore.MarkOutboxPublishedAsync(message.Id, message.AttemptCount, cancellationToken);
     }
 }

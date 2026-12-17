@@ -27,7 +27,9 @@ public static partial class DependencyInjection {
                 : options.SecretKey;
             return new StripeClient(apiKey);
         });
-        services.AddScoped<IBillingProviderGateway, StripeBillingGateway>();
+        services.AddScoped<StripeBillingGateway>();
+        services.AddScoped<IStripeSubscriptionReader>(sp => sp.GetRequiredService<StripeBillingGateway>());
+        services.AddScoped<IBillingProviderGateway>(sp => sp.GetRequiredService<StripeBillingGateway>());
         services.AddHttpClient<PaddleBillingGateway>(client => client.Timeout = TimeSpan.FromSeconds(30))
             .RemoveAllLoggers();
         services.AddHttpClient<PaddleNotificationRecoveryService>(client => client.Timeout = TimeSpan.FromSeconds(30))

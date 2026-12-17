@@ -55,8 +55,7 @@ public sealed class CreateCheckoutSessionCommandHandler(
             return Result.Failure<BillingCheckoutSessionModel>(UserErrors.EmailRequired);
         }
         BillingSubscription? existingSubscription = await billingSubscriptionRepository.GetByUserIdAsync(userId, cancellationToken);
-        if (existingSubscription is { Provider: BillingProviderNames.TelegramStars } &&
-            string.Equals(existingSubscription.ProviderMetadataJson, TelegramStarsBillingState.RefundCancellationPending, StringComparison.Ordinal)) {
+        if (await HasUnsettledPaymentAsync(existingSubscription, cancellationToken)) {
             return Result.Failure<BillingCheckoutSessionModel>(BillingErrors.CheckoutAlreadyInProgress);
         }
         if (existingSubscription is {
@@ -117,7 +116,8 @@ public sealed class CreateCheckoutSessionCommandHandler(
                 result = Result.Failure<BillingCheckoutSessionModel>(BillingErrors.SubscriptionAlreadyActive);
                 return;
             }
-            if (CaptureVersion(current) != originalVersion) {
+            // A payment or refund may arrive during provider HTTP without changing the subscription version.
+            if (CaptureVersion(current) != originalVersion || await HasUnsettledPaymentAsync(current, token)) {
                 result = Result.Failure<BillingCheckoutSessionModel>(BillingErrors.CheckoutAlreadyInProgress);
                 return;
             }
@@ -183,7 +183,7 @@ public sealed class CreateCheckoutSessionCommandHandler(
             }
             if (current is not { Provider: BillingProviderNames.TelegramStars, ExternalSubscriptionId: null, ExternalPriceId: not null } ||
                 !IsCheckoutInProgress(current, now) || CaptureVersion(current) != originalVersion ||
-                !string.Equals(current.Plan, plan, StringComparison.Ordinal)) {
+                !string.Equals(current.Plan, plan, StringComparison.Ordinal) || await HasUnsettledPaymentAsync(current, token)) {
                 return;
             }
             BillingPayment? order = await billingPaymentRepository.GetLatestCheckoutAsync(userId, current.TypedId, BillingProviderNames.TelegramStars, token);
@@ -205,6 +205,28 @@ public sealed class CreateCheckoutSessionCommandHandler(
                 current.ExternalPriceId, plan, order.Amount, order.Currency, period), order));
         }, cancellationToken);
         return result;
+    }
+
+    private async Task<bool> HasUnsettledPaymentAsync(BillingSubscription? subscription, CancellationToken cancellationToken) {
+        if (subscription is { Provider: BillingProviderNames.TelegramStars }) {
+            // The invoice lifetime limits approval only. A reservation lasts until its outcome is known.
+            return subscription is { Status: BillingSubscription.PendingCheckoutStatus, ExternalSubscriptionId: not null } ||
+                TelegramStarsBillingState.IsRefundCancellationPending(subscription.ProviderMetadataJson) ||
+                await billingSubscriptionRepository.HasUnresolvedRefundAsync(
+                    subscription.UserId, TelegramStarsBillingState.RefundCancellationPending, cancellationToken);
+        }
+        if (subscription is not { Provider: BillingProviderNames.YooKassa }) {
+            return false;
+        }
+        if (subscription.RenewalAttemptKey is not null) {
+            return true;
+        }
+        if (subscription.ExternalSubscriptionId is not { } paymentId) {
+            return false;
+        }
+        BillingPayment? payment = await billingPaymentRepository.GetByExternalPaymentIdAsync(
+            subscription.Provider, paymentId, cancellationToken);
+        return payment is { Kind: BillingPaymentKinds.Renewal, Status: "pending" or "past_due" };
     }
 
     private sealed record CheckoutVersion(Guid Id, string Provider, string Status, DateTime? Modified,

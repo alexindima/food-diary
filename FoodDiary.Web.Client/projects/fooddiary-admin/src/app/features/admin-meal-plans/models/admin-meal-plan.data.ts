@@ -12,6 +12,7 @@ export type CatalogDay = {
 };
 
 export type CatalogPlanRequest = {
+    expectedRevision?: string;
     name: string;
     description: string | null;
     dietType: string;
@@ -23,6 +24,7 @@ export type CatalogPlanRequest = {
 
 export type CatalogPlan = {
     id: AdminId<'meal-plan'>;
+    revision: string;
     name: string;
     description: string | null;
     dietType: string;

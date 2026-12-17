@@ -31,7 +31,7 @@ public partial class RecipesFeatureTests {
 
         ResultAssert.Success(result);
         Assert.True(repository.DeleteCalled);
-        Assert.Equal([first, second], cleanup.RequestedAssetIds.Distinct());
+        Assert.Equal([first, second], cleanup.RequestedAssetIds);
     }
 
     [Fact]

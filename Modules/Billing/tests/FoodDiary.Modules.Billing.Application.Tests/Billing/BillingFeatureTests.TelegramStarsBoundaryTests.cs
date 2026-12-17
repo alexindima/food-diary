@@ -9,6 +9,8 @@ using FoodDiary.Modules.Billing.Application.Models;
 using FoodDiary.Modules.Billing.Application.Services;
 using FoodDiary.Modules.Billing.Domain.Contracts;
 using FoodDiary.Modules.Billing.Domain.Entities;
+using FoodDiary.Modules.Billing.Domain.Enums;
+using System.Text.Json;
 using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Billing.Application.Tests.Billing;
@@ -30,7 +32,7 @@ public partial class BillingFeatureTests {
     [InlineData("not-recurring")]
     [InlineData("missing-expiration")]
     [InlineData("early-expiration")]
-    public async Task Stars_InvalidPaymentDoesNotGrantAccessOrPersistFinancialEvents(string scenario) {
+    public async Task Stars_InvalidPaymentDoesNotGrantAccessOrPersistPayments(string scenario) {
         var fixture = new StarsFixture();
         TelegramStarsUpdateModel payment = fixture.Payment();
         payment = scenario switch {
@@ -52,11 +54,13 @@ public partial class BillingFeatureTests {
             _ => throw new ArgumentOutOfRangeException(nameof(scenario)),
         };
 
-        ResultAssert.Failure(await fixture.SendAsync(payment), "Billing.WebhookValidationFailed");
+        bool malformed = scenario is "negative-id" or "missing-actor" or "empty-invoice" or "long-invoice" or "unknown-kind" or "long-charge";
+        ResultAssert.Failure(await fixture.SendAsync(payment),
+            malformed ? "Billing.WebhookValidationFailed" : "Billing.TelegramUpdateQuarantined");
 
         Assert.Multiple(() => {
             Assert.Single(fixture.Payments.Payments);
-            Assert.Empty(fixture.Events.Events);
+            Assert.Equal(malformed ? 0 : 1, fixture.Events.Events.Count);
             Assert.False(fixture.Profile.HasPaidPremium);
             Assert.Equal(BillingSubscription.PendingCheckoutStatus, fixture.Subscription.Status);
         });
@@ -82,18 +86,60 @@ public partial class BillingFeatureTests {
         ResultAssert.Success(await fixture.SendAsync(fixture.PreCheckout()));
         ResultAssert.Success(await fixture.SendAsync(fixture.Payment()));
 
-        ResultAssert.Failure(await fixture.SendAsync(fixture.State(30, "unknown")), "Billing.WebhookValidationFailed");
+        TelegramStarsUpdateModel observation = fixture.State(30, "unknown");
+        ResultAssert.Failure(await fixture.SendAsync(observation), "Billing.TelegramUpdateQuarantined");
+        ResultAssert.Failure(await fixture.SendAsync(observation), "Billing.TelegramUpdateQuarantined");
+        BillingWebhookEvent held = Assert.Single(fixture.Events.Events, item => item.ProcessingState == BillingWebhookProcessingState.Failed);
 
         Assert.Multiple(() => {
             Assert.Equal("active", fixture.Subscription.Status);
             Assert.Equal(fixture.Now.AddDays(30), fixture.AccessEnd);
+            Assert.Equal(2, fixture.Events.Events.Count);
+            Assert.Equal(BillingWebhookEvent.MaximumAttempts, held.AttemptCount);
+            Assert.Equal(observation, JsonSerializer.Deserialize<TelegramStarsUpdateModel>(held.ParsedEventJson!));
+            Assert.False(held.CanProcessAt(DateTime.MaxValue));
+        });
+        Assert.Empty(await fixture.Events.GetPendingAsync(100));
+        ResultAssert.Failure(await fixture.SendAsync(fixture.State(30, "canceled")), "Billing.WebhookValidationFailed");
+        Assert.False(fixture.Subscription.CancelAtPeriodEnd);
+        ResultAssert.Success(await fixture.SendAsync(fixture.State(31, "canceled")));
+        Assert.True(fixture.Subscription.CancelAtPeriodEnd);
+    }
+
+    [Fact]
+    public async Task Stars_MissingInvoiceReplaysExactQuarantinedEnvelopeOnceAndErasesIt() {
+        var fixture = new StarsFixture();
+        TelegramStarsUpdateModel payment = fixture.Payment() with { InvoicePayload = "late" };
+        ResultAssert.Failure(await fixture.SendAsync(payment), "Billing.TelegramUpdateQuarantined");
+        BillingWebhookEvent held = Assert.Single(fixture.Events.Events);
+        Assert.Equal(BillingWebhookProcessingState.Failed, held.ProcessingState);
+        await fixture.Payments.AddAsync(fixture.Order("late"));
+        TelegramStarsUpdateModel replay = JsonSerializer.Deserialize<TelegramStarsUpdateModel>(held.ParsedEventJson!)!;
+        ResultAssert.Success(await fixture.SendAsync(replay));
+        ResultAssert.Success(await fixture.SendAsync(replay));
+        Assert.Multiple(() => {
             Assert.Single(fixture.Events.Events);
+            Assert.Equal(BillingWebhookProcessingState.Processed, held.ProcessingState);
+            Assert.Null(held.ParsedEventJson);
+            Assert.Null(held.ErrorMessage);
+            Assert.Single(fixture.Payments.Payments, item => item.Kind is BillingPaymentKinds.Transaction);
         });
     }
 
     [Fact]
+    public async Task Stars_UncommittedQuarantineCannotBeAcknowledged() {
+        var fixture = new StarsFixture(events: new RecordingBillingWebhookEventRepository { FailOnAdd = true });
+        TelegramStarsUpdateModel refund = fixture.Refund(22, "unknown") with { InvoicePayload = "unknown" };
+        await Assert.ThrowsAsync<InvalidOperationException>(() => fixture.SendAsync(refund));
+        Assert.Empty(fixture.Events.Events);
+        fixture.Events.FailOnAdd = false;
+        ResultAssert.Failure(await fixture.SendAsync(refund), "Billing.TelegramUpdateQuarantined");
+        Assert.Equal(BillingWebhookProcessingState.Failed, Assert.Single(fixture.Events.Events).ProcessingState);
+    }
+
+    [Fact]
     public async Task Stars_DuplicateReceiptConflictIsHarmlessOnRedelivery() {
-        var fixture = new StarsFixture(events: new RecordingBillingWebhookEventRepository { ThrowAlreadyProcessedOnAdd = true });
+        var fixture = new StarsFixture(events: new RecordingBillingWebhookEventRepository { SimulateConcurrentReceipt = true });
         ResultAssert.Success(await fixture.SendAsync(fixture.PreCheckout()));
 
         ResultAssert.Success(await fixture.SendAsync(fixture.Payment()));
@@ -169,7 +215,9 @@ public partial class BillingFeatureTests {
     [Fact]
     public async Task Stars_RefundedCancellationRevokesAccessAndClearsPendingRecovery() {
         var fixture = new StarsFixture();
-        SetStarsSnapshot(fixture, "refunded", TelegramStarsBillingState.RefundCancellationPending);
+        ResultAssert.Success(await fixture.SendAsync(fixture.PreCheckout()));
+        ResultAssert.Success(await fixture.SendAsync(fixture.Payment()));
+        ResultAssert.Success(await fixture.SendAsync(fixture.Refund(40, "first_charge")));
 
         Result<BillingCancellationModel> result = await fixture.Sender.Send(new CancelSubscriptionCommand(
             fixture.Profile.UserId.Value, BillingAgreementVersion.FromSubscription(fixture.Subscription)), CancellationToken.None);
@@ -189,7 +237,7 @@ public partial class BillingFeatureTests {
     [InlineData(true)]
     public async Task Stars_RecoveryWithoutIntentIsHarmless_AndPendingRecoveryNeedsAGateway(bool pending) {
         var fixture = new StarsFixture();
-        if (pending) { SetStarsSnapshot(fixture, "refunded", TelegramStarsBillingState.RefundCancellationPending); }
+        if (pending) { SetStarsSnapshot(fixture, "refunded", """{"starsRefundCancellationPending": true}"""); }
         IBillingProviderGatewayAccessor gateways = Substitute.For<IBillingProviderGatewayAccessor>();
         gateways.GetProviderOrDefault(BillingProviderNames.TelegramStars).Returns((IBillingProviderGateway?)null);
 
@@ -204,7 +252,10 @@ public partial class BillingFeatureTests {
     [Fact]
     public async Task Stars_RecoveryDoesNotOverwriteASubscriptionRemovedDuringHttp() {
         var fixture = new StarsFixture();
-        SetStarsSnapshot(fixture, "refunded", TelegramStarsBillingState.RefundCancellationPending);
+        ResultAssert.Success(await fixture.SendAsync(fixture.PreCheckout()));
+        ResultAssert.Success(await fixture.SendAsync(fixture.Payment()));
+        ResultAssert.Success(await fixture.SendAsync(fixture.Refund(40, "first_charge")));
+        int updates = fixture.Subscriptions.UpdateCount;
         IBillingProviderGatewayAccessor gateways = Substitute.For<IBillingProviderGatewayAccessor>();
         gateways.GetProviderOrDefault(BillingProviderNames.TelegramStars).Returns(fixture.Gateway);
         fixture.Gateway.CancelSubscriptionAsync(Arg.Any<BillingCancellationRequestModel>(), Arg.Any<CancellationToken>()).Returns(_ => {
@@ -218,7 +269,7 @@ public partial class BillingFeatureTests {
 
         Assert.Multiple(() => {
             Assert.Empty(fixture.Subscriptions.Subscriptions);
-            Assert.Equal(0, fixture.Subscriptions.UpdateCount);
+            Assert.Equal(updates, fixture.Subscriptions.UpdateCount);
             Assert.Equal("refunded", fixture.Subscription.Status);
         });
     }
@@ -239,7 +290,7 @@ public partial class BillingFeatureTests {
 
     private static RecoverStarsRefundCancellationCommandHandler StarsRecoveryHandler(StarsFixture fixture, IBillingProviderGatewayAccessor gateways) {
         var clock = new FixedDateTimeProvider(fixture.Now);
-        return new RecoverStarsRefundCancellationCommandHandler(fixture.Subscriptions, gateways, new NoopBillingCheckoutLock(),
+        return new RecoverStarsRefundCancellationCommandHandler(fixture.Subscriptions, fixture.Payments, gateways, new NoopBillingCheckoutLock(),
             new NoOpBillingTransactionRunner(), new BillingAccessService(fixture.Sender, fixture.Subscriptions, clock),
             new BillingCancellationRecorder(Substitute.For<IBillingCancellationRepository>(), clock), clock);
     }

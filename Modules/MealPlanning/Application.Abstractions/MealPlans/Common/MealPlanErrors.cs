@@ -3,6 +3,26 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 
 public static class MealPlanErrors {
+    public static Error RecipeUnavailable => new(
+        "MealPlan.RecipeUnavailable",
+        "Select existing public recipes. Private or missing recipes cannot be used in catalog plans.",
+        Kind: ErrorKind.Validation);
+
+    public static Error TooManyIngredientUses => new(
+        "MealPlan.TooManyIngredientUses",
+        $"The published plan can use at most {IMealPlanCompositionReader.MaximumIngredientUses} ingredients, counting each repeated meal.",
+        Kind: ErrorKind.Validation);
+
+    public static Error HiddenRecipeReferences => new(
+        "MealPlan.HiddenRecipeReferences",
+        "The plan contains unavailable recipes. Restore access before replacing the plan.",
+        Kind: ErrorKind.Conflict);
+
+    public static Error RevisionConflict => new(
+        "MealPlan.RevisionConflict",
+        "The catalog plan has changed. Reload it before applying your changes.",
+        Kind: ErrorKind.Conflict);
+
     public static Error NotFound(Guid id) => new(
         "MealPlan.NotFound",
         $"Meal plan with ID {id} was not found.",

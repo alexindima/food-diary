@@ -18,6 +18,7 @@ namespace FoodDiary.Modules.Billing.Application.Commands.CancelSubscription;
 public sealed class CancelSubscriptionCommandHandler(
     ISender sender,
     IBillingSubscriptionWriteRepository subscriptions,
+    IBillingPaymentReadRepository payments,
     IBillingProviderGatewayAccessor gateways,
     IBillingCheckoutLock checkoutLock,
     IBillingTransactionRunner transactionRunner,
@@ -44,7 +45,8 @@ public sealed class CancelSubscriptionCommandHandler(
         BillingCancellationSnapshotModel? confirmation = null;
         if (!IsCancellationConfirmed(before)) {
             IBillingProviderGateway? gateway = gateways.GetProviderOrDefault(before.Provider);
-            if (gateway is null) {
+            if (gateway is null || (before.Provider is BillingProviderNames.TelegramStars &&
+                !await TelegramStarsBillingState.HasConfirmedFirstChargeAsync(before, payments, cancellationToken))) {
                 return Result.Failure<BillingCancellationModel>(BillingErrors.CancellationUnavailable);
             }
             Result<BillingCancellationSnapshotModel> provider = await gateway.CancelSubscriptionAsync(
@@ -124,7 +126,7 @@ public sealed class CancelSubscriptionCommandHandler(
 
     private static bool IsCancellationConfirmed(BillingSubscription subscription) =>
         subscription.Status is "canceled" || (subscription.CancelAtPeriodEnd && subscription.Status is not "refunded" &&
-            !string.Equals(subscription.ProviderMetadataJson, TelegramStarsBillingState.RefundCancellationPending, StringComparison.Ordinal));
+            !TelegramStarsBillingState.IsRefundCancellationPending(subscription.ProviderMetadataJson));
 
     private static bool IsCancellationStateKnown(string status) =>
         status is "active" or "trialing" or "past_due" or "paused" or "canceled" or "refunded";

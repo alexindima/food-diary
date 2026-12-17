@@ -1,6 +1,8 @@
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Infrastructure;
+using FoodDiary.Modules.Images.Application;
+using FoodDiary.Modules.Images.Infrastructure;
 using FoodDiary.Modules.Products.Infrastructure;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Outbox.Infrastructure;
@@ -30,7 +32,7 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
-public sealed class SharedRecipesContextIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+public sealed partial class SharedRecipesContextIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     [RequiresDockerFact]
     public async Task BatchRead_EmptyIdsAndVisibilityFiltering_DoNotTrackRecipesAsync() {
         await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();
@@ -181,6 +183,8 @@ public sealed class SharedRecipesContextIntegrationTests(PostgresDatabaseFixture
         services.AddSingleton<IDomainEventPublisher, NoEvents>();
         services.AddProductsPersistence();
         services.AddRecipesPersistence();
+        services.AddImagesModule();
+        services.AddImagesInfrastructure();
         services.AddReadModelComposition();
         return services.BuildServiceProvider();
     }

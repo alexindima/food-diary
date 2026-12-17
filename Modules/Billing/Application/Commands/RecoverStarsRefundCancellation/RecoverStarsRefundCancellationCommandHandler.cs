@@ -12,7 +12,7 @@ namespace FoodDiary.Modules.Billing.Application.Commands.RecoverStarsRefundCance
 
 // Financial recovery must continue for inactive/deleted accounts without browser authorization or an overview response.
 public sealed class RecoverStarsRefundCancellationCommandHandler(IBillingSubscriptionWriteRepository subscriptions,
-    IBillingProviderGatewayAccessor gateways, IBillingCheckoutLock checkoutLock, IBillingTransactionRunner transactions,
+    IBillingPaymentReadRepository payments, IBillingProviderGatewayAccessor gateways, IBillingCheckoutLock checkoutLock, IBillingTransactionRunner transactions,
     BillingAccessService access, BillingCancellationRecorder cancellations, TimeProvider clock)
     : IRequestHandler<RecoverStarsRefundCancellationCommand, Result<Unit>> {
     public async Task<Result<Unit>> Handle(RecoverStarsRefundCancellationCommand request, CancellationToken cancellationToken) {
@@ -22,20 +22,32 @@ public sealed class RecoverStarsRefundCancellationCommandHandler(IBillingSubscri
             return Result.Success(Unit.Value);
         }
         IBillingProviderGateway? gateway = gateways.GetProviderOrDefault(BillingProviderNames.TelegramStars);
-        if (gateway is null) {
+        if (gateway is null || !await TelegramStarsBillingState.HasConfirmedFirstChargeAsync(before!, payments, cancellationToken)) {
             return Result.Failure<Unit>(BillingErrors.CancellationUnavailable);
         }
-        Result<BillingCancellationSnapshotModel> canceled = await gateway.CancelSubscriptionAsync(
-            new BillingCancellationRequestModel(before!.ExternalSubscriptionId!, before.ExternalCustomerId,
-                before.ExternalPaymentMethodId, before.CurrentPeriodStartUtc, before.CurrentPeriodEndUtc), cancellationToken);
+        var agreement = new BillingCancellationRequestModel(before!.ExternalSubscriptionId!, before.ExternalCustomerId,
+            before.ExternalPaymentMethodId, before.CurrentPeriodStartUtc, before.CurrentPeriodEndUtc);
+        string? refundEvent = before.LastWebhookEventId;
+        Result<BillingCancellationSnapshotModel> canceled = await gateway.CancelSubscriptionAsync(agreement, cancellationToken);
         if (canceled.IsFailure) {
             return Result.Failure<Unit>(canceled.Error);
         }
         using CancellationTokenSource commit = ProviderCommitDeadline.Start();
         await transactions.ExecuteSerializedAsync(BillingOperationLockKeys.ForUser(request.UserId.Value), async token => {
             BillingSubscription? current = await subscriptions.GetByUserIdAsync(request.UserId, token);
-            if (!NeedsRecovery(current) || current!.Id != before.Id ||
-                !string.Equals(current.ExternalSubscriptionId, before.ExternalSubscriptionId, StringComparison.Ordinal)) {
+            if (current is not { Provider: BillingProviderNames.TelegramStars } || current.Id != before.Id ||
+                !string.Equals(current.ExternalSubscriptionId, agreement.ExternalSubscriptionId, StringComparison.Ordinal) ||
+                !string.Equals(current.ExternalCustomerId, agreement.ExternalCustomerId, StringComparison.Ordinal) ||
+                !string.Equals(current.ExternalPaymentMethodId, agreement.ExternalPaymentMethodId, StringComparison.Ordinal)) {
+                return;
+            }
+            // A second refund owns its own recovery. A paid renewal may already have retired
+            // the old marker, but the provider has still confirmed cancellation for this agreement.
+            bool sameRefund = NeedsRecovery(current) && current.CurrentPeriodEndUtc == agreement.CurrentPeriodEndUtc &&
+                string.Equals(current.LastWebhookEventId, refundEvent, StringComparison.Ordinal);
+            bool renewed = current.Status is "active" or "past_due" &&
+                current.CurrentPeriodEndUtc > agreement.CurrentPeriodEndUtc;
+            if (!sameRefund && !renewed) {
                 return;
             }
             DateTime now = clock.GetUtcNow().UtcDateTime;
@@ -56,6 +68,7 @@ public sealed class RecoverStarsRefundCancellationCommandHandler(IBillingSubscri
     }
 
     private static bool NeedsRecovery(BillingSubscription? subscription) => subscription is {
-        Provider: BillingProviderNames.TelegramStars, ExternalSubscriptionId: not null, ExternalPaymentMethodId: not null,
-    } && string.Equals(subscription.ProviderMetadataJson, TelegramStarsBillingState.RefundCancellationPending, StringComparison.Ordinal);
+        Provider: BillingProviderNames.TelegramStars, CurrentPeriodEndUtc: not null,
+        ExternalSubscriptionId: not null, ExternalPaymentMethodId: not null,
+    } && TelegramStarsBillingState.IsRefundCancellationPending(subscription.ProviderMetadataJson);
 }

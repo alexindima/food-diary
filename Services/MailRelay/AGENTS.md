@@ -21,6 +21,8 @@ Rules for `Services/MailRelay/`.
 ## Cross-Service Rules
 - Keep executable hosts as composition roots.
 - Keep PostgreSQL queue state as the source of truth even when RabbitMQ is active.
+- Persist a provider event and its suppression through one atomic writer. Replays of a provider key must return the original event without changing a later operator decision. Reconcile legacy partial writes against operator history before reapplying a suppression.
+- Reclaim expired publication attempts within the configured budget. Check the outbox ID, attempt and live lease before publication and on both outcomes. Republish the same email ID so a duplicate broker delivery cannot claim an already sent email.
 - Keep HTTP payload mapping in presentation, use cases in application, delivery/storage/provider implementations in infrastructure, and relay business rules in domain.
 - Do not let primary FoodDiary core projects reference MailRelay internals directly; use `FoodDiary.MailRelay.Client` through approved integration boundaries.
 

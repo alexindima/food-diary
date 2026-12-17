@@ -19,7 +19,7 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
     ICurrentUserAccessService, IUserLocalDayReader, IUserAiProfileReadService, IUserDashboardProfileReadService,
     IUserDietologistProfileReadService, IUserGamificationProfileReadService,
     IUserHydrationProfileReadService, IUserTdeeProfileReadService, IUserWeeklyCheckInProfileReadService,
-    IUserBillingProfileReadModelRepository {
+    IUserNotificationProfileReadService, IUserBillingProfileReadModelRepository {
     private IQueryable<User> AccessibleUsers => users.AsNoTracking()
         .Where(user => user.IsActive && user.DeletedAt == null);
 
@@ -61,6 +61,17 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
         }
         return await AccessibleUsers.AsNoTracking().AnyAsync(user => user.Id == userId, cancellationToken)
             ? null : AuthenticationErrors.InvalidToken;
+    }
+
+    public async Task<Result<UserNotificationProfileModel>> GetAsync(UserId userId, CancellationToken cancellationToken = default) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+        return await ReadAsync(userId, user => new UserNotificationProfileModel(
+            user.Id, user.HasPassword, user.Preferences.Language,
+            user.Preferences.PushNotificationsEnabled, user.Preferences.FastingPushNotificationsEnabled,
+            user.Preferences.SocialPushNotificationsEnabled, user.Preferences.FastingCheckInReminderHours,
+            user.Preferences.FastingCheckInFollowUpReminderHours), cancellationToken);
     }
 
     public async Task<Result<UserAiProfileModel>> GetAiProfileAsync(UserId userId, CancellationToken cancellationToken = default) {

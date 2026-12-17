@@ -92,6 +92,18 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public Task<FastingNotificationState?> GetActiveNotificationStateAsync(UserId userId, CancellationToken cancellationToken) =>
+        entries.AsNoTracking()
+            .Where(occurrence => occurrence.UserId == userId && occurrence.Plan.UserId == userId &&
+                occurrence.Status == FastingOccurrenceStatus.Active && occurrence.Plan.Status == FastingPlanStatus.Active)
+            .OrderByDescending(occurrence => occurrence.StartedAtUtc)
+            .ThenByDescending(occurrence => occurrence.Id)
+            .Select(occurrence => new FastingNotificationState(
+                occurrence.Id, occurrence.StartedAtUtc, occurrence.Plan.Type,
+                occurrence.Plan.IntermittentFastHours, occurrence.Plan.IntermittentEatingWindowHours,
+                occurrence.InitialTargetHours + occurrence.AddedTargetHours, occurrence.DurationRevision, occurrence.CheckInAtUtc.HasValue))
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<FastingOccurrenceReadModel?> GetCurrentReadModelAsync(UserId userId, CancellationToken cancellationToken = default) {
         return await entries
             .AsNoTracking()
@@ -172,6 +184,7 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
         int totalItems = await query.CountAsync(cancellationToken);
         List<FastingOccurrence> items = await query
             .OrderByDescending(occurrence => occurrence.StartedAtUtc)
+            .ThenByDescending(occurrence => occurrence.Id)
             .Skip((normalizedPage - 1) * normalizedLimit)
             .Take(normalizedLimit)
             .ToListAsync(cancellationToken);
@@ -193,6 +206,7 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
         int totalItems = await query.CountAsync(cancellationToken);
         List<FastingOccurrenceReadModel> items = await query
             .OrderByDescending(occurrence => occurrence.StartedAtUtc)
+            .ThenByDescending(occurrence => occurrence.Id)
             .Skip((normalizedPage - 1) * normalizedLimit)
             .Take(normalizedLimit)
             .Select(ReadModelProjection)

@@ -191,11 +191,11 @@ describe('Lazy entitlement and nutrition actions', () => {
         const actions = TestBed.inject(USDA_PRODUCT_LINK);
 
         expect(await firstValueFrom(actions.getFoodDetail(fdcId))).toBe(food);
-        await firstValueFrom(actions.linkProduct(productId, fdcId));
+        await firstValueFrom(actions.linkProduct(productId, fdcId, 'after-save'));
         await firstValueFrom(actions.unlinkProduct(productId, 'observed'));
 
         expect(owner.getFoodDetail).toHaveBeenCalledExactlyOnceWith(fdcId);
-        expect(owner.linkProduct).toHaveBeenCalledExactlyOnceWith(productId, fdcId);
+        expect(owner.linkProduct).toHaveBeenCalledExactlyOnceWith(productId, fdcId, 'after-save');
         expect(owner.unlinkProduct).toHaveBeenCalledExactlyOnceWith(productId, 'observed');
     });
 });

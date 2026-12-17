@@ -100,12 +100,22 @@ public sealed class BillingSubscription : Entity<Guid> {
         SetModified();
     }
 
-    public bool TryRememberFirstStarsCharge(string invoice, string charge, DateTime observedAtUtc) {
-        if (Provider is not BillingProviderNames.TelegramStars || ExternalPaymentMethodId is not null ||
-            !string.Equals(ExternalSubscriptionId, invoice, StringComparison.Ordinal)) {
+    public bool IsFirstStarsCharge(BillingPayment? payment) =>
+        payment is { Kind: BillingPaymentKinds.Transaction } && OwnsStarsPayment(payment);
+
+    public bool OwnsStarsPayment(BillingPayment payment) =>
+        Provider is BillingProviderNames.TelegramStars && payment.Provider is BillingProviderNames.TelegramStars &&
+        payment.UserId == UserId && payment.BillingSubscriptionId == Id &&
+        string.Equals(payment.ExternalCustomerId, ExternalCustomerId, StringComparison.Ordinal) &&
+        ExternalSubscriptionId is not null && string.Equals(payment.ExternalSubscriptionId, ExternalSubscriptionId, StringComparison.Ordinal);
+
+    public bool TryRememberFirstStarsCharge(BillingPayment payment, BillingPayment? previous, DateTime observedAtUtc) {
+        if (!IsFirstStarsCharge(payment) || string.Equals(ExternalPaymentMethodId, payment.ExternalPaymentId, StringComparison.Ordinal) ||
+            (previous is not null && (previous.Kind is not BillingPaymentKinds.Renewal || !OwnsStarsPayment(previous) ||
+                !string.Equals(previous.ExternalPaymentId, ExternalPaymentMethodId, StringComparison.Ordinal)))) {
             return false;
         }
-        ExternalPaymentMethodId = NormalizeRequired(charge, ExternalIdMaxLength, nameof(charge));
+        ExternalPaymentMethodId = payment.ExternalPaymentId;
         SetModified(observedAtUtc);
         return true;
     }

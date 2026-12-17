@@ -98,8 +98,12 @@ public sealed class ProductsModuleExtractionTests {
         Assert.Contains("IsolationLevel.Serializable", coordinator, StringComparison.Ordinal);
         Assert.DoesNotContain("RecipeCompositionTransactionLock", runnerSource, StringComparison.Ordinal);
         Assert.DoesNotContain("BeginTransactionAsync", runnerSource, StringComparison.Ordinal);
-        Assert.DoesNotContain(SourceScanner.SourceFiles(infrastructure), path =>
+        string flushOwner = Assert.Single(SourceScanner.SourceFiles(infrastructure), path =>
             File.ReadAllText(path).Contains("SaveChangesAsync(", StringComparison.Ordinal));
+        Assert.Equal(runner, Path.GetFullPath(flushOwner));
+        string flush = Assert.Single(File.ReadLines(flushOwner), line => line.Contains("SaveChangesAsync(", StringComparison.Ordinal));
+        Assert.Equal("return unitOfWork.SaveChangesAsync(cancellationToken);", flush.Trim());
+        Assert.Contains("if (coordinator.CurrentTransaction is null)", runnerSource, StringComparison.Ordinal);
         Assert.DoesNotContain("FoodDiary.Modules.Products.Infrastructure", ProjectReferenceReader.ReadProjectReferences(
             "FoodDiary.Infrastructure/FoodDiary.Infrastructure.csproj"), StringComparer.Ordinal);
     }

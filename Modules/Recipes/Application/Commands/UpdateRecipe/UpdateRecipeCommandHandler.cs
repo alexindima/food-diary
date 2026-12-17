@@ -81,7 +81,7 @@ public sealed class UpdateRecipeCommandHandler(
             return await StagePublicationAsync(command, values, gallery.Value, current, publicationQueue, cancellationToken);
         }
 
-        var previousGallery = values.Recipe.Images.Select(image => image.ImageAssetId).ToList();
+        HashSet<ImageAssetId> detached = RecipeImageReferences.Collect(values.Recipe);
         Result applied = await ApplyChangesAsync(values.Recipe, command, values, gallery.Value, cancellationToken);
         if (applied.IsFailure) {
             return Result.Failure<RecipeModel>(applied.Error);
@@ -97,18 +97,17 @@ public sealed class UpdateRecipeCommandHandler(
             await publicationQueue.CancelAsync(values.RecipeId, cancellationToken);
         }
 
-        await RecipeUpdateAssetCleanup.DeleteUnusedAsync(
-            command,
-            values,
-            imageAssetCleanupService,
-            cancellationToken);
-        foreach (ImageAssetId assetId in previousGallery.Where(id => !values.Recipe.Images.Any(image => image.ImageAssetId == id))) {
-            await imageAssetCleanupService.DeleteIfUnusedAsync(assetId, cancellationToken);
-        }
         Recipe updated = updatedResult.Value;
         if (command.ApprovedPublication is { } approvedClaim &&
             !await publicationQueue!.CompleteAsync(values.RecipeId, approvedClaim, cancellationToken)) {
             return PublicationClaimExpired();
+        }
+        detached.ExceptWith(RecipeImageReferences.Collect(updated));
+        if (detached.Count > 0) {
+            await transactionRunner.FlushImageReferencesAsync(cancellationToken);
+            foreach (ImageAssetId id in detached) {
+                await imageAssetCleanupService.DeleteIfUnusedAsync(id, cancellationToken);
+            }
         }
         return Result.Success(updated.ToModel(usageCount: 0, isOwnedByCurrentUser: true));
     }

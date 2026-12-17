@@ -82,12 +82,17 @@ public partial class BillingFeatureTests {
         var fixture = new StarsFixture(cancellationFailures: failures);
         ResultAssert.Success(await fixture.SendAsync(fixture.PreCheckout()));
         ResultAssert.Success(await fixture.SendAsync(fixture.Payment()));
-        Assert.Equal(failures == 0, (await fixture.SendAsync(fixture.Refund(30, "first_charge"))).IsSuccess);
+        ResultAssert.Success(await fixture.SendAsync(fixture.Refund(30, "first_charge")));
+        Assert.Equal(failures, (await fixture.RecoverAsync()).Failed);
         Assert.False(fixture.Profile.HasPaidPremium);
 
         ResultAssert.Success(await fixture.SendAsync(fixture.State(stateId, "failed")));
         ResultAssert.Success(await fixture.SendAsync(fixture.State(32, "active")));
         ResultAssert.Success(await fixture.SendAsync(fixture.State(stateId, "failed")));
+        if (failures > 0) {
+            Assert.Equal("refunded", fixture.Subscription.Status);
+            Assert.Equal(1, (await fixture.RecoverAsync()).Processed);
+        }
         Assert.False(fixture.Profile.HasPaidPremium);
         Assert.False(fixture.Subscription.PremiumRoleManagedByBilling);
         Assert.Equal("canceled", fixture.Subscription.Status);

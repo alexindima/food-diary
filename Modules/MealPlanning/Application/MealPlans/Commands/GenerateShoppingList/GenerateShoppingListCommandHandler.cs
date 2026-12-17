@@ -11,6 +11,7 @@ using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Common;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Models;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
+using FoodDiary.Modules.MealPlanning.Domain.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.GenerateShoppingList;
@@ -54,7 +55,7 @@ public sealed class GenerateShoppingListCommandHandler(
             return Result.Failure<ShoppingListModel>(MealPlanErrors.NotFound(command.PlanId));
         }
 
-        Result<IReadOnlyList<AggregatedIngredient>> ingredients = AggregateIngredients(plan);
+        Result<IReadOnlyList<AggregatedIngredient>> ingredients = AggregateIngredients(plan, cancellationToken);
         if (ingredients.IsFailure) {
             return Result.Failure<ShoppingListModel>(ingredients.Error);
         }
@@ -74,7 +75,7 @@ public sealed class GenerateShoppingListCommandHandler(
                 .Select(item => new ShoppingListCreationItem(
                     item.ProductId,
                     item.Name,
-                    item.Unit.HasValue ? RoundQuantity(item.TotalAmount) : null,
+                    item.Unit.HasValue ? GeneratedShoppingQuantity.Round(item.TotalAmount) : null,
                     item.Unit,
                     item.Category,
                     item.SortOrder,
@@ -85,34 +86,31 @@ public sealed class GenerateShoppingListCommandHandler(
                         source.Label,
                         source.DayNumber,
                         source.MealType,
-                        RoundQuantity(source.Amount),
+                        GeneratedShoppingQuantity.Round(source.Amount),
                         source.Unit))],
                     item.Note ?? (item.Unit.HasValue || string.IsNullOrWhiteSpace(item.PublishedUnit) ? null :
-                        string.Create(CultureInfo.InvariantCulture, $"{RoundQuantity(item.TotalAmount)} {item.PublishedUnit}"))))]);
+                        string.Create(CultureInfo.InvariantCulture, $"{GeneratedShoppingQuantity.Round(item.TotalAmount)} {item.PublishedUnit}"))))]);
 
-    private static double RoundQuantity(double amount) {
-        // Preserve positive fractions too small to represent at the normal shopping precision.
-        double rounded = Math.Round(amount, 1, MidpointRounding.ToEven);
-        return rounded == 0 ? amount : rounded;
-    }
-
-    private static Result<IReadOnlyList<AggregatedIngredient>> AggregateIngredients(MealPlan plan) {
-        var aggregated = new Dictionary<(ProductId?, string?, string?), AggregatedIngredient>();
+    private static Result<IReadOnlyList<AggregatedIngredient>> AggregateIngredients(MealPlan plan, CancellationToken cancellationToken) {
+        var aggregated = new Dictionary<ShoppingListIngredientKey, AggregatedIngredient>();
         var textItems = new List<AggregatedIngredient>();
         int sortOrder = 0;
 
         foreach (MealPlanDay day in plan.Days.OrderBy(d => d.DayNumber)) {
             foreach (MealPlanMeal meal in day.Meals) {
+                cancellationToken.ThrowIfCancellationRequested();
                 MealPlanRecipeSnapshot? recipe = meal.RecipeSnapshot;
                 if (recipe is null) {
                     continue;
                 }
-
-                double servingsMultiplier = recipe.Servings > 0
-                    ? (double)meal.Servings / recipe.Servings
-                    : 1.0;
+                if (recipe.IngredientStatus != RecipeIngredientStatus.Complete) {
+                    return Result.Failure<IReadOnlyList<AggregatedIngredient>>(recipe.IngredientStatus == RecipeIngredientStatus.TooManyItems
+                        ? ShoppingListInputLimits.TooManyItems
+                        : ShoppingListInputLimits.RecipeGraphTooComplex);
+                }
 
                 foreach (MealPlanRecipeIngredientSnapshot ingredient in recipe.Ingredients) {
+                    cancellationToken.ThrowIfCancellationRequested();
                     if (ingredient.IsText) {
                         // Literal amounts have no numeric basis; preserve each use without scaling or summing it.
                         if (sortOrder >= ShoppingListInputLimits.ItemsMaxCount) {
@@ -129,9 +127,8 @@ public sealed class GenerateShoppingListCommandHandler(
                         continue;
                     }
 
-                    ProductId? productId = ingredient.ProductId;
-                    (ProductId?, string?, string?) key = (productId, productId.HasValue ? null : ingredient.Name, ingredient.BaseUnit?.ToString() ?? ingredient.PublishedUnit);
-                    double scaledAmount = ingredient.Amount * servingsMultiplier;
+                    var key = ShoppingListIngredientKey.From(ingredient);
+                    double scaledAmount = GeneratedShoppingQuantity.Scale(ingredient.Amount, meal.Servings, recipe.Servings);
 
                     var source = new IngredientSource {
                         MealPlanMealId = meal.Id,
@@ -151,7 +148,7 @@ public sealed class GenerateShoppingListCommandHandler(
                             return Result.Failure<IReadOnlyList<AggregatedIngredient>>(ShoppingListInputLimits.TooManyItems);
                         }
                         aggregated[key] = new AggregatedIngredient {
-                            ProductId = productId,
+                            ProductId = ingredient.ProductId,
                             Name = ingredient.Name,
                             Unit = ingredient.BaseUnit,
                             PublishedUnit = ingredient.PublishedUnit,

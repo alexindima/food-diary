@@ -1,5 +1,6 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Images.Application.Abstractions.Common;
+using FoodDiary.Modules.Images.Application.Commands.ConfirmUpload;
 using FoodDiary.Modules.Images.Application.Queries.GetOwnedImageContent;
 using FoodDiary.Modules.Images.Application.Services;
 using FoodDiary.Modules.Images.Domain.Entities.Assets;
@@ -11,6 +12,44 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Images.Application.Tests;
 
 public partial class ImagesFeatureTests {
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task StorageFinalizationRejectsMissingOrReplacedAssetAsync(bool promote, bool replaced) {
+        var owner = UserId.New();
+        var initial = ImageAsset.Create(owner, "images/original.jpg", "https://cdn.example/original.jpg", keepPrivate: true);
+        var replacement = ImageAsset.Create(owner, "images/changed.jpg", "https://cdn.example/changed.jpg", keepPrivate: true);
+        if (promote) {
+            initial.Confirm();
+            replacement.Confirm();
+        }
+        IImageAssetWriteRepository repository = Substitute.For<IImageAssetWriteRepository>();
+        repository.GetOwnedByIdAsync(initial.Id, owner, Arg.Any<CancellationToken>()).Returns(initial);
+        repository.GetOwnedForUpdateAsync(initial.Id, owner, Arg.Any<CancellationToken>()).Returns(replaced ? replacement : null);
+        IImageStorageService storage = Substitute.For<IImageStorageService>();
+        var key = ObjectStorageKey.FromStoredValue(initial.ObjectKey);
+        storage.ConfirmPrivateUploadedObjectAsync(key, Arg.Any<CancellationToken>()).Returns(ImageObjectValidationResult.Accepted);
+        storage.PromotePrivateImageAsync(key, Arg.Any<CancellationToken>()).Returns(ImageObjectValidationResult.Accepted);
+        var outbox = new FakeImageObjectDeletionOutbox();
+        IUnitOfWork unitOfWork = CreateUnitOfWork();
+        var runner = new InlineImageTransactionRunner();
+
+        Result result = promote
+            ? await new RecipeImagePromotionService(repository, storage, runner, outbox, unitOfWork)
+                .PromoteAsync(initial.Id, owner, CancellationToken.None)
+            : await new ConfirmImageUploadCommandHandler(repository, storage, outbox, unitOfWork, runner)
+                .Handle(new ConfirmImageUploadCommand(owner.Value, initial.Id.Value), CancellationToken.None);
+
+        Assert.Equal("Image.NotFound", ResultAssert.Failure(result).Code);
+        Assert.Equal(promote, replacement.IsConfirmed);
+        Assert.True(replacement.IsPrivate);
+        Assert.Empty(outbox.Deletions);
+        await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+        await storage.DidNotReceive().DeleteAsync(Arg.Any<ObjectStorageKey>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
+    }
+
     [Theory]
     [InlineData(true, "UserId")]
     [InlineData(false, "AssetId")]

@@ -15,6 +15,7 @@ sources:
   - docs/frontend/API_SDK.md
   - FoodDiary.Web.Client/api-sdk/user.openapi.json
   - FoodDiary.Web.Client/api-sdk/admin.openapi.json
+  - FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-meal-plans/pages/admin-meal-plan-editor.ts
   - FoodDiary.Telegram.Bot/Api/bot.openapi.json
   - docs/backend/BROWSER_SESSIONS.md
   - docs/adr/0058-browser-sessions-in-the-existing-api.md
@@ -54,6 +55,11 @@ The complete dependency model is in
 The admin AI prompt editor keeps the revision returned by the admin SDK
 with the selected template. After a save conflict it preserves the draft,
 blocks another save and requires an explicit reload and review.
+
+The admin meal-plan editor sends the loaded plan's `revision` as
+`expectedRevision` on replacement. A conflict leaves the draft in the form.
+Creation omits the revision. Check the generated admin client alongside the
+[contract review](../workflows/api-compatibility.md).
 
 New application code uses strict TypeScript, signals, `OnPush`, native template
 control flow, lazy feature routes, and SSR-safe browser access. New UI copy must

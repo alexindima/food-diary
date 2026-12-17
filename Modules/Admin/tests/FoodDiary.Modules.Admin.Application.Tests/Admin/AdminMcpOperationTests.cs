@@ -1,4 +1,3 @@
-using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
@@ -29,7 +28,7 @@ public sealed class AdminMcpOperationTests {
     private readonly UserId _target = UserId.New();
     private readonly ISender _users = Substitute.For<ISender>();
     private readonly IAdminMcpOperationRepository _operations = Substitute.For<IAdminMcpOperationRepository>();
-    private readonly IPostCommitActionQueue _postCommit = Substitute.For<IPostCommitActionQueue>();
+    private readonly IAuditLogger _audit = Substitute.For<IAuditLogger>();
 
     [Theory]
     [InlineData(true, false, AdminMcpOperationKind.DeactivateAccount, "Support", null, "AdminMcp.InvalidActor", null)]
@@ -120,7 +119,7 @@ public sealed class AdminMcpOperationTests {
         AdminMcpOperation operation = await PrepareAsync(before, AdminMcpOperationKind.ExtendManualPremium, end);
         var apply = new SetUserManualPremiumGrantCommand(_target, end, operation.Reason, before.SecurityVersion);
         _users.Send(apply, CancellationToken.None).Returns(Result.Success(new UserManualPremiumGrantModel(end.UtcDateTime, operation.Reason)));
-        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, Substitute.For<IAuditLogger>(), _postCommit, new FixedClock(Now));
+        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, _audit, new FixedClock(Now));
 
         var request = new ConfirmAdminMcpOperationCommand(_actor.Value, operation.Id);
         Result<AdminMcpOperationModel> first = await handler.Handle(request, CancellationToken.None);
@@ -131,7 +130,7 @@ public sealed class AdminMcpOperationTests {
         Assert.Equal(AdminMcpOperationStatus.Applied, first.Value.Status);
         Assert.Equal(first.Value, replay.Value);
         await _users.Received(1).Send(apply, CancellationToken.None);
-        _postCommit.Received(1).Enqueue("admin.mcp.user.premium.extend", Arg.Any<Func<CancellationToken, Task>>());
+        _audit.Received(1).Log("admin.mcp.user.premium.extend", _actor, "User", _target.ToString(), $"operationId={operation.Id}");
     }
 
     [Fact]
@@ -139,7 +138,7 @@ public sealed class AdminMcpOperationTests {
         UserAdministrationStateModel before = Target();
         AdminMcpOperation operation = await PrepareAsync(before, AdminMcpOperationKind.DeactivateAccount);
         _users.Send(new GetUserAdministrationStateQuery(_target), CancellationToken.None).Returns(before with { SecurityVersion = before.SecurityVersion + 1 });
-        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, Substitute.For<IAuditLogger>(), _postCommit, new FixedClock(Now));
+        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, _audit, new FixedClock(Now));
 
         Result<AdminMcpOperationModel> result = await handler.Handle(new ConfirmAdminMcpOperationCommand(_actor.Value, operation.Id), CancellationToken.None);
 
@@ -152,7 +151,7 @@ public sealed class AdminMcpOperationTests {
     [Fact]
     public async Task Confirm_ExpiredApprovalDoesNotWrite() {
         AdminMcpOperation operation = await PrepareAsync(Target(), AdminMcpOperationKind.DeactivateAccount);
-        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, Substitute.For<IAuditLogger>(), _postCommit,
+        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, _audit,
             new FixedClock(operation.ExpiresAtUtc));
 
         Result<AdminMcpOperationModel> result = await handler.Handle(new ConfirmAdminMcpOperationCommand(_actor.Value, operation.Id), CancellationToken.None);
@@ -167,13 +166,13 @@ public sealed class AdminMcpOperationTests {
     [InlineData(true)]
     [InlineData(false)]
     public async Task Confirm_RequiresAnActorAndAnOwnedOperation(bool missingActor) {
-        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, Substitute.For<IAuditLogger>(), _postCommit, new FixedClock(Now));
+        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, _audit, new FixedClock(Now));
         var request = new ConfirmAdminMcpOperationCommand(missingActor ? Guid.Empty : _actor.Value, Guid.NewGuid());
 
         ResultAssert.Failure(await handler.Handle(request, CancellationToken.None),
             missingActor ? AdminMcpOperationErrors.InvalidActor.Code : AdminMcpOperationErrors.NotFound.Code);
         Assert.Empty(_users.ReceivedCalls());
-        Assert.Empty(_postCommit.ReceivedCalls());
+        Assert.Empty(_audit.ReceivedCalls());
     }
 
     [Theory]
@@ -186,7 +185,7 @@ public sealed class AdminMcpOperationTests {
             Language: null, AiInputTokenLimit: null, AiOutputTokenLimit: null, _actor, Now.UtcDateTime, before.SecurityVersion);
         Error error = missingUser ? UserErrors.NotFound(_target) : new Error("Users.UpdateRejected", "Update rejected.");
         _users.Send(new UpdateUserByAdministratorCommand(expectedUpdate), CancellationToken.None).Returns(Result.Failure<UserAdminReadModel>(error));
-        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, Substitute.For<IAuditLogger>(), _postCommit, new FixedClock(Now));
+        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, _audit, new FixedClock(Now));
 
         Result<AdminMcpOperationModel> result = await handler.Handle(new ConfirmAdminMcpOperationCommand(_actor.Value, operation.Id), CancellationToken.None);
 
@@ -198,7 +197,7 @@ public sealed class AdminMcpOperationTests {
         Assert.Multiple(
             () => Assert.Equal(missingUser, operation.IsStale),
             () => Assert.Null(operation.AppliedAtUtc),
-            () => Assert.Empty(_postCommit.ReceivedCalls()));
+            () => Assert.Empty(_audit.ReceivedCalls()));
         await _users.Received(1).Send(new UpdateUserByAdministratorCommand(expectedUpdate), CancellationToken.None);
     }
 
@@ -211,14 +210,14 @@ public sealed class AdminMcpOperationTests {
             clock.UtcNow = operation.ExpiresAtUtc;
             return target;
         });
-        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, Substitute.For<IAuditLogger>(), _postCommit, clock);
+        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, _audit, clock);
 
         AdminMcpOperationModel result = ResultAssert.Success(await handler.Handle(
             new ConfirmAdminMcpOperationCommand(_actor.Value, operation.Id), CancellationToken.None));
 
         Assert.Equal(AdminMcpOperationStatus.Expired, result.Status);
         Assert.Null(operation.AppliedAtUtc);
-        Assert.Empty(_postCommit.ReceivedCalls());
+        Assert.Empty(_audit.ReceivedCalls());
         await _users.DidNotReceive().Send(Arg.Any<UpdateUserByAdministratorCommand>(), Arg.Any<CancellationToken>());
     }
 
