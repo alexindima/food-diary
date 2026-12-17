@@ -100,6 +100,10 @@ string contextRoutingTelemetryPath = Path.Combine(
     gitDirectory,
     "llm-wiki",
     "context-routing-telemetry.json");
+await using var usage = new WikiSessionUsage(
+    await ServerStatusService.ResolveCommonGitDirectoryAsync(gitDirectory, CancellationToken.None),
+    TimeProvider.System,
+    Environment.GetEnvironmentVariable("CODEX_THREAD_ID"));
 
 builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
 builder.Services.AddSingleton(TimeProvider.System);
@@ -127,6 +131,8 @@ builder.Services
         "Treat results as derived navigation and verify change-sensitive claims in referenced code, tests, ADRs, " +
         "current docs, and scoped AGENTS.md. If this server is unavailable or incomplete, use .llm-wiki directly.")
     .WithStdioServerTransport()
+    .WithRequestFilters(filters => filters.AddCallToolFilter(next =>
+        (context, cancellationToken) => usage.ObserveAsync(context, next, cancellationToken)))
     .WithTools<WikiTools>()
     .WithTools<TaskTools>();
 

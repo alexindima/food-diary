@@ -418,6 +418,56 @@ try {
             throw "Intent '$intent' suppressed the selected revision's changed tests."
         }
     }
+    # A full changed-test selection can skip scanning tests, but must preserve
+    # real production consumers, even a reference found only in generated code.
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'LlmWikiTestSourceScanner.cs') -Destination $historyTools
+    $editedTests = @('Tooling/tests/History.Tests/A.cs', 'Tooling/tests/History.Tests/B.cs')
+    $files = @{
+        'Contracts/Change.cs' = 'public class ChangedContract { }'
+        'Owner/Owner.csproj' = '<Project />'
+        'Owner/A.cs' = '// ChangedContract'
+        'Owner/B.cs' = 'class Consumer : ChangedContract { }'
+        'Owner/C.cs' = 'class Another : ChangedContract { }'
+        'Owner/Child/Child.csproj' = '<Project />'
+        'Owner/Child/Only.Designer.cs' = 'class Generated : ChangedContract { }'
+        'Other/Other.csproj' = '<Project />'
+        'Other/Sample.cs' = 'class Sample { string text = "ChangedContract"; }'
+        'Tooling/tests/History.Tests/ConsumerTests.cs' = 'class ConsumerTests : ChangedContract { }'
+    }
+    foreach ($path in $editedTests) { $files[$path] = '' }
+    foreach ($entry in $files.GetEnumerator()) {
+        $file = Join-Path $historyFixture $entry.Key
+        $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file))
+        [IO.File]::WriteAllText($file, $entry.Value)
+    }
+    git -C $historyFixture add -- Contracts Owner Other Tooling/tests
+    if ($LASTEXITCODE -ne 0) { throw 'Could not stage the consumer fixture.' }
+    $scope = @('Contracts/Change.cs') + $editedTests + $editedTests[0]
+    $planOptions = @{
+        DiffInput = [pscustomobject]@{ scopes = @('Backend', 'Tests'); modules = @(); focusedTests = @(); recommendedChecks = @(); changedPaths = $scope }
+        PolicyInput = [pscustomobject]@{ matchedRules = @(); reviewObligations = @(); requiredChecks = @(
+            [pscustomobject]@{ id = 'guard'; command = 'dotnet build FoodDiary.slnx'; sourceRule = 'test' }
+        ) }
+        ChangedPath = $scope
+        Intent = 'check duplicate replay'
+        NoBaseline = $true
+        Format = 'Json'
+    }
+    $fullTrace = @(& $historyTool @planOptions -Limit 2 -Verbose 4>&1)
+    $timings = @($fullTrace | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] }) -join ' '
+    $fullPlan = $fullTrace | Where-Object { $_ -isnot [System.Management.Automation.VerboseRecord] } | ConvertFrom-Json
+    $openPlan = & $historyTool @planOptions -Limit 3 | ConvertFrom-Json
+    $consumers = @($fullPlan.commands | Where-Object source -eq 'consumer-graph' | ForEach-Object commandEvidence)
+    $openConsumers = @($openPlan.commands | Where-Object source -eq 'consumer-graph' | ForEach-Object commandEvidence)
+    $expectedConsumers = @('Owner/Child/Child.csproj', 'Owner/Owner.csproj') -join '|'
+    if ($timings -notmatch 'phase=changed-tests-fill-limit ' -or $timings -notmatch 'phase=consumer-git-search ' -or
+        $timings -match 'phase=(native-test-scan|test-source-inventory)' -or
+        ($fullPlan.focusedTestFiles -join '|') -ne ($editedTests -join '|') -or
+        $openPlan.focusedTestFiles.Count -ne 3 -or ($openPlan.focusedTestFiles[0..1] -join '|') -ne ($editedTests -join '|') -or
+        $fullPlan.commands.id -notcontains 'guard' -or ($consumers -join '|') -ne $expectedConsumers -or
+        ($openConsumers -join '|') -ne $expectedConsumers) {
+        throw 'Filling the test limit must skip only optional test discovery and retain policy and consumer checks.'
+    }
 } finally {
     if (Test-Path -LiteralPath $historyFixture -PathType Container) { Remove-Item -LiteralPath $historyFixture -Recurse -Force }
 }

@@ -203,7 +203,7 @@ public sealed class ServerStatusService(
         CancellationToken cancellationToken) =>
         ResolveGitDirectoryAsync(repositoryRoot, cancellationToken);
 
-    private static async Task<string> ResolveCommonGitDirectoryAsync(
+    internal static async Task<string> ResolveCommonGitDirectoryAsync(
         string gitDirectory,
         CancellationToken cancellationToken) {
         string commonDirectoryMarker = Path.Combine(gitDirectory, "commondir");

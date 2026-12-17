@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5208,
-    "symbols": 5190,
+    "sourceFiles": 5209,
+    "symbols": 5191,
     "interfaceImplementationLinks": 241,
     "dependencyInjectionRegistrations": 87,
     "kinds": {
-      "class": 2667,
+      "class": 2668,
       "enum": 86,
       "interface": 485,
       "record": 1791,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2258,
+      "Other": 2259,
       "Query": 333,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -280,6 +280,13 @@
       "role": "Other",
       "path": "FoodDiary.Development.Mcp/Diagnostics/WikiIndexStatus.cs",
       "line": 3
+    },
+    {
+      "name": "WikiSessionUsage",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Development.Mcp/Diagnostics/WikiSessionUsage.cs",
+      "line": 15
     },
     {
       "name": "WikiVerificationReceipt",
@@ -657,7 +664,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Development.Mcp/Wiki/WikiRuntimeTelemetry.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "DependencyInjection",
@@ -38076,35 +38083,35 @@
       "implementation": "SqliteWikiContextSearch",
       "lifetime": "Singleton",
       "path": "FoodDiary.Development.Mcp/Program.cs",
-      "line": 112
+      "line": 116
     },
     {
       "service": "IServerStatusService",
       "implementation": "ServerStatusService",
       "lifetime": "Singleton",
       "path": "FoodDiary.Development.Mcp/Program.cs",
-      "line": 113
+      "line": 117
     },
     {
       "service": "IChangeSetSnapshotService",
       "implementation": "ChangeSetSnapshotService",
       "lifetime": "Singleton",
       "path": "FoodDiary.Development.Mcp/Program.cs",
-      "line": 114
+      "line": 118
     },
     {
       "service": "IWikiCommandExecutor",
       "implementation": "PowerShellWikiCommandExecutor",
       "lifetime": "Singleton",
       "path": "FoodDiary.Development.Mcp/Program.cs",
-      "line": 115
+      "line": 119
     },
     {
       "service": "ITaskToolExecutor",
       "implementation": "NodeTaskToolExecutor",
       "lifetime": "Singleton",
       "path": "FoodDiary.Development.Mcp/Program.cs",
-      "line": 123
+      "line": 127
     },
     {
       "service": "IEmailVerificationNotifier",

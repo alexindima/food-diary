@@ -35,6 +35,7 @@ param(
     [int]$Limit = 50,
     [switch]$Force,
     [switch]$BackendOnlyRefresh,
+    [switch]$SkipReaderBuild,
     [switch]$SkipRefresh,
     [ValidateSet('Text', 'Json')]
     [string]$Format = 'Text'
@@ -111,7 +112,7 @@ if ($Action -ne 'build' -and $Format -eq 'Json') {
     return
 }
 $result = $json | ConvertFrom-Json
-if ($Action -eq 'build') {
+if ($Action -eq 'build' -and -not $SkipReaderBuild) {
     $readerBuild = & (Join-Path $PSScriptRoot 'Build-LlmWikiInProcessSqliteReader.ps1') -Format Json | ConvertFrom-Json
     $result | Add-Member -NotePropertyName inProcessSqliteReader -NotePropertyValue $readerBuild
 }

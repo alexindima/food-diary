@@ -38,6 +38,7 @@ sources:
   - .llm-wiki/tools/LlmWiki.SqliteReader/ContextSearchReader.cs
   - AGENTS.md
   - scripts/ai/wiki-feedback.mjs
+  - FoodDiary.Development.Mcp/Diagnostics/WikiSessionUsage.cs
 ---
 
 # Query Repository Context
@@ -53,8 +54,10 @@ frontend lookup still requires TypeScript. The scoped mode is restored after the
 snapshot call and participates in context-cache identity; it does not change the
 caller checkout or silently authorize a partial frontend projection.
 
-A provider notification or callback at an HTTP endpoint also searches for the
-webhook transport. Notification feed queries alone do not imply a webhook.
+A provider notification or callback also searches for the webhook when the
+query mentions a payment or an HTTP endpoint. For a duplicate payment, check
+both the handler's event ID lookup and the processor's transaction. Notification
+feed queries alone do not imply a webhook.
 
 For an existing provider operation include the known provider and operation name
 or pass its confirmed module/path scope. A query such as `billing portal session
@@ -63,6 +66,14 @@ top candidate is a navigation lead, not the active production provider. Use
 `trace` for the endpoint/handler/provider chain and confirm configuration in its
 owning source. Do not add a provider-specific ranking rule merely to force an
 underspecified query to select one implementation.
+
+For short lists of C# identifiers, give the exact type names first. Matching
+source files rank in the requested order. A list of module names can also
+surface each module's own query handler. To locate an implementation, name
+the interface and at least two of its members. A candidate must declare all
+those members in the same module as the matching interface to get this boost.
+Verify the implementation relationship in code. Explicit scopes, role
+exclusions and requests for tests keep their usual ranking.
 
 Ranking-policy changes also require the focused .NET
 `SqliteWikiContextSearchTests` through change policy. Retrieval corpora and
@@ -254,10 +265,25 @@ Start with repeated misses and check the suggested files against current code
 before adding a regression case.
 
 Linked worktrees share local records under `<git-common-dir>/llm-wiki/codex-misses`.
-Records contain the day, tool, reason and hashes of tracked paths. The report
+Records contain the day, tool, reason, hashes of tracked paths and an optional
+hash of the Codex thread identifier. The report
 resolves those hashes against the current checkout. With `CODEX_THREAD_ID`
 available, retries for the same gap in one thread count once per UTC day.
 No conversation or search text is collected.
+
+The `usage` section combines daily counters from
+`<git-common-dir>/llm-wiki/codex-usage` for up to 30 UTC days. Each MCP
+process publishes its own snapshot asynchronously. Calls to the four
+discovery tools contribute duration, errors, cache attempts and signals such
+as low confidence or truncation. A request can involve several cache lookups.
+Signals can overlap and need source confirmation before they count as misses.
+
+Use `usage.currentSession` to find the calling thread when its pseudonym is
+available. Request metadata takes priority over the server environment.
+Groups marked `process` count activity without a known thread. Older feedback
+and gaps without a matching session remain in `unlinkedConfirmed`. A zero
+call count can mean that the server predates collection. Check `dropped`
+and `unreadableLogs` before interpreting the totals.
 
 The separate `routing` section summarizes retained MCP samples across worktrees.
 It can include evaluations and omits expired samples. A successful route can

@@ -14,6 +14,8 @@ sources:
 
 The change-policy engine converts changed paths into deterministic checks,
 review obligations, and structural invariants.
+Each rule matches paths in input order. An indexed privacy match can include
+a path directly. Explicit exclusions still apply to every match.
 
 ```powershell
 ./.llm-wiki/tools/Test-LlmWikiChangePolicy.ps1

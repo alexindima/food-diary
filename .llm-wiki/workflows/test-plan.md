@@ -63,6 +63,14 @@ checks relative imports in tracked Node tests, including tests in other
 directories. Explicit paths define the change scope. Otherwise the selected
 Git diff supplies paths, including changed tests when only a working-tree
 base revision is supplied. Intent-only assessments keep their reviewed scope.
+
+Changed tests rank first. When distinct eligible changed tests already fill
+the limit, the planner skips the lower-priority repository test scan. It
+still evaluates policy and looks for production consumers. One confirmed
+identifier is enough per consuming project. Generated migrations are checked
+last and can still establish a dependency. Use `-Verbose` on the planner
+script to see the phases and the candidate, parsed file and project counts.
+
 Existing standalone `Test-*.ps1` checks under `.llm-wiki/tools` or `scripts`
 use `pwsh -NoProfile -File`. The planner also selects existing same-directory
 companions for the implementation verbs supported by the fast graph plan.

@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7545,
+    "productionFiles": 7546,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1095,
@@ -16,11 +16,11 @@
   "hotspots": [
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2039,
-      "decisionPoints": 565,
+      "nonBlankLines": 2101,
+      "decisionPoints": 599,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 888.28
+      "structuralRiskScore": 940.52
     },
     {
       "path": ".llm-wiki/wiki.ps1",
@@ -32,11 +32,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 1411,
-      "decisionPoints": 320,
+      "nonBlankLines": 1431,
+      "decisionPoints": 326,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 510.22
+      "structuralRiskScore": 519.62
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/dietologist.service.ts",
@@ -970,11 +970,11 @@
     },
     {
       "path": ".llm-wiki/tools/Ensure-LlmWikiSqliteProjection.ps1",
-      "nonBlankLines": 46,
-      "decisionPoints": 6,
+      "nonBlankLines": 52,
+      "decisionPoints": 7,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.92
+      "structuralRiskScore": 13.54
     },
     {
       "path": ".llm-wiki/tools/Export-LlmWikiTaskWorkspace.ps1",
@@ -1426,11 +1426,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 1411,
-      "decisionPoints": 320,
+      "nonBlankLines": 1431,
+      "decisionPoints": 326,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 510.22
+      "structuralRiskScore": 519.62
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiToolingContext.ps1",
@@ -2026,11 +2026,11 @@
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiCodeGraph.ps1",
-      "nonBlankLines": 189,
-      "decisionPoints": 58,
+      "nonBlankLines": 190,
+      "decisionPoints": 59,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 92.78
+      "structuralRiskScore": 94.3
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiConfidenceLedger.ps1",
@@ -2905,6 +2905,14 @@
       "structuralRiskScore": 0.1
     },
     {
+      "path": "FoodDiary.Development.Mcp/Diagnostics/WikiSessionUsage.cs",
+      "nonBlankLines": 198,
+      "decisionPoints": 42,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 66.96
+    },
+    {
       "path": "FoodDiary.Development.Mcp/Diagnostics/WikiVerificationReceipt.cs",
       "nonBlankLines": 34,
       "decisionPoints": 2,
@@ -2954,11 +2962,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Program.cs",
-      "nonBlankLines": 133,
+      "nonBlankLines": 139,
       "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 14.66
+      "structuralRiskScore": 14.78
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/BackendWriteGuarantees.cs",
@@ -3218,11 +3226,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2039,
-      "decisionPoints": 565,
+      "nonBlankLines": 2101,
+      "decisionPoints": 599,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 888.28
+      "structuralRiskScore": 940.52
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
@@ -3338,11 +3346,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiRuntimeTelemetry.cs",
-      "nonBlankLines": 165,
+      "nonBlankLines": 172,
       "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.3
+      "structuralRiskScore": 12.44
     },
     {
       "path": "FoodDiary.Infrastructure/DependencyInjection.Persistence.cs",

@@ -108,13 +108,26 @@ foreach ($case in $normalizationCases) {
 $workflowOwners = @('.llm-wiki/tools/Get-LlmWikiAdaptiveWorkflow.ps1', '.llm-wiki/tools/Get-LlmWikiTestPlan.ps1')
 $weeklyCalculator = 'Modules/WeeklyCheckIn/Application/Services/WeeklyCheckInCalculator.cs'
 $weeklyTests = 'Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInCalculatorTests.cs'
-$conversationalOwnerCases = @(
+$ownerCases = @(
+    @{ query = 'DailyAdvices WeeklyCheckIn WeeklyGoals'; paths = @(
+        'Modules/DailyAdvices/Application/Queries/GetDailyAdvice/GetDailyAdviceQueryHandler.cs',
+        'Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs',
+        'Modules/WeeklyGoals/Application/Queries/GetWeeklyGoal/GetWeeklyGoalQueryHandler.cs'
+    ); maxRank = 3 },
+    @{ query = 'FoodRecognitionJobStore AiQuotaRepository OpenAiFoodService image cleanup'; paths = @(
+        'Modules/Ai/Infrastructure/Persistence/FoodRecognitionJobStore.cs',
+        'Modules/Ai/Infrastructure/Persistence/AiQuotaRepository.cs',
+        'Modules/Ai/Application/Services/OpenAiFoodService.cs'
+    ); maxRank = 3 },
+    @{ query = 'IFastingOccurrenceWriteRepository StageNotificationProgress GetActiveAsync'; paths = @(
+        'Modules/Fasting/Infrastructure/Persistence/FastingOccurrenceRepository.cs'
+    ); maxRank = 1 },
     @{ query = 'Где выбирается маршрут разработки Wiki и где собирается план тестов'; paths = $workflowOwners; maxRank = 6 },
     @{ query = 'Какие файлы Wiki выбирают профиль задачи (критическая, визуальная) и команду запуска тестов?'; paths = $workflowOwners; maxRank = 8 },
     @{ query = 'Where does the wiki choose the workflow profile and build the focused test plan?'; paths = $workflowOwners; maxRank = 12 },
     @{ query = 'Где рассчитывается недельная сводка, из каких данных и где её тесты'; paths = @($weeklyCalculator, $weeklyTests); maxRank = 8 }
 )
-foreach ($case in $conversationalOwnerCases) {
+foreach ($case in $ownerCases) {
     $nodeResult = & $manager search -Query $case.query -Limit 12 -SkipRefresh -Format Json | ConvertFrom-Json
     $readerResult = [LlmWiki.SqliteReader.ContextSearchReader]::Search(
         $repositoryRoot, $case.query, 12, 'Any', '', [string[]]@(), [string]$graphStatus.currentChangeSetFingerprint
@@ -122,11 +135,11 @@ foreach ($case in $conversationalOwnerCases) {
     if (-not $nodeResult.ready -or -not $readerResult.ready -or
         (@($readerResult.queryTerms) -join "`0") -cne (@($nodeResult.queryTerms) -join "`0") -or
         (@($readerResult.records.path) -join "`0") -cne (@($nodeResult.records.path) -join "`0")) {
-        throw "Conversational Wiki owners lost Node/SQLite reader parity: $($case.query)"
+        throw "Wiki owners lost Node/SQLite reader parity: $($case.query)"
     }
     foreach ($path in $case.paths) {
         if (@($readerResult.records | Where-Object { $_.path -ceq $path -and $_.rank -le $case.maxRank }).Count -ne 1) {
-            throw "Conversational query did not retrieve '$path' in its first $($case.maxRank) results: $($case.query)"
+            throw "Query did not retrieve '$path' in its first $($case.maxRank) results: $($case.query)"
         }
     }
 }

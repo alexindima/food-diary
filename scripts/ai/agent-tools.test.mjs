@@ -98,6 +98,69 @@ test("Wiki misses are local, deduplicated per thread and distinct from failed ro
     assert.equal(git("status", "--porcelain"), before);
 });
 
+test("Wiki session report combines concurrent writers and only links positively identified misses", (t) => {
+    const root = mkdtempSync(join(tmpdir(), "fd-wiki-sessions-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
+    git("init", "--quiet");
+    writeFileSync(join(root, "Owner.cs"), "");
+    git("add", "--", "Owner.cs");
+    const now = new Date("2026-12-17T04:00:00Z");
+    const id = "00000000-0000-0000-0000-000000000001";
+    // Also asserted in WikiSessionUsageTests. The raw ID never enters either store.
+    const session = "679f9445617093f066e25ac0";
+    const miss = ["record", "get_test_plan", "missing-test", "Owner.cs"];
+    wikiFeedback(root, miss, id, now);
+    wikiFeedback(root, miss, "old-session", now);
+    const directory = join(root, ".git", "llm-wiki", "codex-usage");
+    mkdirSync(directory);
+    const key = { tool: "get_test_plan", source: "request", session };
+    const row = {
+        key, calls: 1, errors: 0, cancelled: 0, timeouts: 0, totalMs: 300, maxMs: 300, over10s: 0,
+        cacheHits: 1, cacheMisses: 0, partial: 0, unavailable: 0, lowConfidence: 0,
+        ambiguous: 0, noMatch: 0, truncated: 0,
+    };
+    const write = (data, day = "2026-12-17") =>
+        writeFileSync(
+            join(directory, day + "-" + randomUUID().replaceAll("-", "") + ".json"),
+            JSON.stringify({ schemaVersion: 1, dropped: 0, rows: [data] }),
+        );
+    write(row);
+    write({
+        ...row, errors: 1, timeouts: 1, over10s: 1, totalMs: 33000, maxMs: 33000,
+        cacheHits: 0, cacheMisses: 1, key: { ...key, source: "environment" },
+    });
+    write({ ...row, key: { ...key, source: "process", session: "b".repeat(24) } });
+    write({ ...row, key: { ...key, tool: "private query" } });
+    write(row, "2026-12-16");
+    write(row, "2026-12-18");
+    const { usage } = wikiFeedback(root, ["report", "1"], id, now);
+    assert.equal(usage.calls, 3);
+    assert.equal(usage.currentSession, session);
+    assert.equal(usage.succeeded, 2);
+    assert.equal(usage.unreadableLogs, 1);
+    assert.equal(usage.unlinkedConfirmed, 1);
+    assert.equal(usage.sessions.length, 2);
+    const [thread, processOnly] = usage.sessions;
+    assert.equal(thread.session, session);
+    assert.equal(thread.confirmed, 1);
+    assert.equal(thread.tools.get_test_plan.calls, 2);
+    assert.equal(thread.tools.get_test_plan.averageMs, 16650);
+    assert.equal(thread.tools.get_test_plan.maxMs, 33000);
+    assert.equal(thread.tools.get_test_plan.timeouts, 1);
+    assert.equal(thread.cacheHits, 1);
+    assert.equal(thread.cacheMisses, 1);
+    assert.equal(processOnly.confirmed, 0);
+    assert.deepEqual(processOnly.sources, ["process"]);
+    assert.equal(wikiFeedback(root, ["report", "2"], id, now).usage.calls, 4);
+    assert.doesNotMatch(JSON.stringify(usage), /private query|Owner\.cs|00000000-0000/u);
+    rmSync(directory, { recursive: true });
+    writeFileSync(directory, "blocked");
+    const unavailable = wikiFeedback(root, ["report"], id, now);
+    assert.equal(unavailable.usage.unreadableLogs, 1);
+    assert.equal(unavailable.confirmed, 2);
+});
+
 test("an unavailable grader environment prevents candidate execution", () => {
     let executed = false;
     const result = evaluateRuntimeProbes("owned", "candidate", {

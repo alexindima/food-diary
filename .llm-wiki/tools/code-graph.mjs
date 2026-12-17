@@ -2520,6 +2520,52 @@ function negatedRoleAlternatives(negativeRoleGroups) {
     .flatMap((term) => configured[term] ?? []))];
 }
 
+// Mirror SqliteContextSearchReader.NamedSources. Literal lists outrank inferred
+// roles, with small margins below the single-symbol and member lookup scores.
+function namedSources(query, candidates) {
+  const words = query.split(/[ ,\t\n\r]+/).filter(Boolean);
+  if (words.length < 2 || words.length > 8 || !/^[A-Z]/.test(words[0]) || !/[a-z0-9][A-Z]/.test(words[0])) return null;
+  const names = [...new Set(words.filter(word => /^[A-Z][a-zA-Z0-9]+$/.test(word) && /[a-z0-9][A-Z]/.test(word)))];
+  if (names.length < 2) return null;
+  const priority = 700_000;
+  const matches = new Map();
+  const representedNames = new Set();
+  const portModules = new Set();
+  const members = [];
+  const namedPort = names.length >= 3 && /^I[A-Z]/.test(names[0]);
+  for (const item of candidates) {
+    const path = String(item.path ?? '').replaceAll('\\', '/');
+    if (!path.endsWith('.cs') || /(^|\/)(?:tests?|[^/]+\.tests?)(\/|$)/i.test(path)) continue;
+    const stem = basename(path, '.cs');
+    const nameIndex = names.indexOf(stem);
+    const baseScore = item.recordType === 'code' ? priority : priority - 1;
+    if (nameIndex >= 0) {
+      representedNames.add(nameIndex);
+      matches.set(item, { score: baseScore - 2 * nameIndex, reason: 'explicit source in identifier list' });
+    }
+    const parts = path.split('/', 4);
+    if (parts.length !== 4 || parts[0] !== 'Modules') continue;
+    if (namedPort && item.recordType === 'code') {
+      const declarations = String(item.title).split('\n')[0].split(/\s+/);
+      if (names.slice(1).every(name => declarations.includes(name))) {
+        if (nameIndex === 0) portModules.add(parts[1]);
+        else if (!/^I[A-Z]/.test(stem)) members.push([item, parts[1]]);
+      }
+    }
+    const moduleIndex = names.indexOf(parts[1]);
+    if (names.length === words.length && moduleIndex >= 0 && parts[2] === 'Application' && parts[3] === 'Queries' &&
+        (stem === 'Get' + parts[1] + 'QueryHandler' ||
+         (parts[1].endsWith('s') && stem === 'Get' + parts[1].slice(0, -1) + 'QueryHandler'))) {
+      representedNames.add(moduleIndex);
+      matches.set(item, { score: baseScore - 2 * moduleIndex, reason: 'named module query handler' });
+    }
+  }
+  for (const [item, module] of members) {
+    if (portModules.has(module)) matches.set(item, { score: priority + 1, reason: 'declared members in named interface module' });
+  }
+  return representedNames.size >= 2 || portModules.size > 0 ? matches : null;
+}
+
 function searchContext(database, query, limit, filters = {}, batchState) {
   const started = performance.now();
   const negativeRoleGroups = negatedRoleTermGroups(query);
@@ -2738,6 +2784,8 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const subjectMatches = new Map();
   const preserveSubjects = !scopePaths.length && !moduleTerm && !negativeRoleGroups.length &&
     !requestsGuidance && !frontendIntent && !wikiIntent && ['any', 'tests'].includes(changeType);
+  const named = preserveSubjects && !explicitlyRequestsTest && !conversational && !requestsDocumentation && changeType === 'any'
+    ? namedSources(trimmedQuery, candidates) : null;
   const subjectTerms = new Set([...directTerms, ...directTerms.filter(term => term.endsWith('s')).flatMap(term => directTermVariants.get(term))]);
   // Expand only compact module roles here. FTS and the leading ranks keep the original query.
   const navigationRoleTerms = new Set(boostTerms);
@@ -3063,6 +3111,11 @@ function searchContext(database, query, limit, filters = {}, batchState) {
         score += Number(contextSearchRanking.guidanceSubjectBoost ?? 0);
         reasons.push('requested guidance with literal subject');
       }
+    }
+    const namedSource = named?.get(item);
+    if (namedSource) {
+      score = namedSource.score;
+      reasons.push(namedSource.reason);
     }
     if (item.recordType === 'code' && requestsDeclaredSymbolIdentity &&
         String(item.title).split('\n')[0].split(/\s+/).some(symbol => symbol.toLowerCase() === normalizedSymbolQuery)) {

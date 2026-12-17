@@ -16,6 +16,15 @@ Cancelling a waiter does not cancel the running command; if its owner cancels
 or fails, a remaining waiter retries through the same timeout safeguards.
 Queries and path payloads are not written to telemetry.
 
+Run `node scripts/ai/wiki-feedback.mjs report 30` from the repository root
+to compare Codex usage across local worktrees. The `usage` section counts
+external discovery calls by tool and pseudonymous session, with call duration,
+outcomes, cache attempts and retrieval warnings. One call can use several
+cached commands. A session marked `process` has no usable thread ID and can
+span chats. Confirmed gaps require the separate feedback step in `AGENTS.md`.
+The [feedback guide](../.llm-wiki/workflows/query-context.md#review-confirmed-lookup-gaps)
+describes retention and attribution.
+
 Server status distinguishes `generationFreshness` (complete generator check)
 from `deepFreshness` (verification receipt) and the search result's `fresh`
 (exact graph snapshot). `lastGenerationCheckAtUtc` identifies the last complete

@@ -108,15 +108,23 @@ if ($null -ne $inventoryText) {
 
 foreach ($rule in $policy.rules) {
     if ($testOnlyChange -and $rule.id -ne 'llm-wiki') { continue }
-    $matchingPaths = @(
-        $changedPaths | Where-Object {
-            $candidatePath = $_
-            $included = @($rule.pathPatterns | Where-Object { $candidatePath -match $_ }).Count -gt 0
-            if ($indexedPrivacyRules[$candidatePath] -eq $rule.id) { $included = $true }
-            $excluded = @($rule.excludePatterns | Where-Object { $candidatePath -match $_ }).Count -gt 0
-            $included -and -not $excluded
+    # Build each matcher once per rule. Even an inventory hit must still
+    # respect the rule's exclusions, and path order is part of the evidence.
+    $includePatterns = foreach ($pattern in $rule.pathPatterns) { [regex]::new($pattern, 'IgnoreCase') }
+    $excludePatterns = foreach ($pattern in $rule.excludePatterns) { [regex]::new($pattern, 'IgnoreCase') }
+    $matchingPaths = @(foreach ($candidatePath in $changedPaths) {
+        $included = $indexedPrivacyRules[$candidatePath] -eq $rule.id
+        if (-not $included) {
+            foreach ($pattern in $includePatterns) {
+                if ($pattern.IsMatch($candidatePath)) { $included = $true; break }
+            }
         }
-    )
+        if (-not $included) { continue }
+        foreach ($pattern in $excludePatterns) {
+            if ($pattern.IsMatch($candidatePath)) { $included = $false; break }
+        }
+        if ($included) { $candidatePath }
+    })
     if ($matchingPaths.Count -eq 0) {
         continue
     }

@@ -144,14 +144,14 @@
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "21a853d9c68ce2bf60d2bba7be2fcc556b2fc7643199edf1df630a4941d22a2b",
-          "reviewReason": "Checked the new settlement, Stripe and fasting readers and the atomic mail event writer against their implementation and test consumers. The contract and symbol indexes use the same schema and reference classification as before."
+          "sha256": "16fe5cc24c50d40041dae16549b0a62e9c5c1242b3959c8e2357340813376dab",
+          "reviewReason": "The new C# class is an internal MCP usage counter with role Other. Contract extraction and the HTTP surface are unchanged."
         }
       ],
-      "reason": "Checked the new settlement, Stripe and fasting readers and the atomic mail event writer against their implementation and test consumers. The contract and symbol indexes use the same schema and reference classification as before.",
+      "reason": "The new C# class is an internal MCP usage counter with role Other. Contract extraction and the HTTP surface are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:26.1991680Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T14:07:47.6763235Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -285,19 +285,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "21a853d9c68ce2bf60d2bba7be2fcc556b2fc7643199edf1df630a4941d22a2b",
-          "reviewReason": "The quality and symbol indexes reflect the new readers and checkout, meal budget, eligibility and delivery implementations. The ranking still identifies source-level review candidates. A test reference continues to indicate navigation only."
+          "sha256": "16fe5cc24c50d40041dae16549b0a62e9c5c1242b3959c8e2357340813376dab",
+          "reviewReason": "The quality projection now counts WikiSessionUsage and recalculates source metrics for MCP telemetry and ranking. The existing source exclusions, decision point model and thresholds still apply."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "fa30b98ab27c2e82785182e05adb4cd4f492fb7ce177f09836a293e9ed1d9075",
-          "reviewReason": "The quality and symbol indexes reflect the new readers and checkout, meal budget, eligibility and delivery implementations. The ranking still identifies source-level review candidates. A test reference continues to indicate navigation only."
+          "sha256": "ba03f7bddbc4cd2f13f3d1c4307c2238209a2158ba31a77477ee703ccdee9b2d",
+          "reviewReason": "The quality projection now counts WikiSessionUsage and recalculates source metrics for MCP telemetry and ranking. The existing source exclusions, decision point model and thresholds still apply."
         }
       ],
-      "reason": "The quality and symbol indexes reflect the new readers and checkout, meal budget, eligibility and delivery implementations. The ranking still identifies source-level review candidates. A test reference continues to indicate navigation only.",
+      "reason": "The quality projection now counts WikiSessionUsage and recalculates source metrics for MCP telemetry and ranking. The existing source exclusions, decision point model and thresholds still apply.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:27.0863355Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T14:07:49.1899961Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -352,8 +352,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "183f7f4f02e27628ffe410e50207e64443fa09676bcd55f20a402e471a9947a7",
-          "reviewReason": "BillingWebhookEventProcessor still handles Stripe events in the Billing inbox. An ambiguous snapshot now triggers a read through the same provider outside the write transaction, with a version check before applying results. No worker or service changed ownership."
+          "sha256": "6e1c1c2723b00b5470d61ad568f9ef4382263f1b599bc8e7fb3b577ca2c77716",
+          "reviewReason": "The only changes in runtime topology are the source fingerprint and one additional input file for the internal MCP diagnostics class. Hosts, workers and provider clients are unchanged."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -391,10 +391,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "BillingWebhookEventProcessor still handles Stripe events in the Billing inbox. An ambiguous snapshot now triggers a read through the same provider outside the write transaction, with a version check before applying results. No worker or service changed ownership.",
+      "reason": "The only changes in runtime topology are the source fingerprint and one additional input file for the internal MCP diagnostics class. Hosts, workers and provider clients are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:27.7845005Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T14:07:49.8705489Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -513,7 +513,7 @@
       "reason": "Product PATCH now enforces the existing expectedRevision conditionally for gallery replacement and clears. The OpenAPI snapshot procedure and examples remain accurate. Missing and stale preconditions require runtime tests in addition to schema comparison.",
       "baseRef": "HEAD",
       "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-16T17:53:06.1603590Z"
+      "reviewedAtUtc": "2026-12-16T17:53:06.160359Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -534,7 +534,7 @@
       "reason": "The generated health index relocates the existing query warning marker in ShoppingListRepository. The dependency matrix and the workflow for reviewing exceptions, usage and test evidence are unchanged.",
       "baseRef": "HEAD",
       "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:28.2979160Z"
+      "reviewedAtUtc": "2026-12-17T10:56:28.297916Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -548,14 +548,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "baf282dd6a0cc5983b4215498492b14cba2df591a92d6bbd0ace62b792c0dc78",
-          "reviewReason": "SQL query and compiled indexes still consume the same captured JSON content. The digest fast path preserves UTF-8 decoding and CRLF normalization, so contract lineage and the public surface are unchanged."
+          "sha256": "65bd6d6d17776c18f3a2624abb6294308aa3db56d31c46be88b700cd80168a78",
+          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
         }
       ],
-      "reason": "SQL query and compiled indexes still consume the same captured JSON content. The digest fast path preserves UTF-8 decoding and CRLF normalization, so contract lineage and the public surface are unchanged.",
+      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
       "baseRef": "HEAD",
-      "gitHead": "9ac06c76a08e4d76c8a579bed58325d2249506cd",
-      "reviewedAtUtc": "2026-12-16T12:16:08.1955675Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T13:54:43.7522398Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -1101,8 +1101,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "baf282dd6a0cc5983b4215498492b14cba2df591a92d6bbd0ace62b792c0dc78",
-          "reviewReason": "Project discovery is shared within one writer attempt. The ownership query reads the FTS path even if the feature path disagrees. Repair and rollback remain transactional and the impact paths are unchanged."
+          "sha256": "65bd6d6d17776c18f3a2624abb6294308aa3db56d31c46be88b700cd80168a78",
+          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1115,10 +1115,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Project discovery is shared within one writer attempt. The ownership query reads the FTS path even if the feature path disagrees. Repair and rollback remain transactional and the impact paths are unchanged.",
+      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
       "baseRef": "HEAD",
-      "gitHead": "9ac06c76a08e4d76c8a579bed58325d2249506cd",
-      "reviewedAtUtc": "2026-12-16T12:16:09.1303714Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T13:54:44.8101982Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1224,8 +1224,8 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "a01525fc6b75f32dbed6b96c6220b81bfe48baf0af64664977707064efd560b5",
-          "reviewReason": "Test plan ranking uses syntax discovery on selected sources and existing graph edges without adding a generator or changing pipeline order."
+          "sha256": "c49f674549bd7eda59bffe1c9a483fbfd0bbca4a0b10e38dfbf270e0a467226b",
+          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
@@ -1263,10 +1263,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "Generated sources are captured only after the first snapshot. Valid UTF-8 without carriage returns has the same byte and text digest. Other inputs use the previous decoding and normalized hash. Query and compiled records remain keyed by those same hashes.",
+      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
       "baseRef": "HEAD",
-      "gitHead": "9ac06c76a08e4d76c8a579bed58325d2249506cd",
-      "reviewedAtUtc": "2026-12-16T12:16:09.924323Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T13:54:45.2056437Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1478,8 +1478,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "baf282dd6a0cc5983b4215498492b14cba2df591a92d6bbd0ace62b792c0dc78",
-          "reviewReason": "The tracked path list and Git index identity are held only for one local attempt. No checkout contents, index identities or raw search payloads are added to logs, telemetry or output."
+          "sha256": "65bd6d6d17776c18f3a2624abb6294308aa3db56d31c46be88b700cd80168a78",
+          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1487,10 +1487,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The health index candidate TotalCalories moved within the composition reader. No new health field, provider sharing or log was added by this change. Lifecycle review still uses the source to confirm ownership.",
+      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:29.6283888Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T13:54:45.5667724Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1571,14 +1571,14 @@
         },
         {
           "path": ".llm-wiki/tools/Manage-LlmWikiCodeGraph.ps1",
-          "sha256": "2de81fc07e268500946e9efc090e7d6951b3496a1547eb3fb8fa431e76a5432f",
-          "reviewReason": "Only fast test-plan impact may reuse a freshly checked completed publication. Quality-risk queries and coverage criteria are unchanged."
+          "sha256": "cd4f798cf6e2af685f0caef8671043cdff5ece756b96f312efe8f9683ddbcdd3",
+          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
         }
       ],
-      "reason": "Only fast test-plan impact may reuse a freshly checked completed publication. Quality-risk queries and coverage criteria are unchanged.",
+      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
       "baseRef": "HEAD",
-      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
-      "reviewedAtUtc": "2026-12-15T21:22:48.071303Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T13:54:46.0140204Z"
     },
     {
       "pageId": "workflow-release-readiness",
@@ -1696,8 +1696,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "183f7f4f02e27628ffe410e50207e64443fa09676bcd55f20a402e471a9947a7",
-          "reviewReason": "The runtime topology has a fresh source count and fingerprint for billing, fasting, mail and shopping changes. The same hosts and workers own these paths and the runtime impact procedure still points to their implementations."
+          "sha256": "6e1c1c2723b00b5470d61ad568f9ef4382263f1b599bc8e7fb3b577ca2c77716",
+          "reviewReason": "The topology input count increased for the new MCP diagnostics class. The projected host, job and integration relationships used for impact analysis remain identical."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1710,10 +1710,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The runtime topology has a fresh source count and fingerprint for billing, fasting, mail and shopping changes. The same hosts and workers own these paths and the runtime impact procedure still points to their implementations.",
+      "reason": "The topology input count increased for the new MCP diagnostics class. The projected host, job and integration relationships used for impact analysis remain identical.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:30.6398393Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T14:07:51.045179Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1722,8 +1722,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "e8768771ac89b407ffa7aaa5b41bc3250b894fad7263dfbf23a5305e44fe7e54",
-          "reviewReason": "Russian source discovery terms affect navigation only. JWT, ownership and security evidence rules are unchanged."
+          "sha256": "1812f24d5b6f9396fed3504fa4d57b9f1feb2aedc02ba00848ba9c2ec0d5ff0a",
+          "reviewReason": "A provider notification with payment vocabulary also recalls webhook sources. Security control families, provider authenticity checks and replay evidence still require verification in code."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1741,10 +1741,10 @@
           "reviewReason": "Bilingual aliases and graph-based test discovery retain the rule budget and notification selector. The retired AI repository selector has no current path or module alias. Review still distinguishes provider data from technical transactions and requires source confirmation."
         }
       ],
-      "reason": "Russian source discovery terms affect navigation only. JWT, ownership and security evidence rules are unchanged.",
+      "reason": "A provider notification with payment vocabulary also recalls webhook sources. Security control families, provider authenticity checks and replay evidence still require verification in code.",
       "baseRef": "HEAD",
-      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
-      "reviewedAtUtc": "2026-12-15T22:03:38.3273166Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T14:16:26.3475986Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -1778,25 +1778,35 @@
       "pageSha256": "5450f5ea18faa7e56ac74bdcc98f5937e6de6f1fe6af74654648f119041be552",
       "sources": [
         {
+          "path": ".llm-wiki/tools/Ensure-LlmWikiSqliteProjection.ps1",
+          "sha256": "a90fff562d0b0ad0f744c5c8b529d3e4f5b116a3bf7d6f937de9214b2bdf7499",
+          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
+        },
+        {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
           "sha256": "877972221f5db61f1a533a50719400457ec3a32b6c6cfb1eba70458af7c939a4",
           "reviewReason": "Brief and embedded plan inputs still share a complete diff when needed. A separate scoped MCP plan avoids a redundant cache lookup while preserving verification evidence, command priorities and test discovery. The bridge regression also covers full plans from a strict parent session."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "a01525fc6b75f32dbed6b96c6220b81bfe48baf0af64664977707064efd560b5",
-          "reviewReason": "The regular test plan ranks named companions and interface suites from the selected source. Brief inputs, test budget and verification responsibilities are unchanged."
+          "sha256": "c49f674549bd7eda59bffe1c9a483fbfd0bbca4a0b10e38dfbf270e0a467226b",
+          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiChangePolicy.ps1",
+          "sha256": "251c03b6b83da588a0bba3eeecebdf7866e39636006f56d29268895a2c6dc2c3",
+          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
-          "sha256": "f6352b2ab959898c0a425f8302aa5ebf1f35dd1499e6c90046a35b2a2df732fb",
-          "reviewReason": "The regular test plan ranks named companions and interface suites from the selected source. Brief inputs, test budget and verification responsibilities are unchanged."
+          "sha256": "e897b96033d1157a82f647f3f9a438602bb2824f47046bddebd1eda649290520",
+          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
         }
       ],
-      "reason": "The regular test plan ranks named companions and interface suites from the selected source. Brief inputs, test budget and verification responsibilities are unchanged.",
+      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
       "baseRef": "HEAD",
-      "gitHead": "b4251618ccadd7c5c5b38e77e061227f41bdd363",
-      "reviewedAtUtc": "2026-12-15T21:22:50.7014258Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T13:54:46.9861653Z"
     },
     {
       "pageId": "workflow-task-contract",
@@ -2002,12 +2012,17 @@
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
           "sha256": "877972221f5db61f1a533a50719400457ec3a32b6c6cfb1eba70458af7c939a4",
           "reviewReason": "Module matching retains path boundaries and test order. The existing full diff contract and context ranking thresholds still apply."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiChangePolicy.ps1",
+          "sha256": "251c03b6b83da588a0bba3eeecebdf7866e39636006f56d29268895a2c6dc2c3",
+          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
         }
       ],
-      "reason": "Module matching retains path boundaries and test order. The existing full diff contract and context ranking thresholds still apply.",
+      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:46.6568432Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T13:54:44.2564659Z"
     },
     {
       "pageId": "workflow.evidence-bundle",
@@ -2036,14 +2051,14 @@
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiChangePolicy.ps1",
-          "sha256": "9d6a6e0d135d42c3dd5e8cd89f11c67cf52e1d7fc67524a39cc2261b40d502d6",
-          "reviewReason": "Policy and readiness use the same privacy inventory. Evidence still records canonical commands and distinct review obligations through the existing allowlist."
+          "sha256": "251c03b6b83da588a0bba3eeecebdf7866e39636006f56d29268895a2c6dc2c3",
+          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
         }
       ],
-      "reason": "Receipt validation filters the same three excluded prefixes from ordered paths. The standalone and combined fingerprints agree for deletions and derived files. Execution evidence and receipt validity rules are unchanged.",
+      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
       "baseRef": "HEAD",
-      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
-      "reviewedAtUtc": "2026-12-14T02:04:01.0638535Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T13:54:44.5337459Z"
     },
     {
       "pageId": "workflow.frontend-contract-review",
@@ -2080,7 +2095,7 @@
       "reason": "AGENTS.md adds backend recovery rules without changing source precedence, discovery commands or the rule for recording a missed consumer.",
       "baseRef": "HEAD",
       "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:30.1018170Z"
+      "reviewedAtUtc": "2026-12-17T10:56:30.101817Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2101,7 +2116,7 @@
       "reason": "The updated guide gives reviewers extra cases for payment replay, time-sensitive delivery and cleanup. The review procedure still uses scoped guides, code, tests and contracts as evidence.",
       "baseRef": "HEAD",
       "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:30.3875290Z"
+      "reviewedAtUtc": "2026-12-17T10:56:30.387529Z"
     },
     {
       "pageId": "workflow.self-maintenance",
@@ -2135,14 +2150,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "baf282dd6a0cc5983b4215498492b14cba2df591a92d6bbd0ace62b792c0dc78",
-          "reviewReason": "The ownership check reads FTS5 content only for the recognized layout and uses the original search table otherwise. Gaps, duplicates, extra features and unknown roles remain visible. Stable sorting on collating ties and rollback are covered by the new test."
+          "sha256": "65bd6d6d17776c18f3a2624abb6294308aa3db56d31c46be88b700cd80168a78",
+          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
         }
       ],
-      "reason": "The ownership check reads FTS5 content only for the recognized layout and uses the original search table otherwise. Gaps, duplicates, extra features and unknown roles remain visible. Stable sorting on collating ties and rollback are covered by the new test.",
+      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
       "baseRef": "HEAD",
-      "gitHead": "9ac06c76a08e4d76c8a579bed58325d2249506cd",
-      "reviewedAtUtc": "2026-12-16T12:16:11.5908085Z"
+      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
+      "reviewedAtUtc": "2026-12-17T13:54:46.5266123Z"
     }
   ]
 }

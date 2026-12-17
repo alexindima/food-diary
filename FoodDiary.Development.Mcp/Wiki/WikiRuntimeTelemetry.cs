@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Concurrent;
+using FoodDiary.Development.Mcp.Diagnostics;
 
 namespace FoodDiary.Development.Mcp.Wiki;
 
@@ -19,9 +20,15 @@ public sealed class WikiRuntimeTelemetry(ContextRoutingTelemetryStore? contextRo
     private long _cancelledCommands;
     private long _timedOutCommands;
 
-    public void RecordCacheHit() => Interlocked.Increment(ref _cacheHits);
+    public void RecordCacheHit() {
+        Interlocked.Increment(ref _cacheHits);
+        WikiSessionUsage.RecordCacheAttempt(hit: true);
+    }
 
-    public void RecordCacheMiss() => Interlocked.Increment(ref _cacheMisses);
+    public void RecordCacheMiss() {
+        Interlocked.Increment(ref _cacheMisses);
+        WikiSessionUsage.RecordCacheAttempt(hit: false);
+    }
 
     public void CommandQueued() => Interlocked.Increment(ref _queuedCommands);
 

@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -38,8 +38,98 @@ const usage = [
 ].join("\n");
 
 const hash = (value) => createHash("sha256").update(value).digest("hex");
+// Mirror WikiSessionUsage.SessionTag. Old misses without a tag remain valid.
+const sessionTag = (thread) =>
+    /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(thread ?? "") &&
+    thread !== "00000000-0000-0000-0000-000000000000"
+        ? hash("fooddiary-wiki:" + thread.toLowerCase()).slice(0, 24)
+        : undefined;
 const entries = (path) =>
     existsSync(path) ? readdirSync(path, { withFileTypes: true }) : [];
+
+const counters = [
+    "calls", "errors", "cancelled", "timeouts", "totalMs", "maxMs", "over10s",
+    "cacheHits", "cacheMisses", "partial", "unavailable", "lowConfidence",
+    "ambiguous", "noMatch", "truncated",
+];
+const validCount = (value) => Number.isSafeInteger(value) && value >= 0;
+function validRow(row) {
+    const key = row?.key;
+    return key && typeof key.session === "string" && /^[a-f0-9]{24}$/u.test(key.session) &&
+        ["process", "request", "environment"].includes(key.source) &&
+        tools.includes(key.tool) && key.tool !== "wiki-cli" &&
+        counters.every((name) => validCount(row[name])) && row.calls > 0 && row.errors <= row.calls;
+}
+
+function merge(totals, row) {
+    for (const name of counters) {
+        if (!row[name]) continue;
+        totals[name] = name === "maxMs"
+            ? Math.max(totals[name] ?? 0, row[name])
+            : (totals[name] ?? 0) + row[name];
+    }
+    totals.errors ??= 0;
+    totals.succeeded = totals.calls - totals.errors;
+    totals.averageMs = Math.round((totals.totalMs ?? 0) / totals.calls);
+}
+
+// One snapshot per writer and UTC day in the common Git directory. Never
+// attribute process-only activity or legacy feedback by timing proximity.
+function usageSummary(common, since, day, confirmed, tagged, currentSession) {
+    const directory = join(common, "llm-wiki", "codex-usage");
+    const sessions = new Map();
+    const summary = {
+        retentionDays: 30, calls: 0, succeeded: 0, errors: 0,
+        tools: {}, sessions: [], unlinkedConfirmed: confirmed, dropped: 0, unreadableLogs: 0,
+    };
+    const earliest = Math.max(since, Date.parse(day) - (summary.retentionDays - 1) * 86400000);
+    let snapshots;
+    try {
+        snapshots = entries(directory);
+    } catch {
+        summary.unreadableLogs++;
+        return summary;
+    }
+    for (const entry of snapshots) {
+        if (!entry.isFile() || !/^\d{4}-\d\d-\d\d-[a-f0-9]{32}\.json$/u.test(entry.name))
+            continue;
+        const date = entry.name.slice(0, 10);
+        const timestamp = Date.parse(date);
+        if (date > day || !Number.isFinite(timestamp) || timestamp < earliest) continue;
+        try {
+            const path = join(directory, entry.name);
+            if (statSync(path).size > 256 * 1024) throw new Error("Oversized usage snapshot");
+            const data = JSON.parse(readFileSync(path, "utf8"));
+            if (data.schemaVersion !== 1 || !validCount(data.dropped) ||
+                !Array.isArray(data.rows) || data.rows.length > 256 || !data.rows.every(validRow))
+                throw new Error("Invalid usage snapshot");
+            summary.dropped += data.dropped;
+            for (const row of data.rows) {
+                const { source, session, tool } = row.key;
+                const id = source === "process" ? "process:" + session : session;
+                let group = sessions.get(id);
+                if (!group) {
+                    const count = source === "process" ? 0 : (tagged.get(session) ?? 0);
+                    summary.unlinkedConfirmed -= count;
+                    group = { session, sources: [], lastSeen: date, confirmed: count, tools: {} };
+                    sessions.set(id, group);
+                }
+                if (!group.sources.includes(source)) group.sources.push(source);
+                if (date > group.lastSeen) group.lastSeen = date;
+                merge(summary, row);
+                merge(summary.tools[tool] ??= {}, row);
+                merge(group, row);
+                merge(group.tools[tool] ??= {}, row);
+            }
+        } catch {
+            summary.unreadableLogs++;
+        }
+    }
+    if (sessions.has(currentSession)) summary.currentSession = currentSession;
+    summary.sessions = [...sessions.values()].sort((a, b) =>
+        b.lastSeen.localeCompare(a.lastSeen) || b.calls - a.calls || a.session.localeCompare(b.session));
+    return summary;
+}
 
 // Keep the existing automatic route samples separate. A successful search
 // can still miss the implementation, and evaluation traffic can be present.
@@ -124,6 +214,7 @@ export function wikiFeedback(
             reason,
             expected: file(expected),
             suggested: suggested === undefined ? null : file(suggested),
+            session: sessionTag(thread),
         };
         // Independent exclusive files let simultaneous sessions write without
         // sharing a lock. Retrying a gap with a new suggestion counts once.
@@ -154,6 +245,7 @@ export function wikiFeedback(
     const since = Date.parse(day) - (days - 1) * 86400000;
     const names = new Map(tracked.map((path) => [hash(path), path]));
     const groups = new Map();
+    const tagged = new Map();
     let confirmed = 0;
     let unreadable = 0;
     for (const entry of entries(directory)) {
@@ -190,6 +282,8 @@ export function wikiFeedback(
             if (row.day > group.lastSeen) group.lastSeen = row.day;
             group.count++;
             confirmed++;
+            if (typeof row.session === "string" && /^[a-f0-9]{24}$/u.test(row.session))
+                tagged.set(row.session, (tagged.get(row.session) ?? 0) + 1);
             groups.set(key, group);
         } catch {
             unreadable++;
@@ -211,6 +305,7 @@ export function wikiFeedback(
         misses,
         unreadable,
         routing: routeSummary(common, since, now),
+        usage: usageSummary(common, since, day, confirmed, tagged, sessionTag(thread)),
     };
 }
 

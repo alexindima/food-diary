@@ -252,6 +252,9 @@ queue depth, active commands, failure categories, and bounded per-command p50/p9
 timings for operational diagnosis.
 The server records routing telemetry alongside the remaining context work.
 It waits for the write to finish on every exit, including cancellation.
+For usage across local worktrees, run `node scripts/ai/wiki-feedback.mjs report 30`.
+The [feedback report](query-context.md#review-confirmed-lookup-gaps) separates
+Codex calls, routing samples and confirmed lookup gaps.
 
 The MCP command bridge sends compact `brief` and `test-plan` requests directly
 to their implementation scripts while keeping the public `wiki.ps1`

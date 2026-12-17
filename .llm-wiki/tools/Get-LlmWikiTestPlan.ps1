@@ -208,7 +208,6 @@ $scopes = @($diff.scopes)
 $frontendOnlyChange = $effectivePaths.Count -gt 0 -and @($effectivePaths | Where-Object { $_ -notmatch '^FoodDiary\.Web\.Client/' }).Count -eq 0
 $stylesheetOnly = $frontendOnlyChange -and @($effectivePaths | Where-Object { $_ -notmatch '\.(?:scss|css)$' }).Count -eq 0
 $scenarios = [System.Collections.Generic.List[object]]::new()
-$discoveredTests = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 $directTests = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 $declaredTypeTests = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 $plannedDirectoryTests = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
@@ -230,6 +229,27 @@ $changedTestFiles = @(
         Where-Object { $_ -match '\.cs$' -and $_ -match '(^|/)tests/' -or $_ -match '\.(spec|test)\.ts$' } |
         Sort-Object -Unique
 )
+# Changed tests are the first, non-displaceable group. Count them after the
+# same eligibility and deduplication checks used for the returned plan.
+$rankedFocusedTests = [System.Collections.Generic.List[object]]::new()
+$rankedSeen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+function Add-RankedTests {
+    param([string[]]$Paths, [int]$Rank, [string]$Reason)
+    foreach ($path in @($Paths)) {
+        if ($frontendOnlyChange -and $path -match '\.cs$') { continue }
+        if ($historicalHead -and -not (Test-LlmWikiPlanFile $path)) { continue }
+        if ([string]::IsNullOrWhiteSpace($path) -or -not $rankedSeen.Add($path)) { continue }
+        $rankedFocusedTests.Add([pscustomobject]@{
+            path = $path
+            rank = $Rank
+            priority = if ($Rank -ge 90) { 'required' } elseif ($Rank -ge 70) { 'recommended' } else { 'contextual' }
+            reason = $Reason
+        })
+    }
+}
+Add-RankedTests $changedTestFiles 100 'changed-test'
+$filledByChangedTests = -not $intentOnlyScope -and $rankedFocusedTests.Count -ge $Limit
+if ($filledByChangedTests) { Write-TestPlanTiming 'changed-tests-fill-limit' }
 $powerShellTestPattern = '^(?:\.llm-wiki/tools|scripts)/Test-[A-Za-z0-9_.-]+\.ps1$'
 $changedPowerShellTests = @($selectorPaths | Where-Object { $_ -match $powerShellTestPattern -and (Test-LlmWikiPlanFile $_) })
 $relatedPowerShellTests = @($selectorPaths |
@@ -402,10 +422,11 @@ $changedTypeNames = @($effectivePaths | Where-Object {
     -not $historicalHead -and $_ -match '\.(cs|ts)$' -and $_ -notmatch '\.(spec|test)\.ts$'
 } | ForEach-Object {
     $searchCSharpConsumers = $_ -match '\.cs$' -and $_ -notmatch '(^|/)(tests?|__tests__)/|\.Tests?/'
+    if ($filledByChangedTests -and -not $searchCSharpConsumers) { return }
     $changedSourcePath = Join-Path $repositoryRoot $_
     if (Test-Path -LiteralPath $changedSourcePath -PathType Leaf) {
         $sourceText = [IO.File]::ReadAllText($changedSourcePath)
-        if ($searchCSharpConsumers) { $productionSources[$_.Replace('\','/')] = $sourceText }
+        if ($searchCSharpConsumers -and -not $filledByChangedTests) { $productionSources[$_.Replace('\','/')] = $sourceText }
         $patterns = if ($_ -match '\.ts$') {
             @(
                 '(?m)^(?:export\s+)?(?:default\s+)?(?:abstract\s+)?(?:class|interface|type|enum|function)\s+([A-Za-z_$][\w$]*)'
@@ -437,6 +458,10 @@ $changedTypeNames = @($effectivePaths | Where-Object {
 } | Sort-Object -Unique)
 $scanTask = $null
 if ($changedTypeNames.Count -gt 0) {
+    # Production consumers also need Roslyn when no more tests can be selected.
+    $nativeScanner = Get-LlmWikiNativeTestScanner -RepositoryRoot $repositoryRoot
+}
+if ($changedTypeNames.Count -gt 0 -and -not $filledByChangedTests) {
     $escapedTypeNames = @($changedTypeNames | ForEach-Object { [regex]::Escape($_) })
     $typePatterns = @(Split-LlmWikiGitGrepAlternatives -Alternative $escapedTypeNames | ForEach-Object {
         [regex]::new(('\b(?:' + $_ + ')\b'), [Text.RegularExpressions.RegexOptions]::IgnoreCase)
@@ -461,7 +486,6 @@ if ($changedTypeNames.Count -gt 0) {
     foreach ($moduleTestRoot in $moduleTestRoots) { $testRoots.Add($moduleTestRoot) }
     if (@($effectivePaths | Where-Object { $_ -match '^Services/MailRelay/' }).Count -gt 0) { $testRoots.Add('Services/MailRelay/tests') }
     if (@($effectivePaths | Where-Object { $_ -match '^Services/MailInbox/' }).Count -gt 0) { $testRoots.Add('Services/MailInbox/tests') }
-    $nativeScanner = Get-LlmWikiNativeTestScanner -RepositoryRoot $repositoryRoot
     if ($null -ne $nativeScanner) {
         $scanTask = $nativeScanner::ScanAsync($repositoryRoot, $testRoots.ToArray(), [regex[]]@($typePatterns), [regex[]]@($declaredTypePatterns))
     } else {
@@ -548,24 +572,32 @@ try {
             }
         }
         Write-TestPlanTiming 'consumer-git-search'
-        $trackedCSharpFiles = @($trackedCSharpFileSet | Sort-Object)
+        # Large migration snapshots often match only string literals. Keep
+        # them eligible, but try ordinary code in the same project first.
+        $trackedCSharpFiles = @($trackedCSharpFileSet | Sort-Object { $_ -match '\.Designer\.cs$|ModelSnapshot\.cs$' }, { $_ })
         $projectByDirectory = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
-        $consumerDirectories = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-        $changedPaths = @($diff.changedPaths)
+        $changedPathSet = [Collections.Generic.HashSet[string]]::new([string[]]@($diff.changedPaths), [StringComparer]::OrdinalIgnoreCase)
+        $validatedFiles = 0
         foreach ($relativeSource in $trackedCSharpFiles) {
             $normalizedSource = $relativeSource.Replace('\', '/')
-            if ($normalizedSource -in $changedPaths -or $normalizedSource -match '(?i)(^|/)(tests?|__tests__)/|\.Tests?/') { continue }
+            if ($changedPathSet.Contains($normalizedSource) -or $normalizedSource -match '(?i)(^|/)(tests?|__tests__)/|\.Tests?/') { continue }
+            # One real identifier establishes this project's dependency. Resolve
+            # the nearest project for each file so nested projects stay distinct.
+            $absoluteSource = [IO.Path]::Combine($repositoryRoot, $relativeSource)
+            $directory = [IO.Path]::GetDirectoryName($absoluteSource)
+            $project = ''
+            if (-not $projectByDirectory.TryGetValue($directory, [ref]$project)) {
+                $project = Find-LlmWikiNearestProject -RepositoryRoot $repositoryRoot -Directory $directory -Cache $projectByDirectory
+            }
+            if (-not $project -or $directConsumerProjects.Contains($project)) { continue }
             if ($null -ne $nativeScanner) {
-                $code = [IO.File]::ReadAllText([IO.Path]::Combine($repositoryRoot, $relativeSource))
+                $validatedFiles++
+                $code = [IO.File]::ReadAllText($absoluteSource)
                 if (-not $nativeScanner::HasIdentifier($code, $changedCSharpConsumerNames)) { continue }
             }
-            $directory = [IO.Path]::GetDirectoryName([IO.Path]::Combine($repositoryRoot, $relativeSource))
-            $null = $consumerDirectories.Add($directory)
+            $null = $directConsumerProjects.Add($project)
         }
-        foreach ($directory in $consumerDirectories) {
-            $project = Find-LlmWikiNearestProject -RepositoryRoot $repositoryRoot -Directory $directory -Cache $projectByDirectory
-            if ($project) { $null = $directConsumerProjects.Add($project) }
-        }
+        Write-Verbose "Consumer candidates=$($trackedCSharpFiles.Count) parsed=$validatedFiles projects=$($directConsumerProjects.Count)"
     }
     Write-TestPlanTiming 'consumer-discovery'
 } finally {
@@ -581,7 +613,15 @@ if ($null -ne $scanTask) {
     foreach ($relative in $scan.Declared) { $null = $declaredTypeTests.Add($relative) }
     Write-TestPlanTiming 'native-test-scan-wait-and-merge'
 }
-if (-not [string]::IsNullOrWhiteSpace($Intent) -and $Intent -match '(?i)idempoten|duplicate|retry|replay|deduplic') {
+function Test-PlanPathAffinity([string]$Path, [string[]]$Tokens) {
+    if ($Tokens.Count -eq 0) { return $true }
+    $normalized = $Path.ToLowerInvariant()
+    foreach ($token in $Tokens) {
+        if ($normalized.Contains($token)) { return $true }
+    }
+    return $false
+}
+if (-not $filledByChangedTests -and -not [string]::IsNullOrWhiteSpace($Intent) -and $Intent -match '(?i)idempoten|duplicate|retry|replay|deduplic') {
     $behaviorAffinity = @($effectivePaths | ForEach-Object {
         [regex]::Matches(([string]$_).ToLowerInvariant(), '[a-z0-9]+') | ForEach-Object Value
     } | Where-Object { $_.Length -ge 5 -and $_ -notin @('fooddiary', 'modules', 'application', 'infrastructure', 'presentation', 'services') } | Sort-Object -Unique)
@@ -592,7 +632,7 @@ if (-not [string]::IsNullOrWhiteSpace($Intent) -and $Intent -match '(?i)idempote
         $behaviorScan = $nativeScanner::Scan($repositoryRoot, $behaviorRoots, [regex[]]@($behaviorPattern), [regex[]]@(), $testSourceContents, $true)
         $testSourceContents = $behaviorScan.Contents
         foreach ($relative in $behaviorScan.Direct) {
-            if ($behaviorAffinity.Count -eq 0 -or @($behaviorAffinity | Where-Object { $relative.ToLowerInvariant().Contains($_) }).Count -gt 0) {
+            if (Test-PlanPathAffinity $relative $behaviorAffinity) {
                 $null = $behavioralIntentTests.Add($relative)
             }
         }
@@ -609,7 +649,7 @@ if (-not [string]::IsNullOrWhiteSpace($Intent) -and $Intent -match '(?i)idempote
                     $testSourceContents[$testFile.FullName] = $content
                 }
                 if ($content -notmatch '(?i)idempoten|duplicate|retry|replay|deduplic') { continue }
-                if ($behaviorAffinity.Count -eq 0 -or @($behaviorAffinity | Where-Object { $relative.ToLowerInvariant().Contains($_) }).Count -gt 0) {
+                if (Test-PlanPathAffinity $relative $behaviorAffinity) {
                     $null = $behavioralIntentTests.Add($relative)
                 }
             }
@@ -656,10 +696,6 @@ foreach ($directTest in @($directTests)) {
         if ($relative -cne $directTest) { $null = $neighborTests.Add($relative) }
     }
 }
-foreach ($path in @($directTests | Sort-Object)) { $null = $discoveredTests.Add($path) }
-foreach ($path in @($diff.focusedTests)) { $null = $discoveredTests.Add($path) }
-
-$rankedFocusedTests = [System.Collections.Generic.List[object]]::new()
 $ciWorkflowChange = @($effectivePaths | Where-Object { $_.Replace('\', '/') -eq '.github/workflows/ci-tests.yml' }).Count -gt 0
 $architectureTestProject = 'Tooling/tests/FoodDiary.ArchitectureTests/FoodDiary.ArchitectureTests.csproj'
 $solutionArchitectureTests = @(if ('FoodDiary.slnx' -in $selectorPaths -and (Test-LlmWikiPlanFile 'FoodDiary.slnx') -and
@@ -669,22 +705,6 @@ $solutionArchitectureTests = @(if ('FoodDiary.slnx' -in $selectorPaths -and (Tes
         'Tooling/tests/FoodDiary.ArchitectureTests/SolutionModuleFolderTests.cs'
     ) | Where-Object { Test-LlmWikiPlanFile $_ }
 })
-$rankedSeen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-function Add-RankedTests {
-    param([string[]]$Paths, [int]$Rank, [string]$Reason)
-    foreach ($path in @($Paths)) {
-        if ($frontendOnlyChange -and $path -match '\.cs$') { continue }
-        if ($historicalHead -and -not (Test-LlmWikiPlanFile $path)) { continue }
-        if ([string]::IsNullOrWhiteSpace($path) -or -not $rankedSeen.Add($path)) { continue }
-        $rankedFocusedTests.Add([pscustomobject]@{
-            path = $path
-            rank = $Rank
-            priority = if ($Rank -ge 90) { 'required' } elseif ($Rank -ge 70) { 'recommended' } else { 'contextual' }
-            reason = $Reason
-        })
-    }
-}
-Add-RankedTests $changedTestFiles 100 'changed-test'
 Add-RankedTests @($changedNodeTests) 100 'changed-test'
 Add-RankedTests $changedPowerShellTests 100 'changed-test'
 Add-RankedTests $solutionArchitectureTests 100 'solution-architecture-guardrail'
@@ -729,8 +749,7 @@ $scopeAffinityTokens = @($effectivePaths | ForEach-Object {
 } | Where-Object { $_.Length -ge 5 -and $_ -notin @('fooddiary', 'application', 'client', 'features', 'tests', 'integration') } | Sort-Object -Unique)
 $affineDownstreamTests = @($diff.focusedTests | Where-Object {
     $testPath = if ($_ -is [string]) { [string]$_ } elseif ($_.PSObject.Properties['path']) { [string]$_.path } else { '' }
-    $normalizedTestPath = $testPath.ToLowerInvariant()
-    $scopeAffinityTokens.Count -eq 0 -or @($scopeAffinityTokens | Where-Object { $normalizedTestPath.Contains($_) }).Count -gt 0
+    Test-PlanPathAffinity $testPath $scopeAffinityTokens
 } | ForEach-Object { if ($_ -is [string]) { [string]$_ } else { [string]$_.path } })
 Add-RankedTests $affineDownstreamTests 40 'downstream-context-with-path-affinity'
 $selectedFocusedTests = if ($intentOnlyScope -and ($identitySessionIntent -or $databaseIntent)) {

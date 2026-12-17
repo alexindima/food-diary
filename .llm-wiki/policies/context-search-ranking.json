@@ -167,7 +167,7 @@
     {"requiredTerms":["weekly|achievement","date|days","food|meal|diary"],"terms":["meal","distinct","dates","read"]},
     {"requiredTerms":["tdee","profile|daily"],"terms":["insight","read","handler"]},
     {"requiredTerms":["catalog","product","nutrition|calories"],"terms":["meal","calculator","overview","read","item"]},
-    {"requiredTerms":["provider","notification|notifications|callback","controller|endpoint|http"],"terms":["webhook"]},
+    {"requiredTerms":["provider","notification|notifications|callback","controller|endpoint|http|payment"],"terms":["webhook"]},
     {"requiredTerms":["wiki","background"],"terms":["runtime","topology"]},
     {"requiredTerms":["daily|total","target|energy","calories|expenditure"],"terms":["tdee","calculator"]},
     {"requiredTerms":["hydration","persist"],"terms":["repository","entry"]},

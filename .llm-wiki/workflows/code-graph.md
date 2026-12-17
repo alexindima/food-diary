@@ -180,6 +180,9 @@ reuse after all three mirrors lose the same trailing row.
 The dependency file must also match the publication recorded in SQLite after
 ownership validation. An interrupted publication therefore needs a full check.
 The normal CLI build still runs its maintenance and PowerShell reader setup.
+During automatic recovery of the compiled test-plan projection, Node reads
+the result directly. That recovery skips the separate PowerShell reader build
+and repeats the original readiness check.
 MCP already has its own SQLite reader. After a successful build, a save
 can overtake publication. MCP checks the published fingerprint against SQLite
 and retries once if the new worktree settles. A further change invalidates

@@ -39,7 +39,13 @@ function Invoke-LlmWikiSqliteQuery {
     $result = & $manager @queryArguments | ConvertFrom-Json
     if ([bool]$result.ready) { return $result }
     try {
-        $null = & $manager -Action build -BackendOnlyRefresh -Format Json
+        # A test plan reads compiled context through Node. It doesn't load
+        # the separate .NET reader prepared by a public graph-build.
+        $buildOptions = @{}
+        if ($queryArguments.Action -eq 'compiled-context' -and $queryArguments['CompiledMode'] -eq 'TestPlan') {
+            $buildOptions.SkipReaderBuild = $true
+        }
+        $null = & $manager -Action build -BackendOnlyRefresh -Format Json @buildOptions
     } catch {
         throw "SQLite query '$($queryArguments.Action)' could not prepare its projection. $($_.Exception.Message) Run ./.llm-wiki/wiki.ps1 graph-build and retry."
     }

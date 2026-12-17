@@ -827,6 +827,10 @@ public sealed class SqliteContextSearchReader {
             negativeRoleGroups.Count == 0 && !requestsGuidance && !frontendIntent && !wikiIntent &&
             (string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase) ||
              string.Equals(changeType, "Tests", StringComparison.OrdinalIgnoreCase));
+        Dictionary<RawCandidate, (int Score, string Reason)>? namedSources =
+            preserveSubjects && !explicitlyRequestsTest && !conversational && !requestsDocumentation &&
+            string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase)
+            ? NamedSources(trimmedQuery, candidates) : null;
         HashSet<string> subjectTerms = [with(directTerms, StringComparer.Ordinal)];
         foreach (string term in directTerms.Where(term => term is [.., 's'])) {
             subjectTerms.UnionWith(directTermVariants[term]);
@@ -1310,6 +1314,10 @@ public sealed class SqliteContextSearchReader {
                     reasons.Add("requested guidance with literal subject");
                 }
             }
+            if (namedSources?.TryGetValue(candidate, out (int Score, string Reason) named) == true) {
+                score = named.Score;
+                reasons.Add(named.Reason);
+            }
             if (string.Equals(candidate.RecordType, "code", StringComparison.Ordinal) &&
                 requestsDeclaredSymbolIdentity &&
                 candidate.Title.Split('\n')[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
@@ -1427,6 +1435,61 @@ public sealed class SqliteContextSearchReader {
             }
         }
         return [.. selected.Select((candidate, index) => candidate with { Rank = index + 1 })];
+    }
+
+    // For short lists of identifiers, literal sources take precedence over
+    // inferred roles. Keep their margins small and below single-symbol scores.
+    private static Dictionary<RawCandidate, (int Score, string Reason)>? NamedSources(
+        string query, IReadOnlyList<RawCandidate> candidates) {
+        string[] words = query.Split([' ', ',', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length is < 2 or > 8 || words[0][0] is not (>= 'A' and <= 'Z') || !CamelBoundary.IsMatch(words[0])) {
+            return null;
+        }
+        string[] names = [.. words.Where(word => word[0] is >= 'A' and <= 'Z' &&
+            word.All(char.IsAsciiLetterOrDigit) && CamelBoundary.IsMatch(word)).Distinct(StringComparer.Ordinal)];
+        if (names.Length < 2) { return null; }
+        const int priority = 700_000;
+        Dictionary<RawCandidate, (int Score, string Reason)> matches = [with(ReferenceEqualityComparer.Instance)];
+        HashSet<int> representedNames = [];
+        HashSet<string> portModules = [with(StringComparer.Ordinal)];
+        List<(RawCandidate Raw, string Module)> members = [];
+        bool namedPort = names.Length >= 3 && names[0] is ['I', >= 'A' and <= 'Z', ..];
+        foreach (RawCandidate item in candidates) {
+            string path = NormalizePath(item.Path);
+            if (!path.EndsWith(".cs", StringComparison.Ordinal) || TestPath.IsMatch(path)) { continue; }
+            string stem = Path.GetFileNameWithoutExtension(path);
+            int nameIndex = Array.IndexOf(names, stem);
+            // Prefer code over a catalog entry for the same path.
+            int baseScore = item.RecordType is "code" ? priority : priority - 1;
+            if (nameIndex >= 0) {
+                representedNames.Add(nameIndex);
+                matches[item] = (baseScore - (2 * nameIndex), "explicit source in identifier list");
+            }
+            string[] parts = path.Split('/', 4);
+            if (parts is not ["Modules", _, _, _]) { continue; }
+            if (namedPort && item.RecordType is "code") {
+                string[] declarations = item.Title.Split('\n')[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+                if (names.Skip(1).All(name => declarations.Contains(name, StringComparer.Ordinal))) {
+                    if (nameIndex == 0) { portModules.Add(parts[1]); }
+                    else if (!InterfacePath.IsMatch(path)) { members.Add((item, parts[1])); }
+                }
+            }
+            // For a module list, show each module's own read use case before
+            // registrations and secondary matches from the leading module.
+            int moduleIndex = Array.IndexOf(names, parts[1]);
+            if (names.Length == words.Length && moduleIndex >= 0 && parts[2] is "Application" &&
+                parts[3].StartsWith("Queries/", StringComparison.Ordinal) &&
+                (string.Equals(stem, $"Get{parts[1]}QueryHandler", StringComparison.Ordinal) ||
+                 (parts[1] is [.., 's'] && string.Equals(stem, $"Get{parts[1][..^1]}QueryHandler", StringComparison.Ordinal)))) {
+                representedNames.Add(moduleIndex);
+                matches[item] = (baseScore - (2 * moduleIndex), "named module query handler");
+            }
+        }
+        // Conjunctive declaration evidence is specific to the named port's owner.
+        foreach ((RawCandidate item, string module) in members) {
+            if (portModules.Contains(module)) { matches[item] = (priority + 1, "declared members in named interface module"); }
+        }
+        return representedNames.Count >= 2 || portModules.Count > 0 ? matches : null;
     }
 
     private static bool ExactFileIdentity(string path, string query) {
