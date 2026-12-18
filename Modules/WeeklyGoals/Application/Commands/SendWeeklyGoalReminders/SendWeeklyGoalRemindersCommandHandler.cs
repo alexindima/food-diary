@@ -3,6 +3,7 @@ using FoodDiary.Modules.WeeklyGoals.Contracts.Commands.SendWeeklyGoalReminders;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.WeeklyGoals.Application.Abstractions.Common;
 using FoodDiary.Modules.WeeklyGoals.Application.Abstractions.Models;
+using FoodDiary.Modules.WeeklyGoals.Application.Common;
 using FoodDiary.Modules.WeeklyGoals.Domain.Entities;
 
 namespace FoodDiary.Modules.WeeklyGoals.Application.Commands.SendWeeklyGoalReminders;
@@ -53,7 +54,7 @@ public sealed class SendWeeklyGoalRemindersCommandHandler(
                     continue;
                 }
                 await notificationWriter.AddAsync(
-                    new NotificationRequest(goal.UserId, NotificationIntent.WeeklyGoalReminder(goal.Id.Value.ToString())),
+                    new NotificationRequest(goal.UserId, NotificationIntent.WeeklyGoalReminder(WeeklyGoalPushEligibility.Reference(goal, date))),
                     sendWebPush: true,
                     token);
                 goal.MarkReminderSent(date, utcNow);

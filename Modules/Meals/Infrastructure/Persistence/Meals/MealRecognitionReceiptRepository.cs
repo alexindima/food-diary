@@ -6,7 +6,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.Modules.Meals.Infrastructure.Persistence.Meals;
 
-public sealed class MealRecognitionReceiptRepository(MealsDbContext context, Func<CancellationToken, Task> synchronizeTransactionAsync) : IMealRecognitionReceiptRepository {
+public sealed class MealRecognitionReceiptRepository(MealsDbContext context, Func<CancellationToken, Task> synchronizeTransactionAsync)
+    : IMealRecognitionReceiptRepository, IMealRecognitionOperationReader {
+    public async Task<bool> ExistsAsync(Guid operationId, CancellationToken cancellationToken) {
+        await synchronizeTransactionAsync(cancellationToken);
+        // OperationId is the global primary key. A receipt from another owner must also prevent reuse.
+        return await context.Set<MealRecognitionReceipt>().AsNoTracking()
+            .AnyAsync(receipt => receipt.OperationId == operationId, cancellationToken);
+    }
+
     public async Task<MealRecognitionReceipt?> FindAsync(UserId userId, Guid operationId, CancellationToken cancellationToken = default) {
         await synchronizeTransactionAsync(cancellationToken);
         return await context.Set<MealRecognitionReceipt>().SingleOrDefaultAsync(receipt => receipt.UserId == userId && receipt.OperationId == operationId, cancellationToken);

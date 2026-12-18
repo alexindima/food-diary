@@ -271,6 +271,15 @@ public sealed partial class JobsTests {
     private sealed class RecordingBillingPaymentRepository : IBillingPaymentReadRepository, IBillingPaymentWriteRepository {
         public List<BillingPayment> Payments { get; } = [];
 
+        public Task<bool> HasPendingCheckoutAsync(UserId userId, BillingSubscriptionId subscriptionId, string provider,
+            string customerId, string plan, DateTime? sinceUtc, CancellationToken cancellationToken) =>
+            Task.FromResult(Payments.Any(payment => payment.UserId == userId && payment.BillingSubscriptionId == subscriptionId.Value &&
+                string.Equals(payment.Provider, provider, StringComparison.Ordinal) &&
+                string.Equals(payment.ExternalCustomerId, customerId, StringComparison.Ordinal) &&
+                string.Equals(payment.Plan, plan, StringComparison.Ordinal) &&
+                payment.Kind is BillingPaymentKinds.Checkout && payment.Status is BillingSubscription.PendingCheckoutStatus &&
+                (sinceUtc is null || payment.CreatedOnUtc >= sinceUtc)));
+
         public Task<BillingPayment?> GetLatestCheckoutAsync(UserId userId, BillingSubscriptionId subscriptionId,
             string provider, CancellationToken cancellationToken = default) =>
             Task.FromResult(Payments.Where(payment => payment.UserId == userId &&

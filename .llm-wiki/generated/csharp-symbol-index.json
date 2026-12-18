@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5209,
-    "symbols": 5191,
-    "interfaceImplementationLinks": 241,
-    "dependencyInjectionRegistrations": 87,
+    "sourceFiles": 5215,
+    "symbols": 5197,
+    "interfaceImplementationLinks": 242,
+    "dependencyInjectionRegistrations": 88,
     "kinds": {
-      "class": 2668,
+      "class": 2671,
       "enum": 86,
-      "interface": 485,
-      "record": 1791,
+      "interface": 487,
+      "record": 1792,
       "record class": 5,
       "record struct": 146,
       "struct": 1,
@@ -35,9 +35,9 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2259,
-      "Query": 333,
-      "QueryHandler": 243,
+      "Other": 2263,
+      "Query": 334,
+      "QueryHandler": 244,
       "ReadModelRepository": 33,
       "ReadRepository": 41,
       "Repository": 112,
@@ -69,6 +69,13 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Analyzers/CollectionRevisionAnalyzer.cs",
+      "line": 10
+    },
+    {
+      "name": "CompositePageSnapshotAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/CompositePageSnapshotAnalyzer.cs",
       "line": 10
     },
     {
@@ -7664,7 +7671,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Persistence/FoodRecognitionJobStore.cs",
-      "line": 16
+      "line": 18
     },
     {
       "name": "OpenAiOptions",
@@ -8777,7 +8784,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Application/Services/BillingUserPurgeGuard.cs",
-      "line": 8
+      "line": 10
     },
     {
       "name": "ProcessBillingWebhookInboxCommand",
@@ -9029,7 +9036,7 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "EfBillingTransactionRunner",
@@ -21853,7 +21860,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/MealPlanning/Application/MealPlans/Queries/GetMealPlans/GetMealPlansQueryHandler.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "GetMealPlansQueryValidator",
@@ -22689,6 +22696,13 @@
       "line": 8
     },
     {
+      "name": "IMealRecognitionOperationReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Meals/Application.Abstractions/Common/IMealRecognitionOperationReader.cs",
+      "line": 3
+    },
+    {
       "name": "IMealRecognitionReceiptRepository",
       "kind": "interface",
       "role": "Repository",
@@ -23095,6 +23109,13 @@
       "line": 6
     },
     {
+      "name": "IsMealRecognitionReservedQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Meals/Application/Queries/IsMealRecognitionReserved/IsMealRecognitionReservedQueryHandler.cs",
+      "line": 7
+    },
+    {
       "name": "ReadDistinctMealDatesQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -23310,6 +23331,13 @@
       "role": "Other",
       "path": "Modules/Meals/Contracts/Models/MealProjectionReadModel.cs",
       "line": 5
+    },
+    {
+      "name": "IsMealRecognitionReservedQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Meals/Contracts/Queries/IsMealRecognitionReserved/IsMealRecognitionReservedQuery.cs",
+      "line": 6
     },
     {
       "name": "ReadDistinctMealDatesQuery",
@@ -24535,6 +24563,13 @@
       "role": "Other",
       "path": "Modules/Notifications/Contracts/Common/INotificationWriter.cs",
       "line": 3
+    },
+    {
+      "name": "IWeeklyGoalPushEligibility",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Notifications/Contracts/Common/IWeeklyGoalPushEligibility.cs",
+      "line": 6
     },
     {
       "name": "NewRecommendationNotificationPayload",
@@ -27061,7 +27096,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/ExploreRecipes/ExploreRecipesQueryHandler.cs",
-      "line": 16
+      "line": 17
     },
     {
       "name": "ExploreRecipesQueryValidator",
@@ -27082,7 +27117,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/ExportCatalogRecipes/ExportCatalogRecipesQueryHandler.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "GetPublicRecipeQuery",
@@ -27096,7 +27131,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipe/GetPublicRecipeQueryHandler.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "GetPublicRecipeCategoriesQuery",
@@ -27131,7 +27166,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipes/GetPublicRecipesQueryHandler.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "GetPublicRecipesQueryValidator",
@@ -27152,7 +27187,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/GetRecentRecipes/GetRecentRecipesQueryHandler.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "GetRecentRecipesQueryValidator",
@@ -27194,7 +27229,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/GetRecipes/GetRecipesQueryHandler.cs",
-      "line": 18
+      "line": 19
     },
     {
       "name": "GetRecipesQueryValidator",
@@ -27215,7 +27250,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/GetRecipesOverview/GetRecipesOverviewQueryHandler.cs",
-      "line": 21
+      "line": 22
     },
     {
       "name": "GetRecipesOverviewQueryValidator",
@@ -32360,7 +32395,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/WeeklyGoals/Application/Commands/SendWeeklyGoalReminders/SendWeeklyGoalRemindersCommandHandler.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "UpsertWeeklyGoalCommand",
@@ -32398,6 +32433,13 @@
       "line": 9
     },
     {
+      "name": "WeeklyGoalPushEligibility",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyGoals/Application/Common/WeeklyGoalPushEligibility.cs",
+      "line": 11
+    },
+    {
       "name": "WeeklyGoalWeekPolicy",
       "kind": "class",
       "role": "Other",
@@ -32409,7 +32451,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyGoals/Application/DependencyInjection.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "GetWeeklyGoalQuery",
@@ -38070,6 +38112,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IWeeklyGoalPushEligibility",
+      "interfacePath": "Modules/Notifications/Contracts/Common/IWeeklyGoalPushEligibility.cs",
+      "implementation": "WeeklyGoalPushEligibility",
+      "implementationPath": "Modules/WeeklyGoals/Application/Common/WeeklyGoalPushEligibility.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IWeeklyGoalRepository",
       "interfacePath": "Modules/WeeklyGoals/Application.Abstractions/Common/IWeeklyGoalRepository.cs",
       "implementation": "WeeklyGoalRepository",
@@ -38588,6 +38637,13 @@
       "lifetime": "Scoped",
       "path": "Modules/Users/Application/DependencyInjection.cs",
       "line": 23
+    },
+    {
+      "service": "IWeeklyGoalPushEligibility",
+      "implementation": "WeeklyGoalPushEligibility",
+      "lifetime": "Scoped",
+      "path": "Modules/WeeklyGoals/Application/DependencyInjection.cs",
+      "line": 15
     },
     {
       "service": "IInboundMailExportStore",

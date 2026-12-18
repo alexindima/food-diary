@@ -40,6 +40,7 @@ public sealed class CreateMealFromRecognitionCommandHandler(
                 return Result.Failure<RecognizedMealCreationModel>(access.Error);
             }
             // Recognition ID is also the permanent operation ID; clients cannot remap a job to another operation.
+            await transactions.LockOperationAsync(command.RecognitionId, token);
             MealRecognitionReceipt? existing = await receipts.FindByRecognitionAsync(owner.Value, command.RecognitionId, token);
             if (existing is not null) {
                 return await ReplayAsync(existing, owner.Value, command.RecognitionId, occurredAt, token);

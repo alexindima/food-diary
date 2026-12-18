@@ -139,6 +139,77 @@ public sealed class ReadReliabilityAnalyzerTests {
         }
     }
 
+    [Theory]
+    [InlineData("Another", "sub.BeginRenewalAttempt();", true)]
+    [InlineData("Another", "Action send = recurring.CreateRecurringPaymentAsync;", true)]
+    [InlineData("Another", "recurring.CreateRecurringPaymentAsync();", true)]
+    [InlineData("Another", "recurring.GetRecurringPaymentAsync();", false)]
+    [InlineData("Another", "other.BeginRenewalAttempt();", false)]
+    [InlineData("RenewDueSubscriptionsCommandHandler", "sub.BeginRenewalAttempt(); recurring.CreateRecurringPaymentAsync();", false)]
+    public async Task Renewal_ConfinesReservationsAndDispatchToOwnerAsync(string handler, string body, bool reject) {
+        string source = $$"""
+            using System;
+            using FoodDiary.Modules.Billing.Domain.Entities;
+            using FoodDiary.Modules.Billing.Application.Abstractions.Common;
+            namespace FoodDiary.Modules.Billing.Domain.Entities {
+                public class BillingSubscription { public void BeginRenewalAttempt() {} }
+            }
+            namespace FoodDiary.Modules.Billing.Application.Abstractions.Common {
+                public interface IBillingRecurringProviderGateway { void CreateRecurringPaymentAsync(); void GetRecurringPaymentAsync(); }
+            }
+            namespace FoodDiary.Modules.Billing.Application.Commands.RenewDueSubscriptions {
+                public interface IOther { void BeginRenewalAttempt(); }
+                public class {{handler}} {
+                    public void Run(BillingSubscription sub, IBillingRecurringProviderGateway recurring, IOther other) { {{body}} }
+                }
+            }
+            """;
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(new BillingSettlementAnalyzer(), source, enabled: true, "Renewal.cs");
+        if (reject) {
+            Assert.Equal("FD0036", Assert.Single(diagnostics).Id);
+        } else {
+            Assert.Empty(diagnostics);
+        }
+    }
+
+    [Theory]
+    [InlineData("recipes.GetPagedAsync();", "", true)]
+    [InlineData("other.ExecuteAsync(recipes.GetExplorePagedAsync);", "", true)]
+    [InlineData("plans.GetPageSummaryReadModelsAsync();", "", true)]
+    [InlineData("snapshot.ExecuteAsync(() => plans.GetPageSummaryReadModelsAsync());", "", false)]
+    [InlineData("snapshot.ExecuteAsync(Read);", "recipes.GetPagedAsync();", false)]
+    [InlineData("snapshot.ExecuteAsync(() => Read());", "recipes.GetExplorePagedAsync();", false)]
+    [InlineData("snapshot.ExecuteAsync(Read); Read();", "recipes.GetPagedAsync();", true)]
+    [InlineData("other.GetPagedAsync();", "", false)]
+    public async Task CompositePages_RequireSnapshotAcrossAllHelperCallSitesAsync(string body, string helper, bool reject) {
+        string source = $$"""
+            using System;
+            using FoodDiary.Modules.Recipes.Contracts.Common;
+            using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
+            using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
+            namespace FoodDiary.Modules.Recipes.Contracts.Common {
+                public interface IRecipeOverviewReadService { void GetPagedAsync(); void GetExplorePagedAsync(); }
+            }
+            namespace FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common {
+                public interface IMealPlanReadModelRepository { void GetPageSummaryReadModelsAsync(); }
+            }
+            namespace FoodDiary.Application.Contracts.Common.Abstractions.Persistence {
+                public interface IReadSnapshotExecutor { void ExecuteAsync(Action read); }
+            }
+            public interface IOther { void GetPagedAsync(); void ExecuteAsync(Action read); }
+            public class Query(IRecipeOverviewReadService recipes, IMealPlanReadModelRepository plans, IReadSnapshotExecutor snapshot, IOther other) {
+                public void Run() { {{body}} }
+                private void Read() { {{helper}} }
+            }
+            """;
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(new CompositePageSnapshotAnalyzer(), source, enabled: true, "Query.cs");
+        if (reject) {
+            Assert.Equal("FD0037", Assert.Single(diagnostics).Id);
+        } else {
+            Assert.Empty(diagnostics);
+        }
+    }
+
     private static Task<ImmutableArray<Diagnostic>> AnalyzePageAsync(string expression, bool enabled = true, string path = "Read.cs") =>
         AnalyzeAsync(new StablePagingAnalyzer(), $$"""
             using System.Linq;

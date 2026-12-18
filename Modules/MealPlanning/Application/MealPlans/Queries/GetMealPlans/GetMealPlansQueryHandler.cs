@@ -5,6 +5,7 @@ using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Modules.MealPlanning.Application.Common.Validation;
 using FoodDiary.Modules.Users.Contracts.Common;
@@ -14,8 +15,11 @@ namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.GetMealPl
 
 public sealed class GetMealPlansQueryHandler(
     IMealPlanReadModelRepository mealPlanRepository,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetMealPlansQuery, Result<PagedResponse<MealPlanSummaryModel>>> {
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 2);
+
     public async Task<Result<PagedResponse<MealPlanSummaryModel>>> Handle(
         GetMealPlansQuery query,
         CancellationToken cancellationToken) {
@@ -29,8 +33,10 @@ public sealed class GetMealPlansQueryHandler(
 
         DietType? dietTypeFilter = EnumFilterParser.ParseOptional<DietType>(query.DietType);
 
-        (IReadOnlyList<MealPlanSummaryReadModel> items, int total) = await mealPlanRepository
-            .GetPageSummaryReadModelsAsync(userIdResult.Value, dietTypeFilter, query.Page, query.Limit, query.IsCurated, cancellationToken);
+        (IReadOnlyList<MealPlanSummaryReadModel> items, int total) = await snapshots.ExecuteAsync(SnapshotBudget,
+            token => mealPlanRepository.GetPageSummaryReadModelsAsync(
+                userIdResult.Value, dietTypeFilter, query.Page, query.Limit, query.IsCurated, token),
+            cancellationToken);
         int totalPages = total == 0 ? 0 : (int)Math.Ceiling(total / (double)query.Limit);
         return Result.Success(new PagedResponse<MealPlanSummaryModel>(
             items.Select(plan => plan.ToSummaryModel()).ToArray(), query.Page, query.Limit, totalPages, total));

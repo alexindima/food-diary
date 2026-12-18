@@ -14,17 +14,10 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FluentValidation.Results;
 using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Application.Contracts.Common.Models;
-using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 
 namespace FoodDiary.Modules.Recipes.Application.Tests.CentralRelocated;
 
 public partial class RecipesFeatureTests {
-    [ExcludeFromCodeCoverage]
-    private sealed class TestReadSnapshot : IReadSnapshotExecutor {
-        public Task<T> ExecuteAsync<T>(ReadSnapshotBudget budget, Func<CancellationToken, Task<T>> operation,
-            CancellationToken cancellationToken = default) => operation(cancellationToken);
-    }
-
     [Fact]
     public async Task GetRecipeByIdQueryHandler_WhenMissing_ReturnsNotFound() {
         var user = User.Create("missing-recipe@example.com", "hash");
@@ -358,7 +351,7 @@ public partial class RecipesFeatureTests {
         var publicRecipe = Recipe.Create(UserId.New(), "Shared Salad", servings: 1, visibility: Visibility.Public);
         publicRecipe.AddStep(1, "Mix");
         var readService = new OverviewRecipeReadService(pagedItems: [(owned, 3), (publicRecipe, 7)]);
-        var handler = new ExploreRecipesQueryHandler(readService);
+        var handler = new ExploreRecipesQueryHandler(readService, new TestReadSnapshot());
 
         Result<PagedResponse<RecipeModel>> result = await handler.Handle(
             new ExploreRecipesQuery(user.Id.Value, Page: 0, Limit: 0, Search: "s", Category: "main_courses", MaxPrepTime: 20, SortBy: "popular"),
@@ -375,7 +368,7 @@ public partial class RecipesFeatureTests {
 
     [Fact]
     public async Task ExploreRecipesQueryHandler_WithEmptyUserId_ReturnsValidationFailure() {
-        var handler = new ExploreRecipesQueryHandler(new OverviewRecipeReadService());
+        var handler = new ExploreRecipesQueryHandler(new OverviewRecipeReadService(), new TestReadSnapshot());
 
         Result<PagedResponse<RecipeModel>> result = await handler.Handle(
             new ExploreRecipesQuery(Guid.Empty, Page: 1, Limit: 10, Search: null, Category: null, MaxPrepTime: null, SortBy: "popular"),
@@ -397,7 +390,7 @@ public partial class RecipesFeatureTests {
             (ownedRecipe, 3),
             (publicRecipe, 5),
         ]);
-        var handler = new GetRecipesQueryHandler(repository, new StubUserRepository(user));
+        var handler = new GetRecipesQueryHandler(repository, new StubUserRepository(user), new TestReadSnapshot());
 
         Result<PagedResponse<RecipeModel>> result = await handler.Handle(
             new GetRecipesQuery(user.Id.Value, Page: 0, Limit: 0, Search: "s", IncludePublic: true),
@@ -422,7 +415,7 @@ public partial class RecipesFeatureTests {
     [Fact]
     public async Task GetRecipesQueryHandler_WithExtremePaging_ClampsBeforeCreatingResponse() {
         var user = User.Create("recipes-extreme-page@example.com", "hash");
-        var handler = new GetRecipesQueryHandler(new OverviewRecipeReadService(), new StubUserRepository(user));
+        var handler = new GetRecipesQueryHandler(new OverviewRecipeReadService(), new StubUserRepository(user), new TestReadSnapshot());
 
         Result<PagedResponse<RecipeModel>> result = await handler.Handle(
             new GetRecipesQuery(user.Id.Value, int.MaxValue, int.MaxValue, Search: null, IncludePublic: true),
@@ -438,7 +431,8 @@ public partial class RecipesFeatureTests {
     public async Task GetRecipesQueryHandler_WithEmptyUserId_ReturnsInvalidToken() {
         var handler = new GetRecipesQueryHandler(
             new OverviewRecipeReadService(),
-            new StubUserRepository(User.Create("unused@example.com", "hash")));
+            new StubUserRepository(User.Create("unused@example.com", "hash")),
+            new TestReadSnapshot());
 
         Result<PagedResponse<RecipeModel>> result = await handler.Handle(new GetRecipesQuery(Guid.Empty, 1, 10, Search: null, IncludePublic: true), CancellationToken.None);
 
@@ -450,7 +444,7 @@ public partial class RecipesFeatureTests {
     public async Task GetRecipesQueryHandler_WithDeletedUser_ReturnsAccountDeleted() {
         var user = User.Create("deleted-recipes-list@example.com", "hash");
         user.DeleteAccount(DateTime.UtcNow);
-        var handler = new GetRecipesQueryHandler(new OverviewRecipeReadService(), new StubUserRepository(user));
+        var handler = new GetRecipesQueryHandler(new OverviewRecipeReadService(), new StubUserRepository(user), new TestReadSnapshot());
 
         Result<PagedResponse<RecipeModel>> result = await handler.Handle(new GetRecipesQuery(user.Id.Value, 1, 10, Search: null, IncludePublic: true), CancellationToken.None);
 

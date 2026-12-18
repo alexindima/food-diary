@@ -127,12 +127,14 @@ public partial class RecipesFeatureTests {
             overviewReadService,
             new RecentRecipeLoader(RequestTestSender.Create(new ReadRecentRecipesQueryHandler(recentRepository)), overviewReadService),
             RequestTestSender.Create(new ReadFavoriteRecipeOverviewQueryHandler(favoriteRepository), new ReadRecipeFavoriteStatusQueryHandler(favoriteRepository)),
-            currentUserAccessService);
+            currentUserAccessService,
+            new TestReadSnapshot());
 
     private static GetRecentRecipesQueryHandler CreateRecentRecipesHandler(
         StubRecentItemRepository recentRepository,
         IRecipeOverviewReadService overviewReadService) =>
-        new(new RecentRecipeLoader(RequestTestSender.Create(new ReadRecentRecipesQueryHandler(recentRepository)), overviewReadService), Substitute.For<ICurrentUserAccessService>());
+        new(new RecentRecipeLoader(RequestTestSender.Create(new ReadRecentRecipesQueryHandler(recentRepository)), overviewReadService),
+            Substitute.For<ICurrentUserAccessService>(), new TestReadSnapshot());
 
     private static CreateRecipeCommand CreateRecipeCommand(
         Guid? userId,

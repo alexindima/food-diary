@@ -18,8 +18,8 @@
       "sources": [
         {
           "path": "AGENTS.md",
-          "sha256": "170c685a1328998566331ae4d1b3be17d314f8bf48fc31fb83136466d4587d7f",
-          "reviewReason": "AGENTS.md adds settlement, delivery and bounded read rules. The entry point still directs developers to the nearest guide and the ADR index."
+          "sha256": "e6c285a7beda7ec4ec323b07ed4917473814eee78a1ecfa14fe0c3262cd7f57d",
+          "reviewReason": "The repository guide adds owner checks, snapshot boundaries and replay rules. The index still directs contributors to the nearest scoped guide, current tests and the ADR index."
         },
         {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
@@ -32,10 +32,10 @@
           "reviewReason": "The source contract adds safe closed-vocabulary client error diagnostics and compiled coordinates tied to a release. The root index still points to the same authoritative observability baseline; its navigation and architecture claims remain current."
         }
       ],
-      "reason": "AGENTS.md adds settlement, delivery and bounded read rules. The entry point still directs developers to the nearest guide and the ADR index.",
+      "reason": "The repository guide adds owner checks, snapshot boundaries and replay rules. The index still directs contributors to the nearest scoped guide, current tests and the ADR index.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:23.6044167Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:17.9105578Z"
     },
     {
       "pageId": "module.frontend",
@@ -70,14 +70,14 @@
         },
         {
           "path": "Services/MailRelay/AGENTS.md",
-          "sha256": "cdbef4446207d9608db22207d9850a8fa6ff5da250ab0042c2a164547b9d409b",
-          "reviewReason": "MailRelay keeps its own PostgreSQL store and RabbitMQ consumer. The service guide now requires atomic event and suppression writes, and lease checks on broker retries. The page still describes the same owner and delivery boundary."
+          "sha256": "593efa043260bf87210d71e995c87aa0e878a206cdbb097ce40708e90d633a3c",
+          "reviewReason": "MailRelay still owns its PostgreSQL queue, outbox and RabbitMQ delivery. The guide now distinguishes absent keys from opaque keys and requires a fresh read after a concurrent insert conflict. Client contracts, host ownership and polling fallback are unchanged."
         }
       ],
-      "reason": "MailRelay keeps its own PostgreSQL store and RabbitMQ consumer. The service guide now requires atomic event and suppression writes, and lease checks on broker retries. The page still describes the same owner and delivery boundary.",
+      "reason": "MailRelay still owns its PostgreSQL queue, outbox and RabbitMQ delivery. The guide now distinguishes absent keys from opaque keys and requires a fresh read after a concurrent insert conflict. Client contracts, host ownership and polling fallback are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:24.1766137Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:18.1786539Z"
     },
     {
       "pageId": "module.primary-backend",
@@ -98,18 +98,18 @@
     {
       "pageId": "system.architecture",
       "pagePath": ".llm-wiki/system/architecture.md",
-      "pageSha256": "b8ca0765c5e6bdf10847f737d6c55ab930ca9466b6daf5d9167972a7cab795b2",
+      "pageSha256": "e43c83dc817806fc36f6a6f0e257d9c50940b30c781f7b8b0fe8b2c388693aa3",
       "sources": [
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "0bdf955cc9422aa455d497dd2d7776a91471bc733aa4104e003d74c8c966a5cf",
-          "reviewReason": "The audit adapter depends on the existing application contract for post-commit scheduling. This inward edge is covered by the executable matrix linked here. Host and database ownership are unchanged."
+          "sha256": "f5917ce8b17d3691847f37045e4bf6a1cee44cd72e8b1b84355057305bfb4bcd",
+          "reviewReason": "AI Infrastructure sends a read-only operation reservation query through the mediator and Meals contracts. The matrix records these dependencies and integration test references. The documented module boundaries still exclude foreign domain writes."
         }
       ],
-      "reason": "The audit adapter depends on the existing application contract for post-commit scheduling. This inward edge is covered by the executable matrix linked here. Host and database ownership are unchanged.",
+      "reason": "AI Infrastructure sends a read-only operation reservation query through the mediator and Meals contracts. The matrix records these dependencies and integration test references. The documented module boundaries still exclude foreign domain writes.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-16T17:53:04.9497816Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:18.6319026Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -118,19 +118,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "22d731a5deaacec94165f1c308f050f3d5af3f02d351fec76613b1d287f2650d",
-          "reviewReason": "The affected architecture health index locates the existing shopping list query suppression at its current line. Health checks still use dependency edges and review candidates. No debt marker or new exception was introduced."
+          "sha256": "61481a5e8d48c307a5a89d9f5f4ebd0c94162476b1219c19a9159de59ee56668",
+          "reviewReason": "Two production edges link AI Infrastructure to the mediator and Meals contracts. The matrix reports no dependency violation. IsMealRecognitionReservedQueryHandler has indirect application coverage through SharedAiContextIntegrationTests. The index correctly flags that the handler is not named directly in a test."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "0aec00136b82ffbf9ca5311afcd53062d9521512e9dd36101f88f079341d7c3b",
-          "reviewReason": "Checked the source pointers against the new cross-module rules, proposed ADR 0064 and generated architecture, runtime and domain indexes. The distinction between proposed guidance, owning code and compiled navigation is intact."
+          "sha256": "f5917ce8b17d3691847f37045e4bf6a1cee44cd72e8b1b84355057305bfb4bcd",
+          "reviewReason": "Two production edges link AI Infrastructure to the mediator and Meals contracts. The matrix reports no dependency violation. IsMealRecognitionReservedQueryHandler has indirect application coverage through SharedAiContextIntegrationTests. The index correctly flags that the handler is not named directly in a test."
         }
       ],
-      "reason": "The affected architecture health index locates the existing shopping list query suppression at its current line. Health checks still use dependency edges and review candidates. No debt marker or new exception was introduced.",
+      "reason": "Two production edges link AI Infrastructure to the mediator and Meals contracts. The matrix reports no dependency violation. IsMealRecognitionReservedQueryHandler has indirect application coverage through SharedAiContextIntegrationTests. The index correctly flags that the handler is not named directly in a test.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:24.4111782Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:18.4306803Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -139,19 +139,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "2a5707f2f746b3ee37bd6770a08fe20c2bf3d15b24262878ab23604b75ad59cd",
-          "reviewReason": "Checked the new settlement, Stripe and fasting readers and the atomic mail event writer against their implementation and test consumers. The contract and symbol indexes use the same schema and reference classification as before."
+          "sha256": "65daa43ead7b60b5c4fedd3b19b367c85ee398e57c6767436cf80a0fcda1ad0c",
+          "reviewReason": "New operation reservation, reminder eligibility inbox reads and checkout matching queries connect their respective owners to admission, notification and checkout code. The generated contract index still maps declarations, implementations and consumer locations using the same schema."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "16fe5cc24c50d40041dae16549b0a62e9c5c1242b3959c8e2357340813376dab",
-          "reviewReason": "The new C# class is an internal MCP usage counter with role Other. Contract extraction and the HTTP surface are unchanged."
+          "sha256": "828823de665fe2abef096d6334d982c2def39357c48b2c4861fb2e747e96a305",
+          "reviewReason": "New operation reservation, reminder eligibility and inbox read interfaces connect their respective owners to admission, notification and checkout code. The generated contract index still maps declarations, implementations and consumer locations using the same schema."
         }
       ],
-      "reason": "The new C# class is an internal MCP usage counter with role Other. Contract extraction and the HTTP surface are unchanged.",
+      "reason": "New operation reservation, reminder eligibility inbox reads and checkout matching queries connect their respective owners to admission, notification and checkout code. The generated contract index still maps declarations, implementations and consumer locations using the same schema.",
       "baseRef": "HEAD",
-      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
-      "reviewedAtUtc": "2026-12-17T14:07:47.6763235Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:35:49.1690456Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -186,14 +186,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "013228e25991c93caaabc8ce273f885acc5c5a8a4e786bb05871ad77d49fbba3",
-          "reviewReason": "Checked the source pointers against the new cross-module rules, proposed ADR 0064 and generated architecture, runtime and domain indexes. The distinction between proposed guidance, owning code and compiled navigation is intact."
+          "sha256": "cc450bfb1a100eac27b676dc77e9441a751557153952fbb6f4bf6a890000a70d",
+          "reviewReason": "Recipe image clearing and the split between scheduling and delivery eligibility move existing guard locations in Recipe and WeeklyGoal. Guard indexing, mappings and database relationships retain their documented meanings."
         }
       ],
-      "reason": "Checked the source pointers against the new cross-module rules, proposed ADR 0064 and generated architecture, runtime and domain indexes. The distinction between proposed guidance, owning code and compiled navigation is intact.",
+      "reason": "Recipe image clearing and the split between scheduling and delivery eligibility move existing guard locations in Recipe and WeeklyGoal. Guard indexing, mappings and database relationships retain their documented meanings.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T00:28:10.0195921Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:20.1086952Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -259,13 +259,13 @@
       "sources": [
         {
           "path": "AGENTS.md",
-          "sha256": "170c685a1328998566331ae4d1b3be17d314f8bf48fc31fb83136466d4587d7f",
-          "reviewReason": "ADR 0065 proposes recovery rules reflected in AGENTS.md. The page still distinguishes proposed changes, accepted decisions and operational guidance from compiled navigation."
+          "sha256": "e6c285a7beda7ec4ec323b07ed4917473814eee78a1ecfa14fe0c3262cd7f57d",
+          "reviewReason": "The global rules link proposed ADR 0066 on ownership and replay. The proposal is listed in the ADR directory. The distinction between living guidance, accepted decisions and compiled navigation remains valid."
         },
         {
           "path": "docs/adr/README.md",
-          "sha256": "627a0212c5e9381a4a30f729a37ce1c13c62d3d6cefafa4b13ab2a0021ab1f6e",
-          "reviewReason": "ADR 0065 proposes recovery rules reflected in AGENTS.md. The page still distinguishes proposed changes, accepted decisions and operational guidance from compiled navigation."
+          "sha256": "79fb91e2a8f8c82b78083867ee24e7bfab7480e455282fe24a01b43cc8af335c",
+          "reviewReason": "The global rules link proposed ADR 0066 on ownership and replay. The proposal is listed in the ADR directory. The distinction between living guidance, accepted decisions and compiled navigation remains valid."
         },
         {
           "path": "docs/README.md",
@@ -273,10 +273,10 @@
           "reviewReason": "Reviewed README and ADR catalog changes: accepted ADR0060 records a durable deployment boundary; source authority, generated navigation and evidence obligations remain accurate."
         }
       ],
-      "reason": "ADR 0065 proposes recovery rules reflected in AGENTS.md. The page still distinguishes proposed changes, accepted decisions and operational guidance from compiled navigation.",
+      "reason": "The global rules link proposed ADR 0066 on ownership and replay. The proposal is listed in the ADR directory. The distinction between living guidance, accepted decisions and compiled navigation remains valid.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:26.3854749Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:20.3200528Z"
     },
     {
       "pageId": "system.quality-index",
@@ -285,19 +285,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "16fe5cc24c50d40041dae16549b0a62e9c5c1242b3959c8e2357340813376dab",
-          "reviewReason": "The quality projection now counts WikiSessionUsage and recalculates source metrics for MCP telemetry and ranking. The existing source exclusions, decision point model and thresholds still apply."
+          "sha256": "828823de665fe2abef096d6334d982c2def39357c48b2c4861fb2e747e96a305",
+          "reviewReason": "The quality and symbol indexes now include the admission, reminder, snapshot and checkout checks and their fixtures. The ranking continues to flag structural review candidates. Direct test references remain navigation evidence."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "ba03f7bddbc4cd2f13f3d1c4307c2238209a2158ba31a77477ee703ccdee9b2d",
-          "reviewReason": "The quality projection now counts WikiSessionUsage and recalculates source metrics for MCP telemetry and ranking. The existing source exclusions, decision point model and thresholds still apply."
+          "sha256": "aaa39a507b089879786a452907913a2f01baec4a1b8d42bee14de8e7da73f239",
+          "reviewReason": "The quality and symbol indexes now include the admission, reminder, snapshot and late checkout checks and their fixtures. The ranking continues to flag structural review candidates. Direct test references remain navigation evidence."
         }
       ],
-      "reason": "The quality projection now counts WikiSessionUsage and recalculates source metrics for MCP telemetry and ranking. The existing source exclusions, decision point model and thresholds still apply.",
+      "reason": "The quality and symbol indexes now include the admission, reminder, snapshot and late checkout checks and their fixtures. The ranking continues to flag structural review candidates. Direct test references remain navigation evidence.",
       "baseRef": "HEAD",
-      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
-      "reviewedAtUtc": "2026-12-17T14:07:49.1899961Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:35:49.8588353Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -352,8 +352,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "6e1c1c2723b00b5470d61ad568f9ef4382263f1b599bc8e7fb3b577ca2c77716",
-          "reviewReason": "The only changes in runtime topology are the source fingerprint and one additional input file for the internal MCP diagnostics class. Hosts, workers and provider clients are unchanged."
+          "sha256": "85b4cd7fd50e26e01bd3c07b55eba4eb0659ec80a97e6e04461f1fb9579e8416",
+          "reviewReason": "The Billing inbox, recurring job and row lock remain in place. The processor now exposes the existing owner key to ingress. The repository can find a pending activation before checkout rewrites the reservation. A late event is matched against open checkout attempts in the same application worker. These additions preserve the documented worker path and replay procedure."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -362,8 +362,8 @@
         },
         {
           "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventProcessor.cs",
-          "sha256": "988f8621aad388e5119c17939e4b2ffa4297ded3d74178739647671ba57597a2",
-          "reviewReason": "BillingWebhookEventProcessor still handles Stripe events in the Billing inbox. An ambiguous snapshot now triggers a read through the same provider outside the write transaction, with a version check before applying results. No worker or service changed ownership."
+          "sha256": "9cc62a922e3fc0227970395106d0e13564db3dbcc365c86fd78e715d1dbc0b8a",
+          "reviewReason": "The Billing inbox, recurring job and row lock remain in place. The processor now exposes the existing owner key to ingress. The repository can find a pending activation before checkout rewrites the reservation. These additions preserve the documented worker path and replay procedure."
         },
         {
           "path": "Modules/Billing/Application/Commands/ProcessBillingWebhookInbox/ProcessBillingWebhookInboxCommandHandler.cs",
@@ -377,8 +377,8 @@
         },
         {
           "path": "Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs",
-          "sha256": "923e199a81c422b77a388de4c9b348188afc29023cdfdba5d37808c994f8ea03",
-          "reviewReason": "Verified the documented queued webhook transaction and lock path. The inbox handler also polls committed Stars refund markers separately and rechecks the agreement after cancellation. See the Stars runbook and RecoverStarsRefundCancellationCommandHandler when investigating that branch."
+          "sha256": "98ae558b69569448696177ee8dad98012f1f48b20afd3d95ad62778be88d582d",
+          "reviewReason": "The Billing inbox, recurring job and row lock remain in place. The processor now exposes the existing owner key to ingress. The repository can find a pending activation before checkout rewrites the reservation. These additions preserve the documented worker path and replay procedure."
         },
         {
           "path": "Modules/Users/Application/Services/UserPremiumActivationService.cs",
@@ -391,10 +391,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "The only changes in runtime topology are the source fingerprint and one additional input file for the internal MCP diagnostics class. Hosts, workers and provider clients are unchanged.",
+      "reason": "The Billing inbox, recurring job and row lock remain in place. The processor now exposes the existing owner key to ingress. The repository can find a pending activation before checkout rewrites the reservation. A late event is matched against open checkout attempts in the same application worker. These additions preserve the documented worker path and replay procedure.",
       "baseRef": "HEAD",
-      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
-      "reviewedAtUtc": "2026-12-17T14:07:49.8705489Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:35:50.1029994Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -403,8 +403,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "15239337d9f97637ba1e8500380a8f6fa222a37c012f74dde133080a55744437",
-          "reviewReason": "The TotalCalories health field moved within MealPlanCompositionReader. Its classification, type and role are unchanged. The page still describes source names and locations only."
+          "sha256": "1fc0f438f0d8e22a7cc872214731f3a43c77daf3d288e9b46d7573c0999a1964",
+          "reviewReason": "ExternalSubscriptionId and NextBillingAttemptUtc move within the renewal handler. Their types, financial classification and existing purpose are unchanged. The page still describes the source-name inventory."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -412,10 +412,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The TotalCalories health field moved within MealPlanCompositionReader. Its classification, type and role are unchanged. The page still describes source names and locations only.",
+      "reason": "ExternalSubscriptionId and NextBillingAttemptUtc move within the renewal handler. Their types, financial classification and existing purpose are unchanged. The page still describes the source-name inventory.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:28.0244617Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:21.6226188Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -522,19 +522,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "22d731a5deaacec94165f1c308f050f3d5af3f02d351fec76613b1d287f2650d",
-          "reviewReason": "The generated health index relocates the existing query warning marker in ShoppingListRepository. The dependency matrix and the workflow for reviewing exceptions, usage and test evidence are unchanged."
+          "sha256": "61481a5e8d48c307a5a89d9f5f4ebd0c94162476b1219c19a9159de59ee56668",
+          "reviewReason": "Reviewed the mediator and Meals contract edges against the read-only admission query and its consumers. The new handler is exercised through dispatch. The workflow still calls for reviewing low direct-reference counts using actual test and dependency evidence."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "0aec00136b82ffbf9ca5311afcd53062d9521512e9dd36101f88f079341d7c3b",
-          "reviewReason": "Compared regenerated quality, domain data and architecture indexes with the dependency matrix, active publication key, Stars tests and new analyzer checks. Existing review commands and source-verification guidance remain valid."
+          "sha256": "f5917ce8b17d3691847f37045e4bf6a1cee44cd72e8b1b84355057305bfb4bcd",
+          "reviewReason": "Reviewed the mediator and Meals contract edges against the read-only admission query and its consumers. The new handler is exercised through dispatch. The workflow still calls for reviewing low direct-reference counts using actual test and dependency evidence."
         }
       ],
-      "reason": "The generated health index relocates the existing query warning marker in ShoppingListRepository. The dependency matrix and the workflow for reviewing exceptions, usage and test evidence are unchanged.",
+      "reason": "Reviewed the mediator and Meals contract edges against the read-only admission query and its consumers. The new handler is exercised through dispatch. The workflow still calls for reviewing low direct-reference counts using actual test and dependency evidence.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:28.297916Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:23.4102352Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -902,14 +902,14 @@
       "sources": [
         {
           "path": "docs/adr/README.md",
-          "sha256": "627a0212c5e9381a4a30f729a37ce1c13c62d3d6cefafa4b13ab2a0021ab1f6e",
-          "reviewReason": "The ADR index links the proposed settlement and delivery decisions in 0065. The workflow continues to match accepted records and ask for a decision review on consistency or ownership changes."
+          "sha256": "79fb91e2a8f8c82b78083867ee24e7bfab7480e455282fe24a01b43cc8af335c",
+          "reviewReason": "ADR 0066 is a proposal for owner checks, committed reads and replay. The decision workflow continues to consult accepted records and to assess whether new design guidance is needed."
         }
       ],
-      "reason": "The ADR index links the proposed settlement and delivery decisions in 0065. The workflow continues to match accepted records and ask for a decision review on consistency or ownership changes.",
+      "reason": "ADR 0066 is a proposal for owner checks, committed reads and replay. The decision workflow continues to consult accepted records and to assess whether new design guidance is needed.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:29.1180365Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:23.8675629Z"
     },
     {
       "pageId": "workflow-dependency-rollout",
@@ -980,8 +980,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "013228e25991c93caaabc8ce273f885acc5c5a8a4e786bb05871ad77d49fbba3",
-          "reviewReason": "Compared regenerated quality, domain data and architecture indexes with the dependency matrix, active publication key, Stars tests and new analyzer checks. Existing review commands and source-verification guidance remain valid."
+          "sha256": "cc450bfb1a100eac27b676dc77e9441a751557153952fbb6f4bf6a890000a70d",
+          "reviewReason": "Recipe image removal and weekly reminder scheduling shift the locations of existing guards. EF mappings and constraint categories stay in place. The workflow still points to the entity and its behavioral tests for authoritative rules."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -989,10 +989,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "Compared regenerated quality, domain data and architecture indexes with the dependency matrix, active publication key, Stars tests and new analyzer checks. Existing review commands and source-verification guidance remain valid.",
+      "reason": "Recipe image removal and weekly reminder scheduling shift the locations of existing guards. EF mappings and constraint categories stay in place. The workflow still points to the entity and its behavioral tests for authoritative rules.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T00:28:13.8251764Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:24.1593677Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1473,8 +1473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "15239337d9f97637ba1e8500380a8f6fa222a37c012f74dde133080a55744437",
-          "reviewReason": "The health index candidate TotalCalories moved within the composition reader. No new health field, provider sharing or log was added by this change. Lifecycle review still uses the source to confirm ownership."
+          "sha256": "1fc0f438f0d8e22a7cc872214731f3a43c77daf3d288e9b46d7573c0999a1964",
+          "reviewReason": "The two existing financial fields in RenewDueSubscriptionsCommandHandler moved to new lines. The review procedure still checks owner access, provider use, retention and deletion in source. The index carries no payment values."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1487,10 +1487,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
+      "reason": "The two existing financial fields in RenewDueSubscriptionsCommandHandler moved to new lines. The review procedure still checks owner access, provider use, retention and deletion in source. The index carries no payment values.",
       "baseRef": "HEAD",
-      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
-      "reviewedAtUtc": "2026-12-17T13:54:45.5667724Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:24.4911896Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1696,8 +1696,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "6e1c1c2723b00b5470d61ad568f9ef4382263f1b599bc8e7fb3b577ca2c77716",
-          "reviewReason": "The topology input count increased for the new MCP diagnostics class. The projected host, job and integration relationships used for impact analysis remain identical."
+          "sha256": "85b4cd7fd50e26e01bd3c07b55eba4eb0659ec80a97e6e04461f1fb9579e8416",
+          "reviewReason": "The topology source count and digest reflect additional checkout, admission and scheduling code. No new worker, host or provider was introduced. The procedure still points reviewers to the owning runtime implementation."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1710,10 +1710,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The topology input count increased for the new MCP diagnostics class. The projected host, job and integration relationships used for impact analysis remain identical.",
+      "reason": "The topology source count and digest reflect additional checkout, admission and scheduling code. No new worker, host or provider was introduced. The procedure still points reviewers to the owning runtime implementation.",
       "baseRef": "HEAD",
-      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
-      "reviewedAtUtc": "2026-12-17T14:07:51.045179Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:35:50.5086298Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1985,23 +1985,23 @@
     {
       "pageId": "workflow.change-policy",
       "pagePath": ".llm-wiki/workflows/change-policy.md",
-      "pageSha256": "457d40f8da0566e9b738ac880725360a5f8a03d915c8be4629b2d6ea01449294",
+      "pageSha256": "bda2ca434b954c55871f3cad625d5a9e8a93b4998598d735a3571e5d4dcea0b9",
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "15239337d9f97637ba1e8500380a8f6fa222a37c012f74dde133080a55744437",
-          "reviewReason": "The new payment, push and outbox rules in AGENTS.md are enforced by backend tests and analyzers. The change policy still selects backend boundaries and separate persistence reviews for module and MailRelay storage."
+          "sha256": "1fc0f438f0d8e22a7cc872214731f3a43c77daf3d288e9b46d7573c0999a1964",
+          "reviewReason": "The added global rules apply to existing domain, persistence and service boundaries. The policy still directs changes in module and MailRelay infrastructure to data access review and changes in entities to invariant review."
         },
         {
           "path": "AGENTS.md",
-          "sha256": "170c685a1328998566331ae4d1b3be17d314f8bf48fc31fb83136466d4587d7f",
-          "reviewReason": "The new payment, push and outbox rules in AGENTS.md are enforced by backend tests and analyzers. The change policy still selects backend boundaries and separate persistence reviews for module and MailRelay storage."
+          "sha256": "e6c285a7beda7ec4ec323b07ed4917473814eee78a1ecfa14fe0c3262cd7f57d",
+          "reviewReason": "The added global rules apply to existing domain, persistence and service boundaries. The policy still directs changes in module and MailRelay infrastructure to data access review and changes in entities to invariant review."
         }
       ],
-      "reason": "The new payment, push and outbox rules in AGENTS.md are enforced by backend tests and analyzers. The change policy still selects backend boundaries and separate persistence reviews for module and MailRelay storage.",
+      "reason": "The added global rules apply to existing domain, persistence and service boundaries. The policy still directs changes in module and MailRelay infrastructure to data access review and changes in entities to invariant review.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:28.5739519Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:23.6562951Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2079,23 +2079,23 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "a2730d30bc7fcd726044ab62548ff934841fc238115531c373d75a5325e28c8a",
+      "pageSha256": "e7544dbcf8ca88cd1b266f1c73a04eb9a99d9a48e96be85ffd5bbf0b02694703",
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "4bd14a70389f1982607ef83723fbaf55259c2beda3aa9f7427eb49312e78d021",
-          "reviewReason": "AGENTS.md adds backend recovery rules without changing source precedence, discovery commands or the rule for recording a missed consumer."
+          "sha256": "85dd7f35c163145379eb768169cf83728697a307604896ed2e1dcc938e9f713f",
+          "reviewReason": "AGENTS.md adds consistency rules for the audited backends. Discovery commands, source precedence and the requirement to record confirmed misses are unchanged."
         },
         {
           "path": "AGENTS.md",
-          "sha256": "170c685a1328998566331ae4d1b3be17d314f8bf48fc31fb83136466d4587d7f",
-          "reviewReason": "AGENTS.md adds backend recovery rules without changing source precedence, discovery commands or the rule for recording a missed consumer."
+          "sha256": "e6c285a7beda7ec4ec323b07ed4917473814eee78a1ecfa14fe0c3262cd7f57d",
+          "reviewReason": "AGENTS.md adds consistency rules for the audited backends. Discovery commands, source precedence and the requirement to record confirmed misses are unchanged."
         }
       ],
-      "reason": "AGENTS.md adds backend recovery rules without changing source precedence, discovery commands or the rule for recording a missed consumer.",
+      "reason": "AGENTS.md adds consistency rules for the audited backends. Discovery commands, source precedence and the requirement to record confirmed misses are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:30.101817Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:24.9280548Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2109,14 +2109,14 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "170c685a1328998566331ae4d1b3be17d314f8bf48fc31fb83136466d4587d7f",
-          "reviewReason": "The updated guide gives reviewers extra cases for payment replay, time-sensitive delivery and cleanup. The review procedure still uses scoped guides, code, tests and contracts as evidence."
+          "sha256": "e6c285a7beda7ec4ec323b07ed4917473814eee78a1ecfa14fe0c3262cd7f57d",
+          "reviewReason": "The new root rules give reviewers concrete concurrency and lifecycle cases to check. The review procedure continues to compare the actual change against the guides, tests and contracts."
         }
       ],
-      "reason": "The updated guide gives reviewers extra cases for payment replay, time-sensitive delivery and cleanup. The review procedure still uses scoped guides, code, tests and contracts as evidence.",
+      "reason": "The new root rules give reviewers concrete concurrency and lifecycle cases to check. The review procedure continues to compare the actual change against the guides, tests and contracts.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-17T10:56:30.387529Z"
+      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
+      "reviewedAtUtc": "2026-12-18T07:28:25.2873799Z"
     },
     {
       "pageId": "workflow.self-maintenance",

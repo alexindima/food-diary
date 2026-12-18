@@ -9,6 +9,7 @@ using FoodDiary.Modules.Recipes.Application.Services;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteRecipes.Queries.ReadFavoriteRecipeOverview;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteRecipes.Models;
@@ -23,8 +24,11 @@ public sealed class GetRecipesOverviewQueryHandler(
     RecentRecipeLoader recentRecipeLoader,
     ISender sender,
     ICurrentUserAccessService currentUserAccessService,
+    IReadSnapshotExecutor snapshots,
     IRecipePublicationQueue? publicationQueue = null)
     : IQueryHandler<GetRecipesOverviewQuery, Result<RecipeOverviewModel>> {
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 32);
+
     private sealed record RecipeOverviewOptions(
         UserId UserId,
         int PageNumber,
@@ -44,12 +48,16 @@ public sealed class GetRecipesOverviewQueryHandler(
             return CurrentUserAccessResolver.ToFailure<RecipeOverviewModel>(userIdResult);
         }
 
-        UserId userId = userIdResult.Value;
-        RecipeOverviewOptions options = CreateOptions(query, userId);
+        RecipeOverviewOptions options = CreateOptions(query, userIdResult.Value);
+        return await snapshots.ExecuteAsync(SnapshotBudget,
+            token => ReadAsync(options, query.IncludePublic, token), cancellationToken);
+    }
 
+    private async Task<Result<RecipeOverviewModel>> ReadAsync(
+        RecipeOverviewOptions options, bool includePublic, CancellationToken cancellationToken) {
         (IReadOnlyList<RecipeOverviewReadItem> items, int totalItems) = await recipeOverviewReadService.GetPagedAsync(
             options.UserId,
-            query.IncludePublic,
+            includePublic,
             options.PageNumber,
             options.PageSize,
             options.Filters,
@@ -59,7 +67,7 @@ public sealed class GetRecipesOverviewQueryHandler(
         IReadOnlyList<RecipeOverviewReadItem> recentItems = await GetRecentOverviewItemsAsync(
             options.UserId,
             options.RecentLimit,
-            query.IncludePublic,
+            includePublic,
             options.Filters,
             cancellationToken);
         RecipeId[] favoriteRecipeIds = [.. allRecipes

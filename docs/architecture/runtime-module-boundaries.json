@@ -135,6 +135,18 @@
       "reason": "The delivery worker asks Fasting to recheck the current occurrence, phase and target before each push attempt."
     },
     {
+      "contract": "IWeeklyGoalPushEligibility",
+      "contractOwner": "Notifications",
+      "provider": "WeeklyGoals",
+      "implementation": "WeeklyGoalPushEligibility",
+      "source": "Modules/WeeklyGoals/Application/Common/WeeklyGoalPushEligibility.cs",
+      "consumers": [
+        "Notifications"
+      ],
+      "transaction": "read-only",
+      "reason": "WeeklyGoals verifies the current schedule and local date of an occurrence before each notification delivery attempt."
+    },
+    {
       "contract": "IProfileNotificationReadService",
       "contractOwner": "Users",
       "provider": "Notifications",

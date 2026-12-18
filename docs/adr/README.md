@@ -97,3 +97,4 @@ Architecture Decision Records (ADRs) capture significant decisions that constrai
 - [0063. Backend consistency and recovery](0063-backend-consistency-and-recovery.md) (Proposed)
 - [0064. Recovery, concurrent editors and bounded backend work](0064-backend-recovery-and-concurrency.md) (Proposed)
 - [0065. Pending payments, consistent reads and delivery retries](0065-settlement-and-delivery.md) (Proposed)
+- [0066. Ownership and replay across asynchronous operations](0066-ownership-and-replay.md) (Proposed)

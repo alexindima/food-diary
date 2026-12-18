@@ -295,7 +295,7 @@
         "write:MealRecognitionReceipt"
       ],
       "reason": "Meals-owned receipts and owner-filtered row lock for undo. Parameterized SQL locks only the selected owned Meal. No foreign aggregate access; caller transaction owns SaveChanges and commit.",
-      "technicalSourceSha256": "bf42ee47ca9e6a3254569097f767eb2f28ea6238c15c32f2d12bbbd49859db09"
+      "technicalSourceSha256": "5960b24b0cbf216de9ae47dfd5e213459c4735f20b0ab735d4cd6b9bff955406"
     },
     "Modules/Meals/Infrastructure/Persistence/Meals/EfMealRecognitionTransactionRunner.cs": {
       "module": "Meals",
@@ -306,7 +306,7 @@
         "entity:Meal"
       ],
       "reason": "Meals owns the unchanged user advisory lock and intermediate shared unit-of-work flush for the new Meal xmin. Host IModuleTransactionCoordinator owns clean entry, retry/reset, save and commit including the receipt; no external provider or foreign aggregate writes.",
-      "technicalSourceSha256": "c2adf5fe416645c196ff17964464235f2ae3e48ba1e03e5a2562cb1c02d3b285"
+      "technicalSourceSha256": "0bb3d362bab828cc618ff7fbff34c7674ebe702c1e1a42b57bf9eee77b345560"
     },
     "Modules/Identity/Infrastructure/Persistence/Authentication/TelegramOperationStore.cs": {
       "module": "Identity",
@@ -1165,7 +1165,7 @@
         "tracked:WebPushSubscription"
       ],
       "reason": "Creates the owned runtime context and supplies owner sets. Worker entry checks the shared scope; replay and purge retain shared transactional coordination.",
-      "technicalSourceSha256": "7dc652fbb1f472b46e6b8cbc2aa1a2e4d002e692315be935995f20e1162155eb"
+      "technicalSourceSha256": "78705d90660914417ca7abbde0c85a9e281743876cb6a154959f9ba64af510ba"
     },
     "Modules/Notifications/Infrastructure/Persistence/NotificationReadStatusRepository.cs": {
       "module": "Notifications",
@@ -1593,7 +1593,7 @@
         "write:FoodRecognitionJob"
       ],
       "reason": "Ai-owned durable recognition queue. Fresh contexts and retry strategy wrap short admission and SKIP LOCKED claim transactions; user-scoped admission lock bounds outstanding tasks. Provider-only verified COMMIT preserves the original claimed job on confirmed commit and forbids replay on unknown outcome. External AI calls occur after committed claim. A fresh server-generated ClaimId is committed with Running. Both values fence checkpoints and completion against old workers even when a deleted job ID is reused. Maintenance expires ambiguous work without replay and removes retained results after seven days. Explicit collection loading reads only Ai-owned job images after the row lock, avoiding nullable joins in FOR UPDATE. History pagination counts and reads the same owner-scoped, seven-day no-tracking query with optional label filtering and deterministic CreatedOnUtc/Id ordering. No foreign aggregate writes.",
-      "technicalSourceSha256": "24d07c0a6b7d80a4bbeeabe452f84eab6ddefbdf3da3c27f6dfafcc244db8f47"
+      "technicalSourceSha256": "71442658e56293335dce54e03a64af22cde2422d0bc7efdb15ec12b65c2cc4bf"
     },
     "FoodDiary.ReadModel.Composition/Admin/AdminBillingRepository.cs": {
       "module": "ReadModelComposition",
@@ -1868,7 +1868,7 @@
         "tracked:Meal"
       ],
       "reason": "Compose the owner context and narrow repositories; synchronize owner queries with the live IModuleTransactionCoordinator transaction, including after intermediate recognition flush.",
-      "technicalSourceSha256": "5557c598b3bb0d574a3fdb653880ea3e9ed7442e5b622af98292abfad16bfff8"
+      "technicalSourceSha256": "ea702b4afa55d7832648a4aa7ddd674db16abf97399cd39e25efd47f175119b2"
     },
     "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs": {
       "module": "ReadModelComposition",

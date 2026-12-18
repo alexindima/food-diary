@@ -285,7 +285,8 @@ public partial class BillingFeatureTests {
         IBillingProviderGatewayAccessor gateways = Substitute.For<IBillingProviderGatewayAccessor>();
         gateways.GetProviderOrDefault(BillingProviderNames.TelegramStars).Returns(fixture.Gateway);
         return new CreateCheckoutSessionCommandHandler(fixture.Sender, fixture.Subscriptions, fixture.Payments, gateways,
-            new FixedDateTimeProvider(fixture.Now), new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new FixedDateTimeProvider(fixture.Now), new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
     }
 
     private static RecoverStarsRefundCancellationCommandHandler StarsRecoveryHandler(StarsFixture fixture, IBillingProviderGatewayAccessor gateways) {

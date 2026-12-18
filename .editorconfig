@@ -560,6 +560,10 @@ dotnet_diagnostic.FD0031.severity = error
 [Modules/Billing/{Application,Infrastructure}/**/*.cs]
 dotnet_diagnostic.FD0034.severity = error
 dotnet_diagnostic.FD0035.severity = error
+dotnet_diagnostic.FD0036.severity = error
+
+[Modules/{Recipes,MealPlanning}/Application/**/*.cs]
+dotnet_diagnostic.FD0037.severity = error
 
 # A conditional write must require and forward its expected query values.
 [Modules/*/Presentation/**/*.cs]

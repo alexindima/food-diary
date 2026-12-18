@@ -18,6 +18,10 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Ai.Domain.Entities;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Images.Domain.Entities.Assets;
+using FoodDiary.Modules.Meals.Application.Abstractions.Common;
+using FoodDiary.Modules.Meals.Contracts.Queries.IsMealRecognitionReserved;
+using FoodDiary.Modules.Meals.Domain.Entities;
+using FoodDiary.Modules.Meals.Infrastructure;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
@@ -25,6 +29,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
@@ -137,6 +142,64 @@ public sealed class SharedAiContextIntegrationTests(PostgresDatabaseFixture data
             () => Assert.Equal("Queued", persisted.Status));
     }
 
+    [RequiresDockerFact]
+    public async Task DeletedJob_WaitsForInFlightMealAndCannotBeReassignedAsync() {
+        await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create("recognition-owner@example.com", "hash");
+        var other = User.Create("recognition-other@example.com", "hash");
+        var image = ImageAsset.Create(owner.Id, "apple.jpg", "https://example.invalid/apple.jpg");
+        var otherImage = ImageAsset.Create(other.Id, "orange.jpg", "https://example.invalid/orange.jpg");
+        image.Confirm();
+        otherImage.Confirm();
+        DateTime now = DateTime.UtcNow;
+        var meal = Meal.Create(owner.Id, now, comment: "Apple");
+        database.AddRange(owner, other, image, otherImage, meal);
+        await database.SaveChangesAsync();
+        uint version = database.Entry(meal).Property<uint>("xmin").CurrentValue;
+        string connection = database.Database.GetConnectionString()!;
+        await using ServiceProvider admission = CreateProvider(connection);
+        IFoodRecognitionJobStore jobs = admission.GetRequiredService<IFoodRecognitionJobStore>();
+        var job = new FoodRecognitionJobModel(Guid.NewGuid(), owner.Id.Value, image.Id.Value, image.Url, "Apple", "Queued", now, now);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        CancellationToken token = timeout.Token;
+        Assert.True((await jobs.CreateAsync(job, token)).IsSuccess);
+        FoodRecognitionClaim claim = Assert.IsType<FoodRecognitionClaim>(await jobs.ClaimAsync(token));
+        Assert.True(await jobs.SaveVisionAsync(claim, new FoodVisionModel([]), token));
+        await jobs.CompleteAsync(claim, FoodRecognitionCompletion.WithoutNutrition, token);
+
+        await using ServiceProvider writer = CreateProvider(connection);
+        IMealRecognitionTransactionRunner runner = writer.GetRequiredService<IMealRecognitionTransactionRunner>();
+        Task<Result<FoodRecognitionJobModel>>? replacement = null;
+        await runner.ExecuteSerializedAsync(owner.Id, async ct => {
+            await runner.LockOperationAsync(job.Id, ct);
+            Assert.True((await jobs.DeleteCompletedAsync(owner.Id, claim.JobId, ct)).IsSuccess);
+            replacement = jobs.CreateAsync(job with { Description = "Orange" }, token);
+            int pid = ((NpgsqlConnection)writer.GetRequiredService<SharedPersistenceDbContext>().Database.GetDbConnection()).ProcessID;
+            while (!replacement.IsCompleted && !await database.Database.SqlQuery<bool>($"""
+                       SELECT EXISTS (
+                           SELECT 1 FROM pg_stat_activity
+                           WHERE wait_event = 'advisory' AND {pid} = ANY(pg_blocking_pids(pid))
+                       ) AS "Value"
+                       """).SingleAsync(ct)) {
+                await Task.Delay(10, ct);
+            }
+            Assert.False(replacement.IsCompleted);
+            await writer.GetRequiredService<IMealRecognitionReceiptRepository>().AddAsync(
+                MealRecognitionReceipt.Create(job.Id, owner.Id, job.Id, meal.Id, version, now, now, TimeSpan.FromHours(24)), ct);
+            await writer.GetRequiredService<IUnitOfWork>().SaveChangesAsync(ct);
+            return true;
+        }, token);
+
+        Assert.Equal("Ai.RecognitionConflict", (await replacement!).Error.Code);
+        await using ServiceProvider restarted = CreateProvider(connection);
+        Assert.True(await restarted.GetRequiredService<ISender>().Send(new IsMealRecognitionReservedQuery(job.Id), token));
+        IFoodRecognitionJobStore reopened = restarted.GetRequiredService<IFoodRecognitionJobStore>();
+        Assert.Equal("Ai.RecognitionConflict", (await reopened.CreateAsync(job, token)).Error.Code);
+        FoodRecognitionJobModel reassigned = job with { UserId = other.Id.Value, ImageAssetId = otherImage.Id.Value, ImageUrl = otherImage.Url };
+        Assert.Equal("Ai.RecognitionConflict", (await reopened.CreateAsync(reassigned, token)).Error.Code);
+        Assert.Null(await reopened.ClaimAsync(token));
+    }
+
     private static ServiceProvider CreateProvider(string connectionString) {
         var services = new ServiceCollection();
         services.AddInfrastructure(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal) {
@@ -147,6 +210,7 @@ public sealed class SharedAiContextIntegrationTests(PostgresDatabaseFixture data
             ["Database:EnableRetries"] = "false",
         }).Build()).AddAuditInfrastructure().AddEmailInfrastructure().AddOutboxReplayManagement();
         services.AddAiPersistence();
+        services.AddMealsModule();
         services.AddAiApplication();
         services.AddSingleton<IDomainEventPublisher, NoEvents>();
         return services.BuildServiceProvider();

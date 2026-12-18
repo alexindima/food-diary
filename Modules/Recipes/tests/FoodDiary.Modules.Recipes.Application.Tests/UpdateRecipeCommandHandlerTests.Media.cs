@@ -17,15 +17,20 @@ namespace FoodDiary.Modules.Recipes.Application.Tests;
 
 public partial class UpdateRecipeCommandHandlerTests {
 
-    [Fact]
-    public async Task Handle_WithClearImageFlags_ClearsRecipeMedia() {
+    [Theory]
+    [InlineData(true, true, null, null)]
+    [InlineData(true, false, null, null)]
+    [InlineData(true, false, "https://img", null)]
+    [InlineData(true, false, "https://external", "https://external")]
+    [InlineData(false, false, null, "https://img")]
+    public async Task Handle_WhenClearingImageAsset_PreservesOnlyIndependentUrls(
+        bool managed, bool clearImageUrl, string? imageUrl, string? expectedUrl) {
         var userId = UserId.New();
-        var recipeId = RecipeId.New();
         var imageAssetId = ImageAssetId.New();
-        var recipe = Recipe.Create(userId, "Soup", servings: 2, imageUrl: "https://img", imageAssetId: imageAssetId);
+        var recipe = Recipe.Create(userId, "Soup", servings: 2, imageUrl: "https://img", imageAssetId: managed ? imageAssetId : null);
         recipe.AddStep(1, "Initial step");
 
-        IRecipeRepository repository = CreateRecipeRepository(recipeId, userId, recipe);
+        IRecipeRepository repository = CreateRecipeRepository(recipe.Id, userId, recipe);
         UpdateRecipeCommandHandler handler = UpdateRecipeHandler(
             repository,
             new NoopImageAssetCleanupService(),
@@ -34,37 +39,45 @@ public partial class UpdateRecipeCommandHandlerTests {
             new AllowAllProductLookupService(),
             new AllowAllRecipeLookupService());
 
-        var command = new UpdateRecipeCommand(
-            userId.Value,
-            recipeId.Value,
-            Name: "Soup",
-            Description: null,
-            ClearDescription: false,
-            Comment: null,
-            ClearComment: false,
-            Category: null,
-            ClearCategory: false,
-            ImageUrl: null,
-            ClearImageUrl: true,
-            ImageAssetId: null,
-            ClearImageAssetId: true,
-            PrepTime: 0,
-            CookTime: 20,
-            Servings: 2,
-            Visibility: Visibility.Public.ToString(),
-            CalculateNutritionAutomatically: true,
-            ManualCalories: null,
-            ManualProteins: null,
-            ManualFats: null,
-            ManualCarbs: null,
-            ManualFiber: null,
-            ManualAlcohol: null,
-            Steps: [CreateStep(order: 1, "Initial step")]) { ExpectedRevision = recipe.GetEditRevision() };
+        UpdateRecipeCommand command = UpdateCommand(userId.Value, recipe.Id.Value, recipe) with {
+            ImageUrl = imageUrl,
+            ClearImageUrl = clearImageUrl,
+            ClearImageAssetId = true,
+        };
 
-        await handler.Handle(command, CancellationToken.None);
+        Result<RecipeModel> result = await handler.Handle(command, CancellationToken.None);
 
-        Assert.Null(recipe.ImageUrl);
+        Assert.True(result.IsSuccess, result.Error?.Code);
+        Assert.Equal(expectedUrl, recipe.ImageUrl);
+        Assert.Equal(expectedUrl, result.Value.ImageUrl);
         Assert.Null(recipe.ImageAssetId);
+    }
+
+    [Fact]
+    public async Task Handle_WhenReplacingStepGallery_StripsReusedManagedUrlsButKeepsIndependentUrls() {
+        var user = User.Create("gallery-update@example.test", "hash");
+        var recipe = Recipe.Create(user.Id, "Soup", servings: 2);
+        recipe.AddStep(1, "Prepare").ReplaceImages([new(ImageAssetId.New(), "https://test/managed", 0)]);
+        UpdateRecipeCommandHandler handler = UpdateRecipeHandler(
+            CreateRecipeRepository(recipe.Id, user.Id, recipe),
+            new NoopImageAssetCleanupService(),
+            CreateUserRepository(user),
+            AllowImageAssetAccessService.Instance,
+            new AllowAllProductLookupService(),
+            new AllowAllRecipeLookupService());
+        UpdateRecipeCommand command = UpdateCommand(user.Id.Value, recipe.Id.Value, recipe, steps: [
+            CreateStep(1, "Cook") with { ImageUrl = "https://test/external" },
+            CreateStep(2, "Serve") with { ImageUrl = "https://test/managed" },
+        ]) with {
+            ImageUrl = "https://test/managed",
+        };
+
+        Result<RecipeModel> result = await handler.Handle(command, CancellationToken.None);
+
+        Assert.True(result.IsSuccess, result.Error?.Code);
+        Assert.Null(result.Value.ImageUrl);
+        Assert.Equal("https://test/external", result.Value.Steps[0].ImageUrl);
+        Assert.Null(result.Value.Steps[1].ImageUrl);
     }
 
     [Fact]

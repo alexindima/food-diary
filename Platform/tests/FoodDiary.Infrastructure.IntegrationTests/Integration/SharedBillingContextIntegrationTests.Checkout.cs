@@ -41,7 +41,8 @@ public sealed partial class SharedBillingContextIntegrationTests {
         var handler = new CreateCheckoutSessionCommandHandler(users,
             provider.GetRequiredService<IBillingSubscriptionWriteRepository>(),
             provider.GetRequiredService<IBillingPaymentWriteRepository>(), accessor, clock,
-            provider.GetRequiredService<IBillingCheckoutLock>(), provider.GetRequiredService<IBillingTransactionRunner>());
+            provider.GetRequiredService<IBillingCheckoutLock>(), provider.GetRequiredService<IBillingTransactionRunner>(),
+            provider.GetRequiredService<IBillingWebhookEventReadRepository>());
         var command = new CreateCheckoutSessionCommand(user.Id.Value, "monthly", BillingProviderNames.Stripe, "same_key");
         Assert.True((await handler.Handle(command, CancellationToken.None)).IsSuccess);
         BillingSubscription before = await context.BillingSubscriptions.AsNoTracking().SingleAsync();
@@ -108,7 +109,8 @@ public sealed partial class SharedBillingContextIntegrationTests {
         accessor.GetProviderOrDefault(BillingProviderNames.YooKassa).Returns(gateway);
         var handler = new CreateCheckoutSessionCommandHandler(users, subscriptions,
             provider.GetRequiredService<IBillingPaymentWriteRepository>(), accessor, TimeProvider.System,
-            provider.GetRequiredService<IBillingCheckoutLock>(), runner);
+            provider.GetRequiredService<IBillingCheckoutLock>(), runner,
+            provider.GetRequiredService<IBillingWebhookEventReadRepository>());
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(new CreateCheckoutSessionCommand(user.Id.Value, "monthly", BillingProviderNames.YooKassa), CancellationToken.None);
 

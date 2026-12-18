@@ -21,7 +21,8 @@ public sealed class ExportCatalogRecipesQueryTests {
             .Returns((items, 5000));
         using var cancellation = new CancellationTokenSource();
 
-        Result<IReadOnlyList<CatalogRecipeModel>> result = await new ExportCatalogRecipesQueryHandler(read).Handle(new ExportCatalogRecipesQuery(), cancellationToken: cancellation.Token);
+        Result<IReadOnlyList<CatalogRecipeModel>> result = await new ExportCatalogRecipesQueryHandler(read, new TestReadSnapshot())
+            .Handle(new ExportCatalogRecipesQuery(), cancellationToken: cancellation.Token);
 
         Assert.Equal(5000, ResultAssert.Success(result).Count);
         await read.Received(50).GetPagedAsync(UserId.Empty, includePublic: true, Arg.Any<int>(), 100,
@@ -36,7 +37,8 @@ public sealed class ExportCatalogRecipesQueryTests {
         read.GetPagedAsync(UserId.Empty, includePublic: true, 1, 100, Arg.Any<RecipeQueryFilters>(), cancellationToken: Arg.Any<CancellationToken>())
             .Returns(((IReadOnlyList<RecipeOverviewReadItem>)[], 5001));
 
-        Result<IReadOnlyList<CatalogRecipeModel>> result = await new ExportCatalogRecipesQueryHandler(read).Handle(new ExportCatalogRecipesQuery(), CancellationToken.None);
+        Result<IReadOnlyList<CatalogRecipeModel>> result = await new ExportCatalogRecipesQueryHandler(read, new TestReadSnapshot())
+            .Handle(new ExportCatalogRecipesQuery(), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Single(read.ReceivedCalls());
@@ -62,7 +64,7 @@ public sealed class ExportCatalogRecipesQueryTests {
         read.GetPagedAsync(UserId.Empty, includePublic: true, 1, 100, Arg.Any<RecipeQueryFilters>(), cancellationToken: cancellation.Token)
             .Returns(((IReadOnlyList<RecipeOverviewReadItem>)[overview], 1));
 
-        IReadOnlyList<CatalogRecipeModel> result = ResultAssert.Success(await new ExportCatalogRecipesQueryHandler(read)
+        IReadOnlyList<CatalogRecipeModel> result = ResultAssert.Success(await new ExportCatalogRecipesQueryHandler(read, new TestReadSnapshot())
             .Handle(new ExportCatalogRecipesQuery(), cancellation.Token));
 
         CatalogRecipeModel exported = Assert.Single(result);

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1817,
+    "contracts": 1820,
     "ambiguousContracts": 35,
-    "consumerEdges": 19210,
-    "productionConsumerEdges": 10839,
-    "testConsumerEdges": 8371,
-    "consumedContracts": 1817,
+    "consumerEdges": 19327,
+    "productionConsumerEdges": 10869,
+    "testConsumerEdges": 8458,
+    "consumedContracts": 1820,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -16593,6 +16593,23 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "IMealRecognitionOperationReader",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "interface"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Application.Abstractions/Common/IMealRecognitionOperationReader.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "IMealRecognitionReceiptRepository",
       "roles": [
         "Repository"
@@ -19436,6 +19453,23 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "IsMealRecognitionReservedQuery",
+      "roles": [
+        "Query"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Contracts/Queries/IsMealRecognitionReserved/IsMealRecognitionReservedQuery.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "IsProductFavoriteQuery",
       "roles": [
         "Query"
@@ -21250,6 +21284,23 @@
       ],
       "definitionPaths": [
         "Modules/Notifications/Application.Abstractions/Common/IWebPushSubscriptionWriteRepository.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "IWeeklyGoalPushEligibility",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "interface"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/IWeeklyGoalPushEligibility.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -43638,7 +43689,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Application/Commands/CreateCheckoutSession/CreateCheckoutSessionCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 8
+      "referenceCount": 10
     },
     {
       "contract": "BillingProviderNames",
@@ -43664,7 +43715,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookContextResolver.cs",
       "isTest": false,
-      "referenceCount": 7
+      "referenceCount": 9
     },
     {
       "contract": "BillingProviderNames",
@@ -43754,6 +43805,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Application/Services/BillingCancellationRecorder.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "BillingProviderNames",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Domain.Contracts/BillingProviderNames.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Billing/Application/Services/BillingUserPurgeGuard.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -44016,6 +44080,19 @@
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.AccessRevocationSecurityTests.cs",
       "isTest": true,
       "referenceCount": 5
+    },
+    {
+      "contract": "BillingProviderNames",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Domain.Contracts/BillingProviderNames.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs",
+      "isTest": true,
+      "referenceCount": 13
     },
     {
       "contract": "BillingProviderNames",
@@ -44728,6 +44805,19 @@
         "Modules/Billing/Domain.Contracts/BillingProviderNames.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 10
+    },
+    {
+      "contract": "BillingProviderNames",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Domain.Contracts/BillingProviderNames.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Cancellation.cs",
       "isTest": true,
       "referenceCount": 8
@@ -45146,7 +45236,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs",
       "isTest": false,
-      "referenceCount": 14
+      "referenceCount": 16
     },
     {
       "contract": "BillingWebhookEvent",
@@ -45196,9 +45286,22 @@
         "Modules/Billing/Domain/Entities/BillingWebhookEvent.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs",
+      "isTest": true,
+      "referenceCount": 4
+    },
+    {
+      "contract": "BillingWebhookEvent",
+      "roles": [
+        "Event"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Domain/Entities/BillingWebhookEvent.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 12
+      "referenceCount": 13
     },
     {
       "contract": "BillingWebhookEvent",
@@ -45420,6 +45523,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/PersistenceRepositoryCoverageIntegrationTests.Billing.cs",
       "isTest": true,
       "referenceCount": 6
+    },
+    {
+      "contract": "BillingWebhookEvent",
+      "roles": [
+        "Event"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Domain/Entities/BillingWebhookEvent.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 4
     },
     {
       "contract": "BillingWebhookEvent",
@@ -51209,6 +51325,19 @@
         "Modules/Billing/Application/Commands/CreateCheckoutSession/CreateCheckoutSessionCommand.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "CreateCheckoutSessionCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application/Commands/CreateCheckoutSession/CreateCheckoutSessionCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.CheckoutCommandTests.cs",
       "isTest": true,
       "referenceCount": 15
@@ -51340,6 +51469,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Presentation.Tests/BillingHttpMappingsTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "CreateCheckoutSessionCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application/Commands/CreateCheckoutSession/CreateCheckoutSessionCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -63345,6 +63487,19 @@
       "referenceCount": 1
     },
     {
+      "contract": "DeleteRecipeCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Application/Commands/DeleteRecipe/DeleteRecipeCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "DeleteRecipeCommentCommand",
       "roles": [
         "Command"
@@ -66258,7 +66413,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/CentralRelocated/RecipesFeatureTests.DuplicateCommandTests.cs",
       "isTest": true,
-      "referenceCount": 9
+      "referenceCount": 10
     },
     {
       "contract": "DuplicateRecipeCommand",
@@ -66324,6 +66479,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/RecipeModerationIntegrationTests.DraftConsistency.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "DuplicateRecipeCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Application/Commands/DuplicateRecipe/DuplicateRecipeCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "EmailTemplateContent",
@@ -67220,7 +67388,7 @@
       "consumerArea": "MailRelay",
       "consumerPath": "Services/MailRelay/tests/FoodDiary.MailRelay.IntegrationTests/MailRelayIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 5
     },
     {
       "contract": "EnqueueMailRelayEmailRequest",
@@ -67325,6 +67493,19 @@
       "consumerPath": "Services/MailRelay/tests/FoodDiary.MailRelay.Client.Tests/MailRelayClientTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "EnqueueMailRelayEmailResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Services/MailRelay/FoodDiary.MailRelay.Client/Models/EnqueueMailRelayEmailResponse.cs"
+      ],
+      "consumerArea": "MailRelay",
+      "consumerPath": "Services/MailRelay/tests/FoodDiary.MailRelay.IntegrationTests/MailRelayIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 4
     },
     {
       "contract": "EnqueueMailRelayEmailResponse",
@@ -72332,6 +72513,19 @@
       "referenceCount": 1
     },
     {
+      "contract": "FavoriteRecipeOverviewModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Favorites/Contracts/FavoriteRecipes/Queries/ReadFavoriteRecipeOverview/FavoriteRecipeOverviewModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "FavoriteRecipeQuery",
       "roles": [
         "Query"
@@ -73435,7 +73629,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Infrastructure/Persistence/FoodRecognitionJobStore.cs",
       "isTest": false,
-      "referenceCount": 9
+      "referenceCount": 10
     },
     {
       "contract": "FoodRecognitionJobModel",
@@ -73578,7 +73772,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedAiContextIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 5
     },
     {
       "contract": "FoodTextHttpRequest",
@@ -83948,6 +84142,19 @@
         "Modules/MealPlanning/Application/MealPlans/Queries/GetMealPlans/GetMealPlansQuery.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "GetMealPlansQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/MealPlanning/Application/MealPlans/Queries/GetMealPlans/GetMealPlansQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Presentation.Api.Tests/MealPlanGamificationLessonControllerTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -86241,6 +86448,19 @@
       "referenceCount": 1
     },
     {
+      "contract": "GetRecipesOverviewQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Application/Queries/GetRecipesOverview/GetRecipesOverviewQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "GetRecipesQuery",
       "roles": [
         "Query"
@@ -86251,7 +86471,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/Application/Queries/GetRecipes/GetRecipesQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "GetRecipesQuery",
@@ -86328,6 +86548,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Presentation.Tests/RecipeHttpMappingsTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "GetRecipesQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Application/Queries/GetRecipes/GetRecipesQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -87629,7 +87862,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "GetUserBillingProfileIncludingDeletedQuery",
@@ -87853,6 +88086,19 @@
       "referenceCount": 1
     },
     {
+      "contract": "GetUserBillingProfileIncludingDeletedQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Queries/GetUserBillingProfileIncludingDeleted/GetUserBillingProfileIncludingDeletedQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/SettlementAndDeliveryBoundaryTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "GetUserBillingProfileQuery",
       "roles": [
         "Query"
@@ -88072,6 +88318,19 @@
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserBillingServiceTests.cs",
       "isTest": true,
       "referenceCount": 3
+    },
+    {
+      "contract": "GetUserBillingProfileQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Queries/GetUserBillingProfile/GetUserBillingProfileQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "GetUserBillingProfileQuery",
@@ -97362,6 +97621,19 @@
         "Modules/Billing/Application.Abstractions/Common/IBillingCheckoutLock.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IBillingCheckoutLock",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingCheckoutLock.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Cancellation.cs",
       "isTest": true,
       "referenceCount": 1
@@ -97713,6 +97985,19 @@
         "Modules/Billing/Application.Abstractions/Common/IBillingPaymentWriteRepository.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 3
+    },
+    {
+      "contract": "IBillingPaymentWriteRepository",
+      "roles": [
+        "WriteRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingPaymentWriteRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Checkout.cs",
       "isTest": true,
       "referenceCount": 2
@@ -97999,6 +98284,19 @@
         "Modules/Billing/Application.Abstractions/Common/IBillingProviderGateway.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IBillingProviderGateway",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingProviderGateway.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.CancellationBoundaryTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -98145,6 +98443,19 @@
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Infrastructure.Tests/Services/BillingGatewayTests.cs",
       "isTest": true,
       "referenceCount": 3
+    },
+    {
+      "contract": "IBillingProviderGateway",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingProviderGateway.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "IBillingProviderGateway",
@@ -98405,6 +98716,19 @@
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.TelegramStarsTests.cs",
       "isTest": true,
       "referenceCount": 4
+    },
+    {
+      "contract": "IBillingProviderGatewayAccessor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingProviderGatewayAccessor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "IBillingProviderGatewayAccessor",
@@ -98805,6 +99129,19 @@
         "Modules/Billing/Application.Abstractions/Common/IBillingRecurringProviderGateway.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IBillingRecurringProviderGateway",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingRecurringProviderGateway.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.RenewalAttempts.cs",
       "isTest": true,
       "referenceCount": 2
@@ -98846,7 +99183,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 4
     },
     {
       "contract": "IBillingRecurringProviderGateway",
@@ -98988,6 +99325,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Application/Queries/GetUserPremiumForSupport/GetUserPremiumForSupportQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IBillingSubscriptionReadModelRepository",
+      "roles": [
+        "ReadModelRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingSubscriptionReadModelRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Billing/Application/Services/BillingUserPurgeGuard.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -99302,6 +99652,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.AccessRevocation.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "IBillingSubscriptionWriteRepository",
+      "roles": [
+        "WriteRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingSubscriptionWriteRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 4
     },
     {
       "contract": "IBillingSubscriptionWriteRepository",
@@ -99897,6 +100260,19 @@
         "Modules/Billing/Application.Abstractions/Common/IBillingTransactionRunner.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 5
+    },
+    {
+      "contract": "IBillingTransactionRunner",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingTransactionRunner.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Cancellation.cs",
       "isTest": true,
       "referenceCount": 1
@@ -100027,6 +100403,32 @@
         "Modules/Billing/Application.Abstractions/Common/IBillingWebhookEventReadRepository.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Billing/Application/Commands/CreateCheckoutSession/CreateCheckoutSessionCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IBillingWebhookEventReadRepository",
+      "roles": [
+        "ReadRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingWebhookEventReadRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Billing/Application/Services/BillingUserPurgeGuard.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IBillingWebhookEventReadRepository",
+      "roles": [
+        "ReadRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingWebhookEventReadRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Infrastructure/ModuleRegistration.cs",
       "isTest": false,
       "referenceCount": 1
@@ -100053,6 +100455,19 @@
         "Modules/Billing/Application.Abstractions/Common/IBillingWebhookEventReadRepository.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IBillingWebhookEventReadRepository",
+      "roles": [
+        "ReadRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingWebhookEventReadRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -100066,9 +100481,61 @@
         "Modules/Billing/Application.Abstractions/Common/IBillingWebhookEventReadRepository.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IBillingWebhookEventReadRepository",
+      "roles": [
+        "ReadRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingWebhookEventReadRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Checkout.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IBillingWebhookEventReadRepository",
+      "roles": [
+        "ReadRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingWebhookEventReadRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 5
+    },
+    {
+      "contract": "IBillingWebhookEventReadRepository",
+      "roles": [
+        "ReadRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingWebhookEventReadRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Stars.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IBillingWebhookEventReadRepository",
+      "roles": [
+        "ReadRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingWebhookEventReadRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.StarsCheckoutResume.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "IBillingWebhookEventReadRepository",
@@ -100238,6 +100705,19 @@
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.WebhookCommandTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "IBillingWebhookEventWriteRepository",
+      "roles": [
+        "WriteRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application.Abstractions/Common/IBillingWebhookEventWriteRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "IBillingWebhookEventWriteRepository",
@@ -111285,6 +111765,19 @@
         "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 4
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/LessonReadTransactionIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -111351,6 +111844,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.Images.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
       "isTest": true,
       "referenceCount": 2
     },
@@ -115851,6 +116357,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/BoundaryReliabilityIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 3
+    },
+    {
+      "contract": "IDomainEventPublisher",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Events/IDomainEventPublisher.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "IDomainEventPublisher",
@@ -123286,7 +123805,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedAiContextIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 7
     },
     {
       "contract": "IFoodRecognitionJobStore",
@@ -125039,6 +125558,19 @@
         "Modules/Images/Service.Contracts/Common/IImageAssetAccessService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IImageAssetAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Images/Service.Contracts/Common/IImageAssetAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -125391,6 +125923,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.Images.cs",
+      "isTest": true,
+      "referenceCount": 3
+    },
+    {
+      "contract": "IImageAssetCleanupService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Images/Service.Contracts/Common/IImageAssetCleanupService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
       "isTest": true,
       "referenceCount": 3
     },
@@ -129175,7 +129720,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/Application/Services/RecipeImageReferences.cs",
       "isTest": false,
-      "referenceCount": 7
+      "referenceCount": 11
     },
     {
       "contract": "ImageAssetId",
@@ -129227,7 +129772,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/Domain/Entities/Recipe.cs",
       "isTest": false,
-      "referenceCount": 29
+      "referenceCount": 30
     },
     {
       "contract": "ImageAssetId",
@@ -130085,7 +130630,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/CentralRelocated/RecipesFeatureTests.DuplicateCommandTests.cs",
       "isTest": true,
-      "referenceCount": 9
+      "referenceCount": 11
     },
     {
       "contract": "ImageAssetId",
@@ -134659,6 +135204,19 @@
         "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanReadModelRepository.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.Analyzers/CompositePageSnapshotAnalyzer.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IMealPlanReadModelRepository",
+      "roles": [
+        "ReadModelRepository"
+      ],
+      "definitionPaths": [
+        "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanReadModelRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanRepository.cs",
       "isTest": false,
       "referenceCount": 1
@@ -134724,6 +135282,19 @@
         "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanReadModelRepository.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IMealPlanReadModelRepository",
+      "roles": [
+        "ReadModelRepository"
+      ],
+      "definitionPaths": [
+        "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanReadModelRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CommunityPlanningContextIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -134753,6 +135324,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "IMealPlanReadModelRepository",
+      "roles": [
+        "ReadModelRepository"
+      ],
+      "definitionPaths": [
+        "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanReadModelRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "IMealPlanReadModelRepository",
@@ -135574,6 +136158,45 @@
       "referenceCount": 1
     },
     {
+      "contract": "IMealRecognitionOperationReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Application.Abstractions/Common/IMealRecognitionOperationReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Meals/Application/Queries/IsMealRecognitionReserved/IsMealRecognitionReservedQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IMealRecognitionOperationReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Application.Abstractions/Common/IMealRecognitionOperationReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Meals/Infrastructure/MealsModuleRegistration.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IMealRecognitionOperationReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Application.Abstractions/Common/IMealRecognitionOperationReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Meals/Infrastructure/Persistence/Meals/MealRecognitionReceiptRepository.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
       "contract": "IMealRecognitionReceiptRepository",
       "roles": [
         "Repository"
@@ -135665,6 +136288,19 @@
       "referenceCount": 14
     },
     {
+      "contract": "IMealRecognitionReceiptRepository",
+      "roles": [
+        "Repository"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Application.Abstractions/Common/IMealRecognitionReceiptRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedAiContextIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "IMealRecognitionTransactionRunner",
       "roles": [
         "Other"
@@ -135754,6 +136390,19 @@
       "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Infrastructure.IntegrationTests/Integration/MealRecognitionTransactionIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 20
+    },
+    {
+      "contract": "IMealRecognitionTransactionRunner",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Application.Abstractions/Common/IMealRecognitionTransactionRunner.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedAiContextIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "IMealRepository",
@@ -141918,6 +142567,19 @@
         "Modules/Notifications/Application.Abstractions/Common/INotificationWebPushOutbox.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "INotificationWebPushOutbox",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationWebPushOutbox.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/SideEffectReliabilityGuardrailTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -142012,6 +142674,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Fasting.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "INotificationWebPushOutboxProcessor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationWebPushOutboxProcessor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "INotificationWebPushOutboxProcessor",
@@ -147067,6 +147742,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.Images.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IProductLookupService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Contracts/Common/IProductLookupService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -153025,6 +153713,32 @@
       "referenceCount": 2
     },
     {
+      "contract": "IQueryHandler",
+      "roles": [
+        "QueryHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQueryHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CatalogConsistencyBoundaryTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.Analyzers/CompositePageSnapshotAnalyzer.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
       "contract": "IReadSnapshotExecutor",
       "roles": [
         "Other"
@@ -153111,6 +153825,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/MealPlanning/Application/MealPlans/Queries/GetMealPlans/GetMealPlansQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/Application/ShoppingLists/Queries/GetShoppingListOverview/GetShoppingListOverviewQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -153163,7 +153890,98 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Recipes/Application/Queries/ExploreRecipes/ExploreRecipesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Recipes/Application/Queries/ExportCatalogRecipes/ExportCatalogRecipesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Recipes/Application/Queries/GetPublicRecipe/GetPublicRecipeQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Recipes/Application/Queries/GetPublicRecipes/GetPublicRecipesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Recipes/Application/Queries/GetRecentRecipes/GetRecentRecipesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/Application/Queries/GetRecipeById/GetRecipeByIdQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Recipes/Application/Queries/GetRecipes/GetRecipesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Recipes/Application/Queries/GetRecipesOverview/GetRecipesOverviewQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -153293,6 +154111,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/MealPlans/MealPlansFeatureTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/ShoppingLists/ShoppingListOverviewAccessTests.cs",
       "isTest": true,
       "referenceCount": 2
@@ -153319,7 +154150,7 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/CentralRelocated/RecipesFeatureTests.ReadQueryTests.cs",
+      "consumerPath": "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/TestReadSnapshot.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -153384,6 +154215,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 3
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/ReadSnapshotIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 8
@@ -153398,6 +154242,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/ShoppingListOverviewIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CatalogConsistencyBoundaryTests.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -154936,6 +155806,19 @@
       "referenceCount": 1
     },
     {
+      "contract": "IRecipeLookupService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Contracts/Common/IRecipeLookupService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "IRecipeModerationAdministration",
       "roles": [
         "Other"
@@ -155469,6 +156352,19 @@
       "referenceCount": 4
     },
     {
+      "contract": "IRecipeMutationTransactionRunner",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Application.Abstractions/Common/IRecipeMutationTransactionRunner.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
+      "isTest": true,
+      "referenceCount": 3
+    },
+    {
       "contract": "IRecipeNutritionWriter",
       "roles": [
         "Other"
@@ -155594,8 +156490,34 @@
         "Modules/Recipes/Application.Abstractions/Common/IRecipeNutritionWriter.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IRecipeNutritionWriter",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Application.Abstractions/Common/IRecipeNutritionWriter.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs",
       "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IRecipeOverviewReadService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Contracts/Common/IRecipeOverviewReadService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.Analyzers/CompositePageSnapshotAnalyzer.cs",
+      "isTest": false,
       "referenceCount": 1
     },
     {
@@ -155802,7 +156724,33 @@
         "Modules/Recipes/Contracts/Common/IRecipeOverviewReadService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IRecipeOverviewReadService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Contracts/Common/IRecipeOverviewReadService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/RecipeUsageCompositionIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IRecipeOverviewReadService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Contracts/Common/IRecipeOverviewReadService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.cs",
       "isTest": true,
       "referenceCount": 2
     },
@@ -155818,6 +156766,19 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
       "isTest": true,
       "referenceCount": 4
+    },
+    {
+      "contract": "IRecipeOverviewReadService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Contracts/Common/IRecipeOverviewReadService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CatalogConsistencyBoundaryTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "IRecipePublicationApplier",
@@ -156114,6 +157075,19 @@
         "Modules/Recipes/Application.Abstractions/Moderation/IRecipePublicationQueue.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IRecipePublicationQueue",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Application.Abstractions/Moderation/IRecipePublicationQueue.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/RecipeModerationIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 3
@@ -156299,6 +157273,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.Images.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "IRecipeReadRepository",
+      "roles": [
+        "ReadRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Application.Abstractions/Common/IRecipeReadRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
+      "isTest": true,
+      "referenceCount": 3
     },
     {
       "contract": "IRecipeReadRepository",
@@ -156856,6 +157843,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.Images.cs",
+      "isTest": true,
+      "referenceCount": 3
+    },
+    {
+      "contract": "IRecipeWriteRepository",
+      "roles": [
+        "WriteRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Application.Abstractions/Common/IRecipeWriteRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
       "isTest": true,
       "referenceCount": 3
     },
@@ -160391,6 +161391,19 @@
         "Shared/FoodDiary.Mediator/IRequest.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Meals/Contracts/Queries/IsMealRecognitionReserved/IsMealRecognitionReservedQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/IRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/Contracts/Queries/ReadDistinctMealDates/ReadDistinctMealDatesQuery.cs",
       "isTest": false,
       "referenceCount": 1
@@ -163524,6 +164537,19 @@
         "Shared/FoodDiary.Mediator/IRequestHandler.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Meals/Application/Queries/IsMealRecognitionReserved/IsMealRecognitionReservedQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IRequestHandler",
+      "roles": [
+        "Handler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/IRequestHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/Application/Queries/ReadDistinctMealDates/ReadDistinctMealDatesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -166034,6 +167060,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Commands/ProcessNextFoodRecognition/ProcessNextFoodRecognitionCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Infrastructure/Persistence/FoodRecognitionJobStore.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -170596,9 +171635,48 @@
         "Shared/FoodDiary.Mediator/ISender.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/FoodRecognitionJobStoreIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 11
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/IndependentCommitOutcomeIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedAiContextIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "ISender",
@@ -170625,6 +171703,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Activation.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 5
     },
     {
       "contract": "ISender",
@@ -170702,7 +171793,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Stars.cs",
       "isTest": true,
-      "referenceCount": 5
+      "referenceCount": 7
     },
     {
       "contract": "ISender",
@@ -172027,6 +173118,58 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Presentation.Api.Tests/MealPlanGamificationLessonControllerTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IsMealRecognitionReservedQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Contracts/Queries/IsMealRecognitionReserved/IsMealRecognitionReservedQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Infrastructure/Persistence/FoodRecognitionJobStore.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IsMealRecognitionReservedQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Contracts/Queries/IsMealRecognitionReserved/IsMealRecognitionReservedQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Meals/Application/Queries/IsMealRecognitionReserved/IsMealRecognitionReservedQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IsMealRecognitionReservedQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Contracts/Queries/IsMealRecognitionReserved/IsMealRecognitionReservedQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedAiContextIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IsMealRecognitionReservedQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Contracts/Queries/IsMealRecognitionReserved/IsMealRecognitionReservedQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/LifecycleConsistencyTests.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -175889,7 +177032,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedAiContextIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 5
     },
     {
       "contract": "IUnitOfWork",
@@ -178841,6 +179984,19 @@
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserBillingServiceTests.cs",
       "isTest": true,
       "referenceCount": 10
+    },
+    {
+      "contract": "IUserBillingProfileReadModelRepository",
+      "roles": [
+        "ReadModelRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Application.Abstractions/Common/IUserBillingProfileReadModelRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "IUserBillingProfileReadModelRepository",
@@ -183703,6 +184859,19 @@
       "consumerPath": "Hosts/tests/FoodDiary.JobManager.Tests/DependencyInjectionTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "IUserPurgeGuard",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserPurgeGuard.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "IUserPurgeGuard",
@@ -189979,6 +191148,19 @@
         "Modules/Notifications/Infrastructure/Services/IWebPushClientAdapter.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IWebPushClientAdapter",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Infrastructure/Services/IWebPushClientAdapter.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.WebPush.cs",
       "isTest": true,
       "referenceCount": 4
@@ -190166,6 +191348,19 @@
       "referenceCount": 2
     },
     {
+      "contract": "IWebPushDeliveryAudienceService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/IWebPushDeliveryAudienceService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "IWebPushNotificationSender",
       "roles": [
         "Other"
@@ -190279,6 +191474,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Fasting.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWebPushNotificationSender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/IWebPushNotificationSender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -190422,6 +191630,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Fasting.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWebPushSubscriptionCleanup",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/IWebPushSubscriptionCleanup.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -190694,6 +191915,19 @@
         "Modules/Notifications/Application.Abstractions/Common/IWebPushSubscriptionReadRepository.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWebPushSubscriptionReadRepository",
+      "roles": [
+        "ReadRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/IWebPushSubscriptionReadRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.WebPush.cs",
       "isTest": true,
       "referenceCount": 6
@@ -190933,6 +192167,71 @@
       "referenceCount": 1
     },
     {
+      "contract": "IWeeklyGoalPushEligibility",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/IWeeklyGoalPushEligibility.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Infrastructure/ModuleRegistration.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyGoalPushEligibility",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/IWeeklyGoalPushEligibility.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Infrastructure/Persistence/NotificationWebPushOutboxProcessor.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyGoalPushEligibility",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/IWeeklyGoalPushEligibility.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyGoals/Application/Common/WeeklyGoalPushEligibility.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyGoalPushEligibility",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/IWeeklyGoalPushEligibility.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyGoals/Application/DependencyInjection.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyGoalPushEligibility",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/IWeeklyGoalPushEligibility.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Persistence/NotificationWebPushOutboxTests.cs",
+      "isTest": true,
+      "referenceCount": 13
+    },
+    {
       "contract": "IWeeklyGoalReminderBatch",
       "roles": [
         "Other"
@@ -191032,6 +192331,19 @@
         "Modules/WeeklyGoals/Application.Abstractions/Common/IWeeklyGoalRepository.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyGoals/Application/Common/WeeklyGoalPushEligibility.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyGoalRepository",
+      "roles": [
+        "Repository"
+      ],
+      "definitionPaths": [
+        "Modules/WeeklyGoals/Application.Abstractions/Common/IWeeklyGoalRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyGoals/Application/Queries/GetWeeklyGoal/GetWeeklyGoalQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -191099,7 +192411,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyGoals/tests/FoodDiary.Modules.WeeklyGoals.Application.Tests/SendWeeklyGoalRemindersCommandHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 14
+      "referenceCount": 16
     },
     {
       "contract": "IWeeklyGoalRepository",
@@ -205072,6 +206384,19 @@
         "Modules/Notifications/Contracts/Common/NotificationIntent.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "NotificationIntent",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/NotificationIntent.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/SemanticMutationBoundaryTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -205685,7 +207010,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyGoals/tests/FoodDiary.Modules.WeeklyGoals.Application.Tests/SendWeeklyGoalRemindersCommandHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 5
     },
     {
       "contract": "NotificationRequest",
@@ -205893,7 +207218,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Infrastructure/Persistence/NotificationWebPushOutboxProcessor.cs",
       "isTest": false,
-      "referenceCount": 4
+      "referenceCount": 5
     },
     {
       "contract": "NotificationTypes",
@@ -206205,7 +207530,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Persistence/NotificationWebPushOutboxTests.cs",
       "isTest": true,
-      "referenceCount": 5
+      "referenceCount": 6
     },
     {
       "contract": "NotificationTypes",
@@ -206282,6 +207607,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Fasting.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "NotificationTypes",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/NotificationTypes.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -208974,7 +210312,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/Application/Queries/GetRecipes/GetRecipesQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 4
+      "referenceCount": 5
     },
     {
       "contract": "PagedResponse",
@@ -209495,6 +210833,19 @@
       "consumerPath": "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Presentation.Tests/RecipeHttpMappingsTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "PagedResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Models/PagedResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 3
     },
     {
       "contract": "PagedResponse",
@@ -210623,6 +211974,19 @@
         "Modules/Users/Domain.Contracts/Privacy/PrivacyNoticeVersions.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "PrivacyNoticeVersions",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/Privacy/PrivacyNoticeVersions.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedUsersContextIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -210677,6 +212041,19 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Presentation/Mappings/BillingHttpMappings.cs",
       "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ProcessBillingWebhookCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application/Commands/ProcessBillingWebhook/ProcessBillingWebhookCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs",
+      "isTest": true,
       "referenceCount": 1
     },
     {
@@ -210769,6 +212146,19 @@
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Presentation.Tests/BillingWebhookControllerTests.cs",
       "isTest": true,
       "referenceCount": 10
+    },
+    {
+      "contract": "ProcessBillingWebhookCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application/Commands/ProcessBillingWebhook/ProcessBillingWebhookCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "ProcessBillingWebhookInboxCommand",
@@ -211039,6 +212429,19 @@
         "Modules/Billing/Application/Commands/ProcessQueuedBillingWebhook/ProcessQueuedBillingWebhookCommand.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ProcessQueuedBillingWebhookCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application/Commands/ProcessQueuedBillingWebhook/ProcessQueuedBillingWebhookCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.InboxResilienceTests.cs",
       "isTest": true,
       "referenceCount": 4
@@ -211081,6 +212484,19 @@
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.WebhookCommandTests.cs",
       "isTest": true,
       "referenceCount": 6
+    },
+    {
+      "contract": "ProcessQueuedBillingWebhookCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Application/Commands/ProcessQueuedBillingWebhook/ProcessQueuedBillingWebhookCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "ProcessQueuedBillingWebhookCommand",
@@ -217691,6 +219107,19 @@
       "referenceCount": 1
     },
     {
+      "contract": "ReadFavoriteRecipeOverviewQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Favorites/Contracts/FavoriteRecipes/Queries/ReadFavoriteRecipeOverview/ReadFavoriteRecipeOverviewQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "ReadFavoriteRecipesQuery",
       "roles": [
         "Query"
@@ -218793,6 +220222,19 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/Application/Services/RecentRecipeLoader.cs",
       "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ReadRecentRecipesQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/RecentItems/Contracts/Queries/ReadRecentRecipes/ReadRecentRecipesQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
       "referenceCount": 1
     },
     {
@@ -219923,6 +221365,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/CentralRelocated/RecipesFeatureTests.TimeFilterTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "RecentRecipeUsage",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/RecentItems/Contracts/Common/RecentRecipeUsage.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -222940,7 +224395,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/UpdateRecipeCommandHandlerTests.Media.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 3
     },
     {
       "contract": "RecipeId",
@@ -224643,7 +226098,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/Application/Queries/ExportCatalogRecipes/ExportCatalogRecipesQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 1
+      "referenceCount": 5
     },
     {
       "contract": "RecipeOverviewReadItem",
@@ -229203,6 +230658,19 @@
         "Services/MailRelay/FoodDiary.MailRelay.Domain/Emails/RelayEmailMessageRequest.cs"
       ],
       "consumerArea": "MailRelay",
+      "consumerPath": "Services/MailRelay/tests/FoodDiary.MailRelay.IntegrationTests/MailRelayQueueStoreIntegrationTests.Enqueue.cs",
+      "isTest": true,
+      "referenceCount": 3
+    },
+    {
+      "contract": "RelayEmailMessageRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Services/MailRelay/FoodDiary.MailRelay.Domain/Emails/RelayEmailMessageRequest.cs"
+      ],
+      "consumerArea": "MailRelay",
       "consumerPath": "Services/MailRelay/tests/FoodDiary.MailRelay.IntegrationTests/RabbitMqMailRelayBrokerIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -229919,6 +231387,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.UnsettledRenewalTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "RenewDueSubscriptionsCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Billing/Contracts/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -232675,6 +234156,19 @@
         "Modules/Users/Domain.Contracts/Enums/RoleNames.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "RoleNames",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/Enums/RoleNames.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.BaselineRegressionTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -233079,6 +234573,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Activation.cs",
+      "isTest": true,
+      "referenceCount": 4
+    },
+    {
+      "contract": "RoleNames",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/Enums/RoleNames.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
       "isTest": true,
       "referenceCount": 4
     },
@@ -235070,6 +236577,19 @@
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskDueReminderProcessorTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "SendClientTaskRemindersCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Contracts/Commands/SendClientTaskReminders/SendClientTaskRemindersCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "SendClientTaskRemindersCommand",
@@ -243760,7 +245280,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/UpdateRecipeCommandHandlerTests.Media.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "UpdateRecipeCommand",
@@ -243889,6 +245409,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.Images.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UpdateRecipeCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -249454,7 +250987,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "UserBillingProfileModel",
@@ -249869,6 +251402,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.AccessRevocation.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserBillingProfileModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserBillingProfileModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -254615,7 +256161,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Application.Abstractions/Common/IBillingPaymentWriteRepository.cs",
       "isTest": false,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "UserId",
@@ -254745,7 +256291,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookContextResolver.cs",
       "isTest": false,
-      "referenceCount": 19
+      "referenceCount": 20
     },
     {
       "contract": "UserId",
@@ -254797,7 +256343,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 20
+      "referenceCount": 19
     },
     {
       "contract": "UserId",
@@ -254953,7 +256499,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Infrastructure/Persistence/BillingPaymentRepository.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 4
     },
     {
       "contract": "UserId",
@@ -261828,6 +263374,19 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Contracts/Common/IWeeklyGoalPushEligibility.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Contracts/Common/NotificationRequest.cs",
       "isTest": false,
       "referenceCount": 5
@@ -261895,7 +263454,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Infrastructure/Persistence/NotificationWebPushOutboxProcessor.cs",
       "isTest": false,
-      "referenceCount": 16
+      "referenceCount": 17
     },
     {
       "contract": "UserId",
@@ -262961,7 +264520,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/Application/Queries/GetRecipesOverview/GetRecipesOverviewQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 10
+      "referenceCount": 9
     },
     {
       "contract": "UserId",
@@ -265624,6 +267183,19 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyGoals/Application/Common/WeeklyGoalPushEligibility.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyGoals/Application/Queries/GetWeeklyGoal/GetWeeklyGoalQueryHandler.cs",
       "isTest": false,
       "referenceCount": 3
@@ -265782,7 +267354,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.JobManager.Tests/JobsTests.BillingRenewalFakes.cs",
       "isTest": true,
-      "referenceCount": 22
+      "referenceCount": 24
     },
     {
       "contract": "UserId",
@@ -266640,7 +268212,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 36
+      "referenceCount": 38
     },
     {
       "contract": "UserId",
@@ -271879,7 +273451,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyGoals/tests/FoodDiary.Modules.WeeklyGoals.Application.Tests/SendWeeklyGoalRemindersCommandHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 11
+      "referenceCount": 24
     },
     {
       "contract": "UserId",
@@ -272256,7 +273828,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedAiContextIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "UserId",
@@ -281609,6 +283181,14 @@
       "definitionPaths": [
         "Modules/Billing/Application/Commands/CreateCheckoutSession/CreateCheckoutSessionCommandHandler.cs"
       ],
+      "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "CreateCheckoutSessionCommandHandler",
+      "definitionPaths": [
+        "Modules/Billing/Application/Commands/CreateCheckoutSession/CreateCheckoutSessionCommandHandler.cs"
+      ],
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.CheckoutCommandTests.cs",
       "isTest": true
     },
@@ -281674,6 +283254,14 @@
         "Modules/Billing/Application/Commands/CreateCheckoutSession/CreateCheckoutSessionCommandHandler.cs"
       ],
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.UnsettledRenewalTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "CreateCheckoutSessionCommandHandler",
+      "definitionPaths": [
+        "Modules/Billing/Application/Commands/CreateCheckoutSession/CreateCheckoutSessionCommandHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
       "isTest": true
     },
     {
@@ -282165,6 +283753,14 @@
       "isTest": true
     },
     {
+      "contract": "DeleteRecipeCommandHandler",
+      "definitionPaths": [
+        "Modules/Recipes/Application/Commands/DeleteRecipe/DeleteRecipeCommandHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
+      "isTest": true
+    },
+    {
       "contract": "DeleteRecipeCommentCommandHandler",
       "definitionPaths": [
         "Modules/RecipeCommunity/Application/RecipeComments/Commands/DeleteRecipeComment/DeleteRecipeCommentCommandHandler.cs"
@@ -282293,6 +283889,14 @@
       "isTest": true
     },
     {
+      "contract": "DuplicateRecipeCommandHandler",
+      "definitionPaths": [
+        "Modules/Recipes/Application/Commands/DuplicateRecipe/DuplicateRecipeCommandHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
+      "isTest": true
+    },
+    {
       "contract": "EndFastingCommandHandler",
       "definitionPaths": [
         "Modules/Fasting/Application/Commands/EndFasting/EndFastingCommandHandler.cs"
@@ -282362,6 +283966,14 @@
         "Modules/Recipes/Application/Queries/ExportCatalogRecipes/ExportCatalogRecipesQueryHandler.cs"
       ],
       "consumerPath": "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/ExportCatalogRecipesQueryTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "ExportCatalogRecipesQueryHandler",
+      "definitionPaths": [
+        "Modules/Recipes/Application/Queries/ExportCatalogRecipes/ExportCatalogRecipesQueryHandler.cs"
+      ],
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CatalogConsistencyBoundaryTests.cs",
       "isTest": true
     },
     {
@@ -283685,6 +285297,22 @@
       "isTest": true
     },
     {
+      "contract": "GetMealPlansQueryHandler",
+      "definitionPaths": [
+        "Modules/MealPlanning/Application/MealPlans/Queries/GetMealPlans/GetMealPlansQueryHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "GetMealPlansQueryHandler",
+      "definitionPaths": [
+        "Modules/MealPlanning/Application/MealPlans/Queries/GetMealPlans/GetMealPlansQueryHandler.cs"
+      ],
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CatalogConsistencyBoundaryTests.cs",
+      "isTest": true
+    },
+    {
       "contract": "GetMealsOverviewQueryHandler",
       "definitionPaths": [
         "Modules/Meals/Application/Queries/GetMealsOverview/GetMealsOverviewQueryHandler.cs"
@@ -284005,11 +285633,43 @@
       "isTest": true
     },
     {
+      "contract": "GetRecipesOverviewQueryHandler",
+      "definitionPaths": [
+        "Modules/Recipes/Application/Queries/GetRecipesOverview/GetRecipesOverviewQueryHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "GetRecipesOverviewQueryHandler",
+      "definitionPaths": [
+        "Modules/Recipes/Application/Queries/GetRecipesOverview/GetRecipesOverviewQueryHandler.cs"
+      ],
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CatalogConsistencyBoundaryTests.cs",
+      "isTest": true
+    },
+    {
       "contract": "GetRecipesQueryHandler",
       "definitionPaths": [
         "Modules/Recipes/Application/Queries/GetRecipes/GetRecipesQueryHandler.cs"
       ],
       "consumerPath": "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/CentralRelocated/RecipesFeatureTests.ReadQueryTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "GetRecipesQueryHandler",
+      "definitionPaths": [
+        "Modules/Recipes/Application/Queries/GetRecipes/GetRecipesQueryHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "GetRecipesQueryHandler",
+      "definitionPaths": [
+        "Modules/Recipes/Application/Queries/GetRecipes/GetRecipesQueryHandler.cs"
+      ],
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CatalogConsistencyBoundaryTests.cs",
       "isTest": true
     },
     {
@@ -284889,6 +286549,14 @@
       "definitionPaths": [
         "Modules/Billing/Application/Commands/ProcessBillingWebhook/ProcessBillingWebhookCommandHandler.cs"
       ],
+      "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "ProcessBillingWebhookCommandHandler",
+      "definitionPaths": [
+        "Modules/Billing/Application/Commands/ProcessBillingWebhook/ProcessBillingWebhookCommandHandler.cs"
+      ],
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.CheckoutWebhookConsistencyTests.cs",
       "isTest": true
     },
@@ -284941,6 +286609,14 @@
       "isTest": true
     },
     {
+      "contract": "ProcessBillingWebhookCommandHandler",
+      "definitionPaths": [
+        "Modules/Billing/Application/Commands/ProcessBillingWebhook/ProcessBillingWebhookCommandHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true
+    },
+    {
       "contract": "ProcessBillingWebhookInboxCommandHandler",
       "definitionPaths": [
         "Modules/Billing/Application/Commands/ProcessBillingWebhookInbox/ProcessBillingWebhookInboxCommandHandler.cs"
@@ -284985,6 +286661,14 @@
       "definitionPaths": [
         "Modules/Billing/Application/Commands/ProcessQueuedBillingWebhook/ProcessQueuedBillingWebhookCommandHandler.cs"
       ],
+      "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "ProcessQueuedBillingWebhookCommandHandler",
+      "definitionPaths": [
+        "Modules/Billing/Application/Commands/ProcessQueuedBillingWebhook/ProcessQueuedBillingWebhookCommandHandler.cs"
+      ],
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.InboxResilienceTests.cs",
       "isTest": true
     },
@@ -285010,6 +286694,14 @@
         "Modules/Billing/Application/Commands/ProcessQueuedBillingWebhook/ProcessQueuedBillingWebhookCommandHandler.cs"
       ],
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.WebhookCommandTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "ProcessQueuedBillingWebhookCommandHandler",
+      "definitionPaths": [
+        "Modules/Billing/Application/Commands/ProcessQueuedBillingWebhook/ProcessQueuedBillingWebhookCommandHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
       "isTest": true
     },
     {
@@ -286105,6 +287797,14 @@
       "definitionPaths": [
         "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs"
       ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+      "isTest": true
+    },
+    {
+      "contract": "RenewDueSubscriptionsCommandHandler",
+      "definitionPaths": [
+        "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs"
+      ],
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.RenewalAttempts.cs",
       "isTest": true
     },
@@ -286458,6 +288158,14 @@
         "Modules/Dietologist/Application/Commands/SendClientTaskReminders/SendClientTaskRemindersCommandHandler.cs"
       ],
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskDueReminderProcessorTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "SendClientTaskRemindersCommandHandler",
+      "definitionPaths": [
+        "Modules/Dietologist/Application/Commands/SendClientTaskReminders/SendClientTaskRemindersCommandHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
       "isTest": true
     },
     {
@@ -287237,6 +288945,14 @@
       "isTest": true
     },
     {
+      "contract": "UpdateRecipeCommandHandler",
+      "definitionPaths": [
+        "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommandHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedRecipesContextIntegrationTests.ManagedUrls.cs",
+      "isTest": true
+    },
+    {
       "contract": "UpdateRecipeCommentCommandHandler",
       "definitionPaths": [
         "Modules/RecipeCommunity/Application/RecipeComments/Commands/UpdateRecipeComment/UpdateRecipeCommentCommandHandler.cs"
@@ -287523,10 +289239,6 @@
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMailTransportTests.cs"
     },
     {
-      "contract": "IRecipeLikeRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
-    },
-    {
       "contract": "IRecipeLikeReadRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
@@ -287547,15 +289259,15 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IRecipeCommentWriteRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
-    },
-    {
       "contract": "IWaistEntryWriteRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IHydrationEntryWriteRepository",
+      "contract": "IRecipeLikeRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+    },
+    {
+      "contract": "IHydrationEntryReadModelRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -287579,7 +289291,15 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IHydrationEntryReadModelRepository",
+      "contract": "IShoppingListReadRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+    },
+    {
+      "contract": "IHydrationEntryWriteRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+    },
+    {
+      "contract": "IRecipeCommentWriteRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -287588,14 +289308,6 @@
     },
     {
       "contract": "IRecipeCommentReadRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
-    },
-    {
-      "contract": "IRecipeCommentRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
-    },
-    {
-      "contract": "IFavoriteRecipeReadRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -287655,7 +289367,7 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IShoppingListReadRepository",
+      "contract": "IRecipeCommentRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -287671,7 +289383,7 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IOpenFoodFactsProductCacheRepository",
+      "contract": "IMealPlanReadRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -287731,23 +289443,23 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs"
     },
     {
+      "contract": "CreateLessonCommand",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs"
+    },
+    {
+      "contract": "IOpenFoodFactsProductCacheRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+    },
+    {
+      "contract": "IFavoriteRecipeReadRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+    },
+    {
       "contract": "IEmailTemplateWriteRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IFavoriteRecipeRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
-    },
-    {
-      "contract": "IEmailTemplateRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
-    },
-    {
-      "contract": "INutritionLessonWriteRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
-    },
-    {
-      "contract": "IMealPlanReadRepository",
+      "contract": "IContentReportWriteRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -287807,19 +289519,23 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IContentReportWriteRepository",
+      "contract": "INutritionLessonWriteRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "CreateLessonCommand",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs"
+      "contract": "IEmailTemplateRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+    },
+    {
+      "contract": "IFavoriteRecipeRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
       "contract": "IFavoriteProductWriteRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IFavoriteProductReadRepository",
+      "contract": "IFavoriteProductReadModelRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -287847,11 +289563,11 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "INotificationReadModelRepository",
+      "contract": "IFastingPlanRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IFastingPlanRepository",
+      "contract": "IFastingPlanReadRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -287879,15 +289595,19 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IFastingPlanReadRepository",
+      "contract": "IFastingCheckInReadRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+    },
+    {
+      "contract": "INotificationReadModelRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+    },
+    {
+      "contract": "IFastingCheckInReadModelRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
       "contract": "INotificationReadRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
-    },
-    {
-      "contract": "INotificationRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -287955,23 +289675,19 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IFastingCheckInReadRepository",
+      "contract": "INotificationRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IFastingCheckInReadModelRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+      "contract": "UpdateLessonCommand",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs"
     },
     {
       "contract": "IFastingCheckInWriteRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IFastingSessionRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
-    },
-    {
-      "contract": "IMealWriteRepository",
+      "contract": "IFastingSessionReadRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -288031,23 +289747,23 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
+      "contract": "IFavoriteProductReadRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+    },
+    {
+      "contract": "IMealWriteRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+    },
+    {
+      "contract": "IFastingSessionRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+    },
+    {
       "contract": "IMealReadRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IFavoriteProductReadModelRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
-    },
-    {
-      "contract": "IMealRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
-    },
-    {
-      "contract": "IRecipeReadRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
-    },
-    {
-      "contract": "IFastingSessionReadRepository",
+      "contract": "IRecipeWriteRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -288107,7 +289823,11 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IRecipeWriteRepository",
+      "contract": "IRecipeReadRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+    },
+    {
+      "contract": "IMealRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -288115,11 +289835,11 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.Repositories.cs"
     },
     {
-      "contract": "UpdateLessonCommand",
+      "contract": "DeleteLessonCommand",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs"
     },
     {
-      "contract": "ImportLessonsCommand",
+      "contract": "UpsertEmailTemplateCommand",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs"
     },
     {
@@ -288195,8 +289915,8 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/TdeeModuleExtractionTests.cs"
     },
     {
-      "contract": "IUserHydrationProfileReadService",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RuntimeModuleBoundaryTests.cs"
+      "contract": "GetUserBillingProfileIncludingDeletedQuery",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/SettlementAndDeliveryBoundaryTests.cs"
     },
     {
       "contract": "ICompositionReadContext",
@@ -288335,7 +290055,7 @@
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs"
     },
     {
-      "contract": "ICurrentUserAccessService",
+      "contract": "IUserHydrationProfileReadService",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RuntimeModuleBoundaryTests.cs"
     },
     {
@@ -288411,20 +290131,16 @@
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/ProtocolCompactionTests.cs"
     },
     {
-      "contract": "DeleteLessonCommand",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs"
+      "contract": "ICurrentUserAccessService",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RuntimeModuleBoundaryTests.cs"
     },
     {
       "contract": "IMealItemDisplayReadService",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RuntimeModuleBoundaryTests.cs"
     },
     {
-      "contract": "IRefreshTokenSessionWriteRepository",
+      "contract": "IJwtTokenGenerator",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RefreshSessionSemanticBoundaryTests.cs"
-    },
-    {
-      "contract": "MarketingAttributionEvent",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/HttpWritePolicyTests.cs"
     },
     {
       "contract": "UpdateDesiredWeightHttpRequest",
@@ -288447,16 +290163,20 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/JobManagerGuardrailTests.cs"
     },
     {
-      "contract": "IFavoriteMealSourceReadService",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/FavoritesContractOwnershipTests.cs"
+      "contract": "IMediator",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/JobManagerGuardrailTests.cs"
     },
     {
-      "contract": "IMediator",
+      "contract": "IStreamRequestHandler",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/JobManagerGuardrailTests.cs"
     },
     {
       "contract": "IPipelineBehavior",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/JobManagerGuardrailTests.cs"
+    },
+    {
+      "contract": "IsMealRecognitionReservedQuery",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/LifecycleConsistencyTests.cs"
     },
     {
       "contract": "IMailRelayQueueStore",
@@ -288479,24 +290199,24 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/MailRelayIdentityBoundaryTests.cs"
     },
     {
-      "contract": "IStreamRequestHandler",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/JobManagerGuardrailTests.cs"
+      "contract": "MarketingAttributionEvent",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/MarketingIdentitySemanticBoundaryTests.cs"
     },
     {
-      "contract": "IIntegrationEvent",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/EventGovernanceTests.cs"
+      "contract": "MarketingAttributionEvent",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/HttpWritePolicyTests.cs"
+    },
+    {
+      "contract": "IMarketingAttributionEventReadRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/MarketingIdentitySemanticBoundaryTests.cs"
+    },
+    {
+      "contract": "IFavoriteMealSourceReadService",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/FavoritesContractOwnershipTests.cs"
     },
     {
       "contract": "IDomainEvent",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/EventGovernanceTests.cs"
-    },
-    {
-      "contract": "UserRoleAuditEvent",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/DatabaseNormalizationGuardrailTests.cs"
-    },
-    {
-      "contract": "UpsertEmailTemplateCommand",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs"
     },
     {
       "contract": "IUserCleanupService",
@@ -288555,24 +290275,24 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/DatabaseNormalizationGuardrailTests.cs"
     },
     {
-      "contract": "MarketingAttributionEvent",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/MarketingIdentitySemanticBoundaryTests.cs"
+      "contract": "UserRoleAuditEvent",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/DatabaseNormalizationGuardrailTests.cs"
     },
     {
-      "contract": "IMarketingAttributionEventReadRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/MarketingIdentitySemanticBoundaryTests.cs"
+      "contract": "IIntegrationEvent",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/EventGovernanceTests.cs"
+    },
+    {
+      "contract": "ImportLessonsCommand",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs"
     },
     {
       "contract": "ShoppingListItemAddedDomainEvent",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/MealPlanningModuleExtractionTests.cs"
     },
     {
-      "contract": "ShoppingListItemsClearedDomainEvent",
+      "contract": "ShoppingListNameUpdatedDomainEvent",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/MealPlanningModuleExtractionTests.cs"
-    },
-    {
-      "contract": "ISender",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PresentationConventionsTests.cs"
     },
     {
       "contract": "IApiVersionInfo",
@@ -288631,24 +290351,24 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RefreshSessionSemanticBoundaryTests.cs"
     },
     {
+      "contract": "IRefreshTokenSessionWriteRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RefreshSessionSemanticBoundaryTests.cs"
+    },
+    {
+      "contract": "ISender",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PresentationConventionsTests.cs"
+    },
+    {
+      "contract": "ShoppingListItemsClearedDomainEvent",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/MealPlanningModuleExtractionTests.cs"
+    },
+    {
       "contract": "BillingWebhookEvent",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PersistenceCapabilityTests.cs"
     },
     {
-      "contract": "IJwtTokenGenerator",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RefreshSessionSemanticBoundaryTests.cs"
-    },
-    {
-      "contract": "IModuleTransactionCoordinator",
+      "contract": "IModuleContextFactory",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PersistenceCapabilityTests.cs"
-    },
-    {
-      "contract": "IModuleSessionCoordinator",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PersistenceCapabilityTests.cs"
-    },
-    {
-      "contract": "ShoppingListNameUpdatedDomainEvent",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/MealPlanningModuleExtractionTests.cs"
     },
     {
       "contract": "IShoppingListCreationService",
@@ -288707,24 +290427,24 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PersistenceCapabilityScanner.cs"
     },
     {
-      "contract": "IModuleContextFactory",
+      "contract": "IModuleSessionCoordinator",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PersistenceCapabilityTests.cs"
     },
     {
-      "contract": "IRequest",
-      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.WriteGuarantees.cs"
+      "contract": "IModuleTransactionCoordinator",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PersistenceCapabilityTests.cs"
     },
     {
       "contract": "IRecipeRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.Repositories.cs"
     },
     {
-      "contract": "IRecipeCommentRepository",
+      "contract": "IRecipeLikeRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.Repositories.cs"
     },
     {
-      "contract": "IRecipeCommentReadRepository",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+      "contract": "IRecipeCommentRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.Repositories.cs"
     },
     {
       "contract": "IRecipeCommentReadModelRepository",
@@ -288747,15 +290467,15 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "IRecipeCommentRepository",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
-    },
-    {
       "contract": "IUsdaFoodRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "IUsdaFoodReadModelRepository",
+      "contract": "IRecipeCommentReadRepository",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+    },
+    {
+      "contract": "IUsdaFoodReadRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
@@ -288779,7 +290499,15 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "IUsdaFoodReadRepository",
+      "contract": "INutritionLessonReadModelRepository",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+    },
+    {
+      "contract": "IUsdaFoodReadModelRepository",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+    },
+    {
+      "contract": "IRecipeCommentRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
@@ -288788,14 +290516,6 @@
     },
     {
       "contract": "IRecommendationReadRepository",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
-    },
-    {
-      "contract": "IRecommendationRepository",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
-    },
-    {
-      "contract": "IFavoriteMealRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
@@ -288855,7 +290575,7 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "INutritionLessonReadModelRepository",
+      "contract": "IRecommendationRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
@@ -288871,7 +290591,7 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "IShoppingListReadModelRepository",
+      "contract": "IMealPlanReadModelRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
@@ -288931,23 +290651,23 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
+      "contract": "IAdminBillingRepository",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+    },
+    {
+      "contract": "IShoppingListReadModelRepository",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+    },
+    {
+      "contract": "IFavoriteMealRepository",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+    },
+    {
       "contract": "IShoppingListReadRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "IMealWriteRepository",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
-    },
-    {
-      "contract": "IShoppingListRepository",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
-    },
-    {
-      "contract": "IFastingTelemetryEventReadRepository",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
-    },
-    {
-      "contract": "IMealPlanReadModelRepository",
+      "contract": "IFastingTelemetryEventWriteRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
@@ -289007,11 +290727,15 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "IFastingTelemetryEventWriteRepository",
+      "contract": "IFastingTelemetryEventReadRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "IAdminBillingRepository",
+      "contract": "IShoppingListRepository",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+    },
+    {
+      "contract": "IMealWriteRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
@@ -289019,7 +290743,7 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "IMealProjectionReadRepository",
+      "contract": "IMealActivityReadRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
@@ -289047,12 +290771,12 @@
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/HttpCreationReplayTests.Fasting.cs"
     },
     {
-      "contract": "GenerateShoppingListCommand",
-      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/HttpCreationReplayTests.cs"
-    },
-    {
       "contract": "UpdateMealCommand",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/MealPostgresApiFlowTests.cs"
+    },
+    {
+      "contract": "UpsertCycleDayHttpRequest",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/OpenApiSdkExportTests.cs"
     },
     {
       "contract": "FoodRecognitionJobHttpResponse",
@@ -289079,15 +290803,19 @@
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/OpenApiSdkExportTests.cs"
     },
     {
-      "contract": "UpsertCycleDayHttpRequest",
-      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/OpenApiSdkExportTests.cs"
+      "contract": "ConnectWearableHttpRequest",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApi.cs"
     },
     {
-      "contract": "AdoptMealPlanCommand",
+      "contract": "GenerateShoppingListCommand",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/HttpCreationReplayTests.cs"
     },
     {
-      "contract": "SaveCatalogMealPlanCommand",
+      "contract": "LoginHttpRequest",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApi.cs"
+    },
+    {
+      "contract": "AdoptMealPlanCommand",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/HttpCreationReplayTests.cs"
     },
     {
@@ -289155,24 +290883,20 @@
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/HttpCreationReplayTests.cs"
     },
     {
-      "contract": "ConnectWearableHttpRequest",
-      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApi.cs"
+      "contract": "SaveCatalogMealPlanCommand",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/HttpCreationReplayTests.cs"
     },
     {
-      "contract": "LoginHttpRequest",
-      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApi.cs"
+      "contract": "IAdminBillingQuery",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
       "contract": "WeightEntryHttpResponse",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApi.cs"
     },
     {
-      "contract": "UpdateUserCommand",
-      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/ProfileCalendarEvaluationTests.cs"
-    },
-    {
-      "contract": "IContentReportTargetReadService",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+      "contract": "CorrectMealCommand",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/RecipePluginOAuthTests.DiaryCorrections.cs"
     },
     {
       "contract": "IAuditEntryReadService",
@@ -289231,24 +290955,24 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
+      "contract": "IMealProjectionReadRepository",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+    },
+    {
+      "contract": "IContentReportTargetReadService",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+    },
+    {
+      "contract": "UpdateUserCommand",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/ProfileCalendarEvaluationTests.cs"
+    },
+    {
       "contract": "IContentReportReadModelRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "IMealActivityReadRepository",
+      "contract": "IFoodRecognitionJobReader",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
-    },
-    {
-      "contract": "IContentReportWriteRepository",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
-    },
-    {
-      "contract": "IFoodRecognitionJobStore",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
-    },
-    {
-      "contract": "CorrectMealCommand",
-      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/RecipePluginOAuthTests.DiaryCorrections.cs"
     },
     {
       "contract": "RestoreAccountCommand",
@@ -289307,20 +291031,28 @@
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/WriteReliabilityRegressionTests.cs"
     },
     {
-      "contract": "IFoodRecognitionJobReader",
+      "contract": "IFoodRecognitionJobStore",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "IRecipeLikeRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.Repositories.cs"
+      "contract": "IContentReportWriteRepository",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "IAdminBillingQuery",
+      "contract": "IAdminUserRoleAuditRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
       "contract": "IAdminUserRoleAuditQuery",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+    },
+    {
+      "contract": "IEmailTemplateRepository",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+    },
+    {
+      "contract": "IWearableSyncReadRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
       "contract": "IShoppingListReadRepository",
@@ -289347,11 +291079,11 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
-      "contract": "IWearableSyncReadRepository",
+      "contract": "IUserLoginEventReadRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
-      "contract": "IUserLoginEventReadRepository",
+      "contract": "IAdminUserRoleAuditRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
@@ -289379,11 +291111,11 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
-      "contract": "IAdminUserRoleAuditRepository",
+      "contract": "IWebPushSubscriptionReadRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
-      "contract": "IWebPushSubscriptionReadRepository",
+      "contract": "IAttentionSignalMetricsReadService",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
@@ -289391,7 +291123,11 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
-      "contract": "IUserAdminReadRepository",
+      "contract": "IFastingCheckInReadRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
+    },
+    {
+      "contract": "IRecipeOverviewReadService",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
@@ -289451,19 +291187,15 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
-      "contract": "IFastingCheckInReadRepository",
+      "contract": "IUserAdminReadRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
-      "contract": "IAttentionSignalMetricsReadService",
+      "contract": "IRecipeReadRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
       "contract": "IUserDietologistProfileReadService",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
-    },
-    {
-      "contract": "ICurrentUserAccessService",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
@@ -289535,7 +291267,7 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.Repositories.cs"
     },
     {
-      "contract": "IRecipeOverviewReadService",
+      "contract": "ICurrentUserAccessService",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
@@ -289611,20 +291343,16 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.Repositories.cs"
     },
     {
-      "contract": "IAdminUserRoleAuditRepository",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
+      "contract": "IRequest",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.WriteGuarantees.cs"
     },
     {
-      "contract": "IRecipeReadRepository",
+      "contract": "IRecipeRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
-      "contract": "IUsdaFoodReadModelRepository",
+      "contract": "SearchUsdaFoodsQuery",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
-    },
-    {
-      "contract": "CursorPaginationHttpQuery",
-      "consumerPath": "Platform/tests/FoodDiary.Presentation.Api.Tests/ControllerConventionsTests.cs"
     },
     {
       "contract": "OffsetPaginationHttpQuery",
@@ -289647,11 +291375,11 @@
       "consumerPath": "Shared/tests/FoodDiary.Mediator.Tests/MediatorTests.Streams.cs"
     },
     {
-      "contract": "PagedHttpResponse",
-      "consumerPath": "Platform/tests/FoodDiary.Presentation.Api.Tests/ControllerConventionsTests.cs"
+      "contract": "IAuditLogger",
+      "consumerPath": "Shared/tests/FoodDiary.Persistence.Runtime.Tests/RuntimeRegistrationTests.cs"
     },
     {
-      "contract": "IAuditLogger",
+      "contract": "IAuditEntryWriter",
       "consumerPath": "Shared/tests/FoodDiary.Persistence.Runtime.Tests/RuntimeRegistrationTests.cs"
     },
     {
@@ -289679,23 +291407,27 @@
       "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ModulePersistenceBoundaryAnalyzerTests.cs"
     },
     {
-      "contract": "IAuditEntryWriter",
-      "consumerPath": "Shared/tests/FoodDiary.Persistence.Runtime.Tests/RuntimeRegistrationTests.cs"
+      "contract": "IModuleTransactionCoordinator",
+      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ModulePersistenceBoundaryAnalyzerTests.cs"
     },
     {
-      "contract": "UserPrivacyConsentEvent",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Services/PersonalDataArchiveTests.cs"
+      "contract": "IModuleChangeTrackerSource",
+      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ModulePersistenceBoundaryAnalyzerTests.cs"
+    },
+    {
+      "contract": "CursorPaginationHttpQuery",
+      "consumerPath": "Platform/tests/FoodDiary.Presentation.Api.Tests/ControllerConventionsTests.cs"
+    },
+    {
+      "contract": "IModuleContextFactory",
+      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ModulePersistenceBoundaryAnalyzerTests.cs"
+    },
+    {
+      "contract": "PagedHttpResponse",
+      "consumerPath": "Platform/tests/FoodDiary.Presentation.Api.Tests/ControllerConventionsTests.cs"
     },
     {
       "contract": "IUserWriteRepository",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
-    },
-    {
-      "contract": "IUserGoogleIdentityRepository",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
-    },
-    {
-      "contract": "IEmailTemplateRepository",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
@@ -289755,20 +291487,28 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "IModuleTransactionCoordinator",
-      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ModulePersistenceBoundaryAnalyzerTests.cs"
+      "contract": "IUserGoogleIdentityRepository",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs"
     },
     {
-      "contract": "IModuleChangeTrackerSource",
-      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ModulePersistenceBoundaryAnalyzerTests.cs"
+      "contract": "UserPrivacyConsentEvent",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Services/PersonalDataArchiveTests.cs"
     },
     {
-      "contract": "IModuleContextFactory",
-      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ModulePersistenceBoundaryAnalyzerTests.cs"
+      "contract": "IUsdaFoodReadModelRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
       "contract": "IIndependentModuleContextOptionsFactory",
       "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ModulePersistenceBoundaryAnalyzerTests.cs"
+    },
+    {
+      "contract": "IOutboxMessage",
+      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.cs"
+    },
+    {
+      "contract": "IAiUsageQuery",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/AiModuleExtractionTests.cs"
     },
     {
       "contract": "PagedResponse",
@@ -289827,23 +291567,7 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
     },
     {
-      "contract": "SearchUsdaFoodsQuery",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
-    },
-    {
-      "contract": "IAiUsageQuery",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/AiModuleExtractionTests.cs"
-    },
-    {
-      "contract": "IRecipeRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
-    },
-    {
       "contract": "IAiQuotaRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/AiModuleExtractionTests.cs"
-    },
-    {
-      "contract": "IAiPromptTemplateReadModelRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/AiModuleExtractionTests.cs"
     },
     {
@@ -289851,8 +291575,12 @@
       "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.cs"
     },
     {
-      "contract": "IOutboxMessage",
-      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.cs"
+      "contract": "IAiPromptTemplateWriteRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/AiModuleExtractionTests.cs"
+    },
+    {
+      "contract": "AiQuotaReservationRequest",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/AiModuleExtractionTests.cs"
     },
     {
       "contract": "IBillingTransactionRunner",
@@ -289868,6 +291596,18 @@
     },
     {
       "contract": "IBillingRecurringProviderGateway",
+      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.cs"
+    },
+    {
+      "contract": "IRecipeOverviewReadService",
+      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.cs"
+    },
+    {
+      "contract": "IMealPlanReadModelRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.cs"
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
       "consumerPath": "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.cs"
     },
     {
@@ -289903,11 +291643,7 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/AdminModuleExtractionTests.cs"
     },
     {
-      "contract": "AiQuotaReservationRequest",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/AiModuleExtractionTests.cs"
-    },
-    {
-      "contract": "IAiPromptTemplateWriteRepository",
+      "contract": "IAiPromptTemplateReadModelRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/AiModuleExtractionTests.cs"
     },
     {

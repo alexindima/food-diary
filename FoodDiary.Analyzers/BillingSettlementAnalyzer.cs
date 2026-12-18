@@ -9,6 +9,7 @@ namespace FoodDiary.Analyzers;
 public sealed class BillingSettlementAnalyzer : DiagnosticAnalyzer {
     public const string CheckoutRuleId = "FD0034";
     public const string ProviderRuleId = "FD0035";
+    public const string RenewalRuleId = "FD0036";
     private const string Ports = "FoodDiary.Modules.Billing.Application.Abstractions.Common.";
     private static readonly DiagnosticDescriptor CheckoutRule = new(
         CheckoutRuleId, "Preserve unresolved payments across checkout attempts",
@@ -19,7 +20,12 @@ public sealed class BillingSettlementAnalyzer : DiagnosticAnalyzer {
         "Move the provider call outside the billing transaction and recheck the agreement version when applying the result",
         "Reliability", DiagnosticSeverity.Warning, isEnabledByDefault: false);
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [CheckoutRule, ProviderRule];
+    private static readonly DiagnosticDescriptor RenewalRule = new(
+        RenewalRuleId, "Reserve and dispatch new charges only in the renewal workflow",
+        "Use the renewal command to check owner access and reconcile existing payments before starting a new charge",
+        "Reliability", DiagnosticSeverity.Warning, isEnabledByDefault: false);
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [CheckoutRule, ProviderRule, RenewalRule];
 
     public override void Initialize(AnalysisContext context) {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
@@ -27,17 +33,25 @@ public sealed class BillingSettlementAnalyzer : DiagnosticAnalyzer {
         context.RegisterCompilationStartAction(start => {
             INamedTypeSymbol? subscription = start.Compilation.GetTypeByMetadataName("FoodDiary.Modules.Billing.Domain.Entities.BillingSubscription");
             INamedTypeSymbol? runner = start.Compilation.GetTypeByMetadataName(Ports + "IBillingTransactionRunner");
-            if (subscription is null && runner is null) {
+            INamedTypeSymbol? recurring = start.Compilation.GetTypeByMetadataName(Ports + "IBillingRecurringProviderGateway");
+            if (subscription is null && runner is null && recurring is null) {
                 return;
             }
             INamedTypeSymbol? owner = start.Compilation.GetTypeByMetadataName(
                 "FoodDiary.Modules.Billing.Application.Commands.CreateCheckoutSession.CreateCheckoutSessionCommandHandler");
             INamedTypeSymbol? gateway = start.Compilation.GetTypeByMetadataName(Ports + "IBillingProviderGateway");
-            INamedTypeSymbol? recurring = start.Compilation.GetTypeByMetadataName(Ports + "IBillingRecurringProviderGateway");
+            INamedTypeSymbol? renewals = start.Compilation.GetTypeByMetadataName(
+                "FoodDiary.Modules.Billing.Application.Commands.RenewDueSubscriptions.RenewDueSubscriptionsCommandHandler");
             INamedTypeSymbol? stripe = start.Compilation.GetTypeByMetadataName(Ports + "IStripeSubscriptionReader");
             start.RegisterOperationAction(action => {
                 IMethodSymbol method = action.Operation is IInvocationOperation call
                     ? call.TargetMethod : ((IMethodReferenceOperation)action.Operation).Method;
+                bool reservation = method.Name is "BeginRenewalAttempt" && SymbolEqualityComparer.Default.Equals(method.ContainingType, subscription);
+                bool charge = method.Name is "CreateRecurringPaymentAsync" && SymbolEqualityComparer.Default.Equals(method.ContainingType, recurring);
+                if ((reservation || charge) &&
+                    (renewals is null || !SymbolEqualityComparer.Default.Equals(action.ContainingSymbol.ContainingType, renewals))) {
+                    action.ReportDiagnostic(Diagnostic.Create(RenewalRule, action.Operation.Syntax.GetLocation()));
+                }
                 if (method.Name is "UpdateCheckoutContext" &&
                     SymbolEqualityComparer.Default.Equals(method.ContainingType, subscription) &&
                     (owner is null || !SymbolEqualityComparer.Default.Equals(action.ContainingSymbol.ContainingType, owner))) {

@@ -33,7 +33,8 @@ public partial class BillingFeatureTests {
             payments,
             new FakeBillingProviderGatewayAccessor(gateway),
             new FixedDateTimeProvider(Now),
-            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(
             new CreateCheckoutSessionCommand(user.Id.Value, "monthly", BillingProviderNames.Paddle),
@@ -86,7 +87,8 @@ public partial class BillingFeatureTests {
             paymentRepository,
             accessor,
             new FixedDateTimeProvider(Now),
-            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(
             new CreateCheckoutSessionCommand(
@@ -141,7 +143,8 @@ public partial class BillingFeatureTests {
             paymentRepository,
             new FakeBillingProviderGatewayAccessor(gateway),
             new FixedDateTimeProvider(Now),
-            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(
             new CreateCheckoutSessionCommand(user.Id.Value, " Yearly ", Provider: null),
@@ -171,7 +174,8 @@ public partial class BillingFeatureTests {
             new RecordingBillingPaymentRepository(),
             new FakeBillingProviderGatewayAccessor(new FakeBillingProviderGateway(BillingProviderNames.Paddle)),
             new FixedDateTimeProvider(Now),
-            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
         Guid? userId = userIdValue is null ? null : Guid.Parse(userIdValue);
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(
@@ -190,7 +194,8 @@ public partial class BillingFeatureTests {
             new RecordingBillingPaymentRepository(),
             new FakeBillingProviderGatewayAccessor(new FakeBillingProviderGateway(BillingProviderNames.Paddle)),
             new FixedDateTimeProvider(Now),
-            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(
             new CreateCheckoutSessionCommand(Guid.NewGuid(), "monthly", BillingProviderNames.Paddle),
@@ -214,7 +219,8 @@ public partial class BillingFeatureTests {
             new RecordingBillingPaymentRepository(),
             new FakeBillingProviderGatewayAccessor(new FakeBillingProviderGateway(BillingProviderNames.Paddle)),
             new FixedDateTimeProvider(Now),
-            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(
             new CreateCheckoutSessionCommand(userId.Value, "monthly", BillingProviderNames.Paddle),
@@ -249,7 +255,8 @@ public partial class BillingFeatureTests {
             paymentRepository,
             new FakeBillingProviderGatewayAccessor(new FakeBillingProviderGateway(BillingProviderNames.Paddle)),
             new FixedDateTimeProvider(Now),
-            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(
             new CreateCheckoutSessionCommand(user.Id.Value, "monthly", BillingProviderNames.Paddle),
@@ -270,7 +277,8 @@ public partial class BillingFeatureTests {
             new RecordingBillingPaymentRepository(),
             new FakeBillingProviderGatewayAccessor(new FakeBillingProviderGateway(BillingProviderNames.Paddle)),
             new FixedDateTimeProvider(Now),
-            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(
             new CreateCheckoutSessionCommand(user.Id.Value, "monthly", "missing"),
@@ -294,7 +302,8 @@ public partial class BillingFeatureTests {
                     BillingProviderNames.Paddle,
                     checkoutError: BillingErrors.ProviderOperationFailed(BillingProviderNames.Paddle, "declined"))),
             new FixedDateTimeProvider(Now),
-            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(
             new CreateCheckoutSessionCommand(user.Id.Value, "monthly", BillingProviderNames.Paddle),
@@ -330,7 +339,8 @@ public partial class BillingFeatureTests {
             new RecordingBillingPaymentRepository(),
             new FakeBillingProviderGatewayAccessor(new FakeBillingProviderGateway(BillingProviderNames.Paddle)),
             TimeProvider.System,
-            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(
             new CreateCheckoutSessionCommand(user.Id.Value, "monthly", BillingProviderNames.Paddle),
@@ -360,7 +370,8 @@ public partial class BillingFeatureTests {
             new FakeBillingProviderGatewayAccessor(gateway),
             new FixedDateTimeProvider(Now),
             new NoopBillingCheckoutLock(),
-            transactionRunner);
+            transactionRunner,
+            new RecordingBillingWebhookEventRepository());
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(
             new CreateCheckoutSessionCommand(user.Id.Value, "monthly", BillingProviderNames.Paddle),

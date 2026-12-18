@@ -254,10 +254,11 @@ public sealed partial class SharedBillingContextIntegrationTests {
         ISender marketing, IBillingTransactionRunner? runner = null) {
         IBillingSubscriptionWriteRepository subscriptions = provider.GetRequiredService<IBillingSubscriptionWriteRepository>();
         IBillingPaymentWriteRepository payments = provider.GetRequiredService<IBillingPaymentWriteRepository>();
+        TimeProvider clock = provider.GetService<TimeProvider>() ?? TimeProvider.System;
         return new BillingWebhookEventProcessor(provider.GetRequiredService<IBillingWebhookEventWriteRepository>(),
             runner ?? provider.GetRequiredService<IBillingTransactionRunner>(), new BillingWebhookContextResolver(subscriptions, users, payments),
-            new BillingWebhookSubscriptionWriter(subscriptions, TimeProvider.System), new BillingWebhookPaymentRecorder(payments),
-            new BillingWebhookPremiumRoleSyncer(new BillingAccessService(users, subscriptions, TimeProvider.System),
-                marketing), TimeProvider.System, provider.GetRequiredService<BillingCancellationRecorder>());
+            new BillingWebhookSubscriptionWriter(subscriptions, clock), new BillingWebhookPaymentRecorder(payments),
+            new BillingWebhookPremiumRoleSyncer(new BillingAccessService(users, subscriptions, clock),
+                marketing), clock, provider.GetRequiredService<BillingCancellationRecorder>());
     }
 }

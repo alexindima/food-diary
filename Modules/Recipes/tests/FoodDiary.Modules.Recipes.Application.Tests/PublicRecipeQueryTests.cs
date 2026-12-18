@@ -55,7 +55,7 @@ public sealed class PublicRecipeQueryTests {
         IRecipeOverviewReadService read = Substitute.For<IRecipeOverviewReadService>();
         read.GetByIdsWithUsageAsync(Arg.Any<IEnumerable<RecipeId>>(), UserId.Empty, includePublic: true, Arg.Any<CancellationToken>())
             .Returns(new Dictionary<RecipeId, RecipeOverviewReadItem> { [recipe.Id] = TestRecipeOverview.From(recipe, recipe.UserId) });
-        GetPublicRecipeQueryHandler handler = new(read);
+        GetPublicRecipeQueryHandler handler = new(read, new TestReadSnapshot());
 
         Result<PublicRecipeModel> result = await handler.Handle(new GetPublicRecipeQuery(recipe.Id.Value), CancellationToken.None);
 
@@ -66,7 +66,7 @@ public sealed class PublicRecipeQueryTests {
     [Fact]
     public async Task Detail_EmptyIdIsNotFoundWithoutQuery() {
         IRecipeOverviewReadService read = Substitute.For<IRecipeOverviewReadService>();
-        GetPublicRecipeQueryHandler handler = new(read);
+        GetPublicRecipeQueryHandler handler = new(read, new TestReadSnapshot());
         Result<PublicRecipeModel> result = await handler.Handle(new GetPublicRecipeQuery(Guid.Empty), CancellationToken.None);
         Assert.True(result.IsFailure);
         Assert.Empty(read.ReceivedCalls());
@@ -79,7 +79,8 @@ public sealed class PublicRecipeQueryTests {
         read.GetPagedAsync(UserId.Empty, includePublic: true, 2, 20, Arg.Any<RecipeQueryFilters>(), Arg.Any<CancellationToken>())
             .Returns(((IReadOnlyList<RecipeOverviewReadItem>)[TestRecipeOverview.From(recipe, UserId.Empty)], 41));
 
-        Result<PagedResponse<PublicRecipeModel>> result = await new GetPublicRecipesQueryHandler(read).Handle(new GetPublicRecipesQuery(2, 20, "Soup", "Dinner", 30, "fastest"), CancellationToken.None);
+        Result<PagedResponse<PublicRecipeModel>> result = await new GetPublicRecipesQueryHandler(read, new TestReadSnapshot())
+            .Handle(new GetPublicRecipesQuery(2, 20, "Soup", "Dinner", 30, "fastest"), CancellationToken.None);
 
         PagedResponse<PublicRecipeModel> page = ResultAssert.Success(result);
         Assert.Multiple(() => Assert.Equal(3, page.TotalPages), () => Assert.Equal(41, page.TotalItems), () => Assert.Single(page.Data));

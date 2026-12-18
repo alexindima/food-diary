@@ -3,6 +3,7 @@ using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Recipes.Contracts.Models;
@@ -13,8 +14,10 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Recipes.Application.Queries.ExploreRecipes;
 
-public sealed class ExploreRecipesQueryHandler(IRecipeOverviewReadService recipeOverviewReadService)
+public sealed class ExploreRecipesQueryHandler(IRecipeOverviewReadService recipeOverviewReadService, IReadSnapshotExecutor snapshots)
     : IQueryHandler<ExploreRecipesQuery, Result<PagedResponse<RecipeModel>>> {
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 16);
+
     public async Task<Result<PagedResponse<RecipeModel>>> Handle(
         ExploreRecipesQuery query,
         CancellationToken cancellationToken) {
@@ -26,9 +29,10 @@ public sealed class ExploreRecipesQueryHandler(IRecipeOverviewReadService recipe
             return UserIdParser.ToFailure<PagedResponse<RecipeModel>>(currentUserIdResult);
         }
 
-        (IReadOnlyList<RecipeOverviewReadItem> items, int totalItems) = await recipeOverviewReadService.GetExplorePagedAsync(
-            currentUserIdResult.Value, pageNumber, pageSize, query.Search, query.Category,
-            query.MaxPrepTime, query.SortBy, cancellationToken);
+        (IReadOnlyList<RecipeOverviewReadItem> items, int totalItems) = await snapshots.ExecuteAsync(SnapshotBudget,
+            token => recipeOverviewReadService.GetExplorePagedAsync(
+                currentUserIdResult.Value, pageNumber, pageSize, query.Search, query.Category,
+                query.MaxPrepTime, query.SortBy, token), cancellationToken);
 
         int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
         var response = new PagedResponse<RecipeModel>(

@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Fasting.Infrastructure;
+using FoodDiary.Modules.WeeklyGoals.Infrastructure;
 using FoodDiary.Modules.Gamification.PersistenceModel.Achievements;
 using FoodDiary.Persistence.Abstractions;
 using FoodDiary.Modules.Images.Domain.ValueObjects;
@@ -214,6 +215,7 @@ public sealed partial class SharedDeliveryContextsIntegrationTests(PostgresDatab
         services.AddSingleton<IDomainEventPublisher, NoEvents>();
         services.AddNotificationsPersistence();
         services.AddFastingModule();
+        services.AddWeeklyGoalsModule();
         services.AddImagesInfrastructure();
         services.AddGamificationModule();
         services.AddReadModelComposition();

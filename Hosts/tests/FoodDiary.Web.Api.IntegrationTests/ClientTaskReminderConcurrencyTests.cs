@@ -119,16 +119,23 @@ public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplication
     }
 
     [RequiresDockerTheory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [InlineData("complete")]
+    [InlineData("cancel")]
+    [InlineData("revoke")]
     [WriteGuarantee("FoodDiary.Modules.Dietologist.Contracts.Commands.SendClientTaskReminders.SendClientTaskRemindersCommand")]
-    public async Task ConcurrentReminders_RecheckClosedTasksAndCommitOpenTasksOnlyOnceAsync(bool cancel) {
+    public async Task ConcurrentReminders_RecheckClosedTasksAndCommitOpenTasksOnlyOnceAsync(string change) {
         await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
         await using FoodDiaryDbContext db = TransactionWait.CreateWriter(scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>());
         DateTime now = DateTime.UtcNow;
         var owner = User.Create($"owner-{Guid.NewGuid():N}@example.com", "hash");
         var client = User.Create($"client-{Guid.NewGuid():N}@example.com", "hash");
         var other = User.Create($"other-{Guid.NewGuid():N}@example.com", "hash");
+        foreach (User recipient in new[] { client, other }) {
+            var invitation = DietologistInvitation.Create(recipient.Id, owner.Email!, Guid.NewGuid().ToString("N"),
+                now.AddDays(1), DietologistPermissions.AllEnabled);
+            invitation.Accept(owner.Id);
+            db.DietologistInvitations.Add(invitation);
+        }
         var closed = ClientTask.Create(owner.Id, client.Id, "Closing", details: null, now.AddHours(1));
         var open = ClientTask.Create(owner.Id, other.Id, "Open", details: null, now.AddHours(2));
         db.AddRange(owner, client, other, closed, open);
@@ -137,7 +144,10 @@ public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplication
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
         CancellationToken token = timeout.Token;
         await using IDbContextTransaction edit = await db.Database.BeginTransactionAsync(token);
-        if (cancel) {
+        if (change is "revoke") {
+            DietologistInvitation relationship = db.DietologistInvitations.Local.Single(row => row.ClientUserId == client.Id);
+            relationship.Revoke();
+        } else if (change is "cancel") {
             closed.Cancel();
         } else {
             closed.Complete();

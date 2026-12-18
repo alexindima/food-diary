@@ -24,7 +24,8 @@ public sealed class CreateCheckoutSessionCommandHandler(
     IBillingProviderGatewayAccessor billingProviderGatewayAccessor,
     TimeProvider dateTimeProvider,
     IBillingCheckoutLock billingCheckoutLock,
-    IBillingTransactionRunner transactionRunner)
+    IBillingTransactionRunner transactionRunner,
+    IBillingWebhookEventReadRepository inbox)
     : IRequestHandler<CreateCheckoutSessionCommand, Result<BillingCheckoutSessionModel>> {
     public async Task<Result<BillingCheckoutSessionModel>> Handle(
         CreateCheckoutSessionCommand request,
@@ -208,6 +209,9 @@ public sealed class CreateCheckoutSessionCommandHandler(
     }
 
     private async Task<bool> HasUnsettledPaymentAsync(BillingSubscription? subscription, CancellationToken cancellationToken) {
+        if (subscription is { Provider: BillingProviderNames.Stripe or BillingProviderNames.Paddle }) {
+            return await inbox.HasPendingActivationAsync(subscription.Provider, subscription.ExternalCustomerId, cancellationToken);
+        }
         if (subscription is { Provider: BillingProviderNames.TelegramStars }) {
             // The invoice lifetime limits approval only. A reservation lasts until its outcome is known.
             return subscription is { Status: BillingSubscription.PendingCheckoutStatus, ExternalSubscriptionId: not null } ||

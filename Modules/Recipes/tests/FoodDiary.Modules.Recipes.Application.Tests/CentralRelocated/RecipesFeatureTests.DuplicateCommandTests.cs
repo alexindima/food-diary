@@ -111,8 +111,10 @@ public partial class RecipesFeatureTests {
         Assert.True(result.Value.IsOwnedByCurrentUser);
     }
 
-    [Fact]
-    public async Task DuplicateRecipeCommandHandler_WithAnotherUsersPublicRecipe_StripsPrivateMetadataAndManagedStepAssets() {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DuplicateRecipeCommandHandler_WithAnotherUsersPublicRecipe_StripsPrivateMetadataAndManagedImages(bool managed) {
         var owner = User.Create("recipe-owner@example.com", "hash");
         var caller = User.Create("recipe-caller@example.com", "hash");
         var original = Recipe.Create(
@@ -121,9 +123,9 @@ public partial class RecipesFeatureTests {
             servings: 2,
             comment: "Owner-only note",
             imageUrl: "https://cdn.test/public.png",
-            imageAssetId: ImageAssetId.New(),
+            imageAssetId: managed ? ImageAssetId.New() : null,
             visibility: Visibility.Public);
-        RecipeStep step = original.AddStep(1, "Cook", imageAssetId: ImageAssetId.New());
+        RecipeStep step = original.AddStep(1, "Cook", imageUrl: "https://cdn.test/step.png", imageAssetId: managed ? ImageAssetId.New() : null);
         step.AddProductIngredient(ProductId.New(), ProductUnitQuantity.FromUnits(100));
         step.AddNestedRecipeIngredient(RecipeId.New(), RecipeServingQuantity.FromServings(1));
         var repository = new SingleRecipeRepository(original);
@@ -137,9 +139,31 @@ public partial class RecipesFeatureTests {
         Assert.NotNull(repository.LastAddedRecipe);
         Assert.Null(repository.LastAddedRecipe.Comment);
         Assert.Null(repository.LastAddedRecipe.ImageAssetId);
+        Assert.Equal(managed ? null : original.ImageUrl, repository.LastAddedRecipe.ImageUrl);
+        Assert.Equal(repository.LastAddedRecipe.ImageUrl, result.Value.ImageUrl);
+        Assert.Equal(managed ? null : step.ImageUrl, repository.LastAddedRecipe.Steps.Single().ImageUrl);
         Assert.Null(repository.LastAddedRecipe.Steps.Single().ImageAssetId);
         Assert.Empty(repository.LastAddedRecipe.Steps.Single().Ingredients);
         Assert.Equal(caller.Id, repository.LastAddedRecipe.UserId);
+    }
+
+    [Fact]
+    public async Task DuplicateRecipeCommandHandler_WhenDirectStepUrlPointsIntoAnotherUsersGallery_StripsOnlyTheManagedUrl() {
+        var owner = User.Create("gallery-owner@example.test", "hash");
+        var caller = User.Create("gallery-viewer@example.test", "hash");
+        var original = Recipe.Create(owner.Id, "Soup", 2, visibility: Visibility.Public);
+        original.ReplaceImages([new(ImageAssetId.New(), "https://test/cover", 0), new(ImageAssetId.New(), "https://test/gallery", 1)]);
+        original.AddStep(1, "Cook", imageUrl: "https://test/gallery");
+        original.AddStep(2, "Serve", imageUrl: "https://test/external");
+        var repository = new SingleRecipeRepository(original);
+
+        RecipeModel copy = ResultAssert.Success(await DuplicateRecipeHandler(repository, new StubUserRepository(caller))
+            .Handle(new DuplicateRecipeCommand(caller.Id.Value, original.Id.Value), CancellationToken.None));
+
+        Assert.Null(copy.ImageUrl);
+        Assert.Empty(copy.Images);
+        Assert.Null(copy.Steps[0].ImageUrl);
+        Assert.Equal("https://test/external", copy.Steps[1].ImageUrl);
     }
 
     [Fact]

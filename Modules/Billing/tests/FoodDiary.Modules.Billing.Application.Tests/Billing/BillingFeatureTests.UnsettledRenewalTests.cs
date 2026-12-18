@@ -59,7 +59,8 @@ public partial class BillingFeatureTests {
 
         var gateway = new FakeBillingProviderGateway(checkoutProvider);
         var checkout = new CreateCheckoutSessionCommandHandler(users, subscriptions, payments, new FakeBillingProviderGatewayAccessor(gateway),
-            clock, new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            clock, new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
         ResultAssert.Success(await checkout.Handle(new CreateCheckoutSessionCommand(user.Id.Value, "monthly", checkoutProvider),
             CancellationToken.None));
 
@@ -97,7 +98,8 @@ public partial class BillingFeatureTests {
             });
         var checkout = new CreateCheckoutSessionCommandHandler(new FakeUserRepository(user), subscriptions, payments,
             new FakeBillingProviderGatewayAccessor(gateway), new FixedDateTimeProvider(Now), new NoopBillingCheckoutLock(),
-            new NoOpBillingTransactionRunner());
+            new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
 
         ResultAssert.Failure(await checkout.Handle(new CreateCheckoutSessionCommand(user.Id.Value, "monthly", BillingProviderNames.Paddle),
             CancellationToken.None), "Billing.CheckoutAlreadyInProgress");

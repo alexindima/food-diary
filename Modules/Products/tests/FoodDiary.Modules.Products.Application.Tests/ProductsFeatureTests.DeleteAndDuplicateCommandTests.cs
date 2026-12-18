@@ -275,8 +275,10 @@ public partial class ProductsFeatureTests {
         Assert.True(result.Value.IsOwnedByCurrentUser);
     }
 
-    [Fact]
-    public async Task DuplicateProductCommandHandler_WithAnotherUsersPublicProduct_DoesNotCopyComment() {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DuplicateProductCommandHandler_WithAnotherUsersPublicProduct_StripsCommentAndManagedImages(bool managed) {
         var owner = User.Create("duplicate-public-owner@example.com", "hash");
         var currentUser = User.Create("duplicate-public-reader@example.com", "hash");
         var original = Product.Create(
@@ -293,7 +295,7 @@ public partial class ProductsFeatureTests {
             alcoholPerBase: 0,
             comment: "Owner-only note",
             imageUrl: "https://cdn.test/public.png",
-            imageAssetId: ImageAssetId.New(),
+            imageAssetId: managed ? ImageAssetId.New() : null,
             visibility: Visibility.Public);
 
         var repository = new SingleProductRepository(original);
@@ -307,6 +309,8 @@ public partial class ProductsFeatureTests {
         Assert.NotNull(repository.LastAddedProduct);
         Assert.Null(repository.LastAddedProduct.Comment);
         Assert.Null(repository.LastAddedProduct.ImageAssetId);
+        Assert.Equal(managed ? null : original.ImageUrl, repository.LastAddedProduct.ImageUrl);
+        Assert.Equal(repository.LastAddedProduct.ImageUrl, result.Value.ImageUrl);
         Assert.Null(result.Value.Comment);
     }
 

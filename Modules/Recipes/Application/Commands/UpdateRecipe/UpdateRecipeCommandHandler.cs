@@ -173,6 +173,7 @@ public sealed class UpdateRecipeCommandHandler(
         UpdateRecipeValues values,
         IReadOnlyList<RecipeImage>? gallery,
         CancellationToken cancellationToken) {
+        HashSet<string> managedUrls = RecipeImageReferences.CollectManagedUrls(values.Recipe);
         bool applyingCheckedSnapshot = command.ApprovedPublication is not null || values.RestoreGallery;
         if (applyingCheckedSnapshot && (gallery is not null || recipe.Images.Count > 0)) {
             recipe.ReplaceImages(gallery ?? []);
@@ -186,10 +187,12 @@ public sealed class UpdateRecipeCommandHandler(
             ? Result.Success()
             : await RecipeStepAppender.ReplaceAsync(
                 recipe, values.Steps, values.UserId, imageAssetAccessService, cancellationToken);
-        return stepsResult.IsFailure
-            ? stepsResult
-            : RecipeNutritionApplier.ApplyAfterStepReplacement(recipe, command.CalculateNutritionAutomatically, command.ManualCalories,
-                command.ManualProteins, command.ManualFats, command.ManualCarbs, command.ManualFiber, command.ManualAlcohol);
+        if (stepsResult.IsFailure) {
+            return stepsResult;
+        }
+        RecipeImageReferences.ClearDetachedUrls(recipe, managedUrls);
+        return RecipeNutritionApplier.ApplyAfterStepReplacement(recipe, command.CalculateNutritionAutomatically, command.ManualCalories,
+            command.ManualProteins, command.ManualFats, command.ManualCarbs, command.ManualFiber, command.ManualAlcohol);
     }
 
     private static Result<RecipeModel> PublicationClaimExpired() =>

@@ -17,6 +17,9 @@ public sealed class BillingWebhookEventProcessor(
     TimeProvider timeProvider,
     BillingCancellationRecorder cancellationRecorder,
     IStripeSubscriptionReader? stripeSubscriptions = null) {
+    internal Task<string> GetSerializationKeyAsync(string provider, BillingWebhookEventModel observation, CancellationToken cancellationToken) =>
+        billingWebhookContextResolver.GetSerializationKeyAsync(provider, observation, cancellationToken);
+
     public async Task<Result> ProcessAsync(
         string provider,
         string payload,
@@ -24,7 +27,7 @@ public sealed class BillingWebhookEventProcessor(
         BillingWebhookEvent? inboxEvent,
         CancellationToken cancellationToken) {
         var processingResult = Result.Success();
-        string serializationKey = await billingWebhookContextResolver.GetSerializationKeyAsync(provider, webhookEvent, cancellationToken);
+        string serializationKey = await GetSerializationKeyAsync(provider, webhookEvent, cancellationToken);
         // A stored snapshot was current at ingress only. Opaque event IDs cannot order ties.
         BillingWebhookEventModel received = webhookEvent;
         bool checkStripe = inboxEvent is not null && provider is BillingProviderNames.Stripe &&

@@ -36,7 +36,8 @@ public sealed class NotificationWebPushOutboxTests {
             Substitute.For<IWebPushClientAdapter>(), time, NullLogger<WebPushNotificationSender>.Instance);
         NotificationWebPushOutboxProcessor Processor(IWebPushNotificationSender sender) => new(
             context, context.NotificationWebPushOutbox, sender, MsOptions.Create(new OutboxProcessingOptions()), time,
-            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
+            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>(),
+            Substitute.For<IWeeklyGoalPushEligibility>());
         NotificationWebPushOutboxProcessor paused = Processor(pausedSender);
         Assert.True(paused.IsDeliveryPaused);
         Assert.Equal(0, await paused.ProcessDueAsync(1));
@@ -74,7 +75,8 @@ public sealed class NotificationWebPushOutboxTests {
         await context.SaveChangesAsync();
         var sender = new RecordingWebPushNotificationSender();
         var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
-            MsOptions.Create(new OutboxProcessingOptions()), time, NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
+            MsOptions.Create(new OutboxProcessingOptions()), time, NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>(),
+            Substitute.For<IWeeklyGoalPushEligibility>());
         Assert.Equal(50, await processor.ProcessDueAsync(50));
         time.UtcNow = time.UtcNow.AddMinutes(1);
         Assert.Equal(2, await processor.ProcessDueAsync(2));
@@ -111,7 +113,8 @@ public sealed class NotificationWebPushOutboxTests {
                     : Task.FromResult(WebPushDeliveryOutcome.Skipped);
             });
         var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
-            MsOptions.Create(new OutboxProcessingOptions()), TimeProvider.System, NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
+            MsOptions.Create(new OutboxProcessingOptions()), TimeProvider.System, NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>(),
+            Substitute.For<IWeeklyGoalPushEligibility>());
 
         await processor.ProcessDueAsync(batchSize);
         if (batchSize == 1) {
@@ -141,7 +144,8 @@ public sealed class NotificationWebPushOutboxTests {
             MsOptions.Create(new WebPushOptions { Enabled = true, Subject = "https://example.com", PublicKey = "public", PrivateKey = "private" }),
             client, time, NullLogger<WebPushNotificationSender>.Instance);
         var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
-            MsOptions.Create(new OutboxProcessingOptions()), time, NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
+            MsOptions.Create(new OutboxProcessingOptions()), time, NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>(),
+            Substitute.For<IWeeklyGoalPushEligibility>());
 
         int processed = await processor.ProcessDueAsync(10);
 
@@ -193,7 +197,8 @@ public sealed class NotificationWebPushOutboxTests {
             client, time, NullLogger<WebPushNotificationSender>.Instance);
         NotificationWebPushOutboxProcessor CreateProcessor() => new(context, context.NotificationWebPushOutbox, sender,
             MsOptions.Create(new OutboxProcessingOptions { DispatchTimeout = dispatchTimeout }), time,
-            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
+            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>(),
+            Substitute.For<IWeeklyGoalPushEligibility>());
         using var caller = new CancellationTokenSource();
         Task<int> batch = CreateProcessor().ProcessDueAsync(1, caller.Token);
         await Task.WhenAll(client.Delivered.Task, client.Blocked.Task).WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, caller.Token);
@@ -243,7 +248,8 @@ public sealed class NotificationWebPushOutboxTests {
             MsOptions.Create(new WebPushOptions { Enabled = true, Subject = "https://example.com", PublicKey = "public", PrivateKey = "private" }),
             client, time, NullLogger<WebPushNotificationSender>.Instance);
         var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
-            MsOptions.Create(new OutboxProcessingOptions()), time, NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
+            MsOptions.Create(new OutboxProcessingOptions()), time, NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>(),
+            Substitute.For<IWeeklyGoalPushEligibility>());
         Assert.Equal(0, await processor.ProcessDueAsync(10));
         NotificationWebPushOutboxMessage checkpoint = await context.NotificationWebPushOutbox.AsNoTracking().SingleAsync();
         Assert.Null(checkpoint.ProcessedOnUtc);
@@ -295,7 +301,8 @@ public sealed class NotificationWebPushOutboxTests {
         var sender = new RecordingWebPushNotificationSender();
         IFastingPushEligibility eligibility = Substitute.For<IFastingPushEligibility>();
         var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
-            MsOptions.Create(new OutboxProcessingOptions()), clock, NullLogger<NotificationWebPushOutboxProcessor>.Instance, eligibility);
+            MsOptions.Create(new OutboxProcessingOptions()), clock, NullLogger<NotificationWebPushOutboxProcessor>.Instance, eligibility,
+            Substitute.For<IWeeklyGoalPushEligibility>());
 
         Assert.Equal(1, await processor.ProcessDueAsync(1));
         await eligibility.Received(1).IsCurrentAsync(user.Id, type, notification.ReferenceId, clock.UtcNow.UtcDateTime, Arg.Any<CancellationToken>());
@@ -307,23 +314,26 @@ public sealed class NotificationWebPushOutboxTests {
             () => Assert.Empty(sender.NotificationIds));
     }
 
-    [Fact]
-    public async Task ProcessDueAsync_ExplicitTestPushUsesNoFastingOccurrenceAsync() {
+    [Theory]
+    [InlineData(NotificationTypes.FastingCompleted)]
+    [InlineData(NotificationTypes.WeeklyGoalReminder)]
+    public async Task ProcessDueAsync_ExplicitTestPushRequiresNoScheduledOccurrenceAsync(string type) {
         await using FoodDiaryDbContext context = CreateContext();
         var user = User.Create("test-notification@example.com", "hash");
-        const string type = NotificationTypes.FastingCompleted;
         var notification = Notification.Create(user.Id, type, "{}", NotificationTestReference.Create(type));
         var clock = new MutableTimeProvider();
         context.AddRange(user, notification, NotificationWebPushOutboxMessage.Create(notification.Id, clock.UtcNow.UtcDateTime));
         await context.SaveChangesAsync();
         var sender = new RecordingWebPushNotificationSender();
         IFastingPushEligibility eligibility = Substitute.For<IFastingPushEligibility>();
+        IWeeklyGoalPushEligibility weeklyGoals = Substitute.For<IWeeklyGoalPushEligibility>();
         var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
-            MsOptions.Create(new OutboxProcessingOptions()), clock, NullLogger<NotificationWebPushOutboxProcessor>.Instance, eligibility);
+            MsOptions.Create(new OutboxProcessingOptions()), clock, NullLogger<NotificationWebPushOutboxProcessor>.Instance, eligibility, weeklyGoals);
 
         Assert.Equal(1, await processor.ProcessDueAsync(1));
         Assert.Equal([notification.Id], sender.NotificationIds);
         Assert.Empty(eligibility.ReceivedCalls());
+        Assert.Empty(weeklyGoals.ReceivedCalls());
     }
 
     [Fact]
@@ -338,7 +348,8 @@ public sealed class NotificationWebPushOutboxTests {
             sender,
             MsOptions.Create(new OutboxProcessingOptions()),
             TimeProvider.System,
-            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
+            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>(),
+            Substitute.For<IWeeklyGoalPushEligibility>());
 
         int processed = await processor.ProcessDueAsync(batchSize: 10, CancellationToken.None);
 
@@ -360,7 +371,8 @@ public sealed class NotificationWebPushOutboxTests {
             new ThrowingWebPushNotificationSender(),
             MsOptions.Create(new OutboxProcessingOptions()),
             TimeProvider.System,
-            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
+            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>(),
+            Substitute.For<IWeeklyGoalPushEligibility>());
 
         int processed = await processor.ProcessDueAsync(batchSize: 10, CancellationToken.None);
 
@@ -388,7 +400,8 @@ public sealed class NotificationWebPushOutboxTests {
             new ThrowingWebPushNotificationSender(),
             MsOptions.Create(new OutboxProcessingOptions()),
             TimeProvider.System,
-            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
+            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>(),
+            Substitute.For<IWeeklyGoalPushEligibility>());
 
         int processed = await processor.ProcessDueAsync(batchSize: 10, CancellationToken.None);
 
@@ -410,7 +423,8 @@ public sealed class NotificationWebPushOutboxTests {
             new RecordingWebPushNotificationSender(),
             MsOptions.Create(new OutboxProcessingOptions()),
             TimeProvider.System,
-            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>());
+            NullLogger<NotificationWebPushOutboxProcessor>.Instance, Substitute.For<IFastingPushEligibility>(),
+            Substitute.For<IWeeklyGoalPushEligibility>());
 
         int processed = await processor.ProcessDueAsync(batchSize: 0, CancellationToken.None);
 

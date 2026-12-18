@@ -1,4 +1,5 @@
 using FluentValidation;
+using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.WeeklyGoals.Application.Common;
 using FoodDiary.Mediator;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +12,7 @@ public static class DependencyInjection {
             configuration.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly));
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
         services.AddScoped<WeeklyGoalProgressReader>();
+        services.AddScoped<IWeeklyGoalPushEligibility, WeeklyGoalPushEligibility>();
         return services;
     }
 }

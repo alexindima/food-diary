@@ -139,6 +139,8 @@ public sealed class UndoRecognizedMealTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class InlineTransactions : IMealRecognitionTransactionRunner {
+        public Task LockOperationAsync(Guid recognitionId, CancellationToken cancellationToken) => Task.CompletedTask;
+
         public Task<T> ExecuteSerializedAsync<T>(UserId userId, Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken = default) => operation(cancellationToken);
         public Task<uint> FlushCreatedMealAsync(MealId mealId, UserId userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }

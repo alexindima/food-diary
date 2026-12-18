@@ -5,6 +5,7 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Events;
 using FoodDiary.Audit.Infrastructure;
 using FoodDiary.Email.Infrastructure;
 using FoodDiary.Modules.Fasting.Infrastructure;
+using FoodDiary.Modules.WeeklyGoals.Infrastructure;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Application.Services;
@@ -193,6 +194,7 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
         services.AddSingleton<IDomainEventPublisher, NoEvents>();
         services.AddNotificationsPersistence();
         services.AddFastingModule();
+        services.AddWeeklyGoalsModule();
         return services;
     }
 

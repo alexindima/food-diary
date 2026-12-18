@@ -54,16 +54,21 @@ internal sealed class ClientTaskRepository(DbSet<ClientTask> records) : IClientT
         DateTime dueBeforeUtc,
         int limit,
         CancellationToken cancellationToken = default) =>
-        // Wait for any in-flight status change. Under READ COMMITTED PostgreSQL rechecks the
-        // predicate after waiting and holds selected rows through the notification/mark commit.
+        // Recheck both rows after waiting and keep the relationship stable through the notification
+        // commit. A new invitation for the same pair must not revive the previous client's tasks.
         await records.FromSql($"""
-            SELECT * FROM "ClientTasks"
-            WHERE "Status" = {nameof(ClientTaskStatus.Open)}
-              AND "DueAtUtc" >= {utcNow} AND "DueAtUtc" <= {dueBeforeUtc}
-              AND "DueReminderSentAtUtc" IS NULL
-            ORDER BY "DueAtUtc", "Id"
+            SELECT task.* FROM "ClientTasks" AS task
+            JOIN "DietologistInvitations" AS invitation
+              ON invitation."ClientUserId" = task."ClientUserId"
+             AND invitation."DietologistUserId" = task."DietologistUserId"
+             AND invitation."Status" = {nameof(DietologistInvitationStatus.Accepted)}
+             AND invitation."AcceptedAtUtc" <= task."CreatedOnUtc"
+            WHERE task."Status" = {nameof(ClientTaskStatus.Open)}
+              AND task."DueAtUtc" >= {utcNow} AND task."DueAtUtc" <= {dueBeforeUtc}
+              AND task."DueReminderSentAtUtc" IS NULL
+            ORDER BY task."DueAtUtc", task."Id"
             LIMIT {limit}
-            FOR UPDATE
+            FOR UPDATE OF task FOR SHARE OF invitation
             """).ToListAsync(cancellationToken);
 
     private static IQueryable<ClientTaskReadModel> Project(IQueryable<ClientTask> query) =>

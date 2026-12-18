@@ -90,14 +90,14 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Meal, MealItem, MealAiSession, MealAiItem
-- Public contract files: 45
+- Public contract files: 47
 - Observed external consumer groups: 11
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 45
-- Interfaces: 14
+- Public contract types: 47
+- Interfaces: 15
 - DTO/read-model/projection types: 12
 - Enums: 5
 - Exported repository-shaped contracts: 7
@@ -120,12 +120,14 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - `interface IMealProductNutritionReadRepository`
 - `interface IMealProjectionReadRepository`
 - `interface IMealReadRepository`
+- `interface IMealRecognitionOperationReader`
 - `interface IMealRecognitionReceiptRepository`
 - `interface IMealRecognitionTransactionRunner`
 - `interface IMealRepository`
 - `interface IMealSourceSnapshotQuery`
 - `interface IMealWriteRepository`
 - `record GetMealsQuery`
+- `record IsMealRecognitionReservedQuery`
 - `record MealAiItemModel`
 - `record MealAiItemProjectionReadModel`
 - `record MealAiSessionModel`
@@ -133,9 +135,7 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - `record MealDailyCalories`
 - `record MealDaySummary`
 - `record MealItemDisplayReadModel`
-- `record MealItemModel`
-- `record MealItemProjectionReadModel`
-- ... 15 more type(s)
+- ... 17 more type(s)
 
 ## Focused Tests
 

@@ -300,6 +300,8 @@ public partial class BillingFeatureTests {
         Assert.Equal(0, renewalGateway.CreatePaymentCallCount);
         Assert.Empty(paymentRepository.Payments);
         Assert.Equal("canceled", subscription.Status);
+        Assert.Null(subscription.RenewalAttemptKey);
+        Assert.Null(subscription.RenewalAttemptStartedAtUtc);
         Assert.Null(subscription.NextBillingAttemptUtc);
         Assert.Equal(Now, subscription.CanceledAtUtc);
         Assert.False(subscription.PremiumRoleManagedByBilling);

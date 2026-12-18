@@ -6,7 +6,6 @@ namespace FoodDiary.MailRelay.Infrastructure.Services;
 
 public sealed partial class MailRelayQueueStore {
     private const string InsertEmailSql = """
-                                          with inserted as (
                                               insert into mailrelay_outbound_emails (
                                                   id,
                                                   status,
@@ -41,17 +40,11 @@ public sealed partial class MailRelayQueueStore {
                                               )
                                               on conflict (idempotency_key) where idempotency_key is not null
                                               do nothing
-                                              returning id, true as inserted
-                                          )
-                                          select id, inserted
-                                          from inserted
-                                          union all
-                                          select id, false as inserted
-                                          from mailrelay_outbound_emails
-                                          where idempotency_key = @idempotencyKey
-                                            and not exists (select 1 from inserted)
-                                          limit 1;
-                                          """;
+                                              returning id;
+                                              """;
+    private const string ExistingEmailSql = """
+        select id from mailrelay_outbound_emails where idempotency_key = @idempotencyKey;
+        """;
     private const string InsertOutboxSql = """
                                            insert into mailrelay_outbox_messages (
                                                id,
@@ -146,7 +139,8 @@ public sealed partial class MailRelayQueueStore {
         QueuedEmailId id,
         DateTimeOffset now,
         CancellationToken cancellationToken) {
-        return await _executor.QueryInTransactionAsync(
+        string? key = request.DeduplicationKey;
+        bool inserted = await _executor.QueryInTransactionAsync(
             connection,
             transaction,
             InsertEmailSql,
@@ -159,7 +153,7 @@ public sealed partial class MailRelayQueueStore {
                 command.Parameters.AddWithValue("htmlBody", request.HtmlBody);
                 command.Parameters.AddWithValue("textBody", (object?)request.TextBody ?? DBNull.Value);
                 command.Parameters.AddWithValue("correlationId", (object?)request.CorrelationId ?? DBNull.Value);
-                command.Parameters.AddWithValue("idempotencyKey", (object?)request.IdempotencyKey ?? DBNull.Value);
+                command.Parameters.AddWithValue("idempotencyKey", NpgsqlDbType.Text, (object?)key ?? DBNull.Value);
                 command.Parameters.AddWithValue("purpose", request.Purpose);
                 command.Parameters.AddWithValue("replyTo", (object?)request.ReplyTo ?? DBNull.Value);
                 command.Parameters.AddWithValue("inReplyTo", (object?)request.InReplyTo ?? DBNull.Value);
@@ -168,11 +162,20 @@ public sealed partial class MailRelayQueueStore {
                 command.Parameters.AddWithValue("availableAtUtc", now);
                 command.Parameters.AddWithValue("createdAtUtc", now);
             },
-            async (reader, token) => {
-                await RequireReturnedRowAsync(reader, token, "Mail relay queue insert did not return an id.");
-                return new InsertQueuedEmailResult(new QueuedEmailId(reader.GetGuid(0)), reader.GetBoolean(1));
-            },
+            static (reader, token) => reader.ReadAsync(token),
             cancellationToken);
+        if (inserted) {
+            return new InsertQueuedEmailResult(id, Inserted: true);
+        }
+
+        // The insert can wait for a concurrent transaction. Use a fresh READ COMMITTED snapshot for its row.
+        return await _executor.QueryInTransactionAsync(connection, transaction, ExistingEmailSql,
+            command => command.Parameters.AddWithValue("idempotencyKey", NpgsqlDbType.Text,
+                key ?? throw new InvalidOperationException("An unkeyed email must always be inserted.")),
+            static async (reader, token) => {
+                await RequireReturnedRowAsync(reader, token, "The original queued email could not be loaded.");
+                return new InsertQueuedEmailResult(new QueuedEmailId(reader.GetGuid(0)), Inserted: false);
+            }, cancellationToken);
     }
 
     private static async Task InsertOutboxMessageAsync(

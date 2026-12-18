@@ -221,7 +221,8 @@ public partial class BillingFeatureTests {
         public Task<Result<BillingCheckoutSessionModel>> AttemptAsync(
             string key, TimeProvider? clock = null, IBillingTransactionRunner? transaction = null) {
             var handler = new CreateCheckoutSessionCommandHandler(_sender, Subscriptions, Payments, _gateways,
-                clock ?? TimeProvider.System, new NoopBillingCheckoutLock(), transaction ?? new NoOpBillingTransactionRunner());
+                clock ?? TimeProvider.System, new NoopBillingCheckoutLock(), transaction ?? new NoOpBillingTransactionRunner(),
+                new RecordingBillingWebhookEventRepository());
             return handler.Handle(new CreateCheckoutSessionCommand(Profile.UserId.Value, "monthly", _provider, key), CancellationToken.None);
         }
     }

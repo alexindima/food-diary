@@ -41,7 +41,8 @@ public partial class BillingFeatureTests {
         var gateway = new FakeBillingProviderGateway(BillingProviderNames.Stripe, checkoutSession: session);
         var handler = new CreateCheckoutSessionCommandHandler(new FakeUserRepository(user), subscriptions, payments,
             new FakeBillingProviderGatewayAccessor(gateway), new FixedDateTimeProvider(DateTime.UtcNow.AddMinutes(30)),
-            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(
             new CreateCheckoutSessionCommand(user.Id.Value, "monthly", BillingProviderNames.Stripe, "same_key"), CancellationToken.None);
@@ -84,7 +85,8 @@ public partial class BillingFeatureTests {
         var runner = new NoOpBillingTransactionRunner();
         var handler = new CreateCheckoutSessionCommandHandler(users, subscriptions, payments,
             new FakeBillingProviderGatewayAccessor(gateway), new FixedDateTimeProvider(DateTime.UtcNow.AddMinutes(30)),
-            new NoopBillingCheckoutLock(), runner);
+            new NoopBillingCheckoutLock(), runner,
+            new RecordingBillingWebhookEventRepository());
 
         Result<BillingCheckoutSessionModel> result = await handler.Handle(new CreateCheckoutSessionCommand(user.Id.Value, "monthly", BillingProviderNames.YooKassa), CancellationToken.None);
 

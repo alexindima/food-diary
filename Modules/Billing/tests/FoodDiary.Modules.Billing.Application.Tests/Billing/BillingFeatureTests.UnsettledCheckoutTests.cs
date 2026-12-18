@@ -25,7 +25,8 @@ public partial class BillingFeatureTests {
             new BillingCheckoutSessionModel("replacement", "https://example.invalid/new", "customer", "price", "monthly"));
         var checkout = new CreateCheckoutSessionCommandHandler(fixture.Sender, fixture.Subscriptions, fixture.Payments,
             new FakeBillingProviderGatewayAccessor(gateway), new FixedDateTimeProvider(fixture.Now.AddMinutes(minutes)),
-            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
 
         ResultAssert.Failure(await checkout.Handle(new CreateCheckoutSessionCommand(fixture.Profile.UserId.Value,
             "monthly", provider, "fresh-key"), CancellationToken.None), "Billing.CheckoutAlreadyInProgress");
@@ -80,7 +81,8 @@ public partial class BillingFeatureTests {
         var other = new FakeBillingProviderGateway(checkout,
             new BillingCheckoutSessionModel("second_checkout", "https://example.invalid/checkout", "customer", "price_monthly", "monthly"));
         var handler = new CreateCheckoutSessionCommandHandler(users, subscriptions, payments, new FakeBillingProviderGatewayAccessor(other),
-            new FixedDateTimeProvider(Now.AddMinutes(1)), new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new FixedDateTimeProvider(Now.AddMinutes(1)), new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
         ResultAssert.Failure(await handler.Handle(new CreateCheckoutSessionCommand(user.Id.Value, "monthly", checkout), CancellationToken.None),
             "Billing.CheckoutAlreadyInProgress");
         Assert.Null(other.LastCheckoutRequest);

@@ -108,7 +108,8 @@ public partial class BillingFeatureTests {
             return Result.Success(new BillingCheckoutSessionModel("session", "https://checkout.example/session", "customer", "price_monthly", "monthly"));
         });
         var handler = new CreateCheckoutSessionCommandHandler(new FakeUserRepository(user), subscriptions, payments,
-            new FakeBillingProviderGatewayAccessor(gateway), new FixedDateTimeProvider(Now), new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            new FakeBillingProviderGatewayAccessor(gateway), new FixedDateTimeProvider(Now), new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
         Result<BillingCheckoutSessionModel> result = await handler.Handle(new CreateCheckoutSessionCommand(user.Id.Value, "monthly", BillingProviderNames.Stripe), CancellationToken.None);
         ResultAssert.Failure(result);
         Assert.Empty(payments.Payments);

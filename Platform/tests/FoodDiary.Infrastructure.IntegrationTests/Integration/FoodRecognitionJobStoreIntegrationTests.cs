@@ -5,6 +5,7 @@ using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Ai.Infrastructure.Persistence;
 using FoodDiary.Modules.Ai.PersistenceModel;
+using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Images.Domain.Entities.Assets;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -25,7 +26,7 @@ public sealed class FoodRecognitionJobStoreIntegrationTests(PostgresDatabaseFixt
     public async Task SavedCheckpointAndErrorFields_RoundTripThroughAFreshStoreAsync(
         string status, bool hasNutrition, string? errorCode, string? nutritionErrorCode) {
         (DbContextOptions<AiDbContext> options, FoodRecognitionJobModel job) = await CreateDatabaseAsync();
-        var store = new FoodRecognitionJobStore(options, TimeProvider.System);
+        var store = new FoodRecognitionJobStore(options, TimeProvider.System, Substitute.For<ISender>());
         Assert.True((await store.CreateAsync(job, CancellationToken.None)).IsSuccess);
         var created = new DateTime(2026, 10, 21, 12, 0, 0, DateTimeKind.Utc);
         DateTime updated = created.AddMinutes(3);
@@ -98,7 +99,7 @@ public sealed class FoodRecognitionJobStoreIntegrationTests(PostgresDatabaseFixt
         context.ImageAssets.Add(labelPhoto);
         await context.SaveChangesAsync();
         job = job with { IsProductLabel = true, AdditionalImages = [new FoodRecognitionImageModel(labelPhoto.Id.Value, "https://example.com/label.jpg")] };
-        var store = new FoodRecognitionJobStore(options, TimeProvider.System);
+        var store = new FoodRecognitionJobStore(options, TimeProvider.System, Substitute.For<ISender>());
         Assert.True((await store.CreateAsync(job, CancellationToken.None)).IsSuccess);
         Assert.True((await store.CreateAsync(job, CancellationToken.None)).IsSuccess);
         FoodRecognitionJobImage persistedLabel = await context.Set<FoodRecognitionJobImage>().AsNoTracking()
@@ -130,7 +131,7 @@ public sealed class FoodRecognitionJobStoreIntegrationTests(PostgresDatabaseFixt
     [InlineData("Failed")]
     public async Task ReferencedImage_IsProtectedFromCleanup_UntilRecognitionJobIsDeleted(string status) {
         (DbContextOptions<AiDbContext> options, FoodRecognitionJobModel job) = await CreateDatabaseAsync();
-        var store = new FoodRecognitionJobStore(options, TimeProvider.System);
+        var store = new FoodRecognitionJobStore(options, TimeProvider.System, Substitute.For<ISender>());
         Assert.True((await store.CreateAsync(job, CancellationToken.None)).IsSuccess);
         await using var context = new FoodDiaryDbContext(new DbContextOptions<FoodDiaryDbContext>(
             options.Extensions.ToDictionary(extension => extension.GetType(), extension => extension)));
@@ -155,7 +156,7 @@ public sealed class FoodRecognitionJobStoreIntegrationTests(PostgresDatabaseFixt
     [RequiresDockerFact]
     public async Task ConcurrentAdmissionsAndClaims_AreIdempotentAndOwnerScoped() {
         (DbContextOptions<AiDbContext> options, FoodRecognitionJobModel job) = await CreateDatabaseAsync();
-        var store = new FoodRecognitionJobStore(options, TimeProvider.System);
+        var store = new FoodRecognitionJobStore(options, TimeProvider.System, Substitute.For<ISender>());
         Result<FoodRecognitionJobModel>[] admissions = await Task.WhenAll(Enumerable.Range(0, 8)
             .Select(_ => store.CreateAsync(job, CancellationToken.None)));
         Assert.All(admissions, result => Assert.True(result.IsSuccess));
@@ -172,7 +173,7 @@ public sealed class FoodRecognitionJobStoreIntegrationTests(PostgresDatabaseFixt
     [RequiresDockerFact]
     public async Task ConcurrentDistinctAdmissions_EnforceTwoOutstandingTasks() {
         (DbContextOptions<AiDbContext> options, FoodRecognitionJobModel job) = await CreateDatabaseAsync();
-        var store = new FoodRecognitionJobStore(options, TimeProvider.System);
+        var store = new FoodRecognitionJobStore(options, TimeProvider.System, Substitute.For<ISender>());
         Result<FoodRecognitionJobModel>[] admissions = await Task.WhenAll(Enumerable.Range(0, 8)
             .Select(_ => store.CreateAsync(job with { Id = Guid.NewGuid() }, CancellationToken.None)));
         Assert.Equal(2, admissions.Count(result => result.IsSuccess));
@@ -183,7 +184,7 @@ public sealed class FoodRecognitionJobStoreIntegrationTests(PostgresDatabaseFixt
     public async Task ExpiredClaim_RejectsCheckpointAndCompletionBeforeMaintenance() {
         (DbContextOptions<AiDbContext> options, FoodRecognitionJobModel job) = await CreateDatabaseAsync();
         var clock = new TestClock(DateTimeOffset.UtcNow);
-        var store = new FoodRecognitionJobStore(options, clock);
+        var store = new FoodRecognitionJobStore(options, clock, Substitute.For<ISender>());
         await store.CreateAsync(job, CancellationToken.None);
         FoodRecognitionClaim claim = Assert.IsType<FoodRecognitionClaim>(await store.ClaimAsync(CancellationToken.None));
         var vision = new FoodVisionModel([new FoodVisionItemModel("Apple", NameLocal: null, 100, "g", 1)]);
@@ -205,7 +206,7 @@ public sealed class FoodRecognitionJobStoreIntegrationTests(PostgresDatabaseFixt
     public async Task InterruptedTask_PreservesCheckpointRejectsLateCompletionAndEventuallyReleasesImage() {
         (DbContextOptions<AiDbContext> options, FoodRecognitionJobModel job) = await CreateDatabaseAsync();
         var clock = new TestClock(DateTimeOffset.UtcNow);
-        var store = new FoodRecognitionJobStore(options, clock);
+        var store = new FoodRecognitionJobStore(options, clock, Substitute.For<ISender>());
         await store.CreateAsync(job, CancellationToken.None);
         FoodRecognitionClaim claim = Assert.IsType<FoodRecognitionClaim>(await store.ClaimAsync(CancellationToken.None));
         var vision = new FoodVisionModel([new FoodVisionItemModel("Apple", NameLocal: null, 100, "g", 1)]);
@@ -233,7 +234,7 @@ public sealed class FoodRecognitionJobStoreIntegrationTests(PostgresDatabaseFixt
     public async Task ReusedJobId_RejectsLateCheckpointAndCompletionEvenWithIdenticalTimestamps() {
         (DbContextOptions<AiDbContext> options, FoodRecognitionJobModel job) = await CreateDatabaseAsync();
         var clock = new TestClock(new DateTimeOffset(job.CreatedOnUtc));
-        var store = new FoodRecognitionJobStore(options, clock);
+        var store = new FoodRecognitionJobStore(options, clock, Substitute.For<ISender>());
         var user = new UserId(job.UserId);
         Assert.True((await store.CreateAsync(job, CancellationToken.None)).IsSuccess);
         FoodRecognitionClaim original = Assert.IsType<FoodRecognitionClaim>(await store.ClaimAsync(CancellationToken.None));
@@ -259,7 +260,7 @@ public sealed class FoodRecognitionJobStoreIntegrationTests(PostgresDatabaseFixt
     [RequiresDockerFact]
     public async Task NutritionFailure_PreservesCheckpointAndRejectsLateSuccess() {
         (DbContextOptions<AiDbContext> options, FoodRecognitionJobModel job) = await CreateDatabaseAsync();
-        var store = new FoodRecognitionJobStore(options, TimeProvider.System);
+        var store = new FoodRecognitionJobStore(options, TimeProvider.System, Substitute.For<ISender>());
         await store.CreateAsync(job, CancellationToken.None);
         FoodRecognitionClaim claim = Assert.IsType<FoodRecognitionClaim>(await store.ClaimAsync(CancellationToken.None));
         var vision = new FoodVisionModel([new FoodVisionItemModel("Apple", NameLocal: null, 0.125m, "pcs", 1)]);
@@ -291,7 +292,7 @@ public sealed class FoodRecognitionJobStoreIntegrationTests(PostgresDatabaseFixt
     [InlineData("Failed")]
     public async Task DeleteCompleted_IsOwnerScopedAndPreservesImageAssets(string status) {
         (DbContextOptions<AiDbContext> options, FoodRecognitionJobModel job) = await CreateDatabaseAsync();
-        var store = new FoodRecognitionJobStore(options, TimeProvider.System);
+        var store = new FoodRecognitionJobStore(options, TimeProvider.System, Substitute.For<ISender>());
         await store.CreateAsync(job, CancellationToken.None);
         Assert.Equal("Ai.RecognitionInProgress", (await store.DeleteCompletedAsync(new UserId(job.UserId), new FoodRecognitionJobId(job.Id), CancellationToken.None)).Error.Code);
         FoodRecognitionClaim claim = Assert.IsType<FoodRecognitionClaim>(await store.ClaimAsync(CancellationToken.None));
@@ -311,7 +312,7 @@ public sealed class FoodRecognitionJobStoreIntegrationTests(PostgresDatabaseFixt
     public async Task List_PaginatesFilteredRecentOwnedJobsWithStableOrdering() {
         (DbContextOptions<AiDbContext> options, FoodRecognitionJobModel job) = await CreateDatabaseAsync();
         DateTimeOffset now = DateTimeOffset.UtcNow;
-        var store = new FoodRecognitionJobStore(options, new TestClock(now));
+        var store = new FoodRecognitionJobStore(options, new TestClock(now), Substitute.For<ISender>());
         await using var context = new AiDbContext(options);
         for (int index = 0; index < 25; index++) {
             context.FoodRecognitionJobs.Add(new FoodRecognitionJob {

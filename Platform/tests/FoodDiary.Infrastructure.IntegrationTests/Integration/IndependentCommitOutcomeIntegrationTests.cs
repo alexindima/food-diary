@@ -3,6 +3,7 @@ using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Email.PersistenceModel;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Ai.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Ai.Infrastructure.Persistence;
@@ -60,7 +61,7 @@ public sealed class IndependentCommitOutcomeIntegrationTests(PostgresDatabaseFix
         database.Users.Add(user);
         database.ImageAssets.Add(image);
         await database.SaveChangesAsync();
-        var seed = new FoodRecognitionJobStore(CreateOptions<AiDbContext>(database), TimeProvider.System);
+        var seed = new FoodRecognitionJobStore(CreateOptions<AiDbContext>(database), TimeProvider.System, Substitute.For<ISender>());
         DateTime now = DateTime.UtcNow;
         FoodRecognitionJobModel[] jobs = [.. Enumerable.Range(0, count).Select(index =>
             new FoodRecognitionJobModel(Guid.NewGuid(), user.Id.Value, image.Id.Value, image.Url,
@@ -69,7 +70,7 @@ public sealed class IndependentCommitOutcomeIntegrationTests(PostgresDatabaseFix
             Assert.True((await seed.CreateAsync(job, CancellationToken.None)).IsSuccess);
         }
         var fault = new LostCommitAcknowledgement();
-        var store = new FoodRecognitionJobStore(CreateOptions<AiDbContext>(database, fault), TimeProvider.System);
+        var store = new FoodRecognitionJobStore(CreateOptions<AiDbContext>(database, fault), TimeProvider.System, Substitute.For<ISender>());
 
         FoodRecognitionClaim claimed = Assert.IsType<FoodRecognitionClaim>(await store.ClaimAsync(CancellationToken.None));
 

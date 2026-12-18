@@ -63,7 +63,9 @@ public sealed class ProcessBillingWebhookCommandHandler(
             request.Payload,
             JsonSerializer.Serialize(webhookEvent));
         try {
-            await billingTransactionRunner.ExecuteAsync(
+            // Publish the accepted observation under the same owner lock used by checkout and inbox delivery.
+            string ownerKey = await processor.GetSerializationKeyAsync(billingProvider.Provider, webhookEvent, cancellationToken);
+            await billingTransactionRunner.ExecuteSerializedAsync(ownerKey,
                 ct => billingWebhookEventRepository.AddAsync(inboxEvent, ct),
                 cancellationToken);
         } catch (BillingWebhookEventAlreadyProcessedException) {

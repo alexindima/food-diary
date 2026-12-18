@@ -46,7 +46,8 @@ public partial class BillingFeatureTests {
         gateways.GetProviderOrDefault(BillingProviderNames.TelegramStars).Returns(gateway);
         var payments = new RecordingBillingPaymentRepository();
         var handler = new CreateCheckoutSessionCommandHandler(sender, new InMemoryBillingSubscriptionRepository(), payments,
-            gateways, TimeProvider.System, new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner());
+            gateways, TimeProvider.System, new NoopBillingCheckoutLock(), new NoOpBillingTransactionRunner(),
+            new RecordingBillingWebhookEventRepository());
         Result<BillingCheckoutSessionModel> result = await handler.Handle(
             new CreateCheckoutSessionCommand(userId.Value, "monthly", BillingProviderNames.TelegramStars), CancellationToken.None);
         Assert.Equal(linked, result.IsSuccess);

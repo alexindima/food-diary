@@ -29,6 +29,8 @@ using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Models;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Common;
 
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
+
 namespace FoodDiary.Modules.MealPlanning.Application.Tests.MealPlans;
 
 [ExcludeFromCodeCoverage]
@@ -638,7 +640,13 @@ public partial class MealPlansFeatureTests {
 
     private static GetMealPlansQueryHandler CreateMealPlansHandler(
         IMealPlanReadModelRepository mealPlanRepository) =>
-        new(CreateMealPlanReadService(mealPlanRepository), CreateCurrentUserAccessService());
+        new(CreateMealPlanReadService(mealPlanRepository), CreateCurrentUserAccessService(), new TestReadSnapshot());
+
+    [ExcludeFromCodeCoverage]
+    private sealed class TestReadSnapshot : IReadSnapshotExecutor {
+        public Task<T> ExecuteAsync<T>(ReadSnapshotBudget budget, Func<CancellationToken, Task<T>> operation,
+            CancellationToken cancellationToken = default) => operation(cancellationToken);
+    }
 
     private static IMealPlanReadModelRepository CreateMealPlanReadService(
         IMealPlanReadModelRepository mealPlanRepository) =>

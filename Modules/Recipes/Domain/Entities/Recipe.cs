@@ -428,7 +428,9 @@ public sealed class Recipe : AggregateRoot<RecipeId> {
         EnsureClearConflict(clearImageUrl, normalizedImageUrl, nameof(clearImageUrl), nameof(imageUrl));
         EnsureClearConflict(clearImageAssetId, imageAssetId, nameof(clearImageAssetId), nameof(imageAssetId));
 
-        if (clearImageUrl) {
+        bool removesManagedUrl = clearImageAssetId && state.ImageAssetId is not null
+            && (imageUrl is null || string.Equals(state.ImageUrl, normalizedImageUrl, StringComparison.Ordinal));
+        if (clearImageUrl || removesManagedUrl) {
             if (state.ImageUrl is not null) {
                 state = state with { ImageUrl = null };
                 changed = true;

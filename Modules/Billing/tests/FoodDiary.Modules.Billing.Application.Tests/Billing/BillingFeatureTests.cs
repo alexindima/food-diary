@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FoodDiary.Modules.Marketing.Domain.ValueObjects;
 using FoodDiary.Modules.Billing.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
@@ -531,6 +532,15 @@ public partial class BillingFeatureTests {
         public List<BillingPayment> Payments { get; } = [];
         public bool ThrowAlreadyExistsOnAdd { get; init; }
 
+        public Task<bool> HasPendingCheckoutAsync(UserId userId, BillingSubscriptionId subscriptionId, string provider,
+            string customerId, string plan, DateTime? sinceUtc, CancellationToken cancellationToken) =>
+            Task.FromResult(Payments.Any(payment => payment.UserId == userId && payment.BillingSubscriptionId == subscriptionId.Value &&
+                string.Equals(payment.Provider, provider, StringComparison.Ordinal) &&
+                string.Equals(payment.ExternalCustomerId, customerId, StringComparison.Ordinal) &&
+                string.Equals(payment.Plan, plan, StringComparison.Ordinal) &&
+                payment.Kind is BillingPaymentKinds.Checkout && payment.Status is BillingSubscription.PendingCheckoutStatus &&
+                (sinceUtc is null || payment.CreatedOnUtc >= sinceUtc)));
+
         public Task<BillingPayment?> GetLatestCheckoutAsync(UserId userId, BillingSubscriptionId subscriptionId,
             string provider, CancellationToken cancellationToken = default) =>
             Task.FromResult(Payments.Where(payment => payment.UserId == userId &&
@@ -574,6 +584,13 @@ public partial class BillingFeatureTests {
 
         public Task<bool> ExistsAsync(string provider, string eventId, CancellationToken cancellationToken = default) =>
             Task.FromResult(ProcessedEventIds.Contains(eventId));
+
+        public Task<bool> HasPendingActivationAsync(string provider, string customerId, CancellationToken cancellationToken) =>
+            Task.FromResult(Events.Any(item => item.Status is not BillingWebhookEvent.ProcessedStatus &&
+                string.Equals(item.Provider, provider, StringComparison.Ordinal) && item.ParsedEventJson is { } json &&
+                JsonSerializer.Deserialize<BillingWebhookEventModel>(json) is
+                    { UpdatesSubscription: true, Status: "active" or "trialing" } activation &&
+                string.Equals(activation.ExternalCustomerId, customerId, StringComparison.Ordinal)));
 
         public Task<bool> WasProcessedForAgreementAsync(
             string provider, string externalSubscriptionId, DateTime throughUtc, CancellationToken cancellationToken = default) =>

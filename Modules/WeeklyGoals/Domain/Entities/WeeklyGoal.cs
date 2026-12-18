@@ -107,6 +107,11 @@ public sealed class WeeklyGoal : Entity<WeeklyGoalId> {
     public static TimeSpan ReminderGracePeriod { get; } = TimeSpan.FromMinutes(30);
 
     public DateOnly? GetDueReminderDate(DateTime utcNow) {
+        DateOnly? date = GetScheduledReminderDate(utcNow);
+        return LastReminderLocalDate is null || LastReminderLocalDate < date ? date : null;
+    }
+
+    public DateOnly? GetScheduledReminderDate(DateTime utcNow) {
         if (!ReminderEnabled || ReminderTimeMinutes is not { } minutes || TimeZoneOffsetMinutes is not { } offset) {
             return null;
         }
@@ -120,7 +125,7 @@ public sealed class WeeklyGoal : Entity<WeeklyGoalId> {
         }
         var date = DateOnly.FromDateTime(due);
         int day = date.DayNumber - DateOnly.FromDateTime(WeekStartUtc).DayNumber;
-        return day is >= 0 and <= 6 && (LastReminderLocalDate is null || LastReminderLocalDate < date) ? date : null;
+        return day is >= 0 and <= 6 ? date : null;
     }
 
     private bool CanCatchUpAfterMidnight(DateTime localNow, DateTime due, int offset) =>

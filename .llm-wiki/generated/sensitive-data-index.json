@@ -2227,14 +2227,14 @@
       "name": "ExternalSubscriptionId",
       "type": "string?",
       "path": "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs",
-      "line": 378
+      "line": 390
     },
     {
       "category": "financial",
       "name": "NextBillingAttemptUtc",
       "type": "DateTime?",
       "path": "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs",
-      "line": 384
+      "line": 396
     },
     {
       "category": "financial",

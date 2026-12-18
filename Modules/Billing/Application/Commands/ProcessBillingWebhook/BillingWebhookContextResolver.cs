@@ -83,6 +83,20 @@ public sealed class BillingWebhookContextResolver(
             shouldUpdateSubscription = false;
         }
 
+        if (shouldUpdateSubscription &&
+            subscription is { Status: BillingSubscription.PendingCheckoutStatus, Provider: BillingProviderNames.Stripe or BillingProviderNames.Paddle } &&
+            !string.Equals(subscription.Plan, webhookEvent.Plan, StringComparison.Ordinal)) {
+            // The new checkout can commit before the first notification of a different agreement arrives.
+            // Preserve a fresh activation for reconciliation without assigning it to the wrong plan.
+            if (webhookEvent is { Status: "active" or "trialing", Amount: null, Plan: { Length: > 0 } plan } &&
+                billingPaymentRepository is not null &&
+                await billingPaymentRepository.HasPendingCheckoutAsync(subscription.UserId, subscription.TypedId, provider,
+                    subscription.ExternalCustomerId, plan, subscription.LastSyncedAtUtc, cancellationToken)) {
+                return Result.Failure<BillingWebhookProcessingContext?>(BillingErrors.WebhookProcessingFailed);
+            }
+            shouldUpdateSubscription = false;
+        }
+
         if (webhookEvent.UpdatesSubscription && !shouldUpdateSubscription && !webhookEvent.Amount.HasValue) {
             return Result.Success<BillingWebhookProcessingContext?>(value: null);
         }
@@ -137,8 +151,7 @@ public sealed class BillingWebhookContextResolver(
         }
 
         // A same-provider checkout retains the previous ID. Its events must not consume the new reservation.
-        // Match the reserved plan even if the new agreement's cancellation arrives before its activation.
-        if (sameAgreement || !string.Equals(current.Plan, observation.Plan, StringComparison.Ordinal)) {
+        if (sameAgreement) {
             return false;
         }
 

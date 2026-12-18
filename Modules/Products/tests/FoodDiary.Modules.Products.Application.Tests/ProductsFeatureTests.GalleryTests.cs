@@ -101,7 +101,7 @@ public partial class ProductsFeatureTests {
         var delete = new DeleteProductCommandHandler(repository, repository, deleteCleanup, new StubUserRepository(user), ProductTransactionRunner);
         ResultAssert.Success(await delete.Handle(new DeleteProductCommand(user.Id.Value, product.Id.Value), CancellationToken.None));
         Assert.True(repository.DeleteCalled);
-        Assert.Equal(new[] { second.ImageAssetId, third }, deleteCleanup.RequestedAssetIds);
+        Assert.Equal(new[] { second.ImageAssetId, third }.OrderBy(id => id.Value), deleteCleanup.RequestedAssetIds);
     }
 
     [Theory]

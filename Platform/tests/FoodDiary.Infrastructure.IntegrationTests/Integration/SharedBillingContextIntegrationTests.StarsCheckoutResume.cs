@@ -41,7 +41,8 @@ public sealed partial class SharedBillingContextIntegrationTests {
         gateways.GetProviderOrDefault(BillingProviderNames.TelegramStars).Returns(gateway);
         CreateCheckoutSessionCommandHandler Handler(ServiceProvider provider) => new(users,
             provider.GetRequiredService<IBillingSubscriptionWriteRepository>(), provider.GetRequiredService<IBillingPaymentWriteRepository>(),
-            gateways, TimeProvider.System, provider.GetRequiredService<IBillingCheckoutLock>(), provider.GetRequiredService<IBillingTransactionRunner>());
+            gateways, TimeProvider.System, provider.GetRequiredService<IBillingCheckoutLock>(), provider.GetRequiredService<IBillingTransactionRunner>(),
+            provider.GetRequiredService<IBillingWebhookEventReadRepository>());
 
         BillingCheckoutSessionModel created = ResultAssert.Success(await Handler(firstProvider).Handle(
             new CreateCheckoutSessionCommand(user.Id.Value, "monthly", BillingProviderNames.TelegramStars, "first"), CancellationToken.None));

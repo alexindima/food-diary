@@ -39,3 +39,5 @@ FD0032 | Reliability | Disabled | Require an editor revision for commands replac
 FD0033 | Reliability | Disabled | Reject grouping an unfiltered outbox history directly in dispatch processors
 FD0034 | Reliability | Disabled | Restrict checkout replacement to the owning billing command
 FD0035 | Reliability | Disabled | Reject billing gateway calls in billing transaction callbacks
+FD0036 | Reliability | Disabled | Restrict renewal reservations and new recurring charges to the owning renewal command
+FD0037 | Reliability | Disabled | Require bounded snapshot callbacks for composite recipe and meal plan reads

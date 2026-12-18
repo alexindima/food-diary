@@ -63,7 +63,8 @@ public sealed partial class SharedBillingContextIntegrationTests {
             sender.Send(Arg.Any<GetUserBillingProfileQuery>(), Arg.Any<CancellationToken>()).Returns(Result.Success(profile));
             var handler = new CreateCheckoutSessionCommandHandler(sender, services.GetRequiredService<IBillingSubscriptionWriteRepository>(),
                 services.GetRequiredService<IBillingPaymentWriteRepository>(), gateways, clock, services.GetRequiredService<IBillingCheckoutLock>(),
-                services.GetRequiredService<IBillingTransactionRunner>());
+                services.GetRequiredService<IBillingTransactionRunner>(),
+                services.GetRequiredService<IBillingWebhookEventReadRepository>());
             return await handler.Handle(new CreateCheckoutSessionCommand(user.Id.Value, "monthly", provider, key), CancellationToken.None);
         }
 
@@ -305,8 +306,7 @@ public sealed partial class SharedBillingContextIntegrationTests {
         });
     }
 
-    private static ProcessTelegramStarsUpdateCommandHandler CreateStarsHandler(ServiceProvider provider, TimeProvider? clock = null) {
-        clock ??= TimeProvider.System;
+    private static ISender CreateBillingProfiles(ServiceProvider provider) {
         ISender sender = Substitute.For<ISender>();
         IUserBillingProfileReadModelRepository profiles = provider.GetRequiredService<IUserBillingProfileReadModelRepository>();
         IUserRoleMembershipService roles = provider.GetRequiredService<IUserRoleMembershipService>();
@@ -322,6 +322,12 @@ public sealed partial class SharedBillingContextIntegrationTests {
             await roles.RemoveRoleAsync(call.Arg<RemoveUserPremiumRoleCommand>().UserId, RoleNames.Premium, call.Arg<CancellationToken>());
             return Unit.Value;
         });
+        return sender;
+    }
+
+    private static ProcessTelegramStarsUpdateCommandHandler CreateStarsHandler(ServiceProvider provider, TimeProvider? clock = null) {
+        clock ??= TimeProvider.System;
+        ISender sender = CreateBillingProfiles(provider);
         IBillingPublicConfigProvider config = Substitute.For<IBillingPublicConfigProvider>();
         config.GetPublicConfig().Returns(new BillingPublicConfigModel(BillingProviderNames.Paddle, PaddleClientToken: null,
             [BillingProviderNames.TelegramStars], TelegramStarsPrice: 500));

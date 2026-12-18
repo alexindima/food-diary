@@ -91,4 +91,9 @@ The diagnostic cannot prove query cost or reason about arbitrary helper methods.
 
 FD0034 confines BillingSubscription.UpdateCheckoutContext calls and method groups to the checkout command owner.
 FD0035 checks direct provider calls and method groups inside IBillingTransactionRunner delegate arguments.
+FD0036 confines BeginRenewalAttempt and the recurring gateway's CreateRecurringPaymentAsync to the renewal command.
 They do not follow arbitrary helper calls. Keep owner lock ordering, settlement and retry tests in the runtime projects.
+
+FD0037 checks composite recipe and meal plan page ports. Call them inside an IReadSnapshotExecutor.ExecuteAsync
+callback or a private method referenced exclusively from such callbacks. The rule follows one helper level.
+Verify the query budget, related reads and concurrent changes with PostgreSQL integration tests.

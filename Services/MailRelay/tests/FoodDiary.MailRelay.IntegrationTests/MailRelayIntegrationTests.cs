@@ -1,4 +1,5 @@
 using System.Diagnostics.Metrics;
+using System.Net;
 using FoodDiary.MailRelay.Client.Models;
 using FoodDiary.MailRelay.Presentation.Features.Email.Mappings;
 using FoodDiary.MailRelay.Presentation.Features.Email.Requests;
@@ -13,6 +14,27 @@ namespace FoodDiary.MailRelay.IntegrationTests;
 [Collection("mailrelay-environment")]
 [ExcludeFromCodeCoverage]
 public sealed class MailRelayIntegrationTests(MailRelayEnvironmentFixture fixture) {
+    [RequiresDockerFact]
+    public async Task SendEndpoint_EmptyKey_ReturnsDistinctQueueIdsForDifferentRecipients() {
+        fixture.EnsureAvailable();
+        await using var factory = new MailRelayWebApplicationFactory(fixture, new RecordingRelayDeliveryTransport());
+        using HttpClient client = factory.CreateClient();
+        AddRelayApiKey(client);
+        var request = new EnqueueMailRelayEmailRequest(
+            "relay@example.com", "FoodDiary", ["user@example.com"], "First", "<p>Test</p>", "Test", IdempotencyKey: string.Empty);
+        using HttpResponseMessage first = await client.PostAsJsonAsync("/api/email/send", request);
+        using HttpResponseMessage second = await client.PostAsJsonAsync("/api/email/send",
+            request with { Subject = "Second", To = ["other@example.test"] });
+        Assert.Equal(HttpStatusCode.Accepted, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted, second.StatusCode);
+        EnqueueMailRelayEmailResponse? original = await first.Content.ReadFromJsonAsync<EnqueueMailRelayEmailResponse>();
+        EnqueueMailRelayEmailResponse? other = await second.Content.ReadFromJsonAsync<EnqueueMailRelayEmailResponse>();
+        Assert.NotNull(original);
+        Assert.NotNull(other);
+        Assert.Equal("queued", other.Status);
+        Assert.NotEqual(original.Id, other.Id);
+    }
+
     [RequiresDockerFact]
     public async Task SendEndpoint_WhenRelayPipelineSucceeds_ProcessesQueuedMessageAndRecordsTelemetry() {
         fixture.EnsureAvailable();

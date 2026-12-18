@@ -3,6 +3,7 @@ using FoodDiary.Modules.Billing.Application.Abstractions.Common;
 using FoodDiary.Modules.Billing.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using System.Text.Json;
 
 namespace FoodDiary.Modules.Billing.Infrastructure.Persistence;
 
@@ -10,6 +11,23 @@ public sealed class BillingWebhookEventRepository(DbSet<BillingWebhookEvent> web
     Func<CancellationToken, Task>? synchronizeTransactionAsync = null, Func<bool>? hasActiveTransaction = null)
     : IBillingWebhookEventReadRepository, IBillingWebhookEventWriteRepository {
     private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
+
+    public async Task<bool> HasPendingActivationAsync(string provider, string customerId, CancellationToken cancellationToken) {
+        await SynchronizeTransactionAsync(cancellationToken);
+        // Match only normalized subscription events. Invoice history must never reserve a checkout.
+        string active = ActivationFilter(customerId, "active");
+        string trial = ActivationFilter(customerId, "trialing");
+        return await webhookEvents.AsNoTracking().AnyAsync(item =>
+            item.Provider == provider &&
+            (item.Status == BillingWebhookEvent.ReceivedStatus || item.Status == BillingWebhookEvent.FailedStatus) &&
+            item.ParsedEventJson != null &&
+            (EF.Functions.JsonContains(item.ParsedEventJson, active) || EF.Functions.JsonContains(item.ParsedEventJson, trial)),
+            cancellationToken);
+    }
+
+    private static string ActivationFilter(string customerId, string status) =>
+        JsonSerializer.Serialize(new { ExternalCustomerId = customerId, UpdatesSubscription = true, Status = status });
+
     public async Task<bool> ExistsAsync(
         string provider,
         string eventId,

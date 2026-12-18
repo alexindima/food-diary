@@ -7,6 +7,16 @@ using Microsoft.EntityFrameworkCore;
 namespace FoodDiary.Modules.Billing.Infrastructure.Persistence;
 
 public sealed class BillingPaymentRepository(DbSet<BillingPayment> payments, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IBillingPaymentReadRepository, IBillingPaymentWriteRepository {
+    public async Task<bool> HasPendingCheckoutAsync(UserId userId, BillingSubscriptionId subscriptionId, string provider,
+        string customerId, string plan, DateTime? sinceUtc, CancellationToken cancellationToken) {
+        await SynchronizeTransactionAsync(cancellationToken);
+        return await payments.AsNoTracking().AnyAsync(payment =>
+            payment.UserId == userId && payment.BillingSubscriptionId == subscriptionId.Value &&
+            payment.Provider == provider && payment.ExternalCustomerId == customerId && payment.Plan == plan &&
+            payment.Kind == BillingPaymentKinds.Checkout && payment.Status == BillingSubscription.PendingCheckoutStatus &&
+            (sinceUtc == null || payment.CreatedOnUtc >= sinceUtc), cancellationToken);
+    }
+
     public async Task<BillingPayment?> GetLatestCheckoutAsync(UserId userId, BillingSubscriptionId subscriptionId,
         string provider, CancellationToken cancellationToken = default) {
         await SynchronizeTransactionAsync(cancellationToken);

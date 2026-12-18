@@ -7,20 +7,23 @@ using FoodDiary.Modules.Ai.PersistenceModel;
 using System.Text.Json;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Modules.Ai.Contracts.Models;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Meals.Contracts.Queries.IsMealRecognitionReserved;
 using FoodDiary.Results;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace FoodDiary.Modules.Ai.Infrastructure.Persistence;
 
-public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> options, TimeProvider timeProvider)
+public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> options, TimeProvider timeProvider,
+    ISender sender)
     : IFoodRecognitionJobStore, IFoodRecognitionJobReader {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public Task<Result<FoodRecognitionJobModel>> CreateAsync(FoodRecognitionJobModel job, CancellationToken cancellationToken) =>
         InTransactionAsync((context, token) => CreateCoreAsync(context, job, token), cancellationToken);
 
-    private static async Task<Result<FoodRecognitionJobModel>> CreateCoreAsync(
+    private async Task<Result<FoodRecognitionJobModel>> CreateCoreAsync(
         AiDbContext context, FoodRecognitionJobModel job, CancellationToken cancellationToken) {
         // Lock task id before owner admission: concurrent conflicting owners cannot race the unique key.
         await context.Database.ExecuteSqlAsync(
@@ -37,6 +40,10 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
                     .SequenceEqual((job.AdditionalImages ?? []).Select(x => x.ImageAssetId))
                 ? Result.Success(ToModel(existing))
                 : Result.Failure<FoodRecognitionJobModel>(AiErrors.RecognitionConflict());
+        }
+        // Existing identical jobs still replay above. Once saved to Meals, the ID survives deletion of the job.
+        if (await sender.Send(new IsMealRecognitionReservedQuery(job.Id), cancellationToken)) {
+            return Result.Failure<FoodRecognitionJobModel>(AiErrors.RecognitionConflict());
         }
         var userId = new UserId(job.UserId);
         int active = await context.Set<FoodRecognitionJob>()

@@ -28,6 +28,18 @@ public sealed class EfMealRecognitionTransactionRunner(
         }, cancellationToken);
     }
 
+    public async Task LockOperationAsync(Guid recognitionId, CancellationToken cancellationToken) {
+        // Matches FoodRecognitionJobStore admission, held through the receipt commit across all owners.
+        var transaction = (NpgsqlTransaction)(coordinator.CurrentTransaction ??
+            throw new InvalidOperationException("A recognition operation requires an active transaction."));
+        var command = new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended(@recognition, 732))",
+            transaction.Connection, transaction);
+        await using (command) {
+            command.Parameters.AddWithValue("recognition", NpgsqlDbType.Text, recognitionId.ToString());
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+    }
+
     public async Task<uint> FlushCreatedMealAsync(MealId mealId, UserId userId, CancellationToken cancellationToken = default) {
         if (coordinator.CurrentTransaction is null) {
             throw new InvalidOperationException("A meal receipt must be captured inside its creation transaction.");

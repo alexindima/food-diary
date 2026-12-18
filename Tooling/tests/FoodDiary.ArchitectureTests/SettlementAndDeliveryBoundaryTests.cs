@@ -18,6 +18,45 @@ public sealed class SettlementAndDeliveryBoundaryTests {
     }
 
     [Fact]
+    public void AcceptedActivation_ReservesTheCheckoutUnderTheSameOwnerLock() {
+        const string commands = "Modules/Billing/Application/Commands/";
+        MethodDeclarationSyntax admission = Method(commands + "ProcessBillingWebhook/ProcessBillingWebhookCommandHandler.cs", "Handle");
+        InvocationExpressionSyntax transaction = SingleCall(admission, "ExecuteSerializedAsync");
+        InvocationExpressionSyntax key = SingleCall(admission, "GetSerializationKeyAsync", before: transaction.SpanStart);
+        VariableDeclaratorSyntax owner = Assert.Single(key.Ancestors().OfType<VariableDeclaratorSyntax>());
+        Assert.Equal(owner.Identifier.ValueText, transaction.ArgumentList.Arguments[0].Expression.ToString());
+        Assert.Single(SingleCall(transaction, "AddAsync").Ancestors().OfType<LambdaExpressionSyntax>());
+
+        MethodDeclarationSyntax guard = Method(commands + "CreateCheckoutSession/CreateCheckoutSessionCommandHandler.cs", "HasUnsettledPaymentAsync");
+        InvocationExpressionSyntax check = SingleCall(guard, "HasPendingActivationAsync");
+        Assert.IsType<ReturnStatementSyntax>(Assert.IsType<AwaitExpressionSyntax>(check.Parent).Parent);
+        Assert.Equal("subscription.Provider", check.ArgumentList.Arguments[0].Expression.ToString());
+        Assert.Equal("subscription.ExternalCustomerId", check.ArgumentList.Arguments[1].Expression.ToString());
+    }
+
+    [Fact]
+    public void Renewal_RequiresAccessBeforeReservationButPreservesStatusChecks() {
+        const string path = "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs";
+        MethodDeclarationSyntax run = Method(path, "ProcessSubscriptionRenewalAsync");
+        InvocationExpressionSyntax transaction = SingleCall(run, "ExecuteSerializedAsync");
+        InvocationExpressionSyntax prepare = SingleCall(transaction, "PrepareRenewalAsync");
+        InvocationExpressionSyntax owner = SingleCall(transaction, "Send", before: prepare.SpanStart);
+        Assert.Contains("GetUserBillingProfileIncludingDeletedQuery", owner.ToString(), StringComparison.Ordinal);
+        Assert.Equal("canDispatch", prepare.ArgumentList.Arguments[1].Expression.ToString());
+        Assert.True(transaction.Span.End < SingleCall(run, "CreateRecurringPaymentAsync").SpanStart);
+        Assert.True(transaction.Span.End < SingleCall(run, "GetRecurringPaymentAsync").SpanStart);
+
+        MethodDeclarationSyntax reserve = Method(path, "PrepareRenewalAsync");
+        IfStatementSyntax gate = Assert.Single(reserve.DescendantNodes().OfType<IfStatementSyntax>(),
+            node => node.Condition.DescendantNodesAndSelf().OfType<PrefixUnaryExpressionSyntax>()
+                .Any(expression => expression.IsKind(SyntaxKind.LogicalNotExpression) &&
+                    expression.Operand is IdentifierNameSyntax { Identifier.ValueText: "canDispatch" }));
+        Assert.Single(gate.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>());
+        Assert.True(SingleCall(reserve, "GetByExternalPaymentIdAsync").Span.End < gate.SpanStart);
+        Assert.True(gate.Span.End < SingleCall(reserve, "BeginRenewalAttempt").SpanStart);
+    }
+
+    [Fact]
     public void StripeRefresh_PrecedesTransactionAndTheLockedAgreementIsRecheckedBeforeEffects() {
         MethodDeclarationSyntax method = Method("Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventProcessor.cs", "ProcessAsync");
         InvocationExpressionSyntax effects = SingleCall(method, "ApplyBusinessEffectsAsync");

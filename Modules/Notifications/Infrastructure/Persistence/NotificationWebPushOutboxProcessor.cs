@@ -22,6 +22,7 @@ internal sealed class NotificationWebPushOutboxProcessor(
     TimeProvider timeProvider,
     ILogger<NotificationWebPushOutboxProcessor> logger,
     IFastingPushEligibility fastingEligibility,
+    IWeeklyGoalPushEligibility weeklyGoalEligibility,
     Action? ensureCleanEntry = null) : INotificationWebPushOutboxProcessor {
     public bool IsDeliveryPaused => webPushNotificationSender.IsDeliveryPaused;
 
@@ -49,6 +50,11 @@ internal sealed class NotificationWebPushOutboxProcessor(
                         // Complete stale work without recording a delivery attempt or deleting the feed item.
                         return;
                     }
+                }
+                if (notification.Type is NotificationTypes.WeeklyGoalReminder &&
+                    !NotificationTestReference.Matches(notification.Type, notification.ReferenceId) &&
+                    !await weeklyGoalEligibility.CanDeliverAsync(notification.UserId, notification.ReferenceId, now, token)) {
+                    return;
                 }
                 message.RecordDeliveryAttempt(now);
                 WebPushDeliveryOutcome outcome = await webPushNotificationSender.SendBatchAsync(notification,

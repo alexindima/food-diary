@@ -80,7 +80,7 @@ public sealed class DuplicateRecipeCommandHandler(
             original.Description,
             isOwnerDuplicate ? original.Comment : null,
             original.Category.ToCode(),
-            original.ImageUrl,
+            isOwnerDuplicate || original.ImageAssetId is null ? original.ImageUrl : null,
             imageAssetId: isOwnerDuplicate ? original.ImageAssetId : null,
             original.PrepTime,
             original.CookTime,
@@ -91,6 +91,9 @@ public sealed class DuplicateRecipeCommandHandler(
         }
         duplicate.SetLanguageConfirmation(original.LanguageConfirmed);
         AddStepsFromOriginal(duplicate, original, isOwnerDuplicate);
+        if (!isOwnerDuplicate) {
+            RecipeImageReferences.ClearDetachedUrls(duplicate, RecipeImageReferences.CollectManagedUrls(original));
+        }
         ApplyNutritionSettings(duplicate, original);
         return duplicate;
     }
@@ -128,7 +131,7 @@ public sealed class DuplicateRecipeCommandHandler(
                 step.StepNumber,
                 step.Instruction,
                 step.Title,
-                step.ImageUrl,
+                preserveManagedAssets || step.ImageAssetId is null ? step.ImageUrl : null,
                 preserveManagedAssets ? step.ImageAssetId : null);
 
             if (preserveManagedAssets && step.Images.Count > 0) {

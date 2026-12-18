@@ -2,6 +2,7 @@ using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Application.Services;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Modules.Recipes.Contracts.Common;
@@ -18,8 +19,11 @@ namespace FoodDiary.Modules.Recipes.Application.Queries.GetRecipes;
 public sealed class GetRecipesQueryHandler(
     IRecipeOverviewReadService recipeOverviewReadService,
     ICurrentUserAccessService currentUserAccessService,
+    IReadSnapshotExecutor snapshots,
     IRecipePublicationQueue? publicationQueue = null)
     : IQueryHandler<GetRecipesQuery, Result<PagedResponse<RecipeModel>>> {
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 16);
+
     public async Task<Result<PagedResponse<RecipeModel>>> Handle(GetRecipesQuery query, CancellationToken cancellationToken) {
         int pageNumber = PaginationPolicy.NormalizePage(query.Page);
         int pageSize = PaginationPolicy.NormalizePageSize(query.Limit, defaultPageSize: 1);
@@ -31,7 +35,12 @@ public sealed class GetRecipesQueryHandler(
             return CurrentUserAccessResolver.ToFailure<PagedResponse<RecipeModel>>(userIdResult);
         }
 
-        UserId userId = userIdResult.Value;
+        return await snapshots.ExecuteAsync(SnapshotBudget,
+            token => ReadAsync(userIdResult.Value, query, pageNumber, pageSize, token), cancellationToken);
+    }
+
+    private async Task<Result<PagedResponse<RecipeModel>>> ReadAsync(
+        UserId userId, GetRecipesQuery query, int pageNumber, int pageSize, CancellationToken cancellationToken) {
         (IReadOnlyList<RecipeOverviewReadItem> items, int totalItems) = await recipeOverviewReadService.GetPagedAsync(
             userId,
             query.IncludePublic,

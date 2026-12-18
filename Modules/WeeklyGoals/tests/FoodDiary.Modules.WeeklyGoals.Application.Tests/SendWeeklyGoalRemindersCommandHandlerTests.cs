@@ -1,4 +1,5 @@
 using FoodDiary.Modules.WeeklyGoals.Application.Commands.SendWeeklyGoalReminders;
+using FoodDiary.Modules.WeeklyGoals.Application.Common;
 using FoodDiary.Modules.WeeklyGoals.Contracts.Commands.SendWeeklyGoalReminders;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.WeeklyGoals.Application.Abstractions.Common;
@@ -47,6 +48,42 @@ public sealed class SendWeeklyGoalRemindersCommandHandlerTests {
         await writer.Received(1).AddAsync(
             Arg.Is<NotificationRequest>(notification => notification.UserId == goal.UserId), sendWebPush: true, Arg.Any<CancellationToken>());
         Assert.Equal(1, batch.Commits);
+
+        NotificationRequest queued = Assert.IsType<NotificationRequest>(Assert.Single(writer.ReceivedCalls()).GetArguments()[0]);
+        repository.GetAsync(goal.UserId, WeekStart, asTracking: false, Arg.Any<CancellationToken>()).Returns(goal);
+        var eligibility = new WeeklyGoalPushEligibility(repository);
+        DateTime now = WeekStart.AddMinutes(utcMinutesFromWeekStart);
+        Assert.True(await eligibility.CanDeliverAsync(goal.UserId, queued.ReferenceId, now, CancellationToken.None));
+        Assert.False(await eligibility.CanDeliverAsync(UserId.New(), queued.ReferenceId, now, CancellationToken.None));
+        Assert.False(await eligibility.CanDeliverAsync(goal.UserId, queued.ReferenceId, now.AddDays(1), CancellationToken.None));
+    }
+
+    [Theory]
+    [InlineData(-210)]
+    [InlineData(345)]
+    public async Task WeeklyPush_ExpiresAfterMidnightGraceAndRejectsRecreatedScheduleAsync(int offset) {
+        var goal = WeeklyGoal.Create(UserId.New(), WeekStart, WeeklyGoalType.DiaryLogging, 5,
+            reminderEnabled: false, reminderTimeMinutes: null, timeZoneOffsetMinutes: null);
+        goal.Update(5, reminderEnabled: true, 1439, offset, WeekStart.AddDays(1));
+        IWeeklyGoalRepository repository = Substitute.For<IWeeklyGoalRepository>();
+        repository.GetAsync(goal.UserId, WeekStart, asTracking: false, Arg.Any<CancellationToken>()).Returns(goal);
+        var eligibility = new WeeklyGoalPushEligibility(repository);
+        DateTime due = WeekStart.AddDays(7).AddMinutes(-1 - offset);
+        var localDate = DateOnly.FromDateTime(WeekStart.AddDays(6));
+        string reference = WeeklyGoalPushEligibility.Reference(goal, localDate);
+        Assert.False(await eligibility.CanDeliverAsync(goal.UserId, reference, due, CancellationToken.None));
+        goal.MarkReminderSent(localDate, due);
+        Assert.True(await eligibility.CanDeliverAsync(goal.UserId, reference, due.AddMinutes(30), CancellationToken.None));
+        Assert.False(await eligibility.CanDeliverAsync(goal.UserId, reference, due.AddMinutes(31), CancellationToken.None));
+        Assert.False(await eligibility.CanDeliverAsync(goal.UserId, goal.Id.Value.ToString(), due, CancellationToken.None));
+        Assert.False(await eligibility.CanDeliverAsync(goal.UserId, referenceId: null, due, CancellationToken.None));
+
+        goal.Update(5, reminderEnabled: false, reminderTimeMinutes: null, timeZoneOffsetMinutes: null, due.AddSeconds(5));
+        goal.Update(5, reminderEnabled: true, 1439, offset, due.AddSeconds(10));
+        goal.MarkReminderSent(localDate, due.AddSeconds(15));
+        Assert.False(await eligibility.CanDeliverAsync(goal.UserId, reference, due.AddSeconds(20), CancellationToken.None));
+        string current = WeeklyGoalPushEligibility.Reference(goal, localDate);
+        Assert.True(await eligibility.CanDeliverAsync(goal.UserId, current, due.AddSeconds(20), CancellationToken.None));
     }
 
     [Fact]

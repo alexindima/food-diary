@@ -90,10 +90,12 @@ public sealed class RenewDueSubscriptionsCommandHandler(
         UserId userId = subscription.UserId;
         RenewalSnapshot? snapshot = null;
         string? verifyPaymentId = null;
+        bool canDispatch = false;
         await billingTransactionRunner.ExecuteSerializedAsync(BillingOperationLockKeys.ForUser(userId.Value), async ct => {
             // The batch may be stale after another payment or cancellation. Reload after acquiring the user lock.
             snapshot = null;
             verifyPaymentId = null;
+            canDispatch = false;
             BillingSubscription? current = await billingSubscriptionRepository.GetByUserIdAsync(userId, ct);
             if (current is not null &&
                 string.Equals(current.Provider, recurringGateway.Provider, StringComparison.OrdinalIgnoreCase) &&
@@ -101,7 +103,10 @@ public sealed class RenewDueSubscriptionsCommandHandler(
                 !current.CancelAtPeriodEnd && current.NextBillingAttemptUtc <= now) {
                 subscription = current;
                 if (!HasIncompleteBillingDetails(current)) {
-                    verifyPaymentId = await PrepareRenewalAsync(current, ct);
+                    UserBillingProfileModel? owner = await billingUserContextService.Send(
+                        new GetUserBillingProfileIncludingDeletedQuery(userId), ct);
+                    canDispatch = owner is { IsActive: true, IsDeleted: false };
+                    verifyPaymentId = await PrepareRenewalAsync(current, canDispatch, ct);
                 }
                 snapshot = Capture(current);
             }
@@ -117,8 +122,8 @@ public sealed class RenewDueSubscriptionsCommandHandler(
             return RenewalOutcome.Failed;
         }
 
-        UserBillingProfileModel? user = await billingUserContextService.Send(new GetUserBillingProfileIncludingDeletedQuery(UserId: subscription.UserId), cancellationToken);
-        if (user is not { IsActive: true, IsDeleted: false }) {
+        // Losing access forbids a new charge, but must not strand a payment already at the provider.
+        if (verifyPaymentId is null && !canDispatch) {
             await SkipRenewalForInaccessibleUserAsync(snapshot, now, cancellationToken);
             return RenewalOutcome.Failed;
         }
@@ -170,6 +175,11 @@ public sealed class RenewDueSubscriptionsCommandHandler(
             if (Capture(subscription) != snapshot) {
                 return;
             }
+            UserBillingProfileModel? owner = await billingUserContextService.Send(
+                new GetUserBillingProfileIncludingDeletedQuery(subscription.UserId), ct);
+            if (owner is { IsActive: true, IsDeleted: false }) {
+                return;
+            }
             subscription.MarkRenewalSkippedForInaccessibleUser(
                 BuildRenewalSkippedEventId(subscription, skippedAtUtc),
                 skippedAtUtc,
@@ -180,7 +190,7 @@ public sealed class RenewDueSubscriptionsCommandHandler(
         }, cancellationToken);
     }
 
-    private async Task<string?> PrepareRenewalAsync(BillingSubscription subscription, CancellationToken cancellationToken) {
+    private async Task<string?> PrepareRenewalAsync(BillingSubscription subscription, bool canDispatch, CancellationToken cancellationToken) {
         BillingPayment? previous = string.IsNullOrWhiteSpace(subscription.ExternalSubscriptionId)
             ? null
             : await billingPaymentRepository.GetByExternalPaymentIdAsync(subscription.Provider, subscription.ExternalSubscriptionId, cancellationToken);
@@ -189,7 +199,7 @@ public sealed class RenewDueSubscriptionsCommandHandler(
             return previous.ExternalPaymentId;
         }
         DateTime now = dateTimeProvider.GetUtcNow().UtcDateTime;
-        if (subscription.RenewalAttemptKey is not null ||
+        if (!canDispatch || subscription.RenewalAttemptKey is not null ||
             !BillingRenewalPolicy.CanCharge(subscription.CurrentPeriodEndUtc, subscription.RenewalAttemptStartedAtUtc, now)) {
             return null;
         }
@@ -251,10 +261,12 @@ public sealed class RenewDueSubscriptionsCommandHandler(
 
             UserBillingProfileModel? user = await billingUserContextService.Send(new GetUserBillingProfileIncludingDeletedQuery(UserId: subscription.UserId), ct);
             if (user is not { IsActive: true, IsDeleted: false }) {
-                subscription.MarkRenewalSkippedForInaccessibleUser(
-                    BuildRenewalSkippedEventId(subscription, renewedAtUtc),
-                    renewedAtUtc,
-                    SerializeReason("User became inaccessible while the renewal payment was being processed."));
+                if (renewal.Status is not ("pending" or "past_due")) {
+                    subscription.MarkRenewalSkippedForInaccessibleUser(
+                        BuildRenewalSkippedEventId(subscription, renewedAtUtc),
+                        renewedAtUtc,
+                        SerializeReason("User became inaccessible while the renewal payment was being processed."));
+                }
                 await billingAccessService.RevokeManagedPremiumRoleAsync(subscription, ct);
                 await billingSubscriptionRepository.UpdateAsync(subscription, ct);
                 return;
