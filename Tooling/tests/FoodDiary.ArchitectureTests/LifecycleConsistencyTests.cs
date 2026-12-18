@@ -54,7 +54,8 @@ public sealed class LifecycleConsistencyTests {
 
         MethodDeclarationSyntax dispatch = Method(
             "Modules/Notifications/Infrastructure/Persistence/NotificationWebPushOutboxProcessor.cs", "ProcessDueAsync");
-        InvocationExpressionSyntax eligibility = Call(dispatch, "CanDeliverAsync");
+        InvocationExpressionSyntax eligibility = Assert.Single(dispatch.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+            call => call.Expression.ToString() is "weeklyGoalEligibility.CanDeliverAsync");
         InvocationExpressionSyntax attempt = Call(dispatch, "RecordDeliveryAttempt");
         InvocationExpressionSyntax send = Call(dispatch, "SendBatchAsync");
         AssertReturnsEarly(eligibility);

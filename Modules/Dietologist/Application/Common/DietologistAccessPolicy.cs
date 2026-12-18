@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
 using FoodDiary.Results;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
@@ -5,11 +6,28 @@ using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Modules.Dietologist.Contracts.Models;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Dietologist.Domain.Enums;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Dietologist.Application.Common;
 
 public static class DietologistAccessPolicy {
+    [RequiresTransaction]
+    internal static async Task<Result<DietologistInvitationId>> LockTaskRelationshipAsync(
+        IDietologistInvitationCreationRepository invitations, UserId dietologistId, UserId clientId,
+        ClientTask? existingTask, CancellationToken cancellationToken) {
+        // Use the same owner lock as acceptance, disconnection and revocation until the task commits.
+        IReadOnlyList<DietologistInvitation> open = await invitations.GetOpenForUpdateAsync(clientId, cancellationToken);
+        DietologistInvitation? active = open.SingleOrDefault(invitation =>
+            invitation.Status == DietologistInvitationStatus.Accepted && invitation.ClientUserId == clientId &&
+            invitation.DietologistUserId == dietologistId);
+        if (active is null || (existingTask is not null && existingTask.InvitationId != active.Id)) {
+            return Result.Failure<DietologistInvitationId>(DietologistErrors.AccessDenied);
+        }
+        return Result.Success(active.Id);
+    }
+
     public static async Task<Result<DietologistPermissionsModel>> EnsureCanAccessClientAsync(
         IDietologistInvitationReadRepository repository,
         UserId dietologistUserId,

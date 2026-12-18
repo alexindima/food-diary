@@ -229,7 +229,8 @@ public sealed class MealSnapshotConcurrencyTests(PostgresApiWebApplicationFactor
             () => Assert.Equal("New", Assert.Single(after.Steps).Instruction),
             () => Assert.Equal(revisionId, after.PublicationRevisionId),
             () => Assert.Equal("Pending", after.PublicationStatus),
-            () => Assert.NotEqual(read.Revision, after.Revision, StringComparer.Ordinal));
+            () => Assert.NotNull(read.Revision),
+            () => Assert.Null(after.Revision));
 
         async Task<RecipeModel> ReadAsync(bool inSnapshot) {
             await using AsyncServiceScope reader = host.Services.CreateAsyncScope();

@@ -59,7 +59,8 @@ internal sealed class ClientTaskRepository(DbSet<ClientTask> records) : IClientT
         await records.FromSql($"""
             SELECT task.* FROM "ClientTasks" AS task
             JOIN "DietologistInvitations" AS invitation
-              ON invitation."ClientUserId" = task."ClientUserId"
+              ON invitation."Id" = task."InvitationId"
+             AND invitation."ClientUserId" = task."ClientUserId"
              AND invitation."DietologistUserId" = task."DietologistUserId"
              AND invitation."Status" = {nameof(DietologistInvitationStatus.Accepted)}
              AND invitation."AcceptedAtUtc" <= task."CreatedOnUtc"

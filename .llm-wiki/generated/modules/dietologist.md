@@ -127,14 +127,14 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: ClientTask, DietologistInvitation, Recommendation, RecommendationBulkDispatch, RecommendationComment, RecommendationTemplate
-- Public contract files: 36
+- Public contract files: 37
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 36
-- Interfaces: 24
+- Public contract types: 37
+- Interfaces: 25
 - DTO/read-model/projection types: 10
 - Enums: 0
 - Exported repository-shaped contracts: 22
@@ -155,6 +155,7 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - `interface IClientTaskReminderRepository`
 - `interface IClientTaskRepository`
 - `interface IClientTaskWriteRepository`
+- `interface IDietologistDeliveryReader`
 - `interface IDietologistEmailSender`
 - `interface IDietologistInvitationCreationRepository`
 - `interface IDietologistInvitationReadModelRepository`
@@ -178,14 +179,13 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - `record AttentionSignalMetricsReadModel`
 - `record AttentionSignalWeightPointReadModel`
 - `record ClientTaskReadModel`
-- `record DietologistInvitationMessage`
-- ... 6 more type(s)
+- ... 7 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 65 matching test files across 6 layers.
+Showing 30 of 66 matching test files across 6 layers.
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/DietologistInvitationCurrentUserFlowTests.cs`
 - [application] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/AttentionSignalTests.cs`
 - [domain] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Domain.Tests/ClientTaskIdTests.cs`
@@ -197,12 +197,13 @@ Showing 30 of 65 matching test files across 6 layers.
 - [domain] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Domain.Tests/ClientTaskInvariantTests.cs`
 - [infrastructure] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Infrastructure.Tests/Persistence/CollaborationAuditInterceptorTests.cs`
 - [presentation] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Presentation.Tests/DietologistControllerTests.cs`
-- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/DietologistModuleBoundaryTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/DietologistDeliveryBoundaryTests.cs`
 - [application] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/BulkCreateRecommendationsHandlerTests.cs`
 - [domain] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Domain.Tests/ClientTaskTimestampTests.cs`
 - [infrastructure] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Infrastructure.Tests/Persistence/CollaborationAuditRegistrationTests.cs`
 - [presentation] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Presentation.Tests/DietologistHttpMappingsTests.cs`
 - [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/DietologistPagedInvitationReadIntegrationTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/DietologistModuleBoundaryTests.cs`
 - [application] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/BulkRecommendationResultTests.cs`
 - [domain] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Domain.Tests/CollaborationDomainEventTests.cs`
 - [infrastructure] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Infrastructure.Tests/Services/DietologistEmailSenderTests.cs`
@@ -215,7 +216,6 @@ Showing 30 of 65 matching test files across 6 layers.
 - [application] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs`
 - [domain] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Domain.Tests/DietologistInvitationInputTests.cs`
 - [application] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/DefaultClientTaskPaginationTests.cs`
-- [domain] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Domain.Tests/DietologistInvitationInvariantTests.cs`
 
 ## Working Rule
 

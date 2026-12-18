@@ -11,6 +11,8 @@ public sealed class ClientTask : Entity<ClientTaskId> {
 
     public UserId DietologistUserId { get; private set; }
     public UserId ClientUserId { get; private set; }
+    // A legacy task with no unambiguous invitation remains visible in history only.
+    public DietologistInvitationId? InvitationId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public string? Details { get; private set; }
     public DateTime? DueAtUtc { get; private set; }
@@ -26,13 +28,17 @@ public sealed class ClientTask : Entity<ClientTaskId> {
         UserId clientUserId,
         string title,
         string? details,
-        DateTime? dueAtUtc) {
+        DateTime? dueAtUtc,
+        DietologistInvitationId? invitationId = null) {
         if (dietologistUserId == UserId.Empty) {
             throw new ArgumentException("Dietologist id is required.", nameof(dietologistUserId));
         }
 
         if (clientUserId == UserId.Empty) {
             throw new ArgumentException("Client id is required.", nameof(clientUserId));
+        }
+        if (invitationId == DietologistInvitationId.Empty) {
+            throw new ArgumentException("An invitation id cannot be empty.", nameof(invitationId));
         }
 
         string normalizedTitle = NormalizeRequired(title, TitleMaxLength, nameof(title));
@@ -41,6 +47,7 @@ public sealed class ClientTask : Entity<ClientTaskId> {
             Id = ClientTaskId.New(),
             DietologistUserId = dietologistUserId,
             ClientUserId = clientUserId,
+            InvitationId = invitationId,
             Title = normalizedTitle,
             Details = normalizedDetails,
             DueAtUtc = NormalizeOptionalUtc(dueAtUtc, nameof(dueAtUtc)),

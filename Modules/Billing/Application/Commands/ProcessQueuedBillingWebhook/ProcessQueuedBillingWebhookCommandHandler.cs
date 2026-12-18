@@ -42,6 +42,10 @@ public sealed class ProcessQueuedBillingWebhookCommandHandler(
         if (result.IsSuccess) {
             return result;
         }
+        if (string.Equals(result.Error.Code, BillingErrors.ActivationConflict.Code, StringComparison.Ordinal)) {
+            // The processor has already quarantined this event in the owner transaction.
+            return Result.Failure(BillingErrors.WebhookProcessingFailed);
+        }
 
         await transactions.ExecuteSerializedAsync(serializationKey, async ct => {
             inboxEvent = await events.GetByIdForUpdateAsync(eventId, ct)

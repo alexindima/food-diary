@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace FoodDiary.Analyzers.Tests;
 
 [ExcludeFromCodeCoverage]
-public sealed class ReadReliabilityAnalyzerTests {
+public sealed partial class ReadReliabilityAnalyzerTests {
     private static readonly MetadataReference[] References = [.. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
         .Split(Path.PathSeparator).Select(path => MetadataReference.CreateFromFile(path))];
 

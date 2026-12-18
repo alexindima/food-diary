@@ -23,7 +23,8 @@ internal sealed class NotificationWebPushOutboxProcessor(
     ILogger<NotificationWebPushOutboxProcessor> logger,
     IFastingPushEligibility fastingEligibility,
     IWeeklyGoalPushEligibility weeklyGoalEligibility,
-    Action? ensureCleanEntry = null) : INotificationWebPushOutboxProcessor {
+    Action? ensureCleanEntry = null,
+    IClientTaskPushEligibility? clientTaskEligibility = null) : INotificationWebPushOutboxProcessor {
     public bool IsDeliveryPaused => webPushNotificationSender.IsDeliveryPaused;
 
     public Task<int> ProcessDueAsync(int batchSize, CancellationToken cancellationToken = default) {
@@ -55,6 +56,17 @@ internal sealed class NotificationWebPushOutboxProcessor(
                     !NotificationTestReference.Matches(notification.Type, notification.ReferenceId) &&
                     !await weeklyGoalEligibility.CanDeliverAsync(notification.UserId, notification.ReferenceId, now, token)) {
                     return;
+                }
+                if (notification.Type is NotificationTypes.ClientTaskDueSoon &&
+                    !NotificationTestReference.Matches(notification.Type, notification.ReferenceId)) {
+                    // Legacy reminders cannot be bound to a still-open task. Keep the feed entry only.
+                    if (notification.ReferenceId is not { Length: > 0 } referenceId) {
+                        return;
+                    }
+                    ArgumentNullException.ThrowIfNull(clientTaskEligibility);
+                    if (!await clientTaskEligibility.CanDeliverAsync(notification.UserId, referenceId, now, token)) {
+                        return;
+                    }
                 }
                 message.RecordDeliveryAttempt(now);
                 WebPushDeliveryOutcome outcome = await webPushNotificationSender.SendBatchAsync(notification,

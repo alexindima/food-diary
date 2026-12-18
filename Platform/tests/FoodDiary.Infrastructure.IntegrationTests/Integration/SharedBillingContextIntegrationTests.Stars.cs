@@ -19,6 +19,7 @@ using FoodDiary.Modules.Users.Contracts.Commands.RemoveUserPremiumRole;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfile;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfileIncludingDeleted;
+using FoodDiary.Modules.Users.Contracts.Commands.ReserveBillingAccount;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Results;
@@ -310,6 +311,9 @@ public sealed partial class SharedBillingContextIntegrationTests {
         ISender sender = Substitute.For<ISender>();
         IUserBillingProfileReadModelRepository profiles = provider.GetRequiredService<IUserBillingProfileReadModelRepository>();
         IUserRoleMembershipService roles = provider.GetRequiredService<IUserRoleMembershipService>();
+        sender.Send(Arg.Any<ReserveBillingAccountCommand>(), Arg.Any<CancellationToken>())
+            .Returns(call => provider.GetRequiredService<IRequestHandler<ReserveBillingAccountCommand, UserBillingProfileModel?>>()
+                .Handle(call.Arg<ReserveBillingAccountCommand>(), call.Arg<CancellationToken>()));
         sender.Send(Arg.Any<GetUserBillingProfileIncludingDeletedQuery>(), Arg.Any<CancellationToken>())
             .Returns(call => profiles.GetBillingProfileIncludingDeletedAsync(call.Arg<GetUserBillingProfileIncludingDeletedQuery>().UserId, call.Arg<CancellationToken>()));
         sender.Send(Arg.Any<EnsureUserPremiumRoleCommand>(), Arg.Any<CancellationToken>()).Returns(async call => {

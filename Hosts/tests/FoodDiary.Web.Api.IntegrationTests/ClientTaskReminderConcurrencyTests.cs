@@ -1,14 +1,20 @@
 using System.Net;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Dietologist.Contracts.Commands.SendClientTaskReminders;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Dietologist.Domain.Enums;
+using FoodDiary.Modules.Dietologist.Presentation.Mappings;
+using FoodDiary.Modules.Dietologist.Presentation.Requests;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
+using FoodDiary.Results;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -44,7 +50,7 @@ public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplication
         invitation.Accept(owner.Id);
         // Start with a non-null timestamp, then exercise another round-trip within one clock tick.
         using IDisposable clock = DomainTime.Override(new FrozenClock(DateTimeOffset.UtcNow));
-        var task = ClientTask.Create(owner.Id, client.Id, "Status race", details: null, dueAtUtc: null);
+        var task = ClientTask.Create(owner.Id, client.Id, "Status race", details: null, dueAtUtc: null, invitationId: invitation.Id);
         task.Complete();
         if (!cancel) {
             task.Reopen();
@@ -85,6 +91,74 @@ public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplication
         Assert.True(persisted.StatusChangedAtUtc > observedAt);
         Assert.False(await db.Notifications.AnyAsync(n => n.UserId == owner.Id &&
             n.Type == NotificationTypes.ClientTaskChangedForDietologist, token));
+    }
+
+    [RequiresDockerTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.ChangeClientTaskStatus.ChangeClientTaskStatusCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.CancelClientTask.CancelClientTaskCommand")]
+    public async Task TaskMutations_RollBackStaleWritesAndRejectThePreviousInvitationAsync(bool cancel) {
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        await using FoodDiaryDbContext db = TransactionWait.CreateWriter(scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>());
+        var owner = User.Create($"owner-{Guid.NewGuid():N}@example.com", "hash");
+        var client = User.Create($"client-{Guid.NewGuid():N}@example.com", "hash");
+        client.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, DateTime.UtcNow);
+        DateTime expiry = DateTime.UtcNow.AddDays(1);
+        var first = DietologistInvitation.Create(client.Id, owner.Email!, Guid.NewGuid().ToString("N"), expiry, DietologistPermissions.AllEnabled);
+        first.Accept(owner.Id);
+        var task = ClientTask.Create(owner.Id, client.Id, "Earlier task", details: null, dueAtUtc: null, invitationId: first.Id);
+        db.AddRange(owner, client, first, task);
+        await db.SaveChangesAsync();
+        UserId recipient = cancel ? client.Id : owner.Id;
+        string notification = cancel ? NotificationTypes.ClientTaskCancelled : NotificationTypes.ClientTaskChangedForDietologist;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        CancellationToken token = timeout.Token;
+
+        // The worker reads Open and stages a notification before its optimistic write loses to this completion.
+        await using (IDbContextTransaction edit = await db.Database.BeginTransactionAsync(token)) {
+            task.Complete();
+            await db.SaveChangesAsync(token);
+            Task<Result> stale = DispatchAsync(task.Id.Value, "Completed", token);
+            bool blocked;
+            try {
+                blocked = await TransactionWait.ObserveAsync(db, stale, token);
+            } finally {
+                await edit.CommitAsync(token);
+            }
+            Assert.True(blocked, "The competing task mutation must reach the uncommitted row.");
+            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => stale);
+        }
+        Assert.False(await db.Notifications.AnyAsync(n => n.UserId == recipient && n.Type == notification, token));
+
+        first.Revoke();
+        await db.SaveChangesAsync(token);
+        var next = DietologistInvitation.Create(client.Id, owner.Email!, Guid.NewGuid().ToString("N"), expiry, DietologistPermissions.AllEnabled);
+        next.Accept(owner.Id);
+        var current = ClientTask.Create(owner.Id, client.Id, "New task", details: null, dueAtUtc: null, invitationId: next.Id);
+        db.AddRange(next, current);
+        await db.SaveChangesAsync(token);
+
+        Result denied = await DispatchAsync(task.Id.Value, "Open", token);
+        Assert.Equal(DietologistErrors.AccessDenied.Code, denied.Error.Code);
+        ClientTask preserved = await db.ClientTasks.AsNoTracking().SingleAsync(row => row.Id == task.Id, token);
+        Assert.Equal(ClientTaskStatus.Completed, preserved.Status);
+        Assert.Equal(task.StatusChangedAtUtc, preserved.StatusChangedAtUtc);
+        Assert.False(await db.Notifications.AnyAsync(n => n.UserId == recipient && n.Type == notification, token));
+
+        Result accepted = await DispatchAsync(current.Id.Value, "Completed", token);
+        Assert.True(accepted.IsSuccess);
+        ClientTask changed = await db.ClientTasks.AsNoTracking().SingleAsync(row => row.Id == current.Id, token);
+        Assert.Equal(cancel ? ClientTaskStatus.Cancelled : ClientTaskStatus.Completed, changed.Status);
+        Assert.Equal(1, await db.Notifications.CountAsync(n => n.UserId == recipient && n.Type == notification, token));
+
+        async Task<Result> DispatchAsync(Guid taskId, string status, CancellationToken cancellationToken) {
+            await using AsyncServiceScope worker = factory.Services.CreateAsyncScope();
+            ISender sender = worker.ServiceProvider.GetRequiredService<ISender>();
+            return cancel
+                ? await sender.Send(taskId.ToCancelClientTaskCommand(owner.Id.Value), cancellationToken)
+                : await sender.Send(new ChangeClientTaskStatusHttpRequest(status).ToCommand(client.Id.Value, taskId), cancellationToken);
+        }
     }
 
     [RequiresDockerTheory]
@@ -136,8 +210,10 @@ public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplication
             invitation.Accept(owner.Id);
             db.DietologistInvitations.Add(invitation);
         }
-        var closed = ClientTask.Create(owner.Id, client.Id, "Closing", details: null, now.AddHours(1));
-        var open = ClientTask.Create(owner.Id, other.Id, "Open", details: null, now.AddHours(2));
+        var closed = ClientTask.Create(owner.Id, client.Id, "Closing", details: null, now.AddHours(1),
+            db.DietologistInvitations.Local.Single(row => row.ClientUserId == client.Id).Id);
+        var open = ClientTask.Create(owner.Id, other.Id, "Open", details: null, now.AddHours(2),
+            db.DietologistInvitations.Local.Single(row => row.ClientUserId == other.Id).Id);
         db.AddRange(owner, client, other, closed, open);
         await db.SaveChangesAsync();
 

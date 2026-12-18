@@ -38,7 +38,7 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
         user.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, start);
         var invitation = DietologistInvitation.Create(user.Id, specialist.Email!, "test-token-hash", start.AddDays(1), DietologistPermissions.AllEnabled);
         invitation.Accept(specialist.Id);
-        var task = ClientTask.Create(specialist.Id, user.Id, "Measure", details: null, start.AddHours(25));
+        var task = ClientTask.Create(specialist.Id, user.Id, "Measure", details: null, start.AddHours(25), invitation.Id);
         owner.AddRange(user, specialist, invitation, task);
         await owner.SaveChangesAsync();
         if (state is not "active") {
@@ -48,7 +48,7 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
         if (state is "renewed") {
             var next = DietologistInvitation.Create(user.Id, specialist.Email!, "new-token-hash", start.AddDays(1), DietologistPermissions.AllEnabled);
             next.Accept(specialist.Id);
-            owner.AddRange(next, ClientTask.Create(specialist.Id, user.Id, "New task", details: null, start.AddHours(24)));
+            owner.AddRange(next, ClientTask.Create(specialist.Id, user.Id, "New task", details: null, start.AddHours(24), next.Id));
             await owner.SaveChangesAsync();
         }
 

@@ -3,6 +3,7 @@ using FoodDiary.Mediator;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfileIncludingDeleted;
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
 using FoodDiary.Modules.Billing.Application.Abstractions.Models;
+using FoodDiary.Modules.Billing.Application.Services;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Results;
 using FoodDiary.Modules.Billing.Domain.Entities;
@@ -88,11 +89,12 @@ public sealed class BillingWebhookContextResolver(
             !string.Equals(subscription.Plan, webhookEvent.Plan, StringComparison.Ordinal)) {
             // The new checkout can commit before the first notification of a different agreement arrives.
             // Preserve a fresh activation for reconciliation without assigning it to the wrong plan.
-            if (webhookEvent is { Status: "active" or "trialing", Amount: null, Plan: { Length: > 0 } plan } &&
+            if (webhookEvent is { Status: "active" or "trialing", Amount: null, Plan: { Length: > 0 } plan,
+                    ExternalSubscriptionId: { Length: > 0 } agreementId, } &&
                 billingPaymentRepository is not null &&
-                await billingPaymentRepository.HasPendingCheckoutAsync(subscription.UserId, subscription.TypedId, provider,
-                    subscription.ExternalCustomerId, plan, subscription.LastSyncedAtUtc, cancellationToken)) {
-                return Result.Failure<BillingWebhookProcessingContext?>(BillingErrors.WebhookProcessingFailed);
+                await billingPaymentRepository.HasActivationEvidenceAsync(subscription.UserId, subscription.TypedId, provider,
+                    subscription.ExternalCustomerId, plan, agreementId, subscription.LastSyncedAtUtc, cancellationToken)) {
+                return Result.Failure<BillingWebhookProcessingContext?>(BillingErrors.ActivationConflict);
             }
             shouldUpdateSubscription = false;
         }
@@ -130,6 +132,9 @@ public sealed class BillingWebhookContextResolver(
         BillingSubscription current, string provider, BillingWebhookEventModel observation,
         IBillingWebhookEventWriteRepository events, CancellationToken cancellationToken) {
         if (!string.Equals(current.Provider, provider, StringComparison.OrdinalIgnoreCase)) {
+            return false;
+        }
+        if (observation.IsRenewal && BillingRenewalSettlement.AlreadyClosedForPayment(current, observation.ExternalSubscriptionId)) {
             return false;
         }
         // Paddle and Stripe identify a durable agreement. YooKassa uses a new payment ID on every renewal.

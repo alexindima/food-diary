@@ -86,6 +86,7 @@ public sealed partial class MailRelayQueueStoreIntegrationTests(MailRelayEnviron
         await Assert.ThrowsAsync<MailRelayClaimLostException>(() => store.MarkFailedAttemptAsync(
             new QueuedEmailFailureDecision(id, first.AttemptCount, QueuedEmailProcessingState.Retry, "late retry"), CancellationToken.None));
         Assert.Equal(2, await CountRowsAsync(dataSource, "mailrelay_outbox_messages"));
+        await AssertPrivateContentErasedAsync(dataSource, id);
     }
 
     [RequiresDockerFact]

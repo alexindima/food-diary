@@ -10,7 +10,7 @@ public sealed class DietologistEmailSender(
     EmailOptions options,
     IEmailTemplateProvider templateProvider,
     IEmailOutbox emailOutbox) : IDietologistEmailSender {
-    private const string TemplateKey = "dietologist_invitation";
+    private const string TemplateKey = IInvitationEmailEligibility.Purpose;
 
     public async Task SendDietologistInvitationAsync(
         DietologistInvitationMessage message,
@@ -32,7 +32,7 @@ public sealed class DietologistEmailSender(
             ? fallbackText
             : ApplyTemplateTokens(template.TextBody, link, brand, clientName);
 
-        await DispatchAsync(message.ToEmail, subject, htmlBody, textBody, cancellationToken);
+        await DispatchAsync(message.ToEmail, message.InvitationId, subject, htmlBody, textBody, cancellationToken);
     }
 
     private string BuildInvitationLink(Guid invitationId) {
@@ -146,14 +146,15 @@ public sealed class DietologistEmailSender(
          """;
     }
 
-    private async Task DispatchAsync(string toEmail, string subject, string htmlBody, string textBody, CancellationToken cancellationToken) {
+    private async Task DispatchAsync(string toEmail, Guid invitationId, string subject, string htmlBody, string textBody,
+        CancellationToken cancellationToken) {
         var message = new EmailMessage(
             options.FromAddress,
             options.FromName,
             [toEmail],
             subject,
             htmlBody,
-            string.IsNullOrWhiteSpace(textBody) ? null : textBody, Purpose: "dietologist_invitation");
+            string.IsNullOrWhiteSpace(textBody) ? null : textBody, Purpose: TemplateKey, CorrelationId: invitationId.ToString("N"));
 
         await emailOutbox.EnqueueAsync(message, cancellationToken);
     }

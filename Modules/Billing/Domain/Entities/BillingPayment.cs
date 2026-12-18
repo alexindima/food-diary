@@ -10,6 +10,7 @@ using FoodDiary.Modules.Billing.Domain.ValueObjects;
 namespace FoodDiary.Modules.Billing.Domain.Entities;
 
 public sealed class BillingPayment : Entity<Guid> {
+    public const string PaddleCheckoutOrigin = """{"origin":"checkout"}""";
     public BillingPaymentId TypedId => new(Id);
     private const int JsonMaxLength = 65536;
     private const int ProviderMaxLength = 32;
@@ -245,6 +246,11 @@ public sealed class BillingPayment : Entity<Guid> {
         EnsureChronologicalRange(normalizedPeriodStart, normalizedPeriodEnd, nameof(currentPeriodStartUtc));
         string? normalizedWebhookEventId = NormalizeOptional(webhookEventId, ExternalIdMaxLength, nameof(webhookEventId)) ?? WebhookEventId;
         string? normalizedMetadata = DomainGuard.OptionalJson(providerMetadataJson, JsonMaxLength, nameof(providerMetadataJson)) ?? ProviderMetadataJson;
+        if (Provider is BillingProviderNames.Paddle && Kind is BillingPaymentKinds.Checkout &&
+            normalizedKind is BillingPaymentKinds.Transaction && normalizedMetadata is null) {
+            // The transaction shares the checkout ID and may predate assignment of the agreement ID.
+            normalizedMetadata = PaddleCheckoutOrigin;
+        }
 
         BillingSubscriptionId = normalizedBillingSubscriptionId;
         ExternalCustomerId = normalizedCustomerId;

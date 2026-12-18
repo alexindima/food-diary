@@ -69,6 +69,7 @@ public static class UsersModuleRegistration {
         services.AddScoped<IUserCleanupService, UserCleanupService>();
         services.AddScoped<SystemContentOwnerProvisioner>();
         services.AddScoped<IUserPremiumTrialStore, UserPremiumTrialStore>();
+        services.AddScoped<IUserBillingAccountLock, UserPremiumTrialStore>();
         services.AddScoped<IUserTelegramDiaryTransfer, UserTelegramDiaryTransfer>();
         services.AddScoped<IUserPrivacyStateReader, UserPrivacyStateReader>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserDataPurgeParticipant, AtomicCommandReceiptsUserDataPurgeParticipant>());

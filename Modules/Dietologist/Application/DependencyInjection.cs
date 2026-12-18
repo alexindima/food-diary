@@ -1,4 +1,6 @@
 using FluentValidation;
+using FoodDiary.Email.Contracts.Email.Common;
+using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
@@ -21,6 +23,8 @@ public static class DependencyInjection {
             (IProfileDietologistReadService)provider.GetRequiredService<IDietologistInvitationReadService>());
         services.AddScoped<IDietologistUserContextService, DietologistUserContextService>();
         services.AddScoped<IDietologistEmailSender, DietologistEmailSender>();
+        services.AddScoped<IClientTaskPushEligibility, DietologistDeliveryEligibility>();
+        services.AddScoped<IInvitationEmailEligibility, DietologistDeliveryEligibility>();
 
         return services;
     }

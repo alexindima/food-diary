@@ -16,7 +16,7 @@ namespace FoodDiary.Modules.Dietologist.Application.Commands.ChangeClientTaskSta
 
 public sealed class ChangeClientTaskStatusCommandHandler(
     IClientTaskWriteRepository taskRepository,
-    IDietologistInvitationReadModelRepository invitationRepository,
+    IDietologistInvitationCreationRepository invitationRepository,
     ICurrentUserAccessService currentUserAccessService,
     INotificationWriter notificationWriter,
     TimeProvider timeProvider)
@@ -45,11 +45,8 @@ public sealed class ChangeClientTaskStatusCommandHandler(
             return Result.Failure<ClientTaskModel>(DietologistErrors.InvitationNotFound);
         }
 
-        Result accessResult = await DietologistAccessPolicy.EnsureCanAccessClientReadModelAsync(
-            invitationRepository,
-            task.DietologistUserId,
-            task.ClientUserId,
-            cancellationToken);
+        Result<DietologistInvitationId> accessResult = await DietologistAccessPolicy.LockTaskRelationshipAsync(
+            invitationRepository, task.DietologistUserId, task.ClientUserId, task, cancellationToken);
         if (accessResult.IsFailure) {
             return Result.Failure<ClientTaskModel>(accessResult.Error);
         }

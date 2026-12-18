@@ -123,6 +123,18 @@
       "reason": "Owner-supplied implementation of a consumer-owned capability; see source and module registration."
     },
     {
+      "contract": "IClientTaskPushEligibility",
+      "contractOwner": "Notifications",
+      "provider": "Dietologist",
+      "implementation": "DietologistDeliveryEligibility",
+      "source": "Modules/Dietologist/Application/Common/DietologistDeliveryEligibility.cs",
+      "consumers": [
+        "Notifications"
+      ],
+      "transaction": "read-only",
+      "reason": "Before each reminder push, Dietologist checks the recipient, original accepted invitation, open task, deadline and status version."
+    },
+    {
       "contract": "IFastingPushEligibility",
       "contractOwner": "Notifications",
       "provider": "Fasting",

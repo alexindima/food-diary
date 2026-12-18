@@ -30,7 +30,7 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
-public sealed class SharedProductsContextIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+public sealed partial class SharedProductsContextIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     [RequiresDockerFact]
     public async Task SharedSaveAndIntermediateMutationFlushUseOwnerContextAsync() {
         await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();

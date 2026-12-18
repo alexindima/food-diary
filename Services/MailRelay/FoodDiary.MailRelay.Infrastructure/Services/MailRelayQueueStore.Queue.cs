@@ -66,7 +66,7 @@ public sealed partial class MailRelayQueueStore {
     // The polling worker and broker must apply the same attempt budget under the row lock.
     // Keep the last attempt number when its lease expires. A failed row here can already
     // have been accepted by SMTP, so operators need the outcome before deciding to resend.
-    private const string ClaimDueSql = """
+    private const string ClaimDueSql = $"""
         with due as (
             select id, attempt_count >= max_attempts as exhausted
             from mailrelay_outbound_emails
@@ -79,6 +79,9 @@ public sealed partial class MailRelayQueueStore {
         ), transitioned as (
             update mailrelay_outbound_emails queue
             set status = case when due.exhausted then 'failed' else 'processing' end,
+                subject = case when due.exhausted then {MailRelayContentSql.JournalSubject} else queue.subject end,
+                html_body = case when due.exhausted then '' else queue.html_body end,
+                text_body = case when due.exhausted then {MailRelayContentSql.JournalText} else queue.text_body end,
                 locked_at_utc = case when due.exhausted then null else now() end,
                 attempt_count = case when due.exhausted then queue.attempt_count else queue.attempt_count + 1 end,
                 last_error = case when due.exhausted then 'Attempt limit reached. Delivery outcome unknown. Verify before resending.'
@@ -232,9 +235,10 @@ public sealed partial class MailRelayQueueStore {
     }
 
     public async Task MarkSentAsync(QueuedEmailId id, int attemptCount, CancellationToken cancellationToken) {
-        const string sql = """
+        const string sql = $"""
                            update mailrelay_outbound_emails
                            set status = 'sent',
+                               {MailRelayContentSql.Retire},
                                sent_at_utc = now(),
                                locked_at_utc = null,
                                last_error = null
@@ -252,9 +256,10 @@ public sealed partial class MailRelayQueueStore {
         int attemptCount,
         IReadOnlyCollection<string> recipients,
         CancellationToken cancellationToken) {
-        const string sql = """
+        const string sql = $"""
                            update mailrelay_outbound_emails
                            set status = 'suppressed',
+                               {MailRelayContentSql.Retire},
                                locked_at_utc = null,
                                last_error = @lastError
                            where id = @id and status = 'processing' and attempt_count = @attemptCount
@@ -311,7 +316,16 @@ public sealed partial class MailRelayQueueStore {
                                locked_at_utc,
                                sent_at_utc,
                                last_error,
-                               to_recipients_json::text
+                               array(
+                                   select suppression.email
+                                   from mailrelay_suppressions suppression
+                                   where (suppression.expires_at_utc is null or suppression.expires_at_utc > now())
+                                     and suppression.email in (
+                                         select lower(regexp_replace(address, '^\s+|\s+$', '', 'g'))
+                                         from jsonb_array_elements_text(to_recipients_json) as recipient(address)
+                                     )
+                                   order by suppression.email
+                               )
                            from mailrelay_outbound_emails
                            where id = @id;
                            """;
@@ -324,10 +338,7 @@ public sealed partial class MailRelayQueueStore {
                     return null;
                 }
 
-                string[] recipients = MailRelayQueueRowMapper.ReadMessageRecipients(reader);
-                IReadOnlyList<string> suppressedRecipients = await GetSuppressedRecipientsAsync(recipients, token);
-
-                return await MailRelayQueueRowMapper.ReadMessageDetailsAsync(reader, suppressedRecipients, token);
+                return await MailRelayQueueRowMapper.ReadMessageDetailsAsync(reader, token);
             },
             cancellationToken);
     }
@@ -337,9 +348,12 @@ public sealed partial class MailRelayQueueStore {
             ? (DateTimeOffset?)null
             : timeProvider.GetUtcNow().Add(ComputeBackoff(decision.AttemptCount));
 
-        const string sql = """
+        const string sql = $"""
                            update mailrelay_outbound_emails
                            set status = @status,
+                               subject = case when @status = 'failed' then {MailRelayContentSql.JournalSubject} else subject end,
+                               html_body = case when @status = 'failed' then '' else html_body end,
+                               text_body = case when @status = 'failed' then {MailRelayContentSql.JournalText} else text_body end,
                                available_at_utc = coalesce(@availableAtUtc, available_at_utc),
                                locked_at_utc = null,
                                last_error = @lastError

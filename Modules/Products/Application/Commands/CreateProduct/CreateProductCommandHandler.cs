@@ -30,7 +30,9 @@ public sealed class CreateProductCommandHandler(
         }
 
         Product product = CreateProduct(command, valuesResult.Value);
-        if (valuesResult.Value.Images is { } images) { product.ReplaceImages(images); }
+        if (valuesResult.Value.Images is { } images) {
+            product.ReplaceImages(images, externalCoverUrl: command.ImageUrl);
+        }
         product = await productRepository.AddAsync(product, cancellationToken);
 
         return Result.Success(product.ToModel(isOwnedByCurrentUser: true));

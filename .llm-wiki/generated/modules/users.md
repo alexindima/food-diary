@@ -171,13 +171,13 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
-- Public contract files: 136
+- Public contract files: 137
 - Observed external consumer groups: 34
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 136
+- Public contract types: 137
 - Interfaces: 54
 - DTO/read-model/projection types: 42
 - Enums: 3
@@ -219,7 +219,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserCalendarAchievementEvaluationRequest`
 - `interface IUserCleanupService`
 - `interface IUserCommentAuthorReadService`
-- ... 106 more type(s)
+- ... 107 more type(s)
 
 ## Extraction Readiness
 

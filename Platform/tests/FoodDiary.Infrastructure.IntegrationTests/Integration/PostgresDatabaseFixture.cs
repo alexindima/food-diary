@@ -9,6 +9,7 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class PostgresDatabaseFixture(PostgresDatabaseCollection.ContainerFixture postgres) : IAsyncLifetime {
     private readonly ConcurrentQueue<string> _databases = new();
+    private readonly ConcurrentBag<string> _applicationPools = [];
 
     public Task InitializeAsync() => Task.CompletedTask;
 
@@ -18,6 +19,10 @@ public sealed class PostgresDatabaseFixture(PostgresDatabaseCollection.Container
         }
 
         // The container is shared, but each class owns only the databases it created.
+        while (_applicationPools.TryTake(out string? poolKey)) {
+            await using var pool = new NpgsqlConnection(poolKey);
+            NpgsqlConnection.ClearPool(pool);
+        }
         await using var connection = new NpgsqlConnection(postgres.GetConnectionString());
         await connection.OpenAsync().ConfigureAwait(false);
         await using NpgsqlCommand command = connection.CreateCommand();
@@ -45,7 +50,15 @@ public sealed class PostgresDatabaseFixture(PostgresDatabaseCollection.Container
             await using var attempt = new FoodDiaryDbContext(migrationOptions);
             await attempt.Database.MigrateAsync().ConfigureAwait(false);
         }).ConfigureAwait(false);
-        return CreateDbContext(connectionString);
+        // Repeatedly opening unpooled loopback sockets can exhaust local endpoints on Windows.
+        // Reuse only within this database. Keep bootstrap and migration tests unpooled.
+        var application = new NpgsqlConnectionStringBuilder(connectionString) {
+            Pooling = true,
+            ConnectionIdleLifetime = 5,
+            ConnectionPruningInterval = 1,
+        };
+        _applicationPools.Add(application.ConnectionString);
+        return CreateDbContext(application.ConnectionString);
     }
 
     public async Task<string> CreateIsolatedDatabaseAsync() {

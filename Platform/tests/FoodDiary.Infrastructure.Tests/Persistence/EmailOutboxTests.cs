@@ -106,6 +106,28 @@ public sealed class EmailOutboxTests {
     }
 
     [Fact]
+    public async Task ProcessDueAsync_WithoutInvitationPolicyPreservesBoundMailForRetry() {
+        await using FoodDiaryDbContext context = CreateContext();
+        EmailMessage invitation = CreateEmailMessage() with {
+            Purpose = IInvitationEmailEligibility.Purpose,
+            CorrelationId = Guid.NewGuid().ToString("N"),
+        };
+        context.EmailOutbox.Add(EmailOutboxMessage.Create(invitation, Now.AddMinutes(-1)));
+        await context.SaveChangesAsync();
+        var transport = new RecordingEmailTransport();
+        EmailOutboxProcessor processor = CreateProcessor(context, transport);
+
+        await processor.ProcessDueAsync(batchSize: 1);
+
+        EmailOutboxMessage message = Assert.Single(context.EmailOutbox);
+        Assert.Empty(transport.Messages);
+        Assert.Equal(1, message.AttemptCount);
+        Assert.Null(message.ProcessedOnUtc);
+        Assert.Equal(invitation.CorrelationId, message.CorrelationId);
+        Assert.True(message.NextAttemptOnUtc > Now);
+    }
+
+    [Fact]
     public async Task ProcessDueAsync_WhenSendSucceeds_MarksMessageProcessed() {
         await using FoodDiaryDbContext context = CreateContext();
         var queuedMessage = EmailOutboxMessage.Create(

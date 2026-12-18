@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Billing.Domain.Entities;
 using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Billing.Application.Abstractions.Common;
@@ -15,6 +16,9 @@ public static class BillingErrors {
         "Billing.WebhookProcessingFailed",
         "Stored webhook processing failed.",
         Kind: ErrorKind.ExternalFailure);
+
+    public static Error ActivationConflict => new(
+        BillingWebhookEvent.ActivationConflictCode, "The agreement conflicts with another checkout. Reconcile the activation.", Kind: ErrorKind.Conflict);
 
     public static Error InvalidPlan => new(
         "Billing.InvalidPlan",

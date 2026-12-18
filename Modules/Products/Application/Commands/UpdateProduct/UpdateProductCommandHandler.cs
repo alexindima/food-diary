@@ -87,12 +87,6 @@ public sealed class UpdateProductCommandHandler(
         if (product.ImageAssetId is { } coverId) { previousImages.Add(coverId); }
         DateTime? modifiedOnBefore = product.ModifiedOnUtc;
         ProductUpdateApplier.Apply(product, command, values);
-        if (values.Images is { } images) {
-            product.ReplaceImages(images);
-        } else if (replacesCover) {
-            product.ReplaceImages(values.ImageAssetId is { } imageId && values.ImageUrl is { } imageUrl
-                ? [new ProductImage(imageId, imageUrl, 0)] : []);
-        }
         if (product.ModifiedOnUtc != modifiedOnBefore) {
             await productRepository.UpdateAsync(product, cancellationToken);
             previousImages.ExceptWith(product.Images.Select(image => image.ImageAssetId));

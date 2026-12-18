@@ -67,6 +67,10 @@ public sealed class DietologistEmailSenderTests {
             getSent().HtmlBody,
             StringComparison.Ordinal);
         Assert.DoesNotContain("token=", getSent().HtmlBody, StringComparison.Ordinal);
+        await outbox.Received().EnqueueAsync(Arg.Is<EmailMessage>(email =>
+            string.Equals(email.Purpose, IInvitationEmailEligibility.Purpose, StringComparison.Ordinal) &&
+            string.Equals(email.CorrelationId, invitationId.ToString("N"), StringComparison.Ordinal)),
+            CancellationToken.None);
     }
 
     [Fact]

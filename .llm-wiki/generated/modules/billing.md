@@ -82,7 +82,8 @@ Source: `Modules/Billing/Presentation/Controllers/TelegramStarsController.cs`
 - DTO/read-model/projection types: 16
 - Enums: 1
 - Exported repository-shaped contracts: 9
-- Contracts referencing domain entities: 5
+- Contracts referencing domain entities: 6
+- `BillingErrors` references `BillingWebhookEvent` in `Modules/Billing/Application.Abstractions/Common/BillingErrors.cs`
 - `IBillingCancellationRepository` references `BillingCancellation` in `Modules/Billing/Application.Abstractions/Common/IBillingCancellationRepository.cs`
 - `IBillingPaymentReadRepository` references `BillingPayment` in `Modules/Billing/Application.Abstractions/Common/IBillingPaymentReadRepository.cs`
 - `IBillingPaymentWriteRepository` references `BillingPayment` in `Modules/Billing/Application.Abstractions/Common/IBillingPaymentWriteRepository.cs`
@@ -124,37 +125,37 @@ Source: `Modules/Billing/Presentation/Controllers/TelegramStarsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 93 matching test files across 7 layers.
+Showing 30 of 95 matching test files across 7 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/BillingCancellationEmailJobTests.cs`
-- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/BillingCancellationTransportTests.cs`
+- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/BillingAccountReservationTests.cs`
 - [application] `Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.AccessRevocationSecurityTests.cs`
 - [domain] `Modules/Billing/tests/FoodDiary.Modules.Billing.Domain.Tests/BillingCancellationBoundaryTests.cs`
 - [infrastructure] `Modules/Billing/tests/FoodDiary.Modules.Billing.Infrastructure.Tests/Integrations/BillingProviderGatewayAccessorTests.cs`
 - [presentation] `Modules/Billing/tests/FoodDiary.Modules.Billing.Presentation.Tests/BillingCancellationControllerTests.cs`
-- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/BillingModuleExtractionTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/BillingLifecycleBoundaryTests.cs`
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/BillingCancellationTelegramJobTests.cs`
-- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/BillingSecurityIntegrationTests.cs`
+- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/BillingCancellationTransportTests.cs`
 - [application] `Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs`
 - [domain] `Modules/Billing/tests/FoodDiary.Modules.Billing.Domain.Tests/BillingCancellationTests.cs`
 - [infrastructure] `Modules/Billing/tests/FoodDiary.Modules.Billing.Infrastructure.Tests/Integrations/BillingPublicConfigProviderTests.cs`
 - [presentation] `Modules/Billing/tests/FoodDiary.Modules.Billing.Presentation.Tests/BillingControllerTests.cs`
-- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/BillingWebhookStateUsageTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/BillingModuleExtractionTests.cs`
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/BillingRecoveryJobsTests.cs`
+- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/BillingSecurityIntegrationTests.cs`
 - [application] `Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.BaselineRegressionTests.cs`
 - [domain] `Modules/Billing/tests/FoodDiary.Modules.Billing.Domain.Tests/BillingConfirmationRetryTests.cs`
 - [infrastructure] `Modules/Billing/tests/FoodDiary.Modules.Billing.Infrastructure.Tests/Integrations/TelegramStarsPublicConfigTests.cs`
 - [presentation] `Modules/Billing/tests/FoodDiary.Modules.Billing.Presentation.Tests/BillingHttpMappingsTests.cs`
-- [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/BillingCancellationRepositoryBoundaryTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/BillingWebhookStateUsageTests.cs`
 - [other] `Hosts/tests/FoodDiary.Telegram.Bot.Tests/BillingOverviewContractTests.cs`
 - [application] `Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.CancellationBoundaryTests.cs`
 - [domain] `Modules/Billing/tests/FoodDiary.Modules.Billing.Domain.Tests/BillingIdContractTests.cs`
 - [infrastructure] `Modules/Billing/tests/FoodDiary.Modules.Billing.Infrastructure.Tests/Services/BillingGatewayResilienceTests.cs`
 - [presentation] `Modules/Billing/tests/FoodDiary.Modules.Billing.Presentation.Tests/BillingWebhookControllerTests.cs`
-- [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/BillingCancellationTelegramRepositoryTests.cs`
+- [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/BillingCancellationRepositoryBoundaryTests.cs`
 - [application] `Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.CancellationEmailBoundaries.cs`
 - [domain] `Modules/Billing/tests/FoodDiary.Modules.Billing.Domain.Tests/BillingMetadataJsonBoundaryTests.cs`
 - [infrastructure] `Modules/Billing/tests/FoodDiary.Modules.Billing.Infrastructure.Tests/Services/BillingGatewayTests.CancellationBoundaryTests.cs`
-- [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/BillingQueueRetryTests.cs`
 
 ## Working Rule
 

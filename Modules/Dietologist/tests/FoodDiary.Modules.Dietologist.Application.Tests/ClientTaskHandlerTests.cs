@@ -14,6 +14,7 @@ using FoodDiary.Modules.Dietologist.Application.Queries.GetClientTasksForDietolo
 using FoodDiary.Modules.Dietologist.Application.Queries.GetMyClientTasks;
 using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -31,11 +32,12 @@ public sealed class ClientTaskHandlerTests {
     public async Task CreateClientTask_CreatesTaskAndNotifiesClient() {
         var dietologist = User.Create("dietologist@example.com", "hash");
         var clientId = UserId.New();
+        DietologistInvitation invitation = Accepted(dietologist.Id, clientId);
         IClientTaskRepository tasks = Substitute.For<IClientTaskRepository>();
         INotificationWriter notifications = Substitute.For<INotificationWriter>();
         var handler = new CreateClientTaskCommandHandler(
             tasks,
-            CreateActiveInvitationRepository(dietologist.Id, clientId),
+            ForTask(invitation),
             CreateUserContext(dietologist),
             notifications,
             new FixedTimeProvider(UtcNow));
@@ -57,7 +59,7 @@ public sealed class ClientTaskHandlerTests {
             () => Assert.Equal(ClientTaskStatus.Open, result.Value.Status),
             () => Assert.False(result.Value.IsOverdue));
         await tasks.Received(1).AddAsync(
-            Arg.Is<ClientTask>(task => task != null && task.ClientUserId == clientId),
+            Arg.Is<ClientTask>(task => task != null && task.ClientUserId == clientId && task.InvitationId == invitation.Id),
             Arg.Any<CancellationToken>());
         await notifications.Received(1).AddAsync(
             Arg.Is<NotificationRequest>(notification => notification != null && notification.UserId == clientId),
@@ -77,7 +79,7 @@ public sealed class ClientTaskHandlerTests {
             : CreateUserContext(dietologist);
         var handler = new CreateClientTaskCommandHandler(
             Substitute.For<IClientTaskRepository>(),
-            Substitute.For<IDietologistInvitationReadModelRepository>(),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             userContext,
             Substitute.For<INotificationWriter>(),
             new FixedTimeProvider(UtcNow));
@@ -99,7 +101,7 @@ public sealed class ClientTaskHandlerTests {
         var dietologist = User.Create("dietologist@example.com", "hash");
         var handler = new CreateClientTaskCommandHandler(
             Substitute.For<IClientTaskRepository>(),
-            Substitute.For<IDietologistInvitationReadModelRepository>(),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateUserContext(dietologist),
             Substitute.For<INotificationWriter>(),
             new FixedTimeProvider(UtcNow));
@@ -133,12 +135,13 @@ public sealed class ClientTaskHandlerTests {
     public async Task CancelClientTask_CancelsAndNotifiesOnce() {
         var dietologist = User.Create("dietologist@example.com", "hash");
         var clientId = UserId.New();
-        var task = ClientTask.Create(dietologist.Id, clientId, "Task", null, UtcNow.AddDays(-1));
+        DietologistInvitation invitation = Accepted(dietologist.Id, clientId);
+        var task = ClientTask.Create(dietologist.Id, clientId, "Task", null, UtcNow.AddDays(-1), invitation.Id);
         IClientTaskRepository tasks = CreateTaskRepository(task);
         INotificationWriter notifications = Substitute.For<INotificationWriter>();
         var handler = new CancelClientTaskCommandHandler(
             tasks,
-            CreateActiveInvitationRepository(dietologist.Id, clientId),
+            ForTask(invitation),
             CreateUserContext(dietologist),
             notifications,
             new FixedTimeProvider(UtcNow));
@@ -181,7 +184,7 @@ public sealed class ClientTaskHandlerTests {
         }
         var handler = new CancelClientTaskCommandHandler(
             tasks,
-            Substitute.For<IDietologistInvitationReadModelRepository>(),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             failUser ? CreateFailingUserContext() : CreateUserContext(dietologist),
             Substitute.For<INotificationWriter>(),
             new FixedTimeProvider(UtcNow));
@@ -199,7 +202,7 @@ public sealed class ClientTaskHandlerTests {
         var task = ClientTask.Create(dietologist.Id, UserId.New(), "Task", null, null);
         var handler = new CancelClientTaskCommandHandler(
             CreateTaskRepository(task),
-            Substitute.For<IDietologistInvitationReadModelRepository>(),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateUserContext(dietologist),
             Substitute.For<INotificationWriter>(),
             new FixedTimeProvider(UtcNow));
@@ -215,11 +218,12 @@ public sealed class ClientTaskHandlerTests {
     public async Task ChangeClientTaskStatus_CompletesAndReopensWithNotifications() {
         var client = User.Create("client@example.com", "hash");
         var dietologistId = UserId.New();
-        var task = ClientTask.Create(dietologistId, client.Id, "Task", null, UtcNow.AddDays(-1));
+        DietologistInvitation invitation = Accepted(dietologistId, client.Id);
+        var task = ClientTask.Create(dietologistId, client.Id, "Task", null, UtcNow.AddDays(-1), invitation.Id);
         INotificationWriter notifications = Substitute.For<INotificationWriter>();
         var handler = new ChangeClientTaskStatusCommandHandler(
             CreateTaskRepository(task),
-            CreateActiveInvitationRepository(dietologistId, client.Id),
+            ForTask(invitation),
             CreateUserContext(client),
             notifications,
             new FixedTimeProvider(UtcNow));
@@ -259,10 +263,11 @@ public sealed class ClientTaskHandlerTests {
         string status) {
         var client = User.Create("client@example.com", "hash");
         var dietologistId = UserId.New();
-        var task = ClientTask.Create(dietologistId, client.Id, "Task", null, null);
+        DietologistInvitation invitation = Accepted(dietologistId, client.Id);
+        var task = ClientTask.Create(dietologistId, client.Id, "Task", null, null, invitation.Id);
         var handler = new ChangeClientTaskStatusCommandHandler(
             CreateTaskRepository(task),
-            CreateActiveInvitationRepository(dietologistId, client.Id),
+            ForTask(invitation),
             failUser ? CreateFailingUserContext() : CreateUserContext(client),
             Substitute.For<INotificationWriter>(),
             new FixedTimeProvider(UtcNow));
@@ -280,13 +285,14 @@ public sealed class ClientTaskHandlerTests {
     public async Task ChangeClientTaskStatus_WhenTaskWasCancelled_ReturnsValidationWithoutSideEffects(string status) {
         var client = User.Create("client@example.com", "hash");
         var dietologistId = UserId.New();
-        var task = ClientTask.Create(dietologistId, client.Id, "Task", null, null);
+        DietologistInvitation invitation = Accepted(dietologistId, client.Id);
+        var task = ClientTask.Create(dietologistId, client.Id, "Task", null, null, invitation.Id);
         task.Cancel();
         DateTime? cancelledAt = task.StatusChangedAtUtc;
         INotificationWriter notifications = Substitute.For<INotificationWriter>();
         var handler = new ChangeClientTaskStatusCommandHandler(
             CreateTaskRepository(task),
-            CreateActiveInvitationRepository(dietologistId, client.Id),
+            ForTask(invitation),
             CreateUserContext(client),
             notifications,
             new FixedTimeProvider(UtcNow));
@@ -310,20 +316,20 @@ public sealed class ClientTaskHandlerTests {
         var foreign = ClientTask.Create(UserId.New(), UserId.New(), "Task", null, null);
         var missingHandler = new ChangeClientTaskStatusCommandHandler(
             Substitute.For<IClientTaskRepository>(),
-            Substitute.For<IDietologistInvitationReadModelRepository>(),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateUserContext(client),
             Substitute.For<INotificationWriter>(),
             new FixedTimeProvider(UtcNow));
         var foreignHandler = new ChangeClientTaskStatusCommandHandler(
             CreateTaskRepository(foreign),
-            Substitute.For<IDietologistInvitationReadModelRepository>(),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateUserContext(client),
             Substitute.For<INotificationWriter>(),
             new FixedTimeProvider(UtcNow));
         var own = ClientTask.Create(UserId.New(), client.Id, "Task", null, null);
         var inaccessibleHandler = new ChangeClientTaskStatusCommandHandler(
             CreateTaskRepository(own),
-            Substitute.For<IDietologistInvitationReadModelRepository>(),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateUserContext(client),
             Substitute.For<INotificationWriter>(),
             new FixedTimeProvider(UtcNow));
@@ -468,6 +474,45 @@ public sealed class ClientTaskHandlerTests {
         service.EnsureCanAccessAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
             .Returns(AuthenticationErrors.InvalidToken);
         return service;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task EarlierRelationship_NeitherPartyCanChangeTask(bool legacy) {
+        var dietologist = User.Create("dietologist@example.com", "hash");
+        var client = User.Create("client@example.com", "hash");
+        DietologistInvitation invitation = Accepted(dietologist.Id, client.Id);
+        var task = ClientTask.Create(dietologist.Id, client.Id, "Task", null, null,
+            legacy ? null : invitation.Id);
+        task.Complete();
+        invitation.Revoke();
+        IDietologistInvitationCreationRepository next = ForTask(Accepted(dietologist.Id, client.Id));
+        IClientTaskRepository tasks = CreateTaskRepository(task);
+        INotificationWriter notifications = Substitute.For<INotificationWriter>();
+        var reopen = new ChangeClientTaskStatusCommandHandler(tasks, next, CreateUserContext(client), notifications, TimeProvider.System);
+        var cancel = new CancelClientTaskCommandHandler(tasks, next, CreateUserContext(dietologist), notifications, TimeProvider.System);
+
+        ResultAssert.Failure(await reopen.Handle(new ChangeClientTaskStatusCommand(client.Id.Value, task.Id.Value, "Open"),
+            CancellationToken.None), DietologistErrors.AccessDenied.Code);
+        ResultAssert.Failure(await cancel.Handle(new CancelClientTaskCommand(dietologist.Id.Value, task.Id.Value),
+            CancellationToken.None), DietologistErrors.AccessDenied.Code);
+        Assert.Equal(ClientTaskStatus.Completed, task.Status);
+        await notifications.DidNotReceiveWithAnyArgs().AddAsync(default!);
+    }
+
+    private static DietologistInvitation Accepted(UserId dietologistId, UserId clientId) {
+        var invitation = DietologistInvitation.Create(clientId, "specialist@example.test", "hash", DateTime.UtcNow.AddDays(1),
+            DietologistPermissions.AllEnabled);
+        invitation.Accept(dietologistId);
+        return invitation;
+    }
+
+    private static IDietologistInvitationCreationRepository ForTask(DietologistInvitation invitation) {
+        IDietologistInvitationCreationRepository repository = Substitute.For<IDietologistInvitationCreationRepository>();
+        repository.GetOpenForUpdateAsync(invitation.ClientUserId, Arg.Any<CancellationToken>())
+            .Returns(new[] { invitation });
+        return repository;
     }
 
     private static IDietologistInvitationReadModelRepository CreateActiveInvitationRepository(

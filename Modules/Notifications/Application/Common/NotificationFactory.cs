@@ -23,7 +23,8 @@ public static class NotificationFactory {
         }
         return Create(userId, intent);
     }
-    public static Notification CreateClientTaskDueSoon(UserId userId) => Create(userId, NotificationIntent.ClientTaskDueSoon());
+    public static Notification CreateClientTaskDueSoon(UserId userId, string referenceId) =>
+        Create(userId, NotificationIntent.ClientTaskDueSoon(referenceId));
     public static Notification CreateWeeklyGoalReminder(UserId userId, string referenceId) => Create(userId, NotificationIntent.WeeklyGoalReminder(referenceId));
     public static Notification CreateDietologistInvitationReceived(UserId userId, string clientName, string referenceId) =>
         Create(userId, NotificationIntent.InvitationReceived(new DietologistInvitationReceivedNotificationPayload(clientName), referenceId));

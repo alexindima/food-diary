@@ -16,6 +16,11 @@ internal sealed class ClientTaskConfiguration : IEntityTypeConfiguration<ClientT
             .HasConversion(id => id.Value, value => new UserId(value));
         builder.Property(task => task.ClientUserId)
             .HasConversion(id => id.Value, value => new UserId(value));
+        builder.Property(task => task.InvitationId)
+            .HasConversion(id => id.HasValue ? id.Value.Value : (Guid?)null,
+                value => value.HasValue ? new DietologistInvitationId(value.Value) : null);
+        builder.HasOne<DietologistInvitation>().WithMany()
+            .HasForeignKey(task => task.InvitationId).OnDelete(DeleteBehavior.Restrict);
         builder.Property(task => task.Title).IsRequired().HasMaxLength(200);
         builder.Property(task => task.Details).HasMaxLength(2000);
         // The status alone can repeat after a completion and reopen. A reminder must not

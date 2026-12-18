@@ -17,6 +17,32 @@ namespace FoodDiary.Modules.Products.Application.Tests;
 
 public partial class ProductsFeatureTests {
     [Theory]
+    [InlineData("https://external.example.test/new.jpg", "https://external.example.test/new.jpg")]
+    [InlineData("https://example.test/first.jpg", null)]
+    [InlineData(" https://example.test/second.jpg ", null)]
+    [InlineData(null, null)]
+    public async Task ClearingGallery_RetainsOnlyIndependentCoverAsync(string? url, string? expected) {
+        var user = User.Create("gallery-change@example.test", "hash");
+        var product = Product.Create(user.Id, "Apple", MeasurementUnit.G, 100, 100, 52, 0, 0, 14, 0, 0);
+        var first = new ProductImage(ImageAssetId.New(), "https://example.test/first.jpg", 0);
+        var second = new ProductImage(ImageAssetId.New(), "https://example.test/second.jpg", 1);
+        product.ReplaceImages([first, second]);
+        var repository = new SingleProductRepository(product);
+        var cleanup = new RecordingCleanupService();
+        var handler = new UpdateProductCommandHandler(repository, repository, cleanup, new StubUserRepository(user),
+            new RecordingImageAssetAccessService(), ProductTransactionRunner);
+        UpdateProductCommand change = CreateUpdateProductCommand(user.Id.Value, product.Id.Value) with {
+            ImageAssetId = null, ImageAssetIds = null, ClearImageAssetId = true, ImageUrl = url,
+            ExpectedRevision = product.ToModel(isOwnedByCurrentUser: true).Revision,
+        };
+        ProductModel result = ResultAssert.Success(await handler.Handle(change, CancellationToken.None));
+        Assert.Equal(expected, result.ImageUrl);
+        Assert.Null(result.ImageAssetId);
+        Assert.Empty(product.Images);
+        Assert.Equal(new[] { first.ImageAssetId, second.ImageAssetId }.OrderBy(id => id.Value), cleanup.RequestedAssetIds);
+    }
+
+    [Theory]
     [InlineData("empty")]
     [InlineData("duplicate")]
     [InlineData("too-many")]

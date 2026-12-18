@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "46d994845914b455a15b19fffc7b6e5d341f5d0d667e31e6fdff30e320dde4cb",
-    "sourceFileCount": 5216
+    "sourceFingerprint": "26c5c7bfa2bec852aa23cd5edc38af842676f8b21f4a0ee7070be0b72a999ff9",
+    "sourceFileCount": 5229
   },
   "summary": {
     "composeServices": 20,
@@ -10,7 +10,7 @@
     "httpClients": 27,
     "webhooks": 22,
     "recurringJobRegistrations": 22,
-    "networkPolicies": 56
+    "networkPolicies": 58
   },
   "semantics": {
     "declared": "Compose fields describe repository declarations, not effective production exposure or IAM.",
@@ -1568,6 +1568,23 @@
       ]
     },
     {
+      "name": "DietologistDeliveryAnalyzer",
+      "path": "FoodDiary.Analyzers/DietologistDeliveryAnalyzer.cs",
+      "securitySignals": [
+        "ip-address-policy"
+      ],
+      "behaviorSignals": [
+        "concurrency-control",
+        "outbox-delivery"
+      ],
+      "behaviorSignalScope": "policy-file",
+      "evidenceStatus": "inferred-from-code",
+      "runtimeEvidenceRequired": [
+        "effective DNS result at connection time",
+        "effective proxy and redirect behavior"
+      ]
+    },
+    {
       "name": "DirectMxRelayDeliveryTransport",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/DirectMxRelayDeliveryTransport.cs",
       "securitySignals": [
@@ -1596,6 +1613,24 @@
       ],
       "behaviorSignals": [
         "cancellation-propagation-candidate"
+      ],
+      "behaviorSignalScope": "policy-file",
+      "evidenceStatus": "inferred-from-code",
+      "runtimeEvidenceRequired": [
+        "effective DNS result at connection time",
+        "effective proxy and redirect behavior"
+      ]
+    },
+    {
+      "name": "EmailOutboxProcessor",
+      "path": "Shared/FoodDiary.Email.Infrastructure/Persistence/EmailOutboxProcessor.cs",
+      "securitySignals": [
+        "ip-address-policy"
+      ],
+      "behaviorSignals": [
+        "cancellation-propagation-candidate",
+        "idempotency",
+        "outbox-delivery"
       ],
       "behaviorSignalScope": "policy-file",
       "evidenceStatus": "inferred-from-code",

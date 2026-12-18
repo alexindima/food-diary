@@ -98,6 +98,7 @@ public sealed class BillingWebhookEventRepository(DbSet<BillingWebhookEvent> web
         return await webhookEvents.AsNoTracking()
             .Where(webhookEvent =>
                 (webhookEvent.Status == BillingWebhookEvent.ReceivedStatus || webhookEvent.Status == BillingWebhookEvent.FailedStatus) &&
+                webhookEvent.ErrorMessage != BillingWebhookEvent.ActivationConflictCode &&
                 webhookEvent.AttemptCount < BillingWebhookEvent.MaximumAttempts &&
                 (webhookEvent.NextAttemptAtUtc == null || webhookEvent.NextAttemptAtUtc <= _timeProvider.GetUtcNow().UtcDateTime))
             .OrderBy(webhookEvent => webhookEvent.ReceivedAtUtc)

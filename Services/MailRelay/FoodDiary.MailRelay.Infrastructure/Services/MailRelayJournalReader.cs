@@ -19,12 +19,12 @@ public sealed class MailRelayJournalReader(NpgsqlDataSource dataSource) : IMailR
             """;
         const string statusFilter = " and (@status = '' or status = @status)";
         // Fail closed for historical/unclassified mail and credentials. Never return raw HTML or provider errors.
-        const string projection = """
+        const string projection = $"""
             select id, status, purpose, from_address, to_recipients_json::text,
-                case when purpose in ('bug_report_received', 'admin_mail_reply') then subject else '' end,
+                {MailRelayContentSql.JournalSubject},
                 created_at_utc, sent_at_utc, attempt_count, max_attempts, correlation_id,
-                case when purpose in ('bug_report_received', 'admin_mail_reply') then text_body else null end,
-                reply_to, in_reply_to, purpose not in ('bug_report_received', 'admin_mail_reply')
+                {MailRelayContentSql.JournalText},
+                reply_to, in_reply_to, not ({MailRelayContentSql.Visible})
             """;
         string order = sort switch {
             "created-asc" => "created_at_utc asc",
@@ -37,7 +37,7 @@ public sealed class MailRelayJournalReader(NpgsqlDataSource dataSource) : IMailR
             _ => "created_at_utc desc",
         };
         var executor = new MailRelayPostgresExecutor(dataSource);
-        return await executor.QueryAsync("select count(*) " + filter + statusFilter + ";" + projection + " " + filter + statusFilter + " order by " + order + ", id desc limit @limit offset @offset;" + "select status, count(*) " + filter + " group by status;",
+        return await executor.QueryPageAsync("select count(*) " + filter + statusFilter + ";" + projection + " " + filter + statusFilter + " order by " + order + ", id desc limit @limit offset @offset;" + "select status, count(*) " + filter + " group by status;",
             command => {
                 command.Parameters.AddWithValue("from_utc", NpgsqlDbType.TimestampTz, (object?)fromUtc?.ToUniversalTime() ?? DBNull.Value);
                 command.Parameters.AddWithValue("to_utc", NpgsqlDbType.TimestampTz, (object?)toUtc?.ToUniversalTime() ?? DBNull.Value);

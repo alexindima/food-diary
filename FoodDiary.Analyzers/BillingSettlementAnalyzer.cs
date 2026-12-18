@@ -10,6 +10,7 @@ public sealed class BillingSettlementAnalyzer : DiagnosticAnalyzer {
     public const string CheckoutRuleId = "FD0034";
     public const string ProviderRuleId = "FD0035";
     public const string RenewalRuleId = "FD0036";
+    public const string ReservationRuleId = "FD0038";
     private const string Ports = "FoodDiary.Modules.Billing.Application.Abstractions.Common.";
     private static readonly DiagnosticDescriptor CheckoutRule = new(
         CheckoutRuleId, "Preserve unresolved payments across checkout attempts",
@@ -25,7 +26,12 @@ public sealed class BillingSettlementAnalyzer : DiagnosticAnalyzer {
         "Use the renewal command to check owner access and reconcile existing payments before starting a new charge",
         "Reliability", DiagnosticSeverity.Warning, isEnabledByDefault: false);
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [CheckoutRule, ProviderRule, RenewalRule];
+    private static readonly DiagnosticDescriptor ReservationRule = new(
+        ReservationRuleId, "Keep the billing account lock until charge reservation commits",
+        "Reserve the billing account inside the serialized renewal callback before starting a new charge",
+        "Reliability", DiagnosticSeverity.Warning, isEnabledByDefault: false);
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [CheckoutRule, ProviderRule, RenewalRule, ReservationRule];
 
     public override void Initialize(AnalysisContext context) {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
@@ -34,7 +40,9 @@ public sealed class BillingSettlementAnalyzer : DiagnosticAnalyzer {
             INamedTypeSymbol? subscription = start.Compilation.GetTypeByMetadataName("FoodDiary.Modules.Billing.Domain.Entities.BillingSubscription");
             INamedTypeSymbol? runner = start.Compilation.GetTypeByMetadataName(Ports + "IBillingTransactionRunner");
             INamedTypeSymbol? recurring = start.Compilation.GetTypeByMetadataName(Ports + "IBillingRecurringProviderGateway");
-            if (subscription is null && runner is null && recurring is null) {
+            INamedTypeSymbol? reservation = start.Compilation.GetTypeByMetadataName(
+                "FoodDiary.Modules.Users.Contracts.Commands.ReserveBillingAccount.ReserveBillingAccountCommand");
+            if (subscription is null && runner is null && recurring is null && reservation is null) {
                 return;
             }
             INamedTypeSymbol? owner = start.Compilation.GetTypeByMetadataName(
@@ -42,6 +50,16 @@ public sealed class BillingSettlementAnalyzer : DiagnosticAnalyzer {
             INamedTypeSymbol? gateway = start.Compilation.GetTypeByMetadataName(Ports + "IBillingProviderGateway");
             INamedTypeSymbol? renewals = start.Compilation.GetTypeByMetadataName(
                 "FoodDiary.Modules.Billing.Application.Commands.RenewDueSubscriptions.RenewDueSubscriptionsCommandHandler");
+            if (reservation is not null) {
+                start.RegisterOperationAction(action => {
+                    if (SymbolEqualityComparer.Default.Equals(action.Operation.Type, reservation) &&
+                        (runner is null || renewals is null ||
+                         !SymbolEqualityComparer.Default.Equals(action.ContainingSymbol.ContainingType, renewals) ||
+                         !InsideTransaction(action.Operation, runner, serializedOnly: true))) {
+                        action.ReportDiagnostic(Diagnostic.Create(ReservationRule, action.Operation.Syntax.GetLocation()));
+                    }
+                }, OperationKind.ObjectCreation);
+            }
             INamedTypeSymbol? stripe = start.Compilation.GetTypeByMetadataName(Ports + "IStripeSubscriptionReader");
             start.RegisterOperationAction(action => {
                 IMethodSymbol method = action.Operation is IInvocationOperation call
@@ -68,10 +86,11 @@ public sealed class BillingSettlementAnalyzer : DiagnosticAnalyzer {
         });
     }
 
-    private static bool InsideTransaction(IOperation operation, INamedTypeSymbol runner) {
+    private static bool InsideTransaction(IOperation operation, INamedTypeSymbol runner, bool serializedOnly = false) {
         for (IOperation? outer = operation.Parent; outer is not null; outer = outer.Parent) {
             if (outer is IArgumentOperation { Parameter.Type.TypeKind: TypeKind.Delegate, Parent: IInvocationOperation call } &&
-                SymbolEqualityComparer.Default.Equals(call.TargetMethod.ContainingType, runner)) {
+                SymbolEqualityComparer.Default.Equals(call.TargetMethod.ContainingType, runner) &&
+                (!serializedOnly || call.TargetMethod.Name is "ExecuteSerializedAsync")) {
                 return true;
             }
         }

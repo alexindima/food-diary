@@ -41,7 +41,7 @@ public sealed class SettlementAndDeliveryBoundaryTests {
         InvocationExpressionSyntax transaction = SingleCall(run, "ExecuteSerializedAsync");
         InvocationExpressionSyntax prepare = SingleCall(transaction, "PrepareRenewalAsync");
         InvocationExpressionSyntax owner = SingleCall(transaction, "Send", before: prepare.SpanStart);
-        Assert.Contains("GetUserBillingProfileIncludingDeletedQuery", owner.ToString(), StringComparison.Ordinal);
+        Assert.Contains("ReserveBillingAccountCommand", owner.ToString(), StringComparison.Ordinal);
         Assert.Equal("canDispatch", prepare.ArgumentList.Arguments[1].Expression.ToString());
         Assert.True(transaction.Span.End < SingleCall(run, "CreateRecurringPaymentAsync").SpanStart);
         Assert.True(transaction.Span.End < SingleCall(run, "GetRecurringPaymentAsync").SpanStart);

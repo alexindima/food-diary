@@ -41,3 +41,9 @@ FD0034 | Reliability | Disabled | Restrict checkout replacement to the owning bi
 FD0035 | Reliability | Disabled | Reject billing gateway calls in billing transaction callbacks
 FD0036 | Reliability | Disabled | Restrict renewal reservations and new recurring charges to the owning renewal command
 FD0037 | Reliability | Disabled | Require bounded snapshot callbacks for composite recipe and meal plan reads
+FD0038 | Reliability | Disabled | Reserve a billing account inside the serialized renewal transaction
+FD0039 | Reliability | Disabled | Avoid acquiring a second connection inside a MailRelay reader
+FD0040 | Reliability | Disabled | Require a read snapshot for multiple results in MailRelay page queries
+FD0041 | Reliability | Disabled | Check task and invitation references and revalidate them before delivery
+FD0042 | Reliability | Disabled | Require an explicit cover decision when replacing a product gallery
+FD0043 | Reliability | Disabled | Confine draft edit tokens to recipe publication and update validation

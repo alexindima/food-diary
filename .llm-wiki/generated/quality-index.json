@@ -5,11 +5,11 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7552,
+    "productionFiles": 7565,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1096,
-    "criticalSymbolsWithTestReferences": 1043,
+    "criticalSymbols": 1097,
+    "criticalSymbolsWithTestReferences": 1044,
     "criticalSymbolsWithoutTestReferences": 53,
     "debtMarkers": 12
   },
@@ -383,20 +383,20 @@
       "structuralRiskScore": 152.5
     },
     {
+      "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookContextResolver.cs",
+      "nonBlankLines": 266,
+      "decisionPoints": 96,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 149.32
+    },
+    {
       "path": ".llm-wiki/tools/Get-LlmWikiAdaptiveWorkflow.ps1",
       "nonBlankLines": 475,
       "decisionPoints": 90,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 146.5
-    },
-    {
-      "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookContextResolver.cs",
-      "nonBlankLines": 261,
-      "decisionPoints": 94,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 146.22
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiExtractionReadiness.ps1",
@@ -575,6 +575,14 @@
       "structuralRiskScore": 127.88
     },
     {
+      "path": "Modules/Products/Domain/Entities/Product.cs",
+      "nonBlankLines": 616,
+      "decisionPoints": 77,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 127.82
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/weight-entries.service.ts",
       "nonBlankLines": 648,
       "decisionPoints": 76,
@@ -645,14 +653,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 121.18
-    },
-    {
-      "path": "Modules/Products/Domain/Entities/Product.cs",
-      "nonBlankLines": 608,
-      "decisionPoints": 72,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 120.16
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiRequirementModel.ps1",
@@ -2650,11 +2650,19 @@
     },
     {
       "path": "FoodDiary.Analyzers/BillingSettlementAnalyzer.cs",
-      "nonBlankLines": 74,
-      "decisionPoints": 21,
+      "nonBlankLines": 92,
+      "decisionPoints": 30,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 32.98
+      "structuralRiskScore": 46.84
+    },
+    {
+      "path": "FoodDiary.Analyzers/CatalogEditingAnalyzer.cs",
+      "nonBlankLines": 55,
+      "decisionPoints": 13,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 20.6
     },
     {
       "path": "FoodDiary.Analyzers/CollectionRevisionAnalyzer.cs",
@@ -2681,6 +2689,14 @@
       "structuralRiskScore": 19.1
     },
     {
+      "path": "FoodDiary.Analyzers/DietologistDeliveryAnalyzer.cs",
+      "nonBlankLines": 119,
+      "decisionPoints": 41,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 63.88
+    },
+    {
       "path": "FoodDiary.Analyzers/ExpressionTreeSpanOverloadAnalyzer.cs",
       "nonBlankLines": 57,
       "decisionPoints": 6,
@@ -2703,6 +2719,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 12.88
+    },
+    {
+      "path": "FoodDiary.Analyzers/MailRelayReaderAnalyzer.cs",
+      "nonBlankLines": 88,
+      "decisionPoints": 22,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 34.76
     },
     {
       "path": "FoodDiary.Analyzers/ModulePersistenceBoundaryAnalyzer.cs",
@@ -28674,11 +28698,11 @@
     },
     {
       "path": "Modules/Billing/Application.Abstractions/Common/BillingErrors.cs",
-      "nonBlankLines": 54,
+      "nonBlankLines": 57,
       "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.58
+      "structuralRiskScore": 8.64
     },
     {
       "path": "Modules/Billing/Application.Abstractions/Common/BillingInputLimits.cs",
@@ -29066,19 +29090,19 @@
     },
     {
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookContextResolver.cs",
-      "nonBlankLines": 261,
-      "decisionPoints": 94,
+      "nonBlankLines": 266,
+      "decisionPoints": 96,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 146.22
+      "structuralRiskScore": 149.32
     },
     {
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventProcessor.cs",
-      "nonBlankLines": 142,
-      "decisionPoints": 27,
+      "nonBlankLines": 156,
+      "decisionPoints": 29,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 43.34
+      "structuralRiskScore": 46.62
     },
     {
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventValidator.cs",
@@ -29114,11 +29138,11 @@
     },
     {
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookSubscriptionWriter.cs",
-      "nonBlankLines": 67,
-      "decisionPoints": 8,
+      "nonBlankLines": 71,
+      "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.34
+      "structuralRiskScore": 14.92
     },
     {
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/ProcessBillingWebhookCommand.cs",
@@ -29162,11 +29186,11 @@
     },
     {
       "path": "Modules/Billing/Application/Commands/ProcessQueuedBillingWebhook/ProcessQueuedBillingWebhookCommandHandler.cs",
-      "nonBlankLines": 53,
-      "decisionPoints": 9,
+      "nonBlankLines": 57,
+      "decisionPoints": 10,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.56
+      "structuralRiskScore": 18.14
     },
     {
       "path": "Modules/Billing/Application/Commands/ProcessTelegramStarsUpdate/ProcessTelegramStarsUpdateCommand.cs",
@@ -29202,11 +29226,11 @@
     },
     {
       "path": "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs",
-      "nonBlankLines": 363,
-      "decisionPoints": 52,
+      "nonBlankLines": 353,
+      "decisionPoints": 50,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 87.26
+      "structuralRiskScore": 84.06
     },
     {
       "path": "Modules/Billing/Application/Commands/ReplayFailedPaddleNotifications/ReplayFailedPaddleNotificationsCommandHandler.cs",
@@ -29393,6 +29417,14 @@
       "structuralRiskScore": 17.12
     },
     {
+      "path": "Modules/Billing/Application/Services/BillingRenewalSettlement.cs",
+      "nonBlankLines": 27,
+      "decisionPoints": 6,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 9.54
+    },
+    {
       "path": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
       "nonBlankLines": 35,
       "decisionPoints": 7,
@@ -29570,11 +29602,11 @@
     },
     {
       "path": "Modules/Billing/Domain/Entities/BillingPayment.cs",
-      "nonBlankLines": 321,
-      "decisionPoints": 54,
+      "nonBlankLines": 327,
+      "decisionPoints": 58,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 87.42
+      "structuralRiskScore": 93.54
     },
     {
       "path": "Modules/Billing/Domain/Entities/BillingPaymentKinds.cs",
@@ -29594,11 +29626,11 @@
     },
     {
       "path": "Modules/Billing/Domain/Entities/BillingWebhookEvent.cs",
-      "nonBlankLines": 198,
-      "decisionPoints": 14,
+      "nonBlankLines": 223,
+      "decisionPoints": 26,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 24.96
+      "structuralRiskScore": 43.46
     },
     {
       "path": "Modules/Billing/Domain/Enums/BillingWebhookProcessingState.cs",
@@ -29674,11 +29706,11 @@
     },
     {
       "path": "Modules/Billing/Infrastructure/Persistence/BillingPaymentRepository.cs",
-      "nonBlankLines": 46,
-      "decisionPoints": 14,
+      "nonBlankLines": 53,
+      "decisionPoints": 23,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 21.92
+      "structuralRiskScore": 35.56
     },
     {
       "path": "Modules/Billing/Infrastructure/Persistence/BillingSubscriptionRepository.cs",
@@ -29690,11 +29722,11 @@
     },
     {
       "path": "Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs",
-      "nonBlankLines": 102,
-      "decisionPoints": 20,
+      "nonBlankLines": 103,
+      "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 32.04
+      "structuralRiskScore": 33.56
     },
     {
       "path": "Modules/Billing/Infrastructure/Persistence/EfBillingTransactionRunner.cs",
@@ -33385,6 +33417,14 @@
       "structuralRiskScore": 0.2
     },
     {
+      "path": "Modules/Dietologist/Application.Abstractions/Common/IDietologistDeliveryReader.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
+    },
+    {
       "path": "Modules/Dietologist/Application.Abstractions/Common/IDietologistEmailSender.cs",
       "nonBlankLines": 4,
       "decisionPoints": 0,
@@ -33714,11 +33754,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Commands/CancelClientTask/CancelClientTaskCommandHandler.cs",
-      "nonBlankLines": 63,
+      "nonBlankLines": 60,
       "decisionPoints": 6,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.26
+      "structuralRiskScore": 12.2
     },
     {
       "path": "Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommand.cs",
@@ -33730,11 +33770,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommandHandler.cs",
-      "nonBlankLines": 83,
+      "nonBlankLines": 80,
       "decisionPoints": 10,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18.66
+      "structuralRiskScore": 18.6
     },
     {
       "path": "Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommandValidator.cs",
@@ -33754,11 +33794,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Commands/CreateClientTask/CreateClientTaskCommandHandler.cs",
-      "nonBlankLines": 58,
+      "nonBlankLines": 57,
       "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.66
+      "structuralRiskScore": 7.64
     },
     {
       "path": "Modules/Dietologist/Application/Commands/CreateClientTask/CreateClientTaskCommandValidator.cs",
@@ -33954,11 +33994,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Commands/SendClientTaskReminders/SendClientTaskRemindersCommandHandler.cs",
-      "nonBlankLines": 28,
+      "nonBlankLines": 29,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.56
+      "structuralRiskScore": 5.58
     },
     {
       "path": "Modules/Dietologist/Application/Commands/SetAttentionSignalState/SetAttentionSignalStateCommand.cs",
@@ -34034,11 +34074,19 @@
     },
     {
       "path": "Modules/Dietologist/Application/Common/DietologistAccessPolicy.cs",
-      "nonBlankLines": 80,
-      "decisionPoints": 9,
+      "nonBlankLines": 97,
+      "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.1
+      "structuralRiskScore": 22.94
+    },
+    {
+      "path": "Modules/Dietologist/Application/Common/DietologistDeliveryEligibility.cs",
+      "nonBlankLines": 41,
+      "decisionPoints": 13,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 20.32
     },
     {
       "path": "Modules/Dietologist/Application/Common/DietologistInvitationClientNotifier.cs",
@@ -34058,11 +34106,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Common/DietologistNotificationFactory.cs",
-      "nonBlankLines": 38,
+      "nonBlankLines": 39,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.26
+      "structuralRiskScore": 2.28
     },
     {
       "path": "Modules/Dietologist/Application/Common/DietologistNotificationPostCommitActions.cs",
@@ -34122,11 +34170,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/DependencyInjection.cs",
-      "nonBlankLines": 23,
+      "nonBlankLines": 27,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.46
+      "structuralRiskScore": 0.54
     },
     {
       "path": "Modules/Dietologist/Application/EventHandlers/RecommendationCreatedEventHandler.cs",
@@ -34506,11 +34554,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Services/DietologistEmailSender.cs",
-      "nonBlankLines": 144,
+      "nonBlankLines": 145,
       "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.38
+      "structuralRiskScore": 10.4
     },
     {
       "path": "Modules/Dietologist/Application/Services/DietologistInvitationReadService.cs",
@@ -34554,11 +34602,11 @@
     },
     {
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "nonBlankLines": 107,
-      "decisionPoints": 10,
+      "nonBlankLines": 114,
+      "decisionPoints": 11,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 17.14
+      "structuralRiskScore": 18.78
     },
     {
       "path": "Modules/Dietologist/Domain/Entities/DietologistInvitation.cs",
@@ -34706,11 +34754,11 @@
     },
     {
       "path": "Modules/Dietologist/Infrastructure/ModuleRegistration.cs",
-      "nonBlankLines": 41,
+      "nonBlankLines": 42,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.82
+      "structuralRiskScore": 0.84
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/DietologistDbContext.cs",
@@ -34719,6 +34767,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.26
+    },
+    {
+      "path": "Modules/Dietologist/Infrastructure/Persistence/DietologistDeliveryReader.cs",
+      "nonBlankLines": 23,
+      "decisionPoints": 13,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 19.96
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/DietologistInvitationRepository.cs",
@@ -34746,11 +34802,11 @@
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/Recommendations/ClientTaskRepository.cs",
-      "nonBlankLines": 81,
+      "nonBlankLines": 82,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.12
+      "structuralRiskScore": 6.14
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/Recommendations/RecommendationBulkDispatchRepository.cs",
@@ -34786,11 +34842,11 @@
     },
     {
       "path": "Modules/Dietologist/PersistenceModel/Configurations/ClientTaskConfiguration.cs",
-      "nonBlankLines": 26,
+      "nonBlankLines": 31,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.52
+      "structuralRiskScore": 0.62
     },
     {
       "path": "Modules/Dietologist/PersistenceModel/Configurations/DietologistInvitationConfiguration.cs",
@@ -47138,11 +47194,11 @@
     },
     {
       "path": "Modules/Notifications/Application/Common/NotificationFactory.cs",
-      "nonBlankLines": 41,
+      "nonBlankLines": 42,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.32
+      "structuralRiskScore": 2.34
     },
     {
       "path": "Modules/Notifications/Application/Common/NotificationIdParser.cs",
@@ -47457,6 +47513,14 @@
       "structuralRiskScore": 0.04
     },
     {
+      "path": "Modules/Notifications/Contracts/Common/IClientTaskPushEligibility.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
       "path": "Modules/Notifications/Contracts/Common/IFastingPushEligibility.cs",
       "nonBlankLines": 6,
       "decisionPoints": 1,
@@ -47514,11 +47578,11 @@
     },
     {
       "path": "Modules/Notifications/Contracts/Common/NotificationIntent.cs",
-      "nonBlankLines": 42,
+      "nonBlankLines": 43,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.34
+      "structuralRiskScore": 2.36
     },
     {
       "path": "Modules/Notifications/Contracts/Common/NotificationPayloadSerializer.cs",
@@ -47626,11 +47690,11 @@
     },
     {
       "path": "Modules/Notifications/Infrastructure/ModuleRegistration.cs",
-      "nonBlankLines": 74,
+      "nonBlankLines": 75,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.48
+      "structuralRiskScore": 1.5
     },
     {
       "path": "Modules/Notifications/Infrastructure/Options/WebPushOptions.cs",
@@ -47674,11 +47738,11 @@
     },
     {
       "path": "Modules/Notifications/Infrastructure/Persistence/NotificationWebPushOutboxProcessor.cs",
-      "nonBlankLines": 128,
-      "decisionPoints": 20,
+      "nonBlankLines": 140,
+      "decisionPoints": 24,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 32.56
+      "structuralRiskScore": 38.8
     },
     {
       "path": "Modules/Notifications/Infrastructure/Persistence/NotificationsDbContext.cs",
@@ -48306,11 +48370,11 @@
     },
     {
       "path": "Modules/Products/Application/Commands/CreateProduct/CreateProductCommandHandler.cs",
-      "nonBlankLines": 59,
+      "nonBlankLines": 61,
       "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.68
+      "structuralRiskScore": 7.72
     },
     {
       "path": "Modules/Products/Application/Commands/CreateProduct/CreateProductCommandValidator.cs",
@@ -48370,11 +48434,11 @@
     },
     {
       "path": "Modules/Products/Application/Commands/DuplicateProduct/DuplicateProductCommandHandler.cs",
-      "nonBlankLines": 72,
+      "nonBlankLines": 74,
       "decisionPoints": 6,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.44
+      "structuralRiskScore": 12.48
     },
     {
       "path": "Modules/Products/Application/Commands/DuplicateProduct/DuplicateProductCommandValidator.cs",
@@ -48418,11 +48482,11 @@
     },
     {
       "path": "Modules/Products/Application/Commands/UpdateProduct/ProductUpdateApplier.cs",
-      "nonBlankLines": 85,
-      "decisionPoints": 31,
+      "nonBlankLines": 90,
+      "decisionPoints": 34,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 48.2
+      "structuralRiskScore": 52.8
     },
     {
       "path": "Modules/Products/Application/Commands/UpdateProduct/ProductUpdateLimitValidator.cs",
@@ -48458,11 +48522,11 @@
     },
     {
       "path": "Modules/Products/Application/Commands/UpdateProduct/UpdateProductCommandHandler.cs",
-      "nonBlankLines": 120,
-      "decisionPoints": 26,
+      "nonBlankLines": 114,
+      "decisionPoints": 23,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 43.4
+      "structuralRiskScore": 38.78
     },
     {
       "path": "Modules/Products/Application/Commands/UpdateProduct/UpdateProductCommandValidator.cs",
@@ -48938,11 +49002,11 @@
     },
     {
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "nonBlankLines": 608,
-      "decisionPoints": 72,
+      "nonBlankLines": 616,
+      "decisionPoints": 77,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 120.16
+      "structuralRiskScore": 127.82
     },
     {
       "path": "Modules/Products/Domain/Entities/ProductImage.cs",
@@ -50258,11 +50322,11 @@
     },
     {
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommandHandler.cs",
-      "nonBlankLines": 199,
+      "nonBlankLines": 198,
       "decisionPoints": 45,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 73.48
+      "structuralRiskScore": 73.46
     },
     {
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeCommandValidator.cs",
@@ -50474,11 +50538,11 @@
     },
     {
       "path": "Modules/Recipes/Application/Queries/ExploreRecipes/ExploreRecipesQueryHandler.cs",
-      "nonBlankLines": 45,
+      "nonBlankLines": 46,
       "decisionPoints": 1,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.4
+      "structuralRiskScore": 4.42
     },
     {
       "path": "Modules/Recipes/Application/Queries/ExploreRecipes/ExploreRecipesQueryValidator.cs",
@@ -50746,11 +50810,11 @@
     },
     {
       "path": "Modules/Recipes/Application/Services/RecipePublicationDraft.cs",
-      "nonBlankLines": 222,
-      "decisionPoints": 42,
+      "nonBlankLines": 225,
+      "decisionPoints": 43,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 67.44
+      "structuralRiskScore": 69
     },
     {
       "path": "Modules/Recipes/Application/Services/RecipePublicationPhotos.cs",
@@ -52977,6 +53041,14 @@
       "structuralRiskScore": 2.26
     },
     {
+      "path": "Modules/Users/Application/Commands/ReserveBillingAccount/ReserveBillingAccountCommandHandler.cs",
+      "nonBlankLines": 15,
+      "decisionPoints": 1,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 3.8
+    },
+    {
       "path": "Modules/Users/Application/Commands/RevokeAiConsent/RevokeAiConsentCommand.cs",
       "nonBlankLines": 6,
       "decisionPoints": 0,
@@ -53215,6 +53287,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.14
+    },
+    {
+      "path": "Modules/Users/Application/Common/IUserBillingAccountLock.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
     },
     {
       "path": "Modules/Users/Application/Common/IUserContextService.cs",
@@ -53695,6 +53775,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/Users/Contracts/Commands/ReserveBillingAccount/ReserveBillingAccountCommand.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
     },
     {
       "path": "Modules/Users/Contracts/Commands/SetUserManualPremiumGrant/SetUserManualPremiumGrantCommand.cs",
@@ -55314,11 +55402,11 @@
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserPremiumTrialStore.cs",
-      "nonBlankLines": 29,
+      "nonBlankLines": 31,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.08
+      "structuralRiskScore": 2.12
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserPrivacyStateReader.cs",
@@ -55410,11 +55498,11 @@
     },
     {
       "path": "Modules/Users/Infrastructure/UsersModuleRegistration.cs",
-      "nonBlankLines": 83,
+      "nonBlankLines": 84,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.16
+      "structuralRiskScore": 3.18
     },
     {
       "path": "Modules/Users/PersistenceModel/Persistence/Configurations/BodyMetrics/WaistGoalConfiguration.cs",
@@ -59065,12 +59153,20 @@
       "structuralRiskScore": 0.08
     },
     {
-      "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayJournalReader.cs",
-      "nonBlankLines": 68,
-      "decisionPoints": 14,
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayContentSql.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 22.36
+      "structuralRiskScore": 6.18
+    },
+    {
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayJournalReader.cs",
+      "nonBlankLines": 68,
+      "decisionPoints": 12,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 19.36
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayOutboxPublisherHostedService.cs",
@@ -59082,11 +59178,11 @@
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayPostgresExecutor.cs",
-      "nonBlankLines": 82,
+      "nonBlankLines": 99,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.14
+      "structuralRiskScore": 3.48
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayQueueProcessorHostedService.cs",
@@ -59098,11 +59194,11 @@
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayQueueRowMapper.cs",
-      "nonBlankLines": 95,
-      "decisionPoints": 8,
+      "nonBlankLines": 92,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.9
+      "structuralRiskScore": 12.34
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayQueueSchema.cs",
@@ -59138,11 +59234,11 @@
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayQueueStore.Queue.cs",
-      "nonBlankLines": 362,
-      "decisionPoints": 27,
+      "nonBlankLines": 377,
+      "decisionPoints": 33,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 47.74
+      "structuralRiskScore": 57.04
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayQueueStore.Suppressions.cs",
@@ -60369,6 +60465,14 @@
       "structuralRiskScore": 0.08
     },
     {
+      "path": "Shared/FoodDiary.Email.Contracts/Email/Common/IInvitationEmailEligibility.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
       "path": "Shared/FoodDiary.Email.Contracts/Email/Common/IOutgoingEmailJournal.cs",
       "nonBlankLines": 4,
       "decisionPoints": 0,
@@ -60410,11 +60514,11 @@
     },
     {
       "path": "Shared/FoodDiary.Email.Infrastructure/Persistence/EmailOutboxProcessor.cs",
-      "nonBlankLines": 27,
-      "decisionPoints": 0,
+      "nonBlankLines": 48,
+      "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.54
+      "structuralRiskScore": 9.96
     },
     {
       "path": "Shared/FoodDiary.Email.Infrastructure/Persistence/EmailOutboxReplayStream.cs",
@@ -61456,9 +61560,10 @@
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/CancelClientTask/CancelClientTaskCommandHandler.cs",
       "line": 16,
-      "testReferenceCount": 1,
+      "testReferenceCount": 2,
       "testReferences": [
-        "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs"
+        "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
+        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Dietologist.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -61482,9 +61587,10 @@
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommandHandler.cs",
       "line": 17,
-      "testReferenceCount": 1,
+      "testReferenceCount": 2,
       "testReferences": [
-        "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs"
+        "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
+        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Dietologist.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -61842,7 +61948,7 @@
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/CreateCheckoutSession/CreateCheckoutSessionCommandHandler.cs",
       "line": 20,
-      "testReferenceCount": 16,
+      "testReferenceCount": 17,
       "testReferences": [
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs",
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.CheckoutCommandTests.cs",
@@ -61856,6 +61962,7 @@
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.UnsettledRenewalTests.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Checkout.cs",
+        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ConflictAndOwner.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Stars.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.StarsCheckoutResume.cs",
         "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.cs",
@@ -61868,10 +61975,11 @@
       "name": "CreateClientTaskCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/CreateClientTask/CreateClientTaskCommandHandler.cs",
-      "line": 14,
-      "testReferenceCount": 1,
+      "line": 15,
+      "testReferenceCount": 2,
       "testReferences": [
-        "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs"
+        "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
+        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Dietologist.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -62012,10 +62120,11 @@
       "role": "CommandHandler",
       "path": "Modules/Products/Application/Commands/CreateProduct/CreateProductCommandHandler.cs",
       "line": 16,
-      "testReferenceCount": 2,
+      "testReferenceCount": 3,
       "testReferences": [
         "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.CreateCommandTests.cs",
-        "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.GalleryTests.cs"
+        "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.GalleryTests.cs",
+        "Tooling/tests/FoodDiary.ArchitectureTests/CatalogConsistencyBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -63085,7 +63194,7 @@
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/ProcessQueuedBillingWebhook/ProcessQueuedBillingWebhookCommandHandler.cs",
       "line": 12,
-      "testReferenceCount": 9,
+      "testReferenceCount": 10,
       "testReferences": [
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.ActivationReservationTests.cs",
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.InboxResilienceTests.cs",
@@ -63093,6 +63202,7 @@
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.StripeReplayTests.cs",
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.WebhookCommandTests.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ConflictAndOwner.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.InboxConcurrency.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Workflows.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/BillingWebhookStateUsageTests.cs"
@@ -63358,8 +63468,8 @@
       "name": "RenewDueSubscriptionsCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs",
-      "line": 20,
-      "testReferenceCount": 13,
+      "line": 21,
+      "testReferenceCount": 17,
       "testReferences": [
         "Hosts/tests/FoodDiary.JobManager.Tests/JobsTests.BillingRenewal.cs",
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.AccessRevocationSecurityTests.cs",
@@ -63370,9 +63480,13 @@
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.UnsettledRenewalTests.cs",
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ActivationAndRenewal.cs",
+        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.ConflictAndOwner.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.RenewalAttempts.cs",
+        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Reservation.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Workflows.cs",
+        "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.Ownership.cs",
         "Tooling/tests/FoodDiary.Analyzers.Tests/ReadReliabilityAnalyzerTests.cs",
+        "Tooling/tests/FoodDiary.ArchitectureTests/BillingLifecycleBoundaryTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/SettlementAndDeliveryBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
@@ -63439,6 +63553,18 @@
         "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "ReserveBillingAccountCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Users/Application/Commands/ReserveBillingAccount/ReserveBillingAccountCommandHandler.cs",
+      "line": 9,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Tooling/tests/FoodDiary.ArchitectureTests/BillingLifecycleBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -63667,11 +63793,13 @@
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/SendClientTaskReminders/SendClientTaskRemindersCommandHandler.cs",
       "line": 10,
-      "testReferenceCount": 3,
+      "testReferenceCount": 5,
       "testReferences": [
         "Hosts/tests/FoodDiary.JobManager.Tests/ClientTaskReminderJobTests.cs",
         "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskDueReminderProcessorTests.cs",
-        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs"
+        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Dietologist.cs",
+        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
+        "Tooling/tests/FoodDiary.ArchitectureTests/DietologistDeliveryBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -64356,11 +64484,12 @@
       "role": "CommandHandler",
       "path": "Modules/Products/Application/Commands/UpdateProduct/UpdateProductCommandHandler.cs",
       "line": 16,
-      "testReferenceCount": 3,
+      "testReferenceCount": 4,
       "testReferences": [
         "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.GalleryTests.cs",
         "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.MeasurementUpdateTests.cs",
-        "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.UpdateCommandTests.cs"
+        "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.UpdateCommandTests.cs",
+        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedProductsContextIntegrationTests.ExternalCover.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -71657,11 +71786,12 @@
       "role": "Validator",
       "path": "Modules/Products/Application/Commands/UpdateProduct/ProductUpdateLimitValidator.cs",
       "line": 8,
-      "testReferenceCount": 3,
+      "testReferenceCount": 4,
       "testReferences": [
         "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.GalleryTests.cs",
         "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.MeasurementUpdateTests.cs",
-        "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.UpdateCommandTests.cs"
+        "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.UpdateCommandTests.cs",
+        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedProductsContextIntegrationTests.ExternalCover.cs"
       ],
       "coverageKind": "tested-consumer-reference",
       "coveredThrough": [

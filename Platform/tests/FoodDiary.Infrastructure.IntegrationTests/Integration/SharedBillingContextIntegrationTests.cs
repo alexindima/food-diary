@@ -180,7 +180,7 @@ public sealed partial class SharedBillingContextIntegrationTests(PostgresDatabas
             services.AddSingleton(clock);
         }
         if (includeUsers) {
-            services.AddUsersPersistence();
+            services.AddUsersModule();
         }
         configure?.Invoke(services);
         return services.BuildServiceProvider();

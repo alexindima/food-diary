@@ -4,6 +4,7 @@ using FoodDiary.Results;
 using FoodDiary.Modules.Billing.Application.Services;
 using FoodDiary.Modules.Billing.Domain.Contracts;
 using FoodDiary.Modules.Billing.Domain.Entities;
+using System.Text.Json;
 
 namespace FoodDiary.Modules.Billing.Application.Commands.ProcessBillingWebhook;
 
@@ -63,6 +64,19 @@ public sealed class BillingWebhookEventProcessor(
                     billingWebhookEventRepository,
                     ct);
                 if (contextResult.IsFailure) {
+                    if (string.Equals(contextResult.Error.Code, BillingErrors.ActivationConflict.Code, StringComparison.Ordinal)) {
+                        // Save the conflict before releasing the owner lock. Another activation
+                        // can change the subscription between this commit and any later retry.
+                        DateTime now = timeProvider.GetUtcNow().UtcDateTime;
+                        if (inboxEvent is null) {
+                            await billingWebhookEventRepository.AddAsync(BillingWebhookEvent.CreateQuarantined(
+                                provider, received.EventId, received.EventType, received.ExternalSubscriptionId, now,
+                                JsonSerializer.Serialize(received), contextResult.Error.Code), ct);
+                        } else {
+                            inboxEvent.QuarantineActivation(now, received.ExternalSubscriptionId);
+                            await billingWebhookEventRepository.UpdateAsync(inboxEvent, ct);
+                        }
+                    }
                     processingResult = Result.Failure(contextResult.Error);
                     return;
                 }

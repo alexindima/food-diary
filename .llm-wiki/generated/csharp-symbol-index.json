@@ -8,23 +8,23 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5215,
-    "symbols": 5197,
-    "interfaceImplementationLinks": 242,
-    "dependencyInjectionRegistrations": 88,
+    "sourceFiles": 5228,
+    "symbols": 5210,
+    "interfaceImplementationLinks": 243,
+    "dependencyInjectionRegistrations": 90,
     "kinds": {
-      "class": 2671,
+      "class": 2679,
       "enum": 86,
-      "interface": 487,
-      "record": 1792,
+      "interface": 491,
+      "record": 1793,
       "record class": 5,
       "record struct": 146,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 269,
-      "CommandHandler": 259,
+      "Command": 270,
+      "CommandHandler": 260,
       "Configuration": 112,
       "Controller": 121,
       "Entity": 115,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2263,
+      "Other": 2274,
       "Query": 334,
       "QueryHandler": 244,
       "ReadModelRepository": 33,
@@ -65,6 +65,13 @@
       "line": 9
     },
     {
+      "name": "CatalogEditingAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/CatalogEditingAnalyzer.cs",
+      "line": 9
+    },
+    {
       "name": "CollectionRevisionAnalyzer",
       "kind": "class",
       "role": "Other",
@@ -86,6 +93,13 @@
       "line": 10
     },
     {
+      "name": "DietologistDeliveryAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/DietologistDeliveryAnalyzer.cs",
+      "line": 11
+    },
+    {
       "name": "ExpressionTreeSpanOverloadAnalyzer",
       "kind": "class",
       "role": "Other",
@@ -104,6 +118,13 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Analyzers/IgnoredResultAnalyzer.cs",
+      "line": 10
+    },
+    {
+      "name": "MailRelayReaderAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/MailRelayReaderAnalyzer.cs",
       "line": 10
     },
     {
@@ -8126,7 +8147,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Application.Abstractions/Common/BillingErrors.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "BillingInputLimits",
@@ -8483,14 +8504,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookContextResolver.cs",
-      "line": 16
+      "line": 17
     },
     {
       "name": "BillingWebhookEventProcessor",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventProcessor.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "BillingWebhookEventValidator",
@@ -8525,7 +8546,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookSubscriptionWriter.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "ProcessBillingWebhookCommand",
@@ -8602,7 +8623,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommandHandler.cs",
-      "line": 20
+      "line": 21
     },
     {
       "name": "ReplayFailedPaddleNotificationsCommandHandler",
@@ -8771,6 +8792,13 @@
       "role": "Other",
       "path": "Modules/Billing/Application/Services/BillingCancellationRecorder.cs",
       "line": 7
+    },
+    {
+      "name": "BillingRenewalSettlement",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Billing/Application/Services/BillingRenewalSettlement.cs",
+      "line": 8
     },
     {
       "name": "BillingSubscriptionActivation",
@@ -9022,7 +9050,7 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Billing/Infrastructure/Persistence/BillingPaymentRepository.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "BillingSubscriptionRepository",
@@ -12231,6 +12259,13 @@
       "line": 6
     },
     {
+      "name": "IDietologistDeliveryReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application.Abstractions/Common/IDietologistDeliveryReader.cs",
+      "line": 6
+    },
+    {
       "name": "IDietologistEmailSender",
       "kind": "interface",
       "role": "Other",
@@ -12550,7 +12585,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/CreateClientTask/CreateClientTaskCommandHandler.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "CreateClientTaskCommandValidator",
@@ -12795,7 +12830,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Dietologist/Application/Common/DietologistAccessPolicy.cs",
-      "line": 12
+      "line": 15
+    },
+    {
+      "name": "DietologistDeliveryEligibility",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application/Common/DietologistDeliveryEligibility.cs",
+      "line": 11
     },
     {
       "name": "DietologistInvitationClientNotifier",
@@ -12872,7 +12914,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Dietologist/Application/DependencyInjection.cs",
-      "line": 12
+      "line": 14
     },
     {
       "name": "RecommendationCreatedEventHandler",
@@ -13405,6 +13447,13 @@
       "role": "Other",
       "path": "Modules/Dietologist/Infrastructure/Persistence/DietologistDbContext.cs",
       "line": 7
+    },
+    {
+      "name": "DietologistDeliveryReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Dietologist/Infrastructure/Persistence/DietologistDeliveryReader.cs",
+      "line": 9
     },
     {
       "name": "DietologistInvitationRepository",
@@ -24537,6 +24586,13 @@
       "line": 3
     },
     {
+      "name": "IClientTaskPushEligibility",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Notifications/Contracts/Common/IClientTaskPushEligibility.cs",
+      "line": 5
+    },
+    {
       "name": "IFastingPushEligibility",
       "kind": "interface",
       "role": "Other",
@@ -29283,6 +29339,13 @@
       "line": 9
     },
     {
+      "name": "ReserveBillingAccountCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Users/Application/Commands/ReserveBillingAccount/ReserveBillingAccountCommandHandler.cs",
+      "line": 9
+    },
+    {
       "name": "RevokeAiConsentCommand",
       "kind": "record",
       "role": "Command",
@@ -29491,6 +29554,13 @@
       "role": "Other",
       "path": "Modules/Users/Application/Common/IBodyGoalLock.cs",
       "line": 6
+    },
+    {
+      "name": "IUserBillingAccountLock",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Application/Common/IUserBillingAccountLock.cs",
+      "line": 7
     },
     {
       "name": "IUserContextService",
@@ -29911,6 +29981,13 @@
       "role": "Command",
       "path": "Modules/Users/Contracts/Commands/RemoveUserPremiumRole/RemoveUserPremiumRoleCommand.cs",
       "line": 7
+    },
+    {
+      "name": "ReserveBillingAccountCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Users/Contracts/Commands/ReserveBillingAccount/ReserveBillingAccountCommand.cs",
+      "line": 9
     },
     {
       "name": "SetUserManualPremiumGrantCommand",
@@ -31317,7 +31394,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserPremiumTrialStore.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "UserPrivacyStateReader",
@@ -34582,6 +34659,13 @@
       "line": 3
     },
     {
+      "name": "MailRelayContentSql",
+      "kind": "class",
+      "role": "Other",
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayContentSql.cs",
+      "line": 4
+    },
+    {
       "name": "MailRelayJournalReader",
       "kind": "class",
       "role": "Other",
@@ -34600,7 +34684,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayPostgresExecutor.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "MailRelayQueueProcessorHostedService",
@@ -35706,6 +35790,13 @@
       "kind": "interface",
       "role": "Other",
       "path": "Shared/FoodDiary.Email.Contracts/Email/Common/IEmailTransport.cs",
+      "line": 3
+    },
+    {
+      "name": "IInvitationEmailEligibility",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Shared/FoodDiary.Email.Contracts/Email/Common/IInvitationEmailEligibility.cs",
       "line": 3
     },
     {
@@ -36863,6 +36954,13 @@
       "interfacePath": "Modules/Dietologist/Contracts/Common/IDietologistDashboardAccessService.cs",
       "implementation": "DietologistDashboardAccessService",
       "implementationPath": "Modules/Dietologist/Application/Services/DietologistDashboardAccessService.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IDietologistDeliveryReader",
+      "interfacePath": "Modules/Dietologist/Application.Abstractions/Common/IDietologistDeliveryReader.cs",
+      "implementation": "DietologistDeliveryReader",
+      "implementationPath": "Modules/Dietologist/Infrastructure/Persistence/DietologistDeliveryReader.cs",
       "confidence": "naming-convention"
     },
     {
@@ -38335,28 +38433,42 @@
       "implementation": "DietologistDashboardAccessService",
       "lifetime": "Scoped",
       "path": "Modules/Dietologist/Application/DependencyInjection.cs",
-      "line": 18
+      "line": 20
     },
     {
       "service": "IDietologistInvitationReadService",
       "implementation": "DietologistInvitationReadService",
       "lifetime": "Scoped",
       "path": "Modules/Dietologist/Application/DependencyInjection.cs",
-      "line": 19
+      "line": 21
     },
     {
       "service": "IDietologistUserContextService",
       "implementation": "DietologistUserContextService",
       "lifetime": "Scoped",
       "path": "Modules/Dietologist/Application/DependencyInjection.cs",
-      "line": 22
+      "line": 24
     },
     {
       "service": "IDietologistEmailSender",
       "implementation": "DietologistEmailSender",
       "lifetime": "Scoped",
       "path": "Modules/Dietologist/Application/DependencyInjection.cs",
-      "line": 23
+      "line": 25
+    },
+    {
+      "service": "IClientTaskPushEligibility",
+      "implementation": "DietologistDeliveryEligibility",
+      "lifetime": "Scoped",
+      "path": "Modules/Dietologist/Application/DependencyInjection.cs",
+      "line": 26
+    },
+    {
+      "service": "IInvitationEmailEligibility",
+      "implementation": "DietologistDeliveryEligibility",
+      "lifetime": "Scoped",
+      "path": "Modules/Dietologist/Application/DependencyInjection.cs",
+      "line": 27
     },
     {
       "service": "IFastingAnalyticsService",

@@ -97,3 +97,19 @@ They do not follow arbitrary helper calls. Keep owner lock ordering, settlement 
 FD0037 checks composite recipe and meal plan page ports. Call them inside an IReadSnapshotExecutor.ExecuteAsync
 callback or a private method referenced exclusively from such callbacks. The rule follows one helper level.
 Verify the query budget, related reads and concurrent changes with PostgreSQL integration tests.
+
+FD0038 confines construction of ReserveBillingAccountCommand to the serialized renewal callback.
+Verify the actual user lock and its release before gateway calls with two PostgreSQL sessions.
+
+FD0039 rejects another MailRelay executor connection or NpgsqlDataSource open inside a reader callback.
+FD0040 requires QueryPageAsync for multiple results read via NextResult or NextResultAsync in QueryAsync.
+Both rules recognize direct calls and one level of same-type helper, including partial declarations.
+Keep pool exhaustion and concurrent page tests because these checks cannot prove SQL behavior.
+
+FD0041 checks Dietologist task and invitation references and the delivery processors' owner checks.
+Verify relationship changes, retries and expiry with real persistence and a recording transport.
+
+FD0042 requires Product.ReplaceImages callers in the application layer to decide the external cover
+explicitly. FD0043 confines RecipePublicationDraft.EditRevision to publication mapping and update
+validation. Metadata-only lists must use the publication summary projection. Verify old and missing
+tokens against a proposal with changed children in the API integration suite.

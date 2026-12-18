@@ -7,4 +7,4 @@ namespace FoodDiary.Modules.Dietologist.Application.Commands.ChangeClientTaskSta
 public sealed record ChangeClientTaskStatusCommand(
     Guid? UserId,
     Guid TaskId,
-    string Status) : ICommand<Result<ClientTaskModel>>, IUserRequest;
+    string Status) : ICommand<Result<ClientTaskModel>>, IAtomicCommand, IUserRequest;

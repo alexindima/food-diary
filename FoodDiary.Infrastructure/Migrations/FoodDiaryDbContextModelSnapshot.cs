@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261216234810_ProtectActiveRecipePublicationImages";
+        public override string LastMigrationId => "20261218135536_BindClientTasksToInvitation";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -1612,6 +1612,9 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<DateTime?>("DueReminderSentAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("InvitationId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime?>("ModifiedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -1631,6 +1634,8 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("InvitationId");
 
                     b.HasIndex("ClientUserId", "CreatedOnUtc");
 
@@ -6228,6 +6233,11 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasForeignKey("DietologistUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("FoodDiary.Modules.Dietologist.Domain.Entities.DietologistInvitation", null)
+                        .WithMany()
+                        .HasForeignKey("InvitationId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Dietologist.Domain.Entities.DietologistInvitation", b =>

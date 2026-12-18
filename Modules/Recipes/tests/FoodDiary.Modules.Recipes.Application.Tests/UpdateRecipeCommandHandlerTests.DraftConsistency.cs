@@ -27,16 +27,15 @@ public partial class UpdateRecipeCommandHandlerTests {
             prepTime: 5, language: "ru", importId: recipe.Id);
         draft.SetLanguageConfirmation(confirmed: true);
         draft.AddStep(1, "Draft step");
-        var revision = Guid.NewGuid();
+        var state = new RecipePublicationState(Guid.NewGuid(), "Pending", Reason: null, RecipePublicationDraft.Capture(draft).Serialize());
         IRecipePublicationQueue queue = Substitute.For<IRecipePublicationQueue>();
-        queue.GetCurrentAsync(recipe.Id, CancellationToken.None)
-            .Returns(new RecipePublicationState(revision, "Pending", Reason: null, RecipePublicationDraft.Capture(draft).Serialize()));
+        queue.GetCurrentAsync(recipe.Id, CancellationToken.None).Returns(state);
         UpdateRecipeCommandHandler handler = UpdateRecipeHandler(CreateRecipeRepository(recipe.Id, author.Id, recipe),
             new NoopImageAssetCleanupService(), CreateUserRepository(author), AllowImageAssetAccessService.Instance,
             new AllowAllProductLookupService(), new AllowAllRecipeLookupService(), queue);
         UpdateRecipeCommand patch = UpdateCommand(author.Id.Value, recipe.Id.Value, recipe, visibility: nameof(Visibility.Private),
             steps: [CreateStep(1, "Replacement") with { Ingredients = [] }]) with {
-            ExpectedRevision = $"{recipe.GetEditRevision()}.{revision:N}",
+            ExpectedRevision = RecipePublicationDraft.WithPublication(recipe.ToModel(0, isOwnedByCurrentUser: true), state).Revision!,
             Name = null,
             ClearDescription = true,
             PrepTime = null,

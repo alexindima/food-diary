@@ -12,6 +12,8 @@ using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Queries.CheckUserAccess;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfile;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfileIncludingDeleted;
+using FoodDiary.Modules.Users.Contracts.Commands.ReserveBillingAccount;
+using FoodDiary.Modules.Billing.Domain.Contracts;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -180,6 +182,7 @@ public sealed partial class JobsTests {
         public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default) => request switch {
             GetUserBillingProfileQuery r => (Task<TResponse>)(object)GetAccessibleProfileAsync(r.UserId, cancellationToken),
             GetUserBillingProfileIncludingDeletedQuery r => (Task<TResponse>)(object)GetProfileIncludingDeletedAsync(r.UserId, cancellationToken),
+            ReserveBillingAccountCommand r => (Task<TResponse>)(object)GetProfileIncludingDeletedAsync(r.UserId, cancellationToken),
             StartUserPremiumTrialCommand r => (Task<TResponse>)(object)StartPremiumTrialAsync(r.UserId, r.StartedAtUtc, r.Duration, cancellationToken),
             EnsureUserPremiumRoleCommand r => (Task<TResponse>)(object)AsUnitAsync(EnsurePremiumRoleAsync(r.UserId, cancellationToken)),
             RemoveUserPremiumRoleCommand r => (Task<TResponse>)(object)AsUnitAsync(RemovePremiumRoleAsync(r.UserId, cancellationToken)),
@@ -271,13 +274,17 @@ public sealed partial class JobsTests {
     private sealed class RecordingBillingPaymentRepository : IBillingPaymentReadRepository, IBillingPaymentWriteRepository {
         public List<BillingPayment> Payments { get; } = [];
 
-        public Task<bool> HasPendingCheckoutAsync(UserId userId, BillingSubscriptionId subscriptionId, string provider,
-            string customerId, string plan, DateTime? sinceUtc, CancellationToken cancellationToken) =>
+        public Task<bool> HasActivationEvidenceAsync(UserId userId, BillingSubscriptionId subscriptionId, string provider,
+            string customerId, string plan, string agreementId, DateTime? sinceUtc, CancellationToken cancellationToken) =>
             Task.FromResult(Payments.Any(payment => payment.UserId == userId && payment.BillingSubscriptionId == subscriptionId.Value &&
                 string.Equals(payment.Provider, provider, StringComparison.Ordinal) &&
                 string.Equals(payment.ExternalCustomerId, customerId, StringComparison.Ordinal) &&
                 string.Equals(payment.Plan, plan, StringComparison.Ordinal) &&
-                payment.Kind is BillingPaymentKinds.Checkout && payment.Status is BillingSubscription.PendingCheckoutStatus &&
+                ((payment.Kind is BillingPaymentKinds.Checkout && payment.Status is BillingSubscription.PendingCheckoutStatus) ||
+                 (provider is BillingProviderNames.Paddle && payment.Kind is BillingPaymentKinds.Transaction &&
+                  ((payment.ProviderMetadataJson is BillingPayment.PaddleCheckoutOrigin &&
+                    (payment.ExternalSubscriptionId is null || string.Equals(payment.ExternalSubscriptionId, agreementId, StringComparison.Ordinal))) ||
+                   (string.Equals(payment.ExternalSubscriptionId, agreementId, StringComparison.Ordinal) && payment.Status is "paid" or "completed")))) &&
                 (sinceUtc is null || payment.CreatedOnUtc >= sinceUtc)));
 
         public Task<BillingPayment?> GetLatestCheckoutAsync(UserId userId, BillingSubscriptionId subscriptionId,

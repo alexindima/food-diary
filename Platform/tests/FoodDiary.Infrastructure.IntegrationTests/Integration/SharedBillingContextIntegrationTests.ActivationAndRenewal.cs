@@ -126,12 +126,24 @@ public sealed partial class SharedBillingContextIntegrationTests {
         await db.SaveChangesAsync();
         var payments = new BillingPaymentRepository(db.BillingPayments);
         Task<bool> HasCheckoutAsync(string customer, string plan, DateTime? since = null) =>
-            payments.HasPendingCheckoutAsync(user.Id, subscription.TypedId, provider, customer, plan, since, CancellationToken.None);
+            payments.HasActivationEvidenceAsync(user.Id, subscription.TypedId, provider, customer, plan, "agreement", since, CancellationToken.None);
         Assert.True(await HasCheckoutAsync("customer", "monthly"));
         Assert.True(await HasCheckoutAsync("customer", "monthly", invoice.CreatedOnUtc.AddMinutes(-1)));
         Assert.False(await HasCheckoutAsync("customer", "monthly", invoice.CreatedOnUtc.AddMinutes(1)));
         Assert.False(await HasCheckoutAsync("customer", "yearly"));
         Assert.False(await HasCheckoutAsync("other", "monthly"));
+
+        foreach (string source in new[] { BillingProviderNames.Stripe, BillingProviderNames.Paddle }) {
+            db.BillingPayments.Add(BillingPayment.Create(user.Id, subscription.Id, source, "invoice", "customer",
+                "agreement", externalPaymentMethodId: null, "annual_price", "yearly", "completed", BillingPaymentKinds.Transaction,
+                299m, "USD", currentPeriodStartUtc: null, currentPeriodEndUtc: null, "transaction", providerMetadataJson: null));
+        }
+        await db.SaveChangesAsync();
+        Assert.False(await HasCheckoutAsync("customer", "yearly"));
+        Task<bool> HasPaddleEvidenceAsync(string agreement) => payments.HasActivationEvidenceAsync(user.Id, subscription.TypedId,
+            BillingProviderNames.Paddle, "customer", "yearly", agreement, sinceUtc: null, CancellationToken.None);
+        Assert.True(await HasPaddleEvidenceAsync("agreement"));
+        Assert.False(await HasPaddleEvidenceAsync("different"));
     }
 
     [RequiresDockerFact]

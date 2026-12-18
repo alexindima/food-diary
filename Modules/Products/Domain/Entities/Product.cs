@@ -28,9 +28,17 @@ public sealed class Product : AggregateRoot<ProductId> {
 
     private readonly List<ProductImage> _images = [];
     public IReadOnlyCollection<ProductImage> Images => _images.AsReadOnly();
-    public void ReplaceImages(IReadOnlyList<ProductImage> images) {
+    public void ReplaceImages(IReadOnlyList<ProductImage> images, string? externalCoverUrl = null) {
         if (images.Count > 5 || images.Select(image => image.ImageAssetId).Distinct().Count() != images.Count) {
             throw new ArgumentException("A product can have up to five distinct images.", nameof(images));
+        }
+        string? cover = images.Count > 0 ? images[0].ImageUrl :
+            NormalizeOptionalText(externalCoverUrl, ImageUrlMaxLength, nameof(externalCoverUrl));
+        // Check before detaching the old gallery. An echoed managed URL cannot outlive its asset.
+        if (images.Count == 0 && cover is not null &&
+            ((ImageAssetId.HasValue && string.Equals(cover, ImageUrl, StringComparison.Ordinal)) ||
+             _images.Any(image => string.Equals(cover, image.ImageUrl, StringComparison.Ordinal)))) {
+            cover = null;
         }
         _images.RemoveAll(image => !images.Any(next => next.ImageAssetId == image.ImageAssetId));
         for (int index = 0; index < images.Count; index++) {
@@ -38,7 +46,7 @@ public sealed class Product : AggregateRoot<ProductId> {
             if (existing is null) { _images.Add(new ProductImage(images[index].ImageAssetId, images[index].ImageUrl, index)); } else { existing.SetPosition(index); }
         }
         ImageAssetId = images.Count > 0 ? images[0].ImageAssetId : null;
-        ImageUrl = images.Count > 0 ? images[0].ImageUrl : null;
+        ImageUrl = cover;
         SetModified();
     }
 

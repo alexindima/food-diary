@@ -6,6 +6,7 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Dietologist.Application.Common;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 
@@ -13,7 +14,7 @@ namespace FoodDiary.Modules.Dietologist.Application.Commands.CreateClientTask;
 
 public sealed class CreateClientTaskCommandHandler(
     IClientTaskWriteRepository taskRepository,
-    IDietologistInvitationReadModelRepository invitationRepository,
+    IDietologistInvitationCreationRepository invitationRepository,
     ICurrentUserAccessService userContextService,
     INotificationWriter notificationWriter,
     TimeProvider timeProvider)
@@ -36,11 +37,8 @@ public sealed class CreateClientTaskCommandHandler(
             return Result.Failure<ClientTaskModel>(clientIdResult.Error);
         }
 
-        Result accessResult = await DietologistAccessPolicy.EnsureCanAccessClientReadModelAsync(
-            invitationRepository,
-            dietologistIdResult.Value,
-            clientIdResult.Value,
-            cancellationToken);
+        Result<DietologistInvitationId> accessResult = await DietologistAccessPolicy.LockTaskRelationshipAsync(
+            invitationRepository, dietologistIdResult.Value, clientIdResult.Value, existingTask: null, cancellationToken);
         if (accessResult.IsFailure) {
             return Result.Failure<ClientTaskModel>(accessResult.Error);
         }
@@ -50,7 +48,8 @@ public sealed class CreateClientTaskCommandHandler(
             clientIdResult.Value,
             command.Title,
             command.Details,
-            command.DueAtUtc);
+            command.DueAtUtc,
+            accessResult.Value);
         await taskRepository.AddAsync(task, cancellationToken);
         await notificationWriter.AddAsync(
             DietologistNotificationFactory.CreateClientTaskChanged(

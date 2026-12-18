@@ -99,7 +99,7 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
         recipe.ChangeVisibility(Visibility.Private);
         RecipePublicationState state = await queue.StageAsync(
             recipe.Id, recipe.UserId, draft.Serialize(), BuildContent(recipe), cancellationToken);
-        return WithPublication(recipe.ToModel(usageCount: 0, isOwnedByCurrentUser: true), state, includePreview: false);
+        return WithPublication(recipe.ToModel(usageCount: 0, isOwnedByCurrentUser: true), state, draft.Preview);
     }
 
     public bool HasSamePublicContent(RecipePublicationDraft other) =>
@@ -134,15 +134,19 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
         return recipe;
     }
 
+    // Previously a list without the draft and the full editor shared a token. Invalidate both legacy forms.
     public static string? EditRevision(string? revision, RecipePublicationState? state) =>
-        state is null ? revision : $"{revision}.{state.RevisionId:N}";
+        state is null || revision is null ? revision : $"{revision}.draft.{state.RevisionId:N}";
 
-    public static RecipeModel WithPublication(RecipeModel current, RecipePublicationState? state, bool includePreview = true) {
+    public static RecipeModel WithPublication(RecipeModel current, RecipePublicationState? state) =>
+        WithPublication(current, state, Read(state?.ChangeJson)?.Preview);
+
+    private static RecipeModel WithPublication(RecipeModel current, RecipePublicationState? state, RecipeModel? preview) {
         if (state is null || !current.IsOwnedByCurrentUser) {
             return current;
         }
 
-        RecipeModel presentation = includePreview && Read(state.ChangeJson) is { } draft ? draft.Preview : current;
+        RecipeModel presentation = preview ?? current;
         return presentation with {
             Visibility = current.Visibility,
             Comment = current.Comment,
@@ -150,7 +154,7 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
             UsageCount = current.UsageCount,
             IsFavorite = current.IsFavorite,
             FavoriteRecipeId = current.FavoriteRecipeId,
-            Revision = EditRevision(current.Revision, state),
+            Revision = preview is null ? null : EditRevision(current.Revision, state),
             PublicationRevisionId = state.RevisionId,
             PublicationStatus = state.Status,
             PublicationReason = state.Reason,
@@ -168,7 +172,7 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
     }
 
     public static RecipeModel WithPublication(RecipeModel model, IReadOnlyDictionary<RecipeId, RecipePublicationState> states) =>
-        WithPublication(model, states.GetValueOrDefault(new RecipeId(model.Id)), includePreview: false);
+        WithPublication(model, states.GetValueOrDefault(new RecipeId(model.Id)), preview: null);
 
     public static RecipeModerationContent BuildContent(Recipe recipe) {
         var text = new List<string> { recipe.Name };

@@ -12,7 +12,8 @@ internal sealed class EmailOutboxProcessor(
     IEmailTransport emailTransport,
     IOptions<OutboxProcessingOptions> options,
     TimeProvider timeProvider,
-    ILogger<EmailOutboxProcessor> logger) : IEmailOutboxProcessor {
+    ILogger<EmailOutboxProcessor> logger,
+    IInvitationEmailEligibility? invitationEligibility = null) : IEmailOutboxProcessor {
     public Task<int> ProcessDueAsync(int batchSize, CancellationToken cancellationToken = default) =>
         OutboxProcessingEngine.ProcessDueAsync(
             context,
@@ -22,8 +23,29 @@ internal sealed class EmailOutboxProcessor(
             batchSize,
             options.Value,
             timeProvider,
-            (message, token) => emailTransport.SendAsync(message.ToEmailMessage(), token),
+            (message, token) => DeliverAsync(message.ToEmailMessage(), token),
             static message => message.Id,
             logger,
             cancellationToken: cancellationToken);
+
+    private async Task DeliverAsync(EmailMessage message, CancellationToken cancellationToken) {
+        if (message.Purpose is IInvitationEmailEligibility.Purpose) {
+            // Older, unbound invitations and changed recipients must never reach the transport.
+            if (message.ToAddresses.Count != 1 ||
+                !Guid.TryParseExact(message.CorrelationId, "N", out Guid invitationId) || invitationId == Guid.Empty) {
+                return;
+            }
+            if (invitationEligibility is null) {
+                // Some hosts compose only the generic email infrastructure. Never assume consent there.
+                throw new InvalidOperationException("Invitation eligibility is unavailable.");
+            }
+            if (!await invitationEligibility.CanDeliverAsync(
+                invitationId, message.ToAddresses[0], timeProvider.GetUtcNow().UtcDateTime, cancellationToken)) {
+                return;
+            }
+            // Correlation is internal to the owner check. Only the delivery idempotency key leaves the outbox.
+            message = message with { CorrelationId = null };
+        }
+        await emailTransport.SendAsync(message, cancellationToken);
+    }
 }

@@ -19,6 +19,7 @@ public static class ModuleRegistration {
             .CreateModuleContext<DietologistDbContext>(static options => new DietologistDbContext(options)));
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ISaveChangesInterceptor, CollaborationAuditInterceptor>());
         services.AddScoped<IDietologistInvitationRepository, DietologistInvitationRepository>();
+        services.AddScoped<IDietologistDeliveryReader, DietologistDeliveryReader>();
         services.AddScoped<IDietologistInvitationReadRepository>(static provider => provider.GetRequiredService<IDietologistInvitationRepository>());
         services.AddScoped<IDietologistInvitationCreationRepository>(static provider =>
             provider.GetRequiredService<IDietologistInvitationRepository>());

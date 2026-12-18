@@ -73,7 +73,6 @@ public static class MailRelayQueueRowMapper {
 
     public static async Task<MailRelayMessageDetails> ReadMessageDetailsAsync(
         NpgsqlDataReader reader,
-        IReadOnlyList<string> suppressedRecipients,
         CancellationToken cancellationToken) =>
         new(
             reader.GetGuid(0),
@@ -87,10 +86,7 @@ public static class MailRelayQueueRowMapper {
             await reader.IsDBNullAsync(8, cancellationToken) ? null : GetDateTimeOffset(reader, 8),
             await reader.IsDBNullAsync(9, cancellationToken) ? null : GetDateTimeOffset(reader, 9),
             await reader.IsDBNullAsync(10, cancellationToken) ? null : reader.GetString(10),
-            suppressedRecipients);
-
-    public static string[] ReadMessageRecipients(NpgsqlDataReader reader) =>
-        JsonSerializer.Deserialize<string[]>(reader.GetString(11), JsonOptions) ?? [];
+            await reader.GetFieldValueAsync<string[]>(11, cancellationToken));
 
     public static DateTimeOffset GetDateTimeOffset(NpgsqlDataReader reader, int ordinal) =>
         ToDateTimeOffset(reader.GetValue(ordinal));

@@ -14,6 +14,7 @@ public sealed class BillingWebhookEvent : Entity<Guid> {
     public const string ReceivedStatus = "received";
     public const string ProcessedStatus = "processed";
     public const string FailedStatus = "failed";
+    public const string ActivationConflictCode = "Billing.ActivationConflict";
     private static readonly FrozenDictionary<BillingWebhookProcessingState, string> ProcessingStatusCodes =
         new Dictionary<BillingWebhookProcessingState, string> {
             [BillingWebhookProcessingState.Received] = ReceivedStatus,
@@ -106,15 +107,36 @@ public sealed class BillingWebhookEvent : Entity<Guid> {
     }
 
     public void ResolveQuarantine(DateTime processedAtUtc, string receiptKey) {
-        if (ProcessingState != BillingWebhookProcessingState.Failed || AttemptCount != MaximumAttempts) {
+        if (ProcessingState != BillingWebhookProcessingState.Failed || (AttemptCount != MaximumAttempts && !HasActivationConflict())) {
             throw new InvalidOperationException("Only an exhausted receipt can be reconciled.");
         }
         string key = NormalizeRequired(receiptKey, ExternalObjectIdMaxLength, nameof(receiptKey));
-        MarkProcessed(processedAtUtc);
+        if (HasActivationConflict() && !string.Equals(key, ExternalObjectId, StringComparison.Ordinal)) {
+            throw new InvalidOperationException("An activation must be reconciled against its original agreement.");
+        }
+        CompleteProcessing(processedAtUtc);
         ExternalObjectId = key;
     }
 
+    public void QuarantineActivation(DateTime detectedAtUtc, string? agreementId) {
+        if (Provider is not (BillingProviderNames.Stripe or BillingProviderNames.Paddle) ||
+            string.IsNullOrWhiteSpace(agreementId) || !string.Equals(ExternalObjectId, agreementId, StringComparison.Ordinal) ||
+            ParsedEventJson is null || !CanProcessAt(detectedAtUtc)) {
+            throw new InvalidOperationException("Only a pending agreement can be quarantined.");
+        }
+        MarkFailed(detectedAtUtc, ActivationConflictCode);
+        AttemptCount = MaximumAttempts;
+        NextAttemptAtUtc = null;
+    }
+
     public void MarkProcessed(DateTime processedAtUtc) {
+        if (HasActivationConflict()) {
+            throw new InvalidOperationException("Reconcile the exhausted receipt against its original agreement first.");
+        }
+        CompleteProcessing(processedAtUtc);
+    }
+
+    private void CompleteProcessing(DateTime processedAtUtc) {
         if (ProcessingState == BillingWebhookProcessingState.Processed) {
             return;
         }
@@ -129,12 +151,18 @@ public sealed class BillingWebhookEvent : Entity<Guid> {
         SetModified(ProcessedAtUtc.Value);
     }
 
+    private bool HasActivationConflict() =>
+        ProcessingState == BillingWebhookProcessingState.Failed && ErrorMessage is ActivationConflictCode;
+
     public bool CanProcessAt(DateTime nowUtc) =>
         ProcessingState is BillingWebhookProcessingState.Received or BillingWebhookProcessingState.Failed &&
-        AttemptCount < MaximumAttempts &&
+        !HasActivationConflict() && AttemptCount < MaximumAttempts &&
         (NextAttemptAtUtc is null || NextAttemptAtUtc <= nowUtc);
 
     public void MarkFailed(DateTime failedAtUtc, string errorMessage) {
+        if (HasActivationConflict()) {
+            throw new InvalidOperationException("An unresolved agreement cannot be rescheduled.");
+        }
         if (ProcessingState == BillingWebhookProcessingState.Processed) {
             throw new InvalidOperationException("A processed webhook event cannot be marked as failed.");
         }

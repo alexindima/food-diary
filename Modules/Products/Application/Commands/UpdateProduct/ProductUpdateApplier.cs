@@ -79,10 +79,15 @@ internal static class ProductUpdateApplier {
         Product product,
         UpdateProductCommand command,
         ProductUpdateValues values) {
-        if (command.ImageUrl is not null || command.ClearImageUrl || command.ImageAssetId.HasValue || command.ClearImageAssetId) {
+        if (values.Images is not null || command.ImageAssetId.HasValue || command.ClearImageAssetId || command.ClearImageUrl) {
+            IReadOnlyList<ProductImage> images = values.Images ??
+                (values.ImageAssetId is { } id && values.ImageUrl is { } url ? [new ProductImage(id, url, 0)] : []);
+            string? external = command.ClearImageUrl || values.HasResolvedImageAsset ? null : values.ImageUrl;
+            product.ReplaceImages(images, externalCoverUrl: external);
+        } else if (command.ImageUrl is not null) {
             product.UpdateMediaChanges(new ProductMediaChanges(
-                FieldChanges.FromOptionalText(values.ImageUrl, !values.HasResolvedImageAsset && command.ClearImageUrl),
-                FieldChanges.FromOptionalValue(values.ImageAssetId, command.ClearImageAssetId)));
+                FieldChanges.FromOptionalText(values.ImageUrl, clear: false),
+                FieldChanges.FromOptionalValue(values.ImageAssetId, clear: false)));
         }
 
         if (values.Visibility.HasValue) {

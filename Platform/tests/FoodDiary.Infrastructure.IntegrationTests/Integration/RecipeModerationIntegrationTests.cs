@@ -222,7 +222,7 @@ public sealed partial class RecipeModerationIntegrationTests(PostgresDatabaseFix
             Steps: CreateSteps()) {
                 Language = "en",
                 ImageAssetIds = imageIds,
-                ExpectedRevision = current is null ? revision : $"{revision}.{current.RevisionId:N}",
+                ExpectedRevision = current is null ? revision : $"{revision}.draft.{current.RevisionId:N}",
             };
         return ResultAssert.Success(await scope.ServiceProvider.GetRequiredService<IRequestHandler<UpdateRecipeCommand, Result<RecipeModel>>>()
             .Handle(command, CancellationToken.None));

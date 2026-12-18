@@ -13,11 +13,13 @@ namespace FoodDiary.Modules.Billing.Application.Tests.Billing;
 
 public partial class BillingFeatureTests {
     [Theory]
-    [InlineData(BillingProviderNames.Stripe, false)]
-    [InlineData(BillingProviderNames.Paddle, false)]
-    [InlineData(BillingProviderNames.Stripe, true)]
-    [InlineData(BillingProviderNames.Paddle, true)]
-    public async Task ActivationFirstSeenAfterPlanSwitch_OnlyUnresolvedAgreementsStayInInbox(string provider, bool historical) {
+    [InlineData(BillingProviderNames.Stripe, false, true)]
+    [InlineData(BillingProviderNames.Paddle, false, true)]
+    [InlineData(BillingProviderNames.Stripe, true, true)]
+    [InlineData(BillingProviderNames.Paddle, true, true)]
+    [InlineData(BillingProviderNames.Stripe, false, false)]
+    [InlineData(BillingProviderNames.Paddle, false, false)]
+    public async Task ActivationFirstSeenAfterPlanSwitch_OnlyUnresolvedAgreementsStayInInbox(string provider, bool historical, bool queued) {
         var owner = User.Create("switch@example.test", "hash");
         var subscription = BillingSubscription.CreatePending(owner.Id, provider, "customer", "monthly_price", "monthly");
         subscription.UpdateCheckoutContext(provider, "customer", "annual_price", "yearly");
@@ -39,16 +41,32 @@ public partial class BillingFeatureTests {
         };
         ProcessBillingWebhookCommandHandler admission = CreateWebhookHandler(new FakeBillingProviderGateway(provider, webhookEvent: activation),
             users, subscriptions, payments, inbox);
-        ResultAssert.Success(await admission.Handle(new ProcessBillingWebhookCommand(provider, "{}", "signature", QueueOnly: true), CancellationToken.None));
+        var command = new ProcessBillingWebhookCommand(provider, "{}", "signature", QueueOnly: queued);
+        Result result = await admission.Handle(command, CancellationToken.None);
         BillingWebhookEvent received = Assert.Single(inbox.Events, item => item.EventId is "activation");
-        ProcessQueuedBillingWebhookCommandHandler worker = CreateResilientInboxHandler(inbox, users, subscriptions, payments);
-        Result result = await worker.Handle(new ProcessQueuedBillingWebhookCommand(received.Id), CancellationToken.None);
+        if (queued) {
+            ResultAssert.Success(result);
+            ProcessQueuedBillingWebhookCommandHandler worker = CreateResilientInboxHandler(inbox, users, subscriptions, payments);
+            result = await worker.Handle(new ProcessQueuedBillingWebhookCommand(received.Id), CancellationToken.None);
+        }
         if (historical) {
             ResultAssert.Success(result);
             Assert.Equal(BillingWebhookEvent.ProcessedStatus, received.Status);
         } else {
-            ResultAssert.Failure(result, "Billing.WebhookProcessingFailed");
+            ResultAssert.Failure(result, queued ? "Billing.WebhookProcessingFailed" : BillingWebhookEvent.ActivationConflictCode);
+            ResultAssert.Success(await admission.Handle(command, CancellationToken.None));
+            Assert.Single(inbox.Events);
             Assert.Equal(BillingWebhookEvent.FailedStatus, received.Status);
+            Assert.Equal(BillingWebhookEvent.MaximumAttempts, received.AttemptCount);
+            Assert.Null(received.NextAttemptAtUtc);
+            Assert.Equal(BillingWebhookEvent.ActivationConflictCode, received.ErrorMessage);
+            Assert.Throws<InvalidOperationException>(() => received.MarkFailed(received.ReceivedAtUtc.AddMinutes(5), "retry"));
+            Assert.Throws<InvalidOperationException>(() => received.MarkProcessed(received.ReceivedAtUtc.AddMinutes(5)));
+            Assert.Throws<InvalidOperationException>(() => received.ResolveQuarantine(received.ReceivedAtUtc.AddMinutes(5), "different"));
+            Assert.NotNull(received.ParsedEventJson);
+            received.ResolveQuarantine(received.ReceivedAtUtc.AddMinutes(5), "agreement");
+            Assert.Null(received.ParsedEventJson);
+            Assert.Equal(BillingWebhookEvent.ProcessedStatus, received.Status);
         }
         Assert.Equal("yearly", subscription.Plan);
         Assert.Equal(BillingSubscription.PendingCheckoutStatus, subscription.Status);

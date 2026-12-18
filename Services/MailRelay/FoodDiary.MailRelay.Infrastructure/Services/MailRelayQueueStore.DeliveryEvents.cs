@@ -119,7 +119,7 @@ public sealed partial class MailRelayQueueStore {
                            limit @limit offset @offset;
                            """;
 
-        return await _executor.QueryAsync(
+        return await _executor.QueryPageAsync(
             sql,
             command => {
                 command.Parameters.Add("email", NpgsqlDbType.Text).Value = (object?)MailRelayQueueRowMapper.NormalizeEmail(email) ?? DBNull.Value;

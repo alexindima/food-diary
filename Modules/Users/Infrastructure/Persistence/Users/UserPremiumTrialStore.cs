@@ -1,11 +1,13 @@
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Persistence.Abstractions;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
-internal sealed class UserPremiumTrialStore(UsersDbContext context, IModuleTransactionCoordinator coordinator) : IUserPremiumTrialStore {
+internal sealed class UserPremiumTrialStore(UsersDbContext context, IModuleTransactionCoordinator coordinator)
+    : IUserPremiumTrialStore, IUserBillingAccountLock {
     public async Task LockAccountAsync(UserId userId, CancellationToken cancellationToken) {
         await JoinGrantTransactionAsync(cancellationToken);
         _ = await context.Database.SqlQuery<Guid>($"""
@@ -30,5 +32,5 @@ internal sealed class UserPremiumTrialStore(UsersDbContext context, IModuleTrans
     }
 
     private Task JoinGrantTransactionAsync(CancellationToken cancellationToken) => context.Database.UseTransactionAsync(
-        coordinator.CurrentTransaction ?? throw new InvalidOperationException("Premium trial grants require a caller transaction."), cancellationToken);
+        coordinator.CurrentTransaction ?? throw new InvalidOperationException("Billing account locks require a caller transaction."), cancellationToken);
 }

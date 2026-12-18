@@ -1,3 +1,4 @@
+using System.Data;
 using System.Diagnostics.CodeAnalysis;
 using Npgsql;
 
@@ -5,6 +6,23 @@ namespace FoodDiary.MailRelay.Infrastructure.Services;
 
 [ExcludeFromCodeCoverage]
 internal sealed class MailRelayPostgresExecutor(NpgsqlDataSource dataSource) {
+    // Each statement in a batch otherwise takes a fresh READ COMMITTED snapshot.
+    // Restrict this isolation level to composite reads. Enqueue conflict recovery needs a fresh SELECT.
+    public async Task<T> QueryPageAsync<T>(
+        string sql,
+        Action<NpgsqlCommand>? configure,
+        Func<NpgsqlDataReader, CancellationToken, Task<T>> readAsync,
+        CancellationToken cancellationToken) {
+        await using NpgsqlConnection connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using NpgsqlTransaction transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
+        await using (var readOnly = new NpgsqlCommand("set transaction read only", connection, transaction)) {
+            await readOnly.ExecuteNonQueryAsync(cancellationToken);
+        }
+        T page = await QueryInTransactionAsync(connection, transaction, sql, configure, readAsync, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return page;
+    }
+
     public async Task<T> QueryAsync<T>(
         string sql,
         Action<NpgsqlCommand>? configure,

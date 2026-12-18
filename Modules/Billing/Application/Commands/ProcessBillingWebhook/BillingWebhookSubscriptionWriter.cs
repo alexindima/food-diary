@@ -1,5 +1,6 @@
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
 using FoodDiary.Modules.Billing.Application.Abstractions.Models;
+using FoodDiary.Modules.Billing.Application.Services;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Billing.Domain.Entities;
 
@@ -60,6 +61,9 @@ public sealed class BillingWebhookSubscriptionWriter(
             currentSubscription.MarkRenewalFailed(retryAt ?? now.AddHours(1), webhookEvent.EventId, now, webhookEvent.ProviderMetadataJson);
         } else if (webhookEvent.IsRenewal && currentSubscription.CurrentPeriodEndUtc <= now) {
             currentSubscription.SuspendRenewal(now);
+        }
+        if (webhookEvent.IsRenewal) {
+            BillingRenewalSettlement.ApplyAccountState(currentSubscription, user, webhookEvent.Status, now);
         }
 
         if (subscription is null) {

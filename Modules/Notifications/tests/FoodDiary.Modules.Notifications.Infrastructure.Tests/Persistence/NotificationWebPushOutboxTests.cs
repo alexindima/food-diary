@@ -314,9 +314,30 @@ public sealed class NotificationWebPushOutboxTests {
             () => Assert.Empty(sender.NotificationIds));
     }
 
+    [Fact]
+    public async Task ClientTaskDueSoon_WithoutReferenceCompletesWithoutDelivery() {
+        await using FoodDiaryDbContext context = CreateContext();
+        var user = User.Create("legacy-task@example.test", "hash");
+        var notification = Notification.Create(user.Id, NotificationTypes.ClientTaskDueSoon, "{}");
+        var clock = new MutableTimeProvider();
+        context.AddRange(user, notification, NotificationWebPushOutboxMessage.Create(notification.Id, clock.UtcNow.UtcDateTime));
+        await context.SaveChangesAsync();
+        var sender = new RecordingWebPushNotificationSender();
+        var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
+            MsOptions.Create(new OutboxProcessingOptions()), clock, NullLogger<NotificationWebPushOutboxProcessor>.Instance,
+            Substitute.For<IFastingPushEligibility>(), Substitute.For<IWeeklyGoalPushEligibility>());
+
+        Assert.Equal(1, await processor.ProcessDueAsync(1));
+        NotificationWebPushOutboxMessage stored = Assert.Single(context.NotificationWebPushOutbox);
+        Assert.NotNull(stored.ProcessedOnUtc);
+        Assert.Null(stored.LastAttemptOnUtc);
+        Assert.Empty(sender.NotificationIds);
+    }
+
     [Theory]
     [InlineData(NotificationTypes.FastingCompleted)]
     [InlineData(NotificationTypes.WeeklyGoalReminder)]
+    [InlineData(NotificationTypes.ClientTaskDueSoon)]
     public async Task ProcessDueAsync_ExplicitTestPushRequiresNoScheduledOccurrenceAsync(string type) {
         await using FoodDiaryDbContext context = CreateContext();
         var user = User.Create("test-notification@example.com", "hash");

@@ -74,7 +74,9 @@ public sealed class DuplicateProductCommandHandler(
             original.Visibility,
             unknownNutrients: original.UnknownNutrients);
 
-        if (isOwnedByCurrentUser && original.Images.Count > 0) { duplicate.ReplaceImages(original.Images.OrderBy(image => image.Position).ToList()); }
+        if (isOwnedByCurrentUser && original.Images.Count > 0) {
+            duplicate.ReplaceImages(original.Images.OrderBy(image => image.Position).ToList(), externalCoverUrl: null);
+        }
 
         await productWriteRepository.AddAsync(duplicate, cancellationToken);
 

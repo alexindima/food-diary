@@ -632,6 +632,14 @@
       ],
       "reason": "Dashboard composes Hydration and BodyMetrics into a no-tracking body summary."
     },
+    "Modules/Dietologist/Infrastructure/Persistence/DietologistDeliveryReader.cs": {
+      "module": "Dietologist",
+      "capabilities": [
+        "entity:ClientTask",
+        "entity:DietologistInvitation"
+      ],
+      "reason": "No-tracking existence checks verify the pending invitation and recipient for email or the open task, original accepted invitation and reminder version for push. Both checks use only Dietologist data."
+    },
     "Modules/Dietologist/Infrastructure/Persistence/DietologistInvitationRepository.cs": {
       "module": "Dietologist",
       "capabilities": [
@@ -679,7 +687,7 @@
         "tracked:ClientTask",
         "write:ClientTask"
       ],
-      "reason": "Stages owner tasks. The reminder selector locks open, unsent rows in deadline and id order until the atomic command commits notifications and marks."
+      "reason": "Stages owner tasks. The reminder selector checks the original accepted invitation and locks open, unsent tasks in deadline and id order until the atomic command commits notifications and marks."
     },
     "Modules/Dietologist/Infrastructure/Persistence/Recommendations/RecommendationBulkDispatchRepository.cs": {
       "module": "Dietologist",
@@ -1165,7 +1173,7 @@
         "tracked:WebPushSubscription"
       ],
       "reason": "Creates the owned runtime context and supplies owner sets. Worker entry checks the shared scope; replay and purge retain shared transactional coordination.",
-      "technicalSourceSha256": "78705d90660914417ca7abbde0c85a9e281743876cb6a154959f9ba64af510ba"
+      "technicalSourceSha256": "3e6a29ab94356f746ceef49b93a4c1f134957e1a79f0436a5a3b341f47664b54"
     },
     "Modules/Notifications/Infrastructure/Persistence/NotificationReadStatusRepository.cs": {
       "module": "Notifications",
@@ -1848,7 +1856,7 @@
         "tracked:RecommendationTemplate"
       ],
       "reason": "Creates the owner runtime context and supplies only Dietologist sets to repositories.",
-      "technicalSourceSha256": "3d7ec063a423d7e5451c4ada251001e6b7df95f39ffc6cdf096b0ba65251dc9c"
+      "technicalSourceSha256": "6fdae1c92d0ea2c90101fa644429ec66e93cde8182ef73c8f942a6fa6343af18"
     },
     "FoodDiary.ReadModel.Composition/Meals/MealSourceSnapshotQuery.cs": {
       "module": "ReadModelComposition",
@@ -2002,7 +2010,7 @@
         "tracked:WeightGoal"
       ],
       "reason": "Owner context saves before shared and dependent contexts using the declared AccountPrincipals priority. It registers owned sets, transaction synchronizers, Telegram conflict and account lifecycle write guards, and an owner purge participant for atomic receipts. Registration performs no queries or writes.",
-      "technicalSourceSha256": "68a30bf8e4a4d6fee4cf2d2852a6588a6fe8226ce7af8b49cbef05b83408c3e6"
+      "technicalSourceSha256": "8e58c6643540a910d6efa555c82738adc06644b82e5455aa1da6925239f70d97"
     },
     "Modules/ContentReports/Infrastructure/Persistence/ContentReportsDbContext.cs": {
       "module": "ContentReports",
@@ -2251,8 +2259,8 @@
         "context:CurrentTransaction",
         "context:Database"
       ],
-      "reason": "Uses the caller transaction to lock the account before reading grant state and atomically insert the owner-local Telegram redemption key. The eligibility probe reads the same key with a parameterized EXISTS. Retains no link to a diary or account row and performs no independent commit.",
-      "technicalSourceSha256": "625d807ea0b201b959e0a519bf0743f7b7bba0e96771235ecc83d8556bed2c30"
+      "reason": "Locks the Users row in the caller transaction before reading renewal eligibility or trial grant state. Trial redemption inserts an owner-local Telegram key atomically and probes it with a parameterized EXISTS. No independent commit or foreign write.",
+      "technicalSourceSha256": "b5da7e41979a8084a24693c36b7d6c3831b09b1fdf6ea6a45ef0a7bee435a43e"
     },
     "Modules/Users/Infrastructure/Persistence/Users/UserTelegramDiaryTransfer.cs": {
       "module": "Users",

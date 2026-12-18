@@ -163,8 +163,7 @@ public sealed class UpdateRecipeCommandHandler(
             state = state with { ChangeJson = changeJson };
         }
         return Result.Success(RecipePublicationDraft.WithPublication(
-            recipe.ToModel(usageCount: 0, isOwnedByCurrentUser: true), state,
-            includePreview: true));
+            recipe.ToModel(usageCount: 0, isOwnedByCurrentUser: true), state));
     }
 
     private async Task<Result> ApplyChangesAsync(

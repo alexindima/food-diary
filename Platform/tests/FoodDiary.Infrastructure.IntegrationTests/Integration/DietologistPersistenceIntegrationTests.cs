@@ -168,7 +168,7 @@ public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixtu
         invitation.Accept(dietologist.Id);
         context.DietologistInvitations.Add(invitation);
         ClientTask task = await taskRepository.AddAsync(
-            ClientTask.Create(dietologist.Id, client.Id, "Task", "Details", UtcNow.AddHours(1)));
+            ClientTask.Create(dietologist.Id, client.Id, "Task", "Details", UtcNow.AddHours(1), invitation.Id));
         var templateRepository = new RecommendationTemplateRepository(context.RecommendationTemplates);
         RecommendationTemplate template = await templateRepository.AddAsync(
             RecommendationTemplate.Create(dietologist.Id, "Template", "Text"));

@@ -9,6 +9,7 @@ using FoodDiary.Modules.Dietologist.Application;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Contracts.Commands.SendClientTaskReminders;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
@@ -20,7 +21,8 @@ public sealed class ClientTaskReminderTransactionTests {
     [Fact]
     public async Task Send_CommitsNotificationAndReminderMarkThroughRuntimePipeline() {
         DateTime now = DateTime.UtcNow;
-        var task = ClientTask.Create(UserId.New(), UserId.New(), "Reminder", details: null, dueAtUtc: now.AddHours(1));
+        var task = ClientTask.Create(UserId.New(), UserId.New(), "Reminder", details: null, dueAtUtc: now.AddHours(1),
+            invitationId: DietologistInvitationId.New());
         IClientTaskReminderRepository tasks = Substitute.For<IClientTaskReminderRepository>();
         tasks.GetDueForReminderAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), limit: 100, Arg.Any<CancellationToken>())
             .Returns([task]);
@@ -59,7 +61,8 @@ public sealed class ClientTaskReminderTransactionTests {
         var started = new DateTime(2026, 12, 7, 9, 0, 0, DateTimeKind.Utc);
         var clock = new MutableClock(started);
         ClientTask[] pending = [.. Enumerable.Range(0, 201).Select(_ =>
-            ClientTask.Create(UserId.New(), UserId.New(), "Due soon", details: null, dueAtUtc: started.AddMinutes(30)))];
+            ClientTask.Create(UserId.New(), UserId.New(), "Due soon", details: null, dueAtUtc: started.AddMinutes(30),
+                invitationId: DietologistInvitationId.New()))];
         var commits = new List<int>();
         var writers = new List<INotificationWriter>();
         var services = new ServiceCollection();

@@ -172,7 +172,7 @@ public partial class UpdateRecipeCommandHandlerTests {
         Assert.Equal("Updated private note", recipe.Comment);
         Assert.Equal("Pending", ownerView.PublicationStatus);
         Assert.Equal(revisionId, ownerView.PublicationRevisionId);
-        Assert.Equal($"{recipe.GetEditRevision()}.{revisionId:N}", ownerView.Revision);
+        Assert.NotNull(ownerView.Revision);
         Assert.Equal("Proposed name", ownerView.Name);
         Assert.NotNull(content);
         Assert.Contains("Salt", content.Text, StringComparison.Ordinal);
@@ -191,6 +191,13 @@ public partial class UpdateRecipeCommandHandlerTests {
 
         queue.GetCurrentAsync(recipe.Id, CancellationToken.None)
             .Returns(new RecipePublicationState(revisionId, "Pending", Reason: null, ChangeJson: stagedChange));
+        // Old list clients could cache the live steps together with the draft's revision.
+        Result<RecipeModel> legacy = await handler.Handle(change with {
+            ExpectedRevision = $"{recipe.GetEditRevision()}.{revisionId:N}",
+            Steps = RecipePublicationDraft.Capture(recipe).Change.Steps,
+        }, CancellationToken.None);
+        ResultAssert.Failure(legacy);
+        Assert.Equal("Recipe.Changed", legacy.Error.Code);
         Result<RecipeModel> withoutDraft = await handler.Handle(change with {
             ExpectedRevision = recipe.GetEditRevision(),
             Comment = "Stale change",

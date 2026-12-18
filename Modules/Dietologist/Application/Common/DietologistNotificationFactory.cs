@@ -21,7 +21,8 @@ internal static class DietologistNotificationFactory {
         }
         return new NotificationRequest(userId, intent);
     }
-    public static NotificationRequest CreateClientTaskDueSoon(UserId userId) => new(userId, NotificationIntent.ClientTaskDueSoon());
+    public static NotificationRequest CreateClientTaskDueSoon(UserId userId, string referenceId) =>
+        new(userId, NotificationIntent.ClientTaskDueSoon(referenceId));
     public static NotificationRequest CreateWeeklyGoalReminder(UserId userId, string referenceId) => new(userId, NotificationIntent.WeeklyGoalReminder(referenceId));
     public static NotificationRequest CreateInvitationReceived(UserId userId, string clientName, string referenceId) =>
         new(userId, NotificationIntent.InvitationReceived(new DietologistInvitationReceivedNotificationPayload(clientName), referenceId));

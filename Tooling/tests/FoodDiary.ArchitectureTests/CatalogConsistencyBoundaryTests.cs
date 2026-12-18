@@ -58,6 +58,40 @@ public sealed class CatalogConsistencyBoundaryTests {
         Assert.True(Assert.IsType<ConstantPatternSyntax>(independent.Pattern).Expression.IsKind(SyntaxKind.NullLiteralExpression));
     }
 
+    [Theory]
+    [InlineData("CreateProduct", "CreateProductCommandHandler")]
+    [InlineData("UpdateProduct", "ProductUpdateApplier")]
+    public void ProductGalleryReplacement_MakesOneExplicitCoverDecision(string feature, string owner) {
+        string folder = ArchitectureTestPaths.FromRoot("Modules", "Products", "Application", "Commands", feature);
+        IEnumerable<InvocationExpressionSyntax> replacements = Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
+            .SelectMany(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path).GetRoot()
+                .DescendantNodes().OfType<InvocationExpressionSyntax>())
+            .Where(call => call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ReplaceImages" });
+        InvocationExpressionSyntax replacement = Assert.Single(replacements);
+        Assert.Equal($"{owner}.cs", Path.GetFileName(replacement.SyntaxTree.FilePath));
+        Assert.Contains(replacement.ArgumentList.Arguments,
+            argument => argument.NameColon?.Name.Identifier.ValueText is "externalCoverUrl" &&
+                !argument.Expression.IsKind(SyntaxKind.NullLiteralExpression));
+    }
+
+    [Fact]
+    public void RecipePublication_RequiresAVisiblePreviewToIssueADraftRevision() {
+        string path = ArchitectureTestPaths.FromRoot("Modules", "Recipes", "Application", "Services", "RecipePublicationDraft.cs");
+        CompilationUnitSyntax root = CSharpSyntaxTree.ParseText(File.ReadAllText(path)).GetCompilationUnitRoot();
+        AssignmentExpressionSyntax revision = Assert.Single(root.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+            expression => expression.Left is IdentifierNameSyntax { Identifier.ValueText: "Revision" });
+        ConditionalExpressionSyntax guard = Assert.IsType<ConditionalExpressionSyntax>(revision.Right);
+        Assert.True(SyntaxFactory.AreEquivalent(SyntaxFactory.ParseExpression("preview is null"), guard.Condition));
+        Assert.True(guard.WhenTrue.IsKind(SyntaxKind.NullLiteralExpression));
+        Assert.True(guard.WhenFalse is InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "EditRevision" } });
+        MethodDeclarationSyntax summary = Assert.Single(root.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+            method => method.Identifier.ValueText is "WithPublication" && method.ParameterList.Parameters.Any(
+                parameter => parameter.Type is GenericNameSyntax { Identifier.ValueText: "IReadOnlyDictionary" }));
+        InvocationExpressionSyntax projection = Assert.IsType<InvocationExpressionSyntax>(summary.ExpressionBody?.Expression);
+        Assert.Contains(projection.ArgumentList.Arguments, argument =>
+            argument.NameColon?.Name.Identifier.ValueText is "preview" && argument.Expression.IsKind(SyntaxKind.NullLiteralExpression));
+    }
+
     private static ConditionalExpressionSyntax GuardedArgument(InvocationExpressionSyntax creation, string property) {
         ArgumentSyntax argument = Assert.Single(creation.ArgumentList.Arguments, candidate =>
             candidate.Expression is ConditionalExpressionSyntax { WhenTrue: MemberAccessExpressionSyntax member } &&

@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Billing.Domain.Renewals;
 using FoodDiary.Modules.Billing.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfileIncludingDeleted;
+using FoodDiary.Modules.Users.Contracts.Commands.ReserveBillingAccount;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Billing.Contracts.Commands.RenewDueSubscriptions;
 using FoodDiary.Modules.Billing.Contracts.Models;
@@ -104,7 +105,7 @@ public sealed class RenewDueSubscriptionsCommandHandler(
                 subscription = current;
                 if (!HasIncompleteBillingDetails(current)) {
                     UserBillingProfileModel? owner = await billingUserContextService.Send(
-                        new GetUserBillingProfileIncludingDeletedQuery(userId), ct);
+                        new ReserveBillingAccountCommand(userId), ct);
                     canDispatch = owner is { IsActive: true, IsDeleted: false };
                     verifyPaymentId = await PrepareRenewalAsync(current, canDispatch, ct);
                 }
@@ -180,10 +181,7 @@ public sealed class RenewDueSubscriptionsCommandHandler(
             if (owner is { IsActive: true, IsDeleted: false }) {
                 return;
             }
-            subscription.MarkRenewalSkippedForInaccessibleUser(
-                BuildRenewalSkippedEventId(subscription, skippedAtUtc),
-                skippedAtUtc,
-                SerializeReason("Renewal skipped because subscription user is not accessible."));
+            BillingRenewalSettlement.Close(subscription, skippedAtUtc);
             await billingAccessService.RevokeManagedPremiumRoleAsync(subscription, ct);
 
             await billingSubscriptionRepository.UpdateAsync(subscription, ct);
@@ -257,18 +255,11 @@ public sealed class RenewDueSubscriptionsCommandHandler(
                 // A late GET may reconcile a payment for a period which already elapsed.
                 subscription.SuspendRenewal(renewedAtUtc);
             }
-            await billingSubscriptionRepository.UpdateAsync(subscription, ct);
-
             UserBillingProfileModel? user = await billingUserContextService.Send(new GetUserBillingProfileIncludingDeletedQuery(UserId: subscription.UserId), ct);
+            BillingRenewalSettlement.ApplyAccountState(subscription, user, renewal.Status, renewedAtUtc);
+            await billingSubscriptionRepository.UpdateAsync(subscription, ct);
             if (user is not { IsActive: true, IsDeleted: false }) {
-                if (renewal.Status is not ("pending" or "past_due")) {
-                    subscription.MarkRenewalSkippedForInaccessibleUser(
-                        BuildRenewalSkippedEventId(subscription, renewedAtUtc),
-                        renewedAtUtc,
-                        SerializeReason("User became inaccessible while the renewal payment was being processed."));
-                }
                 await billingAccessService.RevokeManagedPremiumRoleAsync(subscription, ct);
-                await billingSubscriptionRepository.UpdateAsync(subscription, ct);
                 return;
             }
 
@@ -333,9 +324,6 @@ public sealed class RenewDueSubscriptionsCommandHandler(
 
     private static string BuildRenewalFailureEventId(BillingSubscription subscription, DateTime failedAtUtc) =>
         string.Create(CultureInfo.InvariantCulture, $"billing-renewal-failed:{subscription.Id:N}:{failedAtUtc:yyyyMMddHHmmss}");
-
-    private static string BuildRenewalSkippedEventId(BillingSubscription subscription, DateTime skippedAtUtc) =>
-        string.Create(CultureInfo.InvariantCulture, $"billing-renewal-skipped-inaccessible-user:{subscription.Id:N}:{skippedAtUtc:yyyyMMddHHmmss}");
 
     private async Task MarkRenewalFailedAsync(
         RenewalSnapshot snapshot,

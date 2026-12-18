@@ -36,7 +36,8 @@ public sealed class ExploreRecipesQueryHandler(IRecipeOverviewReadService recipe
 
         int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
         var response = new PagedResponse<RecipeModel>(
-            items.Select(recipe => recipe.ToModel()).ToList(),
+            // The public feed does not load the owner's pending changes.
+            items.Select(recipe => recipe.ToModel() with { Revision = null }).ToList(),
             pageNumber,
             pageSize,
             totalPages,

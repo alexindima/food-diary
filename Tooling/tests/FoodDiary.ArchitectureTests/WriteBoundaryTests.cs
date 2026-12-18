@@ -30,6 +30,7 @@ using FoodDiary.Modules.Users.Contracts.Common;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace FoodDiary.ArchitectureTests;
 
@@ -124,7 +125,8 @@ public sealed class WriteBoundaryTests {
                         continue;
                     }
                     foreach (Type request in Requests(handler)) {
-                        Assert.True(HasTransaction(request), $"{request.FullName} dispatches {command.Name} without a live transaction.");
+                        Assert.True(HasTransaction(request) || IsAwaitedBillingReservation(model, call),
+                            $"{request.FullName} dispatches {command.Name} without a live transaction.");
                         if (command == typeof(InitializePendingBodyGoalsCommand)) {
                             measurementWriters.Add(request);
                         }
@@ -136,6 +138,51 @@ public sealed class WriteBoundaryTests {
         Assert.Contains(typeof(UpdateWeightEntryCommand), measurementWriters);
         Assert.Contains(typeof(CreateWaistEntryCommand), measurementWriters);
         Assert.Contains(typeof(UpdateWaistEntryCommand), measurementWriters);
+    }
+
+    // A renewal owns several short transactions separated by HTTP. Only the awaited
+    // operation callback holds the lock. An outer runner elsewhere in the handler is insufficient.
+    private static bool IsAwaitedBillingReservation(SemanticModel model, InvocationExpressionSyntax dispatch) {
+        if (model.GetOperation(dispatch) is not IInvocationOperation { Parent: IAwaitOperation awaited }) {
+            return false;
+        }
+        for (IOperation? current = awaited.Parent; current is not null; current = current.Parent) {
+            if (current is ILocalFunctionOperation) {
+                return false;
+            }
+            if (current is IAnonymousFunctionOperation callback) {
+                return callback.Parent is IDelegateCreationOperation {
+                    Parent: IArgumentOperation {
+                        Parameter.Name: "operation",
+                        Parent: IInvocationOperation { TargetMethod.Name: nameof(IBillingTransactionRunner.ExecuteSerializedAsync),
+                            Parent: IAwaitOperation, } runner,
+                    },
+                } && SymbolEqualityComparer.Default.Equals(runner.TargetMethod.ContainingType,
+                    model.Compilation.GetTypeByMetadataName(typeof(IBillingTransactionRunner).FullName!));
+            }
+        }
+        return false;
+    }
+
+    [Theory]
+    [InlineData("await runner.ExecuteSerializedAsync(key, async ct => await Send());", true)]
+    [InlineData("await runner.ExecuteAsync(async ct => await Send());", false)]
+    [InlineData("await runner.ExecuteSerializedAsync(key, async ct => await Task.Run(async () => await Send()));", false)]
+    [InlineData("await runner.ExecuteSerializedAsync(key, ct => Task.CompletedTask); await Send();", false)]
+    [InlineData("await runner.ExecuteSerializedAsync(key, ct => { _ = Send(); return Task.CompletedTask; });", false)]
+    [InlineData("_ = runner.ExecuteSerializedAsync(key, async ct => await Send());", false)]
+    public void ExplicitBillingTransaction_RequiresAnAwaitedDispatchInsideTheSerializedOperation(string statement, bool expected) {
+        SyntaxTree tree = CSharpSyntaxTree.ParseText($$"""
+            using FoodDiary.Modules.Billing.Application.Abstractions.Common;
+            class Owner {
+                Task Send() => Task.CompletedTask;
+                async Task Run(IBillingTransactionRunner runner, string key) { {{statement}} }
+            }
+            """);
+        SemanticModel model = ArchitectureSourceCompilation.Create([tree]).GetSemanticModel(tree);
+        InvocationExpressionSyntax send = Assert.Single(tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>(),
+            call => call.Expression is IdentifierNameSyntax { Identifier.ValueText: "Send" });
+        Assert.Equal(expected, IsAwaitedBillingReservation(model, send));
     }
 
     [Fact]

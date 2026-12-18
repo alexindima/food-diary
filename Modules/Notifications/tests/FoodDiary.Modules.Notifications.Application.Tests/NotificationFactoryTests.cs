@@ -95,7 +95,7 @@ public sealed class NotificationFactoryTests {
         Notification received = NotificationFactory.CreateDietologistInvitationReceived(userId, "Client", "received-id");
         Notification accepted = NotificationFactory.CreateDietologistInvitationAccepted(userId, "Dietologist", "accepted-id");
         Notification declined = NotificationFactory.CreateDietologistInvitationDeclined(userId, "Dietologist", "declined-id");
-        Notification dueSoon = NotificationFactory.CreateClientTaskDueSoon(userId);
+        Notification dueSoon = NotificationFactory.CreateClientTaskDueSoon(userId, "task-reference");
 
         Assert.Multiple(
             () => Assert.Equal(NotificationTypes.DietologistInvitationReceived, received.Type),
@@ -105,6 +105,6 @@ public sealed class NotificationFactoryTests {
             () => Assert.Equal(NotificationTypes.DietologistInvitationDeclined, declined.Type),
             () => Assert.Equal("declined-id", declined.ReferenceId),
             () => Assert.Equal(NotificationTypes.ClientTaskDueSoon, dueSoon.Type),
-            () => Assert.Null(dueSoon.ReferenceId));
+            () => Assert.Equal("task-reference", dueSoon.ReferenceId));
     }
 }

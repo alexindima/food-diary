@@ -1,6 +1,7 @@
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Marketing.Contracts.Commands.RecordPremiumConversion;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfileIncludingDeleted;
+using FoodDiary.Modules.Users.Contracts.Commands.ReserveBillingAccount;
 using System.Text.Json;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -239,6 +240,9 @@ public sealed partial class SharedBillingContextIntegrationTests {
 
     private static ISender WorkflowUsers(User user) {
         ISender users = Substitute.For<ISender>();
+        users.Send(Arg.Any<ReserveBillingAccountCommand>(), Arg.Any<CancellationToken>()).Returns(call =>
+            users.Send(new GetUserBillingProfileIncludingDeletedQuery(call.Arg<ReserveBillingAccountCommand>().UserId),
+                call.Arg<CancellationToken>()));
         users.Send(new GetUserBillingProfileIncludingDeletedQuery(UserId: user.Id), Arg.Any<CancellationToken>()).Returns(new UserBillingProfileModel(
             user.Id, user.Email, IsActive: true, IsDeleted: false, HasPaidPremium: true,
             PremiumTrialStartedAtUtc: null, PremiumTrialEndsAtUtc: null, IsEmailConfirmed: true));

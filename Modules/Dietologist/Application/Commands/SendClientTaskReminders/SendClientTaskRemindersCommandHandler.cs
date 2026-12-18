@@ -23,7 +23,8 @@ public sealed class SendClientTaskRemindersCommandHandler(
 
         foreach (ClientTask task in tasks) {
             await notificationWriter.AddAsync(
-                DietologistNotificationFactory.CreateClientTaskDueSoon(task.ClientUserId),
+                DietologistNotificationFactory.CreateClientTaskDueSoon(
+                    task.ClientUserId, DietologistDeliveryEligibility.CreateReminderReference(task)),
                 cancellationToken: cancellationToken);
             task.MarkDueReminderSent(utcNow);
         }
