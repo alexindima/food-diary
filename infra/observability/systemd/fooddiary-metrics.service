@@ -14,5 +14,5 @@ PrivateTmp=true
 ProtectHome=true
 ProtectSystem=strict
 ReadWritePaths=/var/lib/prometheus/node-exporter
-StandardOutput=null
+StandardOutput=journal
 StandardError=journal

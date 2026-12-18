@@ -158,6 +158,16 @@ Docker statistics timeout therefore leaves running, health, restart and OOM
 observations available. Failed inventory/inspection still omits state rather
 than inventing stopped or healthy containers.
 
+For public availability incidents, look up `fooddiary_public_probe_run` in
+`journalctl -u fooddiary-metrics.service --utc` or Loki. Each run ID has one
+JSON record with all four targets. Each public GET records elapsed times for
+DNS, TCP, TLS, request send, first byte, response headers and response body, plus
+the phase that failed. On a timeout the VPS immediately repeats the same GET
+through loopback Nginx with the original host name and certificate validation.
+The record includes that result under `origin`. Count failed observations by
+run ID and target. The existing availability metrics and alerts use the public
+result. GitHub-hosted runs record the public phases in their result artifact.
+
 Each collection cycle requests the Docker container inventory once and shares
 that result across container probes. The next cycle fetches a fresh inventory.
 An inventory failure marks all dependent probes as failed while other probes

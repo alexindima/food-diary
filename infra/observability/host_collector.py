@@ -24,7 +24,7 @@ import tempfile
 import time
 import urllib.parse
 
-from external_monitor import probes as public_probes
+from external_monitor import run_probes as public_probe_run
 
 PROC_ROOT = pathlib.Path("/proc")
 
@@ -431,7 +431,9 @@ def collect_backup(metrics, root, label):
 
 
 def collect_public(metrics):
-    for observation in public_probes():
+    run = public_probe_run(check_origin=True)
+    print(json.dumps(run), flush=True)
+    for observation in run["observations"]:
         for field in ["success", "duration_seconds"]:
             metrics.add("public_probe_" + field, observation[field], target=observation["target"])
         metrics.add("public_probe_tls_seconds_remaining", observation["tls_days_remaining"]*86400, target=observation["target"])

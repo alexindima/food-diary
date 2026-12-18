@@ -7,7 +7,7 @@ import pathlib
 import re
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, Mock, patch
 
 import host_collector as collector
 import external_monitor as external
@@ -255,6 +255,108 @@ class ExternalMonitorTests(unittest.TestCase):
         state = {"targets": {"api": {"failures": 4, "alerting": True}}}
         _, changes = external.transition(state, self.observation(False, 0), 5)
         self.assertEqual([], changes)
+
+    def test_timeout_checks_same_get_through_loopback_and_preserves_public_failure(self):
+        first_byte = Mock()
+        first_byte.peek.side_effect = TimeoutError("private diagnostic")
+        body = b'{"error":"unauthorized","message":"private response","traceId":"fixture"}'
+        headers = b"HTTP/1.1 401 Unauthorized\r\nContent-Type: application/json\r\nContent-Length: "
+        origin_response = io.BufferedReader(io.BytesIO(
+            headers + str(len(body)).encode("ascii") + b"\r\n\r\n" + body))
+        public_tls, origin_tls = MagicMock(), MagicMock()
+        for tls, stream in [(public_tls, first_byte), (origin_tls, origin_response)]:
+            tls.getpeercert.return_value = {"notAfter": "Jan 01 00:00:00 2099 GMT"}
+            tls.makefile.return_value = stream
+        context = MagicMock()
+        context.wrap_socket.side_effect = [contextlib.nullcontext(public_tls), contextlib.nullcontext(origin_tls)]
+        addresses = [(external.socket.AF_INET, external.socket.SOCK_STREAM, 6, "", ("192.0.2.1", 443))]
+        with patch.object(external.socket, "getaddrinfo", return_value=addresses) as resolve, patch.object(
+            external, "connect_tcp", side_effect=[Mock(), Mock()]
+        ) as connect, patch.object(external.ssl, "create_default_context", return_value=context):
+            observed = external.probe(("api", external.TARGETS["api"]), check_origin=True)
+
+        resolve.assert_called_once_with("fooddiary.club", 443, type=external.socket.SOCK_STREAM)
+        self.assertEqual(("127.0.0.1", 443), connect.call_args_list[1].args[0][0][4])
+        self.assertEqual(["fooddiary.club", "fooddiary.club"],
+                         [call.kwargs["server_hostname"] for call in context.wrap_socket.call_args_list])
+        for tls in [public_tls, origin_tls]:
+            request = tls.sendall.call_args.args[0]
+            self.assertIn(b"GET /api/v1/products HTTP/1.1", request)
+            self.assertIn(b"Host: fooddiary.club\r\n", request)
+        self.assertEqual("first_byte", observed["failed_phase"])
+        self.assertEqual("timeout", observed["outcome"])
+        self.assertFalse(observed["success"])
+        self.assertEqual({"dns", "tcp", "tls", "request", "first_byte"}, set(observed["phase_seconds"]))
+        self.assertTrue(observed["origin"]["success"])
+        self.assertEqual(401, observed["origin"]["http_status"])
+        self.assertNotIn("dns", observed["origin"]["phase_seconds"])
+        self.assertNotIn("private", json.dumps(observed))
+        first_byte.close.assert_called_once()
+
+    def test_response_body_timeout_preserves_status_and_completed_header_phase(self):
+        response = Mock(wraps=io.BufferedReader(io.BytesIO(
+            b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n")))
+        response.read.side_effect = TimeoutError
+        tls = MagicMock()
+        tls.getpeercert.return_value = {"notAfter": "Jan 01 00:00:00 2099 GMT"}
+        tls.makefile.return_value = response
+        with patch.object(external.socket, "getaddrinfo", return_value=[]), patch.object(
+            external, "connect_tcp", return_value=Mock()
+        ), patch.object(external.ssl, "create_default_context") as context:
+            context.return_value.wrap_socket.return_value = contextlib.nullcontext(tls)
+            observed = external.probe(("site", external.TARGETS["site"]))
+
+        self.assertEqual("response_body", observed["failed_phase"])
+        self.assertEqual("timeout", observed["outcome"])
+        self.assertEqual(200, observed["http_status"])
+        self.assertIn("response_headers", observed["phase_seconds"])
+        self.assertNotIn("origin", observed)
+
+    def test_dns_failure_stops_before_connect_and_does_not_retry_through_origin(self):
+        with patch.object(external.socket, "getaddrinfo", side_effect=external.socket.gaierror), patch.object(
+            external, "connect_tcp"
+        ) as connect:
+            observed = external.probe(("grafana", external.TARGETS["grafana"]), check_origin=True)
+        self.assertEqual("dns", observed["failed_phase"])
+        self.assertEqual("error", observed["outcome"])
+        self.assertNotIn("origin", observed)
+        connect.assert_not_called()
+
+    def test_tls_timeout_is_distinct_from_connection_timeout(self):
+        with patch.object(external.socket, "getaddrinfo", return_value=[]), patch.object(
+            external, "connect_tcp", side_effect=TimeoutError
+        ):
+            tcp = external.probe(("admin", external.TARGETS["admin"]))
+        with patch.object(external.socket, "getaddrinfo", return_value=[]), patch.object(
+            external, "connect_tcp", return_value=Mock()
+        ), patch.object(external.ssl, "create_default_context") as context:
+            context.return_value.wrap_socket.side_effect = TimeoutError
+            tls = external.probe(("admin", external.TARGETS["admin"]))
+        self.assertEqual("tcp", tcp["failed_phase"])
+        self.assertEqual("tls", tls["failed_phase"])
+        self.assertEqual("timeout", tcp["outcome"])
+        self.assertEqual("timeout", tls["outcome"])
+
+    def test_vps_logs_one_event_for_cycle_and_metrics_use_public_observation(self):
+        failure = {"success": False, "http_status": 0, "duration_seconds": 8, "tls_days_remaining": 0,
+                   "outcome": "timeout", "failed_phase": "tls", "phase_seconds": {"tls": 8}}
+        with patch.object(external, "measure_get", side_effect=[failure, {"success": True}]), patch.dict(
+            external.TARGETS, {"api": external.TARGETS["api"]}, clear=True
+        ), contextlib.redirect_stdout(io.StringIO()) as output:
+            metrics = collector.Metrics()
+            collector.collect_public(metrics)
+
+        lines = output.getvalue().splitlines()
+        self.assertEqual(1, len(lines))
+        run = json.loads(lines[0])
+        self.assertEqual("fooddiary_public_probe_run", run["event"])
+        self.assertEqual("vps", run["source"])
+        self.assertTrue(run["run_id"])
+        self.assertTrue(run["observations"][0]["origin"]["success"])
+        self.assertIn('fooddiary_public_probe_success{target="api"} 0', metrics.render())
+        self.assertIn('fooddiary_public_probe_duration_seconds{target="api"} 8', metrics.render())
+        service = (ROOT / "systemd/fooddiary-metrics.service").read_text()
+        self.assertIn("StandardOutput=journal", service)
 
 
 class AlertDimensionTests(unittest.TestCase):
