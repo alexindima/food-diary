@@ -1,0 +1,15 @@
+<section class="facebook-callback">
+    <fd-ui-card class="facebook-callback__card">
+        <div class="fd-stack fd-gap-md">
+            <h1>{{ 'AUTH.FACEBOOK.TITLE' | translate }}</h1>
+            @if (errorKey(); as error) {
+                <p role="alert">{{ error | translate }}</p>
+                <fd-ui-button type="button" [fullWidth]="true" (click)="retry()">
+                    {{ (authenticated() ? 'AUTH.FACEBOOK.PROFILE' : 'AUTH.FACEBOOK.RETRY') | translate }}
+                </fd-ui-button>
+            } @else {
+                <p role="status">{{ 'COMMON.LOADING' | translate }}</p>
+            }
+        </div>
+    </fd-ui-card>
+</section>

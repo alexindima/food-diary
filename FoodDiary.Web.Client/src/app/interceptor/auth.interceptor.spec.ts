@@ -77,6 +77,42 @@ describe('Telegram unlink confirmation', () => {
     );
 });
 
+it('keeps browser transport on anonymous API requests without applying or refreshing the account token', () => {
+    auth.getToken.mockReturnValue('fixture-token');
+    const url = `${root}/logs`;
+    const failed = vi.fn();
+    http.post(url, {}, { context: new HttpContext().set(SKIP_AUTH, true) }).subscribe({ error: failed });
+    const request = requests.expectOne(url);
+    expect(request.request.headers.has('Authorization')).toBe(false);
+    expect(request.request.headers.get('X-Requested-With')).toBe('XMLHttpRequest');
+    expect(request.request.withCredentials).toBe(true);
+    request.flush({}, { status: HttpStatusCode.Unauthorized, statusText: 'Unauthorized' });
+    expect(failed).toHaveBeenCalledOnce();
+    expect(auth.refreshSession).not.toHaveBeenCalled();
+    requests.expectNone(url);
+});
+
+describe('Facebook session request protection', () => {
+    it.each([
+        ['', null],
+        ['/link', 'session-a'],
+        ['/start', 'session-a'],
+    ] as const)('protects %s without replaying the code', (suffix, expected) => {
+        TestBed.inject(BrowserSessionStateService).sessionId.set('session-a');
+        const url = `${root}/auth/facebook${suffix}`;
+        const failed = vi.fn();
+        http.post(url, {}).subscribe({ error: failed });
+        const request = requests.expectOne(url);
+        expect(request.request.headers.get('X-FoodDiary-Session')).toBe(expected);
+        expect(request.request.headers.get('X-Requested-With')).toBe('XMLHttpRequest');
+        expect(request.request.withCredentials).toBe(true);
+        request.flush({}, { status: HttpStatusCode.Unauthorized, statusText: 'Unauthorized' });
+        expect(auth.refreshSession).not.toHaveBeenCalled();
+        expect(failed).toHaveBeenCalledOnce();
+        requests.expectNone(url);
+    });
+});
+
 describe('browser session request protection', () => {
     it('uses browser credentials and the CSRF header without adding a bearer token', () => {
         http.post(`${root}/meals`, {}).subscribe();

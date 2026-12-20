@@ -1,0 +1,34 @@
+@if (linked() !== null) {
+    <div class="user-manage__login-method user-manage__login-method--access fd-row fd-gap-sm">
+        <fd-ui-icon class="user-manage__login-method-icon" name="link" />
+        <div class="user-manage__login-method-info fd-stack fd-gap-xs">
+            <div class="user-manage__method-heading">
+                <span class="user-manage__login-method-title">Facebook</span>
+                <span class="user-manage__connection-status" [class.user-manage__connection-status--connected]="linked()">
+                    {{ (linked() ? 'USER_MANAGE.METHOD_CONNECTED' : 'USER_MANAGE.METHOD_NOT_CONNECTED') | translate }}
+                </span>
+            </div>
+            @if (!linked()) {
+                <p class="user-manage__login-method-description fd-ui-body-sm">
+                    {{ (unsavedChanges() ? 'AUTH.FACEBOOK.SAVE_FIRST' : 'AUTH.FACEBOOK.CONNECT_HINT') | translate }}
+                </p>
+                <div class="user-manage__method-actions">
+                    <fd-ui-button
+                        type="button"
+                        variant="secondary"
+                        data-testid="facebook-link"
+                        [loading]="busy()"
+                        [disabled]="unsavedChanges()"
+                        [disabledReason]="'AUTH.FACEBOOK.SAVE_FIRST' | translate"
+                        (click)="link()"
+                    >
+                        {{ 'AUTH.FACEBOOK.CONNECT' | translate }}
+                    </fd-ui-button>
+                </div>
+                @if (failed()) {
+                    <p role="alert">{{ 'AUTH.FACEBOOK.FAILED' | translate }}</p>
+                }
+            }
+        </div>
+    </div>
+}

@@ -31,6 +31,63 @@ the invalid-code `401`; an origin-validation `403` fails deployment.
 Password failure cooldowns and the independent request budgets for each sign-in
 method are documented in [Authentication throttling](AUTHENTICATION_THROTTLING.md).
 
+## Facebook Login for the user website and installed PWA
+
+The feature defaults to disabled. Apply the `AddFacebookIdentity` migration
+before rolling out the new API, even when the button is hidden. The two nullable
+columns store the Meta application ID and the app-scoped user ID. FoodDiary
+does not store Facebook access tokens.
+
+### Temporary Facebook Login preview
+
+While the preview is active, the web client and installed PWA require a single
+exact `preview=facebook` query parameter in addition to an enabled API provider.
+Open `/?auth=login&preview=facebook` for the website, `/mobile/login?preview=facebook`
+for the standalone form, or `/profile?section=security&preview=facebook` to link an
+existing account. Both the login and registration tabs use the same preview.
+Opening an ordinary URL hides the controls again. A retry after cancellation
+and the return to profile security restore the preview in the destination URL.
+Keep the registered OAuth redirect URI unchanged.
+
+The parameter controls visibility only. Anyone can supply it. Restrict testing
+in Meta to accounts with an app role while the app is in development mode.
+Before public rollout, verify access for the intended audience, then remove
+the client preview checks and preview navigation parameters together. Keep the
+server enable switch, supported browser checks and callback validation.
+
+### Server configuration and smoke checks
+
+1. In the [Meta app dashboard](https://developers.facebook.com/apps/), configure
+   Facebook Login for the website. Allow only the intended HTTPS return URL.
+   The production URL is `https://fooddiary.club/auth/facebook/callback`.
+   For testing, use a separate app and the same path on a test HTTPS origin.
+   Review the privacy policy, data deletion instructions and required permissions
+   (`public_profile` and `email`) before opening access beyond testers.
+2. Configure the API environment. Provide `FacebookAuth__AppId` and
+   `FacebookAuth__AppSecret` using server-side configuration. Keep the secret
+   out of the client, logs and repository. Set `FacebookAuth__RedirectUri`
+   to the exact allowed URL and `FacebookAuth__GraphVersion` to the supported
+   Graph version (default `v27.0`). Set `FacebookAuth__Enabled=true` only
+   when the configuration is complete. Restart the API after a change.
+3. With a Meta test account, open the login page and complete consent in the
+   same browser. Check the email confirmation message for a new address. Repeat
+   in the installed PWA and verify that a reload keeps the same diary. Test
+   cancellation and refusal of email access. A new account needs an email.
+   A returning linked user may sign in without sharing email again.
+4. For an existing email, sign in with the established method, verify the
+   address and use **Profile → Security and sign-in → Connect Facebook**.
+   Linking requires a matching email. Verify the diary ID is unchanged.
+
+The API issues an HttpOnly correlation cookie for ten minutes. Each new start
+replaces any previous attempt in that browser. The callback also requires the
+initiating tab's state and, for linking, the original FoodDiary session. A
+return to a separate browser fails safely. Retry in the original browser.
+Keep query strings and referrers out of callback logs. The admin UI, native
+shell and Telegram Mini App have no Facebook entry point.
+
+To disable the method, set `FacebookAuth__Enabled=false` and restart the API.
+Preserve stored bindings and provide password recovery for affected users.
+
 ## Passkeys for the user website and installed PWA
 
 An existing user adds a passkey in **Profile → Security and sign-in**. Adding

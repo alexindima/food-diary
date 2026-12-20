@@ -486,7 +486,7 @@ public partial class AdminFeatureTests {
         StubImpersonationTokenIssuer? issuer = null) =>
         new(
             new UserAuthenticationIdentityService(repository, repository, repository, new PrefixPasswordHasher(), Substitute.For<IUserPremiumActivationService>(),
-                Substitute.For<IUserCalendarAchievementEvaluationRequest>()),
+                Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserFacebookIdentityRepository>()),
             sessionRepository,
             new StubImpersonationHandoffService(),
             issuer ?? new StubImpersonationTokenIssuer(),

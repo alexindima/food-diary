@@ -120,6 +120,10 @@ public sealed class ControllerSecurityContractTests {
     public void AuthController_SensitiveActions_UseAuthRateLimitPolicy() {
         AssertActionRateLimit(typeof(AuthSessionController), nameof(AuthSessionController.Register), PresentationPolicyNames.AuthRateLimitPolicyName);
         AssertActionRateLimit(typeof(AuthSessionController), nameof(AuthSessionController.Login), PresentationPolicyNames.PasswordLoginRateLimitPolicyName);
+        AssertActionRateLimit(typeof(AuthFacebookController), nameof(AuthFacebookController.Configuration), PresentationPolicyNames.AuthConfigurationRateLimitPolicyName);
+        AssertActionRateLimit(typeof(AuthFacebookController), nameof(AuthFacebookController.Start), PresentationPolicyNames.AuthRateLimitPolicyName);
+        AssertActionRateLimit(typeof(AuthFacebookController), nameof(AuthFacebookController.Login), PresentationPolicyNames.AuthRateLimitPolicyName);
+        AssertActionRateLimit(typeof(AuthFacebookController), nameof(AuthFacebookController.Link), PresentationPolicyNames.AuthRateLimitPolicyName);
         AssertActionRateLimit(typeof(AuthPasskeysController), nameof(AuthPasskeysController.BeginPasskeyLogin), PresentationPolicyNames.PasskeyLoginRateLimitPolicyName);
         AssertActionRateLimit(typeof(AuthPasskeysController), nameof(AuthPasskeysController.LoginWithPasskey), PresentationPolicyNames.PasskeyLoginRateLimitPolicyName);
         AssertActionRateLimit(typeof(AuthSessionController), nameof(AuthSessionController.GoogleLogin), PresentationPolicyNames.GoogleLoginRateLimitPolicyName);

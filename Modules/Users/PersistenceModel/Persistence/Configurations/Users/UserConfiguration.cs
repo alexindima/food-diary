@@ -33,6 +33,14 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User> {
             .HasFilter("\"GoogleIssuer\" IS NOT NULL AND \"GoogleSubject\" IS NOT NULL");
         builder.Property(e => e.GoogleIssuer).HasMaxLength(200);
         builder.Property(e => e.GoogleSubject).HasMaxLength(255);
+        builder.ToTable(table => table.HasCheckConstraint(
+            "CK_Users_FacebookIdentity",
+            "(\"FacebookAppId\" IS NULL) = (\"FacebookSubject\" IS NULL)"));
+        builder.HasIndex(e => new { e.FacebookAppId, e.FacebookSubject })
+            .IsUnique()
+            .HasFilter("\"FacebookAppId\" IS NOT NULL AND \"FacebookSubject\" IS NOT NULL");
+        builder.Property(e => e.FacebookAppId).HasMaxLength(200);
+        builder.Property(e => e.FacebookSubject).HasMaxLength(255);
         builder.Property(e => e.IsActive).HasDefaultValue(value: true);
         builder.Property(e => e.IsEmailConfirmed).HasDefaultValue(value: false);
         builder.Property(e => e.HasPassword).HasDefaultValue(value: true);

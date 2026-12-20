@@ -8,6 +8,7 @@ import {
     isDevMode,
     provideAppInitializer,
     provideBrowserGlobalErrorListeners,
+    provideEnvironmentInitializer,
     provideZonelessChangeDetection,
 } from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
@@ -28,6 +29,7 @@ import { GlobalErrorHandler } from './services/error-handler.service';
 import { FrontendObservabilityService } from './services/frontend-observability.service';
 import { IdleSelectivePreloadingStrategy } from './services/idle-selective-preloading.strategy';
 import { LoggingApiService } from './services/logging-api.service';
+import { FacebookCallbackService } from './shared/auth/facebook-callback.service';
 import { AppBootstrapService } from './shared/bootstrap/app-bootstrap.service';
 import { FoodDiaryTranslationLoader } from './shared/i18n/food-diary-translation.loader';
 import { LocalizationService } from './shared/i18n/localization.service';
@@ -47,6 +49,9 @@ const isMobileShellEnvironment = isBrowserEnvironment && isMobileShellWindow(win
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        provideEnvironmentInitializer(() => {
+            inject(FacebookCallbackService).capture();
+        }),
         ...FEATURE_ACTION_PROVIDERS,
         ...LOCAL_WEBMCP_PROVIDERS,
         ...(isBrowserEnvironment && environment.enableGlobalErrorHandler === true

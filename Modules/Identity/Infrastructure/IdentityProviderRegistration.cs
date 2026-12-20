@@ -17,6 +17,17 @@ public static class IdentityProviderRegistration {
             .Validate(PasskeyProviderOptions.IsValid, "Passkeys:Origin must be an HTTPS origin with no path or credentials.")
             .ValidateOnStart();
         services.AddScoped<IPasskeyProvider, PasskeyProvider>();
+        services.AddOptions<FacebookAuthOptions>()
+            .Bind(configuration.GetSection(FacebookAuthOptions.SectionName))
+            .Validate(FacebookAuthOptions.IsValid,
+                "Enabled Facebook login requires a numeric app ID, app secret, Graph API version and HTTPS callback URL.")
+            .ValidateOnStart();
+        services.AddHttpClient<IFacebookAuthProvider, FacebookAuthProvider>()
+            .RemoveAllLoggers()
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+            });
         services.AddOptions<GoogleAuthOptions>()
             .Bind(configuration.GetSection(GoogleAuthOptions.SectionName))
             .Validate(GoogleAuthOptions.HasValidClientId,

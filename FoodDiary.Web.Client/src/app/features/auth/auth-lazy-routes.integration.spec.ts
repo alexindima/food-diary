@@ -15,6 +15,7 @@ import { AUTH_PASSWORD_RESET_COOLDOWN_SECONDS } from '../../config/runtime-ui.to
 import { AuthService } from '../../services/auth.service';
 import { AuthCookieSessionService } from '../../shared/auth/auth-cookie-session.service';
 import { EmailVerificationCooldownService } from '../../shared/auth/email-verification-cooldown.service';
+import { FacebookAuthorizationService } from '../../shared/auth/facebook-authorization.service';
 import { PasskeyBrowserService } from '../../shared/auth/passkey-browser.service';
 import { SessionEventsService } from '../../shared/auth/session-events.service';
 import { TelegramBackupEmailFlowService } from '../../shared/auth/telegram-backup-email-flow.service';
@@ -201,6 +202,10 @@ function configureAuthRoutes(authenticated = false, requiresPasswordChange = fal
 
 function localBoundaryProviders(): Provider[] {
     return [
+        {
+            provide: FacebookAuthorizationService,
+            useValue: { enabled: vi.fn().mockReturnValue(of(false)), completeAsync: vi.fn().mockResolvedValue({ kind: 'cancelled' }) },
+        },
         { provide: PasskeyBrowserService, useValue: { isSupported: (): boolean => false } },
         { provide: PwaInstallService, useValue: { shouldRememberSession: (): boolean => false } },
         { provide: LocalizationService, useValue: { getCurrentLanguage: (): string => 'en' } },
@@ -260,6 +265,18 @@ async function expectDashboardAsync(harness: RouterTestingHarness): Promise<void
         expect(root(harness).querySelector('h1')?.textContent).toBe('Diary overview destination');
     });
 }
+
+it('loads the Facebook callback and returns an anonymous user to sign-in after cancellation', async () => {
+    configureAuthRoutes();
+    const harness = await RouterTestingHarness.create('/auth/facebook/callback');
+    const retry = await vi.waitFor(() => action(harness, 'AUTH.FACEBOOK.RETRY'));
+    expect(root(harness).querySelector('[role="alert"]')?.textContent).toContain('AUTH.FACEBOOK.CANCELLED');
+    retry.click();
+    await vi.waitFor(() => {
+        expect(TestBed.inject(Router).url).toBe('/?auth=login&preview=facebook');
+        expect(root(harness).querySelector('h1')?.textContent).toBe('Diary login destination');
+    });
+});
 
 describe('Lazy mobile and Telegram routes', () => {
     it('restores the account from mobile login and leaves the sign-in form when the diary opens', async () => {

@@ -157,5 +157,5 @@ public sealed class TelegramIdentityRecoveryTests {
     private static UserAuthenticationIdentityService CreateService(IUserLookupRepository lookup, IUserWriteRepository writer) =>
         new(lookup, writer, Substitute.For<IUserGoogleIdentityRepository>(), Substitute.For<IPasswordHasher>(),
             Substitute.For<IUserPremiumActivationService>(),
-            Substitute.For<IUserCalendarAchievementEvaluationRequest>());
+            Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserFacebookIdentityRepository>());
 }

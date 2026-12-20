@@ -72,7 +72,7 @@ public sealed partial class AuthenticationCommandHandlerTests : IDisposable {
         StubUserRepository userRepository,
         IPasswordHasher? passwordHasher = null) =>
         new(userRepository, userRepository, userRepository, passwordHasher ?? new StubPasswordHasher(), Substitute.For<IUserPremiumActivationService>(),
-            Substitute.For<IUserCalendarAchievementEvaluationRequest>());
+            Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserFacebookIdentityRepository>());
 
     private static IPasswordLoginThrottle CreatePasswordLoginThrottle() {
         IPasswordLoginThrottle throttle = Substitute.For<IPasswordLoginThrottle>();

@@ -29,6 +29,7 @@ public sealed class SystemContentOwnerProvisioner(UsersDbContext dbContext, IMod
         if (user.IsActive || user.DeletedAt is not null || user.Email is not null || user.HasPassword ||
             user.Password.Length != 0 || user.MustChangePassword || user.IsEmailConfirmed ||
             user.GoogleIssuer is not null || user.GoogleSubject is not null || user.TelegramUserId is not null ||
+            user.FacebookAppId is not null || user.FacebookSubject is not null ||
             user.TelegramOidcIssuer is not null || user.TelegramOidcSubject is not null || user.TelegramLinkVerifiedForRecovery ||
             user.EmailConfirmationTokenHash is not null || user.EmailConfirmationTokenExpiresAtUtc is not null ||
             user.EmailConfirmationSentAtUtc is not null || user.PasswordResetTokenHash is not null ||

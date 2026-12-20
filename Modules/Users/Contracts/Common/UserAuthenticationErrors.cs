@@ -3,6 +3,26 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Users.Contracts.Common;
 
 public static class UserAuthenticationErrors {
+    public static Error FacebookAccountLinkRequired => new(
+        "Authentication.FacebookAccountLinkRequired",
+        "Sign in with your existing account before linking Facebook.",
+        Kind: ErrorKind.Conflict);
+
+    public static Error FacebookEmailRequired => new(
+        "Authentication.FacebookEmailRequired",
+        "An email address from Facebook is required to register or link an account.",
+        Kind: ErrorKind.Conflict);
+
+    public static Error FacebookAccountMismatch => new(
+        "Authentication.FacebookAccountMismatch",
+        "The Facebook account must match your FoodDiary account.",
+        Kind: ErrorKind.Conflict);
+
+    public static Error FacebookAlreadyLinked => new(
+        "Authentication.FacebookAlreadyLinked",
+        "This Facebook account is already linked.",
+        Kind: ErrorKind.Conflict);
+
     public static Error EmailVerificationRequired => new(
         "Authentication.EmailVerificationRequired",
         "Verify your email address before linking another sign-in method.",

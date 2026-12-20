@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261219225908_PersistWebPasskeys";
+        public override string LastMigrationId => "20261220054323_AddFacebookIdentity";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -5017,6 +5017,14 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<string>("EmailConfirmationTokenHash")
                         .HasColumnType("text");
 
+                    b.Property<string>("FacebookAppId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("FacebookSubject")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<string>("FirstName")
                         .HasColumnType("text");
 
@@ -5150,6 +5158,10 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("TelegramUserId")
                         .IsUnique();
 
+                    b.HasIndex("FacebookAppId", "FacebookSubject")
+                        .IsUnique()
+                        .HasFilter("\"FacebookAppId\" IS NOT NULL AND \"FacebookSubject\" IS NOT NULL");
+
                     b.HasIndex("GoogleIssuer", "GoogleSubject")
                         .IsUnique()
                         .HasFilter("\"GoogleIssuer\" IS NOT NULL AND \"GoogleSubject\" IS NOT NULL");
@@ -5158,7 +5170,10 @@ namespace FoodDiary.Infrastructure.Migrations
                         .IsUnique()
                         .HasFilter("\"TelegramOidcIssuer\" IS NOT NULL AND \"TelegramOidcSubject\" IS NOT NULL");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", t =>
+                        {
+                            t.HasCheckConstraint("CK_Users_FacebookIdentity", "(\"FacebookAppId\" IS NULL) = (\"FacebookSubject\" IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Users.Domain.Entities.UserActivity", b =>

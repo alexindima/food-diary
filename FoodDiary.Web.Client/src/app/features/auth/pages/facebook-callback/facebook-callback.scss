@@ -1,0 +1,9 @@
+@use '../auth-page';
+
+.facebook-callback {
+    @include auth-page.shell;
+}
+
+.facebook-callback__card {
+    @include auth-page.card(32rem);
+}

@@ -15,6 +15,7 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import { AuthService } from '../../../../services/auth.service';
 import { FrontendObservabilityService } from '../../../../services/frontend-observability.service';
 import { UnsavedChangesService } from '../../../../services/unsaved-changes.service';
+import { FacebookAuthorizationService } from '../../../../shared/auth/facebook-authorization.service';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
 import { FASTING_REMINDER_PRESETS } from '../../../../shared/lib/fasting-reminder-presets';
 import type { DietologistRelationship } from '../../../../shared/models/dietologist.data';
@@ -67,6 +68,14 @@ describe('UserManageComponent measurement recovery', () => {
 });
 
 describe('UserManageComponent guided tour', () => {
+    it('opens the security section on return from a Facebook connection', async () => {
+        await createComponentAsync(null);
+        fixture.componentRef.setInput('section', 'security');
+        fixture.detectChanges();
+        const details = (fixture.nativeElement as HTMLElement).querySelector('fd-user-manage-security-card')?.closest('details');
+        expect(details?.open).toBe(true);
+    });
+
     it('reveals security feedback after a Telegram callback and keeps the section open for retry', async () => {
         await createComponentAsync(null);
         const section = (fixture.nativeElement as HTMLElement).querySelector('fd-user-manage-security-card')?.closest('details');
@@ -1766,6 +1775,7 @@ function createTestingProviders(): unknown[] {
     return [
         { provide: DIETOLOGIST_RELATIONSHIP_ACTIONS, useValue: dietologistService },
         { provide: AuthService, useValue: { isAdmin: vi.fn(() => false) } },
+        { provide: FacebookAuthorizationService, useValue: { status: vi.fn().mockReturnValue(of(null)) } },
         { provide: ActivatedRoute, useValue: {} },
         { provide: Router, useValue: router },
         { provide: LocalizationService, useValue: createLocalizationServiceMock() },

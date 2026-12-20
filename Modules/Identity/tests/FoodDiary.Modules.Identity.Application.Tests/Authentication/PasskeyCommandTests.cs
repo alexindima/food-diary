@@ -8,10 +8,14 @@ using FoodDiary.Modules.Identity.Application.Authentication.Commands.RegisterPas
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.RevokePasskey;
 using FoodDiary.Modules.Identity.Application.Authentication.Models;
 using FoodDiary.Modules.Identity.Application.Authentication.Services;
+using FoodDiary.Modules.Identity.Contracts.Errors;
 using FoodDiary.Modules.Identity.Domain.Entities.Users;
 using FoodDiary.Modules.Identity.Domain.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Application.Services;
 using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Identity.Application.Tests.Authentication;
@@ -21,12 +25,15 @@ public sealed class PasskeyCommandTests {
     private readonly IPasskeyProvider _provider = Substitute.For<IPasskeyProvider>();
     private readonly IPasskeyStore _store = Substitute.For<IPasskeyStore>();
     private readonly IRefreshTokenSessionReadRepository _sessions = Substitute.For<IRefreshTokenSessionReadRepository>();
+    private readonly IUserAuthenticationIdentityService _users = Substitute.For<IUserAuthenticationIdentityService>();
+    private readonly PasskeyCeremonyService _ceremony;
     private readonly TimeProvider _clock = Substitute.For<TimeProvider>();
     private readonly UserId _owner = new(Guid.NewGuid());
     private readonly DateTime _now = new(2030, 1, 2, 10, 0, 0, DateTimeKind.Utc);
 
     public PasskeyCommandTests() {
         _clock.GetUtcNow().Returns(new DateTimeOffset(_now));
+        _ceremony = new PasskeyCeremonyService(_provider, _store, _sessions, _users, _clock);
     }
 
     [Theory]
@@ -47,21 +54,80 @@ public sealed class PasskeyCommandTests {
         _store.TryLockSessionAsync(_owner, sessionId.Value, Arg.Any<CancellationToken>()).Returns(returnThis: true);
         _sessions.GetByIdAsync(sessionId, Arg.Any<CancellationToken>()).Returns(session);
         var id = Guid.NewGuid();
-        var handler = new RevokePasskeyCommandHandler(new PasskeyCeremonyService(_provider, _store, _sessions, _clock), _store);
+        var handler = new RevokePasskeyCommandHandler(_ceremony, _store);
         var request = new RevokePasskeyCommand(new PasskeyRegistration(_owner, sessionId.Value), id);
 
         Result result = await handler.Handle(request, CancellationToken.None);
 
         Assert.Equal(accepted, result.IsSuccess);
         await _store.Received(accepted ? 1 : 0).TryRemoveAsync(_owner, id, Arg.Any<CancellationToken>());
+        Assert.Empty(_users.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task FacebookRegistration_ChecksLocalEmailConfirmationBeforeConsumingTheChallengeAsync() {
+        using var source = new CancellationTokenSource();
+        CancellationToken ct = source.Token;
+        var user = User.Create("owner@example.test", "hash");
+        var sessionId = new RefreshTokenSessionId(Guid.NewGuid());
+        DateTime created = _now.AddMinutes(-9);
+        var session = UserRefreshTokenSession.Create(sessionId, user.Id, "hash", rememberMe: true,
+            "facebook", ipAddress: null, userAgent: null, created, created.AddDays(1));
+        session.ConvertToBrowserSession("proof", user.SecurityVersion, created);
+        _sessions.GetByIdAsync(sessionId, ct).Returns(session);
+        _store.TryLockSessionAsync(user.Id, sessionId.Value, ct).Returns(returnThis: true);
+        UserAuthenticationPrincipalModel pending = UserAuthenticationIdentityService.ToAuthenticationPrincipal(user, _now);
+        user.SetEmailConfirmed(isConfirmed: true);
+        UserAuthenticationPrincipalModel verified = UserAuthenticationIdentityService.ToAuthenticationPrincipal(user, _now);
+        _users.GetAuthenticationPrincipalAsync(user.Id, _now, ct).Returns(Result.Success(pending), Result.Success(verified));
+        var owner = new PasskeyRegistration(user.Id, sessionId.Value);
+        var proof = new PasskeyProof("https://fooddiary.club", "state", "{}");
+        var challenge = new PasskeyChallengeState(Guid.NewGuid(), "{}");
+        var handler = new RegisterPasskeyCommandHandler(_ceremony, _provider, _store, _clock);
+        var command = new RegisterPasskeyCommand(owner, proof, "Laptop");
+
+        ResultAssert.Failure(await handler.Handle(command, ct), IdentityErrors.PasskeyReauthenticationRequired.Code);
+        Assert.Empty(_provider.ReceivedCalls());
+        await _store.DidNotReceive().TryConsumeChallengeAsync(Arg.Any<Guid>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>());
+        await _store.DidNotReceive().TryAddAsync(Arg.Any<StoredPasskey>(), Arg.Any<CancellationToken>());
+
+        _provider.ReadChallenge(proof, owner).Returns(challenge);
+        _store.TryConsumeChallengeAsync(challenge.Id, _now, ct).Returns(returnThis: true);
+        _provider.VerifyRegistrationAsync(proof, challenge, ct).Returns(new RegisteredPasskey("AQ", [1], 0));
+        _store.TryAddAsync(Arg.Any<StoredPasskey>(), ct).Returns(returnThis: true);
+
+        ResultAssert.Success(await handler.Handle(command, ct));
+        await _users.Received(2).GetAuthenticationPrincipalAsync(user.Id, _now, ct);
+        await _store.Received(1).TryAddAsync(Arg.Is<StoredPasskey>(key => key.UserId == user.Id && key.CredentialId == "AQ"), ct);
+    }
+
+    [Theory]
+    [InlineData("facebook", 10, false, 0)]
+    [InlineData("facebook", 1, false, 1)]
+    [InlineData("google", 1, true, 0)]
+    [InlineData("admin-sso", 1, false, 0)]
+    public async Task StalePrivilegedOrDeletedAccounts_CannotManageKeysAsync(string provider, int age, bool admin, int expectedLookups) {
+        var sessionId = new RefreshTokenSessionId(Guid.NewGuid());
+        DateTime created = _now.AddMinutes(-age);
+        var session = UserRefreshTokenSession.Create(sessionId, _owner, "hash", rememberMe: false,
+            provider, ipAddress: null, userAgent: null, created, created.AddDays(1));
+        session.ConvertToBrowserSession("proof", 1, created);
+        if (admin) {
+            session.GrantAdminAccess(_now.AddMinutes(5));
+        }
+        _sessions.GetByIdAsync(sessionId, CancellationToken.None).Returns(session);
+        _users.GetAuthenticationPrincipalAsync(_owner, _now, CancellationToken.None)
+            .Returns(Result.Failure<UserAuthenticationPrincipalModel>(UserAuthenticationErrors.AccountDeleted));
+
+        Assert.False(await _ceremony.IsRecentAsync(new PasskeyRegistration(_owner, sessionId.Value), CancellationToken.None));
+        await _users.Received(expectedLookups).GetAuthenticationPrincipalAsync(_owner, _now, CancellationToken.None);
     }
 
     [Fact]
     public async Task SessionRevokedBeforeLock_BlocksBothMutations() {
         var owner = new PasskeyRegistration(_owner, Guid.NewGuid());
-        var ceremony = new PasskeyCeremonyService(_provider, _store, _sessions, _clock);
-        var register = new RegisterPasskeyCommandHandler(ceremony, _provider, _store, _clock);
-        var revoke = new RevokePasskeyCommandHandler(ceremony, _store);
+        var register = new RegisterPasskeyCommandHandler(_ceremony, _provider, _store, _clock);
+        var revoke = new RevokePasskeyCommandHandler(_ceremony, _store);
         var proof = new PasskeyProof("https://fooddiary.club", "state", "{}");
 
         Result add = await register.Handle(new RegisterPasskeyCommand(owner, proof, "Key"), CancellationToken.None);
@@ -81,10 +147,8 @@ public sealed class PasskeyCommandTests {
     [InlineData(true, true, true, true)]
     public async Task Login_RejectsReplayInvalidProofRevokedKeyOrDifferentAccount(
         bool liveChallenge, bool validSignature, bool liveCredential, bool differentAccount) {
-        IUserAuthenticationIdentityService principal = Substitute.For<IUserAuthenticationIdentityService>();
         IAuthenticationTokenService tokens = Substitute.For<IAuthenticationTokenService>();
-        var handler = new LoginWithPasskeyCommandHandler(new PasskeyCeremonyService(_provider, _store, _sessions, _clock),
-            _provider, _store, principal, tokens, _clock);
+        var handler = new LoginWithPasskeyCommandHandler(_ceremony, _provider, _store, _users, tokens, _clock);
         var proof = new PasskeyProof("https://fooddiary.club", "state", "response");
         var challenge = new PasskeyChallengeState(Guid.NewGuid(), "{}");
         var key = new StoredPasskey(Guid.NewGuid(), _owner, "AQ", [1], 1, "Test", _now, LastUsedAtUtc: null);
@@ -100,7 +164,7 @@ public sealed class PasskeyCommandTests {
         Result<AuthenticationModel> result = await handler.Handle(request, CancellationToken.None);
 
         ResultAssert.Failure(result, differentAccount ? "Authentication.ReauthenticationAccountMismatch" : "Authentication.InvalidPasskey");
-        Assert.Empty(principal.ReceivedCalls());
+        Assert.Empty(_users.ReceivedCalls());
         Assert.Empty(tokens.ReceivedCalls());
     }
 }

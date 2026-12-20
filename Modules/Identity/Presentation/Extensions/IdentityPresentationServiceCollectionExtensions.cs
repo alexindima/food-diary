@@ -16,6 +16,7 @@ public static class IdentityPresentationServiceCollectionExtensions {
         services.AddScoped<AuthenticationCookieResultFilter>();
         services.AddScoped<RefreshTokenCookieService>();
         services.AddScoped<BrowserSessionCookieService>();
+        services.AddScoped<FacebookBrowserState>();
         services.AddScoped<IDelegatedAccessTokenValidator, DelegatedAccessTokenValidator>();
         services.AddScoped<IAuthorizationHandler, AdminSessionAuthorizationHandler>();
         services.AddAuthorization(options => options.AddPolicy(PresentationPolicyNames.ConfirmAdminCredentialsPolicyName,

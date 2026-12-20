@@ -4,6 +4,16 @@ using System.Globalization;
 namespace FoodDiary.Modules.Identity.Contracts.Errors;
 
 public static class IdentityErrors {
+    public static Error FacebookUnavailable => new(
+        "Authentication.FacebookUnavailable",
+        "Facebook sign-in is unavailable. Choose another sign-in method.",
+        Kind: ErrorKind.Validation);
+
+    public static Error InvalidFacebookCredential => new(
+        "Authentication.InvalidFacebookCredential",
+        "Facebook sign-in could not be verified. Start a new sign-in attempt.",
+        Kind: ErrorKind.Unauthorized);
+
     public static Error InvalidPasskey => new(
         "Authentication.InvalidPasskey",
         "The passkey could not be verified. Start a new sign-in attempt.",

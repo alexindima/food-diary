@@ -57,6 +57,11 @@
                     >
                         @if (!hideTelegram()) {
                             <fd-telegram-entry-button (selected)="openTelegram()" />
+                            <fd-facebook-entry-button
+                                [visible]="facebookEnabled()"
+                                [disabled]="isLoginSubmitDisabled()"
+                                (selected)="startFacebook()"
+                            />
                         }
                     </fd-auth-login-form>
                 }
@@ -89,6 +94,11 @@
                 >
                     @if (!hideTelegram()) {
                         <fd-telegram-entry-button (selected)="openTelegram()" />
+                        <fd-facebook-entry-button
+                            [visible]="facebookEnabled()"
+                            [disabled]="isLoginSubmitDisabled()"
+                            (selected)="startFacebook()"
+                        />
                     }
                 </fd-auth-register-form>
             </div>

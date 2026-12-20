@@ -8,19 +8,20 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3127,
-    "symbols": 948,
-    "routes": 117,
+    "typescriptFiles": 3145,
+    "symbols": 956,
+    "routes": 118,
     "features": 46,
-    "specs": 1008,
+    "specs": 1012,
     "localeFiles": 5,
     "roles": {
-      "Component": 554,
+      "ApiClient": 1,
+      "Component": 557,
       "Directive": 22,
       "Facade": 95,
       "Other": 44,
       "Pipe": 8,
-      "Service": 225
+      "Service": 229
     }
   },
   "features": [
@@ -523,6 +524,8 @@
         "EmailVerificationComponent",
         "EmailVerificationPendingComponent",
         "EmailVerificationRealtimeService",
+        "FacebookCallbackComponent",
+        "FacebookEntryButtonComponent",
         "MobileLoginComponent",
         "PasswordResetComponent",
         "RequiredPasswordChangeComponent",
@@ -535,6 +538,7 @@
       ],
       "routes": [
         "auth/confirm-admin",
+        "auth/facebook/callback",
         "auth/telegram",
         "auth/telegram/callback",
         "change-password-required",
@@ -570,6 +574,7 @@
         "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification-pending/email-verification-pending.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/email-verification-flow.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/email-verification.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/auth/pages/facebook-callback/facebook-callback.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/pages/mobile-login/mobile-login.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/pages/password-reset/password-reset.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/pages/required-password-change/required-password-change.spec.ts",
@@ -1297,6 +1302,7 @@
         "UserManageDietologistCardComponent",
         "UserManageDietologistPermissionsComponent",
         "UserManageDietologistSummaryComponent",
+        "UserManageFacebookComponent",
         "UserManageNotificationsCardComponent",
         "UserManageNotificationsFacade",
         "UserManagePasskeysComponent",
@@ -1327,6 +1333,7 @@
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-backup-email.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-facebook.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage-lib/user-manage-date.mapper.spec.ts",
@@ -4247,7 +4254,14 @@
       "role": "Component",
       "selector": "fd-auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
-      "line": 64
+      "line": 68
+    },
+    {
+      "name": "FacebookEntryButtonComponent",
+      "role": "Component",
+      "selector": "fd-facebook-entry-button",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/facebook-entry-button/facebook-entry-button.ts",
+      "line": 13
     },
     {
       "name": "TelegramEntryButtonComponent",
@@ -4304,6 +4318,13 @@
       "selector": "fd-telegram-diary-transfer",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/telegram-diary-transfer.ts",
       "line": 47
+    },
+    {
+      "name": "FacebookCallbackComponent",
+      "role": "Component",
+      "selector": "fd-facebook-callback",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/pages/facebook-callback/facebook-callback.ts",
+      "line": 19
     },
     {
       "name": "MobileLoginComponent",
@@ -6329,6 +6350,13 @@
       "line": 21
     },
     {
+      "name": "UserManageFacebookComponent",
+      "role": "Component",
+      "selector": "fd-user-manage-facebook",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-facebook.ts",
+      "line": 17
+    },
+    {
       "name": "UserManagePasskeysComponent",
       "role": "Component",
       "selector": "fd-user-manage-passkeys",
@@ -6347,7 +6375,7 @@
       "role": "Component",
       "selector": "fd-user-manage-security-card",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.ts",
-      "line": 28
+      "line": 30
     },
     {
       "name": "UserManageTelegramConnectionComponent",
@@ -7362,7 +7390,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 55
+      "line": 52
     },
     {
       "name": "GlobalErrorHandler",
@@ -7456,6 +7484,13 @@
       "line": 15
     },
     {
+      "name": "FacebookAuthService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/api/facebook-auth.service.ts",
+      "line": 13
+    },
+    {
       "name": "FoodRecognitionService",
       "role": "Service",
       "selector": null,
@@ -7495,7 +7530,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api.module.ts",
-      "line": 97
+      "line": 99
     },
     {
       "name": "AiSdk",
@@ -7503,6 +7538,13 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/ai.service.ts",
       "line": 111
+    },
+    {
+      "name": "AuthFacebookSdk",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/auth-facebook.service.ts",
+      "line": 60
     },
     {
       "name": "AuthPasskeysSdk",
@@ -7820,6 +7862,13 @@
       "line": 26
     },
     {
+      "name": "TelegramAccountClient",
+      "role": "ApiClient",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/api/telegram-account-client.ts",
+      "line": 14
+    },
+    {
       "name": "UserService",
       "role": "Service",
       "selector": null,
@@ -7895,6 +7944,20 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/email-verification-cooldown.service.ts",
       "line": 8
+    },
+    {
+      "name": "FacebookAuthorizationService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/auth/facebook-authorization.service.ts",
+      "line": 24
+    },
+    {
+      "name": "FacebookCallbackService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/auth/facebook-callback.service.ts",
+      "line": 9
     },
     {
       "name": "GoogleIdentityService",
@@ -8794,49 +8857,54 @@
       "line": 239
     },
     {
-      "path": "auth/confirm-admin",
+      "path": "auth/facebook/callback",
       "source": "FoodDiary.Web.Client/src/app/features/auth/auth.routes.ts",
       "line": 7
     },
     {
-      "path": "auth/telegram",
+      "path": "auth/confirm-admin",
       "source": "FoodDiary.Web.Client/src/app/features/auth/auth.routes.ts",
       "line": 12
     },
     {
-      "path": "auth/telegram/callback",
+      "path": "auth/telegram",
       "source": "FoodDiary.Web.Client/src/app/features/auth/auth.routes.ts",
       "line": 17
     },
     {
-      "path": "mobile",
+      "path": "auth/telegram/callback",
       "source": "FoodDiary.Web.Client/src/app/features/auth/auth.routes.ts",
       "line": 22
     },
     {
-      "path": "mobile/login",
+      "path": "mobile",
       "source": "FoodDiary.Web.Client/src/app/features/auth/auth.routes.ts",
       "line": 27
     },
     {
-      "path": "verify-pending",
+      "path": "mobile/login",
       "source": "FoodDiary.Web.Client/src/app/features/auth/auth.routes.ts",
       "line": 32
     },
     {
-      "path": "verify-email",
+      "path": "verify-pending",
       "source": "FoodDiary.Web.Client/src/app/features/auth/auth.routes.ts",
-      "line": 38
+      "line": 37
     },
     {
-      "path": "change-password-required",
+      "path": "verify-email",
       "source": "FoodDiary.Web.Client/src/app/features/auth/auth.routes.ts",
       "line": 43
     },
     {
+      "path": "change-password-required",
+      "source": "FoodDiary.Web.Client/src/app/features/auth/auth.routes.ts",
+      "line": 48
+    },
+    {
       "path": "reset-password",
       "source": "FoodDiary.Web.Client/src/app/features/auth/auth.routes.ts",
-      "line": 50
+      "line": 55
     },
     {
       "path": "",
@@ -9022,8 +9090,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2045,
-      "russianProperties": 2045,
+      "englishProperties": 2059,
+      "russianProperties": 2059,
       "countsMatch": true
     },
     {

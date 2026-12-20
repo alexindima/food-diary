@@ -8,4 +8,6 @@ public sealed record UserAuthenticationPrincipalModel(
     IReadOnlyCollection<string> Roles,
     DateTime? AccessTokenCapUtc,
     UserModel User,
-    long SecurityVersion = 0);
+    long SecurityVersion = 0) {
+    public UserEmailVerificationDeliveryModel? EmailVerificationDelivery { get; init; }
+}

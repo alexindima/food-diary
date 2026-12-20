@@ -44,6 +44,9 @@
         </div>
     </div>
 
+    @defer (when expanded()) {
+        <fd-user-manage-facebook [unsavedChanges]="unsavedChanges()" />
+    }
     <fd-user-manage-password-method
         [available]="canUsePassword()"
         [actionState]="passwordActionState()"

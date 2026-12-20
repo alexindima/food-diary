@@ -34,6 +34,8 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
     { path: '/users/info', createResponse: createUser },
     { path: '/users/overview', createResponse: createUserOverview },
     { path: '/auth/sessions', createResponse: () => [] },
+    { path: '/auth/facebook/configuration', createResponse: () => ({ enabled: false }) },
+    { path: '/auth/facebook/status', createResponse: () => ({ enabled: false, linked: false }) },
     { path: '/auth/passkeys', createResponse: () => [] },
     { path: '/billing/overview', createResponse: createBillingOverview },
     { path: '/recipes/explore', createResponse: createEmptyProductsPage },

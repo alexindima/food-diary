@@ -118,6 +118,7 @@ export class UserManageComponent {
 
     public readonly intent = input(undefined, { transform: firstQueryValue });
     public readonly googleLink = input(undefined, { transform: firstQueryValue });
+    public readonly section = input(undefined, { transform: firstQueryValue });
     private readonly isBrowser = isPlatformBrowser(this.platformId);
     private readonly userFormElement = viewChild<ElementRef<HTMLFormElement>>('userFormElement');
     private readonly comparisonWidgets = viewChild(UserManageComparisonWidgetsComponent);
@@ -211,7 +212,7 @@ export class UserManageComponent {
 
     public constructor() {
         effect(() => {
-            if (this.telegramUnlinkError() !== null) {
+            if (this.telegramUnlinkError() !== null || this.section() === 'security') {
                 this.securityExpanded.set(true);
             }
         });

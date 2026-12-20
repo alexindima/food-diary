@@ -32,6 +32,17 @@ function loadStartup(path, storage = {}, blockedStorage = false) {
     return window;
 }
 
+test('limits the Facebook callback referrer before assets load, even without browser storage', () => {
+    for (const path of ['/auth/facebook/callback?code=temporary&state=attempt', '/auth/facebook/callback/?error=access_denied']) {
+        const window = loadStartup(path, {}, true);
+        assert.equal(window.document.head.querySelector('meta[name="referrer"]')?.content, 'strict-origin');
+        window.close();
+    }
+    const other = loadStartup('/profile');
+    assert.equal(other.document.head.querySelector('meta[name="referrer"]'), null);
+    other.close();
+});
+
 test('conceals a published cookie-session hint until the API proves authentication', () => {
     const window = loadStartup('/', { accountAccess: JSON.stringify(['00000000-0000-4000-8000-000000000001', 'User']) });
     assert.ok(

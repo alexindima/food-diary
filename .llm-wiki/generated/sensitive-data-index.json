@@ -6,9 +6,9 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1963,
-    "credential": 194,
-    "identity": 229,
+    "candidateFields": 1969,
+    "credential": 196,
+    "identity": 233,
     "health": 910,
     "financial": 209,
     "privateContent": 421,
@@ -719,6 +719,13 @@
     },
     {
       "category": "credential",
+      "name": "AppSecret",
+      "type": "string",
+      "path": "Modules/Identity/Infrastructure/Providers/Options/FacebookAuthOptions.cs",
+      "line": 10
+    },
+    {
+      "category": "credential",
       "name": "BotToken",
       "type": "string",
       "path": "Modules/Identity/Infrastructure/Providers/Options/TelegramAuthOptions.cs",
@@ -957,6 +964,13 @@
     },
     {
       "category": "credential",
+      "name": "EmailVerificationTokenHash",
+      "type": "string?",
+      "path": "Modules/Users/Contracts/Models/UserFacebookAuthenticationModel.cs",
+      "line": 9
+    },
+    {
+      "category": "credential",
       "name": "HasPassword",
       "type": "bool",
       "path": "Modules/Users/Contracts/Models/UserModel.cs",
@@ -1023,28 +1037,28 @@
       "name": "EmailConfirmationTokenHash",
       "type": "string?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 29
+      "line": 31
     },
     {
       "category": "credential",
       "name": "PasswordResetTokenHash",
       "type": "string?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 32
+      "line": 34
     },
     {
       "category": "credential",
       "name": "PasswordResetTokenExpiresAtUtc",
       "type": "DateTime?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 33
+      "line": 35
     },
     {
       "category": "credential",
       "name": "PasswordResetSentAtUtc",
       "type": "DateTime?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 34
+      "line": 36
     },
     {
       "category": "credential",
@@ -7988,133 +8002,133 @@
       "name": "BirthDate",
       "type": "DateTime?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 40
+      "line": 42
     },
     {
       "category": "health",
       "name": "Gender",
       "type": "string?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 41
+      "line": 43
     },
     {
       "category": "health",
       "name": "WeightKg",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 42
+      "line": 44
     },
     {
       "category": "health",
       "name": "DesiredWeightKg",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 43
+      "line": 45
     },
     {
       "category": "health",
       "name": "DesiredWaistCm",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 44
+      "line": 46
     },
     {
       "category": "health",
       "name": "HeightCm",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 45
+      "line": 47
     },
     {
       "category": "health",
       "name": "ActivityLevel",
       "type": "ActivityLevel",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 46
+      "line": 48
     },
     {
       "category": "health",
       "name": "HydrationGoal",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 54
+      "line": 56
     },
     {
       "category": "health",
       "name": "MondayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 56
+      "line": 58
     },
     {
       "category": "health",
       "name": "TuesdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 57
+      "line": 59
     },
     {
       "category": "health",
       "name": "WednesdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 58
+      "line": 60
     },
     {
       "category": "health",
       "name": "ThursdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 59
+      "line": 61
     },
     {
       "category": "health",
       "name": "FridayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 60
+      "line": 62
     },
     {
       "category": "health",
       "name": "SaturdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 61
+      "line": 63
     },
     {
       "category": "health",
       "name": "SundayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 62
+      "line": 64
     },
     {
       "category": "health",
       "name": "FastingPushNotificationsEnabled",
       "type": "bool",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 71
+      "line": 73
     },
     {
       "category": "health",
       "name": "FastingCheckInReminderHours",
       "type": "int",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 73
+      "line": 75
     },
     {
       "category": "health",
       "name": "FastingCheckInFollowUpReminderHours",
       "type": "int",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 74
+      "line": 76
     },
     {
       "category": "health",
       "name": "NutritionProfile",
       "type": "UserNutritionProfile",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 126
+      "line": 128
     },
     {
       "category": "health",
@@ -9974,6 +9988,13 @@
     {
       "category": "identity",
       "name": "Email",
+      "type": "string?",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/FacebookIdentityPayload.cs",
+      "line": 6
+    },
+    {
+      "category": "identity",
+      "name": "Email",
       "type": "string",
       "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/GoogleIdentityPayload.cs",
       "line": 6
@@ -10470,6 +10491,13 @@
     },
     {
       "category": "identity",
+      "name": "EmailVerificationDelivery",
+      "type": "UserEmailVerificationDeliveryModel?",
+      "path": "Modules/Users/Contracts/Models/UserAuthenticationPrincipalModel.cs",
+      "line": 12
+    },
+    {
+      "category": "identity",
       "name": "Email",
       "type": "string?",
       "path": "Modules/Users/Contracts/Models/UserBillingProfileModel.cs",
@@ -10502,6 +10530,20 @@
       "type": "string",
       "path": "Modules/Users/Contracts/Models/UserEmailVerificationDeliveryModel.cs",
       "line": 5
+    },
+    {
+      "category": "identity",
+      "name": "Email",
+      "type": "string?",
+      "path": "Modules/Users/Contracts/Models/UserFacebookAuthenticationModel.cs",
+      "line": 6
+    },
+    {
+      "category": "identity",
+      "name": "EmailVerificationExpiresAtUtc",
+      "type": "DateTime?",
+      "path": "Modules/Users/Contracts/Models/UserFacebookAuthenticationModel.cs",
+      "line": 10
     },
     {
       "category": "identity",
@@ -10592,56 +10634,56 @@
       "name": "IsEmailConfirmed",
       "type": "bool",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 28
+      "line": 30
     },
     {
       "category": "identity",
       "name": "EmailConfirmationTokenExpiresAtUtc",
       "type": "DateTime?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 30
+      "line": 32
     },
     {
       "category": "identity",
       "name": "EmailConfirmationSentAtUtc",
       "type": "DateTime?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 31
+      "line": 33
     },
     {
       "category": "identity",
       "name": "TelegramUserId",
       "type": "long?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 75
+      "line": 77
     },
     {
       "category": "identity",
       "name": "TelegramLinkVerifiedForRecovery",
       "type": "bool",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 76
+      "line": 78
     },
     {
       "category": "identity",
       "name": "TelegramOidcIssuer",
       "type": "string?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 77
+      "line": 79
     },
     {
       "category": "identity",
       "name": "TelegramOidcSubject",
       "type": "string?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 78
+      "line": 80
     },
     {
       "category": "identity",
       "name": "PremiumTrialRestrictedByTelegram",
       "type": "bool",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 85
+      "line": 87
     },
     {
       "category": "identity",
@@ -13714,7 +13756,7 @@
       "name": "ProfileImageAssetId",
       "type": "ImageAssetId?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 64
+      "line": 66
     },
     {
       "category": "privateContent",

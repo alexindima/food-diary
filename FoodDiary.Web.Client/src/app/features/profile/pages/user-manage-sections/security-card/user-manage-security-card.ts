@@ -7,6 +7,7 @@ import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current
 import { ActiveSessionsFacade } from '../../../lib/active-sessions.facade';
 import type { PasswordActionState } from '../../../lib/user-manage.types';
 import { UserManageActiveSessionsComponent } from './user-manage-active-sessions';
+import { UserManageFacebookComponent } from './user-manage-facebook';
 import { UserManagePasskeysComponent } from './user-manage-passkeys';
 import { UserManagePasswordMethodComponent } from './user-manage-password-method';
 import { UserManageTelegramConnectionComponent } from './user-manage-telegram-connection';
@@ -15,6 +16,7 @@ import { UserManageTelegramConnectionComponent } from './user-manage-telegram-co
     selector: 'fd-user-manage-security-card',
     imports: [
         UserManageActiveSessionsComponent,
+        UserManageFacebookComponent,
         UserManagePasskeysComponent,
         TranslatePipe,
         UserManageTelegramConnectionComponent,
@@ -33,6 +35,7 @@ export class UserManageSecurityCardComponent {
     private initializationStarted = false;
     public readonly email = input.required<string>();
     public readonly expanded = input(false);
+    public readonly unsavedChanges = input(false);
     public readonly hasGoogleIdentity = input.required<boolean>();
     public readonly hasTelegramIdentity = input(false);
     public readonly canUnlinkTelegram = input(false);

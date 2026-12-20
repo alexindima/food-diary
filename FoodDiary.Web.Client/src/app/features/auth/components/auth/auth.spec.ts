@@ -17,6 +17,7 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import { AUTH_PASSWORD_RESET_COOLDOWN_SECONDS } from '../../../../config/runtime-ui.tokens';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
+import { FacebookAuthorizationService } from '../../../../shared/auth/facebook-authorization.service';
 import { PasskeyBrowserService } from '../../../../shared/auth/passkey-browser.service';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { TelegramAuthFacade } from '../../lib/telegram-auth.facade';
@@ -68,6 +69,7 @@ type AuthFixtureOptions = {
     authenticated?: Signal<boolean>;
     location?: Pick<Location, 'origin' | 'assign'>;
     passkeys?: Partial<PasskeyBrowserService>;
+    facebook?: Partial<FacebookAuthorizationService>;
 };
 
 function createAuthFlowSpy(): AuthComponentTestContext['authFlowFacadeSpy'] {
@@ -86,7 +88,7 @@ function createAuthFlowSpy(): AuthComponentTestContext['authFlowFacadeSpy'] {
 function createComponent(
     mode: 'login' | 'register' = 'login',
     inputs: Record<string, unknown> = {},
-    { authenticated = signal(false), location, passkeys }: AuthFixtureOptions = {},
+    { authenticated = signal(false), location, passkeys, facebook }: AuthFixtureOptions = {},
 ): AuthComponentTestContext {
     const authFlowFacadeSpy = createAuthFlowSpy();
     const authServiceSpy = {
@@ -119,6 +121,7 @@ function createComponent(
             provideTranslateTesting(),
             { provide: AuthService, useValue: authServiceSpy },
             { provide: AuthFlowFacade, useValue: authFlowFacadeSpy },
+            { provide: FacebookAuthorizationService, useValue: facebook ?? { enabled: vi.fn().mockReturnValue(of(false)) } },
             { provide: PasskeyBrowserService, useValue: passkeys ?? { isSupported: (): boolean => false } },
             { provide: NavigationService, useValue: navigationServiceSpy },
             { provide: Router, useValue: routerSpy },
@@ -172,6 +175,47 @@ function loginInput(element: HTMLElement, type: 'email' | 'password'): HTMLInput
     }
     return input;
 }
+
+describe('Facebook sign-in', () => {
+    it.each(['login', 'register'] as const)('starts the %s flow with the local destination', mode => {
+        const start = vi.fn<FacebookAuthorizationService['start']>().mockReturnValue(of(undefined));
+        const facebook = { enabled: vi.fn().mockReturnValue(of(true)), start };
+        const { fixture, component } = createComponent(mode, { initialReturnUrl: '/products' }, { facebook });
+        component['loginModel'].update(model => ({ ...model, rememberMe: true }));
+        fixture.detectChanges();
+        const button = authButton(fixture.nativeElement as HTMLElement, '[data-testid="facebook-login"] button', '');
+        expect(button.getAttribute('aria-label')).toBe('AUTH.FACEBOOK.CONTINUE');
+        button.click();
+        expect(start).toHaveBeenCalledWith({ rememberMe: mode === 'login', returnUrl: '/products' });
+        expect(component['isSubmitting']()).toBe(false);
+    });
+
+    it.each([{ confirmationUserId: 'owner' }, { initialAdminReturnUrl: '/admin' }, { inlineSignIn: true }, { hideTelegram: true }])(
+        'does not offer an external redirect in %o',
+        inputs => {
+            const facebook = { enabled: vi.fn().mockReturnValue(of(true)), start: vi.fn() };
+            const { fixture, component } = createComponent('login', inputs, { facebook });
+            fixture.detectChanges();
+            expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="facebook-login"]')).toBeNull();
+            component['startFacebook']();
+            expect(facebook.enabled).not.toHaveBeenCalled();
+            expect(facebook.start).not.toHaveBeenCalled();
+        },
+    );
+
+    it('blocks duplicate requests and displays only a translated error on failure', () => {
+        const request = new Subject<void>();
+        const facebook = { enabled: vi.fn().mockReturnValue(of(true)), start: vi.fn().mockReturnValue(request) };
+        const { fixture, component } = createComponent('login', {}, { facebook });
+        fixture.detectChanges();
+        component['startFacebook']();
+        component['startFacebook']();
+        expect(facebook.start).toHaveBeenCalledTimes(1);
+        request.error(new Error('sensitive provider detail'));
+        expect(component['isSubmitting']()).toBe(false);
+        expect(component['globalError']()).toBe('AUTH.FACEBOOK.FAILED');
+    });
+});
 
 describe('AuthComponent tabs', () => {
     it('preserves Mini App launch data when opening Telegram authentication', () => {

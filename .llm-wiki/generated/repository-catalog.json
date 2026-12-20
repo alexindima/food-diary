@@ -19,8 +19,8 @@
     "applicationModules": 0,
     "extractedApplicationModules": 34,
     "backendBusinessModules": 34,
-    "controllers": 119,
-    "endpoints": 404,
+    "controllers": 120,
+    "endpoints": 409,
     "agentGuides": 299,
     "documentationPages": 261
   },
@@ -16721,6 +16721,38 @@
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/auth/admin-sso/google",
+            "line": 61
+          }
+        ]
+      },
+      {
+        "name": "AuthFacebookController",
+        "path": "Modules/Identity/Presentation/Features/Auth/Controllers/AuthFacebookController.cs",
+        "routePrefix": "api/v{version:apiVersion}/auth/facebook",
+        "endpoints": [
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/auth/facebook/configuration",
+            "line": 30
+          },
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/auth/facebook/status",
+            "line": 38
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/auth/facebook/start",
+            "line": 44
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/auth/facebook",
+            "line": 51
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/auth/facebook/link",
             "line": 61
           }
         ]

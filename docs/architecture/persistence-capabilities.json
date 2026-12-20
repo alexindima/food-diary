@@ -1499,7 +1499,7 @@
         "write:UserRoleAuditEvent"
       ],
       "reason": "Users owns tracked account/profile/role-audit attachment. Detached goal updates read the persisted profile revision, insert only new history and retain immutable snapshots via owner navigation entries. No context escape, SaveChanges or commit; original profile xmin checks and caller unit of work remain authoritative. Activity is read as an optional owner state; detached graph attachment explicitly keeps the activity snapshot unchanged so concurrent pings cannot be overwritten.",
-      "technicalSourceSha256": "83a0c6fd33b7118b338f092287263d45ed027291ea38903e8463b359e14c9c48"
+      "technicalSourceSha256": "78e1e785cf8f8cb1b2adb4b44bf0aae8f26750604e3a356e100ccf0488418df1"
     },
     "Modules/Users/Infrastructure/Persistence/Users/UserRoleCatalogService.cs": {
       "module": "Users",
@@ -2022,7 +2022,7 @@
         "tracked:WeightGoal"
       ],
       "reason": "Owner context saves before shared and dependent contexts using the declared AccountPrincipals priority. It registers owned sets, transaction synchronizers, Telegram conflict and account lifecycle write guards, and an owner purge participant for atomic receipts. Registration performs no queries or writes.",
-      "technicalSourceSha256": "8e58c6643540a910d6efa555c82738adc06644b82e5455aa1da6925239f70d97"
+      "technicalSourceSha256": "045aba1ffbcbc12ead8f46dca5ab15460c1801b16abe28e2788130c9e5d38d6e"
     },
     "Modules/ContentReports/Infrastructure/Persistence/ContentReportsDbContext.cs": {
       "module": "ContentReports",
@@ -2123,7 +2123,7 @@
         "write:User"
       ],
       "reason": "Separate coordinated provisioning for retained content and public USDA catalog import serializes the fixed infrastructure principal by advisory lock, validates non-auth state and stages the Users factory result. The coordinator saves and verifies COMMIT. The permanent empty principal can survive a later content transaction rollback. ADR 0054.",
-      "technicalSourceSha256": "2a914f013731e2ba20ab54e454014c2759425ae9226b1e17ec4a1332871f5afc"
+      "technicalSourceSha256": "32a0774ffa0e80bf6b61a0cd8772f09c5d73e01f81fcdcefdb256d1e2089d299"
     },
     "Modules/Billing/Infrastructure/Persistence/BillingCancellationRepository.cs": {
       "module": "Billing",
@@ -2290,7 +2290,7 @@
         "entity:User"
       ],
       "reason": "Locks both Users rows in stable ID order, checks the browser-bound account proofs and coordinates source-filtered owner transfers in the caller transaction. The intermediate unit-of-work save releases the source identity keys before linking the target. No independent commit.",
-      "technicalSourceSha256": "640c83d6f16935f1c0469361f35f33b93c3afc3bb1867a508a9a69786fb7ce48"
+      "technicalSourceSha256": "21c479ceaa1f1adbbc948b615d08287c839347a34432910a7bd002b89020ae8d"
     },
     "Modules/Recipes/Infrastructure/Moderation/RecipePublicationStore.cs": {
       "module": "Recipes",

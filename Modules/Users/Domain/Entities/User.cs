@@ -25,6 +25,8 @@ public sealed partial class User : AggregateRoot<UserId> {
     public bool MustChangePassword { get; private set; }
     public string? GoogleIssuer { get; private set; }
     public string? GoogleSubject { get; private set; }
+    public string? FacebookAppId { get; private set; }
+    public string? FacebookSubject { get; private set; }
     public bool IsEmailConfirmed { get; private set; }
     public string? EmailConfirmationTokenHash { get; private set; }
     public DateTime? EmailConfirmationTokenExpiresAtUtc { get; private set; }

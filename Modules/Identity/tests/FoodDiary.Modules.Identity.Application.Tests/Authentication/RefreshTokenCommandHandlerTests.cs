@@ -336,7 +336,7 @@ public sealed class RefreshTokenCommandHandlerTests {
         FakeAuthenticationTokenService authenticationTokenService) =>
         new(
             new UserAuthenticationIdentityService(repository, repository, repository, hasher, Substitute.For<IUserPremiumActivationService>(),
-                Substitute.For<IUserCalendarAchievementEvaluationRequest>()),
+                Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserFacebookIdentityRepository>()),
             new FixedDateTimeProvider(),
             jwt,
             hasher,

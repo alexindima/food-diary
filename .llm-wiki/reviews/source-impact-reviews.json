@@ -44,8 +44,8 @@
       "sources": [
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
-          "sha256": "d5294bcab0c5cd8f803260bc61aae5fe5e7b033fedd662be63bbfd2bf71dc9fe",
-          "reviewReason": "The generated user API adds optional sessionKind to the existing session list. Profile keeps server IDs, renders both localized dates and distinguishes interactive sign-ins. Browser cookie ownership and SDK generation boundaries stay the same."
+          "sha256": "14666a983bbb87abd88968cffd66f21abf40768c1b0aea657d744b49dc127d57",
+          "reviewReason": "Reviewed docs/backend/BROWSER_SESSIONS.md against the auth component, FacebookAuthorizationService and security form. The temporary preview URL limits discovery while keeping the existing web and PWA browser-session contract and passkey controls described here."
         },
         {
           "path": "docs/frontend/API_SDK.md",
@@ -59,14 +59,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "35254c52026cab923d53f56685408c9026e40031f3ee98a270141dfd33490ac1",
-          "reviewReason": "The generated user API adds optional sessionKind to the existing session list. Profile keeps server IDs, renders both localized dates and distinguishes interactive sign-ins. Browser cookie ownership and SDK generation boundaries stay the same."
+          "sha256": "067086b92006c3f4d815c749800efa4136670a10e2351e81f8983ef56cffb3f5",
+          "reviewReason": "The generated user API adds optional sessionKind to the existing session list. Profile keeps server IDs, renders both localized dates and distinguishes interactive sign-ins. Browser cookie ownership and SDK generation boundaries stay the same, including the separate Facebook sign-in additions in the user API."
         }
       ],
-      "reason": "The generated user API adds optional sessionKind to the existing session list. Profile keeps server IDs, renders both localized dates and distinguishes interactive sign-ins. Browser cookie ownership and SDK generation boundaries stay the same.",
+      "reason": "Reviewed docs/backend/BROWSER_SESSIONS.md against the auth component, FacebookAuthorizationService and security form. The temporary preview URL limits discovery while keeping the existing web and PWA browser-session contract and passkey controls described here.",
       "baseRef": "HEAD",
-      "gitHead": "df294e6a0ab89e3ff825fe99c78d4cfbcf66313c",
-      "reviewedAtUtc": "2026-12-20T06:02:06.5775502Z"
+      "gitHead": "2996a87f22b55d13d51503f3112cebdd0ae4723a",
+      "reviewedAtUtc": "2026-12-20T14:30:30.6418821Z"
     },
     {
       "pageId": "module.mail-services",
@@ -112,8 +112,8 @@
       "sources": [
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
-          "sha256": "d5294bcab0c5cd8f803260bc61aae5fe5e7b033fedd662be63bbfd2bf71dc9fe",
-          "reviewReason": "The active-session registry remains in Identity. Bot bearer proofs end at access expiry and remain revocable. Existing browser cookies, administrative separation and the Mini App transport are preserved."
+          "sha256": "14666a983bbb87abd88968cffd66f21abf40768c1b0aea657d744b49dc127d57",
+          "reviewReason": "Reviewed docs/backend/BROWSER_SESSIONS.md and the clean OAuth callback flow. The server still issues opaque sessions via the existing API. Preview affects only client visibility, preserving host topology, storage, expiry and revocation boundaries."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
@@ -121,10 +121,10 @@
           "reviewReason": "The dashboard invitation uses the existing browser session and passkey API on the user website and PWA. Local preferences control when the invitation appears. Identity still enforces recent sign-in and Presentation still owns opaque session cookies. The reviewed project dependency boundary remains unchanged."
         }
       ],
-      "reason": "The active-session registry remains in Identity. Bot bearer proofs end at access expiry and remain revocable. Existing browser cookies, administrative separation and the Mini App transport are preserved.",
+      "reason": "Reviewed docs/backend/BROWSER_SESSIONS.md and the clean OAuth callback flow. The server still issues opaque sessions via the existing API. Preview affects only client visibility, preserving host topology, storage, expiry and revocation boundaries.",
       "baseRef": "HEAD",
-      "gitHead": "df294e6a0ab89e3ff825fe99c78d4cfbcf66313c",
-      "reviewedAtUtc": "2026-12-20T06:02:07.2005579Z"
+      "gitHead": "2996a87f22b55d13d51503f3112cebdd0ae4723a",
+      "reviewedAtUtc": "2026-12-20T14:30:32.7635671Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -526,15 +526,20 @@
       "pageSha256": "2e4b05262c7f1dccc4f0ff01d7b4823d64ec4825f6c6565b115c2f55330d71c4",
       "sources": [
         {
+          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApiSnapshots.cs",
+          "sha256": "7c12c29bcd72d73f7e939e4994e8296e38e5f16d49348ceb6e995dd4b51a4716",
+          "reviewReason": "Reviewed the expanded auth-admin snapshot selection and generated full snapshot. The five Facebook endpoints and their DTOs extend the user API with a disabled-by-default browser flow. The existing compatibility checks, approval process, and generation commands still apply. The concurrent sessionKind change is independently reported by the DTO check."
+        },
+        {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "6b2d7664c0db8e6e032fedd0af06c622c184d3ec6fd4dc5db9b0acea5a43183f",
-          "reviewReason": "OpenAPI adds only the optional sessionKind field to ActiveSessionHttpResponse. No path, status, request header or required input changed in this feature. The user SDK and snapshot were regenerated and checked."
+          "sha256": "98ab5bf56fced2693a8527d13691c842bb715468024150ed96c82fb98e061036",
+          "reviewReason": "Reviewed the expanded auth-admin snapshot selection and generated full snapshot. The five Facebook endpoints and their DTOs extend the user API with a disabled-by-default browser flow. The existing compatibility checks, approval process, and generation commands still apply. The concurrent sessionKind change is independently reported by the DTO check."
         }
       ],
-      "reason": "OpenAPI adds only the optional sessionKind field to ActiveSessionHttpResponse. No path, status, request header or required input changed in this feature. The user SDK and snapshot were regenerated and checked.",
+      "reason": "Reviewed the expanded auth-admin snapshot selection and generated full snapshot. The five Facebook endpoints and their DTOs extend the user API with a disabled-by-default browser flow. The existing compatibility checks, approval process, and generation commands still apply. The concurrent sessionKind change is independently reported by the DTO check.",
       "baseRef": "HEAD",
       "gitHead": "df294e6a0ab89e3ff825fe99c78d4cfbcf66313c",
-      "reviewedAtUtc": "2026-12-20T06:02:07.8248996Z"
+      "reviewedAtUtc": "2026-12-20T06:05:22.7732351Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

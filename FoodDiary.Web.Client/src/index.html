@@ -26,6 +26,14 @@
         </style>
         <script>
             (() => {
+                // Keep the one-time Facebook response out of asset referrers until Angular clears the URL.
+                if (location.pathname === '/auth/facebook/callback' || location.pathname === '/auth/facebook/callback/') {
+                    const referrer = document.createElement('meta');
+                    referrer.name = 'referrer';
+                    referrer.content = 'strict-origin';
+                    document.head.append(referrer);
+                }
+
                 const isAndroidWebView = navigator.userAgent.includes('Android') && navigator.userAgent.includes('; wv');
                 const isCapacitorLocalHost = location.protocol === 'https:' && location.hostname === 'localhost';
 

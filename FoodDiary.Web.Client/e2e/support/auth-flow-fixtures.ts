@@ -103,6 +103,8 @@ export async function installClientAuthApiAsync(
             return;
         }
         const responses: Partial<Record<string, () => unknown>> = {
+            '/api/v1/auth/facebook/configuration': () => ({ enabled: false }),
+            '/api/v1/auth/facebook/status': () => ({ enabled: false, linked: false }),
             '/api/v1/auth/telegram/configuration': () => ({ loginEnabled: true, registrationEnabled: true, oidcEnabled: true }),
             '/api/v1/users/privacy': consentingPrivacyFixture,
             '/api/v1/users/info': () => {

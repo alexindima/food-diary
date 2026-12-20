@@ -4,6 +4,11 @@ import { requiredPasswordChangeGuard } from './guards/required-password-change.g
 
 export const authRoutes: Routes = [
     {
+        path: 'auth/facebook/callback',
+        loadComponent: async () => import('./pages/facebook-callback/facebook-callback').then(m => m.FacebookCallbackComponent),
+        data: { shell: 'public', seo: { titleKey: 'AUTH.FACEBOOK.TITLE', noIndex: true } },
+    },
+    {
         path: 'auth/confirm-admin',
         loadComponent: async () => import('./pages/admin-confirmation/admin-confirmation').then(m => m.AdminConfirmationComponent),
         data: { shell: 'public', seo: { titleKey: 'AUTH.CONFIRM.TITLE', noIndex: true } },

@@ -23,6 +23,11 @@ public interface IUserAuthenticationIdentityService {
         DateTime authenticatedAtUtc,
         CancellationToken cancellationToken = default);
 
+    Task<Result<UserAuthenticationPrincipalModel>> AuthenticateFacebookAsync(
+        UserFacebookAuthenticationModel identity,
+        DateTime authenticatedAtUtc,
+        CancellationToken cancellationToken = default);
+
     Task<Result<UserAuthenticationPrincipalModel>> AuthenticateLinkedGoogleAsync(
         UserGoogleAuthenticationModel identity,
         DateTime authenticatedAtUtc,
@@ -52,6 +57,11 @@ public interface IUserAuthenticationIdentityService {
         string email,
         string issuer,
         string subject,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<UserModel>> LinkFacebookAsync(
+        UserId userId,
+        UserFacebookAuthenticationModel identity,
         CancellationToken cancellationToken = default);
 
     Task<Result<UserModel>> LinkTelegramAsync(

@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "5ae4c2760220216a682c8b94c5c80403a11870854e15734850f6543b4b3c18ac",
-    "sourceFileCount": 5266
+    "sourceFingerprint": "790c05f459ba22391c44b233e916eee6823c2a31b057c79e6d1a6e4a97f84f03",
+    "sourceFileCount": 5295
   },
   "summary": {
     "composeServices": 20,
     "hostedServices": 18,
-    "httpClients": 27,
+    "httpClients": 28,
     "webhooks": 22,
     "recurringJobRegistrations": 22,
-    "networkPolicies": 58
+    "networkPolicies": 59
   },
   "semantics": {
     "declared": "Compose fields describe repository declarations, not effective production exposure or IAM.",
@@ -781,6 +781,13 @@
         "cancellation-propagation-candidate",
         "timeout-or-delay"
       ],
+      "behaviorSignalScope": "registration-window"
+    },
+    {
+      "contract": "IFacebookAuthProvider",
+      "implementation": "FacebookAuthProvider",
+      "registrationPath": "Modules/Identity/Infrastructure/IdentityProviderRegistration.cs",
+      "behaviorSignals": [],
       "behaviorSignalScope": "registration-window"
     },
     {
@@ -1649,6 +1656,25 @@
       "behaviorSignals": [
         "cancellation-propagation-candidate",
         "outbox-delivery"
+      ],
+      "behaviorSignalScope": "policy-file",
+      "evidenceStatus": "inferred-from-code",
+      "runtimeEvidenceRequired": [
+        "effective DNS result at connection time",
+        "effective proxy and redirect behavior"
+      ]
+    },
+    {
+      "name": "FacebookAuthProvider",
+      "path": "Modules/Identity/Infrastructure/Providers/Authentication/FacebookAuthProvider.cs",
+      "securitySignals": [
+        "ip-address-policy",
+        "uri-policy"
+      ],
+      "behaviorSignals": [
+        "cancellation-propagation-candidate",
+        "duplicate-or-replay-control",
+        "timeout-or-delay"
       ],
       "behaviorSignalScope": "policy-file",
       "evidenceStatus": "inferred-from-code",

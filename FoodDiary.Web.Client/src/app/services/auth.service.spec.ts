@@ -1203,6 +1203,23 @@ function publishAccountAccess(access: string[]): void {
     dispatchAccountStorageChange(ACCOUNT_ACCESS_STORAGE_KEY, payload);
 }
 
+it('keeps concurrent Telegram requests separate while the account client loads', async () => {
+    const url = `${base}/telegram/backup-email/verify`;
+    const userId = response.user.id;
+    const first = firstValueFrom(service.verifyTelegramBackupEmail(userId, 'first'));
+    const second = firstValueFrom(service.verifyTelegramBackupEmail(userId, 'second'));
+    const firstRequest = await vi.waitFor(() =>
+        requests.expectOne(req => req.url === url && req.serializeBody() === JSON.stringify({ userId, token: 'first' })),
+    );
+    const secondRequest = await vi.waitFor(() =>
+        requests.expectOne(req => req.url === url && req.serializeBody() === JSON.stringify({ userId, token: 'second' })),
+    );
+    secondRequest.flush({ transferTicket: 'second-ticket' });
+    firstRequest.flush({});
+    await expect(first).resolves.toBeNull();
+    await expect(second).resolves.toBe('second-ticket');
+});
+
 describe('Telegram recovery SDK contracts', () => {
     it('starts the backup email provider flow with the requested address', async () => {
         const email = response.user.email;

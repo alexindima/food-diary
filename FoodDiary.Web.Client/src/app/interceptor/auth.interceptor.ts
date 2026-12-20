@@ -18,6 +18,19 @@ type RequestSession = {
     impersonating: boolean;
 };
 
+const SESSION_ENTRY_PATHS = [
+    '/auth/session',
+    '/auth/login',
+    '/auth/register',
+    '/auth/google',
+    '/auth/facebook',
+    '/auth/passkeys/login/options',
+    '/auth/passkeys/login/verify',
+    '/auth/restore',
+    '/auth/password-reset/confirm',
+];
+const IDENTITY_CHANGE_PATHS = [...SESSION_ENTRY_PATHS, '/auth/impersonation/exchange'];
+
 @Service()
 class AuthRequestHandler {
     private readonly injector = inject(Injector);
@@ -25,19 +38,15 @@ class AuthRequestHandler {
     private readonly browserSession = inject(BrowserSessionStateService);
     private sessionGeneration = 0;
     private readonly refreshExcludedAuthPaths = [
-        '/auth/register',
-        '/auth/login',
-        '/auth/google',
-        '/auth/passkeys/login/options',
-        '/auth/passkeys/login/verify',
+        ...SESSION_ENTRY_PATHS,
+        '/auth/facebook/configuration',
+        '/auth/facebook/start',
+        '/auth/facebook/link',
         '/auth/passkeys/register/verify',
         '/auth/refresh',
-        '/auth/session',
         '/auth/logout',
-        '/auth/restore',
         '/auth/verify-email',
         '/auth/password-reset/request',
-        '/auth/password-reset/confirm',
         '/auth/telegram/verify',
         '/auth/telegram/backup-email/verify',
         '/auth/telegram/mini-app/begin',
@@ -121,17 +130,7 @@ class AuthRequestHandler {
             headers = headers.set('X-FoodDiary-Context', context);
         }
         const expected = this.browserSession.sessionId();
-        const changesIdentity = [
-            '/auth/session',
-            '/auth/login',
-            '/auth/register',
-            '/auth/google',
-            '/auth/passkeys/login/options',
-            '/auth/passkeys/login/verify',
-            '/auth/restore',
-            '/auth/password-reset/confirm',
-            '/auth/impersonation/exchange',
-        ].some(path => req.url.endsWith(path));
+        const changesIdentity = IDENTITY_CHANGE_PATHS.some(path => req.url.endsWith(path));
         if (expected !== null && !changesIdentity && !headers.has('X-FoodDiary-Session')) {
             headers = headers.set('X-FoodDiary-Session', expected);
         }

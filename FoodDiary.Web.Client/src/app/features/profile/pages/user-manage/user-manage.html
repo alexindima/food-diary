@@ -53,6 +53,7 @@
                         profileSecurity
                         data-tour-id="user-manage-security"
                         [expanded]="securityExpanded()"
+                        [unsavedChanges]="hasUnsavedProfileChanges()"
                         [email]="accountEmail()"
                         [hasGoogleIdentity]="hasGoogleIdentity()"
                         [hasTelegramIdentity]="hasTelegramIdentity()"

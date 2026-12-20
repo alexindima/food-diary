@@ -9,11 +9,10 @@ import { environment } from '../../environments/environment';
 import { authResponseFromSdk, browserSessionResponseFromSdk } from '../shared/api/sdk/auth-sdk.mapper';
 import { AuthSdk } from '../shared/api/sdk/generated/api/auth.service';
 import type { AuthPasskeysSdk } from '../shared/api/sdk/generated/api/auth-passkeys.service';
-import type { TelegramAuthSdk } from '../shared/api/sdk/generated/api/telegram-auth.service';
 import { createSdkConnection, sdkRequestOptions } from '../shared/api/sdk/sdk-connection';
 import { requireSdkFields } from '../shared/api/sdk/sdk-response';
-import { telegramDiaryPreviewFromSdk } from '../shared/api/sdk/telegram-diary-sdk.mapper';
 import { userFromSdk } from '../shared/api/sdk/user-sdk.mapper';
+import type { TelegramAccountClient } from '../shared/api/telegram-account-client';
 import type {
     AuthResponse,
     ConfirmPasswordResetRequest,
@@ -49,8 +48,6 @@ const REJECTED_SESSION_STATUSES: ReadonlySet<number> = new Set([HTTP_STATUS.Unau
 const SESSION_ACTIVITY_REVALIDATION_MS = 3_600_000;
 const SESSION_RESTORATION_TIMEOUT_MS = 30_000;
 
-type TelegramSdkConnection = ReturnType<typeof createSdkConnection<TelegramAuthSdk>>;
-
 @Service()
 export class AuthService {
     private readonly pwa = inject(PwaInstallService);
@@ -75,7 +72,7 @@ export class AuthService {
     private persistenceAttemptSessionId: string | null = null;
     protected readonly baseUrl = environment.apiUrls.auth;
     private readonly sdk = createSdkConnection(AuthSdk, this.baseUrl, this.http);
-    private telegram: TelegramSdkConnection | undefined;
+    private telegram: TelegramAccountClient | undefined;
     private readonly session = signal<AuthResponse | null>(null);
     private readonly authReadySignal = signal(false);
     private readonly emailConfirmedSignal = signal<boolean | null>(null);
@@ -365,9 +362,7 @@ export class AuthService {
     }
 
     public unlinkTelegram(initData: string): Observable<void> {
-        return this.withTelegramSdk(({ client, version }) =>
-            client.postAuthTelegramUnlink({ version, telegramAuthHttpRequest: { initData } }),
-        );
+        return this.withTelegramSdk(client => client.unlink(initData));
     }
 
     public disconnectTelegram(owner: User['id'], confirmation: TelegramDisconnectConfirmation): Observable<User> {
@@ -378,70 +373,44 @@ export class AuthService {
             }
 
             const rememberMe = confirmation.googleCredential !== undefined || this.authMetadata.isRemembered();
-            return this.withTelegramSdk(sdk =>
-                sdk.client
-                    .postAuthConfirmTelegramDisconnect({
-                        version: sdk.version,
-                        disconnectTelegramHttpRequest: { ...confirmation, rememberMe },
-                    })
-                    .pipe(
-                        map(authResponseFromSdk),
-                        map(response => {
-                            if (this.getUserId() !== owner || version !== this.sessionVersion || response.user.id !== owner) {
-                                throw new Error('Account changed');
-                            }
+            return this.withTelegramSdk(client => client.disconnect(confirmation, rememberMe)).pipe(
+                map(response => {
+                    if (this.getUserId() !== owner || version !== this.sessionVersion || response.user.id !== owner) {
+                        throw new Error('Account changed');
+                    }
 
-                            this.onLogin(response, rememberMe);
-                            return response.user;
-                        }),
-                    ),
+                    this.onLogin(response, rememberMe);
+                    return response.user;
+                }),
             );
         });
     }
 
     public completeTelegramUnlink(code: TelegramOAuthCode, state: TelegramOAuthState): Observable<void> {
-        return this.withTelegramSdk(({ client, version }) =>
-            client.postAuthTelegramUnlinkOidcComplete({ version, exchangeTelegramOidcHttpRequest: { code, state } }),
-        );
+        return this.withTelegramSdk(client => client.completeUnlink(code, state));
     }
 
     public requestTelegramBackupEmail(email: string, initData: string): Observable<void> {
-        return this.withTelegramSdk(({ client, version }) =>
-            client.postAuthTelegramBackupEmail({ version, telegramBackupEmailHttpRequest: { email, initData } }),
-        );
+        return this.withTelegramSdk(client => client.requestBackupEmail(email, initData));
     }
 
     public verifyTelegramBackupEmail(userId: string, token: string): Observable<string | null> {
-        return this.withTelegramSdk(({ client, version }) =>
-            client
-                .postAuthTelegramBackupEmailVerify({ version, verifyEmailHttpRequest: { userId, token } })
-                .pipe(map(response => response.transferTicket ?? null)),
-        );
+        return this.withTelegramSdk(client => client.verifyBackupEmail(userId, token));
     }
 
     public transferTelegramDiary(ticket: string, useTelegramGoals?: boolean): Observable<TelegramDiaryPreview> {
-        return this.withTelegramSdk(({ client, version }) =>
-            client
-                .postAuthTelegramDiaryTransfer({ version, transferTelegramDiaryHttpRequest: { ticket, useTelegramGoals } })
-                .pipe(map(telegramDiaryPreviewFromSdk)),
-        );
+        return this.withTelegramSdk(client => client.transferDiary(ticket, useTelegramGoals));
     }
 
     public startTelegramBackupEmail(email: string): Observable<{ authorizationUrl: string }> {
-        return this.withTelegramSdk(({ client, version }) =>
-            client
-                .postAuthTelegramBackupEmailOidcStart({ version, startTelegramBackupEmailHttpRequest: { email } })
-                .pipe(map(value => requireSdkFields(value, ['authorizationUrl']))),
-        );
+        return this.withTelegramSdk(client => client.startBackupEmail(email));
     }
 
     public completeTelegramBackupEmail(code: TelegramOAuthCode, state: TelegramOAuthState): Observable<void> {
-        return this.withTelegramSdk(({ client, version }) =>
-            client.postAuthTelegramBackupEmailOidcComplete({ version, exchangeTelegramOidcHttpRequest: { code, state } }),
-        );
+        return this.withTelegramSdk(client => client.completeBackupEmail(code, state));
     }
 
-    private withTelegramSdk<T>(request: (sdk: TelegramSdkConnection) => Observable<T>): Observable<T> {
+    private withTelegramSdk<T>(request: (client: TelegramAccountClient) => Observable<T>): Observable<T> {
         return defer(() => {
             if (this.telegram !== undefined) {
                 return request(this.telegram);
@@ -449,12 +418,12 @@ export class AuthService {
 
             const owner = this.getUserId();
             const sessionVersion = this.sessionVersion;
-            return from(import('../shared/api/sdk/generated/api/telegram-auth.service')).pipe(
-                switchMap(({ TelegramAuthSdk }) => {
+            return from(import('../shared/api/telegram-account-client')).pipe(
+                switchMap(({ TelegramAccountClient }) => {
                     if (sessionVersion !== this.sessionVersion || owner !== this.getUserId()) {
                         throw new Error('Account changed');
                     }
-                    this.telegram ??= createSdkConnection(TelegramAuthSdk, this.baseUrl, this.http);
+                    this.telegram ??= new TelegramAccountClient(this.baseUrl, this.http);
                     return request(this.telegram);
                 }),
             );
@@ -758,8 +727,8 @@ export class AuthService {
         this.sessionEvents.notifyAuthenticated();
     }
 
-    public acceptExternalAuthentication(response: AuthResponse): void {
-        this.onLogin(response, false);
+    public acceptExternalAuthentication(response: AuthResponse, rememberMe = false, startedAt?: number): void {
+        this.onLogin(response, rememberMe, startedAt);
     }
 
     private applyAuthenticatedSession(response: AuthResponse, rememberMe?: boolean): void {

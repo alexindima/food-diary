@@ -1,5 +1,6 @@
 .auth-dialog__shell {
     --fd-dialog-shell-shadow: var(--fd-shadow-auth-dialog);
+    --fd-dialog-max-height: var(--fd-dialog-max-height-detail);
     position: relative;
 }
 

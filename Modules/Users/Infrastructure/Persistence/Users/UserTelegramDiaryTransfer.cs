@@ -59,7 +59,8 @@ internal sealed class UserTelegramDiaryTransfer(
         }
 
         if (source.TelegramUserId is not { } telegramId || source.Email is not null || source.HasPassword ||
-            source.GoogleSubject is not null || target.TelegramUserId.HasValue || target.MustChangePassword || source.HasRole(RoleNames.Premium) ||
+            source.GoogleSubject is not null || source.FacebookSubject is not null ||
+            target.TelegramUserId.HasValue || target.MustChangePassword || source.HasRole(RoleNames.Premium) ||
             source.ManualPremiumEndsAtUtc.HasValue || source.PremiumAccessEndsAtUtc.HasValue) {
             return Failure("User.TelegramDiaryTransferUnavailable", "These accounts cannot be combined.");
         }

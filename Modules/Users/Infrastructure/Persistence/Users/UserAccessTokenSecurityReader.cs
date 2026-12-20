@@ -7,6 +7,16 @@ using Microsoft.EntityFrameworkCore;
 namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
 public sealed class UserAccessTokenSecurityReader(DbSet<User> users, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IUserAccessTokenSecurityReader {
+    public async Task<bool> HasFacebookIdentityAsync(UserId userId, CancellationToken cancellationToken) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+        return await users.AsNoTracking().AnyAsync(
+            user => user.Id == userId && user.IsActive && user.DeletedAt == null &&
+                    user.FacebookAppId != null && user.FacebookSubject != null,
+            cancellationToken);
+    }
+
     public Task<bool> IsCurrentAsync(Guid userId, long securityVersion, CancellationToken cancellationToken = default) =>
         IsCurrentAsync(userId, securityVersion, allowRequiredPasswordChange: false, cancellationToken);
 

@@ -56,6 +56,16 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/AdminSsoControl
 - `POST /api/v{version:apiVersion}/auth/admin-sso/login`
 - `POST /api/v{version:apiVersion}/auth/admin-sso/google`
 
+### AuthFacebookController
+
+Source: `Modules/Identity/Presentation/Features/Auth/Controllers/AuthFacebookController.cs`
+
+- `GET /api/v{version:apiVersion}/auth/facebook/configuration`
+- `GET /api/v{version:apiVersion}/auth/facebook/status`
+- `POST /api/v{version:apiVersion}/auth/facebook/start`
+- `POST /api/v{version:apiVersion}/auth/facebook`
+- `POST /api/v{version:apiVersion}/auth/facebook/link`
+
 ### AuthImpersonationController
 
 Source: `Modules/Identity/Presentation/Features/Auth/Controllers/AuthImpersonationController.cs`
@@ -166,14 +176,14 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: EmailTemplate, UserRefreshTokenSession, UserLoginEvent
-- Public contract files: 65
+- Public contract files: 67
 - Observed external consumer groups: 7
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 65
-- Interfaces: 31
+- Public contract types: 67
+- Interfaces: 32
 - DTO/read-model/projection types: 2
 - Enums: 2
 - Exported repository-shaped contracts: 15
@@ -198,6 +208,7 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - `interface IEmailTemplateRepository`
 - `interface IEmailTemplateWriteRepository`
 - `interface IEmailVerificationNotifier`
+- `interface IFacebookAuthProvider`
 - `interface IGoogleTokenValidator`
 - `interface IJwtTokenGenerator`
 - `interface IPasskeyProvider`
@@ -212,14 +223,13 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - `interface ITelegramIdentityPolicy`
 - `interface ITelegramLoginTicketStore`
 - `interface ITelegramLoginWidgetValidator`
-- `interface ITelegramOidcProvider`
-- ... 35 more type(s)
+- ... 37 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 117 matching test files across 6 layers.
+Showing 30 of 119 matching test files across 6 layers.
 - [application] `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/ActiveSessionManagementTests.cs`
 - [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/BrowserSessionStateGuardTests.cs`
 - [integration] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/ActiveSessionProjectionIntegrationTests.cs`

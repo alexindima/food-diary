@@ -1,0 +1,17 @@
+@if (visible()) {
+    <fd-ui-button
+        type="button"
+        variant="secondary"
+        data-testid="facebook-login"
+        [loading]="disabled()"
+        [ariaLabel]="'AUTH.FACEBOOK.CONTINUE' | translate"
+        (click)="selected.emit()"
+    >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+                fill="currentColor"
+                d="M12 0a12 12 0 0 0-1.88 23.85v-8.38H7.08V12h3.04V9.36c0-3.01 1.8-4.68 4.54-4.68 1.31 0 2.69.24 2.69.24v2.95h-1.52c-1.49 0-1.95.92-1.95 1.87V12h3.33l-.53 3.47h-2.8v8.38A12 12 0 0 0 12 0Z"
+            />
+        </svg>
+    </fd-ui-button>
+}

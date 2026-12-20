@@ -15,6 +15,7 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
@@ -26,6 +27,7 @@ import { environment } from '../../../../../environments/environment';
 import { AUTH_PASSWORD_RESET_COOLDOWN_SECONDS } from '../../../../config/runtime-ui.tokens';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
+import { FacebookAuthorizationService } from '../../../../shared/auth/facebook-authorization.service';
 import type { PasskeyProof } from '../../../../shared/auth/passkey.data';
 import { PasskeyBrowserService } from '../../../../shared/auth/passkey-browser.service';
 import { translatedMessage } from '../../../../shared/i18n/translated-message';
@@ -34,6 +36,7 @@ import type { UserId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
 import { PwaInstallService } from '../../../../shared/service-worker/pwa-install.service';
 import type { GoogleLoginRequest } from '../../models/google-auth.data';
+import { FacebookEntryButtonComponent } from '../facebook-entry-button/facebook-entry-button';
 import { TelegramEntryButtonComponent } from '../telegram-entry-button/telegram-entry-button';
 import type { LoginFormValues } from './auth-lib/auth.types';
 import { buildAdminSignInUrl, buildAdminUnauthorizedUrl, normalizeAdminReturnUrl } from './auth-lib/auth-admin-return-url.utils';
@@ -54,6 +57,7 @@ import { AuthRegisterFormComponent } from './auth-register-form/auth-register-fo
         AuthLoginFormComponent,
         AuthPasswordResetFormComponent,
         AuthRegisterFormComponent,
+        FacebookEntryButtonComponent,
         TelegramEntryButtonComponent,
     ],
     templateUrl: './auth.html',
@@ -74,6 +78,7 @@ export class AuthComponent {
     private readonly passwordResetCooldownSecondsDefault = inject(AUTH_PASSWORD_RESET_COOLDOWN_SECONDS);
     private readonly googleManager = inject(AuthGoogleManager);
     private readonly authFlowFacade = inject(AuthFlowFacade);
+    private readonly facebook = inject(FacebookAuthorizationService);
     private readonly passkeyBrowser = inject(PasskeyBrowserService);
     private readonly browserWindow = inject(BrowserWindowService);
     private readonly pwa = inject(PwaInstallService);
@@ -125,6 +130,16 @@ export class AuthComponent {
     protected readonly isSubmitting = signal<boolean>(false);
     protected readonly googleReady = this.googleManager.ready;
     protected readonly googleLinkRequired = signal(false);
+    private readonly facebookConfigured = signal(false);
+    private readonly allowFacebook = computed(
+        () =>
+            !this.inlineSignIn() &&
+            !this.hideTelegram() &&
+            this.confirmationUserId() === null &&
+            (this.initialAdminReturnUrl() ?? '').length === 0 &&
+            !this.googleLinkRequired(),
+    );
+    protected readonly facebookEnabled = computed(() => this.allowFacebook() && this.facebookConfigured());
     protected readonly showRestoreAction = signal<boolean>(false);
     protected readonly isRestoring = signal<boolean>(false);
     protected readonly showPasswordReset = linkedSignal(() => this.initialView().passwordReset);
@@ -148,6 +163,14 @@ export class AuthComponent {
     public constructor() {
         afterNextRender(() => {
             this.supportsPasskeys.set(this.passkeyBrowser.isSupported());
+            if (this.allowFacebook()) {
+                this.facebook
+                    .enabled()
+                    .pipe(takeUntilDestroyed(this.destroyRef))
+                    .subscribe(enabled => {
+                        this.facebookConfigured.set(enabled);
+                    });
+            }
         });
         this.subscribeFormChanges();
         this.registerRenderingEffects();
@@ -206,6 +229,27 @@ export class AuthComponent {
     protected openTelegram(): void {
         this.dialogRef?.close();
         void this.router?.navigate(['/auth/telegram'], { preserveFragment: true });
+    }
+
+    protected startFacebook(): void {
+        if (!this.facebookEnabled() || this.isLoginSubmitDisabled()) {
+            return;
+        }
+        this.clearGlobalError();
+        this.isSubmitting.set(true);
+        const rememberMe = this.authMode() === 'login' && this.loginModel().rememberMe;
+        this.facebook
+            .start({ rememberMe, returnUrl: this.initialReturnUrl() })
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: () => {
+                    this.isSubmitting.set(false);
+                },
+                error: () => {
+                    this.isSubmitting.set(false);
+                    this.setGlobalError('AUTH.FACEBOOK.FAILED');
+                },
+            });
     }
 
     private async loginAsync(): Promise<void> {

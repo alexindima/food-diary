@@ -171,19 +171,20 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
-- Public contract files: 137
+- Public contract files: 139
 - Observed external consumer groups: 34
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 137
-- Interfaces: 54
-- DTO/read-model/projection types: 42
+- Public contract types: 139
+- Interfaces: 55
+- DTO/read-model/projection types: 43
 - Enums: 3
-- Exported repository-shaped contracts: 9
-- Contracts referencing domain entities: 6
+- Exported repository-shaped contracts: 10
+- Contracts referencing domain entities: 7
 - `IUserAdminReadRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserAdminReadRepository.cs`
+- `IUserFacebookIdentityRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserFacebookIdentityRepository.cs`
 - `IUserGoogleIdentityRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserGoogleIdentityRepository.cs`
 - `IUserLookupRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserLookupRepository.cs`
 - `IUserPremiumActivationService` references `Role`, `User` in `Modules/Users/Application.Abstractions/Common/IUserPremiumActivationService.cs`
@@ -219,7 +220,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserCalendarAchievementEvaluationRequest`
 - `interface IUserCleanupService`
 - `interface IUserCommentAuthorReadService`
-- ... 107 more type(s)
+- ... 109 more type(s)
 
 ## Extraction Readiness
 
@@ -239,7 +240,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 117 matching test files across 6 layers.
+Showing 30 of 119 matching test files across 6 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/UserSessionCleanupJobTests.cs`
 - [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/AiConsentTests.cs`
 - [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/ActivityLevelContractTests.cs`
@@ -248,27 +249,27 @@ Showing 30 of 117 matching test files across 6 layers.
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/UsersAdministrationReaderOwnershipTests.cs`
 - [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/Authentication/SecretInputLimitValidatorTests.cs`
 - [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/BmrCalculationInputTests.cs`
-- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/PremiumAccessEndPersistenceTests.cs`
+- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/FacebookIdentityIntegrationTests.cs`
 - [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/GoalsControllerTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/UsersIdentityContractAssemblyTests.cs`
 - [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/CleanupDeletedUsersCommandHandlerTests.cs`
 - [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/CopiedUserUpdateTests.cs`
-- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/SessionPrincipalProjectionIntegrationTests.cs`
+- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/PremiumAccessEndPersistenceTests.cs`
 - [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/GoalsHttpMappingsTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/UsersIdentityContractOwnershipTests.cs`
 - [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/Commands/StartUserPremiumTrial/StartUserPremiumTrialCommandHandlerTests.cs`
 - [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/FastingReminderSettingsTests.cs`
-- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/SystemContentOwnerRepositoryIntegrationTests.cs`
+- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/SessionPrincipalProjectionIntegrationTests.cs`
 - [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/UpdateUserHttpRequestJsonTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/UsersModuleExtractionTests.cs`
 - [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/CurrentUserAccessPolicyTests.cs`
 - [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/MiscDomainInvariantTests.cs`
-- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/TelegramIdentityConflictTests.cs`
+- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/SystemContentOwnerRepositoryIntegrationTests.cs`
 - [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/UserAiConsentControllerTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/UsersRepositoryOwnershipTests.cs`
-- [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/FeatureErrorContractTests.cs`
+- [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/FacebookIdentityTests.cs`
 - [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/PremiumAccessEndTests.cs`
-- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/TelegramOidcIdentityIntegrationTests.cs`
+- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/TelegramIdentityConflictTests.cs`
 - [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/UserHttpMappingsTests.cs`
 
 ## Working Rule

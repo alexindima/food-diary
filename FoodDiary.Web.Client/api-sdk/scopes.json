@@ -439,6 +439,17 @@
     },
     {
         "operations": {
+            "GET /api/v{version}/auth/facebook/configuration": "getAuthFacebookConfiguration",
+            "GET /api/v{version}/auth/facebook/status": "getAuthFacebookStatus",
+            "POST /api/v{version}/auth/facebook/start": "postAuthFacebookStart",
+            "POST /api/v{version}/auth/facebook": "postAuthFacebook",
+            "POST /api/v{version}/auth/facebook/link": "postAuthFacebookLink"
+        },
+        "prefix": "/api/v{version}/auth/facebook",
+        "name": "AuthFacebook"
+    },
+    {
+        "operations": {
             "POST /api/v{version}/auth/telegram/backup-email": "postAuthTelegramBackupEmail",
             "POST /api/v{version}/auth/telegram/backup-email/oidc/complete": "postAuthTelegramBackupEmailOidcComplete",
             "POST /api/v{version}/auth/telegram/backup-email/verify": "postAuthTelegramBackupEmailVerify",

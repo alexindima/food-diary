@@ -5,7 +5,7 @@ namespace FoodDiary.Modules.Users.Domain.Entities;
 public sealed partial class User {
     public void RetireTelegramDiary(DateTime deletedAtUtc) {
         EnsureNotDeleted();
-        if (!TelegramUserId.HasValue || Email is not null || HasPassword || GoogleSubject is not null) {
+        if (!TelegramUserId.HasValue || Email is not null || HasPassword || GoogleSubject is not null || FacebookSubject is not null) {
             throw new InvalidOperationException("Only a Telegram-only account can be retired by a diary transfer.");
         }
 

@@ -17,13 +17,14 @@ using FoodDiary.Modules.Users.Domain.Common;
 
 namespace FoodDiary.Modules.Users.Application.Services;
 
-internal sealed class UserAuthenticationIdentityService(
+internal sealed partial class UserAuthenticationIdentityService(
     IUserLookupRepository userLookupRepository,
     IUserWriteRepository userWriteRepository,
     IUserGoogleIdentityRepository googleIdentityUserDirectoryService,
     IPasswordHasher passwordHasher,
     IUserPremiumActivationService premiumActivation,
-    IUserCalendarAchievementEvaluationRequest evaluations)
+    IUserCalendarAchievementEvaluationRequest evaluations,
+    IUserFacebookIdentityRepository facebookIdentityRepository)
     : IUserAuthenticationIdentityService, IUserAccountRestoration {
     public async Task<Result<UserAuthenticationPrincipalModel>> AuthenticatePasswordAsync(
         string email,
@@ -411,6 +412,12 @@ internal sealed class UserAuthenticationIdentityService(
         string placeholderPassword = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
         var user = User.Create(identity.Email, passwordHasher.Hash(placeholderPassword), hasPassword: false);
         user.LinkGoogleIdentity(identity.Issuer, identity.Subject);
+        ApplyExternalUserGoals(user);
+        ApplyGoogleProfile(user, identity);
+        return user;
+    }
+
+    private static void ApplyExternalUserGoals(User user) {
         user.UpdateGoals(new UserGoalUpdate(
             DailyCalorieTarget: 2000,
             ProteinTarget: 150,
@@ -418,8 +425,6 @@ internal sealed class UserAuthenticationIdentityService(
             CarbTarget: 200,
             FiberTarget: 28,
             WaterGoal: 2000));
-        ApplyGoogleProfile(user, identity);
-        return user;
     }
 
     private static void ApplyGoogleProfile(User user, UserGoogleAuthenticationModel identity) {

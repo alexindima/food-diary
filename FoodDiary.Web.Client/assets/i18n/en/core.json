@@ -445,6 +445,21 @@
             "FAILED": "Couldn’t sign in with this passkey. Try again or use another sign-in method."
         },
         "DIALOG_TITLE": "Account access",
+        "FACEBOOK": {
+            "TITLE": "Sign in with Facebook",
+            "CONTINUE": "Continue with Facebook",
+            "CONNECT": "Connect Facebook",
+            "CONNECT_HINT": "Connect your Facebook account to sign in to this diary without a password.",
+            "SAVE_FIRST": "Save your profile changes before connecting Facebook.",
+            "CANCELLED": "You cancelled the Facebook request. Your account hasn’t changed.",
+            "FAILED": "We couldn’t complete the Facebook request. Please try again.",
+            "LINK_REQUIRED": "You already have a Food Diary account. Sign in the way you usually do, then connect Facebook in your profile under Security and sign-in.",
+            "EMAIL_REQUIRED": "Facebook didn’t share an email address. Allow access to your email or use another sign-in method.",
+            "MISMATCH": "The Facebook account you chose doesn’t match this diary. Check the account and try again.",
+            "ALREADY_LINKED": "This Facebook account is already connected to a diary.",
+            "RETRY": "Back to sign-in",
+            "PROFILE": "Back to security settings"
+        },
         "TELEGRAM": {
             "TITLE": "Your diary in Telegram",
             "CONNECTED": "Connected. Use Telegram to sign in or open your diary in the bot.",

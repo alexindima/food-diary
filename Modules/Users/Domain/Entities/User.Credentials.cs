@@ -4,6 +4,28 @@ using FoodDiary.Modules.Users.Domain.ValueObjects;
 namespace FoodDiary.Modules.Users.Domain.Entities;
 
 public sealed partial class User {
+    public static User CreateFacebook(string email, string inaccessiblePasswordHash, string appId, string subject) {
+        User user = Create(email, inaccessiblePasswordHash, hasPassword: false);
+        user.SetFacebookIdentity(appId, subject);
+        return user;
+    }
+
+    public void LinkFacebookIdentity(string appId, string subject) {
+        EnsureNotDeleted();
+        if (!IsActive || MustChangePassword || Email is null || !IsEmailConfirmed || FacebookSubject is not null) {
+            throw new InvalidOperationException("Facebook cannot be linked to this account.");
+        }
+        SetFacebookIdentity(appId, subject);
+        SetModified();
+    }
+
+    private void SetFacebookIdentity(string appId, string subject) {
+        string normalizedAppId = DomainGuard.RequiredText(appId, 200, nameof(appId));
+        string normalizedSubject = DomainGuard.RequiredText(subject, 255, nameof(subject));
+        FacebookAppId = normalizedAppId;
+        FacebookSubject = normalizedSubject;
+    }
+
     public void LinkGoogleIdentity(string issuer, string subject) {
         EnsureNotDeleted();
         string normalizedIssuer = DomainGuard.RequiredText(issuer, 200, nameof(issuer));
@@ -20,6 +42,10 @@ public sealed partial class User {
             .WithPassword(NormalizeRequiredPasswordHash(hashedPassword))
             .WithoutPasswordResetToken();
         // Mailbox recovery must remove identities attached before mailbox ownership was established.
+        if (!IsEmailConfirmed) {
+            FacebookAppId = null;
+            FacebookSubject = null;
+        }
         if (TelegramUserId.HasValue && !TelegramLinkVerifiedForRecovery) {
             ApplyAccountState(GetAccountState().WithTelegram(null));
             TelegramLinkVerifiedForRecovery = false;

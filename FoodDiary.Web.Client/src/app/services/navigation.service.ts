@@ -19,8 +19,12 @@ export class NavigationService {
         await this.router.navigate([this.publicLandingPath()]);
     }
 
-    public async navigateToAuthAsync(mode: AuthMode, returnUrl?: string): Promise<void> {
-        const queryParams = returnUrl !== undefined && returnUrl.length > 0 ? { auth: mode, returnUrl } : { auth: mode };
+    public async navigateToAuthAsync(mode: AuthMode, returnUrl?: string, preview?: 'facebook'): Promise<void> {
+        const queryParams = {
+            auth: mode,
+            ...(returnUrl !== undefined && returnUrl.length > 0 ? { returnUrl } : {}),
+            ...(preview === 'facebook' ? { preview } : {}),
+        };
         await this.router.navigate([this.publicLandingPath()], { queryParams });
     }
 

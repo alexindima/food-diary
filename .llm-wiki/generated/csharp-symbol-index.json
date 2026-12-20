@@ -8,25 +8,25 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5265,
-    "symbols": 5247,
-    "interfaceImplementationLinks": 245,
+    "sourceFiles": 5294,
+    "symbols": 5276,
+    "interfaceImplementationLinks": 247,
     "dependencyInjectionRegistrations": 90,
     "kinds": {
-      "class": 2696,
+      "class": 2708,
       "enum": 86,
-      "interface": 494,
-      "record": 1810,
+      "interface": 496,
+      "record": 1825,
       "record class": 5,
       "record struct": 146,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 275,
-      "CommandHandler": 265,
+      "Command": 278,
+      "CommandHandler": 268,
       "Configuration": 114,
-      "Controller": 122,
+      "Controller": 123,
       "Entity": 115,
       "Event": 20,
       "Factory": 15,
@@ -34,16 +34,16 @@
       "LookupRepository": 3,
       "Mapper": 9,
       "Mapping": 4,
-      "Options": 82,
-      "Other": 2289,
-      "Query": 335,
-      "QueryHandler": 245,
+      "Options": 83,
+      "Other": 2298,
+      "Query": 337,
+      "QueryHandler": 247,
       "ReadModelRepository": 33,
       "ReadRepository": 41,
-      "Repository": 112,
-      "Request": 197,
-      "Response": 295,
-      "Service": 190,
+      "Repository": 113,
+      "Request": 200,
+      "Response": 298,
+      "Service": 191,
       "Validator": 243,
       "ValueObject": 185,
       "WriteRepository": 47
@@ -17579,6 +17579,13 @@
       "line": 5
     },
     {
+      "name": "FacebookIdentityPayload",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/FacebookIdentityPayload.cs",
+      "line": 3
+    },
+    {
       "name": "GoogleIdentityPayload",
       "kind": "record",
       "role": "Other",
@@ -17591,6 +17598,13 @@
       "role": "Service",
       "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IAdminSsoService.cs",
       "line": 3
+    },
+    {
+      "name": "IFacebookAuthProvider",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IFacebookAuthProvider.cs",
+      "line": 5
     },
     {
       "name": "IGoogleTokenValidator",
@@ -18251,6 +18265,20 @@
       "line": 5
     },
     {
+      "name": "FacebookLoginCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Identity/Application/Authentication/Commands/FacebookLogin/FacebookLoginCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "FacebookLoginCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/FacebookLogin/FacebookLoginCommandHandler.cs",
+      "line": 15
+    },
+    {
       "name": "GoogleLoginCommand",
       "kind": "record",
       "role": "Command",
@@ -18270,6 +18298,20 @@
       "role": "Validator",
       "path": "Modules/Identity/Application/Authentication/Commands/GoogleLogin/GoogleLoginCommandValidator.cs",
       "line": 6
+    },
+    {
+      "name": "LinkFacebookCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Identity/Application/Authentication/Commands/LinkFacebook/LinkFacebookCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "LinkFacebookCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/LinkFacebook/LinkFacebookCommandHandler.cs",
+      "line": 10
     },
     {
       "name": "LinkGoogleCommand",
@@ -18594,6 +18636,27 @@
       "line": 7
     },
     {
+      "name": "FacebookAuthorizationModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Application/Authentication/Commands/StartFacebook/FacebookAuthorizationModel.cs",
+      "line": 3
+    },
+    {
+      "name": "StartFacebookCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Identity/Application/Authentication/Commands/StartFacebook/StartFacebookCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "StartFacebookCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/StartFacebook/StartFacebookCommandHandler.cs",
+      "line": 8
+    },
+    {
       "name": "StartTelegramBackupEmailCommand",
       "kind": "record",
       "role": "Command",
@@ -18909,6 +18972,41 @@
       "line": 8
     },
     {
+      "name": "GetFacebookConfigurationQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Identity/Application/Authentication/Queries/GetFacebookConfiguration/GetFacebookConfigurationQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetFacebookConfigurationQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Identity/Application/Authentication/Queries/GetFacebookConfiguration/GetFacebookConfigurationQueryHandler.cs",
+      "line": 7
+    },
+    {
+      "name": "FacebookStatusModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Application/Authentication/Queries/GetFacebookStatus/FacebookStatusModel.cs",
+      "line": 3
+    },
+    {
+      "name": "GetFacebookStatusQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Identity/Application/Authentication/Queries/GetFacebookStatus/GetFacebookStatusQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetFacebookStatusQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Identity/Application/Authentication/Queries/GetFacebookStatus/GetFacebookStatusQueryHandler.cs",
+      "line": 8
+    },
+    {
       "name": "GetLoginDeviceSummaryQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -18997,7 +19095,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Identity/Application/Authentication/Services/PasskeyCeremonyService.cs",
-      "line": 11
+      "line": 13
     },
     {
       "name": "PasswordAuthenticationService",
@@ -19560,6 +19658,13 @@
       "line": 8
     },
     {
+      "name": "FacebookAuthProvider",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Infrastructure/Providers/Authentication/FacebookAuthProvider.cs",
+      "line": 16
+    },
+    {
       "name": "GoogleTokenValidator",
       "kind": "class",
       "role": "Validator",
@@ -19614,6 +19719,13 @@
       "role": "Validator",
       "path": "Modules/Identity/Infrastructure/Providers/Authentication/TelegramOidcTokenValidator.cs",
       "line": 16
+    },
+    {
+      "name": "FacebookAuthOptions",
+      "kind": "class",
+      "role": "Options",
+      "path": "Modules/Identity/Infrastructure/Providers/Options/FacebookAuthOptions.cs",
+      "line": 5
     },
     {
       "name": "GoogleAuthOptions",
@@ -19798,6 +19910,13 @@
       "line": 23
     },
     {
+      "name": "AuthFacebookController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/Identity/Presentation/Features/Auth/Controllers/AuthFacebookController.cs",
+      "line": 28
+    },
+    {
       "name": "AuthImpersonationController",
       "kind": "class",
       "role": "Controller",
@@ -19887,6 +20006,13 @@
       "role": "Other",
       "path": "Modules/Identity/Presentation/Features/Auth/Mappings/AuthHttpResponseMappings.cs",
       "line": 12
+    },
+    {
+      "name": "FacebookHttpMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Presentation/Features/Auth/Mappings/FacebookHttpMappings.cs",
+      "line": 15
     },
     {
       "name": "PasskeyHttpMappings",
@@ -19980,6 +20106,20 @@
       "line": 5
     },
     {
+      "name": "FacebookLinkHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/FacebookLinkHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "name": "FacebookLoginHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/FacebookLoginHttpRequest.cs",
+      "line": 5
+    },
+    {
       "name": "GetActiveSessionsHttpQuery",
       "kind": "record",
       "role": "Query",
@@ -20064,6 +20204,13 @@
       "line": 3
     },
     {
+      "name": "StartFacebookHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/StartFacebookHttpRequest.cs",
+      "line": 3
+    },
+    {
       "name": "StartTelegramBackupEmailHttpRequest",
       "kind": "record",
       "role": "Request",
@@ -20139,6 +20286,27 @@
       "role": "Response",
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/ExchangeImpersonationHttpResponse.cs",
       "line": 5
+    },
+    {
+      "name": "FacebookAuthorizationHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Identity/Presentation/Features/Auth/Responses/FacebookAuthorizationHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "FacebookConfigurationHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Identity/Presentation/Features/Auth/Responses/FacebookConfigurationHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "FacebookStatusHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Identity/Presentation/Features/Auth/Responses/FacebookStatusHttpResponse.cs",
+      "line": 3
     },
     {
       "name": "PasskeyHttpResponse",
@@ -20306,6 +20474,13 @@
       "kind": "class",
       "role": "Validator",
       "path": "Modules/Identity/Presentation/Security/DelegatedAccessTokenValidator.cs",
+      "line": 11
+    },
+    {
+      "name": "FacebookBrowserState",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Presentation/Security/FacebookBrowserState.cs",
       "line": 11
     },
     {
@@ -29416,6 +29591,13 @@
       "line": 5
     },
     {
+      "name": "IUserFacebookIdentityRepository",
+      "kind": "interface",
+      "role": "Repository",
+      "path": "Modules/Users/Application.Abstractions/Common/IUserFacebookIdentityRepository.cs",
+      "line": 5
+    },
+    {
       "name": "IUserGoogleIdentityRepository",
       "kind": "interface",
       "role": "Repository",
@@ -30151,6 +30333,13 @@
       "line": 20
     },
     {
+      "name": "UserAuthenticationIdentityService",
+      "kind": "class",
+      "role": "Service",
+      "path": "Modules/Users/Application/Services/UserAuthenticationIdentityService.Facebook.cs",
+      "line": 14
+    },
+    {
       "name": "UserAuthenticationRegistrationService",
       "kind": "class",
       "role": "Service",
@@ -30344,7 +30533,7 @@
       "kind": "interface",
       "role": "Other",
       "path": "Modules/Users/Contracts/Common/IUserAccessTokenSecurityReader.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "IUserAccountRestoration",
@@ -30813,6 +31002,13 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Users/Contracts/Models/UserEmailVerificationDeliveryModel.cs",
+      "line": 3
+    },
+    {
+      "name": "UserFacebookAuthenticationModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Models/UserFacebookAuthenticationModel.cs",
       "line": 3
     },
     {
@@ -31590,6 +31786,13 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Users/Infrastructure/Persistence/Users/BodyGoalLock.cs",
+      "line": 8
+    },
+    {
+      "name": "FacebookIdentityConflictInterceptor",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Users/Infrastructure/Persistence/Users/FacebookIdentityConflictInterceptor.cs",
       "line": 8
     },
     {
@@ -37321,6 +37524,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IFacebookAuthProvider",
+      "interfacePath": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IFacebookAuthProvider.cs",
+      "implementation": "FacebookAuthProvider",
+      "implementationPath": "Modules/Identity/Infrastructure/Providers/Authentication/FacebookAuthProvider.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IFastingAnalyticsService",
       "interfacePath": "Modules/Fasting/Application/Services/IFastingAnalyticsService.cs",
       "implementation": "FastingAnalyticsService",
@@ -38266,6 +38476,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IUserAuthenticationIdentityService",
+      "interfacePath": "Modules/Users/Contracts/Common/IUserAuthenticationIdentityService.cs",
+      "implementation": "UserAuthenticationIdentityService",
+      "implementationPath": "Modules/Users/Application/Services/UserAuthenticationIdentityService.Facebook.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IUserAuthenticationRegistrationService",
       "interfacePath": "Modules/Users/Contracts/Common/IUserAuthenticationRegistrationService.cs",
       "implementation": "UserAuthenticationRegistrationService",
@@ -38790,21 +39007,21 @@
       "implementation": "DelegatedAccessTokenValidator",
       "lifetime": "Scoped",
       "path": "Modules/Identity/Presentation/Extensions/IdentityPresentationServiceCollectionExtensions.cs",
-      "line": 19
+      "line": 20
     },
     {
       "service": "IAuthorizationHandler",
       "implementation": "AdminSessionAuthorizationHandler",
       "lifetime": "Scoped",
       "path": "Modules/Identity/Presentation/Extensions/IdentityPresentationServiceCollectionExtensions.cs",
-      "line": 20
+      "line": 21
     },
     {
       "service": "IEmailVerificationNotifier",
       "implementation": "EmailVerificationNotifier",
       "lifetime": "Scoped",
       "path": "Modules/Identity/Presentation/Extensions/IdentityPresentationServiceCollectionExtensions.cs",
-      "line": 26
+      "line": 27
     },
     {
       "service": "IImageAssetAccessService",

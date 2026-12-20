@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "optionTypes": 74,
+    "optionTypes": 75,
     "configurationFiles": 8,
-    "configurationKeys": 310,
+    "configurationKeys": 315,
     "environmentVariables": 188
   },
   "optionTypes": [
@@ -259,6 +259,18 @@
         "Enabled"
       ],
       "path": "FoodDiary.JobManager/Services/EmailOutboxOptions.cs"
+    },
+    {
+      "type": "FacebookAuthOptions",
+      "section": "FacebookAuth",
+      "properties": [
+        "AppId",
+        "AppSecret",
+        "Enabled",
+        "GraphVersion",
+        "RedirectUri"
+      ],
+      "path": "Modules/Identity/Infrastructure/Providers/Options/FacebookAuthOptions.cs"
     },
     {
       "type": "FastingNotificationOptions",
@@ -1007,6 +1019,11 @@
         "Email:FrontendBaseUrl",
         "Email:PasswordResetPath",
         "Email:VerificationPath",
+        "FacebookAuth:AppId",
+        "FacebookAuth:AppSecret",
+        "FacebookAuth:Enabled",
+        "FacebookAuth:GraphVersion",
+        "FacebookAuth:RedirectUri",
         "ForwardedHeaders:AllowedHosts",
         "ForwardedHeaders:ForwardLimit",
         "ForwardedHeaders:KnownNetworks",

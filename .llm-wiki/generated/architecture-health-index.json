@@ -11,8 +11,8 @@
     "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 123,
-    "routedStandaloneComponents": 76,
-    "componentsWithoutDirectSpecs": 160,
+    "routedStandaloneComponents": 77,
+    "componentsWithoutDirectSpecs": 161,
     "criticalSymbolsWithoutTestReferences": 56,
     "explicitDebtMarkers": 12
   },
@@ -2699,6 +2699,35 @@
         }
       ],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FacebookEntryButtonComponent",
+      "selector": "fd-facebook-entry-button",
+      "feature": "auth",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/facebook-entry-button/facebook-entry-button.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/facebook-entry-button/facebook-entry-button.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/auth/components/facebook-entry-button/facebook-entry-button.scss"
+      ],
+      "inputs": [
+        {
+          "name": "visible",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "selected",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {

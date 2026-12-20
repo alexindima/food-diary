@@ -20,9 +20,12 @@ public static class UsersModuleRegistration {
         services.AddScoped(provider => {
             IModuleContextFactory factory = provider.GetRequiredService<IModuleContextFactory>();
             return factory.CreateModuleContext<UsersDbContext>(options => new UsersDbContext(
-                new DbContextOptionsBuilder<UsersDbContext>(options).AddInterceptors(new TelegramIdentityConflictInterceptor(), new UserProfileWriteGuardInterceptor()).Options), saveOrder: PersistenceSaveOrder.AccountPrincipals);
+                new DbContextOptionsBuilder<UsersDbContext>(options).AddInterceptors(
+                    new TelegramIdentityConflictInterceptor(), new FacebookIdentityConflictInterceptor(), new UserProfileWriteGuardInterceptor()).Options),
+                saveOrder: PersistenceSaveOrder.AccountPrincipals);
         });
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ISaveChangesInterceptor, TelegramIdentityConflictInterceptor>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<ISaveChangesInterceptor, FacebookIdentityConflictInterceptor>());
         services.AddScoped<UserProfileProjectionService>(provider => new UserProfileProjectionService(
             provider.GetRequiredService<UsersDbContext>().Users, CreateTransactionSynchronizer(provider), provider.GetService<TimeProvider>()));
         services.AddScoped<UserRelatedDataReadService>(provider => new UserRelatedDataReadService(
@@ -49,6 +52,7 @@ public static class UsersModuleRegistration {
         services.AddScoped<IUserRepository>(static provider => provider.GetRequiredService<UserRepository>());
         services.AddScoped<IUserLookupRepository>(static provider => provider.GetRequiredService<UserRepository>());
         services.AddScoped<IUserGoogleIdentityRepository>(static provider => provider.GetRequiredService<UserRepository>());
+        services.AddScoped<IUserFacebookIdentityRepository>(static provider => provider.GetRequiredService<UserRepository>());
         services.AddScoped<IUserWriteRepository>(static provider => provider.GetRequiredService<UserRepository>());
         services.AddScoped<IUserActivityRepository>(provider => new UserActivityRepository(
             provider.GetRequiredService<UsersDbContext>().Database, CreateTransactionSynchronizer(provider)));

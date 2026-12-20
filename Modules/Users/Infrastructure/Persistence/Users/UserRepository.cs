@@ -5,7 +5,8 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
-public sealed class UserRepository(DbSet<User> users, DbSet<UserRoleAuditEvent> auditEvents, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IUserRepository, IUserGoogleIdentityRepository {
+public sealed class UserRepository(DbSet<User> users, DbSet<UserRoleAuditEvent> auditEvents, Func<CancellationToken, Task>? synchronizeTransactionAsync = null)
+    : IUserRepository, IUserGoogleIdentityRepository, IUserFacebookIdentityRepository {
     public async Task<DateTime?> GetRegistrationTimeAsync(UserId id, CancellationToken cancellationToken = default) {
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);
@@ -47,6 +48,14 @@ public sealed class UserRepository(DbSet<User> users, DbSet<UserRoleAuditEvent> 
         }
         return await UsersWithRoles().FirstOrDefaultAsync(u =>
             u.GoogleIssuer == issuer && u.GoogleSubject == subject, cancellationToken);
+    }
+
+    public async Task<User?> GetByFacebookIdentityIncludingDeletedAsync(string appId, string subject, CancellationToken cancellationToken = default) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+        return await UsersWithRoles().FirstOrDefaultAsync(u =>
+            u.FacebookAppId == appId && u.FacebookSubject == subject, cancellationToken);
     }
 
     public async Task<User?> GetByIdAsync(UserId id, CancellationToken cancellationToken = default) {

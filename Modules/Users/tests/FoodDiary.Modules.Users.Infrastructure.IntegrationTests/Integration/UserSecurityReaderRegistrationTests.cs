@@ -54,6 +54,7 @@ public sealed class UserSecurityReaderRegistrationTests {
             () => Assert.Same(repository, first.ServiceProvider.GetRequiredService<IUserLookupRepository>()),
             () => Assert.Same(repository, first.ServiceProvider.GetRequiredService<IUserWriteRepository>()),
             () => Assert.Same(repository, first.ServiceProvider.GetRequiredService<IUserGoogleIdentityRepository>()),
+            () => Assert.Same(repository, first.ServiceProvider.GetRequiredService<IUserFacebookIdentityRepository>()),
             () => Assert.Single(services, descriptor => descriptor.ServiceType == typeof(IUserAccessTokenSecurityReader)));
     }
 
