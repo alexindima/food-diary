@@ -163,7 +163,11 @@ export function prepareTaskFrontendWorkspace(root, directory, urls) {
                 serve: {
                     builder: original.architect.serve.builder,
                     configurations: {
-                        task: { buildTarget: `${name}:build:task` },
+                        task: {
+                            buildTarget: `${name}:build:task`,
+                            // Allow the client's WebAuthn domain alongside the numeric loopback bind address.
+                            ...(!isAdmin && { allowedHosts: ["localhost"] }),
+                        },
                     },
                     defaultConfiguration: "task",
                 },

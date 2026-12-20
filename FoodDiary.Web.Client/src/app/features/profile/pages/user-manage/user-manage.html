@@ -40,7 +40,7 @@
                     [currentWaist]="currentWaist()"
                     [hasWeightLoadError]="hasWeightLoadError()"
                     [hasWaistLoadError]="hasWaistLoadError()"
-                    [securityExpanded]="securityExpanded()"
+                    [(securityExpanded)]="securityExpanded"
                     (userFormPatch)="onUserFormPatch($event)"
                     (birthDateEdited)="markUserFormChanged()"
                     (birthDateInputInvalidChange)="birthDateInputInvalid.set($event)"
@@ -52,6 +52,7 @@
                     <fd-user-manage-security-card
                         profileSecurity
                         data-tour-id="user-manage-security"
+                        [expanded]="securityExpanded()"
                         [email]="accountEmail()"
                         [hasGoogleIdentity]="hasGoogleIdentity()"
                         [hasTelegramIdentity]="hasTelegramIdentity()"

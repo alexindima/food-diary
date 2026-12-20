@@ -25,6 +25,10 @@ const groups = {
         include: [
             '**/auth-metadata-storage.service.spec.ts',
             '**/auth.service.spec.ts',
+            '**/interceptor/auth.interceptor.spec.ts',
+            '**/shared/auth/passkey-browser.service.spec.ts',
+            '**/auth/components/auth/auth.spec.ts',
+            '**/security-card/user-manage-passkeys.spec.ts',
             '**/frontend-observability.service.spec.ts',
             '**/browser-performance.service.spec.ts',
             '**/browser-window.service.spec.ts',

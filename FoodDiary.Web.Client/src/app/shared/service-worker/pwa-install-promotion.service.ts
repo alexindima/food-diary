@@ -3,6 +3,7 @@ import { ApplicationRef, computed, DestroyRef, inject, PLATFORM_ID, Service, sig
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, fromEvent, interval, switchMap, take } from 'rxjs';
 
+import { PasskeyOfferService } from '../auth/passkey-offer.service';
 import { BrowserStorageService } from '../platform/browser-storage.service';
 import { PwaInstallService } from './pwa-install.service';
 import {
@@ -24,6 +25,7 @@ export class PwaInstallPromotionService {
     private readonly appRef = inject(ApplicationRef);
     private readonly destroyRef = inject(DestroyRef);
     private readonly storage = inject(BrowserStorageService);
+    private readonly passkeyOffer = inject(PasskeyOfferService);
     private readonly pwa = inject(PwaInstallService);
     private readonly state = signal(parseInstallPromotionState(null));
     private readonly now = signal(Date.now());
@@ -36,7 +38,9 @@ export class PwaInstallPromotionService {
             this.pwa.isMobileDevice() &&
             this.pwa.showInstallCard() &&
             this.state().visits >= PWA_PROMOTION_MIN_VISITS &&
-            !this.isDismissed(),
+            !this.isDismissed() &&
+            !this.state().deferred &&
+            this.passkeyOffer.candidate() === null,
     );
 
     public initialize(): void {
@@ -86,6 +90,12 @@ export class PwaInstallPromotionService {
         }
     }
 
+    public deferForCurrentVisit(): void {
+        if (this.pwa.isMobileDevice() && !this.pwa.isStandalone()) {
+            this.saveVisit({ ...this.readState(), deferred: true });
+        }
+    }
+
     public snooze(): void {
         const now = Date.now();
         this.now.set(now);
@@ -121,9 +131,17 @@ export class PwaInstallPromotionService {
             return;
         }
         const next = countVisit ? recordInstallPromotionVisit(state, now) : { ...state, lastSeenAt: now };
+        this.saveVisit(next);
+    }
+
+    private saveVisit(next: PwaInstallPromotionState): void {
         this.state.set(next);
         // Activity must never overwrite an opt-out saved concurrently in another tab.
-        this.storage.setJson('local', PWA_PROMOTION_VISITS_STORAGE_KEY, { visits: next.visits, lastSeenAt: next.lastSeenAt });
+        this.storage.setJson('local', PWA_PROMOTION_VISITS_STORAGE_KEY, {
+            visits: next.visits,
+            lastSeenAt: next.lastSeenAt,
+            deferred: next.deferred,
+        });
     }
 
     private readState(fallback = this.state()): PwaInstallPromotionState {
@@ -132,7 +150,13 @@ export class PwaInstallPromotionService {
         // Preserve this document's choices if storage is unavailable.
         const preferences = storedPreferences === null ? fallback : parseInstallPromotionState(storedPreferences);
         const visits = storedVisits === null ? fallback : parseInstallPromotionState(storedVisits);
-        return { visits: visits.visits, lastSeenAt: visits.lastSeenAt, snoozedUntil: preferences.snoozedUntil, never: preferences.never };
+        return {
+            visits: visits.visits,
+            lastSeenAt: visits.lastSeenAt,
+            deferred: visits.deferred,
+            snoozedUntil: preferences.snoozedUntil,
+            never: preferences.never,
+        };
     }
 
     private refreshState(): void {

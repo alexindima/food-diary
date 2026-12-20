@@ -9,6 +9,7 @@ using FoodDiary.Modules.Identity.Domain.Entities.Users;
 using FoodDiary.Persistence.Runtime.Persistence;
 using FoodDiary.Modules.Identity.Application.Abstractions.Admin.Common;
 using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Common;
+using FoodDiary.Modules.Identity.Application.Authentication.Common;
 
 using FoodDiary.Modules.Identity.PersistenceModel.Authentication;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence;
@@ -55,7 +56,9 @@ public sealed class SharedIdentityContextIntegrationTests(PostgresDatabaseFixtur
         (User user, UserRefreshTokenSession session) = await SeedAsync(provider);
         FoodDiaryDbContext shared = provider.GetRequiredService<FoodDiaryDbContext>();
         IdentityDbContext owned = provider.GetRequiredService<IdentityDbContext>();
-        Assert.Equal(12, owned.Model.GetEntityTypes().Count());
+        Assert.Equal(14, owned.Model.GetEntityTypes().Count());
+        Assert.Equal("PasskeyChallenges", owned.Model.FindEntityType(typeof(PasskeyChallenge))?.GetTableName());
+        Assert.Equal("UserPasskeys", owned.Model.FindEntityType(typeof(UserPasskey))?.GetTableName());
         string[] oauthTables = [.. owned.Model.GetEntityTypes()
             .Select(entity => entity.GetTableName())
             .OfType<string>()
@@ -86,10 +89,17 @@ public sealed class SharedIdentityContextIntegrationTests(PostgresDatabaseFixtur
         (User user, UserRefreshTokenSession session) = await SeedAsync(provider);
         FoodDiaryDbContext shared = provider.GetRequiredService<FoodDiaryDbContext>();
         IdentityDbContext owned = provider.GetRequiredService<IdentityDbContext>();
+        IPasskeyStore passkeys = provider.GetRequiredService<IPasskeyStore>();
+        var challenge = Guid.NewGuid();
+        await passkeys.CreateChallengeAsync(challenge, DateTime.UtcNow.AddMinutes(5), CancellationToken.None);
         await using (IDbContextTransaction transaction = await provider.GetRequiredService<SharedPersistenceDbContext>().Database.BeginTransactionAsync()) {
             shared.Users.Add(User.Create("identity-rollback@example.com", "hash"));
             await provider.GetRequiredService<IEmailTemplateRepository>().UpsertAsync("context-test", "en", "Rolled back", "<p>rollback</p>", "rollback", isActive: true);
             await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            Assert.True(await passkeys.TryConsumeChallengeAsync(challenge, DateTime.UtcNow, CancellationToken.None));
+            var credential = new StoredPasskey(Guid.NewGuid(), user.Id, "test-credential", [1, 2, 3], 0, "Test", DateTime.UtcNow, LastUsedAtUtc: null);
+            Assert.True(await passkeys.TryAddAsync(credential, CancellationToken.None));
+            Assert.True(await passkeys.TryUpdateUsageAsync(credential, 1, DateTime.UtcNow, CancellationToken.None));
             Assert.True(await provider.GetRequiredService<IRefreshTokenSessionWriteRepository>().TryRotateAsync(
                 session.Id, user.Id, "initial", "rotated", rememberMe: true, DateTime.UtcNow));
             string ticket = await provider.GetRequiredService<ITelegramLoginTicketStore>().CreateAsync(
@@ -112,6 +122,8 @@ public sealed class SharedIdentityContextIntegrationTests(PostgresDatabaseFixtur
         Assert.Equal("initial", (await database.UserRefreshTokenSessions.AsNoTracking().SingleAsync()).RefreshTokenHash);
         Assert.Equal("Original", (await database.EmailTemplates.AsNoTracking().SingleAsync(item => item.Key == "context-test" && item.Locale == "en")).Subject);
         Assert.Empty(await database.Set<TelegramLoginTicket>().ToListAsync());
+        Assert.Empty(await database.Set<UserPasskey>().ToListAsync());
+        Assert.Equal(challenge, (await database.Set<PasskeyChallenge>().SingleAsync()).Id);
         Assert.Empty(await database.Set<TelegramOperation>().ToListAsync());
         Assert.Empty(await database.Set<ConsumedTelegramAssertion>().ToListAsync());
     }

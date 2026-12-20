@@ -175,7 +175,13 @@ describe('browser session revalidation', () => {
     });
 
     it('does not recursively retry login or session restoration', () => {
-        for (const path of ['/auth/login', '/auth/session', '/auth/LOGIN?returnUrl=/meals?date=today']) {
+        for (const path of [
+            '/auth/login',
+            '/auth/session',
+            '/auth/passkeys/login/verify',
+            '/auth/passkeys/register/verify',
+            '/auth/LOGIN?returnUrl=/meals?date=today',
+        ]) {
             http.post(root + path, {}).subscribe({ error: () => {} });
             requests.expectOne(root + path).flush({}, { status: HttpStatusCode.Unauthorized, statusText: 'Unauthorized' });
         }

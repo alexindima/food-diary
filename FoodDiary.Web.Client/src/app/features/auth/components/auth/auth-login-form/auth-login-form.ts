@@ -8,8 +8,10 @@ import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 
 import { AUTH_PASSWORD_MAX_LENGTH } from '../../../../../shared/auth/auth.constants';
+import type { PasskeyProof } from '../../../../../shared/auth/passkey.data';
 import { AuthGoogleSectionComponent } from '../auth-google-section/auth-google-section';
 import type { LoginFieldErrors, LoginFormValues } from '../auth-lib/auth.types';
+import { AuthPasskeyLoginComponent } from '../auth-passkey-login/auth-passkey-login';
 
 @Component({
     selector: 'fd-auth-login-form',
@@ -22,6 +24,7 @@ import type { LoginFieldErrors, LoginFormValues } from '../auth-lib/auth.types';
         FdUiCheckboxComponent,
         FdUiFormErrorComponent,
         AuthGoogleSectionComponent,
+        AuthPasskeyLoginComponent,
     ],
     templateUrl: './auth-login-form.html',
     styleUrl: '../auth.scss',
@@ -29,6 +32,8 @@ import type { LoginFieldErrors, LoginFormValues } from '../auth-lib/auth.types';
 })
 export class AuthLoginFormComponent {
     public readonly showRememberMe = input(true);
+    public readonly passkeysEnabled = input(false);
+    public readonly passkeySelected = output<PasskeyProof>();
     public readonly form = input.required<FieldTree<LoginFormValues>>();
     public readonly errors = input.required<LoginFieldErrors>();
     public readonly globalError = input.required<string | null>();

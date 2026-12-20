@@ -24,7 +24,7 @@ authenticated journey and Lighthouse runs, upstream updates, policy semantics,
 scope limitations and the CI workflow.
 
 All **192 guides** in Google version **0.0.195** have source-bound decisions:
-**152 applicable reviews** and **40 guarded absence decisions**. The current
+**156 applicable reviews** and **36 guarded absence decisions**. The current
 policy contains **68 requirements**, including seven explicit human/field
 assessments. CI automatically runs source checks, actual owner suites, public
 checks in three browser engines, client/admin journeys and repeated Lighthouse.

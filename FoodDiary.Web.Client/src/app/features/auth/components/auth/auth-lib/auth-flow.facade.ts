@@ -4,6 +4,7 @@ import { HTTP_STATUS } from 'fd-api/http-status';
 import { catchError, concatMap, from, map, type Observable, of } from 'rxjs';
 
 import { AuthService } from '../../../../../services/auth.service';
+import type { PasskeyLogin, PasskeyOptions } from '../../../../../shared/auth/passkey.data';
 import { LocalizationService } from '../../../../../shared/i18n/localization.service';
 import { getRecordProperty, getStringProperty } from '../../../../../shared/lib/unknown-value.utils';
 import { MarketingAttributionService } from '../../../../../shared/marketing/marketing-attribution.service';
@@ -29,7 +30,19 @@ export class AuthFlowFacade {
     private readonly localizationService = inject(LocalizationService);
 
     public login(formValue: LoginRequestInput): Observable<AuthLoginResult> {
-        return this.authService.login(new LoginRequest(formValue)).pipe(
+        return this.completeLogin(this.authService.login(new LoginRequest(formValue)));
+    }
+
+    public getPasskeyLoginOptions(): Observable<PasskeyOptions> {
+        return this.authService.getPasskeyLoginOptions();
+    }
+
+    public loginWithPasskey(request: PasskeyLogin): Observable<AuthLoginResult> {
+        return this.completeLogin(this.authService.loginWithPasskey(request));
+    }
+
+    private completeLogin(login: Observable<AuthResponse>): Observable<AuthLoginResult> {
+        return login.pipe(
             concatMap(response => this.prepareAuthenticatedLocalization(response)),
             map(() => 'success' as const),
             catchError((error: unknown) =>

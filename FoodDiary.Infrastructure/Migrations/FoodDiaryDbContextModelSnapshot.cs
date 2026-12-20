@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261218135536_BindClientTasksToInvitation";
+        public override string LastMigrationId => "20261219225908_PersistWebPasskeys";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -2839,6 +2839,21 @@ namespace FoodDiary.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FoodDiary.Modules.Identity.PersistenceModel.Authentication.PasskeyChallenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAtUtc");
+
+                    b.ToTable("PasskeyChallenges");
+                });
+
             modelBuilder.Entity("FoodDiary.Modules.Identity.PersistenceModel.Authentication.TelegramAssertionPolicy", b =>
                 {
                     b.Property<int>("Id")
@@ -2943,6 +2958,54 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("BotId", "Completed", "NextAttemptAtUtc");
 
                     b.ToTable("TelegramOperations");
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.Identity.PersistenceModel.Authentication.UserPasskey", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CredentialId")
+                        .IsRequired()
+                        .HasMaxLength(1364)
+                        .HasColumnType("character varying(1364)");
+
+                    b.Property<DateTime?>("LastUsedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<byte[]>("PublicKey")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<long>("SignatureCounter")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CredentialId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "Slot")
+                        .IsUnique();
+
+                    b.ToTable("UserPasskeys", t =>
+                        {
+                            t.HasCheckConstraint("CK_UserPasskeys_Slot", "\"Slot\" BETWEEN 1 AND 10");
+                        });
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Images.Domain.Entities.Assets.ImageAsset", b =>
@@ -6504,6 +6567,15 @@ namespace FoodDiary.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Identity.Domain.Entities.Users.UserRefreshTokenSession", b =>
+                {
+                    b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.Identity.PersistenceModel.Authentication.UserPasskey", b =>
                 {
                     b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
                         .WithMany()

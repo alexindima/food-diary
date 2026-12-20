@@ -62,6 +62,17 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/AuthImpersonati
 
 - `POST /api/v{version:apiVersion}/auth/impersonation/exchange`
 
+### AuthPasskeysController
+
+Source: `Modules/Identity/Presentation/Features/Auth/Controllers/AuthPasskeysController.cs`
+
+- `POST /api/v{version:apiVersion}/auth/passkeys/login/options`
+- `POST /api/v{version:apiVersion}/auth/passkeys/login/verify`
+- `POST /api/v{version:apiVersion}/auth/passkeys/register/options`
+- `POST /api/v{version:apiVersion}/auth/passkeys/register/verify`
+- `GET /api/v{version:apiVersion}/auth/passkeys`
+- `DELETE /api/v{version:apiVersion}/auth/passkeys/{id:guid}`
+
 ### AuthPasswordController
 
 Source: `Modules/Identity/Presentation/Features/Auth/Controllers/AuthPasswordController.cs`
@@ -155,17 +166,17 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: EmailTemplate, UserRefreshTokenSession, UserLoginEvent
-- Public contract files: 57
+- Public contract files: 65
 - Observed external consumer groups: 7
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 57
-- Interfaces: 29
+- Public contract types: 65
+- Interfaces: 31
 - DTO/read-model/projection types: 2
 - Enums: 2
-- Exported repository-shaped contracts: 13
+- Exported repository-shaped contracts: 15
 - Contracts referencing domain entities: 5
 - `IEmailTemplateReadRepository` references `EmailTemplate` in `Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateReadRepository.cs`
 - `IEmailTemplateWriteRepository` references `EmailTemplate` in `Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateWriteRepository.cs`
@@ -189,6 +200,8 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - `interface IEmailVerificationNotifier`
 - `interface IGoogleTokenValidator`
 - `interface IJwtTokenGenerator`
+- `interface IPasskeyProvider`
+- `interface IPasskeyReadStore`
 - `interface IPasswordLoginThrottle`
 - `interface IRefreshTokenSessionReadModelRepository`
 - `interface IRefreshTokenSessionReadRepository`
@@ -200,15 +213,13 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - `interface ITelegramLoginTicketStore`
 - `interface ITelegramLoginWidgetValidator`
 - `interface ITelegramOidcProvider`
-- `interface ITelegramOidcTokenValidator`
-- `interface ITelegramOperationPolicy`
-- ... 27 more type(s)
+- ... 35 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 114 matching test files across 6 layers.
+Showing 30 of 117 matching test files across 6 layers.
 - [application] `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/ActiveSessionManagementTests.cs`
 - [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/BrowserSessionStateGuardTests.cs`
 - [integration] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/ActiveSessionProjectionIntegrationTests.cs`

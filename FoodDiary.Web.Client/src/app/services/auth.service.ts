@@ -8,6 +8,7 @@ import { catchError, defer, finalize, firstValueFrom, from, map, type Observable
 import { environment } from '../../environments/environment';
 import { authResponseFromSdk, browserSessionResponseFromSdk } from '../shared/api/sdk/auth-sdk.mapper';
 import { AuthSdk } from '../shared/api/sdk/generated/api/auth.service';
+import type { AuthPasskeysSdk } from '../shared/api/sdk/generated/api/auth-passkeys.service';
 import type { TelegramAuthSdk } from '../shared/api/sdk/generated/api/telegram-auth.service';
 import { createSdkConnection, sdkRequestOptions } from '../shared/api/sdk/sdk-connection';
 import { requireSdkFields } from '../shared/api/sdk/sdk-response';
@@ -28,6 +29,8 @@ import { AuthRecoveryStateService, type PendingLogout } from '../shared/auth/aut
 import { BrowserSessionStateService } from '../shared/auth/browser-session-state.service';
 import { EmailVerificationCooldownService } from '../shared/auth/email-verification-cooldown.service';
 import type { GoogleLoginRequest } from '../shared/auth/google-auth.data';
+import type { PasskeyLogin, PasskeyOptions } from '../shared/auth/passkey.data';
+import { PasskeyOfferService } from '../shared/auth/passkey-offer.service';
 import { SessionEventsService } from '../shared/auth/session-events.service';
 import type { TelegramDiaryPreview } from '../shared/auth/telegram-diary.data';
 import type { TelegramOAuthCode, TelegramOAuthState } from '../shared/auth/telegram-oidc-values';
@@ -63,6 +66,7 @@ export class AuthService {
     private readonly telegramWebApp = inject(TelegramWebAppService);
     private readonly localizationService = inject(LocalizationService);
     private readonly themeService = inject(ThemeService);
+    private readonly passkeyOffer = inject(PasskeyOfferService);
     private readonly authMetadata = inject(AuthMetadataStorageService);
     private readonly recovery = inject(AuthRecoveryStateService);
     private readonly jwtDecoder = inject(JwtDecoderService);
@@ -207,12 +211,13 @@ export class AuthService {
         };
         return this.cookieSessions.run(() => {
             this.assertLoginOwner(sessionVersion);
+            const startedAt = sessionVersion === undefined && data.expectedUserId === undefined ? Date.now() : undefined;
             return this.sdk.client.postAuthLogin({ version: this.sdk.version, loginHttpRequest: loginData }).pipe(
                 map(authResponseFromSdk),
                 catchError((error: unknown) => rethrowApiError('Login error', error)),
                 tap(response => {
                     this.assertLoginOwner(sessionVersion);
-                    this.onLogin(response, loginData.rememberMe);
+                    this.onLogin(response, loginData.rememberMe, startedAt);
                 }),
             );
         });
@@ -239,7 +244,7 @@ export class AuthService {
                 .pipe(
                     map(authResponseFromSdk),
                     tap(response => {
-                        this.onLogin(response, false);
+                        this.onLogin(response, false, 'registration');
                         this.emailVerificationCooldown.markSent(response.user.id);
                     }),
                     catchError((error: unknown) => rethrowApiError('Register error', error)),
@@ -306,12 +311,46 @@ export class AuthService {
         );
     }
 
+    public getPasskeyLoginOptions(): Observable<PasskeyOptions> {
+        return this.passkeySdk().pipe(
+            switchMap(({ client, version }) => client.postAuthPasskeysLoginOptions({ version })),
+            map(value => requireSdkFields(value, ['optionsJson', 'state'])),
+        );
+    }
+
+    public loginWithPasskey(data: PasskeyLogin): Observable<AuthResponse> {
+        const rememberMe = data.rememberMe || this.pwa.shouldRememberSession();
+        const sessionVersion = this.sessionVersion;
+        return this.passkeySdk().pipe(
+            switchMap(({ client, version }) =>
+                this.cookieSessions.run(() => {
+                    this.assertLoginOwner(sessionVersion);
+                    return client.postAuthPasskeysLoginVerify({ version, passkeyLoginHttpRequest: { ...data, rememberMe } }).pipe(
+                        map(authResponseFromSdk),
+                        tap(response => {
+                            this.assertLoginOwner(sessionVersion);
+                            this.onLogin(response, rememberMe);
+                        }),
+                    );
+                }),
+            ),
+            takeUntilDestroyed(this.destroyRef),
+        );
+    }
+
+    private passkeySdk(): Observable<ReturnType<typeof createSdkConnection<AuthPasskeysSdk>>> {
+        return defer(() => from(import('../shared/api/sdk/generated/api/auth-passkeys.service'))).pipe(
+            map(({ AuthPasskeysSdk }) => createSdkConnection(AuthPasskeysSdk, this.baseUrl, this.http)),
+        );
+    }
+
     public loginWithGoogle(data: GoogleLoginRequest): Observable<AuthResponse> {
+        const startedAt = data.expectedUserId === undefined ? Date.now() : undefined;
         return this.cookieSessions.run(() =>
             this.sdk.client.postAuthGoogle({ version: this.sdk.version, googleLoginHttpRequest: { ...data, rememberMe: true } }).pipe(
                 map(authResponseFromSdk),
                 tap(response => {
-                    this.onLogin(response, true);
+                    this.onLogin(response, true, startedAt);
                 }),
                 catchError((error: unknown) => rethrowApiError('Google login error', error)),
             ),
@@ -699,12 +738,23 @@ export class AuthService {
         );
     }
 
-    private onLogin(response: AuthResponse, rememberMe: boolean): void {
+    private onLogin(response: AuthResponse, rememberMe: boolean, signIn?: number | 'registration'): void {
         this.sessionVersion++;
         this.refreshInFlight$ = null;
         this.recovery.clear();
         this.browserSession.setContext(null);
         this.applyAuthenticatedSession(response, rememberMe);
+        if (
+            signIn !== undefined &&
+            this.browserSession.sessionId() !== null &&
+            !this.browserSession.telegram &&
+            !this.isImpersonating() &&
+            !this.mustChangePassword()
+        ) {
+            this.passkeyOffer.recordSignIn(response.user.id, signIn);
+        } else {
+            this.passkeyOffer.clear();
+        }
         this.sessionEvents.notifyAuthenticated();
     }
 
@@ -774,6 +824,7 @@ export class AuthService {
     private clearSession(): void {
         this.sessionVersion++;
         this.sessionEvents.notifySessionEnded();
+        this.passkeyOffer.clear();
         this.session.set(null);
         this.browserSession.sessionId.set(null);
         this.browserSession.setContext(null);

@@ -8,25 +8,25 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5228,
-    "symbols": 5210,
-    "interfaceImplementationLinks": 243,
+    "sourceFiles": 5264,
+    "symbols": 5246,
+    "interfaceImplementationLinks": 245,
     "dependencyInjectionRegistrations": 90,
     "kinds": {
-      "class": 2679,
+      "class": 2695,
       "enum": 86,
-      "interface": 491,
-      "record": 1793,
+      "interface": 494,
+      "record": 1810,
       "record class": 5,
       "record struct": 146,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 270,
-      "CommandHandler": 260,
-      "Configuration": 112,
-      "Controller": 121,
+      "Command": 275,
+      "CommandHandler": 265,
+      "Configuration": 114,
+      "Controller": 122,
       "Entity": 115,
       "Event": 20,
       "Factory": 15,
@@ -34,16 +34,16 @@
       "LookupRepository": 3,
       "Mapper": 9,
       "Mapping": 4,
-      "Options": 80,
-      "Other": 2274,
-      "Query": 334,
-      "QueryHandler": 244,
+      "Options": 82,
+      "Other": 2288,
+      "Query": 335,
+      "QueryHandler": 245,
       "ReadModelRepository": 33,
       "ReadRepository": 41,
       "Repository": 112,
-      "Request": 195,
-      "Response": 293,
-      "Service": 189,
+      "Request": 197,
+      "Response": 295,
+      "Service": 190,
       "Validator": 243,
       "ValueObject": 185,
       "WriteRepository": 47
@@ -797,7 +797,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Infrastructure/Persistence/Composition/IdentityCrossModuleRelationships.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "ImagesCrossModuleRelationships",
@@ -3156,7 +3156,7 @@
       "kind": "class",
       "role": "Options",
       "path": "FoodDiary.Web.Api/Options/ApiRateLimitingOptions.cs",
-      "line": 121
+      "line": 122
     },
     {
       "name": "CorsOptionsSetup",
@@ -17600,6 +17600,13 @@
       "line": 6
     },
     {
+      "name": "IPasskeyProvider",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IPasskeyProvider.cs",
+      "line": 5
+    },
+    {
       "name": "IPasswordLoginThrottle",
       "kind": "interface",
       "role": "Other",
@@ -17653,6 +17660,41 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/JwtTokenUseClaimNames.cs",
+      "line": 3
+    },
+    {
+      "name": "PasskeyChallengeState",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/PasskeyChallengeState.cs",
+      "line": 3
+    },
+    {
+      "name": "PasskeyOptions",
+      "kind": "record",
+      "role": "Options",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/PasskeyOptions.cs",
+      "line": 3
+    },
+    {
+      "name": "PasskeyProof",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/PasskeyProof.cs",
+      "line": 3
+    },
+    {
+      "name": "PasskeyRegistration",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/PasskeyRegistration.cs",
+      "line": 5
+    },
+    {
+      "name": "RegisteredPasskey",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/RegisteredPasskey.cs",
       "line": 3
     },
     {
@@ -17731,6 +17773,13 @@
       "role": "Other",
       "path": "Modules/Identity/Application.Abstractions/Authentication/Common/IEmailVerificationNotifier.cs",
       "line": 3
+    },
+    {
+      "name": "IPasskeyReadStore",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Common/IPasskeyReadStore.cs",
+      "line": 5
     },
     {
       "name": "IRefreshTokenSessionReadModelRepository",
@@ -17829,6 +17878,13 @@
       "role": "Other",
       "path": "Modules/Identity/Application.Abstractions/Authentication/Common/JwtSecurityClaimNames.cs",
       "line": 3
+    },
+    {
+      "name": "StoredPasskey",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Common/StoredPasskey.cs",
+      "line": 5
     },
     {
       "name": "TelegramIdentityErrors",
@@ -17983,6 +18039,34 @@
       "role": "Validator",
       "path": "Modules/Identity/Application/Authentication/Commands/AdminSsoStart/AdminSsoStartCommandValidator.cs",
       "line": 5
+    },
+    {
+      "name": "BeginPasskeyLoginCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Identity/Application/Authentication/Commands/BeginPasskeyLogin/BeginPasskeyLoginCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "BeginPasskeyLoginCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/BeginPasskeyLogin/BeginPasskeyLoginCommandHandler.cs",
+      "line": 8
+    },
+    {
+      "name": "BeginPasskeyRegistrationCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Identity/Application/Authentication/Commands/BeginPasskeyRegistration/BeginPasskeyRegistrationCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "BeginPasskeyRegistrationCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/BeginPasskeyRegistration/BeginPasskeyRegistrationCommandHandler.cs",
+      "line": 12
     },
     {
       "name": "BeginTelegramMiniAppCommand",
@@ -18244,6 +18328,20 @@
       "line": 6
     },
     {
+      "name": "LoginWithPasskeyCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Identity/Application/Authentication/Commands/LoginWithPasskey/LoginWithPasskeyCommand.cs",
+      "line": 9
+    },
+    {
+      "name": "LoginWithPasskeyCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/LoginWithPasskey/LoginWithPasskeyCommandHandler.cs",
+      "line": 16
+    },
+    {
       "name": "LogoutCommand",
       "kind": "record",
       "role": "Command",
@@ -18312,6 +18410,20 @@
       "role": "Validator",
       "path": "Modules/Identity/Application/Authentication/Commands/Register/RegisterCommandValidator.cs",
       "line": 6
+    },
+    {
+      "name": "RegisterPasskeyCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Identity/Application/Authentication/Commands/RegisterPasskey/RegisterPasskeyCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "RegisterPasskeyCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/RegisterPasskey/RegisterPasskeyCommandHandler.cs",
+      "line": 11
     },
     {
       "name": "RegisterTelegramOperationCommand",
@@ -18445,6 +18557,20 @@
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/RevokeOtherSessions/RevokeOtherSessionsCommandHandler.cs",
       "line": 7
+    },
+    {
+      "name": "RevokePasskeyCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Identity/Application/Authentication/Commands/RevokePasskey/RevokePasskeyCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "RevokePasskeyCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/RevokePasskey/RevokePasskeyCommandHandler.cs",
+      "line": 9
     },
     {
       "name": "RevokeSessionCommand",
@@ -18650,6 +18776,13 @@
       "line": 12
     },
     {
+      "name": "IPasskeyStore",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Identity/Application/Authentication/Common/IPasskeyStore.cs",
+      "line": 8
+    },
+    {
       "name": "TelegramBackupEmailOidcAttempt",
       "kind": "record",
       "role": "Other",
@@ -18704,6 +18837,13 @@
       "role": "Other",
       "path": "Modules/Identity/Application/Authentication/Models/BrowserSessionModel.cs",
       "line": 6
+    },
+    {
+      "name": "PasskeyModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Application/Authentication/Models/PasskeyModel.cs",
+      "line": 3
     },
     {
       "name": "TelegramAuthenticationIntentModel",
@@ -18776,6 +18916,20 @@
       "line": 8
     },
     {
+      "name": "GetPasskeysQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Identity/Application/Authentication/Queries/GetPasskeys/GetPasskeysQuery.cs",
+      "line": 8
+    },
+    {
+      "name": "GetPasskeysQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Identity/Application/Authentication/Queries/GetPasskeys/GetPasskeysQueryHandler.cs",
+      "line": 8
+    },
+    {
       "name": "GetTelegramConfigurationQuery",
       "kind": "record",
       "role": "Query",
@@ -18830,6 +18984,13 @@
       "role": "Other",
       "path": "Modules/Identity/Application/Authentication/Services/EmailSender.cs",
       "line": 7
+    },
+    {
+      "name": "PasskeyCeremonyService",
+      "kind": "class",
+      "role": "Service",
+      "path": "Modules/Identity/Application/Authentication/Services/PasskeyCeremonyService.cs",
+      "line": 11
     },
     {
       "name": "PasswordAuthenticationService",
@@ -19305,7 +19466,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Infrastructure/IdentityModuleRegistration.cs",
-      "line": 20
+      "line": 21
     },
     {
       "name": "IdentityProviderRegistration",
@@ -19327,6 +19488,13 @@
       "role": "Other",
       "path": "Modules/Identity/Infrastructure/Persistence/Authentication/IdentityUserDataPurgeParticipant.cs",
       "line": 9
+    },
+    {
+      "name": "PasskeyStore",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Infrastructure/Persistence/Authentication/PasskeyStore.cs",
+      "line": 10
     },
     {
       "name": "TelegramAssertionReplayGuard",
@@ -19392,6 +19560,13 @@
       "line": 16
     },
     {
+      "name": "PasskeyProvider",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Infrastructure/Providers/Authentication/PasskeyProvider.cs",
+      "line": 16
+    },
+    {
       "name": "TelegramAuthTimestampValidator",
       "kind": "class",
       "role": "Validator",
@@ -19441,6 +19616,13 @@
       "line": 3
     },
     {
+      "name": "PasskeyProviderOptions",
+      "kind": "class",
+      "role": "Options",
+      "path": "Modules/Identity/Infrastructure/Providers/Options/PasskeyProviderOptions.cs",
+      "line": 3
+    },
+    {
       "name": "TelegramAuthOptions",
       "kind": "class",
       "role": "Options",
@@ -19476,6 +19658,13 @@
       "line": 6
     },
     {
+      "name": "PasskeyChallenge",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/PersistenceModel/Authentication/PasskeyChallenge.cs",
+      "line": 3
+    },
+    {
       "name": "TelegramAssertionPolicy",
       "kind": "class",
       "role": "Other",
@@ -19497,10 +19686,24 @@
       "line": 6
     },
     {
+      "name": "UserPasskey",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/PersistenceModel/Authentication/UserPasskey.cs",
+      "line": 5
+    },
+    {
       "name": "ConsumedTelegramAssertionConfiguration",
       "kind": "class",
       "role": "Configuration",
       "path": "Modules/Identity/PersistenceModel/Configurations/Authentication/ConsumedTelegramAssertionConfiguration.cs",
+      "line": 7
+    },
+    {
+      "name": "PasskeyChallengeConfiguration",
+      "kind": "class",
+      "role": "Configuration",
+      "path": "Modules/Identity/PersistenceModel/Configurations/Authentication/PasskeyChallengeConfiguration.cs",
       "line": 7
     },
     {
@@ -19529,6 +19732,13 @@
       "kind": "class",
       "role": "Configuration",
       "path": "Modules/Identity/PersistenceModel/Configurations/Authentication/UserLoginEventConfiguration.cs",
+      "line": 8
+    },
+    {
+      "name": "UserPasskeyConfiguration",
+      "kind": "class",
+      "role": "Configuration",
+      "path": "Modules/Identity/PersistenceModel/Configurations/Authentication/UserPasskeyConfiguration.cs",
       "line": 8
     },
     {
@@ -19586,6 +19796,13 @@
       "role": "Controller",
       "path": "Modules/Identity/Presentation/Features/Auth/Controllers/AuthImpersonationController.cs",
       "line": 25
+    },
+    {
+      "name": "AuthPasskeysController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/Identity/Presentation/Features/Auth/Controllers/AuthPasskeysController.cs",
+      "line": 23
     },
     {
       "name": "AuthPasswordController",
@@ -19663,6 +19880,13 @@
       "role": "Other",
       "path": "Modules/Identity/Presentation/Features/Auth/Mappings/AuthHttpResponseMappings.cs",
       "line": 12
+    },
+    {
+      "name": "PasskeyHttpMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Presentation/Features/Auth/Mappings/PasskeyHttpMappings.cs",
+      "line": 16
     },
     {
       "name": "TelegramDiaryHttpMappings",
@@ -19767,6 +19991,20 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/LoginHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "name": "PasskeyLoginHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/PasskeyLoginHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "name": "PasskeyRegistrationHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/PasskeyRegistrationHttpRequest.cs",
       "line": 5
     },
     {
@@ -19894,6 +20132,20 @@
       "role": "Response",
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/ExchangeImpersonationHttpResponse.cs",
       "line": 5
+    },
+    {
+      "name": "PasskeyHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Identity/Presentation/Features/Auth/Responses/PasskeyHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "PasskeyOptionsHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Identity/Presentation/Features/Auth/Responses/PasskeyOptionsHttpResponse.cs",
+      "line": 3
     },
     {
       "name": "RecipePluginConsentPage",
@@ -37601,6 +37853,20 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IPasskeyProvider",
+      "interfacePath": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IPasskeyProvider.cs",
+      "implementation": "PasskeyProvider",
+      "implementationPath": "Modules/Identity/Infrastructure/Providers/Authentication/PasskeyProvider.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IPasskeyStore",
+      "interfacePath": "Modules/Identity/Application/Authentication/Common/IPasskeyStore.cs",
+      "implementation": "PasskeyStore",
+      "implementationPath": "Modules/Identity/Infrastructure/Persistence/Authentication/PasskeyStore.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IPasswordHasher",
       "interfacePath": "Shared/FoodDiary.Authentication.Contracts/Authentication/Common/IPasswordHasher.cs",
       "implementation": "PasswordHasher",
@@ -38510,7 +38776,7 @@
       "implementation": "EmailSender",
       "lifetime": "Scoped",
       "path": "Modules/Identity/Application/DependencyInjection.cs",
-      "line": 22
+      "line": 23
     },
     {
       "service": "IDelegatedAccessTokenValidator",

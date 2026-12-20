@@ -16,6 +16,7 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import { AUTH_PASSWORD_RESET_COOLDOWN_SECONDS } from '../../../../config/runtime-ui.tokens';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
+import { PasskeyBrowserService } from '../../../../shared/auth/passkey-browser.service';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { TelegramAuthFacade } from '../../lib/telegram-auth.facade';
 import { AuthComponent } from './auth';
@@ -37,6 +38,8 @@ type AuthComponentTestContext = {
         requestPasswordReset: ReturnType<typeof vi.fn>;
         restoreAccount: ReturnType<typeof vi.fn>;
         loginWithGoogle: ReturnType<typeof vi.fn>;
+        getPasskeyLoginOptions: ReturnType<typeof vi.fn>;
+        loginWithPasskey: ReturnType<typeof vi.fn>;
         linkGoogle: ReturnType<typeof vi.fn>;
     };
     component: AuthComponent;
@@ -59,21 +62,31 @@ type AuthComponentTestContext = {
     dialogRefSpy: { close: ReturnType<typeof vi.fn> };
 };
 
-type AuthFixtureOptions = { authenticated?: Signal<boolean>; location?: Pick<Location, 'origin' | 'assign'> };
+type AuthFixtureOptions = {
+    authenticated?: Signal<boolean>;
+    location?: Pick<Location, 'origin' | 'assign'>;
+    passkeys?: Partial<PasskeyBrowserService>;
+};
 
-function createComponent(
-    mode: 'login' | 'register' = 'login',
-    inputs: Record<string, unknown> = {},
-    { authenticated = signal(false), location }: AuthFixtureOptions = {},
-): AuthComponentTestContext {
-    const authFlowFacadeSpy = {
+function createAuthFlowSpy(): AuthComponentTestContext['authFlowFacadeSpy'] {
+    return {
         login: vi.fn(),
         register: vi.fn(),
         requestPasswordReset: vi.fn(),
         restoreAccount: vi.fn(),
         loginWithGoogle: vi.fn(),
+        getPasskeyLoginOptions: vi.fn().mockReturnValue(of({ state: 'attempt', optionsJson: '{}' })),
+        loginWithPasskey: vi.fn().mockReturnValue(of('success')),
         linkGoogle: vi.fn(),
     };
+}
+
+function createComponent(
+    mode: 'login' | 'register' = 'login',
+    inputs: Record<string, unknown> = {},
+    { authenticated = signal(false), location, passkeys }: AuthFixtureOptions = {},
+): AuthComponentTestContext {
+    const authFlowFacadeSpy = createAuthFlowSpy();
     const authServiceSpy = {
         isAuthenticated: vi.fn(authenticated),
         isEmailConfirmed: vi.fn().mockReturnValue(true),
@@ -104,6 +117,7 @@ function createComponent(
             provideTranslateTesting(),
             { provide: AuthService, useValue: authServiceSpy },
             { provide: AuthFlowFacade, useValue: authFlowFacadeSpy },
+            { provide: PasskeyBrowserService, useValue: passkeys ?? { isSupported: (): boolean => false } },
             { provide: NavigationService, useValue: navigationServiceSpy },
             { provide: Router, useValue: routerSpy },
             { provide: FdUiDialogRef, useValue: dialogRefSpy },
@@ -182,6 +196,93 @@ describe('AuthComponent tabs', () => {
         expect(component['showPasswordReset']()).toBe(false);
         expect(component['passwordResetSent']()).toBe(false);
         expect(routerSpy.navigate).not.toHaveBeenCalled();
+    });
+});
+
+function clickPasskey(host: HTMLElement): void {
+    const control = host.querySelector('fd-auth-passkey-login button');
+    if (!(control instanceof HTMLButtonElement)) {
+        throw new Error('Passkey action missing');
+    }
+    control.click();
+}
+
+describe('Passkey sign-in', () => {
+    it('interrupts autofill on explicit sign-in and navigates only once without password validation', async () => {
+        const pending = new Subject<{ state: string; credentialJson: string }>();
+        const proof = { state: 'attempt', credentialJson: 'signed' };
+        const signInAsync = vi
+            .fn<PasskeyBrowserService['signInAsync']>()
+            .mockReturnValueOnce(firstValueFrom(pending))
+            .mockResolvedValue(proof);
+        const { component, fixture, navigationServiceSpy, authFlowFacadeSpy } = createComponent(
+            'login',
+            { initialReturnUrl: '/dashboard' },
+            {
+                passkeys: { isSupported: () => true, supportsAutofillAsync: vi.fn().mockResolvedValue(true), signInAsync },
+            },
+        );
+        component['loginModel'].update(value => ({ ...value, rememberMe: true }));
+        fixture.detectChanges();
+        await vi.waitFor(() => {
+            expect(signInAsync).toHaveBeenCalledOnce();
+        });
+        const host = fixture.nativeElement as HTMLElement;
+        const [, conditional, abort] = requiredItem(signInAsync.mock.calls, 0);
+        expect(conditional).toBe(true);
+        expect(loginInput(host, 'email').getAttribute('autocomplete')).toBe('username webauthn');
+        clickPasskey(host);
+        expect(abort.aborted).toBe(true);
+        await vi.waitFor(() => {
+            expect(navigationServiceSpy.navigateToReturnUrlAsync).toHaveBeenCalledWith('/dashboard');
+        });
+        pending.next({ state: 'stale', credentialJson: 'stale' });
+        await fixture.whenStable();
+        expect(authFlowFacadeSpy.getPasskeyLoginOptions).toHaveBeenCalledOnce();
+        expect(authFlowFacadeSpy.loginWithPasskey).toHaveBeenCalledExactlyOnceWith({
+            ...proof,
+            rememberMe: true,
+            expectedUserId: undefined,
+        });
+        expect(authFlowFacadeSpy.login).not.toHaveBeenCalled();
+    });
+
+    it('keeps existing login methods usable when a user cancels the passkey prompt', async () => {
+        const { fixture, authFlowFacadeSpy } = createComponent(
+            'login',
+            {},
+            {
+                passkeys: {
+                    isSupported: () => true,
+                    supportsAutofillAsync: vi.fn().mockResolvedValue(false),
+                    signInAsync: vi.fn().mockRejectedValue(new DOMException('Cancelled', 'NotAllowedError')),
+                },
+            },
+        );
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        clickPasskey(host);
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(host.textContent).toContain('AUTH.PASSKEY.CANCELLED');
+        });
+        expect(authFlowFacadeSpy.loginWithPasskey).not.toHaveBeenCalled();
+        expect(authButton(host, 'button[type="submit"]', 'AUTH.LOGIN.LOGIN').disabled).toBe(false);
+    });
+
+    it('leaves username autofill alone for admin sign-in', () => {
+        const { fixture, authFlowFacadeSpy } = createComponent(
+            'login',
+            { initialAdminReturnUrl: '/admin' },
+            {
+                passkeys: { isSupported: () => true },
+            },
+        );
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(loginInput(host, 'email').getAttribute('autocomplete')).toBe('username');
+        expect(host.querySelector('fd-auth-passkey-login')).toBeNull();
+        expect(authFlowFacadeSpy.getPasskeyLoginOptions).not.toHaveBeenCalled();
     });
 });
 

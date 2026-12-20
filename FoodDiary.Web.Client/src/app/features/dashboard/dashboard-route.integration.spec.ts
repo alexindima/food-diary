@@ -181,6 +181,8 @@ async function renderDashboardAsync(
             useValue: { isSaving: signal(false), clearToken: signal(0), createFromAiResult: createAiMeal },
         });
     }
+    // Resolve deferred dashboard dependencies before applying component-scoped test providers.
+    await testingModule.compileComponents();
     const translate = TestBed.inject(TranslateService);
     translate.setFallbackLang('en');
     translate.use('en');

@@ -31,9 +31,51 @@ the invalid-code `401`; an origin-validation `403` fails deployment.
 Password failure cooldowns and the independent request budgets for each sign-in
 method are documented in [Authentication throttling](AUTHENTICATION_THROTTLING.md).
 
+## Passkeys for the user website and installed PWA
+
+An existing user adds a passkey in **Profile → Security and sign-in**. Adding
+or removing a key requires an ordinary browser session created less than ten
+minutes ago. A restored session keeps its original sign-in time. Administrators
+also retain the existing password or Google confirmation policy for credential
+changes. A passkey cannot start an administrative session.
+
+The dashboard can also offer setup after a repeat password or Google sign-in.
+Registration counts as the first sign-in. The client remembers this per account
+in local browser storage. Restoring a session or opening the installed PWA
+does not trigger the offer. During the ten-minute window the dashboard checks
+for existing keys on supported browsers and waits for the user to select setup
+before requesting registration options. A missing or failed key list never
+triggers setup.
+
+Ignoring or postponing the card pauses it for 30 days, until another explicit
+sign-in. A permanent dismissal applies in that browser and leaves profile
+settings available. When the card appears, the mobile install banner waits
+until the next visit.
+
+The user website and its installed PWA share one WebAuthn relying party.
+`Passkeys:Origin` is the exact HTTPS origin of the frontend, by default
+`https://fooddiary.club`. The server derives the relying party ID from that
+origin and verifies the signed origin against it. Changing the domain can
+make existing keys unavailable. Use `http://localhost` with a local port when
+`Passkeys:AllowLocalhost` is enabled in development. Keep it disabled in
+production. API instances must share the existing Data Protection key ring.
+
+Apply the `PersistWebPasskeys` migration before enabling the new API and
+publishing the client. The API requires user verification and discoverable
+credentials. It binds enrollment options to the current account and session.
+Each protected set of options expires after five minutes and its database ID
+can produce only one successful result. There are ten slots per account.
+Revocation prevents future sign-ins with that key. It does not sign out
+existing sessions or erase the credential from the device's password manager.
+Use **Active sessions** separately to sign out a lost device.
+
+Keep a working alternative sign-in method. If passkeys are unavailable,
+existing users can continue with their previously linked login methods.
+A valid session does not prompt for a passkey when the PWA is reopened.
+
 ## Sign-in and restoration
 
-1. The existing password, Google, account restore, password reset or browser
+1. The password, Google, passkey, account restore, password reset or browser
    Telegram flow verifies the user's proof and issues an internal Identity
    authentication result.
 2. `AuthenticationTokenService` selects browser, admin-browser or bearer issuance

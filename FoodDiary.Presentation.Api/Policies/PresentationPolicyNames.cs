@@ -4,6 +4,7 @@ public static class PresentationPolicyNames {
     public const string ConfirmAdminCredentialsPolicyName = "PresentationConfirmAdminCredentials";
     public const string AuthRateLimitPolicyName = "PresentationAuthRateLimit";
     public const string PasswordLoginRateLimitPolicyName = "PresentationPasswordLoginRateLimit";
+    public const string PasskeyLoginRateLimitPolicyName = "PresentationPasskeyLoginRateLimit";
     public const string GoogleLoginRateLimitPolicyName = "PresentationGoogleLoginRateLimit";
     public const string TelegramLoginRateLimitPolicyName = "PresentationTelegramLoginRateLimit";
     public const string TelegramOperationsRateLimitPolicyName = "PresentationTelegramOperationsRateLimit";

@@ -30,6 +30,7 @@ import { PageBodyComponent } from '../../../components/shared/page-body/page-bod
 import { PageHeaderComponent } from '../../../components/shared/page-header/page-header';
 import { NavigationService } from '../../../services/navigation.service';
 import { type UnsavedChangesHandler, UnsavedChangesService } from '../../../services/unsaved-changes.service';
+import { PasskeyOfferService } from '../../../shared/auth/passkey-offer.service';
 import { devDay, devRecord } from '../../../shared/development/development-input';
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../shared/development/development-tools';
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
@@ -41,6 +42,7 @@ import { ThemeService } from '../../../shared/theme/theme.service';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../shared/ui/layout/page-container.directive';
 import { AiMealCreateFacade } from '../../meals/contracts/ai-meal-create';
+import { DashboardPasskeyPromotionComponent } from '../components/dashboard-passkey-promotion/dashboard-passkey-promotion';
 import { DashboardSetupCardComponent } from '../components/dashboard-setup-card/dashboard-setup-card';
 import { DashboardFacade } from '../lib/dashboard.facade';
 import { parseDashboardDate } from '../lib/dashboard-date.utils';
@@ -89,6 +91,7 @@ import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-tre
         FdUiButtonComponent,
         FdUiDatePickerButtonComponent,
         FdUiLoaderComponent,
+        DashboardPasskeyPromotionComponent,
         DashboardQuickAddComponent,
         DashboardSetupCardComponent,
         DashboardEditHintComponent,
@@ -132,6 +135,7 @@ export class DashboardComponent {
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly userFacade = inject(UserFacade);
+    private readonly passkeyCandidate = inject(PasskeyOfferService).candidate;
     protected readonly facade = inject(DashboardFacade);
     protected readonly layout = inject(DashboardLayoutService);
     protected readonly setup = inject(DashboardSetupFacade);
@@ -174,6 +178,16 @@ export class DashboardComponent {
     protected readonly canRenderSnapshot = computed(() => this.hasSnapshot() || this.loadError() === null);
     protected readonly isInitialLoading = computed(() => this.isLoading() && !this.hasSnapshot());
     protected readonly hasSnapshot = this.facade.hasSnapshot;
+    protected readonly canOfferPasskey = computed(
+        () =>
+            this.passkeyCandidate() !== null &&
+            this.userFacade.user() !== null &&
+            this.hasSnapshot() &&
+            !this.isLoading() &&
+            this.loadError() === null &&
+            !this.needsInitialSetup() &&
+            this.tourService.activeTour() === null,
+    );
     protected readonly meals = this.facade.meals;
     protected readonly weeklyConsumed = this.facade.weeklyConsumed;
     protected readonly weeklyCalories = this.facade.weeklyCalories;

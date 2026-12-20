@@ -1,0 +1,65 @@
+@use 'variables' as variables;
+
+:host {
+    display: block;
+}
+
+:host(:empty) {
+    display: none;
+}
+
+fd-ui-card {
+    --fd-card-height: auto;
+    --fd-card-content-height: auto;
+    --fd-card-density-compact-padding-bottom: var(--fd-space-card-padding-y);
+    margin-bottom: var(--fd-space-dashboard-column-gap);
+}
+
+h2,
+p {
+    margin: 0;
+}
+
+h2 {
+    color: var(--fd-color-text);
+}
+
+.promotion__intro {
+    min-width: 0;
+    flex: 1 1 18rem;
+    overflow-wrap: anywhere;
+}
+
+.promotion__icon {
+    flex: none;
+    width: var(--fd-size-control-md);
+    height: var(--fd-size-control-md);
+    color: var(--fd-color-primary-700);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    border-radius: var(--fd-radius-pill);
+}
+
+.promotion__icon--success {
+    color: var(--fd-color-success);
+}
+
+.promotion__error {
+    color: var(--fd-color-danger);
+}
+
+.promotion__actions {
+    --fd-button-white-space: normal;
+    --fd-button-text-padding-x: var(--fd-space-xs);
+}
+
+@media #{variables.$media-phablet} {
+    .promotion__actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .promotion__create {
+        --fd-button-width: 100%;
+    }
+}

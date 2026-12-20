@@ -18,9 +18,9 @@
             #loginEmail
             appearance="auth"
             type="email"
-            autocomplete="username"
             enterKeyHint="next"
             id="auth-login-email"
+            [autocomplete]="passkeysEnabled() ? 'username webauthn' : 'username'"
             [formField]="form().email"
             [label]="'AUTH.LOGIN.EMAIL' | translate"
             [placeholder]="'AUTH.LOGIN.EMAIL_PLACEHOLDER' | translate"
@@ -66,6 +66,9 @@
         >
             {{ loginSubmitLabelKey() | translate }}
         </fd-ui-button>
+        @if (passkeysEnabled()) {
+            <fd-auth-passkey-login class="fd-stack fd-gap-sm" [disabled]="isSubmitDisabled()" (selected)="passkeySelected.emit($event)" />
+        }
         <fd-ui-form-error [error]="globalError()" />
         @if (showRestoreAction()) {
             <fd-ui-button

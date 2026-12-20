@@ -319,6 +319,18 @@
       "reason": "Identity-owned Telegram operation journal. Parameterized insert deduplicates bot/update pairs. Conditional updates enforce leases and cancellation. Resumption compares the protected checkpoint within the current bot, user and security version and invalidates the previous lease. Pending payloads and checkpoints are protected per operation. Terminal content is erased immediately; bounded bot-scoped cleanup removes legacy completed content while retaining deduplication identities. User cancellation clears terminal content too. No foreign aggregate access or shared SaveChanges. Diary transfer checks for pending operations using the exact source owner.",
       "technicalSourceSha256": "8727a012ac5fd8cc752103ff35a38b3ca4957711f050aeca0c58c663e9da75e7"
     },
+    "Modules/Identity/Infrastructure/Persistence/Authentication/PasskeyStore.cs": {
+      "module": "Identity",
+      "capabilities": [
+        "context:Database",
+        "entity:PasskeyChallenge",
+        "entity:UserPasskey",
+        "write:PasskeyChallenge",
+        "write:UserPasskey"
+      ],
+      "reason": "Identity writes only its own public credentials and one-time challenge IDs. Parameterized SQL locks the active owner browser session before changing keys and reserves a unique account slot and credential. Conditional updates compare owner, credential and counter. Challenge consumption deletes one unexpired row, and creation removes a bounded batch of expired challenges. All operations enlist in the caller's live transaction.",
+      "technicalSourceSha256": "93dbc024b0b418052db88d318badf1c6b1fabe3930dbd3d5eaf7fc33f9b765ca"
+    },
     "Modules/Identity/Infrastructure/Persistence/Authentication/TelegramLoginTicketStore.cs": {
       "module": "Identity",
       "capabilities": [
@@ -928,7 +940,7 @@
         "tracked:UserRefreshTokenSession"
       ],
       "reason": "Owner context and narrow DbSet adapter registration with live shared transaction synchronization; preserves aliases and singleton template provider.",
-      "technicalSourceSha256": "096d1c65a15616c2dc252982ea5aebb5638f3e4f43817fa0d97e9583a404bd13"
+      "technicalSourceSha256": "64c1d1a67cd7b9313d5ef3ec185f99539873179ae61e17ca6eda10152d08b9e1"
     },
     "Modules/Identity/Infrastructure/Persistence/Admin/EmailTemplateRepository.cs": {
       "module": "Identity",

@@ -142,6 +142,12 @@ Mini App mode retains a bearer only in
 memory. See [browser sessions](../../docs/backend/BROWSER_SESSIONS.md) and ADR 0058
 for CSRF, device isolation, admin expiry and coordinated release requirements.
 
+The user website and installed PWA share passkeys for existing accounts.
+The security section in the profile enrolls or revokes a key after recent
+sign-in. The login form offers explicit WebAuthn and conditional autofill on
+supported browsers. A verified assertion creates the ordinary browser session.
+Reopening a signed-in PWA does not require another assertion.
+
 Foreground activity in the main browser/PWA client can revalidate an ordinary
 session at most hourly. Eligible sessions renew through `POST /auth/session`
 within the server policy's renewal window. Ordinary sessions have no absolute

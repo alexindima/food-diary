@@ -40,23 +40,28 @@
     {
       "pageId": "module.frontend",
       "pagePath": ".llm-wiki/modules/frontend.md",
-      "pageSha256": "893773e887e35513ab181e563b60296a00acf2b6201de3b7f2006a306bba0e9a",
+      "pageSha256": "077798a7d4ffa9ddd70229ca99dd6af401fe54dfaaeb7be3b971dea16276ad66",
       "sources": [
         {
-          "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
-          "sha256": "a2d49d107e6654708f597c5092f1f3523d076778829523528c9aa71bfaa43fa7",
-          "reviewReason": "Reviewed the user and admin SDK exports for original goal revisions, serving versions and wider usage totals. Existing SDK locations, scope and generation instructions in modules/frontend.md still apply."
+          "path": "docs/backend/BROWSER_SESSIONS.md",
+          "sha256": "d8754a6095f343680b286ce535a14340650bcf209b1adcb5e54937f53bb4d6a8",
+          "reviewReason": "Documented the browser and PWA passkey workflow and verified it uses opaque sessions on the user site. The SDK exposes the six new operations under AuthPasskeys and the profile keeps the other login methods."
+        },
+        {
+          "path": "docs/frontend/API_SDK.md",
+          "sha256": "1442cc342f9ba189cff1407a6aaaf7e7c01daf5f5499d6033309d49e5eda839d",
+          "reviewReason": "Documented the browser and PWA passkey workflow and verified it uses opaque sessions on the user site. The SDK exposes the six new operations under AuthPasskeys and the profile keeps the other login methods."
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "a3f83f350b447163cdc2eb28845c2ebf3a2e9ce134d348c6dc8b1cbb92efe7a4",
-          "reviewReason": "Reviewed the user and admin SDK exports for original goal revisions, serving versions and wider usage totals. Existing SDK locations, scope and generation instructions in modules/frontend.md still apply."
+          "sha256": "8173744679e5ec871045194751444e8b142c5f65dc322549939e30022dd43407",
+          "reviewReason": "Documented the browser and PWA passkey workflow and verified it uses opaque sessions on the user site. The SDK exposes the six new operations under AuthPasskeys and the profile keeps the other login methods."
         }
       ],
-      "reason": "Reviewed the user and admin SDK exports for original goal revisions, serving versions and wider usage totals. Existing SDK locations, scope and generation instructions in modules/frontend.md still apply.",
+      "reason": "Documented the browser and PWA passkey workflow and verified it uses opaque sessions on the user site. The SDK exposes the six new operations under AuthPasskeys and the profile keeps the other login methods.",
       "baseRef": "HEAD",
-      "gitHead": "c2ff018ee50266ac1690a4f476174902988c0e42",
-      "reviewedAtUtc": "2026-12-15T21:42:32.8344711Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:43:10.4999099Z"
     },
     {
       "pageId": "module.mail-services",
@@ -101,15 +106,20 @@
       "pageSha256": "e43c83dc817806fc36f6a6f0e257d9c50940b30c781f7b8b0fe8b2c388693aa3",
       "sources": [
         {
+          "path": "docs/backend/BROWSER_SESSIONS.md",
+          "sha256": "d41b3a391df834ee67975a5aab49762840049e10cfed13ffea85bd5e01706f7c",
+          "reviewReason": "The dashboard invitation uses the existing browser session and passkey API on the user website and PWA. Local preferences control when the invitation appears. Identity still enforces recent sign-in and Presentation still owns opaque session cookies. The reviewed project dependency boundary remains unchanged."
+        },
+        {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "3f2a3407b935d99fd3c9ed071457c5d506ca04355065a7c5ac11a5dea5a26d1a",
-          "reviewReason": "The direct references to Dietologist and Products exist only in Platform integration tests. Runtime collaboration still uses owner contracts. Dietologist implements a read-only Notifications eligibility port, and Billing asks Users to reserve its row through a transactional command. These uses preserve the documented project and module boundaries."
+          "sha256": "2ca19e7d5b5f71012471d242a9cee15efa2bb0749955b6718a0665eae882fa02",
+          "reviewReason": "The dashboard invitation uses the existing browser session and passkey API on the user website and PWA. Local preferences control when the invitation appears. Identity still enforces recent sign-in and Presentation still owns opaque session cookies. The reviewed project dependency boundary remains unchanged."
         }
       ],
-      "reason": "The direct references to Dietologist and Products exist only in Platform integration tests. Runtime collaboration still uses owner contracts. Dietologist implements a read-only Notifications eligibility port, and Billing asks Users to reserve its row through a transactional command. These uses preserve the documented project and module boundaries.",
+      "reason": "The dashboard invitation uses the existing browser session and passkey API on the user website and PWA. Local preferences control when the invitation appears. Identity still enforces recent sign-in and Presentation still owns opaque session cookies. The reviewed project dependency boundary remains unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:22:52.8664426Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-20T02:28:28.0388779Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -118,19 +128,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "61481a5e8d48c307a5a89d9f5f4ebd0c94162476b1219c19a9159de59ee56668",
-          "reviewReason": "Two production edges link AI Infrastructure to the mediator and Meals contracts. The matrix reports no dependency violation. IsMealRecognitionReservedQueryHandler has indirect application coverage through SharedAiContextIntegrationTests. The index correctly flags that the handler is not named directly in a test."
+          "sha256": "0615bb55f8d8ff882e67c9f6182fe33f04b11c8ec9e70319c5cfe8733ef3dace",
+          "reviewReason": "The added Identity references support direct store and transaction tests. Reviewed the project matrix and regenerated the architecture health index. Production dependency direction stays within the Identity module."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "3f2a3407b935d99fd3c9ed071457c5d506ca04355065a7c5ac11a5dea5a26d1a",
-          "reviewReason": "The only project reference change is three direct consumers in the PostgreSQL integration project. Its allowed row now covers Dietologist Application and Contracts and Products Application, exactly the projects required to exercise the production handlers. The index continues to derive counts from the project matrix."
+          "sha256": "2ca19e7d5b5f71012471d242a9cee15efa2bb0749955b6718a0665eae882fa02",
+          "reviewReason": "The added Identity references support direct store and transaction tests. Reviewed the project matrix and regenerated the architecture health index. Production dependency direction stays within the Identity module."
         }
       ],
-      "reason": "The only project reference change is three direct consumers in the PostgreSQL integration project. Its allowed row now covers Dietologist Application and Contracts and Products Application, exactly the projects required to exercise the production handlers. The index continues to derive counts from the project matrix.",
+      "reason": "The added Identity references support direct store and transaction tests. Reviewed the project matrix and regenerated the architecture health index. Production dependency direction stays within the Identity module.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:22:51.4787653Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:43:11.9544102Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -139,19 +149,35 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "d2b5cb91636b353796f08cd6ccf97df46c5016a9137f462b7309a9f0cc1f8b1f",
-          "reviewReason": "The regenerated contracts and symbols include ReserveBillingAccountCommand and the narrow Users lock, Dietologist delivery reader and consumer-owned invitation and push ports. The call sites and DI registrations match. Static contract edges remain navigation evidence."
+          "sha256": "99972a8483df096dddc5bb207fe8b8bf36cdc681085db551710691c715718afc",
+          "reviewReason": "The new Identity passkey records, handler mappings and methods are generated from the existing HTTP and application contract conventions. The additional account limit check runs before option creation. The index lookup mechanism is unchanged."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "a421d88e16a9bcce09a0a3a6c886a99d87b8f3c93c94f7303c5b187325198ec4",
-          "reviewReason": "The regenerated contracts and symbols include ReserveBillingAccountCommand and the narrow Users lock, Dietologist delivery reader and consumer-owned invitation and push ports. The call sites and DI registrations match. Static contract edges remain navigation evidence."
+          "sha256": "576eaca924de64e3602690eea5a0f7fa13f3d53f7bdb348edeb37a0df29b7d36",
+          "reviewReason": "The new Identity passkey records, handler mappings and methods are generated from the existing HTTP and application contract conventions. The additional account limit check runs before option creation. The index lookup mechanism is unchanged."
         }
       ],
-      "reason": "The regenerated contracts and symbols include ReserveBillingAccountCommand and the narrow Users lock, Dietologist delivery reader and consumer-owned invitation and push ports. The call sites and DI registrations match. Static contract edges remain navigation evidence.",
+      "reason": "The new Identity passkey records, handler mappings and methods are generated from the existing HTTP and application contract conventions. The additional account limit check runs before option creation. The index lookup mechanism is unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:41:11.9436660Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:55:01.4843885Z"
+    },
+    {
+      "pageId": "system.configuration-index",
+      "pagePath": ".llm-wiki/system/configuration-index.md",
+      "pageSha256": "6ed5c7973312897a38d80521dd93c13ae20e2b856cd7230eb83c092e9218e3f1",
+      "sources": [
+        {
+          "path": ".llm-wiki/generated/configuration-index.json",
+          "sha256": "af07d884ebab8f63bcaafc616d10f6ec433a62c559c64c6323efff1451b9e2a6",
+          "reviewReason": "New Passkeys and rate limiting settings are ordinary options bound by existing registrations. Their safe defaults and production origin are documented in browser sessions."
+        }
+      ],
+      "reason": "New Passkeys and rate limiting settings are ordinary options bound by existing registrations. Their safe defaults and production origin are documented in browser sessions.",
+      "baseRef": "HEAD",
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:49:54.9681822Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -186,14 +212,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "b2fe98132905d01dc05cc5bc3aef8d7d55961393d9442eb0efbcdd6a2b2b1a6b",
-          "reviewReason": "The index now identifies ClientTask to DietologistInvitation, the invitation identity guard and the updated BillingWebhookEvent checks. The owner mapping and migration add the nullable foreign key with restrictive deletion. The guide still distinguishes syntax from behavior."
+          "sha256": "2f0ca3a9348dcd7cc0eae673a874e6f3e8d9474358a396ee4c74f025e725b2ff",
+          "reviewReason": "Reviewed the credential foreign key, unique slots and challenge expiry in the new Identity mappings and matching migration. Existing EF discovery and module ownership rules apply."
         }
       ],
-      "reason": "The index now identifies ClientTask to DietologistInvitation, the invitation identity guard and the updated BillingWebhookEvent checks. The owner mapping and migration add the nullable foreign key with restrictive deletion. The guide still distinguishes syntax from behavior.",
+      "reason": "Reviewed the credential foreign key, unique slots and challenge expiry in the new Identity mappings and matching migration. Existing EF discovery and module ownership rules apply.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:30:43.6535105Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:49:58.2102263Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -202,8 +228,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "64299b1741b3adbad791246c822e02d6702ee3c159d2b0636ef04ed234323f05",
-          "reviewReason": "The fasting service forwards a third check-in argument. The generated API client and frontend capabilities use the existing scanner and routing rules."
+          "sha256": "b2cdbc9416d5f57e7d2fdc813e7bb51e866ad1fc82c7d8a41fae0dfc067f659d",
+          "reviewReason": "New passkey components and the login input token are represented through normal component, resource and selector extraction. Existing consumer query guidance still applies."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -211,10 +237,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The fasting service forwards a third check-in argument. The generated API client and frontend capabilities use the existing scanner and routing rules.",
+      "reason": "New passkey components and the login input token are represented through normal component, resource and selector extraction. Existing consumer query guidance still applies.",
       "baseRef": "HEAD",
-      "gitHead": "666ff04709c36a07b6b97f7b75d2696467f9670e",
-      "reviewedAtUtc": "2026-12-15T03:09:28.3866894Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:50:01.1918176Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -285,19 +311,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "a421d88e16a9bcce09a0a3a6c886a99d87b8f3c93c94f7303c5b187325198ec4",
-          "reviewReason": "Reviewed changed hotspots in BillingWebhookContextResolver and Product and the new settlement helper, delivery reader and analyzer symbols. Test references remain structural candidates. Actual coverage is checked through separate PostgreSQL and analyzer tests."
+          "sha256": "576eaca924de64e3602690eea5a0f7fa13f3d53f7bdb348edeb37a0df29b7d36",
+          "reviewReason": "Identity account-limit and browser tests expand coverage evidence. The compiled index still describes references and the test runs independently confirm actual execution."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "17b7690a0c0b67e9fbfc67acdae2f1af0ffeb1fdebd65477b64411fee6a75a08",
-          "reviewReason": "Reviewed changed hotspots in BillingWebhookContextResolver and Product and the new settlement helper, delivery reader and analyzer symbols. Test references remain structural candidates. Actual coverage is checked through separate PostgreSQL and analyzer tests."
+          "sha256": "0f61b2e04448534f2e999487dd2948a0fa06911b6bb4ab2cc88d061905ae09ae",
+          "reviewReason": "Identity account-limit and browser tests expand coverage evidence. The compiled index still describes references and the test runs independently confirm actual execution."
         }
       ],
-      "reason": "Reviewed changed hotspots in BillingWebhookContextResolver and Product and the new settlement helper, delivery reader and analyzer symbols. Test references remain structural candidates. Actual coverage is checked through separate PostgreSQL and analyzer tests.",
+      "reason": "Identity account-limit and browser tests expand coverage evidence. The compiled index still describes references and the test runs independently confirm actual execution.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:30:44.3236619Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:55:02.9195294Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -321,8 +347,8 @@
         },
         {
           "path": "Directory.Packages.props",
-          "sha256": "011dba7c8053198258141aa55fe14f5f65d9cb42f2ebec1f9d043630ce1536ea",
-          "reviewReason": "Reviewed the combined dependency declarations: retain master explicit Microsoft.Bcl.Cryptography references and version 10.0.16, without duplicate central entries or global transitive pinning. Existing project inventory and ownership remain accurate; dependency locks match master."
+          "sha256": "8b87968f67aba2dbeecf73df698e8efc5bc608d3d8824c6fa1a564e23dc68eae",
+          "reviewReason": "Fido2 is centrally pinned in Directory.Packages.props and consumed by Identity Infrastructure. No new project or catalog scope was added."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -340,10 +366,10 @@
           "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "The directory lookup supports linked worktrees through Git. Project discovery, file normalization and repository catalog ownership stay unchanged.",
+      "reason": "Fido2 is centrally pinned in Directory.Packages.props and consumed by Identity Infrastructure. No new project or catalog scope was added.",
       "baseRef": "HEAD",
-      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
-      "reviewedAtUtc": "2026-12-13T14:44:20.5670933Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:43:14.6870844Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -352,8 +378,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "72b852679bfbdb59753877648454f6eee8a7169e28d77fe7b386749c392531e3",
-          "reviewReason": "Billing still receives webhooks through the existing inbox, with reconciliation owned by Billing. The activation processor preserves conflicting observations. Automatic selection excludes their conflict marker until reconciliation. The new delivery analyzer appears as a static outbox candidate. Only EmailOutboxProcessor is the actual email dispatcher. The worker and provider topology, routing and transaction owner remain unchanged."
+          "sha256": "cd239a2fe717486807867e9c163714f00ff9f42a0cfa88ee43854e55cd751029",
+          "reviewReason": "Identity consumes a verification library in process. No additional host, worker or external delivery service was introduced by the WebAuthn provider."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -391,10 +417,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Billing still receives webhooks through the existing inbox, with reconciliation owned by Billing. The activation processor preserves conflicting observations. Automatic selection excludes their conflict marker until reconciliation. The new delivery analyzer appears as a static outbox candidate. Only EmailOutboxProcessor is the actual email dispatcher. The worker and provider topology, routing and transaction owner remain unchanged.",
+      "reason": "Identity consumes a verification library in process. No additional host, worker or external delivery service was introduced by the WebAuthn provider.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:30:44.6372804Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:55:03.8910308Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -403,8 +429,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "6451ba649ed258d01c0d2bfecd57889c345f18da05847225e8c67083ec97a1d5",
-          "reviewReason": "The regenerated sensitive data inventory only moves existing source anchors. Checked the financial and invitation references, journal retention and authorization changes directly. Static name matching does not replace those checks."
+          "sha256": "ff0bbe8775fd2d60f66bf2d94e34f5ef483d5e674ed312ca8810e299cc2706da",
+          "reviewReason": "Identity stores a public key with a scoped label and credential identifier. The existing privacy workflow applies to newly detected fields. The server does not collect biometric data."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -412,10 +438,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The regenerated sensitive data inventory only moves existing source anchors. Checked the financial and invitation references, journal retention and authorization changes directly. Static name matching does not replace those checks.",
+      "reason": "Identity stores a public key with a scoped label and credential identifier. The existing privacy workflow applies to newly detected fields. The server does not collect biometric data.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:30:44.8780551Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:50:09.1813291Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -474,46 +500,46 @@
           "reviewReason": "The recipe-only maintenance rule in workflows/adaptive-development.md lines 316-318 still restores Stryker and runs verify-nutrition-mutation.mjs. The wrapper still requests recipes. The two new commands and backend CI matrix in docs/ai/AI_DEVELOPMENT.md cover premium access and the administrator policy independently of that route."
         },
         {
+          "path": "scripts/ai/task-runtime.mjs",
+          "sha256": "01d0ad42dd4c9ef26a98599cecf036aa982cfdda17e512c4ca910501813d6b51",
+          "reviewReason": "Task runtime settings permit only the localhost alias for WebAuthn in isolated test runs. Checkout ownership, reservation, port binding and shutdown stay unchanged."
+        },
+        {
           "path": "scripts/ai/verify-nutrition-mutation.mjs",
           "sha256": "3b8788bd7ad37b06ac469f2799954805987480e4b46d587c3afddd80931c2a9b",
           "reviewReason": "The recipe maintenance route on lines 316 to 318 still runs verify-nutrition-mutation.mjs after restoring the local tool. That alias ran the recipe profile alone and detected all 74 nutrition changes. The new commands in AI_DEVELOPMENT.md extend the available checks to exercises and TDEE without changing task classification."
         }
       ],
-      "reason": "The query-cache regression now checks the original dirty-content guard across multiple files, including an edit at the old timestamp. Research and design routing remain unchanged.",
+      "reason": "Task runtime settings permit only the localhost alias for WebAuthn in isolated test runs. Checkout ownership, reservation, port binding and shutdown stay unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
-      "reviewedAtUtc": "2026-12-14T02:04:00.2748103Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:43:16.0893824Z"
     },
     {
       "pageId": "workflow-api-compatibility",
       "pagePath": ".llm-wiki/workflows/api-compatibility.md",
-      "pageSha256": "59da03a5507070c6922119cbe7bba1902f8b406cced3d486e47ba951bf5956a5",
+      "pageSha256": "cc58cd20e98f96c5443e4f2e4eaebdc9ad4c6d98b58f6e0e2c32ae865b92fd40",
       "sources": [
         {
-          "path": ".llm-wiki/tools/Test-LlmWikiApiCompatibility.ps1",
-          "sha256": "07e81fb5aab844e0eb8c47f0accc62ad5fac6a29081260c0eb7152eea5d5d227",
-          "reviewReason": "The snapshot generator and its comparator now retain request headers, compare names case insensitively and report required additions and optional-to-required changes. Reviewed regression fixtures and 18 existing required headers against the previous API policy. The page describes how to distinguish historical headers from new restrictions without waiving release approval."
-        },
-        {
-          "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
-          "sha256": "8643099b8ac07a9c0c8049911035dafdaeac9cbab1ab00a64038f48562ee5cf6",
-          "reviewReason": "Product PATCH now enforces the existing expectedRevision conditionally for gallery replacement and clears. The OpenAPI snapshot procedure and examples remain accurate. Missing and stale preconditions require runtime tests in addition to schema comparison."
+          "path": "docs/frontend/API_SDK.md",
+          "sha256": "1442cc342f9ba189cff1407a6aaaf7e7c01daf5f5499d6033309d49e5eda839d",
+          "reviewReason": "Six additive passkey operations have typed contracts, both updated HTTP snapshots and a regenerated user SDK. No existing authentication payload was replaced."
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApiSnapshots.cs",
-          "sha256": "549ab88bf701a58957dc9b6dc439c6ba5ca1d35ace1d7b4488f0e335fff09229",
-          "reviewReason": "The snapshot generator and its comparator now retain request headers, compare names case insensitively and report required additions and optional-to-required changes. Reviewed regression fixtures and 18 existing required headers against the previous API policy. The page describes how to distinguish historical headers from new restrictions without waiving release approval."
+          "sha256": "09db9b19eb2e59ca2627ff1d1f8ffdd2e6042c5a9090c34b17927f400ff9a3f3",
+          "reviewReason": "Six additive passkey operations have typed contracts, both updated HTTP snapshots and a regenerated user SDK. No existing authentication payload was replaced."
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "bca580e9aa33e07f92e06d1361c53b91e8a14dd33b60b54ecde35f04776edde1",
-          "reviewReason": "Compared the full OpenAPI and DTO changes with BACKEND_API_CONTRACT_GOVERNANCE.md. New preconditions and counters are documented. The 35 structural findings remain visible for coordinated release review. No changes to the detection rules or acceptance workflow."
+          "sha256": "c6ca5fc50cc19de4d609af85f122eba1baa41631625660ba87f9571ac0d6fa3c",
+          "reviewReason": "Six additive passkey operations have typed contracts, both updated HTTP snapshots and a regenerated user SDK. No existing authentication payload was replaced."
         }
       ],
-      "reason": "Product PATCH now enforces the existing expectedRevision conditionally for gallery replacement and clears. The OpenAPI snapshot procedure and examples remain accurate. Missing and stale preconditions require runtime tests in addition to schema comparison.",
+      "reason": "Six additive passkey operations have typed contracts, both updated HTTP snapshots and a regenerated user SDK. No existing authentication payload was replaced.",
       "baseRef": "HEAD",
-      "gitHead": "8e1c96645db78c9ffa7534a20d113f33bca56c18",
-      "reviewedAtUtc": "2026-12-16T17:53:06.160359Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:43:17.4785766Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -522,19 +548,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "61481a5e8d48c307a5a89d9f5f4ebd0c94162476b1219c19a9159de59ee56668",
-          "reviewReason": "Reviewed the mediator and Meals contract edges against the read-only admission query and its consumers. The new handler is exercised through dispatch. The workflow still calls for reviewing low direct-reference counts using actual test and dependency evidence."
+          "sha256": "0615bb55f8d8ff882e67c9f6182fe33f04b11c8ec9e70319c5cfe8733ef3dace",
+          "reviewReason": "Direct Identity project references used by the two infrastructure test projects are explicit in the allowlist. The matrix and the new passkey transaction evidence pass the architecture tests."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "3f2a3407b935d99fd3c9ed071457c5d506ca04355065a7c5ac11a5dea5a26d1a",
-          "reviewReason": "The updated test-project matrix matches the three explicit application and contract references in the existing PostgreSQL suite. Production references, module graph and dependency enforcement remain unchanged."
+          "sha256": "2ca19e7d5b5f71012471d242a9cee15efa2bb0749955b6718a0665eae882fa02",
+          "reviewReason": "Direct Identity project references used by the two infrastructure test projects are explicit in the allowlist. The matrix and the new passkey transaction evidence pass the architecture tests."
         }
       ],
-      "reason": "The updated test-project matrix matches the three explicit application and contract references in the existing PostgreSQL suite. Production references, module graph and dependency enforcement remain unchanged.",
+      "reason": "Direct Identity project references used by the two infrastructure test projects are explicit in the allowlist. The matrix and the new passkey transaction evidence pass the architecture tests.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:22:58.7692805Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:43:18.5668954Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -914,28 +940,18 @@
     {
       "pageId": "workflow-dependency-rollout",
       "pagePath": ".llm-wiki/workflows/dependency-rollout.md",
-      "pageSha256": "4e21172fb60095d2851a1fc37fba641743bc99b26c83665268ae55d1c34b5ae1",
+      "pageSha256": "26719470f17d5208b5da4aa659cd2f94901204a85eb9475d48f4f45dd0c19492",
       "sources": [
         {
           "path": ".llm-wiki/generated/configuration-index.json",
-          "sha256": "8726b9587e8e6e40fd56323c4319fec95a9a43dadd824e80782467d44c9b3410",
-          "reviewReason": "Reviewed the configuration-index delta. RecipePlugin EnableDiaryTools is opt-in and has a false default. Public MCP scopes and admin authorization remain independently enforced."
-        },
-        {
-          "path": ".llm-wiki/policies/change-policies.json",
-          "sha256": "b293e3b9b1723026f2d1ca75479efa8ae0c2121cbfabc716fb5f8a6b7caa33fc",
-          "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiDependencyManifest.ps1",
-          "sha256": "06d8004f3c32e7108ce9417d6b6b68359ffda425a9e7677e31f8f3b370b2bc06",
-          "reviewReason": "The shared backend TFM is net11.0. EF Core 10 and Npgsql 10 continue to resolve from central packages. The extractor target and in-process reader were verified by the affected index, query and audit smoke checks."
+          "sha256": "af07d884ebab8f63bcaafc616d10f6ec433a62c559c64c6323efff1451b9e2a6",
+          "reviewReason": "Fido2 uses central package pinning. Apply the additive schema before API and client rollout with the relying party origin set to the user frontend. The existing rollback workflow still applies."
         }
       ],
-      "reason": "Reviewed the configuration-index delta. RecipePlugin EnableDiaryTools is opt-in and has a false default. Public MCP scopes and admin authorization remain independently enforced.",
-      "baseRef": "origin/master",
-      "gitHead": "b6f350de971a564d0240d0312850f2f5c1e16591",
-      "reviewedAtUtc": "2026-12-08T17:26:33.6925059Z"
+      "reason": "Fido2 uses central package pinning. Apply the additive schema before API and client rollout with the relying party origin set to the user frontend. The existing rollback workflow still applies.",
+      "baseRef": "HEAD",
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:50:12.0474927Z"
     },
     {
       "pageId": "workflow-developer-experience",
@@ -980,8 +996,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "b2fe98132905d01dc05cc5bc3aef8d7d55961393d9442eb0efbcdd6a2b2b1a6b",
-          "reviewReason": "The nullable ClientTask relationship, unique historical match, restrictive foreign key and billing guards are discoverable from the refreshed domain index. The workflow still requires checking configuration, migrations, ambiguity and rollback against source and PostgreSQL."
+          "sha256": "2f0ca3a9348dcd7cc0eae673a874e6f3e8d9474358a396ee4c74f025e725b2ff",
+          "reviewReason": "Enforced the passkey to account relationship and maximum of ten slots in the database. Tests exercise expiry, concurrent enrollment and transaction rollback under the existing verification workflow."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -989,10 +1005,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "The nullable ClientTask relationship, unique historical match, restrictive foreign key and billing guards are discoverable from the refreshed domain index. The workflow still requires checking configuration, migrations, ambiguity and rollback against source and PostgreSQL.",
+      "reason": "Enforced the passkey to account relationship and maximum of ten slots in the database. Tests exercise expiry, concurrent enrollment and transaction rollback under the existing verification workflow.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:30:45.3764129Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:50:13.4391061Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1473,8 +1489,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "6451ba649ed258d01c0d2bfecd57889c345f18da05847225e8c67083ec97a1d5",
-          "reviewReason": "Only source line numbers moved in the generated sensitive data index. The existing privacy workflow still applies to recipient eligibility, account checks and the newly tightened MailRelay terminal retention."
+          "sha256": "ff0bbe8775fd2d60f66bf2d94e34f5ef483d5e674ed312ca8810e299cc2706da",
+          "reviewReason": "Credential metadata is owner-bound and deleted with the user. Challenges have bounded lifetimes. Private keys and local verification stay with the authenticator, with no added sharing service."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1487,10 +1503,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Only source line numbers moved in the generated sensitive data index. The existing privacy workflow still applies to recipient eligibility, account checks and the newly tightened MailRelay terminal retention.",
+      "reason": "Credential metadata is owner-bound and deleted with the user. Challenges have bounded lifetimes. Private keys and local verification stay with the authenticator, with no added sharing service.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:30:45.7092907Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:50:14.8868188Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1696,8 +1712,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "72b852679bfbdb59753877648454f6eee8a7169e28d77fe7b386749c392531e3",
-          "reviewReason": "The runtime index identifies EmailOutboxProcessor as an outbox candidate and also matches DietologistDeliveryAnalyzer by syntax. The analyzer is a build-time check, not a deployed transport. Verified actual worker and provider wiring in module registrations."
+          "sha256": "cd239a2fe717486807867e9c163714f00ff9f42a0cfa88ee43854e55cd751029",
+          "reviewReason": "WebAuthn stays in the current API and Angular client. The task proxy alone gains a localhost alias. There is no new worker, webhook or external connection to trace."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1710,10 +1726,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The runtime index identifies EmailOutboxProcessor as an outbox candidate and also matches DietologistDeliveryAnalyzer by syntax. The analyzer is a build-time check, not a deployed transport. Verified actual worker and provider wiring in module registrations.",
+      "reason": "WebAuthn stays in the current API and Angular client. The task proxy alone gains a localhost alias. There is no new worker, webhook or external connection to trace.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:30:46.4497452Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:55:05.1584205Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1989,8 +2005,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "6451ba649ed258d01c0d2bfecd57889c345f18da05847225e8c67083ec97a1d5",
-          "reviewReason": "The added root rules govern billing, aggregate replacement, recipient checks and relay data access. The sensitive inventory changes source lines only. These rules do not change policy triggers or the evidence workflow."
+          "sha256": "ff0bbe8775fd2d60f66bf2d94e34f5ef483d5e674ed312ca8810e299cc2706da",
+          "reviewReason": "The additional credential metadata is reviewed with the existing security and privacy obligations. Public browser routes and storage remain covered by the current checks."
         },
         {
           "path": "AGENTS.md",
@@ -1998,10 +2014,10 @@
           "reviewReason": "The added root rules govern billing, aggregate replacement, recipient checks and relay data access. The sensitive inventory changes source lines only. These rules do not change policy triggers or the evidence workflow."
         }
       ],
-      "reason": "The added root rules govern billing, aggregate replacement, recipient checks and relay data access. The sensitive inventory changes source lines only. These rules do not change policy triggers or the evidence workflow.",
+      "reason": "The additional credential metadata is reviewed with the existing security and privacy obligations. Public browser routes and storage remain covered by the current checks.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:30:45.1457899Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:50:10.6775815Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2066,15 +2082,20 @@
       "pageSha256": "e3ee3a28b72daac7a5dac76af538df2408496f7471e0007c13e45e6722fef9b7",
       "sources": [
         {
+          "path": "docs/frontend/API_SDK.md",
+          "sha256": "1442cc342f9ba189cff1407a6aaaf7e7c01daf5f5499d6033309d49e5eda839d",
+          "reviewReason": "The new AuthPasskeys service is in the generated user client. Checked the explicit and conditional request mapping, authenticated management and shared input autocomplete type. No route or selector was removed."
+        },
+        {
           "path": "FoodDiary.Web.Client/AGENTS.md",
           "sha256": "dea944c59696ce90d481f844f1f02918c9d30d8fdca95e5d298687872261972c",
           "reviewReason": "The new guide only explains lint module ownership. The same component inputs, selectors, SDK surfaces and API usage checks apply."
         }
       ],
-      "reason": "The new guide only explains lint module ownership. The same component inputs, selectors, SDK surfaces and API usage checks apply.",
+      "reason": "The new AuthPasskeys service is in the generated user client. Checked the explicit and conditional request mapping, authenticated management and shared input autocomplete type. No route or selector was removed.",
       "baseRef": "HEAD",
-      "gitHead": "30ddfad08192ccb9b12083a0b664c299a08d27aa",
-      "reviewedAtUtc": "2026-12-14T17:10:44.8165578Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:43:19.5765209Z"
     },
     {
       "pageId": "workflow.query-context",
@@ -2083,8 +2104,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "8efd2689cc77c8ef3d043bdaab1bd83ab272970a03037090daccc37c2bd2007d",
-          "reviewReason": "The root guidance changes runtime and persistence rules. The catalog lists three added test references and the proposed ADR 0067. MCP discovery, feedback, query routing and the precedence of current source are unchanged."
+          "sha256": "238ce928d49d35fdfb97300d4bec9ae03a8da79d31675866fba360a4eff71553",
+          "reviewReason": "The refreshed catalog includes the Identity passkey controller and supporting source files. Discovery still starts from the same bounded context tools."
         },
         {
           "path": "AGENTS.md",
@@ -2092,10 +2113,10 @@
           "reviewReason": "The root guidance changes runtime and persistence rules. The catalog lists three added test references and the proposed ADR 0067. MCP discovery, feedback, query routing and the precedence of current source are unchanged."
         }
       ],
-      "reason": "The root guidance changes runtime and persistence rules. The catalog lists three added test references and the proposed ADR 0067. MCP discovery, feedback, query routing and the precedence of current source are unchanged.",
+      "reason": "The refreshed catalog includes the Identity passkey controller and supporting source files. Discovery still starts from the same bounded context tools.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:30:46.0891330Z"
+      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
+      "reviewedAtUtc": "2026-12-19T23:50:16.0785049Z"
     },
     {
       "pageId": "workflow.review-diff",

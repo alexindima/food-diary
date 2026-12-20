@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Common;
+using FoodDiary.Modules.Identity.Presentation.Features.Auth.Responses;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Requests;
 using FoodDiary.Modules.Identity.Presentation.Security;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
@@ -337,6 +339,66 @@ public sealed class BrowserSessionApiTests(ApiWebApplicationFactory factory) : I
         browser.DefaultRequestHeaders.Remove(BrowserSessionCookieService.SessionHeader);
         using HttpResponseMessage stillSignedIn = await browser.GetAsync("/api/v1/users/info");
         Assert.Equal(HttpStatusCode.OK, stillSignedIn.StatusCode);
+    }
+
+    [RequiresDockerFact]
+    [WriteGuarantee("FoodDiary.Modules.Identity.Application.Authentication.Commands.RegisterPasskey.RegisterPasskeyCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Identity.Application.Authentication.Commands.LoginWithPasskey.LoginWithPasskeyCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Identity.Application.Authentication.Commands.RevokePasskey.RevokePasskeyCommand")]
+    public async Task PasskeyWrites_CommitOnceAndRevokeOnlyForTheEnrolledUserAsync() {
+        // Replace only the authenticator. The host still owns the transaction, challenge store and browser cookies.
+        const string route = "/api/v1/auth/passkeys";
+        string credential = Guid.NewGuid().ToString("N");
+        IPasskeyProvider provider = Substitute.For<IPasskeyProvider>();
+        provider.CreateRegistrationOptions(Arg.Any<string>(), Arg.Any<Guid>(), Arg.Any<PasskeyRegistration>(),
+            Arg.Any<string>(), Arg.Any<IReadOnlyList<StoredPasskey>>()).Returns(call => new PasskeyOptions("{}", call.Arg<Guid>().ToString("D")));
+        provider.CreateLoginOptions(Arg.Any<string>(), Arg.Any<Guid>()).Returns(call => new PasskeyOptions("{}", call.Arg<Guid>().ToString("D")));
+        provider.ReadChallenge(Arg.Any<PasskeyProof>(), Arg.Any<PasskeyRegistration?>())
+            .Returns(call => new PasskeyChallengeState(Guid.Parse(call.Arg<PasskeyProof>().State), "{}"));
+        provider.VerifyRegistrationAsync(Arg.Any<PasskeyProof>(), Arg.Any<PasskeyChallengeState>(), Arg.Any<CancellationToken>())
+            .Returns(new RegisteredPasskey(credential, [1, 2, 3], 0));
+        provider.ReadCredentialId("{}").Returns(credential);
+        provider.VerifyLoginAsync(Arg.Any<PasskeyProof>(), Arg.Any<PasskeyChallengeState>(), Arg.Any<StoredPasskey>(), Arg.Any<CancellationToken>())
+            .Returns((uint?)0);
+
+        await using WebApplicationFactory<Program> app = factory.WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services => services.Replace(ServiceDescriptor.Singleton(provider))));
+        using HttpClient owner = app.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
+        using HttpClient other = app.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
+        using HttpClient fresh = app.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
+        (Guid userId, _) = await RegisterIdentityAsync(owner);
+        await RegisterIdentityAsync(other);
+        var registration = new PasskeyRegistrationHttpRequest(await OptionsAsync(owner, "register"), "{}", "Laptop");
+        using HttpResponseMessage created = await owner.PostAsJsonAsync(route + "/register/verify", registration);
+        Assert.Equal(HttpStatusCode.NoContent, created.StatusCode);
+        using HttpResponseMessage duplicate = await owner.PostAsJsonAsync(route + "/register/verify", registration);
+        Assert.Equal(HttpStatusCode.BadRequest, duplicate.StatusCode);
+        PasskeyHttpResponse key = Assert.Single((await owner.GetFromJsonAsync<PasskeyHttpResponse[]>(route))!);
+        Assert.Null(key.LastUsedAtUtc);
+        using HttpResponseMessage foreign = await other.DeleteAsync($"{route}/{key.Id}");
+        Assert.Equal(HttpStatusCode.NoContent, foreign.StatusCode);
+        var assertion = new PasskeyLoginHttpRequest(await OptionsAsync(fresh, "login"), "{}");
+        using HttpResponseMessage login = await fresh.PostAsJsonAsync(route + "/login/verify", assertion);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        await AssertIdentityAsync(fresh, userId);
+        using HttpResponseMessage replay = await other.PostAsJsonAsync(route + "/login/verify", assertion);
+        Assert.Equal(HttpStatusCode.Unauthorized, replay.StatusCode);
+        Assert.False(replay.Headers.Contains("Set-Cookie"));
+        Assert.NotNull(Assert.Single((await fresh.GetFromJsonAsync<PasskeyHttpResponse[]>(route))!).LastUsedAtUtc);
+
+        var pending = new PasskeyLoginHttpRequest(await OptionsAsync(other, "login"), "{}");
+        using HttpResponseMessage removed = await fresh.DeleteAsync($"{route}/{key.Id}");
+        Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
+        Assert.Empty((await owner.GetFromJsonAsync<PasskeyHttpResponse[]>(route))!);
+        using HttpResponseMessage revoked = await other.PostAsJsonAsync(route + "/login/verify", pending);
+        Assert.Equal(HttpStatusCode.Unauthorized, revoked.StatusCode);
+        await AssertIdentityAsync(fresh, userId);
+
+        static async Task<string> OptionsAsync(HttpClient browser, string operation) {
+            using HttpResponseMessage options = await browser.PostAsync($"{route}/{operation}/options", content: null);
+            options.EnsureSuccessStatusCode();
+            return (await options.Content.ReadFromJsonAsync<PasskeyOptionsHttpResponse>())!.State;
+        }
     }
 
     private static async Task<(Guid Id, string Email)> RegisterIdentityAsync(HttpClient client) {

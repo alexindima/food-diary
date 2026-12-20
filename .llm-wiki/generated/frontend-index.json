@@ -8,19 +8,19 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3104,
-    "symbols": 938,
+    "typescriptFiles": 3125,
+    "symbols": 947,
     "routes": 117,
     "features": 46,
-    "specs": 1000,
+    "specs": 1006,
     "localeFiles": 5,
     "roles": {
-      "Component": 551,
+      "Component": 554,
       "Directive": 22,
-      "Facade": 93,
+      "Facade": 95,
       "Other": 44,
       "Pipe": 8,
-      "Service": 220
+      "Service": 224
     }
   },
   "features": [
@@ -516,6 +516,7 @@
         "AuthGoogleManager",
         "AuthGoogleSectionComponent",
         "AuthLoginFormComponent",
+        "AuthPasskeyLoginComponent",
         "AuthPasswordResetFormComponent",
         "AuthRegisterFieldsComponent",
         "AuthRegisterFormComponent",
@@ -654,6 +655,7 @@
         "DashboardNotificationSettingsFacade",
         "DashboardNutritionBlockComponent",
         "DashboardNutritionDialogFacade",
+        "DashboardPasskeyPromotionComponent",
         "DashboardQuickAddComponent",
         "DashboardService",
         "DashboardSetupCardComponent",
@@ -667,6 +669,7 @@
         "NutritionDetailsDialogComponent",
         "NutritionDetailsFacade",
         "NutritionDetailsSourcesComponent",
+        "PasskeyPromotionFacade",
         "TdeeInsightCardComponent",
         "TdeeInsightCardContentComponent",
         "TdeeInsightCardDetailsComponent",
@@ -686,6 +689,7 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/daily-advice-card/daily-advice-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-content/tdee-insight-card-content.spec.ts",
@@ -708,6 +712,7 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/nutrition-details.loader.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/nutrition-details.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/nutrition-insight.policy.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/lib/passkey-promotion.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/tdee-insight-view.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-lib/dashboard-block-host.directive.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-lib/dashboard-view-state.mapper.spec.ts",
@@ -1273,6 +1278,7 @@
         "ActiveSessionsFacade",
         "ActiveSessionsService",
         "ChangePasswordDialogComponent",
+        "PasskeysFacade",
         "PasswordSuccessDialogComponent",
         "PrivacyMarketingSettingsComponent",
         "PrivacySettingsComponent",
@@ -1291,6 +1297,7 @@
         "UserManageDietologistSummaryComponent",
         "UserManageNotificationsCardComponent",
         "UserManageNotificationsFacade",
+        "UserManagePasskeysComponent",
         "UserManagePasswordMethodComponent",
         "UserManageSecurityCardComponent",
         "UserManageTelegramConnectionComponent"
@@ -1318,6 +1325,7 @@
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-backup-email.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage-lib/user-manage-date.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage-lib/user-manage-dietologist-form.mapper.spec.ts",
@@ -2116,7 +2124,7 @@
       "role": "Component",
       "selector": "fd-ui-input",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
-      "line": 62
+      "line": 63
     },
     {
       "name": "FdUiActivateDirective",
@@ -4174,7 +4182,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-flow.facade.ts",
-      "line": 26
+      "line": 27
     },
     {
       "name": "AuthFormManager",
@@ -4195,7 +4203,14 @@
       "role": "Component",
       "selector": "fd-auth-login-form",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-login-form/auth-login-form.ts",
-      "line": 30
+      "line": 33
+    },
+    {
+      "name": "AuthPasskeyLoginComponent",
+      "role": "Component",
+      "selector": "fd-auth-passkey-login",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.ts",
+      "line": 20
     },
     {
       "name": "AuthPasswordResetFormComponent",
@@ -4223,7 +4238,7 @@
       "role": "Component",
       "selector": "fd-auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
-      "line": 62
+      "line": 64
     },
     {
       "name": "TelegramEntryButtonComponent",
@@ -4541,6 +4556,13 @@
       "line": 35
     },
     {
+      "name": "DashboardPasskeyPromotionComponent",
+      "role": "Component",
+      "selector": "fd-dashboard-passkey-promotion",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.ts",
+      "line": 15
+    },
+    {
       "name": "DashboardSetupCardComponent",
       "role": "Component",
       "selector": "fd-dashboard-setup-card",
@@ -4709,6 +4731,13 @@
       "line": 15
     },
     {
+      "name": "PasskeyPromotionFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/passkey-promotion.facade.ts",
+      "line": 15
+    },
+    {
       "name": "DashboardBlockHostDirective",
       "role": "Directive",
       "selector": "[fdDashboardBlockHost]",
@@ -4804,7 +4833,7 @@
       "role": "Component",
       "selector": "fd-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "line": 120
+      "line": 123
     },
     {
       "name": "DietologistService",
@@ -6207,6 +6236,13 @@
       "line": 10
     },
     {
+      "name": "PasskeysFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/profile/lib/passkeys.facade.ts",
+      "line": 12
+    },
+    {
       "name": "ProfileDietologistFacade",
       "role": "Facade",
       "selector": null,
@@ -6232,7 +6268,7 @@
       "role": "Component",
       "selector": "fd-user-manage-comparison-widgets",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.ts",
-      "line": 58
+      "line": 69
     },
     {
       "name": "UserManageConnectedDevicesComponent",
@@ -6284,6 +6320,13 @@
       "line": 21
     },
     {
+      "name": "UserManagePasskeysComponent",
+      "role": "Component",
+      "selector": "fd-user-manage-passkeys",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.ts",
+      "line": 33
+    },
+    {
       "name": "UserManagePasswordMethodComponent",
       "role": "Component",
       "selector": "fd-user-manage-password-method",
@@ -6295,7 +6338,7 @@
       "role": "Component",
       "selector": "fd-user-manage-security-card",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.ts",
-      "line": 21
+      "line": 28
     },
     {
       "name": "UserManageTelegramConnectionComponent",
@@ -7310,7 +7353,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 52
+      "line": 55
     },
     {
       "name": "GlobalErrorHandler",
@@ -7418,6 +7461,13 @@
       "line": 17
     },
     {
+      "name": "PasskeysService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/api/passkeys.service.ts",
+      "line": 17
+    },
+    {
       "name": "RecipeLookupService",
       "role": "Service",
       "selector": null,
@@ -7436,7 +7486,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api.module.ts",
-      "line": 95
+      "line": 97
     },
     {
       "name": "AiSdk",
@@ -7444,6 +7494,13 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/ai.service.ts",
       "line": 111
+    },
+    {
+      "name": "AuthPasskeysSdk",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/auth-passkeys.service.ts",
+      "line": 58
     },
     {
       "name": "AuthSessionsSdk",
@@ -7838,6 +7895,20 @@
       "line": 33
     },
     {
+      "name": "PasskeyBrowserService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/auth/passkey-browser.service.ts",
+      "line": 10
+    },
+    {
+      "name": "PasskeyOfferService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/auth/passkey-offer.service.ts",
+      "line": 15
+    },
+    {
       "name": "SessionEventsService",
       "role": "Service",
       "selector": null,
@@ -8185,7 +8256,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/service-worker/pwa-install-promotion.service.ts",
-      "line": 21
+      "line": 22
     },
     {
       "name": "PwaInstallService",
@@ -8934,16 +9005,16 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4249,
-      "russianProperties": 4249,
+      "englishProperties": 4279,
+      "russianProperties": 4279,
       "countsMatch": true
     },
     {
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2040,
-      "russianProperties": 2040,
+      "englishProperties": 2044,
+      "russianProperties": 2044,
       "countsMatch": true
     },
     {

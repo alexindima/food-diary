@@ -1,0 +1,83 @@
+@let state = promotion.status();
+@if (state !== 'hidden') {
+    @let busy = state === 'creating';
+    @let success = state === 'success';
+    <fd-ui-card
+        role="region"
+        aria-labelledby="passkey-promotion-title"
+        density="compact"
+        [attr.aria-busy]="busy"
+        [subtle]="true"
+        [accent]="success ? 'success' : 'primary'"
+    >
+        <div class="fd-row fd-gap-sm" [class.fd-wrap]="!success">
+            <div class="promotion__intro fd-row fd-gap-sm">
+                <span class="promotion__icon fd-center" [class.promotion__icon--success]="success">
+                    <fd-ui-icon [name]="success ? 'check_circle' : 'key'" />
+                </span>
+                <div class="fd-stack fd-gap-xxs" role="status" aria-atomic="true">
+                    <h2 id="passkey-promotion-title" class="fd-ui-card-title">
+                        {{ (success ? 'DASHBOARD.PASSKEY_PROMOTION.SUCCESS' : 'DASHBOARD.PASSKEY_PROMOTION.TITLE') | translate }}
+                    </h2>
+                    <p id="passkey-promotion-hint" class="fd-ui-body-sm fd-ui-text-muted">
+                        {{ (success ? 'DASHBOARD.PASSKEY_PROMOTION.SUCCESS_HINT' : 'DASHBOARD.PASSKEY_PROMOTION.HINT') | translate }}
+                    </p>
+                    @if (feedbackKey(); as feedback) {
+                        <p class="fd-ui-body-sm" [class.promotion__error]="state === 'error'">{{ feedback | translate }}</p>
+                    }
+                </div>
+            </div>
+            @if (success) {
+                <fd-ui-button
+                    data-testid="passkey-promotion-close"
+                    type="button"
+                    variant="secondary"
+                    fill="text"
+                    appearance="plain-icon"
+                    icon="close"
+                    [ariaLabel]="'COMMON.CLOSE' | translate"
+                    (click)="promotion.closeSuccess()"
+                />
+            } @else {
+                <div class="promotion__actions fd-row fd-wrap fd-gap-xs">
+                    <fd-ui-button
+                        data-testid="passkey-promotion-create"
+                        class="promotion__create"
+                        type="button"
+                        ariaDescribedBy="passkey-promotion-hint"
+                        [loading]="busy"
+                        (click)="promotion.create()"
+                    >
+                        {{ (feedbackKey() ? 'ERRORS.RETRY' : 'DASHBOARD.PASSKEY_PROMOTION.CREATE') | translate }}
+                    </fd-ui-button>
+                    <div class="fd-row fd-wrap fd-justify-center fd-gap-xxs">
+                        <fd-ui-button
+                            data-testid="passkey-promotion-snooze"
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            fill="text"
+                            [disabled]="busy"
+                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                            (click)="promotion.snooze()"
+                        >
+                            {{ 'DASHBOARD.PASSKEY_PROMOTION.SNOOZE' | translate }}
+                        </fd-ui-button>
+                        <fd-ui-button
+                            data-testid="passkey-promotion-dismiss"
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            fill="text"
+                            [disabled]="busy"
+                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                            (click)="promotion.dismissPermanently()"
+                        >
+                            {{ 'DASHBOARD.PASSKEY_PROMOTION.DISMISS' | translate }}
+                        </fd-ui-button>
+                    </div>
+                </div>
+            }
+        </div>
+    </fd-ui-card>
+}

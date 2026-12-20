@@ -20,6 +20,7 @@ import { FrontendObservabilityService } from '../../services/frontend-observabil
 import type { DietologistRelationshipHttpResponse } from '../../shared/api/sdk/generated/model/dietologist-relationship-http-response';
 import { type UserProfileOverview, UserService } from '../../shared/api/user.service';
 import { GoogleIdentityService } from '../../shared/auth/google-identity.service';
+import { PasskeyBrowserService } from '../../shared/auth/passkey-browser.service';
 import { TelegramBackupEmailFlowService } from '../../shared/auth/telegram-backup-email-flow.service';
 import { TelegramUnlinkFlowService } from '../../shared/auth/telegram-unlink-flow.service';
 import { TelegramWebAppService } from '../../shared/auth/telegram-web-app.service';
@@ -155,6 +156,7 @@ function profileBoundaryProviders(): Provider[] {
     return [
         { provide: DIETOLOGIST_RELATIONSHIP_ACTIONS, useValue: { getRelationship: () => of(null) } },
         { provide: AuthService, useValue: { isAdmin: () => false } },
+        { provide: PasskeyBrowserService, useValue: { canManage: (): boolean => false, isSupported: (): boolean => false } },
         { provide: TelegramWebAppService, useValue: {} },
         { provide: TelegramBackupEmailFlowService, useValue: { read: () => null } },
         { provide: TelegramUnlinkFlowService, useValue: { consumeError: () => null } },

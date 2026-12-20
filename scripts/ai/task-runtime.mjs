@@ -474,6 +474,8 @@ export function safeSettings(root, directory, ports, id) {
     settings.Jwt.Issuer = apiUrl;
     settings.Jwt.Audience = frontendUrl;
     settings.Cors = { Origins: [frontendUrl] };
+    // WebAuthn needs the proxy's localhost alias. Task hosts do not load appsettings.Development.
+    settings.Passkeys = { ...settings.Passkeys, AllowLocalhost: true };
     settings.HttpsRedirection = { Enabled: false };
     settings.DataProtection = {
         ApplicationName: `FoodDiary-Task-${id}`,

@@ -39,14 +39,7 @@ public sealed class RateLimiterOptionsSetup(IOptions<ApiRateLimitingOptions> rat
                 httpContext.TraceIdentifier), cancellationToken);
         };
 
-        options.AddPolicy<string>(PresentationPolicyNames.AuthRateLimitPolicyName, context =>
-            CreatePartition(settings.Auth, $"auth:{context.GetEndpoint()?.DisplayName}:{GetPartitionKey(context)}"));
-        options.AddPolicy<string>(PresentationPolicyNames.PasswordLoginRateLimitPolicyName, context =>
-            CreatePartition(settings.PasswordLogin, $"password-login:{GetIpPartitionKey(context)}"));
-        options.AddPolicy<string>(PresentationPolicyNames.GoogleLoginRateLimitPolicyName, context =>
-            CreatePartition(settings.GoogleLogin, $"google-login:{GetIpPartitionKey(context)}"));
-        options.AddPolicy<string>(PresentationPolicyNames.TelegramLoginRateLimitPolicyName, context =>
-            CreatePartition(settings.TelegramLogin, $"telegram-login:{GetIpPartitionKey(context)}"));
+        ConfigureSignInPolicies(options, settings);
         options.AddPolicy<string>(PresentationPolicyNames.TelegramOperationsRateLimitPolicyName, context =>
             CreateTelegramOperationsPartition(settings, context));
         options.AddPolicy<string>(PresentationPolicyNames.AuthConfigurationRateLimitPolicyName, context =>
@@ -77,6 +70,19 @@ public sealed class RateLimiterOptionsSetup(IOptions<ApiRateLimitingOptions> rat
             CreatePartition(settings.Billing, $"billing:{GetPartitionKey(context)}"));
         options.AddPolicy<string>(PresentationPolicyNames.ExportRateLimitPolicyName, context =>
             CreatePartition(settings.Export, $"export:{GetPartitionKey(context)}"));
+    }
+
+    private static void ConfigureSignInPolicies(RateLimiterOptions options, ApiRateLimitingOptions settings) {
+        options.AddPolicy<string>(PresentationPolicyNames.AuthRateLimitPolicyName, context =>
+            CreatePartition(settings.Auth, $"auth:{context.GetEndpoint()?.DisplayName}:{GetPartitionKey(context)}"));
+        options.AddPolicy<string>(PresentationPolicyNames.PasswordLoginRateLimitPolicyName, context =>
+            CreatePartition(settings.PasswordLogin, $"password-login:{GetIpPartitionKey(context)}"));
+        options.AddPolicy<string>(PresentationPolicyNames.PasskeyLoginRateLimitPolicyName, context =>
+            CreatePartition(settings.PasskeyLogin, $"passkey-login:{GetIpPartitionKey(context)}"));
+        options.AddPolicy<string>(PresentationPolicyNames.GoogleLoginRateLimitPolicyName, context =>
+            CreatePartition(settings.GoogleLogin, $"google-login:{GetIpPartitionKey(context)}"));
+        options.AddPolicy<string>(PresentationPolicyNames.TelegramLoginRateLimitPolicyName, context =>
+            CreatePartition(settings.TelegramLogin, $"telegram-login:{GetIpPartitionKey(context)}"));
     }
 
     private static RateLimitPartition<string> CreatePartition(

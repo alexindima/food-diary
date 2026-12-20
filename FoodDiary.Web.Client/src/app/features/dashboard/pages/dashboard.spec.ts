@@ -15,6 +15,7 @@ import { nutritionMealFixture } from '../../../../testing/nutrition-details.fixt
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { NavigationService } from '../../../services/navigation.service';
 import { type UnsavedChangesHandler, UnsavedChangesService } from '../../../services/unsaved-changes.service';
+import { PasskeyOfferService } from '../../../shared/auth/passkey-offer.service';
 import { UserFacade } from '../../../shared/lib/user.facade';
 import type { FastingSession } from '../../../shared/models/fasting.data';
 import { calendarDate, utcInstant } from '../../../shared/models/semantics/date-value';
@@ -401,6 +402,37 @@ function measurement(target: Element, width: number): ResizeObserverEntry {
     };
 }
 
+describe('Dashboard passkey offer placement', () => {
+    it('waits for a candidate and a settled day without another onboarding hint', async () => {
+        const { fixture, host, user, facade, layout, passkeyCandidate, activeTour } = await setupAsync();
+        const selector = 'fd-dashboard-passkey-promotion';
+        user.set(setupUser());
+        passkeyCandidate.set({});
+        fixture.detectChanges();
+        expect(host.querySelector(selector)).toBeNull();
+        user.set({ ...setupUser(), dashboardLayout: { setupHintDismissed: true } });
+        facade.isLoading.set(true);
+        fixture.detectChanges();
+        expect(host.querySelector(selector)).toBeNull();
+        facade.isLoading.set(false);
+        activeTour.set({});
+        fixture.detectChanges();
+        expect(host.querySelector(selector)).toBeNull();
+        activeTour.set(null);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(host.querySelector(`fd-dashboard-quick-add + ${selector} + .dashboard__grid`)).toBeInstanceOf(HTMLElement);
+        layout.isEditingLayout.set(true);
+        fixture.detectChanges();
+        expect(host.querySelector(selector)).toBeNull();
+        layout.isEditingLayout.set(false);
+        passkeyCandidate.set(null);
+        fixture.detectChanges();
+        expect(host.querySelector(selector)).toBeNull();
+    });
+});
+
 describe('Dashboard initial setup card', () => {
     it('offers profile setup and hides after an account-persisted dismissal', async () => {
         const { fixture, host, child, navigation, user } = await setupAsync();
@@ -461,6 +493,8 @@ function setupUser(): User {
 }
 
 class DashboardTestState {
+    public readonly passkeyCandidate = signal<object | null>(null);
+    public readonly activeTour = signal<object | null>(null);
     public readonly user = signal<User | null>(null);
     public readonly facade = {
         selectedDate: signal(new Date()),
@@ -541,7 +575,7 @@ class DashboardTestState {
 }
 
 async function setupAsync(fasting = false, initiallyLoading = false, options?: { renderTdee?: boolean }): Promise<DashboardTestContext> {
-    const { facade, layout, viewport, navigation, unsaved, user } = new DashboardTestState();
+    const { facade, layout, viewport, navigation, unsaved, user, passkeyCandidate, activeTour } = new DashboardTestState();
     const dialog = { open: vi.fn() };
     facade.isLoading.set(initiallyLoading);
     facade.hasSnapshot.set(!initiallyLoading);
@@ -558,7 +592,8 @@ async function setupAsync(fasting = false, initiallyLoading = false, options?: {
             { provide: ViewportService, useValue: viewport },
             { provide: ThemeService, useValue: {} },
             { provide: FdUiDialogService, useValue: dialog },
-            { provide: FdTourService, useValue: { start: vi.fn() } },
+            { provide: FdTourService, useValue: { start: vi.fn(), activeTour } },
+            { provide: PasskeyOfferService, useValue: { candidate: passkeyCandidate } },
             { provide: LocalizedTourDefinitionService, useValue: {} },
         ],
     })
@@ -594,7 +629,7 @@ async function setupAsync(fasting = false, initiallyLoading = false, options?: {
         expect(element, `Missing rendered child ${selector}`).not.toBeNull();
         return element;
     };
-    return { fixture, facade, layout, viewport, navigation, unsaved, host, child, router, user, dialog };
+    return { fixture, facade, layout, viewport, navigation, unsaved, host, child, router, user, dialog, passkeyCandidate, activeTour };
 }
 
 function activeFast(): FastingSession {
@@ -629,6 +664,8 @@ function activeFast(): FastingSession {
 }
 
 type DashboardTestContext = {
+    passkeyCandidate: DashboardTestState['passkeyCandidate'];
+    activeTour: DashboardTestState['activeTour'];
     dialog: { open: ReturnType<typeof vi.fn> };
     user: DashboardTestState['user'];
     fixture: ComponentFixture<DashboardComponent>;

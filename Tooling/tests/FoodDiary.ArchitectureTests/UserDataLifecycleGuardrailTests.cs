@@ -109,6 +109,7 @@ public sealed class UserDataLifecycleGuardrailTests {
             "UserPrivacyConsentEvent(UserId):Cascade",
             "UserNutritionProfile(Id):Cascade",
             "UserLoginEvent(UserId):Cascade",
+            "UserPasskey(UserId):Cascade",
             "UserRefreshTokenSession(UserId):Cascade",
             "UserRole(UserId):Cascade",
             "UserRoleAuditEvent(UserId):Cascade",

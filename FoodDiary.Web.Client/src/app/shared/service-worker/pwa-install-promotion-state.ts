@@ -9,6 +9,7 @@ export type PwaInstallPromotionState = {
     lastSeenAt: number | null;
     snoozedUntil: number | null;
     never: boolean;
+    deferred: boolean;
 };
 
 export function parseInstallPromotionState(value: unknown): PwaInstallPromotionState {
@@ -19,6 +20,7 @@ export function parseInstallPromotionState(value: unknown): PwaInstallPromotionS
         lastSeenAt: parseTimestamp(data['lastSeenAt']),
         snoozedUntil: parseTimestamp(data['snoozedUntil']),
         never: data['never'] === true,
+        deferred: data['deferred'] === true,
     };
 }
 
@@ -26,6 +28,7 @@ export function recordInstallPromotionVisit(state: PwaInstallPromotionState, now
     const startsVisit = state.visits === 0 || state.lastSeenAt === null || now - state.lastSeenAt >= PWA_PROMOTION_SESSION_IDLE_MS;
     return {
         ...state,
+        deferred: !startsVisit && state.deferred,
         visits: Math.min(state.visits + (startsVisit ? 1 : 0), PWA_PROMOTION_MIN_VISITS),
         lastSeenAt: now,
     };

@@ -319,7 +319,7 @@
       },
       "engine": "browser",
       "check": "browser:login-autocomplete",
-      "statement": "Expose username and current-password autocomplete on rendered login inputs.",
+      "statement": "Expose username and current-password on rendered login inputs and append webauthn to username where passkey login is offered.",
       "severity": "error",
       "scopes": ["client"],
       "scenarios": ["login"]
@@ -437,7 +437,7 @@
       "statement": "Review modern form features and their fallbacks against supported browsers.",
       "severity": "error",
       "scopes": ["client", "admin"],
-      "procedure": "The automated public matrix runs Chromium, Firefox and WebKit; owned journeys cover selected authenticated client/admin states. Review browser/OS-specific permission denial, password-manager autofill, keyboard/IME, native dialogs, camera/media, actual system palettes, translations and private themes on supported devices. Axe author contrast is measured in normal colors because axe #3978 mixes system and authored colors; visually check real forced-color palettes. Record unsupported APIs and verify the existing fallback, rather than adding optional browser features solely to satisfy a recipe."
+      "procedure": "The automated public matrix runs Chromium, Firefox and WebKit. Owned journeys cover selected authenticated client/admin states. Review browser/OS-specific permission denial, password-manager autofill, keyboard/IME, native dialogs, camera/media, actual system palettes, translations and private themes on supported devices. Exercise passkey creation, sign-in, cancellation and removal on physical devices in a browser and installed PWA. Check password fallback with no eligible provider. Axe author contrast is measured in normal colors because axe #3978 mixes system and authored colors. Visually check real forced-color palettes. Record unsupported APIs and verify the existing fallback."
     },
     {
       "id": "media-semantics",
@@ -685,6 +685,7 @@
       "statement": "Execute UI kit form, keyboard, overlay and control behavior contracts.",
       "requiredSuites": [
         "fd-ui-form.directive.spec.ts",
+        "fd-ui-input.spec.ts",
         "fd-ui-text-enter.directive.spec.ts",
         "fd-ui-select.spec.ts",
         "fd-ui-dialog-background.spec.ts"
@@ -746,9 +747,14 @@
         "reviewedBlob": "c6fe3610e59417e2925ed0a2aedc668eaf4e0678",
         "anchor": "Web Privacy Guidelines for Developers"
       },
-      "statement": "Execute session, telemetry, theme, preload and PWA lifecycle contracts.",
+      "statement": "Execute session, passkey sign-in and management, telemetry, theme, preload and PWA lifecycle contracts.",
       "requiredSuites": [
         "auth-metadata-storage.service.spec.ts",
+        "services/auth.service.spec.ts",
+        "interceptor/auth.interceptor.spec.ts",
+        "shared/auth/passkey-browser.service.spec.ts",
+        "auth/components/auth/auth.spec.ts",
+        "security-card/user-manage-passkeys.spec.ts",
         "frontend-observability.service.spec.ts",
         "theme.service.spec.ts",
         "app-update.service.spec.ts",
@@ -2805,22 +2811,21 @@
     },
     {
       "guide": "passkey-authentication",
-      "status": "not-applicable",
-      "requirements": ["guide-applicability"],
-      "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
-      "evidence": [
-        "FoodDiary.Web.Client/src/app/features/auth",
-        "FoodDiary.Web.Client/src/app/services/auth.service.ts"
+      "status": "reviewed",
+      "requirements": [
+        "login-autocomplete",
+        "form-attributes",
+        "owner-app-platform",
+        "owner-controls",
+        "fallback-compatibility"
       ],
-      "whenAbsent": {
-        "patterns": [
-          "\\bPublicKeyCredential\\b|\\bPasswordCredential\\b|\\b(?:navigator|browserNavigator)\\.credentials\\b"
-        ],
-        "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
-        "examples": [
-          "PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();"
-        ]
-      },
+      "reason": "The login form offers an explicit passkey button and conditional WebAuthn autofill. An explicit request cancels pending autofill. Password sign-in remains available after cancellation. The browser and installed PWA use the existing session lifecycle.",
+      "evidence": [
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.ts",
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.spec.ts",
+        "FoodDiary.Web.Client/src/app/services/auth.service.spec.ts",
+        "FoodDiary.Web.Client/e2e/client-live/passkeys.spec.ts"
+      ],
       "reviewedBlob": "f198027d6f68d10baab3dbadd090726f527f56b0",
       "anchor": "Passkey Authentication"
     },
@@ -2828,18 +2833,21 @@
       "guide": "passkey-conditional-create",
       "status": "not-applicable",
       "requirements": ["guide-applicability"],
-      "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
+      "reason": "Creation requires a user action in profile security. Only sign-in uses conditional mediation.",
       "evidence": [
-        "FoodDiary.Web.Client/src/app/features/auth",
-        "FoodDiary.Web.Client/src/app/services/auth.service.ts"
+        "FoodDiary.Web.Client/src/app/shared/auth/passkey-browser.service.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/lib/passkeys.facade.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.spec.ts"
       ],
       "whenAbsent": {
         "patterns": [
-          "\\bPublicKeyCredential\\b|\\bPasswordCredential\\b|\\b(?:navigator|browserNavigator)\\.credentials\\b"
+          "\\bconditionalCreate\\b",
+          "\\bcredentials\\s*\\.\\s*create\\s*\\(\\s*\\{[^;]{0,500}\\bmediation\\s*:\\s*['\"]conditional['\"]"
         ],
-        "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
+        "reason": "Creation requires a user action in profile security. Only sign-in uses conditional mediation.",
         "examples": [
-          "PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();"
+          "if (capabilities.conditionalCreate) promote();",
+          "navigator.credentials.create({ publicKey, mediation: 'conditional' });"
         ]
       },
       "reviewedBlob": "4ed96d403e2a2b3bfc55f87a0cb2c40188778c8c",
@@ -2847,22 +2855,19 @@
     },
     {
       "guide": "passkey-management",
-      "status": "not-applicable",
-      "requirements": ["guide-applicability"],
-      "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
-      "evidence": [
-        "FoodDiary.Web.Client/src/app/features/auth",
-        "FoodDiary.Web.Client/src/app/services/auth.service.ts"
+      "status": "reviewed",
+      "requirements": [
+        "owner-app-platform",
+        "privacy-review",
+        "fallback-compatibility"
       ],
-      "whenAbsent": {
-        "patterns": [
-          "\\bPublicKeyCredential\\b|\\bPasswordCredential\\b|\\b(?:navigator|browserNavigator)\\.credentials\\b"
-        ],
-        "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
-        "examples": [
-          "PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();"
-        ]
-      },
+      "reason": "Profile security lists named keys with creation or last use dates. Revocation requires confirmation and a recent sign-in. The UI explains that a saved provider entry may remain after server revocation. Provider synchronization and renaming are outside this flow.",
+      "evidence": [
+        "FoodDiary.Web.Client/src/app/features/profile/lib/passkeys.facade.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.spec.ts",
+        "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/PasskeyCommandTests.cs",
+        "FoodDiary.Web.Client/e2e/client-live/passkeys.spec.ts"
+      ],
       "reviewedBlob": "f258c26f4a9d0ae86e579b300634c41c37c4226f",
       "anchor": "Passkey Management"
     },
@@ -2870,18 +2875,21 @@
       "guide": "passkey-reauthentication",
       "status": "not-applicable",
       "requirements": ["guide-applicability"],
-      "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
+      "reason": "Key changes require a recent ordinary login. An expired authorization sends the user through sign-out and sign-in. There is no separate in-session WebAuthn step-up prompt.",
       "evidence": [
-        "FoodDiary.Web.Client/src/app/features/auth",
-        "FoodDiary.Web.Client/src/app/services/auth.service.ts"
+        "FoodDiary.Web.Client/src/app/features/profile/lib/passkeys.facade.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.spec.ts",
+        "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/PasskeyCommandTests.cs"
       ],
       "whenAbsent": {
         "patterns": [
-          "\\bPublicKeyCredential\\b|\\bPasswordCredential\\b|\\b(?:navigator|browserNavigator)\\.credentials\\b"
+          "\\b(?:reauthenticateWithPasskey|passkeyReauthentication|reauthenticatePasskey)(?:Async)?\\b|/passkeys?/reauth(?:entication|enticate)?\\b",
+          "\\ballowCredentials\\s*:\\s*\\[\\s*[^\\s\\]]"
         ],
-        "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
+        "reason": "Key changes require a recent ordinary login. An expired authorization sends the user through sign-out and sign-in. There is no separate in-session WebAuthn step-up prompt.",
         "examples": [
-          "PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();"
+          "await reauthenticateWithPasskeyAsync();",
+          "const options = { allowCredentials: [{ id: registeredId, type: 'public-key' }] };"
         ]
       },
       "reviewedBlob": "178931d398f06e9da90fd6bfa970753e4445fb19",
@@ -2889,43 +2897,39 @@
     },
     {
       "guide": "passkey-registration",
-      "status": "not-applicable",
-      "requirements": ["guide-applicability"],
-      "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
-      "evidence": [
-        "FoodDiary.Web.Client/src/app/features/auth",
-        "FoodDiary.Web.Client/src/app/services/auth.service.ts"
+      "status": "reviewed",
+      "requirements": [
+        "owner-app-platform",
+        "fallback-compatibility",
+        "security-policy-review"
       ],
-      "whenAbsent": {
-        "patterns": [
-          "\\bPublicKeyCredential\\b|\\bPasswordCredential\\b|\\b(?:navigator|browserNavigator)\\.credentials\\b"
-        ],
-        "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
-        "examples": [
-          "PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();"
-        ]
-      },
+      "reason": "The user explicitly adds a key in profile security after a recent sign-in. The browser creates the credential and the server verifies it against the account and challenge. Owner tests cover options conversion and stale sessions. Device and provider compatibility still need review.",
+      "evidence": [
+        "FoodDiary.Web.Client/src/app/shared/auth/passkey-browser.service.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/lib/passkeys.facade.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.spec.ts",
+        "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Integrations/PasskeyProviderTests.cs",
+        "FoodDiary.Web.Client/e2e/client-live/passkeys.spec.ts"
+      ],
       "reviewedBlob": "e260d10faa6f165ab7cb82706c0e7eb2610da8df",
       "anchor": "Passkey Registration"
     },
     {
       "guide": "passkeys",
-      "status": "not-applicable",
-      "requirements": ["guide-applicability"],
-      "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
-      "evidence": [
-        "FoodDiary.Web.Client/src/app/features/auth",
-        "FoodDiary.Web.Client/src/app/services/auth.service.ts"
+      "status": "reviewed",
+      "requirements": [
+        "owner-app-platform",
+        "credential-storage",
+        "fallback-compatibility",
+        "security-policy-review"
       ],
-      "whenAbsent": {
-        "patterns": [
-          "\\bPublicKeyCredential\\b|\\bPasswordCredential\\b|\\b(?:navigator|browserNavigator)\\.credentials\\b"
-        ],
-        "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
-        "examples": [
-          "PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();"
-        ]
-      },
+      "reason": "The website and standalone PWA share a secure-context WebAuthn adapter with feature detection and a binary conversion fallback for older browsers. The server owns verification. Browser sessions use the existing cookie flow. Deployment origins and physical device behavior need separate verification.",
+      "evidence": [
+        "FoodDiary.Web.Client/src/app/shared/auth/passkey-browser.service.ts",
+        "FoodDiary.Web.Client/src/app/shared/auth/passkey-browser.service.spec.ts",
+        "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Integrations/PasskeyProviderTests.cs",
+        "FoodDiary.Web.Client/e2e/client-live/passkeys.spec.ts"
+      ],
       "reviewedBlob": "be2df600e6d897117200cbd2ae4f1a908119e973",
       "anchor": "Passkeys Orientation"
     },
@@ -3196,18 +3200,23 @@
       "guide": "quick-sign-ins",
       "status": "not-applicable",
       "requirements": ["guide-applicability"],
-      "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
+      "reason": "The sign-in form uses conditional WebAuthn autofill and a standard passkey prompt. It does not invoke Immediate UI or request password credentials through the Credential Management API.",
       "evidence": [
-        "FoodDiary.Web.Client/src/app/features/auth",
-        "FoodDiary.Web.Client/src/app/services/auth.service.ts"
+        "FoodDiary.Web.Client/src/app/shared/auth/passkey-browser.service.ts",
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.ts",
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.spec.ts"
       ],
       "whenAbsent": {
         "patterns": [
-          "\\bPublicKeyCredential\\b|\\bPasswordCredential\\b|\\b(?:navigator|browserNavigator)\\.credentials\\b"
+          "\\b(?:immediateGet|PasswordCredential)\\b",
+          "\\buiMode\\s*:\\s*['\"]immediate['\"]",
+          "\\bcredentials\\s*\\.\\s*get\\s*\\(\\s*\\{[^;]{0,500}\\bpassword\\s*:\\s*true\\b"
         ],
-        "reason": "Current authentication uses password, Google and Telegram plus server refresh cookies. No WebAuthn/passkey registration, discovery, promotion or management exists; do not add a new authentication product as a quality refactor.",
+        "reason": "The sign-in form uses conditional WebAuthn autofill and a standard passkey prompt. It does not invoke Immediate UI or request password credentials through the Credential Management API.",
         "examples": [
-          "PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();"
+          "if (capabilities.immediateGet) signIn();",
+          "navigator.credentials.get({ uiMode: 'immediate', publicKey });",
+          "navigator.credentials.get({ password: true });"
         ]
       },
       "reviewedBlob": "a9ba4736ec1e996f5914bc3f237824979e20a061",

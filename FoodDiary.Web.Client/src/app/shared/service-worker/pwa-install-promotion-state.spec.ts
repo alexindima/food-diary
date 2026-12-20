@@ -10,7 +10,13 @@ describe('PWA install promotion persisted state', () => {
     it.each([null, undefined, 'invalid', [], { visits: -1, never: 'true', lastSeenAt: NaN, snoozedUntil: Infinity }])(
         'recovers malformed state without opting a user out: %j',
         value => {
-            expect(parseInstallPromotionState(value)).toEqual({ visits: 0, lastSeenAt: null, snoozedUntil: null, never: false });
+            expect(parseInstallPromotionState(value)).toEqual({
+                visits: 0,
+                lastSeenAt: null,
+                snoozedUntil: null,
+                never: false,
+                deferred: false,
+            });
         },
     );
 
@@ -18,6 +24,7 @@ describe('PWA install promotion persisted state', () => {
         expect(parseInstallPromotionState({ visits: 999, never: true, lastSeenAt: START, snoozedUntil: null })).toEqual({
             visits: 3,
             never: true,
+            deferred: false,
             lastSeenAt: START,
             snoozedUntil: null,
         });
@@ -37,7 +44,7 @@ describe('PWA install visit boundaries', () => {
 
     it('recovers after a backwards clock change and never exceeds three visits', () => {
         const rolledBack = recordInstallPromotionVisit(
-            { visits: 1, lastSeenAt: START + HALF_HOUR, snoozedUntil: null, never: false },
+            { visits: 1, lastSeenAt: START + HALF_HOUR, snoozedUntil: null, never: false, deferred: true },
             START,
         );
         expect(rolledBack).toMatchObject({ visits: 1, lastSeenAt: START });

@@ -12,6 +12,11 @@ namespace FoodDiary.Modules.Identity.Infrastructure;
 
 public static class IdentityProviderRegistration {
     public static IServiceCollection AddIdentityProvider(this IServiceCollection services, IConfiguration configuration) {
+        services.AddOptions<PasskeyProviderOptions>()
+            .Bind(configuration.GetSection(PasskeyProviderOptions.SectionName))
+            .Validate(PasskeyProviderOptions.IsValid, "Passkeys:Origin must be an HTTPS origin with no path or credentials.")
+            .ValidateOnStart();
+        services.AddScoped<IPasskeyProvider, PasskeyProvider>();
         services.AddOptions<GoogleAuthOptions>()
             .Bind(configuration.GetSection(GoogleAuthOptions.SectionName))
             .Validate(GoogleAuthOptions.HasValidClientId,

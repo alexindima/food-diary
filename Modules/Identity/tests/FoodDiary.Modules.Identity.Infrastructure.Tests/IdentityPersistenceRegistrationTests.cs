@@ -1,5 +1,6 @@
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Common;
+using FoodDiary.Modules.Identity.Application.Authentication.Common;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence.Authentication;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence.Email;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence.Users;
@@ -34,7 +35,7 @@ public sealed class IdentityPersistenceRegistrationTests {
     }
 
     [Fact]
-    public void AddIdentityPersistence_LoginEventAliasesShareOneInstancePerScope() {
+    public void AddIdentityPersistence_LoginEventAndPasskeyAliasesShareOneInstancePerScope() {
         var services = new ServiceCollection();
         services.AddSingleton<IUserLoginEventQuery, UnusedLoginEventQuery>();
         services.AddSingleton(TimeProvider.System);
@@ -50,8 +51,11 @@ public sealed class IdentityPersistenceRegistrationTests {
         using IServiceScope first = provider.CreateScope();
         using IServiceScope second = provider.CreateScope();
         IUserLoginEventRepository repository = first.ServiceProvider.GetRequiredService<IUserLoginEventRepository>();
+        IPasskeyStore passkeys = first.ServiceProvider.GetRequiredService<IPasskeyStore>();
 
         Assert.Multiple(
+            () => Assert.Same(passkeys, first.ServiceProvider.GetRequiredService<IPasskeyReadStore>()),
+            () => Assert.NotSame(passkeys, second.ServiceProvider.GetRequiredService<IPasskeyStore>()),
             () => Assert.IsType<UserLoginEventRepository>(repository),
             () => Assert.Same(repository, first.ServiceProvider.GetRequiredService<IUserLoginEventReadRepository>()),
             () => Assert.Same(repository, first.ServiceProvider.GetRequiredService<IUserLoginEventWriteRepository>()),

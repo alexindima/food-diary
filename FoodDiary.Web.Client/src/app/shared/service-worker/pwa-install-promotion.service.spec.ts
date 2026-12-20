@@ -4,6 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PasskeyOfferService } from '../auth/passkey-offer.service';
+import { entityId } from '../models/semantics/entity-id';
 import { BrowserStorageService } from '../platform/browser-storage.service';
 import { type PwaInstallResult, PwaInstallService } from './pwa-install.service';
 import { PwaInstallPromotionService } from './pwa-install-promotion.service';
@@ -96,6 +98,26 @@ describe('PWA promotion visits', () => {
         expect(service.shouldShowBanner()).toBe(false);
         returnAfter(HALF_HOUR);
         expect(service.shouldShowBanner()).toBe(true);
+    });
+
+    it('pauses while checking passkeys and only defers installation until the next visit if the invitation appeared', () => {
+        const service = qualify();
+        const offer = TestBed.inject(PasskeyOfferService);
+        Object.assign(storage, { getItem: () => 'seen' });
+        offer.recordSignIn(entityId<'user'>('owner'), Date.now());
+        expect(service.shouldShowBanner()).toBe(false);
+        offer.clear();
+        expect(service.shouldShowBanner()).toBe(true);
+
+        service.deferForCurrentVisit();
+        expect(service.shouldShowBanner()).toBe(false);
+        expect(service.isDismissed()).toBe(false);
+        TestBed.resetTestingModule();
+        configureProviders();
+        const reloaded = start();
+        expect(reloaded.shouldShowBanner()).toBe(false);
+        returnAfter(HALF_HOUR);
+        expect(reloaded.shouldShowBanner()).toBe(true);
     });
 
     it('does not inflate visits on reloads or concurrent document initialization', () => {

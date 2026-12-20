@@ -125,6 +125,8 @@ public sealed class PersistenceTransactionGuardrailTests {
             ArchitectureTestPaths.FromRoot("Modules", "Marketing", "Infrastructure", "Persistence", "MarketingAttributionEventRepository.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Marketing", "Infrastructure", "Persistence", "MarketingUserDataPurgeParticipant.cs"),
             identityLoginEvents,
+            // Fence credential use/revocation, single-use challenges and bounded expiry cleanup in the owner transaction.
+            ArchitectureTestPaths.FromRoot("Modules", "Identity", "Infrastructure", "Persistence", "Authentication", "PasskeyStore.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Identity", "Infrastructure", "Persistence", "Authentication", "TelegramLoginTicketStore.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Identity", "Infrastructure", "Persistence", "Authentication", "TelegramOperationStore.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Identity", "Infrastructure", "Persistence", "Authentication", "IdentityUserDataPurgeParticipant.cs"),

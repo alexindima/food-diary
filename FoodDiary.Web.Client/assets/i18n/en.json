@@ -439,6 +439,11 @@
         }
     },
     "AUTH": {
+        "PASSKEY": {
+            "SIGN_IN": "Sign in with a passkey",
+            "CANCELLED": "Sign-in was cancelled or no passkey was available. Try again or use another sign-in method.",
+            "FAILED": "Couldn’t sign in with this passkey. Try again or use another sign-in method."
+        },
         "DIALOG_TITLE": "Account access",
         "TELEGRAM": {
             "TITLE": "Your diary in Telegram",
@@ -1191,6 +1196,17 @@
         },
         "TITLE_SHORT": "Today",
         "TITLE_FOR_DATE_SHORT": "{{ date }}",
+        "PASSKEY_PROMOTION": {
+            "TITLE": "Sign in faster",
+            "HINT": "Use Face ID, your fingerprint or your device PIN instead of a password.",
+            "CREATE": "Set up quick sign-in",
+            "SNOOZE": "Not now",
+            "DISMISS": "Don’t ask again",
+            "CANCELLED": "Setup cancelled.",
+            "ERROR": "Couldn’t set up quick sign-in.",
+            "SUCCESS": "Quick sign-in is ready",
+            "SUCCESS_HINT": "Next time, choose “Sign in with a passkey”."
+        },
         "INITIAL_SETUP": {
             "TITLE": "Make the diary your own",
             "HINT": "Enter your body details and choose your goals. You can do this later — start logging meals right away.",
@@ -6321,6 +6337,27 @@
         "GOOGLE_LINK_SUCCESS": "Google was linked successfully. You can use it to sign in next time.",
         "GOOGLE_LINK_ERROR": "Google could not be linked. Check that you selected the Google account with the same email and try again.",
         "SECURITY_SECTION": "Security and sign-in",
+        "PASSKEYS": {
+            "TITLE": "Passkeys",
+            "HINT": "Sign in with your face, fingerprint or device PIN. Your biometric data stays on your device. Only add a passkey on a trusted device.",
+            "UNSUPPORTED": "To add a passkey, open Food Diary in a browser that supports passkeys.",
+            "NAME": "Passkey name",
+            "DEFAULT_NAME": "My passkey",
+            "ADD": "Add passkey",
+            "ADDED": "Passkey added. You can use it the next time you sign in.",
+            "REMOVE": "Remove",
+            "REMOVE_TITLE": "Remove passkey?",
+            "REMOVE_MESSAGE": "You won’t be able to sign in with “{{name}}” on any device. You can still use your other sign-in methods.",
+            "REMOVED": "Passkey removed from your account. You can also delete it from your password manager.",
+            "CREATED": "Created",
+            "LAST_USED": "Last used",
+            "LOAD_FAILED": "Couldn’t load your passkeys.",
+            "CREATE_FAILED": "Couldn’t add this passkey. Check your saved passkeys and try again.",
+            "REMOVE_FAILED": "Couldn’t remove this passkey. Try again.",
+            "CANCELLED": "Passkey setup was cancelled or timed out. Try again when you’re ready.",
+            "EXISTS": "This device already has a passkey for this account. You can use another device or password manager.",
+            "REAUTHENTICATE": "To manage passkeys, sign out and sign back in to this account. Then return to Security and sign-in."
+        },
         "SECURITY_DESC": "Manage the ways you can access your account",
         "ACTIVE_SESSIONS_TITLE": "Active sessions",
         "ACTIVE_SESSIONS_DESCRIPTION": "Devices currently signed in to your account. Detailed IP addresses are not shown.",

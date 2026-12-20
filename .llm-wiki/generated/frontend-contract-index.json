@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 563,
-    "componentsWithoutDirectSpecs": 160,
-    "inputs": 2018,
-    "outputs": 601,
-    "apiCalls": 337,
-    "templatesWithTranslations": 417,
-    "translationKeys": 2534,
-    "consumerEdges": 1454,
-    "consumedComponents": 363,
+    "components": 566,
+    "componentsWithoutDirectSpecs": 161,
+    "inputs": 2021,
+    "outputs": 604,
+    "apiCalls": 341,
+    "templatesWithTranslations": 420,
+    "translationKeys": 2543,
+    "consumerEdges": 1464,
+    "consumedComponents": 366,
     "unconsumedComponents": 199
   },
   "components": [
@@ -2463,6 +2463,11 @@
           "required": false
         },
         {
+          "name": "passkeysEnabled",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "form",
           "type": "FieldTree<LoginFormValues>",
           "required": true
@@ -2515,6 +2520,10 @@
       ],
       "outputs": [
         {
+          "name": "passkeySelected",
+          "type": "PasskeyProof"
+        },
+        {
           "name": "loginNativeInput",
           "type": ""
         },
@@ -2528,6 +2537,28 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-login-form/auth-login-form.spec.ts"
+    },
+    {
+      "class": "AuthPasskeyLoginComponent",
+      "selector": "fd-auth-passkey-login",
+      "feature": "auth",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "selected",
+          "type": "PasskeyProof"
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "AuthPasswordResetFormComponent",
@@ -3898,6 +3929,19 @@
         }
       ],
       "specPath": null
+    },
+    {
+      "class": "DashboardPasskeyPromotionComponent",
+      "selector": "fd-dashboard-passkey-promotion",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.spec.ts"
     },
     {
       "class": "DashboardQuickAddComponent",
@@ -13576,6 +13620,10 @@
         {
           "name": "waistRetry",
           "type": ""
+        },
+        {
+          "name": "securityExpandedChange",
+          "type": ""
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.spec.ts"
@@ -13931,6 +13979,19 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.spec.ts"
     },
     {
+      "class": "UserManagePasskeysComponent",
+      "selector": "fd-user-manage-passkeys",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.spec.ts"
+    },
+    {
       "class": "UserManagePasswordMethodComponent",
       "selector": "fd-user-manage-password-method",
       "feature": "profile",
@@ -13973,6 +14034,11 @@
           "name": "email",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "expanded",
+          "type": "",
+          "required": false
         },
         {
           "name": "hasGoogleIdentity",
@@ -23099,7 +23165,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/login",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 210,
+      "line": 215,
       "publicMethod": "requestLogin",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23111,7 +23177,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/register",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 229,
+      "line": 234,
       "publicMethod": "register",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23123,7 +23189,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/verify-email",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 254,
+      "line": 259,
       "publicMethod": "verifyEmail",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23135,7 +23201,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/verify-email/resend",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 273,
+      "line": 278,
       "publicMethod": "resendEmailVerification",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23147,7 +23213,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/restore",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 290,
+      "line": 295,
       "publicMethod": "restoreAccount",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23159,7 +23225,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/google",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 311,
+      "line": 350,
       "publicMethod": "loginWithGoogle",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23171,7 +23237,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/google/link",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 322,
+      "line": 361,
       "publicMethod": "linkGoogle",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23183,7 +23249,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/password-reset/request",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 426,
+      "line": 465,
       "publicMethod": "requestPasswordReset",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23195,7 +23261,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/password-reset/confirm",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 439,
+      "line": 478,
       "publicMethod": "confirmPasswordReset",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23207,7 +23273,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/admin-sso/start",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 450,
+      "line": 489,
       "publicMethod": "startAdminSso",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23219,7 +23285,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/refresh",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 468,
+      "line": 507,
       "publicMethod": "refreshSession",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23231,7 +23297,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/session",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 469,
+      "line": 508,
       "publicMethod": "refreshSession",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23243,7 +23309,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/logout",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 612,
+      "line": 651,
       "publicMethod": "retryPendingLogoutAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23255,7 +23321,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/impersonation/exchange",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 757,
+      "line": 807,
       "publicMethod": "restoreSessionInternalAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -23488,6 +23554,54 @@
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.images",
       "resolvedUrlExpression": "/api/v{version}/images/{assetId}"
+    },
+    {
+      "feature": "shell",
+      "method": "GET",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/auth/passkeys",
+      "path": "FoodDiary.Web.Client/src/app/shared/api/passkeys.service.ts",
+      "line": 22,
+      "publicMethod": "list",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/auth/passkeys"
+    },
+    {
+      "feature": "shell",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/auth/passkeys/register/options",
+      "path": "FoodDiary.Web.Client/src/app/shared/api/passkeys.service.ts",
+      "line": 33,
+      "publicMethod": "beginRegistration",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/auth/passkeys/register/options"
+    },
+    {
+      "feature": "shell",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/auth/passkeys/register/verify",
+      "path": "FoodDiary.Web.Client/src/app/shared/api/passkeys.service.ts",
+      "line": 39,
+      "publicMethod": "register",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/auth/passkeys/register/verify"
+    },
+    {
+      "feature": "shell",
+      "method": "DELETE",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/auth/passkeys/{id}",
+      "path": "FoodDiary.Web.Client/src/app/shared/api/passkeys.service.ts",
+      "line": 46,
+      "publicMethod": "remove",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/auth/passkeys/{id}"
     },
     {
       "feature": "shell",
@@ -25619,6 +25733,14 @@
     },
     {
       "feature": "auth",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.html",
+      "keys": [
+        "AUTH.PASSKEY.SIGN_IN",
+        "COMMON.LOADING"
+      ]
+    },
+    {
+      "feature": "auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-password-reset-form/auth-password-reset-form.html",
       "keys": [
         "AUTH.RESET.BACK",
@@ -26099,6 +26221,16 @@
         "FASTING.REDESIGN.PHASE_PROGRESS",
         "FASTING.REDESIGN.TODAY",
         "FASTING.TITLE"
+      ]
+    },
+    {
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.html",
+      "keys": [
+        "COMMON.CLOSE",
+        "DASHBOARD.PASSKEY_PROMOTION.DISMISS",
+        "DASHBOARD.PASSKEY_PROMOTION.SNOOZE",
+        "DISABLED_HINTS.OPERATION_BUSY"
       ]
     },
     {
@@ -28019,6 +28151,20 @@
         "USER_MANAGE.BACKUP_EMAIL_LABEL",
         "USER_MANAGE.BACKUP_EMAIL_SENT",
         "USER_MANAGE.BACKUP_EMAIL_TITLE"
+      ]
+    },
+    {
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.html",
+      "keys": [
+        "DISABLED_HINTS.OPERATION_BUSY",
+        "USER_MANAGE.ACTIVE_SESSIONS_RELOAD",
+        "USER_MANAGE.PASSKEYS.ADD",
+        "USER_MANAGE.PASSKEYS.DEFAULT_NAME",
+        "USER_MANAGE.PASSKEYS.LOAD_FAILED",
+        "USER_MANAGE.PASSKEYS.NAME",
+        "USER_MANAGE.PASSKEYS.REMOVE",
+        "USER_MANAGE.PASSKEYS.TITLE"
       ]
     },
     {
@@ -31424,13 +31570,29 @@
         "isSubmitDisabled",
         "isSubmitting",
         "loginSubmitLabelKey",
+        "passkeysEnabled",
         "showRememberMe",
         "showRestoreAction"
       ],
       "outputsHandled": [
         "loginNativeInput",
+        "passkeySelected",
         "passwordResetOpen",
         "restoreSubmit"
+      ]
+    },
+    {
+      "component": "AuthPasskeyLoginComponent",
+      "selector": "fd-auth-passkey-login",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.ts",
+      "consumerFeature": "auth",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-login-form/auth-login-form.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "disabled"
+      ],
+      "outputsHandled": [
+        "selected"
       ]
     },
     {
@@ -32200,6 +32362,16 @@
         "blockToggle",
         "details"
       ]
+    },
+    {
+      "component": "DashboardPasskeyPromotionComponent",
+      "selector": "fd-dashboard-passkey-promotion",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
     },
     {
       "component": "DashboardQuickAddComponent",
@@ -35094,6 +35266,26 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "auth",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "fill",
+        "fullWidth",
+        "icon",
+        "loading",
+        "size",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "auth",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-password-reset-form/auth-password-reset-form.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -35434,6 +35626,28 @@
       "occurrences": 1,
       "inputsUsed": [
         "loading",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "appearance",
+        "ariaDescribedBy",
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "loading",
+        "size",
+        "type",
         "variant"
       ],
       "outputsHandled": []
@@ -36995,6 +37209,25 @@
       "inputsUsed": [
         "disabled",
         "loading",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "loading",
+        "size",
         "type",
         "variant"
       ],
@@ -38616,6 +38849,20 @@
       "occurrences": 3,
       "inputsUsed": [
         "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "accent",
+        "density",
+        "subtle"
       ],
       "outputsHandled": []
     },
@@ -41903,6 +42150,18 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -42355,6 +42614,18 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.html",
       "occurrences": 1,
       "inputsUsed": [
         "name"
@@ -43997,6 +44268,22 @@
       "outputsHandled": [
         "valueChange"
       ]
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "autocomplete",
+        "id",
+        "label",
+        "maximumLength",
+        "placeholder"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "FdUiInputComponent",
@@ -51298,6 +51585,7 @@
         "birthDateEdited",
         "birthDateInputInvalidChange",
         "heightInputInvalidChange",
+        "securityExpandedChange",
         "userFormPatch",
         "waistRetry",
         "weightRetry"
@@ -51418,6 +51706,16 @@
       ]
     },
     {
+      "component": "UserManagePasskeysComponent",
+      "selector": "fd-user-manage-passkeys",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
       "component": "UserManagePasswordMethodComponent",
       "selector": "fd-user-manage-password-method",
       "componentPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-password-method.ts",
@@ -51443,6 +51741,7 @@
         "canUnlinkTelegram",
         "canUsePassword",
         "email",
+        "expanded",
         "hasGoogleIdentity",
         "hasTelegramIdentity",
         "isLinkingGoogle",

@@ -6,10 +6,13 @@ office, mobile-network or VPN address.
 
 ## Policy
 
-- Password, Google and Telegram each allow 60 requests per minute per source IP
+- Password, passkey, Google and Telegram each allow 60 requests per minute per source IP
   on each API instance. These guards run before expensive credential validation.
   Trusted forwarded-header processing determines the source address; raw request
   headers and client-supplied user IDs cannot select another partition.
+- `RateLimiting:PasskeyLogin` covers both login options and verification.
+  Conditional autofill and explicit login share the same budget. Passkey
+  enrollment uses the authenticated action budgets.
 - Password failures share a counter across IP addresses for the normalized email
   (`Trim().ToUpperInvariant()`). This normalization only selects the guard key;
   it does not change the existing account lookup rules.

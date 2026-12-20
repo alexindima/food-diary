@@ -33,6 +33,7 @@ export type FdUiInputAutocomplete =
     | 'name'
     | 'email'
     | 'username'
+    | 'username webauthn'
     | 'current-password'
     | 'new-password'
     | 'one-time-code'
@@ -127,7 +128,9 @@ export class FdUiInputComponent implements FormValueControl<string | number | nu
         () =>
             this.appearance() === 'search' ||
             ['email', 'url', 'password', 'number', 'tel', 'date', 'datetime-local', 'time'].includes(this.type()) ||
-            ['email', 'username', 'current-password', 'new-password', 'one-time-code', 'url'].includes(this.autocomplete() ?? ''),
+            ['email', 'username', 'username webauthn', 'current-password', 'new-password', 'one-time-code', 'url'].includes(
+                this.autocomplete() ?? '',
+            ),
     );
 
     private readonly autofillSyncTimers = new Set<ReturnType<typeof setTimeout>>();

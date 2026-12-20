@@ -17,6 +17,7 @@
     <PackageVersion Include="Swashbuckle.AspNetCore" Version="11.0.1" />
 
     <!-- Application -->
+    <PackageVersion Include="Fido2" Version="4.3.3" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
 

@@ -23,11 +23,13 @@ import { ACCOUNT_ACCESS_STORAGE_KEY } from '../shared/auth/auth-metadata-storage
 import { AuthRecoveryStateService } from '../shared/auth/auth-recovery-state.service';
 import { BrowserSessionStateService } from '../shared/auth/browser-session-state.service';
 import { EmailVerificationCooldownService } from '../shared/auth/email-verification-cooldown.service';
+import { PasskeyOfferService } from '../shared/auth/passkey-offer.service';
 import { SessionEventsService } from '../shared/auth/session-events.service';
 import { telegramOAuthCode, telegramOAuthState } from '../shared/auth/telegram-oidc-values';
 import { TelegramWebAppService } from '../shared/auth/telegram-web-app.service';
 import { LocalizationService } from '../shared/i18n/localization.service';
 import { entityId } from '../shared/models/semantics/entity-id';
+import { PwaInstallService } from '../shared/service-worker/pwa-install.service';
 import { AuthService } from './auth.service';
 import { NavigationService } from './navigation.service';
 
@@ -98,6 +100,60 @@ function signIn(): void {
     service.login(login).subscribe();
     requests.expectOne(`${base}/login`).flush(response);
 }
+
+describe('Passkey invitations for new browser sessions', () => {
+    it('counts registration once and only offers after an explicit sign-in, never after restoring the cookie', async () => {
+        const credentials = new RegisterRequest({ email: response.user.email, password: login.password });
+        service.register(credentials).subscribe();
+        requests.expectOne(`${base}/register`).flush(response);
+        expect(TestBed.inject(PasskeyOfferService).candidate()).toBeNull();
+
+        TestBed.resetTestingModule();
+        configureAuthTesting();
+        const restored = service.ensureSessionReadyAsync();
+        requests.expectOne(`${base}/session`).flush(response);
+        await restored;
+        const offer = TestBed.inject(PasskeyOfferService);
+        expect(offer.candidate()).toBeNull();
+        service.loginWithGoogle({ credential: 'google-fixture' }).subscribe();
+        requests.expectOne(`${base}/google`).flush({ ...response, sessionId: 'google-session' });
+        expect(offer.candidate()).not.toBeNull();
+        service.invalidateLocalSession(false);
+        expect(offer.candidate()).toBeNull();
+    });
+
+    it('skips account confirmation and password renewal, and drops the invitation when another account takes over', async () => {
+        const offer = TestBed.inject(PasskeyOfferService);
+        signIn();
+        expect(offer.candidate()).toBeNull();
+        const expectedUserId = entityId<'user'>(response.user.id);
+        service.loginWithGoogle({ credential: 'google-fixture', expectedUserId }).subscribe();
+        requests.expectOne(`${base}/google`).flush(response);
+        expect(offer.candidate()).toBeNull();
+        service.login(new LoginRequest({ email: login.email, password: login.password, expectedUserId })).subscribe();
+        requests.expectOne(`${base}/login`).flush(response);
+        expect(offer.candidate()).toBeNull();
+        const renewal = service.completeRequiredPasswordChangeAsync('test-updated-password');
+        requests.expectOne(`${base}/login`).flush(response);
+        await renewal;
+        expect(offer.candidate()).toBeNull();
+        signIn();
+        expect(offer.candidate()).not.toBeNull();
+        service.acceptExternalAuthentication(
+            authResponseFromSdk({ ...response, sessionId: 'replacement', user: { ...response.user, id: 'other' } }),
+        );
+        expect(offer.candidate()).toBeNull();
+    });
+
+    it('does not offer enrollment after login with an existing passkey', async () => {
+        signIn();
+        const pending = firstValueFrom(service.loginWithPasskey({ state: 'attempt', credentialJson: '{}', rememberMe: false }));
+        const verify = await vi.waitFor(() => requests.expectOne(`${base}/passkeys/login/verify`));
+        verify.flush(response);
+        await pending;
+        expect(TestBed.inject(PasskeyOfferService).candidate()).toBeNull();
+    });
+});
 
 describe('Authentication during server rendering', () => {
     it('marks prerendered pages ready without restoring a browser session or redirecting', async () => {
@@ -332,9 +388,42 @@ it('sends a password reset link request and accepts the fresh cookie returned by
     expect(service.isAuthenticated()).toBe(true);
 });
 
+describe('Passkey login', () => {
+    it.each([
+        { standalone: true, rememberMe: false, expected: true },
+        { standalone: false, rememberMe: true, expected: true },
+        { standalone: false, rememberMe: false, expected: false },
+    ])(
+        'uses the browser session policy for a passkey in standalone=$standalone remember=$rememberMe',
+        async ({ standalone, rememberMe, expected }) => {
+            vi.spyOn(TestBed.inject(PwaInstallService), 'shouldRememberSession').mockReturnValue(standalone);
+            const proof = { state: 'login-attempt', credentialJson: '{}' };
+            const options = firstValueFrom(service.getPasskeyLoginOptions());
+            const request = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/passkeys/login/options` }));
+            expect(request.request.withCredentials).toBe(true);
+            request.flush({ state: proof.state, optionsJson: '{}' });
+            await expect(options).resolves.toEqual({ state: proof.state, optionsJson: '{}' });
+            const pending = firstValueFrom(service.loginWithPasskey({ ...proof, rememberMe }));
+            const verify = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/passkeys/login/verify` }));
+            expect(verify.request.withCredentials).toBe(true);
+            expect(verify.request.body).toEqual({ ...proof, rememberMe: expected });
+            verify.flush({ ...response, rememberMe: expected });
+            await pending;
+            expect(service.getSessionKey()).toBe(sessionId);
+            expect(service.getUserId()).toBe(response.user.id);
+            expect(service.getToken()).toBeNull();
+        },
+    );
+});
+
 describe('Authentication HTTP outcomes', () => {
     it.each([
         { endpoint: 'login', status: HttpStatusCode.Unauthorized, start: (): Observable<unknown> => service.login(login) },
+        {
+            endpoint: 'passkeys/login/verify',
+            status: HttpStatusCode.Unauthorized,
+            start: (): Observable<unknown> => service.loginWithPasskey({ state: 'attempt', credentialJson: '{}', rememberMe: false }),
+        },
         {
             endpoint: 'register',
             status: HttpStatusCode.Conflict,
@@ -389,9 +478,8 @@ describe('Authentication HTTP outcomes', () => {
 
             try {
                 const rejected = expect(firstValueFrom(start())).rejects.toMatchObject({ status, error: payload });
-                requests
-                    .expectOne({ method: 'POST', url: `${base}/${endpoint}` })
-                    .flush(payload, { status, statusText: 'Request rejected' });
+                const request = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/${endpoint}` }));
+                request.flush(payload, { status, statusText: 'Request rejected' });
                 await rejected;
                 expect(service.getSessionKey()).toBe(sessionId);
                 expect(service.requiresEmailVerification()).toBe(true);

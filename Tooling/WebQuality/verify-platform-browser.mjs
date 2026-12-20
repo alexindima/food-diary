@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { createServer } from "node:http";
+import { inspectPage } from "../../FoodDiary.Web.Client/quality/modern-web-guidance/browser.mjs";
 import {
     inspectPlatformPage,
     platformBrowserChecks,
@@ -210,6 +211,32 @@ try {
         0,
         "HTML credential tokens remain valid without DOM property reflection.",
     );
+    for (const [passkeys, token, valid] of [
+        [false, "username", true],
+        [false, "username webauthn", false],
+        [true, "username webauthn", true],
+        [true, "username", false],
+        [true, "webauthn username", false],
+        [true, "webauthn", false],
+    ]) {
+        await page.locator("form").evaluate((form, { passkeys, token }) => {
+            form.querySelector("[data-testid=passkey-login]")?.remove();
+            if (passkeys) {
+                const control = document.createElement("span");
+                control.dataset.testid = "passkey-login";
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = "Sign in with a passkey";
+                control.append(button);
+                form.append(control);
+            }
+            form.querySelector("input[type=email]").setAttribute("autocomplete", token);
+        }, { passkeys, token });
+        for (const check of ["browser:login-autocomplete", "browser:form-attributes"]) {
+            const result = await inspectPage(page, check, { kind: "login", locale: "en" });
+            assert.equal(result.findings.length === 0, valid, `${check}, passkeys=${passkeys}, token=${token}`);
+        }
+    }
     for (const broken of [false, true]) {
         await page.goto(
             `http://127.0.0.1:${server.address().port}/nested?state=${broken ? "broken" : "preserved"}`,

@@ -185,6 +185,7 @@ test("owned settings clear credentials while retaining non-secret password-reset
     assert.equal(configuration.OpenAi.ApiKey, "");
     assert.ok(configuration.Email.PasswordResetPath.length > 0);
     assert.equal(configuration.MailInboxClient.AllowInsecureLoopback, true);
+    assert.equal(configuration.Passkeys.AllowLocalhost, true);
     assert.ok(
         configuration.ConnectionStrings.DefaultConnection.startsWith(
             "Host=127.0.0.1;",
@@ -266,6 +267,11 @@ test("admin workspace keeps shared sources unchanged and uses separate local aut
         assert.match(adminEnvironment, /auth: '\/api\/v1\/auth'/u);
         assert.match(adminEnvironment, /buildVersion: 'task'/u);
         assert.match(adminEnvironment, /googleClientId: ''/u);
+        assert.deepEqual(
+            generated.projects["food-diary-web-client"].architect.serve.configurations.task.allowedHosts,
+            ["localhost"],
+        );
+        assert.equal(generated.projects["fooddiary-admin"].architect.serve.configurations.task.allowedHosts, undefined);
         for (const project of Object.values(generated.projects)) {
             const build = project.architect.build;
             for (const asset of build.options.assets)

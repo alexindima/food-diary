@@ -274,8 +274,10 @@ export async function inspectPlatformPage(page, check, scenario) {
                 const purpose = kind === 'register' ? 'new-password' : 'current-password';
                 const password = form.querySelector(`input[autocomplete="${purpose}"]`);
                 if (form.method !== 'post') fail('Credential form transport must be POST.');
-                if (!email || email.getAttribute('autocomplete')?.trim().toLowerCase() !== 'username')
-                    fail('Credential email must identify the password-manager username.');
+                const passkeys = kind === 'login' && form.querySelector('[data-testid="passkey-login"] button');
+                const username = passkeys ? 'username webauthn' : 'username';
+                if (!email || email.getAttribute('autocomplete')?.trim().toLowerCase() !== username)
+                    fail(`Credential email must use autocomplete="${username}".`);
                 if (!password || password.type !== 'password')
                     fail('Credential password must be masked and identify its current/new purpose.');
                 for (const field of [email, password].filter(Boolean)) {

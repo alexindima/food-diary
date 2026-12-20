@@ -15,6 +15,7 @@ import { AUTH_PASSWORD_RESET_COOLDOWN_SECONDS } from '../../config/runtime-ui.to
 import { AuthService } from '../../services/auth.service';
 import { AuthCookieSessionService } from '../../shared/auth/auth-cookie-session.service';
 import { EmailVerificationCooldownService } from '../../shared/auth/email-verification-cooldown.service';
+import { PasskeyBrowserService } from '../../shared/auth/passkey-browser.service';
 import { SessionEventsService } from '../../shared/auth/session-events.service';
 import { TelegramBackupEmailFlowService } from '../../shared/auth/telegram-backup-email-flow.service';
 import { telegramLoginTicket } from '../../shared/auth/telegram-oidc-values';
@@ -200,6 +201,7 @@ function configureAuthRoutes(authenticated = false, requiresPasswordChange = fal
 
 function localBoundaryProviders(): Provider[] {
     return [
+        { provide: PasskeyBrowserService, useValue: { isSupported: (): boolean => false } },
         { provide: PwaInstallService, useValue: { shouldRememberSession: (): boolean => false } },
         { provide: LocalizationService, useValue: { getCurrentLanguage: (): string => 'en' } },
         { provide: EmailVerificationCooldownService, useValue: { remainingSeconds: (): number => 0 } },

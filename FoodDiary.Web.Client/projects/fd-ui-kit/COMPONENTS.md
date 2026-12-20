@@ -82,7 +82,8 @@ Signal Forms validation error for an invalid manual date.
 `id`. Provide stable IDs for account fields so native form serialization and
 password managers retain the field identity. Identifier, password and search
 controls disable spelling correction and capitalization; ordinary prose keeps
-the browser defaults.
+the browser defaults. Use `autocomplete="username webauthn"` for login identifiers
+when the sign-in flow also requests conditional passkey autofill.
 
 ## Typography
 

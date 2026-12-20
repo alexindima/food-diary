@@ -69,7 +69,7 @@ public static class ApiOptionsServiceCollectionExtensions {
                 .Validate(ApiRateLimitingOptions.HasValidAuth,
                     "RateLimiting:Auth requires positive PermitLimit/WindowSeconds and non-negative QueueLimit.")
                 .Validate(ApiRateLimitingOptions.HasValidLoginPolicies,
-                    "RateLimiting:PasswordLogin/GoogleLogin/TelegramLogin require positive PermitLimit/WindowSeconds and non-negative QueueLimit.")
+                    "RateLimiting:PasswordLogin/PasskeyLogin/GoogleLogin/TelegramLogin require positive PermitLimit/WindowSeconds and non-negative QueueLimit.")
                 .Validate(ApiRateLimitingOptions.HasValidTelegramOperations,
                     "RateLimiting:TelegramOperations requires positive PermitLimit/WindowSeconds and non-negative QueueLimit.")
                 .Validate(ApiRateLimitingOptions.HasValidSessionRestore,

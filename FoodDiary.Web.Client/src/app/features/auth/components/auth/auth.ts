@@ -26,6 +26,8 @@ import { environment } from '../../../../../environments/environment';
 import { AUTH_PASSWORD_RESET_COOLDOWN_SECONDS } from '../../../../config/runtime-ui.tokens';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
+import type { PasskeyProof } from '../../../../shared/auth/passkey.data';
+import { PasskeyBrowserService } from '../../../../shared/auth/passkey-browser.service';
 import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
 import type { UserId } from '../../../../shared/models/semantics/entity-id';
@@ -72,6 +74,7 @@ export class AuthComponent {
     private readonly passwordResetCooldownSecondsDefault = inject(AUTH_PASSWORD_RESET_COOLDOWN_SECONDS);
     private readonly googleManager = inject(AuthGoogleManager);
     private readonly authFlowFacade = inject(AuthFlowFacade);
+    private readonly passkeyBrowser = inject(PasskeyBrowserService);
     private readonly browserWindow = inject(BrowserWindowService);
     private readonly pwa = inject(PwaInstallService);
 
@@ -98,6 +101,10 @@ export class AuthComponent {
         },
     });
     protected readonly showRememberMe = computed(() => !this.pwa.shouldRememberSession());
+    private readonly supportsPasskeys = signal(false);
+    protected readonly passkeysEnabled = computed(
+        () => this.supportsPasskeys() && (this.initialAdminReturnUrl() ?? '').length === 0 && !this.googleLinkRequired(),
+    );
 
     private readonly initialView = computed(() => ({
         mode: this.initialMode(),
@@ -139,6 +146,9 @@ export class AuthComponent {
     private failedLoginValues: LoginFormValues | null = null;
 
     public constructor() {
+        afterNextRender(() => {
+            this.supportsPasskeys.set(this.passkeyBrowser.isSupported());
+        });
         this.subscribeFormChanges();
         this.registerRenderingEffects();
         void this.googleManager.initializeAsync(credential => {
@@ -327,6 +337,36 @@ export class AuthComponent {
             this.loginFormComponent()?.googleButton()?.nativeElement,
             this.registerFormComponent()?.googleButton()?.nativeElement,
         );
+    }
+
+    protected onPasskey(proof: PasskeyProof): void {
+        if (!this.passkeysEnabled() || this.isLoginSubmitDisabled() || this.showPasswordReset() || this.authMode() !== 'login') {
+            return;
+        }
+        const tabVersion = this.authTabVersion;
+        this.clearGlobalError();
+        this.isSubmitting.set(true);
+        this.authFlowFacade
+            .loginWithPasskey({
+                ...proof,
+                rememberMe: this.loginModel().rememberMe,
+                expectedUserId: this.confirmationUserId() ?? undefined,
+            })
+            .subscribe(result => {
+                if (this.destroyRef.destroyed) {
+                    return;
+                }
+                this.isSubmitting.set(false);
+                if (result === 'success') {
+                    void this.completeAuthenticatedNavigationAndCloseAsync();
+                } else if (tabVersion === this.authTabVersion) {
+                    if (result === 'accountMismatch' || result === 'rateLimited') {
+                        this.handleLoginResult(result);
+                    } else {
+                        this.setGlobalError('AUTH.PASSKEY.FAILED');
+                    }
+                }
+            });
     }
 
     private onGoogleCredential(credential: string): void {

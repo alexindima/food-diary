@@ -1,4 +1,5 @@
 export * from './ai.service';
+export * from './auth-passkeys.service';
 export * from './auth-sessions.service';
 export * from './auth.service';
 export * from './billing.service';
@@ -40,6 +41,7 @@ export * from './weekly-check-in.service';
 export * from './weekly-goals.service';
 export * from './weight-entries.service';
 import { AiSdk } from './ai.service';
+import { AuthPasskeysSdk } from './auth-passkeys.service';
 import { AuthSessionsSdk } from './auth-sessions.service';
 import { AuthSdk } from './auth.service';
 import { BillingSdk } from './billing.service';
@@ -83,6 +85,7 @@ import { WeightEntriesSdk } from './weight-entries.service';
 export const APIS = [
     AiSdk,
     AuthSdk,
+    AuthPasskeysSdk,
     AuthSessionsSdk,
     BillingSdk,
     ClientTasksSdk,

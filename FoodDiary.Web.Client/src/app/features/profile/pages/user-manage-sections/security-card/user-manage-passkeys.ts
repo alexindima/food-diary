@@ -1,0 +1,76 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { form, FormField } from '@angular/forms/signals';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FdUiTextEnterDirective } from 'fd-ui-kit';
+import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
+import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
+import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
+
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
+import { UserDateTimePipe } from '../../../../../shared/i18n/user-date-time.pipe';
+import type { Passkey } from '../../../../../shared/models/passkey.model';
+import { PasskeysFacade } from '../../../lib/passkeys.facade';
+
+@Component({
+    selector: 'fd-user-manage-passkeys',
+    imports: [
+        FormField,
+        TranslatePipe,
+        FdUiTextEnterDirective,
+        FdUiButtonComponent,
+        FdUiIconComponent,
+        FdUiInputComponent,
+        UserDateTimePipe,
+    ],
+    templateUrl: './user-manage-passkeys.html',
+    styleUrl: '../../user-manage/user-manage.scss',
+    providers: [PasskeysFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class UserManagePasskeysComponent {
+    private readonly dialogs = inject(FdUiDialogService);
+    private readonly translate = inject(TranslateService);
+    private readonly destroyRef = inject(DestroyRef);
+    protected readonly passkeys = inject(PasskeysFacade);
+    protected readonly locale = injectCurrentLanguage();
+    protected readonly name = form(signal({ name: '' })).name;
+
+    public constructor() {
+        this.passkeys.load();
+    }
+
+    protected add(): void {
+        const draft = this.name().value().trim();
+        const name = draft.length > 0 ? draft : this.translate.instant('USER_MANAGE.PASSKEYS.DEFAULT_NAME');
+        this.passkeys.create(name, () => {
+            this.name().value.set('');
+        });
+    }
+
+    protected confirmRemoval(key: Passkey): void {
+        if (this.passkeys.busy()) {
+            return;
+        }
+        this.dialogs
+            .open(FdUiConfirmDialogComponent, {
+                preset: 'confirm',
+                data: {
+                    title: this.translate.instant('USER_MANAGE.PASSKEYS.REMOVE_TITLE'),
+                    message: this.translate.instant('USER_MANAGE.PASSKEYS.REMOVE_MESSAGE', { name: key.name }),
+                    confirmLabel: this.translate.instant('USER_MANAGE.PASSKEYS.REMOVE'),
+                    cancelLabel: this.translate.instant('COMMON.CANCEL'),
+                    danger: true,
+                },
+            })
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(confirmed => {
+                if (confirmed === true) {
+                    this.passkeys.remove(key.id);
+                }
+            });
+    }
+}

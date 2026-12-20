@@ -168,8 +168,9 @@ export async function inspectPage(page, check, scenario) {
                 const email = root?.querySelector('input[type="email"]');
                 const password = root?.querySelector('input[autocomplete="current-password"], input[type="password"]');
                 observations = 2;
-                if (!email || email.getAttribute('autocomplete')?.trim().toLowerCase() !== 'username')
-                    fail('Rendered login email must use autocomplete="username".');
+                const username = root?.querySelector('[data-testid="passkey-login"] button') ? 'username webauthn' : 'username';
+                if (!email || email.getAttribute('autocomplete')?.trim().toLowerCase() !== username)
+                    fail(`Rendered login email must use autocomplete="${username}".`);
                 if (!password || password.getAttribute('autocomplete')?.trim().toLowerCase() !== 'current-password')
                     fail('Rendered login password must use autocomplete="current-password".');
             }

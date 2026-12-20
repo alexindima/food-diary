@@ -5,8 +5,8 @@
     "entities": 104,
     "valueObjects": 145,
     "invariants": 856,
-    "persistenceMappings": 108,
-    "indexes": 202,
+    "persistenceMappings": 110,
+    "indexes": 205,
     "relationships": 45
   },
   "domainTypes": [
@@ -9013,6 +9013,16 @@
     },
     {
       "area": "FoodDiary",
+      "entity": "PasskeyChallenge",
+      "table": "PasskeyChallenges",
+      "indexes": [
+        "challenge => challenge.ExpiresAtUtc)"
+      ],
+      "relationships": [],
+      "path": "Modules/Identity/PersistenceModel/Configurations/Authentication/PasskeyChallengeConfiguration.cs"
+    },
+    {
+      "area": "FoodDiary",
       "entity": "Product",
       "table": "ProductImages",
       "indexes": [
@@ -9480,6 +9490,17 @@
         }
       ],
       "path": "Modules/Users/PersistenceModel/Persistence/Configurations/Users/UserNutritionProfileConfiguration.cs"
+    },
+    {
+      "area": "FoodDiary",
+      "entity": "UserPasskey",
+      "table": "UserPasskeys",
+      "indexes": [
+        "key => key.CredentialId).IsUnique()",
+        "key => new { key.UserId, key.Slot }).IsUnique()"
+      ],
+      "relationships": [],
+      "path": "Modules/Identity/PersistenceModel/Configurations/Authentication/UserPasskeyConfiguration.cs"
     },
     {
       "area": "FoodDiary",

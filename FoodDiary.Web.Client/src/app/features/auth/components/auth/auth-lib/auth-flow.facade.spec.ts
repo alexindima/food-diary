@@ -13,6 +13,7 @@ import { AuthFlowFacade } from './auth-flow.facade';
 
 let authServiceMock: {
     login: ReturnType<typeof vi.fn>;
+    loginWithPasskey: ReturnType<typeof vi.fn>;
     loginWithGoogle: ReturnType<typeof vi.fn>;
     linkGoogle: ReturnType<typeof vi.fn>;
     register: ReturnType<typeof vi.fn>;
@@ -31,6 +32,7 @@ let marketingAttributionMock: {
 beforeEach(() => {
     authServiceMock = {
         login: vi.fn(),
+        loginWithPasskey: vi.fn(),
         loginWithGoogle: vi.fn(),
         linkGoogle: vi.fn(),
         register: vi.fn(),
@@ -57,6 +59,19 @@ beforeEach(() => {
 });
 
 describe('AuthFlowFacade login', () => {
+    it('prepares the profile language on passkey login and preserves the reauthentication owner check', async () => {
+        const facade = TestBed.inject(AuthFlowFacade);
+        const request = { state: 'attempt', credentialJson: '{}', rememberMe: false, expectedUserId: entityId<'user'>('owner') };
+        authServiceMock.loginWithPasskey
+            .mockReturnValueOnce(of(createAuthResponse('ru')))
+            .mockReturnValueOnce(throwError(() => ({ error: { error: 'Authentication.ReauthenticationAccountMismatch' } })));
+        await expect(firstValueFrom(facade.loginWithPasskey(request))).resolves.toBe('success');
+        expect(authServiceMock.loginWithPasskey).toHaveBeenCalledExactlyOnceWith(request);
+        await expect(firstValueFrom(facade.loginWithPasskey(request))).resolves.toBe('accountMismatch');
+        expect(localizationServiceMock.applyLanguagePreferenceAsync).toHaveBeenCalledExactlyOnceWith('ru');
+        expect(localizationServiceMock.loadApplicationTranslationsAsync).toHaveBeenCalledOnce();
+    });
+
     it('should load authenticated translations before reporting success', async () => {
         const facade = TestBed.inject(AuthFlowFacade);
         authServiceMock.login.mockReturnValue(of(createAuthResponse('ru')));

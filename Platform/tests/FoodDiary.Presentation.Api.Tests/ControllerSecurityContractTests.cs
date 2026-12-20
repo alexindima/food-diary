@@ -120,6 +120,8 @@ public sealed class ControllerSecurityContractTests {
     public void AuthController_SensitiveActions_UseAuthRateLimitPolicy() {
         AssertActionRateLimit(typeof(AuthSessionController), nameof(AuthSessionController.Register), PresentationPolicyNames.AuthRateLimitPolicyName);
         AssertActionRateLimit(typeof(AuthSessionController), nameof(AuthSessionController.Login), PresentationPolicyNames.PasswordLoginRateLimitPolicyName);
+        AssertActionRateLimit(typeof(AuthPasskeysController), nameof(AuthPasskeysController.BeginPasskeyLogin), PresentationPolicyNames.PasskeyLoginRateLimitPolicyName);
+        AssertActionRateLimit(typeof(AuthPasskeysController), nameof(AuthPasskeysController.LoginWithPasskey), PresentationPolicyNames.PasskeyLoginRateLimitPolicyName);
         AssertActionRateLimit(typeof(AuthSessionController), nameof(AuthSessionController.GoogleLogin), PresentationPolicyNames.GoogleLoginRateLimitPolicyName);
         AssertActionRateLimit(typeof(AuthTelegramController), nameof(AuthTelegramController.TelegramLoginWidget), PresentationPolicyNames.TelegramLoginRateLimitPolicyName);
         AssertActionRateLimit(typeof(AuthTelegramController), nameof(AuthTelegramController.TelegramVerify), PresentationPolicyNames.TelegramLoginRateLimitPolicyName);
@@ -190,6 +192,8 @@ public sealed class ControllerSecurityContractTests {
             typeof(AdminSsoExchangeHttpRequest),
             typeof(ConfirmPasswordResetHttpRequest),
             typeof(GoogleLoginHttpRequest),
+            typeof(PasskeyLoginHttpRequest),
+            typeof(PasskeyRegistrationHttpRequest),
             typeof(LoginHttpRequest),
             typeof(RefreshTokenHttpRequest),
             typeof(RegisterHttpRequest),

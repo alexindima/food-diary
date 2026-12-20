@@ -4,6 +4,21 @@ using System.Globalization;
 namespace FoodDiary.Modules.Identity.Contracts.Errors;
 
 public static class IdentityErrors {
+    public static Error InvalidPasskey => new(
+        "Authentication.InvalidPasskey",
+        "The passkey could not be verified. Start a new sign-in attempt.",
+        Kind: ErrorKind.Unauthorized);
+
+    public static Error PasskeyRegistrationFailed => new(
+        "Authentication.PasskeyRegistrationFailed",
+        "The passkey could not be added. Check your registered keys and try again.",
+        Kind: ErrorKind.Validation);
+
+    public static Error PasskeyReauthenticationRequired => new(
+        "Authentication.PasskeyReauthenticationRequired",
+        "Sign in to this account again before managing passkeys.",
+        Kind: ErrorKind.Forbidden);
+
     public static Error ReauthenticationRequired => new(
         "Authentication.ReauthenticationRequired",
         "Confirm this account with its password or Google sign-in to continue.",

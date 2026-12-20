@@ -185,6 +185,8 @@ public sealed class CollectionEndpointPaginationTests {
             "Modules/Dietologist/Presentation/Controllers/RecommendationsController.cs#GetMyRecommendations",
             "Modules/Exercises/Presentation/Controllers/ExercisesController.cs#GetByDateRange",
             "Modules/Hydration/Presentation/Controllers/HydrationEntriesController.cs#GetByDate",
+            // UserPasskey.MaxPerUser bounds the SQL read and unique per-user slots to ten credentials.
+            "Modules/Identity/Presentation/Features/Auth/Controllers/AuthPasskeysController.cs#GetPasskeys",
             "Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperationsController.cs#ListReady",
             "Modules/Notifications/Presentation/Controllers/NotificationPushController.cs#GetWebPushSubscriptions",
             "Modules/Notifications/Presentation/Controllers/NotificationsController.cs#GetNotifications",

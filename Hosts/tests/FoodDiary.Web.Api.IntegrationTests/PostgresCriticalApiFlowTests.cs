@@ -407,7 +407,7 @@ public sealed class PostgresCriticalApiFlowTests(PostgresApiWebApplicationFactor
     }
 
     [RequiresDockerFact]
-    public async Task DeleteImageAsset_BlocksReferencedRecipeAssets_ThenDeletesAfterRecipeDeletionAgainstPostgres() {
+    public async Task DeleteRecipe_RemovesOnlyItsUnsharedCoverAndGalleryImagesAgainstPostgres() {
         HttpClient client = factory.CreateClient();
         string accessToken = await RegisterAndGetBrowserSessionAsync(client);
         AuthenticationResponseCookies.ApplyBrowserSession(client, accessToken);
@@ -443,6 +443,7 @@ public sealed class PostgresCriticalApiFlowTests(PostgresApiWebApplicationFactor
         ImageUploadPayload stepAsset = await CreateImageAssetAsync(client, "step-photo.jpg");
         ImageUploadPayload galleryAsset = await CreateImageAssetAsync(client, "gallery-photo.jpg");
         ImageUploadPayload stepGalleryAsset = await CreateImageAssetAsync(client, "step-detail.jpg");
+        ImageUploadPayload unrelatedAsset = await CreateImageAssetAsync(client, "unrelated.jpg");
 
         HttpResponseMessage createRecipeResponse = await client.PostAsJsonAsync(
             "/api/v1/recipes",
@@ -483,44 +484,34 @@ public sealed class PostgresCriticalApiFlowTests(PostgresApiWebApplicationFactor
         JsonElement savedStepImages = savedRecipe.RootElement["steps"][0]["images"];
         Assert.Equal(2, savedStepImages.GetArrayLength());
         Assert.Equal(stepGalleryAsset.AssetId, savedStepImages[1].GetProperty("imageAssetId").GetGuid());
-        await AssertStatusCodeAsync(HttpStatusCode.Conflict, await client.DeleteAsync($"/api/v1/images/{stepGalleryAsset.AssetId}"));
         JsonElement savedImages = savedRecipe.RootElement.GetProperty("images");
         Assert.Equal(2, savedImages.GetArrayLength());
         Assert.Equal(recipeAsset.AssetId, savedImages[0].GetProperty("imageAssetId").GetGuid());
         Assert.Equal(galleryAsset.AssetId, savedImages[1].GetProperty("imageAssetId").GetGuid());
-        await AssertStatusCodeAsync(HttpStatusCode.Conflict, await client.DeleteAsync($"/api/v1/images/{galleryAsset.AssetId}"));
 
-        HttpResponseMessage deleteRecipeAssetWhileInUse = await client.DeleteAsync($"/api/v1/images/{recipeAsset.AssetId}");
-        HttpResponseMessage deleteStepAssetWhileInUse = await client.DeleteAsync($"/api/v1/images/{stepAsset.AssetId}");
-        ErrorPayload? recipeAssetError = await deleteRecipeAssetWhileInUse.Content.ReadFromJsonAsync<ErrorPayload>(JsonOptions);
-        ErrorPayload? stepAssetError = await deleteStepAssetWhileInUse.Content.ReadFromJsonAsync<ErrorPayload>(JsonOptions);
+        Guid[] recipeImageIds = [recipeAsset.AssetId, galleryAsset.AssetId, stepAsset.AssetId, stepGalleryAsset.AssetId];
+        foreach (Guid imageId in recipeImageIds) {
+            await AssertImageDeletionErrorAsync(imageId, HttpStatusCode.Conflict, "Image.InUse");
+        }
 
-        await AssertStatusCodeAsync(HttpStatusCode.Conflict, deleteRecipeAssetWhileInUse);
-        await AssertStatusCodeAsync(HttpStatusCode.Conflict, deleteStepAssetWhileInUse);
-        Assert.NotNull(recipeAssetError);
-        Assert.NotNull(stepAssetError);
-        Assert.Equal("Image.InUse", recipeAssetError.Error);
-        Assert.Equal("Image.InUse", stepAssetError.Error);
-
-        HttpResponseMessage deleteRecipeResponse = await client.DeleteAsync($"/api/v1/recipes/{recipe.Id}");
-        HttpResponseMessage deleteRecipeAssetAfterRecipeDeletion = await client.DeleteAsync($"/api/v1/images/{recipeAsset.AssetId}");
-        HttpResponseMessage deleteStepAssetAfterRecipeDeletion = await client.DeleteAsync($"/api/v1/images/{stepAsset.AssetId}");
-        HttpResponseMessage deleteRecipeAssetAgain = await client.DeleteAsync($"/api/v1/images/{recipeAsset.AssetId}");
-        HttpResponseMessage deleteStepAssetAgain = await client.DeleteAsync($"/api/v1/images/{stepAsset.AssetId}");
-
+        using HttpResponseMessage deleteRecipeResponse = await client.DeleteAsync($"/api/v1/recipes/{recipe.Id}");
         await AssertStatusCodeAsync(HttpStatusCode.NoContent, deleteRecipeResponse);
-        await AssertStatusCodeAsync(HttpStatusCode.NoContent, deleteRecipeAssetAfterRecipeDeletion);
-        await AssertStatusCodeAsync(HttpStatusCode.NoContent, deleteStepAssetAfterRecipeDeletion);
-        await AssertStatusCodeAsync(HttpStatusCode.NotFound, deleteRecipeAssetAgain);
-        await AssertStatusCodeAsync(HttpStatusCode.NotFound, deleteStepAssetAgain);
 
-        ErrorPayload? deletedRecipeAssetError = await deleteRecipeAssetAgain.Content.ReadFromJsonAsync<ErrorPayload>(JsonOptions);
-        ErrorPayload? deletedStepAssetError = await deleteStepAssetAgain.Content.ReadFromJsonAsync<ErrorPayload>(JsonOptions);
+        foreach (Guid imageId in recipeImageIds) {
+            await AssertImageDeletionErrorAsync(imageId, HttpStatusCode.NotFound, "Image.NotFound");
+        }
 
-        Assert.NotNull(deletedRecipeAssetError);
-        Assert.NotNull(deletedStepAssetError);
-        Assert.Equal("Image.NotFound", deletedRecipeAssetError.Error);
-        Assert.Equal("Image.NotFound", deletedStepAssetError.Error);
+        using HttpResponseMessage deleteUnrelated = await client.DeleteAsync($"/api/v1/images/{unrelatedAsset.AssetId}");
+        await AssertStatusCodeAsync(HttpStatusCode.NoContent, deleteUnrelated);
+        await AssertImageDeletionErrorAsync(unrelatedAsset.AssetId, HttpStatusCode.NotFound, "Image.NotFound");
+
+        async Task AssertImageDeletionErrorAsync(Guid imageId, HttpStatusCode status, string errorCode) {
+            using HttpResponseMessage response = await client.DeleteAsync($"/api/v1/images/{imageId}");
+            await AssertStatusCodeAsync(status, response);
+            ErrorPayload? payload = await response.Content.ReadFromJsonAsync<ErrorPayload>(JsonOptions);
+            Assert.NotNull(payload);
+            Assert.Equal(errorCode, payload.Error);
+        }
     }
 
     [RequiresDockerFact]

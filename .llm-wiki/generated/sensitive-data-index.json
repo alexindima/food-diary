@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1957,
-    "credential": 188,
+    "candidateFields": 1963,
+    "credential": 194,
     "identity": 229,
     "health": 910,
     "financial": 209,
     "privateContent": 421,
-    "boundaryFiles": 269,
+    "boundaryFiles": 271,
     "potentialLoggingLeads": 0,
     "externalTransferLeads": 3
   },
@@ -446,6 +446,27 @@
     },
     {
       "category": "credential",
+      "name": "CredentialJson",
+      "type": "string",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/PasskeyProof.cs",
+      "line": 3
+    },
+    {
+      "category": "credential",
+      "name": "CredentialId",
+      "type": "string",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/RegisteredPasskey.cs",
+      "line": 3
+    },
+    {
+      "category": "credential",
+      "name": "CredentialId",
+      "type": "string",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Common/StoredPasskey.cs",
+      "line": 8
+    },
+    {
+      "category": "credential",
       "name": "ExistingRefreshToken",
       "type": "string?",
       "path": "Modules/Identity/Application.Abstractions/Authentication/Models/AuthenticationClientContext.cs",
@@ -712,6 +733,13 @@
     },
     {
       "category": "credential",
+      "name": "CredentialId",
+      "type": "string",
+      "path": "Modules/Identity/PersistenceModel/Authentication/UserPasskey.cs",
+      "line": 11
+    },
+    {
+      "category": "credential",
       "name": "Token",
       "type": "string",
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/ConfirmPasswordResetHttpRequest.cs",
@@ -750,6 +778,20 @@
       "name": "Password",
       "type": "string",
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/LoginHttpRequest.cs",
+      "line": 7
+    },
+    {
+      "category": "credential",
+      "name": "CredentialJson",
+      "type": "string",
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/PasskeyLoginHttpRequest.cs",
+      "line": 7
+    },
+    {
+      "category": "credential",
+      "name": "CredentialJson",
+      "type": "string",
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/PasskeyRegistrationHttpRequest.cs",
       "line": 7
     },
     {
@@ -14810,6 +14852,20 @@
         "identity"
       ],
       "fieldCount": 2
+    },
+    {
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/PasskeyLoginHttpRequest.cs",
+      "categories": [
+        "credential"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/PasskeyRegistrationHttpRequest.cs",
+      "categories": [
+        "credential"
+      ],
+      "fieldCount": 1
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/RefreshTokenHttpRequest.cs",

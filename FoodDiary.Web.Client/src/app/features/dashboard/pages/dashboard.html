@@ -101,9 +101,7 @@
                 (goalsAction)="openGoalsAsync()"
             />
         </div>
-        @if (layout.isEditingLayout()) {
-            <div class="dashboard__edit-overlay"></div>
-        }
+        <div class="dashboard__edit-overlay" [hidden]="!layout.isEditingLayout()"></div>
 
         <div class="dashboard__body">
             <div role="alert" [hidden]="!loadError()">
@@ -120,6 +118,11 @@
                         (mealCreateRequested)="onAiMealCreateRequested($event, 'quickAdd')"
                         (manualAdd)="addMealAsync()"
                     />
+                    @if (canOfferPasskey()) {
+                        @defer (on immediate) {
+                            <fd-dashboard-passkey-promotion />
+                        }
+                    }
                 }
 
                 <section

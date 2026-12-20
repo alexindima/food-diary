@@ -1,7 +1,7 @@
 # Generated API clients
 
 FoodDiary generates an Angular `HttpClient` SDK from the actual host's OpenAPI
-document. The user API client covers 41 API groups and 274 operations. Generated transport contracts
+document. The user API client covers 42 API groups and 285 operations. Generated transport contracts
 live in `FoodDiary.Web.Client/src/app/shared/api/sdk/generated/`; application
 models, UI state and response normalization remain in the existing feature
 adapters. This keeps auth/refresh/retry interceptors and cookie behavior in the

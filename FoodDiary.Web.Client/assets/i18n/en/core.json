@@ -439,6 +439,11 @@
         }
     },
     "AUTH": {
+        "PASSKEY": {
+            "SIGN_IN": "Sign in with a passkey",
+            "CANCELLED": "Sign-in was cancelled or no passkey was available. Try again or use another sign-in method.",
+            "FAILED": "Couldn’t sign in with this passkey. Try again or use another sign-in method."
+        },
         "DIALOG_TITLE": "Account access",
         "TELEGRAM": {
             "TITLE": "Your diary in Telegram",

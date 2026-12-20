@@ -17,6 +17,7 @@ public static class DependencyInjection {
         services.AddScoped<BrowserSessionService>();
         services.AddScoped<PrivilegedSessionService>();
         services.AddScoped<PasswordAuthenticationService>();
+        services.AddScoped<PasskeyCeremonyService>();
         services.AddScoped<TelegramAuthenticationIntentService>();
         services.AddScoped<TelegramBackupEmailService>();
         services.AddScoped<IEmailSender, EmailSender>();

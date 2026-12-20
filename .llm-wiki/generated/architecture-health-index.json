@@ -12,8 +12,8 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 123,
     "routedStandaloneComponents": 76,
-    "componentsWithoutDirectSpecs": 160,
-    "criticalSymbolsWithoutTestReferences": 53,
+    "componentsWithoutDirectSpecs": 161,
+    "criticalSymbolsWithoutTestReferences": 56,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -2653,6 +2653,28 @@
         }
       ],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AuthPasskeyLoginComponent",
+      "selector": "fd-auth-passkey-login",
+      "feature": "auth",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "selected",
+          "type": "PasskeyProof"
+        }
+      ],
       "specPath": null
     },
     {
@@ -7069,6 +7091,26 @@
   ],
   "criticalSymbolsWithoutTestReferences": [
     {
+      "name": "BeginPasskeyLoginCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/BeginPasskeyLogin/BeginPasskeyLoginCommandHandler.cs",
+      "line": 8,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
+      "name": "BeginPasskeyRegistrationCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/BeginPasskeyRegistration/BeginPasskeyRegistrationCommandHandler.cs",
+      "line": 12,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "DeleteAdminDailyAdviceGroupCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/DeleteAdminDailyAdviceGroup/DeleteAdminDailyAdviceGroupCommandHandler.cs",
@@ -7302,6 +7344,16 @@
       "name": "GetInboundMailUnreadSummaryQueryHandler",
       "role": "QueryHandler",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailUnreadSummary/GetInboundMailUnreadSummaryQueryHandler.cs",
+      "line": 8,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
+      "name": "GetPasskeysQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Identity/Application/Authentication/Queries/GetPasskeys/GetPasskeysQueryHandler.cs",
       "line": 8,
       "testReferenceCount": 0,
       "testReferences": [],

@@ -6,8 +6,8 @@ FoodDiary keeps Google's guidance as a versioned engineering policy in
 all **192 guides** from Google version **0.0.195**, commit
 `65e7edd67e77420eaf02c5df00fdc0521417d809`.
 
-Every guide has a source-bound applicability decision: **152 reviewed as
-applicable**, and **40 conditionally inapplicable** because the corresponding
+Every guide has a source-bound applicability decision: **156 reviewed as
+applicable**, and **36 conditionally inapplicable** because the corresponding
 capability is absent. There are **68 requirements**: 61 executable assertions or
 linked owner suites, and seven explicit human/field assessments. Several guides
 share the same underlying assertion. A review decision is not a certificate that
@@ -22,7 +22,7 @@ every sentence in a guide has been satisfied.
 - `policy.json` owns the per-guide decisions, source anchors, evidence paths,
   requirement mappings, scopes, severity and manual procedures. The full-catalogue
   mode rejects missing decisions, stale blobs and invalid mappings.
-- Forty absence decisions include concrete feature probes and positive fixtures.
+- Thirty-six absence decisions include concrete feature probes and positive fixtures.
   Every source audit rechecks them against application/library sources and
   relevant configuration. A newly detected feature fails the audit until its
   guide is reconsidered. This is a bounded adoption guard, not a proof against
@@ -47,6 +47,14 @@ The contracts engine executes actual UI kit, tour, WebMCP, calendar, client
 platform, admin platform and production/PWA suites. Required suite names,
 nonzero assertion counts and executed outcomes are validated. Missing, skipped,
 failed or inconsistent evidence cannot become a passing result.
+
+Client platform suites cover WebAuthn feature detection, explicit and conditional
+sign-in, account session handling, profile enrollment and confirmed removal.
+The public browser checks require `username webauthn` on login forms that offer
+a passkey button and `username` on ordinary password and registration forms.
+Conditional creation, in-session passkey reauthentication and Immediate UI
+remain separate guarded capabilities. Check provider dialogs and cancellation
+on physical devices in the browser and installed PWA.
 
 ## Running locally
 

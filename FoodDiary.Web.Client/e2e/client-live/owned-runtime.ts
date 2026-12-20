@@ -41,7 +41,7 @@ export const test = base.extend<{
             expect(admin.status()).toBe(HTTP_OK);
             cachedLogin = {
                 runtime,
-                headers: { Cookie: `${readSessionCookie(login)  }; ${  readSessionCookie(admin, true)}`, ...browserHeaders },
+                headers: { Cookie: `${readSessionCookie(login)}; ${readSessionCookie(admin, true)}`, ...browserHeaders },
                 expires: Date.now() + LOGIN_CACHE_MILLISECONDS,
             };
         }
@@ -50,7 +50,7 @@ export const test = base.extend<{
     page: async function pageAsync({ page, owned }, use) {
         const login = await page
             .context()
-            .request.post(`${owned.frontendUrl  }/api/v1/auth/login`, { data: owned.credentials, headers: browserHeaders });
+            .request.post(`${owned.frontendUrl}/api/v1/auth/login`, { data: owned.credentials, headers: browserHeaders });
         expect(login.status()).toBe(HTTP_OK);
         await use(page);
     },
@@ -62,10 +62,13 @@ export function readSessionCookie(response: APIResponse, admin = false): string 
         .headersArray()
         .filter(
             header =>
-                header.name.toLowerCase() === 'set-cookie' && (header.value.startsWith(name) || header.value.startsWith(`__Host-${  name}`)),
+                header.name.toLowerCase() === 'set-cookie' && (header.value.startsWith(name) || header.value.startsWith(`__Host-${name}`)),
         );
-    if (cookies.length !== 1) {throw new Error('Expected a single owned browser session cookie');}
-    return cookies[0].value.split(';')[0];
+    const value = cookies[0]?.value.split(';')[0];
+    if (value === undefined || value.length === 0 || cookies.length !== 1) {
+        throw new Error('Expected a single owned browser session cookie');
+    }
+    return value;
 }
 
 export { expect } from '@playwright/test';

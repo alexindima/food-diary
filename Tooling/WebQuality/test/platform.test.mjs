@@ -77,6 +77,26 @@ test('feature adoption invalidates absent decisions, including computed API name
     assert.deepEqual(inspectApplicability([{ file: 'app.ts', searchable: searchableSource('// Translator.create()\nconst name = "InstantTranslator";', 'app.ts') }], reviews), []);
 });
 
+test('passkey enrollment and autofill require owner evidence while separate opt-in features retain adoption guards', async () => {
+    const policy = JSON.parse(await readFile(new URL('../policy.json', import.meta.url), 'utf8'));
+    const reviews = policy.guideReviews.filter(item => item.guide.startsWith('passkey') || item.guide === 'quick-sign-ins');
+    for (const guide of ['passkeys', 'passkey-registration', 'passkey-management', 'passkey-authentication']) {
+        const review = reviews.find(item => item.guide === guide);
+        assert.equal(review?.status, 'reviewed', guide);
+        assert.ok(review.requirements.includes('owner-app-platform'), guide);
+    }
+    const scan = text => inspectApplicability([{ file: 'app.ts', searchable: searchableSource(text, 'app.ts') }], reviews);
+    assert.deepEqual(scan(`navigator.credentials.get({ publicKey, mediation: 'conditional' });
+        navigator.credentials.create({ publicKey, signal });`), []);
+    for (const [guide, code] of [
+        ['passkey-conditional-create', `navigator.credentials.create({ publicKey, mediation: 'conditional' });`],
+        ['passkey-reauthentication', 'navigator.credentials.get({ publicKey: { allowCredentials: [currentUserKey] } });'],
+        ['quick-sign-ins', `navigator.credentials.get({ publicKey, uiMode: 'immediate' });`],
+    ]) {
+        assert.deepEqual(scan(code).map(finding => finding.message.split(':')[0]), [guide]);
+    }
+});
+
 test('every conditional guide has an active-feature fixture and ignores that fixture inside a source comment', async () => {
     const policy = JSON.parse(await readFile(new URL('../policy.json', import.meta.url), 'utf8'));
     for (const review of policy.guideReviews.filter(item => item.whenAbsent)) {

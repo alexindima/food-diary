@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "optionTypes": 73,
+    "optionTypes": 74,
     "configurationFiles": 8,
-    "configurationKeys": 305,
+    "configurationKeys": 307,
     "environmentVariables": 188
   },
   "optionTypes": [
@@ -126,6 +126,7 @@
         "GoogleLogin",
         "Images",
         "MarketingAttribution",
+        "PasskeyLogin",
         "PasswordLogin",
         "PermitLimit",
         "QueueLimit",
@@ -662,6 +663,15 @@
       "path": "Modules/Billing/Infrastructure/Providers/Options/PaddleOptions.cs"
     },
     {
+      "type": "PasskeyProviderOptions",
+      "section": "Passkeys",
+      "properties": [
+        "AllowLocalhost",
+        "Origin"
+      ],
+      "path": "Modules/Identity/Infrastructure/Providers/Options/PasskeyProviderOptions.cs"
+    },
+    {
       "type": "PasswordLoginThrottleOptions",
       "section": "PasswordLoginThrottle",
       "properties": [
@@ -972,7 +982,8 @@
         "Email:AllowedFrontendBaseUrls",
         "Email:FrontendBaseUrl",
         "MailInboxClient:AllowInsecureLoopback",
-        "MailRelayClient:AllowInsecureHttp"
+        "MailRelayClient:AllowInsecureHttp",
+        "Passkeys:AllowLocalhost"
       ]
     },
     {
@@ -1038,6 +1049,7 @@
         "Paddle:PremiumYearlyPriceId",
         "Paddle:WebhookSecretKey",
         "Paddle:WebhookTimestampToleranceSeconds",
+        "Passkeys:Origin",
         "PasswordLoginThrottle:AttemptLeaseSeconds",
         "PasswordLoginThrottle:FailureThreshold",
         "PasswordLoginThrottle:FailureWindowSeconds",

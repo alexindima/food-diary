@@ -462,6 +462,7 @@ describe('FdUiInputComponent attributes', () => {
     it.each([
         { property: 'type', value: 'password', attribute: 'type' },
         { property: 'autocomplete', value: 'current-password', attribute: 'autocomplete' },
+        { property: 'autocomplete', value: 'username webauthn', attribute: 'autocomplete' },
         { property: 'label', value: 'Email', attribute: 'aria-label' },
     ])('forwards $property to the native $attribute attribute', async ({ property, value, attribute }) => {
         const { fixture, input } = await setupInputAsync();

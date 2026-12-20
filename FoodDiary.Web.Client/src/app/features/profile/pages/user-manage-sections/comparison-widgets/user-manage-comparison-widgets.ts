@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, signal, viewChildren } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    input,
+    linkedSignal,
+    model,
+    output,
+    signal,
+    viewChildren,
+} from '@angular/core';
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -73,7 +84,7 @@ export class UserManageComparisonWidgetsComponent {
     public readonly currentWaist = input.required<number | null>();
     public readonly hasWeightLoadError = input(false);
     public readonly hasWaistLoadError = input(false);
-    public readonly securityExpanded = input(false);
+    public readonly securityExpanded = model(false);
 
     public readonly userFormPatch = output<UserManageAccountFormPatch | UserManageBodyFormPatch>();
     public readonly birthDateEdited = output();

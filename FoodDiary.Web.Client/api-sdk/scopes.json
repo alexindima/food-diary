@@ -427,6 +427,18 @@
     },
     {
         "operations": {
+            "GET /api/v{version}/auth/passkeys": "getAuthPasskeys",
+            "DELETE /api/v{version}/auth/passkeys/{id}": "deleteAuthPasskeysById",
+            "POST /api/v{version}/auth/passkeys/login/options": "postAuthPasskeysLoginOptions",
+            "POST /api/v{version}/auth/passkeys/login/verify": "postAuthPasskeysLoginVerify",
+            "POST /api/v{version}/auth/passkeys/register/options": "postAuthPasskeysRegisterOptions",
+            "POST /api/v{version}/auth/passkeys/register/verify": "postAuthPasskeysRegisterVerify"
+        },
+        "prefix": "/api/v{version}/auth/passkeys",
+        "name": "AuthPasskeys"
+    },
+    {
+        "operations": {
             "POST /api/v{version}/auth/telegram/backup-email": "postAuthTelegramBackupEmail",
             "POST /api/v{version}/auth/telegram/backup-email/oidc/complete": "postAuthTelegramBackupEmailOidcComplete",
             "POST /api/v{version}/auth/telegram/backup-email/verify": "postAuthTelegramBackupEmailVerify",

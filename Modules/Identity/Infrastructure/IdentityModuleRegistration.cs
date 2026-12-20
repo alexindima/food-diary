@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Modules.Identity.Application.Abstractions.Admin.Common;
 using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Common;
+using FoodDiary.Modules.Identity.Application.Authentication.Common;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence.Admin;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence.Authentication;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence.Email;
@@ -24,6 +25,9 @@ public static class IdentityModuleRegistration {
             .CreateModuleContext<IdentityDbContext>(options => new IdentityDbContext(options)));
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserDataPurgeParticipant, IdentityUserDataPurgeParticipant>());
         services.AddDataProtection();
+        services.AddScoped<IPasskeyStore>(provider => new PasskeyStore(
+            provider.GetRequiredService<IdentityDbContext>(), provider.GetRequiredService<TimeProvider>(), CreateTransactionSynchronizer(provider)));
+        services.AddScoped<IPasskeyReadStore>(static provider => provider.GetRequiredService<IPasskeyStore>());
         services.AddScoped<ITelegramAssertionReplayGuard>(provider => new TelegramAssertionReplayGuard(
             provider.GetRequiredService<IdentityDbContext>(), provider.GetRequiredService<TimeProvider>(), CreateTransactionSynchronizer(provider)));
         services.AddScoped<ITelegramLoginTicketStore>(provider => new TelegramLoginTicketStore(
