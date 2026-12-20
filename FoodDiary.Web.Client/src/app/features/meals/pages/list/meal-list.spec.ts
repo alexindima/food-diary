@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -8,7 +9,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { type Observable, of, Subject, throwError } from 'rxjs';
+import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
@@ -862,12 +863,12 @@ async function openRenderedMealDetailsAsync(overrides: Partial<Meal> = {}): Prom
     if (route === null) {
         throw new Error('Meal diary was not rendered');
     }
+    const opened = firstValueFrom(TestBed.inject(Dialog).afterOpened);
     requireButton(route, 'fd-meal-card .entity-card__open-button').click();
-    await vi.dynamicImportSettled();
-    await vi.waitFor(() => {
-        harness.detectChanges();
-        expect(document.querySelector('fd-meal-detail .meal-detail__title')?.textContent).toBe('MEAL_DETAIL.TITLE');
-    });
+    await opened;
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(document.querySelector('fd-meal-detail .meal-detail__title')?.textContent).toBe('MEAL_DETAIL.TITLE');
     return diary;
 }
 
