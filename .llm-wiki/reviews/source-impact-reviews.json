@@ -228,8 +228,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "b2cdbc9416d5f57e7d2fdc813e7bb51e866ad1fc82c7d8a41fae0dfc067f659d",
-          "reviewReason": "New passkey components and the login input token are represented through normal component, resource and selector extraction. Existing consumer query guidance still applies."
+          "sha256": "01c712852664c4c13bdaff5e2cfe967ed19df7baef4c7a4f447e73fb3316d8d4",
+          "reviewReason": "The updated Angular inventory includes AuthPasskeyLoginComponent and DashboardPasskeyPromotionComponent with their templates, translations and consumers. Those records use the existing component and consumer queries."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -237,10 +237,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "New passkey components and the login input token are represented through normal component, resource and selector extraction. Existing consumer query guidance still applies.",
-      "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:50:01.1918176Z"
+      "reason": "The updated Angular inventory includes AuthPasskeyLoginComponent and DashboardPasskeyPromotionComponent with their templates, translations and consumers. Those records use the existing component and consumer queries.",
+      "baseRef": "origin/master",
+      "gitHead": "31c8ef46073ac2d7b5d42dd7ba66d3ea8623fdb1",
+      "reviewedAtUtc": "2026-12-20T02:35:21.4288179Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -316,14 +316,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "0f61b2e04448534f2e999487dd2948a0fa06911b6bb4ab2cc88d061905ae09ae",
-          "reviewReason": "Identity account-limit and browser tests expand coverage evidence. The compiled index still describes references and the test runs independently confirm actual execution."
+          "sha256": "1057a7e970e2f81bb8ab952497523cb6436392270fd59f5a16ab017488a570cb",
+          "reviewReason": "The new Identity passkey command handlers are included in the symbol inventory and quality entries. Structural scoring and the distinction between a test-source reference and executed coverage still apply."
         }
       ],
-      "reason": "Identity account-limit and browser tests expand coverage evidence. The compiled index still describes references and the test runs independently confirm actual execution.",
-      "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:55:02.9195294Z"
+      "reason": "The new Identity passkey command handlers are included in the symbol inventory and quality entries. Structural scoring and the distinction between a test-source reference and executed coverage still apply.",
+      "baseRef": "origin/master",
+      "gitHead": "31c8ef46073ac2d7b5d42dd7ba66d3ea8623fdb1",
+      "reviewedAtUtc": "2026-12-20T02:35:26.6286392Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -860,14 +860,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/learning-promotions.json",
-          "sha256": "fd341c84151fb0b9a64c47b62d8d09163373cc572b29586c3e63f780504a1b10",
-          "reviewReason": "Task completion appended one cost calibration observation for Wiki verification. The registry chain verified. No promotion, threshold, approval or rollout changed."
+          "sha256": "9a830e33c9550059a26fa474af87e90ae93f90a29e591fe7e90880dfa1a8c14c",
+          "reviewReason": "The added verification cost observations have null decisions. They record candidates for calibration without authorizing a change to thresholds or instructions."
         }
       ],
-      "reason": "Task completion appended one cost calibration observation for Wiki verification. The registry chain verified. No promotion, threshold, approval or rollout changed.",
-      "baseRef": "HEAD",
-      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
-      "reviewedAtUtc": "2026-12-14T02:15:39.3410831Z"
+      "reason": "The added verification cost observations have null decisions. They record candidates for calibration without authorizing a change to thresholds or instructions.",
+      "baseRef": "origin/master",
+      "gitHead": "31c8ef46073ac2d7b5d42dd7ba66d3ea8623fdb1",
+      "reviewedAtUtc": "2026-12-20T02:35:27.2631976Z"
     },
     {
       "pageId": "workflow-controlled-repair-loop",
@@ -1291,14 +1291,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "bbffb5222202a512be71d49bec6eda8dc8aa1fd5202757654720adc68b804376",
-          "reviewReason": "The completion record appends the root instruction fingerprint and task outcome. The verified chain preserves previous events and unchanged interpretation rules."
+          "sha256": "aaca6b2117fd3cccce1fab33f1964f0727abcba0ac8fdc4d946efbe7b1f42545",
+          "reviewReason": "The appended outcomes retain instruction paths, version fingerprints and task evidence. They extend the existing measurement history without changing how observations are scored."
         }
       ],
-      "reason": "The completion record appends the root instruction fingerprint and task outcome. The verified chain preserves previous events and unchanged interpretation rules.",
-      "baseRef": "HEAD",
-      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
-      "reviewedAtUtc": "2026-12-14T02:15:39.9314273Z"
+      "reason": "The appended outcomes retain instruction paths, version fingerprints and task evidence. They extend the existing measurement history without changing how observations are scored.",
+      "baseRef": "origin/master",
+      "gitHead": "31c8ef46073ac2d7b5d42dd7ba66d3ea8623fdb1",
+      "reviewedAtUtc": "2026-12-20T02:35:27.744304Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1333,8 +1333,8 @@
         },
         {
           "path": ".llm-wiki/knowledge/eval-promotions.json",
-          "sha256": "0e1ebd763af0f95e0e2ffc489f04068b85c321205c06dc002f130857a1cd23b1",
-          "reviewReason": "Task completion recorded one observed evaluation candidate for the verification cost estimate. Chain validation passed. The event neither approves nor enables an evaluation case."
+          "sha256": "119e5070d6c448a4228d71c3dd654dd2972f6bf945c0cf124e7f013e4c9c6ff6",
+          "reviewReason": "The frontend rules retrospective added an observed candidate for i18n and npm audit costs. The record preserves the review step before activation and leaves the set of approved cases unchanged."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1357,10 +1357,10 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         }
       ],
-      "reason": "Task completion recorded one observed evaluation candidate for the verification cost estimate. Chain validation passed. The event neither approves nor enables an evaluation case.",
-      "baseRef": "HEAD",
-      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
-      "reviewedAtUtc": "2026-12-14T02:15:40.5521236Z"
+      "reason": "The frontend rules retrospective added an observed candidate for i18n and npm audit costs. The record preserves the review step before activation and leaves the set of approved cases unchanged.",
+      "baseRef": "origin/master",
+      "gitHead": "31c8ef46073ac2d7b5d42dd7ba66d3ea8623fdb1",
+      "reviewedAtUtc": "2026-12-20T02:35:28.1766470Z"
     },
     {
       "pageId": "workflow-model-routing",
