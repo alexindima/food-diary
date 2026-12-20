@@ -521,6 +521,11 @@
       "pageSha256": "cc58cd20e98f96c5443e4f2e4eaebdc9ad4c6d98b58f6e0e2c32ae865b92fd40",
       "sources": [
         {
+          "path": ".github/workflows/ci-tests.yml",
+          "sha256": "4d7bc5755fd947ea21f076851b2f958267b4be6974f714795178355c7301d05b",
+          "reviewReason": "Only the timeout for the first backend integration group changes in this workflow. The comparison against the last successful ancestor, exact transition acceptance and failure on unaccepted changes remain in force."
+        },
+        {
           "path": "docs/frontend/API_SDK.md",
           "sha256": "1442cc342f9ba189cff1407a6aaaf7e7c01daf5f5499d6033309d49e5eda839d",
           "reviewReason": "Six additive passkey operations have typed contracts, both updated HTTP snapshots and a regenerated user SDK. No existing authentication payload was replaced."
@@ -536,10 +541,10 @@
           "reviewReason": "Six additive passkey operations have typed contracts, both updated HTTP snapshots and a regenerated user SDK. No existing authentication payload was replaced."
         }
       ],
-      "reason": "Six additive passkey operations have typed contracts, both updated HTTP snapshots and a regenerated user SDK. No existing authentication payload was replaced.",
+      "reason": "Only the timeout for the first backend integration group changes in this workflow. The comparison against the last successful ancestor, exact transition acceptance and failure on unaccepted changes remain in force.",
       "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:43:17.4785766Z"
+      "gitHead": "bb023b19589cf999269737e61f65ad9c852d2708",
+      "reviewedAtUtc": "2026-12-20T03:32:53.843527Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -1204,6 +1209,11 @@
       "pageSha256": "5ca0961f5ac8eed96b51b21d15bb4f253e14125da1d71a3921a0fee90800ed8f",
       "sources": [
         {
+          "path": ".github/workflows/ci-tests.yml",
+          "sha256": "4d7bc5755fd947ea21f076851b2f958267b4be6974f714795178355c7301d05b",
+          "reviewReason": "The extra five minutes apply only to integration-1 in the backend matrix. The Wiki partitions, index regeneration and freshness checks run with their existing settings."
+        },
+        {
           "path": ".llm-wiki/tools/code-graph-index-query.mjs",
           "sha256": "c7c21dab59957a2f9b3d75501aa76487dfd8ab7e7663f9ed463f579edce54af0",
           "reviewReason": "Generated sources are captured only after the first snapshot. Valid UTF-8 without carriage returns has the same byte and text digest. Other inputs use the previous decoding and normalized hash. Query and compiled records remain keyed by those same hashes."
@@ -1259,10 +1269,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
+      "reason": "The extra five minutes apply only to integration-1 in the backend matrix. The Wiki partitions, index regeneration and freshness checks run with their existing settings.",
       "baseRef": "HEAD",
-      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
-      "reviewedAtUtc": "2026-12-17T13:54:45.2056437Z"
+      "gitHead": "bb023b19589cf999269737e61f65ad9c852d2708",
+      "reviewedAtUtc": "2026-12-20T03:32:54.2478426Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1645,8 +1655,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "1c4b9bbf2d887a97fc61e289a8c6a43dfe231efd87c65450cbea3d1869441f59",
-          "reviewReason": "Reviewed CI report publication against the two added deployment test commands: Wiki focused/full job aggregation, report timing, compatibility/dependency checks and optional governance provenance remain unchanged. The review-report page still describes the current workflow."
+          "sha256": "4d7bc5755fd947ea21f076851b2f958267b4be6974f714795178355c7301d05b",
+          "reviewReason": "The backend matrix retains the same four groups, outcomes and aggregate requirement. Its first runner receives more time. The Wiki report inputs, job and publication steps are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiReleaseReadiness.ps1",
@@ -1654,10 +1664,10 @@
           "reviewReason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable."
         }
       ],
-      "reason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable.",
+      "reason": "The backend matrix retains the same four groups, outcomes and aggregate requirement. Its first runner receives more time. The Wiki report inputs, job and publication steps are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
-      "reviewedAtUtc": "2026-12-12T11:46:29.0206794Z"
+      "gitHead": "bb023b19589cf999269737e61f65ad9c852d2708",
+      "reviewedAtUtc": "2026-12-20T03:32:54.7220286Z"
     },
     {
       "pageId": "workflow-risk-calibration",
@@ -2178,7 +2188,7 @@
       "reason": "The consumer query uses existing qualified-name edges and checks the full declaration name. The current graph parity regression includes the analyzer reference. No command, schema or maintenance step changed.",
       "baseRef": "HEAD",
       "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
-      "reviewedAtUtc": "2026-12-20T03:00:47.6295770Z"
+      "reviewedAtUtc": "2026-12-20T03:00:47.629577Z"
     }
   ]
 }
