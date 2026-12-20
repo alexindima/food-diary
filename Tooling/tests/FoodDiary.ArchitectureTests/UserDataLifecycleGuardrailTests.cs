@@ -71,6 +71,7 @@ public sealed class UserDataLifecycleGuardrailTests {
             "AdminMcpOperation(ActorUserId):Cascade",
             "AdminMcpOperation(TargetUserId):Cascade",
             "AdminMcpQaAccount(UserId):Cascade",
+            "FeatureTester(UserId):Cascade",
             "BillingPayment(UserId):Cascade",
             "BillingSubscription(UserId):Cascade",
             "ContentReport(UserId):Cascade",

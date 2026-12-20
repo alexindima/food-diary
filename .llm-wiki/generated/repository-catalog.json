@@ -19,10 +19,10 @@
     "applicationModules": 0,
     "extractedApplicationModules": 34,
     "backendBusinessModules": 34,
-    "controllers": 119,
-    "endpoints": 404,
+    "controllers": 121,
+    "endpoints": 409,
     "agentGuides": 299,
-    "documentationPages": 261
+    "documentationPages": 262
   },
   "dotnet": {
     "projects": [
@@ -1146,6 +1146,7 @@
         "projectReferences": [
           "Modules/Admin/Domain/FoodDiary.Modules.Admin.Domain.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
         ],
         "packageReferences": []
@@ -15557,6 +15558,33 @@
         ]
       },
       {
+        "name": "AdminFeaturesController",
+        "path": "Modules/Admin/Presentation/Controllers/AdminFeaturesController.cs",
+        "routePrefix": "api/v{version:apiVersion}/admin",
+        "endpoints": [
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/admin/features",
+            "line": 19
+          },
+          {
+            "verb": "PUT",
+            "route": "/api/v{version:apiVersion}/admin/features/{key}",
+            "line": 25
+          },
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/tester",
+            "line": 32
+          },
+          {
+            "verb": "PUT",
+            "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/tester",
+            "line": 38
+          }
+        ]
+      },
+      {
         "name": "AdminLessonsController",
         "path": "Modules/Admin/Presentation/Controllers/AdminLessonsController.cs",
         "routePrefix": "api/v{version:apiVersion}/admin/lessons",
@@ -15837,6 +15865,18 @@
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/impersonation",
             "line": 66
+          }
+        ]
+      },
+      {
+        "name": "FeaturesController",
+        "path": "Modules/Admin/Presentation/Controllers/FeaturesController.cs",
+        "routePrefix": "api/v{version:apiVersion}/features",
+        "endpoints": [
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/features",
+            "line": 17
           }
         ]
       },
@@ -18666,6 +18706,7 @@
       "docs/backend/BLUE_GREEN_DEPLOYMENT.md",
       "docs/backend/BROWSER_SESSIONS.md",
       "docs/backend/BUG_TRIAGE.md",
+      "docs/backend/FEATURE_ROLLOUTS.md",
       "docs/backend/MAILINBOX_DATA_LIFECYCLE.md",
       "docs/backend/MARKETING_ATTRIBUTION_RUNBOOK.md",
       "docs/backend/MODULE_EXTRACTION_READINESS.md",

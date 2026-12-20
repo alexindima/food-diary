@@ -5,6 +5,7 @@ const serverUrl = 'http://localhost:3000';
 export const environment: AppConfig = {
     apiUrls: {
         auth: `${serverUrl}/api/v1/auth`,
+        features: `${serverUrl}/api/v1/features`,
         billing: `${serverUrl}/api/v1/billing`,
         products: `${serverUrl}/api/v1/products`,
         meals: `${serverUrl}/api/v1/meals`,

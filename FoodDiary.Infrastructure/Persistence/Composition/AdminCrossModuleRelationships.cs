@@ -7,6 +7,11 @@ namespace FoodDiary.Infrastructure.Persistence.Composition;
 
 internal static class AdminCrossModuleRelationships {
     internal static void Configure(ModelBuilder modelBuilder) {
+        modelBuilder.Entity<FeatureTester>().HasOne<User>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         modelBuilder.Entity<DiaryFeedbackReceipt>().HasOne<User>()
             .WithMany()
             .HasForeignKey(x => x.UserId)

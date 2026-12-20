@@ -18,6 +18,8 @@ This directory contains long-form repository documentation. Keep root-level mark
 
 ## Architecture
 
+- [Authenticated feature rollouts](backend/FEATURE_ROLLOUTS.md) covers registration, access checks, operations and retirement.
+
 - `ARCHITECTURE.md` - system architecture, deployable units, and dependency boundaries.
 - `architecture/APPLICATION_PATTERNS.md` - pure rules, typed results, lifecycle transitions, external decoding and executable business examples.
 - `BACKEND_MODULE_MAP.md` - backend project/module map and placement guidance.

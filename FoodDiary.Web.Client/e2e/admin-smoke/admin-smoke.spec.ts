@@ -17,6 +17,122 @@ test.beforeEach(async ({ page }) => {
     await page.route(UNREAD_SUMMARY, async route => route.fulfill(jsonResponse({ totalUnread: 0, commonUnread: 0, byMailbox: {} })));
 });
 
+test('feature rollout keeps tester membership separate from account roles', async ({ page }) => {
+    const id = '00000000-0000-4000-8000-000000000104';
+    const endpoint = '**/api/v1/admin/users';
+    const writes: unknown[] = [];
+    let isTester = false;
+    await authenticateAdminAsync(page, 'ru');
+    await page.route(`${endpoint}/**`, async route => {
+        const request = route.request();
+        const path = new URL(request.url()).pathname;
+        if (path.endsWith('/tester')) {
+            if (request.method() === 'PUT') {
+                const body: unknown = request.postDataJSON();
+                writes.push(body);
+                expect(body).toEqual({ isTester: !isTester });
+                isTester = !isTester;
+            }
+            await route.fulfill(jsonResponse({ isTester }));
+            return;
+        }
+        expect(request.method()).toBe('GET');
+        if (path.endsWith(id)) {
+            await route.fulfill(
+                jsonResponse({
+                    id,
+                    email: 'tester@example.test',
+                    isActive: true,
+                    isEmailConfirmed: true,
+                    createdOnUtc: '2026-01-01T00:00:00Z',
+                    roles: ['User'],
+                }),
+            );
+            return;
+        }
+        if (path.endsWith('/diary-feedback')) {
+            await route.fulfill(jsonResponse({ status: 'queued' }));
+            return;
+        }
+        if (path.endsWith('/premium-grant')) {
+            await route.fulfill(jsonResponse({ endsAtUtc: null, reason: null }));
+            return;
+        }
+        await route.fulfill(
+            jsonResponse(path.endsWith('/role-audit') ? [] : { data: [], page: 1, limit: 3, totalItems: 0, totalPages: 0 }),
+        );
+    });
+    await page.route('**/api/v1/admin/features', async route => route.fulfill(jsonResponse([])));
+    await page.goto(`/users/${id}`);
+    const toggle = page.getByRole('switch', { name: 'Тестировщик' });
+    await expect(toggle).not.toBeChecked();
+    await toggle.press('Space');
+    await expect(toggle).toBeChecked();
+    await page.reload();
+    await expect(toggle).toBeChecked();
+    await toggle.click();
+    await expect(toggle).not.toBeChecked();
+    expect(writes).toEqual([{ isTester: true }, { isTester: false }]);
+    await page.getByRole('main').getByRole('link', { name: 'Новые функции' }).click();
+    await expect(page.getByText('Новых функций пока нет')).toBeVisible();
+});
+
+for (const locale of ['ru', 'en'] as const) {
+    test(`feature rollout updates the saved audience and clears the cleanup label in ${locale}`, async ({ page }) => {
+        const ru = locale === 'ru';
+        await page.setViewportSize({ width: ru ? GUIDANCE_MOBILE_WIDTH : GUIDANCE_DESKTOP_WIDTH, height: 900 });
+        await authenticateAdminAsync(page, locale);
+        let mode = 'Off';
+        const feature = () => ({
+            key: 'example',
+            nameEn: 'Test feature',
+            nameRu: 'Тестовая функция',
+            descriptionEn: 'Feature description',
+            descriptionRu: 'Описание функции',
+            mode,
+            readyForRemoval: mode === 'Everyone',
+        });
+        const errors: string[] = [];
+        page.on('pageerror', error => errors.push(error.message));
+        await page.route('**/api/v1/admin/features', async route => route.fulfill(jsonResponse([feature()])));
+        await page.route('**/api/v1/admin/features/example', async route => {
+            expect(route.request().method()).toBe('PUT');
+            mode = (route.request().postDataJSON() as { mode: string }).mode;
+            await route.fulfill(jsonResponse(feature()));
+        });
+        await page.goto('/features');
+        await expect(page.getByRole('heading', { name: ru ? 'Новые функции' : 'New features' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: ru ? feature().nameRu : feature().nameEn })).toBeVisible();
+        await expect(page.getByText(ru ? feature().descriptionRu : feature().descriptionEn)).toBeVisible();
+        const save = page.getByRole('button', { name: ru ? 'Сохранить' : 'Save', exact: true });
+        const ready = page.getByText(ru ? 'Готов к удалению' : 'Ready for removal', { exact: true });
+        const select = page.getByRole('button', { name: ru ? 'Режим доступа' : 'Access mode' });
+        await expect(save).toBeDisabled();
+        for (const [value, label, status] of [
+            ['Testers', ru ? 'Только тестировщики' : 'Testers only', ru ? 'Доступ только у тестировщиков' : 'Only testers have access'],
+            ['Everyone', ru ? 'Для всех' : 'Everyone', ru ? 'Доступ у всех, кто вошёл' : 'All signed-in users have access'],
+            ['Off', ru ? 'Выключено' : 'Off', ru ? 'Доступ закрыт для всех' : 'No one has access'],
+        ] as const) {
+            await select.click();
+            await page.getByRole('option', { name: label, exact: true }).click();
+            await expect(save).toBeEnabled();
+            await save.click();
+            await expect(save).toBeDisabled();
+            await expect(page.getByText(status, { exact: true })).toBeVisible();
+            expect(mode).toBe(value);
+            if (value === 'Everyone') {
+                await page.reload();
+                await expect(ready).toBeVisible();
+                await expect(page.getByText(status, { exact: true })).toBeVisible();
+                expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+            } else {
+                await expect(ready).toHaveCount(0);
+            }
+        }
+        expect(errors).toEqual([]);
+    });
+}
+
 test('shows unread mail on Accounts and clears both badges after reading the last message', async ({ page }) => {
     const message = {
         id: '00000000-0000-4000-8000-000000000107',
@@ -150,6 +266,10 @@ test('reviews a localized diary feedback email and disables the action after con
                           },
                 ),
             );
+            return;
+        }
+        if (path.endsWith('/tester')) {
+            await route.fulfill(jsonResponse({ isTester: false }));
             return;
         }
         if (path.endsWith(userId)) {

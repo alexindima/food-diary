@@ -10,6 +10,7 @@ export * from './admin-catalog.service';
 export * from './admin-daily-advices.service';
 export * from './admin-dashboard.service';
 export * from './admin-email-templates.service';
+export * from './admin-features.service';
 export * from './admin-images.service';
 export * from './admin-lessons.service';
 export * from './admin-mail-inbox.service';
@@ -32,6 +33,7 @@ import { AdminCatalogSdk } from './admin-catalog.service';
 import { AdminDailyAdvicesSdk } from './admin-daily-advices.service';
 import { AdminDashboardSdk } from './admin-dashboard.service';
 import { AdminEmailTemplatesSdk } from './admin-email-templates.service';
+import { AdminFeaturesSdk } from './admin-features.service';
 import { AdminImagesSdk } from './admin-images.service';
 import { AdminLessonsSdk } from './admin-lessons.service';
 import { AdminMailInboxSdk } from './admin-mail-inbox.service';
@@ -55,6 +57,7 @@ export const APIS = [
     AdminDailyAdvicesSdk,
     AdminDashboardSdk,
     AdminEmailTemplatesSdk,
+    AdminFeaturesSdk,
     AdminImagesSdk,
     AdminLessonsSdk,
     AdminMailInboxSdk,

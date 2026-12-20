@@ -1,5 +1,13 @@
 [
     {
+        "name": "AdminFeatures",
+        "operations": {
+            "GET /api/v{version}/admin/features": "getAdminFeatures",
+            "PUT /api/v{version}/admin/features/{key}": "putAdminFeaturesByKey"
+        },
+        "prefix": "/api/v{version}/admin/features"
+    },
+    {
         "name": "AdminAchievements",
         "operations": {
             "GET /api/v{version}/admin/achievement-definitions": "getAdminAchievementDefinitions",
@@ -196,6 +204,8 @@
         "name": "AdminUsers",
         "operations": {
             "DELETE /api/v{version}/admin/users/{id}/premium-grant": "deleteAdminUsersByIdPremiumGrant",
+            "GET /api/v{version}/admin/users/{id}/tester": "getAdminUsersByIdTester",
+            "PUT /api/v{version}/admin/users/{id}/tester": "putAdminUsersByIdTester",
             "GET /api/v{version}/admin/users": "getAdminUsers",
             "GET /api/v{version}/admin/users/collaboration-audit": "getAdminUsersCollaborationAudit",
             "GET /api/v{version}/admin/users/impersonation-sessions": "getAdminUsersImpersonationSessions",

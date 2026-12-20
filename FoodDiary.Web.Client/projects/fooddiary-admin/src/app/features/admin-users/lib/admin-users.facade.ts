@@ -61,6 +61,14 @@ export class AdminUsersFacade {
         return this.usersService.getUser(userId);
     }
 
+    public getTester(userId: AdminId<'user'>): Observable<boolean> {
+        return this.usersService.getTester(userId);
+    }
+
+    public setTester(userId: AdminId<'user'>, isTester: boolean): Observable<boolean> {
+        return this.usersService.setTester(userId, isTester);
+    }
+
     public getPremiumGrant(userId: AdminId<'user'>): Observable<AdminUserPremiumGrant | null> {
         return this.usersService.getPremiumGrant(userId);
     }

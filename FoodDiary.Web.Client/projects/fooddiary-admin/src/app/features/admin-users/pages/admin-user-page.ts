@@ -12,6 +12,7 @@ import { AdminLocalizationService } from '../../../shared/i18n/admin-localizatio
 import { optionalAdminId } from '../../../shared/models/semantics/admin-meaning';
 import { AdminUserDetailsBodyComponent } from '../components/admin-user-details-body';
 import { AdminUserPremiumGrantComponent } from '../components/admin-user-premium-grant';
+import { AdminUserTesterComponent } from '../components/admin-user-tester';
 import { AdminDiaryFeedbackDialogComponent } from '../dialogs/admin-diary-feedback-dialog';
 import { AdminUserEditDialogComponent } from '../dialogs/admin-user-edit-dialog';
 import { AdminUserImpersonationDialogComponent } from '../dialogs/admin-user-impersonation-dialog';
@@ -29,6 +30,7 @@ const ACTIVITY_PREVIEW_LIMIT = 3;
     imports: [
         AdminUserDetailsBodyComponent,
         AdminUserPremiumGrantComponent,
+        AdminUserTesterComponent,
         RouterLink,
         TranslatePipe,
         FdUiButtonComponent,

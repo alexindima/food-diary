@@ -351,7 +351,7 @@
         "tracked:AdminMcpOperation"
       ],
       "reason": "Admin composition supplies the owned impersonation session and MCP operation sets to their adapters. Impersonation reads use the existing composed query port, and MCP status uses a no-tracking projection.",
-      "technicalSourceSha256": "4d77d84a13bb09792b23eba0fc2dc8ff191c0f07e19c554d0c1be18dbc3d0174"
+      "technicalSourceSha256": "cb859c8e2ab891dc7185bf7ce5824396bc9b334e0c12efcedafff090996d9110"
     },
     "Modules/Admin/Infrastructure/Persistence/AdminImpersonationSessionRepository.cs": {
       "module": "Admin",
@@ -391,6 +391,30 @@
       "reason": "The adapter checks its owned receipt table for a single recipient or a bounded cohort of IDs. The batch read projects only recipient IDs without tracking. The parameterized conflict-safe insert still runs inside the same caller transaction as the email outbox, so competing confirmations cannot queue a second email.",
       "technicalSourceSha256": "dc14b3c5156a348f4b39e2e6ef36f1da6d722490644e64558d52827058c933c7"
     },
+    "FoodDiary.ReadModel.Composition/Admin/FeatureRolloutReader.cs": {
+      "module": "ReadModelComposition",
+      "capabilities": [
+        "entity:FeatureRollout",
+        "entity:FeatureTester",
+        "entity:User"
+      ],
+      "reason": "Read membership and only registered feature modes for an active account in one no-tracking statement. The separate administration lookup includes inactive accounts."
+    },
+    "Modules/Admin/Infrastructure/Persistence/FeatureRolloutWriter.cs": {
+      "module": "Admin",
+      "capabilities": [
+        "call:FeatureRollout.SetMode",
+        "context:Database",
+        "entity:FeatureRollout",
+        "entity:FeatureTester",
+        "tracked:FeatureRollout",
+        "tracked:FeatureTester",
+        "write:FeatureRollout",
+        "write:FeatureTester"
+      ],
+      "reason": "Serializes changes by feature key or target account with a parameterized PostgreSQL transaction advisory lock, including initial inserts. Stages only owner rows for the atomic command save with audit history.",
+      "technicalSourceSha256": "a2e672c733fc4f4571bec43f60f246c7157f9e423268307cfa4a67c89715c257"
+    },
     "Modules/Admin/Infrastructure/Persistence/AdminUserDataPurgeParticipant.cs": {
       "module": "Admin",
       "capabilities": [
@@ -400,8 +424,8 @@
         "tracked:AdminImpersonationSession",
         "write:AdminImpersonationSession"
       ],
-      "reason": "Admin purge uses only owner tables and binds the live shared transaction on every invocation. Users retains save, rollback and commit ownership; preserve bulk predicates, child-first ordering and cancellation, verified with PostgreSQL scope-reuse and failed-user continuation tests.",
-      "technicalSourceSha256": "fe84a4caaba412963c39f9b534744532eda4ce441c54b368405ded99e5871511"
+      "reason": "Admin purge serializes tester membership changes with the user deletion cascade, uses only owner tables and binds the live shared transaction on every invocation. Users retains save, rollback and commit ownership; preserve bulk predicates, child-first ordering and cancellation, verified with PostgreSQL scope-reuse and failed-user continuation tests.",
+      "technicalSourceSha256": "13456f150fbf25e690c8f5aea96cfe6d5b1390ca56b15568376ecf20b1ec1f9d"
     },
     "Modules/Ai/Infrastructure/Persistence/AiPromptProvider.cs": {
       "module": "Ai",

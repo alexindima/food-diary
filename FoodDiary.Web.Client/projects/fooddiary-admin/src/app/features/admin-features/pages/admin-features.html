@@ -1,0 +1,11 @@
+@if (features.items.error()) {
+    <fd-admin-load-error (retry)="features.reload()" />
+} @else if (features.items.isLoading()) {
+    <p role="status">{{ 'ADMIN_COMMON.LOADING' | translate }}</p>
+} @else {
+    @for (item of features.items.value(); track item.key) {
+        <fd-admin-feature-card [feature]="item" />
+    } @empty {
+        <fd-ui-empty-state icon="flag" [title]="'ADMIN_FEATURES.EMPTY' | translate" [message]="'ADMIN_FEATURES.EMPTY_HINT' | translate" />
+    }
+}

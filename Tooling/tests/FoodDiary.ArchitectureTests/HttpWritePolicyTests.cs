@@ -89,6 +89,7 @@ public sealed class HttpWritePolicyTests {
     ];
 
     private static readonly string[] ResourceEdits = [
+        "AdminFeaturesController.SetFeatureMode", "AdminFeaturesController.SetTester",
         "AdminAchievementDefinitionsController.Update", "AdminAiPromptsController.Upsert", "AdminDailyAdvicesController.UpdateGroup",
         "AdminEmailTemplatesController.Upsert", "AdminLessonsController.Update", "AdminUsersController.UpdateUser",
         "CycleLogsController.UpsertDay",

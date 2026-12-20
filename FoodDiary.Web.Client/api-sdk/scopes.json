@@ -1,5 +1,12 @@
 [
     {
+        "prefix": "/api/v{version}/features",
+        "name": "Features",
+        "operations": {
+            "GET /api/v{version}/features": "getFeatures"
+        }
+    },
+    {
         "prefix": "/api/v{version}/products",
         "name": "Products",
         "operations": {

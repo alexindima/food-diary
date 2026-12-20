@@ -36,6 +36,8 @@ namespace FoodDiary.Infrastructure.Persistence;
 public interface ICompositionReadContext {
     IQueryable<AdminImpersonationSession> AdminImpersonationSessions { get; }
     IQueryable<AdminMcpQaAccount> AdminMcpQaAccounts { get; }
+    IQueryable<FeatureTester> FeatureTesters { get; }
+    IQueryable<FeatureRollout> FeatureRollouts { get; }
     IQueryable<AiUsage> AiUsages { get; }
     IQueryable<ImageAsset> FoodRecognitionImageAssets { get; }
     IQueryable<BillingCancellation> BillingCancellations { get; }

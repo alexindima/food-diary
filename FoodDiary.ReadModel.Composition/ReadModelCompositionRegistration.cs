@@ -63,6 +63,7 @@ public static class ReadModelCompositionRegistration {
         services.AddScoped<IAdminBillingRepository, AdminBillingRepository>();
         services.AddScoped<IAdminBillingQuery>(static provider => provider.GetRequiredService<IAdminBillingRepository>());
         services.AddScoped<IAdminImpersonationSessionQuery, AdminImpersonationSessionQuery>();
+        services.AddScoped<IFeatureRolloutReader, FeatureRolloutReader>();
         services.AddScoped<IFavoriteMealQuery, FavoriteMealQuery>();
         services.AddScoped<IMealProductNutritionQuery, MealProductNutritionQuery>();
         services.AddScoped<IMealItemDisplayReadService, MealItemDisplayReadService>();

@@ -25,6 +25,7 @@ export type AppConfigSiteUrls = {
 
 export type AppConfigApiUrls = {
     auth: string;
+    features: string;
     billing: string;
     products: string;
     meals: string;

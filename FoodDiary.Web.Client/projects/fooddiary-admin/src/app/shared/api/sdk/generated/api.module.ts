@@ -14,6 +14,7 @@ import { AdminCatalogSdk } from './api/admin-catalog.service';
 import { AdminDailyAdvicesSdk } from './api/admin-daily-advices.service';
 import { AdminDashboardSdk } from './api/admin-dashboard.service';
 import { AdminEmailTemplatesSdk } from './api/admin-email-templates.service';
+import { AdminFeaturesSdk } from './api/admin-features.service';
 import { AdminImagesSdk } from './api/admin-images.service';
 import { AdminLessonsSdk } from './api/admin-lessons.service';
 import { AdminMailInboxSdk } from './api/admin-mail-inbox.service';
@@ -42,6 +43,7 @@ import { AdminUsersSdk } from './api/admin-users.service';
         AdminDailyAdvicesSdk,
         AdminDashboardSdk,
         AdminEmailTemplatesSdk,
+        AdminFeaturesSdk,
         AdminImagesSdk,
         AdminLessonsSdk,
         AdminMailInboxSdk,

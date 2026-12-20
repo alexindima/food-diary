@@ -5,6 +5,18 @@
     {
       "contract": "IUserPurgeGuard",
       "contractOwner": "Users",
+      "provider": "Admin",
+      "implementation": "AdminUserDataPurgeParticipant",
+      "source": "Modules/Admin/Infrastructure/Persistence/AdminUserDataPurgeParticipant.cs",
+      "consumers": [
+        "Users"
+      ],
+      "transaction": "owner-purge-transaction",
+      "reason": "Admin acquires the tester membership lock before the user row lock. The Users transaction deletes the linked membership by FK cascade, serialized with admin edits."
+    },
+    {
+      "contract": "IUserPurgeGuard",
+      "contractOwner": "Users",
       "provider": "Billing",
       "implementation": "BillingUserPurgeGuard",
       "source": "Modules/Billing/Application/Services/BillingUserPurgeGuard.cs",

@@ -17,6 +17,7 @@ import { FastingSdk } from './api/fasting.service';
 import { FavoriteMealsSdk } from './api/favorite-meals.service';
 import { FavoriteProductsSdk } from './api/favorite-products.service';
 import { FavoriteRecipesSdk } from './api/favorite-recipes.service';
+import { FeaturesSdk } from './api/features.service';
 import { GamificationSdk } from './api/gamification.service';
 import { GoalsSdk } from './api/goals.service';
 import { HydrationSdk } from './api/hydration.service';
@@ -65,6 +66,7 @@ import { WeightEntriesSdk } from './api/weight-entries.service';
         FavoriteMealsSdk,
         FavoriteProductsSdk,
         FavoriteRecipesSdk,
+        FeaturesSdk,
         GamificationSdk,
         GoalsSdk,
         HydrationSdk,

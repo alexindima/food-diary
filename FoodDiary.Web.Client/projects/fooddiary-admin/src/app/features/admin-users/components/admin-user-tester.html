@@ -1,0 +1,27 @@
+<fd-ui-card>
+    <section class="fd-stack fd-gap-sm" aria-labelledby="tester-title">
+        <div class="fd-row fd-wrap fd-justify-between fd-gap-sm">
+            <h2 class="fd-ui-section-title" id="tester-title">{{ 'ADMIN_TESTER.TITLE' | translate }}</h2>
+            @if (membership.error()) {
+                <fd-admin-load-error (retry)="membership.reload()" />
+            } @else if (membership.isLoading()) {
+                <span role="status">{{ 'ADMIN_COMMON.LOADING' | translate }}</span>
+            } @else {
+                <fd-ui-switch
+                    [ariaLabel]="'ADMIN_TESTER.TITLE' | translate"
+                    [checked]="membership.value() === true"
+                    [showStateLabel]="true"
+                    [onLabel]="'ADMIN_USER.YES' | translate"
+                    [offLabel]="'ADMIN_USER.NO' | translate"
+                    [disabled]="state() === 'saving'"
+                    (checkedChange)="setTesterAsync($event)"
+                />
+            }
+        </div>
+        <span>{{ 'ADMIN_TESTER.HINT' | translate }}</span>
+        <a routerLink="/features">{{ 'ADMIN_NAV.FEATURES' | translate }}</a>
+        @if (state() === 'error') {
+            <span class="fd-ui-error-text" role="alert">{{ 'ADMIN_TESTER.SAVE_ERROR' | translate }}</span>
+        }
+    </section>
+</fd-ui-card>

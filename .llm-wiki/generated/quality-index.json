@@ -5,12 +5,12 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7617,
+    "productionFiles": 7664,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1104,
-    "criticalSymbolsWithTestReferences": 1048,
-    "criticalSymbolsWithoutTestReferences": 56,
+    "criticalSymbols": 1112,
+    "criticalSymbolsWithTestReferences": 1051,
+    "criticalSymbolsWithoutTestReferences": 61,
     "debtMarkers": 12
   },
   "hotspots": [
@@ -55,6 +55,14 @@
       "structuralRiskScore": 346.86
     },
     {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-users.service.ts",
+      "nonBlankLines": 1729,
+      "decisionPoints": 208,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 346.58
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/telegram-auth.service.ts",
       "nonBlankLines": 1653,
       "decisionPoints": 205,
@@ -77,14 +85,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 315.6
-    },
-    {
-      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-users.service.ts",
-      "nonBlankLines": 1566,
-      "decisionPoints": 185,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 308.82
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/users.service.ts",
@@ -3402,11 +3402,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/Composition/AdminCrossModuleRelationships.cs",
-      "nonBlankLines": 37,
+      "nonBlankLines": 41,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.74
+      "structuralRiskScore": 0.82
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/Composition/AiCrossModuleRelationships.cs",
@@ -3666,11 +3666,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Reads.cs",
-      "nonBlankLines": 130,
+      "nonBlankLines": 132,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.1
+      "structuralRiskScore": 4.14
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Recipes.cs",
@@ -3722,11 +3722,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "nonBlankLines": 128,
+      "nonBlankLines": 130,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.06
+      "structuralRiskScore": 4.1
     },
     {
       "path": "FoodDiary.Infrastructure/Properties/AssemblyInfo.cs",
@@ -4289,6 +4289,14 @@
       "structuralRiskScore": 0.12
     },
     {
+      "path": "FoodDiary.Presentation.Api/Authorization/RequireFeatureAttribute.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
+    },
+    {
       "path": "FoodDiary.Presentation.Api/Controllers/AuthorizedController.cs",
       "nonBlankLines": 5,
       "decisionPoints": 0,
@@ -4825,6 +4833,14 @@
       "structuralRiskScore": 0.64
     },
     {
+      "path": "FoodDiary.ReadModel.Composition/Admin/FeatureRolloutReader.cs",
+      "nonBlankLines": 30,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5.1
+    },
+    {
       "path": "FoodDiary.ReadModel.Composition/Ai/AiUsageQuery.cs",
       "nonBlankLines": 139,
       "decisionPoints": 9,
@@ -5058,11 +5074,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/ReadModelCompositionRegistration.cs",
-      "nonBlankLines": 88,
+      "nonBlankLines": 89,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.76
+      "structuralRiskScore": 1.78
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
@@ -7890,19 +7906,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
-      "nonBlankLines": 97,
+      "nonBlankLines": 101,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.94
+      "structuralRiskScore": 2.02
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.ts",
-      "nonBlankLines": 216,
+      "nonBlankLines": 218,
       "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.32
+      "structuralRiskScore": 25.36
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-achievements/admin-achievements.routes.ts",
@@ -8745,6 +8761,54 @@
       "structuralRiskScore": 22.88
     },
     {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/admin-features.routes.ts",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.18
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/api/admin-features.service.ts",
+      "nonBlankLines": 26,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.52
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.ts",
+      "nonBlankLines": 51,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5.52
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/lib/admin-features.facade.ts",
+      "nonBlankLines": 21,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.42
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/models/admin-feature.ts",
+      "nonBlankLines": 11,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.22
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.ts",
+      "nonBlankLines": 17,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.34
+    },
+    {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/admin-lessons.routes.ts",
       "nonBlankLines": 9,
       "decisionPoints": 0,
@@ -9338,11 +9402,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "nonBlankLines": 221,
+      "nonBlankLines": 231,
       "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.42
+      "structuralRiskScore": 25.62
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-details-body.ts",
@@ -9359,6 +9423,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 23.64
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.ts",
+      "nonBlankLines": 47,
+      "decisionPoints": 7,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 11.44
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.ts",
@@ -9466,11 +9538,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/lib/admin-users.facade.ts",
-      "nonBlankLines": 87,
+      "nonBlankLines": 93,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.74
+      "structuralRiskScore": 1.86
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/models/admin-diary-feedback.ts",
@@ -9562,11 +9634,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-user-page.ts",
-      "nonBlankLines": 198,
+      "nonBlankLines": 200,
       "decisionPoints": 27,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 44.46
+      "structuralRiskScore": 44.5
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.ts",
@@ -9626,11 +9698,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api.module.ts",
-      "nonBlankLines": 73,
+      "nonBlankLines": 75,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.46
+      "structuralRiskScore": 4.5
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-achievements.service.ts",
@@ -9729,6 +9801,14 @@
       "structuralRiskScore": 80.84
     },
     {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-features.service.ts",
+      "nonBlankLines": 184,
+      "decisionPoints": 21,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 35.18
+    },
+    {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-images.service.ts",
       "nonBlankLines": 273,
       "decisionPoints": 38,
@@ -9802,19 +9882,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-users.service.ts",
-      "nonBlankLines": 1566,
-      "decisionPoints": 185,
+      "nonBlankLines": 1729,
+      "decisionPoints": 208,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 308.82
+      "structuralRiskScore": 346.58
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/api.ts",
-      "nonBlankLines": 68,
+      "nonBlankLines": 71,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.36
+      "structuralRiskScore": 1.42
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/configuration.ts",
@@ -10233,6 +10313,22 @@
       "structuralRiskScore": 0.3
     },
     {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-feature-http-response.ts",
+      "nonBlankLines": 18,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.36
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-feature-mode-http-request.ts",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.24
+    },
+    {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-impersonation-session-http-response-paged-http-response.ts",
       "nonBlankLines": 17,
       "decisionPoints": 0,
@@ -10463,6 +10559,22 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.38
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-tester-http-request.ts",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.24
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-tester-http-response.ts",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.24
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-user-create-http-request.ts",
@@ -10842,11 +10954,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/models.ts",
-      "nonBlankLines": 137,
+      "nonBlankLines": 141,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.74
+      "structuralRiskScore": 2.82
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/recipe-moderation-item.ts",
@@ -11026,11 +11138,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/development/admin-webmcp.service.ts",
-      "nonBlankLines": 271,
+      "nonBlankLines": 272,
       "decisionPoints": 32,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 53.42
+      "structuralRiskScore": 53.44
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/feedback/admin-load-error.ts",
@@ -18377,6 +18489,14 @@
       "structuralRiskScore": 17.16
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/shared/api/feature-access.service.ts",
+      "nonBlankLines": 84,
+      "decisionPoints": 8,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 13.68
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/shared/api/food-recognition.service.ts",
       "nonBlankLines": 246,
       "decisionPoints": 34,
@@ -18482,11 +18602,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api.module.ts",
-      "nonBlankLines": 113,
+      "nonBlankLines": 115,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.26
+      "structuralRiskScore": 5.3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/ai.service.ts",
@@ -18498,11 +18618,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/api.ts",
-      "nonBlankLines": 128,
+      "nonBlankLines": 131,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.56
+      "structuralRiskScore": 2.62
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/auth-passkeys.service.ts",
@@ -18615,6 +18735,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 68.38
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/features.service.ts",
+      "nonBlankLines": 98,
+      "decisionPoints": 9,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 15.46
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/gamification.service.ts",
@@ -19497,6 +19625,14 @@
       "structuralRiskScore": 0.28
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/enabled-features-http-response.ts",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.24
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/exchange-impersonation-http-request.ts",
       "nonBlankLines": 12,
       "decisionPoints": 0,
@@ -20026,11 +20162,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/models.ts",
-      "nonBlankLines": 296,
+      "nonBlankLines": 297,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.42
+      "structuralRiskScore": 7.44
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/notification-http-response.ts",
@@ -21423,6 +21559,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 6.62
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/shared/auth/feature.guard.ts",
+      "nonBlankLines": 13,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.76
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/auth/google-auth.data.ts",
@@ -23074,22 +23218,14 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/types/app.data.ts",
-      "nonBlankLines": 62,
+      "nonBlankLines": 63,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.24
+      "structuralRiskScore": 1.26
     },
     {
       "path": "FoodDiary.Web.Client/src/environments/environment.development.ts",
-      "nonBlankLines": 55,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.1
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/environments/environment.prod.ts",
       "nonBlankLines": 56,
       "decisionPoints": 0,
       "criticalSymbols": 0,
@@ -23097,12 +23233,20 @@
       "structuralRiskScore": 1.12
     },
     {
-      "path": "FoodDiary.Web.Client/src/environments/environment.staging.ts",
-      "nonBlankLines": 54,
+      "path": "FoodDiary.Web.Client/src/environments/environment.prod.ts",
+      "nonBlankLines": 57,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.08
+      "structuralRiskScore": 1.14
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/environments/environment.staging.ts",
+      "nonBlankLines": 55,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.1
     },
     {
       "path": "FoodDiary.Web.Client/src/environments/environment.task.ts",
@@ -23122,11 +23266,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/environments/environment.tunnel.ts",
-      "nonBlankLines": 55,
+      "nonBlankLines": 56,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.1
+      "structuralRiskScore": 1.12
     },
     {
       "path": "FoodDiary.Web.Client/src/main.server.ts",
@@ -23457,6 +23601,22 @@
       "structuralRiskScore": 0.14
     },
     {
+      "path": "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutReader.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
+    },
+    {
+      "path": "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutWriter.cs",
+      "nonBlankLines": 11,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.72
+    },
+    {
       "path": "Modules/Admin/Application.Abstractions/Models/AdminAuditRunSummary.cs",
       "nonBlankLines": 4,
       "decisionPoints": 0,
@@ -23727,6 +23887,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/Admin/Application.Abstractions/Models/FeatureRolloutSnapshot.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
     },
     {
       "path": "Modules/Admin/Application/AssemblyInfo.cs",
@@ -24113,6 +24281,22 @@
       "structuralRiskScore": 10.1
     },
     {
+      "path": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
+      "nonBlankLines": 33,
+      "decisionPoints": 4,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 13.66
+    },
+    {
       "path": "Modules/Admin/Application/Commands/SetAdminUserPassword/SetAdminUserPasswordCommand.cs",
       "nonBlankLines": 8,
       "decisionPoints": 0,
@@ -24151,6 +24335,22 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 7.1
+    },
+    {
+      "path": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
+      "nonBlankLines": 35,
+      "decisionPoints": 4,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 13.7
     },
     {
       "path": "Modules/Admin/Application/Commands/StartAdminImpersonation/StartAdminImpersonationCommand.cs",
@@ -24354,11 +24554,11 @@
     },
     {
       "path": "Modules/Admin/Application/DependencyInjection.cs",
-      "nonBlankLines": 16,
+      "nonBlankLines": 17,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.32
+      "structuralRiskScore": 0.34
     },
     {
       "path": "Modules/Admin/Application/Internal/Validation/EnumFilterParser.cs",
@@ -24599,6 +24799,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.22
+    },
+    {
+      "path": "Modules/Admin/Application/Models/AdminFeatureModel.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 4.7
     },
     {
       "path": "Modules/Admin/Application/Models/AdminImpersonationStartModel.cs",
@@ -24993,6 +25201,22 @@
       "structuralRiskScore": 2.36
     },
     {
+      "path": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQuery.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
+      "nonBlankLines": 27,
+      "decisionPoints": 2,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 10.54
+    },
+    {
       "path": "Modules/Admin/Application/Queries/GetAdminImpersonationSessions/GetAdminImpersonationSessionsQuery.cs",
       "nonBlankLines": 11,
       "decisionPoints": 0,
@@ -25257,6 +25481,22 @@
       "structuralRiskScore": 2.16
     },
     {
+      "path": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQuery.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
+      "nonBlankLines": 21,
+      "decisionPoints": 1,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 8.92
+    },
+    {
       "path": "Modules/Admin/Application/Queries/GetAdminUser/GetAdminUserQuery.cs",
       "nonBlankLines": 5,
       "decisionPoints": 0,
@@ -25385,6 +25625,14 @@
       "structuralRiskScore": 2.58
     },
     {
+      "path": "Modules/Admin/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs",
+      "nonBlankLines": 23,
+      "decisionPoints": 3,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 6.96
+    },
+    {
       "path": "Modules/Admin/Application/Queries/ListAdminMcpInboxMessages/ListAdminMcpInboxMessagesQueryHandler.cs",
       "nonBlankLines": 30,
       "decisionPoints": 3,
@@ -25457,6 +25705,14 @@
       "structuralRiskScore": 12.86
     },
     {
+      "path": "Modules/Admin/Application/Services/FeatureCatalog.cs",
+      "nonBlankLines": 33,
+      "decisionPoints": 13,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 20.16
+    },
+    {
       "path": "Modules/Admin/Contracts/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommand.cs",
       "nonBlankLines": 4,
       "decisionPoints": 0,
@@ -25527,6 +25783,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/Admin/Contracts/Errors/FeatureErrors.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
     },
     {
       "path": "Modules/Admin/Contracts/Errors/ImpersonationErrors.cs",
@@ -25665,6 +25929,14 @@
       "structuralRiskScore": 0.18
     },
     {
+      "path": "Modules/Admin/Contracts/Models/FeatureDefinition.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
+    },
+    {
       "path": "Modules/Admin/Contracts/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQuery.cs",
       "nonBlankLines": 6,
       "decisionPoints": 0,
@@ -25729,6 +26001,14 @@
       "structuralRiskScore": 0.14
     },
     {
+      "path": "Modules/Admin/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
       "path": "Modules/Admin/Contracts/Queries/ListAdminMcpInboxMessages/ListAdminMcpInboxMessagesQuery.cs",
       "nonBlankLines": 13,
       "decisionPoints": 0,
@@ -25777,12 +26057,28 @@
       "structuralRiskScore": 6.8
     },
     {
-      "path": "Modules/Admin/Infrastructure/AdminModuleRegistration.cs",
-      "nonBlankLines": 34,
+      "path": "Modules/Admin/Domain/Entities/FeatureRollout.cs",
+      "nonBlankLines": 6,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.68
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/Admin/Domain/Entities/FeatureTester.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/Admin/Infrastructure/AdminModuleRegistration.cs",
+      "nonBlankLines": 36,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.72
     },
     {
       "path": "Modules/Admin/Infrastructure/Authentication/AdminImpersonationHandoffService.cs",
@@ -25882,11 +26178,11 @@
     },
     {
       "path": "Modules/Admin/Infrastructure/Persistence/AdminDbContext.cs",
-      "nonBlankLines": 14,
+      "nonBlankLines": 16,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.28
+      "structuralRiskScore": 0.32
     },
     {
       "path": "Modules/Admin/Infrastructure/Persistence/AdminImpersonationSessionRepository.cs",
@@ -25914,11 +26210,11 @@
     },
     {
       "path": "Modules/Admin/Infrastructure/Persistence/AdminUserDataPurgeParticipant.cs",
-      "nonBlankLines": 12,
+      "nonBlankLines": 18,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.74
+      "structuralRiskScore": 1.86
     },
     {
       "path": "Modules/Admin/Infrastructure/Persistence/DiaryFeedbackReceipts.cs",
@@ -25927,6 +26223,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 1.98
+    },
+    {
+      "path": "Modules/Admin/Infrastructure/Persistence/FeatureRolloutWriter.cs",
+      "nonBlankLines": 46,
+      "decisionPoints": 7,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 11.42
     },
     {
       "path": "Modules/Admin/Infrastructure/Properties/AssemblyInfo.cs",
@@ -25938,11 +26242,11 @@
     },
     {
       "path": "Modules/Admin/PersistenceModel/AdminPersistenceModelRegistration.cs",
-      "nonBlankLines": 20,
+      "nonBlankLines": 33,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.4
+      "structuralRiskScore": 0.66
     },
     {
       "path": "Modules/Admin/PersistenceModel/BugAcknowledgementReceipt.cs",
@@ -26073,6 +26377,14 @@
       "structuralRiskScore": 2.94
     },
     {
+      "path": "Modules/Admin/Presentation/Controllers/AdminFeaturesController.cs",
+      "nonBlankLines": 39,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.78
+    },
+    {
       "path": "Modules/Admin/Presentation/Controllers/AdminLessonsController.cs",
       "nonBlankLines": 56,
       "decisionPoints": 0,
@@ -26169,6 +26481,14 @@
       "structuralRiskScore": 3.48
     },
     {
+      "path": "Modules/Admin/Presentation/Controllers/FeaturesController.cs",
+      "nonBlankLines": 20,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.4
+    },
+    {
       "path": "Modules/Admin/Presentation/Extensions/AdminMcpConfirmationEndpoints.cs",
       "nonBlankLines": 120,
       "decisionPoints": 14,
@@ -26178,11 +26498,11 @@
     },
     {
       "path": "Modules/Admin/Presentation/Extensions/AdminPresentationServiceCollectionExtensions.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 13,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.26
     },
     {
       "path": "Modules/Admin/Presentation/Filters/AdminMailDependencyFailureAttribute.cs",
@@ -26191,6 +26511,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 3.38
+    },
+    {
+      "path": "Modules/Admin/Presentation/Filters/FeatureAuthorizationHandler.cs",
+      "nonBlankLines": 19,
+      "decisionPoints": 4,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 13.38
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminAchievementDefinitionsHttpMappings.cs",
@@ -26377,6 +26705,14 @@
       "structuralRiskScore": 0.3
     },
     {
+      "path": "Modules/Admin/Presentation/Mappings/FeatureHttpMappings.cs",
+      "nonBlankLines": 23,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.46
+    },
+    {
       "path": "Modules/Admin/Presentation/Requests/AdminAiPromptDraftHttpRequest.cs",
       "nonBlankLines": 6,
       "decisionPoints": 0,
@@ -26457,6 +26793,14 @@
       "structuralRiskScore": 0.12
     },
     {
+      "path": "Modules/Admin/Presentation/Requests/AdminFeatureModeHttpRequest.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
+    },
+    {
       "path": "Modules/Admin/Presentation/Requests/AdminImpersonationStartHttpRequest.cs",
       "nonBlankLines": 2,
       "decisionPoints": 0,
@@ -26519,6 +26863,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/Admin/Presentation/Requests/AdminTesterHttpRequest.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
     },
     {
       "path": "Modules/Admin/Presentation/Requests/AdminUserCreateHttpRequest.cs",
@@ -27041,6 +27393,14 @@
       "structuralRiskScore": 0.22
     },
     {
+      "path": "Modules/Admin/Presentation/Responses/AdminFeatureHttpResponse.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
+    },
+    {
       "path": "Modules/Admin/Presentation/Responses/AdminImpersonationSessionHttpResponse.cs",
       "nonBlankLines": 11,
       "decisionPoints": 0,
@@ -27193,6 +27553,14 @@
       "structuralRiskScore": 0.06
     },
     {
+      "path": "Modules/Admin/Presentation/Responses/AdminTesterHttpResponse.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
+    },
+    {
       "path": "Modules/Admin/Presentation/Responses/AdminUserCreationHttpResponse.cs",
       "nonBlankLines": 5,
       "decisionPoints": 0,
@@ -27255,6 +27623,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/Admin/Presentation/Responses/EnabledFeaturesHttpResponse.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
     },
     {
       "path": "Modules/Admin/Presentation/Responses/FastingTelemetryPresetHttpResponse.cs",
@@ -64331,6 +64707,16 @@
       "coveredThrough": []
     },
     {
+      "name": "SetAdminTesterCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
+      "line": 13,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "SetAdminUserPasswordCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/SetAdminUserPassword/SetAdminUserPasswordCommandHandler.cs",
@@ -64365,6 +64751,16 @@
         "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/AttentionSignalTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "SetFeatureModeCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
+      "line": 16,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
       "coveredThrough": []
     },
     {
@@ -65407,6 +65803,19 @@
       "coveredThrough": []
     },
     {
+      "name": "AdminFeaturesController",
+      "role": "Controller",
+      "path": "Modules/Admin/Presentation/Controllers/AdminFeaturesController.cs",
+      "line": 18,
+      "testReferenceCount": 2,
+      "testReferences": [
+        "Tooling/tests/FoodDiary.ArchitectureTests/CollectionEndpointPaginationTests.cs",
+        "Tooling/tests/FoodDiary.ArchitectureTests/HttpWritePolicyTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
       "name": "AdminLessonsController",
       "role": "Controller",
       "path": "Modules/Admin/Presentation/Controllers/AdminLessonsController.cs",
@@ -66156,6 +66565,19 @@
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Favorites/tests/FoodDiary.Modules.Favorites.Presentation.Tests/FavoriteRecipesControllerTests.cs",
+        "Tooling/tests/FoodDiary.ArchitectureTests/HttpWritePolicyTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "FeaturesController",
+      "role": "Controller",
+      "path": "Modules/Admin/Presentation/Controllers/FeaturesController.cs",
+      "line": 16,
+      "testReferenceCount": 2,
+      "testReferences": [
+        "Tooling/tests/FoodDiary.ArchitectureTests/CollectionEndpointPaginationTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/HttpWritePolicyTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
@@ -66991,6 +67413,16 @@
       "coveredThrough": []
     },
     {
+      "name": "FeatureAuthorizationHandler",
+      "role": "Handler",
+      "path": "Modules/Admin/Presentation/Filters/FeatureAuthorizationHandler.cs",
+      "line": 11,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "RecipeYouTubeHttpHandler",
       "role": "Handler",
       "path": "Modules/Ai/Infrastructure/Providers/Services/Recipes/RecipeYouTubeHttpHandler.cs",
@@ -67422,6 +67854,16 @@
       "coveredThrough": []
     },
     {
+      "name": "GetAdminFeaturesQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
+      "line": 14,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "GetAdminImpersonationSessionsQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminImpersonationSessions/GetAdminImpersonationSessionsQueryHandler.cs",
@@ -67622,6 +68064,16 @@
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "GetAdminTesterQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
+      "line": 11,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
       "coveredThrough": []
     },
     {
@@ -68112,6 +68564,18 @@
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminTemplateHistoryTests.cs",
         "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/EmailTemplateQueryContractTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "GetEnabledFeaturesQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs",
+      "line": 11,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/FeatureCatalogTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []

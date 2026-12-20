@@ -14,6 +14,7 @@ import { adminCatalogRoutes } from './features/admin-catalog/admin-catalog.route
 import { adminDailyAdvicesRoutes } from './features/admin-daily-advices/admin-daily-advices.routes';
 import { adminDashboardRoutes } from './features/admin-dashboard/admin-dashboard.routes';
 import { adminEmailTemplatesRoutes } from './features/admin-email-templates/admin-email-templates.routes';
+import { adminFeaturesRoutes } from './features/admin-features/admin-features.routes';
 import { adminLessonsRoutes } from './features/admin-lessons/admin-lessons.routes';
 import { adminDmarcRoutes, adminFeedbackRoutes, adminMailInboxRoutes } from './features/admin-mail-inbox/admin-mail-inbox.routes';
 import { adminMealPlansRoutes } from './features/admin-meal-plans/admin-meal-plans.routes';
@@ -31,6 +32,7 @@ const protectedFeatureRoutes: Routes[] = [
     adminBugsRoutes,
     adminDashboardRoutes,
     adminUsersRoutes,
+    adminFeaturesRoutes,
     adminAiUsageRoutes,
     adminAcquisitionRoutes,
     adminAiPromptsRoutes,
