@@ -190,8 +190,9 @@ public sealed class BrowserSessionApiTests(ApiWebApplicationFactory factory) : I
             using HttpResponseMessage listed = await browser.GetAsync("/api/v1/auth/sessions");
             listed.EnsureSuccessStatusCode();
             JsonElement sessions = await listed.Content.ReadFromJsonAsync<JsonElement>();
-            return sessions.EnumerateArray().Single(session => session.GetProperty("isCurrent").GetBoolean())
-                .GetProperty("id").GetString()!;
+            JsonElement current = sessions.EnumerateArray().Single(session => session.GetProperty("isCurrent").GetBoolean());
+            Assert.Equal("telegram-mini-app", current.GetProperty("sessionKind").GetString());
+            return current.GetProperty("id").GetString()!;
         } finally {
             browser.DefaultRequestHeaders.Authorization = null;
         }

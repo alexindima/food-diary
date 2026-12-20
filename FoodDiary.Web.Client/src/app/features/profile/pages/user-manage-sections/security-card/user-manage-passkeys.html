@@ -7,7 +7,7 @@
             </p>
         </div>
         @for (key of passkeys.keys(); track key.id) {
-            <div class="user-manage__login-method user-manage__session fd-row fd-gap-sm">
+            <div class="user-manage__login-method user-manage__passkey fd-row fd-gap-sm">
                 <fd-ui-icon class="user-manage__login-method-icon" name="key" />
                 <div class="user-manage__login-method-info fd-stack fd-gap-xxs">
                     <strong class="user-manage__login-method-title user-manage__email-address">{{ key.name }}</strong>
@@ -18,7 +18,7 @@
                 </div>
                 <fd-ui-button
                     data-testid="passkey-remove"
-                    class="user-manage__session-revoke"
+                    class="user-manage__passkey-remove"
                     type="button"
                     size="sm"
                     variant="secondary"

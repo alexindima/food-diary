@@ -21,7 +21,7 @@ describe('Active sessions generated transport', () => {
         http.verify();
     });
 
-    it('preserves the current-session flag and nullable device metadata', async () => {
+    it('keeps each session identity and normalizes missing and unknown kinds without guessing from the browser', async () => {
         const row = {
             id: 'session',
             isCurrent: true,
@@ -35,8 +35,21 @@ describe('Active sessions generated transport', () => {
         const pending = firstValueFrom(service.getAll());
         const request = http.expectOne(`${base}?page=1&limit=100`);
         expect(request.request.withCredentials).toBe(true);
-        request.flush([row]);
-        await expect(pending).resolves.toEqual([row]);
+        const kinds = ['browser', 'admin', 'telegram-mini-app', 'other'].map(sessionKind => ({
+            ...row,
+            id: sessionKind,
+            sessionKind,
+            isCurrent: false,
+            browser: 'Chrome',
+            operatingSystem: 'Android',
+            deviceType: 'Mobile',
+        }));
+        request.flush([row, ...kinds, { ...row, id: 'unrecognized', isCurrent: false, sessionKind: 'future' }]);
+        await expect(pending).resolves.toEqual([
+            { ...row, sessionKind: 'other' },
+            ...kinds,
+            { ...row, id: 'unrecognized', isCurrent: false, sessionKind: 'other' },
+        ]);
     });
 
     it('keeps separate owner-scoped revocation routes and no-content completion', () => {

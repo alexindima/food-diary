@@ -15,6 +15,32 @@ namespace FoodDiary.Modules.Identity.Infrastructure.IntegrationTests.Integration
 [ExcludeFromCodeCoverage]
 public sealed class ActiveSessionProjectionIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     [RequiresDockerFact]
+    public async Task ActiveSessionProjection_HidesBotBeforePagingButPreservesBearerValidationAndUnknownProviders() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create($"session-bot-{Guid.NewGuid():N}@example.com", "hash");
+        var now = new DateTime(2030, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        UserRefreshTokenSession Create(string? provider, int minutesAgo) =>
+            UserRefreshTokenSession.Create(RefreshTokenSessionId.New(), user.Id, "hash", rememberMe: false, provider,
+                ipAddress: null, userAgent: null, now.AddMinutes(-minutesAgo), now.AddDays(30));
+        UserRefreshTokenSession bot = Create("telegram-bot", 1);
+        UserRefreshTokenSession unknown = Create(provider: null, 2);
+        UserRefreshTokenSession miniApp = Create("telegram", 3);
+        context.Users.Add(user);
+        context.UserRefreshTokenSessions.AddRange(bot, unknown, miniApp);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        var repository = new RefreshTokenSessionRepository(context.UserRefreshTokenSessions, context.Database,
+            new FixedTimeProvider(now), Options.Create(new JwtOptions()));
+
+        Assert.True(await repository.IsActiveAsync(user.Id, bot.Id));
+        Assert.Equal(unknown.Id, Assert.Single(await repository.GetActivePageReadModelsAsync(user.Id, 1, 1)).Id);
+        Assert.Equal(miniApp.Id, Assert.Single(await repository.GetActivePageReadModelsAsync(user.Id, 2, 1)).Id);
+        Assert.Empty(await repository.GetActivePageReadModelsAsync(user.Id, 3, 1));
+        Assert.Equal([unknown.Id, miniApp.Id], (await repository.GetActiveReadModelsAsync(user.Id)).Select(row => row.Id));
+        Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    [RequiresDockerFact]
     public async Task ActiveSessionProjection_ExcludesExpiredExplicitAndLegacySessionsBeforePagination() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var owner = User.Create($"expiry-owner-{Guid.NewGuid():N}@example.com", "hash");

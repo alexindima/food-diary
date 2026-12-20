@@ -138,6 +138,80 @@ public class AuthenticationTokenServiceTests {
     }
 
     [Fact]
+    public async Task TelegramBot_IssuesOnlySessionBoundAccessAndIgnoresExistingBrowserCookies() {
+        var clock = new StubDateTimeProvider();
+        DateTime now = clock.GetUtcNow().UtcDateTime;
+        var principal = new UserAuthenticationPrincipalModel(UserId.New(), Email: null, ["User"], now.AddSeconds(53.75), User: null!, SecurityVersion: 7);
+        var previous = UserRefreshTokenSession.Create(RefreshTokenSessionId.New(), principal.UserId,
+            SecurityTokenGenerator.HashForStorage("existing-refresh-token"), rememberMe: true, "password", ipAddress: null, userAgent: null,
+            now.AddDays(-1), now.AddDays(1));
+        var sessions = new InMemoryRefreshTokenSessionRepository();
+        sessions.Items.Add(previous);
+        var loginEvents = new InMemoryUserLoginEventRepository();
+        var jwt = new FakeJwtTokenGenerator {
+            ExistingTokenIdentity = (principal.UserId, principal.Email, true, previous.Id),
+            AccessTokenExpirationUtc = now.AddSeconds(53),
+        };
+        var service = new AuthenticationTokenService(loginEvents, sessions, jwt, Substitute.For<IPasswordHasher>(), clock, Lifetimes);
+        var context = new AuthenticationClientContext("telegram-bot", IpAddress: null, UserAgent: null,
+            ExistingRefreshToken: "existing-refresh-token", PreviousBrowserSessionId: previous.Id);
+
+        IssuedAuthenticationTokens issued = await service.IssueFromPrincipalAsync(principal, CancellationToken.None, context, rememberMe: true);
+
+        UserRefreshTokenSession bot = Assert.Single(sessions.Items, session => session.Id != previous.Id);
+        Assert.True(string.IsNullOrEmpty(issued.RefreshToken), "Telegram bot authentication must not issue a refresh token.");
+        Assert.Null(jwt.LastRefreshSessionId);
+        Assert.Null(issued.BrowserSession);
+        Assert.Equal("access-token", issued.AccessToken);
+        Assert.Equal(bot.Id, jwt.LastAccessRefreshSessionId);
+        Assert.Equal(principal.SecurityVersion, jwt.LastAccessSecurityVersion);
+        Assert.Equal(principal.AccessTokenCapUtc, jwt.LastAccessExpiresAtUtc);
+        Assert.Equal(jwt.AccessTokenExpirationUtc, bot.ExpiresAtUtc);
+        Assert.False(SecurityTokenGenerator.VerifyFastStorageHash(issued.AccessToken, bot.RefreshTokenHash));
+        Assert.False(bot.RememberMe);
+        Assert.False(bot.BrowserSlidingExpirationEnabled);
+        Assert.True(previous.IsActive);
+        Assert.Equal("telegram-bot", bot.AuthProvider);
+        Assert.Equal("telegram-bot", Assert.Single(loginEvents.Items).AuthProvider);
+    }
+
+    [Fact]
+    public async Task TelegramBot_AlreadyExpiredAccessDoesNotCreateSession() {
+        var clock = new StubDateTimeProvider();
+        DateTime now = clock.GetUtcNow().UtcDateTime;
+        var principal = new UserAuthenticationPrincipalModel(UserId.New(), Email: null, ["User"], now.AddMilliseconds(250), User: null!);
+        var sessions = new InMemoryRefreshTokenSessionRepository();
+        var jwt = new FakeJwtTokenGenerator { AccessTokenExpirationUtc = now };
+        var service = new AuthenticationTokenService(new InMemoryUserLoginEventRepository(), sessions, jwt,
+            Substitute.For<IPasswordHasher>(), clock, Lifetimes);
+
+        IssuedAuthenticationTokens issued = await service.IssueFromPrincipalAsync(principal, CancellationToken.None,
+            new AuthenticationClientContext("telegram-bot", IpAddress: null, UserAgent: null));
+
+        Assert.Empty(sessions.Items);
+        Assert.Empty(issued.AccessToken);
+        Assert.Empty(issued.RefreshToken);
+    }
+
+    [Fact]
+    public async Task TelegramMiniApp_StillIssuesRefreshableBearerSession() {
+        var sessions = new InMemoryRefreshTokenSessionRepository();
+        var jwt = new FakeJwtTokenGenerator();
+        var service = new AuthenticationTokenService(new InMemoryUserLoginEventRepository(), sessions, jwt,
+            Substitute.For<IPasswordHasher>(), new StubDateTimeProvider(), Lifetimes);
+        var principal = new UserAuthenticationPrincipalModel(UserId.New(), Email: null, ["User"], AccessTokenCapUtc: null, User: null!);
+        var context = new AuthenticationClientContext("telegram-mini-app", IpAddress: null, UserAgent: null);
+
+        IssuedAuthenticationTokens issued = await service.IssueFromPrincipalAsync(principal, CancellationToken.None, context);
+
+        UserRefreshTokenSession session = Assert.Single(sessions.Items);
+        Assert.Equal("refresh-token", issued.RefreshToken);
+        Assert.Equal(session.Id, jwt.LastRefreshSessionId);
+        Assert.True(SecurityTokenGenerator.VerifyFastStorageHash(issued.RefreshToken, session.RefreshTokenHash));
+        Assert.Equal(jwt.ReadRefreshTokenExpirationUtc(issued.RefreshToken), session.ExpiresAtUtc);
+    }
+
+    [Fact]
     public async Task IssueFromPrincipalAsync_StoresSessionWithoutMutatingUserAggregate() {
         User user = CreateUser("principal@example.com");
         var loginEvents = new InMemoryUserLoginEventRepository();
@@ -453,6 +527,8 @@ public class AuthenticationTokenServiceTests {
         public string? LastAccessEmail { get; private set; }
         public IReadOnlyCollection<string> LastAccessRoles { get; private set; } = [];
         public DateTime? LastAccessExpiresAtUtc { get; private set; }
+        public long LastAccessSecurityVersion { get; private set; }
+        public DateTime AccessTokenExpirationUtc { get; init; }
         public RefreshTokenSessionId? LastAccessRefreshSessionId { get; private set; }
         public bool LastRefreshRememberMe { get; private set; }
         public RefreshTokenSessionId? LastRefreshSessionId { get; private set; }
@@ -489,6 +565,7 @@ public class AuthenticationTokenServiceTests {
             LastAccessEmail = email;
             LastAccessRoles = roles.ToArray();
             LastAccessExpiresAtUtc = expiresAtUtc;
+            LastAccessSecurityVersion = securityVersion;
             LastAccessRefreshSessionId = refreshSessionId;
             return "access-token";
         }
@@ -516,6 +593,8 @@ public class AuthenticationTokenServiceTests {
             return "refresh-token";
         }
 
+        public DateTime ReadAccessTokenExpirationUtc(string accessToken) =>
+            accessToken is "access-token" ? AccessTokenExpirationUtc : throw new ArgumentException("Expected issued access token.", nameof(accessToken));
         public DateTime ReadRefreshTokenExpirationUtc(string refreshToken) => new(2030, 6, 28, 12, 0, 0, DateTimeKind.Utc);
 
         public (UserId userId, string? email, bool rememberMe, RefreshTokenSessionId? refreshSessionId)? ValidateToken(string token) =>

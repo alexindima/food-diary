@@ -1,3 +1,5 @@
+using FoodDiary.Authentication.Contracts.Authentication.Common;
+using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Models;
 using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Services;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
@@ -22,8 +24,12 @@ public sealed class TelegramBotAuthCommandHandler(
         }
 
         UserAuthenticationPrincipalModel principal = authenticationResult.Value;
+        var client = new AuthenticationClientContext("telegram-bot", command.ClientContext?.IpAddress, command.ClientContext?.UserAgent);
         IssuedAuthenticationTokens tokens = await authenticationTokenService
-            .IssueFromPrincipalAsync(principal, cancellationToken, command.ClientContext);
+            .IssueFromPrincipalAsync(principal, cancellationToken, client);
+        if (string.IsNullOrEmpty(tokens.AccessToken)) {
+            return Result.Failure<AuthenticationModel>(AuthenticationErrors.InvalidToken);
+        }
         return Result.Success(new AuthenticationModel(tokens.AccessToken, tokens.RefreshToken, principal.User, tokens.BrowserSession));
     }
 }

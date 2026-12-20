@@ -17,4 +17,5 @@ export interface ActiveSessionHttpResponse {
     isCurrent?: boolean;
     lastActiveAtUtc?: string;
     operatingSystem?: string | null;
+    sessionKind?: string;
 }

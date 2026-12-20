@@ -8,4 +8,5 @@ public sealed record ActiveSessionHttpResponse(
     string? OperatingSystem,
     string? DeviceType,
     DateTime CreatedAtUtc,
-    DateTime LastActiveAtUtc);
+    DateTime LastActiveAtUtc,
+    string SessionKind);

@@ -200,6 +200,7 @@ function createSession(id: string, isCurrent: boolean): ActiveSession {
     return {
         id: entityId<'refresh-token-session'>(id),
         isCurrent,
+        sessionKind: 'browser',
         authProvider: 'password',
         browser: 'Chrome',
         operatingSystem: 'Windows',

@@ -37,6 +37,18 @@ public sealed class AuthenticationTokenService(
             principal.AccessTokenCapUtc,
             principal.SecurityVersion,
             resolvedRefreshSessionId);
+        if (clientContext is { AuthProvider: "telegram-bot" }) {
+            DateTime issuedAtUtc = dateTimeProvider.GetUtcNow().UtcDateTime;
+            DateTime expiresAtUtc = jwtTokenGenerator.ReadAccessTokenExpirationUtc(accessToken);
+            if (expiresAtUtc <= issuedAtUtc) {
+                return new IssuedAuthenticationTokens(string.Empty, string.Empty);
+            }
+            // The revocation registry requires a hash. Discard its random input so there is no refresh credential.
+            string unusedHash = SecurityTokenGenerator.HashForStorage(SecurityTokenGenerator.GenerateUrlSafeToken());
+            await PersistAuthenticationArtifactsAsync(principal.UserId, unusedHash, rememberMe: false,
+                resolvedRefreshSessionId, clientContext, issuedAtUtc, expiresAtUtc, cancellationToken);
+            return new IssuedAuthenticationTokens(accessToken, string.Empty);
+        }
         string refreshToken = jwtTokenGenerator.GenerateRefreshToken(
             principal.UserId,
             principal.Email,

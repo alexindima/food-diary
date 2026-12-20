@@ -7,6 +7,7 @@ import { firstValueFrom, of, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../../../../environments/environment';
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { GoogleIdentityService } from '../../../../../shared/auth/google-identity.service';
 import { utcInstant } from '../../../../../shared/models/semantics/date-value';
@@ -101,9 +102,75 @@ describe('UserManageSecurityCardComponent', () => {
         expect(card?.textContent).toContain('USER_MANAGE.TELEGRAM_BACKUP_REQUIRED');
         expect(card?.querySelector('[role="alert"]')?.textContent).toContain('USER_MANAGE.TELEGRAM_UNLINK_ERROR');
     });
+});
 
+describe('Active sessions', () => {
     it('formats session timestamps in the selected language and updates them when the language changes', async () => {
         await verifySessionDateLocalesAsync();
+    });
+
+    it('distinguishes sessions on identical devices and describes each sign-out button with its own session', async () => {
+        const rows: ActiveSession[] = (['browser', 'telegram-mini-app', 'admin', 'other'] as const).map(sessionKind => ({
+            id: entityId<'refresh-token-session'>(sessionKind),
+            sessionKind,
+            isCurrent: sessionKind === 'browser',
+            authProvider: 'password',
+            browser: 'Chrome',
+            operatingSystem: 'Android',
+            deviceType: 'Mobile',
+            createdAtUtc: utcInstant('2026-12-10T10:34:21Z'),
+            lastActiveAtUtc: utcInstant('2026-12-20T05:01:57Z'),
+        }));
+        const fixture = await createFixtureAsync(true, { getAll: () => of(rows), revoke: () => of(undefined) });
+        const host = fixture.nativeElement as HTMLElement;
+        const sessions = Array.from(host.querySelectorAll('.user-manage__session'));
+        const labels = ['BROWSER', 'TELEGRAM_MINI_APP', 'ADMIN', 'OTHER'];
+        expect(sessions).toHaveLength(rows.length);
+        expect(host.querySelectorAll('.user-manage__session button')).toHaveLength(rows.filter(row => !row.isCurrent).length);
+        for (const [index, session] of sessions.entries()) {
+            expect(session.textContent).toContain(`USER_MANAGE.SESSION_${requiredItem(labels, index)}`);
+            const icon = session.querySelector('.user-manage__method-heading [role="img"]');
+            expect(icon?.getAttribute('aria-label')).toBe('USER_MANAGE.SESSION_MOBILE');
+            expect(session.textContent).not.toContain('USER_MANAGE.SESSION_MOBILE');
+            expect(session.textContent).not.toContain('Mobile');
+            if (requiredItem(rows, index).isCurrent) {
+                expect(session.textContent).toContain('USER_MANAGE.CURRENT_SESSION');
+                expect(session.querySelector('button')).toBeNull();
+                continue;
+            }
+            const description = session.querySelector('.user-manage__login-method-info');
+            expect(description).toBeInstanceOf(HTMLElement);
+            const button = session.querySelector('button');
+            expect(button).toBeInstanceOf(HTMLButtonElement);
+            expect(button?.getAttribute('aria-describedby')).toBe(description?.id);
+        }
+    });
+
+    it.each([
+        ['Mobile', 'smartphone', 'SESSION_MOBILE'],
+        ['Desktop', 'desktop_windows', 'SESSION_DESKTOP'],
+        ['Tablet', 'tablet', 'SESSION_TABLET'],
+        ['Other', 'devices', 'UNKNOWN_DEVICE'],
+        [null, 'devices', 'UNKNOWN_DEVICE'],
+    ] as const)('shows the correct accessible icon for device type %s', async (deviceType, glyph, label) => {
+        const session: ActiveSession = {
+            id: entityId<'refresh-token-session'>('current'),
+            isCurrent: true,
+            sessionKind: 'browser',
+            authProvider: 'password',
+            browser: 'Chrome',
+            operatingSystem: 'Android',
+            deviceType,
+            createdAtUtc: utcInstant('2026-12-10T10:34:21Z'),
+            lastActiveAtUtc: utcInstant('2026-12-20T05:01:57Z'),
+        };
+        const fixture = await createFixtureAsync(true, { getAll: () => of([session]), revoke: () => of(undefined) });
+        const row = (fixture.nativeElement as HTMLElement).querySelector('.user-manage__session');
+        const icon = row?.querySelector('[role="img"]');
+        expect(icon?.textContent.trim()).toBe(glyph);
+        expect(icon?.getAttribute('aria-label')).toBe(`USER_MANAGE.${label}`);
+        expect(icon?.getAttribute('title')).toBe(`USER_MANAGE.${label}`);
+        expect(row?.textContent).not.toContain(`USER_MANAGE.${label}`);
     });
 
     it('keeps known sessions after a failed revoke and recovers through a scoped retry', async () => {
@@ -180,27 +247,38 @@ describe('Profile Google connection startup', () => {
 });
 async function verifySessionDateLocalesAsync(): Promise<void> {
     registerLocaleData(localeRu);
+    const signIn = utcInstant('2026-09-20T08:30:00Z');
     const timestamp = utcInstant('2026-10-02T19:37:23Z');
     const session: ActiveSession = {
         id: entityId<'refresh-token-session'>('current-session'),
         isCurrent: true,
+        sessionKind: 'browser',
         authProvider: 'password',
         browser: 'Edge',
         operatingSystem: 'Windows',
         deviceType: 'Desktop',
-        createdAtUtc: timestamp,
+        createdAtUtc: signIn,
         lastActiveAtUtc: timestamp,
     };
     const fixture = await createFixtureAsync(true, { getAll: () => of([session]), revoke: () => of(undefined) });
     const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { USER_MANAGE: { SESSION_DESKTOP: 'Computer' } });
+    translate.setTranslation('ru', { USER_MANAGE: { SESSION_DESKTOP: 'Компьютер' } });
 
     for (const language of ['ru', 'en', 'ru']) {
         await firstValueFrom(translate.use(language));
         fixture.detectChanges();
-        const description = (fixture.nativeElement as HTMLElement).querySelector(
-            '.user-manage__sessions .user-manage__login-method-description',
-        );
-        expect(description?.textContent).toContain(formatDate(timestamp, 'medium', language));
+        const row = (fixture.nativeElement as HTMLElement).querySelector('.user-manage__session');
+        const description = row?.querySelector('.user-manage__login-method-info');
+        expect(row?.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(language === 'ru' ? 'Компьютер' : 'Computer');
+        expect(description?.textContent).toContain('USER_MANAGE.SESSION_SIGNED_IN');
+        expect(description?.textContent).toContain('USER_MANAGE.SESSION_LAST_ACTIVE');
+        const times = Array.from(description?.querySelectorAll('time') ?? []);
+        expect(times.map(time => time.dateTime)).toEqual([signIn, timestamp]);
+        expect(times.map(time => time.textContent.trim())).toEqual([
+            formatDate(signIn, 'medium', language),
+            formatDate(timestamp, 'medium', language),
+        ]);
     }
 }
 
@@ -209,6 +287,7 @@ async function verifySessionRecoveryUiAsync(): Promise<void> {
     const currentSession: ActiveSession = {
         id: entityId<'refresh-token-session'>('current'),
         isCurrent: true,
+        sessionKind: 'browser',
         authProvider: 'password',
         browser: 'Edge',
         operatingSystem: 'Windows',

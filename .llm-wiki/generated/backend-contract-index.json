@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1838,
     "ambiguousContracts": 35,
-    "consumerEdges": 19560,
+    "consumerEdges": 19563,
     "productionConsumerEdges": 10985,
-    "testConsumerEdges": 8575,
+    "testConsumerEdges": 8578,
     "consumedContracts": 1838,
     "unconsumedContracts": 0
   },
@@ -98006,6 +98006,19 @@
         "Modules/Identity/Application.Abstractions/Authentication/Services/IAuthenticationTokenService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.Telegram.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IAuthenticationTokenService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Application.Abstractions/Authentication/Services/IAuthenticationTokenService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/PasskeyCommandTests.cs",
       "isTest": true,
       "referenceCount": 2
@@ -148011,7 +148024,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationTokenServiceTests.cs",
       "isTest": true,
-      "referenceCount": 8
+      "referenceCount": 11
     },
     {
       "contract": "IPasswordHasher",
@@ -231898,7 +231911,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/RefreshTokenCommandHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 13
+      "referenceCount": 14
     },
     {
       "contract": "RefreshTokenCommand",
@@ -239028,7 +239041,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/Application/Authentication/Services/AuthenticationTokenService.cs",
       "isTest": false,
-      "referenceCount": 7
+      "referenceCount": 9
     },
     {
       "contract": "SecurityTokenGenerator",
@@ -239093,7 +239106,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationTokenServiceTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 7
     },
     {
       "contract": "SecurityTokenGenerator",
@@ -239132,7 +239145,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/RefreshTokenCommandHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 12
+      "referenceCount": 13
     },
     {
       "contract": "SecurityTokenGenerator",
@@ -243246,7 +243259,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.Telegram.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "TelegramBotAuthCommand",
@@ -253684,9 +253697,22 @@
         "Modules/Users/Contracts/Models/UserAuthenticationPrincipalModel.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.Telegram.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserAuthenticationPrincipalModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserAuthenticationPrincipalModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationTokenServiceTests.cs",
       "isTest": true,
-      "referenceCount": 8
+      "referenceCount": 11
     },
     {
       "contract": "UserAuthenticationPrincipalModel",
@@ -264242,7 +264268,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/Application/Authentication/Services/AuthenticationTokenService.cs",
       "isTest": false,
-      "referenceCount": 14
+      "referenceCount": 15
     },
     {
       "contract": "UserId",
@@ -264411,7 +264437,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/Infrastructure/Persistence/Users/RefreshTokenSessionRepository.cs",
       "isTest": false,
-      "referenceCount": 36
+      "referenceCount": 37
     },
     {
       "contract": "UserId",
@@ -270688,6 +270714,19 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/ActiveSessionKindsPostgresTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminDiaryFeedbackApiTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -273433,7 +273472,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationTokenServiceTests.cs",
       "isTest": true,
-      "referenceCount": 34
+      "referenceCount": 39
     },
     {
       "contract": "UserId",
@@ -273836,7 +273875,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Authentication/JwtTokenGeneratorTests.cs",
       "isTest": true,
-      "referenceCount": 13
+      "referenceCount": 14
     },
     {
       "contract": "UserId",

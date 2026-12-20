@@ -34,7 +34,8 @@ public sealed class RefreshTokenCommandHandler(
 
         UserRefreshTokenSession? session = await refreshTokenSessionRepository
             .GetByIdAsync(refreshSessionId.Value, cancellationToken);
-        if (session is null || session.UserId != userId || !session.IsActive || session.BrowserSecurityVersion.HasValue) {
+        if (session is null || session.UserId != userId || !session.IsActive || session.BrowserSecurityVersion.HasValue ||
+            session.AuthProvider is "telegram-bot") {
             return Result.Failure<AuthenticationModel>(AuthenticationErrors.InvalidToken);
         }
 

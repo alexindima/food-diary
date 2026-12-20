@@ -981,7 +981,7 @@
         "write:UserRefreshTokenSession"
       ],
       "reason": "Identity owns session rotation/revocation, atomic browser revalidation, explicitly eligible browser renewal and bounded retention deletes. Admin SSO locks the exact owner session for the duration of the exchange transaction and reuses the active expiry predicate. Retention deletes only terminal records before the validated past UTC cutoff. Revalidation updates security version and monotonic activity. Separate renewal compares owner, credential hash, exact security version, previous expiry and revocation, requires persisted eligibility and compares remembered state and changes only expiry plus modification time. Proved persistence promotion requires the same owner, hash, version, active expiry and eligibility, and only sets remember-me plus modification time. Application policy supplies the renewal deadline and absolute cap. No proof rotation or User aggregate writes; transaction synchronization remains; ADR 0058.",
-      "technicalSourceSha256": "e1fc8762c3f56761a4cb7120ac23d8a1a710bf59e6d2047df8d4f55e2838b863"
+      "technicalSourceSha256": "49f5d2d10ef7ae71cfb69ae190b05592579bc2979dd784ea01e8635b2abfb650"
     },
     "Modules/Identity/Infrastructure/Persistence/Users/UserLoginEventRepository.cs": {
       "module": "Identity",

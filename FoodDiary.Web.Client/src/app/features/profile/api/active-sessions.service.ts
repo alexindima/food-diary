@@ -7,7 +7,7 @@ import { loadPagedCollection } from '../../../shared/api/load-paged-collection';
 import { AuthSessionsSdk } from '../../../shared/api/sdk/generated/api/auth-sessions.service';
 import type { ActiveSessionHttpResponse } from '../../../shared/api/sdk/generated/model/active-session-http-response';
 import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
-import { requireSdkFields, sdkNullableFields } from '../../../shared/api/sdk/sdk-response';
+import { requireSdkFields, sdkEnum, sdkNullableFields, sdkOptional } from '../../../shared/api/sdk/sdk-response';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId, type RefreshTokenSessionId } from '../../../shared/models/semantics/entity-id';
 import type { ActiveSession } from '../models/active-session.model';
@@ -45,6 +45,8 @@ function activeSessionFromSdk(response: ActiveSessionHttpResponse): ActiveSessio
     return {
         ...value,
         id: entityId<'refresh-token-session'>(value.id),
+        sessionKind: sdkEnum(value.sessionKind ?? 'other', ['browser', 'admin', 'telegram-mini-app', 'other'], 'other'),
+        deviceType: sdkOptional(value.deviceType, type => sdkEnum(type, ['Desktop', 'Mobile', 'Tablet', 'Other'], 'Other')),
         createdAtUtc: utcInstant(value.createdAtUtc),
         lastActiveAtUtc: utcInstant(value.lastActiveAtUtc),
     };

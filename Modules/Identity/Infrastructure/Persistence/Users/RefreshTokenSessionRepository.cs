@@ -104,17 +104,23 @@ public sealed class RefreshTokenSessionRepository(
                  (!session.RememberMe && session.LastRotatedAtUtc > regularCutoff)))));
     }
 
+    // Bot grants remain valid for bearer authentication and revocation, but never occupy a device slot.
+    private IQueryable<RefreshTokenSessionReadModel> GetInteractiveSessions(UserId userId) =>
+        GetUnexpiredSessions(userId)
+            .AsNoTracking()
+            .Where(session => session.AuthProvider != "telegram-bot")
+            .OrderByDescending(session => session.LastRotatedAtUtc)
+            .ThenBy(session => session.Id)
+            .Select(session => new RefreshTokenSessionReadModel(
+                session.Id, session.AuthProvider, session.UserAgent, session.CreatedAtUtc, session.LastRotatedAtUtc,
+                session.BrowserSecurityVersion.HasValue, session.AdminAccessExpiresAtUtc.HasValue));
+
     public async Task<IReadOnlyList<RefreshTokenSessionReadModel>> GetActiveReadModelsAsync(
         UserId userId, CancellationToken cancellationToken = default) {
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);
         }
-        return await GetUnexpiredSessions(userId)
-            .AsNoTracking()
-            .OrderByDescending(session => session.LastRotatedAtUtc)
-            .Select(session => new RefreshTokenSessionReadModel(
-                session.Id, session.AuthProvider, session.UserAgent, session.CreatedAtUtc, session.LastRotatedAtUtc))
-            .ToListAsync(cancellationToken);
+        return await GetInteractiveSessions(userId).ToListAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<RefreshTokenSessionReadModel>> GetActivePageReadModelsAsync(
@@ -125,14 +131,9 @@ public sealed class RefreshTokenSessionRepository(
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);
         }
-        return await GetUnexpiredSessions(userId)
-            .AsNoTracking()
-            .OrderByDescending(session => session.LastRotatedAtUtc)
-            .ThenBy(session => session.Id)
+        return await GetInteractiveSessions(userId)
             .Skip((page - 1) * limit)
             .Take(limit)
-            .Select(session => new RefreshTokenSessionReadModel(
-                session.Id, session.AuthProvider, session.UserAgent, session.CreatedAtUtc, session.LastRotatedAtUtc))
             .ToListAsync(cancellationToken);
     }
 

@@ -133,6 +133,19 @@ public sealed class JwtTokenGeneratorTests {
     }
 
     [Fact]
+    public void ReadAccessTokenExpirationUtc_UsesTheSignedExpiryAtWholeSecondPrecision() {
+        var now = new DateTime(2030, 3, 28, 12, 0, 0, DateTimeKind.Utc);
+        var generator = new JwtTokenGenerator(CreateOptions(expirationMinutes: 60), new StubDateTimeProvider(now));
+        var sessionId = RefreshTokenSessionId.New();
+
+        string token = generator.GenerateAccessToken(UserId.New(), email: null, ["Premium"],
+            now.AddMilliseconds(53750), securityVersion: 7, sessionId);
+
+        Assert.Equal(now.AddSeconds(53), generator.ReadAccessTokenExpirationUtc(token));
+        Assert.Null(generator.ValidateToken(token));
+    }
+
+    [Fact]
     public void GenerateAccessToken_WithImpersonation_AddsImpersonationClaims() {
         var generator = new JwtTokenGenerator(CreateOptions(), new StubDateTimeProvider());
         var userId = UserId.New();

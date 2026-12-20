@@ -6,4 +6,6 @@ public sealed record RefreshTokenSessionReadModel(
     string? AuthProvider,
     string? UserAgent,
     DateTime CreatedAtUtc,
-    DateTime LastRotatedAtUtc);
+    DateTime LastRotatedAtUtc,
+    bool IsBrowser,
+    bool HasAdminAccess);

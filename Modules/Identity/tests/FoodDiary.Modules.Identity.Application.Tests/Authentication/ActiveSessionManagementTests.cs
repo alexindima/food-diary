@@ -90,7 +90,8 @@ public sealed class ActiveSessionManagementTests {
         repository.IsActiveAsync(userId: userId, sessionId: Arg.Any<RefreshTokenSessionId>(), cancellationToken: CancellationToken.None).Returns(returnThis: false);
         repository.GetActivePageReadModelsAsync(userId: userId, page: 1, limit: 50, cancellationToken: CancellationToken.None)
             .Returns(Task.FromResult<IReadOnlyList<RefreshTokenSessionReadModel>>([new(
-                activeSession.Id, activeSession.AuthProvider, activeSession.UserAgent, activeSession.CreatedAtUtc, activeSession.LastRotatedAtUtc)]));
+                activeSession.Id, activeSession.AuthProvider, activeSession.UserAgent, activeSession.CreatedAtUtc, activeSession.LastRotatedAtUtc,
+                IsBrowser: true, HasAdminAccess: false)]));
         var handler = new GetActiveSessionsQueryHandler(repository);
 
         Result<IReadOnlyList<ActiveSessionModel>> result = await handler.Handle(
@@ -108,7 +109,8 @@ public sealed class ActiveSessionManagementTests {
         repository.IsActiveAsync(userId: userId, sessionId: activeSession.Id, cancellationToken: CancellationToken.None).Returns(returnThis: true);
         repository.GetActivePageReadModelsAsync(userId: userId, page: 1, limit: 50, cancellationToken: CancellationToken.None)
             .Returns(Task.FromResult<IReadOnlyList<RefreshTokenSessionReadModel>>([new(
-                activeSession.Id, activeSession.AuthProvider, activeSession.UserAgent, activeSession.CreatedAtUtc, activeSession.LastRotatedAtUtc)]));
+                activeSession.Id, activeSession.AuthProvider, activeSession.UserAgent, activeSession.CreatedAtUtc, activeSession.LastRotatedAtUtc,
+                IsBrowser: true, HasAdminAccess: false)]));
         var handler = new GetActiveSessionsQueryHandler(repository);
 
         Result<IReadOnlyList<ActiveSessionModel>> result = await handler.Handle(
@@ -118,6 +120,7 @@ public sealed class ActiveSessionManagementTests {
         ActiveSessionModel model = Assert.Single(ResultAssert.Success(result));
         Assert.Multiple(
             () => Assert.True(model.IsCurrent),
+            () => Assert.Equal("browser", model.SessionKind),
             () => Assert.Equal("Chrome", model.Browser),
             () => Assert.Equal("Windows", model.OperatingSystem),
             () => Assert.Equal("Desktop", model.DeviceType));

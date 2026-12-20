@@ -2,6 +2,8 @@ using FoodDiary.Modules.Identity.Application.Authentication.Commands.LinkTelegra
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.TelegramBotAuth;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.TelegramLoginWidget;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.TelegramVerify;
+using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Models;
+using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Services;
 using FoodDiary.Results;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Identity.Application.Authentication.Models;
@@ -280,6 +282,22 @@ public sealed partial class AuthenticationCommandHandlerTests {
     }
 
     [Fact]
+    public async Task TelegramBotAuthHandler_WithExpiredAccess_ReturnsInvalidToken() {
+        var user = User.Create("expired-bot@example.com", "secret");
+        user.LinkTelegram(123456);
+        IAuthenticationTokenService tokens = Substitute.For<IAuthenticationTokenService>();
+        tokens.IssueFromPrincipalAsync(Arg.Any<UserAuthenticationPrincipalModel>(), Arg.Any<CancellationToken>(),
+            Arg.Any<AuthenticationClientContext?>()).Returns(new IssuedAuthenticationTokens(string.Empty, string.Empty));
+        var handler = new TelegramBotAuthCommandHandler(
+            CreateUserAuthenticationIdentityService(new StubUserRepository(user)), new StubDateTimeProvider(), tokens);
+
+        Result<AuthenticationModel> result = await handler.Handle(new TelegramBotAuthCommand(123456), CancellationToken.None);
+
+        ResultAssert.Failure(result);
+        Assert.Equal("Authentication.InvalidToken", result.Error.Code);
+    }
+
+    [Fact]
     public async Task TelegramBotAuthHandler_WithLinkedUser_IssuesTokens() {
         var user = User.Create("telegram-bot@example.com", "secret");
         user.LinkTelegram(123456);
@@ -295,5 +313,6 @@ public sealed partial class AuthenticationCommandHandlerTests {
         Assert.Equal("access", result.Value.AccessToken);
         Assert.Null(tokenService.LastUser);
         Assert.Equal(user.Id, tokenService.LastPrincipal?.UserId);
+        Assert.Equal(new AuthenticationClientContext("telegram-bot", IpAddress: null, UserAgent: null), tokenService.LastClientContext);
     }
 }

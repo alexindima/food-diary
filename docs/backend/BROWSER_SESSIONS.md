@@ -190,6 +190,30 @@ browser profiles get separate records. Tabs in one browser share the ordinary
 cookie. Logout revokes the selected record; the session-management endpoints can
 revoke another device or all other sessions.
 
+## Active sessions in the profile
+
+`GET /api/v1/auth/sessions` lists interactive sign-ins. The database query
+excludes both historical and new `telegram-bot` grants before sorting and paging.
+Unknown providers remain visible. Each row keeps its own ID and revocation
+action, even when several user agents match. The profile shows the original
+`createdAtUtc` and the latest recorded `lastActiveAtUtc` in the device's time zone.
+
+The additive `sessionKind` field describes the sign-in context independently
+of `authProvider`. A confirmed administrative session or legacy `admin-sso`
+record is `admin`. Other browser sessions, including installed PWAs and Telegram
+website sign-ins, are `browser`. The Mini App is the only interactive bearer
+client. Its sessions with a known login provider are `telegram-mini-app`, even
+for password sign-in. Unclassified records are `other`.
+The classification is for display only. Authorization still checks current
+permissions, expiry and revocation.
+
+Each Telegram bot authorization issues only an access token. Its registry entry
+expires at the token's actual expiry, including any shorter account limit.
+It supports immediate revocation through the same session checks as other
+bearer tokens. No refresh credential is issued or retained. Refresh requests
+for historical bot grants are rejected. The normal retention job removes
+expired records. No change to existing browser cookies or device links is needed.
+
 `UserSessionCleanupJob` dispatches Identity's `CleanupSessionsCommand`. By default,
 records remain for 30 days after revocation or expiration, then daily cleanup
 deletes up to 20 independently committed batches of 500 records. Legacy rows

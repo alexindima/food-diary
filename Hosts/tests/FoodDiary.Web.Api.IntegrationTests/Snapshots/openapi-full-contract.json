@@ -23284,6 +23284,12 @@
           "Required": false,
           "Type": "string",
           "Nullable": true
+        },
+        {
+          "Name": "sessionKind",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
         }
       ]
     },

@@ -9,4 +9,5 @@ public sealed record ActiveSessionModel(
     string? OperatingSystem,
     string? DeviceType,
     DateTime CreatedAtUtc,
-    DateTime LastActiveAtUtc);
+    DateTime LastActiveAtUtc,
+    string SessionKind);

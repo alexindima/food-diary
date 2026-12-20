@@ -35,8 +35,17 @@ public sealed class GetActiveSessionsQueryHandler(IRefreshTokenSessionReadModelR
                 userAgent.OperatingSystem,
                 userAgent.DeviceType,
                 session.CreatedAtUtc,
-                session.LastRotatedAtUtc);
+                session.LastRotatedAtUtc,
+                GetSessionKind(session));
         })];
         return Result.Success<IReadOnlyList<ActiveSessionModel>>(models);
     }
+
+    private static string GetSessionKind(RefreshTokenSessionReadModel session) => session switch {
+        { HasAdminAccess: true } or { AuthProvider: "admin-sso" } => "admin",
+        { IsBrowser: true } => "browser",
+        // The Mini App is the only interactive bearer client. Its login method can also be a password or Google.
+        { AuthProvider: not null } => "telegram-mini-app",
+        _ => "other",
+    };
 }

@@ -133,8 +133,12 @@ public sealed class JwtTokenGenerator : IJwtTokenGenerator {
             rememberMe,
             refreshSessionId);
 
-    public DateTime ReadRefreshTokenExpirationUtc(string refreshToken) =>
-        new JwtSecurityTokenHandler().ReadJwtToken(refreshToken).ValidTo;
+    public DateTime ReadAccessTokenExpirationUtc(string accessToken) => ReadIssuedTokenExpirationUtc(accessToken);
+
+    public DateTime ReadRefreshTokenExpirationUtc(string refreshToken) => ReadIssuedTokenExpirationUtc(refreshToken);
+
+    private static DateTime ReadIssuedTokenExpirationUtc(string token) =>
+        new JwtSecurityTokenHandler().ReadJwtToken(token).ValidTo;
 
     public (UserId userId, string? email, bool rememberMe, RefreshTokenSessionId? refreshSessionId)? ValidateToken(string token) {
         try {

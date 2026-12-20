@@ -33,6 +33,25 @@ public sealed class RefreshTokenCommandHandlerTests {
         Assert.Equal((user, "test@example.com", "Admin", expiry, 12L), generator.AccessCall);
     }
     [Fact]
+    public async Task Handle_WithLegacyTelegramBotRefreshToken_RejectsBeforeUpdatingAccountOrRotating() {
+        User user = CreateUser("bot-refresh@example.com");
+        var jwt = new FakeJwtTokenGenerator(user.Id, user.Email);
+        DateTime now = new FixedDateTimeProvider().GetUtcNow().UtcDateTime;
+        var session = UserRefreshTokenSession.Create(jwt.RefreshSessionId, user.Id, SecurityTokenGenerator.HashForStorage("current-refresh-token"),
+            rememberMe: false, "telegram-bot", ipAddress: null, userAgent: null, now.AddDays(-1), now.AddDays(29));
+        var authTokenService = new FakeAuthenticationTokenService();
+        RefreshTokenCommandHandler handler = CreateHandler(new InMemoryUserRepository(user), jwt,
+            new FakePasswordHasher(), new InMemoryRefreshTokenSessionRepository(session), authTokenService);
+
+        Result<AuthenticationModel> result = await handler.Handle(new RefreshTokenCommand("current-refresh-token"), CancellationToken.None);
+
+        Assert.True(result.IsFailure, "Legacy Telegram bot refresh tokens must not renew service access.");
+        Assert.Equal("Authentication.InvalidToken", result.Error.Code);
+        Assert.Null(user.LastLoginAtUtc);
+        Assert.Equal(0, authTokenService.IssueFromPrincipalCallCount);
+    }
+
+    [Fact]
     public async Task Handle_WithStoredRefreshToken_RotatesTokens() {
         User user = CreateUser("refresh@example.com");
         var repository = new InMemoryUserRepository(user);
@@ -386,6 +405,7 @@ public sealed class RefreshTokenCommandHandlerTests {
             IReadOnlyCollection<string> roles,
             bool rememberMe = false,
             RefreshTokenSessionId? refreshSessionId = null) => "unused-refresh-token";
+        public DateTime ReadAccessTokenExpirationUtc(string accessToken) => throw new NotSupportedException();
         public DateTime ReadRefreshTokenExpirationUtc(string refreshToken) => new(2030, 6, 28, 12, 0, 0, DateTimeKind.Utc);
 
         public (UserId userId, string? email, bool rememberMe, RefreshTokenSessionId? refreshSessionId)? ValidateToken(string token) =>

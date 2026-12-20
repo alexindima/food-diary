@@ -47,6 +47,9 @@
                     "operatingSystem": {
                         "nullable": true,
                         "type": "string"
+                    },
+                    "sessionKind": {
+                        "type": "string"
                     }
                 },
                 "type": "object"

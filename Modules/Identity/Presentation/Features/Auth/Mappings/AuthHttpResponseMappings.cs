@@ -51,7 +51,8 @@ public static class AuthHttpResponseMappings {
                 model.OperatingSystem,
                 model.DeviceType,
                 model.CreatedAtUtc,
-                model.LastActiveAtUtc);
+                model.LastActiveAtUtc,
+                model.SessionKind);
     }
 
     private static UserHttpResponse ToAuthenticationUser(UserModel user) =>

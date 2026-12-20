@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3126,
+    "typescriptFiles": 3127,
     "symbols": 948,
     "routes": 117,
     "features": 46,
-    "specs": 1007,
+    "specs": 1008,
     "localeFiles": 5,
     "roles": {
       "Component": 554,
@@ -6319,7 +6319,7 @@
       "role": "Component",
       "selector": "fd-user-manage-active-sessions",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "UserManageBackupEmailComponent",
@@ -9014,8 +9014,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4279,
-      "russianProperties": 4279,
+      "englishProperties": 4288,
+      "russianProperties": 4288,
       "countsMatch": true
     },
     {

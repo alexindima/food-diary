@@ -7,7 +7,7 @@
     "outputs": 604,
     "apiCalls": 341,
     "templatesWithTranslations": 420,
-    "translationKeys": 2543,
+    "translationKeys": 2545,
     "consumerEdges": 1464,
     "consumedComponents": 366,
     "unconsumedComponents": 199
@@ -28137,6 +28137,8 @@
         "USER_MANAGE.CURRENT_SESSION",
         "USER_MANAGE.REVOKE_OTHER_SESSIONS",
         "USER_MANAGE.REVOKE_SESSION",
+        "USER_MANAGE.SESSION_LAST_ACTIVE",
+        "USER_MANAGE.SESSION_SIGNED_IN",
         "USER_MANAGE.UNKNOWN_BROWSER",
         "USER_MANAGE.UNKNOWN_DEVICE"
       ]
@@ -37189,6 +37191,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.html",
       "occurrences": 3,
       "inputsUsed": [
+        "ariaDescribedBy",
         "disabled",
         "disabledReason",
         "fill",
@@ -42616,7 +42619,10 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.html",
       "occurrences": 1,
       "inputsUsed": [
-        "name"
+        "ariaLabel",
+        "decorative",
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },

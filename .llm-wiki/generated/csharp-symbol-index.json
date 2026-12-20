@@ -18654,7 +18654,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/TelegramBotAuth/TelegramBotAuthCommandHandler.cs",
-      "line": 10
+      "line": 12
     },
     {
       "name": "TelegramBotAuthCommandValidator",
