@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 123,
     "routedStandaloneComponents": 76,
-    "componentsWithoutDirectSpecs": 161,
+    "componentsWithoutDirectSpecs": 160,
     "criticalSymbolsWithoutTestReferences": 56,
     "explicitDebtMarkers": 12
   },
@@ -2724,24 +2724,6 @@
         },
         {
           "name": "useAnotherEmail",
-          "type": ""
-        }
-      ],
-      "specPath": null
-    },
-    {
-      "class": "TelegramEntryButtonComponent",
-      "selector": "fd-telegram-entry-button",
-      "feature": "auth",
-      "path": "FoodDiary.Web.Client/src/app/features/auth/components/telegram-entry-button/telegram-entry-button.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/telegram-entry-button/telegram-entry-button.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/auth/components/telegram-entry-button/telegram-entry-button.scss"
-      ],
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "selected",
           "type": ""
         }
       ],

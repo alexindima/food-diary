@@ -1,6 +1,12 @@
 :host {
     display: inline-flex;
     flex: 0 0 auto;
+    max-width: 100%;
+}
+
+.telegram-entry-button__status {
+    color: var(--fd-color-text-muted);
+    text-align: center;
 }
 
 :host([hidden]) {

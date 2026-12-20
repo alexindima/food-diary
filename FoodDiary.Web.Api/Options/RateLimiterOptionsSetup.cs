@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Net;
 using System.Threading.RateLimiting;
 using FoodDiary.Presentation.Api.Extensions;
 using FoodDiary.Modules.Billing.Presentation;
@@ -43,7 +42,7 @@ public sealed class RateLimiterOptionsSetup(IOptions<ApiRateLimitingOptions> rat
         options.AddPolicy<string>(PresentationPolicyNames.TelegramOperationsRateLimitPolicyName, context =>
             CreateTelegramOperationsPartition(settings, context));
         options.AddPolicy<string>(PresentationPolicyNames.AuthConfigurationRateLimitPolicyName, context =>
-            CreatePartition(settings.Auth, $"auth-configuration:{GetPartitionKey(context)}"));
+            CreatePartition(settings.AuthConfiguration, $"auth-configuration:{GetPartitionKey(context)}"));
         options.AddPolicy<string>(PresentationPolicyNames.SessionRestoreRateLimitPolicyName, context =>
             CreatePartition(settings.SessionRestore, $"session-restore:{GetPartitionKey(context)}"));
         options.AddPolicy<string>(PresentationPolicyNames.SessionLogoutRateLimitPolicyName, context =>
@@ -133,11 +132,6 @@ public sealed class RateLimiterOptionsSetup(IOptions<ApiRateLimitingOptions> rat
         return GetIpPartitionKey(context);
     }
 
-    private static string GetIpPartitionKey(HttpContext context) {
-        IPAddress? address = context.Connection.RemoteIpAddress;
-        if (address?.IsIPv4MappedToIPv6 == true) {
-            address = address.MapToIPv4();
-        }
-        return $"ip:{address?.ToString() ?? "unknown"}";
-    }
+    private static string GetIpPartitionKey(HttpContext context) =>
+        $"ip:{RateLimitClientAddress.Resolve(context)?.ToString() ?? "unknown"}";
 }

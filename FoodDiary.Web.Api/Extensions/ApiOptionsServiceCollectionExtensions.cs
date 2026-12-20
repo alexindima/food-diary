@@ -68,6 +68,8 @@ public static class ApiOptionsServiceCollectionExtensions {
                     "RateLimiting:Images requires positive PermitLimit/WindowSeconds and non-negative QueueLimit.")
                 .Validate(ApiRateLimitingOptions.HasValidAuth,
                     "RateLimiting:Auth requires positive PermitLimit/WindowSeconds and non-negative QueueLimit.")
+                .Validate(ApiRateLimitingOptions.HasValidAuthConfiguration,
+                    "RateLimiting:AuthConfiguration requires positive PermitLimit/WindowSeconds and non-negative QueueLimit.")
                 .Validate(ApiRateLimitingOptions.HasValidLoginPolicies,
                     "RateLimiting:PasswordLogin/PasskeyLogin/GoogleLogin/TelegramLogin require positive PermitLimit/WindowSeconds and non-negative QueueLimit.")
                 .Validate(ApiRateLimitingOptions.HasValidTelegramOperations,

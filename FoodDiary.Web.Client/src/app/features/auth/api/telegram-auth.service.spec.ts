@@ -2,10 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
 import { telegramLoginTicket, telegramOAuthCode, telegramOAuthState } from '../../../shared/auth/telegram-oidc-values';
+import { BrowserStorageService } from '../../../shared/platform/browser-storage.service';
 import { TelegramAuthService } from './telegram-auth.service';
 
 const SESSION_RESPONSE = {
@@ -23,6 +24,78 @@ const SESSION_RESPONSE = {
     },
 };
 
+describe('Telegram public configuration', () => {
+    let service: TelegramAuthService;
+    let http: HttpTestingController;
+    let stored: unknown;
+    let storageAvailable: boolean;
+    const base = `${environment.apiUrls.auth}/telegram`;
+    beforeEach(() => {
+        stored = null;
+        storageAvailable = true;
+        TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+        const storage = TestBed.inject(BrowserStorageService);
+        vi.spyOn(storage, 'getJson').mockImplementation(() => stored);
+        vi.spyOn(storage, 'setJson').mockImplementation((_scope, _key, value) => {
+            if (storageAvailable) {
+                stored = value;
+            }
+        });
+        service = TestBed.inject(TelegramAuthService);
+        http = TestBed.inject(HttpTestingController);
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+        http.verify();
+    });
+
+    it('shares pending reads and reuses only the public flags for five minutes after a reload', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        const flags = { loginEnabled: true, registrationEnabled: false, oidcEnabled: true };
+        const first = firstValueFrom(service.configuration());
+        const second = firstValueFrom(service.configuration());
+        http.expectOne(`${base}/configuration`).flush({ ...flags, extra: 'must-not-be-stored' });
+        expect(await Promise.all([first, second])).toEqual([flags, flags]);
+        expect(JSON.stringify(stored)).not.toContain('must-not-be-stored');
+        const fiveMinutes = 300_000;
+        const expiresAt = Date.now() + fiveMinutes;
+        vi.setSystemTime(expiresAt - 1);
+        const reloaded = TestBed.runInInjectionContext(() => new TelegramAuthService());
+        const cached = firstValueFrom(reloaded.configuration());
+        http.expectNone(`${base}/configuration`);
+        expect(await cached).toEqual(flags);
+        vi.setSystemTime(expiresAt);
+        const fresh = firstValueFrom(reloaded.configuration());
+        http.expectOne(`${base}/configuration`).flush({ ...flags, loginEnabled: false });
+        const refreshed = await fresh;
+        expect(refreshed.loginEnabled).toBe(false);
+    });
+
+    it('discards malformed flags and works in memory when storage is unavailable', async () => {
+        storageAvailable = false;
+        const flags = { loginEnabled: true, registrationEnabled: false, oidcEnabled: true };
+        const invalid = firstValueFrom(service.configuration());
+        http.expectOne(`${base}/configuration`).flush({ ...flags, loginEnabled: 'true' });
+        await expect(invalid).rejects.toThrow();
+        const valid = firstValueFrom(service.configuration());
+        http.expectOne(`${base}/configuration`).flush(flags);
+        expect(await valid).toEqual(flags);
+        const cached = firstValueFrom(service.configuration());
+        http.expectNone(`${base}/configuration`);
+        expect(await cached).toEqual(flags);
+    });
+
+    it('keeps configuration flags and cookie credentials', async () => {
+        const pending = firstValueFrom(service.configuration());
+        const request = http.expectOne(`${base}/configuration`);
+        expect(request.request.withCredentials).toBe(true);
+        request.flush({ loginEnabled: false, registrationEnabled: true, oidcEnabled: true });
+        const value = await pending;
+        expect(value.loginEnabled).toBe(false);
+    });
+});
+
 describe('Telegram generated transport', () => {
     let service: TelegramAuthService;
     let http: HttpTestingController;
@@ -34,15 +107,6 @@ describe('Telegram generated transport', () => {
     });
     afterEach(() => {
         http.verify();
-    });
-
-    it('keeps configuration flags and cookie credentials', async () => {
-        const pending = firstValueFrom(service.configuration());
-        const request = http.expectOne(`${base}/configuration`);
-        expect(request.request.withCredentials).toBe(true);
-        request.flush({ loginEnabled: false, registrationEnabled: true, oidcEnabled: true });
-        const value = await pending;
-        expect(value.loginEnabled).toBe(false);
     });
 
     it.each([

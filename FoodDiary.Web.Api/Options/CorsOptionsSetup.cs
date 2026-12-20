@@ -13,7 +13,7 @@ public sealed class CorsOptionsSetup(IOptions<ApiCorsOptions> apiCorsOptions, IW
                 .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .WithHeaders("Content-Type", "Authorization", "Idempotency-Key", "X-Requested-With", "X-SignalR-User-Agent",
                     "X-FoodDiary-Client", "X-FoodDiary-Session", "X-FoodDiary-Context")
-                .WithExposedHeaders("Location")
+                .WithExposedHeaders("Location", "Retry-After")
                 .AllowCredentials();
             if (environment?.IsDevelopment() == true) {
                 policy.WithExposedHeaders(DevelopmentRuntimeHeadersMiddleware.BuildHeader, DevelopmentRuntimeHeadersMiddleware.InstanceHeader);

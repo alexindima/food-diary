@@ -7,4 +7,6 @@
             />
         </svg>
     </fd-ui-button>
+} @else if (configurationStatus(); as status) {
+    <span role="status" class="telegram-entry-button__status fd-ui-caption">{{ status | translate }}</span>
 }

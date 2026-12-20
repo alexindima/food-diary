@@ -13,6 +13,11 @@ public sealed class ApiRateLimitingOptions {
         WindowSeconds = 60,
     };
 
+    public FixedWindowPolicyOptions AuthConfiguration { get; init; } = new() {
+        PermitLimit = 60,
+        WindowSeconds = 60,
+    };
+
     public FixedWindowPolicyOptions SessionRestore { get; init; } = new() {
         PermitLimit = 120,
         WindowSeconds = 60,
@@ -90,6 +95,8 @@ public sealed class ApiRateLimitingOptions {
     };
 
     public static bool HasValidAuth(ApiRateLimitingOptions options) => options.Auth.IsValid();
+
+    public static bool HasValidAuthConfiguration(ApiRateLimitingOptions options) => options.AuthConfiguration.IsValid();
 
     public static bool HasValidSessionRestore(ApiRateLimitingOptions options) => options.SessionRestore.IsValid();
 

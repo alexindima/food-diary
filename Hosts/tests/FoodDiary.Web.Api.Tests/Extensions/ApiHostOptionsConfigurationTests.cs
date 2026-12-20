@@ -301,6 +301,7 @@ public sealed class ApiHostOptionsConfigurationTests {
     [Theory]
     [InlineData("TestDelivery")]
     [InlineData("Images")]
+    [InlineData("AuthConfiguration")]
     public void AddApiServices_WithInvalidRateLimit_FailsOptionsValidation(string policy) {
         var services = new ServiceCollection();
         IConfigurationRoot configuration = new ConfigurationBuilder()

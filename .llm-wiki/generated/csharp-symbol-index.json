@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5264,
-    "symbols": 5246,
+    "sourceFiles": 5265,
+    "symbols": 5247,
     "interfaceImplementationLinks": 245,
     "dependencyInjectionRegistrations": 90,
     "kinds": {
-      "class": 2695,
+      "class": 2696,
       "enum": 86,
       "interface": 494,
       "record": 1810,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 82,
-      "Other": 2288,
+      "Other": 2289,
       "Query": 335,
       "QueryHandler": 245,
       "ReadModelRepository": 33,
@@ -3156,7 +3156,7 @@
       "kind": "class",
       "role": "Options",
       "path": "FoodDiary.Web.Api/Options/ApiRateLimitingOptions.cs",
-      "line": 122
+      "line": 129
     },
     {
       "name": "CorsOptionsSetup",
@@ -3215,11 +3215,18 @@
       "line": 3
     },
     {
+      "name": "RateLimitClientAddress",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Web.Api/Options/RateLimitClientAddress.cs",
+      "line": 7
+    },
+    {
       "name": "RateLimiterOptionsSetup",
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Options/RateLimiterOptionsSetup.cs",
-      "line": 19
+      "line": 18
     },
     {
       "name": "RecipePluginOptions",

@@ -13,7 +13,7 @@ import { TelegramAuthFacade } from '../../lib/telegram-auth.facade';
     providers: [TelegramAuthFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
-        '[hidden]': '!available()',
+        '[hidden]': '!available() && !configurationStatus()',
     },
 })
 export class TelegramEntryButtonComponent {
@@ -21,6 +21,7 @@ export class TelegramEntryButtonComponent {
     private readonly telegram = inject(TelegramWebAppService);
 
     public readonly selected = output();
+    protected readonly configurationStatus = this.facade.configurationStatus;
     protected readonly available = computed(
         () =>
             this.facade.configuration()?.loginEnabled === true &&

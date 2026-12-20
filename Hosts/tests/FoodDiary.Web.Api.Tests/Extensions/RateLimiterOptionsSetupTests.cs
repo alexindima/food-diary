@@ -66,15 +66,16 @@ public sealed class RateLimiterOptionsSetupTests {
     [Theory]
     [InlineData("PresentationSessionRestoreRateLimit", 120)]
     [InlineData("PresentationSessionLogoutRateLimit", 30)]
-    public void SessionPolicies_HaveSeparateBoundedBudgets(string policyName, int limit) {
+    [InlineData(PresentationPolicyNames.AuthConfigurationRateLimitPolicyName, 60)]
+    public void SessionAndConfigurationPolicies_HaveSeparateBoundedBudgets(string policyName, int limit) {
         var options = new RateLimiterOptions();
         new RateLimiterOptionsSetup(MsOptions.Create(new ApiRateLimitingOptions())).Configure(options);
-        Delegate session = Assert.Single(GetDelegates(FindPolicy(options, policyName)));
+        Delegate policy = Assert.Single(GetDelegates(FindPolicy(options, policyName)));
         Delegate auth = Assert.Single(GetDelegates(FindPolicy(options, PresentationPolicyNames.AuthRateLimitPolicyName)));
         var context = new DefaultHttpContext();
         context.Connection.RemoteIpAddress = IPAddress.Parse("198.51.100.25");
 
-        object partition = session.DynamicInvoke(context)!;
+        object partition = policy.DynamicInvoke(context)!;
         Assert.NotEqual(GetPartitionKey(partition), GetPartitionKey(auth.DynamicInvoke(context)), StringComparer.Ordinal);
         using RateLimiter limiter = CreateLimiter(partition);
         using RateLimitLease batch = limiter.AttemptAcquire(limit);

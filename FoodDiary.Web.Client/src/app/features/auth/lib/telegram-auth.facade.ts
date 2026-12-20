@@ -1,5 +1,6 @@
-import { inject, Injectable, signal } from '@angular/core';
-import { firstValueFrom, tap } from 'rxjs';
+import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom, retry, tap, throwError, timer } from 'rxjs';
 
 import { AuthService } from '../../../services/auth.service';
 import { AuthCookieSessionService } from '../../../shared/auth/auth-cookie-session.service';
@@ -7,13 +8,15 @@ import type { TelegramOAuthCode, TelegramOAuthState } from '../../../shared/auth
 import { TelegramWebAppService } from '../../../shared/auth/telegram-web-app.service';
 import { BrowserStorageService } from '../../../shared/platform/browser-storage.service';
 import { BrowserWindowService } from '../../../shared/platform/browser-window.service';
-import { TelegramAuthService } from '../api/telegram-auth.service';
+import { TelegramAuthService, TelegramConfigurationRateLimitError } from '../api/telegram-auth.service';
 import { isTelegramIntent, type TelegramConfiguration, type TelegramIntent, telegramIntentFromStorage } from '../models/telegram-auth.data';
 
 const INTENT_STORAGE_KEY = 'fooddiary.telegram.intent';
+const MAX_TIMER_DELAY_MS = 2_147_483_647;
 
 @Injectable()
 export class TelegramAuthFacade {
+    private readonly destroyRef = inject(DestroyRef);
     private readonly api = inject(TelegramAuthService);
     private readonly auth = inject(AuthService);
     private readonly cookieSessions = inject(AuthCookieSessionService);
@@ -23,6 +26,8 @@ export class TelegramAuthFacade {
 
     private readonly configurationState = signal<TelegramConfiguration | null>(null);
     public readonly configuration = this.configurationState.asReadonly();
+    private readonly configurationStatusState = signal<string | null>(null);
+    public readonly configurationStatus = this.configurationStatusState.asReadonly();
     private readonly intentState = signal<TelegramIntent | null>(null);
     public readonly intent = this.intentState.asReadonly();
     private readonly busyState = signal(false);
@@ -31,10 +36,31 @@ export class TelegramAuthFacade {
     public readonly errorKey = this.errorKeyState.asReadonly();
 
     public async loadConfigurationAsync(): Promise<void> {
+        this.configurationStatusState.set(null);
         try {
-            this.configurationState.set(await firstValueFrom(this.api.configuration()));
+            const request = this.api.configuration().pipe(
+                retry({
+                    count: 1,
+                    delay: (error: unknown) => {
+                        if (!(error instanceof TelegramConfigurationRateLimitError)) {
+                            return throwError(() => error);
+                        }
+                        const delayMs = error.retryAt - Date.now();
+                        // Longer delays overflow the browser timer and would retry immediately.
+                        if (delayMs > MAX_TIMER_DELAY_MS) {
+                            return throwError(() => error);
+                        }
+                        this.configurationStatusState.set('AUTH.TELEGRAM.RETRYING');
+                        return timer(delayMs);
+                    },
+                }),
+                takeUntilDestroyed(this.destroyRef),
+            );
+            this.configurationState.set(await firstValueFrom(request, { defaultValue: null }));
+            this.configurationStatusState.set(null);
         } catch {
             this.configurationState.set(null);
+            this.configurationStatusState.set('AUTH.TELEGRAM.UNAVAILABLE');
         }
     }
 

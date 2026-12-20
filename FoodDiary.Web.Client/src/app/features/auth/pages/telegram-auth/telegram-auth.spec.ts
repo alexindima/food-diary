@@ -59,6 +59,7 @@ class ExistingAuthStubComponent {
 
 class TelegramAuthDoubles {
     public readonly facade = {
+        configurationStatus: signal<string | null>(null),
         configuration: signal<TelegramConfiguration | null>(CONFIGURATION),
         intent: signal<TelegramIntent | null>(null),
         busy: signal(false),
@@ -309,6 +310,15 @@ describe('Mini App destinations and callbacks', () => {
 });
 
 describe('Telegram authentication initialization', () => {
+    it('offers another sign-in method during the scheduled configuration retry', async () => {
+        const doubles = new TelegramAuthDoubles();
+        doubles.facade.configurationStatus.set('AUTH.TELEGRAM.RETRYING');
+        const harness = createHarness({}, doubles);
+        expect(harness.root.querySelector('[role="status"]')?.textContent).toContain('AUTH.TELEGRAM.RETRYING');
+        await clickAsync(harness, 'AUTH.TELEGRAM.OTHER_METHODS');
+        expect(doubles.navigation.navigateToAuthAsync).toHaveBeenCalledWith('login');
+    });
+
     it('keeps loading visible until configuration is ready after restoring the intent', async () => {
         const doubles = new TelegramAuthDoubles();
         let finishLoading: (() => void) | undefined;

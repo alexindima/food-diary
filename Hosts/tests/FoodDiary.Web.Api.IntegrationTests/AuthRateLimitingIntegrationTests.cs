@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 
@@ -72,9 +73,10 @@ public sealed class AuthRateLimitingIntegrationTests {
         await using WebApplicationFactory<Program> app = factory.WithWebHostBuilder(builder =>
             builder.ConfigureAppConfiguration((_, configuration) =>
                 configuration.AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal) {
-                    ["RateLimiting:Auth:PermitLimit"] = "2",
-                    ["RateLimiting:Auth:WindowSeconds"] = "60",
-                    ["RateLimiting:Auth:QueueLimit"] = "0",
+                    ["RateLimiting:Auth:PermitLimit"] = "1",
+                    ["RateLimiting:AuthConfiguration:PermitLimit"] = "2",
+                    ["RateLimiting:AuthConfiguration:WindowSeconds"] = "60",
+                    ["RateLimiting:AuthConfiguration:QueueLimit"] = "0",
                     ["RateLimiting:PasswordLogin:PermitLimit"] = "2",
                 })));
         using HttpClient client = app.CreateClient();
@@ -103,5 +105,36 @@ public sealed class AuthRateLimitingIntegrationTests {
                 Assert.InRange(response.Headers.RetryAfter!.Delta!.Value.TotalSeconds, 1, 60);
             }
         }
+
+        using HttpResponseMessage google = await client.PostAsJsonAsync("/api/v1/auth/google", new { });
+        Assert.Equal(HttpStatusCode.BadRequest, google.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("192.0.2.10", StatusCodes.Status200OK)]
+    [InlineData("192.0.2.11", StatusCodes.Status429TooManyRequests)]
+    public async Task Configuration_OnlyTrustsClientAddressesFromKnownProxyAsync(string peer, int secondClientStatus) {
+        await using var factory = new TransportApiWebApplicationFactory();
+        await using WebApplicationFactory<Program> app = factory.WithWebHostBuilder(builder =>
+            builder.ConfigureAppConfiguration((_, configuration) =>
+                configuration.AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal) {
+                    ["ForwardedHeaders:KnownProxies:0"] = "192.0.2.10",
+                    ["ForwardedHeaders:ForwardLimit"] = "1",
+                    ["RateLimiting:AuthConfiguration:PermitLimit"] = "1",
+                })));
+
+        async Task<int> RequestAsync(string clientIp) {
+            HttpContext result = await app.Server.SendAsync(context => {
+                context.Connection.RemoteIpAddress = IPAddress.Parse(peer);
+                context.Request.Method = HttpMethods.Get;
+                context.Request.Path = "/api/v1/auth/telegram/configuration";
+                context.Request.Headers["X-Forwarded-For"] = clientIp;
+            });
+            return result.Response.StatusCode;
+        }
+
+        Assert.Equal(StatusCodes.Status200OK, await RequestAsync("198.51.100.1"));
+        Assert.Equal(StatusCodes.Status429TooManyRequests, await RequestAsync("198.51.100.1"));
+        Assert.Equal(secondClientStatus, await RequestAsync("198.51.100.2"));
     }
 }

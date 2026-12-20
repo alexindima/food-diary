@@ -3,7 +3,7 @@
   "summary": {
     "optionTypes": 74,
     "configurationFiles": 8,
-    "configurationKeys": 307,
+    "configurationKeys": 310,
     "environmentVariables": 188
   },
   "optionTypes": [
@@ -118,6 +118,7 @@
       "properties": [
         "Ai",
         "Auth",
+        "AuthConfiguration",
         "Billing",
         "ClientTelemetry",
         "Export",
@@ -1062,6 +1063,9 @@
         "RateLimiting:Auth:PermitLimit",
         "RateLimiting:Auth:QueueLimit",
         "RateLimiting:Auth:WindowSeconds",
+        "RateLimiting:AuthConfiguration:PermitLimit",
+        "RateLimiting:AuthConfiguration:QueueLimit",
+        "RateLimiting:AuthConfiguration:WindowSeconds",
         "RateLimiting:Billing:PermitLimit",
         "RateLimiting:Billing:QueueLimit",
         "RateLimiting:Billing:WindowSeconds",

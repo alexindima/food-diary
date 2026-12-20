@@ -468,6 +468,7 @@
             "VERIFICATION_FAILED": "We could not verify your Telegram sign-in. Start again or use another sign-in method.",
             "CANCELLED": "Telegram sign-in was cancelled. You can try again.",
             "UNAVAILABLE": "Telegram sign-in is currently unavailable. You can use your other sign-in methods.",
+            "RETRYING": "Too many requests. We’ll retry Telegram automatically. You can sign in another way.",
             "OTHER_METHODS": "Use another sign-in method",
             "BACK_TO_CHOICE": "Back to account selection"
         },

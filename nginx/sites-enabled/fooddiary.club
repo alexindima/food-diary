@@ -302,7 +302,10 @@ server {
         proxy_pass http://fooddiary_api;
         proxy_set_header Host $server_name;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # Forward the single transport peer. The API checks this address before
+        # using Cloudflare's visitor header for IP-based rate limiting.
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Forwarded "";
         proxy_set_header X-Forwarded-Host $server_name;
         proxy_set_header X-Forwarded-Proto $scheme;
 
@@ -333,7 +336,8 @@ server {
         proxy_set_header Connection $connection_upgrade;
         proxy_set_header Host $server_name;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Forwarded "";
         proxy_set_header X-Forwarded-Host $server_name;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_read_timeout 3600s;

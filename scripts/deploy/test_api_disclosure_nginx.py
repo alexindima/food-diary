@@ -25,6 +25,8 @@ class Backend(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("X-Test-Upstream-Host", self.headers.get("Host", ""))
         self.send_header("X-Test-Forwarded-Host", self.headers.get("X-Forwarded-Host", ""))
+        self.send_header("X-Test-Peer", self.headers.get("X-Forwarded-For", ""))
+        self.send_header("X-Test-Visitor", self.headers.get("CF-Connecting-IP", ""))
         self.end_headers()
         self.wfile.write(METADATA if self.path == "/internal/version" else b"public-api")
 
@@ -130,6 +132,8 @@ class ApiDisclosureNginxTests(unittest.TestCase):
                 if label != "standalone":
                     status, _, body = self.request(port, "/api/probe")
                     self.assertEqual((200, b"public-api"), (status, body))
+                if label in ("public", "admin"):
+                    self.verify_rate_limit_peer(label, port)
                 if label == "public":
                     self.verify_public_mcp(port, backend.finish_mcp)
                 if label == "admin":
@@ -147,6 +151,21 @@ class ApiDisclosureNginxTests(unittest.TestCase):
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.wait(timeout=5)
+
+    def verify_rate_limit_peer(self, label, port):
+        paths = ["/api/v1/auth/telegram/configuration", "/api/oauth/token"]
+        if label == "public":
+            paths.extend(("/api/mcp", "/hubs/probe", "/api/v1/ai/food/recipe-import/video"))
+        for path in paths:
+            with self.subTest(proxy=label, path=path):
+                status, headers, _ = self.request(port, path, {
+                    "X-Forwarded-For": "203.0.113.1, 104.16.1.2", "CF-Connecting-IP": "198.51.100.1",
+                })
+                self.assertEqual(200, status)
+                # Only the transport peer is authoritative. The API checks that peer
+                # before it can use the separate Cloudflare claim for throttling.
+                self.assertEqual("127.0.0.1", headers.get("x-test-peer"))
+                self.assertEqual("198.51.100.1", headers.get("x-test-visitor"))
 
     def verify_public_mcp(self, port, finish):
         for path in ("/api/oauth/authorize", "/.well-known/oauth-protected-resource/api/mcp"):
@@ -201,11 +220,11 @@ class ApiDisclosureNginxTests(unittest.TestCase):
             connection.close()
 
     @staticmethod
-    def request(port, path):
+    def request(port, path, headers=None):
         connection = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
         try:
             # http.client preserves raw dot segments/escapes for nginx to normalize.
-            connection.request("GET", path)
+            connection.request("GET", path, headers=headers or {})
             response = connection.getresponse()
             return response.status, {name.lower(): value for name, value in response.getheaders()}, response.read()
         finally:

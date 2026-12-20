@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3125,
-    "symbols": 947,
+    "typescriptFiles": 3126,
+    "symbols": 948,
     "routes": 117,
     "features": 46,
-    "specs": 1006,
+    "specs": 1007,
     "localeFiles": 5,
     "roles": {
       "Component": 554,
@@ -20,7 +20,7 @@
       "Facade": 95,
       "Other": 44,
       "Pipe": 8,
-      "Service": 224
+      "Service": 225
     }
   },
   "features": [
@@ -529,6 +529,7 @@
         "TelegramAuthComponent",
         "TelegramAuthFacade",
         "TelegramAuthService",
+        "TelegramConfigurationRateLimitError",
         "TelegramDiaryTransferComponent",
         "TelegramEntryButtonComponent"
       ],
@@ -559,6 +560,7 @@
         "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-password-reset-form/auth-password-reset-form.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-register-form/auth-register-form.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/auth/components/telegram-entry-button/telegram-entry-button.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/dialogs/auth-dialog/auth-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/guards/required-password-change.guard.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/lib/email-verification-realtime.service.spec.ts",
@@ -4164,11 +4166,18 @@
       "line": 8
     },
     {
+      "name": "TelegramConfigurationRateLimitError",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
+      "line": 28
+    },
+    {
       "name": "TelegramAuthService",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
-      "line": 21
+      "line": 39
     },
     {
       "name": "AuthGoogleSectionComponent",
@@ -4266,7 +4275,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/auth/lib/telegram-auth.facade.ts",
-      "line": 16
+      "line": 18
     },
     {
       "name": "AdminConfirmationComponent",
@@ -9013,8 +9022,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2044,
-      "russianProperties": 2044,
+      "englishProperties": 2045,
+      "russianProperties": 2045,
       "countsMatch": true
     },
     {

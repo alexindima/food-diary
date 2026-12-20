@@ -9,7 +9,10 @@
             @if (facade.errorKey(); as error) {
                 <p role="alert">{{ error | translate }}</p>
             }
-            @if (!ready() || facade.busy()) {
+            @if (facade.configurationStatus(); as status) {
+                <p role="status">{{ status | translate }}</p>
+                <fd-ui-button [fullWidth]="true" (click)="openOtherSignIn()">{{ 'AUTH.TELEGRAM.OTHER_METHODS' | translate }}</fd-ui-button>
+            } @else if (!ready() || facade.busy()) {
                 <p role="status">{{ 'COMMON.LOADING' | translate }}</p>
             } @else if (!facade.configuration()?.loginEnabled) {
                 <p>{{ 'AUTH.TELEGRAM.UNAVAILABLE' | translate }}</p>

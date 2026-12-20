@@ -8,8 +8,8 @@ office, mobile-network or VPN address.
 
 - Password, passkey, Google and Telegram each allow 60 requests per minute per source IP
   on each API instance. These guards run before expensive credential validation.
-  Trusted forwarded-header processing determines the source address; raw request
-  headers and client-supplied user IDs cannot select another partition.
+  The source address follows the proxy rules below. Client-supplied user IDs
+  cannot select another partition.
 - `RateLimiting:PasskeyLogin` covers both login options and verification.
   Conditional autofill and explicit login share the same budget. Passkey
   enrollment uses the authenticated action budgets.
@@ -32,7 +32,30 @@ office, mobile-network or VPN address.
 - Registration, password recovery, verification, linking and other legacy auth
   operations retain the `RateLimiting:Auth` settings, with a separate partition
   per controller action. Telegram onboarding uses the Telegram request budget;
-  its configuration GET keeps its existing independent read budget.
+  its public configuration GET has a separate `RateLimiting:AuthConfiguration`
+  budget of 60 reads per minute per signed-in user or anonymous source IP.
+  The browser tab reuses only the three public flags for five minutes, including
+  across reloads. A 429 records the retry deadline and allows one automatic
+  retry while the view is still open. Login and registration remain subject
+  to the current server policy.
+
+## Visitor addresses for IP-based limits
+
+Nginx replaces `X-Forwarded-For` with its direct peer on the public and admin
+API routes. The host accepts one forwarded hop from its configured proxy.
+The loopback MCP tunnel already resolves the visitor at its own listener.
+
+All API IP partitions use `RateLimitClientAddress`. For a peer in Cloudflare's
+[IPv4](https://www.cloudflare.com/ips-v4/) or [IPv6](https://www.cloudflare.com/ips-v6/)
+ranges, a single valid `CF-Connecting-IP` identifies the visitor across edges.
+Otherwise the peer remains the key. Keep the checked-in ranges in sync with
+both lists when Cloudflare changes them. A missing range causes visitors at
+that edge to share a budget. Remove retired ranges promptly.
+
+Cloudflare's shared networks do not authenticate a particular zone. This
+selection is confined to throttling. It leaves the connection address used for
+webhook authorization and audit unchanged. Never use a rate-limit key as
+proof of origin. See [Cloudflare's visitor header guidance](https://developers.cloudflare.com/fundamentals/reference/http-headers/#trust-visitor-ip-headers).
 
 The values are starting operational settings, not prescribed industry thresholds.
 Review rate-limit rejections and legitimate login failures before adjusting them.
@@ -73,11 +96,12 @@ expiry and ownership checks bound abandoned in-flight state.
 `FailureWindowSeconds` (idle failure-history retention), `InitialCooldownSeconds`,
 `MaximumCooldownSeconds`, `AttemptLeaseSeconds` and `MaximumTrackedEmails`
 (development adapter only). The cooldown cannot exceed failure-history retention.
-`RateLimiting:PasswordLogin`, `RateLimiting:GoogleLogin` and
-`RateLimiting:TelegramLogin` configure the independent HTTP guards. All queues
-default to zero; rejected attempts do not hold open connections waiting for a slot.
-An existing `RateLimiting:Auth` override no longer sets these three login budgets;
-operators requiring custom login limits must set the corresponding new sections.
+`RateLimiting:PasswordLogin`, `RateLimiting:PasskeyLogin`, `RateLimiting:GoogleLogin`,
+`RateLimiting:TelegramLogin` and `RateLimiting:AuthConfiguration` configure the
+independent HTTP guards. All queues default to zero. Rejected attempts do not
+hold open connections waiting for a slot. An existing `RateLimiting:Auth`
+override does not configure these budgets. Set the corresponding sections
+explicitly for custom limits.
 
 Both HTTP and account guards return the existing `RateLimit.Exceeded` error
 envelope and `Retry-After` in seconds. Account retry metadata is mapped by the

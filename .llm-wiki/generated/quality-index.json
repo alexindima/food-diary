@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7616,
+    "productionFiles": 7617,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1104,
@@ -5946,11 +5946,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiOptionsServiceCollectionExtensions.cs",
-      "nonBlankLines": 122,
+      "nonBlankLines": 124,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.44
+      "structuralRiskScore": 2.48
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
@@ -6162,11 +6162,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Options/ApiRateLimitingOptions.cs",
-      "nonBlankLines": 93,
+      "nonBlankLines": 98,
       "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.36
+      "structuralRiskScore": 9.46
     },
     {
       "path": "FoodDiary.Web.Api/Options/CorsOptionsSetup.cs",
@@ -6225,12 +6225,20 @@
       "structuralRiskScore": 0.1
     },
     {
-      "path": "FoodDiary.Web.Api/Options/RateLimiterOptionsSetup.cs",
-      "nonBlankLines": 130,
-      "decisionPoints": 6,
+      "path": "FoodDiary.Web.Api/Options/RateLimitClientAddress.cs",
+      "nonBlankLines": 60,
+      "decisionPoints": 12,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.6
+      "structuralRiskScore": 19.2
+    },
+    {
+      "path": "FoodDiary.Web.Api/Options/RateLimiterOptionsSetup.cs",
+      "nonBlankLines": 124,
+      "decisionPoints": 5,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 9.98
     },
     {
       "path": "FoodDiary.Web.Api/Options/RecipePluginOptions.cs",
@@ -12194,11 +12202,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
-      "nonBlankLines": 68,
-      "decisionPoints": 0,
+      "nonBlankLines": 156,
+      "decisionPoints": 27,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.36
+      "structuralRiskScore": 43.62
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/auth.routes.ts",
@@ -12330,11 +12338,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/telegram-entry-button/telegram-entry-button.ts",
-      "nonBlankLines": 31,
-      "decisionPoints": 2,
+      "nonBlankLines": 32,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.62
+      "structuralRiskScore": 5.14
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/contracts/auth-dialog.ts",
@@ -12370,11 +12378,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/lib/telegram-auth.facade.ts",
-      "nonBlankLines": 119,
-      "decisionPoints": 12,
+      "nonBlankLines": 145,
+      "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 20.38
+      "structuralRiskScore": 23.9
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/lib/telegram-time-zone-options.ts",
