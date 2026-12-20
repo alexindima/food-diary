@@ -3,6 +3,7 @@ import { ModuleWithProviders, NgModule, Optional, SkipSelf } from '@angular/core
 import { Configuration } from './configuration';
 
 import { AiSdk } from './api/ai.service';
+import { AuthEmailCodeSdk } from './api/auth-email-code.service';
 import { AuthFacebookSdk } from './api/auth-facebook.service';
 import { AuthPasskeysSdk } from './api/auth-passkeys.service';
 import { AuthSessionsSdk } from './api/auth-sessions.service';
@@ -54,6 +55,7 @@ import { WeightEntriesSdk } from './api/weight-entries.service';
     providers: [
         AiSdk,
         AuthSdk,
+        AuthEmailCodeSdk,
         AuthFacebookSdk,
         AuthPasskeysSdk,
         AuthSessionsSdk,

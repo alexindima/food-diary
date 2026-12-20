@@ -149,6 +149,14 @@ The table lists every action using `EnableIdempotency`. The key column applies t
 
 `POST /api/v1/auth/refresh` uses session rotation. Do not rely on a cached response or reuse an old refresh token after an ambiguous result.
 
+`POST /api/v1/auth/email-code/request` reserves one active code per mailbox in the
+same transaction as the outbound email. A repeat during cooldown returns 204
+without sending a second email. A later send replaces the proof.
+`POST /api/v1/auth/email-code/login` consumes that proof once when it creates a
+browser session. Both operations are anonymous and must stay outside response
+replay. After an ambiguous login, check the current session before requesting
+another code.
+
 Three routes need additional checks when a response is replayed.
 
 - Checkout stores its replay deadline alongside the cached response. A Telegram

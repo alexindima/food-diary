@@ -87,6 +87,7 @@ public sealed class ControllerConventionsTests {
         var expectedRoutes = new Dictionary<string, string>(StringComparer.Ordinal) {
             ["AdminSsoController"] = "api/v{version:apiVersion}/auth/admin-sso",
             ["AuthImpersonationController"] = "api/v{version:apiVersion}/auth/impersonation",
+            ["AuthEmailCodeController"] = "api/v{version:apiVersion}/auth/email-code",
             ["AuthFacebookController"] = "api/v{version:apiVersion}/auth/facebook",
             ["AuthPasskeysController"] = "api/v{version:apiVersion}/auth/passkeys",
             ["AuthPasswordController"] = "api/v{version:apiVersion}/auth/password-reset",
@@ -191,6 +192,8 @@ public sealed class ControllerConventionsTests {
             "AdminSsoController.AdminGoogleLogin",
             "AdminSsoController.AdminPasswordLogin",
             "AdminSsoController.AdminSsoExchange",
+            "AuthEmailCodeController.LoginWithEmailCode",
+            "AuthEmailCodeController.RequestEmailLoginCode",
             "AuthFacebookController.Configuration",
             "AuthFacebookController.Login",
             "AuthFacebookController.Start",

@@ -21,6 +21,10 @@ const templates = {
     'form-transport': [
         ['<form method="get"><input type="password"></form>', '<form method="POST"><input type="password"></form>'],
         ['<form><account-register-fields /></form>', '<form method="post"><account-register-fields /></form>'],
+        [
+            '<form method="get">@if (sent()) { <fd-ui-input autocomplete="one-time-code" /> }</form>',
+            '<form method="post">@if (sent()) { <fd-ui-input autocomplete="one-time-code" /> }</form>',
+        ],
     ],
     'native-disclosure': [
         ['<details><p>Text</p><summary>More</summary></details>', '<details><summary>More</summary><p>Text</p></details>'],
@@ -94,6 +98,27 @@ test('passkey enrollment and autofill require owner evidence while separate opt-
         ['quick-sign-ins', `navigator.credentials.get({ publicKey, uiMode: 'immediate' });`],
     ]) {
         assert.deepEqual(scan(code).map(finding => finding.message.split(':')[0]), [guide]);
+    }
+});
+
+test('email codes use reviewed credential forms while SMS and WebOTP still trigger a new review', async () => {
+    const policy = JSON.parse(await readFile(new URL('../policy.json', import.meta.url), 'utf8'));
+    const login = policy.guideReviews.find(item => item.guide === 'autofill-sign-in-form');
+    assert.equal(login.status, 'reviewed');
+    assert.ok(login.requirements.includes('credential-form-transport'));
+    assert.ok(login.requirements.includes('owner-app-platform'));
+    const review = policy.guideReviews.find(item => item.guide === 'sms-otp-form');
+    assert.equal(review.status, 'not-applicable');
+    const scan = (text, file) => inspectApplicability([{ file, searchable: searchableSource(text, file) }], [review]);
+    assert.deepEqual(scan('<fd-ui-input id="auth-email-code" autocomplete="one-time-code" />', 'login.html'), []);
+    assert.deepEqual(scan('const delay = autofillSyncDelaysMs[0];', 'input.ts'), []);
+    for (const [text, file] of [
+        ["if ('OTPCredential' in window) signIn();", 'login.ts'],
+        ["navigator.credentials.get({ otp: { transport: ['sms'] } });", 'login.ts'],
+        ['<input id="sms-code" autocomplete="one-time-code">', 'login.html'],
+        ['<fd-ui-input [formField]="fields.smsOtp" />', 'login.html'],
+    ]) {
+        assert.ok(scan(text, file).length, text);
     }
 });
 

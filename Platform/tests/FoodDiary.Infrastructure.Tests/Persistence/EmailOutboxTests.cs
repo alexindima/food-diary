@@ -128,6 +128,69 @@ public sealed class EmailOutboxTests {
     }
 
     [Fact]
+    public async Task ProcessDueAsync_RechecksSignInCodeOnRetryAndRetiresSupersededMail() {
+        await using FoodDiaryDbContext context = CreateContext();
+        var challengeId = Guid.NewGuid();
+        EmailMessage mail = CreateEmailMessage() with {
+            Purpose = IEmailLoginCodeEligibility.Purpose,
+            CorrelationId = challengeId.ToString("N"),
+        };
+        context.EmailOutbox.Add(EmailOutboxMessage.Create(mail, Now.AddMinutes(-1)));
+        await context.SaveChangesAsync();
+        IEmailLoginCodeEligibility policy = Substitute.For<IEmailLoginCodeEligibility>();
+        string recipient = Assert.Single(mail.ToAddresses);
+        policy.CanDeliverAsync(challengeId, recipient, Now, Arg.Any<CancellationToken>()).Returns(returnThis: true);
+        IEmailTransport transport = Substitute.For<IEmailTransport>();
+        transport.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new InvalidOperationException("temporary failure")));
+
+        EmailOutboxProcessor Processor(DateTime instant) => new(
+            context, transport, MsOptions.Create(new OutboxProcessingOptions()), new FixedDateTimeProvider(instant),
+            NullLogger<EmailOutboxProcessor>.Instance, loginCodeEligibility: policy);
+
+        await Processor(Now).ProcessDueAsync(batchSize: 1);
+        EmailOutboxMessage pending = Assert.Single(context.EmailOutbox);
+        DateTime retry = pending.NextAttemptOnUtc;
+        Assert.True(retry > Now);
+        Assert.Equal(mail.CorrelationId, pending.CorrelationId);
+        await transport.Received(1).SendAsync(Arg.Is<EmailMessage>(
+            sent => sent.CorrelationId == null && sent.Purpose == mail.Purpose), Arg.Any<CancellationToken>());
+
+        policy.CanDeliverAsync(challengeId, recipient, retry, Arg.Any<CancellationToken>()).Returns(returnThis: false);
+        await Processor(retry).ProcessDueAsync(batchSize: 1);
+        await policy.Received(1).CanDeliverAsync(challengeId, recipient, retry, Arg.Any<CancellationToken>());
+        await transport.Received(1).SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>());
+        EmailOutboxMessage retired = Assert.Single(context.EmailOutbox);
+        Assert.Multiple(
+            () => Assert.NotNull(retired.ProcessedOnUtc),
+            () => Assert.Null(retired.CorrelationId),
+            () => Assert.Empty(retired.HtmlBody),
+            () => Assert.Null(retired.TextBody));
+    }
+
+    [Fact]
+    public async Task ProcessDueAsync_WithoutSignInCodePolicyPreservesOnlyBoundMailForRetry() {
+        await using FoodDiaryDbContext context = CreateContext();
+        EmailMessage mail = CreateEmailMessage() with {
+            Purpose = IEmailLoginCodeEligibility.Purpose,
+            CorrelationId = Guid.NewGuid().ToString("N"),
+        };
+        context.EmailOutbox.Add(EmailOutboxMessage.Create(mail, Now));
+        context.EmailOutbox.Add(EmailOutboxMessage.Create(mail with { CorrelationId = null }, Now));
+        context.EmailOutbox.Add(EmailOutboxMessage.Create(mail with { ToAddresses = ["a@example.test", "b@example.test"] }, Now));
+        await context.SaveChangesAsync();
+        var transport = new RecordingEmailTransport();
+
+        await CreateProcessor(context, transport).ProcessDueAsync(batchSize: 3);
+
+        Assert.Empty(transport.Messages);
+        EmailOutboxMessage pending = Assert.Single(context.EmailOutbox, row => row.ProcessedOnUtc is null);
+        Assert.Equal(mail.CorrelationId, pending.CorrelationId);
+        Assert.True(pending.NextAttemptOnUtc > Now);
+        Assert.Equal(2, context.EmailOutbox.Count(row => row.ProcessedOnUtc != null && row.HtmlBody == string.Empty));
+    }
+
+    [Fact]
     public async Task ProcessDueAsync_WhenSendSucceeds_MarksMessageProcessed() {
         await using FoodDiaryDbContext context = CreateContext();
         var queuedMessage = EmailOutboxMessage.Create(

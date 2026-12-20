@@ -3,6 +3,12 @@ import type { User } from '../models/user.data';
 
 export type AuthMode = 'login' | 'register';
 export type LoginRequestInput = Omit<LoginRequest, 'rememberMe'> & { rememberMe?: boolean };
+export type EmailCodeLogin = {
+    readonly email: string;
+    readonly code: string;
+    readonly rememberMe: boolean;
+    readonly expectedUserId?: UserId;
+};
 
 export class LoginRequest {
     public email: string;

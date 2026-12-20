@@ -64,8 +64,8 @@
         },
         {
           "path": "docs/frontend/API_SDK.md",
-          "sha256": "d9d150bbe12d342996c3480a0d92d01e43ebf1280ff4a22045612df93cb752c3",
-          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
+          "sha256": "097b7a7a83aeee0ad150a4cc1b335113b79050dbfdd36eb6741e7f598e63e050",
+          "reviewReason": "The generated user contract now assigns the email code operations to a lazy SDK. SSO start stays with the diary and the exchange remains in the admin SDK. Both production builds pass, and the existing SDK adapter guidance still applies."
         },
         {
           "path": "FoodDiary.Telegram.Bot/Api/bot.openapi.json",
@@ -79,14 +79,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "e593186823adcc0691686c0c9602d716195e1d24a63326e003020b3dd733de33",
-          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
+          "sha256": "ac4b549d1d6782cb2967173a3ddbd5bffffe03c43d60e2ba6314fcbfea867fc3",
+          "reviewReason": "The generated user contract now assigns the email code operations to a lazy SDK. SSO start stays with the diary and the exchange remains in the admin SDK. Both production builds pass, and the existing SDK adapter guidance still applies."
         }
       ],
-      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
+      "reason": "The generated user contract now assigns the email code operations to a lazy SDK. SSO start stays with the diary and the exchange remains in the admin SDK. Both production builds pass, and the existing SDK adapter guidance still applies.",
       "baseRef": "HEAD",
-      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
-      "reviewedAtUtc": "2026-12-20T15:51:29.3616560Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T21:10:37.6132843Z"
     },
     {
       "pageId": "module.mail-services",
@@ -151,40 +151,20 @@
       "pageSha256": "e43c83dc817806fc36f6a6f0e257d9c50940b30c781f7b8b0fe8b2c388693aa3",
       "sources": [
         {
-          "path": "docs/ARCHITECTURE.md",
-          "sha256": "f43ef1d2a1006be40d9cf40da6eb78b33aad5b28429e0dfa304144d1ecc5e92a",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
-        },
-        {
-          "path": "docs/architecture/backend-modules.json",
-          "sha256": "60afe6873ea568aa8ed3a7b93e03242eb34567ca5866531f9957b5bfb5a715e3",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
-        },
-        {
-          "path": "docs/architecture/module-dependencies.json",
-          "sha256": "4e81f1f2c7e44abe7123e6d8a3864e04e3175a51df60e526f83606d975d7913d",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
-        },
-        {
-          "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "e4743b3c591cebd28939d1da2a065951dfe16e788e9e1ff7f26a4c2fae2dd60e",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
-        },
-        {
           "path": "docs/backend/BROWSER_SESSIONS.md",
           "sha256": "14666a983bbb87abd88968cffd66f21abf40768c1b0aea657d744b49dc127d57",
           "reviewReason": "Reviewed docs/backend/BROWSER_SESSIONS.md and the clean OAuth callback flow. The server still issues opaque sessions via the existing API. Preview affects only client visibility, preserving host topology, storage, expiry and revocation boundaries."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "eaac3a7de2c4068650a4941e85e278fa4e98a9a3e82713bce92fb626ee8ebf19",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
+          "sha256": "632ea2a5caf3ce73f97fe1a5872bb08b7e1c9cabd901757c061ce5e4c7beaf4c",
+          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
         }
       ],
-      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
+      "reason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:07.9973936Z"
+      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
+      "reviewedAtUtc": "2026-12-20T22:07:55.6116694Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -193,24 +173,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "e2fe8e920de17546629d4fbc8ad0d9c5077fa562604378d1f22e53e8bdc6ac65",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
-        },
-        {
-          "path": "docs/architecture/module-dependencies.json",
-          "sha256": "4e81f1f2c7e44abe7123e6d8a3864e04e3175a51df60e526f83606d975d7913d",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
+          "sha256": "e97f313e90f48e8b010578a0025281f683ff76864fc23a71424bf23cfefdad08",
+          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "eaac3a7de2c4068650a4941e85e278fa4e98a9a3e82713bce92fb626ee8ebf19",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
+          "sha256": "632ea2a5caf3ce73f97fe1a5872bb08b7e1c9cabd901757c061ce5e4c7beaf4c",
+          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
         }
       ],
-      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
+      "reason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:06.6673638Z"
+      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
+      "reviewedAtUtc": "2026-12-20T22:07:54.5875294Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -219,19 +194,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "c6456ef87698cf04289a09311611b8047f86564e47256540a76967a071011bed",
-          "reviewReason": "EmailTemplates.Contracts now provides exact and localized queries and staged upserts. Admin retains the same endpoints, authorization and DTOs, with no route or payload changes. The generated backend contract index reflects the move."
+          "sha256": "148b3455406eeaacd70f3b514d20d11edba23a6b035128ea080fe6b817fee1f7",
+          "reviewReason": "The EmailTemplates extraction keeps the Admin endpoints and template DTOs stable. The separate email code endpoints and generated SDK bindings stay with the pending authentication work. The backend contract index resolves template queries to EmailTemplates."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "dd23a46e21e0ee40f6e19530cb581e59232c8cd148ca8f4f470d754c29537eab",
-          "reviewReason": "EmailTemplates.Contracts now provides exact and localized queries and staged upserts. Admin retains the same endpoints, authorization and DTOs, with no route or payload changes. The generated backend contract index reflects the move."
+          "sha256": "3da62677156bd6c3becdfdc7d453bc90dce5d10866412545d568d4f2d8d16a74",
+          "reviewReason": "The EmailTemplates extraction keeps the Admin endpoints and template DTOs stable. The separate email code endpoints and generated SDK bindings stay with the pending authentication work. The backend contract index resolves template queries to EmailTemplates."
         }
       ],
-      "reason": "EmailTemplates.Contracts now provides exact and localized queries and staged upserts. Admin retains the same endpoints, authorization and DTOs, with no route or payload changes. The generated backend contract index reflects the move.",
+      "reason": "The EmailTemplates extraction keeps the Admin endpoints and template DTOs stable. The separate email code endpoints and generated SDK bindings stay with the pending authentication work. The backend contract index resolves template queries to EmailTemplates.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:10.4139279Z"
+      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
+      "reviewedAtUtc": "2026-12-20T22:07:58.0245456Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -282,14 +257,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "55b7f6ff98081d216075ace3ad6dbaf352a6bcff5cb17077279139185300364d",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
+          "sha256": "6deb14d0339b4fd7e700d87c261a25b4b9ddbc514edfd223e58dc24906bd73bf",
+          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
         }
       ],
-      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
+      "reason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:11.6518533Z"
+      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
+      "reviewedAtUtc": "2026-12-20T22:07:58.9919879Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -298,8 +273,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "a1b0955c4cb934ba93686d922d7b6aba282ba7047be6d4ddcd873ae95c3f6476",
-          "reviewReason": "AdminUserTesterComponent and the Facebook entry and callback components use the existing Angular selector, consumer and spec inventory. The UI query examples still apply."
+          "sha256": "cc954a8b9d19d9108846db96081c8d829f8c0ca772ab619f6e6705a5c96c645c",
+          "reviewReason": "The refreshed index covers the new form, API calls and localized text. The documented component, consumer and translation queries and freshness checks did not change."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -307,10 +282,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "AdminUserTesterComponent and the Facebook entry and callback components use the existing Angular selector, consumer and spec inventory. The UI query examples still apply.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:51.2140773Z"
+      "reason": "The refreshed index covers the new form, API calls and localized text. The documented component, consumer and translation queries and freshness checks did not change.",
+      "baseRef": "HEAD",
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T21:10:38.3400851Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -381,19 +356,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "dd23a46e21e0ee40f6e19530cb581e59232c8cd148ca8f4f470d754c29537eab",
-          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
+          "sha256": "3da62677156bd6c3becdfdc7d453bc90dce5d10866412545d568d4f2d8d16a74",
+          "reviewReason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "8c66e449adb478217f765c9c3571cbb8ed4f5b2abb27c0774a4c42cf4d169be8",
-          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
+          "sha256": "75f26c35f34b462774524171e0093a2bac2cc0696ad9089cdf34c493c70e5f91",
+          "reviewReason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply."
         }
       ],
-      "reason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged.",
+      "reason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:13.3198321Z"
+      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
+      "reviewedAtUtc": "2026-12-20T22:08:00.9300135Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -448,8 +423,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "94e94f548c3b8fa08faee2ff7dbecd7171fa340405d11d1757595920076f9c9b",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
+          "sha256": "ae4a44b6c57b7b068d72318a913d4bbfa8d03630d91d21badb8238120d286671",
+          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -487,10 +462,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
+      "reason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:15.6358873Z"
+      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
+      "reviewedAtUtc": "2026-12-20T22:08:02.3654205Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -499,14 +474,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "43f1795b4ce3574375fa692cadd2712abe7c80a0167165d7b979e7f0fab5ad49",
-          "reviewReason": "The combined candidate list includes FacebookAuthOptions and the identity payload and user authentication model. The public configuration response contains only the enabled state. Name-based review and policy instructions remain accurate."
+          "sha256": "0a84b7eacd73ba4249956322f8a5539f30804e6ee599c6bc9b874bbc8741bff4",
+          "reviewReason": "Reconciled the uncommitted email login changes with the extracted FeatureRollouts module. The Users and Identity registrations and test dependencies remain present alongside the new rollout owner and the coordinated schema. Generated indexes reflect both sets of changes."
         }
       ],
-      "reason": "The combined candidate list includes FacebookAuthOptions and the identity payload and user authentication model. The public configuration response contains only the enabled state. Name-based review and policy instructions remain accurate.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:53.1482383Z"
+      "reason": "Reconciled the uncommitted email login changes with the extracted FeatureRollouts module. The Users and Identity registrations and test dependencies remain present alongside the new rollout owner and the coordinated schema. Generated indexes reflect both sets of changes.",
+      "baseRef": "HEAD",
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T19:56:38.4207744Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -586,25 +561,30 @@
       "pageSha256": "2e4b05262c7f1dccc4f0ff01d7b4823d64ec4825f6c6565b115c2f55330d71c4",
       "sources": [
         {
+          "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
+          "sha256": "b94b65580df9664e70c32f12df7924ec4e219823682f2d8f72878139cd6b2677",
+          "reviewReason": "The exported API adds two routes with request models. The admin exchange is still served and generated for admin. The unused duplicate in the internal diary SDK was removed. The compatibility comparison and the generation checks agree with the scoped contracts."
+        },
+        {
           "path": "docs/frontend/API_SDK.md",
-          "sha256": "d9d150bbe12d342996c3480a0d92d01e43ebf1280ff4a22045612df93cb752c3",
-          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
+          "sha256": "097b7a7a83aeee0ad150a4cc1b335113b79050dbfdd36eb6741e7f598e63e050",
+          "reviewReason": "The exported API adds two routes with request models. The admin exchange is still served and generated for admin. The unused duplicate in the internal diary SDK was removed. The compatibility comparison and the generation checks agree with the scoped contracts."
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApiSnapshots.cs",
-          "sha256": "0c511687fd6f270dfafd174b45b5f7955b7ef122d056f8e7a7b4c74b7559382d",
-          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
+          "sha256": "a450b10df91d6ed349e94a0268edb6443617bc322633cfb13824cae7c53460e8",
+          "reviewReason": "The exported API adds two routes with request models. The admin exchange is still served and generated for admin. The unused duplicate in the internal diary SDK was removed. The compatibility comparison and the generation checks agree with the scoped contracts."
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "9a52c12e2a99f2f51730d03bd1ce333a94a4acdae5c0b03e7fa663e83ecc1003",
-          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
+          "sha256": "9d5bfbc61f69285efbf5aaaa3fc9af89be262f2cce8fe99e53b8d7415fea3cc2",
+          "reviewReason": "The exported API adds two routes with request models. The admin exchange is still served and generated for admin. The unused duplicate in the internal diary SDK was removed. The compatibility comparison and the generation checks agree with the scoped contracts."
         }
       ],
-      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
+      "reason": "The exported API adds two routes with request models. The admin exchange is still served and generated for admin. The unused duplicate in the internal diary SDK was removed. The compatibility comparison and the generation checks agree with the scoped contracts.",
       "baseRef": "HEAD",
-      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
-      "reviewedAtUtc": "2026-12-20T15:51:30.1266525Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T21:10:39.8741562Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -613,24 +593,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "e2fe8e920de17546629d4fbc8ad0d9c5077fa562604378d1f22e53e8bdc6ac65",
-          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
-        },
-        {
-          "path": "docs/architecture/backend-modules.json",
-          "sha256": "60afe6873ea568aa8ed3a7b93e03242eb34567ca5866531f9957b5bfb5a715e3",
-          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
+          "sha256": "e97f313e90f48e8b010578a0025281f683ff76864fc23a71424bf23cfefdad08",
+          "reviewReason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "eaac3a7de2c4068650a4941e85e278fa4e98a9a3e82713bce92fb626ee8ebf19",
-          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
+          "sha256": "632ea2a5caf3ce73f97fe1a5872bb08b7e1c9cabd901757c061ce5e4c7beaf4c",
+          "reviewReason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply."
         }
       ],
-      "reason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged.",
+      "reason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:16.8453920Z"
+      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
+      "reviewedAtUtc": "2026-12-20T22:08:03.4921575Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -986,8 +961,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "55b7f6ff98081d216075ace3ad6dbaf352a6bcff5cb17077279139185300364d",
-          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
+          "sha256": "6deb14d0339b4fd7e700d87c261a25b4b9ddbc514edfd223e58dc24906bd73bf",
+          "reviewReason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -995,10 +970,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged.",
+      "reason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:18.0663236Z"
+      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
+      "reviewedAtUtc": "2026-12-20T22:08:04.6670549Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1484,8 +1459,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "43f1795b4ce3574375fa692cadd2712abe7c80a0167165d7b979e7f0fab5ad49",
-          "reviewReason": "The combined candidate list includes FacebookAuthOptions and the identity payload and user authentication model. The public configuration response contains only the enabled state. Name-based review and policy instructions remain accurate."
+          "sha256": "0a84b7eacd73ba4249956322f8a5539f30804e6ee599c6bc9b874bbc8741bff4",
+          "reviewReason": "Reconciled the uncommitted email login changes with the extracted FeatureRollouts module. The Users and Identity registrations and test dependencies remain present alongside the new rollout owner and the coordinated schema. Generated indexes reflect both sets of changes."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1498,10 +1473,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The combined candidate list includes FacebookAuthOptions and the identity payload and user authentication model. The public configuration response contains only the enabled state. Name-based review and policy instructions remain accurate.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:56.1791834Z"
+      "reason": "Reconciled the uncommitted email login changes with the extracted FeatureRollouts module. The Users and Identity registrations and test dependencies remain present alongside the new rollout owner and the coordinated schema. Generated indexes reflect both sets of changes.",
+      "baseRef": "HEAD",
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T19:56:39.7703841Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1707,8 +1682,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "94e94f548c3b8fa08faee2ff7dbecd7171fa340405d11d1757595920076f9c9b",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
+          "sha256": "ae4a44b6c57b7b068d72318a913d4bbfa8d03630d91d21badb8238120d286671",
+          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1721,10 +1696,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
+      "reason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:21.5614219Z"
+      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
+      "reviewedAtUtc": "2026-12-20T22:08:07.4160169Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2000,8 +1975,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "43f1795b4ce3574375fa692cadd2712abe7c80a0167165d7b979e7f0fab5ad49",
-          "reviewReason": "The combined candidate list includes FacebookAuthOptions and the identity payload and user authentication model. The public configuration response contains only the enabled state. Name-based review and policy instructions remain accurate."
+          "sha256": "0a84b7eacd73ba4249956322f8a5539f30804e6ee599c6bc9b874bbc8741bff4",
+          "reviewReason": "Reconciled the uncommitted email login changes with the extracted FeatureRollouts module. The Users and Identity registrations and test dependencies remain present alongside the new rollout owner and the coordinated schema. Generated indexes reflect both sets of changes."
         },
         {
           "path": "AGENTS.md",
@@ -2009,10 +1984,10 @@
           "reviewReason": "The added root rules govern billing, aggregate replacement, recipient checks and relay data access. The sensitive inventory changes source lines only. These rules do not change policy triggers or the evidence workflow."
         }
       ],
-      "reason": "The combined candidate list includes FacebookAuthOptions and the identity payload and user authentication model. The public configuration response contains only the enabled state. Name-based review and policy instructions remain accurate.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:54.2989209Z"
+      "reason": "Reconciled the uncommitted email login changes with the extracted FeatureRollouts module. The Users and Identity registrations and test dependencies remain present alongside the new rollout owner and the coordinated schema. Generated indexes reflect both sets of changes.",
+      "baseRef": "HEAD",
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T19:56:38.9728391Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2078,8 +2053,8 @@
       "sources": [
         {
           "path": "docs/frontend/API_SDK.md",
-          "sha256": "d9d150bbe12d342996c3480a0d92d01e43ebf1280ff4a22045612df93cb752c3",
-          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
+          "sha256": "097b7a7a83aeee0ad150a4cc1b335113b79050dbfdd36eb6741e7f598e63e050",
+          "reviewReason": "The separate email code group uses generated DTOs and the usual auth adapter. Reviewed admin SSO consumers and SDK generation and verified that the user and admin clients still build. The review process for external contracts stays applicable."
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
@@ -2087,10 +2062,10 @@
           "reviewReason": "The new guide only explains lint module ownership. The same component inputs, selectors, SDK surfaces and API usage checks apply."
         }
       ],
-      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
+      "reason": "The separate email code group uses generated DTOs and the usual auth adapter. Reviewed admin SSO consumers and SDK generation and verified that the user and admin clients still build. The review process for external contracts stays applicable.",
       "baseRef": "HEAD",
-      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
-      "reviewedAtUtc": "2026-12-20T15:51:30.6309696Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T21:10:40.6369646Z"
     },
     {
       "pageId": "workflow.query-context",
@@ -2099,8 +2074,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "a2d508e0f569841bbf1dc78d28a61383846bae11d567ff3ad39a38fddfd40cf5",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
+          "sha256": "1b1416dd5c04988a6c3bb4642a83f3e05805ee1005198b3eaf26e122e9eedcc8",
+          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
@@ -2128,10 +2103,10 @@
           "reviewReason": "Node and .NET share the additional form role in the ranking vocabulary. The C# reader and diagnostics edits are formatting only. Exact C# metadata lookups keep existing evidence fields. Focused SQL and cross-reader comparisons pass."
         }
       ],
-      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
+      "reason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:20.5352951Z"
+      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
+      "reviewedAtUtc": "2026-12-20T22:08:06.1135671Z"
     },
     {
       "pageId": "workflow.review-diff",

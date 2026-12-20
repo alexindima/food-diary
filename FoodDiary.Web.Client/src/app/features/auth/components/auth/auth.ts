@@ -21,7 +21,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { focusFirstInvalidField } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiTabsComponent } from 'fd-ui-kit/tabs/fd-ui-tabs';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 
 import { environment } from '../../../../../environments/environment';
 import { AUTH_PASSWORD_RESET_COOLDOWN_SECONDS } from '../../../../config/runtime-ui.tokens';
@@ -35,10 +35,12 @@ import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unk
 import type { UserId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
 import { PwaInstallService } from '../../../../shared/service-worker/pwa-install.service';
+import type { EmailCodeLogin } from '../../models/auth.data';
 import type { GoogleLoginRequest } from '../../models/google-auth.data';
 import { FacebookEntryButtonComponent } from '../facebook-entry-button/facebook-entry-button';
 import { TelegramEntryButtonComponent } from '../telegram-entry-button/telegram-entry-button';
-import type { LoginFormValues } from './auth-lib/auth.types';
+import { AuthEmailCodeFormComponent } from './auth-email-code-form/auth-email-code-form';
+import type { EmailCodeOptions, LoginFormValues } from './auth-lib/auth.types';
 import { buildAdminSignInUrl, buildAdminUnauthorizedUrl, normalizeAdminReturnUrl } from './auth-lib/auth-admin-return-url.utils';
 import { startSecondsCountdown } from './auth-lib/auth-countdown.utils';
 import { AuthFlowFacade, type AuthLoginResult, type AuthRegisterResult } from './auth-lib/auth-flow.facade';
@@ -54,6 +56,7 @@ import { AuthRegisterFormComponent } from './auth-register-form/auth-register-fo
     imports: [
         TranslatePipe,
         FdUiTabsComponent,
+        AuthEmailCodeFormComponent,
         AuthLoginFormComponent,
         AuthPasswordResetFormComponent,
         AuthRegisterFormComponent,
@@ -131,7 +134,7 @@ export class AuthComponent {
     protected readonly googleReady = this.googleManager.ready;
     protected readonly googleLinkRequired = signal(false);
     private readonly facebookConfigured = signal(false);
-    private readonly allowFacebook = computed(
+    protected readonly allowAlternativeSignIn = computed(
         () =>
             !this.inlineSignIn() &&
             !this.hideTelegram() &&
@@ -139,7 +142,9 @@ export class AuthComponent {
             (this.initialAdminReturnUrl() ?? '').length === 0 &&
             !this.googleLinkRequired(),
     );
-    protected readonly facebookEnabled = computed(() => this.allowFacebook() && this.facebookConfigured());
+    protected readonly facebookEnabled = computed(() => this.allowAlternativeSignIn() && this.facebookConfigured());
+    protected readonly emailCode = signal<EmailCodeOptions | null>(null);
+    protected readonly subtitle = computed(() => (this.authMode() === 'login' ? 'AUTH.LOGIN.SUBTITLE' : 'AUTH.REGISTER.SUBTITLE'));
     protected readonly showRestoreAction = signal<boolean>(false);
     protected readonly isRestoring = signal<boolean>(false);
     protected readonly showPasswordReset = linkedSignal(() => this.initialView().passwordReset);
@@ -163,7 +168,7 @@ export class AuthComponent {
     public constructor() {
         afterNextRender(() => {
             this.supportsPasskeys.set(this.passkeyBrowser.isSupported());
-            if (this.allowFacebook()) {
+            if (this.allowAlternativeSignIn()) {
                 this.facebook
                     .enabled()
                     .pipe(takeUntilDestroyed(this.destroyRef))
@@ -219,6 +224,7 @@ export class AuthComponent {
 
     protected changeAuthMode(value: string): void {
         this.authMode.set(value === 'register' ? 'register' : 'login');
+        this.emailCode.set(null);
         this.authTabVersion++;
         this.formManager.resetAll();
         this.pendingGoogleLinkCredential = null;
@@ -383,38 +389,78 @@ export class AuthComponent {
         );
     }
 
+    protected openEmailCode(): void {
+        if (!this.allowAlternativeSignIn() || this.isLoginSubmitDisabled()) {
+            return;
+        }
+        this.syncLoginNativeValues();
+        this.clearGlobalError();
+        const login = this.loginModel();
+        const registration = this.registerModel();
+        this.emailCode.set({
+            email: this.authMode() === 'login' ? login.email : registration.email,
+            rememberMe: login.rememberMe,
+            agreeTerms: this.authMode() === 'register' && registration.agreeTerms,
+        });
+    }
+
+    protected closeEmailCode({ email, rememberMe, agreeTerms }: EmailCodeOptions): void {
+        if (this.isLoginSubmitDisabled()) {
+            return;
+        }
+        this.clearGlobalError();
+        this.emailCode.set(null);
+        if (this.authMode() === 'login') {
+            this.loginForm().reset({ email, rememberMe, password: '' });
+        } else {
+            this.registerForm().reset({ email, agreeTerms, password: '' });
+        }
+    }
+
+    protected onEmailCodeSubmit(proof: EmailCodeLogin): void {
+        if (!this.allowAlternativeSignIn() || this.emailCode() === null || this.isLoginSubmitDisabled()) {
+            return;
+        }
+        this.submitPasswordless(this.authFlowFacade.loginWithEmailCode(proof), 'email');
+    }
+
     protected onPasskey(proof: PasskeyProof): void {
         if (!this.passkeysEnabled() || this.isLoginSubmitDisabled() || this.showPasswordReset() || this.authMode() !== 'login') {
             return;
         }
+        const login = this.authFlowFacade.loginWithPasskey({
+            ...proof,
+            rememberMe: this.loginModel().rememberMe,
+            expectedUserId: this.confirmationUserId() ?? undefined,
+        });
+        this.submitPasswordless(login, 'passkey');
+    }
+
+    private submitPasswordless(login: Observable<AuthLoginResult>, method: 'email' | 'passkey'): void {
         const tabVersion = this.authTabVersion;
         this.clearGlobalError();
         this.isSubmitting.set(true);
-        this.authFlowFacade
-            .loginWithPasskey({
-                ...proof,
-                rememberMe: this.loginModel().rememberMe,
-                expectedUserId: this.confirmationUserId() ?? undefined,
-            })
-            .subscribe(result => {
-                if (this.destroyRef.destroyed) {
-                    return;
+        login.subscribe(result => {
+            if (this.destroyRef.destroyed) {
+                return;
+            }
+            this.isSubmitting.set(false);
+            if (result === 'success') {
+                void this.completeAuthenticatedNavigationAndCloseAsync();
+            } else if (tabVersion === this.authTabVersion) {
+                if (result === 'rateLimited' || result === 'accountMismatch') {
+                    this.handleLoginResult(result);
+                } else if (method === 'passkey') {
+                    this.setGlobalError('AUTH.PASSKEY.FAILED');
+                } else {
+                    this.setGlobalError(result === 'unknown' ? 'FORM_ERRORS.UNKNOWN' : 'AUTH.EMAIL_CODE.INVALID');
                 }
-                this.isSubmitting.set(false);
-                if (result === 'success') {
-                    void this.completeAuthenticatedNavigationAndCloseAsync();
-                } else if (tabVersion === this.authTabVersion) {
-                    if (result === 'accountMismatch' || result === 'rateLimited') {
-                        this.handleLoginResult(result);
-                    } else {
-                        this.setGlobalError('AUTH.PASSKEY.FAILED');
-                    }
-                }
-            });
+            }
+        });
     }
 
     private onGoogleCredential(credential: string): void {
-        if (this.isSubmitting()) {
+        if (this.isSubmitting() || this.emailCode() !== null) {
             return;
         }
         this.isSubmitting.set(true);
@@ -655,7 +701,7 @@ export class AuthComponent {
         this.globalErrorKey.set(errorKey);
     }
 
-    private clearGlobalError(): void {
+    protected clearGlobalError(): void {
         this.failedLoginValues = null;
         this.globalErrorKey.set(null);
         this.showRestoreAction.set(false);

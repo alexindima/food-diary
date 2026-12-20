@@ -10,6 +10,7 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
     public DbSet<UserRefreshTokenSession> UserRefreshTokenSessions => Set<UserRefreshTokenSession>();
     public DbSet<UserPasskey> UserPasskeys => Set<UserPasskey>();
     public DbSet<PasskeyChallenge> PasskeyChallenges => Set<PasskeyChallenge>();
+    public DbSet<EmailLoginChallenge> EmailLoginChallenges => Set<EmailLoginChallenge>();
     public DbSet<ConsumedTelegramAssertion> ConsumedTelegramAssertions => Set<ConsumedTelegramAssertion>();
     public DbSet<TelegramAssertionPolicy> TelegramAssertionPolicies => Set<TelegramAssertionPolicy>();
     public DbSet<TelegramLoginTicket> TelegramLoginTickets => Set<TelegramLoginTicket>();

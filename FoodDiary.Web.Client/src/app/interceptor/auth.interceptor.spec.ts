@@ -213,6 +213,8 @@ describe('browser session revalidation', () => {
     it('does not recursively retry login or session restoration', () => {
         for (const path of [
             '/auth/login',
+            '/auth/email-code/request',
+            '/auth/email-code/login',
             '/auth/session',
             '/auth/passkeys/login/verify',
             '/auth/passkeys/register/verify',

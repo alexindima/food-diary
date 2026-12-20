@@ -50,6 +50,7 @@ public sealed class HttpWritePolicyTests {
         ["AdminUserDiaryFeedbackController"] = ["QueueDiaryFeedback"],
         ["AdminUsersController"] = ["StartImpersonation"],
         ["AiFoodController"] = ["AnalyzeFood", "CalculateNutrition", "ImportRecipe", "ParseFoodText"],
+        ["AuthEmailCodeController"] = ["LoginWithEmailCode", "RequestEmailLoginCode"],
         ["AuthFacebookController"] = ["Link", "Login", "Start"],
         ["AuthImpersonationController"] = ["ExchangeImpersonation"],
         ["AuthPasswordController"] = ["ConfirmPasswordReset", "RequestPasswordReset"],

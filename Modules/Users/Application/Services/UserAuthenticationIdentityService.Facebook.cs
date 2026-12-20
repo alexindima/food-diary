@@ -41,7 +41,7 @@ internal sealed partial class UserAuthenticationIdentityService {
         UserFacebookAuthenticationModel identity,
         DateTime authenticatedAtUtc,
         CancellationToken cancellationToken) {
-        string? email = GetFacebookEmail(identity.Email);
+        string? email = GetNormalizedEmail(identity.Email);
         if (email is null) {
             return Result.Failure<UserAuthenticationPrincipalModel>(UserAuthenticationErrors.FacebookEmailRequired);
         }
@@ -80,7 +80,7 @@ internal sealed partial class UserAuthenticationIdentityService {
         if (!user.IsEmailConfirmed || user.Email is null) {
             return Result.Failure<UserModel>(UserAuthenticationErrors.EmailVerificationRequired);
         }
-        string? email = GetFacebookEmail(identity.Email);
+        string? email = GetNormalizedEmail(identity.Email);
         if (email is null) {
             return Result.Failure<UserModel>(UserAuthenticationErrors.FacebookEmailRequired);
         }
@@ -108,15 +108,4 @@ internal sealed partial class UserAuthenticationIdentityService {
         identity.AppId is { Length: > 0 and <= 200 } && identity.Subject is { Length: > 0 and <= 255 } &&
         !identity.AppId.Any(char.IsWhiteSpace) && !identity.Subject.Any(char.IsWhiteSpace) &&
         !identity.AppId.Any(char.IsControl) && !identity.Subject.Any(char.IsControl);
-
-    private static string? GetFacebookEmail(string? email) {
-        if (string.IsNullOrWhiteSpace(email)) {
-            return null;
-        }
-        try {
-            return EmailAddress.Create(email).Value;
-        } catch (ArgumentException) {
-            return null;
-        }
-    }
 }

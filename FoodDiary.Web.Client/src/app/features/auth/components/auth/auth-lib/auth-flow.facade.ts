@@ -10,6 +10,7 @@ import { getRecordProperty, getStringProperty } from '../../../../../shared/lib/
 import { MarketingAttributionService } from '../../../../../shared/marketing/marketing-attribution.service';
 import {
     type AuthResponse,
+    type EmailCodeLogin,
     LoginRequest,
     type LoginRequestInput,
     PasswordResetRequest,
@@ -20,7 +21,7 @@ import type { GoogleLoginRequest } from '../../../models/google-auth.data';
 
 export type AuthLoginResult = 'success' | 'invalidCredentials' | 'accountDeleted' | 'rateLimited' | 'accountMismatch' | 'unknown';
 export type AuthRegisterResult = 'success' | 'emailExists' | 'accountDeleted' | 'rateLimited' | 'unknown';
-export type AuthPasswordResetResult = 'success' | 'rateLimited' | 'unknown';
+export type AuthEmailRequestResult = 'success' | 'rateLimited' | 'unknown';
 export type GoogleLoginResult = 'success' | 'accountLinkRequired' | 'accountMismatch' | 'unknown';
 
 @Service()
@@ -31,6 +32,14 @@ export class AuthFlowFacade {
 
     public login(formValue: LoginRequestInput): Observable<AuthLoginResult> {
         return this.completeLogin(this.authService.login(new LoginRequest(formValue)));
+    }
+
+    public requestEmailLoginCode(email: string): Observable<AuthEmailRequestResult> {
+        return this.sendEmail(this.authService.requestEmailLoginCode(email, this.localizationService.getCurrentLanguage()));
+    }
+
+    public loginWithEmailCode(request: EmailCodeLogin): Observable<AuthLoginResult> {
+        return this.completeLogin(this.authService.loginWithEmailCode(request));
     }
 
     public getPasskeyLoginOptions(): Observable<PasskeyOptions> {
@@ -112,8 +121,12 @@ export class AuthFlowFacade {
         );
     }
 
-    public requestPasswordReset(formValue: PasswordResetRequest): Observable<AuthPasswordResetResult> {
-        return this.authService.requestPasswordReset(new PasswordResetRequest(formValue)).pipe(
+    public requestPasswordReset(formValue: PasswordResetRequest): Observable<AuthEmailRequestResult> {
+        return this.sendEmail(this.authService.requestPasswordReset(new PasswordResetRequest(formValue)));
+    }
+
+    private sendEmail(request: Observable<void>): Observable<AuthEmailRequestResult> {
+        return request.pipe(
             map(() => 'success' as const),
             catchError((error: unknown) =>
                 of(
@@ -129,7 +142,11 @@ export class AuthFlowFacade {
         if (errorCode === 'Authentication.ReauthenticationAccountMismatch') {
             return 'accountMismatch';
         }
-        if (errorCode === 'User.InvalidCredentials' || errorCode === 'Authentication.InvalidCredentials') {
+        if (
+            errorCode === 'User.InvalidCredentials' ||
+            errorCode === 'Authentication.InvalidCredentials' ||
+            errorCode === 'Authentication.InvalidEmailLoginCode'
+        ) {
             return 'invalidCredentials';
         }
 

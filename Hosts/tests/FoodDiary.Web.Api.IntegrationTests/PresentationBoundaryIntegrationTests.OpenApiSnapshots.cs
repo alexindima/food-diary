@@ -37,6 +37,8 @@ public sealed partial class PresentationBoundaryIntegrationTests {
             "/api/v{version}/auth/register",
             "/api/v{version}/auth/login",
             "/api/v{version}/auth/google",
+            "/api/v{version}/auth/email-code/request",
+            "/api/v{version}/auth/email-code/login",
             "/api/v{version}/auth/facebook",
             "/api/v{version}/auth/facebook/configuration",
             "/api/v{version}/auth/facebook/status",

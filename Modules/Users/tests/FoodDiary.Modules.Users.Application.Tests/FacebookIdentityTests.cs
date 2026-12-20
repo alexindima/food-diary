@@ -1,5 +1,6 @@
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Application.Services;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
@@ -182,5 +183,5 @@ public sealed class FacebookIdentityTests {
 
     private UserAuthenticationIdentityService CreateService() =>
         new(_lookup, _writer, Substitute.For<IUserGoogleIdentityRepository>(), _hasher, Substitute.For<IUserPremiumActivationService>(),
-            Substitute.For<IUserCalendarAchievementEvaluationRequest>(), _facebook);
+            Substitute.For<IUserCalendarAchievementEvaluationRequest>(), _facebook, Substitute.For<IEmailLoginAccountStore>());
 }

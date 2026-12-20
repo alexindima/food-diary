@@ -32,6 +32,7 @@ using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Application.Services;
 
 using FoodDiary.Modules.EmailTemplates.Domain.Entities;
@@ -485,7 +486,8 @@ public partial class AdminFeatureTests {
         StubImpersonationTokenIssuer? issuer = null) =>
         new(
             new UserAuthenticationIdentityService(repository, repository, repository, new PrefixPasswordHasher(), Substitute.For<IUserPremiumActivationService>(),
-                Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserFacebookIdentityRepository>()),
+                Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserFacebookIdentityRepository>(),
+                Substitute.For<IEmailLoginAccountStore>()),
             sessionRepository,
             new StubImpersonationHandoffService(),
             issuer ?? new StubImpersonationTokenIssuer(),

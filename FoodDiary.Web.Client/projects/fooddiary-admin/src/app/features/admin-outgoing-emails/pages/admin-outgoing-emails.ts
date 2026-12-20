@@ -160,6 +160,7 @@ export class AdminOutgoingEmailsComponent {
     protected readonly purposes = [
         'other',
         'email_verification',
+        'email_login_code',
         'account_created',
         'password_reset',
         'bug_report_received',

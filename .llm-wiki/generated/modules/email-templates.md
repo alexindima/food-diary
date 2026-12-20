@@ -29,7 +29,7 @@ sources:
 | EmailTemplates | `Users.Domain.Contracts` | `Modules/EmailTemplates/Application/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs:7` |
 | Admin | `EmailTemplates.Contracts` | `Modules/Admin/Application/Commands/SendBugAcknowledgements/SendBugAcknowledgementsCommandHandler.cs:1` |
 | Dietologist | `EmailTemplates.Contracts` | `Modules/Dietologist/Application/Services/DietologistEmailSender.cs:2` |
-| Identity | `EmailTemplates.Contracts` | `Modules/Identity/Application/Authentication/Services/EmailSender.cs:2` |
+| Identity | `EmailTemplates.Contracts` | `Modules/Identity/Application/Authentication/Services/EmailLoginCodeTemplate.cs:2` |
 
 ## Source Areas
 

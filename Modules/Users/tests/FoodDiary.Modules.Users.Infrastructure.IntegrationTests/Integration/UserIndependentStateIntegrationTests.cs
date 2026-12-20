@@ -3,9 +3,11 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Events;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Infrastructure.IntegrationTests.Integration;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Infrastructure.Persistence;
+using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 using FoodDiary.Persistence.Runtime;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -17,6 +19,83 @@ namespace FoodDiary.Modules.Users.Infrastructure.IntegrationTests.Integration;
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class UserIndependentStateIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+    [RequiresDockerFact]
+    public async Task EmailLogin_EligibilityUsesOnlyPersistedStateAndReservesUnavailableAddresses() {
+        await using FoodDiaryDbContext seed = await databaseFixture.CreateDbContextAsync();
+        var member = User.Create("member@example.test", "hash");
+        member.SetLanguage("ru");
+        member.CompleteEmailVerification();
+        var admin = User.Create("admin@example.test", "hash");
+        admin.CompleteEmailVerification();
+        Role role = await seed.Roles.SingleAsync(item => item.Name == RoleNames.Admin);
+        admin.ReplaceRoles([role]);
+        var unverified = User.Create("unverified@example.test", "hash");
+        seed.Users.AddRange(member, admin, unverified);
+        await seed.SaveChangesAsync();
+        await using ServiceProvider provider = CreateProvider(seed.Database.GetConnectionString()!);
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        EmailLoginAccountStore store = ActivatorUtilities.CreateInstance<EmailLoginAccountStore>(scope.ServiceProvider);
+
+        Assert.Null(await store.FindAsync("unused@example.test", CancellationToken.None));
+        Assert.False((await store.FindAsync(admin.Email!, CancellationToken.None))!.IsEligible);
+        Assert.False((await store.FindAsync(unverified.Email!, CancellationToken.None))!.IsEligible);
+        Assert.True((await store.FindAsync(member.Email!, CancellationToken.None))!.IsEligible);
+        Assert.Equal("ru", (await store.FindAsync(member.Email!, CancellationToken.None))!.Language);
+        Assert.Empty(scope.ServiceProvider.GetRequiredService<UsersDbContext>().ChangeTracker.Entries());
+        member.MarkDeleted(DateTime.UtcNow);
+        await seed.SaveChangesAsync();
+        Assert.False((await store.FindAsync(member.Email!, CancellationToken.None))!.IsEligible);
+    }
+
+    [RequiresDockerFact]
+    public async Task EmailLogin_LocksOnlyTheProvenOwnerUntilTheCallerCommits() {
+        await using FoodDiaryDbContext seed = await databaseFixture.CreateDbContextAsync();
+        var member = User.Create("owner@example.test", "hash");
+        member.CompleteEmailVerification();
+        var other = User.Create("unrelated@example.test", "hash");
+        seed.Users.AddRange(member, other);
+        await seed.SaveChangesAsync();
+        await using ServiceProvider provider = CreateProvider(seed.Database.GetConnectionString()!);
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        EmailLoginAccountStore store = ActivatorUtilities.CreateInstance<EmailLoginAccountStore>(scope.ServiceProvider);
+        IAtomicCommandExecutor executor = scope.ServiceProvider.GetRequiredService<IAtomicCommandExecutor>();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.LockAsync(member.Id, CancellationToken.None));
+        await executor.ExecuteAsync(async token => {
+            await store.LockAsync(member.Id, token);
+            Assert.True((await store.FindAsync(member.Email!, token))!.IsEligible);
+            Assert.Equal([other.Id.Value], await UnlockedRowsAsync(token));
+            return true;
+        });
+        Assert.Equal(2, (await UnlockedRowsAsync(CancellationToken.None)).Length);
+
+        Task<Guid[]> UnlockedRowsAsync(CancellationToken token) => seed.Database.SqlQuery<Guid>($"""
+            SELECT "Id" AS "Value" FROM "Users" WHERE "Id" IN ({member.Id.Value}, {other.Id.Value}) FOR UPDATE SKIP LOCKED
+            """).ToArrayAsync(token);
+    }
+
+    [RequiresDockerFact]
+    public async Task EmailLogin_ConcurrentRegistrationConflictsDoNotLeakTheEmailOrAttachToAnotherUser() {
+        await using FoodDiaryDbContext seed = await databaseFixture.CreateDbContextAsync();
+        const string email = "claimed@example.test";
+        var winner = User.Create(email, "password-hash");
+        seed.Users.Add(winner);
+        await seed.SaveChangesAsync();
+        await using ServiceProvider provider = CreateProvider(seed.Database.GetConnectionString()!);
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        var contender = User.Create(email, "placeholder-hash", hasPassword: false);
+        contender.CompleteEmailVerification();
+        scope.ServiceProvider.GetRequiredService<UsersDbContext>().Users.Add(contender);
+
+        DbUpdateConcurrencyException conflict = await Assert.ThrowsAsync<DbUpdateConcurrencyException>(
+            () => scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync());
+        Assert.Null(conflict.InnerException);
+        Assert.DoesNotContain(email, conflict.ToString(), StringComparison.Ordinal);
+        User persisted = await seed.Users.AsNoTracking().SingleAsync(item => item.Email == email);
+        Assert.Equal(winner.Id, persisted.Id);
+        Assert.False(persisted.IsEmailConfirmed);
+    }
+
     [RequiresDockerFact]
     public async Task PreferencesNutritionAndAuthenticationActivity_HaveIndependentConcurrencyVersions() {
         await using FoodDiaryDbContext seed = await databaseFixture.CreateDbContextAsync();

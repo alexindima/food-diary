@@ -23,9 +23,9 @@ import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { TelegramAuthFacade } from '../../lib/telegram-auth.facade';
 import { AuthComponent } from './auth';
 import {
+    type AuthEmailRequestResult,
     AuthFlowFacade,
     type AuthLoginResult,
-    type AuthPasswordResetResult,
     type AuthRegisterResult,
     type GoogleLoginResult,
 } from './auth-lib/auth-flow.facade';
@@ -37,6 +37,8 @@ const PASSWORD_CONTRACT_MAX_LENGTH = 256;
 type AuthComponentTestContext = {
     authFlowFacadeSpy: {
         login: ReturnType<typeof vi.fn>;
+        requestEmailLoginCode: Mock<AuthFlowFacade['requestEmailLoginCode']>;
+        loginWithEmailCode: Mock<AuthFlowFacade['loginWithEmailCode']>;
         register: ReturnType<typeof vi.fn>;
         requestPasswordReset: ReturnType<typeof vi.fn>;
         restoreAccount: ReturnType<typeof vi.fn>;
@@ -75,6 +77,8 @@ type AuthFixtureOptions = {
 function createAuthFlowSpy(): AuthComponentTestContext['authFlowFacadeSpy'] {
     return {
         login: vi.fn(),
+        requestEmailLoginCode: vi.fn<AuthFlowFacade['requestEmailLoginCode']>().mockReturnValue(of('success')),
+        loginWithEmailCode: vi.fn<AuthFlowFacade['loginWithEmailCode']>().mockReturnValue(of('success')),
         register: vi.fn(),
         requestPasswordReset: vi.fn(),
         restoreAccount: vi.fn(),
@@ -1050,6 +1054,191 @@ describe('AuthComponent register results', () => {
     });
 });
 
+function emailCodeInput(host: HTMLElement, selector: string): HTMLInputElement {
+    const element = host.querySelector(selector);
+    if (!(element instanceof HTMLInputElement)) {
+        throw new Error(`Expected the rendered control ${selector}`);
+    }
+    return element;
+}
+
+function openEmailCodeForm(fixture: ComponentFixture<AuthComponent>): HTMLElement {
+    const host = fixture.nativeElement as HTMLElement;
+    const entry = host.querySelector('[data-testid="email-code-entry"] button');
+    if (!(entry instanceof HTMLButtonElement)) {
+        throw new Error('Missing email code action');
+    }
+    entry.click();
+    fixture.detectChanges();
+    expect(host.querySelector('input[type="password"]')).toBeNull();
+    return host;
+}
+
+async function requestCodeAsync(fixture: ComponentFixture<AuthComponent>): Promise<HTMLElement> {
+    enterAuthEmail(fixture, 'reader@example.test');
+    const host = openEmailCodeForm(fixture);
+    emailCodeInput(host, '.auth__terms input').click();
+    submitAuthForm(host);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return host;
+}
+
+function enterCode(host: HTMLElement, value: string): void {
+    const code = emailCodeInput(host, '#auth-email-code');
+    code.value = value;
+    code.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+describe('Sign-in with an email code', () => {
+    it('requires a valid address and privacy acknowledgement before requesting a code', async () => {
+        const { fixture, authFlowFacadeSpy } = createComponent();
+        enterAuthEmail(fixture, 'reader@example.test');
+        const host = openEmailCodeForm(fixture);
+        expect(loginInput(host, 'email').value).toBe('reader@example.test');
+        submitAuthForm(host);
+        await fixture.whenStable();
+        expect(authFlowFacadeSpy.requestEmailLoginCode).not.toHaveBeenCalled();
+        enterAuthEmail(fixture, 'invalid');
+        emailCodeInput(host, '.auth__terms input').click();
+        submitAuthForm(host);
+        await fixture.whenStable();
+        expect(authFlowFacadeSpy.requestEmailLoginCode).not.toHaveBeenCalled();
+        expect(host.querySelector('#auth-email-code')).toBeNull();
+    });
+
+    it('offers the same code flow on registration and preserves the address and acknowledgement', async () => {
+        const { fixture, authFlowFacadeSpy } = createComponent('register');
+        fillRenderedRegistration(fixture);
+        const host = openEmailCodeForm(fixture);
+        expect(emailCodeInput(host, '.auth__terms input').checked).toBe(true);
+        submitAuthForm(host);
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(authFlowFacadeSpy.requestEmailLoginCode).toHaveBeenCalledExactlyOnceWith('register@example.test');
+        expect(host.querySelector('#auth-email-code')).toBeInstanceOf(HTMLInputElement);
+        expect(authFlowFacadeSpy.register).not.toHaveBeenCalled();
+        expect(authFlowFacadeSpy.loginWithEmailCode).not.toHaveBeenCalled();
+    });
+
+    it('supports numeric autofill and leading zeros, preserves remember me, and completes normal navigation', async () => {
+        const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = createComponent('login', {
+            initialReturnUrl: '/products',
+        });
+        emailCodeInput(fixture.nativeElement as HTMLElement, 'input[type="checkbox"]').click();
+        const host = await requestCodeAsync(fixture);
+        const input = emailCodeInput(host, '#auth-email-code');
+        expect(input.autocomplete).toBe('one-time-code');
+        expect(input.inputMode).toBe('numeric');
+        expect(input.maxLength).toBe('001234'.length);
+        expect(input.type).toBe('text');
+        expect(emailCodeInput(host, 'input[type="checkbox"]').checked).toBe(true);
+        enterCode(host, '12x456');
+        submitAuthForm(host);
+        await fixture.whenStable();
+        expect(authFlowFacadeSpy.loginWithEmailCode).not.toHaveBeenCalled();
+        enterCode(host, '001234');
+        submitAuthForm(host);
+        await fixture.whenStable();
+        expect(authFlowFacadeSpy.loginWithEmailCode).toHaveBeenCalledExactlyOnceWith({
+            email: 'reader@example.test',
+            code: '001234',
+            rememberMe: true,
+        });
+        expect(navigationServiceSpy.navigateToReturnUrlAsync).toHaveBeenCalledExactlyOnceWith('/products');
+        expect(dialogRefSpy.close).toHaveBeenCalledOnce();
+    });
+});
+
+describe('Email code retries and access', () => {
+    it('does not reveal an address on send failure and clears the error before retry', async () => {
+        const { fixture, authFlowFacadeSpy } = createComponent();
+        authFlowFacadeSpy.requestEmailLoginCode.mockReturnValueOnce(of('rateLimited'));
+        const host = await requestCodeAsync(fixture);
+        expect(host.querySelector('[role="alert"]')?.textContent).toContain('FORM_ERRORS.RATE_LIMITED');
+        expect(host.querySelector('#auth-email-code')).toBeNull();
+        enterAuthEmail(fixture, 'different@example.test');
+        submitAuthForm(host);
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(host.querySelector('[role="alert"]')).toBeNull();
+        expect(host.querySelector('#auth-email-code')).toBeInstanceOf(HTMLInputElement);
+        expect(authFlowFacadeSpy.requestEmailLoginCode).toHaveBeenLastCalledWith('different@example.test');
+    });
+
+    it('prevents duplicate verification and ignores late errors after switching to registration', async () => {
+        const { fixture, authFlowFacadeSpy } = createComponent();
+        const pending = new Subject<AuthLoginResult>();
+        authFlowFacadeSpy.loginWithEmailCode.mockReturnValueOnce(pending);
+        const host = await requestCodeAsync(fixture);
+        enterCode(host, '123456');
+        submitAuthForm(host);
+        fixture.detectChanges();
+        expect(authButton(host, 'button', 'AUTH.EMAIL_CODE.CONTINUE').disabled).toBe(true);
+        submitAuthForm(host);
+        expect(authFlowFacadeSpy.loginWithEmailCode).toHaveBeenCalledOnce();
+        authButton(host, 'button[role="tab"]', 'AUTH.REGISTER.TITLE').click();
+        fixture.detectChanges();
+        pending.next('invalidCredentials');
+        pending.complete();
+        await fixture.whenStable();
+        expect(host.querySelector('fd-auth-register-form')).toBeInstanceOf(HTMLElement);
+        expect(host.textContent).not.toContain('AUTH.EMAIL_CODE.INVALID');
+    });
+});
+
+describe('Email code recovery and availability', () => {
+    it('shows an invalid code error, resumes the same pending code without resending, and discards it on back', async () => {
+        const { fixture, authFlowFacadeSpy } = createComponent();
+        authFlowFacadeSpy.loginWithEmailCode.mockReturnValueOnce(of('invalidCredentials'));
+        const host = await requestCodeAsync(fixture);
+        enterCode(host, '001234');
+        submitAuthForm(host);
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(host.querySelector('[role="alert"]')?.textContent).toContain('AUTH.EMAIL_CODE.INVALID');
+        expect(authButton(host, 'button', 'AUTH.EMAIL_CODE.WAIT').disabled).toBe(true);
+        authButton(host, 'button', 'AUTH.EMAIL_CODE.EDIT').click();
+        fixture.detectChanges();
+        expect(loginInput(host, 'email').value).toBe('reader@example.test');
+        authButton(host, 'button', 'AUTH.EMAIL_CODE.ENTER').click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(emailCodeInput(host, '#auth-email-code').value).toBe('');
+        expect(authFlowFacadeSpy.requestEmailLoginCode).toHaveBeenCalledOnce();
+        expect(host.textContent).not.toContain('AUTH.EMAIL_CODE.INVALID');
+        authButton(host, 'button', 'AUTH.EMAIL_CODE.BACK').click();
+        fixture.detectChanges();
+        expect(loginInput(host, 'email').value).toBe('reader@example.test');
+        expect(loginInput(host, 'password').value).toBe('');
+    });
+
+    it('keeps an in-flight challenge request from affecting another tab', async () => {
+        const { fixture, authFlowFacadeSpy } = createComponent();
+        const pending = new Subject<AuthEmailRequestResult>();
+        authFlowFacadeSpy.requestEmailLoginCode.mockReturnValueOnce(pending);
+        const host = await requestCodeAsync(fixture);
+        expect(authButton(host, 'button', 'AUTH.EMAIL_CODE.SEND').disabled).toBe(true);
+        submitAuthForm(host);
+        expect(authFlowFacadeSpy.requestEmailLoginCode).toHaveBeenCalledOnce();
+        authButton(host, 'button[role="tab"]', 'AUTH.REGISTER.TITLE').click();
+        fixture.detectChanges();
+        pending.next('rateLimited');
+        pending.complete();
+        await fixture.whenStable();
+        expect(host.querySelector('fd-auth-register-form')).toBeInstanceOf(HTMLElement);
+        expect(host.textContent).not.toContain('FORM_ERRORS.RATE_LIMITED');
+    });
+
+    it.each([{ confirmationUserId: 'owner' }, { initialAdminReturnUrl: '/admin' }, { inlineSignIn: true }, { hideTelegram: true }])(
+        'does not offer code login during a restricted flow %o',
+        inputs => {
+            const { fixture } = createComponent('login', inputs);
+            expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="email-code-entry"]')).toBeNull();
+        },
+    );
+});
+
 describe('AuthComponent password reset', () => {
     it('clears a failed request before retry and keeps the successful confirmation free of the old error', async () => {
         const { authFlowFacadeSpy, component, fixture } = createComponent();
@@ -1562,7 +1751,7 @@ describe('AuthComponent pending form results after destruction', () => {
 
     it('does not start a countdown when a password reset response arrives after the form closes', async () => {
         const { fixture, authFlowFacadeSpy } = createComponent('login', { initialPasswordReset: true });
-        const pending = new Subject<AuthPasswordResetResult>();
+        const pending = new Subject<AuthEmailRequestResult>();
         authFlowFacadeSpy.requestPasswordReset.mockReturnValueOnce(pending);
         enterAuthEmail(fixture, 'reset@example.test');
         submitAuthForm(fixture.nativeElement as HTMLElement);
@@ -1827,7 +2016,7 @@ describe('AuthComponent additional request ownership', () => {
     it('does not display a late reset error on the sign-in form after returning from password reset', async () => {
         const { fixture, authFlowFacadeSpy } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
-        const pending = new Subject<AuthPasswordResetResult>();
+        const pending = new Subject<AuthEmailRequestResult>();
         authFlowFacadeSpy.requestPasswordReset.mockReturnValueOnce(pending);
         enterAuthEmail(fixture, 'sign-in@example.test');
         authButton(host, 'button', 'AUTH.LOGIN.FORGOT_PASSWORD').click();
@@ -1852,7 +2041,7 @@ describe('AuthComponent additional request ownership', () => {
     it('keeps the accepted request cooldown without showing confirmation for a newly opened reset form', async () => {
         const { fixture, authFlowFacadeSpy } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
-        const pending = new Subject<AuthPasswordResetResult>();
+        const pending = new Subject<AuthEmailRequestResult>();
         authFlowFacadeSpy.requestPasswordReset.mockReturnValueOnce(pending);
         enterAuthEmail(fixture, 'original@example.test');
         authButton(host, 'button', 'AUTH.LOGIN.FORGOT_PASSWORD').click();
@@ -1990,7 +2179,7 @@ describe('Rendered password reset validation and retry', () => {
         expect(document.activeElement).toBe(email);
         expect(authFlowFacadeSpy.requestPasswordReset).not.toHaveBeenCalled();
 
-        const pending = new Subject<AuthPasswordResetResult>();
+        const pending = new Subject<AuthEmailRequestResult>();
         authFlowFacadeSpy.requestPasswordReset.mockReturnValueOnce(pending).mockReturnValueOnce(of('success'));
         enterAuthEmail(fixture, 'reader@example.test');
         send.click();

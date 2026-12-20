@@ -12,8 +12,8 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 123,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 163,
-    "criticalSymbolsWithoutTestReferences": 59,
+    "componentsWithoutDirectSpecs": 164,
+    "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -2679,6 +2679,53 @@
         }
       ],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AuthEmailCodeFormComponent",
+      "selector": "fd-auth-email-code-form",
+      "feature": "auth",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.scss"
+      ],
+      "inputs": [
+        {
+          "name": "initial",
+          "type": "EmailCodeOptions",
+          "required": true
+        },
+        {
+          "name": "submitting",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "globalError",
+          "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "showRememberMe",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "edited",
+          "type": ""
+        },
+        {
+          "name": "verify",
+          "type": "EmailCodeLogin"
+        },
+        {
+          "name": "back",
+          "type": "EmailCodeOptions"
+        }
+      ],
       "specPath": null
     },
     {
@@ -7192,6 +7239,16 @@
       "coveredThrough": []
     },
     {
+      "name": "LoginWithEmailCodeCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/LoginWithEmailCode/LoginWithEmailCodeCommandHandler.cs",
+      "line": 13,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "LogoutBrowserSessionCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/LogoutBrowserSession/LogoutBrowserSessionCommandHandler.cs",
@@ -7206,6 +7263,16 @@
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommandHandler.cs",
       "line": 13,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
+      "name": "RequestEmailLoginCodeCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/RequestEmailLoginCode/RequestEmailLoginCodeCommandHandler.cs",
+      "line": 12,
       "testReferenceCount": 0,
       "testReferences": [],
       "coverageKind": "none",

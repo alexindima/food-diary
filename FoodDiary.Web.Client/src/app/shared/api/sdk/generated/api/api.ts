@@ -1,4 +1,5 @@
 export * from './ai.service';
+export * from './auth-email-code.service';
 export * from './auth-facebook.service';
 export * from './auth-passkeys.service';
 export * from './auth-sessions.service';
@@ -43,6 +44,7 @@ export * from './weekly-check-in.service';
 export * from './weekly-goals.service';
 export * from './weight-entries.service';
 import { AiSdk } from './ai.service';
+import { AuthEmailCodeSdk } from './auth-email-code.service';
 import { AuthFacebookSdk } from './auth-facebook.service';
 import { AuthPasskeysSdk } from './auth-passkeys.service';
 import { AuthSessionsSdk } from './auth-sessions.service';
@@ -89,6 +91,7 @@ import { WeightEntriesSdk } from './weight-entries.service';
 export const APIS = [
     AiSdk,
     AuthSdk,
+    AuthEmailCodeSdk,
     AuthFacebookSdk,
     AuthPasskeysSdk,
     AuthSessionsSdk,

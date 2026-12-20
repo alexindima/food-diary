@@ -8,6 +8,7 @@ import { catchError, defer, finalize, firstValueFrom, from, map, type Observable
 import { environment } from '../../environments/environment';
 import { authResponseFromSdk, browserSessionResponseFromSdk } from '../shared/api/sdk/auth-sdk.mapper';
 import { AuthSdk } from '../shared/api/sdk/generated/api/auth.service';
+import type { AuthEmailCodeSdk } from '../shared/api/sdk/generated/api/auth-email-code.service';
 import type { AuthPasskeysSdk } from '../shared/api/sdk/generated/api/auth-passkeys.service';
 import { createSdkConnection, sdkRequestOptions } from '../shared/api/sdk/sdk-connection';
 import { requireSdkFields } from '../shared/api/sdk/sdk-response';
@@ -16,6 +17,7 @@ import type { TelegramAccountClient } from '../shared/api/telegram-account-clien
 import type {
     AuthResponse,
     ConfirmPasswordResetRequest,
+    EmailCodeLogin,
     LoginRequest,
     PasswordResetRequest,
     RegisterRequest,
@@ -305,6 +307,40 @@ export class AuthService {
                     }),
                     catchError((error: unknown) => rethrowApiError('Restore account error', error)),
                 ),
+        );
+    }
+
+    public requestEmailLoginCode(email: string, language: string): Observable<void> {
+        return this.emailCodeSdk().pipe(
+            switchMap(({ client, version }) =>
+                client.postAuthEmailCodeRequest({ version, requestEmailLoginCodeHttpRequest: { email, language } }),
+            ),
+        );
+    }
+
+    public loginWithEmailCode(data: EmailCodeLogin): Observable<AuthResponse> {
+        const rememberMe = data.rememberMe || this.pwa.shouldRememberSession();
+        const sessionVersion = this.sessionVersion;
+        const startedAt = data.expectedUserId === undefined ? Date.now() : undefined;
+        return this.emailCodeSdk().pipe(
+            switchMap(({ client, version }) =>
+                this.cookieSessions.run(() => {
+                    this.assertLoginOwner(sessionVersion);
+                    return client.postAuthEmailCodeLogin({ version, emailCodeLoginHttpRequest: { ...data, rememberMe } }).pipe(
+                        map(authResponseFromSdk),
+                        tap(response => {
+                            this.assertLoginOwner(sessionVersion);
+                            this.onLogin(response, rememberMe, startedAt);
+                        }),
+                    );
+                }),
+            ),
+        );
+    }
+
+    private emailCodeSdk(): Observable<ReturnType<typeof createSdkConnection<AuthEmailCodeSdk>>> {
+        return defer(() => from(import('../shared/api/sdk/generated/api/auth-email-code.service'))).pipe(
+            map(({ AuthEmailCodeSdk }) => createSdkConnection(AuthEmailCodeSdk, this.baseUrl, this.http)),
         );
     }
 

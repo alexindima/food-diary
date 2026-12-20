@@ -101,6 +101,44 @@ function signIn(): void {
     requests.expectOne(`${base}/login`).flush(response);
 }
 
+describe('Email code browser sign-in', () => {
+    it('only requests a localized code, without starting a new session', async () => {
+        const pending = firstValueFrom(service.requestEmailLoginCode(login.email, 'ru'));
+        const request = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/email-code/request` }));
+        expect(request.request.body).toEqual({ email: login.email, language: 'ru' });
+        request.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
+        await pending;
+        expect(service.isAuthenticated()).toBe(false);
+    });
+
+    it.each([
+        { standalone: true, rememberMe: false, remembered: true },
+        { standalone: false, rememberMe: false, remembered: false },
+        { standalone: false, rememberMe: true, remembered: true },
+    ])('keeps the code as text and starts a session for %o', async ({ standalone, rememberMe, remembered }) => {
+        vi.spyOn(TestBed.inject(PwaInstallService), 'shouldRememberSession').mockReturnValue(standalone);
+        const proof = { email: login.email, code: '001234', rememberMe };
+        const pending = firstValueFrom(service.loginWithEmailCode(proof));
+        const request = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/email-code/login` }));
+        expect(request.request.withCredentials).toBe(true);
+        expect(request.request.body).toEqual({ ...proof, rememberMe: remembered });
+        request.flush({ ...response, rememberMe: remembered });
+        await pending;
+        expect(service.getSessionKey()).toBe(sessionId);
+        expect(service.requiresEmailVerification()).toBe(false);
+        expect(JSON.stringify([localStorage, sessionStorage])).not.toContain(proof.code);
+    });
+
+    it('does not replace a newer session with a late email verification response', async () => {
+        const pending = firstValueFrom(service.loginWithEmailCode({ email: login.email, code: '001234', rememberMe: false }));
+        const request = await vi.waitFor(() => requests.expectOne(`${base}/email-code/login`));
+        service.acceptExternalAuthentication(authResponseFromSdk({ ...response, sessionId: 'newer-session' }));
+        request.flush(response);
+        await expect(pending).rejects.toThrow('Authentication session changed');
+        expect(service.getSessionKey()).toBe('newer-session');
+    });
+});
+
 describe('Passkey invitations for new browser sessions', () => {
     it('counts registration once and only offers after an explicit sign-in, never after restoring the cookie', async () => {
         const credentials = new RegisterRequest({ email: response.user.email, password: login.password });

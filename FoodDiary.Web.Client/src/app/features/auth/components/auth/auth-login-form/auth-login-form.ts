@@ -33,6 +33,8 @@ import { AuthPasskeyLoginComponent } from '../auth-passkey-login/auth-passkey-lo
 export class AuthLoginFormComponent {
     public readonly showRememberMe = input(true);
     public readonly passkeysEnabled = input(false);
+    public readonly emailCodeEnabled = input(false);
+    public readonly emailCodeOpen = output();
     public readonly passkeySelected = output<PasskeyProof>();
     public readonly form = input.required<FieldTree<LoginFormValues>>();
     public readonly errors = input.required<LoginFieldErrors>();

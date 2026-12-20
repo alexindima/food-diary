@@ -3,7 +3,7 @@ const attr = (node, name) => {
     const item = [...(node.attributes ?? []), ...(node.inputs ?? [])].find(item => item.name.toLowerCase() === name);
     return item ? (typeof item.value === 'string' ? item.value : (item.value?.ast?.value ?? { dynamic: true })) : undefined;
 };
-const descendants = node => (node.children ?? []).flatMap(child => [child, ...descendants(child)]);
+const descendants = node => (node.children ?? node.branches ?? []).flatMap(child => [child, ...descendants(child)]);
 const rule = inspect => ({
     meta: { type: 'problem', schema: [], messages: { invalid: '{{reason}}' } },
     create(context) {
@@ -66,11 +66,11 @@ export const platformTemplateRules = {
             fields.some(
                 child =>
                     ['password', 'new-password', 'current-password'].includes(attr(child, 'type')) ||
-                    ['new-password', 'current-password'].includes(attr(child, 'autocomplete')),
+                    ['new-password', 'current-password', 'one-time-code'].includes(attr(child, 'autocomplete')),
             ) &&
             !['post', 'dialog'].includes(method)
         )
-            report('Credential forms require method="post" so native fallback cannot expose passwords in the URL.');
+            report('Credential forms require method="post" so native fallback cannot expose passwords or one-time codes in the URL.');
     }),
     'native-disclosure': rule((node, report) => {
         if (node.name.toLowerCase() !== 'details') return;

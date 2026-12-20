@@ -110,6 +110,7 @@ public sealed class PersistenceTransactionGuardrailTests {
     public void InfrastructureBulkMutationUsage_StaysInsideCurrentExplicitAllowlist() {
         string infrastructureRoot = ArchitectureTestPaths.FromRoot("FoodDiary.Infrastructure");
         string identityLoginEvents = ArchitectureTestPaths.FromRoot("Modules", "Identity", "Infrastructure", "Persistence", "Users", "UserLoginEventRepository.cs");
+        string emailLoginCodes = ArchitectureTestPaths.FromRoot("Modules", "Identity", "Infrastructure", "Persistence", "Authentication", "EmailLoginCodeStore.cs");
         string recipePublicationStore = ArchitectureTestPaths.FromRoot("Modules", "Recipes", "Infrastructure", "Moderation", "RecipePublicationStore.cs");
         string invitationRepository = ArchitectureTestPaths.FromRoot("Modules", "Dietologist", "Infrastructure", "Persistence", "DietologistInvitationRepository.cs");
         string adminMcpOperationStore = ArchitectureTestPaths.FromRoot("Modules", "Admin", "Infrastructure", "Persistence", "AdminMcpOperationRepository.cs");
@@ -126,6 +127,7 @@ public sealed class PersistenceTransactionGuardrailTests {
             ArchitectureTestPaths.FromRoot("Modules", "Marketing", "Infrastructure", "Persistence", "MarketingUserDataPurgeParticipant.cs"),
             identityLoginEvents,
             // Fence credential use/revocation, single-use challenges and bounded expiry cleanup in the owner transaction.
+            emailLoginCodes,
             ArchitectureTestPaths.FromRoot("Modules", "Identity", "Infrastructure", "Persistence", "Authentication", "PasskeyStore.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Identity", "Infrastructure", "Persistence", "Authentication", "TelegramLoginTicketStore.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Identity", "Infrastructure", "Persistence", "Authentication", "TelegramOperationStore.cs"),
@@ -174,6 +176,9 @@ public sealed class PersistenceTransactionGuardrailTests {
             .Order(StringComparer.Ordinal)];
 
         Assert.Empty(violations);
+        Assert.Equal(
+            ["RecordFailureAsync.ExecuteUpdateAsync", "TryConsumeAsync.ExecuteUpdateAsync", "TryIssueAsync.ExecuteDeleteAsync"],
+            ReadBulkMutationMethods(emailLoginCodes));
         Assert.Equal(["PrepareForInvitationAsync.ExecuteUpdateAsync"], ReadBulkMutationMethods(invitationRepository));
         Assert.Equal(["DeleteExpiredDraftBatchAsync.ExecuteDeleteAsync"], ReadBulkMutationMethods(adminMcpOperationStore));
         // The persistence capability manifest also pins the reviewed source fingerprint.

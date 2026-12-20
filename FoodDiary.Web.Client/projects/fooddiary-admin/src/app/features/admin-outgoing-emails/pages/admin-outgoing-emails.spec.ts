@@ -364,6 +364,22 @@ describe('outgoing mail route state', () => {
     });
 });
 
+it('filters sign-in codes under their own purpose and keeps content hidden in details', async () => {
+    const purpose = 'email_login_code';
+    const receipt = { ...MAIL, purpose, contentHidden: true };
+    const getPage = vi.fn<AdminOutgoingEmailsFacade['getPage']>().mockReturnValue(of({ items: [receipt], totalItems: 1 }));
+    const { element, harness } = await setupOutboxAsync(`${OUTBOX}?purpose=${purpose}`, getPage);
+
+    expect(getPage).toHaveBeenCalledWith(1, purpose, '', expect.anything());
+    expect(element.querySelector('tbody')?.textContent).toContain('ADMIN_OUTGOING.PURPOSES.email_login_code');
+    element.querySelector<HTMLAnchorElement>('tbody a')?.click();
+    await renderOutboxAsync(harness);
+    const details = element.querySelector('fd-outgoing-email-details');
+    expect(details?.textContent).toContain('ADMIN_OUTGOING.HIDDEN');
+    expect(details?.textContent).not.toContain(MAIL.subject);
+    expect(details?.querySelector('.mail-body')).toBeNull();
+});
+
 describe('outgoing mail applied filters', () => {
     it('publishes an empty loading and failure state and ignores a retry from the superseded URL', async () => {
         const attach = vi.fn<(screen: AdminDevelopmentScreen) => () => void>().mockReturnValue(vi.fn());

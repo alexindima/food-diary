@@ -8,25 +8,25 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5338,
-    "symbols": 5320,
-    "interfaceImplementationLinks": 249,
+    "sourceFiles": 5360,
+    "symbols": 5342,
+    "interfaceImplementationLinks": 253,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2736,
+      "class": 2746,
       "enum": 86,
-      "interface": 498,
-      "record": 1839,
+      "interface": 501,
+      "record": 1848,
       "record class": 5,
       "record struct": 146,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 280,
-      "CommandHandler": 270,
-      "Configuration": 114,
-      "Controller": 125,
+      "Command": 282,
+      "CommandHandler": 272,
+      "Configuration": 115,
+      "Controller": 126,
       "Entity": 117,
       "Event": 20,
       "Factory": 15,
@@ -35,15 +35,15 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2320,
+      "Other": 2333,
       "Query": 341,
       "QueryHandler": 251,
       "ReadModelRepository": 33,
       "ReadRepository": 41,
       "Repository": 113,
-      "Request": 202,
+      "Request": 204,
       "Response": 301,
-      "Service": 191,
+      "Service": 192,
       "Validator": 243,
       "ValueObject": 185,
       "WriteRepository": 47
@@ -18818,6 +18818,20 @@
       "line": 6
     },
     {
+      "name": "LoginWithEmailCodeCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Identity/Application/Authentication/Commands/LoginWithEmailCode/LoginWithEmailCodeCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "LoginWithEmailCodeCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/LoginWithEmailCode/LoginWithEmailCodeCommandHandler.cs",
+      "line": 13
+    },
+    {
       "name": "LoginWithPasskeyCommand",
       "kind": "record",
       "role": "Command",
@@ -18928,6 +18942,20 @@
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/RegisterTelegramOperation/RegisterTelegramOperationCommandHandler.cs",
       "line": 10
+    },
+    {
+      "name": "RequestEmailLoginCodeCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Identity/Application/Authentication/Commands/RequestEmailLoginCode/RequestEmailLoginCodeCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "RequestEmailLoginCodeCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Identity/Application/Authentication/Commands/RequestEmailLoginCode/RequestEmailLoginCodeCommandHandler.cs",
+      "line": 12
     },
     {
       "name": "RequestPasswordResetCommand",
@@ -19287,6 +19315,20 @@
       "line": 12
     },
     {
+      "name": "EmailLoginProof",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Application/Authentication/Common/EmailLoginProof.cs",
+      "line": 8
+    },
+    {
+      "name": "IEmailLoginCodeStore",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Identity/Application/Authentication/Common/IEmailLoginCodeStore.cs",
+      "line": 6
+    },
+    {
       "name": "IPasskeyStore",
       "kind": "interface",
       "role": "Other",
@@ -19348,6 +19390,13 @@
       "role": "Other",
       "path": "Modules/Identity/Application/Authentication/Models/BrowserSessionModel.cs",
       "line": 6
+    },
+    {
+      "name": "EmailLoginAttempt",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Application/Authentication/Models/EmailLoginAttempt.cs",
+      "line": 4
     },
     {
       "name": "PasskeyModel",
@@ -19525,6 +19574,13 @@
       "line": 18
     },
     {
+      "name": "EmailLoginCodeTemplate",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Application/Authentication/Services/EmailLoginCodeTemplate.cs",
+      "line": 6
+    },
+    {
       "name": "EmailSender",
       "kind": "class",
       "role": "Other",
@@ -19669,6 +19725,13 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Contracts/Authentication/Common/BrowserSessionCredential.cs",
+      "line": 3
+    },
+    {
+      "name": "EmailLoginCodeMessage",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Contracts/Authentication/Common/EmailLoginCodeMessage.cs",
       "line": 3
     },
     {
@@ -19900,7 +19963,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Infrastructure/IdentityModuleRegistration.cs",
-      "line": 18
+      "line": 19
     },
     {
       "name": "IdentityProviderRegistration",
@@ -19908,6 +19971,20 @@
       "role": "Other",
       "path": "Modules/Identity/Infrastructure/IdentityProviderRegistration.cs",
       "line": 13
+    },
+    {
+      "name": "EmailLoginCodeEligibility",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Infrastructure/Persistence/Authentication/EmailLoginCodeEligibility.cs",
+      "line": 9
+    },
+    {
+      "name": "EmailLoginCodeStore",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Infrastructure/Persistence/Authentication/EmailLoginCodeStore.cs",
+      "line": 11
     },
     {
       "name": "IdentityUserDataPurgeParticipant",
@@ -20092,6 +20169,13 @@
       "line": 6
     },
     {
+      "name": "EmailLoginChallenge",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/PersistenceModel/Authentication/EmailLoginChallenge.cs",
+      "line": 3
+    },
+    {
       "name": "PasskeyChallenge",
       "kind": "class",
       "role": "Other",
@@ -20131,6 +20215,13 @@
       "kind": "class",
       "role": "Configuration",
       "path": "Modules/Identity/PersistenceModel/Configurations/Authentication/ConsumedTelegramAssertionConfiguration.cs",
+      "line": 7
+    },
+    {
+      "name": "EmailLoginChallengeConfiguration",
+      "kind": "class",
+      "role": "Configuration",
+      "path": "Modules/Identity/PersistenceModel/Configurations/Authentication/EmailLoginChallengeConfiguration.cs",
       "line": 7
     },
     {
@@ -20216,6 +20307,13 @@
       "role": "Controller",
       "path": "Modules/Identity/Presentation/Features/Auth/Controllers/AdminSsoController.cs",
       "line": 23
+    },
+    {
+      "name": "AuthEmailCodeController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/Identity/Presentation/Features/Auth/Controllers/AuthEmailCodeController.cs",
+      "line": 22
     },
     {
       "name": "AuthFacebookController",
@@ -20306,14 +20404,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Features/Auth/Mappings/AuthHttpMappings.cs",
-      "line": 35
+      "line": 37
     },
     {
       "name": "AuthHttpResponseMappings",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Features/Auth/Mappings/AuthHttpResponseMappings.cs",
-      "line": 12
+      "line": 14
     },
     {
       "name": "FacebookHttpMappings",
@@ -20400,6 +20498,13 @@
       "line": 6
     },
     {
+      "name": "EmailCodeLoginHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/EmailCodeLoginHttpRequest.cs",
+      "line": 5
+    },
+    {
       "name": "ExchangeImpersonationHttpRequest",
       "kind": "record",
       "role": "Request",
@@ -20482,6 +20587,13 @@
       "role": "Request",
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/RegisterTelegramOperationHttpRequest.cs",
       "line": 3
+    },
+    {
+      "name": "RequestEmailLoginCodeHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/RequestEmailLoginCodeHttpRequest.cs",
+      "line": 5
     },
     {
       "name": "RequestPasswordResetHttpRequest",
@@ -30291,6 +30403,13 @@
       "line": 8
     },
     {
+      "name": "EmailLoginAccount",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Application/Common/EmailLoginAccount.cs",
+      "line": 5
+    },
+    {
       "name": "GoalHistoryCursor",
       "kind": "class",
       "role": "Other",
@@ -30303,6 +30422,13 @@
       "role": "Other",
       "path": "Modules/Users/Application/Common/IBodyGoalLock.cs",
       "line": 6
+    },
+    {
+      "name": "IEmailLoginAccountStore",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Application/Common/IEmailLoginAccountStore.cs",
+      "line": 7
     },
     {
       "name": "IUserBillingAccountLock",
@@ -30639,6 +30765,13 @@
       "role": "Service",
       "path": "Modules/Users/Application/Services/UserAuthenticationIdentityService.cs",
       "line": 20
+    },
+    {
+      "name": "UserAuthenticationIdentityService",
+      "kind": "class",
+      "role": "Service",
+      "path": "Modules/Users/Application/Services/UserAuthenticationIdentityService.EmailCode.cs",
+      "line": 10
     },
     {
       "name": "UserAuthenticationIdentityService",
@@ -31304,6 +31437,13 @@
       "role": "Other",
       "path": "Modules/Users/Contracts/Models/UserDietologistProfileModel.cs",
       "line": 3
+    },
+    {
+      "name": "UserEmailLoginTargetModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Models/UserEmailLoginTargetModel.cs",
+      "line": 6
     },
     {
       "name": "UserEmailVerificationDeliveryModel",
@@ -32097,10 +32237,17 @@
       "line": 8
     },
     {
-      "name": "FacebookIdentityConflictInterceptor",
+      "name": "EmailLoginAccountStore",
       "kind": "class",
       "role": "Other",
-      "path": "Modules/Users/Infrastructure/Persistence/Users/FacebookIdentityConflictInterceptor.cs",
+      "path": "Modules/Users/Infrastructure/Persistence/Users/EmailLoginAccountStore.cs",
+      "line": 9
+    },
+    {
+      "name": "PasswordlessIdentityConflictInterceptor",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Users/Infrastructure/Persistence/Users/PasswordlessIdentityConflictInterceptor.cs",
       "line": 8
     },
     {
@@ -36542,6 +36689,13 @@
       "line": 3
     },
     {
+      "name": "IEmailLoginCodeEligibility",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Shared/FoodDiary.Email.Contracts/Email/Common/IEmailLoginCodeEligibility.cs",
+      "line": 3
+    },
+    {
       "name": "IEmailOutbox",
       "kind": "interface",
       "role": "Other",
@@ -37783,6 +37937,27 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IEmailLoginAccountStore",
+      "interfacePath": "Modules/Users/Application/Common/IEmailLoginAccountStore.cs",
+      "implementation": "EmailLoginAccountStore",
+      "implementationPath": "Modules/Users/Infrastructure/Persistence/Users/EmailLoginAccountStore.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IEmailLoginCodeEligibility",
+      "interfacePath": "Shared/FoodDiary.Email.Contracts/Email/Common/IEmailLoginCodeEligibility.cs",
+      "implementation": "EmailLoginCodeEligibility",
+      "implementationPath": "Modules/Identity/Infrastructure/Persistence/Authentication/EmailLoginCodeEligibility.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IEmailLoginCodeStore",
+      "interfacePath": "Modules/Identity/Application/Authentication/Common/IEmailLoginCodeStore.cs",
+      "implementation": "EmailLoginCodeStore",
+      "implementationPath": "Modules/Identity/Infrastructure/Persistence/Authentication/EmailLoginCodeStore.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IEmailOutbox",
       "interfacePath": "Shared/FoodDiary.Email.Contracts/Email/Common/IEmailOutbox.cs",
       "implementation": "EmailOutbox",
@@ -38795,6 +38970,13 @@
       "interfacePath": "Modules/Users/Contracts/Common/IUserAuthenticationIdentityService.cs",
       "implementation": "UserAuthenticationIdentityService",
       "implementationPath": "Modules/Users/Application/Services/UserAuthenticationIdentityService.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IUserAuthenticationIdentityService",
+      "interfacePath": "Modules/Users/Contracts/Common/IUserAuthenticationIdentityService.cs",
+      "implementation": "UserAuthenticationIdentityService",
+      "implementationPath": "Modules/Users/Application/Services/UserAuthenticationIdentityService.EmailCode.cs",
       "confidence": "naming-convention"
     },
     {

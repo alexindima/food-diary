@@ -10,16 +10,31 @@
         />
     </div>
 
-    <p class="auth__subtitle fd-ui-body-sm" [hidden]="confirmationUserId() !== null">
-        @if (authMode() === 'login') {
-            {{ 'AUTH.LOGIN.SUBTITLE' | translate }}
-        } @else {
-            {{ 'AUTH.REGISTER.SUBTITLE' | translate }}
-        }
+    <p class="auth__subtitle fd-ui-body-sm" [hidden]="confirmationUserId() !== null || emailCode() !== null">
+        {{ subtitle() | translate }}
     </p>
 
     <div class="auth__content fd-stack fd-gap-md">
-        @if (authMode() === 'login') {
+        @if (emailCode(); as options) {
+            @let otherMode = authMode() === 'login' ? 'register' : 'login';
+            <div
+                role="tabpanel"
+                hidden
+                [id]="modeTabs.panelIds().get(otherMode)"
+                [attr.aria-labelledby]="modeTabs.tabIds().get(otherMode)"
+            ></div>
+            <div role="tabpanel" [id]="modeTabs.panelIds().get(authMode())" [attr.aria-labelledby]="modeTabs.tabIds().get(authMode())">
+                <fd-auth-email-code-form
+                    [initial]="options"
+                    [showRememberMe]="showRememberMe()"
+                    [globalError]="globalError()"
+                    [submitting]="isSubmitting()"
+                    (edited)="clearGlobalError()"
+                    (verify)="onEmailCodeSubmit($event)"
+                    (back)="closeEmailCode($event)"
+                />
+            </div>
+        } @else if (authMode() === 'login') {
             <div
                 [attr.role]="inlineSignIn() ? null : 'tabpanel'"
                 [id]="modeTabs.panelIds().get('login')"
@@ -48,8 +63,10 @@
                         [googleReady]="googleReady()"
                         [googleLinkRequired]="googleLinkRequired()"
                         [passkeysEnabled]="passkeysEnabled()"
+                        [emailCodeEnabled]="allowAlternativeSignIn()"
                         [loginSubmitLabelKey]="loginSubmitLabelKey()"
                         [isSubmitDisabled]="isLoginSubmitDisabled()"
+                        (emailCodeOpen)="openEmailCode()"
                         (passkeySelected)="onPasskey($event)"
                         (loginNativeInput)="onLoginNativeInput()"
                         (passwordResetOpen)="onPasswordResetOpen()"
@@ -86,11 +103,13 @@
                 [hidden]="authMode() !== 'register'"
             >
                 <fd-auth-register-form
+                    [emailCodeEnabled]="allowAlternativeSignIn()"
                     [form]="registerForm"
                     [errors]="registerFieldErrors()"
                     [globalError]="globalError()"
                     [isSubmitting]="isSubmitting()"
                     [googleReady]="googleReady()"
+                    (emailCodeOpen)="openEmailCode()"
                 >
                     @if (!hideTelegram()) {
                         <fd-telegram-entry-button (selected)="openTelegram()" />

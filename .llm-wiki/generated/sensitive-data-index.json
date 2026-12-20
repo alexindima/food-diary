@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1969,
-    "credential": 196,
-    "identity": 233,
+    "candidateFields": 1978,
+    "credential": 197,
+    "identity": 241,
     "health": 910,
     "financial": 209,
     "privateContent": 421,
-    "boundaryFiles": 271,
+    "boundaryFiles": 273,
     "potentialLoggingLeads": 9,
     "externalTransferLeads": 3
   },
@@ -926,6 +926,13 @@
       "type": "string",
       "path": "Modules/Users/Application/Commands/SetPassword/SetPasswordCommand.cs",
       "line": 8
+    },
+    {
+      "category": "credential",
+      "name": "MustChangePassword",
+      "type": "bool",
+      "path": "Modules/Users/Application/Common/EmailLoginAccount.cs",
+      "line": 12
     },
     {
       "category": "credential",
@@ -10038,6 +10045,13 @@
       "category": "identity",
       "name": "Email",
       "type": "string",
+      "path": "Modules/Identity/Application/Authentication/Commands/LoginWithEmailCode/LoginWithEmailCodeCommand.cs",
+      "line": 9
+    },
+    {
+      "category": "identity",
+      "name": "Email",
+      "type": "string",
       "path": "Modules/Identity/Application/Authentication/Commands/Register/RegisterCommand.cs",
       "line": 9
     },
@@ -10047,6 +10061,13 @@
       "type": "long",
       "path": "Modules/Identity/Application/Authentication/Commands/RegisterTelegramOperation/RegisterTelegramOperationCommand.cs",
       "line": 7
+    },
+    {
+      "category": "identity",
+      "name": "Email",
+      "type": "string",
+      "path": "Modules/Identity/Application/Authentication/Commands/RequestEmailLoginCode/RequestEmailLoginCodeCommand.cs",
+      "line": 6
     },
     {
       "category": "identity",
@@ -10148,6 +10169,13 @@
     },
     {
       "category": "identity",
+      "name": "Email",
+      "type": "string",
+      "path": "Modules/Identity/Contracts/Authentication/Common/EmailLoginCodeMessage.cs",
+      "line": 4
+    },
+    {
+      "category": "identity",
       "name": "ToEmail",
       "type": "string",
       "path": "Modules/Identity/Contracts/Authentication/Common/EmailVerificationMessage.cs",
@@ -10239,6 +10267,20 @@
     },
     {
       "category": "identity",
+      "name": "EmailHash",
+      "type": "string",
+      "path": "Modules/Identity/PersistenceModel/Authentication/EmailLoginChallenge.cs",
+      "line": 4
+    },
+    {
+      "category": "identity",
+      "name": "Email",
+      "type": "string",
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/EmailCodeLoginHttpRequest.cs",
+      "line": 6
+    },
+    {
+      "category": "identity",
       "name": "Email",
       "type": "string",
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/LoginHttpRequest.cs",
@@ -10257,6 +10299,13 @@
       "type": "long",
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/RegisterTelegramOperationHttpRequest.cs",
       "line": 3
+    },
+    {
+      "category": "identity",
+      "name": "Email",
+      "type": "string",
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/RequestEmailLoginCodeHttpRequest.cs",
+      "line": 6
     },
     {
       "category": "identity",
@@ -10383,6 +10432,13 @@
       "type": "string",
       "path": "Modules/OpenFoodFacts/Infrastructure/Providers/Options/OpenFoodFactsApiOptions.cs",
       "line": 9
+    },
+    {
+      "category": "identity",
+      "name": "IsEmailConfirmed",
+      "type": "bool",
+      "path": "Modules/Users/Application/Common/EmailLoginAccount.cs",
+      "line": 11
     },
     {
       "category": "identity",
@@ -10523,6 +10579,13 @@
       "type": "string?",
       "path": "Modules/Users/Contracts/Models/UserDietologistProfileModel.cs",
       "line": 5
+    },
+    {
+      "category": "identity",
+      "name": "Email",
+      "type": "string",
+      "path": "Modules/Users/Contracts/Models/UserEmailLoginTargetModel.cs",
+      "line": 6
     },
     {
       "category": "identity",
@@ -14881,6 +14944,13 @@
       "fieldCount": 2
     },
     {
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/EmailCodeLoginHttpRequest.cs",
+      "categories": [
+        "identity"
+      ],
+      "fieldCount": 1
+    },
+    {
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/GoogleLoginHttpRequest.cs",
       "categories": [
         "credential"
@@ -14926,6 +14996,13 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/RegisterTelegramOperationHttpRequest.cs",
+      "categories": [
+        "identity"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/RequestEmailLoginCodeHttpRequest.cs",
       "categories": [
         "identity"
       ],

@@ -26,7 +26,7 @@ sources:
 
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
-| Identity | `EmailTemplates.Contracts` | `Modules/Identity/Application/Authentication/Services/EmailSender.cs:2` |
+| Identity | `EmailTemplates.Contracts` | `Modules/Identity/Application/Authentication/Services/EmailLoginCodeTemplate.cs:2` |
 | Identity | `Notifications.Contracts` | `Modules/Identity/Application/Authentication/Commands/GoogleLogin/GoogleLoginCommandHandler.cs:10` |
 | Identity | `Users.Contracts` | `Modules/Identity/Application/Authentication/Commands/AcquireTelegramOperation/AcquireTelegramOperationCommandHandler.cs:3` |
 | Identity | `Users.Domain.Contracts` | `Modules/Identity/Application/Authentication/Commands/AdminSsoExchange/AdminSsoExchangeCommandHandler.cs:12` |
@@ -55,6 +55,13 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/AdminSsoControl
 - `POST /api/v{version:apiVersion}/auth/admin-sso/exchange`
 - `POST /api/v{version:apiVersion}/auth/admin-sso/login`
 - `POST /api/v{version:apiVersion}/auth/admin-sso/google`
+
+### AuthEmailCodeController
+
+Source: `Modules/Identity/Presentation/Features/Auth/Controllers/AuthEmailCodeController.cs`
+
+- `POST /api/v{version:apiVersion}/auth/email-code/request`
+- `POST /api/v{version:apiVersion}/auth/email-code/login`
 
 ### AuthFacebookController
 
@@ -227,7 +234,7 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 116 matching test files across 6 layers.
+Showing 30 of 118 matching test files across 6 layers.
 - [application] `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/ActiveSessionManagementTests.cs`
 - [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/BrowserSessionStateGuardTests.cs`
 - [integration] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/ActiveSessionProjectionIntegrationTests.cs`
@@ -254,7 +261,7 @@ Showing 30 of 116 matching test files across 6 layers.
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/IdentityPersistenceOwnershipTests.cs`
 - [application] `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.EmailVerification.cs`
 - [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/RefreshTokenRotationAtomicityTests.cs`
-- [integration] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/PagedIdentityProjectionIntegrationTests.cs`
+- [integration] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/EmailLoginCodeStoreTests.cs`
 - [infrastructure] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Authentication/JwtTokenGeneratorTests.cs`
 - [presentation] `Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AuthImpersonationControllerTests.cs`
 - [application] `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.ExternalLogin.cs`

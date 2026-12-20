@@ -36,6 +36,14 @@ public abstract class BaseApiController(ISender mediator) : ControllerBase {
         return result.ToOkActionResult(this, map);
     }
 
+    // Some committed outcomes, such as a recorded failed attempt, are HTTP errors.
+    protected async Task<IActionResult> HandleOutcome<TOutcome, THttpResponse>(
+        IRequest<Result<TOutcome>> request,
+        Func<TOutcome, Result<THttpResponse>> map) {
+        Result<TOutcome> result = await Send(request);
+        return result.IsSuccess ? map(result.Value).ToOkActionResult(this) : result.ToOkActionResult(this);
+    }
+
     protected async Task<IActionResult> HandleOptional<TResponse, THttpResponse>(
         IRequest<Result<TResponse>> request,
         Func<TResponse, THttpResponse?> map)

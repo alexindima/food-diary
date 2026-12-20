@@ -19,3 +19,9 @@ export type RegisterFormValues = {
 export type PasswordResetFormValues = {
     email: string;
 };
+
+export type EmailCodeOptions = {
+    email: string;
+    rememberMe: boolean;
+    agreeTerms: boolean;
+};

@@ -14,6 +14,7 @@ using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 using FoodDiary.Modules.Identity.Application.Authentication.Models;
+using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Application.Services;
 
 namespace FoodDiary.Modules.Identity.Application.Tests.Authentication;
@@ -336,7 +337,8 @@ public sealed class RefreshTokenCommandHandlerTests {
         FakeAuthenticationTokenService authenticationTokenService) =>
         new(
             new UserAuthenticationIdentityService(repository, repository, repository, hasher, Substitute.For<IUserPremiumActivationService>(),
-                Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserFacebookIdentityRepository>()),
+                Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserFacebookIdentityRepository>(),
+                Substitute.For<IEmailLoginAccountStore>()),
             new FixedDateTimeProvider(),
             jwt,
             hasher,

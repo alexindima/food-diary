@@ -72,7 +72,8 @@ public sealed partial class AuthenticationCommandHandlerTests : IDisposable {
         StubUserRepository userRepository,
         IPasswordHasher? passwordHasher = null) =>
         new(userRepository, userRepository, userRepository, passwordHasher ?? new StubPasswordHasher(), Substitute.For<IUserPremiumActivationService>(),
-            Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserFacebookIdentityRepository>());
+            Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserFacebookIdentityRepository>(),
+            Substitute.For<IEmailLoginAccountStore>());
 
     private static IPasswordLoginThrottle CreatePasswordLoginThrottle() {
         IPasswordLoginThrottle throttle = Substitute.For<IPasswordLoginThrottle>();
@@ -276,6 +277,13 @@ public sealed partial class AuthenticationCommandHandlerTests : IDisposable {
     private sealed class StubEmailSender(bool throwOnEmailVerification = false, bool throwOnPasswordReset = false) : IEmailSender {
         public EmailVerificationMessage? LastEmailVerification { get; private set; }
         public PasswordResetMessage? LastPasswordReset { get; private set; }
+        public EmailLoginCodeMessage? LastEmailLoginCode { get; private set; }
+
+        public Task SendEmailLoginCodeAsync(EmailLoginCodeMessage message, CancellationToken cancellationToken) {
+            cancellationToken.ThrowIfCancellationRequested();
+            LastEmailLoginCode = message;
+            return Task.CompletedTask;
+        }
 
         public Task SendEmailVerificationAsync(EmailVerificationMessage message, CancellationToken cancellationToken) {
             if (throwOnEmailVerification) {

@@ -4,6 +4,11 @@ using System.Globalization;
 namespace FoodDiary.Modules.Identity.Contracts.Errors;
 
 public static class IdentityErrors {
+    public static Error InvalidEmailLoginCode => new(
+        "Authentication.InvalidEmailLoginCode",
+        "The sign-in code is invalid or has expired. Request a new code.",
+        Kind: ErrorKind.Unauthorized);
+
     public static Error FacebookUnavailable => new(
         "Authentication.FacebookUnavailable",
         "Facebook sign-in is unavailable. Choose another sign-in method.",

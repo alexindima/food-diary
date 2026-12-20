@@ -13,6 +13,8 @@ import { AuthFlowFacade } from './auth-flow.facade';
 
 let authServiceMock: {
     login: ReturnType<typeof vi.fn>;
+    requestEmailLoginCode: ReturnType<typeof vi.fn>;
+    loginWithEmailCode: ReturnType<typeof vi.fn>;
     getPasskeyLoginOptions: ReturnType<typeof vi.fn>;
     loginWithPasskey: ReturnType<typeof vi.fn>;
     loginWithGoogle: ReturnType<typeof vi.fn>;
@@ -33,6 +35,8 @@ let marketingAttributionMock: {
 beforeEach(() => {
     authServiceMock = {
         login: vi.fn(),
+        requestEmailLoginCode: vi.fn(),
+        loginWithEmailCode: vi.fn(),
         getPasskeyLoginOptions: vi.fn(),
         loginWithPasskey: vi.fn(),
         loginWithGoogle: vi.fn(),
@@ -61,6 +65,35 @@ beforeEach(() => {
 });
 
 describe('AuthFlowFacade login', () => {
+    it('sends a code in the current language, then loads account translations after successful verification', async () => {
+        const facade = TestBed.inject(AuthFlowFacade);
+        const proof = { email: 'reader@example.test', code: '000042', rememberMe: true };
+        authServiceMock.requestEmailLoginCode.mockReturnValue(of(undefined));
+        authServiceMock.loginWithEmailCode
+            .mockReturnValueOnce(throwError(() => createApiError('Authentication.InvalidEmailLoginCode')))
+            .mockReturnValueOnce(of(createAuthResponse('ru')));
+        await expect(firstValueFrom(facade.requestEmailLoginCode(proof.email))).resolves.toBe('success');
+        expect(authServiceMock.requestEmailLoginCode).toHaveBeenCalledExactlyOnceWith(proof.email, 'en');
+        await expect(firstValueFrom(facade.loginWithEmailCode(proof))).resolves.toBe('invalidCredentials');
+        expect(localizationServiceMock.loadApplicationTranslationsAsync).not.toHaveBeenCalled();
+        await expect(firstValueFrom(facade.loginWithEmailCode(proof))).resolves.toBe('success');
+        expect(authServiceMock.loginWithEmailCode).toHaveBeenLastCalledWith(proof);
+        expect(localizationServiceMock.applyLanguagePreferenceAsync).toHaveBeenCalledExactlyOnceWith('ru');
+        expect(localizationServiceMock.loadApplicationTranslationsAsync).toHaveBeenCalledOnce();
+    });
+
+    it('propagates rate limits without repeating a send or sign-in', async () => {
+        const facade = TestBed.inject(AuthFlowFacade);
+        const failure = throwError(() => new HttpErrorResponse({ status: HttpStatusCode.TooManyRequests }));
+        authServiceMock.requestEmailLoginCode.mockReturnValue(failure);
+        authServiceMock.loginWithEmailCode.mockReturnValue(failure);
+        const proof = { email: 'reader@example.test', code: '000042', rememberMe: false };
+        await expect(firstValueFrom(facade.requestEmailLoginCode(proof.email))).resolves.toBe('rateLimited');
+        await expect(firstValueFrom(facade.loginWithEmailCode(proof))).resolves.toBe('rateLimited');
+        expect(authServiceMock.requestEmailLoginCode).toHaveBeenCalledOnce();
+        expect(authServiceMock.loginWithEmailCode).toHaveBeenCalledOnce();
+    });
+
     it('preserves the challenge and its opaque state without signing in while requesting options', async () => {
         const options = { state: 'attempt', optionsJson: '{"challenge":"AQ"}' };
         authServiceMock.getPasskeyLoginOptions.mockReturnValue(of(options));

@@ -938,7 +938,7 @@
         "tracked:UserRefreshTokenSession"
       ],
       "reason": "Identity binds session and login-event repositories to the live shared transaction and preserves scoped aliases.",
-      "technicalSourceSha256": "bc6a0210beda235be0fa250740c117c984840b8e209ff4c5289f3b75827bba66"
+      "technicalSourceSha256": "04c19edcf69896e29682b3669303e862de365db4439c3586746387ada86764ab"
     },
     "Modules/Identity/Infrastructure/Persistence/Authentication/TelegramAssertionReplayGuard.cs": {
       "module": "Identity",
@@ -2001,7 +2001,7 @@
         "tracked:WeightGoal"
       ],
       "reason": "Owner context saves before shared and dependent contexts using the declared AccountPrincipals priority. It registers owned sets, transaction synchronizers, Telegram conflict and account lifecycle write guards, and an owner purge participant for atomic receipts. Registration performs no queries or writes.",
-      "technicalSourceSha256": "045aba1ffbcbc12ead8f46dca5ab15460c1801b16abe28e2788130c9e5d38d6e"
+      "technicalSourceSha256": "1ca55cf1588936fe5229d2e952992d8abf737cf099eae15d238f89d34bca8b5d"
     },
     "Modules/ContentReports/Infrastructure/Persistence/ContentReportsDbContext.cs": {
       "module": "ContentReports",
@@ -2384,6 +2384,36 @@
         "entity:EmailTemplate"
       ],
       "reason": "Reads active content without tracking in a separate scope for the one-minute localized cache."
+    },
+    "Modules/Users/Infrastructure/Persistence/Users/EmailLoginAccountStore.cs": {
+      "module": "Users",
+      "capabilities": [
+        "context:CurrentTransaction",
+        "context:Database",
+        "entity:Role",
+        "entity:User",
+        "entity:UserPreferences"
+      ],
+      "reason": "Project email sign-in eligibility without tracking and lock the current owner by id in the caller transaction before checking the address and security version again.",
+      "technicalSourceSha256": "a43491d144bf9daab6f9fc953920d24b6c1ebb109e0a7ddccebffd126a8e09f4"
+    },
+    "Modules/Identity/Infrastructure/Persistence/Authentication/EmailLoginCodeStore.cs": {
+      "module": "Identity",
+      "capabilities": [
+        "context:Database",
+        "entity:EmailLoginChallenge",
+        "tracked:EmailLoginChallenge",
+        "write:EmailLoginChallenge"
+      ],
+      "reason": "Identity reserves one protected proof per mailbox with a conditional insert or update in the outbox transaction. Bound expired cleanup, commit rejected attempts without creating a session, and consume the current unexpired proof once within session issuance.",
+      "technicalSourceSha256": "305df0637b22c2d394926e056ba32cfe30c16395b6b838776d79223beca75b24"
+    },
+    "Modules/Identity/Infrastructure/Persistence/Authentication/EmailLoginCodeEligibility.cs": {
+      "module": "Identity",
+      "capabilities": [
+        "entity:EmailLoginChallenge"
+      ],
+      "reason": "Check the current mailbox digest, proof identity, attempts and expiry before each queued code delivery."
     }
   }
 }

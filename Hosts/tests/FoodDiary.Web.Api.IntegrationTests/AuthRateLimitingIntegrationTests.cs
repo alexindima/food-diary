@@ -57,7 +57,7 @@ public sealed class AuthRateLimitingIntegrationTests {
                     ["RateLimiting:Auth:PermitLimit"] = "2",
                 })));
         using HttpClient client = app.CreateClient();
-        foreach (string endpoint in new[] { "login", "google", "telegram/login-widget", "password-reset/request", "register" }) {
+        foreach (string endpoint in new[] { "login", "google", "telegram/login-widget", "password-reset/request", "register", "email-code/request", "email-code/login" }) {
             for (int attempt = 0; attempt < 3; attempt++) {
                 using HttpResponseMessage response = await client.PostAsJsonAsync($"/api/v1/auth/{endpoint}", new { });
                 Assert.Equal(attempt < 2 ? HttpStatusCode.BadRequest : HttpStatusCode.TooManyRequests, response.StatusCode);

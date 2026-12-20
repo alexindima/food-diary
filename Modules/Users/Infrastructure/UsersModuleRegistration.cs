@@ -21,11 +21,11 @@ public static class UsersModuleRegistration {
             IModuleContextFactory factory = provider.GetRequiredService<IModuleContextFactory>();
             return factory.CreateModuleContext<UsersDbContext>(options => new UsersDbContext(
                 new DbContextOptionsBuilder<UsersDbContext>(options).AddInterceptors(
-                    new TelegramIdentityConflictInterceptor(), new FacebookIdentityConflictInterceptor(), new UserProfileWriteGuardInterceptor()).Options),
+                    new TelegramIdentityConflictInterceptor(), new PasswordlessIdentityConflictInterceptor(), new UserProfileWriteGuardInterceptor()).Options),
                 saveOrder: PersistenceSaveOrder.AccountPrincipals);
         });
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ISaveChangesInterceptor, TelegramIdentityConflictInterceptor>());
-        services.TryAddEnumerable(ServiceDescriptor.Scoped<ISaveChangesInterceptor, FacebookIdentityConflictInterceptor>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<ISaveChangesInterceptor, PasswordlessIdentityConflictInterceptor>());
         services.AddScoped<UserProfileProjectionService>(provider => new UserProfileProjectionService(
             provider.GetRequiredService<UsersDbContext>().Users, CreateTransactionSynchronizer(provider), provider.GetService<TimeProvider>()));
         services.AddScoped<UserRelatedDataReadService>(provider => new UserRelatedDataReadService(
@@ -47,6 +47,7 @@ public static class UsersModuleRegistration {
             provider.GetRequiredService<UsersDbContext>().Users, provider.GetRequiredService<UsersDbContext>().WeightGoals,
             provider.GetRequiredService<UsersDbContext>().WaistGoals, CreateTransactionSynchronizer(provider)));
         services.AddScoped<IBodyGoalLock, BodyGoalLock>();
+        services.AddScoped<IEmailLoginAccountStore, EmailLoginAccountStore>();
         services.AddScoped<UserRepository>(provider => new UserRepository(
             provider.GetRequiredService<UsersDbContext>().Users, provider.GetRequiredService<UsersDbContext>().UserRoleAuditEvents, CreateTransactionSynchronizer(provider)));
         services.AddScoped<IUserRepository>(static provider => provider.GetRequiredService<UserRepository>());

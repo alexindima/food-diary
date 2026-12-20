@@ -8,20 +8,20 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3164,
-    "symbols": 964,
+    "typescriptFiles": 3168,
+    "symbols": 966,
     "routes": 120,
     "features": 47,
-    "specs": 1015,
+    "specs": 1016,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 560,
+      "Component": 561,
       "Directive": 22,
       "Facade": 96,
       "Other": 44,
       "Pipe": 8,
-      "Service": 233
+      "Service": 234
     }
   },
   "features": [
@@ -530,6 +530,7 @@
         "AdminConfirmationComponent",
         "AuthComponent",
         "AuthDialogComponent",
+        "AuthEmailCodeFormComponent",
         "AuthFlowFacade",
         "AuthFormManager",
         "AuthGoogleManager",
@@ -4247,6 +4248,13 @@
       "line": 39
     },
     {
+      "name": "AuthEmailCodeFormComponent",
+      "role": "Component",
+      "selector": "fd-auth-email-code-form",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.ts",
+      "line": 52
+    },
+    {
       "name": "AuthGoogleSectionComponent",
       "role": "Component",
       "selector": "fd-auth-google-section",
@@ -4258,7 +4266,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-flow.facade.ts",
-      "line": 27
+      "line": 28
     },
     {
       "name": "AuthFormManager",
@@ -4314,7 +4322,7 @@
       "role": "Component",
       "selector": "fd-auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
-      "line": 68
+      "line": 71
     },
     {
       "name": "FacebookEntryButtonComponent",
@@ -7450,7 +7458,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 52
+      "line": 54
     },
     {
       "name": "GlobalErrorHandler",
@@ -7597,7 +7605,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api.module.ts",
-      "line": 101
+      "line": 103
     },
     {
       "name": "AiSdk",
@@ -7605,6 +7613,13 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/ai.service.ts",
       "line": 111
+    },
+    {
+      "name": "AuthEmailCodeSdk",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/auth-email-code.service.ts",
+      "line": 37
     },
     {
       "name": "AuthFacebookSdk",
@@ -7632,7 +7647,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/auth.service.ts",
-      "line": 126
+      "line": 119
     },
     {
       "name": "BillingSdk",
@@ -7975,35 +7990,35 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 7
+      "line": 13
     },
     {
       "name": "RegisterRequest",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 21
+      "line": 27
     },
     {
       "name": "RestoreAccountRequest",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 35
+      "line": 41
     },
     {
       "name": "PasswordResetRequest",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 45
+      "line": 51
     },
     {
       "name": "ConfirmPasswordResetRequest",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 55
+      "line": 61
     },
     {
       "name": "BrowserSessionStateService",
@@ -9174,8 +9189,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2080,
-      "russianProperties": 2080,
+      "englishProperties": 2096,
+      "russianProperties": 2096,
       "countsMatch": true
     },
     {

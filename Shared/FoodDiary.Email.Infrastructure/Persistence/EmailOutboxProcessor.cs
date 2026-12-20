@@ -13,7 +13,8 @@ internal sealed class EmailOutboxProcessor(
     IOptions<OutboxProcessingOptions> options,
     TimeProvider timeProvider,
     ILogger<EmailOutboxProcessor> logger,
-    IInvitationEmailEligibility? invitationEligibility = null) : IEmailOutboxProcessor {
+    IInvitationEmailEligibility? invitationEligibility = null,
+    IEmailLoginCodeEligibility? loginCodeEligibility = null) : IEmailOutboxProcessor {
     public Task<int> ProcessDueAsync(int batchSize, CancellationToken cancellationToken = default) =>
         OutboxProcessingEngine.ProcessDueAsync(
             context,
@@ -29,19 +30,27 @@ internal sealed class EmailOutboxProcessor(
             cancellationToken: cancellationToken);
 
     private async Task DeliverAsync(EmailMessage message, CancellationToken cancellationToken) {
-        if (message.Purpose is IInvitationEmailEligibility.Purpose) {
-            // Older, unbound invitations and changed recipients must never reach the transport.
+        if (message.Purpose is IInvitationEmailEligibility.Purpose or IEmailLoginCodeEligibility.Purpose) {
+            // Only the original, still eligible recipient may receive a time-sensitive message.
             if (message.ToAddresses.Count != 1 ||
-                !Guid.TryParseExact(message.CorrelationId, "N", out Guid invitationId) || invitationId == Guid.Empty) {
+                !Guid.TryParseExact(message.CorrelationId, "N", out Guid ownerId) || ownerId == Guid.Empty) {
                 return;
             }
-            if (invitationEligibility is null) {
-                // Some hosts compose only the generic email infrastructure. Never assume consent there.
-                throw new InvalidOperationException("Invitation eligibility is unavailable.");
-            }
-            if (!await invitationEligibility.CanDeliverAsync(
-                invitationId, message.ToAddresses[0], timeProvider.GetUtcNow().UtcDateTime, cancellationToken)) {
-                return;
+            DateTime nowUtc = timeProvider.GetUtcNow().UtcDateTime;
+            if (message.Purpose is IInvitationEmailEligibility.Purpose) {
+                if (invitationEligibility is null) {
+                    throw new InvalidOperationException("Invitation eligibility is unavailable.");
+                }
+                if (!await invitationEligibility.CanDeliverAsync(ownerId, message.ToAddresses[0], nowUtc, cancellationToken)) {
+                    return;
+                }
+            } else {
+                if (loginCodeEligibility is null) {
+                    throw new InvalidOperationException("Sign-in code eligibility is unavailable.");
+                }
+                if (!await loginCodeEligibility.CanDeliverAsync(ownerId, message.ToAddresses[0], nowUtc, cancellationToken)) {
+                    return;
+                }
             }
             // Correlation is internal to the owner check. Only the delivery idempotency key leaves the outbox.
             message = message with { CorrelationId = null };

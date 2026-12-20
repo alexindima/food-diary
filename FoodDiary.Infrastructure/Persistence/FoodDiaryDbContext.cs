@@ -48,6 +48,7 @@ namespace FoodDiary.Infrastructure.Persistence;
 public sealed partial class FoodDiaryDbContext(DbContextOptions<FoodDiaryDbContext> options) : SharedPersistenceDbContext(options) {
     internal DbSet<UserPasskey> UserPasskeys => Set<UserPasskey>();
     internal DbSet<PasskeyChallenge> PasskeyChallenges => Set<PasskeyChallenge>();
+    internal DbSet<EmailLoginChallenge> EmailLoginChallenges => Set<EmailLoginChallenge>();
     internal DbSet<TelegramLoginTicket> TelegramLoginTickets => Set<TelegramLoginTicket>();
     internal DbSet<TelegramOperation> TelegramOperations => Set<TelegramOperation>();
 

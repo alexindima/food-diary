@@ -5,6 +5,22 @@
         <fd-ui-button type="submit" appearance="brand-action" size="lg" variant="primary" [loading]="isSubmitting()" [fullWidth]="true">
             {{ 'AUTH.REGISTER.REGISTER' | translate }}
         </fd-ui-button>
+        @if (emailCodeEnabled()) {
+            <fd-ui-button
+                type="button"
+                size="lg"
+                variant="secondary"
+                fill="outline"
+                icon="email"
+                data-testid="email-code-entry"
+                [fullWidth]="true"
+                [disabled]="isSubmitting()"
+                [disabledReason]="isSubmitting() ? ('COMMON.LOADING' | translate) : null"
+                (click)="emailCodeOpen.emit()"
+            >
+                {{ 'AUTH.EMAIL_CODE.SIGN_UP' | translate }}
+            </fd-ui-button>
+        }
         <fd-ui-form-error [error]="globalError()" />
     </div>
 

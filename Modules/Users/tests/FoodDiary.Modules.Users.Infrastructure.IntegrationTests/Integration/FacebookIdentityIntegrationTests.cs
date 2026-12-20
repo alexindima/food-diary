@@ -81,7 +81,7 @@ public sealed class FacebookIdentityIntegrationTests(PostgresDatabaseFixture dat
     private static DbContextOptions<FoodDiaryDbContext> ProtectedOptions(FoodDiaryDbContext seed) =>
         new DbContextOptionsBuilder<FoodDiaryDbContext>()
             .UseNpgsql(seed.Database.GetConnectionString())
-            .AddInterceptors(new FacebookIdentityConflictInterceptor())
+            .AddInterceptors(new PasswordlessIdentityConflictInterceptor())
             .Options;
 
     private static async Task<bool> TryCommitAsync(FoodDiaryDbContext context, string privateValue) {

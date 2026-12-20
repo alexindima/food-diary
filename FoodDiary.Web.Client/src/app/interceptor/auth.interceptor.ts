@@ -21,6 +21,7 @@ type RequestSession = {
 const SESSION_ENTRY_PATHS = [
     '/auth/session',
     '/auth/login',
+    '/auth/email-code/login',
     '/auth/register',
     '/auth/google',
     '/auth/facebook',
@@ -47,6 +48,7 @@ class AuthRequestHandler {
         '/auth/logout',
         '/auth/verify-email',
         '/auth/password-reset/request',
+        '/auth/email-code/request',
         '/auth/telegram/verify',
         '/auth/telegram/backup-email/verify',
         '/auth/telegram/mini-app/begin',

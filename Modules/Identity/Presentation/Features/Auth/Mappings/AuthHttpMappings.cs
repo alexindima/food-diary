@@ -9,6 +9,8 @@ using FoodDiary.Modules.Identity.Application.Authentication.Commands.GoogleLogin
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.LinkGoogle;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.LinkTelegram;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.Login;
+using FoodDiary.Modules.Identity.Application.Authentication.Commands.LoginWithEmailCode;
+using FoodDiary.Modules.Identity.Application.Authentication.Commands.RequestEmailLoginCode;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.Logout;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.RefreshToken;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.Register;
@@ -79,6 +81,15 @@ public static class AuthHttpMappings {
                 RememberMe: request.RememberMe,
                 ClientContext: httpContext.ToAuthenticationClientContext("password-restore"));
         }
+    }
+
+    extension(RequestEmailLoginCodeHttpRequest request) {
+        public RequestEmailLoginCodeCommand ToCommand() => new(request.Email, request.Language);
+    }
+
+    extension(EmailCodeLoginHttpRequest request) {
+        public LoginWithEmailCodeCommand ToCommand(HttpContext context) => new(
+            request.Email, request.Code, context.ToAuthenticationClientContext("email-code"), request.RememberMe, request.ExpectedUserId);
     }
 
     extension(LoginHttpRequest request) {

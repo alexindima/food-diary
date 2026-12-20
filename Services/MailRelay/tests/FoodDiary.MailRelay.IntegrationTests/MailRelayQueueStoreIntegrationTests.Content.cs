@@ -9,6 +9,7 @@ namespace FoodDiary.MailRelay.IntegrationTests;
 public sealed partial class MailRelayQueueStoreIntegrationTests {
     [RequiresDockerTheory]
     [InlineData("account_created", "sent")]
+    [InlineData("email_login_code", "sent")]
     [InlineData("password_reset", "suppressed")]
     [InlineData("email_verification", "failed")]
     [InlineData("other", "sent")]
@@ -19,6 +20,13 @@ public sealed partial class MailRelayQueueStoreIntegrationTests {
         MailRelayQueueStore store = CreateStore(db);
         RelayEmailMessageRequest request = CreateRequest() with { Purpose = purpose };
         QueuedEmailId id = await store.EnqueueAsync(request, CancellationToken.None);
+        var journal = new MailRelayJournalReader(db);
+        OutgoingEmailJournalEntry pending = Assert.Single((await journal.GetPageAsync(
+            1, 1, purpose, status: null, recipient: null, CancellationToken.None)).Items);
+        Assert.Multiple(
+            () => Assert.True(pending.ContentHidden),
+            () => Assert.Empty(pending.Subject),
+            () => Assert.Null(pending.TextBody));
         QueuedEmailMessage message = Assert.Single(await store.ClaimDueBatchAsync(CancellationToken.None));
         switch (outcome) {
             case "sent":

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, type ElementRef, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type ElementRef, input, output, viewChild } from '@angular/core';
 import type { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
@@ -29,6 +29,8 @@ export class AuthRegisterFormComponent {
     public readonly globalError = input.required<string | null>();
     public readonly isSubmitting = input.required<boolean>();
     public readonly googleReady = input.required<boolean>();
+    public readonly emailCodeEnabled = input(false);
+    public readonly emailCodeOpen = output();
 
     public readonly googleButton = viewChild<ElementRef<HTMLElement>>('googleRegisterButton');
 }

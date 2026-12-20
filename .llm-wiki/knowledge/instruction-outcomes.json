@@ -4550,6 +4550,135 @@
       "policyFingerprint": "22acd16ce8ab68d265d3579ebbb02ed7ebd0288da6ce72846da26748f963302d",
       "previousEventHash": "614565c7b43694181f740657e047948541a157a987054af918423b5bb08b65a5",
       "eventHash": "2bffe3fc191c1670be8d2b24f8229c700cdc7035274759b3976ecfd9810df5a5"
+    },
+    {
+      "schemaVersion": 2,
+      "eventId": "d99ce0935baa4dfd9f936821d47e41ba",
+      "workspace": ".artifacts/llm-wiki/tasks/fd-email-code-templates",
+      "recordedAtUtc": "2026-12-20T23:42:54.9245317Z",
+      "completionFingerprint": "aa7346b907152cd1ee19b11b03521e4bbc78d19a5f60a0f1e025acb09639cb05",
+      "retrospectiveHash": "9db68b2548e16cbb16213ecc0d6ffecb614925ca28240f889744b05671759a82",
+      "instructionSetFingerprint": "7e460355ce44ac29bf57f5f68dce5ba1e9fffb45aacca268d3ccbe369b0b3993",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "fingerprint": "1869a210ec3d162c514a73ccbdbd1c01e5e2a6884ee089a208b370e4b03b40e9"
+        },
+        {
+          "path": "FoodDiary.Infrastructure/AGENTS.md",
+          "fingerprint": "667a707a437845e884db81ed3ab568631528e63b286a2de013d61d5baf7c6a57"
+        },
+        {
+          "path": "FoodDiary.Presentation.Api/AGENTS.md",
+          "fingerprint": "47634520860f131a1b5ce354b739216a3a574a5166df35c166a2adf4be7235f5"
+        },
+        {
+          "path": "FoodDiary.Web.Client/AGENTS.md",
+          "fingerprint": "dea944c59696ce90d481f844f1f02918c9d30d8fdca95e5d298687872261972c"
+        },
+        {
+          "path": "FoodDiary.Web.Client/projects/fooddiary-admin/AGENTS.md",
+          "fingerprint": "973d85ff39c3cf4f86a52463237a53ec84f313f3eedbfca6e9cb201a88d5da96"
+        },
+        {
+          "path": "FoodDiary.Web.Client/src/app/AGENTS.md",
+          "fingerprint": "8b6385621170cecb815d041c32d0d9581767972c153d8395fa328a707c21e865"
+        },
+        {
+          "path": "FoodDiary.Web.Client/src/app/features/AGENTS.md",
+          "fingerprint": "a6d97182073a246c9dc9fa52882726d72824b550ffdcee3c3f587716611c33b7"
+        },
+        {
+          "path": "Hosts/tests/AGENTS.md",
+          "fingerprint": "3430eb639acde7b34b2a978d180d7ec3236b8322793784d6392a2d6281afda5d"
+        },
+        {
+          "path": "Modules/Admin/tests/AGENTS.md",
+          "fingerprint": "51f2e4ce8397acae1dca8840dded656563f9edad502f54bb7a645af7c7c1cd9e"
+        },
+        {
+          "path": "Modules/Identity/AGENTS.md",
+          "fingerprint": "5676ddbe8db3e06f55195d3564ebde0fcab1ee471ef599bb58621af6a44d60c0"
+        },
+        {
+          "path": "Modules/Identity/Application/AGENTS.md",
+          "fingerprint": "5d3b5c4ec42bdd112ae5bbaef65de51768427c3947ad5d03db5b0d8dfafe5716"
+        },
+        {
+          "path": "Modules/Identity/Contracts/AGENTS.md",
+          "fingerprint": "98e1539c8fe2a8799bd5df150c400290568d3b2a0b40d55e2d0f36cd31c7a0d7"
+        },
+        {
+          "path": "Modules/Identity/Infrastructure/AGENTS.md",
+          "fingerprint": "ba708b6f14bb8aa65cafd12a09835a2639b179d220e7dbf47e16c43a246fd91c"
+        },
+        {
+          "path": "Modules/Identity/PersistenceModel/AGENTS.md",
+          "fingerprint": "4169823fe6b7700294b9dfca53759ecc79ea81446cc1ea161ab1ce9eadc32b65"
+        },
+        {
+          "path": "Modules/Identity/tests/AGENTS.md",
+          "fingerprint": "e560256127dcec7754b09e8525b22f6d6e0b7796945338fae0efb9abbc891e63"
+        },
+        {
+          "path": "Modules/Users/Application/AGENTS.md",
+          "fingerprint": "b8e0e743b6d8aecadb5a8b1c59c29ff820a2239f26a04220e1f999a5a10be02e"
+        },
+        {
+          "path": "Modules/Users/Contracts/AGENTS.md",
+          "fingerprint": "5d48b01b5b2266885214323a1c04d3d7114df68bb521531e8ae48e832aae69a8"
+        },
+        {
+          "path": "Modules/Users/Infrastructure/AGENTS.md",
+          "fingerprint": "c51c7a9aae2076a4c708b95d06f031373773e5e7d14cccc8e7b54b542a945120"
+        },
+        {
+          "path": "Modules/Users/tests/AGENTS.md",
+          "fingerprint": "d6a418fb2ad9e8d687d802f52b33ef022f97b37df6c9bf330158da20fdb7ea67"
+        },
+        {
+          "path": "Platform/tests/AGENTS.md",
+          "fingerprint": "c9d02dd67975643efed7054fb7ea1a0dcca9151f09fbf33b3bf41b96bd7ad575"
+        },
+        {
+          "path": "Services/MailRelay/tests/AGENTS.md",
+          "fingerprint": "d1734466263d79d5d1c96d36ef13c5f49032e2b4772025994f48d5e757715ce7"
+        },
+        {
+          "path": "Shared/FoodDiary.Email.Contracts/AGENTS.md",
+          "fingerprint": "810c3e770ef8a0b70bcb493d9f58eca032bbeae48fbc87f81b8068557a9005d7"
+        },
+        {
+          "path": "Shared/FoodDiary.Email.Infrastructure/AGENTS.md",
+          "fingerprint": "5fd89ca828d5e8dffe34d79c95b71ecc5c979c6f12bf1ec618c7db59c242b4d8"
+        },
+        {
+          "path": "Tooling/tests/FoodDiary.ArchitectureTests/AGENTS.md",
+          "fingerprint": "5d29b065c9c76c76cefe40d1c1096ccf4f1cbde28e0e4e19d8eb85bf162bca52"
+        }
+      ],
+      "taskSignals": {
+        "riskLevel": "critical",
+        "complexityScore": 100,
+        "complexityBandUpperBound": 100,
+        "cohortKey": "critical|complexity<=100",
+        "modelRouteId": "unrouted",
+        "contextStrategyId": "default"
+      },
+      "outcome": {
+        "score": 71.25,
+        "quality": "good",
+        "readinessScore": 100.0,
+        "confidenceScore": 95.0,
+        "critiqueScore": 90.0,
+        "verificationScore": 0.0,
+        "repairAttempts": 0,
+        "falseNegativeCount": 0
+      },
+      "success": false,
+      "policyFingerprint": "22acd16ce8ab68d265d3579ebbb02ed7ebd0288da6ce72846da26748f963302d",
+      "previousEventHash": "2bffe3fc191c1670be8d2b24f8229c700cdc7035274759b3976ecfd9810df5a5",
+      "eventHash": "d20bc72ee350b032ce40d9344d034abc4c91960c411f13643a350134fc2c0f2b"
     }
   ]
 }

@@ -439,6 +439,22 @@
         }
     },
     "AUTH": {
+        "EMAIL_CODE": {
+            "SIGN_IN": "Sign in with an email code",
+            "SIGN_UP": "Sign up with an email code",
+            "HINT": "We’ll email you a one-time code. If you’re new here, we’ll create your account when you enter the code.",
+            "SEND": "Send code",
+            "ENTER": "Enter the code",
+            "SENT": "Check {{email}} for your code. It’s valid for 10 minutes.",
+            "EDIT": "Change email",
+            "LABEL": "6-digit code",
+            "FORMAT": "Enter all 6 digits from the email.",
+            "INVALID": "This code is incorrect or has expired. Check the latest email or request a new code.",
+            "CONTINUE": "Continue",
+            "WAIT": "Resend in {{seconds}} s",
+            "RESEND": "Resend code",
+            "BACK": "Other ways to sign in"
+        },
         "PASSKEY": {
             "SIGN_IN": "Sign in with a passkey",
             "CANCELLED": "Sign-in was cancelled or no passkey was available. Try again or use another sign-in method.",
@@ -1787,6 +1803,7 @@
         "PURPOSES": {
             "other": "Other / historical",
             "email_verification": "Registration confirmation",
+            "email_login_code": "Sign-in code",
             "account_created": "Account credentials",
             "password_reset": "Password reset",
             "bug_report_received": "Bug acknowledgement",

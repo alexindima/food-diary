@@ -133,7 +133,11 @@ type BrowserBoundary = {
 };
 type UsersBoundary = Pick<UserFacade, 'user'> & { [Method in 'getInfo' | 'changePassword']: Mock<UserFacade[Method]> };
 type RealtimeBoundary = { [Method in 'connectAsync' | 'disconnectAsync']: Mock<EmailVerificationRealtimeService[Method]> };
-type AuthFlowBoundary = { [Method in 'login' | 'restoreAccount' | 'requestPasswordReset']: Mock<AuthFlowFacade[Method]> };
+type AuthFlowBoundary = {
+    [Method in 'login' | 'restoreAccount' | 'requestPasswordReset' | 'requestEmailLoginCode' | 'loginWithEmailCode']: Mock<
+        AuthFlowFacade[Method]
+    >;
+};
 type RouteFixture = {
     auth: AuthBoundary;
     authFlow: AuthFlowBoundary;
@@ -147,6 +151,8 @@ function configureAuthRoutes(authenticated = false, requiresPasswordChange = fal
     const auth = authBoundary(authenticated, requiresPasswordChange);
     const authFlow: AuthFlowBoundary = {
         login: vi.fn<AuthFlowFacade['login']>(),
+        requestEmailLoginCode: vi.fn<AuthFlowFacade['requestEmailLoginCode']>(),
+        loginWithEmailCode: vi.fn<AuthFlowFacade['loginWithEmailCode']>(),
         restoreAccount: vi.fn<AuthFlowFacade['restoreAccount']>(),
         requestPasswordReset: vi.fn<AuthFlowFacade['requestPasswordReset']>(),
     };
@@ -275,6 +281,63 @@ it('loads the Facebook callback and returns an anonymous user to sign-in after c
     await vi.waitFor(() => {
         expect(TestBed.inject(Router).url).toBe('/?auth=login&preview=facebook');
         expect(root(harness).querySelector('h1')?.textContent).toBe('Diary login destination');
+    });
+});
+
+describe('Mobile email code sign-in', () => {
+    it('allows resending after one minute, then signs in from the installed app with the new code', async () => {
+        stubScrollIntoView();
+        const { authFlow, browser } = configureAuthRoutes();
+        vi.spyOn(TestBed.inject(PwaInstallService), 'shouldRememberSession').mockReturnValue(true);
+        authFlow.requestEmailLoginCode.mockReturnValue(of('success'));
+        authFlow.loginWithEmailCode.mockReturnValue(of('success'));
+        const timer = 19;
+        const resendSeconds = 60;
+        browser.setInterval.mockReturnValue(timer);
+        const harness = await RouterTestingHarness.create(MOBILE_LOGIN);
+        const entry = root(harness).querySelector('[data-testid="email-code-entry"] button');
+        if (!(entry instanceof HTMLButtonElement)) {
+            throw new Error('Expected the email sign-in action');
+        }
+        entry.click();
+        const email = root(harness).querySelector('#auth-code-email');
+        const agreement = root(harness).querySelector('.auth__terms input');
+        if (!(email instanceof HTMLInputElement) || !(agreement instanceof HTMLInputElement)) {
+            throw new Error('Expected the email request form');
+        }
+        email.value = EMAIL;
+        email.dispatchEvent(new Event('input', { bubbles: true }));
+        agreement.click();
+        action(harness, 'AUTH.EMAIL_CODE.SEND').click();
+        await vi.waitFor(() => {
+            expect(action(harness, 'AUTH.EMAIL_CODE.WAIT').disabled).toBe(true);
+        });
+        expect(root(harness).querySelector('input[type="checkbox"]')).toBeNull();
+        const code = root(harness).querySelector('#auth-email-code');
+        if (!(code instanceof HTMLInputElement)) {
+            throw new Error('Expected the code input');
+        }
+        code.value = '123456';
+        code.dispatchEvent(new Event('input', { bubbles: true }));
+        const tick = requiredItem(browser.setInterval.mock.calls, 0)[0];
+        for (let elapsed = 1; elapsed < resendSeconds; elapsed++) {
+            tick();
+        }
+        expect(action(harness, 'AUTH.EMAIL_CODE.WAIT').disabled).toBe(true);
+        tick();
+        action(harness, 'AUTH.EMAIL_CODE.RESEND').click();
+        await vi.waitFor(() => {
+            expect(action(harness, 'AUTH.EMAIL_CODE.WAIT').disabled).toBe(true);
+        });
+        expect(code.value).toBe('');
+        expect(authFlow.requestEmailLoginCode).toHaveBeenCalledTimes(2);
+        code.value = '000001';
+        code.dispatchEvent(new Event('input', { bubbles: true }));
+        action(harness, 'AUTH.EMAIL_CODE.CONTINUE').click();
+        await expectDashboardAsync(harness);
+        expect(authFlow.loginWithEmailCode).toHaveBeenCalledExactlyOnceWith({ email: EMAIL, code: '000001', rememberMe: false });
+        expect(authFlow.login).not.toHaveBeenCalled();
+        expect(browser.clearInterval).toHaveBeenCalledTimes(2);
     });
 });
 

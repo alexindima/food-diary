@@ -747,7 +747,7 @@
         "reviewedBlob": "c6fe3610e59417e2925ed0a2aedc668eaf4e0678",
         "anchor": "Web Privacy Guidelines for Developers"
       },
-      "statement": "Execute session, passkey sign-in and management, telemetry, theme, preload and PWA lifecycle contracts.",
+      "statement": "Execute session, email code sign-in, passkey sign-in and management, telemetry, theme, preload and PWA lifecycle contracts.",
       "requiredSuites": [
         "auth-metadata-storage.service.spec.ts",
         "services/auth.service.spec.ts",
@@ -1273,13 +1273,20 @@
       "requirements": [
         "login-autocomplete",
         "credential-form-transport",
+        "owner-app-platform",
         "owner-controls",
         "authenticated-accessibility",
         "form-attributes",
         "form-errors"
       ],
-      "reason": "Password login exists on public dialogs and mobile pages. Verify username/current-password metadata, labels, enabled invalid submit, show-password, paste and retry behavior using rendered and owner tests.",
-      "evidence": ["FoodDiary.Web.Client/src/app/features/auth"],
+      "reason": "Password login exists on public dialogs and mobile pages. Verify username/current-password metadata, labels, enabled invalid submit, show-password, paste and retry behavior. Email sign-in and registration share a single numeric text field with one-time-code autofill. Owner tests verify leading zeros, validation and session handling. Browser tests exercise paste on the website and installed PWA.",
+      "evidence": [
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-login-form/auth-login-form.html",
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.html",
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.spec.ts",
+        "FoodDiary.Web.Client/src/app/services/auth.service.spec.ts",
+        "FoodDiary.Web.Client/e2e/client-smoke/email-code.spec.ts"
+      ],
       "reviewedBlob": "636555b7575033bb1dd60fc9bf9506d6e04803a4",
       "anchor": "Build a sign-in form that follows best practice"
     },
@@ -3791,14 +3798,23 @@
       "guide": "sms-otp-form",
       "status": "not-applicable",
       "requirements": ["guide-applicability"],
-      "reason": "There is no SMS code entry or WebOTP flow. Email verification links and Telegram login are separate mechanisms.",
-      "evidence": ["FoodDiary.Web.Client/src/app/features/auth"],
+      "reason": "Food Diary sends sign-in codes by email. The one-time-code autofill hint is independent of delivery. SMS code entry, origin-bound SMS and WebOTP remain absent.",
+      "evidence": [
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.html",
+        "FoodDiary.Web.Client/src/app/services/auth.service.ts"
+      ],
       "whenAbsent": {
         "patterns": [
-          "\\bOTPCredential\\b|autocomplete\\s*=\\s*[\"']one-time-code[\"']"
+          "\\b(?:OTPCredential|WebOTP)\\b",
+          "\\btransport[\"']?\\s*:\\s*\\[[^\\]]{0,120}[\"']sms[\"']",
+          "(?:sms|Sms|SMS)[-_]?(?:code|Code|otp|Otp|OTP|verification|Verification)"
         ],
-        "reason": "There is no SMS code entry or WebOTP flow. Email verification links and Telegram login are separate mechanisms.",
-        "examples": ["<input autocomplete=\"one-time-code\">"]
+        "reason": "Introducing SMS codes or WebOTP requires review of the SMS flow and origin binding.",
+        "examples": [
+          "if ('OTPCredential' in window) signIn();",
+          "navigator.credentials.get({ otp: { transport: ['sms'] } });",
+          "<input id=\"sms-code\" autocomplete=\"one-time-code\">"
+        ]
       },
       "reviewedBlob": "ce745b2da341a4bae3835b01c5313c303d4a4f4c",
       "anchor": "SMS OTP form verification"

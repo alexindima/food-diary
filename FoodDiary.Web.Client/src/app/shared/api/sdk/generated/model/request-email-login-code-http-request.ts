@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 
-export interface AdminSsoExchangeHttpRequest {
-    code?: string;
+export interface RequestEmailLoginCodeHttpRequest {
+    email?: string;
+    language?: string | null;
 }

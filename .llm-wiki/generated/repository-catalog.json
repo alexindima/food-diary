@@ -19,8 +19,8 @@
     "applicationModules": 0,
     "extractedApplicationModules": 36,
     "backendBusinessModules": 36,
-    "controllers": 122,
-    "endpoints": 414,
+    "controllers": 123,
+    "endpoints": 416,
     "agentGuides": 301,
     "documentationPages": 262
   },
@@ -7161,6 +7161,7 @@
           "Modules/Identity/Contracts/FoodDiary.Modules.Identity.Contracts.csproj",
           "Modules/Identity/Domain/FoodDiary.Modules.Identity.Domain.csproj",
           "Modules/Identity/Infrastructure/FoodDiary.Modules.Identity.Infrastructure.csproj",
+          "Modules/Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
           "Shared/FoodDiary.Audit.Infrastructure/FoodDiary.Audit.Infrastructure.csproj",
           "Shared/FoodDiary.Authentication.Contracts/FoodDiary.Authentication.Contracts.csproj",
@@ -17393,6 +17394,23 @@
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/auth/admin-sso/google",
             "line": 61
+          }
+        ]
+      },
+      {
+        "name": "AuthEmailCodeController",
+        "path": "Modules/Identity/Presentation/Features/Auth/Controllers/AuthEmailCodeController.cs",
+        "routePrefix": "api/v{version:apiVersion}/auth/email-code",
+        "endpoints": [
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/auth/email-code/request",
+            "line": 24
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/auth/email-code/login",
+            "line": 33
           }
         ]
       },

@@ -66,6 +66,22 @@
         >
             {{ loginSubmitLabelKey() | translate }}
         </fd-ui-button>
+        @if (emailCodeEnabled()) {
+            <fd-ui-button
+                type="button"
+                size="lg"
+                variant="secondary"
+                fill="outline"
+                icon="email"
+                data-testid="email-code-entry"
+                [fullWidth]="true"
+                [disabled]="isSubmitDisabled()"
+                [disabledReason]="isSubmitDisabled() ? ('COMMON.LOADING' | translate) : null"
+                (click)="emailCodeOpen.emit()"
+            >
+                {{ 'AUTH.EMAIL_CODE.SIGN_IN' | translate }}
+            </fd-ui-button>
+        }
         @if (passkeysEnabled()) {
             <fd-auth-passkey-login class="fd-stack fd-gap-sm" [disabled]="isSubmitDisabled()" (selected)="passkeySelected.emit($event)" />
         }

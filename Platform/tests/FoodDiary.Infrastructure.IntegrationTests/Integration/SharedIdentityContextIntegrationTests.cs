@@ -63,12 +63,13 @@ public sealed class SharedIdentityContextIntegrationTests(PostgresDatabaseFixtur
         FoodDiaryDbContext shared = provider.GetRequiredService<FoodDiaryDbContext>();
         IdentityDbContext owned = provider.GetRequiredService<IdentityDbContext>();
         EmailTemplatesDbContext templateContext = provider.GetRequiredService<EmailTemplatesDbContext>();
-        Assert.Equal(12, owned.Model.GetEntityTypes().Count());
+        Assert.Equal(13, owned.Model.GetEntityTypes().Count());
         Assert.Null(owned.Model.FindEntityType(typeof(EmailTemplate)));
         Type[] expected = [typeof(EmailTemplate), typeof(EmailTemplateRevision)];
         Assert.Equal(expected, templateContext.Model.GetEntityTypes().Select(entity => entity.ClrType).OrderBy(type => type.Name, StringComparer.Ordinal));
         Assert.Same(shared.Database.GetDbConnection(), templateContext.Database.GetDbConnection());
         Assert.Equal("PasskeyChallenges", owned.Model.FindEntityType(typeof(PasskeyChallenge))?.GetTableName());
+        Assert.Equal("EmailLoginChallenges", owned.Model.FindEntityType(typeof(EmailLoginChallenge))?.GetTableName());
         Assert.Equal("UserPasskeys", owned.Model.FindEntityType(typeof(UserPasskey))?.GetTableName());
         string[] oauthTables = [.. owned.Model.GetEntityTypes()
             .Select(entity => entity.GetTableName())

@@ -5,7 +5,7 @@ using Npgsql;
 
 namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
-internal sealed class FacebookIdentityConflictInterceptor : SaveChangesInterceptor {
+internal sealed class PasswordlessIdentityConflictInterceptor : SaveChangesInterceptor {
     public override void SaveChangesFailed(DbContextErrorEventData eventData) => Translate(eventData.Exception);
 
     public override Task SaveChangesFailedAsync(DbContextErrorEventData eventData, CancellationToken cancellationToken = default) {
@@ -19,8 +19,8 @@ internal sealed class FacebookIdentityConflictInterceptor : SaveChangesIntercept
         }
         if (string.Equals(postgres.ConstraintName, "IX_Users_FacebookAppId_FacebookSubject", StringComparison.Ordinal) ||
             (string.Equals(postgres.ConstraintName, "IX_Users_Email", StringComparison.Ordinal) && update.Entries.Any(entry =>
-                entry.State == EntityState.Added && entry.Entity is User { FacebookSubject: not null }))) {
-            throw new DbUpdateConcurrencyException("The Facebook account changed during sign-in. Start sign-in again.");
+                entry.State == EntityState.Added && entry.Entity is User { HasPassword: false }))) {
+            throw new DbUpdateConcurrencyException("The account changed during sign-in. Start sign-in again.");
         }
     }
 }

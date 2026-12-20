@@ -119,6 +119,21 @@ public sealed class EmailSender(
             cancellationToken: cancellationToken);
     }
 
+    public async Task SendEmailLoginCodeAsync(EmailLoginCodeMessage message, CancellationToken cancellationToken) {
+        const string purpose = IEmailLoginCodeEligibility.Purpose;
+        string locale = NormalizeLanguage(message.Language);
+        try {
+            // A sign-in code must never be interpolated into administrator-editable HTML or links.
+            EmailTemplateContent content = EmailLoginCodeTemplate.Render(message.Code, message.LifetimeMinutes, locale);
+            await DispatchAsync(message.Email, content.Subject, content.HtmlBody, content.TextBody, purpose, cancellationToken,
+                message.DeliveryId.ToString("N"));
+            ApplicationEmailTelemetry.RecordEmailDispatch(purpose, locale, "success");
+        } catch (Exception ex) {
+            ApplicationEmailTelemetry.RecordEmailDispatch(purpose, locale, "failure", ex.GetType().Name);
+            throw;
+        }
+    }
+
     public async Task SendPasswordResetAsync(PasswordResetMessage message, CancellationToken cancellationToken) {
         const string templateKey = "password_reset";
         string locale = NormalizeLanguage(message.Language);
@@ -391,14 +406,15 @@ public sealed class EmailSender(
         await emailTransport.SendAsync(message, cancellationToken);
     }
 
-    private async Task DispatchAsync(string toEmail, string subject, string htmlBody, string textBody, string purpose, CancellationToken cancellationToken) {
+    private async Task DispatchAsync(string toEmail, string subject, string htmlBody, string textBody, string purpose,
+        CancellationToken cancellationToken, string? correlationId = null) {
         var message = new EmailMessage(
             options.FromAddress,
             options.FromName,
             [toEmail],
             subject,
             htmlBody,
-            string.IsNullOrWhiteSpace(textBody) ? null : textBody, Purpose: purpose);
+            string.IsNullOrWhiteSpace(textBody) ? null : textBody, Purpose: purpose, CorrelationId: correlationId);
 
         await emailOutbox.EnqueueAsync(message, cancellationToken);
     }

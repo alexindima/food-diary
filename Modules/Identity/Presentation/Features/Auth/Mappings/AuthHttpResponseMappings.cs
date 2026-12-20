@@ -1,5 +1,7 @@
 using FoodDiary.Modules.Users.Presentation.Mappings.Mappings;
 using FoodDiary.Modules.Identity.Application.Authentication.Models;
+using FoodDiary.Modules.Identity.Contracts.Errors;
+using FoodDiary.Results;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Responses;
 using FoodDiary.Modules.Identity.Presentation.Security;
 using FoodDiary.Modules.Users.Contracts.Models;
@@ -10,6 +12,12 @@ using Microsoft.AspNetCore.Http;
 namespace FoodDiary.Modules.Identity.Presentation.Features.Auth.Mappings;
 
 public static class AuthHttpResponseMappings {
+    extension(EmailLoginAttempt attempt) {
+        public Result<AuthenticationHttpResponse> ToHttpResponse() => attempt.Session is { } session
+            ? Result.Success(session.ToHttpResponse())
+            : Result.Failure<AuthenticationHttpResponse>(IdentityErrors.InvalidEmailLoginCode);
+    }
+
     extension(BrowserSessionModel model) {
         public AuthenticationHttpResponse ToHttpResponse() => new(
             AccessToken: null, RefreshToken: string.Empty, User: ToAuthenticationUser(model.Principal.User),

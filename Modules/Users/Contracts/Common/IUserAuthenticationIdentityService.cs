@@ -5,6 +5,15 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Users.Contracts.Common;
 
 public interface IUserAuthenticationIdentityService {
+    Task<UserEmailLoginTargetModel?> GetEmailLoginTargetAsync(
+        string email,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<UserAuthenticationPrincipalModel>> AuthenticateEmailCodeAsync(
+        UserEmailLoginTargetModel target,
+        DateTime authenticatedAtUtc,
+        CancellationToken cancellationToken = default);
+
     Task<Result<UserAuthenticationPrincipalModel>> AuthenticatePasswordAsync(
         string email,
         string password,

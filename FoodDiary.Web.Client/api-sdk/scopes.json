@@ -412,7 +412,6 @@
     },
     {
         "operations": {
-            "POST /api/v{version}/auth/admin-sso/exchange": "postAuthAdminSsoExchange",
             "POST /api/v{version}/auth/admin-sso/start": "postAuthAdminSsoStart",
             "POST /api/v{version}/auth/google": "postAuthGoogle",
             "POST /api/v{version}/auth/google/link": "postAuthGoogleLink",
@@ -429,8 +428,20 @@
             "POST /api/v{version}/auth/verify-email/resend": "postAuthVerifyEmailResend"
         },
         "prefix": "/api/v{version}/auth",
-        "excludedOperations": ["POST /api/v{version}/auth/admin-sso/google", "POST /api/v{version}/auth/admin-sso/login"],
+        "excludedOperations": [
+            "POST /api/v{version}/auth/admin-sso/exchange",
+            "POST /api/v{version}/auth/admin-sso/google",
+            "POST /api/v{version}/auth/admin-sso/login"
+        ],
         "name": "Auth"
+    },
+    {
+        "operations": {
+            "POST /api/v{version}/auth/email-code/login": "postAuthEmailCodeLogin",
+            "POST /api/v{version}/auth/email-code/request": "postAuthEmailCodeRequest"
+        },
+        "prefix": "/api/v{version}/auth/email-code",
+        "name": "AuthEmailCode"
     },
     {
         "operations": {

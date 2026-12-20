@@ -174,15 +174,15 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
-- Public contract files: 139
+- Public contract files: 140
 - Observed external consumer groups: 35
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 139
+- Public contract types: 140
 - Interfaces: 55
-- DTO/read-model/projection types: 43
+- DTO/read-model/projection types: 44
 - Enums: 3
 - Exported repository-shaped contracts: 10
 - Contracts referencing domain entities: 7
@@ -223,7 +223,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserCalendarAchievementEvaluationRequest`
 - `interface IUserCleanupService`
 - `interface IUserCommentAuthorReadService`
-- ... 109 more type(s)
+- ... 110 more type(s)
 
 ## Extraction Readiness
 
@@ -243,7 +243,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 119 matching test files across 6 layers.
+Showing 30 of 120 matching test files across 6 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/UserSessionCleanupJobTests.cs`
 - [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/AiConsentTests.cs`
 - [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/ActivityLevelContractTests.cs`
@@ -270,7 +270,7 @@ Showing 30 of 119 matching test files across 6 layers.
 - [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/SystemContentOwnerRepositoryIntegrationTests.cs`
 - [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/UserAiConsentControllerTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/UsersRepositoryOwnershipTests.cs`
-- [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/FacebookIdentityTests.cs`
+- [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/EmailCodeIdentityTests.cs`
 - [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/PremiumAccessEndTests.cs`
 - [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/TelegramIdentityConflictTests.cs`
 - [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/UserHttpMappingsTests.cs`

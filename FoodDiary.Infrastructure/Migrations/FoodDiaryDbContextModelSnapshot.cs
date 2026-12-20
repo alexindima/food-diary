@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261220141936_AddFeatureRollouts";
+        public override string LastMigrationId => "20261220181805_AddEmailLoginChallenges";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -2866,6 +2866,41 @@ namespace FoodDiary.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_ConsumedTelegramAssertions_V2", "\"Fingerprint\" LIKE 'v2:%'");
                         });
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.Identity.PersistenceModel.Authentication.EmailLoginChallenge", b =>
+                {
+                    b.Property<string>("EmailHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("AttemptsLeft")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ChallengeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ProtectedProof")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("ResendAfterUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Sends")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("WindowEndsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("EmailHash");
+
+                    b.HasIndex("WindowEndsAtUtc");
+
+                    b.ToTable("EmailLoginChallenges");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Identity.PersistenceModel.Authentication.PasskeyChallenge", b =>

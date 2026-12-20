@@ -24,7 +24,8 @@ internal sealed partial class UserAuthenticationIdentityService(
     IPasswordHasher passwordHasher,
     IUserPremiumActivationService premiumActivation,
     IUserCalendarAchievementEvaluationRequest evaluations,
-    IUserFacebookIdentityRepository facebookIdentityRepository)
+    IUserFacebookIdentityRepository facebookIdentityRepository,
+    IEmailLoginAccountStore emailLoginAccounts)
     : IUserAuthenticationIdentityService, IUserAccountRestoration {
     public async Task<Result<UserAuthenticationPrincipalModel>> AuthenticatePasswordAsync(
         string email,
@@ -408,11 +409,27 @@ internal sealed partial class UserAuthenticationIdentityService(
             user.SecurityVersion);
     }
 
-    private User CreateGoogleUser(UserGoogleAuthenticationModel identity) {
+    private static string? GetNormalizedEmail(string? email) {
+        if (string.IsNullOrWhiteSpace(email)) {
+            return null;
+        }
+        try {
+            return EmailAddress.Create(email).Value;
+        } catch (ArgumentException) {
+            return null;
+        }
+    }
+
+    private User CreatePasswordlessUser(string email) {
         string placeholderPassword = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
-        var user = User.Create(identity.Email, passwordHasher.Hash(placeholderPassword), hasPassword: false);
-        user.LinkGoogleIdentity(identity.Issuer, identity.Subject);
+        var user = User.Create(email, passwordHasher.Hash(placeholderPassword), hasPassword: false);
         ApplyExternalUserGoals(user);
+        return user;
+    }
+
+    private User CreateGoogleUser(UserGoogleAuthenticationModel identity) {
+        User user = CreatePasswordlessUser(identity.Email);
+        user.LinkGoogleIdentity(identity.Issuer, identity.Subject);
         ApplyGoogleProfile(user, identity);
         return user;
     }
