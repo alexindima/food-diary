@@ -77,15 +77,18 @@ different baseline, either changed snapshot, changed identity, missing payload
 or stale change list cannot inherit the acceptance; malformed records fail closed.
 Synthetic comparisons never load a repository release decision.
 
-The approved transition from `81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7`
-covers the required `AdminAiPromptHttpResponse.revision` property in the
-OpenAPI schema and the serialized response DTO. Release the API and admin
-bundle together. Reload open editors before editing an existing template so
-the client can send its current revision as `expectedRevision`. Creation
-allows a null revision. After a conflict, fetch the current template before
-retrying. A new baseline or snapshot pair requires a fresh review.
-The required shopping-list revisions from ADR 0056 are already in this baseline
-and remain mandatory without an active compatibility exception.
+The approved transition from `afd7399766d2b6b38cb3042ff8833dad42b0da9a`
+covers 98 structural changes in the two reviewed snapshots. These include
+idempotency keys and write preconditions, required dates and goals, wider AI
+usage counters, and changes to serialized request and response fields. The
+manifest lists each change. Existing shopping-list and admin prompt revisions
+are already part of this baseline.
+
+Release the API, site, PWA, admin client and Telegram bot together in maintenance
+mode. Reload open tabs and update installed clients before affected writes.
+Keep the same operation key when retrying the same request. On a conflict,
+fetch the current state and reconcile the user's changes before resubmitting.
+A new baseline or snapshot pair requires a fresh review.
 
 The guard understands both a raw OpenAPI document and this repository's compact
 `Endpoints` contract snapshot. Property presence determines the format, so a
