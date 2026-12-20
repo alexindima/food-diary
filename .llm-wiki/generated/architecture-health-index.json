@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1733,
+    "productionProjectEdges": 1734,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -11,9 +11,9 @@
     "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 123,
-    "routedStandaloneComponents": 77,
-    "componentsWithoutDirectSpecs": 161,
-    "criticalSymbolsWithoutTestReferences": 56,
+    "routedStandaloneComponents": 78,
+    "componentsWithoutDirectSpecs": 163,
+    "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -2153,6 +2153,25 @@
       "specPath": null
     },
     {
+      "class": "AdminFeatureCardComponent",
+      "selector": "fd-admin-feature-card",
+      "feature": "admin-features",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.scss"
+      ],
+      "inputs": [
+        {
+          "name": "feature",
+          "type": "AdminFeature",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "AdminDmarcComponent",
       "selector": "fd-admin-dmarc",
       "feature": "admin-mail-inbox",
@@ -2515,6 +2534,23 @@
         {
           "name": "creation",
           "type": "AdminUserCreation",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AdminUserTesterComponent",
+      "selector": "fd-admin-user-tester",
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "userId",
+          "type": "AdminId<'user'>",
           "required": true
         }
       ],
@@ -7192,6 +7228,26 @@
       "coveredThrough": []
     },
     {
+      "name": "SetAdminTesterCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
+      "line": 13,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
+      "name": "SetFeatureModeCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
+      "line": 16,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "UpdateAdminDailyAdviceGroupCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/UpdateAdminDailyAdviceGroup/UpdateAdminDailyAdviceGroupCommandHandler.cs",
@@ -7226,6 +7282,16 @@
       "role": "Controller",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Export/MailInboxExportController.cs",
       "line": 14,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
+      "name": "FeatureAuthorizationHandler",
+      "role": "Handler",
+      "path": "Modules/Admin/Presentation/Filters/FeatureAuthorizationHandler.cs",
+      "line": 11,
       "testReferenceCount": 0,
       "testReferences": [],
       "coverageKind": "none",
@@ -7292,6 +7358,16 @@
       "coveredThrough": []
     },
     {
+      "name": "GetAdminFeaturesQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
+      "line": 14,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "GetAdminMailInboxUnreadSummaryQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQueryHandler.cs",
@@ -7306,6 +7382,16 @@
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQueryHandler.cs",
       "line": 17,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
+      "name": "GetAdminTesterQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
+      "line": 11,
       "testReferenceCount": 0,
       "testReferences": [],
       "coverageKind": "none",

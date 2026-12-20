@@ -24,6 +24,7 @@ const exactAdminPath: IsActiveMatchOptions = { paths: 'exact', queryParams: 'ign
 const ADMIN_PAGE_HEADERS: Readonly<Record<string, AdminPageHeader>> = {
     '/': { title: 'ADMIN_NAV.DASHBOARD', subtitle: 'ADMIN_SUBTITLE.DASHBOARD' },
     '/users': { title: 'ADMIN_NAV.ACCOUNTS', subtitle: 'ADMIN_SUBTITLE.ACCOUNTS' },
+    '/features': { title: 'ADMIN_NAV.FEATURES', subtitle: 'ADMIN_FEATURES.SUBTITLE' },
     '/users/login-activity': { title: 'ADMIN_NAV.LOGINS', subtitle: 'ADMIN_SUBTITLE.LOGINS' },
     '/users/impersonation-sessions': {
         title: 'ADMIN_NAV.SESSIONS',
@@ -47,6 +48,7 @@ const ADMIN_PAGE_HEADERS: Readonly<Record<string, AdminPageHeader>> = {
 };
 
 const ADMIN_TOOL_LINKS = [
+    { id: 'features', icon: 'flag', key: 'ADMIN_NAV.FEATURES', route: '/features' },
     { id: 'meal-plans', icon: 'restaurant_menu', key: 'ADMIN_MEAL_PLANS.TITLE', route: '/meal-plans' },
     { id: 'catalog', icon: 'import_export', key: 'ADMIN_CATALOG_TRANSFER.TITLE', route: '/catalog' },
     { id: 'ai-usage', icon: 'smart_toy', key: 'ADMIN_NAV.AI', route: '/ai-usage' },

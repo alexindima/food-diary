@@ -1,0 +1,42 @@
+<fd-ui-card>
+    <section class="fd-stack fd-gap-sm" [attr.aria-label]="name()">
+        <header class="fd-row fd-wrap fd-gap-sm fd-justify-between">
+            <h2 class="fd-ui-section-title">{{ name() }}</h2>
+            <code class="fd-ui-text-muted">{{ feature().key }}</code>
+        </header>
+        <span>{{ description() }}</span>
+        <div class="fd-row fd-wrap fd-gap-sm">
+            <fd-ui-status-badge [tone]="feature().mode === 'Off' ? 'muted' : 'success'">
+                <span class="fd-ui-text-muted">{{ `ADMIN_FEATURES.ACCESS.${feature().mode}` | translate }}</span>
+            </fd-ui-status-badge>
+            @if (feature().readyForRemoval) {
+                <fd-ui-status-badge tone="warning">
+                    <span class="fd-ui-text-muted">{{ 'ADMIN_FEATURES.READY' | translate }}</span>
+                </fd-ui-status-badge>
+                <small class="fd-ui-text-muted">{{ 'ADMIN_FEATURES.REMOVAL_HINT' | translate }}</small>
+            }
+        </div>
+        <form class="fd-row fd-wrap fd-gap-sm" method="post" [formRoot]="form">
+            <fd-ui-select
+                [label]="'ADMIN_FEATURES.MODE' | translate"
+                [formField]="form.mode"
+                [options]="[
+                    { value: 'Off', label: 'ADMIN_FEATURES.OFF' | translate },
+                    { value: 'Testers', label: 'ADMIN_FEATURES.TESTERS' | translate },
+                    { value: 'Everyone', label: 'ADMIN_FEATURES.EVERYONE' | translate },
+                ]"
+            />
+            <fd-ui-button
+                type="submit"
+                [loading]="saving()"
+                [disabled]="unchanged()"
+                [disabledReason]="'ADMIN_FEATURES.UNCHANGED' | translate"
+            >
+                {{ 'COMMON.SAVE' | translate }}
+            </fd-ui-button>
+        </form>
+        @if (saveFailed()) {
+            <span class="fd-ui-error-text" role="alert">{{ 'ADMIN_FEATURES.SAVE_ERROR' | translate }}</span>
+        }
+    </section>
+</fd-ui-card>

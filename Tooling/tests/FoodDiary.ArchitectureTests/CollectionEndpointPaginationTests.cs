@@ -178,6 +178,8 @@ public sealed class CollectionEndpointPaginationTests {
             "Modules/Admin/Presentation/Controllers/AdminAiPromptsController.cs#GetRevisions",
             "Modules/Admin/Presentation/Controllers/AdminAiPromptsController.cs#GetScenarios",
             "Modules/Admin/Presentation/Controllers/AdminEmailTemplatesController.cs#GetRevisions",
+            // FeatureCatalog.MaxFeatures limits both the registered keys and the resulting mode query.
+            "Modules/Admin/Presentation/Controllers/AdminFeaturesController.cs#GetFeatures",
             "Modules/Admin/Presentation/Controllers/AdminUsersController.cs#GetLoginSummary",
             "Modules/Ai/Presentation/Controllers/FoodRecognitionController.cs#List",
             "Modules/Dietologist/Presentation/Controllers/DietologistAttentionController.cs#GetAttentionSignals",

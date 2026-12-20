@@ -34,6 +34,10 @@ export const routes: Routes = [
         loadChildren: async () => import('./features/admin-users/admin-users.routes').then(m => m.adminUsersRoutes),
     },
     {
+        path: 'features',
+        loadChildren: async () => import('./features/admin-features/admin-features.routes').then(m => m.adminFeaturesRoutes),
+    },
+    {
         path: 'ai-usage',
         loadChildren: async () => import('./features/admin-ai-usage/admin-ai-usage.routes').then(m => m.adminAiUsageRoutes),
     },

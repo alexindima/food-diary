@@ -8,20 +8,20 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3145,
-    "symbols": 956,
-    "routes": 118,
-    "features": 46,
-    "specs": 1012,
+    "typescriptFiles": 3163,
+    "symbols": 964,
+    "routes": 120,
+    "features": 47,
+    "specs": 1014,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 557,
+      "Component": 560,
       "Directive": 22,
-      "Facade": 95,
+      "Facade": 96,
       "Other": 44,
       "Pipe": 8,
-      "Service": 229
+      "Service": 233
     }
   },
   "features": [
@@ -277,6 +277,23 @@
     },
     {
       "area": "admin",
+      "name": "admin-features",
+      "root": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features",
+      "symbols": [
+        "AdminFeatureCardComponent",
+        "AdminFeaturesComponent",
+        "AdminFeaturesFacade",
+        "AdminFeaturesService"
+      ],
+      "routes": [
+        ""
+      ],
+      "tests": [
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.spec.ts"
+      ]
+    },
+    {
+      "area": "admin",
       "name": "admin-lessons",
       "root": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons",
       "symbols": [
@@ -469,6 +486,7 @@
         "AdminUserPageComponent",
         "AdminUserPremiumGrantComponent",
         "AdminUserSetPasswordDialogComponent",
+        "AdminUserTesterComponent",
         "AdminUsersComponent",
         "AdminUsersFacade",
         "AdminUsersFiltersDialogComponent",
@@ -2469,7 +2487,7 @@
       "role": "Component",
       "selector": "app-root",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.ts",
-      "line": 75
+      "line": 77
     },
     {
       "name": "AdminAchievementsService",
@@ -2864,6 +2882,34 @@
       "line": 42
     },
     {
+      "name": "AdminFeaturesService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/api/admin-features.service.ts",
+      "line": 18
+    },
+    {
+      "name": "AdminFeatureCardComponent",
+      "role": "Component",
+      "selector": "fd-admin-feature-card",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.ts",
+      "line": 19
+    },
+    {
+      "name": "AdminFeaturesFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/lib/admin-features.facade.ts",
+      "line": 9
+    },
+    {
+      "name": "AdminFeaturesComponent",
+      "role": "Component",
+      "selector": "fd-admin-features",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.ts",
+      "line": 17
+    },
+    {
       "name": "AdminLessonsService",
       "role": "Service",
       "selector": null,
@@ -3193,6 +3239,13 @@
       "line": 34
     },
     {
+      "name": "AdminUserTesterComponent",
+      "role": "Component",
+      "selector": "fd-admin-user-tester",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.ts",
+      "line": 18
+    },
+    {
       "name": "AdminDiaryFeedbackDialogComponent",
       "role": "Component",
       "selector": "fd-admin-diary-feedback-dialog",
@@ -3295,7 +3348,7 @@
       "role": "Component",
       "selector": "fd-admin-user-page",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-user-page.ts",
-      "line": 43
+      "line": 45
     },
     {
       "name": "AdminUsersTableCellComponent",
@@ -3330,7 +3383,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api.module.ts",
-      "line": 57
+      "line": 59
     },
     {
       "name": "AdminAchievementsSdk",
@@ -3417,6 +3470,13 @@
       "line": 56
     },
     {
+      "name": "AdminFeaturesSdk",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-features.service.ts",
+      "line": 35
+    },
+    {
       "name": "AdminImagesSdk",
       "role": "Service",
       "selector": null,
@@ -3484,7 +3544,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-users.service.ts",
-      "line": 195
+      "line": 210
     },
     {
       "name": "Configuration",
@@ -3526,7 +3586,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/development/admin-webmcp.service.ts",
-      "line": 42
+      "line": 43
     },
     {
       "name": "AdminLoadErrorComponent",
@@ -7491,6 +7551,13 @@
       "line": 13
     },
     {
+      "name": "FeatureAccessService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/api/feature-access.service.ts",
+      "line": 18
+    },
+    {
       "name": "FoodRecognitionService",
       "role": "Service",
       "selector": null,
@@ -7530,7 +7597,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api.module.ts",
-      "line": 99
+      "line": 101
     },
     {
       "name": "AiSdk",
@@ -7643,6 +7710,13 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/favorite-recipes.service.ts",
       "line": 50
+    },
+    {
+      "name": "FeaturesSdk",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/features.service.ts",
+      "line": 27
     },
     {
       "name": "GamificationSdk",
@@ -8527,79 +8601,84 @@
       "line": 33
     },
     {
-      "path": "ai-usage",
+      "path": "features",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
       "line": 37
     },
     {
-      "path": "acquisition",
+      "path": "ai-usage",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
       "line": 41
     },
     {
-      "path": "ai-prompts",
+      "path": "acquisition",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
       "line": 45
     },
     {
-      "path": "billing",
+      "path": "ai-prompts",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
       "line": 49
     },
     {
-      "path": "email-templates",
+      "path": "billing",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
       "line": 53
     },
     {
+      "path": "email-templates",
+      "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
+      "line": 57
+    },
+    {
       "path": "outgoing-emails",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
-      "line": 58
+      "line": 62
     },
     {
       "path": "mail-inbox",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
-      "line": 63
+      "line": 67
     },
     {
       "path": "feedback",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
-      "line": 67
+      "line": 71
     },
     {
       "path": "mail-dmarc",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
-      "line": 71
+      "line": 75
     },
     {
       "path": "daily-advices",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
-      "line": 75
+      "line": 79
     },
     {
       "path": "lessons",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
-      "line": 79
+      "line": 83
     },
     {
       "path": "achievements",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
-      "line": 83
+      "line": 87
     },
     {
       "path": "moderation",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
-      "line": 87
+      "line": 91
     },
     {
       "path": "unauthorized",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
-      "line": 91
+      "line": 95
     },
     {
       "path": "**",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.routes.ts",
-      "line": 95
+      "line": 99
     },
     {
       "path": "",
@@ -8650,6 +8729,11 @@
       "path": "",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-email-templates/admin-email-templates.routes.ts",
       "line": 6
+    },
+    {
+      "path": "",
+      "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/admin-features.routes.ts",
+      "line": 7
     },
     {
       "path": "",
@@ -9090,8 +9174,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2059,
-      "russianProperties": 2059,
+      "englishProperties": 2080,
+      "russianProperties": 2080,
       "countsMatch": true
     },
     {

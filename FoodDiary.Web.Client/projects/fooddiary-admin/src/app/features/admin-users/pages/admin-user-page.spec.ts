@@ -33,6 +33,8 @@ const ACTIVITY_PREVIEW_LIMIT = 3;
 
 type UsersServiceMock = {
     getUser: ReturnType<typeof vi.fn>;
+    getTester: ReturnType<typeof vi.fn>;
+    setTester: ReturnType<typeof vi.fn>;
     getPremiumGrant: ReturnType<typeof vi.fn>;
     getLoginEvents: ReturnType<typeof vi.fn>;
     getUserRoleAudit: ReturnType<typeof vi.fn>;
@@ -151,6 +153,8 @@ function detailField(fixture: ComponentFixture<AdminUserPageComponent>, label: s
 function createUsersServiceMock(): UsersServiceMock {
     return {
         getUser: vi.fn().mockReturnValue(of(baseUser)),
+        getTester: vi.fn().mockReturnValue(of(false)),
+        setTester: vi.fn().mockReturnValue(of(true)),
         getPremiumGrant: vi.fn().mockReturnValue(of(null)),
         getLoginEvents: vi.fn().mockReturnValue(of(pagedLogins([loginEvent]))),
         getUserRoleAudit: vi.fn().mockReturnValue(of([roleAuditEvent])),
@@ -191,6 +195,53 @@ async function createContextAsync(configure?: (usersService: UsersServiceMock) =
 
     return { component, fixture, usersService, dialogs, routeSegments };
 }
+
+function testerSwitch(fixture: ComponentFixture<AdminUserPageComponent>): HTMLButtonElement {
+    const button = host(fixture).querySelector('button[role="switch"][aria-label="Tester"]');
+    if (!(button instanceof HTMLButtonElement)) {
+        throw new Error('Expected tester switch');
+    }
+    return button;
+}
+
+it('keeps the last confirmed tester status when saving fails and supports retry', async () => {
+    const { fixture, usersService } = await createContextAsync(users => {
+        users.setTester.mockReturnValueOnce(throwError(() => new Error('offline')));
+    });
+    await fixture.whenStable();
+    testerSwitch(fixture).click();
+    await fixture.whenStable();
+    expect(testerSwitch(fixture).getAttribute('aria-checked')).toBe('false');
+    expect(host(fixture).querySelector('fd-admin-user-tester [role=alert]')).toBeInstanceOf(HTMLElement);
+    testerSwitch(fixture).click();
+    await fixture.whenStable();
+    expect(testerSwitch(fixture).getAttribute('aria-checked')).toBe('true');
+    expect(host(fixture).querySelector('fd-admin-user-tester [role=alert]')).toBeNull();
+    expect(usersService.setTester.mock.calls).toEqual([
+        [baseUser.id, true],
+        [baseUser.id, true],
+    ]);
+});
+
+it('ignores a delayed tester response after navigating to another account', async () => {
+    const pending = new Subject<boolean>();
+    const { fixture, usersService, routeSegments } = await createContextAsync(users => users.setTester.mockReturnValueOnce(pending));
+    await fixture.whenStable();
+    testerSwitch(fixture).click();
+    fixture.detectChanges();
+    expect(testerSwitch(fixture).disabled).toBe(true);
+
+    const other = { ...baseUser, id: adminId<'user'>('other') };
+    usersService.getUser.mockReturnValueOnce(of(other));
+    routeSegments.next([new UrlSegment(other.id, {})]);
+    await fixture.whenStable();
+    expect(usersService.getTester).toHaveBeenLastCalledWith(other.id);
+    pending.next(true);
+    pending.complete();
+    await fixture.whenStable();
+    expect(testerSwitch(fixture).getAttribute('aria-checked')).toBe('false');
+    expect(testerSwitch(fixture).disabled).toBe(false);
+});
 
 describe('AdminUserPageComponent avatars', () => {
     it('renders an external HTTPS avatar and falls back to initials after a loading error', async () => {
@@ -737,5 +788,6 @@ describe('Admin account detail action results', () => {
         }
         expect(dialogs.open).not.toHaveBeenCalled();
         expect(root.querySelector('fd-admin-user-premium-grant')).toBeNull();
+        expect(root.querySelector('fd-admin-user-tester')).toBeNull();
     });
 });

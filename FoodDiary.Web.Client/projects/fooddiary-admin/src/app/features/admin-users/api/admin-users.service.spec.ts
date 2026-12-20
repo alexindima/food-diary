@@ -39,6 +39,24 @@ describe('AdminUsersService', () => {
         httpMock.verify();
     });
 
+    it('uses the dedicated tester endpoint and preserves an explicit false value', async () => {
+        const user = adminId<'user'>('tester-user');
+        const url = `${baseUrl}/${user}/tester`;
+        const current = firstValueFrom(service.getTester(user));
+        httpMock.expectOne({ method: 'GET', url }).flush({ isTester: true });
+        await expect(current).resolves.toBe(true);
+
+        const saved = firstValueFrom(service.setTester(user, false));
+        const request = httpMock.expectOne({ method: 'PUT', url });
+        expect(request.request.body).toEqual({ isTester: false });
+        request.flush({ isTester: false });
+        await expect(saved).resolves.toBe(false);
+
+        const missing = firstValueFrom(service.getTester(user));
+        httpMock.expectOne({ method: 'GET', url }).flush({});
+        await expect(missing).rejects.toThrow();
+    });
+
     it('reads and writes manual Premium independently of the user and billing endpoints', async () => {
         const user = adminId<'user'>('grant-user');
         const path = `${baseUrl}/${user}/premium-grant`;

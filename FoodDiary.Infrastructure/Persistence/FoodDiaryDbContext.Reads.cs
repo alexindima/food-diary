@@ -36,6 +36,8 @@ namespace FoodDiary.Infrastructure.Persistence;
 public sealed partial class FoodDiaryDbContext : ICompositionReadContext {
     IQueryable<AdminImpersonationSession> ICompositionReadContext.AdminImpersonationSessions => AdminImpersonationSessions.AsNoTracking();
     IQueryable<AdminMcpQaAccount> ICompositionReadContext.AdminMcpQaAccounts => Set<AdminMcpQaAccount>().AsNoTracking();
+    IQueryable<FeatureTester> ICompositionReadContext.FeatureTesters => Set<FeatureTester>().AsNoTracking();
+    IQueryable<FeatureRollout> ICompositionReadContext.FeatureRollouts => Set<FeatureRollout>().AsNoTracking();
     IQueryable<AiUsage> ICompositionReadContext.AiUsages => AiUsages.AsNoTracking();
     IQueryable<ImageAsset> ICompositionReadContext.FoodRecognitionImageAssets => ImageAssets.AsNoTracking()
         .Where(asset => FoodRecognitionJobs.AsNoTracking().Any(job => job.ImageAssetId == asset.Id || job.AdditionalImages.Any(image => image.ImageAssetId == asset.Id)));

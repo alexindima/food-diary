@@ -16,7 +16,7 @@ import { AdminMailInboxService } from './features/admin-mail-inbox/api/admin-mai
 import type { AdminMailInboxUnreadCounts } from './features/admin-mail-inbox/models/admin-mail-inbox.data';
 import { type AdminId, adminId } from './shared/models/semantics/admin-meaning';
 
-const ADMIN_ROUTE_COUNT = 22;
+const ADMIN_ROUTE_COUNT = 23;
 const UNREAD_COUNT = 3;
 
 @Component({ template: '<p>Section content</p>' })
@@ -92,6 +92,7 @@ describe('AppComponent', () => {
         fixture.detectChanges();
         const options = TestBed.inject(DOCUMENT).querySelectorAll('[role=option]');
         expect(options).toHaveLength(ADMIN_ROUTE_COUNT);
+        expect(Array.from(options).some(option => option.textContent.includes('ADMIN_NAV.FEATURES'))).toBe(true);
         expect(Array.from(options).some(option => option.textContent.includes('ADMIN_FEEDBACK.TITLE'))).toBe(true);
         expect(Array.from(options).some(option => option.textContent.includes('ADMIN_DMARC.TAB'))).toBe(true);
     });

@@ -1469,10 +1469,34 @@
         "PROMPTS": "AI prompts",
         "SECTIONS": "Admin sections",
         "BUGS": "Issues",
+        "FEATURES": "New features",
         "AUDIT": "Audit",
         "RETENTION": "Retention",
         "DAILY_ADVICES": "Daily advices",
         "BRAND_SUBTITLE": "Admin"
+    },
+    "ADMIN_FEATURES": {
+        "SUBTITLE": "Choose which signed-in users can access each feature. You can assign testers on their account pages.",
+        "EMPTY": "No new features yet",
+        "EMPTY_HINT": "Features will appear here when developers add them to the registry.",
+        "MODE": "Access mode",
+        "OFF": "Off",
+        "TESTERS": "Testers only",
+        "EVERYONE": "Everyone",
+        "ACCESS": {
+            "Off": "No one has access",
+            "Testers": "Only testers have access",
+            "Everyone": "All signed-in users have access"
+        },
+        "READY": "Ready for removal",
+        "REMOVAL_HINT": "Developers can remove the temporary flag from the code. Restricting access clears this label.",
+        "UNCHANGED": "Choose a different mode to save changes.",
+        "SAVE_ERROR": "Could not save the access mode. Check your connection and try again."
+    },
+    "ADMIN_TESTER": {
+        "TITLE": "Tester",
+        "HINT": "Allows access to features set to “Testers only”. Roles and Premium access stay the same.",
+        "SAVE_ERROR": "Could not change tester status. Try again."
     },
     "ADMIN_USER": {
         "PREMIUM": {

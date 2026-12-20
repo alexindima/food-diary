@@ -14,6 +14,7 @@ export * from './fasting.service';
 export * from './favorite-meals.service';
 export * from './favorite-products.service';
 export * from './favorite-recipes.service';
+export * from './features.service';
 export * from './gamification.service';
 export * from './goals.service';
 export * from './hydration.service';
@@ -57,6 +58,7 @@ import { FastingSdk } from './fasting.service';
 import { FavoriteMealsSdk } from './favorite-meals.service';
 import { FavoriteProductsSdk } from './favorite-products.service';
 import { FavoriteRecipesSdk } from './favorite-recipes.service';
+import { FeaturesSdk } from './features.service';
 import { GamificationSdk } from './gamification.service';
 import { GoalsSdk } from './goals.service';
 import { HydrationSdk } from './hydration.service';
@@ -101,6 +103,7 @@ export const APIS = [
     FavoriteMealsSdk,
     FavoriteProductsSdk,
     FavoriteRecipesSdk,
+    FeaturesSdk,
     GamificationSdk,
     GoalsSdk,
     HydrationSdk,

@@ -6,7 +6,7 @@ import { map, noop, type Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AdminUsersSdk } from '../../../shared/api/sdk/generated/api/admin-users.service';
 import { createSdkConnection, sdkRequestOptions } from '../../../shared/api/sdk/sdk-connection';
-import { sdkPage } from '../../../shared/api/sdk/sdk-response';
+import { requireSdkFields, sdkPage } from '../../../shared/api/sdk/sdk-response';
 import type { AdminId } from '../../../shared/models/semantics/admin-meaning';
 import type { AdminDiaryFeedbackPreview } from '../models/admin-diary-feedback';
 import { parseLoginEventSort } from '../models/admin-login-activity-table.models';
@@ -118,6 +118,18 @@ export class AdminUsersService {
 
     public getUser(userId: AdminId<'user'>): Observable<AdminUser> {
         return this.sdk.client.getAdminUsersById({ version: this.sdk.version, id: userId }).pipe(map(adminUserFromSdk));
+    }
+
+    public getTester(userId: AdminId<'user'>): Observable<boolean> {
+        return this.sdk.client
+            .getAdminUsersByIdTester({ version: this.sdk.version, id: userId })
+            .pipe(map(value => requireSdkFields(value, ['isTester']).isTester));
+    }
+
+    public setTester(userId: AdminId<'user'>, isTester: boolean): Observable<boolean> {
+        return this.sdk.client
+            .putAdminUsersByIdTester({ version: this.sdk.version, id: userId, adminTesterHttpRequest: { isTester } })
+            .pipe(map(value => requireSdkFields(value, ['isTester']).isTester));
     }
 
     public getPremiumGrant(userId: AdminId<'user'>): Observable<AdminUserPremiumGrant | null> {

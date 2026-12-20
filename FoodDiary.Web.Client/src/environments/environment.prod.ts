@@ -5,6 +5,7 @@ const apiBasePath = '/api/v1';
 export const environment: AppConfig = {
     apiUrls: {
         auth: `${apiBasePath}/auth`,
+        features: `${apiBasePath}/features`,
         billing: `${apiBasePath}/billing`,
         products: `${apiBasePath}/products`,
         meals: `${apiBasePath}/meals`,

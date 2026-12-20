@@ -30,12 +30,17 @@
           "path": "docs/frontend/FRONTEND_OBSERVABILITY_BASELINE.md",
           "sha256": "f7267740fac731ea1f11da12aedc8a8178eeb7d986f8f2f97b15a20b2ff53217",
           "reviewReason": "The source contract adds safe closed-vocabulary client error diagnostics and compiled coordinates tied to a release. The root index still points to the same authoritative observability baseline; its navigation and architecture claims remain current."
+        },
+        {
+          "path": "docs/README.md",
+          "sha256": "9201cd802372eb449a62a4b8f4bed02fed498501dd4a3bf944abf4851c0b25ee",
+          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "AGENTS adds the reviewed billing, delivery, editing and MailRelay invariants with an ADR link. Repository entry points, project ownership and the index navigation remain unchanged.",
+      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:22:50.3227124Z"
+      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
+      "reviewedAtUtc": "2026-12-20T15:51:28.9653283Z"
     },
     {
       "pageId": "module.frontend",
@@ -49,8 +54,8 @@
         },
         {
           "path": "docs/frontend/API_SDK.md",
-          "sha256": "1442cc342f9ba189cff1407a6aaaf7e7c01daf5f5499d6033309d49e5eda839d",
-          "reviewReason": "Documented the browser and PWA passkey workflow and verified it uses opaque sessions on the user site. The SDK exposes the six new operations under AuthPasskeys and the profile keeps the other login methods."
+          "sha256": "d9d150bbe12d342996c3480a0d92d01e43ebf1280ff4a22045612df93cb752c3",
+          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         },
         {
           "path": "FoodDiary.Telegram.Bot/Api/bot.openapi.json",
@@ -58,15 +63,20 @@
           "reviewReason": "The bot OpenAPI export now includes agreementVersion and goalsRevision as in the current host. It still supplies the bot SDK through the documented generation command. The bot round-trip fixtures verify both fields."
         },
         {
+          "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
+          "sha256": "859d4e8772c3b3ca0e3fd3028adeb327e2573cb2e21bfe29474f5f4f022e6dfd",
+          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
+        },
+        {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "067086b92006c3f4d815c749800efa4136670a10e2351e81f8983ef56cffb3f5",
-          "reviewReason": "The generated user API adds optional sessionKind to the existing session list. Profile keeps server IDs, renders both localized dates and distinguishes interactive sign-ins. Browser cookie ownership and SDK generation boundaries stay the same, including the separate Facebook sign-in additions in the user API."
+          "sha256": "e593186823adcc0691686c0c9602d716195e1d24a63326e003020b3dd733de33",
+          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Reviewed docs/backend/BROWSER_SESSIONS.md against the auth component, FacebookAuthorizationService and security form. The temporary preview URL limits discovery while keeping the existing web and PWA browser-session contract and passkey controls described here.",
+      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
       "baseRef": "HEAD",
-      "gitHead": "2996a87f22b55d13d51503f3112cebdd0ae4723a",
-      "reviewedAtUtc": "2026-12-20T14:30:30.6418821Z"
+      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
+      "reviewedAtUtc": "2026-12-20T15:51:29.3616560Z"
     },
     {
       "pageId": "module.mail-services",
@@ -117,14 +127,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "2ca19e7d5b5f71012471d242a9cee15efa2bb0749955b6718a0665eae882fa02",
-          "reviewReason": "The dashboard invitation uses the existing browser session and passkey API on the user website and PWA. Local preferences control when the invitation appears. Identity still enforces recent sign-in and Presentation still owns opaque session cookies. The reviewed project dependency boundary remains unchanged."
+          "sha256": "0db4e5d98f8f0f14a7d3ffd3b86814dbad8832fed7983954e47eb21cf529150e",
+          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Reviewed docs/backend/BROWSER_SESSIONS.md and the clean OAuth callback flow. The server still issues opaque sessions via the existing API. Preview affects only client visibility, preserving host topology, storage, expiry and revocation boundaries.",
+      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
       "baseRef": "HEAD",
-      "gitHead": "2996a87f22b55d13d51503f3112cebdd0ae4723a",
-      "reviewedAtUtc": "2026-12-20T14:30:32.7635671Z"
+      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
+      "reviewedAtUtc": "2026-12-20T15:51:29.7006313Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -132,20 +142,15 @@
       "pageSha256": "a5a17eecdc17e887cbdc2a963a615a6001270e3b9c6961314d3171420679835b",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "0615bb55f8d8ff882e67c9f6182fe33f04b11c8ec9e70319c5cfe8733ef3dace",
-          "reviewReason": "The added Identity references support direct store and transaction tests. Reviewed the project matrix and regenerated the architecture health index. Production dependency direction stays within the Identity module."
-        },
-        {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "2ca19e7d5b5f71012471d242a9cee15efa2bb0749955b6718a0665eae882fa02",
-          "reviewReason": "The added Identity references support direct store and transaction tests. Reviewed the project matrix and regenerated the architecture health index. Production dependency direction stays within the Identity module."
+          "sha256": "0db4e5d98f8f0f14a7d3ffd3b86814dbad8832fed7983954e47eb21cf529150e",
+          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "The added Identity references support direct store and transaction tests. Reviewed the project matrix and regenerated the architecture health index. Production dependency direction stays within the Identity module.",
+      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
       "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:43:11.9544102Z"
+      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
+      "reviewedAtUtc": "2026-12-20T15:51:29.5318805Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -300,14 +305,14 @@
         },
         {
           "path": "docs/README.md",
-          "sha256": "f6df1ef4a2fd36aa6ba151e6f7526f69991203b05083f1339ab11b8285731e97",
-          "reviewReason": "Reviewed README and ADR catalog changes: accepted ADR0060 records a durable deployment boundary; source authority, generated navigation and evidence obligations remain accurate."
+          "sha256": "9201cd802372eb449a62a4b8f4bed02fed498501dd4a3bf944abf4851c0b25ee",
+          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Root rules point at the durable ownership and lifecycle proposal. The ADR index marks 0067 Proposed. Accepted decision precedence and the role of current source and tests remain the same.",
+      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:22:54.4875955Z"
+      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
+      "reviewedAtUtc": "2026-12-20T15:51:29.8469921Z"
     },
     {
       "pageId": "system.quality-index",
@@ -526,20 +531,25 @@
       "pageSha256": "2e4b05262c7f1dccc4f0ff01d7b4823d64ec4825f6c6565b115c2f55330d71c4",
       "sources": [
         {
+          "path": "docs/frontend/API_SDK.md",
+          "sha256": "d9d150bbe12d342996c3480a0d92d01e43ebf1280ff4a22045612df93cb752c3",
+          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
+        },
+        {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApiSnapshots.cs",
-          "sha256": "7c12c29bcd72d73f7e939e4994e8296e38e5f16d49348ceb6e995dd4b51a4716",
-          "reviewReason": "Reviewed the expanded auth-admin snapshot selection and generated full snapshot. The five Facebook endpoints and their DTOs extend the user API with a disabled-by-default browser flow. The existing compatibility checks, approval process, and generation commands still apply. The concurrent sessionKind change is independently reported by the DTO check."
+          "sha256": "0c511687fd6f270dfafd174b45b5f7955b7ef122d056f8e7a7b4c74b7559382d",
+          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "98ab5bf56fced2693a8527d13691c842bb715468024150ed96c82fb98e061036",
-          "reviewReason": "Reviewed the expanded auth-admin snapshot selection and generated full snapshot. The five Facebook endpoints and their DTOs extend the user API with a disabled-by-default browser flow. The existing compatibility checks, approval process, and generation commands still apply. The concurrent sessionKind change is independently reported by the DTO check."
+          "sha256": "9a52c12e2a99f2f51730d03bd1ce333a94a4acdae5c0b03e7fa663e83ecc1003",
+          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Reviewed the expanded auth-admin snapshot selection and generated full snapshot. The five Facebook endpoints and their DTOs extend the user API with a disabled-by-default browser flow. The existing compatibility checks, approval process, and generation commands still apply. The concurrent sessionKind change is independently reported by the DTO check.",
+      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
       "baseRef": "HEAD",
-      "gitHead": "df294e6a0ab89e3ff825fe99c78d4cfbcf66313c",
-      "reviewedAtUtc": "2026-12-20T06:05:22.7732351Z"
+      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
+      "reviewedAtUtc": "2026-12-20T15:51:30.1266525Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -547,20 +557,15 @@
       "pageSha256": "f9280040ad9925e542da984707e554c27c0b988020f83e16a0c21ed937ea7f96",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "0615bb55f8d8ff882e67c9f6182fe33f04b11c8ec9e70319c5cfe8733ef3dace",
-          "reviewReason": "Direct Identity project references used by the two infrastructure test projects are explicit in the allowlist. The matrix and the new passkey transaction evidence pass the architecture tests."
-        },
-        {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "2ca19e7d5b5f71012471d242a9cee15efa2bb0749955b6718a0665eae882fa02",
-          "reviewReason": "Direct Identity project references used by the two infrastructure test projects are explicit in the allowlist. The matrix and the new passkey transaction evidence pass the architecture tests."
+          "sha256": "0db4e5d98f8f0f14a7d3ffd3b86814dbad8832fed7983954e47eb21cf529150e",
+          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Direct Identity project references used by the two infrastructure test projects are explicit in the allowlist. The matrix and the new passkey transaction evidence pass the architecture tests.",
+      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
       "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:43:18.5668954Z"
+      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
+      "reviewedAtUtc": "2026-12-20T15:51:30.3592777Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -2068,8 +2073,8 @@
       "sources": [
         {
           "path": "docs/frontend/API_SDK.md",
-          "sha256": "1442cc342f9ba189cff1407a6aaaf7e7c01daf5f5499d6033309d49e5eda839d",
-          "reviewReason": "The new AuthPasskeys service is in the generated user client. Checked the explicit and conditional request mapping, authenticated management and shared input autocomplete type. No route or selector was removed."
+          "sha256": "d9d150bbe12d342996c3480a0d92d01e43ebf1280ff4a22045612df93cb752c3",
+          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
@@ -2077,10 +2082,10 @@
           "reviewReason": "The new guide only explains lint module ownership. The same component inputs, selectors, SDK surfaces and API usage checks apply."
         }
       ],
-      "reason": "The new AuthPasskeys service is in the generated user client. Checked the explicit and conditional request mapping, authenticated management and shared input autocomplete type. No route or selector was removed.",
+      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
       "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:43:19.5765209Z"
+      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
+      "reviewedAtUtc": "2026-12-20T15:51:30.6309696Z"
     },
     {
       "pageId": "workflow.query-context",

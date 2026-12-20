@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261220054323_AddFacebookIdentity";
+        public override string LastMigrationId => "20261220141936_AddFeatureRollouts";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -297,6 +297,35 @@ namespace FoodDiary.Infrastructure.Migrations
 
                             t.HasCheckConstraint("CK_AdminMcpQaAccounts_Slot", "\"Slot\" BETWEEN 1 AND 8");
                         });
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.Admin.Domain.Entities.FeatureRollout", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("FeatureRollouts", t =>
+                        {
+                            t.HasCheckConstraint("CK_FeatureRollouts_Mode", "\"Mode\" IN ('Off', 'Testers', 'Everyone')");
+                        });
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.Admin.Domain.Entities.FeatureTester", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("FeatureTesters");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Admin.PersistenceModel.BugAcknowledgementReceipt", b =>
@@ -6034,6 +6063,15 @@ namespace FoodDiary.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.Admin.Domain.Entities.FeatureTester", b =>
+                {
+                    b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Admin.PersistenceModel.DiaryFeedbackReceipt", b =>

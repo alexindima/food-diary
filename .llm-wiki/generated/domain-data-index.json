@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "domainTypes": 318,
-    "entities": 104,
+    "domainTypes": 320,
+    "entities": 106,
     "valueObjects": 145,
     "invariants": 859,
     "persistenceMappings": 110,
@@ -429,6 +429,20 @@
       "role": "entity",
       "path": "Modules/Favorites/Domain/Entities/FavoriteRecipes/FavoriteRecipe.cs",
       "line": 8
+    },
+    {
+      "area": "FoodDiary",
+      "name": "FeatureRollout",
+      "role": "entity",
+      "path": "Modules/Admin/Domain/Entities/FeatureRollout.cs",
+      "line": 3
+    },
+    {
+      "area": "FoodDiary",
+      "name": "FeatureTester",
+      "role": "entity",
+      "path": "Modules/Admin/Domain/Entities/FeatureTester.cs",
+      "line": 5
     },
     {
       "area": "FoodDiary",

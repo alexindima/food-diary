@@ -20,6 +20,7 @@ const MAX_FILTER_LENGTH = 200;
 const ADMIN_SECTIONS = [
     '',
     'users',
+    'features',
     'catalog',
     'meal-plans',
     'analytics/retention',

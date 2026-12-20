@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 569,
-    "componentsWithoutDirectSpecs": 161,
-    "inputs": 2026,
+    "components": 572,
+    "componentsWithoutDirectSpecs": 163,
+    "inputs": 2028,
     "outputs": 605,
-    "apiCalls": 354,
-    "templatesWithTranslations": 423,
-    "translationKeys": 2550,
-    "consumerEdges": 1471,
-    "consumedComponents": 368,
-    "unconsumedComponents": 200
+    "apiCalls": 359,
+    "templatesWithTranslations": 426,
+    "translationKeys": 2564,
+    "consumerEdges": 1482,
+    "consumedComponents": 370,
+    "unconsumedComponents": 201
   },
   "components": [
     {
@@ -921,6 +921,36 @@
       ],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-email-templates/pages/admin-email-templates.spec.ts"
+    },
+    {
+      "class": "AdminFeatureCardComponent",
+      "selector": "fd-admin-feature-card",
+      "feature": "admin-features",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.scss"
+      ],
+      "inputs": [
+        {
+          "name": "feature",
+          "type": "AdminFeature",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AdminFeaturesComponent",
+      "selector": "fd-admin-features",
+      "feature": "admin-features",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.spec.ts"
     },
     {
       "class": "AdminLessonEditDialogComponent",
@@ -2153,6 +2183,23 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-set-password-dialog.spec.ts"
+    },
+    {
+      "class": "AdminUserTesterComponent",
+      "selector": "fd-admin-user-tester",
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "userId",
+          "type": "AdminId<'user'>",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "AdminUsersComponent",
@@ -20999,6 +21046,30 @@
       "resolvedUrlExpression": "/api/v{version}/admin/email-templates/test"
     },
     {
+      "feature": "admin-features",
+      "method": "GET",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/admin/features",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/api/admin-features.service.ts",
+      "line": 23,
+      "publicMethod": "getFeatures",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/admin/features"
+    },
+    {
+      "feature": "admin-features",
+      "method": "PUT",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/admin/features/{key}",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/api/admin-features.service.ts",
+      "line": 27,
+      "publicMethod": "setMode",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/admin/features/{key}"
+    },
+    {
       "feature": "admin-lessons",
       "method": "GET",
       "responseType": null,
@@ -21434,9 +21505,33 @@
       "feature": "admin-users",
       "method": "GET",
       "responseType": null,
-      "urlExpression": "/api/v{version}/admin/users/{id}/premium-grant",
+      "urlExpression": "/api/v{version}/admin/users/{id}/tester",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
       "line": 124,
+      "publicMethod": "getTester",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
+      "resolvedUrlExpression": "/api/v{version}/admin/users/{id}/tester"
+    },
+    {
+      "feature": "admin-users",
+      "method": "PUT",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/admin/users/{id}/tester",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
+      "line": 130,
+      "publicMethod": "setTester",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
+      "resolvedUrlExpression": "/api/v{version}/admin/users/{id}/tester"
+    },
+    {
+      "feature": "admin-users",
+      "method": "GET",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/admin/users/{id}/premium-grant",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
+      "line": 136,
       "publicMethod": "getPremiumGrant",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -21448,7 +21543,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/premium-grant",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 130,
+      "line": 142,
       "publicMethod": "setPremiumGrant",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -21460,7 +21555,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/premium-grant",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 136,
+      "line": 148,
       "publicMethod": "revokePremiumGrant",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -21472,7 +21567,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/notifications/test",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 147,
+      "line": 159,
       "publicMethod": "scheduleTestNotification",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -21484,7 +21579,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/diary-feedback",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 158,
+      "line": 170,
       "publicMethod": "getDiaryFeedbackPreview",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -21496,7 +21591,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/diary-feedback",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 164,
+      "line": 176,
       "publicMethod": "queueDiaryFeedback",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -21508,7 +21603,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/role-audit",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 173,
+      "line": 185,
       "publicMethod": "getUserRoleAudit",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -21520,7 +21615,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/impersonation",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 179,
+      "line": 191,
       "publicMethod": "startImpersonation",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -21532,7 +21627,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/impersonation-sessions",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 196,
+      "line": 208,
       "publicMethod": "getImpersonationSessions",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -21544,7 +21639,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/login-events",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 223,
+      "line": 235,
       "publicMethod": "getLoginEvents",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -21556,7 +21651,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/login-summary",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 243,
+      "line": 255,
       "publicMethod": "getLoginSummary",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -23580,6 +23675,18 @@
     },
     {
       "feature": "shell",
+      "method": "GET",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/features",
+      "path": "FoodDiary.Web.Client/src/app/shared/api/feature-access.service.ts",
+      "line": 35,
+      "publicMethod": null,
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/features"
+    },
+    {
+      "feature": "shell",
       "method": "POST",
       "responseType": null,
       "urlExpression": "/api/v{version}/ai/food/recognitions",
@@ -25273,6 +25380,30 @@
       ]
     },
     {
+      "feature": "admin-features",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.html",
+      "keys": [
+        "ADMIN_FEATURES.EVERYONE",
+        "ADMIN_FEATURES.MODE",
+        "ADMIN_FEATURES.OFF",
+        "ADMIN_FEATURES.READY",
+        "ADMIN_FEATURES.REMOVAL_HINT",
+        "ADMIN_FEATURES.SAVE_ERROR",
+        "ADMIN_FEATURES.TESTERS",
+        "ADMIN_FEATURES.UNCHANGED",
+        "COMMON.SAVE"
+      ]
+    },
+    {
+      "feature": "admin-features",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.html",
+      "keys": [
+        "ADMIN_COMMON.LOADING",
+        "ADMIN_FEATURES.EMPTY",
+        "ADMIN_FEATURES.EMPTY_HINT"
+      ]
+    },
+    {
       "feature": "admin-lessons",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/dialogs/admin-lesson-edit-dialog.html",
       "keys": [
@@ -25708,6 +25839,19 @@
         "ADMIN_USER_PREMIUM.TITLE",
         "COMMON.CANCEL",
         "COMMON.SAVE"
+      ]
+    },
+    {
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.html",
+      "keys": [
+        "ADMIN_COMMON.LOADING",
+        "ADMIN_NAV.FEATURES",
+        "ADMIN_TESTER.HINT",
+        "ADMIN_TESTER.SAVE_ERROR",
+        "ADMIN_TESTER.TITLE",
+        "ADMIN_USER.NO",
+        "ADMIN_USER.YES"
       ]
     },
     {
@@ -30653,6 +30797,18 @@
       ]
     },
     {
+      "component": "AdminFeatureCardComponent",
+      "selector": "fd-admin-feature-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.ts",
+      "consumerFeature": "admin-features",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "feature"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "AdminLoadErrorComponent",
       "selector": "fd-admin-load-error",
       "componentPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/feedback/admin-load-error.ts",
@@ -30742,6 +30898,18 @@
       "componentPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/feedback/admin-load-error.ts",
       "consumerFeature": "admin-email-templates",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-email-templates/pages/admin-email-templates.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": [
+        "retry"
+      ]
+    },
+    {
+      "component": "AdminLoadErrorComponent",
+      "selector": "fd-admin-load-error",
+      "componentPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/feedback/admin-load-error.ts",
+      "consumerFeature": "admin-features",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": [
@@ -30886,6 +31054,18 @@
       "componentPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/feedback/admin-load-error.ts",
       "consumerFeature": "admin-users",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-premium-grant.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": [
+        "retry"
+      ]
+    },
+    {
+      "component": "AdminLoadErrorComponent",
+      "selector": "fd-admin-load-error",
+      "componentPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/feedback/admin-load-error.ts",
+      "consumerFeature": "admin-users",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": [
@@ -31407,6 +31587,18 @@
       "outputsHandled": [
         "grantChanged"
       ]
+    },
+    {
+      "component": "AdminUserTesterComponent",
+      "selector": "fd-admin-user-tester",
+      "componentPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.ts",
+      "consumerFeature": "admin-users",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-user-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "userId"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "AdminUsersTableComponent",
@@ -34418,6 +34610,21 @@
       "inputsUsed": [
         "type",
         "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "admin-features",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "loading",
+        "type"
       ],
       "outputsHandled": []
     },
@@ -38857,6 +39064,16 @@
       "component": "FdUiCardComponent",
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "admin-features",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "admin-mail-inbox",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/pages/admin-dmarc.html",
       "occurrences": 3,
@@ -38879,6 +39096,16 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "admin-users",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-premium-grant.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "admin-users",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -41469,6 +41696,20 @@
       "occurrences": 1,
       "inputsUsed": [
         "appearance",
+        "icon",
+        "message",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiEmptyStateComponent",
+      "selector": "fd-ui-empty-state",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/empty-state/fd-ui-empty-state.ts",
+      "consumerFeature": "admin-features",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.html",
+      "occurrences": 1,
+      "inputsUsed": [
         "icon",
         "message",
         "title"
@@ -46705,6 +46946,19 @@
       "component": "FdUiSelectComponent",
       "selector": "fd-ui-select",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
+      "consumerFeature": "admin-features",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "label",
+        "options"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiSelectComponent",
+      "selector": "fd-ui-select",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
       "consumerFeature": "admin-lessons",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/dialogs/admin-lesson-edit-dialog.html",
       "occurrences": 3,
@@ -47330,6 +47584,18 @@
       "component": "FdUiStatusBadgeComponent",
       "selector": "fd-ui-status-badge",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/status-badge/fd-ui-status-badge.ts",
+      "consumerFeature": "admin-features",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "tone"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiStatusBadgeComponent",
+      "selector": "fd-ui-status-badge",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/status-badge/fd-ui-status-badge.ts",
       "consumerFeature": "admin-mail-inbox",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mailbox-views.html",
       "occurrences": 2,
@@ -47371,6 +47637,25 @@
         "tone"
       ],
       "outputsHandled": []
+    },
+    {
+      "component": "FdUiSwitchComponent",
+      "selector": "fd-ui-switch",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/switch/fd-ui-switch.ts",
+      "consumerFeature": "admin-users",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "checked",
+        "disabled",
+        "offLabel",
+        "onLabel",
+        "showStateLabel"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
     },
     {
       "component": "FdUiSwitchComponent",

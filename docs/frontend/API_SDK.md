@@ -1,7 +1,7 @@
 # Generated API clients
 
 FoodDiary generates an Angular `HttpClient` SDK from the actual host's OpenAPI
-document. The user API client covers 42 API groups and 285 operations. Generated transport contracts
+document. The user API scope manifest lists the selected groups and operations. Generated transport contracts
 live in `FoodDiary.Web.Client/src/app/shared/api/sdk/generated/`; application
 models, UI state and response normalization remain in the existing feature
 adapters. This keeps auth/refresh/retry interceptors and cookie behavior in the
@@ -60,7 +60,7 @@ lessons, cycles, statistics, dashboards, the dietologist workspace, user profile
 profile measurements, recipe lookup and notifications consume generated clients.
 Authentication, Telegram authentication, active sessions, AI/recognition, image
 upload coordination, file export, telemetry and marketing attribution use them
-as well: 46 user frontend services in total. Direct presigned storage uploads retain their
+as well. Feature visibility uses the authenticated Features operation. Direct presigned storage uploads retain their
 original `SKIP_AUTH` transport, and recognition SignalR/polling orchestration
 remains in `FoodRecognitionService`.
 
@@ -72,10 +72,9 @@ operations have separate generated clients. Added or removed operations require
 a review of the frozen scope manifest. New modules can be
 added as separate slices instead of generating unrelated Admin APIs into
 the user app. The admin client has its own contract and frozen scope manifest:
-`api-sdk/admin.openapi.json` and `api-sdk/admin.scopes.json`. Its 22 groups and
-81 operations are generated into
+`api-sdk/admin.openapi.json` and `api-sdk/admin.scopes.json`. Its operations are generated into
 `projects/fooddiary-admin/src/app/shared/api/sdk/generated/` and consumed by
-21 existing admin services. Both applications reuse the pinned generator and
+admin adapters including tester membership and rollout management. Both applications reuse the pinned generator and
 contract selector while retaining their existing import boundary.
 The user Auth scope explicitly excludes the two admin credential operations.
 Those operations are available in the admin SDK, while the shared SSO start
