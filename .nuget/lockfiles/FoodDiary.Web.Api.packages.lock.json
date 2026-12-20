@@ -870,6 +870,8 @@
           "FoodDiary.Modules.Fasting.PersistenceModel": "[1.0.0, )",
           "FoodDiary.Modules.Favorites.Domain": "[1.0.0, )",
           "FoodDiary.Modules.Favorites.PersistenceModel": "[1.0.0, )",
+          "FoodDiary.Modules.FeatureRollouts.Domain": "[1.0.0, )",
+          "FoodDiary.Modules.FeatureRollouts.PersistenceModel": "[1.0.0, )",
           "FoodDiary.Modules.Gamification.Application.Abstractions": "[1.0.0, )",
           "FoodDiary.Modules.Gamification.Domain": "[1.0.0, )",
           "FoodDiary.Modules.Gamification.PersistenceModel": "[1.0.0, )",
@@ -934,7 +936,6 @@
       "fooddiary.modules.admin.application.abstractions": {
         "type": "Project",
         "dependencies": {
-          "FoodDiary.Application.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Admin.Domain": "[1.0.0, )",
           "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )",
           "FoodDiary.Results": "[1.0.0, )"
@@ -1986,6 +1987,71 @@
         "dependencies": {
           "FoodDiary.Modules.Favorites.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Favorites.Presentation.Contracts": "[1.0.0, )"
+        }
+      },
+      "fooddiary.modules.featurerollouts.application": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Application.Contracts": "[1.0.0, )",
+          "FoodDiary.Audit.Contracts": "[1.0.0, )",
+          "FoodDiary.Mediator": "[1.0.0, )",
+          "FoodDiary.Modules.FeatureRollouts.Application.Abstractions": "[1.0.0, )",
+          "FoodDiary.Modules.FeatureRollouts.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.Users.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )",
+          "FoodDiary.Results": "[1.0.0, )"
+        }
+      },
+      "fooddiary.modules.featurerollouts.application.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Application.Contracts": "[1.0.0, )"
+        }
+      },
+      "fooddiary.modules.featurerollouts.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Application.Contracts": "[1.0.0, )",
+          "FoodDiary.Results": "[1.0.0, )"
+        }
+      },
+      "fooddiary.modules.featurerollouts.domain": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )"
+        }
+      },
+      "fooddiary.modules.featurerollouts.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Modules.FeatureRollouts.Application": "[1.0.0, )",
+          "FoodDiary.Modules.FeatureRollouts.Application.Abstractions": "[1.0.0, )",
+          "FoodDiary.Modules.FeatureRollouts.Domain": "[1.0.0, )",
+          "FoodDiary.Modules.FeatureRollouts.PersistenceModel": "[1.0.0, )",
+          "FoodDiary.Modules.Users.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )",
+          "FoodDiary.Persistence.Abstractions": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore": "[11.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[11.0.0, )"
+        }
+      },
+      "fooddiary.modules.featurerollouts.persistencemodel": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Modules.FeatureRollouts.Domain": "[1.0.0, )",
+          "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore": "[11.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[11.0.0, )"
+        }
+      },
+      "fooddiary.modules.featurerollouts.presentation": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Mediator": "[1.0.0, )",
+          "FoodDiary.Modules.FeatureRollouts.Application": "[1.0.0, )",
+          "FoodDiary.Modules.FeatureRollouts.Contracts": "[1.0.0, )",
+          "FoodDiary.Presentation.Api": "[1.0.0, )",
+          "FoodDiary.Results": "[1.0.0, )"
         }
       },
       "fooddiary.modules.gamification.application": {
@@ -3753,6 +3819,8 @@
           "FoodDiary.Modules.Favorites.Application.Abstractions": "[1.0.0, )",
           "FoodDiary.Modules.Favorites.Domain": "[1.0.0, )",
           "FoodDiary.Modules.Favorites.Domain.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.FeatureRollouts.Application.Abstractions": "[1.0.0, )",
+          "FoodDiary.Modules.FeatureRollouts.Domain": "[1.0.0, )",
           "FoodDiary.Modules.Gamification.Application.Abstractions": "[1.0.0, )",
           "FoodDiary.Modules.Gamification.Domain": "[1.0.0, )",
           "FoodDiary.Modules.Gamification.Domain.Contracts": "[1.0.0, )",

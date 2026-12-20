@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5325,
-    "symbols": 5307,
+    "sourceFiles": 5332,
+    "symbols": 5314,
     "interfaceImplementationLinks": 249,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2724,
+      "class": 2731,
       "enum": 86,
       "interface": 498,
       "record": 1838,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2309,
+      "Other": 2316,
       "Query": 340,
       "QueryHandler": 250,
       "ReadModelRepository": 33,
@@ -779,6 +779,13 @@
       "line": 12
     },
     {
+      "name": "FeatureRolloutsCrossModuleRelationships",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Infrastructure/Persistence/Composition/FeatureRolloutsCrossModuleRelationships.cs",
+      "line": 7
+    },
+    {
       "name": "GamificationCrossModuleRelationships",
       "kind": "class",
       "role": "Other",
@@ -923,7 +930,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.cs",
-      "line": 46
+      "line": 47
     },
     {
       "name": "FoodDiaryDbContext",
@@ -951,7 +958,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Reads.cs",
-      "line": 36
+      "line": 37
     },
     {
       "name": "FoodDiaryDbContext",
@@ -993,7 +1000,7 @@
       "kind": "interface",
       "role": "Other",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 36
+      "line": 37
     },
     {
       "name": "InitialAdminBootstrapOptions",
@@ -1035,7 +1042,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Initializer/Program.cs",
-      "line": 358
+      "line": 359
     },
     {
       "name": "UsdaCatalogImport",
@@ -1063,7 +1070,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 53
+      "line": 54
     },
     {
       "name": "AchievementEvaluationOutboxJob",
@@ -1976,13 +1983,6 @@
       "line": 9
     },
     {
-      "name": "FeatureRolloutReader",
-      "kind": "class",
-      "role": "Other",
-      "path": "FoodDiary.ReadModel.Composition/Admin/FeatureRolloutReader.cs",
-      "line": 9
-    },
-    {
       "name": "AiUsageQuery",
       "kind": "class",
       "role": "Query",
@@ -2088,6 +2088,13 @@
       "line": 14
     },
     {
+      "name": "FeatureRolloutReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.ReadModel.Composition/FeatureRollouts/FeatureRolloutReader.cs",
+      "line": 9
+    },
+    {
       "name": "AchievementMetricReader",
       "kind": "class",
       "role": "Other",
@@ -2183,7 +2190,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.ReadModel.Composition/ReadModelCompositionRegistration.cs",
-      "line": 40
+      "line": 42
     },
     {
       "name": "RecipeOverviewReadService",
@@ -2967,7 +2974,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 103
+      "line": 105
     },
     {
       "name": "ApiTaskConfigurationExtensions",
@@ -3439,20 +3446,6 @@
       "line": 5
     },
     {
-      "name": "IFeatureRolloutReader",
-      "kind": "interface",
-      "role": "Other",
-      "path": "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutReader.cs",
-      "line": 5
-    },
-    {
-      "name": "IFeatureRolloutWriter",
-      "kind": "interface",
-      "role": "Other",
-      "path": "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutWriter.cs",
-      "line": 6
-    },
-    {
       "name": "AdminAuditRunSummary",
       "kind": "record",
       "role": "Other",
@@ -3688,13 +3681,6 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Admin/Application.Abstractions/Models/AdminUserRoleAuditEventReadModel.cs",
-      "line": 3
-    },
-    {
-      "name": "FeatureRolloutSnapshot",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Admin/Application.Abstractions/Models/FeatureRolloutSnapshot.cs",
       "line": 3
     },
     {
@@ -4027,20 +4013,6 @@
       "line": 11
     },
     {
-      "name": "SetAdminTesterCommand",
-      "kind": "record",
-      "role": "Command",
-      "path": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs",
-      "line": 6
-    },
-    {
-      "name": "SetAdminTesterCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
-      "line": 13
-    },
-    {
       "name": "SetAdminUserPasswordCommand",
       "kind": "record",
       "role": "Command",
@@ -4074,20 +4046,6 @@
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/SetAdminUserPremiumGrant/SetAdminUserPremiumGrantCommandHandler.cs",
       "line": 13
-    },
-    {
-      "name": "SetFeatureModeCommand",
-      "kind": "record",
-      "role": "Command",
-      "path": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs",
-      "line": 7
-    },
-    {
-      "name": "SetFeatureModeCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
-      "line": 16
     },
     {
       "name": "StartAdminImpersonationCommand",
@@ -4482,13 +4440,6 @@
       "line": 3
     },
     {
-      "name": "AdminFeatureModel",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Admin/Application/Models/AdminFeatureModel.cs",
-      "line": 5
-    },
-    {
       "name": "AdminImpersonationStartModel",
       "kind": "record",
       "role": "Other",
@@ -4832,20 +4783,6 @@
       "line": 12
     },
     {
-      "name": "GetAdminFeaturesQuery",
-      "kind": "record",
-      "role": "Query",
-      "path": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQuery.cs",
-      "line": 7
-    },
-    {
-      "name": "GetAdminFeaturesQueryHandler",
-      "kind": "class",
-      "role": "QueryHandler",
-      "path": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
-      "line": 14
-    },
-    {
       "name": "GetAdminImpersonationSessionsQuery",
       "kind": "record",
       "role": "Query",
@@ -5077,20 +5014,6 @@
       "line": 5
     },
     {
-      "name": "GetAdminTesterQuery",
-      "kind": "record",
-      "role": "Query",
-      "path": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQuery.cs",
-      "line": 6
-    },
-    {
-      "name": "GetAdminTesterQueryHandler",
-      "kind": "class",
-      "role": "QueryHandler",
-      "path": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
-      "line": 11
-    },
-    {
       "name": "GetAdminUserQuery",
       "kind": "record",
       "role": "Query",
@@ -5203,13 +5126,6 @@
       "line": 9
     },
     {
-      "name": "GetEnabledFeaturesQueryHandler",
-      "kind": "class",
-      "role": "QueryHandler",
-      "path": "Modules/Admin/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs",
-      "line": 11
-    },
-    {
       "name": "ListAdminMcpInboxMessagesQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -5280,13 +5196,6 @@
       "line": 48
     },
     {
-      "name": "FeatureCatalog",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Admin/Application/Services/FeatureCatalog.cs",
-      "line": 7
-    },
-    {
       "name": "CleanupAdminMcpDraftsCommand",
       "kind": "record",
       "role": "Command",
@@ -5347,13 +5256,6 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Contracts/Errors/AdminMcpQaAccountErrors.cs",
-      "line": 5
-    },
-    {
-      "name": "FeatureErrors",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Admin/Contracts/Errors/FeatureErrors.cs",
       "line": 5
     },
     {
@@ -5476,13 +5378,6 @@
       "line": 3
     },
     {
-      "name": "FeatureDefinition",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Admin/Contracts/Models/FeatureDefinition.cs",
-      "line": 3
-    },
-    {
       "name": "GetAdminMcpAccountSupportQuery",
       "kind": "record",
       "role": "Query",
@@ -5539,13 +5434,6 @@
       "line": 8
     },
     {
-      "name": "GetEnabledFeaturesQuery",
-      "kind": "record",
-      "role": "Query",
-      "path": "Modules/Admin/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs",
-      "line": 6
-    },
-    {
       "name": "ListAdminMcpInboxMessagesQuery",
       "kind": "record",
       "role": "Query",
@@ -5585,20 +5473,6 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/Admin/Domain/Entities/AdminMcpQaAccount.cs",
-      "line": 5
-    },
-    {
-      "name": "FeatureRollout",
-      "kind": "class",
-      "role": "Entity",
-      "path": "Modules/Admin/Domain/Entities/FeatureRollout.cs",
-      "line": 3
-    },
-    {
-      "name": "FeatureTester",
-      "kind": "class",
-      "role": "Entity",
-      "path": "Modules/Admin/Domain/Entities/FeatureTester.cs",
       "line": 5
     },
     {
@@ -5735,18 +5609,11 @@
       "line": 7
     },
     {
-      "name": "FeatureRolloutWriter",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Admin/Infrastructure/Persistence/FeatureRolloutWriter.cs",
-      "line": 9
-    },
-    {
       "name": "AdminPersistenceModelRegistration",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/PersistenceModel/AdminPersistenceModelRegistration.cs",
-      "line": 7
+      "line": 6
     },
     {
       "name": "BugAcknowledgementReceipt",
@@ -5861,13 +5728,6 @@
       "line": 21
     },
     {
-      "name": "AdminFeaturesController",
-      "kind": "class",
-      "role": "Controller",
-      "path": "Modules/Admin/Presentation/Controllers/AdminFeaturesController.cs",
-      "line": 18
-    },
-    {
       "name": "AdminLessonsController",
       "kind": "class",
       "role": "Controller",
@@ -5952,13 +5812,6 @@
       "line": 17
     },
     {
-      "name": "FeaturesController",
-      "kind": "class",
-      "role": "Controller",
-      "path": "Modules/Admin/Presentation/Controllers/FeaturesController.cs",
-      "line": 16
-    },
-    {
       "name": "AdminMcpConfirmationEndpoints",
       "kind": "class",
       "role": "Other",
@@ -5977,7 +5830,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Presentation/Extensions/AdminPresentationServiceCollectionExtensions.cs",
-      "line": 9
+      "line": 7
     },
     {
       "name": "AdminMailDependencyFailureAttribute",
@@ -5985,13 +5838,6 @@
       "role": "Other",
       "path": "Modules/Admin/Presentation/Filters/AdminMailDependencyFailureAttribute.cs",
       "line": 9
-    },
-    {
-      "name": "FeatureAuthorizationHandler",
-      "kind": "class",
-      "role": "Handler",
-      "path": "Modules/Admin/Presentation/Filters/FeatureAuthorizationHandler.cs",
-      "line": 11
     },
     {
       "name": "AdminAchievementDefinitionsHttpMappings",
@@ -6155,13 +6001,6 @@
       "line": 9
     },
     {
-      "name": "FeatureHttpMappings",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Admin/Presentation/Mappings/FeatureHttpMappings.cs",
-      "line": 12
-    },
-    {
       "name": "AdminAiPromptDraftHttpRequest",
       "kind": "record",
       "role": "Request",
@@ -6232,13 +6071,6 @@
       "line": 3
     },
     {
-      "name": "AdminFeatureModeHttpRequest",
-      "kind": "record",
-      "role": "Request",
-      "path": "Modules/Admin/Presentation/Requests/AdminFeatureModeHttpRequest.cs",
-      "line": 5
-    },
-    {
       "name": "AdminImpersonationStartHttpRequest",
       "kind": "record",
       "role": "Request",
@@ -6293,13 +6125,6 @@
       "role": "Request",
       "path": "Modules/Admin/Presentation/Requests/AdminReportActionHttpRequest.cs",
       "line": 3
-    },
-    {
-      "name": "AdminTesterHttpRequest",
-      "kind": "record",
-      "role": "Request",
-      "path": "Modules/Admin/Presentation/Requests/AdminTesterHttpRequest.cs",
-      "line": 5
     },
     {
       "name": "AdminUserCreateHttpRequest",
@@ -6757,13 +6582,6 @@
       "line": 3
     },
     {
-      "name": "AdminFeatureHttpResponse",
-      "kind": "record",
-      "role": "Response",
-      "path": "Modules/Admin/Presentation/Responses/AdminFeatureHttpResponse.cs",
-      "line": 3
-    },
-    {
       "name": "AdminImpersonationSessionHttpResponse",
       "kind": "record",
       "role": "Response",
@@ -6897,13 +6715,6 @@
       "line": 3
     },
     {
-      "name": "AdminTesterHttpResponse",
-      "kind": "record",
-      "role": "Response",
-      "path": "Modules/Admin/Presentation/Responses/AdminTesterHttpResponse.cs",
-      "line": 3
-    },
-    {
       "name": "AdminUserCreationHttpResponse",
       "kind": "record",
       "role": "Response",
@@ -6957,13 +6768,6 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Admin/Presentation/Responses/AdminUserRoleAuditEventHttpResponse.cs",
-      "line": 3
-    },
-    {
-      "name": "EnabledFeaturesHttpResponse",
-      "kind": "record",
-      "role": "Response",
-      "path": "Modules/Admin/Presentation/Responses/EnabledFeaturesHttpResponse.cs",
       "line": 3
     },
     {
@@ -16863,6 +16667,251 @@
       "role": "Query",
       "path": "Modules/Favorites/Presentation/Features/FavoriteRecipes/Requests/GetFavoriteRecipePageHttpQuery.cs",
       "line": 6
+    },
+    {
+      "name": "IFeatureRolloutReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutReader.cs",
+      "line": 5
+    },
+    {
+      "name": "IFeatureRolloutWriter",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutWriter.cs",
+      "line": 6
+    },
+    {
+      "name": "FeatureRolloutSnapshot",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Application.Abstractions/Models/FeatureRolloutSnapshot.cs",
+      "line": 3
+    },
+    {
+      "name": "SetAdminTesterCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "SetAdminTesterCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
+      "line": 13
+    },
+    {
+      "name": "SetFeatureModeCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "SetFeatureModeCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
+      "line": 16
+    },
+    {
+      "name": "DependencyInjection",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Application/DependencyInjection.cs",
+      "line": 7
+    },
+    {
+      "name": "AdminFeatureModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Application/Models/AdminFeatureModel.cs",
+      "line": 5
+    },
+    {
+      "name": "GetAdminFeaturesQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetAdminFeaturesQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
+      "line": 14
+    },
+    {
+      "name": "GetAdminTesterQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetAdminTesterQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
+      "line": 11
+    },
+    {
+      "name": "GetEnabledFeaturesQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/FeatureRollouts/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs",
+      "line": 11
+    },
+    {
+      "name": "FeatureCatalog",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Application/Services/FeatureCatalog.cs",
+      "line": 7
+    },
+    {
+      "name": "FeatureErrors",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Contracts/Errors/FeatureErrors.cs",
+      "line": 5
+    },
+    {
+      "name": "FeatureDefinition",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Contracts/Models/FeatureDefinition.cs",
+      "line": 3
+    },
+    {
+      "name": "GetEnabledFeaturesQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/FeatureRollouts/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "FeatureRollout",
+      "kind": "class",
+      "role": "Entity",
+      "path": "Modules/FeatureRollouts/Domain/Entities/FeatureRollout.cs",
+      "line": 3
+    },
+    {
+      "name": "FeatureTester",
+      "kind": "class",
+      "role": "Entity",
+      "path": "Modules/FeatureRollouts/Domain/Entities/FeatureTester.cs",
+      "line": 5
+    },
+    {
+      "name": "FeatureRolloutsModuleRegistration",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Infrastructure/FeatureRolloutsModuleRegistration.cs",
+      "line": 11
+    },
+    {
+      "name": "FeatureRolloutsDbContext",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Infrastructure/Persistence/FeatureRolloutsDbContext.cs",
+      "line": 7
+    },
+    {
+      "name": "FeatureRolloutWriter",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Infrastructure/Persistence/FeatureRolloutWriter.cs",
+      "line": 9
+    },
+    {
+      "name": "FeatureTesterPurgeGuard",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Infrastructure/Persistence/FeatureTesterPurgeGuard.cs",
+      "line": 8
+    },
+    {
+      "name": "FeatureRolloutsPersistenceModelRegistration",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/PersistenceModel/FeatureRolloutsPersistenceModelRegistration.cs",
+      "line": 6
+    },
+    {
+      "name": "AdminFeaturesController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/FeatureRollouts/Presentation/Controllers/AdminFeaturesController.cs",
+      "line": 18
+    },
+    {
+      "name": "FeaturesController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/FeatureRollouts/Presentation/Controllers/FeaturesController.cs",
+      "line": 16
+    },
+    {
+      "name": "FeatureRolloutsPresentationServiceCollectionExtensions",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Presentation/Extensions/FeatureRolloutsPresentationServiceCollectionExtensions.cs",
+      "line": 8
+    },
+    {
+      "name": "FeatureAuthorizationHandler",
+      "kind": "class",
+      "role": "Handler",
+      "path": "Modules/FeatureRollouts/Presentation/Filters/FeatureAuthorizationHandler.cs",
+      "line": 11
+    },
+    {
+      "name": "FeatureHttpMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/FeatureRollouts/Presentation/Mappings/FeatureHttpMappings.cs",
+      "line": 12
+    },
+    {
+      "name": "AdminFeatureModeHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/FeatureRollouts/Presentation/Requests/AdminFeatureModeHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "name": "AdminTesterHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/FeatureRollouts/Presentation/Requests/AdminTesterHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "name": "AdminFeatureHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/FeatureRollouts/Presentation/Responses/AdminFeatureHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "AdminTesterHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/FeatureRollouts/Presentation/Responses/AdminTesterHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "EnabledFeaturesHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/FeatureRollouts/Presentation/Responses/EnabledFeaturesHttpResponse.cs",
+      "line": 3
     },
     {
       "name": "AchievementDefinitionErrors",
@@ -37861,16 +37910,16 @@
     },
     {
       "interface": "IFeatureRolloutReader",
-      "interfacePath": "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutReader.cs",
+      "interfacePath": "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutReader.cs",
       "implementation": "FeatureRolloutReader",
-      "implementationPath": "FoodDiary.ReadModel.Composition/Admin/FeatureRolloutReader.cs",
+      "implementationPath": "FoodDiary.ReadModel.Composition/FeatureRollouts/FeatureRolloutReader.cs",
       "confidence": "naming-convention"
     },
     {
       "interface": "IFeatureRolloutWriter",
-      "interfacePath": "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutWriter.cs",
+      "interfacePath": "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutWriter.cs",
       "implementation": "FeatureRolloutWriter",
-      "implementationPath": "Modules/Admin/Infrastructure/Persistence/FeatureRolloutWriter.cs",
+      "implementationPath": "Modules/FeatureRollouts/Infrastructure/Persistence/FeatureRolloutWriter.cs",
       "confidence": "naming-convention"
     },
     {
@@ -38986,21 +39035,21 @@
       "implementation": "NoOpEmailVerificationNotifier",
       "lifetime": "Scoped",
       "path": "FoodDiary.Initializer/Program.cs",
-      "line": 437
+      "line": 439
     },
     {
       "service": "INotificationPusher",
       "implementation": "NoOpNotificationPusher",
       "lifetime": "Scoped",
       "path": "FoodDiary.Initializer/Program.cs",
-      "line": 438
+      "line": 440
     },
     {
       "service": "IRecurringJobRegistrationVerifier",
       "implementation": "HangfireRecurringJobRegistrationVerifier",
       "lifetime": "Singleton",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 112
+      "line": 114
     },
     {
       "service": "IEmailVerificationNotifier",
@@ -39056,7 +39105,7 @@
       "implementation": "RedisIdempotencyStore",
       "lifetime": "Singleton",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 236
+      "line": 240
     },
     {
       "service": "IPluginImageImporter",
@@ -39071,13 +39120,6 @@
       "lifetime": "Scoped",
       "path": "Modules/Admin/Application/DependencyInjection.cs",
       "line": 14
-    },
-    {
-      "service": "IAuthorizationHandler",
-      "implementation": "FeatureAuthorizationHandler",
-      "lifetime": "Scoped",
-      "path": "Modules/Admin/Presentation/Extensions/AdminPresentationServiceCollectionExtensions.cs",
-      "line": 12
     },
     {
       "service": "IOpenAiFoodService",
@@ -39211,6 +39253,13 @@
       "lifetime": "Scoped",
       "path": "Modules/Fasting/Application/DependencyInjection.cs",
       "line": 16
+    },
+    {
+      "service": "IAuthorizationHandler",
+      "implementation": "FeatureAuthorizationHandler",
+      "lifetime": "Scoped",
+      "path": "Modules/FeatureRollouts/Presentation/Extensions/FeatureRolloutsPresentationServiceCollectionExtensions.cs",
+      "line": 10
     },
     {
       "service": "IAchievementBadgeReader",

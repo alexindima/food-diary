@@ -1,7 +1,17 @@
 # Authenticated feature rollouts
 
-The registry is the set of `FeatureDefinition` registrations in
-[AddAdminApplication](../../Modules/Admin/Application/DependencyInjection.cs).
+[FeatureRollouts](../../Modules/FeatureRollouts) owns tester membership, audience
+rules, persistence, management endpoints and the current account’s enabled keys.
+The web host calls `AddFeatureRolloutsModule` and `AddFeatureRolloutsPresentation`.
+The admin UI uses the existing HTTP routes. Account cleanup registers
+`AddFeatureRolloutsPersistence` so the purge transaction and tester edits take
+the same lock before the membership is removed by cascade.
+
+The registry is the set of `FeatureDefinition` registrations collected by
+[FeatureCatalog](../../Modules/FeatureRollouts/Application/Services/FeatureCatalog.cs).
+Register each definition once in its owning feature’s composition code.
+Consumers reference `FoodDiary.Modules.FeatureRollouts.Contracts` for
+`FeatureDefinition` and `GetEnabledFeaturesQuery` when needed.
 Start with an empty registry. The database stores overrides and tester membership.
 The admin page reads this registry live. Never copy its contents into an environment
 file, a frontend catalog or a checklist.

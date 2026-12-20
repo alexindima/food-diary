@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Admin.Infrastructure;
+using FoodDiary.Modules.FeatureRollouts.Infrastructure;
 using FoodDiary.Modules.Identity.Infrastructure;
 using FoodDiary.Modules.Meals.Infrastructure;
 using FoodDiary.Modules.Products.Infrastructure;
@@ -56,7 +57,7 @@ public sealed class ModuleContextFactoryRegistrationTests {
         RegisterModules(services);
         Type[] ownerTypes = [.. services.Select(service => service.ServiceType)
             .Where(type => typeof(DbContext).IsAssignableFrom(type) && type != typeof(FoodDiaryDbContext) && type != typeof(SharedPersistenceDbContext)).Distinct()];
-        Assert.Equal(29, ownerTypes.Length);
+        Assert.Equal(30, ownerTypes.Length);
         using ServiceProvider provider = services.BuildServiceProvider();
         using IServiceScope scope = provider.CreateScope();
         using IServiceScope otherScope = provider.CreateScope();
@@ -84,7 +85,7 @@ public sealed class ModuleContextFactoryRegistrationTests {
             }
             Assert.Equal(type.Name.Equals("UsersDbContext", StringComparison.Ordinal) ? -100 : 100, coordinator.GetSaveOrder(owner));
         }
-        Assert.Equal(29, coordinator.ModuleContexts.Count);
+        Assert.Equal(ownerTypes.Length, coordinator.ModuleContexts.Count);
     }
 
     private static void RegisterModules(IServiceCollection services) {
@@ -99,6 +100,7 @@ public sealed class ModuleContextFactoryRegistrationTests {
         FavoritesModuleRegistration.AddFavoritesModule(services);
         ExercisesModuleRegistration.AddExercisesModule(services);
         AdminModuleRegistration.AddAdminPersistence(services);
+        services.AddFeatureRolloutsPersistence();
         services.AddRecipeCommunityModule();
         WearablesModuleRegistration.AddWearablesModule(services);
         ProductsModuleRegistration.AddProductsPersistence(services);

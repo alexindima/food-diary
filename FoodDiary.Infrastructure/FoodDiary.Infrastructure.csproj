@@ -41,6 +41,8 @@
     <ProjectReference Include="../Modules/Fasting/PersistenceModel/FoodDiary.Modules.Fasting.PersistenceModel.csproj" />
     <ProjectReference Include="../Modules/Favorites/Domain/FoodDiary.Modules.Favorites.Domain.csproj" />
     <ProjectReference Include="../Modules/Favorites/PersistenceModel/FoodDiary.Modules.Favorites.PersistenceModel.csproj" />
+    <ProjectReference Include="../Modules/FeatureRollouts/Domain/FoodDiary.Modules.FeatureRollouts.Domain.csproj" />
+    <ProjectReference Include="../Modules/FeatureRollouts/PersistenceModel/FoodDiary.Modules.FeatureRollouts.PersistenceModel.csproj" />
     <ProjectReference Include="../Modules/Gamification/Application.Abstractions/FoodDiary.Modules.Gamification.Application.Abstractions.csproj" />
     <ProjectReference Include="../Modules/Gamification/Domain/FoodDiary.Modules.Gamification.Domain.csproj" />
     <ProjectReference Include="../Modules/Gamification/PersistenceModel/FoodDiary.Modules.Gamification.PersistenceModel.csproj" />

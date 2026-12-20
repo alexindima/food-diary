@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Application.Abstractions/FoodDiary.Modules.FeatureRollouts.Application.Abstractions.csproj" />
+    <ProjectReference Include="../Application/FoodDiary.Modules.FeatureRollouts.Application.csproj" />
+    <ProjectReference Include="../Domain/FoodDiary.Modules.FeatureRollouts.Domain.csproj" />
+    <ProjectReference Include="../PersistenceModel/FoodDiary.Modules.FeatureRollouts.PersistenceModel.csproj" />
+    <ProjectReference Include="../../Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj" />
+    <ProjectReference Include="../../Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj" />
+    <ProjectReference Include="../../../Shared/FoodDiary.Persistence.Abstractions/FoodDiary.Persistence.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
+</Project>

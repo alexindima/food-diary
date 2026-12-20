@@ -434,14 +434,14 @@
       "area": "FoodDiary",
       "name": "FeatureRollout",
       "role": "entity",
-      "path": "Modules/Admin/Domain/Entities/FeatureRollout.cs",
+      "path": "Modules/FeatureRollouts/Domain/Entities/FeatureRollout.cs",
       "line": 3
     },
     {
       "area": "FoodDiary",
       "name": "FeatureTester",
       "role": "entity",
-      "path": "Modules/Admin/Domain/Entities/FeatureTester.cs",
+      "path": "Modules/FeatureRollouts/Domain/Entities/FeatureTester.cs",
       "line": 5
     },
     {

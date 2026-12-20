@@ -15,6 +15,7 @@ using FoodDiary.Modules.Lessons.Domain.Entities.Content;
 using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteMeals;
 using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteProducts;
 using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteRecipes;
+using FoodDiary.Modules.FeatureRollouts.Domain.Entities;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.Shopping;
 using FoodDiary.Modules.Meals.Domain.Entities;

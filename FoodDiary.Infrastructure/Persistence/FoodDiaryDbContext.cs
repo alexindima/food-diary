@@ -38,6 +38,7 @@ using FoodDiary.Modules.Fasting.PersistenceModel;
 using FoodDiary.Modules.DailyAdvices.PersistenceModel;
 
 using FoodDiary.Modules.Favorites.PersistenceModel;
+using FoodDiary.Modules.FeatureRollouts.PersistenceModel;
 
 using FoodDiary.Modules.Cycles.PersistenceModel;
 
@@ -66,6 +67,7 @@ public sealed partial class FoodDiaryDbContext(DbContextOptions<FoodDiaryDbConte
         modelBuilder.ApplyLessonsPersistenceModel();
         modelBuilder.ApplyContentReportsPersistenceModel();
         modelBuilder.ApplyFavoritesPersistenceModel();
+        modelBuilder.ApplyFeatureRolloutsPersistenceModel();
         modelBuilder.ApplyWeeklyGoalsPersistenceModel();
         modelBuilder.ApplyGamificationPersistenceModel();
         modelBuilder.ApplyImagesPersistenceModel();
@@ -109,6 +111,7 @@ public sealed partial class FoodDiaryDbContext(DbContextOptions<FoodDiaryDbConte
         DietologistCrossModuleRelationships.Configure(modelBuilder);
         UsersCrossModuleRelationships.Configure(modelBuilder);
         FavoritesCrossModuleRelationships.Configure(modelBuilder);
+        FeatureRolloutsCrossModuleRelationships.Configure(modelBuilder);
         MealPlanningCrossModuleRelationships.Configure(modelBuilder);
         ProductsCrossModuleRelationships.Configure(modelBuilder);
         RecipesCrossModuleRelationships.Configure(modelBuilder);

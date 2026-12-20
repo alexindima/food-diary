@@ -22,6 +22,16 @@
           "reviewReason": "AGENTS adds the reviewed billing, delivery, editing and MailRelay invariants with an ADR link. Repository entry points, project ownership and the index navigation remain unchanged."
         },
         {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "032caa247ce2dbbdc20f4b06e898f56ce0cdd1c86b74cfe9aa4e3cadb543c562",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+        },
+        {
+          "path": "docs/BACKEND_MODULE_MAP.md",
+          "sha256": "182dad348e81d94ae7d8eec71ce0f998c7b1d57d206f1419b225979417130203",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+        },
+        {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
           "sha256": "aba460ed896c5599a663d94aae1dc52c7f697dcdd2932e042d739a90341e3e30",
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
@@ -37,10 +47,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
+      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
       "baseRef": "HEAD",
-      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
-      "reviewedAtUtc": "2026-12-20T15:51:28.9653283Z"
+      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
+      "reviewedAtUtc": "2026-12-20T19:52:38.8823355Z"
     },
     {
       "pageId": "module.frontend",
@@ -84,6 +94,16 @@
       "pageSha256": "4fe288992bb49484bce17f33211acb6f186af59ef75650842a877c9340ba25f3",
       "sources": [
         {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "032caa247ce2dbbdc20f4b06e898f56ce0cdd1c86b74cfe9aa4e3cadb543c562",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+        },
+        {
+          "path": "docs/BACKEND_MODULE_MAP.md",
+          "sha256": "182dad348e81d94ae7d8eec71ce0f998c7b1d57d206f1419b225979417130203",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+        },
+        {
           "path": "docs/backend/BACKEND_RUNBOOKS.md",
           "sha256": "e7b479bfe46354472073a312f3126c786c70063465dc7c54e205b6a35d7017e9",
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
@@ -94,10 +114,10 @@
           "reviewReason": "MailRelay still owns its PostgreSQL queue, outbox and RabbitMQ delivery. The guide now distinguishes absent keys from opaque keys and requires a fresh read after a concurrent insert conflict. Client contracts, host ownership and polling fallback are unchanged."
         }
       ],
-      "reason": "MailRelay still owns its PostgreSQL queue, outbox and RabbitMQ delivery. The guide now distinguishes absent keys from opaque keys and requires a fresh read after a concurrent insert conflict. Client contracts, host ownership and polling fallback are unchanged.",
+      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
       "baseRef": "HEAD",
-      "gitHead": "c305935a79b2d1a7672241944974c77a4fe2b292",
-      "reviewedAtUtc": "2026-12-18T07:28:18.1786539Z"
+      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
+      "reviewedAtUtc": "2026-12-20T19:52:39.1038715Z"
     },
     {
       "pageId": "module.primary-backend",
@@ -105,15 +125,25 @@
       "pageSha256": "6ad87a003ed468b2a1425b1caa9a4150e822632beeaf0fb4a10378f9b316fe8f",
       "sources": [
         {
+          "path": "docs/architecture/backend-modules.json",
+          "sha256": "aaabd92590768e2082f9c82368c8db70acf4979ce29797c11530fbe041b026cb",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+        },
+        {
+          "path": "docs/BACKEND_MODULE_MAP.md",
+          "sha256": "182dad348e81d94ae7d8eec71ce0f998c7b1d57d206f1419b225979417130203",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+        },
+        {
           "path": "Modules/Billing/Infrastructure/AGENTS.md",
           "sha256": "22afb114faf82410a4456c0f8b2308f88ec14cef42d42581fcc6e49530850af3",
           "reviewReason": "Reviewed the Billing infrastructure guide and renewal path. The provider still runs outside the serialized transaction and the gateway owns its HTTP key limits. The primary module map remains accurate."
         }
       ],
-      "reason": "Reviewed the Billing infrastructure guide and renewal path. The provider still runs outside the serialized transaction and the gateway owns its HTTP key limits. The primary module map remains accurate.",
+      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
       "baseRef": "HEAD",
-      "gitHead": "d359e0722e2217faf72c553d89a8e2194c08ac70",
-      "reviewedAtUtc": "2026-12-16T00:53:26.0973781Z"
+      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
+      "reviewedAtUtc": "2026-12-20T19:52:39.2739892Z"
     },
     {
       "pageId": "system.architecture",
@@ -121,20 +151,40 @@
       "pageSha256": "e43c83dc817806fc36f6a6f0e257d9c50940b30c781f7b8b0fe8b2c388693aa3",
       "sources": [
         {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "032caa247ce2dbbdc20f4b06e898f56ce0cdd1c86b74cfe9aa4e3cadb543c562",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+        },
+        {
+          "path": "docs/architecture/backend-modules.json",
+          "sha256": "aaabd92590768e2082f9c82368c8db70acf4979ce29797c11530fbe041b026cb",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+        },
+        {
+          "path": "docs/architecture/module-dependencies.json",
+          "sha256": "5048e37154dcc8960d915b97c5b7096bf42899aab6700954e6176060a7cc6da4",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+        },
+        {
+          "path": "docs/BACKEND_MODULE_MAP.md",
+          "sha256": "182dad348e81d94ae7d8eec71ce0f998c7b1d57d206f1419b225979417130203",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+        },
+        {
           "path": "docs/backend/BROWSER_SESSIONS.md",
           "sha256": "14666a983bbb87abd88968cffd66f21abf40768c1b0aea657d744b49dc127d57",
           "reviewReason": "Reviewed docs/backend/BROWSER_SESSIONS.md and the clean OAuth callback flow. The server still issues opaque sessions via the existing API. Preview affects only client visibility, preserving host topology, storage, expiry and revocation boundaries."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "0db4e5d98f8f0f14a7d3ffd3b86814dbad8832fed7983954e47eb21cf529150e",
-          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
+          "sha256": "e6f99d3049be7c7e142c1da9d72f1d1996909253a5f01a9d915bf15fcbe4873b",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
         }
       ],
-      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
+      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
       "baseRef": "HEAD",
-      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
-      "reviewedAtUtc": "2026-12-20T15:51:29.7006313Z"
+      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
+      "reviewedAtUtc": "2026-12-20T19:52:39.6555312Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -142,20 +192,20 @@
       "pageSha256": "a5a17eecdc17e887cbdc2a963a615a6001270e3b9c6961314d3171420679835b",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "af218112c8815779f0024bbc1aef097d82f4803f077cbd483b2544c24b671627",
-          "reviewReason": "Admin.Application.Abstractions now references Application.Contracts for the IWriteCapability on IFeatureRolloutWriter. The dependency matrix reflects that direct use and the existing dependency review procedure still applies."
+          "path": "docs/architecture/module-dependencies.json",
+          "sha256": "5048e37154dcc8960d915b97c5b7096bf42899aab6700954e6176060a7cc6da4",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "0db4e5d98f8f0f14a7d3ffd3b86814dbad8832fed7983954e47eb21cf529150e",
-          "reviewReason": "Admin.Application.Abstractions now references Application.Contracts for the IWriteCapability on IFeatureRolloutWriter. The dependency matrix reflects that direct use and the existing dependency review procedure still applies."
+          "sha256": "e6f99d3049be7c7e142c1da9d72f1d1996909253a5f01a9d915bf15fcbe4873b",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
         }
       ],
-      "reason": "Admin.Application.Abstractions now references Application.Contracts for the IWriteCapability on IFeatureRolloutWriter. The dependency matrix reflects that direct use and the existing dependency review procedure still applies.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:47.6572796Z"
+      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
+      "baseRef": "HEAD",
+      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
+      "reviewedAtUtc": "2026-12-20T19:52:39.4691750Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -367,13 +417,13 @@
         },
         {
           "path": "docs/architecture/backend-modules.json",
-          "sha256": "df20e80e9bcab63176ff55f5b75af2750d7b0010a75b8999a946fdcfe1dc19c2",
-          "reviewReason": "Regenerated Git-visible catalog includes the new cancellation email slices, job, integration test and existing feedback route. Project inventory and approved module dependency metadata remain authoritative; catalog limitations about literal routes and nonproof of runtime behavior are unchanged."
+          "sha256": "aaabd92590768e2082f9c82368c8db70acf4979ce29797c11530fbe041b026cb",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "a88b1c930551a30c8f9eaff08cf3eb9d462b8d37c5128863d946a043eec29e84",
-          "reviewReason": "Reviewed private Admin MCP tool registration, dedicated OAuth scopes, QA account confirmation and additive persistence, aggregate reports, and how the deployment composes the smoke probe. The API contract snapshots passed. The private confirmation routes use the existing Admin browser checks and antiforgery."
+          "sha256": "5048e37154dcc8960d915b97c5b7096bf42899aab6700954e6176060a7cc6da4",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
@@ -381,10 +431,10 @@
           "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "Fido2 is centrally pinned in Directory.Packages.props and consumed by Identity Infrastructure. No new project or catalog scope was added.",
+      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
       "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:43:14.6870844Z"
+      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
+      "reviewedAtUtc": "2026-12-20T19:52:39.8929355Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -557,20 +607,20 @@
       "pageSha256": "f9280040ad9925e542da984707e554c27c0b988020f83e16a0c21ed937ea7f96",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "af218112c8815779f0024bbc1aef097d82f4803f077cbd483b2544c24b671627",
-          "reviewReason": "Admin.Application.Abstractions now references Application.Contracts for the IWriteCapability on IFeatureRolloutWriter. The dependency matrix reflects that direct use and the existing dependency review procedure still applies."
+          "path": "docs/architecture/backend-modules.json",
+          "sha256": "aaabd92590768e2082f9c82368c8db70acf4979ce29797c11530fbe041b026cb",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "0db4e5d98f8f0f14a7d3ffd3b86814dbad8832fed7983954e47eb21cf529150e",
-          "reviewReason": "Admin.Application.Abstractions now references Application.Contracts for the IWriteCapability on IFeatureRolloutWriter. The dependency matrix reflects that direct use and the existing dependency review procedure still applies."
+          "sha256": "e6f99d3049be7c7e142c1da9d72f1d1996909253a5f01a9d915bf15fcbe4873b",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
         }
       ],
-      "reason": "Admin.Application.Abstractions now references Application.Contracts for the IWriteCapability on IFeatureRolloutWriter. The dependency matrix reflects that direct use and the existing dependency review procedure still applies.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:53.6903763Z"
+      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
+      "baseRef": "HEAD",
+      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
+      "reviewedAtUtc": "2026-12-20T19:52:40.1421670Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1321,18 +1371,18 @@
     {
       "pageId": "workflow-ownership-impact",
       "pagePath": ".llm-wiki/workflows/ownership-impact.md",
-      "pageSha256": "d3d432c73abbc3e5880b10862b4b343ec755f82c7fd5a62a2286093f5f20676d",
+      "pageSha256": "f2be73536390887f147f156ef50f9c33fbeb27431fda62cd8324fbc8a3262cf1",
       "sources": [
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "a88b1c930551a30c8f9eaff08cf3eb9d462b8d37c5128863d946a043eec29e84",
-          "reviewReason": "Reviewed private Admin MCP tool registration, dedicated OAuth scopes, QA account confirmation and additive persistence, aggregate reports, and how the deployment composes the smoke probe. The API contract snapshots passed. The private confirmation routes use the existing Admin browser checks and antiforgery."
+          "sha256": "5048e37154dcc8960d915b97c5b7096bf42899aab6700954e6176060a7cc6da4",
+          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
         }
       ],
-      "reason": "Reviewed private Admin MCP tool registration, dedicated OAuth scopes, QA account confirmation and additive persistence, aggregate reports, and how the deployment composes the smoke probe. The API contract snapshots passed. The private confirmation routes use the existing Admin browser checks and antiforgery.",
-      "baseRef": "8e0ede0a792acb83e4c2e892534ae99272d211c4",
-      "gitHead": "8e0ede0a792acb83e4c2e892534ae99272d211c4",
-      "reviewedAtUtc": "2026-11-29T07:12:45.3740951Z"
+      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
+      "baseRef": "HEAD",
+      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
+      "reviewedAtUtc": "2026-12-20T19:52:40.4561282Z"
     },
     {
       "pageId": "workflow-performance-observability-review",

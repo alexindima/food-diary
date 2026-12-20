@@ -62,6 +62,7 @@ public sealed class UsersModuleExtractionTests {
     [Theory]
     [InlineData("Admin")]
     [InlineData("Ai")]
+    [InlineData("FeatureRollouts")]
     [InlineData("Identity")]
     [InlineData("WeeklyGoals")]
     public void IdentifierOnlyDomains_DoNotDependOnUserAggregate(string module) {

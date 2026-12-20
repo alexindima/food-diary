@@ -3,8 +3,8 @@
   "description": "Canonical backend business-module inventory and cross-layer ownership mappings. Dependency evidence is generated separately and labelled by edge type.",
   "inventory": {
     "folderModules": 0,
-    "extractedModules": 34,
-    "totalModules": 34
+    "extractedModules": 35,
+    "totalModules": 35
   },
   "analysis": {
     "compileTime": "Roslyn/syntax and project-reference evidence; unresolved or runtime-only DI edges are reported separately.",
@@ -497,6 +497,39 @@
         ],
         "testAreas": [
           "Modules/Favorites/tests"
+        ]
+      }
+    },
+    "FeatureRollouts": {
+      "role": "aggregate-owner",
+      "physicalIsolation": "project",
+      "enforcement": "project-reference-matrix",
+      "ownedEntities": [
+        "FeatureRollout",
+        "FeatureTester"
+      ],
+      "sourceMappings": {
+        "logicalRoot": "Modules/FeatureRollouts",
+        "applicationProjects": [
+          "Modules/FeatureRollouts/Application"
+        ],
+        "applicationAbstractionProjects": [
+          "Modules/FeatureRollouts/Application.Abstractions"
+        ],
+        "contractProjects": [
+          "Modules/FeatureRollouts/Contracts"
+        ],
+        "domainProjects": [
+          "Modules/FeatureRollouts/Domain"
+        ],
+        "infrastructureProjects": [
+          "Modules/FeatureRollouts/Infrastructure"
+        ],
+        "persistenceModelProjects": [
+          "Modules/FeatureRollouts/PersistenceModel"
+        ],
+        "abstractionAreas": [
+          "FeatureRollouts"
         ]
       }
     },

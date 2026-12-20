@@ -50,6 +50,12 @@ COPY Modules/Fasting/Contracts/*.csproj Modules/Fasting/Contracts/
 COPY Modules/Fasting/Domain/*.csproj Modules/Fasting/Domain/
 COPY Modules/Fasting/Infrastructure/*.csproj Modules/Fasting/Infrastructure/
 COPY Modules/Fasting/PersistenceModel/*.csproj Modules/Fasting/PersistenceModel/
+COPY Modules/FeatureRollouts/Application/*.csproj Modules/FeatureRollouts/Application/
+COPY Modules/FeatureRollouts/Application.Abstractions/*.csproj Modules/FeatureRollouts/Application.Abstractions/
+COPY Modules/FeatureRollouts/Contracts/*.csproj Modules/FeatureRollouts/Contracts/
+COPY Modules/FeatureRollouts/Domain/*.csproj Modules/FeatureRollouts/Domain/
+COPY Modules/FeatureRollouts/Infrastructure/*.csproj Modules/FeatureRollouts/Infrastructure/
+COPY Modules/FeatureRollouts/PersistenceModel/*.csproj Modules/FeatureRollouts/PersistenceModel/
 COPY Modules/Hydration/Contracts/*.csproj Modules/Hydration/Contracts/
 COPY Modules/Hydration/Application.Abstractions/*.csproj Modules/Hydration/Application.Abstractions/
 COPY Modules/Hydration/Domain/*.csproj Modules/Hydration/Domain/
@@ -279,6 +285,12 @@ COPY Modules/Fasting/Contracts/ Modules/Fasting/Contracts/
 COPY Modules/Fasting/Domain/ Modules/Fasting/Domain/
 COPY Modules/Fasting/Infrastructure/ Modules/Fasting/Infrastructure/
 COPY Modules/Fasting/PersistenceModel/ Modules/Fasting/PersistenceModel/
+COPY Modules/FeatureRollouts/Application/ Modules/FeatureRollouts/Application/
+COPY Modules/FeatureRollouts/Application.Abstractions/ Modules/FeatureRollouts/Application.Abstractions/
+COPY Modules/FeatureRollouts/Contracts/ Modules/FeatureRollouts/Contracts/
+COPY Modules/FeatureRollouts/Domain/ Modules/FeatureRollouts/Domain/
+COPY Modules/FeatureRollouts/Infrastructure/ Modules/FeatureRollouts/Infrastructure/
+COPY Modules/FeatureRollouts/PersistenceModel/ Modules/FeatureRollouts/PersistenceModel/
 COPY Modules/Hydration/Contracts/ Modules/Hydration/Contracts/
 COPY Modules/Hydration/Application.Abstractions/ Modules/Hydration/Application.Abstractions/
 COPY Modules/Hydration/Domain/ Modules/Hydration/Domain/

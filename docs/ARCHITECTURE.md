@@ -77,7 +77,7 @@ flowchart LR
 
 Core rules:
 - `Domain` has no application, infrastructure, presentation, or host dependencies.
-- Each business module owns its use cases and depends only on approved abstractions, domain types, and mediator contracts. All 34 modules have canonical `Modules/<Feature>` roots; some retain legacy `FoodDiary.Application.<Feature>` assembly identities.
+- Each business module owns its use cases and depends only on approved abstractions, domain types, and mediator contracts. All modules listed in the [backend inventory](architecture/backend-modules.json) have canonical `Modules/<Feature>` roots; some retain legacy `FoodDiary.Application.<Feature>` assembly identities.
 - `Application.Runtime` owns mediator behaviors, transaction boundaries, and post-commit execution; it does not aggregate feature modules.
 - Module-specific ports and models belong to their owning module. Cross-cutting contracts are split by concern into dependency-light projects under `Shared/`; there is no central feature-contract aggregator.
 - Consumers reference the owning module or narrow shared contract project directly. `FoodDiary.Application.Contracts` contains only generic request, event, transaction, result-taxonomy, pagination, temporal, and enum-validation contracts; Audit, Authentication, Email, Nutrition, and Outbox Management have separate packages.

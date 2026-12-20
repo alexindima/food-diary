@@ -355,6 +355,16 @@ public sealed class MigratedModuleNamespaceTests {
     [InlineData("Favorites", "tests/FoodDiary.Modules.Favorites.Application.Tests")]
     [InlineData("Favorites", "tests/FoodDiary.Modules.Favorites.Domain.Tests")]
     [InlineData("Favorites", "tests/FoodDiary.Modules.Favorites.Presentation.Tests")]
+    [InlineData("FeatureRollouts", "Application")]
+    [InlineData("FeatureRollouts", "Application.Abstractions")]
+    [InlineData("FeatureRollouts", "Contracts")]
+    [InlineData("FeatureRollouts", "Domain")]
+    [InlineData("FeatureRollouts", "Infrastructure")]
+    [InlineData("FeatureRollouts", "PersistenceModel")]
+    [InlineData("FeatureRollouts", "Presentation")]
+    [InlineData("FeatureRollouts", "tests/FoodDiary.Modules.FeatureRollouts.Application.Tests")]
+    [InlineData("FeatureRollouts", "tests/FoodDiary.Modules.FeatureRollouts.Infrastructure.IntegrationTests")]
+    [InlineData("FeatureRollouts", "tests/FoodDiary.Modules.FeatureRollouts.Presentation.Tests")]
     public void Projects_UseProjectNamesAndFolderNamespaces(string module, string project) {
         string directory = ArchitectureTestPaths.FromRoot("Modules", module, project);
         string projectFile = Assert.Single(Directory.EnumerateFiles(directory, "*.csproj"));

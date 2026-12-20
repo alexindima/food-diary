@@ -13,6 +13,8 @@ using FoodDiary.ReadModel.Composition.Meals;
 using FoodDiary.ReadModel.Composition.Dietologist;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.ReadModel.Composition.Favorites;
+using FoodDiary.Modules.FeatureRollouts.Application.Abstractions.Common;
+using FoodDiary.ReadModel.Composition.FeatureRollouts;
 using FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteProducts.Common;
 using FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteRecipes.Common;
 using FoodDiary.Modules.Gamification.Application.Abstractions.Achievements.Common;

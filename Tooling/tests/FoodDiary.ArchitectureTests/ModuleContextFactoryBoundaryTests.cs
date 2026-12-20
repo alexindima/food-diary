@@ -5,36 +5,43 @@ namespace FoodDiary.ArchitectureTests;
 
 [ExcludeFromCodeCoverage]
 public sealed class ModuleContextFactoryBoundaryTests {
+    private static readonly string[] CoordinatedModules = [
+        "Admin",
+        "Ai",
+        "Billing",
+        "BodyMetrics",
+        "ContentReports",
+        "Cycles",
+        "DailyAdvices",
+        "Dietologist",
+        "Exercises",
+        "Fasting",
+        "Favorites",
+        "FeatureRollouts",
+        "Gamification",
+        "Hydration",
+        "Identity",
+        "Images",
+        "Lessons",
+        "Marketing",
+        "MealPlanning",
+        "Meals",
+        "Notifications",
+        "OpenFoodFacts",
+        "Products",
+        "RecentItems",
+        "RecipeCommunity",
+        "Recipes",
+        "Usda",
+        "Users",
+        "Wearables",
+        "WeeklyGoals",
+    ];
+
+    public static TheoryData<string> CoordinatedAdapters => [with((IEnumerable<string>)CoordinatedModules)];
+
     [Theory]
-    [InlineData("DailyAdvices")]
-    [InlineData("ContentReports")]
-    [InlineData("Favorites")]
-    [InlineData("Exercises")]
-    [InlineData("RecipeCommunity")]
-    [InlineData("Fasting")]
-    [InlineData("Usda")]
-    [InlineData("Marketing")]
-    [InlineData("Lessons")]
-    [InlineData("WeeklyGoals")]
-    [InlineData("Wearables")]
-    [InlineData("Billing")]
-    [InlineData("Hydration")]
-    [InlineData("BodyMetrics")]
-    [InlineData("Cycles")]
-    [InlineData("OpenFoodFacts")]
-    [InlineData("Admin")]
-    [InlineData("Meals")]
-    [InlineData("MealPlanning")]
-    [InlineData("RecentItems")]
-    [InlineData("Products")]
-    [InlineData("Recipes")]
-    [InlineData("Users")]
-    [InlineData("Dietologist")]
-    [InlineData("Images")]
-    [InlineData("Notifications")]
-    [InlineData("Gamification")]
-    [InlineData("Ai")]
-    [InlineData("Identity")]
+    [MemberData(nameof(CoordinatedAdapters))]
     public void CoordinatedAdapter_DoesNotDependOnCentralInfrastructureTransitively(string module) {
         IReadOnlyDictionary<string, string[]> graph = ProjectReferenceReader.ReadProductionProjectReferences();
         string project = $"FoodDiary.Modules.{module}.Infrastructure";
@@ -90,7 +97,11 @@ public sealed class ModuleContextFactoryBoundaryTests {
             .Where(path => path.Contains($"{Path.DirectorySeparatorChar}Infrastructure{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && !path.Contains($"{Path.DirectorySeparatorChar}tests{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
             .Where(path => File.ReadAllText(path).Contains(".CreateModuleContext<", StringComparison.Ordinal))];
-        Assert.Equal(29, files.Length);
+        string[] registeredModules = [.. files
+            .Select(path => Path.GetRelativePath(modules, path).Split(Path.DirectorySeparatorChar)[0])
+            .Order(StringComparer.Ordinal)];
+        Assert.Equal(CoordinatedModules, registeredModules, StringComparer.Ordinal);
+
         foreach (string path in files) {
             string source = File.ReadAllText(path);
             Assert.Contains("GetRequiredService<IModuleContextFactory>()", source, StringComparison.Ordinal);
@@ -127,6 +138,7 @@ public sealed class ModuleContextFactoryBoundaryTests {
     }
     [Theory]
     [InlineData("Users", "Users/UserCleanupService.cs")]
+    [InlineData("FeatureRollouts", "FeatureTesterPurgeGuard.cs")]
     [InlineData("Dietologist", "Interceptors/CollaborationAuditInterceptor.cs")]
     public void LifecycleAndAuditBridges_DoNotAccessConcreteSharedContext(string module, string relativePath) {
         string source = File.ReadAllText(ArchitectureTestPaths.FromRoot("Modules", module, "Infrastructure", "Persistence", relativePath));

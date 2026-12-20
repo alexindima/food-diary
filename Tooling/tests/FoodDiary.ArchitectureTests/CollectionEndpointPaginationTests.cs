@@ -178,14 +178,14 @@ public sealed class CollectionEndpointPaginationTests {
             "Modules/Admin/Presentation/Controllers/AdminAiPromptsController.cs#GetRevisions",
             "Modules/Admin/Presentation/Controllers/AdminAiPromptsController.cs#GetScenarios",
             "Modules/Admin/Presentation/Controllers/AdminEmailTemplatesController.cs#GetRevisions",
-            // FeatureCatalog.MaxFeatures limits both the registered keys and the resulting mode query.
-            "Modules/Admin/Presentation/Controllers/AdminFeaturesController.cs#GetFeatures",
             "Modules/Admin/Presentation/Controllers/AdminUsersController.cs#GetLoginSummary",
             "Modules/Ai/Presentation/Controllers/FoodRecognitionController.cs#List",
             "Modules/Dietologist/Presentation/Controllers/DietologistAttentionController.cs#GetAttentionSignals",
             "Modules/Dietologist/Presentation/Controllers/DietologistClientsController.cs#GetRecommendationsForClient",
             "Modules/Dietologist/Presentation/Controllers/RecommendationsController.cs#GetMyRecommendations",
             "Modules/Exercises/Presentation/Controllers/ExercisesController.cs#GetByDateRange",
+            // FeatureCatalog.MaxFeatures limits both the registered keys and the resulting mode query.
+            "Modules/FeatureRollouts/Presentation/Controllers/AdminFeaturesController.cs#GetFeatures",
             "Modules/Hydration/Presentation/Controllers/HydrationEntriesController.cs#GetByDate",
             // UserPasskey.MaxPerUser bounds the SQL read and unique per-user slots to ten credentials.
             "Modules/Identity/Presentation/Features/Auth/Controllers/AuthPasskeysController.cs#GetPasskeys",

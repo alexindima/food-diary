@@ -191,6 +191,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
             "FavoriteProducts",
             "FavoriteRecipes",
             "Fasting",
+            "FeatureRollouts",
             "Gamification",
             "Lessons",
             "Notifications",
@@ -1501,15 +1502,17 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
         Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
     }
 
-    [Fact]
-    public void AdminQueries_UseOwnerReadModelsInsteadOfUserAggregates() {
+    [Theory]
+    [InlineData("Admin")]
+    [InlineData("FeatureRollouts")]
+    public void Queries_UseOwnerReadModelsInsteadOfUserAggregates(string module) {
         string root = GetRepositoryRoot();
-        string adminQueriesRoot = ModuleSourceCatalog.ApplicationRoot("Admin") + "/Queries";
-        string[] adminQueryFiles = ModuleSourceCatalog.RequiredFiles(adminQueriesRoot);
+        string queriesRoot = ModuleSourceCatalog.ApplicationRoot(module) + "/Queries";
+        string[] queryFiles = ModuleSourceCatalog.RequiredFiles(queriesRoot);
 
         string[] violations = [
-            .. FindReferencesInFiles(root, adminQueryFiles, "FoodDiary.Modules.Users.Domain.Entities"),
-            .. FindReferencesInFiles(root, adminQueryFiles, "FoodDiary.Modules.Users.Domain.Entities.User"),
+            .. FindReferencesInFiles(root, queryFiles, "FoodDiary.Modules.Users.Domain.Entities"),
+            .. FindReferencesInFiles(root, queryFiles, "FoodDiary.Modules.Users.Domain.Entities.User"),
         ];
 
         Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));

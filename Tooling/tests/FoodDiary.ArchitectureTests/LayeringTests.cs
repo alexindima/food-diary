@@ -318,7 +318,12 @@ public class LayeringTests {
             "Users -> FoodDiary.Modules.Dietologist.Presentation.Contracts",
         };
 
-        Assert.Equal(33, projectFiles.Length);
+        string[] expected = [.. ProjectReferenceReader.ReadProductionProjectNames()
+            .Where(name => name.StartsWith("FoodDiary.Modules.", StringComparison.Ordinal) &&
+                           name.EndsWith(".Presentation", StringComparison.Ordinal))];
+        string[] actual = [.. projectFiles.Select(path => Path.GetFileNameWithoutExtension(path)!).Order(StringComparer.Ordinal)];
+        Assert.NotEmpty(expected);
+        Assert.Equal(expected, actual, StringComparer.Ordinal);
 
         string[] violations = [.. projectFiles.SelectMany(projectFile => {
             string relativePath = Path.GetRelativePath(root, projectFile).Replace('\\', '/');

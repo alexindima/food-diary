@@ -5,14 +5,14 @@
     {
       "contract": "IUserPurgeGuard",
       "contractOwner": "Users",
-      "provider": "Admin",
-      "implementation": "AdminUserDataPurgeParticipant",
-      "source": "Modules/Admin/Infrastructure/Persistence/AdminUserDataPurgeParticipant.cs",
+      "provider": "FeatureRollouts",
+      "implementation": "FeatureTesterPurgeGuard",
+      "source": "Modules/FeatureRollouts/Infrastructure/Persistence/FeatureTesterPurgeGuard.cs",
       "consumers": [
         "Users"
       ],
       "transaction": "owner-purge-transaction",
-      "reason": "Admin acquires the tester membership lock before the user row lock. The Users transaction deletes the linked membership by FK cascade, serialized with admin edits."
+      "reason": "Locks tester membership in the Users purge transaction before the user row is locked. The foreign key cascade is serialized with membership edits."
     },
     {
       "contract": "IUserPurgeGuard",

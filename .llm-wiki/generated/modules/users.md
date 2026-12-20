@@ -18,7 +18,7 @@ sources:
 - Extracted project: `Modules/Users/Application/FoodDiary.Modules.Users.Application.csproj`
 - Business-module dependencies: none observed
 - Abstraction-contract dependencies: Images
-- Business-module consumers: Admin, Ai, Billing, BodyMetrics, ContentReports, Cycles, DailyAdvices, Dashboard, Dietologist, Exercises, Export, Fasting, Favorites, Gamification, Hydration, Identity, Images, Lessons, Marketing, MealPlanning, Meals, Notifications, Products, RecipeCommunity, Recipes, Statistics, Tdee, Usda, Wearables, WeeklyCheckIn, WeeklyGoals
+- Business-module consumers: Admin, Ai, Billing, BodyMetrics, ContentReports, Cycles, DailyAdvices, Dashboard, Dietologist, Exercises, Export, Fasting, Favorites, FeatureRollouts, Gamification, Hydration, Identity, Images, Lessons, Marketing, MealPlanning, Meals, Notifications, Products, RecipeCommunity, Recipes, Statistics, Tdee, Usda, Wearables, WeeklyCheckIn, WeeklyGoals
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
@@ -53,6 +53,8 @@ sources:
 | Fasting | `Users.Domain.Contracts` | `Modules/Fasting/Application/Commands/EndFasting/EndFastingCommandHandler.cs:8` |
 | Favorites | `Users.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:1` |
 | Favorites | `Users.Domain.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:11` |
+| FeatureRollouts | `Users.Contracts` | `Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs:5` |
+| FeatureRollouts | `Users.Domain.Contracts` | `Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs:7` |
 | Gamification | `Users.Contracts` | `Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs:2` |
 | Gamification | `Users.Domain.Contracts` | `Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs:13` |
 | Hydration | `Users.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:1` |
@@ -172,7 +174,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
 - Public contract files: 139
-- Observed external consumer groups: 34
+- Observed external consumer groups: 35
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface

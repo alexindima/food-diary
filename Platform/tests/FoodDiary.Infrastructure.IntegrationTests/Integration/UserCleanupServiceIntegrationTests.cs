@@ -32,6 +32,8 @@ using FoodDiary.Modules.Users.Infrastructure.Persistence;
 using FoodDiary.Modules.BodyMetrics.Infrastructure;
 using FoodDiary.Modules.Ai.Infrastructure;
 using FoodDiary.Modules.Admin.Infrastructure;
+using FoodDiary.Modules.FeatureRollouts.Domain.Entities;
+using FoodDiary.Modules.FeatureRollouts.Infrastructure;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
@@ -170,6 +172,7 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
         var authoredTask = ClientTask.Create(deletedUser.Id, survivingUser.Id, "Review plan", details: null, dueAtUtc: null);
 
         context.Users.AddRange(deletedUser, survivingUser);
+        context.Set<FeatureTester>().AddRange(new FeatureTester(deletedUser.Id), new FeatureTester(survivingUser.Id));
         context.MarketingAttributionEvents.AddRange(
             MarketingAttributionEvent.Create("signup_completed", recordedAt, deletedUser.Id,
                 new AnonymousVisitorId("deleted-visitor"), new MarketingSessionId("deleted-session"), "/"),
@@ -233,6 +236,7 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
         Assert.False(await verificationContext.WeightEntries.AnyAsync());
         Assert.False(await verificationContext.WaistEntries.AnyAsync());
         Assert.False(await verificationContext.AdminImpersonationSessions.AnyAsync());
+        Assert.Equal(survivingUser.Id, await verificationContext.Set<FeatureTester>().Select(tester => tester.UserId).SingleAsync());
         Assert.False(await verificationContext.ClientTasks.AnyAsync());
         Assert.True(await verificationContext.Users.AnyAsync(user => user.Id == survivingUser.Id));
         Assert.Equal(["users/deleted/image-1.webp"], imageObjectDeletionOutbox.ObjectKeys);
@@ -385,7 +389,7 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
             new EfModuleTransactionCoordinator(context,
                 new EfUnitOfWork(context, new NoEvents(), NullLogger<EfUnitOfWork>.Instance)));
         services.AddUsersPersistence();
-        services.AddAdminPersistence();
+        services.AddAdminPersistence().AddFeatureRolloutsPersistence();
         services.AddAiPersistence();
         services.AddBodyMetricsModule();
         services.AddCyclesModule();

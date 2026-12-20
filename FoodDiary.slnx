@@ -277,6 +277,20 @@
     <Project Path="Modules/Fasting/tests/FoodDiary.Modules.Fasting.Infrastructure.Tests/FoodDiary.Modules.Fasting.Infrastructure.Tests.csproj" />
     <Project Path="Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/FoodDiary.Modules.Fasting.Presentation.Tests.csproj" />
   </Folder>
+  <Folder Name="/Modules/FeatureRollouts/">
+    <Project Path="Modules/FeatureRollouts/Application/FoodDiary.Modules.FeatureRollouts.Application.csproj" />
+    <Project Path="Modules/FeatureRollouts/Application.Abstractions/FoodDiary.Modules.FeatureRollouts.Application.Abstractions.csproj" />
+    <Project Path="Modules/FeatureRollouts/Contracts/FoodDiary.Modules.FeatureRollouts.Contracts.csproj" />
+    <Project Path="Modules/FeatureRollouts/Domain/FoodDiary.Modules.FeatureRollouts.Domain.csproj" />
+    <Project Path="Modules/FeatureRollouts/Infrastructure/FoodDiary.Modules.FeatureRollouts.Infrastructure.csproj" />
+    <Project Path="Modules/FeatureRollouts/PersistenceModel/FoodDiary.Modules.FeatureRollouts.PersistenceModel.csproj" />
+    <Project Path="Modules/FeatureRollouts/Presentation/FoodDiary.Modules.FeatureRollouts.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Modules/FeatureRollouts/tests/">
+    <Project Path="Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Application.Tests/FoodDiary.Modules.FeatureRollouts.Application.Tests.csproj" />
+    <Project Path="Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Infrastructure.IntegrationTests/FoodDiary.Modules.FeatureRollouts.Infrastructure.IntegrationTests.csproj" />
+    <Project Path="Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Presentation.Tests/FoodDiary.Modules.FeatureRollouts.Presentation.Tests.csproj" />
+  </Folder>
   <Folder Name="/Modules/Gamification/">
     <Project Path="Modules/Gamification/Domain.Contracts/FoodDiary.Modules.Gamification.Domain.Contracts.csproj" />
     <Project Path="Modules/Gamification/Contracts/FoodDiary.Modules.Gamification.Contracts.csproj" />

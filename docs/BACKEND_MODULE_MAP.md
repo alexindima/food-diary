@@ -89,6 +89,7 @@ Use this file when deciding where backend code belongs.
 | Hydration use cases | `Modules/Hydration/Application` | Hydration commands, queries, handlers, validators, services, and registration | Persistence implementations and HTTP transport |
 | Hydration persistence model | `Modules/Hydration/PersistenceModel` | Hydration EF configuration and model-builder registration seam | Shared `DbContext`, migrations, repository behavior |
 | Hydration infrastructure | `Modules/Hydration/Infrastructure` | Hydration repository implementation and complete module registration | HTTP transport and central migrations |
+| Feature rollouts | [Modules/FeatureRollouts](../Modules/FeatureRollouts) | Tester membership, flag definitions, audience policy, management and current-user HTTP endpoints, persistence and purge locking | Authentication, roles, Premium entitlements, admin UI and central migrations |
 | Favorites domain | `Modules/Favorites/Domain` | Favorite meal, product, and recipe aggregates and identifiers with preserved CLR namespaces | Application orchestration, EF mappings, transport |
 | Favorites use cases | `Modules/Favorites/Application` | Favorite commands, queries, validators, mappings, read services, and application registration with preserved assembly identity | Persistence implementations and HTTP transport |
 | Favorites owner ports | `Modules/Favorites/Application.Abstractions` | Repository ports, persistence projections, errors and consumed source-meal reader | Public consumer read API, application implementations |

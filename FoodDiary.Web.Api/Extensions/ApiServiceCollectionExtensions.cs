@@ -45,6 +45,7 @@ using FoodDiary.Modules.Hydration.Infrastructure;
 using FoodDiary.Authentication.Infrastructure;
 using FoodDiary.Modules.Favorites.Presentation.Extensions;
 using FoodDiary.Modules.Fasting.Presentation.Extensions;
+using FoodDiary.Modules.FeatureRollouts.Presentation.Extensions;
 using FoodDiary.Modules.Export.Presentation.Extensions;
 using FoodDiary.Modules.Export.Application;
 using FoodDiary.Modules.Exercises.Presentation.Extensions;
@@ -74,6 +75,7 @@ using FoodDiary.Modules.Dashboard.Application;
 using FoodDiary.Modules.Dietologist.Infrastructure;
 using FoodDiary.Modules.Exercises.Infrastructure;
 using FoodDiary.Modules.Fasting.Infrastructure;
+using FoodDiary.Modules.FeatureRollouts.Infrastructure;
 using FoodDiary.Modules.Favorites.Infrastructure;
 using FoodDiary.Modules.Identity.Application;
 using FoodDiary.Modules.Images.Application;
@@ -128,6 +130,7 @@ public static class ApiServiceCollectionExtensions {
                 .AddDietologistModule()
                 .AddExercisesModule()
                 .AddFastingModule()
+                .AddFeatureRolloutsModule()
                 .AddFavoritesModule()
                 .AddIdentityModule()
                 .AddImagesModule()
@@ -185,6 +188,7 @@ public static class ApiServiceCollectionExtensions {
                 .AddExercisesPresentation()
                 .AddExportPresentation()
                 .AddFastingPresentation()
+                .AddFeatureRolloutsPresentation()
                 .AddFavoritesPresentation()
                 .AddGamificationPresentation()
                 .AddUsersPresentation()

@@ -48,6 +48,7 @@
         "Modules/Exercises/tests/FoodDiary.Modules.Exercises.Application.Tests/FoodDiary.Modules.Exercises.Application.Tests.csproj",
         "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/FoodDiary.Modules.Export.Application.Tests.csproj",
         "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FoodDiary.Modules.Fasting.Application.Tests.csproj",
+        "Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Application.Tests/FoodDiary.Modules.FeatureRollouts.Application.Tests.csproj",
         "Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FoodDiary.Modules.Favorites.Application.Tests.csproj",
         "Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/FoodDiary.Modules.Gamification.Application.Tests.csproj",
         "Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/FoodDiary.Modules.Hydration.Application.Tests.csproj",
@@ -82,6 +83,7 @@
         "Modules/Exercises/tests/FoodDiary.Modules.Exercises.Presentation.Tests/FoodDiary.Modules.Exercises.Presentation.Tests.csproj",
         "Modules/Export/tests/FoodDiary.Modules.Export.Presentation.Tests/FoodDiary.Modules.Export.Presentation.Tests.csproj",
         "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/FoodDiary.Modules.Fasting.Presentation.Tests.csproj",
+        "Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Presentation.Tests/FoodDiary.Modules.FeatureRollouts.Presentation.Tests.csproj",
         "Modules/Favorites/tests/FoodDiary.Modules.Favorites.Presentation.Tests/FoodDiary.Modules.Favorites.Presentation.Tests.csproj",
         "Modules/Gamification/tests/FoodDiary.Modules.Gamification.Presentation.Tests/FoodDiary.Modules.Gamification.Presentation.Tests.csproj",
         "Modules/Hydration/tests/FoodDiary.Modules.Hydration.Presentation.Tests/FoodDiary.Modules.Hydration.Presentation.Tests.csproj",
@@ -160,6 +162,7 @@
       "name": "integration-3",
       "projects": [
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.IntegrationTests/FoodDiary.Modules.Admin.Infrastructure.IntegrationTests.csproj",
+        "Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Infrastructure.IntegrationTests/FoodDiary.Modules.FeatureRollouts.Infrastructure.IntegrationTests.csproj",
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Infrastructure.Tests/FoodDiary.Modules.Billing.Infrastructure.Tests.csproj",
         "Modules/DailyAdvices/tests/FoodDiary.Modules.DailyAdvices.Infrastructure.Tests/FoodDiary.Modules.DailyAdvices.Infrastructure.Tests.csproj",
         "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Infrastructure.Tests/FoodDiary.Modules.Dietologist.Infrastructure.Tests.csproj",

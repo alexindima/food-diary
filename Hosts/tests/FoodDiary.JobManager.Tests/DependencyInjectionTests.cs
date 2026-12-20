@@ -39,8 +39,11 @@ public sealed class DependencyInjectionTests {
         Assert.All(jobs, job => Assert.NotNull(scope.ServiceProvider.GetRequiredService(job)));
         Assert.NotNull(scope.ServiceProvider.GetRequiredService<JobManagerHealth>());
         // An unregistered IEnumerable resolves to an empty list and would silently allow purge.
-        Assert.Single(scope.ServiceProvider.GetServices<IUserPurgeGuard>(), guard =>
+        IUserPurgeGuard[] guards = [.. scope.ServiceProvider.GetServices<IUserPurgeGuard>()];
+        Assert.Single(guards, guard =>
             string.Equals(guard.GetType().FullName, "FoodDiary.Modules.Billing.Application.Services.BillingUserPurgeGuard", StringComparison.Ordinal));
+        Assert.Single(guards, guard =>
+            string.Equals(guard.GetType().FullName, "FoodDiary.Modules.FeatureRollouts.Infrastructure.Persistence.FeatureTesterPurgeGuard", StringComparison.Ordinal));
         Assert.IsNotAssignableFrom<IUserNotificationProfileService>(
             scope.ServiceProvider.GetRequiredService<IUserNotificationProfileReadService>());
         Assert.Contains(services, registration => registration.ServiceType == typeof(IHostedService) && registration.ImplementationType == typeof(RecipeModerationWorker));

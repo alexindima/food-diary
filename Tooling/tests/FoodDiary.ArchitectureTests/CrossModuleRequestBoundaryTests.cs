@@ -62,6 +62,8 @@ using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Queries.ReadFavorit
 using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Queries.ReadProductFavoriteStatus;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteRecipes.Queries.ReadFavoriteRecipes;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteRecipes.Queries.ReadRecipeFavoriteStatus;
+using FoodDiary.Modules.FeatureRollouts.Application.Queries.GetEnabledFeatures;
+using FoodDiary.Modules.FeatureRollouts.Contracts.Queries.GetEnabledFeatures;
 using FoodDiary.Modules.Gamification.Application.Commands.CreateAchievementDefinition;
 using FoodDiary.Modules.Gamification.Application.Commands.ReconcileAchievements;
 using FoodDiary.Modules.Gamification.Application.Commands.UpdateAchievementDefinition;
@@ -185,6 +187,7 @@ public sealed class CrossModuleRequestBoundaryTests {
     [InlineData("Dashboard")]
     [InlineData("Exercises")]
     [InlineData("Fasting")]
+    [InlineData("FeatureRollouts")]
     [InlineData("Hydration")]
     [InlineData("Lessons")]
     [InlineData("Marketing")]
@@ -283,6 +286,7 @@ public sealed class CrossModuleRequestBoundaryTests {
     [InlineData(typeof(ReadMealFavoritesOverviewQuery), typeof(ReadMealFavoritesOverviewQueryHandler))]
     [InlineData(typeof(ReadProductFavoriteStatusQuery), typeof(ReadProductFavoriteStatusQueryHandler))]
     [InlineData(typeof(ReadRecipeFavoriteStatusQuery), typeof(ReadRecipeFavoriteStatusQueryHandler))]
+    [InlineData(typeof(GetEnabledFeaturesQuery), typeof(GetEnabledFeaturesQueryHandler))]
     [InlineData(typeof(CleanupMarketingAttributionCommand), typeof(CleanupMarketingAttributionCommandHandler))]
     [InlineData(typeof(CleanupExpiredNotificationsCommand), typeof(CleanupExpiredNotificationsCommandHandler))]
     [InlineData(typeof(ReadMealCountQuery), typeof(ReadMealCountQueryHandler))]

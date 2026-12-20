@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="NSubstitute" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Application.Abstractions/FoodDiary.Modules.FeatureRollouts.Application.Abstractions.csproj" />
+    <ProjectReference Include="../../Application/FoodDiary.Modules.FeatureRollouts.Application.csproj" />
+    <ProjectReference Include="../../Contracts/FoodDiary.Modules.FeatureRollouts.Contracts.csproj" />
+  </ItemGroup>
+</Project>

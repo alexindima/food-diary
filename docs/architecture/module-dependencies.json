@@ -82,6 +82,9 @@
     "Favorites": [
       "Users"
     ],
+    "FeatureRollouts": [
+      "Users"
+    ],
     "Gamification": [
       "Meals",
       "Users"
@@ -237,6 +240,9 @@
       "Users"
     ],
     "Favorites": [
+      "Users"
+    ],
+    "FeatureRollouts": [
       "Users"
     ],
     "Gamification": [

@@ -142,15 +142,6 @@ Source: `Modules/Admin/Presentation/Controllers/AdminEmailTemplatesController.cs
 - `PUT /api/v{version:apiVersion}/admin/email-templates/{key:maxlength(64)}/{locale:maxlength(10)}`
 - `POST /api/v{version:apiVersion}/admin/email-templates/test`
 
-### AdminFeaturesController
-
-Source: `Modules/Admin/Presentation/Controllers/AdminFeaturesController.cs`
-
-- `GET /api/v{version:apiVersion}/admin/features`
-- `PUT /api/v{version:apiVersion}/admin/features/{key}`
-- `GET /api/v{version:apiVersion}/admin/users/{id:guid}/tester`
-- `PUT /api/v{version:apiVersion}/admin/users/{id:guid}/tester`
-
 ### AdminLessonsController
 
 Source: `Modules/Admin/Presentation/Controllers/AdminLessonsController.cs`
@@ -251,26 +242,20 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - `PATCH /api/v{version:apiVersion}/admin/users/{id:guid}`
 - `POST /api/v{version:apiVersion}/admin/users/{id:guid}/impersonation`
 
-### FeaturesController
-
-Source: `Modules/Admin/Presentation/Controllers/FeaturesController.cs`
-
-- `GET /api/v{version:apiVersion}/features`
-
 ## Boundary Health
 
 - Role: orchestrator
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AdminImpersonationSession
-- Public contract files: 97
+- Public contract files: 91
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 97
-- Interfaces: 20
+- Public contract types: 91
+- Interfaces: 18
 - DTO/read-model/projection types: 28
 - Enums: 3
 - Exported repository-shaped contracts: 5
@@ -281,7 +266,6 @@ Source: `Modules/Admin/Presentation/Controllers/FeaturesController.cs`
 - `class AdminMailInboxErrors`
 - `class AdminMcpOperationErrors`
 - `class AdminMcpQaAccountErrors`
-- `class FeatureErrors`
 - `class ImpersonationErrors`
 - `enum AdminDashboardSmokeOutcome`
 - `enum AdminMcpOperationKind`
@@ -304,17 +288,18 @@ Source: `Modules/Admin/Presentation/Controllers/FeaturesController.cs`
 - `interface IBugAcknowledgementReceipts`
 - `interface IBugAcknowledgementSource`
 - `interface IDiaryFeedbackReceipts`
-- `interface IFeatureRolloutReader`
-- `interface IFeatureRolloutWriter`
 - `record AdminAuditRunSummary`
 - `record AdminBillingCancellationReadModel`
-- ... 67 more type(s)
+- `record AdminBillingCancellationReasonReadModel`
+- `record AdminBillingCancellationReportReadModel`
+- `record AdminBillingListFilter`
+- ... 61 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 79 matching test files across 7 layers.
+Showing 30 of 77 matching test files across 7 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/AdminMcpDraftCleanupJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminAiPromptRevisionIntegrationTests.cs`
 - [application] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminAchievementDefinitionHandlerTests.cs`

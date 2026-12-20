@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
-using FoodDiary.Modules.Admin.Contracts.Models;
 using FoodDiary.Modules.Admin.Presentation.Responses;
+using FoodDiary.Modules.FeatureRollouts.Contracts.Models;
 using FoodDiary.Modules.Identity.Presentation.Security;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -21,8 +21,8 @@ public sealed class FeatureRolloutApiTests(FeatureRolloutApiTests.Factory factor
     private const string Probe = "/api/v1/test-feature";
 
     [RequiresDockerFact]
-    [WriteGuarantee("FoodDiary.Modules.Admin.Application.Commands.SetAdminTester.SetAdminTesterCommand")]
-    [WriteGuarantee("FoodDiary.Modules.Admin.Application.Commands.SetFeatureMode.SetFeatureModeCommand")]
+    [WriteGuarantee("FoodDiary.Modules.FeatureRollouts.Application.Commands.SetAdminTester.SetAdminTesterCommand")]
+    [WriteGuarantee("FoodDiary.Modules.FeatureRollouts.Application.Commands.SetFeatureMode.SetFeatureModeCommand")]
     public async Task Rollout_EnforcesEachModeOnDirectRequestsAndRevokesAccessWithinTheSameSession() {
         using HttpClient administrator = CookieAuthenticationScenario.CreateBrowser(factory);
         using HttpClient participant = CookieAuthenticationScenario.CreateBrowser(factory);

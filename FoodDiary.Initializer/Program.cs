@@ -40,6 +40,7 @@ using FoodDiary.Modules.Dashboard.Application;
 using FoodDiary.Modules.Dietologist.Infrastructure;
 using FoodDiary.Modules.Exercises.Infrastructure;
 using FoodDiary.Modules.Fasting.Infrastructure;
+using FoodDiary.Modules.FeatureRollouts.Infrastructure;
 using FoodDiary.Modules.Favorites.Infrastructure;
 using FoodDiary.Modules.Identity.Application;
 using FoodDiary.Modules.Images.Application;
@@ -407,6 +408,7 @@ public partial class Program {
             services.AddHydrationModule();
             services.AddExercisesModule();
             services.AddFastingModule();
+            services.AddFeatureRolloutsModule();
             services.AddFavoritesModule();
             services.AddIdentityModule();
             services.AddImagesModule();

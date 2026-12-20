@@ -80,6 +80,9 @@ Rules for `Tooling/tests/FoodDiary.ArchitectureTests/`.
 
 - `MigratedModuleNamespaceTests` enforces canonical project names and folder namespaces across Billing, BodyMetrics and ContentReports, including tests. BodyMetrics keeps only separate write and read-model repository ports. PhysicalProjectLayoutTests has no remaining BodyMetrics nesting exceptions.
 
+- FeatureRollouts owns the feature registry, tester membership, rollout modes and the authenticated availability query. Keep the module's read model in FoodDiary.ReadModel.Composition, the tester-to-user FK in central composition and the user purge guard in FeatureRollouts Infrastructure. Other modules may consume its narrow Contracts. Admin routes do not transfer ownership to the Admin module.
+- `ModuleContextFactoryBoundaryTests` compares coordinated registrations with the reviewed module names. Include a new coordinated module there. `LayeringTests` reconciles physical Presentation projects with the production project inventory.
+
 - `PhysicalProjectLayoutTests` scans physical `.csproj` paths, including projects not yet in the solution, while pruning build caches and package folders. It rejects new nesting and stale entries in the exact legacy baseline. Move projects to sibling folders and remove resolved baseline entries; do not extend the baseline for new projects.
 
 - PresentationContractBoundaryTests prohibits module-to-foreign-Presentation references. Reusable Presentation.Contracts contain wire DTOs only; Presentation.Mappings depend on narrow contracts and pure mappings, never controllers, handlers, framework/provider packages or persistence. Dashboard public snapshot/query declarations belong to Contracts; see ADR 0039.

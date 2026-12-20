@@ -49,6 +49,7 @@ using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 using FoodDiary.Modules.Admin.Domain.Entities;
 using FoodDiary.Modules.Admin.Infrastructure;
+using FoodDiary.Modules.FeatureRollouts.Infrastructure;
 using FoodDiary.Modules.Ai.Domain.Entities;
 using FoodDiary.Modules.Ai.Infrastructure;
 using FoodDiary.Modules.Ai.PersistenceModel;
@@ -302,7 +303,7 @@ public sealed class SharedUserPurgeContextsIntegrationTests(PostgresDatabaseFixt
         services.AddSingleton<SharedPersistenceDbContext>(central);
         services.AddSingleton(Substitute.For<IDomainEventPublisher>());
         services.AddHydrationModule().AddBodyMetricsModule().AddCyclesModule();
-        services.AddAdminPersistence().AddDietologistModule().AddMealsPersistence().AddMealPlanningModule()
+        services.AddAdminPersistence().AddFeatureRolloutsPersistence().AddDietologistModule().AddMealsPersistence().AddMealPlanningModule()
             .AddRecentItemsModule().AddAiPersistence().AddIdentityPersistence().AddProductsPersistence().AddRecipesPersistence()
             .AddImagesInfrastructure();
         return services.BuildServiceProvider();

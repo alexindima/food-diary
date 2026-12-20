@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1734,
+    "productionProjectEdges": 1767,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
     "moduleCycleNodes": 0,
-    "backendBusinessModules": 34,
+    "backendBusinessModules": 35,
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 123,
     "routedStandaloneComponents": 78,
     "componentsWithoutDirectSpecs": 163,
-    "criticalSymbolsWithoutTestReferences": 61,
+    "criticalSymbolsWithoutTestReferences": 60,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -23,7 +23,7 @@
   "moduleHotspots": [
     {
       "module": "Users",
-      "fanIn": 31,
+      "fanIn": 32,
       "fanOut": 0,
       "level": "review-candidate",
       "role": "aggregate-owner"
@@ -242,6 +242,13 @@
       "module": "MealPlanning",
       "fanIn": 0,
       "fanOut": 2,
+      "level": "informational",
+      "role": "aggregate-owner"
+    },
+    {
+      "module": "FeatureRollouts",
+      "fanIn": 0,
+      "fanOut": 1,
       "level": "informational",
       "role": "aggregate-owner"
     },
@@ -7230,7 +7237,7 @@
     {
       "name": "SetAdminTesterCommandHandler",
       "role": "CommandHandler",
-      "path": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
+      "path": "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
       "line": 13,
       "testReferenceCount": 0,
       "testReferences": [],
@@ -7240,7 +7247,7 @@
     {
       "name": "SetFeatureModeCommandHandler",
       "role": "CommandHandler",
-      "path": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
+      "path": "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
       "line": 16,
       "testReferenceCount": 0,
       "testReferences": [],
@@ -7282,16 +7289,6 @@
       "role": "Controller",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Export/MailInboxExportController.cs",
       "line": 14,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
-      "name": "FeatureAuthorizationHandler",
-      "role": "Handler",
-      "path": "Modules/Admin/Presentation/Filters/FeatureAuthorizationHandler.cs",
-      "line": 11,
       "testReferenceCount": 0,
       "testReferences": [],
       "coverageKind": "none",
@@ -7360,7 +7357,7 @@
     {
       "name": "GetAdminFeaturesQueryHandler",
       "role": "QueryHandler",
-      "path": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
+      "path": "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
       "line": 14,
       "testReferenceCount": 0,
       "testReferences": [],
@@ -7390,7 +7387,7 @@
     {
       "name": "GetAdminTesterQueryHandler",
       "role": "QueryHandler",
-      "path": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
+      "path": "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
       "line": 11,
       "testReferenceCount": 0,
       "testReferences": [],

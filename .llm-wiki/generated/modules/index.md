@@ -12,7 +12,7 @@ sources:
 
 # Application Modules
 
-This index unifies 0 folder modules and 34 extracted application modules.
+This index unifies 0 folder modules and 35 extracted application modules.
 Business-module edges, abstraction contracts, adapter consumers, and runtime composition
 are reported separately; `none observed` never means proven isolation.
 
@@ -31,6 +31,7 @@ are reported separately; `none observed` never means proven isolation.
 | [Export](export.md) | read-composer | 3 | 3 | 0 | 4 | project-reference-matrix |
 | [Fasting](fasting.md) | aggregate-owner | 2 | 2 | 1 | 3 | project-reference-matrix |
 | [Favorites](favorites.md) | aggregate-owner | 1 | 4 | 3 | 3 | project-reference-matrix |
+| [FeatureRollouts](feature-rollouts.md) | aggregate-owner | 1 | 1 | 0 | 3 | project-reference-matrix |
 | [Gamification](gamification.md) | aggregate-owner | 2 | 2 | 2 | 3 | project-reference-matrix |
 | [Hydration](hydration.md) | aggregate-owner | 1 | 1 | 3 | 2 | project-reference-matrix |
 | [Identity](identity.md) | aggregate-owner | 2 | 2 | 4 | 3 | project-reference-matrix-and-module-boundary-tests |
@@ -48,7 +49,7 @@ are reported separately; `none observed` never means proven isolation.
 | [Statistics](statistics.md) | read-composer | 4 | 4 | 0 | 3 | project-reference-matrix |
 | [Tdee](tdee.md) | read-composer | 4 | 4 | 1 | 3 | project-reference-matrix |
 | [Usda](usda.md) | reference-data-owner | 1 | 2 | 2 | 3 | project-reference-matrix-and-module-boundary-tests |
-| [Users](users.md) | aggregate-owner | 0 | 1 | 31 | 3 | project-reference-matrix-and-module-boundary-tests |
+| [Users](users.md) | aggregate-owner | 0 | 1 | 32 | 3 | project-reference-matrix-and-module-boundary-tests |
 | [Wearables](wearables.md) | aggregate-owner | 1 | 1 | 0 | 3 | assembly-isolated |
 | [WeeklyCheckIn](weekly-check-in.md) | read-composer | 4 | 4 | 0 | 2 | project-reference-matrix |
 | [WeeklyGoals](weekly-goals.md) | aggregate-owner | 3 | 3 | 0 | 3 | project-reference-matrix |

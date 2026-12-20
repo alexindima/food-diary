@@ -299,35 +299,6 @@ namespace FoodDiary.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("FoodDiary.Modules.Admin.Domain.Entities.FeatureRollout", b =>
-                {
-                    b.Property<string>("Key")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("Mode")
-                        .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
-
-                    b.HasKey("Key");
-
-                    b.ToTable("FeatureRollouts", t =>
-                        {
-                            t.HasCheckConstraint("CK_FeatureRollouts_Mode", "\"Mode\" IN ('Off', 'Testers', 'Everyone')");
-                        });
-                });
-
-            modelBuilder.Entity("FoodDiary.Modules.Admin.Domain.Entities.FeatureTester", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("UserId");
-
-                    b.ToTable("FeatureTesters");
-                });
-
             modelBuilder.Entity("FoodDiary.Modules.Admin.PersistenceModel.BugAcknowledgementReceipt", b =>
                 {
                     b.Property<Guid>("InboxId")
@@ -2431,6 +2402,35 @@ namespace FoodDiary.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("FavoriteRecipes");
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.FeatureRollouts.Domain.Entities.FeatureRollout", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("FeatureRollouts", t =>
+                        {
+                            t.HasCheckConstraint("CK_FeatureRollouts_Mode", "\"Mode\" IN ('Off', 'Testers', 'Everyone')");
+                        });
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.FeatureRollouts.Domain.Entities.FeatureTester", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("FeatureTesters");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Gamification.Domain.Entities.Achievements.AchievementDefinition", b =>
@@ -6065,15 +6065,6 @@ namespace FoodDiary.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
-            modelBuilder.Entity("FoodDiary.Modules.Admin.Domain.Entities.FeatureTester", b =>
-                {
-                    b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("FoodDiary.Modules.Admin.PersistenceModel.DiaryFeedbackReceipt", b =>
                 {
                     b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
@@ -6531,6 +6522,15 @@ namespace FoodDiary.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.FeatureRollouts.Domain.Entities.FeatureTester", b =>
+                {
                     b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")

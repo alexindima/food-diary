@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Favorites.PersistenceModel;
+using FoodDiary.Modules.FeatureRollouts.PersistenceModel;
 using FoodDiary.Modules.MealPlanning.PersistenceModel;
 using FoodDiary.Modules.Users.PersistenceModel;
 using FoodDiary.Modules.Wearables.PersistenceModel;
@@ -33,6 +34,7 @@ public sealed class ScalarPersistenceBoundaryTests {
     [InlineData(typeof(MealsPersistenceModelRegistration), "Meals")]
     [InlineData(typeof(ProductsPersistenceModelRegistration), "Products")]
     [InlineData(typeof(FavoritesPersistenceModelRegistration), "Favorites")]
+    [InlineData(typeof(FeatureRolloutsPersistenceModelRegistration), "FeatureRollouts")]
     [InlineData(typeof(MealPlanningPersistenceModelRegistration), "MealPlanning")]
     [InlineData(typeof(UsersPersistenceModelRegistration), "Users")]
     [InlineData(typeof(DietologistPersistenceModelRegistration), "Dietologist")]

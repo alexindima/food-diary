@@ -4,6 +4,7 @@ namespace FoodDiary.ArchitectureTests;
 public sealed class NarrowConsumerContractTests {
     [Theory]
     [InlineData("FoodDiary.Modules.Favorites.Contracts")]
+    [InlineData("FoodDiary.Modules.FeatureRollouts.Contracts")]
     [InlineData("FoodDiary.Modules.RecentItems.Contracts")]
     [InlineData("FoodDiary.Modules.Billing.Contracts")]
     [InlineData("FoodDiary.Modules.Dietologist.Contracts")]
@@ -41,6 +42,7 @@ public sealed class NarrowConsumerContractTests {
 
     [Theory]
     [InlineData("Favorites")]
+    [InlineData("FeatureRollouts")]
     [InlineData("RecentItems")]
     [InlineData("Billing")]
     [InlineData("Dietologist")]

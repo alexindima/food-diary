@@ -24,8 +24,6 @@ public static class AdminModuleRegistration {
 
     public static IServiceCollection AddAdminPersistence(this IServiceCollection services) {
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserDataPurgeParticipant, AdminUserDataPurgeParticipant>());
-        services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserPurgeGuard, AdminUserDataPurgeParticipant>());
-        services.AddScoped<IFeatureRolloutWriter, FeatureRolloutWriter>();
         services.AddScoped(static provider => provider.GetRequiredService<IModuleContextFactory>()
             .CreateModuleContext<AdminDbContext>(static options => new AdminDbContext(options)));
         services.AddScoped<IAdminImpersonationSessionWriteRepository>(static provider => new AdminImpersonationSessionRepository(

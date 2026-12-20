@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1865,
     "ambiguousContracts": 35,
-    "consumerEdges": 19765,
-    "productionConsumerEdges": 11130,
-    "testConsumerEdges": 8635,
+    "consumerEdges": 19772,
+    "productionConsumerEdges": 11133,
+    "testConsumerEdges": 8639,
     "consumedContracts": 1865,
     "unconsumedContracts": 0
   },
@@ -1365,7 +1365,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Responses/AdminFeatureHttpResponse.cs"
+        "Modules/FeatureRollouts/Presentation/Responses/AdminFeatureHttpResponse.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -1382,7 +1382,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Requests/AdminFeatureModeHttpRequest.cs"
+        "Modules/FeatureRollouts/Presentation/Requests/AdminFeatureModeHttpRequest.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -2215,7 +2215,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Requests/AdminTesterHttpRequest.cs"
+        "Modules/FeatureRollouts/Presentation/Requests/AdminTesterHttpRequest.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -2232,7 +2232,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Responses/AdminTesterHttpResponse.cs"
+        "Modules/FeatureRollouts/Presentation/Responses/AdminTesterHttpResponse.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -7066,7 +7066,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Responses/EnabledFeaturesHttpResponse.cs"
+        "Modules/FeatureRollouts/Presentation/Responses/EnabledFeaturesHttpResponse.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -8103,7 +8103,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -8878,7 +8878,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQuery.cs"
+        "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQuery.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -9303,7 +9303,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQuery.cs"
+        "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQuery.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -10119,7 +10119,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Admin/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs"
+        "Modules/FeatureRollouts/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -15686,7 +15686,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutReader.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutReader.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -15703,7 +15703,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutWriter.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutWriter.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -27568,7 +27568,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs"
+        "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -27653,7 +27653,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs"
+        "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -37022,10 +37022,10 @@
         "Response"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Responses/AdminFeatureHttpResponse.cs"
+        "Modules/FeatureRollouts/Presentation/Responses/AdminFeatureHttpResponse.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminFeaturesController.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Controllers/AdminFeaturesController.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -37035,10 +37035,10 @@
         "Response"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Responses/AdminFeatureHttpResponse.cs"
+        "Modules/FeatureRollouts/Presentation/Responses/AdminFeatureHttpResponse.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Mappings/FeatureHttpMappings.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Mappings/FeatureHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -37048,10 +37048,10 @@
         "Request"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Requests/AdminFeatureModeHttpRequest.cs"
+        "Modules/FeatureRollouts/Presentation/Requests/AdminFeatureModeHttpRequest.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminFeaturesController.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Controllers/AdminFeaturesController.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -37061,10 +37061,10 @@
         "Request"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Requests/AdminFeatureModeHttpRequest.cs"
+        "Modules/FeatureRollouts/Presentation/Requests/AdminFeatureModeHttpRequest.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Mappings/FeatureHttpMappings.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Mappings/FeatureHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -40207,10 +40207,10 @@
         "Request"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Requests/AdminTesterHttpRequest.cs"
+        "Modules/FeatureRollouts/Presentation/Requests/AdminTesterHttpRequest.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminFeaturesController.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Controllers/AdminFeaturesController.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -40220,10 +40220,10 @@
         "Request"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Requests/AdminTesterHttpRequest.cs"
+        "Modules/FeatureRollouts/Presentation/Requests/AdminTesterHttpRequest.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Mappings/FeatureHttpMappings.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Mappings/FeatureHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -40233,10 +40233,10 @@
         "Response"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Responses/AdminTesterHttpResponse.cs"
+        "Modules/FeatureRollouts/Presentation/Responses/AdminTesterHttpResponse.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminFeaturesController.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Controllers/AdminFeaturesController.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -40246,10 +40246,10 @@
         "Response"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Responses/AdminTesterHttpResponse.cs"
+        "Modules/FeatureRollouts/Presentation/Responses/AdminTesterHttpResponse.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Mappings/FeatureHttpMappings.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Mappings/FeatureHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -68293,10 +68293,10 @@
         "Response"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Responses/EnabledFeaturesHttpResponse.cs"
+        "Modules/FeatureRollouts/Presentation/Responses/EnabledFeaturesHttpResponse.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Controllers/FeaturesController.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Controllers/FeaturesController.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -68306,10 +68306,10 @@
         "Response"
       ],
       "definitionPaths": [
-        "Modules/Admin/Presentation/Responses/EnabledFeaturesHttpResponse.cs"
+        "Modules/FeatureRollouts/Presentation/Responses/EnabledFeaturesHttpResponse.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Mappings/FeatureHttpMappings.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Mappings/FeatureHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -74273,10 +74273,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "FoodDiary.ReadModel.Composition/Admin/FeatureRolloutReader.cs",
+      "consumerPath": "FoodDiary.ReadModel.Composition/FeatureRollouts/FeatureRolloutReader.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -74286,10 +74286,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutReader.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutReader.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -74299,10 +74299,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -74312,10 +74312,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -74325,10 +74325,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/FeatureCatalogTests.cs",
+      "consumerPath": "Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Application.Tests/FeatureCatalogTests.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -74338,10 +74338,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Models/FeatureRolloutSnapshot.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.IntegrationTests/Integration/FeatureRolloutIntegrationTests.cs",
+      "consumerPath": "Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Infrastructure.IntegrationTests/Integration/FeatureRolloutIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -77636,10 +77636,10 @@
         "Query"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQuery.cs"
+        "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -77649,10 +77649,10 @@
         "Query"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQuery.cs"
+        "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Mappings/FeatureHttpMappings.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Mappings/FeatureHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -79014,10 +79014,10 @@
         "Query"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQuery.cs"
+        "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -79027,10 +79027,10 @@
         "Query"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQuery.cs"
+        "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Mappings/FeatureHttpMappings.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Mappings/FeatureHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -82082,10 +82082,10 @@
         "Query"
       ],
       "definitionPaths": [
-        "Modules/Admin/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs"
+        "Modules/FeatureRollouts/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -82095,10 +82095,10 @@
         "Query"
       ],
       "definitionPaths": [
-        "Modules/Admin/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs"
+        "Modules/FeatureRollouts/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Filters/FeatureAuthorizationHandler.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Filters/FeatureAuthorizationHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -82108,10 +82108,10 @@
         "Query"
       ],
       "definitionPaths": [
-        "Modules/Admin/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs"
+        "Modules/FeatureRollouts/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Mappings/FeatureHttpMappings.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Mappings/FeatureHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -82121,12 +82121,38 @@
         "Query"
       ],
       "definitionPaths": [
-        "Modules/Admin/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs"
+        "Modules/FeatureRollouts/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/FeatureCatalogTests.cs",
+      "consumerPath": "Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Application.Tests/FeatureCatalogTests.cs",
       "isTest": true,
       "referenceCount": 3
+    },
+    {
+      "contract": "GetEnabledFeaturesQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/FeatureRollouts/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Presentation.Tests/FeatureAuthorizationHandlerTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "GetEnabledFeaturesQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/FeatureRollouts/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "GetExerciseEntriesQuery",
@@ -97049,32 +97075,6 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IAtomicCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IAtomicCommand",
-      "roles": [
-        "Command"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IAtomicCommand.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IAtomicCommand",
-      "roles": [
-        "Command"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IAtomicCommand.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/UpdateAdminUser/UpdateAdminUserCommand.cs",
       "isTest": false,
       "referenceCount": 1
@@ -97336,6 +97336,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Contracts/Commands/SendClientTaskReminders/SendClientTaskRemindersCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IAtomicCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IAtomicCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IAtomicCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IAtomicCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -98193,32 +98219,6 @@
         "Shared/FoodDiary.Audit.Contracts/Audit/Common/IAuditEntryWriter.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IAuditEntryWriter",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Audit.Contracts/Audit/Common/IAuditEntryWriter.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IAuditEntryWriter",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Audit.Contracts/Audit/Common/IAuditEntryWriter.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/GetDietologistClientDashboardQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -98246,6 +98246,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IAuditEntryWriter",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Audit.Contracts/Audit/Common/IAuditEntryWriter.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IAuditEntryWriter",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Audit.Contracts/Audit/Common/IAuditEntryWriter.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -104342,19 +104368,6 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommand",
-      "roles": [
-        "Command"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/SetAdminUserPassword/SetAdminUserPasswordCommand.cs",
       "isTest": false,
       "referenceCount": 1
@@ -104369,19 +104382,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/SetAdminUserPremiumGrant/SetAdminUserPremiumGrantCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommand",
-      "roles": [
-        "Command"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -105357,6 +105357,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Favorites/Application/FavoriteRecipes/Commands/RemoveFavoriteRecipe/RemoveFavoriteRecipeCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -107163,19 +107189,6 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommandHandler",
-      "roles": [
-        "CommandHandler"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/SetAdminUserPassword/SetAdminUserPasswordCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -107190,19 +107203,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/SetAdminUserPremiumGrant/SetAdminUserPremiumGrantCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommandHandler",
-      "roles": [
-        "CommandHandler"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -108113,6 +108113,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Favorites/Application/FavoriteRecipes/Commands/RemoveFavoriteRecipe/RemoveFavoriteRecipeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommandHandler",
+      "roles": [
+        "CommandHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommandHandler",
+      "roles": [
+        "CommandHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -109659,19 +109685,6 @@
         "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "FoodDiary.ReadModel.Composition/Admin/FeatureRolloutReader.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICompositionReadContext",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/Ai/AiUsageQuery.cs",
       "isTest": false,
       "referenceCount": 1
@@ -109816,6 +109829,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/Favorites/FavoriteRecipeQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICompositionReadContext",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.ReadModel.Composition/FeatureRollouts/FeatureRolloutReader.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -126517,10 +126543,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutReader.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutReader.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "FoodDiary.ReadModel.Composition/Admin/FeatureRolloutReader.cs",
+      "consumerPath": "FoodDiary.ReadModel.Composition/FeatureRollouts/FeatureRolloutReader.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -126530,7 +126556,7 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutReader.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutReader.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/ReadModelCompositionRegistration.cs",
@@ -126543,10 +126569,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutReader.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutReader.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -126556,10 +126582,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutReader.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutReader.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -126569,10 +126595,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutReader.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutReader.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -126582,10 +126608,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutReader.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutReader.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Infrastructure/Persistence/FeatureRolloutWriter.cs",
+      "consumerPath": "Modules/FeatureRollouts/Infrastructure/Persistence/FeatureRolloutWriter.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -126595,10 +126621,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutReader.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutReader.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/FeatureCatalogTests.cs",
+      "consumerPath": "Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Application.Tests/FeatureCatalogTests.cs",
       "isTest": true,
       "referenceCount": 2
     },
@@ -126608,10 +126634,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutReader.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutReader.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.IntegrationTests/Integration/FeatureRolloutIntegrationTests.cs",
+      "consumerPath": "Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Infrastructure.IntegrationTests/Integration/FeatureRolloutIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 2
     },
@@ -126621,10 +126647,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutWriter.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutWriter.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -126634,10 +126660,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutWriter.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutWriter.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -126647,10 +126673,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutWriter.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutWriter.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Infrastructure/AdminModuleRegistration.cs",
+      "consumerPath": "Modules/FeatureRollouts/Infrastructure/FeatureRolloutsModuleRegistration.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -126660,10 +126686,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutWriter.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutWriter.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Infrastructure/Persistence/FeatureRolloutWriter.cs",
+      "consumerPath": "Modules/FeatureRollouts/Infrastructure/Persistence/FeatureRolloutWriter.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -126673,10 +126699,10 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutWriter.cs"
+        "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutWriter.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.IntegrationTests/Integration/FeatureRolloutIntegrationTests.cs",
+      "consumerPath": "Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Infrastructure.IntegrationTests/Integration/FeatureRolloutIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 4
     },
@@ -140443,6 +140469,19 @@
         "Shared/FoodDiary.Persistence.Abstractions/IModuleContextFactory.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Infrastructure/FeatureRolloutsModuleRegistration.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IModuleContextFactory",
+      "roles": [
+        "Factory"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Persistence.Abstractions/IModuleContextFactory.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Gamification/Infrastructure/ModuleRegistration.cs",
       "isTest": false,
       "referenceCount": 1
@@ -141588,6 +141627,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Infrastructure/Persistence/DietologistUserDataPurgeParticipant.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IModuleTransactionCoordinator",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Persistence.Abstractions/IModuleTransactionCoordinator.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Infrastructure/Persistence/FeatureTesterPurgeGuard.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -153175,19 +153227,6 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQuery.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IQuery",
-      "roles": [
-        "Query"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminImpersonationSessions/GetAdminImpersonationSessionsQuery.cs",
       "isTest": false,
       "referenceCount": 1
@@ -153305,19 +153344,6 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQuery.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IQuery",
-      "roles": [
-        "Query"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminUser/GetAdminUserQuery.cs",
       "isTest": false,
       "referenceCount": 1
@@ -153397,19 +153423,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetCollaborationAudit/GetCollaborationAuditQuery.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IQuery",
-      "roles": [
-        "Query"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -154242,6 +154255,45 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Favorites/Contracts/FavoriteRecipes/Queries/ReadRecipeFavoriteStatus/ReadRecipeFavoriteStatusQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -155567,19 +155619,6 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQueryHandler.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IQueryHandler",
-      "roles": [
-        "QueryHandler"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQueryHandler.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminImpersonationSessions/GetAdminImpersonationSessionsQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -155697,19 +155736,6 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQueryHandler.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IQueryHandler",
-      "roles": [
-        "QueryHandler"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQueryHandler.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminUser/GetAdminUserQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -155789,19 +155815,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetCollaborationAudit/GetCollaborationAuditQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IQueryHandler",
-      "roles": [
-        "QueryHandler"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQueryHandler.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -156634,6 +156647,45 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Favorites/Application/FavoriteRecipes/Queries/ReadRecipeFavoriteStatus/ReadRecipeFavoriteStatusQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IQueryHandler",
+      "roles": [
+        "QueryHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQueryHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IQueryHandler",
+      "roles": [
+        "QueryHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQueryHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IQueryHandler",
+      "roles": [
+        "QueryHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQueryHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -170946,19 +170998,6 @@
         "Shared/FoodDiary.Mediator/ISender.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminFeaturesController.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ISender",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Mediator/ISender.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Presentation/Controllers/AdminLessonsController.cs",
       "isTest": false,
       "referenceCount": 1
@@ -171102,35 +171141,9 @@
         "Shared/FoodDiary.Mediator/ISender.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Controllers/FeaturesController.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ISender",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Mediator/ISender.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Presentation/Extensions/AdminMcpConfirmationEndpoints.cs",
       "isTest": false,
       "referenceCount": 4
-    },
-    {
-      "contract": "ISender",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Mediator/ISender.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Filters/FeatureAuthorizationHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
     },
     {
       "contract": "ISender",
@@ -172156,6 +172169,45 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Favorites/Presentation/Features/FavoriteRecipes/Controllers/FavoriteRecipesController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Controllers/AdminFeaturesController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Controllers/FeaturesController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Filters/FeatureAuthorizationHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -174849,6 +174901,19 @@
       "consumerPath": "Modules/Favorites/tests/FoodDiary.Modules.Favorites.Presentation.Tests/FavoriteRecipesControllerTests.cs",
       "isTest": true,
       "referenceCount": 5
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Presentation.Tests/FeatureAuthorizationHandlerTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "ISender",
@@ -189328,32 +189393,6 @@
         "Modules/Users/Contracts/Common/IUserPurgeGuard.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Infrastructure/AdminModuleRegistration.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IUserPurgeGuard",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/IUserPurgeGuard.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Infrastructure/Persistence/AdminUserDataPurgeParticipant.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IUserPurgeGuard",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/IUserPurgeGuard.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Application/DependencyInjection.cs",
       "isTest": false,
       "referenceCount": 1
@@ -189368,6 +189407,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/Application/Services/BillingUserPurgeGuard.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserPurgeGuard",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserPurgeGuard.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Infrastructure/FeatureRolloutsModuleRegistration.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserPurgeGuard",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserPurgeGuard.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Infrastructure/Persistence/FeatureTesterPurgeGuard.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -189395,7 +189460,20 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.JobManager.Tests/DependencyInjectionTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
+    },
+    {
+      "contract": "IUserPurgeGuard",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserPurgeGuard.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedAdminContextCompositionIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "IUserPurgeGuard",
@@ -189745,19 +189823,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/CreateAdminLesson/CreateAdminLessonCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IUserRequest",
-      "roles": [
-        "Request"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -191019,6 +191084,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Favorites/Application/FavoriteRecipes/Queries/IsRecipeFavorite/IsRecipeFavoriteQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Contracts/Queries/GetEnabledFeatures/GetEnabledFeaturesQuery.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -197700,7 +197778,7 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IWriteCapability.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application.Abstractions/Common/IFeatureRolloutWriter.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application.Abstractions/Common/IFeatureRolloutWriter.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -242304,10 +242382,10 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs"
+        "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -242317,10 +242395,10 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs"
+        "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Mappings/FeatureHttpMappings.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Mappings/FeatureHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -242330,7 +242408,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs"
+        "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FeatureRolloutApiTests.cs",
@@ -242577,10 +242655,10 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs"
+        "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -242590,10 +242668,10 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs"
+        "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Mappings/FeatureHttpMappings.cs",
+      "consumerPath": "Modules/FeatureRollouts/Presentation/Mappings/FeatureHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -242603,7 +242681,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs"
+        "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FeatureRolloutApiTests.cs",
@@ -258967,33 +259045,7 @@
         "Modules/Users/Contracts/Common/UserErrors.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "UserErrors",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/UserErrors.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/StartAdminImpersonation/StartAdminImpersonationCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "UserErrors",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/UserErrors.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -259020,19 +259072,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "UserErrors",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/UserErrors.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -259150,6 +259189,45 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Services/DietologistUserContextService.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserErrors",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/UserErrors.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserErrors",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/UserErrors.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserErrors",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/UserErrors.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -260645,19 +260723,6 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "FoodDiary.ReadModel.Composition/Admin/FeatureRolloutReader.cs",
-      "isTest": false,
-      "referenceCount": 4
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/Ai/AiUsageQuery.cs",
       "isTest": false,
       "referenceCount": 6
@@ -260804,6 +260869,19 @@
       "consumerPath": "FoodDiary.ReadModel.Composition/Favorites/FavoriteRecipeQuery.cs",
       "isTest": false,
       "referenceCount": 14
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.ReadModel.Composition/FeatureRollouts/FeatureRolloutReader.cs",
+      "isTest": false,
+      "referenceCount": 4
     },
     {
       "contract": "UserId",
@@ -261243,19 +261321,6 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 6
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/SetAdminUserPassword/SetAdminUserPasswordCommandHandler.cs",
       "isTest": false,
       "referenceCount": 5
@@ -261272,19 +261337,6 @@
       "consumerPath": "Modules/Admin/Application/Commands/SetAdminUserPremiumGrant/SetAdminUserPremiumGrantCommandHandler.cs",
       "isTest": false,
       "referenceCount": 4
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
     },
     {
       "contract": "UserId",
@@ -261373,19 +261425,6 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQueryHandler.cs",
       "isTest": false,
       "referenceCount": 7
@@ -261415,19 +261454,6 @@
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 3
     },
     {
       "contract": "UserId",
@@ -261568,19 +261594,6 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Domain/Entities/FeatureTester.cs",
-      "isTest": false,
-      "referenceCount": 3
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Infrastructure/Persistence/AdminMcpOperationRepository.cs",
       "isTest": false,
       "referenceCount": 2
@@ -261609,7 +261622,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Infrastructure/Persistence/AdminUserDataPurgeParticipant.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 2
     },
     {
       "contract": "UserId",
@@ -261623,19 +261636,6 @@
       "consumerPath": "Modules/Admin/Infrastructure/Persistence/DiaryFeedbackReceipts.cs",
       "isTest": false,
       "referenceCount": 9
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Infrastructure/Persistence/FeatureRolloutWriter.cs",
-      "isTest": false,
-      "referenceCount": 1
     },
     {
       "contract": "UserId",
@@ -266160,6 +266160,97 @@
       "consumerPath": "Modules/Favorites/PersistenceModel/Configurations/FavoriteRecipeConfiguration.cs",
       "isTest": false,
       "referenceCount": 4
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 6
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 3
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Domain/Entities/FeatureTester.cs",
+      "isTest": false,
+      "referenceCount": 3
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Infrastructure/Persistence/FeatureRolloutWriter.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Infrastructure/Persistence/FeatureTesterPurgeGuard.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "UserId",
@@ -280342,7 +280433,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/UserCleanupServiceIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 12
+      "referenceCount": 13
     },
     {
       "contract": "UserId",
@@ -280743,19 +280834,6 @@
         "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 4
-    },
-    {
-      "contract": "UserIdParser",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/SetAdminUserPassword/SetAdminUserPasswordCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
@@ -280772,19 +280850,6 @@
       "consumerPath": "Modules/Admin/Application/Commands/SetAdminUserPremiumGrant/SetAdminUserPremiumGrantCommandHandler.cs",
       "isTest": false,
       "referenceCount": 4
-    },
-    {
-      "contract": "UserIdParser",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
     },
     {
       "contract": "UserIdParser",
@@ -280847,19 +280912,6 @@
         "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "UserIdParser",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
@@ -280874,19 +280926,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "UserIdParser",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -281357,6 +281396,58 @@
       "consumerPath": "Modules/Favorites/Application/FavoriteRecipes/Commands/RemoveFavoriteRecipe/RemoveFavoriteRecipeCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
+    },
+    {
+      "contract": "UserIdParser",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 4
+    },
+    {
+      "contract": "UserIdParser",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Commands/SetFeatureMode/SetFeatureModeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserIdParser",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminFeatures/GetAdminFeaturesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserIdParser",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
     },
     {
       "contract": "UserIdParser",
@@ -291425,9 +291516,17 @@
     {
       "contract": "GetEnabledFeaturesQueryHandler",
       "definitionPaths": [
-        "Modules/Admin/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs"
+        "Modules/FeatureRollouts/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs"
       ],
-      "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/FeatureCatalogTests.cs",
+      "consumerPath": "Modules/FeatureRollouts/tests/FoodDiary.Modules.FeatureRollouts.Application.Tests/FeatureCatalogTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "GetEnabledFeaturesQueryHandler",
+      "definitionPaths": [
+        "Modules/FeatureRollouts/Application/Queries/GetEnabledFeatures/GetEnabledFeaturesQueryHandler.cs"
+      ],
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs",
       "isTest": true
     },
     {
