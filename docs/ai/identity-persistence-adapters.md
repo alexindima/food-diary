@@ -5,6 +5,10 @@ Scope: only UserLoginEventRepository and EmailTemplateProvider, their DI and
 focused tests. The broader audit is in
 `docs/architecture/infrastructure-boundary-audit.md`; deferred items are not moved.
 
+Identity retains login events. `AddEmailTemplatesPersistence` now registers the
+provider and repository in [EmailTemplates](../../Modules/EmailTemplates/AGENTS.md).
+The observations below describe the original move.
+
 ## Compatibility and ownership
 
 Both production class bodies and CLR namespaces move unchanged. The existing
@@ -14,7 +18,7 @@ not reference Identity's adapter project. All three executable consumers already
 call AddIdentityPersistence; that method now owns the three scoped login-event
 aliases and singleton template provider registration.
 
-Identity owns login events/templates. The repository's reporting join to Users is
+Identity owned login events and templates. The repository's reporting join to Users is
 a read projection, not a transfer of User aggregate ownership. Existing canonical
 guides retained the repository centrally as a transitional seam; this tranche
 closes that seam using the already-existing one-way dependency graph. No new ADR

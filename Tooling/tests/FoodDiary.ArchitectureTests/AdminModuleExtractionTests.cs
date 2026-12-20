@@ -28,9 +28,9 @@ public sealed class AdminModuleExtractionTests {
 
     [Fact]
     public void ForeignEmailAndUserDomain_StayWithExistingOwners() {
-        Assert.True(File.Exists(ArchitectureTestPaths.FromRoot("Modules/Identity/Infrastructure/Persistence/Admin/EmailTemplateRepository.cs")));
+        Assert.True(File.Exists(ArchitectureTestPaths.FromRoot("Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplateRepository.cs")));
         Assert.True(File.Exists(ArchitectureTestPaths.FromRoot("Modules/Users/Domain/Entities/UserRoleAuditEvent.cs")));
-        Assert.True(File.Exists(ArchitectureTestPaths.FromRoot("Modules/Identity/Application/Email/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs")));
+        Assert.True(File.Exists(ArchitectureTestPaths.FromRoot("Modules/EmailTemplates/Application/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs")));
         Assert.True(File.Exists(ArchitectureTestPaths.FromRoot("Modules/Users/Application/Commands/UpdateUserByAdministrator/UpdateUserByAdministratorCommandHandler.cs")));
         Assert.Empty(SourceScanner.FindLinePatternViolations(ArchitectureTestPaths.FromRoot("Modules/Admin/Domain"),
             ["class EmailTemplate", "class UserRoleAuditEvent"]));
@@ -77,7 +77,7 @@ public sealed class AdminModuleExtractionTests {
     public void ExtractedAdminAssembly_HasOnlyApprovedProjectReferences() {
         string[] references = ProjectReferenceReader.ReadProjectReferences(
             "Modules/Admin/Application/FoodDiary.Modules.Admin.Application.csproj");
-        Assert.Equal(["FoodDiary.Application.Contracts", "FoodDiary.Audit.Contracts", "FoodDiary.Authentication.Contracts", "FoodDiary.Email.Contracts", "FoodDiary.Mediator", "FoodDiary.Modules.Admin.Application.Abstractions", "FoodDiary.Modules.Admin.Contracts", "FoodDiary.Modules.Admin.Domain", "FoodDiary.Modules.Ai.Contracts", "FoodDiary.Modules.Billing.Contracts", "FoodDiary.Modules.Billing.Domain.Contracts", "FoodDiary.Modules.BodyMetrics.Contracts", "FoodDiary.Modules.ContentReports.Contracts", "FoodDiary.Modules.ContentReports.Domain.Contracts", "FoodDiary.Modules.DailyAdvices.Contracts", "FoodDiary.Modules.Gamification.Contracts", "FoodDiary.Modules.Gamification.Domain.Contracts", "FoodDiary.Modules.Identity.Contracts", "FoodDiary.Modules.Lessons.Contracts", "FoodDiary.Modules.Lessons.Domain.Contracts", "FoodDiary.Modules.Users.Contracts", "FoodDiary.Modules.Users.Domain.Contracts"], references);
+        Assert.Equal(["FoodDiary.Application.Contracts", "FoodDiary.Audit.Contracts", "FoodDiary.Authentication.Contracts", "FoodDiary.Email.Contracts", "FoodDiary.Mediator", "FoodDiary.Modules.Admin.Application.Abstractions", "FoodDiary.Modules.Admin.Contracts", "FoodDiary.Modules.Admin.Domain", "FoodDiary.Modules.Ai.Contracts", "FoodDiary.Modules.Billing.Contracts", "FoodDiary.Modules.Billing.Domain.Contracts", "FoodDiary.Modules.BodyMetrics.Contracts", "FoodDiary.Modules.ContentReports.Contracts", "FoodDiary.Modules.ContentReports.Domain.Contracts", "FoodDiary.Modules.DailyAdvices.Contracts", "FoodDiary.Modules.EmailTemplates.Contracts", "FoodDiary.Modules.Gamification.Contracts", "FoodDiary.Modules.Gamification.Domain.Contracts", "FoodDiary.Modules.Identity.Contracts", "FoodDiary.Modules.Lessons.Contracts", "FoodDiary.Modules.Lessons.Domain.Contracts", "FoodDiary.Modules.Users.Contracts", "FoodDiary.Modules.Users.Domain.Contracts"], references);
     }
 
     [Theory]

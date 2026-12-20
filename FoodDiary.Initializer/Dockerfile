@@ -50,6 +50,12 @@ COPY Modules/Fasting/Contracts/*.csproj Modules/Fasting/Contracts/
 COPY Modules/Fasting/Domain/*.csproj Modules/Fasting/Domain/
 COPY Modules/Fasting/Infrastructure/*.csproj Modules/Fasting/Infrastructure/
 COPY Modules/Fasting/PersistenceModel/*.csproj Modules/Fasting/PersistenceModel/
+COPY Modules/EmailTemplates/Application/*.csproj Modules/EmailTemplates/Application/
+COPY Modules/EmailTemplates/Application.Abstractions/*.csproj Modules/EmailTemplates/Application.Abstractions/
+COPY Modules/EmailTemplates/Contracts/*.csproj Modules/EmailTemplates/Contracts/
+COPY Modules/EmailTemplates/Domain/*.csproj Modules/EmailTemplates/Domain/
+COPY Modules/EmailTemplates/Infrastructure/*.csproj Modules/EmailTemplates/Infrastructure/
+COPY Modules/EmailTemplates/PersistenceModel/*.csproj Modules/EmailTemplates/PersistenceModel/
 COPY Modules/FeatureRollouts/Application/*.csproj Modules/FeatureRollouts/Application/
 COPY Modules/FeatureRollouts/Application.Abstractions/*.csproj Modules/FeatureRollouts/Application.Abstractions/
 COPY Modules/FeatureRollouts/Contracts/*.csproj Modules/FeatureRollouts/Contracts/
@@ -292,6 +298,12 @@ COPY Modules/Fasting/Contracts/ Modules/Fasting/Contracts/
 COPY Modules/Fasting/Domain/ Modules/Fasting/Domain/
 COPY Modules/Fasting/Infrastructure/ Modules/Fasting/Infrastructure/
 COPY Modules/Fasting/PersistenceModel/ Modules/Fasting/PersistenceModel/
+COPY Modules/EmailTemplates/Application/ Modules/EmailTemplates/Application/
+COPY Modules/EmailTemplates/Application.Abstractions/ Modules/EmailTemplates/Application.Abstractions/
+COPY Modules/EmailTemplates/Contracts/ Modules/EmailTemplates/Contracts/
+COPY Modules/EmailTemplates/Domain/ Modules/EmailTemplates/Domain/
+COPY Modules/EmailTemplates/Infrastructure/ Modules/EmailTemplates/Infrastructure/
+COPY Modules/EmailTemplates/PersistenceModel/ Modules/EmailTemplates/PersistenceModel/
 COPY Modules/FeatureRollouts/Application/ Modules/FeatureRollouts/Application/
 COPY Modules/FeatureRollouts/Application.Abstractions/ Modules/FeatureRollouts/Application.Abstractions/
 COPY Modules/FeatureRollouts/Contracts/ Modules/FeatureRollouts/Contracts/

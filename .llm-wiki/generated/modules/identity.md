@@ -16,9 +16,9 @@ sources:
 
 - Origin: extracted-project
 - Extracted project: `Modules/Identity/Application/FoodDiary.Modules.Identity.Application.csproj`
-- Business-module dependencies: Notifications, Users
-- Abstraction-contract dependencies: Notifications, Users
-- Business-module consumers: Admin, Billing, Dashboard, Dietologist
+- Business-module dependencies: EmailTemplates, Notifications, Users
+- Abstraction-contract dependencies: EmailTemplates, Notifications, Users
+- Business-module consumers: Admin, Billing, Dashboard
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
@@ -26,13 +26,13 @@ sources:
 
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
+| Identity | `EmailTemplates.Contracts` | `Modules/Identity/Application/Authentication/Services/EmailSender.cs:2` |
 | Identity | `Notifications.Contracts` | `Modules/Identity/Application/Authentication/Commands/GoogleLogin/GoogleLoginCommandHandler.cs:10` |
 | Identity | `Users.Contracts` | `Modules/Identity/Application/Authentication/Commands/AcquireTelegramOperation/AcquireTelegramOperationCommandHandler.cs:3` |
 | Identity | `Users.Domain.Contracts` | `Modules/Identity/Application/Authentication/Commands/AdminSsoExchange/AdminSsoExchangeCommandHandler.cs:12` |
 | Admin | `Identity.Contracts` | `Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs:10` |
 | Billing | `Identity.Contracts` | `Modules/Billing/Application/Commands/SendCancellationConfirmations/SendCancellationConfirmationsCommandHandler.cs:8` |
 | Dashboard | `Identity.Contracts` | `Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs:2` |
-| Dietologist | `Identity.Contracts` | `Modules/Dietologist/Application/Services/DietologistEmailSender.cs:1` |
 
 ## Source Areas
 
@@ -175,21 +175,19 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - Role: aggregate-owner
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
-- Declared owned entities: EmailTemplate, UserRefreshTokenSession, UserLoginEvent
-- Public contract files: 67
-- Observed external consumer groups: 7
+- Declared owned entities: UserRefreshTokenSession, UserLoginEvent
+- Public contract files: 63
+- Observed external consumer groups: 6
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 67
-- Interfaces: 32
+- Public contract types: 63
+- Interfaces: 28
 - DTO/read-model/projection types: 2
 - Enums: 2
-- Exported repository-shaped contracts: 15
-- Contracts referencing domain entities: 5
-- `IEmailTemplateReadRepository` references `EmailTemplate` in `Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateReadRepository.cs`
-- `IEmailTemplateWriteRepository` references `EmailTemplate` in `Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateWriteRepository.cs`
+- Exported repository-shaped contracts: 11
+- Contracts referencing domain entities: 3
 - `IRefreshTokenSessionReadRepository` references `UserRefreshTokenSession` in `Modules/Identity/Application.Abstractions/Authentication/Common/IRefreshTokenSessionReadRepository.cs`
 - `IRefreshTokenSessionWriteRepository` references `UserRefreshTokenSession` in `Modules/Identity/Application.Abstractions/Authentication/Common/IRefreshTokenSessionWriteRepository.cs`
 - `IUserLoginEventWriteRepository` references `UserLoginEvent` in `Modules/Identity/Application.Abstractions/Authentication/Common/IUserLoginEventWriteRepository.cs`
@@ -203,10 +201,6 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - `interface IAdminSsoSessionLock`
 - `interface IAuthenticationSessionLifetimePolicy`
 - `interface IAuthenticationTokenService`
-- `interface IEmailTemplateReadModelRepository`
-- `interface IEmailTemplateReadRepository`
-- `interface IEmailTemplateRepository`
-- `interface IEmailTemplateWriteRepository`
 - `interface IEmailVerificationNotifier`
 - `interface IFacebookAuthProvider`
 - `interface IGoogleTokenValidator`
@@ -223,13 +217,17 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - `interface ITelegramIdentityPolicy`
 - `interface ITelegramLoginTicketStore`
 - `interface ITelegramLoginWidgetValidator`
-- ... 37 more type(s)
+- `interface ITelegramOidcProvider`
+- `interface ITelegramOidcTokenValidator`
+- `interface ITelegramOperationPolicy`
+- `interface ITelegramOperationStore`
+- ... 33 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 119 matching test files across 6 layers.
+Showing 30 of 116 matching test files across 6 layers.
 - [application] `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/ActiveSessionManagementTests.cs`
 - [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/BrowserSessionStateGuardTests.cs`
 - [integration] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/ActiveSessionProjectionIntegrationTests.cs`
@@ -237,25 +235,25 @@ Showing 30 of 119 matching test files across 6 layers.
 - [presentation] `Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminMcpOAuthEndpointBoundaryTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/IdentityAuthenticationOwnershipTests.cs`
 - [application] `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationAdditionalValidatorTests.cs`
-- [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/EmailTemplateInvariantTests.cs`
+- [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/IdentifierCopyContractTests.cs`
 - [integration] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/BrowserSessionActivityPersistenceTests.cs`
 - [infrastructure] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Authentication/AdminSsoServiceTests.cs`
 - [presentation] `Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminSessionAuthorizationTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/IdentityModuleExtractionTests.cs`
 - [application] `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.AdminSso.cs`
-- [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/IdentifierCopyContractTests.cs`
+- [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/RefreshTokenChronologyTests.cs`
 - [integration] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/BrowserSessionRenewalMigrationTests.cs`
 - [infrastructure] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Authentication/IdentityAuthenticationRegistrationTests.cs`
 - [presentation] `Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminSsoControllerTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/IdentityOperationSemanticBoundaryTests.cs`
 - [application] `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.DisconnectTelegram.cs`
-- [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/RefreshTokenChronologyTests.cs`
+- [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/RefreshTokenOptionalMetadataTests.cs`
 - [integration] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/BrowserSessionRenewalPersistenceTests.cs`
 - [infrastructure] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Authentication/ImpersonationTokenIssuerTests.cs`
 - [presentation] `Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AuthHttpMappingsTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/IdentityPersistenceOwnershipTests.cs`
 - [application] `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.EmailVerification.cs`
-- [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/RefreshTokenOptionalMetadataTests.cs`
+- [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/RefreshTokenRotationAtomicityTests.cs`
 - [integration] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/PagedIdentityProjectionIntegrationTests.cs`
 - [infrastructure] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Authentication/JwtTokenGeneratorTests.cs`
 - [presentation] `Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AuthImpersonationControllerTests.cs`

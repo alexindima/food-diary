@@ -26,6 +26,7 @@ public sealed class JobManagerGuardrailTests {
             "AddAiModule",
             "AddBillingModule",
             "AddDietologistModule",
+            "AddEmailTemplatesModule",
             "AddFastingModule",
             "AddFavoritesModule",
             "AddGamificationModule",

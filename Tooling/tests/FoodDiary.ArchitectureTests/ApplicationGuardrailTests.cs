@@ -186,6 +186,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
             "DailyAdvices",
             "Dashboard",
             "Dietologist",
+            "EmailTemplates",
             "Export",
             "FavoriteMeals",
             "FavoriteProducts",
@@ -1247,7 +1248,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
         string root = GetRepositoryRoot();
         string[] contractFiles = [
             Path.Combine(root, "Modules", "Lessons", "Application.Abstractions", "Common", "INutritionLessonReadRepository.cs"),
-            Path.Combine(root, "Modules", "Identity", "Application.Abstractions", "Admin", "Common", "IEmailTemplateReadRepository.cs"),
+            Path.Combine(root, "Modules", "EmailTemplates", "Application.Abstractions", "Common", "IEmailTemplateReadRepository.cs"),
             Path.Combine(root, "Modules", "ContentReports", "Application.Abstractions", "Common", "IContentReportReadModelRepository.cs"),
         ];
 
@@ -1504,6 +1505,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
 
     [Theory]
     [InlineData("Admin")]
+    [InlineData("EmailTemplates")]
     [InlineData("FeatureRollouts")]
     public void Queries_UseOwnerReadModelsInsteadOfUserAggregates(string module) {
         string root = GetRepositoryRoot();
@@ -2274,7 +2276,9 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
             .. SourceScanner.SourceFiles(Path.Combine(root, "Modules", "Lessons", "Application", "Queries")),
             .. SourceScanner.SourceFiles(Path.Combine(root, "Modules", "DailyAdvices", "Application", "Queries")),
             .. SourceScanner.SourceFiles(Path.Combine(applicationRoot, "Admin", "Queries", "GetAdminLessons")),
-            .. SourceScanner.SourceFiles(Path.Combine(applicationRoot, "Admin", "Queries", "GetAdminEmailTemplates")),
+            .. ModuleSourceCatalog.RequiredFiles(Path.Combine(ModuleSourceCatalog.ApplicationRoot("Admin"), "Queries", "GetAdminEmailTemplates")),
+            .. ModuleSourceCatalog.RequiredFiles(Path.Combine(ModuleSourceCatalog.ApplicationRoot("Admin"), "Queries", "GetAdminTemplateRevisions")),
+            .. ModuleSourceCatalog.RequiredFiles(Path.Combine(ModuleSourceCatalog.ApplicationRoot("EmailTemplates"), "Queries")),
             .. SourceScanner.SourceFiles(Path.Combine(applicationRoot, "Admin", "Queries", "GetAdminAiPrompts")),
             .. SourceScanner.SourceFiles(Path.Combine(applicationRoot, "Admin", "Queries", "GetAdminContentReports")),
         ];
@@ -2285,6 +2289,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
             .. FindReferencesInFiles(root, contentQueryFiles, "FoodDiary.Domain.Entities.Social"),
             .. FindReferencesInFiles(root, contentQueryFiles, "INutritionLessonReadRepository"),
             .. FindReferencesInFiles(root, contentQueryFiles, "IDailyAdviceReadRepository"),
+            .. FindReferencesInFiles(root, contentQueryFiles, "FoodDiary.Modules.EmailTemplates.Domain.Entities"),
             .. FindReferencesInFiles(root, contentQueryFiles, "IEmailTemplateReadRepository"),
             .. FindReferencesInFiles(root, contentQueryFiles, "IAiPromptTemplateReadRepository"),
             .. FindReferencesInFiles(root, contentQueryFiles, "IContentReportReadRepository"),

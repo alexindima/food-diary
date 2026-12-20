@@ -14,8 +14,11 @@ public sealed class ConsumerAggregateContractTests {
     [InlineData("Modules/Lessons/Contracts/Commands/DeleteLesson/DeleteLessonCommand.cs")]
     [InlineData("Modules/Lessons/Contracts/Commands/ImportLessons/ImportLessonsCommand.cs")]
     [InlineData("Modules/Lessons/Contracts/Models/LessonAdminReadModel.cs")]
-    [InlineData("Modules/Identity/Contracts/Email/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommand.cs")]
-    [InlineData("Modules/Identity/Contracts/Admin/Models/EmailTemplateReadModel.cs")]
+    [InlineData("Modules/EmailTemplates/Contracts/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommand.cs")]
+    [InlineData("Modules/EmailTemplates/Contracts/Models/EmailTemplateReadModel.cs")]
+    [InlineData("Modules/EmailTemplates/Contracts/Models/EmailTemplateRevisionReadModel.cs")]
+    [InlineData("Modules/EmailTemplates/Contracts/Models/EmailTemplateContent.cs")]
+    [InlineData("Modules/EmailTemplates/Contracts/Queries/ResolveEmailTemplate/ResolveEmailTemplateQuery.cs")]
     public void ConsumerContract_DoesNotExposeDomainEntities(string relativePath) {
         var entityNames = new HashSet<string>(StringComparer.Ordinal);
         foreach (string module in Directory.GetDirectories(ArchitectureTestPaths.FromRoot("Modules"))) {
@@ -47,6 +50,8 @@ public sealed class ConsumerAggregateContractTests {
     [InlineData("RecipeCommunity", "Notification")]
     [InlineData("Admin", "NutritionLesson")]
     [InlineData("Admin", "EmailTemplate")]
+    [InlineData("Identity", "EmailTemplate")]
+    [InlineData("Dietologist", "EmailTemplate")]
     public void ConsumerApplication_DoesNotUseForeignAggregate(string owner, string aggregate) {
         string root = ArchitectureTestPaths.FromRoot($"Modules/{owner}/Application");
         string[] violations = [.. SourceScanner.SourceFiles(root)

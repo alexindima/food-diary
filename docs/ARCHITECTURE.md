@@ -207,8 +207,8 @@ Identity uses sibling Application, Application.Abstractions, Contracts, Domain, 
 Admin owns application slices, billing-report/impersonation/mail-reader ports,
 AdminImpersonationSession Domain, its explicit EF model and reporting/session
 adapters under Modules/Admin. CLR namespaces follow their owning projects;
-compatibility requires coordinated host rebuilds. Email templates
-remain Identity-owned and role audit/User capabilities remain Users-owned. Shared context/migrations and SSO storage remain central;
+compatibility requires coordinated host rebuilds. EmailTemplates owns the template catalog.
+Users owns role audit and user capabilities. Shared context/migrations and SSO storage remain central;
 JWT and ordinary SSO protocol implementations belong to Identity. HTTP authorization,
 structured audit and MailInbox client bridge retain their established owners.
 Hosts call AddAdminModule; JobManager adds only AddAdminPersistence. See
@@ -239,9 +239,10 @@ See `docs/ai/meals-ownership-inventory.md` for source evidence and remaining sea
 
 See [the central Infrastructure ownership audit](architecture/infrastructure-boundary-audit.md)
 for remaining module adapters, intentionally shared database mechanisms and mixed
-components that require separate design. Identity owns the login-event repository
-and cached email-template provider; this does not change the shared EF context or
-the direction of module-to-central-Infrastructure dependencies.
+components that require separate design. Identity owns the login-event repository.
+[EmailTemplates](../Modules/EmailTemplates/AGENTS.md) owns template revisions,
+exact lookups and cached localized content. Admin, Identity and Dietologist
+use its requests through ISender. All three hosts compose AddEmailTemplatesModule.
 
 Identity also owns JWT generation and password algorithms, wired as singletons by
 `AddIdentityAuthenticationInfrastructure` in API, Initializer and JobManager. Users

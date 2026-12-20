@@ -9,6 +9,7 @@
     <ProjectReference Include="../Application.Abstractions/FoodDiary.Modules.Identity.Application.Abstractions.csproj" />
     <ProjectReference Include="../Contracts/FoodDiary.Modules.Identity.Contracts.csproj" />
     <ProjectReference Include="../Domain/FoodDiary.Modules.Identity.Domain.csproj" />
+    <ProjectReference Include="../../EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj" />
     <ProjectReference Include="../../Notifications/Contracts/FoodDiary.Modules.Notifications.Contracts.csproj" />
     <ProjectReference Include="../../Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj" />
     <ProjectReference Include="../../Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj" />

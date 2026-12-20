@@ -6,6 +6,7 @@ namespace FoodDiary.ArchitectureTests;
 public sealed class RoleAndQualityBoundaryTests {
     [Theory]
     [InlineData("Modules/Admin/Application/FoodDiary.Modules.Admin.Application.csproj", "FoodDiary.Modules.Users.Domain.Contracts", "FoodDiary.Modules.Users.Domain")]
+    [InlineData("Modules/EmailTemplates/Application/FoodDiary.Modules.EmailTemplates.Application.csproj", "FoodDiary.Modules.Users.Domain.Contracts", "FoodDiary.Modules.Users.Domain")]
     [InlineData("Modules/FeatureRollouts/Application/FoodDiary.Modules.FeatureRollouts.Application.csproj", "FoodDiary.Modules.Users.Domain.Contracts", "FoodDiary.Modules.Users.Domain")]
     [InlineData("Modules/Identity/Application/FoodDiary.Modules.Identity.Application.csproj", "FoodDiary.Modules.Users.Domain.Contracts", "FoodDiary.Modules.Users.Domain")]
     [InlineData("Modules/Dietologist/Application/FoodDiary.Modules.Dietologist.Application.csproj", "FoodDiary.Modules.Users.Domain.Contracts", "FoodDiary.Modules.Users.Domain")]

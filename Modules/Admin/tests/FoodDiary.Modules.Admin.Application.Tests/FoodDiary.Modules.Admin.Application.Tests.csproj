@@ -31,6 +31,10 @@
     <ProjectReference Include="../../../ContentReports/Contracts/FoodDiary.Modules.ContentReports.Contracts.csproj" />
     <ProjectReference Include="../../../ContentReports/Domain.Contracts/FoodDiary.Modules.ContentReports.Domain.Contracts.csproj" />
     <ProjectReference Include="../../../ContentReports/Domain/FoodDiary.Modules.ContentReports.Domain.csproj" />
+    <ProjectReference Include="../../../EmailTemplates/Application.Abstractions/FoodDiary.Modules.EmailTemplates.Application.Abstractions.csproj" />
+    <ProjectReference Include="../../../EmailTemplates/Application/FoodDiary.Modules.EmailTemplates.Application.csproj" />
+    <ProjectReference Include="../../../EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj" />
+    <ProjectReference Include="../../../EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj" />
     <ProjectReference Include="../../../Gamification/Contracts/FoodDiary.Modules.Gamification.Contracts.csproj" />
     <ProjectReference Include="../../../Identity/Application.Abstractions/FoodDiary.Modules.Identity.Application.Abstractions.csproj" />
     <ProjectReference Include="../../../Identity/Application/FoodDiary.Modules.Identity.Application.csproj" />

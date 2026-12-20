@@ -50,6 +50,20 @@
     <Project Path="Modules/Ai/tests/FoodDiary.Modules.Ai.Presentation.Tests/FoodDiary.Modules.Ai.Presentation.Tests.csproj" />
   </Folder>
 
+  <Folder Name="/Modules/EmailTemplates/">
+    <Project Path="Modules/EmailTemplates/Application/FoodDiary.Modules.EmailTemplates.Application.csproj" />
+    <Project Path="Modules/EmailTemplates/Application.Abstractions/FoodDiary.Modules.EmailTemplates.Application.Abstractions.csproj" />
+    <Project Path="Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj" />
+    <Project Path="Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj" />
+    <Project Path="Modules/EmailTemplates/Infrastructure/FoodDiary.Modules.EmailTemplates.Infrastructure.csproj" />
+    <Project Path="Modules/EmailTemplates/PersistenceModel/FoodDiary.Modules.EmailTemplates.PersistenceModel.csproj" />
+  </Folder>
+  <Folder Name="/Modules/EmailTemplates/tests/">
+    <Project Path="Modules/EmailTemplates/tests/FoodDiary.Modules.EmailTemplates.Application.Tests/FoodDiary.Modules.EmailTemplates.Application.Tests.csproj" />
+    <Project Path="Modules/EmailTemplates/tests/FoodDiary.Modules.EmailTemplates.Domain.Tests/FoodDiary.Modules.EmailTemplates.Domain.Tests.csproj" />
+    <Project Path="Modules/EmailTemplates/tests/FoodDiary.Modules.EmailTemplates.Infrastructure.IntegrationTests/FoodDiary.Modules.EmailTemplates.Infrastructure.IntegrationTests.csproj" />
+    <Project Path="Modules/EmailTemplates/tests/FoodDiary.Modules.EmailTemplates.Infrastructure.Tests/FoodDiary.Modules.EmailTemplates.Infrastructure.Tests.csproj" />
+  </Folder>
   <Folder Name="/Modules/Exercises/">
     <Project Path="Modules/Exercises/Application.Abstractions/FoodDiary.Modules.Exercises.Application.Abstractions.csproj" />
     <Project Path="Modules/Exercises/Application/FoodDiary.Modules.Exercises.Application.csproj" />

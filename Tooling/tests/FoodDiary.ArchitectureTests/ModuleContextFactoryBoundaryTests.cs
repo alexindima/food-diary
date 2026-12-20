@@ -14,6 +14,7 @@ public sealed class ModuleContextFactoryBoundaryTests {
         "Cycles",
         "DailyAdvices",
         "Dietologist",
+        "EmailTemplates",
         "Exercises",
         "Fasting",
         "Favorites",
@@ -66,6 +67,7 @@ public sealed class ModuleContextFactoryBoundaryTests {
 
     [Theory]
     [InlineData("Ai", "ModuleRegistration.cs")]
+    [InlineData("EmailTemplates", "EmailTemplatesModuleRegistration.cs")]
     [InlineData("Identity", "IdentityModuleRegistration.cs")]
     [InlineData("Users", "UsersModuleRegistration.cs")]
     [InlineData("OpenFoodFacts", "ModuleRegistration.cs")]
@@ -78,6 +80,7 @@ public sealed class ModuleContextFactoryBoundaryTests {
     [Theory]
     [InlineData("Ai", "ModuleRegistration.cs")]
     [InlineData("Gamification", "ModuleRegistration.cs")]
+    [InlineData("EmailTemplates", "EmailTemplatesModuleRegistration.cs")]
     [InlineData("Identity", "IdentityModuleRegistration.cs")]
     [InlineData("Users", "UsersModuleRegistration.cs")]
     [InlineData("OpenFoodFacts", "ModuleRegistration.cs")]

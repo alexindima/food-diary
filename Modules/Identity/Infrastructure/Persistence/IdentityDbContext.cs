@@ -1,14 +1,11 @@
 using FoodDiary.Modules.Identity.PersistenceModel;
 using FoodDiary.Modules.Identity.Domain.Entities.Users;
-
 using FoodDiary.Modules.Identity.PersistenceModel.Authentication;
-using FoodDiary.Modules.Identity.Domain.Entities.Content;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.Modules.Identity.Infrastructure.Persistence;
 
 public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> options) : DbContext(options) {
-    public DbSet<EmailTemplate> EmailTemplates => Set<EmailTemplate>();
     public DbSet<UserLoginEvent> UserLoginEvents => Set<UserLoginEvent>();
     public DbSet<UserRefreshTokenSession> UserRefreshTokenSessions => Set<UserRefreshTokenSession>();
     public DbSet<UserPasskey> UserPasskeys => Set<UserPasskey>();

@@ -15,7 +15,9 @@ Admin, Ai, Billing and BodyMetrics use owner Contracts requests for the migrated
 | Users | 13 | Administrative user operations, billing profiles, trial, premium roles and access |
 | Marketing | 1 | Premium conversion recording |
 
-There are 43 operations. Admin authorization and response shaping remain at the existing entrypoints. Dashboard, Statistics, WeeklyCheckIn and Tdee consume BodyMetrics requests. Meals consumes the completed-recognition request, including owner, completion and result-completeness checks.
+The table records the original 43 operations. EmailTemplates now owns the template requests listed under Identity. Login events and device summaries remain in Identity.
+
+Admin authorization and response shaping remain at the existing entrypoints. Dashboard, Statistics, WeeklyCheckIn and Tdee consume BodyMetrics requests. Meals consumes the completed-recognition request, including owner, completion and result-completeness checks.
 
 Billing references Marketing.Contracts for RecordPremiumConversionCommand. Marketing no longer implements a Billing-owned conversion port or references Billing.Contracts.
 
@@ -23,7 +25,7 @@ Billing references Marketing.Contracts for RecordPremiumConversionCommand. Marke
 
 The migrated owner commands stage writes using IRequest<T>. They do not implement the automatic transactional-command marker: the existing outer use case still owns SaveChanges, rollback and post-commit work. Background workflows with independent per-item commits retain those boundaries. Do not add ICommand<T> mechanically to these nested requests.
 
-AI prompt and Identity email-template normalization and supported-language validation live in the owner handlers. Existing errors, user scoping, date ranges, ordering, cancellation and idempotency remain part of the contract. Mediator dispatch by itself grants no authorization.
+Ai and EmailTemplates handlers normalize prompt and email templates respectively and validate supported languages. Existing errors, user scoping, date ranges, ordering, cancellation and idempotency remain part of the contract. Mediator dispatch by itself grants no authorization.
 
 Technical ports remain appropriate for repositories, provider adapters, mail delivery, token issuance and narrowly scoped profile/access capabilities. This migration does not ban all interfaces or move those capabilities into unrelated business modules.
 

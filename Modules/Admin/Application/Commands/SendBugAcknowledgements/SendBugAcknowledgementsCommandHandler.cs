@@ -1,5 +1,5 @@
-using FoodDiary.Modules.Identity.Contracts.Email.Queries.GetEmailTemplates;
-using FoodDiary.Modules.Identity.Contracts.Admin.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.GetEmailTemplates;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
 using FoodDiary.Email.Contracts.Email.Common;
 using System.Net;

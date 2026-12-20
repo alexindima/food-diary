@@ -1,8 +1,8 @@
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Identity.Contracts.Email.Queries.GetEmailTemplates;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.GetEmailTemplates;
 using System.Runtime.CompilerServices;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
-using FoodDiary.Modules.Identity.Contracts.Admin.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
 using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Modules.Admin.Application.Commands.SendBugAcknowledgements;
 using FoodDiary.Modules.Admin.Contracts.Commands.SendBugAcknowledgements;

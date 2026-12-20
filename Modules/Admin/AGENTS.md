@@ -9,9 +9,10 @@ All seven production projects are sibling directories: Application, Application.
 
 Admin owns application slices, billing-report/impersonation/mail-reader ports,
 AdminImpersonationSession Domain, its explicit EF model and reporting/session
-adapters under Modules/Admin. The legacy application assembly name remains stable; compatibility requires coordinated host rebuilds. Email templates
-remain Identity-owned and role audit/User capabilities remain Users-owned despite
-legacy Admin namespaces. Shared context/migrations/cleanup, SSO store/JWT providers,
+adapters under Modules/Admin. The legacy application assembly name remains stable.
+Compatibility requires coordinated host rebuilds. EmailTemplates owns email templates
+and revisions. Users owns role audit and user capabilities.
+Shared context/migrations/cleanup, SSO store/JWT providers,
 HTTP authorization, structured audit and MailInbox client bridge remain central.
 The Web API calls AddAdminModule. JobManager adds Admin persistence and the
 Admin MCP draft cleanup handler. See

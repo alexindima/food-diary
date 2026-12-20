@@ -62,7 +62,7 @@ and Codex configuration.
 
 The same shared MailRelay adapter exposes the outgoing journal to Admin through
 email contracts. Admin owns the optional bug acknowledgement poller and opaque
-MailInbox receipt IDs; Identity retains editable template ownership. Auto-reply
+MailInbox receipt IDs; EmailTemplates owns the editable catalog. Auto-reply
 headers and purpose metadata survive the relay queue. See the
 [outgoing-mail runbook](../../docs/backend/OUTGOING_MAIL.md) for privacy and opt-in
 activation; this does not change BugTriage's report lifecycle.

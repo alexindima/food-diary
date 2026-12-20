@@ -45,6 +45,7 @@ sources:
 | Dashboard | `Users.Domain.Contracts` | `Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs:9` |
 | Dietologist | `Users.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:6` |
 | Dietologist | `Users.Domain.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:11` |
+| EmailTemplates | `Users.Domain.Contracts` | `Modules/EmailTemplates/Application/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs:7` |
 | Exercises | `Users.Contracts` | `Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommandHandler.cs:8` |
 | Exercises | `Users.Domain.Contracts` | `Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommandHandler.cs:11` |
 | Export | `Users.Contracts` | `Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs:7` |

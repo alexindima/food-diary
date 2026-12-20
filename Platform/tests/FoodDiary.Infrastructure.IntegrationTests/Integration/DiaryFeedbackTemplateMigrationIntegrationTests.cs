@@ -1,5 +1,5 @@
 using FoodDiary.Infrastructure.Persistence;
-using FoodDiary.Modules.Identity.Domain.Entities.Content;
+using FoodDiary.Modules.EmailTemplates.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;

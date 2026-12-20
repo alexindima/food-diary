@@ -35,7 +35,7 @@ public sealed class PersistenceCapabilityTests {
     [InlineData("Modules/Billing/Infrastructure/Persistence/BillingPaymentRepository.cs", "DbSet<BillingPayment>")]
     [InlineData("Modules/Billing/Infrastructure/Persistence/BillingSubscriptionRepository.cs", "DbSet<BillingSubscription>")]
     [InlineData("Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs", "DbSet<BillingWebhookEvent>")]
-    [InlineData("Modules/Identity/Infrastructure/Persistence/Admin/EmailTemplateRepository.cs", "DbSet<EmailTemplate>")]
+    [InlineData("Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplateRepository.cs", "DbSet<EmailTemplate>")]
     [InlineData("Modules/Notifications/Infrastructure/Persistence/NotificationRepository.cs", "DbSet<Notification>")]
     [InlineData("Modules/Notifications/Infrastructure/Persistence/NotificationReadStatusRepository.cs", "DbSet<Notification>")]
     [InlineData("Modules/Notifications/Infrastructure/Persistence/WebPushSubscriptionRepository.cs", "DbSet<WebPushSubscription>")]

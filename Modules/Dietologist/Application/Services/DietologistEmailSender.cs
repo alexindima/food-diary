@@ -1,4 +1,6 @@
-using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.ResolveEmailTemplate;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Email.Contracts.Email.Common;
 using System.Net;
@@ -8,7 +10,7 @@ namespace FoodDiary.Modules.Dietologist.Application.Services;
 
 public sealed class DietologistEmailSender(
     EmailOptions options,
-    IEmailTemplateProvider templateProvider,
+    ISender sender,
     IEmailOutbox emailOutbox) : IDietologistEmailSender {
     private const string TemplateKey = IInvitationEmailEligibility.Purpose;
 
@@ -19,7 +21,7 @@ public sealed class DietologistEmailSender(
         string locale = NormalizeLanguage(message.Language);
         string clientName = BuildClientName(message.ClientFirstName, message.ClientLastName);
         string brand = string.IsNullOrWhiteSpace(options.FromName) ? "FoodDiary" : options.FromName;
-        EmailTemplateContent? template = await templateProvider.GetActiveTemplateAsync(TemplateKey, locale, cancellationToken);
+        EmailTemplateContent? template = await sender.Send(new ResolveEmailTemplateQuery(TemplateKey, locale), cancellationToken);
         (string fallbackSubject, string fallbackHtml, string fallbackText) = CreateFallbackContent(locale, clientName, link, brand);
 
         string subject = template is null

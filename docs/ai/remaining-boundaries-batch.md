@@ -31,7 +31,9 @@ Focused Admin, Identity, Products and Recipes application tests moved to their e
 
 ADR 0029 remains in force: one scoped `FoodDiaryDbContext`, one unit of work and one migration history are retained. This batch does not introduce multiple contexts or a generic context facade.
 
-The simple Billing payment/subscription/webhook, Identity email-template, and Notifications notification/subscription repositories now accept only their owner `DbSet<T>`. Their module registrations resolve those sets from the shared scoped context. Transaction runners, outbox processors, raw SQL adapters, ChangeTracker users and cross-module projections retain the full context because narrowing them would remove required atomicity or query capability.
+In this batch the simple Billing payment/subscription/webhook, Identity email-template, and Notifications notification/subscription repositories began accepting only their owner `DbSet<T>`. Their module registrations resolved those sets from the shared scoped context. Transaction runners, outbox processors, raw SQL adapters, ChangeTracker users and cross-module projections retain the full context because narrowing them would remove required atomicity or query capability.
+
+EmailTemplates now resolves its template set from `EmailTemplatesDbContext` and synchronizes the repository with the shared transaction. See [current ownership](identity-domain-extraction.md).
 
 `PersistenceCapabilityTests` and `docs/architecture/persistence-capabilities.json` record and enforce both the narrowed constructors and composition-time set acquisition.
 

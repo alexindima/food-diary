@@ -1,10 +1,7 @@
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
-using FoodDiary.Modules.Identity.Application.Abstractions.Admin.Common;
 using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Common;
 using FoodDiary.Modules.Identity.Application.Authentication.Common;
-using FoodDiary.Modules.Identity.Infrastructure.Persistence.Admin;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence.Authentication;
-using FoodDiary.Modules.Identity.Infrastructure.Persistence.Email;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence.Users;
 using FoodDiary.Persistence.Abstractions;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence;
@@ -38,7 +35,6 @@ public static class IdentityModuleRegistration {
             provider.GetRequiredService<IdentityDbContext>().UserLoginEvents, provider.GetRequiredService<IUserLoginEventQuery>(), CreateTransactionSynchronizer(provider)));
         services.AddScoped<IUserLoginEventReadRepository>(static provider => provider.GetRequiredService<IUserLoginEventRepository>());
         services.AddScoped<IUserLoginEventWriteRepository>(static provider => provider.GetRequiredService<IUserLoginEventRepository>());
-        services.AddSingleton<IEmailTemplateProvider, EmailTemplateProvider>();
         services.AddScoped<IRefreshTokenSessionRepository>(provider => new RefreshTokenSessionRepository(
             provider.GetRequiredService<IdentityDbContext>().UserRefreshTokenSessions,
             provider.GetRequiredService<IdentityDbContext>().Database,
@@ -51,11 +47,6 @@ public static class IdentityModuleRegistration {
         services.AddScoped<IRefreshTokenSessionReadModelRepository>(static provider => (RefreshTokenSessionRepository)provider.GetRequiredService<IRefreshTokenSessionRepository>());
         services.AddScoped<IRefreshTokenSessionReadRepository>(static provider => provider.GetRequiredService<IRefreshTokenSessionRepository>());
         services.AddScoped<IRefreshTokenSessionWriteRepository>(static provider => provider.GetRequiredService<IRefreshTokenSessionRepository>());
-        services.AddScoped<IEmailTemplateRepository>(static provider =>
-            new EmailTemplateRepository(provider.GetRequiredService<IdentityDbContext>().EmailTemplates, CreateTransactionSynchronizer(provider)));
-        services.AddScoped<IEmailTemplateReadRepository>(static provider => provider.GetRequiredService<IEmailTemplateRepository>());
-        services.AddScoped<IEmailTemplateReadModelRepository>(static provider => provider.GetRequiredService<IEmailTemplateRepository>());
-        services.AddScoped<IEmailTemplateWriteRepository>(static provider => provider.GetRequiredService<IEmailTemplateRepository>());
         return services;
     }
 

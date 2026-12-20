@@ -9,15 +9,22 @@ This is an ownership review, not an exhaustive security or performance audit.
 Existing namespaces and folder names are not proof of ownership. The shared
 database and cross-module read projections do not make every adapter shared.
 
+## Current email-template boundary
+
+[EmailTemplates](../../Modules/EmailTemplates/AGENTS.md) now owns the template
+aggregate, revisions and EF model. `AddEmailTemplatesPersistence` registers the
+singleton provider and scoped repository. Identity retains login events. Callers
+render email and pass it to the shared outbox.
+
 ## First tranche: Identity adapters
 
-`UserLoginEventRepository` and `EmailTemplateProvider` move to existing
+`UserLoginEventRepository` and `EmailTemplateProvider` originally moved to
 `Modules/Identity/Infrastructure/Persistence`, with their focused tests under the
-module. `AddIdentityPersistence` owns the scoped repository/read/write aliases and
-singleton template provider. API, Initializer and JobManager already call it.
-The interfaces remain central and consumers continue to use them unchanged.
+module. `AddIdentityPersistence` registered the scoped repository/read/write aliases
+and singleton template provider. API, Initializer and JobManager already called it.
+The interfaces remained central and consumers continued to use them unchanged.
 
-Login events and email templates already belong to Identity Domain. Joining Users
+Login events and email templates belonged to Identity Domain then. Joining Users
 for reporting does not transfer the User aggregate or require a central repository.
 SQL, tracking, paging, date filters, deletion batches, cancellation and the
 one-minute template cache/locale fallback remain unchanged. Coordinated host

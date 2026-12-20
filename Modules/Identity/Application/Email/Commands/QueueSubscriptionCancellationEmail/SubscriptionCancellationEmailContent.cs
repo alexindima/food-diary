@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 using FoodDiary.Email.Contracts.Email.Common;
-using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
 using FoodDiary.Modules.Identity.Contracts.Email.Commands.QueueSubscriptionCancellationEmail;
 
 namespace FoodDiary.Modules.Identity.Application.Email.Commands.QueueSubscriptionCancellationEmail;

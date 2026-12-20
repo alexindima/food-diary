@@ -35,6 +35,8 @@
     <ProjectReference Include="../Modules/DailyAdvices/PersistenceModel/FoodDiary.Modules.DailyAdvices.PersistenceModel.csproj" />
     <ProjectReference Include="../Modules/Dietologist/Domain/FoodDiary.Modules.Dietologist.Domain.csproj" />
     <ProjectReference Include="../Modules/Dietologist/PersistenceModel/FoodDiary.Modules.Dietologist.PersistenceModel.csproj" />
+    <ProjectReference Include="../Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj" />
+    <ProjectReference Include="../Modules/EmailTemplates/PersistenceModel/FoodDiary.Modules.EmailTemplates.PersistenceModel.csproj" />
     <ProjectReference Include="../Modules/Exercises/Domain/FoodDiary.Modules.Exercises.Domain.csproj" />
     <ProjectReference Include="../Modules/Exercises/PersistenceModel/FoodDiary.Modules.Exercises.PersistenceModel.csproj" />
     <ProjectReference Include="../Modules/Fasting/Domain/FoodDiary.Modules.Fasting.Domain.csproj" />

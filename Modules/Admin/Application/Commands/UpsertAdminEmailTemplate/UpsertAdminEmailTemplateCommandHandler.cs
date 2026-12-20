@@ -1,6 +1,6 @@
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Identity.Contracts.Email.Commands.UpsertEmailTemplate;
-using FoodDiary.Modules.Identity.Contracts.Admin.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Commands.UpsertEmailTemplate;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
 using FoodDiary.Modules.Admin.Application.Mappings;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;

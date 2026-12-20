@@ -932,27 +932,13 @@
         "context:CreateModuleContext",
         "context:CurrentTransaction",
         "context:Database",
-        "entity:EmailTemplate",
         "entity:UserLoginEvent",
         "entity:UserRefreshTokenSession",
-        "tracked:EmailTemplate",
         "tracked:UserLoginEvent",
         "tracked:UserRefreshTokenSession"
       ],
-      "reason": "Owner context and narrow DbSet adapter registration with live shared transaction synchronization; preserves aliases and singleton template provider.",
-      "technicalSourceSha256": "64c1d1a67cd7b9313d5ef3ec185f99539873179ae61e17ca6eda10152d08b9e1"
-    },
-    "Modules/Identity/Infrastructure/Persistence/Admin/EmailTemplateRepository.cs": {
-      "module": "Identity",
-      "capabilities": [
-        "call:EmailTemplate.Create",
-        "call:EmailTemplate.Update",
-        "entity:EmailTemplate",
-        "entity:EmailTemplateRevision",
-        "tracked:EmailTemplate",
-        "write:EmailTemplate"
-      ],
-      "reason": "Identity-owned adapter persists/projects its declared owner entities or outbox records. Existing caller/shared engine retains SaveChanges and commit unless separately listed. Reads at most 50 owned revision projections without tracking; snapshots are captured by the owning aggregate on update."
+      "reason": "Identity binds session and login-event repositories to the live shared transaction and preserves scoped aliases.",
+      "technicalSourceSha256": "bc6a0210beda235be0fa250740c117c984840b8e209ff4c5289f3b75827bba66"
     },
     "Modules/Identity/Infrastructure/Persistence/Authentication/TelegramAssertionReplayGuard.cs": {
       "module": "Identity",
@@ -962,13 +948,6 @@
       ],
       "reason": "Identity reads the migration-established assertion cutover, rejects pre-cutover proofs, then atomically cleans expired markers and inserts versioned canonical fingerprints. SQL writes remain limited to its own ConsumedTelegramAssertions table; shared caller transaction remains authoritative.",
       "technicalSourceSha256": "c60b1b913b4c9a496239eb002216c7562fdbcabeb883548145b9bd793e45525f"
-    },
-    "Modules/Identity/Infrastructure/Persistence/Email/EmailTemplateProvider.cs": {
-      "module": "Identity",
-      "capabilities": [
-        "entity:EmailTemplate"
-      ],
-      "reason": "Identity-owned adapter persists/projects its declared owner entities or outbox records. Existing caller/shared engine retains SaveChanges and commit unless separately listed."
     },
     "Modules/Identity/Infrastructure/Persistence/Users/RefreshTokenSessionRepository.cs": {
       "module": "Identity",
@@ -2374,6 +2353,37 @@
       ],
       "reason": "Joins the Users purge transaction before taking the same account lock as tester membership edits. Users owns deletion and the foreign key removes the membership.",
       "technicalSourceSha256": "f923b6775e06afc1bc3c5fd310331893586e49598a30e703f08e00cd401ed2d7"
+    },
+    "Modules/EmailTemplates/Infrastructure/EmailTemplatesModuleRegistration.cs": {
+      "module": "EmailTemplates",
+      "capabilities": [
+        "context:CreateModuleContext",
+        "context:CurrentTransaction",
+        "context:Database",
+        "entity:EmailTemplate",
+        "tracked:EmailTemplate"
+      ],
+      "reason": "EmailTemplates binds its scoped repository to the current transaction on every operation. The caller owns saves and commit. The cached reader opens an independent scope.",
+      "technicalSourceSha256": "66f4c1091e685522b05ebb1bb81ffe5a04e6eac3a7dfefc678f26394c64e640d"
+    },
+    "Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplateRepository.cs": {
+      "module": "EmailTemplates",
+      "capabilities": [
+        "call:EmailTemplate.Create",
+        "call:EmailTemplate.Update",
+        "entity:EmailTemplate",
+        "entity:EmailTemplateRevision",
+        "tracked:EmailTemplate",
+        "write:EmailTemplate"
+      ],
+      "reason": "Stages template edits and owned revisions together. Projects at most 50 previous versions without tracking. The caller owns the transaction."
+    },
+    "Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplateProvider.cs": {
+      "module": "EmailTemplates",
+      "capabilities": [
+        "entity:EmailTemplate"
+      ],
+      "reason": "Reads active content without tracking in a separate scope for the one-minute localized cache."
     }
   }
 }

@@ -1,3 +1,6 @@
+using FoodDiary.Mediator;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.ResolveEmailTemplate;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using System.Diagnostics.Metrics;
 using FoodDiary.Modules.Identity.Application.Authentication.Services;
@@ -111,17 +114,17 @@ public sealed class EmailSenderTests {
                 VerificationPath = "/verify-email",
                 PasswordResetPath = "/reset-password",
             },
-            CreateTemplateProvider(),
+            CreateTemplateSender(),
             transport,
             outbox);
     }
 
-    private static IEmailTemplateProvider CreateTemplateProvider() {
-        IEmailTemplateProvider templateProvider = Substitute.For<IEmailTemplateProvider>();
-        templateProvider
-            .GetActiveTemplateAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+    private static ISender CreateTemplateSender() {
+        ISender templateSender = Substitute.For<ISender>();
+        templateSender
+            .Send(Arg.Any<ResolveEmailTemplateQuery>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<EmailTemplateContent?>(null));
-        return templateProvider;
+        return templateSender;
     }
 
     private static IEmailTransport CreateSuccessfulTransport() {

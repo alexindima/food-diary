@@ -3,8 +3,8 @@
 ## Users and Identity application contracts
 
 Users Contracts owns semantic capabilities/models/errors; Users Application/Abstractions
-owns aggregate/repository ports. Identity Application/Abstractions owns Authentication
-and email-template contracts. Admin owns role-audit reader ports; Billing owns its
+owns aggregate/repository ports. Identity owns authentication ports.
+EmailTemplates.Contracts exposes the template catalog. Admin owns role-audit reader ports; Billing owns its
 Marketing-implemented conversion recorder; Dietologist owns its two parsing helpers.
 The former central Application.Abstractions aggregator is retired. Generic and technical
 contracts live in narrow Shared projects; feature contracts remain with their owners.
@@ -59,7 +59,8 @@ This map covers the governed business owners and composed read modules in the pr
 | Module | Owns aggregates/data | Public application surface | Approved collaborators |
 | --- | --- | --- | --- |
 | Users | user profile/lifecycle, credentials stored on User, roles and role audit | narrow profile, authentication, administration, notification and billing capabilities; current-user access; role membership | Images, Notifications/Profile composition, Dietologist relationship projection |
-| Identity | login/register/restore workflows, refresh sessions, login events and email templates | authentication commands, token/session lifecycle and email-template administration under `Modules/Identity/Application`, using the `FoodDiary.Modules.Identity.Application` assembly | Users authentication capabilities, central persistence seams, Notifications, MailRelay and external identity validators |
+| Identity | login/register/restore workflows, refresh sessions and login events | authentication commands, token/session lifecycle and account emails | Users, EmailTemplates and shared email delivery |
+| EmailTemplates | localized email templates and revision history | exact or fallback lookup, paged listing, history and staged upserts | Users language code, shared persistence runtime |
 | Meal Diary | `Meal`, meal items, AI sessions and meal mutations | meal commands, `IMealReadService`, specialized activity/nutrition/export projections | Products/Recipes lookup APIs, Users, Images, FavoriteMeals, RecentItems, Nutrition |
 | RecentItems | recent product/recipe usage ordering | `IRecentItemUsageReadService`, `IRecentItemUsageRecorder` | Products and Recipes consume usage ordering; Meal Diary records usage |
 | Products | products and product overview/search projections | product commands, `IProductLookupService`, `IProductOverviewReadService` | Users, Images, FavoriteProducts, RecentItems, external food sources |
@@ -261,10 +262,10 @@ Meal persistence registrations live in `DependencyInjection.Meals.cs`, RecentIte
 
 ## Users and Authentication boundaries
 
-Users and Identity are separate collaborating modules around one identity lifecycle. Users owns the `User`, `Role`, `UserRole` and `UserRoleAuditEvent` aggregates/state, including credential verification and account lifecycle mutation. Identity is physically isolated in `FoodDiary.Modules.Identity.Application` and owns login/register/restore orchestration, refresh-token sessions, login-event history and application email-template administration. Authentication and Email remain logical feature areas inside that assembly.
+Users and Identity are separate collaborating modules around one identity lifecycle. Users owns the `User`, `Role`, `UserRole` and `UserRoleAuditEvent` aggregates/state, including credential verification and account lifecycle mutation. Identity is physically isolated in `FoodDiary.Modules.Identity.Application` and owns login/register/restore orchestration, refresh-token sessions, login-event history and message composition. Authentication and Email remain logical feature areas inside that assembly.
 
-Identity Infrastructure owns login-event persistence/reporting/retention and the
-cached email-template provider, registered through `AddIdentityPersistence`.
+Identity Infrastructure registers login-event persistence and retention through `AddIdentityPersistence`.
+EmailTemplates registers the catalog and cached localized reader through `AddEmailTemplatesModule`.
 JWT/password algorithm adapters are registered separately through
 `AddIdentityAuthenticationInfrastructure`. Users owns credential operations/state
 while consuming the hasher port; JwtOptions/API validation keep their owners.
@@ -375,7 +376,7 @@ Meal Diary exposes `IMealActivityReadService`, `IMealExportReadService` and `IMe
 
 ## Administrative content capabilities
 
-Admin is an orchestration and management surface, not the owner of every entity visible in its screens. Content Reports owns moderation transitions through `IContentReportAdministrationService`; AI owns prompt-template upserts through `IAiPromptAdministrationService`; Email owns template upserts through `IEmailTemplateAdministrationService`. Admin consumes owner-side administration read capabilities for grids, summaries and detail screens and does not acquire these modules' repositories.
+Admin is an orchestration and management surface, not the owner of every entity visible in its screens. Content Reports owns moderation transitions through `IContentReportAdministrationService`; AI owns prompt-template upserts through `IAiPromptAdministrationService`; EmailTemplates owns template upserts through `UpsertEmailTemplateCommand`. Admin consumes owner-side administration read capabilities for grids, summaries and detail screens and does not acquire these modules' repositories.
 
 The legacy email repository abstractions still live under the `Admin` abstraction namespace. Runtime ownership is nevertheless assigned to Email and enforced at the Application boundary. Moving those adapter-facing contracts can be done separately when the namespace churn is justified; it is not required to preserve the behavioral boundary.
 
@@ -429,8 +430,8 @@ unchanged. Focused provider/registration tests live under Modules/Admin/tests.
 Admin owns application slices, billing-report/impersonation/mail-reader ports,
 AdminImpersonationSession Domain, its explicit EF model and reporting/session
 adapters under Modules/Admin. Legacy application assembly and CLR namespaces
-remain stable; compatibility requires coordinated host rebuilds. Email templates
-remain Identity-owned and role audit/User capabilities remain Users-owned despite
+remain stable; compatibility requires coordinated host rebuilds. EmailTemplates owns the template catalog.
+Users owns role audit and user capabilities despite
 legacy Admin namespaces. Shared context/migrations and SSO storage remain central;
 JWT and ordinary SSO protocol implementations belong to Identity. HTTP authorization,
 structured audit and MailInbox client bridge retain their established owners.

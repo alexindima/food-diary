@@ -80,6 +80,7 @@ Rules for `Tooling/tests/FoodDiary.ArchitectureTests/`.
 
 - `MigratedModuleNamespaceTests` enforces canonical project names and folder namespaces across Billing, BodyMetrics and ContentReports, including tests. BodyMetrics keeps only separate write and read-model repository ports. PhysicalProjectLayoutTests has no remaining BodyMetrics nesting exceptions.
 
+- EmailTemplates owns localized template lookup, revision history, editing and EF mappings. Keep HTTP administration in Admin and the cancellation email queue command in Identity. Consumers dispatch requests from EmailTemplates.Contracts. Preserve the existing EmailTemplates and EmailTemplateRevisions tables and their ownership relationship.
 - FeatureRollouts owns the feature registry, tester membership, rollout modes and the authenticated availability query. Keep the module's read model in FoodDiary.ReadModel.Composition, the tester-to-user FK in central composition and the user purge guard in FeatureRollouts Infrastructure. Other modules may consume its narrow Contracts. Admin routes do not transfer ownership to the Admin module.
 - `ModuleContextFactoryBoundaryTests` compares coordinated registrations with the reviewed module names. Include a new coordinated module there. `LayeringTests` reconciles physical Presentation projects with the production project inventory.
 
@@ -87,7 +88,7 @@ Rules for `Tooling/tests/FoodDiary.ArchitectureTests/`.
 
 - PresentationContractBoundaryTests prohibits module-to-foreign-Presentation references. Reusable Presentation.Contracts contain wire DTOs only; Presentation.Mappings depend on narrow contracts and pure mappings, never controllers, handlers, framework/provider packages or persistence. Dashboard public snapshot/query declarations belong to Contracts; see ADR 0039.
 
-- ConsumerAggregateContractTests protects Notifications writer requests and Lessons/Identity administrative result contracts from domain entity types, including transitively available types. It also prevents the migrated consumer applications from using those foreign aggregates; owner repository interfaces retain their aggregate capabilities.
+- ConsumerAggregateContractTests protects Notifications writer requests and Lessons/EmailTemplates administrative result contracts from domain entity types, including transitively available types. It also prevents the migrated consumer applications from using those foreign aggregates; owner repository interfaces retain their aggregate capabilities.
 - `BuildWorkflowGuardrailTests` requires a complete, disjoint backend CI project partition, independent fast/slow scheduling, bounded slow-group parallelism, and a final gate over all backend groups. `ContainerSupplyChainGuardrailTests` checks locked restore for both the full solution and generated group solutions.
 - Wiki CI guardrails retain independent focused checks, complete focused smoke shards and Full audit workers, the stable required aggregate gate, explicit PR-only audit skipping, and all compatibility/reporting checks. Gate outcome contracts cover success, failure, cancellation, and skip combinations.
 - ProviderAdapterOwnershipTests protects moved provider sources, one-way shared helper dependencies and explicit API/JobManager composition without adding providers to Initializer. Identity's Google/Telegram providers need no Integrations dependency; Images shares only existing URI/telemetry helpers. ExternalHttpClientGuardrailTests scans all six module provider roots; relocation must not remove response-bound/cancellation guard coverage.
@@ -154,9 +155,7 @@ Rules for `Tooling/tests/FoodDiary.ArchitectureTests/`.
   from Users' role-audit entity ownership; require the module adapter and focused
   PostgreSQL tests, and prevent the old central helper from returning.
 
-- `IdentityPersistenceOwnershipTests` requires the two extracted Identity adapters
-  and their focused tests to remain with the module. Keep the login-event bulk
-  deletion exception explicit after relocation; do not weaken its scope.
+- `IdentityPersistenceOwnershipTests` protects login-event and authentication replay adapters and their focused tests. Keep the login-event bulk deletion exception explicit.
   Its Telegram cases also protect module-owned replay guard/model/configuration
   and the focused provider tests extracted from the mixed Dietologist class.
 - Shared-library and development-tool test projects belong physically under `Shared/tests/` and `Tooling/tests/`, respectively, and in matching solution folders. `SolutionModuleFolderTests` also verifies their central test-settings imports; do not duplicate runner or build defaults.

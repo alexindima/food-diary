@@ -1882,6 +1882,54 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.ToTable("RecommendationTemplates");
                 });
 
+            modelBuilder.Entity("FoodDiary.Modules.EmailTemplates.Domain.Entities.EmailTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HtmlBody")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Locale")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<DateTime?>("ModifiedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("TextBody")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key", "Locale")
+                        .IsUnique();
+
+                    b.ToTable("EmailTemplates");
+                });
+
             modelBuilder.Entity("FoodDiary.Modules.Exercises.Domain.Entities.Tracking.ExerciseEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2656,54 +2704,6 @@ namespace FoodDiary.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("HydrationOperationReceipts");
-                });
-
-            modelBuilder.Entity("FoodDiary.Modules.Identity.Domain.Entities.Content.EmailTemplate", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedOnUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("HtmlBody")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<bool>("IsActive")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true);
-
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<string>("Locale")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("character varying(8)");
-
-                    b.Property<DateTime?>("ModifiedOnUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Subject")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<string>("TextBody")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Key", "Locale")
-                        .IsUnique();
-
-                    b.ToTable("EmailTemplates");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Identity.Domain.Entities.Users.UserLoginEvent", b =>
@@ -6423,6 +6423,51 @@ namespace FoodDiary.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("FoodDiary.Modules.EmailTemplates.Domain.Entities.EmailTemplate", b =>
+                {
+                    b.OwnsMany("FoodDiary.Modules.EmailTemplates.Domain.Entities.EmailTemplateRevision", "Revisions", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime>("ArchivedOnUtc")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<string>("HtmlBody")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<bool>("IsActive")
+                                .HasColumnType("boolean");
+
+                            b1.Property<DateTime>("SavedOnUtc")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<string>("Subject")
+                                .IsRequired()
+                                .HasMaxLength(256)
+                                .HasColumnType("character varying(256)");
+
+                            b1.Property<Guid>("TemplateId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("TextBody")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("TemplateId", "ArchivedOnUtc");
+
+                            b1.ToTable("EmailTemplateRevisions");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TemplateId");
+                        });
+
+                    b.Navigation("Revisions");
+                });
+
             modelBuilder.Entity("FoodDiary.Modules.Exercises.Domain.Entities.Tracking.ExerciseEntry", b =>
                 {
                     b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
@@ -6563,51 +6608,6 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("FoodDiary.Modules.Identity.Domain.Entities.Content.EmailTemplate", b =>
-                {
-                    b.OwnsMany("FoodDiary.Modules.Identity.Domain.Entities.Content.EmailTemplateRevision", "Revisions", b1 =>
-                        {
-                            b1.Property<Guid>("Id")
-                                .HasColumnType("uuid");
-
-                            b1.Property<DateTime>("ArchivedOnUtc")
-                                .HasColumnType("timestamp with time zone");
-
-                            b1.Property<string>("HtmlBody")
-                                .IsRequired()
-                                .HasColumnType("text");
-
-                            b1.Property<bool>("IsActive")
-                                .HasColumnType("boolean");
-
-                            b1.Property<DateTime>("SavedOnUtc")
-                                .HasColumnType("timestamp with time zone");
-
-                            b1.Property<string>("Subject")
-                                .IsRequired()
-                                .HasMaxLength(256)
-                                .HasColumnType("character varying(256)");
-
-                            b1.Property<Guid>("TemplateId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<string>("TextBody")
-                                .IsRequired()
-                                .HasColumnType("text");
-
-                            b1.HasKey("Id");
-
-                            b1.HasIndex("TemplateId", "ArchivedOnUtc");
-
-                            b1.ToTable("EmailTemplateRevisions");
-
-                            b1.WithOwner()
-                                .HasForeignKey("TemplateId");
-                        });
-
-                    b.Navigation("Revisions");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Identity.Domain.Entities.Users.UserLoginEvent", b =>

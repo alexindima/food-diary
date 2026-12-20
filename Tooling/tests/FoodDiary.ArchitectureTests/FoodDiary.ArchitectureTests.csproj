@@ -57,6 +57,10 @@
     <ProjectReference Include="../../../Modules/Dietologist/Application.Abstractions/FoodDiary.Modules.Dietologist.Application.Abstractions.csproj" />
     <ProjectReference Include="../../../Modules/Dietologist/Application/FoodDiary.Modules.Dietologist.Application.csproj" />
     <ProjectReference Include="../../../Modules/Dietologist/Contracts/FoodDiary.Modules.Dietologist.Contracts.csproj" />
+    <ProjectReference Include="../../../Modules/EmailTemplates/Application.Abstractions/FoodDiary.Modules.EmailTemplates.Application.Abstractions.csproj" />
+    <ProjectReference Include="../../../Modules/EmailTemplates/Application/FoodDiary.Modules.EmailTemplates.Application.csproj" />
+    <ProjectReference Include="../../../Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj" />
+    <ProjectReference Include="../../../Modules/EmailTemplates/PersistenceModel/FoodDiary.Modules.EmailTemplates.PersistenceModel.csproj" />
     <ProjectReference Include="../../../Modules/Exercises/Application/FoodDiary.Modules.Exercises.Application.csproj" />
     <ProjectReference Include="../../../Modules/Exercises/Contracts/FoodDiary.Modules.Exercises.Contracts.csproj" />
     <ProjectReference Include="../../../Modules/Export/Application/FoodDiary.Modules.Export.Application.csproj" />

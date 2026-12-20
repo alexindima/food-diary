@@ -3,8 +3,8 @@
   "description": "Canonical backend business-module inventory and cross-layer ownership mappings. Dependency evidence is generated separately and labelled by edge type.",
   "inventory": {
     "folderModules": 0,
-    "extractedModules": 35,
-    "totalModules": 35
+    "extractedModules": 36,
+    "totalModules": 36
   },
   "analysis": {
     "compileTime": "Roslyn/syntax and project-reference evidence; unresolved or runtime-only DI edges are reported separately.",
@@ -89,12 +89,43 @@
         ]
       }
     },
+    "EmailTemplates": {
+      "role": "aggregate-owner",
+      "physicalIsolation": "project",
+      "enforcement": "project-reference-matrix",
+      "ownedEntities": [
+        "EmailTemplate"
+      ],
+      "sourceMappings": {
+        "logicalRoot": "Modules/EmailTemplates",
+        "applicationProjects": [
+          "Modules/EmailTemplates/Application"
+        ],
+        "applicationAbstractionProjects": [
+          "Modules/EmailTemplates/Application.Abstractions"
+        ],
+        "contractProjects": [
+          "Modules/EmailTemplates/Contracts"
+        ],
+        "domainProjects": [
+          "Modules/EmailTemplates/Domain"
+        ],
+        "infrastructureProjects": [
+          "Modules/EmailTemplates/Infrastructure"
+        ],
+        "persistenceModelProjects": [
+          "Modules/EmailTemplates/PersistenceModel"
+        ],
+        "abstractionAreas": [
+          "EmailTemplates"
+        ]
+      }
+    },
     "Identity": {
       "role": "aggregate-owner",
       "physicalIsolation": "module-root",
       "enforcement": "project-reference-matrix-and-module-boundary-tests",
       "ownedEntities": [
-        "EmailTemplate",
         "UserRefreshTokenSession",
         "UserLoginEvent"
       ],

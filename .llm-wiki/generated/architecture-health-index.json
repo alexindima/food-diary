@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1767,
+    "productionProjectEdges": 1796,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
     "moduleCycleNodes": 0,
-    "backendBusinessModules": 35,
+    "backendBusinessModules": 36,
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 123,
     "routedStandaloneComponents": 78,
     "componentsWithoutDirectSpecs": 163,
-    "criticalSymbolsWithoutTestReferences": 60,
+    "criticalSymbolsWithoutTestReferences": 59,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -45,7 +45,7 @@
     {
       "module": "Admin",
       "fanIn": 0,
-      "fanOut": 9,
+      "fanOut": 10,
       "level": "review-candidate",
       "role": "orchestrator"
     },
@@ -72,8 +72,8 @@
     },
     {
       "module": "Identity",
-      "fanIn": 4,
-      "fanOut": 2,
+      "fanIn": 3,
+      "fanOut": 3,
       "level": "informational",
       "role": "aggregate-owner"
     },
@@ -165,6 +165,13 @@
       "module": "DailyAdvices",
       "fanIn": 2,
       "fanOut": 1,
+      "level": "informational",
+      "role": "aggregate-owner"
+    },
+    {
+      "module": "EmailTemplates",
+      "fanIn": 3,
+      "fanOut": 0,
       "level": "informational",
       "role": "aggregate-owner"
     },
@@ -7298,16 +7305,6 @@
       "name": "AuthenticateBrowserSessionQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Identity/Application/Authentication/Queries/AuthenticateBrowserSession/AuthenticateBrowserSessionQueryHandler.cs",
-      "line": 8,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
-      "name": "GetActiveEmailTemplateQueryHandler",
-      "role": "QueryHandler",
-      "path": "Modules/Identity/Application/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQueryHandler.cs",
       "line": 8,
       "testReferenceCount": 0,
       "testReferences": [],

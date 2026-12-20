@@ -1,6 +1,6 @@
 # Consumer aggregate boundaries
 
-Notifications, Lessons and Identity expose immutable data across the reviewed
+Notifications, Lessons and EmailTemplates expose immutable data across the reviewed
 consumer seams. Zero direct references to a foreign Domain project alone cannot
 establish this boundary: aggregate types can remain available transitively.
 
@@ -26,7 +26,7 @@ and import. Domain mutation, validation, import deduplication and repository acc
 stay in Lessons. The mutation response retains the previous CompletedCount default
 of zero; this operation does not become a reporting query.
 
-Identity email-template administration returns EmailTemplateReadModel. Admin maps
+EmailTemplates administration returns `EmailTemplateReadModel`. Admin maps
 these existing immutable models and no longer has aggregate mapping overloads.
 Owner persistence interfaces continue to use owner entities.
 

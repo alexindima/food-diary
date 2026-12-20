@@ -1,3 +1,6 @@
+using FoodDiary.Mediator;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.ResolveEmailTemplate;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Email.Contracts.Email.Common;
@@ -14,7 +17,7 @@ public sealed class EmailSenderTests {
             [("email_verification", "en")] = new("{{BRAND}} confirmation", "<a href=\"{{LINK}}\">{{brand}}</a>", "{{Brand}} {{link}}"),
         };
         IEmailOutbox outbox = CreateCapturingOutbox(out Func<SentEmail> getSent);
-        var sender = new EmailSender(CreateOptions(fromName: "FD"), CreateTemplateProvider(templates), CreateSuccessfulTransport(), outbox);
+        var sender = new EmailSender(CreateOptions(fromName: "FD"), CreateTemplateSender(templates), CreateSuccessfulTransport(), outbox);
 
         await sender.SendEmailVerificationAsync(new EmailVerificationMessage("user@example.test", "user-id", "proof", "en", ClientOrigin: null), CancellationToken.None);
 
@@ -32,7 +35,7 @@ public sealed class EmailSenderTests {
         IEmailOutbox outbox = CreateCapturingOutbox(out Func<SentEmail> getSent);
         var sender = new EmailSender(
             CreateOptions(fromName: ""),
-            CreateTemplateProvider(),
+            CreateTemplateSender(),
             CreateSuccessfulTransport(),
             outbox);
 
@@ -61,7 +64,7 @@ public sealed class EmailSenderTests {
         IEmailOutbox outbox = CreateCapturingOutbox(out Func<SentEmail> getSent);
         var sender = new EmailSender(
             CreateOptions(fromName: "FD", allowedFrontendBaseUrls: ["https://tenant.example"]),
-            CreateTemplateProvider(templates),
+            CreateTemplateSender(templates),
             CreateSuccessfulTransport(),
             outbox);
 
@@ -84,7 +87,7 @@ public sealed class EmailSenderTests {
             .Returns(Task.FromException(new InvalidOperationException("outbox failed")));
         var sender = new EmailSender(
             CreateOptions(),
-            CreateTemplateProvider(),
+            CreateTemplateSender(),
             CreateSuccessfulTransport(),
             outbox);
 
@@ -100,14 +103,15 @@ public sealed class EmailSenderTests {
     [InlineData("en-US", "en", "Confirm your email", "If the button doesn't work")]
     [InlineData("ru-RU", "ru", "Подтвердите email", "Если кнопка не работает")]
     public async Task SendEmailVerification_WithAllowedClientOrigin_UsesFallbackAndTenantOrigin(string language, string locale, string subject, string copyLinkHint) {
-        IEmailTemplateProvider templateProvider = CreateTemplateProvider(out Func<string?> getLastKey, out Func<string?> getLastLocale);
+        ISender templateSender = CreateTemplateSender();
         IEmailOutbox outbox = CreateCapturingOutbox(out Func<SentEmail> getSent);
         var sender = new EmailSender(
             CreateOptions(allowedFrontendBaseUrls: ["https://tenant.example/"]),
-            templateProvider,
+            templateSender,
             CreateSuccessfulTransport(),
             outbox);
 
+        using var cancellation = new CancellationTokenSource();
         await sender.SendEmailVerificationAsync(
             new EmailVerificationMessage(
                 "user@example.com",
@@ -115,10 +119,9 @@ public sealed class EmailSenderTests {
                 "token/value",
                 language,
                 "https://TENANT.example/shell"),
-            CancellationToken.None);
+            cancellation.Token);
 
-        Assert.Equal("email_verification", getLastKey());
-        Assert.Equal(locale, getLastLocale());
+        await templateSender.Received(1).Send(new ResolveEmailTemplateQuery("email_verification", locale), cancellation.Token);
         Assert.Equal("user@example.com", getSent().ToEmail);
         Assert.Equal(subject, getSent().Subject);
         Assert.Contains("https://tenant.example/verify-email?userId=user%201&token=token%2Fvalue", getSent().Body, StringComparison.Ordinal);
@@ -134,7 +137,7 @@ public sealed class EmailSenderTests {
             [("password_reset", locale)] = new("Custom subject", "", "Custom plain text"),
         };
         IEmailOutbox outbox = CreateCapturingOutbox(out Func<SentEmail> getSent);
-        var sender = new EmailSender(CreateOptions(), CreateTemplateProvider(templates), CreateSuccessfulTransport(), outbox);
+        var sender = new EmailSender(CreateOptions(), CreateTemplateSender(templates), CreateSuccessfulTransport(), outbox);
 
         await sender.SendPasswordResetAsync(new PasswordResetMessage("user@example.com", "user-1", "token", language), CancellationToken.None);
 
@@ -155,22 +158,22 @@ public sealed class EmailSenderTests {
                 "<p>{{brand}} {{link}}</p>",
                 "Plain {{brand}} {{link}}"),
         };
-        IEmailTemplateProvider templateProvider = CreateTemplateProvider(templates);
+        ISender templateSender = CreateTemplateSender(templates);
         IEmailOutbox outbox = CreateCapturingOutbox(out Func<SentEmail> getSent);
-        var sender = new EmailSender(CreateOptions(fromName: "FD"), templateProvider, CreateSuccessfulTransport(), outbox);
+        var sender = new EmailSender(CreateOptions(fromName: "FD"), templateSender, CreateSuccessfulTransport(), outbox);
 
         await sender.SendPasswordResetAsync(
             new PasswordResetMessage("user@example.com", "user-1", "token", "ru"),
             CancellationToken.None);
 
-        await templateProvider.DidNotReceiveWithAnyArgs().GetActiveTemplateAsync(default!, default!, default);
+        await templateSender.DidNotReceive().Send(Arg.Any<IRequest<EmailTemplateContent?>>(), Arg.Any<CancellationToken>());
         Assert.DoesNotContain("Reset FD", getSent().Subject, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task SendTestEmail_WithRussianLanguage_SendsRussianSubjectAndPlainText() {
         IEmailTransport transport = CreateCapturingTransport(out Func<SentEmail> getSent);
-        var sender = new EmailSender(CreateOptions(), CreateTemplateProvider(), transport, CreateNullOutbox());
+        var sender = new EmailSender(CreateOptions(), CreateTemplateSender(), transport, CreateNullOutbox());
 
         await sender.SendTestEmailAsync(new TestEmailMessage("user@example.com", "ru-RU"), CancellationToken.None);
 
@@ -185,7 +188,7 @@ public sealed class EmailSenderTests {
     [Fact]
     public async Task SendTestEmail_WithBlankLanguage_UsesEnglishFallback() {
         IEmailTransport transport = CreateCapturingTransport(out Func<SentEmail> getSent);
-        var sender = new EmailSender(CreateOptions(), CreateTemplateProvider(), transport, CreateNullOutbox());
+        var sender = new EmailSender(CreateOptions(), CreateTemplateSender(), transport, CreateNullOutbox());
 
         await sender.SendTestEmailAsync(new TestEmailMessage("user@example.com", " "), CancellationToken.None);
 
@@ -196,7 +199,7 @@ public sealed class EmailSenderTests {
 
     [Fact]
     public async Task SendTestEmail_WhenTransportFails_Rethrows() {
-        var sender = new EmailSender(CreateOptions(), CreateTemplateProvider(), CreateThrowingTransport(), CreateNullOutbox());
+        var sender = new EmailSender(CreateOptions(), CreateTemplateSender(), CreateThrowingTransport(), CreateNullOutbox());
 
         InvalidOperationException ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             sender.SendTestEmailAsync(new TestEmailMessage("user@example.com", "en"), CancellationToken.None));
@@ -208,7 +211,7 @@ public sealed class EmailSenderTests {
     public async Task SendEmailVerification_WhenFrontendBaseUrlMissing_Throws() {
         var sender = new EmailSender(
             CreateOptions(frontendBaseUrl: ""),
-            CreateTemplateProvider(),
+            CreateTemplateSender(),
             CreateSuccessfulTransport(),
             CreateNullOutbox());
 
@@ -221,7 +224,7 @@ public sealed class EmailSenderTests {
     [Fact]
     public async Task SendDietologistInvitation_WithFallbackContent_SendsInvitationLink() {
         IEmailOutbox outbox = CreateCapturingOutbox(out Func<SentEmail> getSent);
-        var sender = new DietologistEmailSender(CreateOptions(), CreateTemplateProvider(), outbox);
+        var sender = new DietologistEmailSender(CreateOptions(), CreateTemplateSender(), outbox);
         var invitationId = Guid.NewGuid();
 
         await sender.SendDietologistInvitationAsync(
@@ -249,9 +252,9 @@ public sealed class EmailSenderTests {
                 "<p>{{clientName}} {{brand}} {{link}}</p>",
                 "{{clientName}} {{brand}} {{link}}"),
         };
-        IEmailTemplateProvider templateProvider = CreateTemplateProvider(templates);
+        ISender templateSender = CreateTemplateSender(templates);
         IEmailOutbox outbox = CreateCapturingOutbox(out Func<SentEmail> getSent);
-        var sender = new DietologistEmailSender(CreateOptions(fromName: "FD"), templateProvider, outbox);
+        var sender = new DietologistEmailSender(CreateOptions(fromName: "FD"), templateSender, outbox);
 
         await sender.SendDietologistInvitationAsync(
             new DietologistInvitationMessage(
@@ -272,7 +275,7 @@ public sealed class EmailSenderTests {
     public async Task SendDietologistInvitation_WhenFrontendBaseUrlMissing_Throws() {
         var sender = new DietologistEmailSender(
             CreateOptions(frontendBaseUrl: ""),
-            CreateTemplateProvider(),
+            CreateTemplateSender(),
             CreateNullOutbox());
 
         InvalidOperationException ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
@@ -300,38 +303,13 @@ public sealed class EmailSenderTests {
             AllowedFrontendBaseUrls = allowedFrontendBaseUrls ?? [],
         };
 
-    private static IEmailTemplateProvider CreateTemplateProvider() =>
-        CreateTemplateProvider(new Dictionary<(string Key, string Locale), EmailTemplateContent>(), out _, out _);
-
-    private static IEmailTemplateProvider CreateTemplateProvider(
-        IReadOnlyDictionary<(string Key, string Locale), EmailTemplateContent> templates) =>
-        CreateTemplateProvider(templates, out _, out _);
-
-    private static IEmailTemplateProvider CreateTemplateProvider(
-        out Func<string?> getLastKey,
-        out Func<string?> getLastLocale) =>
-        CreateTemplateProvider(new Dictionary<(string Key, string Locale), EmailTemplateContent>(), out getLastKey, out getLastLocale);
-
-    private static IEmailTemplateProvider CreateTemplateProvider(
-        IReadOnlyDictionary<(string Key, string Locale), EmailTemplateContent> templates,
-        out Func<string?> getLastKey,
-        out Func<string?> getLastLocale) {
-        IEmailTemplateProvider templateProvider = Substitute.For<IEmailTemplateProvider>();
-        string? lastKey = null;
-        string? lastLocale = null;
-        templateProvider
-            .GetActiveTemplateAsync(
-                Arg.Do<string>(key => lastKey = key),
-                Arg.Do<string>(locale => lastLocale = locale),
-                Arg.Any<CancellationToken>())
-            .Returns(call => {
-                string key = call.ArgAt<string>(0);
-                string locale = call.ArgAt<string>(1);
-                return Task.FromResult(templates.GetValueOrDefault((key, locale)));
-            });
-        getLastKey = () => lastKey;
-        getLastLocale = () => lastLocale;
-        return templateProvider;
+    private static ISender CreateTemplateSender(IReadOnlyDictionary<(string Key, string Locale), EmailTemplateContent>? templates = null) {
+        ISender sender = Substitute.For<ISender>();
+        sender.Send(Arg.Any<ResolveEmailTemplateQuery>(), Arg.Any<CancellationToken>()).Returns(call => {
+            ResolveEmailTemplateQuery query = call.Arg<ResolveEmailTemplateQuery>();
+            return Task.FromResult(templates?.GetValueOrDefault((query.Key, query.Locale)));
+        });
+        return sender;
     }
 
     private static IEmailTransport CreateCapturingTransport(out Func<SentEmail> getSent) {

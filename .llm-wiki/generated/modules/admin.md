@@ -16,8 +16,8 @@ sources:
 
 - Origin: extracted-project
 - Extracted project: `Modules/Admin/Application/FoodDiary.Modules.Admin.Application.csproj`
-- Business-module dependencies: Ai, Billing, BodyMetrics, ContentReports, DailyAdvices, Gamification, Identity, Lessons, Users
-- Abstraction-contract dependencies: Ai, Billing, BodyMetrics, ContentReports, DailyAdvices, Gamification, Identity, Lessons, Users
+- Business-module dependencies: Ai, Billing, BodyMetrics, ContentReports, DailyAdvices, EmailTemplates, Gamification, Identity, Lessons, Users
+- Abstraction-contract dependencies: Ai, Billing, BodyMetrics, ContentReports, DailyAdvices, EmailTemplates, Gamification, Identity, Lessons, Users
 - Business-module consumers: none observed
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
@@ -33,6 +33,7 @@ sources:
 | Admin | `ContentReports.Contracts` | `Modules/Admin/Application/Commands/DismissContentReport/DismissContentReportCommandHandler.cs:3` |
 | Admin | `ContentReports.Domain.Contracts` | `Modules/Admin/Application/Commands/DismissContentReport/DismissContentReportCommandHandler.cs:1` |
 | Admin | `DailyAdvices.Contracts` | `Modules/Admin/Application/Commands/DeleteAdminDailyAdviceGroup/DeleteAdminDailyAdviceGroupCommandHandler.cs:3` |
+| Admin | `EmailTemplates.Contracts` | `Modules/Admin/Application/Commands/SendBugAcknowledgements/SendBugAcknowledgementsCommandHandler.cs:1` |
 | Admin | `Gamification.Contracts` | `Modules/Admin/Application/Commands/CreateAdminAchievementDefinition/CreateAdminAchievementDefinitionCommand.cs:2` |
 | Admin | `Gamification.Domain.Contracts` | `Modules/Admin/Application/Commands/CreateAdminAchievementDefinition/CreateAdminAchievementDefinitionCommandValidator.cs:1` |
 | Admin | `Identity.Contracts` | `Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs:10` |

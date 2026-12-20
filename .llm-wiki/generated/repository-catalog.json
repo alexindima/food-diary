@@ -13,15 +13,15 @@
     "docs/**/*.md"
   ],
   "summary": {
-    "dotnetProjects": 469,
-    "testProjects": 162,
+    "dotnetProjects": 479,
+    "testProjects": 166,
     "frontendProjects": 5,
     "applicationModules": 0,
-    "extractedApplicationModules": 35,
-    "backendBusinessModules": 35,
+    "extractedApplicationModules": 36,
+    "backendBusinessModules": 36,
     "controllers": 122,
     "endpoints": 414,
-    "agentGuides": 300,
+    "agentGuides": 301,
     "documentationPages": 262
   },
   "dotnet": {
@@ -97,6 +97,8 @@
           "Modules/DailyAdvices/PersistenceModel/FoodDiary.Modules.DailyAdvices.PersistenceModel.csproj",
           "Modules/Dietologist/Domain/FoodDiary.Modules.Dietologist.Domain.csproj",
           "Modules/Dietologist/PersistenceModel/FoodDiary.Modules.Dietologist.PersistenceModel.csproj",
+          "Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj",
+          "Modules/EmailTemplates/PersistenceModel/FoodDiary.Modules.EmailTemplates.PersistenceModel.csproj",
           "Modules/Exercises/Domain/FoodDiary.Modules.Exercises.Domain.csproj",
           "Modules/Exercises/PersistenceModel/FoodDiary.Modules.Exercises.PersistenceModel.csproj",
           "Modules/Fasting/Domain/FoodDiary.Modules.Fasting.Domain.csproj",
@@ -218,6 +220,7 @@
           "Modules/DailyAdvices/Infrastructure/FoodDiary.Modules.DailyAdvices.Infrastructure.csproj",
           "Modules/Dashboard/Application/FoodDiary.Modules.Dashboard.Application.csproj",
           "Modules/Dietologist/Infrastructure/FoodDiary.Modules.Dietologist.Infrastructure.csproj",
+          "Modules/EmailTemplates/Infrastructure/FoodDiary.Modules.EmailTemplates.Infrastructure.csproj",
           "Modules/Exercises/Application/FoodDiary.Modules.Exercises.Application.csproj",
           "Modules/Exercises/Infrastructure/FoodDiary.Modules.Exercises.Infrastructure.csproj",
           "Modules/Export/Application/FoodDiary.Modules.Export.Application.csproj",
@@ -306,6 +309,7 @@
           "Modules/Dashboard/Application/FoodDiary.Modules.Dashboard.Application.csproj",
           "Modules/Dietologist/Contracts/FoodDiary.Modules.Dietologist.Contracts.csproj",
           "Modules/Dietologist/Infrastructure/FoodDiary.Modules.Dietologist.Infrastructure.csproj",
+          "Modules/EmailTemplates/Infrastructure/FoodDiary.Modules.EmailTemplates.Infrastructure.csproj",
           "Modules/Exercises/Application/FoodDiary.Modules.Exercises.Application.csproj",
           "Modules/Export/Application/FoodDiary.Modules.Export.Application.csproj",
           "Modules/Export/Infrastructure/FoodDiary.Modules.Export.Infrastructure.csproj",
@@ -578,6 +582,7 @@
           "Modules/Dashboard/Presentation/FoodDiary.Modules.Dashboard.Presentation.csproj",
           "Modules/Dietologist/Infrastructure/FoodDiary.Modules.Dietologist.Infrastructure.csproj",
           "Modules/Dietologist/Presentation/FoodDiary.Modules.Dietologist.Presentation.csproj",
+          "Modules/EmailTemplates/Infrastructure/FoodDiary.Modules.EmailTemplates.Infrastructure.csproj",
           "Modules/Exercises/Application/FoodDiary.Modules.Exercises.Application.csproj",
           "Modules/Exercises/Infrastructure/FoodDiary.Modules.Exercises.Infrastructure.csproj",
           "Modules/Exercises/Presentation/FoodDiary.Modules.Exercises.Presentation.csproj",
@@ -1182,6 +1187,7 @@
           "Modules/ContentReports/Contracts/FoodDiary.Modules.ContentReports.Contracts.csproj",
           "Modules/ContentReports/Domain.Contracts/FoodDiary.Modules.ContentReports.Domain.Contracts.csproj",
           "Modules/DailyAdvices/Contracts/FoodDiary.Modules.DailyAdvices.Contracts.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
           "Modules/Gamification/Contracts/FoodDiary.Modules.Gamification.Contracts.csproj",
           "Modules/Gamification/Domain.Contracts/FoodDiary.Modules.Gamification.Domain.Contracts.csproj",
           "Modules/Identity/Contracts/FoodDiary.Modules.Identity.Contracts.csproj",
@@ -1370,6 +1376,10 @@
           "Modules/ContentReports/Contracts/FoodDiary.Modules.ContentReports.Contracts.csproj",
           "Modules/ContentReports/Domain.Contracts/FoodDiary.Modules.ContentReports.Domain.Contracts.csproj",
           "Modules/ContentReports/Domain/FoodDiary.Modules.ContentReports.Domain.csproj",
+          "Modules/EmailTemplates/Application.Abstractions/FoodDiary.Modules.EmailTemplates.Application.Abstractions.csproj",
+          "Modules/EmailTemplates/Application/FoodDiary.Modules.EmailTemplates.Application.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
+          "Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj",
           "Modules/Gamification/Contracts/FoodDiary.Modules.Gamification.Contracts.csproj",
           "Modules/Identity/Application.Abstractions/FoodDiary.Modules.Identity.Application.Abstractions.csproj",
           "Modules/Identity/Application/FoodDiary.Modules.Identity.Application.csproj",
@@ -1518,8 +1528,8 @@
           "FoodDiary.ReadModel.Composition/FoodDiary.ReadModel.Composition.csproj",
           "Modules/Admin/Application.Abstractions/FoodDiary.Modules.Admin.Application.Abstractions.csproj",
           "Modules/Admin/Infrastructure/FoodDiary.Modules.Admin.Infrastructure.csproj",
-          "Modules/Identity/Application/FoodDiary.Modules.Identity.Application.csproj",
-          "Modules/Identity/Contracts/FoodDiary.Modules.Identity.Contracts.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
+          "Modules/Identity/Application.Abstractions/FoodDiary.Modules.Identity.Application.Abstractions.csproj",
           "Modules/Identity/Infrastructure/FoodDiary.Modules.Identity.Infrastructure.csproj",
           "Services/MailInbox/FoodDiary.MailInbox.Client/FoodDiary.MailInbox.Client.csproj",
           "Shared/FoodDiary.Authentication.Contracts/FoodDiary.Authentication.Contracts.csproj",
@@ -3937,7 +3947,7 @@
           "Modules/Dietologist/Application.Abstractions/FoodDiary.Modules.Dietologist.Application.Abstractions.csproj",
           "Modules/Dietologist/Contracts/FoodDiary.Modules.Dietologist.Contracts.csproj",
           "Modules/Dietologist/Domain/FoodDiary.Modules.Dietologist.Domain.csproj",
-          "Modules/Identity/Contracts/FoodDiary.Modules.Identity.Contracts.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
           "Modules/Notifications/Contracts/FoodDiary.Modules.Notifications.Contracts.csproj",
           "Modules/Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
@@ -4111,7 +4121,6 @@
           "Modules/Dietologist/Contracts/FoodDiary.Modules.Dietologist.Contracts.csproj",
           "Modules/Dietologist/Domain/FoodDiary.Modules.Dietologist.Domain.csproj",
           "Modules/Hydration/Contracts/FoodDiary.Modules.Hydration.Contracts.csproj",
-          "Modules/Identity/Application.Abstractions/FoodDiary.Modules.Identity.Application.Abstractions.csproj",
           "Modules/Meals/Contracts/FoodDiary.Modules.Meals.Contracts.csproj",
           "Modules/Meals/Service.Contracts/FoodDiary.Modules.Meals.Service.Contracts.csproj",
           "Modules/Notifications/Application.Abstractions/FoodDiary.Modules.Notifications.Application.Abstractions.csproj",
@@ -4198,14 +4207,14 @@
           "FoodDiary.Infrastructure/FoodDiary.Infrastructure.csproj",
           "Modules/Dietologist/Application.Abstractions/FoodDiary.Modules.Dietologist.Application.Abstractions.csproj",
           "Modules/Dietologist/Infrastructure/FoodDiary.Modules.Dietologist.Infrastructure.csproj",
-          "Modules/Identity/Application.Abstractions/FoodDiary.Modules.Identity.Application.Abstractions.csproj",
-          "Modules/Identity/Contracts/FoodDiary.Modules.Identity.Contracts.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
           "Modules/Users/Domain/FoodDiary.Modules.Users.Domain.csproj",
           "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Audit.Infrastructure/FoodDiary.Audit.Infrastructure.csproj",
           "Shared/FoodDiary.Audit.PersistenceModel/FoodDiary.Audit.PersistenceModel.csproj",
           "Shared/FoodDiary.Email.Contracts/FoodDiary.Email.Contracts.csproj",
           "Shared/FoodDiary.Email.Infrastructure/FoodDiary.Email.Infrastructure.csproj",
+          "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
           "Shared/FoodDiary.Outbox.Infrastructure/FoodDiary.Outbox.Infrastructure.csproj",
           "Shared/FoodDiary.Persistence.Abstractions/FoodDiary.Persistence.Abstractions.csproj",
           "Shared/FoodDiary.Persistence.Runtime/FoodDiary.Persistence.Runtime.csproj"
@@ -4254,6 +4263,302 @@
         "packageReferences": [
           {
             "name": "coverlet.collector",
+            "version": null
+          },
+          {
+            "name": "Microsoft.NET.Test.Sdk",
+            "version": null
+          },
+          {
+            "name": "NSubstitute",
+            "version": null
+          },
+          {
+            "name": "xunit",
+            "version": null
+          },
+          {
+            "name": "xunit.runner.visualstudio",
+            "version": null
+          }
+        ]
+      },
+      {
+        "name": "FoodDiary.Modules.EmailTemplates.Application.Abstractions",
+        "assemblyName": "FoodDiary.Modules.EmailTemplates.Application.Abstractions",
+        "path": "Modules/EmailTemplates/Application.Abstractions/FoodDiary.Modules.EmailTemplates.Application.Abstractions.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
+          "Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj"
+        ],
+        "packageReferences": []
+      },
+      {
+        "name": "FoodDiary.Modules.EmailTemplates.Application",
+        "assemblyName": "FoodDiary.Modules.EmailTemplates.Application",
+        "path": "Modules/EmailTemplates/Application/FoodDiary.Modules.EmailTemplates.Application.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Modules/EmailTemplates/Application.Abstractions/FoodDiary.Modules.EmailTemplates.Application.Abstractions.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
+          "Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj",
+          "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
+          "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
+          "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
+        ],
+        "packageReferences": []
+      },
+      {
+        "name": "FoodDiary.Modules.EmailTemplates.Contracts",
+        "assemblyName": "FoodDiary.Modules.EmailTemplates.Contracts",
+        "path": "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
+          "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
+          "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
+        ],
+        "packageReferences": []
+      },
+      {
+        "name": "FoodDiary.Modules.EmailTemplates.Domain",
+        "assemblyName": "FoodDiary.Modules.EmailTemplates.Domain",
+        "path": "Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Domain.Primitives/FoodDiary.Domain.Primitives.csproj"
+        ],
+        "packageReferences": []
+      },
+      {
+        "name": "FoodDiary.Modules.EmailTemplates.Infrastructure",
+        "assemblyName": "FoodDiary.Modules.EmailTemplates.Infrastructure",
+        "path": "Modules/EmailTemplates/Infrastructure/FoodDiary.Modules.EmailTemplates.Infrastructure.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Modules/EmailTemplates/Application.Abstractions/FoodDiary.Modules.EmailTemplates.Application.Abstractions.csproj",
+          "Modules/EmailTemplates/Application/FoodDiary.Modules.EmailTemplates.Application.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
+          "Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj",
+          "Modules/EmailTemplates/PersistenceModel/FoodDiary.Modules.EmailTemplates.PersistenceModel.csproj",
+          "Shared/FoodDiary.Persistence.Abstractions/FoodDiary.Persistence.Abstractions.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "Microsoft.EntityFrameworkCore",
+            "version": null
+          },
+          {
+            "name": "Microsoft.EntityFrameworkCore.Relational",
+            "version": null
+          }
+        ]
+      },
+      {
+        "name": "FoodDiary.Modules.EmailTemplates.PersistenceModel",
+        "assemblyName": "FoodDiary.Modules.EmailTemplates.PersistenceModel",
+        "path": "Modules/EmailTemplates/PersistenceModel/FoodDiary.Modules.EmailTemplates.PersistenceModel.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "Microsoft.EntityFrameworkCore",
+            "version": null
+          },
+          {
+            "name": "Microsoft.EntityFrameworkCore.Relational",
+            "version": null
+          }
+        ]
+      },
+      {
+        "name": "FoodDiary.Modules.EmailTemplates.Application.Tests",
+        "assemblyName": "FoodDiary.Modules.EmailTemplates.Application.Tests",
+        "path": "Modules/EmailTemplates/tests/FoodDiary.Modules.EmailTemplates.Application.Tests/FoodDiary.Modules.EmailTemplates.Application.Tests.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": true,
+        "projectReferences": [
+          "Modules/EmailTemplates/Application.Abstractions/FoodDiary.Modules.EmailTemplates.Application.Abstractions.csproj",
+          "Modules/EmailTemplates/Application/FoodDiary.Modules.EmailTemplates.Application.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "coverlet.collector",
+            "version": null
+          },
+          {
+            "name": "Microsoft.NET.Test.Sdk",
+            "version": null
+          },
+          {
+            "name": "NSubstitute",
+            "version": null
+          },
+          {
+            "name": "xunit",
+            "version": null
+          },
+          {
+            "name": "xunit.runner.visualstudio",
+            "version": null
+          }
+        ]
+      },
+      {
+        "name": "FoodDiary.Modules.EmailTemplates.Domain.Tests",
+        "assemblyName": "FoodDiary.Modules.EmailTemplates.Domain.Tests",
+        "path": "Modules/EmailTemplates/tests/FoodDiary.Modules.EmailTemplates.Domain.Tests/FoodDiary.Modules.EmailTemplates.Domain.Tests.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": true,
+        "projectReferences": [
+          "Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "coverlet.collector",
+            "version": null
+          },
+          {
+            "name": "Microsoft.NET.Test.Sdk",
+            "version": null
+          },
+          {
+            "name": "xunit",
+            "version": null
+          },
+          {
+            "name": "xunit.runner.visualstudio",
+            "version": null
+          }
+        ]
+      },
+      {
+        "name": "FoodDiary.Modules.EmailTemplates.Infrastructure.IntegrationTests",
+        "assemblyName": "FoodDiary.Modules.EmailTemplates.Infrastructure.IntegrationTests",
+        "path": "Modules/EmailTemplates/tests/FoodDiary.Modules.EmailTemplates.Infrastructure.IntegrationTests/FoodDiary.Modules.EmailTemplates.Infrastructure.IntegrationTests.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": true,
+        "projectReferences": [
+          "FoodDiary.Infrastructure/FoodDiary.Infrastructure.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
+          "Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj",
+          "Modules/EmailTemplates/Infrastructure/FoodDiary.Modules.EmailTemplates.Infrastructure.csproj",
+          "Tooling/FoodDiary.Testing/FoodDiary.Testing.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "Microsoft.EntityFrameworkCore",
+            "version": null
+          },
+          {
+            "name": "Microsoft.EntityFrameworkCore.Relational",
+            "version": null
+          },
+          {
+            "name": "Microsoft.NET.Test.Sdk",
+            "version": null
+          },
+          {
+            "name": "Npgsql",
+            "version": null
+          },
+          {
+            "name": "Npgsql.EntityFrameworkCore.PostgreSQL",
+            "version": null
+          },
+          {
+            "name": "SSH.NET",
+            "version": null
+          },
+          {
+            "name": "Testcontainers.PostgreSql",
+            "version": null
+          },
+          {
+            "name": "xunit",
+            "version": null
+          },
+          {
+            "name": "xunit.runner.visualstudio",
+            "version": null
+          }
+        ]
+      },
+      {
+        "name": "FoodDiary.Modules.EmailTemplates.Infrastructure.Tests",
+        "assemblyName": "FoodDiary.Modules.EmailTemplates.Infrastructure.Tests",
+        "path": "Modules/EmailTemplates/tests/FoodDiary.Modules.EmailTemplates.Infrastructure.Tests/FoodDiary.Modules.EmailTemplates.Infrastructure.Tests.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": true,
+        "projectReferences": [
+          "FoodDiary.Infrastructure/FoodDiary.Infrastructure.csproj",
+          "Modules/EmailTemplates/Application.Abstractions/FoodDiary.Modules.EmailTemplates.Application.Abstractions.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
+          "Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj",
+          "Modules/EmailTemplates/Infrastructure/FoodDiary.Modules.EmailTemplates.Infrastructure.csproj",
+          "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
+          "Shared/FoodDiary.Persistence.Abstractions/FoodDiary.Persistence.Abstractions.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "coverlet.collector",
+            "version": null
+          },
+          {
+            "name": "Microsoft.EntityFrameworkCore.InMemory",
             "version": null
           },
           {
@@ -6493,6 +6798,7 @@
         ],
         "isTestProject": false,
         "projectReferences": [
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
           "Modules/Identity/Application.Abstractions/FoodDiary.Modules.Identity.Application.Abstractions.csproj",
           "Modules/Identity/Contracts/FoodDiary.Modules.Identity.Contracts.csproj",
           "Modules/Identity/Domain/FoodDiary.Modules.Identity.Domain.csproj",
@@ -6707,6 +7013,7 @@
         "projectReferences": [
           "Modules/Dietologist/Application.Abstractions/FoodDiary.Modules.Dietologist.Application.Abstractions.csproj",
           "Modules/Dietologist/Application/FoodDiary.Modules.Dietologist.Application.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
           "Modules/Identity/Application.Abstractions/FoodDiary.Modules.Identity.Application.Abstractions.csproj",
           "Modules/Identity/Application/FoodDiary.Modules.Identity.Application.csproj",
           "Modules/Identity/Contracts/FoodDiary.Modules.Identity.Contracts.csproj",
@@ -6725,6 +7032,7 @@
           "Shared/FoodDiary.Audit.Contracts/FoodDiary.Audit.Contracts.csproj",
           "Shared/FoodDiary.Authentication.Contracts/FoodDiary.Authentication.Contracts.csproj",
           "Shared/FoodDiary.Email.Contracts/FoodDiary.Email.Contracts.csproj",
+          "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
           "Tooling/FoodDiary.Testing/FoodDiary.Testing.csproj"
         ],
         "packageReferences": [
@@ -12735,6 +13043,10 @@
           "Modules/Dietologist/Contracts/FoodDiary.Modules.Dietologist.Contracts.csproj",
           "Modules/Dietologist/Domain/FoodDiary.Modules.Dietologist.Domain.csproj",
           "Modules/Dietologist/Infrastructure/FoodDiary.Modules.Dietologist.Infrastructure.csproj",
+          "Modules/EmailTemplates/Application.Abstractions/FoodDiary.Modules.EmailTemplates.Application.Abstractions.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
+          "Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj",
+          "Modules/EmailTemplates/Infrastructure/FoodDiary.Modules.EmailTemplates.Infrastructure.csproj",
           "Modules/Exercises/Application.Abstractions/FoodDiary.Modules.Exercises.Application.Abstractions.csproj",
           "Modules/Exercises/Domain/FoodDiary.Modules.Exercises.Domain.csproj",
           "Modules/Exercises/Infrastructure/FoodDiary.Modules.Exercises.Infrastructure.csproj",
@@ -12923,6 +13235,8 @@
           "Modules/Dashboard/Contracts/FoodDiary.Modules.Dashboard.Contracts.csproj",
           "Modules/Dietologist/Application.Abstractions/FoodDiary.Modules.Dietologist.Application.Abstractions.csproj",
           "Modules/Dietologist/Infrastructure/FoodDiary.Modules.Dietologist.Infrastructure.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
+          "Modules/EmailTemplates/Infrastructure/FoodDiary.Modules.EmailTemplates.Infrastructure.csproj",
           "Modules/Exercises/Application.Abstractions/FoodDiary.Modules.Exercises.Application.Abstractions.csproj",
           "Modules/Exercises/Application/FoodDiary.Modules.Exercises.Application.csproj",
           "Modules/Exercises/Infrastructure/FoodDiary.Modules.Exercises.Infrastructure.csproj",
@@ -12985,6 +13299,7 @@
           "Shared/FoodDiary.Email.MailRelay/FoodDiary.Email.MailRelay.csproj",
           "Shared/FoodDiary.Email.PersistenceModel/FoodDiary.Email.PersistenceModel.csproj",
           "Shared/FoodDiary.Integrations.Http/FoodDiary.Integrations.Http.csproj",
+          "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
           "Shared/FoodDiary.Outbox.Abstractions/FoodDiary.Outbox.Abstractions.csproj",
           "Shared/FoodDiary.Outbox.Infrastructure/FoodDiary.Outbox.Infrastructure.csproj",
           "Shared/FoodDiary.Outbox.Management.Contracts/FoodDiary.Outbox.Management.Contracts.csproj",
@@ -15087,6 +15402,10 @@
           "Modules/Dietologist/Application.Abstractions/FoodDiary.Modules.Dietologist.Application.Abstractions.csproj",
           "Modules/Dietologist/Application/FoodDiary.Modules.Dietologist.Application.csproj",
           "Modules/Dietologist/Contracts/FoodDiary.Modules.Dietologist.Contracts.csproj",
+          "Modules/EmailTemplates/Application.Abstractions/FoodDiary.Modules.EmailTemplates.Application.Abstractions.csproj",
+          "Modules/EmailTemplates/Application/FoodDiary.Modules.EmailTemplates.Application.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
+          "Modules/EmailTemplates/PersistenceModel/FoodDiary.Modules.EmailTemplates.PersistenceModel.csproj",
           "Modules/Exercises/Application/FoodDiary.Modules.Exercises.Application.csproj",
           "Modules/Exercises/Contracts/FoodDiary.Modules.Exercises.Contracts.csproj",
           "Modules/Export/Application/FoodDiary.Modules.Export.Application.csproj",
@@ -15275,6 +15594,10 @@
       "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Domain.Tests/FoodDiary.Modules.Dietologist.Domain.Tests.csproj",
       "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Infrastructure.Tests/FoodDiary.Modules.Dietologist.Infrastructure.Tests.csproj",
       "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Presentation.Tests/FoodDiary.Modules.Dietologist.Presentation.Tests.csproj",
+      "Modules/EmailTemplates/tests/FoodDiary.Modules.EmailTemplates.Application.Tests/FoodDiary.Modules.EmailTemplates.Application.Tests.csproj",
+      "Modules/EmailTemplates/tests/FoodDiary.Modules.EmailTemplates.Domain.Tests/FoodDiary.Modules.EmailTemplates.Domain.Tests.csproj",
+      "Modules/EmailTemplates/tests/FoodDiary.Modules.EmailTemplates.Infrastructure.IntegrationTests/FoodDiary.Modules.EmailTemplates.Infrastructure.IntegrationTests.csproj",
+      "Modules/EmailTemplates/tests/FoodDiary.Modules.EmailTemplates.Infrastructure.Tests/FoodDiary.Modules.EmailTemplates.Infrastructure.Tests.csproj",
       "Modules/Exercises/tests/FoodDiary.Modules.Exercises.Application.Tests/FoodDiary.Modules.Exercises.Application.Tests.csproj",
       "Modules/Exercises/tests/FoodDiary.Modules.Exercises.Domain.Tests/FoodDiary.Modules.Exercises.Domain.Tests.csproj",
       "Modules/Exercises/tests/FoodDiary.Modules.Exercises.Presentation.Tests/FoodDiary.Modules.Exercises.Presentation.Tests.csproj",
@@ -15498,6 +15821,10 @@
     {
       "name": "Dietologist",
       "project": "Modules/Dietologist/Application/FoodDiary.Modules.Dietologist.Application.csproj"
+    },
+    {
+      "name": "EmailTemplates",
+      "project": "Modules/EmailTemplates/Application/FoodDiary.Modules.EmailTemplates.Application.csproj"
     },
     {
       "name": "Exercises",
@@ -18620,6 +18947,7 @@
       "Modules/Dietologist/Application.Abstractions/AGENTS.md",
       "Modules/Dietologist/Application/AGENTS.md",
       "Modules/Dietologist/Contracts/AGENTS.md",
+      "Modules/EmailTemplates/AGENTS.md",
       "Modules/Exercises/AGENTS.md",
       "Modules/Exercises/Application.Abstractions/AGENTS.md",
       "Modules/Exercises/Application/AGENTS.md",

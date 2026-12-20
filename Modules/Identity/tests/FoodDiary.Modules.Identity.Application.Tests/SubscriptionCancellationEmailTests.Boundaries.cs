@@ -1,6 +1,7 @@
 using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Modules.Identity.Application.Email.Commands.QueueSubscriptionCancellationEmail;
-using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.ResolveEmailTemplate;
 using FoodDiary.Modules.Identity.Contracts.Email.Commands.QueueSubscriptionCancellationEmail;
 
 namespace FoodDiary.Modules.Identity.Application.Tests;
@@ -9,7 +10,7 @@ public sealed partial class SubscriptionCancellationEmailTests {
     [Fact]
     public async Task EditableTemplate_PreservesUnknownTokensAndExpandsKnownValues() {
         var fixture = new Fixture();
-        fixture.Templates.GetActiveTemplateAsync("subscription_cancellation", "en", Arg.Any<CancellationToken>())
+        fixture.Templates.Send(new ResolveEmailTemplateQuery("subscription_cancellation", "en"), Arg.Any<CancellationToken>())
             .Returns(new EmailTemplateContent("{{brand}} {{custom}}", "{{brand}} {{custom}}", "{{brand}} {{custom}}"));
 
         await fixture.Handler.Handle(new QueueSubscriptionCancellationEmailCommand("recipient@example.test", "en", "UTC", End, "test"), CancellationToken.None);

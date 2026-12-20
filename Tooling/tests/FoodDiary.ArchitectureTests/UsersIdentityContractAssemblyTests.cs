@@ -1,5 +1,5 @@
 using FoodDiary.Modules.Dietologist.Application.Common.Validation;
-using FoodDiary.Modules.Identity.Application.Abstractions.Admin.Common;
+using FoodDiary.Modules.EmailTemplates.Application.Abstractions.Common;
 using FoodDiary.Modules.Marketing.Contracts.Commands.RecordPremiumConversion;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
 using FoodDiary.Authentication.Contracts.Authentication.Abstractions;
@@ -19,7 +19,8 @@ public sealed class UsersIdentityContractAssemblyTests {
     [InlineData(typeof(IUserRoleCatalogService), "FoodDiary.Modules.Users.Application.Abstractions")]
     [InlineData(typeof(IUserAdminReadRepository), "FoodDiary.Modules.Users.Application.Abstractions")]
     [InlineData(typeof(IPasswordHasher), "FoodDiary.Authentication.Contracts")]
-    [InlineData(typeof(IEmailTemplateRepository), "FoodDiary.Modules.Identity.Application.Abstractions")]
+    [InlineData(typeof(IEmailTemplateRepository), "FoodDiary.Modules.EmailTemplates.Application.Abstractions")]
+    [InlineData(typeof(IEmailTemplateProvider), "FoodDiary.Modules.EmailTemplates.Application.Abstractions")]
     [InlineData(typeof(IAdminUserRoleAuditRepository), "FoodDiary.Modules.Admin.Application.Abstractions")]
     [InlineData(typeof(RecordPremiumConversionCommand), "FoodDiary.Modules.Marketing.Contracts")]
     [InlineData(typeof(DietologistRequiredIdParser), "FoodDiary.Modules.Dietologist.Application")]

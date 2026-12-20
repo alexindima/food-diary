@@ -4,8 +4,6 @@ namespace FoodDiary.ArchitectureTests;
 public sealed class IdentityPersistenceOwnershipTests {
     [Theory]
     [InlineData("FoodDiary.Infrastructure/Persistence/Users/UserLoginEventRepository.cs", "Modules/Identity/Infrastructure/Persistence/Users/UserLoginEventRepository.cs")]
-    [InlineData("FoodDiary.Infrastructure/Persistence/Email/EmailTemplateProvider.cs", "Modules/Identity/Infrastructure/Persistence/Email/EmailTemplateProvider.cs")]
-    [InlineData("Platform/tests/FoodDiary.Infrastructure.Tests/Services/EmailTemplateProviderTests.cs", "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/EmailTemplateProviderTests.cs")]
     [InlineData("Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/UserLoginEventRepositoryIntegrationTests.cs", "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/UserLoginEventRepositoryIntegrationTests.cs")]
     [InlineData("FoodDiary.Infrastructure/Persistence/Authentication/TelegramAssertionReplayGuard.cs", "Modules/Identity/Infrastructure/Persistence/Authentication/TelegramAssertionReplayGuard.cs")]
     [InlineData("FoodDiary.Infrastructure/Persistence/Authentication/ConsumedTelegramAssertion.cs", "Modules/Identity/PersistenceModel/Authentication/ConsumedTelegramAssertion.cs")]

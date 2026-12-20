@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5332,
-    "symbols": 5314,
+    "sourceFiles": 5338,
+    "symbols": 5320,
     "interfaceImplementationLinks": 249,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2731,
+      "class": 2736,
       "enum": 86,
       "interface": 498,
-      "record": 1838,
+      "record": 1839,
       "record class": 5,
       "record struct": 146,
       "struct": 1,
@@ -35,9 +35,9 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2316,
-      "Query": 340,
-      "QueryHandler": 250,
+      "Other": 2320,
+      "Query": 341,
+      "QueryHandler": 251,
       "ReadModelRepository": 33,
       "ReadRepository": 41,
       "Repository": 113,
@@ -930,7 +930,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.cs",
-      "line": 47
+      "line": 48
     },
     {
       "name": "FoodDiaryDbContext",
@@ -1042,7 +1042,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Initializer/Program.cs",
-      "line": 359
+      "line": 360
     },
     {
       "name": "UsdaCatalogImport",
@@ -1070,7 +1070,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 54
+      "line": 55
     },
     {
       "name": "AchievementEvaluationOutboxJob",
@@ -2974,7 +2974,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 105
+      "line": 106
     },
     {
       "name": "ApiTaskConfigurationExtensions",
@@ -13299,7 +13299,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Dietologist/Application/Services/DietologistEmailSender.cs",
-      "line": 9
+      "line": 11
     },
     {
       "name": "DietologistInvitationReadService",
@@ -13888,6 +13888,209 @@
       "role": "Response",
       "path": "Modules/Dietologist/Presentation/Responses/RecommendationTemplateHttpResponse.cs",
       "line": 3
+    },
+    {
+      "name": "IEmailTemplateProvider",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/EmailTemplates/Application.Abstractions/Common/IEmailTemplateProvider.cs",
+      "line": 5
+    },
+    {
+      "name": "IEmailTemplateReadModelRepository",
+      "kind": "interface",
+      "role": "ReadModelRepository",
+      "path": "Modules/EmailTemplates/Application.Abstractions/Common/IEmailTemplateReadModelRepository.cs",
+      "line": 5
+    },
+    {
+      "name": "IEmailTemplateReadRepository",
+      "kind": "interface",
+      "role": "ReadRepository",
+      "path": "Modules/EmailTemplates/Application.Abstractions/Common/IEmailTemplateReadRepository.cs",
+      "line": 5
+    },
+    {
+      "name": "IEmailTemplateRepository",
+      "kind": "interface",
+      "role": "Repository",
+      "path": "Modules/EmailTemplates/Application.Abstractions/Common/IEmailTemplateRepository.cs",
+      "line": 3
+    },
+    {
+      "name": "IEmailTemplateWriteRepository",
+      "kind": "interface",
+      "role": "WriteRepository",
+      "path": "Modules/EmailTemplates/Application.Abstractions/Common/IEmailTemplateWriteRepository.cs",
+      "line": 6
+    },
+    {
+      "name": "UpsertEmailTemplateCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/EmailTemplates/Application/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs",
+      "line": 12
+    },
+    {
+      "name": "DependencyInjection",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/EmailTemplates/Application/DependencyInjection.cs",
+      "line": 6
+    },
+    {
+      "name": "GetActiveEmailTemplateQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/EmailTemplates/Application/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQueryHandler.cs",
+      "line": 8
+    },
+    {
+      "name": "GetEmailTemplateRevisionsQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/EmailTemplates/Application/Queries/GetEmailTemplateRevisions/GetEmailTemplateRevisionsQueryHandler.cs",
+      "line": 8
+    },
+    {
+      "name": "GetEmailTemplatePageQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/EmailTemplates/Application/Queries/GetEmailTemplates/GetEmailTemplatePageQueryHandler.cs",
+      "line": 9
+    },
+    {
+      "name": "GetEmailTemplatesQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/EmailTemplates/Application/Queries/GetEmailTemplates/GetEmailTemplatesQueryHandler.cs",
+      "line": 8
+    },
+    {
+      "name": "ResolveEmailTemplateQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/EmailTemplates/Application/Queries/ResolveEmailTemplate/ResolveEmailTemplateQueryHandler.cs",
+      "line": 8
+    },
+    {
+      "name": "UpsertEmailTemplateCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/EmailTemplates/Contracts/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "EmailTemplateContent",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/EmailTemplates/Contracts/Models/EmailTemplateContent.cs",
+      "line": 3
+    },
+    {
+      "name": "EmailTemplateReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/EmailTemplates/Contracts/Models/EmailTemplateReadModel.cs",
+      "line": 6
+    },
+    {
+      "name": "EmailTemplateRevisionReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/EmailTemplates/Contracts/Models/EmailTemplateRevisionReadModel.cs",
+      "line": 3
+    },
+    {
+      "name": "GetActiveEmailTemplateQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/EmailTemplates/Contracts/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetEmailTemplateRevisionsQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/EmailTemplates/Contracts/Queries/GetEmailTemplateRevisions/GetEmailTemplateRevisionsQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetEmailTemplatePageQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/EmailTemplates/Contracts/Queries/GetEmailTemplates/GetEmailTemplatePageQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetEmailTemplatesQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/EmailTemplates/Contracts/Queries/GetEmailTemplates/GetEmailTemplatesQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "ResolveEmailTemplateQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/EmailTemplates/Contracts/Queries/ResolveEmailTemplate/ResolveEmailTemplateQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "EmailTemplate",
+      "kind": "class",
+      "role": "Entity",
+      "path": "Modules/EmailTemplates/Domain/Entities/EmailTemplate.cs",
+      "line": 7
+    },
+    {
+      "name": "EmailTemplateRevision",
+      "kind": "class",
+      "role": "Entity",
+      "path": "Modules/EmailTemplates/Domain/Entities/EmailTemplateRevision.cs",
+      "line": 3
+    },
+    {
+      "name": "EmailTemplatesModuleRegistration",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/EmailTemplates/Infrastructure/EmailTemplatesModuleRegistration.cs",
+      "line": 10
+    },
+    {
+      "name": "EmailTemplateProvider",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplateProvider.cs",
+      "line": 9
+    },
+    {
+      "name": "EmailTemplateRepository",
+      "kind": "class",
+      "role": "Repository",
+      "path": "Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplateRepository.cs",
+      "line": 8
+    },
+    {
+      "name": "EmailTemplatesDbContext",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplatesDbContext.cs",
+      "line": 7
+    },
+    {
+      "name": "EmailTemplateConfiguration",
+      "kind": "class",
+      "role": "Configuration",
+      "path": "Modules/EmailTemplates/PersistenceModel/Configurations/EmailTemplateConfiguration.cs",
+      "line": 7
+    },
+    {
+      "name": "EmailTemplatesPersistenceModelRegistration",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/EmailTemplates/PersistenceModel/EmailTemplatesPersistenceModelRegistration.cs",
+      "line": 5
     },
     {
       "name": "ExerciseErrors",
@@ -17803,34 +18006,6 @@
       "line": 3
     },
     {
-      "name": "IEmailTemplateReadModelRepository",
-      "kind": "interface",
-      "role": "ReadModelRepository",
-      "path": "Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateReadModelRepository.cs",
-      "line": 6
-    },
-    {
-      "name": "IEmailTemplateReadRepository",
-      "kind": "interface",
-      "role": "ReadRepository",
-      "path": "Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateReadRepository.cs",
-      "line": 5
-    },
-    {
-      "name": "IEmailTemplateRepository",
-      "kind": "interface",
-      "role": "Repository",
-      "path": "Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateRepository.cs",
-      "line": 3
-    },
-    {
-      "name": "IEmailTemplateWriteRepository",
-      "kind": "interface",
-      "role": "WriteRepository",
-      "path": "Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateWriteRepository.cs",
-      "line": 5
-    },
-    {
       "name": "AdminSsoCode",
       "kind": "record",
       "role": "Other",
@@ -19354,7 +19529,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Application/Authentication/Services/EmailSender.cs",
-      "line": 7
+      "line": 10
     },
     {
       "name": "PasskeyCeremonyService",
@@ -19431,7 +19606,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Email/Commands/QueueSubscriptionCancellationEmail/QueueSubscriptionCancellationEmailCommandHandler.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "SubscriptionCancellationEmailContent",
@@ -19439,55 +19614,6 @@
       "role": "Other",
       "path": "Modules/Identity/Application/Email/Commands/QueueSubscriptionCancellationEmail/SubscriptionCancellationEmailContent.cs",
       "line": 10
-    },
-    {
-      "name": "UpsertEmailTemplateCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Identity/Application/Email/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs",
-      "line": 12
-    },
-    {
-      "name": "GetActiveEmailTemplateQueryHandler",
-      "kind": "class",
-      "role": "QueryHandler",
-      "path": "Modules/Identity/Application/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQueryHandler.cs",
-      "line": 8
-    },
-    {
-      "name": "GetEmailTemplateRevisionsQueryHandler",
-      "kind": "class",
-      "role": "QueryHandler",
-      "path": "Modules/Identity/Application/Email/Queries/GetEmailTemplateRevisions/GetEmailTemplateRevisionsQueryHandler.cs",
-      "line": 8
-    },
-    {
-      "name": "GetEmailTemplatePageQueryHandler",
-      "kind": "class",
-      "role": "QueryHandler",
-      "path": "Modules/Identity/Application/Email/Queries/GetEmailTemplates/GetEmailTemplatePageQueryHandler.cs",
-      "line": 9
-    },
-    {
-      "name": "GetEmailTemplatesQueryHandler",
-      "kind": "class",
-      "role": "QueryHandler",
-      "path": "Modules/Identity/Application/Email/Queries/GetEmailTemplates/GetEmailTemplatesQueryHandler.cs",
-      "line": 8
-    },
-    {
-      "name": "EmailTemplateReadModel",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Identity/Contracts/Admin/Models/EmailTemplateReadModel.cs",
-      "line": 6
-    },
-    {
-      "name": "EmailTemplateRevisionReadModel",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Identity/Contracts/Admin/Models/EmailTemplateRevisionReadModel.cs",
-      "line": 3
     },
     {
       "name": "BootstrapInitialAdminCommand",
@@ -19546,13 +19672,6 @@
       "line": 3
     },
     {
-      "name": "EmailTemplateContent",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Identity/Contracts/Authentication/Common/EmailTemplateContent.cs",
-      "line": 3
-    },
-    {
       "name": "EmailVerificationMessage",
       "kind": "record",
       "role": "Other",
@@ -19578,13 +19697,6 @@
       "kind": "interface",
       "role": "Other",
       "path": "Modules/Identity/Contracts/Authentication/Common/IEmailSender.cs",
-      "line": 3
-    },
-    {
-      "name": "IEmailTemplateProvider",
-      "kind": "interface",
-      "role": "Other",
-      "path": "Modules/Identity/Contracts/Authentication/Common/IEmailTemplateProvider.cs",
       "line": 3
     },
     {
@@ -19679,60 +19791,11 @@
       "line": 8
     },
     {
-      "name": "UpsertEmailTemplateCommand",
-      "kind": "record",
-      "role": "Command",
-      "path": "Modules/Identity/Contracts/Email/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommand.cs",
-      "line": 8
-    },
-    {
-      "name": "GetActiveEmailTemplateQuery",
-      "kind": "record",
-      "role": "Query",
-      "path": "Modules/Identity/Contracts/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQuery.cs",
-      "line": 6
-    },
-    {
-      "name": "GetEmailTemplateRevisionsQuery",
-      "kind": "record",
-      "role": "Query",
-      "path": "Modules/Identity/Contracts/Email/Queries/GetEmailTemplateRevisions/GetEmailTemplateRevisionsQuery.cs",
-      "line": 6
-    },
-    {
-      "name": "GetEmailTemplatePageQuery",
-      "kind": "record",
-      "role": "Query",
-      "path": "Modules/Identity/Contracts/Email/Queries/GetEmailTemplates/GetEmailTemplatePageQuery.cs",
-      "line": 6
-    },
-    {
-      "name": "GetEmailTemplatesQuery",
-      "kind": "record",
-      "role": "Query",
-      "path": "Modules/Identity/Contracts/Email/Queries/GetEmailTemplates/GetEmailTemplatesQuery.cs",
-      "line": 6
-    },
-    {
       "name": "IdentityErrors",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Contracts/Errors/IdentityErrors.cs",
       "line": 6
-    },
-    {
-      "name": "EmailTemplate",
-      "kind": "class",
-      "role": "Entity",
-      "path": "Modules/Identity/Domain/Entities/Content/EmailTemplate.cs",
-      "line": 7
-    },
-    {
-      "name": "EmailTemplateRevision",
-      "kind": "class",
-      "role": "Entity",
-      "path": "Modules/Identity/Domain/Entities/Content/EmailTemplateRevision.cs",
-      "line": 3
     },
     {
       "name": "UserLoginEvent",
@@ -19837,7 +19900,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Infrastructure/IdentityModuleRegistration.cs",
-      "line": 21
+      "line": 18
     },
     {
       "name": "IdentityProviderRegistration",
@@ -19845,13 +19908,6 @@
       "role": "Other",
       "path": "Modules/Identity/Infrastructure/IdentityProviderRegistration.cs",
       "line": 13
-    },
-    {
-      "name": "EmailTemplateRepository",
-      "kind": "class",
-      "role": "Repository",
-      "path": "Modules/Identity/Infrastructure/Persistence/Admin/EmailTemplateRepository.cs",
-      "line": 9
     },
     {
       "name": "IdentityUserDataPurgeParticipant",
@@ -19889,18 +19945,11 @@
       "line": 11
     },
     {
-      "name": "EmailTemplateProvider",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Identity/Infrastructure/Persistence/Email/EmailTemplateProvider.cs",
-      "line": 8
-    },
-    {
       "name": "IdentityDbContext",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Infrastructure/Persistence/IdentityDbContext.cs",
-      "line": 10
+      "line": 8
     },
     {
       "name": "AccessTokenSessionReader",
@@ -20132,13 +20181,6 @@
       "role": "Configuration",
       "path": "Modules/Identity/PersistenceModel/Configurations/Authentication/UserRefreshTokenSessionConfiguration.cs",
       "line": 9
-    },
-    {
-      "name": "EmailTemplateConfiguration",
-      "kind": "class",
-      "role": "Configuration",
-      "path": "Modules/Identity/PersistenceModel/Configurations/Email/EmailTemplateConfiguration.cs",
-      "line": 7
     },
     {
       "name": "IdentityPersistenceModelRegistration",
@@ -37763,16 +37805,16 @@
     },
     {
       "interface": "IEmailTemplateProvider",
-      "interfacePath": "Modules/Identity/Contracts/Authentication/Common/IEmailTemplateProvider.cs",
+      "interfacePath": "Modules/EmailTemplates/Application.Abstractions/Common/IEmailTemplateProvider.cs",
       "implementation": "EmailTemplateProvider",
-      "implementationPath": "Modules/Identity/Infrastructure/Persistence/Email/EmailTemplateProvider.cs",
+      "implementationPath": "Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplateProvider.cs",
       "confidence": "naming-convention"
     },
     {
       "interface": "IEmailTemplateRepository",
-      "interfacePath": "Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateRepository.cs",
+      "interfacePath": "Modules/EmailTemplates/Application.Abstractions/Common/IEmailTemplateRepository.cs",
       "implementation": "EmailTemplateRepository",
-      "implementationPath": "Modules/Identity/Infrastructure/Persistence/Admin/EmailTemplateRepository.cs",
+      "implementationPath": "Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplateRepository.cs",
       "confidence": "naming-convention"
     },
     {
@@ -39035,21 +39077,21 @@
       "implementation": "NoOpEmailVerificationNotifier",
       "lifetime": "Scoped",
       "path": "FoodDiary.Initializer/Program.cs",
-      "line": 439
+      "line": 441
     },
     {
       "service": "INotificationPusher",
       "implementation": "NoOpNotificationPusher",
       "lifetime": "Scoped",
       "path": "FoodDiary.Initializer/Program.cs",
-      "line": 440
+      "line": 442
     },
     {
       "service": "IRecurringJobRegistrationVerifier",
       "implementation": "HangfireRecurringJobRegistrationVerifier",
       "lifetime": "Singleton",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 114
+      "line": 116
     },
     {
       "service": "IEmailVerificationNotifier",
@@ -39105,7 +39147,7 @@
       "implementation": "RedisIdempotencyStore",
       "lifetime": "Singleton",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 240
+      "line": 242
     },
     {
       "service": "IPluginImageImporter",

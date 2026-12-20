@@ -62,10 +62,11 @@ public sealed class UsersModuleExtractionTests {
     [Theory]
     [InlineData("Admin")]
     [InlineData("Ai")]
+    [InlineData("EmailTemplates")]
     [InlineData("FeatureRollouts")]
     [InlineData("Identity")]
     [InlineData("WeeklyGoals")]
-    public void IdentifierOnlyDomains_DoNotDependOnUserAggregate(string module) {
+    public void ScalarUserContracts_DoNotRequireUserAggregate(string module) {
         string[] references = ProjectReferenceReader.ReadProjectReferences(
             $"Modules/{module}/Domain/FoodDiary.Modules.{module}.Domain.csproj");
         Assert.Contains("FoodDiary.Modules.Users.Domain.Contracts", references, StringComparer.Ordinal);

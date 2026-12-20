@@ -75,6 +75,7 @@ using FoodDiary.Modules.Dashboard.Application;
 using FoodDiary.Modules.Dietologist.Infrastructure;
 using FoodDiary.Modules.Exercises.Infrastructure;
 using FoodDiary.Modules.Fasting.Infrastructure;
+using FoodDiary.Modules.EmailTemplates.Infrastructure;
 using FoodDiary.Modules.FeatureRollouts.Infrastructure;
 using FoodDiary.Modules.Favorites.Infrastructure;
 using FoodDiary.Modules.Identity.Application;
@@ -132,6 +133,7 @@ public static class ApiServiceCollectionExtensions {
                 .AddFastingModule()
                 .AddFeatureRolloutsModule()
                 .AddFavoritesModule()
+                .AddEmailTemplatesModule()
                 .AddIdentityModule()
                 .AddImagesModule()
                 .AddLessonsModule()

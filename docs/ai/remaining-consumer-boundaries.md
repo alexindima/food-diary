@@ -1,7 +1,12 @@
 # Remaining consumer boundary extraction
 
-Identity.Contracts exposes existing email/template and login-event read APIs plus
-an impersonation-only token capability. Identity.Application.Abstractions retains
+`EmailTemplates.Contracts` exposes template requests and immutable results.
+Identity and Dietologist send `ResolveEmailTemplateQuery` for active content with
+English fallback. Admin diary feedback drafts use `GetActiveEmailTemplateQuery`
+for an exact locale. Callers render messages before enqueueing them.
+
+Identity.Contracts exposes `QueueSubscriptionCancellationEmailCommand`, login-event
+reads and an impersonation-only token capability. Identity.Application.Abstractions retains
 repository, session, provider and generic JWT ports. Admin passes the existing
 subject, roles, actor, reason and security version through an immutable request;
 the singleton Identity adapter delegates to the same JWT overload. Admin keeps

@@ -1,5 +1,7 @@
 using System.Net;
-using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.ResolveEmailTemplate;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Services;
 using FoodDiary.Email.Contracts.Email.Common;
@@ -112,22 +114,18 @@ public sealed class DietologistEmailSenderTests {
     [Fact]
     public async Task SendDietologistInvitationAsync_WithStoredTemplate_UsesTemplateTokens() {
         IEmailOutbox outbox = CreateCapturingOutbox(out Func<(int Count, string Recipient, string Subject, string HtmlBody)> getSent);
-        string lastKey = string.Empty;
-        string lastLocale = string.Empty;
-        IEmailTemplateProvider templateProvider = CreateTemplateProvider(new EmailTemplateContent(
+        ISender templateSender = CreateTemplateSender(new EmailTemplateContent(
             "Invite {{clientName}} to {{brand}}",
             "<p>{{clientName}}</p><a href=\"{{link}}\">{{brand}}</a>",
-            "{{clientName}} {{link}} {{brand}}"),
-            key => lastKey = key,
-            locale => lastLocale = locale);
-        DietologistEmailSender sender = CreateSender(outbox, templateProvider: templateProvider);
+            "{{clientName}} {{link}} {{brand}}"));
+        DietologistEmailSender sender = CreateSender(outbox, templateSender: templateSender);
         var message = new DietologistInvitationMessage(
             "diet@example.com", Guid.NewGuid(), "token", "John", "Doe", "en");
 
-        await sender.SendDietologistInvitationAsync(message, CancellationToken.None);
+        using var cancellation = new CancellationTokenSource();
+        await sender.SendDietologistInvitationAsync(message, cancellation.Token);
 
-        Assert.Equal("dietologist_invitation", lastKey);
-        Assert.Equal("en", lastLocale);
+        await templateSender.Received(1).Send(new ResolveEmailTemplateQuery("dietologist_invitation", "en"), cancellation.Token);
         Assert.Equal("Invite John Doe to FoodDiary", getSent().Subject);
         Assert.Contains("John Doe", getSent().HtmlBody, StringComparison.Ordinal);
         Assert.Contains("dietologist-invitations/", getSent().HtmlBody, StringComparison.Ordinal);
@@ -136,8 +134,8 @@ public sealed class DietologistEmailSenderTests {
     private static DietologistEmailSender CreateSender(
         IEmailOutbox outbox,
         EmailOptions? options = null,
-        IEmailTemplateProvider? templateProvider = null) =>
-        new(options ?? DefaultOptions, templateProvider ?? CreateTemplateProvider(), outbox);
+        ISender? templateSender = null) =>
+        new(options ?? DefaultOptions, templateSender ?? CreateTemplateSender(), outbox);
 
     [Theory]
     [InlineData(false, "<a href=\"https://attacker.invalid\">Click</a>")]
@@ -147,10 +145,10 @@ public sealed class DietologistEmailSenderTests {
         EmailMessage? captured = null;
         IEmailOutbox outbox = Substitute.For<IEmailOutbox>();
         outbox.EnqueueAsync(Arg.Do<EmailMessage>(message => captured = message), Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
-        IEmailTemplateProvider templates = CreateTemplateProvider(storedTemplate
+        ISender templates = CreateTemplateSender(storedTemplate
             ? new EmailTemplateContent("Invite {{clientName}}", "<p title=\"{{clientName}}\">{{clientName}}</p>", "{{clientName}}")
             : null);
-        DietologistEmailSender sender = CreateSender(outbox, templateProvider: templates);
+        DietologistEmailSender sender = CreateSender(outbox, templateSender: templates);
 
         await sender.SendDietologistInvitationAsync(new DietologistInvitationMessage("diet@example.com", Guid.NewGuid(), "token", name, ClientLastName: null, "en"), CancellationToken.None);
 
@@ -167,7 +165,7 @@ public sealed class DietologistEmailSenderTests {
             FromAddress = "noreply@fooddiary.club",
             FromName = "{{clientName}}",
             FrontendBaseUrl = "https://fooddiary.club",
-        }, templateProvider: CreateTemplateProvider(new EmailTemplateContent("Invite", "<p>{{brand}}</p><p>{{clientName}}</p>", "{{brand}}")));
+        }, templateSender: CreateTemplateSender(new EmailTemplateContent("Invite", "<p>{{brand}}</p><p>{{clientName}}</p>", "{{brand}}")));
 
         await sender.SendDietologistInvitationAsync(CreateMessage("diet@example.com"), CancellationToken.None);
 
@@ -190,17 +188,9 @@ public sealed class DietologistEmailSenderTests {
         return outbox;
     }
 
-    private static IEmailTemplateProvider CreateTemplateProvider(
-        EmailTemplateContent? template = null,
-        Action<string>? captureKey = null,
-        Action<string>? captureLocale = null) {
-        IEmailTemplateProvider templateProvider = Substitute.For<IEmailTemplateProvider>();
-        templateProvider
-            .GetActiveTemplateAsync(
-                Arg.Do<string>(key => captureKey?.Invoke(key)),
-                Arg.Do<string>(locale => captureLocale?.Invoke(locale)),
-                Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(template));
-        return templateProvider;
+    private static ISender CreateTemplateSender(EmailTemplateContent? template = null) {
+        ISender sender = Substitute.For<ISender>();
+        sender.Send(Arg.Any<ResolveEmailTemplateQuery>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult(template));
+        return sender;
     }
 }

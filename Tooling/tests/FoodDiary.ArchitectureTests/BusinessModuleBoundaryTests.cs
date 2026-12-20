@@ -367,7 +367,6 @@ public sealed class BusinessModuleBoundaryTests {
     private static readonly HashSet<string> ApprovedAuthenticationApplicationDependencies = [with(StringComparer.Ordinal),
         "FoodDiary.Application.Abstractions.Authentication",
         "FoodDiary.Application.Contracts.Common",
-        "FoodDiary.Application.Abstractions.Email.Common",
         "FoodDiary.Application.Abstractions.Notifications.Common",
         "FoodDiary.Application.Abstractions.Users.Common",
         "FoodDiary.Application.Abstractions.Users.Models",
@@ -375,7 +374,6 @@ public sealed class BusinessModuleBoundaryTests {
         "FoodDiary.Modules.Identity.Application",
         "FoodDiary.Application.Identity.Authentication",
         "FoodDiary.Application.Common",
-        "FoodDiary.Application.Abstractions.Admin.Common",
         "FoodDiary.Application.Notifications.Common",
         "FoodDiary.Modules.Users.Application",
     ];
@@ -1104,7 +1102,7 @@ public sealed class BusinessModuleBoundaryTests {
 
     [Theory]
     [InlineData("ContentReports", "IContentReportWriteRepository")]
-    [InlineData("Email", "IEmailTemplateRepository", "IEmailTemplateWriteRepository")]
+    [InlineData("EmailTemplates", "IEmailTemplateRepository", "IEmailTemplateWriteRepository")]
     public void OtherApplicationModules_DoNotAcquireAdministrativeContentWriteRepositories(
         string ownerModule,
         params string[] forbiddenContracts) {
@@ -1129,7 +1127,7 @@ public sealed class BusinessModuleBoundaryTests {
     [Theory]
     [InlineData("Ai", "IAiUsageQuery", "IAiPromptTemplateReadModelRepository")]
     [InlineData("Lessons", "INutritionLessonReadModelRepository")]
-    [InlineData("Email", "IEmailTemplateReadModelRepository")]
+    [InlineData("EmailTemplates", "IEmailTemplateReadRepository", "IEmailTemplateReadModelRepository", "IEmailTemplateProvider")]
     [InlineData("ContentReports", "IContentReportReadModelRepository")]
     [InlineData("Authentication", "IUserLoginEventReadRepository")]
     [InlineData("Users", "IUserAdminReadModelRepository")]

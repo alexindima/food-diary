@@ -27,6 +27,7 @@ using FoodDiary.Audit.Infrastructure;
 using FoodDiary.Email.Infrastructure;
 using FoodDiary.Modules.Hydration.Infrastructure;
 using FoodDiary.Modules.Lessons.Infrastructure;
+using FoodDiary.Modules.EmailTemplates.Infrastructure;
 using FoodDiary.Modules.Identity.Infrastructure;
 
 using FoodDiary.Modules.Images.Infrastructure.Providers.Services;
@@ -655,6 +656,7 @@ public sealed class DependencyInjectionTests {
 
         services
             .AddInfrastructure(configuration).AddOutboxProcessing(configuration).AddAuditInfrastructure().AddEmailInfrastructure().AddOutboxReplayManagement().AddSharedAuthentication(configuration).AddIdentityEmailOptions(configuration).AddAiPersistence().AddRecipesPersistence().AddReadModelComposition().AddAdminPersistence().AddIdentityPersistence().AddIdentityAuthenticationInfrastructure().AddProductsPersistence()
+            .AddEmailTemplatesPersistence()
             .AddBillingModule()
             .AddBodyMetricsModule().AddExercisesModule()
             .AddNotificationsPersistence()
@@ -1071,11 +1073,11 @@ public sealed class DependencyInjectionTests {
             ]
         },
         {
-            "FoodDiary.Modules.Identity.Application.Abstractions.Admin.Common.IEmailTemplateRepository",
+            "FoodDiary.Modules.EmailTemplates.Application.Abstractions.Common.IEmailTemplateRepository",
             [
-                "FoodDiary.Modules.Identity.Application.Abstractions.Admin.Common.IEmailTemplateReadRepository",
-                "FoodDiary.Modules.Identity.Application.Abstractions.Admin.Common.IEmailTemplateReadModelRepository",
-                "FoodDiary.Modules.Identity.Application.Abstractions.Admin.Common.IEmailTemplateWriteRepository",
+                "FoodDiary.Modules.EmailTemplates.Application.Abstractions.Common.IEmailTemplateReadRepository",
+                "FoodDiary.Modules.EmailTemplates.Application.Abstractions.Common.IEmailTemplateReadModelRepository",
+                "FoodDiary.Modules.EmailTemplates.Application.Abstractions.Common.IEmailTemplateWriteRepository",
             ]
         },
         {

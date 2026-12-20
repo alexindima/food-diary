@@ -1,6 +1,8 @@
 using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Modules.Identity.Application.Email.Commands.QueueSubscriptionCancellationEmail;
-using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.ResolveEmailTemplate;
 using FoodDiary.Modules.Identity.Contracts.Email.Commands.QueueSubscriptionCancellationEmail;
 
 namespace FoodDiary.Modules.Identity.Application.Tests;
@@ -12,7 +14,9 @@ public sealed partial class SubscriptionCancellationEmailTests {
     [Fact]
     public async Task RussianConfirmation_RendersEndInUserZoneAndProvidesReplyAddress() {
         var fixture = new Fixture();
-        await fixture.Handler.Handle(new QueueSubscriptionCancellationEmailCommand("recipient@example.test", "ru", "Asia/Tbilisi", End, "cancellation:test"), CancellationToken.None);
+        using var cancellation = new CancellationTokenSource();
+        await fixture.Handler.Handle(new QueueSubscriptionCancellationEmailCommand("recipient@example.test", "ru", "Asia/Tbilisi", End, "cancellation:test"), cancellation.Token);
+        await fixture.Templates.Received(1).Send(new ResolveEmailTemplateQuery("subscription_cancellation", "ru"), cancellation.Token);
         EmailMessage message = Assert.Single(fixture.Messages);
         Assert.Contains("Автопродление", message.Subject, StringComparison.Ordinal);
         Assert.Contains("14:00", message.TextBody, StringComparison.Ordinal);
@@ -65,7 +69,7 @@ public sealed partial class SubscriptionCancellationEmailTests {
     [Fact]
     public async Task EditableTemplate_EscapesHtmlTokensAndKeepsPlainTextReadable() {
         var fixture = new Fixture("<Brand & Co>");
-        fixture.Templates.GetActiveTemplateAsync("subscription_cancellation", "en", Arg.Any<CancellationToken>())
+        fixture.Templates.Send(new ResolveEmailTemplateQuery("subscription_cancellation", "en"), Arg.Any<CancellationToken>())
             .Returns(new EmailTemplateContent("{{brand}}: renewal off", "<p>{{brand}}</p>{{accessMessage}} <a href=\"{{feedbackLink}}\">{{feedbackEmail}}</a>", "{{brand}} {{accessMessage}} {{subscriptionLink}}"));
         await fixture.Handler.Handle(new QueueSubscriptionCancellationEmailCommand("recipient@example.test", "en", "UTC", End, "test"), CancellationToken.None);
         EmailMessage message = Assert.Single(fixture.Messages);
@@ -87,7 +91,7 @@ public sealed partial class SubscriptionCancellationEmailTests {
     private sealed class Fixture {
         public List<EmailMessage> Messages { get; } = [];
         public IEmailOutbox Outbox { get; } = Substitute.For<IEmailOutbox>();
-        public IEmailTemplateProvider Templates { get; } = Substitute.For<IEmailTemplateProvider>();
+        public ISender Templates { get; } = Substitute.For<ISender>();
         public QueueSubscriptionCancellationEmailCommandHandler Handler { get; }
         public Fixture(string brand = "FoodDiary") {
             Outbox.EnqueueAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>()).Returns(call => {

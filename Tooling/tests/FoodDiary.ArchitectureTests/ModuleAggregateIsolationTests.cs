@@ -42,6 +42,23 @@ public sealed class ModuleAggregateIsolationTests {
     }
 
     [Fact]
+    public void EmailTemplateRelocation_PreservesExistingTablesAndRevisionOwnership() {
+        using FoodDiaryDbContext context = CreateContext();
+        IEntityType template = Assert.Single(context.Model.GetEntityTypes(), entity => entity.ClrType.Name is "EmailTemplate");
+        IEntityType revision = Assert.Single(context.Model.GetEntityTypes(), entity => entity.ClrType.Name is "EmailTemplateRevision");
+        IForeignKey? ownership = revision.FindOwnership();
+        Assert.NotNull(ownership);
+        Assert.Multiple(
+            () => Assert.Equal("FoodDiary.Modules.EmailTemplates.Domain.Entities.EmailTemplate", template.ClrType.FullName),
+            () => Assert.Equal("FoodDiary.Modules.EmailTemplates.Domain.Entities.EmailTemplateRevision", revision.ClrType.FullName),
+            () => Assert.Equal("EmailTemplates", template.GetTableName()),
+            () => Assert.Equal("EmailTemplateRevisions", revision.GetTableName()),
+            () => Assert.Same(template, ownership.PrincipalEntityType),
+            () => Assert.Equal("TemplateId", Assert.Single(ownership.Properties).Name),
+            () => Assert.Equal(DeleteBehavior.Cascade, ownership.DeleteBehavior));
+    }
+
+    [Fact]
     public void ImageForeignKeys_NeverNullForeignReferencesDuringDeletion() {
         using FoodDiaryDbContext context = CreateContext();
         IForeignKey[] imageLinks = [.. context.Model.GetEntityTypes().SelectMany(entity => entity.GetForeignKeys())

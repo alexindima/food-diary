@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Application.Abstractions/FoodDiary.Modules.EmailTemplates.Application.Abstractions.csproj" />
+    <ProjectReference Include="../Application/FoodDiary.Modules.EmailTemplates.Application.csproj" />
+    <ProjectReference Include="../Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj" />
+    <ProjectReference Include="../Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj" />
+    <ProjectReference Include="../PersistenceModel/FoodDiary.Modules.EmailTemplates.PersistenceModel.csproj" />
+    <ProjectReference Include="../../../Shared/FoodDiary.Persistence.Abstractions/FoodDiary.Persistence.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

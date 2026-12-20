@@ -1,5 +1,7 @@
 # Identity ownership inventory
 
+This inventory records the original extraction. Identity retains authentication emails and `QueueSubscriptionCancellationEmailCommand`. [EmailTemplates](../../Modules/EmailTemplates/AGENTS.md) now owns template requests and revisions.
+
 ## Moved to Modules/Identity
 
 - `Application`: Authentication and Email commands, queries, validators, models, parsers and services use `FoodDiary.Modules.Identity.Application` and folder-aligned namespaces. Public requests live in Contracts; technical ports live in Application.Abstractions.

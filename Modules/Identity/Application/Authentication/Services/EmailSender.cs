@@ -1,3 +1,6 @@
+using FoodDiary.Mediator;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.ResolveEmailTemplate;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Email.Contracts.Email.Common;
 using System.Globalization;
@@ -6,7 +9,7 @@ namespace FoodDiary.Modules.Identity.Application.Authentication.Services;
 
 public sealed class EmailSender(
     EmailOptions options,
-    IEmailTemplateProvider templateProvider,
+    ISender sender,
     IEmailTransport emailTransport,
     IEmailOutbox emailOutbox) : IEmailSender {
     private const string EmailVerificationSubjectRu =
@@ -55,8 +58,7 @@ public sealed class EmailSender(
         string textFallback = $"{intro}\n\nEmail: {message.ToEmail}\n{(isRu ? "Временный пароль" : "Temporary password")}: {message.TemporaryPassword}\n{(isRu ? "Войти" : "Sign in")}: {loginLink}\n\n{footer}";
 
         try {
-            EmailTemplateContent? template = await templateProvider
-                .GetActiveTemplateAsync(templateKey, locale, cancellationToken);
+            EmailTemplateContent? template = await sender.Send(new ResolveEmailTemplateQuery(templateKey, locale), cancellationToken);
             string subject = ApplyAccountCreatedTokens(template?.Subject ?? subjectFallback, message, loginLink, brand);
             string htmlBody = ApplyAccountCreatedTokens(
                 string.IsNullOrWhiteSpace(template?.HtmlBody) ? htmlFallback : template.HtmlBody,
@@ -243,7 +245,7 @@ public sealed class EmailSender(
         CancellationToken cancellationToken) {
         try {
             string link = buildLink();
-            EmailTemplateContent? template = await templateProvider.GetActiveTemplateAsync(templateKey, locale, cancellationToken);
+            EmailTemplateContent? template = await sender.Send(new ResolveEmailTemplateQuery(templateKey, locale), cancellationToken);
             string brand = string.IsNullOrWhiteSpace(options.FromName) ? "FoodDiary" : options.FromName;
             (string fallbackSubject, string fallbackHtml, string fallbackText) = createFallbackContent(link);
 

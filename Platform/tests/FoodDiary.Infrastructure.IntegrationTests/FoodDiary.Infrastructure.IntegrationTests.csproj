@@ -78,6 +78,10 @@
     <ProjectReference Include="../../../Modules/Dietologist/Contracts/FoodDiary.Modules.Dietologist.Contracts.csproj" />
     <ProjectReference Include="../../../Modules/Dietologist/Domain/FoodDiary.Modules.Dietologist.Domain.csproj" />
     <ProjectReference Include="../../../Modules/Dietologist/Infrastructure/FoodDiary.Modules.Dietologist.Infrastructure.csproj" />
+    <ProjectReference Include="../../../Modules/EmailTemplates/Application.Abstractions/FoodDiary.Modules.EmailTemplates.Application.Abstractions.csproj" />
+    <ProjectReference Include="../../../Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj" />
+    <ProjectReference Include="../../../Modules/EmailTemplates/Domain/FoodDiary.Modules.EmailTemplates.Domain.csproj" />
+    <ProjectReference Include="../../../Modules/EmailTemplates/Infrastructure/FoodDiary.Modules.EmailTemplates.Infrastructure.csproj" />
     <ProjectReference Include="../../../Modules/Exercises/Application.Abstractions/FoodDiary.Modules.Exercises.Application.Abstractions.csproj" />
     <ProjectReference Include="../../../Modules/Exercises/Domain/FoodDiary.Modules.Exercises.Domain.csproj" />
     <ProjectReference Include="../../../Modules/Exercises/Infrastructure/FoodDiary.Modules.Exercises.Infrastructure.csproj" />

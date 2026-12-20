@@ -23,13 +23,13 @@
         },
         {
           "path": "docs/ARCHITECTURE.md",
-          "sha256": "032caa247ce2dbbdc20f4b06e898f56ce0cdd1c86b74cfe9aa4e3cadb543c562",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "f43ef1d2a1006be40d9cf40da6eb78b33aad5b28429e0dfa304144d1ecc5e92a",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "182dad348e81d94ae7d8eec71ce0f998c7b1d57d206f1419b225979417130203",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "e4743b3c591cebd28939d1da2a065951dfe16e788e9e1ff7f26a4c2fae2dd60e",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         },
         {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
@@ -47,10 +47,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
+      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
-      "reviewedAtUtc": "2026-12-20T19:52:38.8823355Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:05.5460742Z"
     },
     {
       "pageId": "module.frontend",
@@ -152,23 +152,23 @@
       "sources": [
         {
           "path": "docs/ARCHITECTURE.md",
-          "sha256": "032caa247ce2dbbdc20f4b06e898f56ce0cdd1c86b74cfe9aa4e3cadb543c562",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "f43ef1d2a1006be40d9cf40da6eb78b33aad5b28429e0dfa304144d1ecc5e92a",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         },
         {
           "path": "docs/architecture/backend-modules.json",
-          "sha256": "aaabd92590768e2082f9c82368c8db70acf4979ce29797c11530fbe041b026cb",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "60afe6873ea568aa8ed3a7b93e03242eb34567ca5866531f9957b5bfb5a715e3",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "5048e37154dcc8960d915b97c5b7096bf42899aab6700954e6176060a7cc6da4",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "4e81f1f2c7e44abe7123e6d8a3864e04e3175a51df60e526f83606d975d7913d",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "182dad348e81d94ae7d8eec71ce0f998c7b1d57d206f1419b225979417130203",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "e4743b3c591cebd28939d1da2a065951dfe16e788e9e1ff7f26a4c2fae2dd60e",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         },
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
@@ -177,14 +177,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "e6f99d3049be7c7e142c1da9d72f1d1996909253a5f01a9d915bf15fcbe4873b",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "eaac3a7de2c4068650a4941e85e278fa4e98a9a3e82713bce92fb626ee8ebf19",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         }
       ],
-      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
+      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
-      "reviewedAtUtc": "2026-12-20T19:52:39.6555312Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:07.9973936Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -192,20 +192,25 @@
       "pageSha256": "a5a17eecdc17e887cbdc2a963a615a6001270e3b9c6961314d3171420679835b",
       "sources": [
         {
+          "path": ".llm-wiki/generated/architecture-health-index.json",
+          "sha256": "e2fe8e920de17546629d4fbc8ad0d9c5077fa562604378d1f22e53e8bdc6ac65",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
+        },
+        {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "5048e37154dcc8960d915b97c5b7096bf42899aab6700954e6176060a7cc6da4",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "4e81f1f2c7e44abe7123e6d8a3864e04e3175a51df60e526f83606d975d7913d",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "e6f99d3049be7c7e142c1da9d72f1d1996909253a5f01a9d915bf15fcbe4873b",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "eaac3a7de2c4068650a4941e85e278fa4e98a9a3e82713bce92fb626ee8ebf19",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         }
       ],
-      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
+      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
-      "reviewedAtUtc": "2026-12-20T19:52:39.4691750Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:06.6673638Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -214,19 +219,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "355c6858c2c928380fdbf1864692aadbfb60f7d215f12d3560a614cbd9dbc75d",
-          "reviewReason": "SharedAdminContextCompositionIntegrationTests now exercises tester membership and feature rollout persistence during purge. Its recorded reference count increases from five to eight. The backend contract lookup and ownership guidance still apply."
+          "sha256": "c6456ef87698cf04289a09311611b8047f86564e47256540a76967a071011bed",
+          "reviewReason": "EmailTemplates.Contracts now provides exact and localized queries and staged upserts. Admin retains the same endpoints, authorization and DTOs, with no route or payload changes. The generated backend contract index reflects the move."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "98de857c9fc8668508ae8648d1acc1035ee9eeb7068cfc415132332cc101400d",
-          "reviewReason": "The merged contract and symbol indexes include Facebook identity operations and admin tester and rollout requests and readers. Discovery and consumer lookup still use the same declarations and paths."
+          "sha256": "dd23a46e21e0ee40f6e19530cb581e59232c8cd148ca8f4f470d754c29537eab",
+          "reviewReason": "EmailTemplates.Contracts now provides exact and localized queries and staged upserts. Admin retains the same endpoints, authorization and DTOs, with no route or payload changes. The generated backend contract index reflects the move."
         }
       ],
-      "reason": "SharedAdminContextCompositionIntegrationTests now exercises tester membership and feature rollout persistence during purge. Its recorded reference count increases from five to eight. The backend contract lookup and ownership guidance still apply.",
+      "reason": "EmailTemplates.Contracts now provides exact and localized queries and staged upserts. Admin retains the same endpoints, authorization and DTOs, with no route or payload changes. The generated backend contract index reflects the move.",
       "baseRef": "HEAD",
-      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
-      "reviewedAtUtc": "2026-12-20T16:35:33.2522857Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:10.4139279Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -277,14 +282,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "95bc7cc2921688a21fb74a799b2136a514becec1498b0080219d4b52bb2dbaf8",
-          "reviewReason": "The merged model includes the paired Facebook identity fields on Users and separate FeatureTester and FeatureRollout entities. Their two additive migrations follow the existing entity and mapping review procedure."
+          "sha256": "55b7f6ff98081d216075ace3ad6dbaf352a6bcff5cb17077279139185300364d",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         }
       ],
-      "reason": "The merged model includes the paired Facebook identity fields on Users and separate FeatureTester and FeatureRollout entities. Their two additive migrations follow the existing entity and mapping review procedure.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:50.5153578Z"
+      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:11.6518533Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -376,19 +381,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "98de857c9fc8668508ae8648d1acc1035ee9eeb7068cfc415132332cc101400d",
-          "reviewReason": "The combined symbol and quality indexes now cover the rollout reader, admin UI and authentication sources. This changes the ranked files without changing the ranking signals or review guidance."
+          "sha256": "dd23a46e21e0ee40f6e19530cb581e59232c8cd148ca8f4f470d754c29537eab",
+          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "15c75a0d4529cc2fc2e22b60b6074529c68efb62237299dacabcf5355d6ab8df",
-          "reviewReason": "The active session edits change two nonblank line counts and their derived risk scores. Quality inventory scope and scoring instructions are unchanged."
+          "sha256": "8c66e449adb478217f765c9c3571cbb8ed4f5b2abb27c0774a4c42cf4d169be8",
+          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
         }
       ],
-      "reason": "The active session edits change two nonblank line counts and their derived risk scores. Quality inventory scope and scoring instructions are unchanged.",
+      "reason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
-      "reviewedAtUtc": "2026-12-20T16:20:56.3303094Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:13.3198321Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -417,13 +422,13 @@
         },
         {
           "path": "docs/architecture/backend-modules.json",
-          "sha256": "aaabd92590768e2082f9c82368c8db70acf4979ce29797c11530fbe041b026cb",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "60afe6873ea568aa8ed3a7b93e03242eb34567ca5866531f9957b5bfb5a715e3",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "5048e37154dcc8960d915b97c5b7096bf42899aab6700954e6176060a7cc6da4",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "4e81f1f2c7e44abe7123e6d8a3864e04e3175a51df60e526f83606d975d7913d",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
@@ -431,10 +436,10 @@
           "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
+      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
-      "reviewedAtUtc": "2026-12-20T19:52:39.8929355Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:14.5518408Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -443,8 +448,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "851df01e25a7ec5c32b137d0c3a6378f47f65b254c063fc08f8644a901d95dc1",
-          "reviewReason": "Only the runtime source fingerprint changed with the active-session DTO default and query handler formatting. The deployed services, clients and runtime impact procedure are unchanged."
+          "sha256": "94e94f548c3b8fa08faee2ff7dbecd7171fa340405d11d1757595920076f9c9b",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -482,10 +487,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Only the runtime source fingerprint changed with the active-session DTO default and query handler formatting. The deployed services, clients and runtime impact procedure are unchanged.",
+      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
-      "reviewedAtUtc": "2026-12-20T16:20:59.4925914Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:15.6358873Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -607,20 +612,25 @@
       "pageSha256": "f9280040ad9925e542da984707e554c27c0b988020f83e16a0c21ed937ea7f96",
       "sources": [
         {
+          "path": ".llm-wiki/generated/architecture-health-index.json",
+          "sha256": "e2fe8e920de17546629d4fbc8ad0d9c5077fa562604378d1f22e53e8bdc6ac65",
+          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
+        },
+        {
           "path": "docs/architecture/backend-modules.json",
-          "sha256": "aaabd92590768e2082f9c82368c8db70acf4979ce29797c11530fbe041b026cb",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "60afe6873ea568aa8ed3a7b93e03242eb34567ca5866531f9957b5bfb5a715e3",
+          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "e6f99d3049be7c7e142c1da9d72f1d1996909253a5f01a9d915bf15fcbe4873b",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "eaac3a7de2c4068650a4941e85e278fa4e98a9a3e82713bce92fb626ee8ebf19",
+          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
         }
       ],
-      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
+      "reason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
-      "reviewedAtUtc": "2026-12-20T19:52:40.1421670Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:16.8453920Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -976,8 +986,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "95bc7cc2921688a21fb74a799b2136a514becec1498b0080219d4b52bb2dbaf8",
-          "reviewReason": "The merged model includes the paired Facebook identity fields on Users and separate FeatureTester and FeatureRollout entities. Their two additive migrations follow the existing entity and mapping review procedure."
+          "sha256": "55b7f6ff98081d216075ace3ad6dbaf352a6bcff5cb17077279139185300364d",
+          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -985,10 +995,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "The merged model includes the paired Facebook identity fields on Users and separate FeatureTester and FeatureRollout entities. Their two additive migrations follow the existing entity and mapping review procedure.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:55.5424155Z"
+      "reason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:18.0663236Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1375,14 +1385,14 @@
       "sources": [
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "5048e37154dcc8960d915b97c5b7096bf42899aab6700954e6176060a7cc6da4",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
+          "sha256": "4e81f1f2c7e44abe7123e6d8a3864e04e3175a51df60e526f83606d975d7913d",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         }
       ],
-      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
+      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
-      "reviewedAtUtc": "2026-12-20T19:52:40.4561282Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:19.3127788Z"
     },
     {
       "pageId": "workflow-performance-observability-review",
@@ -1697,8 +1707,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "851df01e25a7ec5c32b137d0c3a6378f47f65b254c063fc08f8644a901d95dc1",
-          "reviewReason": "Only the runtime source fingerprint changed with the active-session DTO default and query handler formatting. The deployed services, clients and runtime impact procedure are unchanged."
+          "sha256": "94e94f548c3b8fa08faee2ff7dbecd7171fa340405d11d1757595920076f9c9b",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1711,10 +1721,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Only the runtime source fingerprint changed with the active-session DTO default and query handler formatting. The deployed services, clients and runtime impact procedure are unchanged.",
+      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
-      "reviewedAtUtc": "2026-12-20T16:21:04.9266051Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:21.5614219Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1912,18 +1922,18 @@
     {
       "pageId": "workflow-test-plan",
       "pagePath": ".llm-wiki/workflows/test-plan.md",
-      "pageSha256": "41bba93c682596fc02372fda32dfa6df8efaf16176028d43ec3b0e79c18bcfdf",
+      "pageSha256": "7a969ec4aeea46c79ef5ad8cfe58cf063da91799f0dd26a26e9bc94d0bd1af47",
       "sources": [
         {
-          "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
-          "sha256": "9534bef450b08222952d0dc01bdf355a0e3b25a2a55a714b1385ce1b4cff4328",
-          "reviewReason": "The shared receipt scan filters already ordered paths without a second sort. Tests confirm generated-only edits still invalidate the query digest and source edits invalidate the receipt. Selection and evidence requirements remain in force."
+          "path": "docs/TESTING_STRATEGY.md",
+          "sha256": "8649e7da00d063872ccd5fccea548861309293013d19c24bfc17b33f32ce0d73",
+          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
         }
       ],
-      "reason": "The shared receipt scan filters already ordered paths without a second sort. Tests confirm generated-only edits still invalidate the query digest and source edits invalidate the receipt. Selection and evidence requirements remain in force.",
+      "reason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
-      "reviewedAtUtc": "2026-12-14T02:04:03.04699Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:22.7681286Z"
     },
     {
       "pageId": "workflow-trace-feature",
@@ -2089,8 +2099,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "4152f9c9ea54101e7d7a0e1079705cf7ff39f7ac80badc578f41d7c67e0d9743",
-          "reviewReason": "The combined route catalog includes the admin tester and Facebook endpoints in the existing modules. Context queries still resolve by module and route with unchanged checkout and lookup rules."
+          "sha256": "a2d508e0f569841bbf1dc78d28a61383846bae11d567ff3ad39a38fddfd40cf5",
+          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
@@ -2118,10 +2128,10 @@
           "reviewReason": "Node and .NET share the additional form role in the ranking vocabulary. The C# reader and diagnostics edits are formatting only. Exact C# metadata lookups keep existing evidence fields. Focused SQL and cross-reader comparisons pass."
         }
       ],
-      "reason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed.",
+      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
-      "reviewedAtUtc": "2026-12-20T16:21:03.0386960Z"
+      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
+      "reviewedAtUtc": "2026-12-20T20:28:20.5352951Z"
     },
     {
       "pageId": "workflow.review-diff",

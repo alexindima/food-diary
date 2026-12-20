@@ -39,6 +39,7 @@
     <ProjectReference Include="../Modules/Dashboard/Application/FoodDiary.Modules.Dashboard.Application.csproj" />
     <ProjectReference Include="../Modules/Dietologist/Contracts/FoodDiary.Modules.Dietologist.Contracts.csproj" />
     <ProjectReference Include="../Modules/Dietologist/Infrastructure/FoodDiary.Modules.Dietologist.Infrastructure.csproj" />
+    <ProjectReference Include="../Modules/EmailTemplates/Infrastructure/FoodDiary.Modules.EmailTemplates.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/Exercises/Application/FoodDiary.Modules.Exercises.Application.csproj" />
     <ProjectReference Include="../Modules/Export/Application/FoodDiary.Modules.Export.Application.csproj" />
     <ProjectReference Include="../Modules/Export/Infrastructure/FoodDiary.Modules.Export.Infrastructure.csproj" />

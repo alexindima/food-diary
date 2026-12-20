@@ -5,12 +5,12 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7714,
+    "productionFiles": 7720,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1118,
-    "criticalSymbolsWithTestReferences": 1058,
-    "criticalSymbolsWithoutTestReferences": 60,
+    "criticalSymbols": 1119,
+    "criticalSymbolsWithTestReferences": 1060,
+    "criticalSymbolsWithoutTestReferences": 59,
     "debtMarkers": 12
   },
   "hotspots": [
@@ -3714,11 +3714,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.cs",
-      "nonBlankLines": 110,
+      "nonBlankLines": 112,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.2
+      "structuralRiskScore": 2.24
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContextFactory.cs",
@@ -3786,11 +3786,11 @@
     },
     {
       "path": "FoodDiary.Initializer/Program.cs",
-      "nonBlankLines": 408,
+      "nonBlankLines": 410,
       "decisionPoints": 52,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 86.16
+      "structuralRiskScore": 86.2
     },
     {
       "path": "FoodDiary.Initializer/Properties/AssemblyInfo.cs",
@@ -3826,11 +3826,11 @@
     },
     {
       "path": "FoodDiary.JobManager/Program.cs",
-      "nonBlankLines": 111,
+      "nonBlankLines": 113,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.72
+      "structuralRiskScore": 3.76
     },
     {
       "path": "FoodDiary.JobManager/Services/AchievementEvaluationOutboxJob.cs",
@@ -5978,11 +5978,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "nonBlankLines": 234,
+      "nonBlankLines": 236,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.68
+      "structuralRiskScore": 7.72
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiTaskConfigurationExtensions.cs",
@@ -34946,11 +34946,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Services/DietologistEmailSender.cs",
-      "nonBlankLines": 145,
+      "nonBlankLines": 147,
       "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.4
+      "structuralRiskScore": 10.44
     },
     {
       "path": "Modules/Dietologist/Application/Services/DietologistInvitationReadService.cs",
@@ -35626,6 +35626,238 @@
     },
     {
       "path": "Modules/Dietologist/Presentation/Responses/RecommendationTemplateHttpResponse.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
+    },
+    {
+      "path": "Modules/EmailTemplates/Application.Abstractions/Common/IEmailTemplateProvider.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/EmailTemplates/Application.Abstractions/Common/IEmailTemplateReadModelRepository.cs",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.24
+    },
+    {
+      "path": "Modules/EmailTemplates/Application.Abstractions/Common/IEmailTemplateReadRepository.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.18
+    },
+    {
+      "path": "Modules/EmailTemplates/Application.Abstractions/Common/IEmailTemplateRepository.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/EmailTemplates/Application.Abstractions/Common/IEmailTemplateWriteRepository.cs",
+      "nonBlankLines": 17,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.34
+    },
+    {
+      "path": "Modules/EmailTemplates/Application/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs",
+      "nonBlankLines": 34,
+      "decisionPoints": 1,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 4.18
+    },
+    {
+      "path": "Modules/EmailTemplates/Application/DependencyInjection.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/EmailTemplates/Application/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQueryHandler.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.2
+    },
+    {
+      "path": "Modules/EmailTemplates/Application/Queries/GetEmailTemplateRevisions/GetEmailTemplateRevisionsQueryHandler.cs",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.24
+    },
+    {
+      "path": "Modules/EmailTemplates/Application/Queries/GetEmailTemplates/GetEmailTemplatePageQueryHandler.cs",
+      "nonBlankLines": 16,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.32
+    },
+    {
+      "path": "Modules/EmailTemplates/Application/Queries/GetEmailTemplates/GetEmailTemplatesQueryHandler.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.2
+    },
+    {
+      "path": "Modules/EmailTemplates/Application/Queries/ResolveEmailTemplate/ResolveEmailTemplateQueryHandler.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.2
+    },
+    {
+      "path": "Modules/EmailTemplates/Contracts/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommand.cs",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.24
+    },
+    {
+      "path": "Modules/EmailTemplates/Contracts/Models/EmailTemplateContent.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/EmailTemplates/Contracts/Models/EmailTemplateReadModel.cs",
+      "nonBlankLines": 13,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.26
+    },
+    {
+      "path": "Modules/EmailTemplates/Contracts/Models/EmailTemplateRevisionReadModel.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
+    },
+    {
+      "path": "Modules/EmailTemplates/Contracts/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQuery.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
+    },
+    {
+      "path": "Modules/EmailTemplates/Contracts/Queries/GetEmailTemplateRevisions/GetEmailTemplateRevisionsQuery.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/EmailTemplates/Contracts/Queries/GetEmailTemplates/GetEmailTemplatePageQuery.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
+    },
+    {
+      "path": "Modules/EmailTemplates/Contracts/Queries/GetEmailTemplates/GetEmailTemplatesQuery.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
+    },
+    {
+      "path": "Modules/EmailTemplates/Contracts/Queries/ResolveEmailTemplate/ResolveEmailTemplateQuery.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
+    },
+    {
+      "path": "Modules/EmailTemplates/Domain/Entities/EmailTemplate.cs",
+      "nonBlankLines": 83,
+      "decisionPoints": 7,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 12.16
+    },
+    {
+      "path": "Modules/EmailTemplates/Domain/Entities/EmailTemplateRevision.cs",
+      "nonBlankLines": 20,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.9
+    },
+    {
+      "path": "Modules/EmailTemplates/Infrastructure/EmailTemplatesModuleRegistration.cs",
+      "nonBlankLines": 32,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.14
+    },
+    {
+      "path": "Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplateProvider.cs",
+      "nonBlankLines": 47,
+      "decisionPoints": 8,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 12.94
+    },
+    {
+      "path": "Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplateRepository.cs",
+      "nonBlankLines": 102,
+      "decisionPoints": 13,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 21.54
+    },
+    {
+      "path": "Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplatesDbContext.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
+    },
+    {
+      "path": "Modules/EmailTemplates/PersistenceModel/Configurations/EmailTemplateConfiguration.cs",
+      "nonBlankLines": 38,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.76
+    },
+    {
+      "path": "Modules/EmailTemplates/PersistenceModel/EmailTemplatesPersistenceModelRegistration.cs",
       "nonBlankLines": 8,
       "decisionPoints": 0,
       "criticalSymbols": 0,
@@ -40185,38 +40417,6 @@
       "structuralRiskScore": 0.04
     },
     {
-      "path": "Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateReadModelRepository.cs",
-      "nonBlankLines": 13,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.26
-    },
-    {
-      "path": "Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateReadRepository.cs",
-      "nonBlankLines": 9,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.18
-    },
-    {
-      "path": "Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateRepository.cs",
-      "nonBlankLines": 2,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.04
-    },
-    {
-      "path": "Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateWriteRepository.cs",
-      "nonBlankLines": 16,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.32
-    },
-    {
       "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/AdminSsoCode.cs",
       "nonBlankLines": 2,
       "decisionPoints": 0,
@@ -41954,11 +42154,11 @@
     },
     {
       "path": "Modules/Identity/Application/Authentication/Services/EmailSender.cs",
-      "nonBlankLines": 364,
+      "nonBlankLines": 366,
       "decisionPoints": 23,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 41.78
+      "structuralRiskScore": 41.82
     },
     {
       "path": "Modules/Identity/Application/Authentication/Services/PasskeyCeremonyService.cs",
@@ -42026,11 +42226,11 @@
     },
     {
       "path": "Modules/Identity/Application/Email/Commands/QueueSubscriptionCancellationEmail/QueueSubscriptionCancellationEmailCommandHandler.cs",
-      "nonBlankLines": 22,
+      "nonBlankLines": 23,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.44
+      "structuralRiskScore": 2.46
     },
     {
       "path": "Modules/Identity/Application/Email/Commands/QueueSubscriptionCancellationEmail/SubscriptionCancellationEmailContent.cs",
@@ -42039,62 +42239,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 12.2
-    },
-    {
-      "path": "Modules/Identity/Application/Email/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs",
-      "nonBlankLines": 34,
-      "decisionPoints": 1,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.18
-    },
-    {
-      "path": "Modules/Identity/Application/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQueryHandler.cs",
-      "nonBlankLines": 10,
-      "decisionPoints": 0,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 1,
-      "structuralRiskScore": 7.2
-    },
-    {
-      "path": "Modules/Identity/Application/Email/Queries/GetEmailTemplateRevisions/GetEmailTemplateRevisionsQueryHandler.cs",
-      "nonBlankLines": 12,
-      "decisionPoints": 0,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.24
-    },
-    {
-      "path": "Modules/Identity/Application/Email/Queries/GetEmailTemplates/GetEmailTemplatePageQueryHandler.cs",
-      "nonBlankLines": 16,
-      "decisionPoints": 0,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.32
-    },
-    {
-      "path": "Modules/Identity/Application/Email/Queries/GetEmailTemplates/GetEmailTemplatesQueryHandler.cs",
-      "nonBlankLines": 10,
-      "decisionPoints": 0,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.2
-    },
-    {
-      "path": "Modules/Identity/Contracts/Admin/Models/EmailTemplateReadModel.cs",
-      "nonBlankLines": 13,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.26
-    },
-    {
-      "path": "Modules/Identity/Contracts/Admin/Models/EmailTemplateRevisionReadModel.cs",
-      "nonBlankLines": 3,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.06
     },
     {
       "path": "Modules/Identity/Contracts/Authentication/Commands/BootstrapInitialAdmin/BootstrapInitialAdminCommand.cs",
@@ -42161,14 +42305,6 @@
       "structuralRiskScore": 6.2
     },
     {
-      "path": "Modules/Identity/Contracts/Authentication/Common/EmailTemplateContent.cs",
-      "nonBlankLines": 2,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.04
-    },
-    {
       "path": "Modules/Identity/Contracts/Authentication/Common/EmailVerificationMessage.cs",
       "nonBlankLines": 7,
       "decisionPoints": 0,
@@ -42199,14 +42335,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.14
-    },
-    {
-      "path": "Modules/Identity/Contracts/Authentication/Common/IEmailTemplateProvider.cs",
-      "nonBlankLines": 4,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.08
     },
     {
       "path": "Modules/Identity/Contracts/Authentication/Common/IUserAccessTokenSessionReader.cs",
@@ -42313,68 +42441,12 @@
       "structuralRiskScore": 0.22
     },
     {
-      "path": "Modules/Identity/Contracts/Email/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommand.cs",
-      "nonBlankLines": 12,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.24
-    },
-    {
-      "path": "Modules/Identity/Contracts/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQuery.cs",
-      "nonBlankLines": 4,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.08
-    },
-    {
-      "path": "Modules/Identity/Contracts/Email/Queries/GetEmailTemplateRevisions/GetEmailTemplateRevisionsQuery.cs",
-      "nonBlankLines": 6,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.12
-    },
-    {
-      "path": "Modules/Identity/Contracts/Email/Queries/GetEmailTemplates/GetEmailTemplatePageQuery.cs",
-      "nonBlankLines": 4,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.08
-    },
-    {
-      "path": "Modules/Identity/Contracts/Email/Queries/GetEmailTemplates/GetEmailTemplatesQuery.cs",
-      "nonBlankLines": 4,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.08
-    },
-    {
       "path": "Modules/Identity/Contracts/Errors/IdentityErrors.cs",
       "nonBlankLines": 84,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 1.68
-    },
-    {
-      "path": "Modules/Identity/Domain/Entities/Content/EmailTemplate.cs",
-      "nonBlankLines": 83,
-      "decisionPoints": 7,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.16
-    },
-    {
-      "path": "Modules/Identity/Domain/Entities/Content/EmailTemplateRevision.cs",
-      "nonBlankLines": 20,
-      "decisionPoints": 1,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.9
     },
     {
       "path": "Modules/Identity/Domain/Entities/Users/UserLoginEvent.cs",
@@ -42490,11 +42562,11 @@
     },
     {
       "path": "Modules/Identity/Infrastructure/IdentityModuleRegistration.cs",
-      "nonBlankLines": 68,
+      "nonBlankLines": 59,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.86
+      "structuralRiskScore": 2.68
     },
     {
       "path": "Modules/Identity/Infrastructure/IdentityProviderRegistration.cs",
@@ -42503,14 +42575,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 2.86
-    },
-    {
-      "path": "Modules/Identity/Infrastructure/Persistence/Admin/EmailTemplateRepository.cs",
-      "nonBlankLines": 104,
-      "decisionPoints": 13,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 21.58
     },
     {
       "path": "Modules/Identity/Infrastructure/Persistence/Authentication/IdentityUserDataPurgeParticipant.cs",
@@ -42553,20 +42617,12 @@
       "structuralRiskScore": 89.26
     },
     {
-      "path": "Modules/Identity/Infrastructure/Persistence/Email/EmailTemplateProvider.cs",
-      "nonBlankLines": 46,
-      "decisionPoints": 8,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.92
-    },
-    {
       "path": "Modules/Identity/Infrastructure/Persistence/IdentityDbContext.cs",
-      "nonBlankLines": 18,
+      "nonBlankLines": 16,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.36
+      "structuralRiskScore": 0.32
     },
     {
       "path": "Modules/Identity/Infrastructure/Persistence/Users/AccessTokenSessionReader.cs",
@@ -42831,14 +42887,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.78
-    },
-    {
-      "path": "Modules/Identity/PersistenceModel/Configurations/Email/EmailTemplateConfiguration.cs",
-      "nonBlankLines": 38,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.76
     },
     {
       "path": "Modules/Identity/PersistenceModel/IdentityPersistenceModelRegistration.cs",
@@ -64499,11 +64547,12 @@
       "name": "QueueSubscriptionCancellationEmailCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Email/Commands/QueueSubscriptionCancellationEmail/QueueSubscriptionCancellationEmailCommandHandler.cs",
-      "line": 9,
-      "testReferenceCount": 2,
+      "line": 10,
+      "testReferenceCount": 3,
       "testReferences": [
         "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/SubscriptionCancellationEmailTests.Boundaries.cs",
-        "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/SubscriptionCancellationEmailTests.cs"
+        "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/SubscriptionCancellationEmailTests.cs",
+        "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -66004,7 +66053,7 @@
     {
       "name": "UpsertEmailTemplateCommandHandler",
       "role": "CommandHandler",
-      "path": "Modules/Identity/Application/Email/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs",
+      "path": "Modules/EmailTemplates/Application/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs",
       "line": 12,
       "testReferenceCount": 3,
       "testReferences": [
@@ -68076,11 +68125,13 @@
     {
       "name": "GetActiveEmailTemplateQueryHandler",
       "role": "QueryHandler",
-      "path": "Modules/Identity/Application/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQueryHandler.cs",
+      "path": "Modules/EmailTemplates/Application/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQueryHandler.cs",
       "line": 8,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
     },
     {
@@ -68983,11 +69034,12 @@
     {
       "name": "GetEmailTemplatePageQueryHandler",
       "role": "QueryHandler",
-      "path": "Modules/Identity/Application/Email/Queries/GetEmailTemplates/GetEmailTemplatePageQueryHandler.cs",
+      "path": "Modules/EmailTemplates/Application/Queries/GetEmailTemplates/GetEmailTemplatePageQueryHandler.cs",
       "line": 9,
-      "testReferenceCount": 1,
+      "testReferenceCount": 2,
       "testReferences": [
-        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.ReadQueryTests.cs"
+        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.ReadQueryTests.cs",
+        "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -68995,7 +69047,7 @@
     {
       "name": "GetEmailTemplateRevisionsQueryHandler",
       "role": "QueryHandler",
-      "path": "Modules/Identity/Application/Email/Queries/GetEmailTemplateRevisions/GetEmailTemplateRevisionsQueryHandler.cs",
+      "path": "Modules/EmailTemplates/Application/Queries/GetEmailTemplateRevisions/GetEmailTemplateRevisionsQueryHandler.cs",
       "line": 8,
       "testReferenceCount": 3,
       "testReferences": [
@@ -69009,13 +69061,13 @@
     {
       "name": "GetEmailTemplatesQueryHandler",
       "role": "QueryHandler",
-      "path": "Modules/Identity/Application/Email/Queries/GetEmailTemplates/GetEmailTemplatesQueryHandler.cs",
+      "path": "Modules/EmailTemplates/Application/Queries/GetEmailTemplates/GetEmailTemplatesQueryHandler.cs",
       "line": 8,
       "testReferenceCount": 4,
       "testReferences": [
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.ReadQueryTests.cs",
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminTemplateHistoryTests.cs",
-        "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/EmailTemplateQueryContractTests.cs",
+        "Modules/EmailTemplates/tests/FoodDiary.Modules.EmailTemplates.Application.Tests/EmailTemplateQueryContractTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
@@ -71040,6 +71092,18 @@
         "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardFeatureTests.cs",
         "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardSnapshotBuilderTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
+        "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "ResolveEmailTemplateQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/EmailTemplates/Application/Queries/ResolveEmailTemplate/ResolveEmailTemplateQueryHandler.cs",
+      "line": 8,
+      "testReferenceCount": 1,
+      "testReferences": [
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",

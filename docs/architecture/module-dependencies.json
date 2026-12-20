@@ -8,6 +8,7 @@
       "BodyMetrics",
       "ContentReports",
       "DailyAdvices",
+      "EmailTemplates",
       "Gamification",
       "Identity",
       "Lessons",
@@ -18,6 +19,7 @@
       "Users"
     ],
     "Identity": [
+      "EmailTemplates",
       "Notifications",
       "Users"
     ],
@@ -63,10 +65,11 @@
       "Users"
     ],
     "Dietologist": [
-      "Identity",
+      "EmailTemplates",
       "Notifications",
       "Users"
     ],
+    "EmailTemplates": [],
     "Exercises": [
       "Users"
     ],
@@ -168,6 +171,7 @@
       "BodyMetrics",
       "ContentReports",
       "DailyAdvices",
+      "EmailTemplates",
       "Gamification",
       "Identity",
       "Lessons",
@@ -178,6 +182,7 @@
       "Users"
     ],
     "Identity": [
+      "EmailTemplates",
       "Notifications",
       "Users"
     ],
@@ -223,10 +228,11 @@
       "Users"
     ],
     "Dietologist": [
-      "Identity",
+      "EmailTemplates",
       "Notifications",
       "Users"
     ],
+    "EmailTemplates": [],
     "Exercises": [
       "Users"
     ],

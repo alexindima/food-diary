@@ -1,14 +1,10 @@
-using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Common;
 using FoodDiary.Modules.Identity.Application.Authentication.Common;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence.Authentication;
-using FoodDiary.Modules.Identity.Infrastructure.Persistence.Email;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence.Users;
 using FoodDiary.Modules.Identity.PersistenceModel;
 using FoodDiary.Modules.Identity.PersistenceModel.Authentication;
-using FoodDiary.Modules.Identity.Infrastructure.Persistence;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Models;
-using FoodDiary.Modules.Identity.Domain.Entities.Content;
 using FoodDiary.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -86,58 +82,6 @@ public sealed class IdentityPersistenceRegistrationTests {
             () => Assert.Same(typeof(IdentityPersistenceModelRegistration).Assembly, typeof(ConsumedTelegramAssertion).Assembly));
     }
 
-    [Fact]
-    public void AddIdentityPersistence_TemplateProviderRemainsSingletonAcrossScopes() {
-        var services = new ServiceCollection();
-        services.AddSingleton<IUserLoginEventQuery, UnusedLoginEventQuery>();
-        services.AddMemoryCache();
-        services.AddScoped(_ => Substitute.For<IModuleTransactionCoordinator>());
-        services.AddScoped<IModuleContextFactory>(provider => provider.GetRequiredService<FoodDiaryDbContext>());
-        services.AddDbContext<FoodDiaryDbContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString("N")));
-        services.AddIdentityPersistence();
-        using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
-        using IServiceScope first = provider.CreateScope();
-        using IServiceScope second = provider.CreateScope();
-        IEmailTemplateProvider templates = provider.GetRequiredService<IEmailTemplateProvider>();
-
-        Assert.Multiple(
-            () => Assert.IsType<EmailTemplateProvider>(templates),
-            () => Assert.Same(templates, first.ServiceProvider.GetRequiredService<IEmailTemplateProvider>()),
-            () => Assert.Same(templates, second.ServiceProvider.GetRequiredService<IEmailTemplateProvider>()),
-            () => Assert.Same(typeof(IdentityModuleRegistration).Assembly, templates.GetType().Assembly));
-    }
-
-    [Fact]
-    public async Task RegisteredTemplateProvider_ReusesCachedTemplateAcrossDatabaseScopes() {
-        string databaseName = Guid.NewGuid().ToString("N");
-        var services = new ServiceCollection();
-        services.AddSingleton<IUserLoginEventQuery, UnusedLoginEventQuery>();
-        services.AddMemoryCache();
-        services.AddScoped(_ => Substitute.For<IModuleTransactionCoordinator>());
-        services.AddScoped<IModuleContextFactory>(provider => provider.GetRequiredService<FoodDiaryDbContext>());
-        services.AddDbContext<FoodDiaryDbContext>(options => options.UseInMemoryDatabase(databaseName));
-        services.AddIdentityPersistence();
-        await using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
-        await using (AsyncServiceScope seedScope = provider.CreateAsyncScope()) {
-            IdentityDbContext context = seedScope.ServiceProvider.GetRequiredService<IdentityDbContext>();
-            context.EmailTemplates.Add(EmailTemplate.Create("verify_email", "en", "Original", "<p>original</p>", "original", isActive: true));
-            await context.SaveChangesAsync();
-        }
-
-        IEmailTemplateProvider templates = provider.GetRequiredService<IEmailTemplateProvider>();
-        EmailTemplateContent? first = await templates.GetActiveTemplateAsync("verify_email", "en");
-        Assert.NotNull(first);
-        Assert.Equal("Original", first.Subject);
-        await using (AsyncServiceScope updateScope = provider.CreateAsyncScope()) {
-            IdentityDbContext context = updateScope.ServiceProvider.GetRequiredService<IdentityDbContext>();
-            EmailTemplate stored = await context.EmailTemplates.SingleAsync();
-            stored.Update("Changed", "<p>changed</p>", "changed", isActive: true);
-            await context.SaveChangesAsync();
-        }
-
-        EmailTemplateContent? cached = await templates.GetActiveTemplateAsync(" VERIFY_EMAIL ", "en-US");
-        Assert.Same(first, cached);
-    }
     [ExcludeFromCodeCoverage]
     private sealed class UnusedLoginEventQuery : IUserLoginEventQuery {
         public Task<(IReadOnlyList<UserLoginEventReadModel> Items, int TotalItems)> GetPagedAsync(

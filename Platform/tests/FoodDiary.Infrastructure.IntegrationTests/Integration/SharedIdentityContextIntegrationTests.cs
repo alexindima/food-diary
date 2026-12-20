@@ -7,7 +7,13 @@ using FoodDiary.Audit.Infrastructure;
 using FoodDiary.Modules.Identity.Infrastructure;
 using FoodDiary.Modules.Identity.Domain.Entities.Users;
 using FoodDiary.Persistence.Runtime.Persistence;
-using FoodDiary.Modules.Identity.Application.Abstractions.Admin.Common;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.EmailTemplates.Application.Abstractions.Common;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.GetActiveEmailTemplate;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.ResolveEmailTemplate;
+using FoodDiary.Modules.EmailTemplates.Infrastructure;
+using FoodDiary.Modules.EmailTemplates.Infrastructure.Persistence;
 using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Common;
 using FoodDiary.Modules.Identity.Application.Authentication.Common;
 
@@ -15,7 +21,7 @@ using FoodDiary.Modules.Identity.PersistenceModel.Authentication;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence;
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
-using FoodDiary.Modules.Identity.Domain.Entities.Content;
+using FoodDiary.Modules.EmailTemplates.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
@@ -56,7 +62,12 @@ public sealed class SharedIdentityContextIntegrationTests(PostgresDatabaseFixtur
         (User user, UserRefreshTokenSession session) = await SeedAsync(provider);
         FoodDiaryDbContext shared = provider.GetRequiredService<FoodDiaryDbContext>();
         IdentityDbContext owned = provider.GetRequiredService<IdentityDbContext>();
-        Assert.Equal(14, owned.Model.GetEntityTypes().Count());
+        EmailTemplatesDbContext templateContext = provider.GetRequiredService<EmailTemplatesDbContext>();
+        Assert.Equal(12, owned.Model.GetEntityTypes().Count());
+        Assert.Null(owned.Model.FindEntityType(typeof(EmailTemplate)));
+        Type[] expected = [typeof(EmailTemplate), typeof(EmailTemplateRevision)];
+        Assert.Equal(expected, templateContext.Model.GetEntityTypes().Select(entity => entity.ClrType).OrderBy(type => type.Name, StringComparer.Ordinal));
+        Assert.Same(shared.Database.GetDbConnection(), templateContext.Database.GetDbConnection());
         Assert.Equal("PasskeyChallenges", owned.Model.FindEntityType(typeof(PasskeyChallenge))?.GetTableName());
         Assert.Equal("UserPasskeys", owned.Model.FindEntityType(typeof(UserPasskey))?.GetTableName());
         string[] oauthTables = [.. owned.Model.GetEntityTypes()
@@ -74,12 +85,34 @@ public sealed class SharedIdentityContextIntegrationTests(PostgresDatabaseFixtur
         IEmailTemplateRepository templates = provider.GetRequiredService<IEmailTemplateRepository>();
         await templates.UpsertAsync("context-test", "en", "Changed", "<p>changed</p>", "changed", isActive: true);
         await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
-        Assert.Single(await templates.GetRevisionsAsync("context-test", "en", CancellationToken.None));
+        EmailTemplateRevisionReadModel previous = Assert.Single(await templates.GetRevisionsAsync("context-test", "en", CancellationToken.None));
+        Assert.Equal("Original", previous.Subject);
+        Assert.Equal("Changed", (await database.EmailTemplates.AsNoTracking().SingleAsync(item => item.Key == "context-test" && item.Locale == "en")).Subject);
         Assert.Contains(await templates.GetAllAsync(), template => string.Equals(template.Key, "context-test", StringComparison.Ordinal));
         Assert.Contains(await templates.GetAllReadModelsAsync(CancellationToken.None), template => string.Equals(template.Key, "context-test", StringComparison.Ordinal));
         Assert.NotNull(await ((IEmailTemplateReadRepository)templates).GetByKeyAsync("context-test", "en"));
         Assert.Single((await provider.GetRequiredService<IUserLoginEventReadRepository>().GetPagedAsync(1, 10, user.Id.Value, search: null)).Items);
         Assert.False(database.Database.HasPendingModelChanges());
+    }
+
+    [RequiresDockerFact]
+    public async Task Templates_ResolveLocalizedContentWithoutChangingExactLookupAsync() {
+        await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();
+        await using ServiceProvider provider = CreateProvider(database.Database.GetConnectionString()!);
+        IEmailTemplateRepository templates = provider.GetRequiredService<IEmailTemplateRepository>();
+        await templates.UpsertAsync("localized", "en", "Welcome", "<p>Hello</p>", "Hello", isActive: true);
+        await templates.UpsertAsync("localized", "ru", "Приветствие", "<p>Привет</p>", "Привет", isActive: true);
+        await templates.UpsertAsync("fallback", "en", "Account", "<p>Profile</p>", "Profile", isActive: true);
+        await templates.UpsertAsync("fallback", "ru", "Отключено", "<p>Черновик</p>", "Черновик", isActive: false);
+        await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+
+        ISender sender = provider.GetRequiredService<ISender>();
+        Assert.Null(await sender.Send(new GetActiveEmailTemplateQuery("fallback", "ru"), CancellationToken.None));
+        EmailTemplateContent? fallback = await sender.Send(new ResolveEmailTemplateQuery(" FALLBACK ", "ru-RU"), CancellationToken.None);
+        Assert.Equal(new EmailTemplateContent("Account", "<p>Profile</p>", "Profile"), fallback);
+        EmailTemplateContent? localized = await sender.Send(new ResolveEmailTemplateQuery("localized", "ru-RU"), CancellationToken.None);
+        Assert.Equal(new EmailTemplateContent("Приветствие", "<p>Привет</p>", "Привет"), localized);
+        Assert.Null(await sender.Send(new ResolveEmailTemplateQuery("unknown-template", "en"), CancellationToken.None));
     }
 
     [RequiresDockerFact]
@@ -92,10 +125,13 @@ public sealed class SharedIdentityContextIntegrationTests(PostgresDatabaseFixtur
         IPasskeyStore passkeys = provider.GetRequiredService<IPasskeyStore>();
         var challenge = Guid.NewGuid();
         await passkeys.CreateChallengeAsync(challenge, DateTime.UtcNow.AddMinutes(5), CancellationToken.None);
+        IEmailTemplateRepository templates = provider.GetRequiredService<IEmailTemplateRepository>();
         await using (IDbContextTransaction transaction = await provider.GetRequiredService<SharedPersistenceDbContext>().Database.BeginTransactionAsync()) {
             shared.Users.Add(User.Create("identity-rollback@example.com", "hash"));
-            await provider.GetRequiredService<IEmailTemplateRepository>().UpsertAsync("context-test", "en", "Rolled back", "<p>rollback</p>", "rollback", isActive: true);
+            await templates.UpsertAsync("context-test", "en", "Rolled back", "<p>rollback</p>", "rollback", isActive: true);
             await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            Assert.Equal("Original", Assert.Single(await templates.GetRevisionsAsync("context-test", "en", CancellationToken.None)).Subject);
+            Assert.Same(transaction.GetDbTransaction(), provider.GetRequiredService<EmailTemplatesDbContext>().Database.CurrentTransaction!.GetDbTransaction());
             Assert.True(await passkeys.TryConsumeChallengeAsync(challenge, DateTime.UtcNow, CancellationToken.None));
             var credential = new StoredPasskey(Guid.NewGuid(), user.Id, "test-credential", [1, 2, 3], 0, "Test", DateTime.UtcNow, LastUsedAtUtc: null);
             Assert.True(await passkeys.TryAddAsync(credential, CancellationToken.None));
@@ -120,7 +156,10 @@ public sealed class SharedIdentityContextIntegrationTests(PostgresDatabaseFixtur
         }
         Assert.Single(await database.Users.ToListAsync());
         Assert.Equal("initial", (await database.UserRefreshTokenSessions.AsNoTracking().SingleAsync()).RefreshTokenHash);
-        Assert.Equal("Original", (await database.EmailTemplates.AsNoTracking().SingleAsync(item => item.Key == "context-test" && item.Locale == "en")).Subject);
+        EmailTemplate restored = await database.EmailTemplates.AsNoTracking().Include(template => template.Revisions)
+            .SingleAsync(item => item.Key == "context-test" && item.Locale == "en");
+        Assert.Equal("Original", restored.Subject);
+        Assert.Empty(restored.Revisions);
         Assert.Empty(await database.Set<TelegramLoginTicket>().ToListAsync());
         Assert.Empty(await database.Set<UserPasskey>().ToListAsync());
         Assert.Equal(challenge, (await database.Set<PasskeyChallenge>().SingleAsync()).Id);
@@ -198,6 +237,7 @@ public sealed class SharedIdentityContextIntegrationTests(PostgresDatabaseFixtur
             ["Database:EnableRetries"] = "false",
         }).Build()).AddAuditInfrastructure().AddEmailInfrastructure().AddOutboxReplayManagement();
         services.AddIdentityPersistence();
+        services.AddEmailTemplatesModule();
         services.AddReadModelComposition();
         services.AddSingleton<IDomainEventPublisher, NoEvents>();
         services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());

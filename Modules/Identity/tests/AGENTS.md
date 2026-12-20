@@ -5,11 +5,11 @@ including offline signing/claim/timestamp cases and singleton/clock registration
 No live Google or Telegram credentials/API calls are required. Mixed HTTP/host
 authentication and replay persistence tests retain their existing owners.
 
-Keep focused Identity application behavior in the nested application test project. The Domain test project owns EmailTemplate, UserRefreshTokenSession and UserLoginEvent invariant tests.
+Keep focused Identity application behavior in the nested application test project. The Domain test project owns UserRefreshTokenSession and UserLoginEvent invariant tests.
 Mixed Admin, Users, host, HTTP, provider, shared persistence, and cross-module tests
 remain with their established owners. Do not duplicate moved tests.
 
-Infrastructure.Tests owns email-template cache/fallback and module registration
+Infrastructure.Tests owns module registration
 contracts. Infrastructure.IntegrationTests owns the login-event repository's
 PostgreSQL reporting and retention cases, linking only the shared database fixture.
 Central suites retain mixed persistence coverage, Admin consumers and host tests.
@@ -34,6 +34,6 @@ protocol-isolation tests stay central; never duplicate them in module tests.
 
 Login-event SQL tests use the real host-composed UserLoginEventQuery beside owner writes. Module registration-only tests supply an unused query port; central host DI tests verify actual composition registration.
 
-Telegram PostgreSQL fixtures now use IdentityDbContext over databases migrated by the central fixture. SharedIdentityContextIntegrationTests exercises real DI/UOW, central-plus-owner saves, template revisions, transaction rollback of bulk/Telegram SQL and concurrent refresh rotation. Registration and cache-only InMemory fixtures seed owner contexts explicitly.
+Telegram PostgreSQL fixtures now use IdentityDbContext over databases migrated by the central fixture. SharedIdentityContextIntegrationTests exercises real DI/UOW, central-plus-owner saves, cross-module template revisions, transaction rollback of bulk/Telegram SQL and concurrent refresh rotation. Registration InMemory fixtures seed owner contexts explicitly.
 
 Use canonical FoodDiary.Modules.Identity project identities and folder namespaces, including tests. Projects are siblings. Preserve historical migration metadata and relational schema.

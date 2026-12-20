@@ -33,6 +33,7 @@ using FoodDiary.Modules.Export.Infrastructure;
 using FoodDiary.Application.Runtime;
 using FoodDiary.Modules.Dietologist.Infrastructure;
 using FoodDiary.Modules.Fasting.Infrastructure;
+using FoodDiary.Modules.EmailTemplates.Infrastructure;
 using FoodDiary.Modules.FeatureRollouts.Infrastructure;
 using FoodDiary.Modules.Favorites.Infrastructure;
 
@@ -59,6 +60,7 @@ public partial class Program {
         builder.Services.AddFastingModule();
         builder.Services.AddFavoritesModule();
         builder.Services.AddGamificationModule();
+        builder.Services.AddEmailTemplatesModule();
         builder.Services.AddIdentityModule();
         builder.Services.AddImagesModule();
         builder.Services.AddWeeklyGoalsModule();

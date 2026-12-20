@@ -357,14 +357,14 @@
       "area": "FoodDiary",
       "name": "EmailTemplate",
       "role": "entity",
-      "path": "Modules/Identity/Domain/Entities/Content/EmailTemplate.cs",
+      "path": "Modules/EmailTemplates/Domain/Entities/EmailTemplate.cs",
       "line": 7
     },
     {
       "area": "FoodDiary",
       "name": "EmailTemplateRevision",
       "role": "entity",
-      "path": "Modules/Identity/Domain/Entities/Content/EmailTemplateRevision.cs",
+      "path": "Modules/EmailTemplates/Domain/Entities/EmailTemplateRevision.cs",
       "line": 3
     },
     {
@@ -3843,6 +3843,27 @@
     },
     {
       "area": "FoodDiary",
+      "type": "ArgumentOutOfRangeException",
+      "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Value must be at most {LocaleMaxLength} characters.\")",
+      "path": "Modules/EmailTemplates/Domain/Entities/EmailTemplate.cs",
+      "line": 81
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException",
+      "message": "throw new ArgumentException(\"Value is required.\", paramName)",
+      "path": "Modules/EmailTemplates/Domain/Entities/EmailTemplate.cs",
+      "line": 87
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentOutOfRangeException",
+      "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength.Value} characters.\"))",
+      "path": "Modules/EmailTemplates/Domain/Entities/EmailTemplate.cs",
+      "line": 92
+    },
+    {
+      "area": "FoodDiary",
       "type": "DomainGuard.Defined",
       "message": "DomainGuard.Defined(exerciseType, nameof(exerciseType))",
       "path": "Modules/Exercises/Domain/Entities/Tracking/ExerciseEntry.cs",
@@ -4652,27 +4673,6 @@
       "message": "ArgumentOutOfRangeException.ThrowIfGreaterThan(value, MaximumMilliliters)",
       "path": "Modules/Hydration/Domain/ValueObjects/HydrationAmount.cs",
       "line": 15
-    },
-    {
-      "area": "FoodDiary",
-      "type": "ArgumentOutOfRangeException",
-      "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Value must be at most {LocaleMaxLength} characters.\")",
-      "path": "Modules/Identity/Domain/Entities/Content/EmailTemplate.cs",
-      "line": 81
-    },
-    {
-      "area": "FoodDiary",
-      "type": "ArgumentException",
-      "message": "throw new ArgumentException(\"Value is required.\", paramName)",
-      "path": "Modules/Identity/Domain/Entities/Content/EmailTemplate.cs",
-      "line": 87
-    },
-    {
-      "area": "FoodDiary",
-      "type": "ArgumentOutOfRangeException",
-      "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength.Value} characters.\"))",
-      "path": "Modules/Identity/Domain/Entities/Content/EmailTemplate.cs",
-      "line": 92
     },
     {
       "area": "FoodDiary",
@@ -8663,7 +8663,7 @@
         "e => new { e.Key, e.Locale })"
       ],
       "relationships": [],
-      "path": "Modules/Identity/PersistenceModel/Configurations/Email/EmailTemplateConfiguration.cs"
+      "path": "Modules/EmailTemplates/PersistenceModel/Configurations/EmailTemplateConfiguration.cs"
     },
     {
       "area": "FoodDiary",

@@ -1,0 +1,3 @@
+namespace FoodDiary.Modules.EmailTemplates.Application.Abstractions.Common;
+
+public interface IEmailTemplateRepository : IEmailTemplateReadRepository, IEmailTemplateReadModelRepository, IEmailTemplateWriteRepository;

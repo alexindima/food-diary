@@ -4,7 +4,7 @@ Register IImpersonationTokenIssuer as a singleton alongside IJwtTokenGenerator.
 Its adapter delegates to the existing impersonation access-token overload; do not
 change claims, expiry, role handling or refresh validation during this extraction.
 
-Own Identity persistence adapters, including `UserLoginEventRepository` and `EmailTemplateProvider`. Preserve login-event search/date/deletion semantics and the provider's singleton lifetime, one-minute cache and locale fallback. Keep `UserRepository` with Users Infrastructure, and shared SSO/Redis storage, mail transport and cleanup with their established owners.
+Own Identity persistence adapters, including `UserLoginEventRepository`. Preserve login-event search/date/deletion semantics. Keep `UserRepository` with Users Infrastructure, and shared SSO/Redis storage, mail transport and cleanup with their established owners.
 
 Google and Telegram validators/options now belong to Providers, using module-owned CLR namespaces while preserving signing/issuer/audience/lifetime rules and cancellation. API and JobManager
 explicitly compose AddIdentityProvider; Initializer does not acquire these options.
@@ -42,7 +42,7 @@ validation before consume, GUID payload parsing and cancellation.
 
 Login-event composed reads implement IUserLoginEventQuery in host read composition. UserLoginEventRepository retains AddAsync and bounded retention and delegates compatible read methods to the query port. Preserve existing scoped repository aliases; hosts register AddReadModelComposition. No authentication validation or token behavior changes.
 
-IdentityDbContext owns six root types plus EmailTemplate owned revisions, using the unchanged Identity model. Registration shares the central connection and synchronizes the live transaction before repository and Telegram operations, including after intermediate UOW saves. Repositories accept narrow owner DbSets; Telegram stores use the typed owner context. Shared IUnitOfWork commits tracked changes atomically with Users. The singleton template provider opens an owner scope and retains its one-minute cache. The user-purge participant remains a reviewed shared-transaction bridge.
+IdentityDbContext owns the authentication model. Registration shares the central connection and synchronizes the live transaction before repository and Telegram operations, including after intermediate UOW saves. Repositories accept narrow owner DbSets; Telegram stores use the typed owner context. Shared IUnitOfWork commits tracked changes atomically with Users. The user-purge participant remains a reviewed shared-transaction bridge.
 
 Registration obtains the live transaction from IModuleTransactionCoordinator,
 without resolving FoodDiaryDbContext. Preserve the relational guard and pass the

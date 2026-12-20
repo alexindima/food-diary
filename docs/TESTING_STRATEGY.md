@@ -428,7 +428,7 @@ snapshots. See ADR 0049.
 
 Users-focused application tests live in `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests`. Mixed Authentication/Admin/application tests remain in the central donor suite, while shared repository, cleanup, EF model, provider-backed PostgreSQL, host composition, presentation, and HTTP contract tests remain with their established cross-module owners. Users extraction verification must include the focused module suite, central application/Identity consumers, full architecture tests, provider-backed Infrastructure integration tests, HTTP integration tests, EF pending-model detection, and NuGet vulnerability audit; it must not add a migration when the model is unchanged.
 
-Identity-focused Authentication tests live in `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests`. The Users-owned authentication-registration service test and mixed Admin/email-template/login-activity tests remain in the central donor suite. Persistence, provider-backed PostgreSQL, host composition, presentation, and HTTP contract tests remain with their established owners; the module test assembly preserves the legacy friend-assembly name used by internal application services.
+Identity-focused Authentication tests live in `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests`. Template domain, query and cache tests live under `Modules/EmailTemplates/tests`. Admin covers template administration. SharedIdentityContextIntegrationTests covers localized reads, commit and rollback across owner contexts. Persistence, provider-backed PostgreSQL, host composition, presentation, and HTTP contract tests remain with their established owners; the module test assembly preserves the legacy friend-assembly name used by internal application services.
 
 ## Recipes physical ownership
 
@@ -439,8 +439,8 @@ Recipes use cases, ports, read contracts, persistence model and adapters live un
 Admin owns application slices, billing-report/impersonation/mail-reader ports,
 AdminImpersonationSession Domain, its explicit EF model and reporting/session
 adapters under Modules/Admin. CLR namespaces follow their owning projects;
-compatibility requires coordinated host rebuilds. Email templates
-remain Identity-owned and role audit/User capabilities remain Users-owned. Shared context/migrations/cleanup, SSO store/JWT providers,
+compatibility requires coordinated host rebuilds. EmailTemplates owns the template catalog.
+Users owns role audit and user capabilities. Shared context/migrations/cleanup, SSO store/JWT providers,
 HTTP authorization, structured audit and MailInbox client bridge remain central.
 Hosts call AddAdminModule; JobManager adds only AddAdminPersistence. See
 docs/ai/admin-ownership-inventory.md for current source evidence and test ownership.

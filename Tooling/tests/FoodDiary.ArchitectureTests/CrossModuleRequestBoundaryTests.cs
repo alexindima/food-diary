@@ -62,6 +62,16 @@ using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Queries.ReadFavorit
 using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Queries.ReadProductFavoriteStatus;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteRecipes.Queries.ReadFavoriteRecipes;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteRecipes.Queries.ReadRecipeFavoriteStatus;
+using FoodDiary.Modules.EmailTemplates.Application.Commands.UpsertEmailTemplate;
+using FoodDiary.Modules.EmailTemplates.Application.Queries.GetActiveEmailTemplate;
+using FoodDiary.Modules.EmailTemplates.Application.Queries.GetEmailTemplateRevisions;
+using FoodDiary.Modules.EmailTemplates.Application.Queries.GetEmailTemplates;
+using FoodDiary.Modules.EmailTemplates.Application.Queries.ResolveEmailTemplate;
+using FoodDiary.Modules.EmailTemplates.Contracts.Commands.UpsertEmailTemplate;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.GetActiveEmailTemplate;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.GetEmailTemplateRevisions;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.GetEmailTemplates;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.ResolveEmailTemplate;
 using FoodDiary.Modules.FeatureRollouts.Application.Queries.GetEnabledFeatures;
 using FoodDiary.Modules.FeatureRollouts.Contracts.Queries.GetEnabledFeatures;
 using FoodDiary.Modules.Gamification.Application.Commands.CreateAchievementDefinition;
@@ -84,16 +94,12 @@ using FoodDiary.Modules.Identity.Application.Authentication.Commands.BootstrapIn
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.CleanupLoginEvents;
 using FoodDiary.Modules.Identity.Application.Authentication.Queries.GetLoginDeviceSummary;
 using FoodDiary.Modules.Identity.Application.Authentication.Queries.GetLoginEvents;
-using FoodDiary.Modules.Identity.Application.Email.Commands.UpsertEmailTemplate;
-using FoodDiary.Modules.Identity.Application.Email.Queries.GetEmailTemplateRevisions;
-using FoodDiary.Modules.Identity.Application.Email.Queries.GetEmailTemplates;
+using FoodDiary.Modules.Identity.Application.Email.Commands.QueueSubscriptionCancellationEmail;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Commands.BootstrapInitialAdmin;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Commands.CleanupLoginEvents;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Queries.GetLoginDeviceSummary;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Queries.GetLoginEvents;
-using FoodDiary.Modules.Identity.Contracts.Email.Commands.UpsertEmailTemplate;
-using FoodDiary.Modules.Identity.Contracts.Email.Queries.GetEmailTemplateRevisions;
-using FoodDiary.Modules.Identity.Contracts.Email.Queries.GetEmailTemplates;
+using FoodDiary.Modules.Identity.Contracts.Email.Commands.QueueSubscriptionCancellationEmail;
 using FoodDiary.Modules.Images.Application.Commands.CleanupOrphanImages;
 using FoodDiary.Modules.Images.Service.Contracts.Commands.CleanupOrphanImages;
 using FoodDiary.Modules.Lessons.Application.Commands.CreateLesson;
@@ -185,6 +191,7 @@ public sealed class CrossModuleRequestBoundaryTests {
     [InlineData("ContentReports")]
     [InlineData("DailyAdvices")]
     [InlineData("Dashboard")]
+    [InlineData("EmailTemplates")]
     [InlineData("Exercises")]
     [InlineData("Fasting")]
     [InlineData("FeatureRollouts")]
@@ -253,6 +260,10 @@ public sealed class CrossModuleRequestBoundaryTests {
     [InlineData(typeof(UpsertEmailTemplateCommand), typeof(UpsertEmailTemplateCommandHandler))]
     [InlineData(typeof(GetEmailTemplateRevisionsQuery), typeof(GetEmailTemplateRevisionsQueryHandler))]
     [InlineData(typeof(GetEmailTemplatesQuery), typeof(GetEmailTemplatesQueryHandler))]
+    [InlineData(typeof(GetEmailTemplatePageQuery), typeof(GetEmailTemplatePageQueryHandler))]
+    [InlineData(typeof(GetActiveEmailTemplateQuery), typeof(GetActiveEmailTemplateQueryHandler))]
+    [InlineData(typeof(ResolveEmailTemplateQuery), typeof(ResolveEmailTemplateQueryHandler))]
+    [InlineData(typeof(QueueSubscriptionCancellationEmailCommand), typeof(QueueSubscriptionCancellationEmailCommandHandler))]
     [InlineData(typeof(CleanupDeletedUsersCommand), typeof(CleanupDeletedUsersCommandHandler))]
     [InlineData(typeof(CreateUserByAdministratorCommand), typeof(CreateUserByAdministratorCommandHandler))]
     [InlineData(typeof(UpdateUserByAdministratorCommand), typeof(UpdateUserByAdministratorCommandHandler))]

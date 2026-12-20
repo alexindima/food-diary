@@ -1,7 +1,7 @@
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Contracts.Queries.GetAiPromptRevisions;
-using FoodDiary.Modules.Identity.Contracts.Email.Queries.GetEmailTemplateRevisions;
-using FoodDiary.Modules.Identity.Contracts.Admin.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.GetEmailTemplateRevisions;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Admin.Application.Models;

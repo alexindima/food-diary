@@ -8,7 +8,7 @@ internal static class ModuleSourceCatalog {
 
     public static string ApplicationRoot(string feature) {
         string owner = feature switch {
-            "Authentication" or "Email" => "Identity",
+            "Authentication" => "Identity",
             "WeightEntries" or "WaistEntries" => "BodyMetrics",
             "FavoriteProducts" or "FavoriteRecipes" or "FavoriteMeals" => "Favorites",
             "MealPlans" or "ShoppingLists" => "MealPlanning",

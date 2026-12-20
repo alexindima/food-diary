@@ -20,8 +20,8 @@
 
 Credential and security state are inseparable partials of User and move unchanged
 with that aggregate. Authentication ports/services, external login, JWT/token
-issuance, refresh-token sessions, login events and email templates retain their
-existing Identity/provider owners. This is not an authentication redesign. Roles
+issuance, refresh-token sessions and login events retain their Identity/provider
+owners. [EmailTemplates](../../Modules/EmailTemplates/AGENTS.md) now owns email templates. Roles
 and role audit remain Users-owned; authorization continues consuming the same
 capabilities. See `users-domain-extraction.md` for the current Domain boundary,
 residual shared types, coordinated rebuild requirement and verification evidence.

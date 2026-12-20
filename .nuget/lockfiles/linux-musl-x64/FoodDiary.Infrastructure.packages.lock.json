@@ -518,6 +518,21 @@
           "Microsoft.EntityFrameworkCore.Relational": "[11.0.0, )"
         }
       },
+      "fooddiary.modules.emailtemplates.domain": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Domain.Primitives": "[1.0.0, )",
+          "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )"
+        }
+      },
+      "fooddiary.modules.emailtemplates.persistencemodel": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Modules.EmailTemplates.Domain": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore": "[11.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[11.0.0, )"
+        }
+      },
       "fooddiary.modules.exercises.domain": {
         "type": "Project",
         "dependencies": {

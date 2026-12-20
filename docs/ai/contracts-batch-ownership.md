@@ -2,7 +2,7 @@
 
 ## Scope and compatibility
 
-This tranche assigns 117 existing C# files to their physical module owners:
+The original tranche assigned 117 existing C# files to the following owners.
 
 | Owner | Files | Boundary |
 | --- | ---: | --- |
@@ -45,7 +45,9 @@ implementations retain their owners. Credential state remains Users Domain.
 
 Billing owns the conversion-recorder consumer port; Marketing implements it.
 Admin owns its role-audit projection, not the Users role-audit aggregate.
-Identity owns email-template contracts despite their legacy Admin namespace.
+Identity initially took the email-template contracts under their legacy Admin namespace.
+`EmailTemplates.Contracts` now owns template requests and models. Template persistence
+and provider ports live in `EmailTemplates.Application.Abstractions`.
 
 ## Verification and Wiki evidence
 

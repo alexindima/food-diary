@@ -31,8 +31,9 @@ guards protect physical sources/packages and all three executable host calls.
 Identity EmailSender and DietologistEmailSender independently compose messages
 and enqueue via IEmailOutbox. Central EmailOutbox stores the rendered EmailMessage;
 EmailOutboxProcessor delegates claiming/retry to the generic engine and delivery
-to IEmailTransport. Neither selects Identity templates nor depends on authentication
-state. Existing payload scrubbing, idempotency key, retention/retry and mixed
+to IEmailTransport. Template selection now belongs to EmailTemplates. The outbox
+and processor remain independent of authentication state.
+Existing payload scrubbing, idempotency key, retention/retry and mixed
 four-stream replay remain unchanged. Multiple consumers alone are not ownership
 proof; inspecting rules and dependencies identifies shared technical delivery,
 not Identity business policy. A communications boundary requires its own design;

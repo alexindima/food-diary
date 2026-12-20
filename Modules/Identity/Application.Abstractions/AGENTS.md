@@ -1,13 +1,12 @@
 # Identity application contracts
 
-Public email/template and login-event read capabilities now belong to
+Public email delivery and login-event read capabilities now belong to
 Identity.Contracts. Keep repository, session, generic JWT and provider ports here;
 foreign business modules must consume the narrow Contracts assembly.
 
-Own internal authentication/provider/token/session/login-event and email-template
-repository ports. Use FoodDiary.Modules.Identity.Application.Abstractions namespaces matching folders. Consumer template administration
-returns snapshots through Identity.Contracts; EmailTemplate aggregates remain
-behind owner repository ports and implementations.
+Own internal authentication, provider, token, session and login-event ports.
+Use FoodDiary.Modules.Identity.Application.Abstractions namespaces matching folders.
+Template repository ports belong to EmailTemplates.Application.Abstractions.
 
 Users owns credential state and exposes capabilities through Users Contracts.
 Depend one-way on those contracts, Identity Domain, Users Domain.Contracts and

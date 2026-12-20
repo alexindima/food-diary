@@ -1,3 +1,4 @@
+using FoodDiary.Modules.EmailTemplates.PersistenceModel;
 using FoodDiary.Modules.Favorites.PersistenceModel;
 using FoodDiary.Modules.FeatureRollouts.PersistenceModel;
 using FoodDiary.Modules.MealPlanning.PersistenceModel;
@@ -33,6 +34,7 @@ public sealed class ScalarPersistenceBoundaryTests {
     [InlineData(typeof(RecipesPersistenceModelRegistration), "Recipes")]
     [InlineData(typeof(MealsPersistenceModelRegistration), "Meals")]
     [InlineData(typeof(ProductsPersistenceModelRegistration), "Products")]
+    [InlineData(typeof(EmailTemplatesPersistenceModelRegistration), "EmailTemplates")]
     [InlineData(typeof(FavoritesPersistenceModelRegistration), "Favorites")]
     [InlineData(typeof(FeatureRolloutsPersistenceModelRegistration), "FeatureRollouts")]
     [InlineData(typeof(MealPlanningPersistenceModelRegistration), "MealPlanning")]

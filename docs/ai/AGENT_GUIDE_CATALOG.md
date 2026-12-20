@@ -286,6 +286,7 @@ This catalog carries navigation only; architectural and operational rules remain
 - Dashboard Presentation.Mappings: `Modules/Dashboard/Presentation.Mappings/AGENTS.md`
 - Fasting Presentation.Contracts: `Modules/Fasting/Presentation.Contracts/AGENTS.md`
 - Fasting Presentation.Mappings: `Modules/Fasting/Presentation.Mappings/AGENTS.md`
+- Email templates: `Modules/EmailTemplates/AGENTS.md`
 - Feature rollouts logical module: `Modules/FeatureRollouts/AGENTS.md`
 - Favorites Presentation.Contracts: `Modules/Favorites/Presentation.Contracts/AGENTS.md`
 - Favorites Presentation.Mappings: `Modules/Favorites/Presentation.Mappings/AGENTS.md`

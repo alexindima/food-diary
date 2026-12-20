@@ -50,7 +50,7 @@ monolith. Read the scoped `AGENTS.md` for every project touched by a change.
 | Marketing use cases | `Modules/Marketing/Application` |
 | Body measurements | `Modules/BodyMetrics` application, Domain, ports, repositories and mappings; Users-owned identity seam |
 | AI use cases, usage and prompt ownership | `Modules/Ai` application, ports, Domain, persistence model and provider adapters; Users profile contracts and shared context seams |
-| Admin orchestration and impersonation | `Modules/Admin`: application, ports, independent impersonation domain, adapters and explicit persistence model; Identity-owned email templates, Users-owned roles/audit and shared SSO seams retain their owners |
+| Admin orchestration and impersonation | `Modules/Admin`: application, ports, independent impersonation domain, adapters and explicit persistence model; template commands go to EmailTemplates, role changes go to Users and shared SSO stays central |
 
 | Product catalog and mutation ownership | `Modules/Products` Domain, application, ports/contracts, persistence model, adapters and focused tests; the narrow Products FoodQuality assembly owns the reusable formula. Products/Recipes mutation uses Serializable transactions with whole-attempt retries under ADR 0035. |
 | Meal diary aggregate ownership | `Modules/Meals/Domain` owns Meal, items, AI sessions/items and meal-only value types; scalar IDs/enums use Domain.Contracts, external EF relationships use central composition, and shared context/migrations remain central |
@@ -135,7 +135,8 @@ see docs/ai/application-domain-boundaries.md for scope and transitive limitation
 
 ADR 0039 separates owner Presentation.Contracts (wire DTOs) from Presentation.Mappings (pure response transformations). Module Presentation assemblies no longer reference foreign controller assemblies. Mappers consume narrow application/scalar contracts and DTOs; Dashboard public snapshot/query declarations now live in Dashboard.Contracts. The exact project matrix and PresentationContractBoundaryTests enforce these boundaries.
 
-Consumer email/template and login-event APIs are in Identity.Contracts; weight and
+Template requests are in EmailTemplates.Contracts. Email delivery and login-event
+APIs are in Identity.Contracts. Weight and
 waist reads are in BodyMetrics.Contracts. Admin uses an impersonation-only token
 issuer. Image cleanup/ownership and product/recipe/cycle errors use existing narrow
 owner contracts. See [the extraction](../../docs/ai/remaining-consumer-boundaries.md).
