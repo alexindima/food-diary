@@ -39,7 +39,8 @@ public sealed partial class MigrationSafetyIntegrationTests {
         matching.ApplyProductSnapshot("Soup", imageUrl: null, MeasurementUnit.Ml, 100, 50, 0, 0, 0, 0, 0);
         MealItem historical = meal.AddProduct(product.Id, ProductUnitQuantity.FromUnits(100));
         historical.ApplyProductSnapshot("Soup", imageUrl: null, MeasurementUnit.G, 100, 50, 0, 0, 0, 0, 0);
-        context.AddRange(owner, product, child, parent, manual, meal);
+        await InitialBaselineUserFixture.InsertAccountsAsync(context, owner);
+        context.AddRange(product, child, parent, manual, meal);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
 

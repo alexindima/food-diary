@@ -35,12 +35,18 @@ public sealed partial class MigrationSafetyIntegrationTests(PostgresDatabaseFixt
         await migrator.MigrateAsync(previous);
         var source = User.CreateTelegram(987654, "hash");
         var catalog = User.CreateSystemContentOwner();
-        context.Users.AddRange(source, catalog);
-        await context.SaveChangesAsync();
+        await InitialBaselineUserFixture.InsertAccountsAsync(context, source, catalog);
         var retained = Product.Create(source.Id, "Before", MeasurementUnit.G, 100, 100, 130, 2, 1, 28, 4, 0);
         await InsertLegacyProductAsync(context, retained);
         source.RetireTelegramDiary(DateTime.UtcNow);
-        await context.SaveChangesAsync();
+        int retired = await context.Users.Where(user => user.Id == source.Id)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(user => user.TelegramUserId, source.TelegramUserId)
+                .SetProperty(user => user.TelegramLinkVerifiedForRecovery, source.TelegramLinkVerifiedForRecovery)
+                .SetProperty(user => user.SecurityVersion, source.SecurityVersion)
+                .SetProperty(user => user.IsActive, source.IsActive)
+                .SetProperty(user => user.DeletedAt, source.DeletedAt));
+        Assert.Equal(1, retired);
 
         await migrator.MigrateAsync(migration);
         await InsertLegacyProductAsync(context, Product.Create(catalog.Id, "Catalog", MeasurementUnit.G, 100, 100, 130, 2, 1, 28, 4, 0));
@@ -79,7 +85,8 @@ public sealed partial class MigrationSafetyIntegrationTests(PostgresDatabaseFixt
         single.Accept(first.Id);
         historical.Accept(second.Id);
         historical.Revoke();
-        context.AddRange(owner, other, first, second, accepted, duplicate, pending, single, historical);
+        await InitialBaselineUserFixture.InsertAccountsAsync(context, owner, other, first, second);
+        context.AddRange(accepted, duplicate, pending, single, historical);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         Dictionary<DietologistInvitationId, DietologistInvitation> before = await ReadInvitationsAsync(context);
@@ -153,7 +160,8 @@ public sealed partial class MigrationSafetyIntegrationTests(PostgresDatabaseFixt
         var failed = BillingWebhookEvent.CreateReceived("Paddle", "evt_cutover", "transaction.completed",
             externalObjectId: null, start, "{}", "{}");
         failed.MarkFailed(start, "expired");
-        context.AddRange(user, plan, failed);
+        await InitialBaselineUserFixture.InsertAccountsAsync(context, user);
+        context.AddRange(plan, failed);
         await context.SaveChangesAsync();
         await SeedLegacyOccurrencesAsync(context, occurrence);
         context.ChangeTracker.Clear();

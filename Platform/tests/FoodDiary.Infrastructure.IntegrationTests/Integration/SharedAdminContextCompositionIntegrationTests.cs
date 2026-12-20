@@ -38,6 +38,8 @@ public sealed class SharedAdminContextCompositionIntegrationTests(PostgresDataba
             typeof(AdminMcpQaAccount),
             typeof(BugAcknowledgementReceipt),
             typeof(DiaryFeedbackReceipt),
+            typeof(FeatureRollout),
+            typeof(FeatureTester),
         ];
         Assert.Equal(expectedOwnedTypes, owned.Model.GetEntityTypes().Select(entity => entity.ClrType).OrderBy(type => type.Name, StringComparer.Ordinal));
         Assert.Same(central.Database.GetDbConnection(), owned.Database.GetDbConnection());
@@ -57,10 +59,15 @@ public sealed class SharedAdminContextCompositionIntegrationTests(PostgresDataba
         qaAccount.Apply(target.Id, now);
         await qaAccounts.AddAsync(qaAccount, CancellationToken.None);
         owned.DiaryFeedbackReceipts.Add(new DiaryFeedbackReceipt { UserId = target.Id, QueuedAtUtc = now.UtcDateTime });
+        var rollout = new FeatureRollout("sample", "Testers");
+        owned.FeatureRollouts.Add(rollout);
+        owned.FeatureTesters.AddRange(new FeatureTester(actor.Id), new FeatureTester(target.Id));
         Assert.Empty(central.ChangeTracker.Entries<AdminImpersonationSession>());
         Assert.Empty(central.ChangeTracker.Entries<AdminMcpOperation>());
         Assert.Empty(central.ChangeTracker.Entries<AdminMcpQaAccount>());
         Assert.Empty(central.ChangeTracker.Entries<DiaryFeedbackReceipt>());
+        Assert.Empty(central.ChangeTracker.Entries<FeatureRollout>());
+        Assert.Empty(central.ChangeTracker.Entries<FeatureTester>());
         Assert.Same(draft, Assert.Single(owned.ChangeTracker.Entries<AdminMcpOperation>()).Entity);
         Assert.Same(qaAccount, Assert.Single(owned.ChangeTracker.Entries<AdminMcpQaAccount>()).Entity);
         await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
@@ -68,6 +75,8 @@ public sealed class SharedAdminContextCompositionIntegrationTests(PostgresDataba
         Assert.NotNull(await operations.FindAsync(actor.Id, draft.Id, CancellationToken.None));
         Assert.Equal(target.Id, (await qaAccounts.FindAsync(actor.Id, qaAccount.OperationId, CancellationToken.None))?.UserId);
         Assert.True(await owned.DiaryFeedbackReceipts.AnyAsync(receipt => receipt.UserId == target.Id));
+        Assert.True(await owned.FeatureTesters.AnyAsync(tester => tester.UserId == target.Id));
+        Assert.True(await owned.FeatureRollouts.AnyAsync(item => item.Key == rollout.Key && item.Mode == "Testers"));
         await using (IDbContextTransaction transaction = await central.Database.BeginTransactionAsync()) {
             foreach (IUserDataPurgeParticipant participant in provider.GetServices<IUserDataPurgeParticipant>()) {
                 await participant.PurgeAsync(target.Id, reassignTarget: null, CancellationToken.None);
@@ -81,6 +90,9 @@ public sealed class SharedAdminContextCompositionIntegrationTests(PostgresDataba
         Assert.False(await read.Set<AdminMcpOperation>().AnyAsync(item => item.Id == draft.Id));
         Assert.False(await read.Set<AdminMcpQaAccount>().AnyAsync(item => item.OperationId == qaAccount.OperationId));
         Assert.False(await read.Set<DiaryFeedbackReceipt>().AnyAsync(receipt => receipt.UserId == target.Id));
+        Assert.False(await read.Set<FeatureTester>().AnyAsync(tester => tester.UserId == target.Id));
+        Assert.True(await read.Set<FeatureTester>().AnyAsync(tester => tester.UserId == actor.Id));
+        Assert.True(await read.Set<FeatureRollout>().AnyAsync(item => item.Key == rollout.Key && item.Mode == "Testers"));
         Assert.False(await read.Users.AnyAsync(user => user.Id == target.Id));
     }
 

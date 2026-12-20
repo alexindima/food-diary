@@ -9,7 +9,7 @@ import { telegramLoginTicket, telegramOAuthCode, telegramOAuthState } from '../.
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { BrowserStorageService } from '../../../shared/platform/browser-storage.service';
 import { BrowserWindowService } from '../../../shared/platform/browser-window.service';
-import { TelegramAuthService } from '../api/telegram-auth.service';
+import { TelegramAuthService, TelegramConfigurationRateLimitError } from '../api/telegram-auth.service';
 import type { TelegramIntent } from '../models/telegram-auth.data';
 import { TelegramAuthFacade } from './telegram-auth.facade';
 
@@ -61,6 +61,17 @@ beforeEach(() => {
 });
 
 describe('TelegramAuthFacade configuration and callback errors', () => {
+    it('reports unavailability without retrying when the wait exceeds the browser timer limit', async () => {
+        const rateLimit = vi.fn(() => new TelegramConfigurationRateLimitError(Date.parse(FUTURE_EXPIRY)));
+        api.configuration.mockReturnValueOnce(throwError(rateLimit));
+
+        await facade.loadConfigurationAsync();
+
+        expect(rateLimit).toHaveBeenCalledTimes(1);
+        expect(facade.configuration()).toBeNull();
+        expect(facade.configurationStatus()).toBe('AUTH.TELEGRAM.UNAVAILABLE');
+    });
+
     it('clears a previously loaded configuration when refreshing it fails', async () => {
         const configuration = { loginEnabled: true, registrationEnabled: true, oidcEnabled: true };
         api.configuration.mockReturnValueOnce(of(configuration)).mockReturnValueOnce(throwError(() => new Error('Offline')));

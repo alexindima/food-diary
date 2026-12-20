@@ -9,4 +9,4 @@ public sealed record ActiveSessionHttpResponse(
     string? DeviceType,
     DateTime CreatedAtUtc,
     DateTime LastActiveAtUtc,
-    string SessionKind);
+    string SessionKind = "other");

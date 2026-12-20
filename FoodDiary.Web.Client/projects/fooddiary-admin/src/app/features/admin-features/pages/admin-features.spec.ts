@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiSelectComponent } from 'fd-ui-kit';
 import { firstValueFrom } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
@@ -65,9 +65,29 @@ describe('Admin feature registry', () => {
         expect(root.querySelector('form')).toBeNull();
     });
 
+    it('reloads after a failed fetch and ignores form submission for an unchanged audience', async () => {
+        const { fixture, root, http, list } = render();
+        list.error(new ProgressEvent('offline'));
+        await fixture.whenStable();
+        const retry = root.querySelector('fd-admin-load-error button');
+        assert.instanceOf(retry, HTMLButtonElement);
+        retry.click();
+        fixture.detectChanges();
+        http.expectOne({ method: 'GET', url }).flush([item]);
+        await fixture.whenStable();
+        expect(root.querySelector('fd-admin-load-error')).toBeNull();
+        const form = root.querySelector('form');
+        assert.instanceOf(form, HTMLFormElement);
+        form.requestSubmit();
+        await fixture.whenStable();
+        http.expectNone(request => request.method === 'PUT');
+        expect(root.textContent).toContain(item.nameEn);
+    });
+
     it('updates labels in place and shows only the server-confirmed audience and removal status', async () => {
         const { fixture, root, http, list } = render();
-        list.flush([item]);
+        const other: AdminFeature = { ...item, key: 'other', nameRu: 'Другая функция', mode: 'Testers' };
+        list.flush([item, other]);
         await fixture.whenStable();
         expect(root.textContent).toContain(item.nameEn);
         const save = root.querySelector('button[type=submit]');
@@ -105,6 +125,8 @@ describe('Admin feature registry', () => {
             expect(root.textContent).toContain('Готов к удалению');
         });
         expect(root.textContent).toContain('Доступ у всех, кто вошёл');
+        expect(root.textContent).toContain(other.nameRu);
+        expect(root.querySelectorAll('fd-admin-feature-card')).toHaveLength(2);
         expect(save.disabled).toBe(true);
     });
 });

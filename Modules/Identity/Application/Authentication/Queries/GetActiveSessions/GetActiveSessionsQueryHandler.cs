@@ -42,6 +42,7 @@ public sealed class GetActiveSessionsQueryHandler(IRefreshTokenSessionReadModelR
     }
 
     private static string GetSessionKind(RefreshTokenSessionReadModel session) => session switch {
+        // Admin sessions can also carry the browser flag, so classify them first.
         { HasAdminAccess: true } or { AuthProvider: "admin-sso" } => "admin",
         { IsBrowser: true } => "browser",
         // The Mini App is the only interactive bearer client. Its login method can also be a password or Google.

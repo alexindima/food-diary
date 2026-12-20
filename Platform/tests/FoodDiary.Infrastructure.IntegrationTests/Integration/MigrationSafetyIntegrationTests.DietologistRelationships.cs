@@ -36,8 +36,8 @@ public sealed partial class MigrationSafetyIntegrationTests {
         DietologistInvitation first = Offer(ambiguous, "one@example.test");
         DietologistInvitation second = Offer(ambiguous, "two@example.test");
         DietologistInvitation single = Offer(pending, specialist.Email!);
-        context.AddRange(specialist, active, orphan, missingDate, ambiguous, pending,
-            accepted, stale, withoutId, withoutDate, first, second, single);
+        await InitialBaselineUserFixture.InsertAccountsAsync(context, specialist, active, orphan, missingDate, ambiguous, pending);
+        context.AddRange(accepted, stale, withoutId, withoutDate, first, second, single);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         await context.DietologistInvitations.Where(i => i.Id == withoutId.Id)

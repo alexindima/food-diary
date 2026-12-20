@@ -17,8 +17,7 @@ public sealed partial class MigrationSafetyIntegrationTests {
         IMigrator migrator = context.GetService<IMigrator>();
         await migrator.MigrateAsync(previous);
         var owner = User.Create("source@example.test", "hash");
-        context.Add(owner);
-        await context.SaveChangesAsync();
+        await InitialBaselineUserFixture.InsertAccountsAsync(context, owner);
         DateTime monday = new(2026, 12, 14, 0, 0, 0, DateTimeKind.Utc);
         DateTime updated = monday.AddHours(1);
         await context.Database.ExecuteSqlAsync($"""

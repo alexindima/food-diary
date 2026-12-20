@@ -7,6 +7,7 @@ import { environment } from '../../../../../environments/environment';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
+import { FacebookAuthorizationService } from '../../../../shared/auth/facebook-authorization.service';
 import { AuthComponent } from './auth';
 import { AuthFlowFacade } from './auth-lib/auth-flow.facade';
 import { AuthGoogleManager } from './auth-lib/auth-google.manager';
@@ -31,6 +32,7 @@ function createComponent(adminReturnUrl: string | null = null): {
         providers: [
             provideTranslateTesting(),
             { provide: AuthService, useValue: authService },
+            { provide: FacebookAuthorizationService, useValue: { enabled: vi.fn().mockReturnValue(of(false)) } },
             { provide: AuthFlowFacade, useValue: {} },
             { provide: NavigationService, useValue: {} },
             { provide: FdUiDialogRef, useValue: { close: vi.fn() } },

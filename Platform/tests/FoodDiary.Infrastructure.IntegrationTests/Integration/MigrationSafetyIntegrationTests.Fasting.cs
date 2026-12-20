@@ -35,7 +35,8 @@ public sealed partial class MigrationSafetyIntegrationTests {
         var active = FastingOccurrence.Create(older.Id, owner.Id, FastingOccurrenceKind.FastingWindow, start.AddDays(1), 2, 16);
         var current = FastingOccurrence.Create(winner.Id, owner.Id, FastingOccurrenceKind.FastingWindow, start.AddDays(2), 1, 16);
         var scheduled = FastingOccurrence.Schedule(idle.Id, owner.Id, FastingOccurrenceKind.FastingWindow, start.AddDays(4), 1, 16);
-        context.AddRange(owner, other, older, winner, idle, independent);
+        await InitialBaselineUserFixture.InsertAccountsAsync(context, owner, other);
+        context.AddRange(older, winner, idle, independent);
         await context.SaveChangesAsync();
         await SeedLegacyOccurrencesAsync(context, history, active, current, scheduled);
         context.ChangeTracker.Clear();

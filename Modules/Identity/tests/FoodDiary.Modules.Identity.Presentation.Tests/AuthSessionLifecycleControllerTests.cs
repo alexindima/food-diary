@@ -90,7 +90,8 @@ public sealed class AuthSessionLifecycleControllerTests {
             "Windows",
             "Desktop",
             CreatedAtUtc: DateTime.UtcNow,
-            LastActiveAtUtc: DateTime.UtcNow)];
+            LastActiveAtUtc: DateTime.UtcNow,
+            SessionKind: "browser")];
         ISender sender = SubstituteSender.Create(Result.Success(sessions), request => sentRequest = request);
         AuthSessionLifecycleController controller = CreateController(sender);
 
@@ -99,6 +100,7 @@ public sealed class AuthSessionLifecycleControllerTests {
         OkObjectResult ok = Assert.IsType<OkObjectResult>(result);
         ActiveSessionHttpResponse response = Assert.Single(Assert.IsType<ActiveSessionHttpResponse[]>(ok.Value));
         Assert.True(response.IsCurrent);
+        Assert.Equal("browser", response.SessionKind);
         Assert.IsType<GetActiveSessionsQuery>(sentRequest);
     }
 

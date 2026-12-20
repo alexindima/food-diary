@@ -101,7 +101,7 @@
   },
   "queryTermExpansions": {
     "collaborative": ["collaboration"],
-    "login|authentication": ["authentication","auth"],
+    "login|authenticate|authentication": ["authentication","auth"],
     "reviews|identities|boundaries|calibrates|clients|receives|components|endpoints|exceptions|saves|definitions|initializes|loads|passwords|roles|tests|scenarios|sections|verified|retrying|suppressed|templates|checks": ["@inflect"],
     "create": ["factory", "creation"],
     "upstream|цепочку": ["trace"],

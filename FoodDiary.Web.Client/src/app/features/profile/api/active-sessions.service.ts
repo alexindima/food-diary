@@ -45,7 +45,8 @@ function activeSessionFromSdk(response: ActiveSessionHttpResponse): ActiveSessio
     return {
         ...value,
         id: entityId<'refresh-token-session'>(value.id),
-        sessionKind: sdkEnum(value.sessionKind ?? 'other', ['browser', 'admin', 'telegram-mini-app', 'other'], 'other'),
+        sessionKind:
+            sdkOptional(value.sessionKind, kind => sdkEnum(kind, ['browser', 'admin', 'telegram-mini-app', 'other'], 'other')) ?? 'other',
         deviceType: sdkOptional(value.deviceType, type => sdkEnum(type, ['Desktop', 'Mobile', 'Tablet', 'Other'], 'Other')),
         createdAtUtc: utcInstant(value.createdAtUtc),
         lastActiveAtUtc: utcInstant(value.lastActiveAtUtc),

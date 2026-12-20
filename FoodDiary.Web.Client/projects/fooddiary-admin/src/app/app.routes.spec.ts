@@ -15,6 +15,7 @@ import { adminDailyAdvicesRoutes } from './features/admin-daily-advices/admin-da
 import { adminDashboardRoutes } from './features/admin-dashboard/admin-dashboard.routes';
 import { adminEmailTemplatesRoutes } from './features/admin-email-templates/admin-email-templates.routes';
 import { adminFeaturesRoutes } from './features/admin-features/admin-features.routes';
+import { AdminFeaturesComponent } from './features/admin-features/pages/admin-features';
 import { adminLessonsRoutes } from './features/admin-lessons/admin-lessons.routes';
 import { adminDmarcRoutes, adminFeedbackRoutes, adminMailInboxRoutes } from './features/admin-mail-inbox/admin-mail-inbox.routes';
 import { adminMealPlansRoutes } from './features/admin-meal-plans/admin-meal-plans.routes';
@@ -78,6 +79,14 @@ describe('admin routes', () => {
         const loadedRoutes = await Promise.all(lazyBoundaries.map(async route => route.loadChildren()));
 
         expect(loadedRoutes).toEqual(protectedFeatureRoutes);
+    });
+
+    it('opens the feature registry at the default child of /features', async () => {
+        const boundary = routes.find(route => route.path === 'features');
+        expect(await boundary?.loadChildren?.()).toBe(adminFeaturesRoutes);
+        const index = requiredItem(adminFeaturesRoutes, 0);
+        expect(index.path).toBe('');
+        expect(await index.loadComponent?.()).toBe(AdminFeaturesComponent);
     });
 
     it.each(publicPages)('keeps the public %s page lazy and before the wildcard', page => {

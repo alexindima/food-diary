@@ -26,7 +26,8 @@ public sealed class RecipePhotoPublicationMigrationIntegrationTests(PostgresData
         var expiredPhotoId = Guid.NewGuid();
         RecipePublicationRevision draft = Revision(current: true);
         RecipePublicationRevision history = Revision(current: false);
-        database.AddRange(author, recipe, draft, history);
+        await InitialBaselineUserFixture.InsertAccountsAsync(database, author);
+        database.AddRange(recipe, draft, history);
         await database.SaveChangesAsync();
         await database.Database.ExecuteSqlAsync($"""
             INSERT INTO "RecipePublicationImageReferences" ("RevisionId", "AssetId")
@@ -69,8 +70,7 @@ public sealed class RecipePhotoPublicationMigrationIntegrationTests(PostgresData
         await using FoodDiaryDbContext database = databaseFixture.CreateDbContext(await databaseFixture.CreateIsolatedDatabaseAsync());
         await database.GetService<IMigrator>().MigrateAsync(BeforePrivateUploads);
         var author = User.Create("legacy-photo@example.test", "hash");
-        database.Users.Add(author);
-        await database.SaveChangesAsync();
+        await InitialBaselineUserFixture.InsertAccountsAsync(database, author);
 
         var legacy = ImageAsset.Create(author.Id, "legacy/cover.jpg", "https://cdn.example.com/legacy/cover.jpg");
         await database.Database.ExecuteSqlAsync($"""

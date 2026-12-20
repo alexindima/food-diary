@@ -149,6 +149,14 @@ describe('Facebook callback guidance', () => {
         });
     });
 
+    it('returns a signed-in user to security without enabling preview for an invalid callback', async () => {
+        const { fixture, host, navigate } = render({ kind: 'invalid' }, { authenticated: true });
+        await fixture.whenStable();
+        fixture.detectChanges();
+        clickRetry(host);
+        expect(navigate).toHaveBeenCalledWith(['/profile'], { queryParams: { section: 'security' }, replaceUrl: true });
+    });
+
     it('restores the login preview for a retry after a provider failure', async () => {
         const { fixture, host, navigation } = render({ kind: 'failed' });
         await fixture.whenStable();

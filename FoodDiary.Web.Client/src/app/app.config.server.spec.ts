@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { formatNumber } from '@angular/common';
+import { DOCUMENT, formatNumber } from '@angular/common';
 import { createEnvironmentInjector, createNgModule, CSP_NONCE, NgModule, PLATFORM_ID, REQUEST_CONTEXT } from '@angular/core';
 import { SwRegistrationOptions } from '@angular/service-worker';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -29,17 +29,28 @@ describe('Server application providers', () => {
         vi.resetModules();
         vi.stubEnv('SSR_API_ORIGIN', origin);
         vi.stubGlobal('ngServerMode', true);
-        const [{ config }, { PUBLIC_RECIPE_API_URL }, { SERVER_TRANSLATIONS }] = await Promise.all([
-            import('./app.config.server'),
-            import('./features/recipes/api/public-recipe-api.token'),
-            import('./shared/i18n/server-translations.token'),
-        ]);
+        const [{ config }, { PUBLIC_RECIPE_API_URL }, { SERVER_TRANSLATIONS }, { FacebookCallbackService }, { BrowserWindowService }] =
+            await Promise.all([
+                import('./app.config.server'),
+                import('./features/recipes/api/public-recipe-api.token'),
+                import('./shared/i18n/server-translations.token'),
+                import('./shared/auth/facebook-callback.service'),
+                import('./shared/platform/browser-window.service'),
+            ]);
         const parent = createNgModule(ServerInjectorFixturesModule);
         const injector = createEnvironmentInjector(
-            [...config.providers, { provide: PLATFORM_ID, useValue: 'server' }, { provide: REQUEST_CONTEXT, useValue: context }],
+            [
+                ...config.providers,
+                { provide: PLATFORM_ID, useValue: 'server' },
+                { provide: REQUEST_CONTEXT, useValue: context },
+                { provide: DOCUMENT, useValue: { defaultView: null } },
+                BrowserWindowService,
+                FacebookCallbackService,
+            ],
             parent.injector,
         );
         try {
+            expect(injector.get(FacebookCallbackService).take()).toBeNull();
             expect(injector.get(CSP_NONCE)).toBe(nonce);
             expect(injector.get(PUBLIC_RECIPE_API_URL)).toBe(`${expectedOrigin}/api/v1/recipes/public`);
             expect(injector.get(SwRegistrationOptions, null)).toBeNull();

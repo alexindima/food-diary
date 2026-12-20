@@ -1,10 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ApplicationRef, signal } from '@angular/core';
+import { ApplicationRef, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NavigationStart, Router } from '@angular/router';
 import { firstValueFrom, Subject } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../services/auth.service';
@@ -17,7 +17,7 @@ let service: FeatureAccessService;
 let http: HttpTestingController;
 let navigation: Subject<NavigationStart>;
 
-beforeEach(() => {
+function configureAccess(platform: 'browser' | 'server'): void {
     user.set(null);
     session.set('first');
     navigation = new Subject<NavigationStart>();
@@ -25,19 +25,63 @@ beforeEach(() => {
         providers: [
             provideHttpClient(),
             provideHttpClientTesting(),
+            { provide: PLATFORM_ID, useValue: platform },
             { provide: Router, useValue: { events: navigation } },
             { provide: AuthService, useValue: { getUserId: user, getSessionKey: session } },
         ],
     });
     service = TestBed.inject(FeatureAccessService);
     http = TestBed.inject(HttpTestingController);
-});
+}
 
 afterEach(() => {
     http.verify();
 });
 
+describe('feature access across rendering environments', () => {
+    it('keeps personalized features out of server-rendered pages even with a user identity', async () => {
+        configureAccess('server');
+        user.set('one');
+        TestBed.tick();
+        http.expectNone(endpoint);
+        expect(service.enabled('sample')()).toBe(false);
+        expect(await firstValueFrom(service.check('sample'))).toBe(false);
+    });
+
+    it('refreshes access on returning to a visible tab and hides a revoked feature', async () => {
+        configureAccess('browser');
+        user.set('one');
+        const visible = service.enabled('sample');
+        TestBed.tick();
+        http.expectOne(endpoint).flush({ enabledFeatures: ['sample'] });
+        await TestBed.inject(ApplicationRef).whenStable();
+        expect(visible()).toBe(true);
+
+        const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+        try {
+            document.dispatchEvent(new Event('visibilitychange'));
+            TestBed.tick();
+            http.expectNone(endpoint);
+            expect(visible()).toBe(true);
+
+            visibility.mockReturnValue('visible');
+            document.dispatchEvent(new Event('visibilitychange'));
+            expect(visible()).toBe(false);
+            TestBed.tick();
+            http.expectOne(endpoint).flush({ enabledFeatures: [] });
+            await TestBed.inject(ApplicationRef).whenStable();
+            expect(visible()).toBe(false);
+        } finally {
+            visibility.mockRestore();
+        }
+    });
+});
+
 describe('feature visibility', () => {
+    beforeEach(() => {
+        configureAccess('browser');
+    });
+
     it('starts closed, fetches on sign-in and honors revocation on the next navigation', async () => {
         const visible = service.enabled('sample');
         TestBed.tick();

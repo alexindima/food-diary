@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { environment } from '../../../../environments/environment';
 import { telegramLoginTicket, telegramOAuthCode, telegramOAuthState } from '../../../shared/auth/telegram-oidc-values';
 import { BrowserStorageService } from '../../../shared/platform/browser-storage.service';
-import { TelegramAuthService } from './telegram-auth.service';
+import { TelegramAuthService, TelegramConfigurationRateLimitError } from './telegram-auth.service';
 
 const SESSION_RESPONSE = {
     accessToken: 'fixture-access',
@@ -93,6 +93,59 @@ describe('Telegram public configuration', () => {
         request.flush({ loginEnabled: false, registrationEnabled: true, oidcEnabled: true });
         const value = await pending;
         expect(value.loginEnabled).toBe(false);
+    });
+});
+
+describe('Restoring the Telegram configuration after a reload', () => {
+    const base = `${environment.apiUrls.auth}/telegram`;
+    let http: HttpTestingController;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+        http = TestBed.inject(HttpTestingController);
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+        http.verify();
+    });
+
+    function reload(record: unknown): TelegramAuthService {
+        const storage = TestBed.inject(BrowserStorageService);
+        vi.spyOn(storage, 'getJson').mockReturnValue(record);
+        vi.spyOn(storage, 'setJson').mockImplementation(() => {});
+        return TestBed.inject(TelegramAuthService);
+    }
+
+    it('resumes requests at the stored retry deadline', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        const waitMs = 8_000;
+        const retryAt = Date.now() + waitMs;
+        const reloaded = reload({ retryAt });
+        await expect(firstValueFrom(reloaded.configuration())).rejects.toMatchObject({
+            name: TelegramConfigurationRateLimitError.name,
+            retryAt,
+        });
+        http.expectNone(`${base}/configuration`);
+
+        vi.setSystemTime(retryAt);
+        const flags = { loginEnabled: true, registrationEnabled: false, oidcEnabled: true };
+        const fresh = firstValueFrom(reloaded.configuration());
+        http.expectOne(`${base}/configuration`).flush(flags);
+        expect(await fresh).toEqual(flags);
+    });
+
+    it.each([
+        { retryAt: 'later' },
+        { retryAt: Number.POSITIVE_INFINITY },
+        { loginEnabled: true, registrationEnabled: false, oidcEnabled: true },
+    ])('refetches instead of trusting malformed session data %j', async record => {
+        const reloaded = reload(record);
+        const fresh = firstValueFrom(reloaded.configuration());
+        const flags = { loginEnabled: false, registrationEnabled: false, oidcEnabled: false };
+        http.expectOne(`${base}/configuration`).flush(flags);
+        expect(await fresh).toEqual(flags);
     });
 });
 

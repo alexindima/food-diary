@@ -164,8 +164,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "9a962bfc014d3aab919c9e4a003b27a505165c6594eddb7ef04429de5d150454",
-          "reviewReason": "The merged contract and symbol indexes include Facebook identity operations and admin tester and rollout requests and readers. Discovery and consumer lookup still use the same declarations and paths."
+          "sha256": "355c6858c2c928380fdbf1864692aadbfb60f7d215f12d3560a614cbd9dbc75d",
+          "reviewReason": "SharedAdminContextCompositionIntegrationTests now exercises tester membership and feature rollout persistence during purge. Its recorded reference count increases from five to eight. The backend contract lookup and ownership guidance still apply."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
@@ -173,10 +173,10 @@
           "reviewReason": "The merged contract and symbol indexes include Facebook identity operations and admin tester and rollout requests and readers. Discovery and consumer lookup still use the same declarations and paths."
         }
       ],
-      "reason": "The merged contract and symbol indexes include Facebook identity operations and admin tester and rollout requests and readers. Discovery and consumer lookup still use the same declarations and paths.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:49.4290926Z"
+      "reason": "SharedAdminContextCompositionIntegrationTests now exercises tester membership and feature rollout persistence during purge. Its recorded reference count increases from five to eight. The backend contract lookup and ownership guidance still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
+      "reviewedAtUtc": "2026-12-20T16:35:33.2522857Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -331,14 +331,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "722d8e862a97316cee42c704d0867b97af2a59bb3fde2bdeec32a211103a70d0",
-          "reviewReason": "The combined symbol and quality indexes now cover the rollout reader, admin UI and authentication sources. This changes the ranked files without changing the ranking signals or review guidance."
+          "sha256": "15c75a0d4529cc2fc2e22b60b6074529c68efb62237299dacabcf5355d6ab8df",
+          "reviewReason": "The active session edits change two nonblank line counts and their derived risk scores. Quality inventory scope and scoring instructions are unchanged."
         }
       ],
-      "reason": "The combined symbol and quality indexes now cover the rollout reader, admin UI and authentication sources. This changes the ranked files without changing the ranking signals or review guidance.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:52.0651512Z"
+      "reason": "The active session edits change two nonblank line counts and their derived risk scores. Quality inventory scope and scoring instructions are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
+      "reviewedAtUtc": "2026-12-20T16:20:56.3303094Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -393,8 +393,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "0f83313697380a477f9097366d5c6b620aa5613a4f29086bd5f798a46782751f",
-          "reviewReason": "Identity registers IFacebookAuthProvider as an HTTP client. The topology adds this client and its network policy, with unchanged worker and webhook counts. Its runtime verification instructions still apply."
+          "sha256": "851df01e25a7ec5c32b137d0c3a6378f47f65b254c063fc08f8644a901d95dc1",
+          "reviewReason": "Only the runtime source fingerprint changed with the active-session DTO default and query handler formatting. The deployed services, clients and runtime impact procedure are unchanged."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -432,10 +432,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Identity registers IFacebookAuthProvider as an HTTP client. The topology adds this client and its network policy, with unchanged worker and webhook counts. Its runtime verification instructions still apply.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:52.5791056Z"
+      "reason": "Only the runtime source fingerprint changed with the active-session DTO default and query handler formatting. The deployed services, clients and runtime impact procedure are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
+      "reviewedAtUtc": "2026-12-20T16:20:59.4925914Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -638,78 +638,18 @@
     {
       "pageId": "workflow-code-graph",
       "pagePath": ".llm-wiki/workflows/code-graph.md",
-      "pageSha256": "7b91b44074bf4f57fb9624378785f98052d7693d39760ff63534306e611efdf7",
+      "pageSha256": "7f8ae9ac1ebfccbb372556357413c3ff0c804179c0369337be80ecd6f4f6151d",
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "2c72bd92e3b8ebf3508ee0e1f91ea3e53272685f4d87efecdbdbf0c871ed6f2b",
-          "reviewReason": "The ranking policy drops two generic English terms and the context wrapper avoids counting an implicit module root twice. The existing rules for scope representation, confidence, and reader parity still apply."
-        },
-        {
-          "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "9d67230cc28da0825cbbc627898613be1bc5bdcf75b0d4739f35d213c535d216",
-          "reviewReason": "The internal test-plan projection reads module ownership and all .NET projects after checking the three compiled source hashes. Full symbol and frontend requests retain their normal graph selection. Tests compare focused paths and commands with the full diff."
-        },
-        {
-          "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
-          "sha256": "7d1bd25bbdb62dd01299c797053ca5a2ae50d0fcdd7fc7b6205ed72984610533",
-          "reviewReason": "The ranking policy drops two generic English terms and the context wrapper avoids counting an implicit module root twice. The existing rules for scope representation, confidence, and reader parity still apply."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-          "sha256": "877972221f5db61f1a533a50719400457ec3a32b6c6cfb1eba70458af7c939a4",
-          "reviewReason": "The internal test-plan projection reads module ownership and all .NET projects after checking the three compiled source hashes. Full symbol and frontend requests retain their normal graph selection. Tests compare focused paths and commands with the full diff."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "d27b958022c52e2f3d55593cf059eae85e8309e415648ac624353641c6861c49",
-          "reviewReason": "The scoped brief runs the existing task-brief-impact query inside compiled-context with all source checks retained. The standalone views and intent discovery still work separately. The cold checkout test exercises recovery of the shared read."
-        },
-        {
-          "path": ".llm-wiki/tools/Manage-LlmWikiCodeGraph.ps1",
-          "sha256": "473cb4b4038ac61a66378a277de8608304f72e74fbbe65d0e127bfdf151eab12",
-          "reviewReason": "The internal test-plan projection reads module ownership and all .NET projects after checking the three compiled source hashes. Full symbol and frontend requests retain their normal graph selection. Tests compare focused paths and commands with the full diff."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
-          "sha256": "03ad6781c23bd30fbb0f5076343aa15aac4b92323a8a6a0b7ee8d2ff643522c2",
-          "reviewReason": "The ranking policy drops two generic English terms and the context wrapper avoids counting an implicit module root twice. The existing rules for scope representation, confidence, and reader parity still apply."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiDiffContextQueries.ps1",
-          "sha256": "fa2b008de4fd0407bda11a5d87fab070bd63aec90a03df3f69516c4a002ad1d7",
-          "reviewReason": "The internal test-plan projection reads module ownership and all .NET projects after checking the three compiled source hashes. Full symbol and frontend requests retain their normal graph selection. Tests compare focused paths and commands with the full diff."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiSqlContextEvaluation.ps1",
-          "sha256": "1df6f3500b9ac29ade53b4ca0d5bc71dd5749f0a6abf473ebb211b70f7c54652",
-          "reviewReason": "The ranking policy drops two generic English terms and the context wrapper avoids counting an implicit module root twice. The existing rules for scope representation, confidence, and reader parity still apply."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiSqliteColdCheckout.ps1",
-          "sha256": "0ed741a86d5cba4017f94244797dab1f25c5afeede3854d312b7e378adf40b69",
-          "reviewReason": "The scoped brief runs the existing task-brief-impact query inside compiled-context with all source checks retained. The standalone views and intent discovery still work separately. The cold checkout test exercises recovery of the shared read."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiTaskBriefQueries.ps1",
-          "sha256": "b5e51ec1a64782cbe9a85ab268d33894bd01988cfe5abab5895d6bc00669ad7c",
-          "reviewReason": "The scoped brief runs the existing task-brief-impact query inside compiled-context with all source checks retained. The standalone views and intent discovery still work separately. The cold checkout test exercises recovery of the shared read."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",
-          "sha256": "2f9645a6f7e1d10f33719cc7023e7c275e00b2c8c8eeddeac3fcbf38ac3e623b",
-          "reviewReason": "Fingerprint tests cover Git filters, deletion, untracked sources and ordered batches. Flow selection now prefers an existing frontend candidate with the same UI role as the first match and the subject of the current flow. The search batch, scope bounds, ownership of the SQLite graph, and source freshness checks are unchanged."
-        },
-        {
-          "path": "Tooling/tests/FoodDiary.Development.Mcp.Tests/ChangeSetSnapshotServiceTests.cs",
-          "sha256": "d6494c3de3d82a66dee5078eae067b8830a62302dc50f37a5291f208f467b3e2",
-          "reviewReason": "Fingerprint tests cover Git filters, deletion, untracked sources and ordered batches. Flow selection now prefers an existing frontend candidate with the same UI role as the first match and the subject of the current flow. The search batch, scope bounds, ownership of the SQLite graph, and source freshness checks are unchanged."
+          "sha256": "96a1fb4a8a384c5c74dce69d983f1a61254f658a54071786152dc1418719279b",
+          "reviewReason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed."
         }
       ],
-      "reason": "The ranking policy drops two generic English terms and the context wrapper avoids counting an implicit module root twice. The existing rules for scope representation, confidence, and reader parity still apply.",
+      "reason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed.",
       "baseRef": "HEAD",
-      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
-      "reviewedAtUtc": "2026-12-14T06:03:02.3447698Z"
+      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
+      "reviewedAtUtc": "2026-12-20T16:21:00.8710050Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -1707,8 +1647,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "0f83313697380a477f9097366d5c6b620aa5613a4f29086bd5f798a46782751f",
-          "reviewReason": "Identity registers IFacebookAuthProvider as an HTTP client. The topology adds this client and its network policy, with unchanged worker and webhook counts. Its runtime verification instructions still apply."
+          "sha256": "851df01e25a7ec5c32b137d0c3a6378f47f65b254c063fc08f8644a901d95dc1",
+          "reviewReason": "Only the runtime source fingerprint changed with the active-session DTO default and query handler formatting. The deployed services, clients and runtime impact procedure are unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1721,10 +1661,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Identity registers IFacebookAuthProvider as an HTTP client. The topology adds this client and its network policy, with unchanged worker and webhook counts. Its runtime verification instructions still apply.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:57.5325813Z"
+      "reason": "Only the runtime source fingerprint changed with the active-session DTO default and query handler formatting. The deployed services, clients and runtime impact procedure are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
+      "reviewedAtUtc": "2026-12-20T16:21:04.9266051Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1733,8 +1673,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "a115a19afb2a5a54993e5d58c96a06fa69bef6f43602115ed6163d8c6d3a2dcd",
-          "reviewReason": "The shared form role affects ordering and the logging index now finds sensitive-looking structured properties across type boundaries. Both remain source review leads under the existing security review process."
+          "sha256": "96a1fb4a8a384c5c74dce69d983f1a61254f658a54071786152dc1418719279b",
+          "reviewReason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1752,10 +1692,10 @@
           "reviewReason": "The shared form role affects ordering and the logging index now finds sensitive-looking structured properties across type boundaries. Both remain source review leads under the existing security review process."
         }
       ],
-      "reason": "The shared form role affects ordering and the logging index now finds sensitive-looking structured properties across type boundaries. Both remain source review leads under the existing security review process.",
+      "reason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed.",
       "baseRef": "HEAD",
-      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
-      "reviewedAtUtc": "2026-12-20T03:00:47.198115Z"
+      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
+      "reviewedAtUtc": "2026-12-20T16:21:06.8110420Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -2104,8 +2044,8 @@
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "a115a19afb2a5a54993e5d58c96a06fa69bef6f43602115ed6163d8c6d3a2dcd",
-          "reviewReason": "Node and .NET share the additional form role in the ranking vocabulary. The C# reader and diagnostics edits are formatting only. Exact C# metadata lookups keep existing evidence fields. Focused SQL and cross-reader comparisons pass."
+          "sha256": "96a1fb4a8a384c5c74dce69d983f1a61254f658a54071786152dc1418719279b",
+          "reviewReason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -2128,10 +2068,10 @@
           "reviewReason": "Node and .NET share the additional form role in the ranking vocabulary. The C# reader and diagnostics edits are formatting only. Exact C# metadata lookups keep existing evidence fields. Focused SQL and cross-reader comparisons pass."
         }
       ],
-      "reason": "The combined route catalog includes the admin tester and Facebook endpoints in the existing modules. Context queries still resolve by module and route with unchanged checkout and lookup rules.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:56.8457740Z"
+      "reason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed.",
+      "baseRef": "HEAD",
+      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
+      "reviewedAtUtc": "2026-12-20T16:21:03.0386960Z"
     },
     {
       "pageId": "workflow.review-diff",

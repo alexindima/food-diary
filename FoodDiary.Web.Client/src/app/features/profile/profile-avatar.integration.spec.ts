@@ -140,6 +140,9 @@ async function renderProfileAsync(reads: ProfileReads = {}): Promise<ProfileFixt
                     setItem: vi.fn<BrowserStorageService['setItem']>((_scope, key, value) => {
                         savedPreferences.set(key, value);
                     }),
+                    removeItem: vi.fn<BrowserStorageService['removeItem']>((_scope, key) => {
+                        savedPreferences.delete(key);
+                    }),
                 },
             },
             ...(reads.providers ?? []),

@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import type { AdminAiUsageSummary } from '../../projects/fooddiary-admin/src/app/features/admin-ai-usage/models/admin-ai-usage.data';
 import type { AdminDashboardOverviewHttpResponse } from '../../projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-dashboard-overview-http-response';
+import type { AdminFeatureHttpResponse } from '../../projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-feature-http-response';
 import { inspectPage } from '../../quality/modern-web-guidance/browser.mjs';
 
 const DAY_MS = 86_400_000;
@@ -77,13 +78,39 @@ test('feature rollout keeps tester membership separate from account roles', asyn
     await expect(page.getByText('Новых функций пока нет')).toBeVisible();
 });
 
-for (const locale of ['ru', 'en'] as const) {
+for (const { locale, width, heading, saveLabel, readyLabel, modeLabel, modes } of [
+    {
+        locale: 'ru',
+        width: GUIDANCE_MOBILE_WIDTH,
+        heading: 'Новые функции',
+        saveLabel: 'Сохранить',
+        readyLabel: 'Готов к удалению',
+        modeLabel: 'Режим доступа',
+        modes: [
+            ['Testers', 'Только тестировщики', 'Доступ только у тестировщиков'],
+            ['Everyone', 'Для всех', 'Доступ у всех, кто вошёл'],
+            ['Off', 'Выключено', 'Доступ закрыт для всех'],
+        ],
+    },
+    {
+        locale: 'en',
+        width: GUIDANCE_DESKTOP_WIDTH,
+        heading: 'New features',
+        saveLabel: 'Save',
+        readyLabel: 'Ready for removal',
+        modeLabel: 'Access mode',
+        modes: [
+            ['Testers', 'Testers only', 'Only testers have access'],
+            ['Everyone', 'Everyone', 'All signed-in users have access'],
+            ['Off', 'Off', 'No one has access'],
+        ],
+    },
+] as const) {
     test(`feature rollout updates the saved audience and clears the cleanup label in ${locale}`, async ({ page }) => {
-        const ru = locale === 'ru';
-        await page.setViewportSize({ width: ru ? GUIDANCE_MOBILE_WIDTH : GUIDANCE_DESKTOP_WIDTH, height: 900 });
+        await page.setViewportSize({ width, height: 900 });
         await authenticateAdminAsync(page, locale);
         let mode = 'Off';
-        const feature = () => ({
+        const feature = (): Required<AdminFeatureHttpResponse> => ({
             key: 'example',
             nameEn: 'Test feature',
             nameRu: 'Тестовая функция',
@@ -101,18 +128,14 @@ for (const locale of ['ru', 'en'] as const) {
             await route.fulfill(jsonResponse(feature()));
         });
         await page.goto('/features');
-        await expect(page.getByRole('heading', { name: ru ? 'Новые функции' : 'New features' })).toBeVisible();
-        await expect(page.getByRole('heading', { name: ru ? feature().nameRu : feature().nameEn })).toBeVisible();
-        await expect(page.getByText(ru ? feature().descriptionRu : feature().descriptionEn)).toBeVisible();
-        const save = page.getByRole('button', { name: ru ? 'Сохранить' : 'Save', exact: true });
-        const ready = page.getByText(ru ? 'Готов к удалению' : 'Ready for removal', { exact: true });
-        const select = page.getByRole('button', { name: ru ? 'Режим доступа' : 'Access mode' });
+        await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+        await expect(page.getByRole('heading', { name: locale === 'ru' ? feature().nameRu : feature().nameEn })).toBeVisible();
+        await expect(page.getByText(locale === 'ru' ? feature().descriptionRu : feature().descriptionEn)).toBeVisible();
+        const save = page.getByRole('button', { name: saveLabel, exact: true });
+        const ready = page.getByText(readyLabel, { exact: true });
+        const select = page.getByRole('button', { name: modeLabel });
         await expect(save).toBeDisabled();
-        for (const [value, label, status] of [
-            ['Testers', ru ? 'Только тестировщики' : 'Testers only', ru ? 'Доступ только у тестировщиков' : 'Only testers have access'],
-            ['Everyone', ru ? 'Для всех' : 'Everyone', ru ? 'Доступ у всех, кто вошёл' : 'All signed-in users have access'],
-            ['Off', ru ? 'Выключено' : 'Off', ru ? 'Доступ закрыт для всех' : 'No one has access'],
-        ] as const) {
+        for (const [value, label, status] of modes) {
             await select.click();
             await page.getByRole('option', { name: label, exact: true }).click();
             await expect(save).toBeEnabled();

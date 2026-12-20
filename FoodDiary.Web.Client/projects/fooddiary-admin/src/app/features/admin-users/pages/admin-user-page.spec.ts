@@ -223,12 +223,14 @@ it('keeps the last confirmed tester status when saving fails and supports retry'
     ]);
 });
 
-it('ignores a delayed tester response after navigating to another account', async () => {
+it.each(['success', 'failure'])('ignores a delayed tester %s after navigating to another account', async outcome => {
     const pending = new Subject<boolean>();
     const { fixture, usersService, routeSegments } = await createContextAsync(users => users.setTester.mockReturnValueOnce(pending));
     await fixture.whenStable();
     testerSwitch(fixture).click();
+    testerSwitch(fixture).click();
     fixture.detectChanges();
+    expect(usersService.setTester.mock.calls).toEqual([[baseUser.id, true]]);
     expect(testerSwitch(fixture).disabled).toBe(true);
 
     const other = { ...baseUser, id: adminId<'user'>('other') };
@@ -236,9 +238,14 @@ it('ignores a delayed tester response after navigating to another account', asyn
     routeSegments.next([new UrlSegment(other.id, {})]);
     await fixture.whenStable();
     expect(usersService.getTester).toHaveBeenLastCalledWith(other.id);
-    pending.next(true);
-    pending.complete();
+    if (outcome === 'failure') {
+        pending.error(new Error('offline'));
+    } else {
+        pending.next(true);
+        pending.complete();
+    }
     await fixture.whenStable();
+    expect(host(fixture).querySelector('fd-admin-user-tester [role=alert]')).toBeNull();
     expect(testerSwitch(fixture).getAttribute('aria-checked')).toBe('false');
     expect(testerSwitch(fixture).disabled).toBe(false);
 });

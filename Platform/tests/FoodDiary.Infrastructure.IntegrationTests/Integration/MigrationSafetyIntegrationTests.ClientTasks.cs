@@ -26,7 +26,8 @@ public sealed partial class MigrationSafetyIntegrationTests {
         former.Revoke();
         var current = DietologistInvitation.Create(client.Id, specialist.Email!, "current", now.AddDays(1), DietologistPermissions.AllEnabled);
         current.Accept(specialist.Id);
-        context.AddRange(client, specialist, former, current);
+        await InitialBaselineUserFixture.InsertAccountsAsync(context, client, specialist);
+        context.AddRange(former, current);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         await context.DietologistInvitations.Where(i => i.Id == former.Id)
