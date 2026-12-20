@@ -185,7 +185,9 @@ public sealed partial class HttpCreationReplayTests(TestAuthApiWebApplicationFac
         using HttpResponseMessage withoutRevision = await first.PutAsJsonAsync(path, published);
         Assert.Equal(HttpStatusCode.BadRequest, withoutRevision.StatusCode);
         using HttpResponseMessage hidden = await first.PutAsJsonAsync(path, published with {
-            ExpectedRevision = revision, IsPublished = false, Days = [],
+            ExpectedRevision = revision,
+            IsPublished = false,
+            Days = [],
         });
         Assert.Equal(HttpStatusCode.OK, hidden.StatusCode);
         JsonElement updated = await hidden.Content.ReadFromJsonAsync<JsonElement>();

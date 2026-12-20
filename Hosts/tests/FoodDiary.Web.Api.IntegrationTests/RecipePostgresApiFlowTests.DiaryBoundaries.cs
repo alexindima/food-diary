@@ -38,8 +38,16 @@ public sealed partial class RecipePostgresApiFlowTests {
         }
 
         using HttpResponseMessage manual = await client.PatchAsJsonAsync(edit, new {
-            date, items, aiSessions = Array.Empty<object>(), isNutritionAutoCalculated = false,
-            manualCalories = 350, manualProteins = 12, manualFats = 13, manualCarbs = 25, manualFiber = 1, manualAlcohol = 0,
+            date,
+            items,
+            aiSessions = Array.Empty<object>(),
+            isNutritionAutoCalculated = false,
+            manualCalories = 350,
+            manualProteins = 12,
+            manualFats = 13,
+            manualCarbs = 25,
+            manualFiber = 1,
+            manualAlcohol = 0,
         });
         await AssertStatusCodeAsync(HttpStatusCode.OK, manual);
         edit = await EditorRoute.ForCurrentAsync(client, path);
@@ -77,7 +85,8 @@ public sealed partial class RecipePostgresApiFlowTests {
         JsonElement product = await CreateMeasuredProductAsync(client, "Boundary", calories: 150);
         DateTime date = DateTime.UtcNow.Date.AddHours(8);
         using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/meals", new {
-            date, items = new[] { new { productId = product.GetProperty("id").GetGuid(), amount = 100 } },
+            date,
+            items = new[] { new { productId = product.GetProperty("id").GetGuid(), amount = 100 } },
         });
         await AssertStatusCodeAsync(HttpStatusCode.Created, created);
         foreach (int ticks in new[] { 0, 1, 5, 9 }) {
@@ -104,7 +113,8 @@ public sealed partial class RecipePostgresApiFlowTests {
         JsonElement product = await CreateMeasuredProductAsync(client, "Moved", calories: 150);
         DateTime date = DateTime.UtcNow.Date.AddDays(-6).AddHours(12);
         using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/meals", new {
-            date, items = new[] { new { productId = product.GetProperty("id").GetGuid(), amount = 400 } },
+            date,
+            items = new[] { new { productId = product.GetProperty("id").GetGuid(), amount = 400 } },
         });
         await AssertStatusCodeAsync(HttpStatusCode.Created, created);
         JsonElement meal = await created.Content.ReadFromJsonAsync<JsonElement>();

@@ -3,6 +3,7 @@ import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { type Signal, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { submit } from '@angular/forms/signals';
+import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
@@ -28,6 +29,7 @@ import {
     type GoogleLoginResult,
 } from './auth-lib/auth-flow.facade';
 import { AuthGoogleManager } from './auth-lib/auth-google.manager';
+import { AuthLoginFormComponent } from './auth-login-form/auth-login-form';
 
 const PASSWORD_CONTRACT_MAX_LENGTH = 256;
 
@@ -199,18 +201,38 @@ describe('AuthComponent tabs', () => {
     });
 });
 
-function clickPasskey(host: HTMLElement): void {
+function passkeyButton(host: HTMLElement): HTMLButtonElement {
     const control = host.querySelector('fd-auth-passkey-login button');
     if (!(control instanceof HTMLButtonElement)) {
         throw new Error('Passkey action missing');
     }
-    control.click();
+    return control;
+}
+
+const proof = { state: 'attempt', credentialJson: 'signed' };
+
+function startVerification(): AuthComponentTestContext & { result: Subject<AuthLoginResult> } {
+    const result = new Subject<AuthLoginResult>();
+    const context = createComponent(
+        'login',
+        {},
+        {
+            passkeys: {
+                isSupported: () => true,
+                supportsAutofillAsync: vi.fn().mockResolvedValue(false),
+                signInAsync: vi.fn().mockResolvedValue(proof),
+            },
+        },
+    );
+    context.authFlowFacadeSpy.loginWithPasskey.mockReturnValue(result);
+    context.fixture.detectChanges();
+    passkeyButton(context.fixture.nativeElement as HTMLElement).click();
+    return { ...context, result };
 }
 
 describe('Passkey sign-in', () => {
     it('interrupts autofill on explicit sign-in and navigates only once without password validation', async () => {
         const pending = new Subject<{ state: string; credentialJson: string }>();
-        const proof = { state: 'attempt', credentialJson: 'signed' };
         const signInAsync = vi
             .fn<PasskeyBrowserService['signInAsync']>()
             .mockReturnValueOnce(firstValueFrom(pending))
@@ -231,7 +253,7 @@ describe('Passkey sign-in', () => {
         const [, conditional, abort] = requiredItem(signInAsync.mock.calls, 0);
         expect(conditional).toBe(true);
         expect(loginInput(host, 'email').getAttribute('autocomplete')).toBe('username webauthn');
-        clickPasskey(host);
+        passkeyButton(host).click();
         expect(abort.aborted).toBe(true);
         await vi.waitFor(() => {
             expect(navigationServiceSpy.navigateToReturnUrlAsync).toHaveBeenCalledWith('/dashboard');
@@ -245,6 +267,99 @@ describe('Passkey sign-in', () => {
             expectedUserId: undefined,
         });
         expect(authFlowFacadeSpy.login).not.toHaveBeenCalled();
+    });
+});
+
+describe('Passkey verification results', () => {
+    it.each([
+        ['accountMismatch', 'AUTH.CONFIRM.ACCOUNT_MISMATCH'],
+        ['rateLimited', 'FORM_ERRORS.RATE_LIMITED'],
+        ['invalidCredentials', 'AUTH.PASSKEY.FAILED'],
+    ] as const)('keeps the expected account and offers another attempt after %s', async (result, errorKey) => {
+        const expectedUserId = entityId<'user'>('owner');
+        const { fixture, authFlowFacadeSpy, navigationServiceSpy } = createComponent(
+            'login',
+            { confirmationUserId: expectedUserId },
+            {
+                passkeys: {
+                    isSupported: () => true,
+                    supportsAutofillAsync: vi.fn().mockResolvedValue(false),
+                    signInAsync: vi.fn().mockResolvedValue(proof),
+                },
+            },
+        );
+        authFlowFacadeSpy.loginWithPasskey.mockReturnValue(of(result));
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        passkeyButton(host).click();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(host.querySelector('[role="alert"]')?.textContent).toContain(errorKey);
+        });
+        expect(authFlowFacadeSpy.loginWithPasskey).toHaveBeenCalledExactlyOnceWith({ ...proof, expectedUserId, rememberMe: false });
+        expect(passkeyButton(host).disabled).toBe(false);
+        expect(navigationServiceSpy.navigateToReturnUrlAsync).not.toHaveBeenCalled();
+    });
+
+    it('ignores a duplicate selection while verification runs and discards errors after switching tabs', async () => {
+        const { fixture, result, authFlowFacadeSpy } = startVerification();
+        await vi.waitFor(() => {
+            expect(authFlowFacadeSpy.loginWithPasskey).toHaveBeenCalledOnce();
+        });
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(passkeyButton(host).disabled).toBe(true);
+        const form = fixture.debugElement.query(By.directive(AuthLoginFormComponent)).injector.get(AuthLoginFormComponent);
+        form.passkeySelected.emit(proof);
+        expect(authFlowFacadeSpy.loginWithPasskey).toHaveBeenCalledOnce();
+        authButton(host, 'button[role="tab"]', 'AUTH.REGISTER.TITLE').click();
+        fixture.detectChanges();
+        result.next('rateLimited');
+        result.complete();
+        await fixture.whenStable();
+        expect(host.querySelector('fd-auth-register-form')).toBeInstanceOf(HTMLElement);
+        expect(host.textContent).not.toContain('FORM_ERRORS.RATE_LIMITED');
+    });
+
+    it('leaves navigation alone when the sign-in dialog closes before verification returns', async () => {
+        const { fixture, result, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = startVerification();
+        await vi.waitFor(() => {
+            expect(authFlowFacadeSpy.loginWithPasskey).toHaveBeenCalledOnce();
+        });
+        fixture.destroy();
+        result.next('success');
+        result.complete();
+        await waitForAsyncTasksAsync();
+        expect(navigationServiceSpy.navigateToReturnUrlAsync).not.toHaveBeenCalled();
+        expect(dialogRefSpy.close).not.toHaveBeenCalled();
+    });
+});
+
+describe('Passkey prompt availability', () => {
+    it('silences a failed autofill attempt and reports one explicit error for a double click', async () => {
+        const signInAsync = vi
+            .fn<PasskeyBrowserService['signInAsync']>()
+            .mockRejectedValue(new DOMException('Unavailable', 'SecurityError'));
+        const { fixture, authFlowFacadeSpy } = createComponent(
+            'login',
+            {},
+            { passkeys: { isSupported: () => true, supportsAutofillAsync: vi.fn().mockResolvedValue(true), signInAsync } },
+        );
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        await vi.waitFor(() => {
+            expect(signInAsync).toHaveBeenCalledOnce();
+        });
+        fixture.detectChanges();
+        expect(host.textContent).not.toContain('AUTH.PASSKEY.FAILED');
+        passkeyButton(host).click();
+        passkeyButton(host).click();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(host.querySelector('fd-auth-passkey-login [role="status"]')?.textContent).toContain('AUTH.PASSKEY.FAILED');
+        });
+        expect(signInAsync).toHaveBeenCalledTimes(2);
+        expect(authFlowFacadeSpy.loginWithPasskey).not.toHaveBeenCalled();
     });
 
     it('keeps existing login methods usable when a user cancels the passkey prompt', async () => {
@@ -261,7 +376,7 @@ describe('Passkey sign-in', () => {
         );
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
-        clickPasskey(host);
+        passkeyButton(host).click();
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(host.textContent).toContain('AUTH.PASSKEY.CANCELLED');

@@ -2261,13 +2261,20 @@ function consumers(database, query, limit) {
   const placeholders = names.map(() => '?').join(',');
   const symbolIds = [...new Set(symbols.map((symbol) => symbol.symbolId).filter(Boolean))];
   const idClause = symbolIds.length > 0 ? ` OR e.target_id IN (${symbolIds.map(() => '?').join(',')})` : '';
+  // Metadata lookups use a qualified string literal, not an identifier token.
+  // Match the declaration's full name so unrelated namespaces stay distinct.
+  const qualifiedTypes = symbols
+    .filter(({ language, kind, symbolId }) => language === 'csharp' && kind !== 'method' && kind !== 'constructor' && symbolId?.startsWith('global::'))
+    .map(({ symbolId }) => symbolId.slice('global::'.length));
+  const literalClause = qualifiedTypes.length > 0
+    ? ` OR (e.kind = 'qualified-name-literal' AND e.target IN (${qualifiedTypes.map(() => '?').join(',')}))` : '';
   const paths = new Set(symbols.map((symbol) => symbol.path));
   const typedRows = database.prepare(`
     SELECT DISTINCT e.target symbol, f.path, f.language, e.kind relationKind, 'typed' source
     FROM typed_edges e JOIN files f ON f.id = e.file_id
-    WHERE (e.target IN (${placeholders}) COLLATE NOCASE ${idClause})
+    WHERE (e.target IN (${placeholders}) COLLATE NOCASE ${idClause}${literalClause})
     ORDER BY f.path LIMIT ?
-  `).all(...names, ...symbolIds, limit * 2).filter((row) => !paths.has(row.path));
+  `).all(...names, ...symbolIds, ...qualifiedTypes, limit * 2).filter((row) => !paths.has(row.path));
   const typedPaths = new Set(typedRows.map((row) => row.path));
   const tokenRows = database.prepare(`
     SELECT DISTINCT t.token symbol, f.path, f.language

@@ -313,6 +313,23 @@ describe('ProductManageFormComponent product inputs', () => {
 });
 
 describe('ProductManageFormComponent prefill behavior', () => {
+    it('resets a per-piece draft before importing Open Food Facts nutrition per 100 grams', async () => {
+        const { component } = await setupComponentAsync();
+        component['resetMeasurementBasis'](MeasurementUnit.PCS);
+        patchProductForm(component, { defaultPortionAmount: 2, alcoholPerBase: 1 });
+
+        component['onNameSuggestionSelected']({ ...OFF_PRODUCT, source: 'openFoodFacts' });
+
+        expect(productValues(component)).toMatchObject({
+            baseUnit: MeasurementUnit.G,
+            baseAmount: DEFAULT_NUTRITION_BASE_AMOUNT,
+            defaultPortionAmount: DEFAULT_NUTRITION_BASE_AMOUNT,
+            caloriesPerBase: OFF_PRODUCT.caloriesPer100G,
+            proteinsPerBase: OFF_PRODUCT.proteinsPer100G,
+            alcoholPerBase: null,
+        });
+    });
+
     it('should ignore stale Open Food Facts lookup response when barcode changes', async () => {
         const { component, fixture, externalFoodFacade } = await setupComponentAsync();
         const lookupResult$ = new Subject<typeof OFF_PRODUCT | null>();
@@ -498,6 +515,29 @@ describe('ProductManageFormComponent submit and cancel behavior', () => {
         await component['onSubmitAsync']();
 
         expect(productManageFacade.submitProductAsync).toHaveBeenCalledWith(null, expect.any(Object), true, expect.any(Function));
+    });
+});
+
+describe('ProductManageFormComponent missing saved revision', () => {
+    it('refuses to change a USDA link when the saved product has no revision', async () => {
+        const { component, productManageFacade, externalFoodFacade } = await setupComponentAsync();
+        productManageFacade.submitProductAsync.mockImplementationOnce(async (_product, _request, _skip, afterSave) => {
+            try {
+                await afterSave?.(PRODUCT);
+                return { product: PRODUCT, error: null };
+            } catch (error) {
+                expect(error).toEqual(new Error('Cannot change a USDA link without the saved product revision.'));
+                return { product: PRODUCT, error: new HttpErrorResponse({ error, status: 0 }) };
+            }
+        });
+        fillValidProductForm(component);
+        patchProductForm(component, { usdaFdcId: USDA_FDC_ID });
+
+        await component['onSubmitAsync']();
+
+        expect(component['globalError']()).toBe('PRODUCT_MANAGE.USDA_SYNC_ERROR');
+        expect(externalFoodFacade.linkUsdaProduct).not.toHaveBeenCalled();
+        expect(externalFoodFacade.unlinkUsdaProduct).not.toHaveBeenCalled();
     });
 });
 

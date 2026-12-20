@@ -454,6 +454,7 @@ adapter retain their corresponding layer selectors after extraction. Application
 query handlers participate in reader/service role matching; command handlers
 participate in service role matching. These roles do not replace literal file
 identities or grant implementation affinity to contracts, validators, or tests.
+Both readers use `form` as a role term when ranking frontend form queries.
 Generated User and Admin SDK files do not receive the frontend application-service
 role boost. They remain searchable by their exact file paths and identities.
 Lexical rank counts distinct physical paths, so extra index records for one file
@@ -971,10 +972,11 @@ source, dependency, and downstream-consumer evidence. Its boundary report keeps
 the logical module, current project, physical source root, and target-project
 candidate distinct. Fast contract-consumer discovery uses SQLite only as an
 exact-file prefilter and then runs the established source-level method/access
-analysis over those files. Regression tests compare it with the complete scan.
-It is not a
-replacement for source validation, extraction readiness, architecture tests,
-or delivery gates.
+analysis over those files. The prefilter includes C# metadata lookups in string
+literals when the entire qualified type name matches a declaration. A matching
+short name in another namespace does not qualify. Regression tests compare this
+prefilter with the complete scan. Source validation, extraction readiness,
+architecture tests and delivery gates still apply.
 
 The graph is the computed authority for exact declarations, consumers, typed
 static relations, bounded impact, and the fast test plan. Typed edges cover DI

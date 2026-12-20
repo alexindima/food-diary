@@ -89,8 +89,10 @@ public sealed class BillingWebhookContextResolver(
             !string.Equals(subscription.Plan, webhookEvent.Plan, StringComparison.Ordinal)) {
             // The new checkout can commit before the first notification of a different agreement arrives.
             // Preserve a fresh activation for reconciliation without assigning it to the wrong plan.
-            if (webhookEvent is { Status: "active" or "trialing", Amount: null, Plan: { Length: > 0 } plan,
-                    ExternalSubscriptionId: { Length: > 0 } agreementId, } &&
+            if (webhookEvent is {
+                Status: "active" or "trialing", Amount: null, Plan: { Length: > 0 } plan,
+                ExternalSubscriptionId: { Length: > 0 } agreementId,
+            } &&
                 billingPaymentRepository is not null &&
                 await billingPaymentRepository.HasActivationEvidenceAsync(subscription.UserId, subscription.TypedId, provider,
                     subscription.ExternalCustomerId, plan, agreementId, subscription.LastSyncedAtUtc, cancellationToken)) {

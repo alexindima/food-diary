@@ -34,8 +34,7 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
 
     internal static void RecordCacheAttempt(bool hit) {
         if (Current.Value is not { } attempts) { return; }
-        if (hit) { Interlocked.Increment(ref attempts.Hits); }
-        else { Interlocked.Increment(ref attempts.Misses); }
+        if (hit) { Interlocked.Increment(ref attempts.Hits); } else { Interlocked.Increment(ref attempts.Misses); }
     }
 
     internal async ValueTask<CallToolResult> ObserveAsync(
@@ -138,7 +137,9 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
                 string path = Path.Combine(_directory, FormattableString.Invariant($"{date:yyyy-MM-dd}-{_writerId}.json"));
                 string temp = path + $".{Guid.NewGuid():N}.tmp";
                 byte[] snapshot = JsonSerializer.SerializeToUtf8Bytes(new {
-                    schemaVersion = 1, dropped, rows = totals.Values,
+                    schemaVersion = 1,
+                    dropped,
+                    rows = totals.Values,
                 }, JsonSerializerOptions.Web);
                 try {
                     await File.WriteAllBytesAsync(temp, snapshot);

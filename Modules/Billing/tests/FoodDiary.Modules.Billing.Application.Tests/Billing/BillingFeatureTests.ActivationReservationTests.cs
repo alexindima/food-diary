@@ -37,7 +37,11 @@ public partial class BillingFeatureTests {
         }
         BillingWebhookEventModel activation = CreateWebhookPaymentEvent(owner, "activation", "agreement") with {
             EventType = provider is BillingProviderNames.Paddle ? "subscription.activated" : "customer.subscription.created",
-            ExternalCustomerId = "customer", ExternalPaymentMethodId = null, Amount = null, Plan = "monthly", OccurredAtUtc = Now,
+            ExternalCustomerId = "customer",
+            ExternalPaymentMethodId = null,
+            Amount = null,
+            Plan = "monthly",
+            OccurredAtUtc = Now,
         };
         ProcessBillingWebhookCommandHandler admission = CreateWebhookHandler(new FakeBillingProviderGateway(provider, webhookEvent: activation),
             users, subscriptions, payments, inbox);

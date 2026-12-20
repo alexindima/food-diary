@@ -34,6 +34,7 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
     { path: '/users/info', createResponse: createUser },
     { path: '/users/overview', createResponse: createUserOverview },
     { path: '/auth/sessions', createResponse: () => [] },
+    { path: '/auth/passkeys', createResponse: () => [] },
     { path: '/billing/overview', createResponse: createBillingOverview },
     { path: '/recipes/explore', createResponse: createEmptyProductsPage },
     { path: '/recipes/public', createResponse: createEmptyProductsPage },
@@ -71,7 +72,7 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
     { path: '/notifications', createResponse: () => [] },
     {
         path: '/goals',
-        createResponse: () => ({ dailyCalorieTarget: 1900, calorieCyclingEnabled: false }),
+        createResponse: () => ({ dailyCalorieTarget: 1900, calorieCyclingEnabled: false, revision: 'goals-v1' }),
     },
     { path: '/weekly-goals', createResponse: () => null },
     { path: '/weekly-check-in', createResponse: createEmptyWeeklyCheckIn },
@@ -596,6 +597,7 @@ function createDietologistClients(): Array<Record<string, unknown>> {
     return [
         {
             userId: 'df5c8427-d6a2-5bf0-94cf-de5001707c03',
+            invitationId: 'ac528092-46df-4832-954f-b6b11c2613a8',
             email: 'client@example.test',
             firstName: 'Taylor',
             lastName: 'Example',

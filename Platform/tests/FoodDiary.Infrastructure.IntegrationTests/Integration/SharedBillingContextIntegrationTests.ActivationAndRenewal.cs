@@ -51,7 +51,10 @@ public sealed partial class SharedBillingContextIntegrationTests {
         gateways.GetProviderOrDefault(provider).Returns(gateway);
         BillingWebhookEventModel activation = WorkflowWebhook(user, "activation", "agreement", now.AddMinutes(2).UtcDateTime) with {
             EventType = provider is BillingProviderNames.Stripe ? "customer.subscription.created" : "subscription.activated",
-            ExternalCustomerId = "customer", ExternalPaymentMethodId = null, Amount = null, Currency = null,
+            ExternalCustomerId = "customer",
+            ExternalPaymentMethodId = null,
+            Amount = null,
+            Currency = null,
             IsAuthoritativeSnapshot = provider is BillingProviderNames.Stripe,
         };
         gateway.ParseWebhookEventAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
@@ -153,7 +156,9 @@ public sealed partial class SharedBillingContextIntegrationTests {
         DateTime now = DateTime.UtcNow;
         var user = User.Create("inbox@example.test", "hash");
         BillingWebhookEventModel model = WorkflowWebhook(user, "event", "agreement", now) with {
-            ExternalCustomerId = "customer", Status = "trialing", EventType = "subscription.trialing",
+            ExternalCustomerId = "customer",
+            Status = "trialing",
+            EventType = "subscription.trialing",
         };
         BillingWebhookEvent Receipt(BillingWebhookEventModel observation) =>
             BillingWebhookEvent.CreateReceived(provider, observation.EventId, observation.EventType, "agreement", now, "{}", JsonSerializer.Serialize(observation));
@@ -205,8 +210,11 @@ public sealed partial class SharedBillingContextIntegrationTests {
             CurrentPeriodStartUtc: null, CurrentPeriodEndUtc: null,
             "yookassa-renewal:R:pending", 299m, "RUB", ProviderMetadataJson: null, OccurredAtUtc: start);
         BillingRecurringPaymentModel success = pending with {
-            Status = "active", CurrentPeriodStartUtc = start, CurrentPeriodEndUtc = start.AddMonths(1),
-            EventId = "yookassa-renewal:R:succeeded", OccurredAtUtc = start.AddHours(3),
+            Status = "active",
+            CurrentPeriodStartUtc = start,
+            CurrentPeriodEndUtc = start.AddMonths(1),
+            EventId = "yookassa-renewal:R:succeeded",
+            OccurredAtUtc = start.AddHours(3),
         };
         gateway.CreateRecurringPaymentAsync(Arg.Any<BillingRecurringPaymentRequestModel>(), Arg.Any<CancellationToken>())
             .Returns(Result.Success(pending));

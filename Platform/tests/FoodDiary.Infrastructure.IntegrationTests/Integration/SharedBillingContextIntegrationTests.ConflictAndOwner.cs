@@ -44,14 +44,23 @@ public sealed partial class SharedBillingContextIntegrationTests {
         DateTime at = DateTime.UtcNow.AddMinutes(5);
         BillingWebhookEventModel activation = WorkflowWebhook(user, "activate-A", "A", at) with {
             EventType = provider is BillingProviderNames.Stripe ? "customer.subscription.created" : "subscription.activated",
-            ExternalCustomerId = "customer", ExternalPaymentMethodId = null, Amount = null, Currency = null,
+            ExternalCustomerId = "customer",
+            ExternalPaymentMethodId = null,
+            Amount = null,
+            Currency = null,
             IsAuthoritativeSnapshot = provider is BillingProviderNames.Stripe,
         };
         string status = firstStatus ?? "completed";
         BillingWebhookEventModel transaction = activation with {
-            EventType = $"transaction.{status}", EventId = "payment-A", ExternalPaymentId = "first", RelatedTransactionId = "first",
+            EventType = $"transaction.{status}",
+            EventId = "payment-A",
+            ExternalPaymentId = "first",
+            RelatedTransactionId = "first",
             ExternalSubscriptionId = status is "completed" ? "A" : null,
-            Status = status, Amount = 299m, Currency = "USD", UpdatesSubscription = false,
+            Status = status,
+            Amount = 299m,
+            Currency = "USD",
+            UpdatesSubscription = false,
         };
         if (firstStatus is not null) {
             ResultAssert.Success(await DeliverInboxEventAsync(connection, provider, transaction, at));
@@ -65,8 +74,12 @@ public sealed partial class SharedBillingContextIntegrationTests {
             ResultAssert.Success(await DeliverInboxEventAsync(connection, provider, transaction, at.AddMinutes(1)));
         }
         BillingWebhookEventModel competing = activation with {
-            EventId = "activate-B", ExternalSubscriptionId = "B", ExternalPriceId = "annual",
-            Plan = "yearly", OccurredAtUtc = at.AddMinutes(-1), CurrentPeriodEndUtc = at.AddYears(1),
+            EventId = "activate-B",
+            ExternalSubscriptionId = "B",
+            ExternalPriceId = "annual",
+            Plan = "yearly",
+            OccurredAtUtc = at.AddMinutes(-1),
+            CurrentPeriodEndUtc = at.AddYears(1),
         };
         ResultAssert.Success(await DeliverInboxEventAsync(connection, provider, competing, at.AddMinutes(2)));
         ResultAssert.Success(await DeliverInboxEventAsync(connection, provider, activation, at.AddMinutes(5)));
@@ -152,7 +165,9 @@ public sealed partial class SharedBillingContextIntegrationTests {
         await db.SaveChangesAsync();
         DateTime settled = start.AddHours(2);
         BillingWebhookEventModel observation = WorkflowWebhook(user, "payment.succeeded:R", "R", start) with {
-            IsRenewal = true, ExternalPaymentMethodId = "method", OccurredAtUtc = settled,
+            IsRenewal = true,
+            ExternalPaymentMethodId = "method",
+            OccurredAtUtc = settled,
         };
         gateway.GetRecurringPaymentAsync("R", Arg.Any<BillingRecurringPaymentRequestModel>(), Arg.Any<CancellationToken>())
             .Returns(async _ => {
@@ -160,8 +175,11 @@ public sealed partial class SharedBillingContextIntegrationTests {
                     ResultAssert.Success(await DeliverInboxEventAsync(connection, provider, observation, settled));
                 }
                 return Result.Success(pending with {
-                    Status = "active", CurrentPeriodStartUtc = start, CurrentPeriodEndUtc = start.AddMonths(1),
-                    EventId = "yookassa-renewal:R:succeeded", OccurredAtUtc = settled,
+                    Status = "active",
+                    CurrentPeriodStartUtc = start,
+                    CurrentPeriodEndUtc = start.AddMonths(1),
+                    EventId = "yookassa-renewal:R:succeeded",
+                    OccurredAtUtc = settled,
                 });
             });
         await RunRenewalAsync(connection, gateway, settled);

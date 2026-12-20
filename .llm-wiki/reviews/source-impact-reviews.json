@@ -43,14 +43,14 @@
       "pageSha256": "077798a7d4ffa9ddd70229ca99dd6af401fe54dfaaeb7be3b971dea16276ad66",
       "sources": [
         {
-          "path": "docs/backend/BROWSER_SESSIONS.md",
-          "sha256": "d8754a6095f343680b286ce535a14340650bcf209b1adcb5e54937f53bb4d6a8",
-          "reviewReason": "Documented the browser and PWA passkey workflow and verified it uses opaque sessions on the user site. The SDK exposes the six new operations under AuthPasskeys and the profile keeps the other login methods."
-        },
-        {
           "path": "docs/frontend/API_SDK.md",
           "sha256": "1442cc342f9ba189cff1407a6aaaf7e7c01daf5f5499d6033309d49e5eda839d",
           "reviewReason": "Documented the browser and PWA passkey workflow and verified it uses opaque sessions on the user site. The SDK exposes the six new operations under AuthPasskeys and the profile keeps the other login methods."
+        },
+        {
+          "path": "FoodDiary.Telegram.Bot/Api/bot.openapi.json",
+          "sha256": "20660857e8bac091e6e1c329b8b38d982b2b6ed9bd5fe648d62eef08221fafc2",
+          "reviewReason": "The bot OpenAPI export now includes agreementVersion and goalsRevision as in the current host. It still supplies the bot SDK through the documented generation command. The bot round-trip fixtures verify both fields."
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
@@ -58,10 +58,10 @@
           "reviewReason": "Documented the browser and PWA passkey workflow and verified it uses opaque sessions on the user site. The SDK exposes the six new operations under AuthPasskeys and the profile keeps the other login methods."
         }
       ],
-      "reason": "Documented the browser and PWA passkey workflow and verified it uses opaque sessions on the user site. The SDK exposes the six new operations under AuthPasskeys and the profile keeps the other login methods.",
+      "reason": "The bot OpenAPI export now includes agreementVersion and goalsRevision as in the current host. It still supplies the bot SDK through the documented generation command. The bot round-trip fixtures verify both fields.",
       "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:43:10.4999099Z"
+      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
+      "reviewedAtUtc": "2026-12-20T03:00:39.9847572Z"
     },
     {
       "pageId": "module.mail-services",
@@ -316,14 +316,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "1057a7e970e2f81bb8ab952497523cb6436392270fd59f5a16ab017488a570cb",
-          "reviewReason": "The new Identity passkey command handlers are included in the symbol inventory and quality entries. Structural scoring and the distinction between a test-source reference and executed coverage still apply."
+          "sha256": "4435e6a891ed0c735dbc041efa651dfea3c1296c8247dbdfe9c262aeefbd9db6",
+          "reviewReason": "Whitespace fixes changed nonblank line counts and corresponding risk scores. The hotspot calculation, input locations and test-reference semantics remain the same."
         }
       ],
-      "reason": "The new Identity passkey command handlers are included in the symbol inventory and quality entries. Structural scoring and the distinction between a test-source reference and executed coverage still apply.",
-      "baseRef": "origin/master",
-      "gitHead": "31c8ef46073ac2d7b5d42dd7ba66d3ea8623fdb1",
-      "reviewedAtUtc": "2026-12-20T02:35:26.6286392Z"
+      "reason": "Whitespace fixes changed nonblank line counts and corresponding risk scores. The hotspot calculation, input locations and test-reference semantics remain the same.",
+      "baseRef": "HEAD",
+      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
+      "reviewedAtUtc": "2026-12-20T03:00:40.9198594Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -378,8 +378,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "cd239a2fe717486807867e9c163714f00ff9f42a0cfa88ee43854e55cd751029",
-          "reviewReason": "Identity consumes a verification library in process. No additional host, worker or external delivery service was introduced by the WebAuthn provider."
+          "sha256": "2756ac0c98101ddc54aa332d99c9da7fb4fbd5525dcf67cded5b984a2b1e979a",
+          "reviewReason": "The regenerated source fingerprint changed after the C# formatting pass. No discovered host, job, external dependency or registration changed in this diff."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -417,10 +417,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Identity consumes a verification library in process. No additional host, worker or external delivery service was introduced by the WebAuthn provider.",
+      "reason": "The regenerated source fingerprint changed after the C# formatting pass. No discovered host, job, external dependency or registration changed in this diff.",
       "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:55:03.8910308Z"
+      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
+      "reviewedAtUtc": "2026-12-20T03:00:41.3560948Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -574,14 +574,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "65bd6d6d17776c18f3a2624abb6294308aa3db56d31c46be88b700cd80168a78",
-          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
+          "sha256": "601bc7cef6c821ad4e8666d12e9b9f390931c6b70d14e84e67d396171a5688ec",
+          "reviewReason": "The SQLite consumer prefilter now finds full C# metadata type names such as the recipe reader in the analyzer. The complete scan still checks methods and access. All 13 consumer paths now agree."
         }
       ],
-      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
+      "reason": "The SQLite consumer prefilter now finds full C# metadata type names such as the recipe reader in the analyzer. The complete scan still checks methods and access. All 13 consumer paths now agree.",
       "baseRef": "HEAD",
-      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
-      "reviewedAtUtc": "2026-12-17T13:54:43.7522398Z"
+      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
+      "reviewedAtUtc": "2026-12-20T03:00:41.8293657Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -956,38 +956,18 @@
     {
       "pageId": "workflow-developer-experience",
       "pagePath": ".llm-wiki/workflows/developer-experience.md",
-      "pageSha256": "1a1116dfacb2bd4d0bc4081c2ca4d23820968029eb88f228520a849494beddb5",
+      "pageSha256": "ae53a00908f544feef9136cd0568ca5a40167bedfe8eb37392973335ae7ca7d4",
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "baf282dd6a0cc5983b4215498492b14cba2df591a92d6bbd0ace62b792c0dc78",
-          "reviewReason": "The same CLI and MCP calls still wait under the writer lock. The optional list of tracked names is rechecked against the Git index and retries still take a new complete status snapshot."
-        },
-        {
-          "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
-          "sha256": "bd32dee45e2737c944c9da18b3a4324c47756a502f31a728ed232973988cfd2b",
-          "reviewReason": "The existing MCP development context command now coalesces concurrent graph refreshes across sessions. The command arguments and recommended discovery path are unchanged."
-        },
-        {
-          "path": ".llm-wiki/tools/LlmWikiQueryCache.ps1",
-          "sha256": "fc71e6b22dca42c3df2d0beb293994414d830f1678353b110d7c150b69338fe0",
-          "reviewReason": "The full MCP planner can reuse pending responses after a restart. It checks current workspace bytes, graph marker, prerequisites and receipts. Explicit checks and injected data bypass this reuse."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiQueryCache.ps1",
-          "sha256": "f6fff53ecd564fe375ab92054e61fc1250fa16aa1b479bbea86ad06d7a6124a8",
-          "reviewReason": "The extended query-cache fixture compares fresh raw file digests with the portable route and checks read failures. Scope rules, cache storage and invalidation remain as described."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-          "sha256": "1c56197d23aceaec0fbdbbea28ccf2ab6a2d6237eb19dee7992e24215b7c69a7",
-          "reviewReason": "Incremental extraction prioritizes types and includes method hits in visible namespaces. Anchored navigation retains named lexical paths. Both preserve the existing entry points, scope constraints, verification commands and recovery workflow."
+          "sha256": "601bc7cef6c821ad4e8666d12e9b9f390931c6b70d14e84e67d396171a5688ec",
+          "reviewReason": "Resolving exact C# type-name literals updates the existing consumer query. The workflow commands, task artifacts, verification scope and output fields remain unchanged."
         }
       ],
-      "reason": "The same CLI and MCP calls still wait under the writer lock. The optional list of tracked names is rechecked against the Git index and retries still take a new complete status snapshot.",
+      "reason": "Resolving exact C# type-name literals updates the existing consumer query. The workflow commands, task artifacts, verification scope and output fields remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "9ac06c76a08e4d76c8a579bed58325d2249506cd",
-      "reviewedAtUtc": "2026-12-16T12:16:08.6541315Z"
+      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
+      "reviewedAtUtc": "2026-12-20T03:00:43.2340635Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1117,8 +1097,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "65bd6d6d17776c18f3a2624abb6294308aa3db56d31c46be88b700cd80168a78",
-          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
+          "sha256": "601bc7cef6c821ad4e8666d12e9b9f390931c6b70d14e84e67d396171a5688ec",
+          "reviewReason": "The recipe reader metadata lookup now appears among the consumers used for path forecasting. The same impact categories and source checks apply."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1131,10 +1111,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
+      "reason": "The recipe reader metadata lookup now appears among the consumers used for path forecasting. The same impact categories and source checks apply.",
       "baseRef": "HEAD",
-      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
-      "reviewedAtUtc": "2026-12-17T13:54:44.8101982Z"
+      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
+      "reviewedAtUtc": "2026-12-20T03:00:44.0954553Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1360,7 +1340,7 @@
       "reason": "The frontend rules retrospective added an observed candidate for i18n and npm audit costs. The record preserves the review step before activation and leaves the set of approved cases unchanged.",
       "baseRef": "origin/master",
       "gitHead": "31c8ef46073ac2d7b5d42dd7ba66d3ea8623fdb1",
-      "reviewedAtUtc": "2026-12-20T02:35:28.1766470Z"
+      "reviewedAtUtc": "2026-12-20T02:35:28.176647Z"
     },
     {
       "pageId": "workflow-model-routing",
@@ -1489,13 +1469,13 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "ff0bbe8775fd2d60f66bf2d94e34f5ef483d5e674ed312ca8810e299cc2706da",
-          "reviewReason": "Credential metadata is owner-bound and deleted with the user. Challenges have bounded lifetimes. Private keys and local verification stay with the authenticator, with no added sharing service."
+          "sha256": "c92fa0235817579a2ca402e91e5c1c32e40656c9c7455338d04b4d02d19af204",
+          "reviewReason": "The logging query now reports candidate structured properties without local field declarations. They still need source inspection for actual logged values. Qualified metadata references retain the same graph and privacy query interfaces."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "65bd6d6d17776c18f3a2624abb6294308aa3db56d31c46be88b700cd80168a78",
-          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
+          "sha256": "601bc7cef6c821ad4e8666d12e9b9f390931c6b70d14e84e67d396171a5688ec",
+          "reviewReason": "The logging query now reports candidate structured properties without local field declarations. They still need source inspection for actual logged values. Qualified metadata references retain the same graph and privacy query interfaces."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1503,10 +1483,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Credential metadata is owner-bound and deleted with the user. Challenges have bounded lifetimes. Private keys and local verification stay with the authenticator, with no added sharing service.",
+      "reason": "The logging query now reports candidate structured properties without local field declarations. They still need source inspection for actual logged values. Qualified metadata references retain the same graph and privacy query interfaces.",
       "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:50:14.8868188Z"
+      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
+      "reviewedAtUtc": "2026-12-20T03:00:45.0424473Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1712,8 +1692,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "cd239a2fe717486807867e9c163714f00ff9f42a0cfa88ee43854e55cd751029",
-          "reviewReason": "WebAuthn stays in the current API and Angular client. The task proxy alone gains a localhost alias. There is no new worker, webhook or external connection to trace."
+          "sha256": "2756ac0c98101ddc54aa332d99c9da7fb4fbd5525dcf67cded5b984a2b1e979a",
+          "reviewReason": "Compared the regenerated topology. Only its source fingerprint changed. Service, worker, external client and webhook lookups are unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1726,10 +1706,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "WebAuthn stays in the current API and Angular client. The task proxy alone gains a localhost alias. There is no new worker, webhook or external connection to trace.",
+      "reason": "Compared the regenerated topology. Only its source fingerprint changed. Service, worker, external client and webhook lookups are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:55:05.1584205Z"
+      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
+      "reviewedAtUtc": "2026-12-20T03:00:46.5694885Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1738,8 +1718,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "1812f24d5b6f9396fed3504fa4d57b9f1feb2aedc02ba00848ba9c2ec0d5ff0a",
-          "reviewReason": "A provider notification with payment vocabulary also recalls webhook sources. Security control families, provider authenticity checks and replay evidence still require verification in code."
+          "sha256": "a115a19afb2a5a54993e5d58c96a06fa69bef6f43602115ed6163d8c6d3a2dcd",
+          "reviewReason": "The shared form role affects ordering and the logging index now finds sensitive-looking structured properties across type boundaries. Both remain source review leads under the existing security review process."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1753,14 +1733,14 @@
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiSensitiveDataIndex.ps1",
-          "sha256": "9f2b5435ac8b4c04a58b4287eafb454d8b431839984ff84cf56998f13f797162",
-          "reviewReason": "Bilingual aliases and graph-based test discovery retain the rule budget and notification selector. The retired AI repository selector has no current path or module alias. Review still distinguishes provider data from technical transactions and requires source confirmation."
+          "sha256": "02dd092f19488df95aa81c28f03e66fb637b05dd2a9082fa121f481c1a43491e",
+          "reviewReason": "The shared form role affects ordering and the logging index now finds sensitive-looking structured properties across type boundaries. Both remain source review leads under the existing security review process."
         }
       ],
-      "reason": "A provider notification with payment vocabulary also recalls webhook sources. Security control families, provider authenticity checks and replay evidence still require verification in code.",
+      "reason": "The shared form role affects ordering and the logging index now finds sensitive-looking structured properties across type boundaries. Both remain source review leads under the existing security review process.",
       "baseRef": "HEAD",
-      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
-      "reviewedAtUtc": "2026-12-17T14:16:26.3475986Z"
+      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
+      "reviewedAtUtc": "2026-12-20T03:00:47.198115Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -2005,8 +1985,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "ff0bbe8775fd2d60f66bf2d94e34f5ef483d5e674ed312ca8810e299cc2706da",
-          "reviewReason": "The additional credential metadata is reviewed with the existing security and privacy obligations. Public browser routes and storage remain covered by the current checks."
+          "sha256": "c92fa0235817579a2ca402e91e5c1c32e40656c9c7455338d04b4d02d19af204",
+          "reviewReason": "The inventory now finds structured log property names from other types. These candidates follow the existing logging lifecycle review and the path selection policy is unchanged."
         },
         {
           "path": "AGENTS.md",
@@ -2014,10 +1994,10 @@
           "reviewReason": "The added root rules govern billing, aggregate replacement, recipient checks and relay data access. The sensitive inventory changes source lines only. These rules do not change policy triggers or the evidence workflow."
         }
       ],
-      "reason": "The additional credential metadata is reviewed with the existing security and privacy obligations. Public browser routes and storage remain covered by the current checks.",
+      "reason": "The inventory now finds structured log property names from other types. These candidates follow the existing logging lifecycle review and the path selection policy is unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:50:10.6775815Z"
+      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
+      "reviewedAtUtc": "2026-12-20T03:00:42.3468706Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2108,15 +2088,35 @@
           "reviewReason": "The refreshed catalog includes the Identity passkey controller and supporting source files. Discovery still starts from the same bounded context tools."
         },
         {
+          "path": ".llm-wiki/policies/context-search-ranking.json",
+          "sha256": "a115a19afb2a5a54993e5d58c96a06fa69bef6f43602115ed6163d8c6d3a2dcd",
+          "reviewReason": "Node and .NET share the additional form role in the ranking vocabulary. The C# reader and diagnostics edits are formatting only. Exact C# metadata lookups keep existing evidence fields. Focused SQL and cross-reader comparisons pass."
+        },
+        {
+          "path": ".llm-wiki/tools/code-graph.mjs",
+          "sha256": "601bc7cef6c821ad4e8666d12e9b9f390931c6b70d14e84e67d396171a5688ec",
+          "reviewReason": "Node and .NET share the additional form role in the ranking vocabulary. The C# reader and diagnostics edits are formatting only. Exact C# metadata lookups keep existing evidence fields. Focused SQL and cross-reader comparisons pass."
+        },
+        {
           "path": "AGENTS.md",
           "sha256": "1869a210ec3d162c514a73ccbdbd1c01e5e2a6884ee089a208b370e4b03b40e9",
           "reviewReason": "The root guidance changes runtime and persistence rules. The catalog lists three added test references and the proposed ADR 0067. MCP discovery, feedback, query routing and the precedence of current source are unchanged."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Diagnostics/WikiSessionUsage.cs",
+          "sha256": "e477fc2d01c98f4cffe484ed634a09358402c3ea8221e3ab26548acf2d925591",
+          "reviewReason": "Node and .NET share the additional form role in the ranking vocabulary. The C# reader and diagnostics edits are formatting only. Exact C# metadata lookups keep existing evidence fields. Focused SQL and cross-reader comparisons pass."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
+          "sha256": "0e2563ac5f82d1fa91df165e797d6688a8281dc06f9e2b9f96b6e9d459bac96d",
+          "reviewReason": "Node and .NET share the additional form role in the ranking vocabulary. The C# reader and diagnostics edits are formatting only. Exact C# metadata lookups keep existing evidence fields. Focused SQL and cross-reader comparisons pass."
         }
       ],
-      "reason": "The refreshed catalog includes the Identity passkey controller and supporting source files. Discovery still starts from the same bounded context tools.",
+      "reason": "Node and .NET share the additional form role in the ranking vocabulary. The C# reader and diagnostics edits are formatting only. Exact C# metadata lookups keep existing evidence fields. Focused SQL and cross-reader comparisons pass.",
       "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:50:16.0785049Z"
+      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
+      "reviewedAtUtc": "2026-12-20T03:00:45.8481947Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2171,14 +2171,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "65bd6d6d17776c18f3a2624abb6294308aa3db56d31c46be88b700cd80168a78",
-          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
+          "sha256": "601bc7cef6c821ad4e8666d12e9b9f390931c6b70d14e84e67d396171a5688ec",
+          "reviewReason": "The consumer query uses existing qualified-name edges and checks the full declaration name. The current graph parity regression includes the analyzer reference. No command, schema or maintenance step changed."
         }
       ],
-      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
+      "reason": "The consumer query uses existing qualified-name edges and checks the full declaration name. The current graph parity regression includes the analyzer reference. No command, schema or maintenance step changed.",
       "baseRef": "HEAD",
-      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
-      "reviewedAtUtc": "2026-12-17T13:54:46.5266123Z"
+      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
+      "reviewedAtUtc": "2026-12-20T03:00:47.6295770Z"
     }
   ]
 }

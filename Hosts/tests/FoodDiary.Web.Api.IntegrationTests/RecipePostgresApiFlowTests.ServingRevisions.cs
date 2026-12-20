@@ -12,7 +12,11 @@ public sealed partial class RecipePostgresApiFlowTests {
         JsonElement product = await CreateMeasuredProductAsync(client, "Soup base", calories: 150);
         Guid productId = product.GetProperty("id").GetGuid();
         object Soup(int servings) => new {
-            name = "Soup", servings, visibility = "Private", language = "en", languageConfirmed = true,
+            name = "Soup",
+            servings,
+            visibility = "Private",
+            language = "en",
+            languageConfirmed = true,
             calculateNutritionAutomatically = true,
             steps = new[] { new { description = "Mix", ingredients = new[] { new { productId, amount = 400 } } } },
         };
@@ -58,8 +62,13 @@ public sealed partial class RecipePostgresApiFlowTests {
         Guid baseId = (await CreateMeasuredProductAsync(client, "Stock", calories: 150)).GetProperty("id").GetGuid();
         Guid waterId = (await CreateMeasuredProductAsync(client, "Water", calories: 0)).GetProperty("id").GetGuid();
         object Soup(params object[] ingredients) => new {
-            name = "Broth", servings = 4, visibility = "Private", language = "en", languageConfirmed = true,
-            calculateNutritionAutomatically = true, steps = new[] { new { description = "Mix", ingredients } },
+            name = "Broth",
+            servings = 4,
+            visibility = "Private",
+            language = "en",
+            languageConfirmed = true,
+            calculateNutritionAutomatically = true,
+            steps = new[] { new { description = "Mix", ingredients } },
         };
 
         var stock = new { productId = baseId, amount = 400 };
@@ -110,7 +119,11 @@ public sealed partial class RecipePostgresApiFlowTests {
         JsonElement product = await CreateMeasuredProductAsync(client, "Sauce", calories: 150);
         Guid productId = product.GetProperty("id").GetGuid();
         using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/recipes", new {
-            name = "Soup", servings = 4, visibility = "Private", language = "en", languageConfirmed = true,
+            name = "Soup",
+            servings = 4,
+            visibility = "Private",
+            language = "en",
+            languageConfirmed = true,
             calculateNutritionAutomatically = true,
             steps = new[] { new { description = "Mix", ingredients = new[] { new { productId, amount = 400 } } } },
         });
@@ -118,7 +131,9 @@ public sealed partial class RecipePostgresApiFlowTests {
         JsonElement recipe = await created.Content.ReadFromJsonAsync<JsonElement>();
         Guid recipeId = recipe.GetProperty("id").GetGuid();
         JsonElement saved = await PostMeasuredMealAsync(client, new {
-            recipeId, amount = 1, expectedRecipeRevision = recipe.GetProperty("servingRevision").GetString(),
+            recipeId,
+            amount = 1,
+            expectedRecipeRevision = recipe.GetProperty("servingRevision").GetString(),
         });
         string route = $"/api/v1/meals/{saved.GetProperty("id").GetGuid()}";
         JsonElement stored = await client.GetFromJsonAsync<JsonElement>(route);
@@ -146,9 +161,15 @@ public sealed partial class RecipePostgresApiFlowTests {
         confirm.EnsureSuccessStatusCode();
         DateTime date = DateTime.UtcNow.Date.AddHours(18);
         using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/meals", new {
-            date, mealType = "Dinner", imageAssetId, imageUrl = photo.GetProperty("fileUrl").GetString(),
-            comment = "Original", preMealSatietyLevel = 2, postMealSatietyLevel = 5,
-            isNutritionAutoCalculated = true, items = new[] { new { productId, amount = 100 } },
+            date,
+            mealType = "Dinner",
+            imageAssetId,
+            imageUrl = photo.GetProperty("fileUrl").GetString(),
+            comment = "Original",
+            preMealSatietyLevel = 2,
+            postMealSatietyLevel = 5,
+            isNutritionAutoCalculated = true,
+            items = new[] { new { productId, amount = 100 } },
         });
         await AssertStatusCodeAsync(HttpStatusCode.Created, created);
         JsonElement initial = await created.Content.ReadFromJsonAsync<JsonElement>();
@@ -166,15 +187,26 @@ public sealed partial class RecipePostgresApiFlowTests {
 
         string current = await EditorRoute.ForCurrentAsync(client, path);
         using HttpResponseMessage invalid = await client.PatchAsJsonAsync(current, new {
-            date, comment = "Failed", isNutritionAutoCalculated = false, manualCalories = 325, manualProteins = 10,
-            manualCarbs = 40, manualFats = 10, manualFiber = 2, manualAlcohol = 0,
+            date,
+            comment = "Failed",
+            isNutritionAutoCalculated = false,
+            manualCalories = 325,
+            manualProteins = 10,
+            manualCarbs = 40,
+            manualFats = 10,
+            manualFiber = 2,
+            manualAlcohol = 0,
         });
         await AssertStatusCodeAsync(HttpStatusCode.BadRequest, invalid);
         Assert.Equal(current, await EditorRoute.ForCurrentAsync(client, path));
         using HttpResponseMessage cleared = await client.PatchAsJsonAsync(current,
             new {
-                date, comment = (string?)null, mealType = (string?)null, preMealSatietyLevel = 0,
-                imageUrl = (string?)null, imageAssetId = (Guid?)null,
+                date,
+                comment = (string?)null,
+                mealType = (string?)null,
+                preMealSatietyLevel = 0,
+                imageUrl = (string?)null,
+                imageAssetId = (Guid?)null,
             });
         await AssertStatusCodeAsync(HttpStatusCode.OK, cleared);
         JsonElement final = await client.GetFromJsonAsync<JsonElement>(path);

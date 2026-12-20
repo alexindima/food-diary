@@ -69,6 +69,10 @@
             "BillingOverviewHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "agreementVersion": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "availableProviders": {
                         "items": {
                             "type": "string"
@@ -205,6 +209,9 @@
                         "type": "string"
                     }
                 },
+                "required": [
+                    "timestampUtc"
+                ],
                 "type": "object"
             },
             "CreateHydrationFromOperationHttpRequest": {
@@ -219,6 +226,9 @@
                         "type": "string"
                     }
                 },
+                "required": [
+                    "timestampUtc"
+                ],
                 "type": "object"
             },
             "CreateMealFromRecognitionHttpRequest": {
@@ -229,6 +239,9 @@
                         "type": "string"
                     }
                 },
+                "required": [
+                    "occurredAtUtc"
+                ],
                 "type": "object"
             },
             "DashboardLayoutHttpModel": {
@@ -1010,6 +1023,9 @@
                     },
                     "gender": {
                         "nullable": true,
+                        "type": "string"
+                    },
+                    "goalsRevision": {
                         "type": "string"
                     },
                     "hasGoogleIdentity": {

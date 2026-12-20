@@ -1,8 +1,14 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { PasskeysService } from '../../../../shared/api/passkeys.service';
+import { PasskeyBrowserService } from '../../../../shared/auth/passkey-browser.service';
+import { PasskeyOfferService } from '../../../../shared/auth/passkey-offer.service';
+import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { PwaInstallPromotionService } from '../../../../shared/service-worker/pwa-install-promotion.service';
 import { PasskeyPromotionFacade } from '../../lib/passkey-promotion.facade';
 import { DashboardPasskeyPromotionComponent } from './dashboard-passkey-promotion';
 
@@ -10,12 +16,32 @@ type PromotionState = ReturnType<PasskeyPromotionFacade['status']>;
 const status = signal<PromotionState>('hidden');
 const promotion = { status, create: vi.fn(), snooze: vi.fn(), dismissPermanently: vi.fn(), closeSuccess: vi.fn() };
 
-beforeEach(() => {
-    vi.clearAllMocks();
-    status.set('hidden');
-    TestBed.configureTestingModule({ providers: [provideTranslateTesting()] }).overrideComponent(DashboardPasskeyPromotionComponent, {
-        set: { providers: [{ provide: PasskeyPromotionFacade, useValue: promotion }] },
+it('removes the invitation when the user postpones it and keeps installation deferred for this visit', () => {
+    const deferForCurrentVisit = vi.fn();
+    TestBed.configureTestingModule({
+        providers: [
+            provideTranslateTesting(),
+            { provide: PasskeyBrowserService, useValue: { isSupported: vi.fn().mockReturnValue(true) } },
+            { provide: PasskeysService, useValue: { list: vi.fn().mockReturnValue(of([])) } },
+            { provide: PwaInstallPromotionService, useValue: { deferForCurrentVisit } },
+        ],
     });
+    const offer = TestBed.inject(PasskeyOfferService);
+    const user = entityId<'user'>('dashboard-promotion');
+    try {
+        offer.recordSignIn(user, 'registration');
+        offer.recordSignIn(user, Date.now());
+        const fixture = TestBed.createComponent(DashboardPasskeyPromotionComponent);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        button(host, 'snooze').click();
+        fixture.detectChanges();
+        expect(host.querySelector('fd-ui-card')).toBeNull();
+        expect(offer.candidate()).toBeNull();
+        expect(deferForCurrentVisit).toHaveBeenCalledOnce();
+    } finally {
+        localStorage.removeItem(`fd-passkey-promotion-v1:${user}`);
+    }
 });
 
 function button(host: HTMLElement, name: string): HTMLButtonElement {
@@ -27,6 +53,13 @@ function button(host: HTMLElement, name: string): HTMLButtonElement {
 }
 
 describe('Dashboard passkey promotion', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        status.set('hidden');
+        TestBed.configureTestingModule({ providers: [provideTranslateTesting()] }).overrideComponent(DashboardPasskeyPromotionComponent, {
+            set: { providers: [{ provide: PasskeyPromotionFacade, useValue: promotion }] },
+        });
+    });
     it('leaves no card until eligible and requires a user action to create a passkey', () => {
         const fixture = TestBed.createComponent(DashboardPasskeyPromotionComponent);
         const host = fixture.nativeElement as HTMLElement;

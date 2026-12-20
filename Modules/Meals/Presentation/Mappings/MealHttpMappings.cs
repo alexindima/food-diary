@@ -56,16 +56,16 @@ public static class MealHttpMappings {
                     request.ManualAlcohol,
                     request.PreMealSatietyLevel,
                     request.PostMealSatietyLevel) {
-                        ExpectedRevision = expectedRevision,
-                        MealTypeSpecified = request.MealTypeSpecified,
-                        CommentSpecified = request.CommentSpecified,
-                        ImageSpecified = request.ImageSpecified,
-                        PreMealSatietyLevelSpecified = request.PreMealSatietyLevelSpecified,
-                        PostMealSatietyLevelSpecified = request.PostMealSatietyLevelSpecified,
-                        IsNutritionAutoCalculatedSpecified = request.IsNutritionAutoCalculatedSpecified,
-                        ItemsSpecified = request.Items is not null,
-                        AiSessionsSpecified = request.AiSessions is not null,
-                    };
+                    ExpectedRevision = expectedRevision,
+                    MealTypeSpecified = request.MealTypeSpecified,
+                    CommentSpecified = request.CommentSpecified,
+                    ImageSpecified = request.ImageSpecified,
+                    PreMealSatietyLevelSpecified = request.PreMealSatietyLevelSpecified,
+                    PostMealSatietyLevelSpecified = request.PostMealSatietyLevelSpecified,
+                    IsNutritionAutoCalculatedSpecified = request.IsNutritionAutoCalculatedSpecified,
+                    ItemsSpecified = request.Items is not null,
+                    AiSessionsSpecified = request.AiSessions is not null,
+                };
     }
 
     private static MealItemInput ToInput(MealItemHttpRequest request) =>

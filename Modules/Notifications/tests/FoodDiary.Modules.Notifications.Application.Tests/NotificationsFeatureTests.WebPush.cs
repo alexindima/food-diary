@@ -112,7 +112,8 @@ public partial class NotificationsFeatureTests {
 
         foreach (DateTime cutoff in new[] { now, now.AddMinutes(-1) }) {
             Result rejected = await handler.Handle(registration with {
-                Endpoint = "https://push.example.com/invalid", ExpirationTimeUtc = cutoff,
+                Endpoint = "https://push.example.com/invalid",
+                ExpirationTimeUtc = cutoff,
             }, CancellationToken.None);
             ResultAssert.Failure(rejected, "Validation.Invalid");
         }

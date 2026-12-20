@@ -32,7 +32,10 @@ public partial class ProductsFeatureTests {
         var handler = new UpdateProductCommandHandler(repository, repository, cleanup, new StubUserRepository(user),
             new RecordingImageAssetAccessService(), ProductTransactionRunner);
         UpdateProductCommand change = CreateUpdateProductCommand(user.Id.Value, product.Id.Value) with {
-            ImageAssetId = null, ImageAssetIds = null, ClearImageAssetId = true, ImageUrl = url,
+            ImageAssetId = null,
+            ImageAssetIds = null,
+            ClearImageAssetId = true,
+            ImageUrl = url,
             ExpectedRevision = product.ToModel(isOwnedByCurrentUser: true).Revision,
         };
         ProductModel result = ResultAssert.Success(await handler.Handle(change, CancellationToken.None));

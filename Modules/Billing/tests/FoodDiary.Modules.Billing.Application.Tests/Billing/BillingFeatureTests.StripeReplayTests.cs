@@ -27,13 +27,23 @@ public partial class BillingFeatureTests {
         var payments = new RecordingBillingPaymentRepository();
         var events = new RecordingBillingWebhookEventRepository();
         BillingWebhookEventModel stale = CreateWebhookPaymentEvent(user, "old", "agreement") with {
-            EventType = "customer.subscription.updated", ExternalCustomerId = "customer", ExternalPaymentMethodId = null,
-            IsAuthoritativeSnapshot = true, OccurredAtUtc = Now.AddSeconds(-2), Amount = null, Currency = null,
-            Status = "past_due", CurrentPeriodStartUtc = Now.AddMonths(-1), CurrentPeriodEndUtc = Now.AddMinutes(-1),
+            EventType = "customer.subscription.updated",
+            ExternalCustomerId = "customer",
+            ExternalPaymentMethodId = null,
+            IsAuthoritativeSnapshot = true,
+            OccurredAtUtc = Now.AddSeconds(-2),
+            Amount = null,
+            Currency = null,
+            Status = "past_due",
+            CurrentPeriodStartUtc = Now.AddMonths(-1),
+            CurrentPeriodEndUtc = Now.AddMinutes(-1),
         };
         BillingWebhookEventModel fresh = stale with {
-            EventId = "new", OccurredAtUtc = stale.OccurredAtUtc!.Value.AddSeconds(secondsBetweenEvents),
-            Status = "active", CurrentPeriodStartUtc = Now, CurrentPeriodEndUtc = Now.AddMonths(1),
+            EventId = "new",
+            OccurredAtUtc = stale.OccurredAtUtc!.Value.AddSeconds(secondsBetweenEvents),
+            Status = "active",
+            CurrentPeriodStartUtc = Now,
+            CurrentPeriodEndUtc = Now.AddMonths(1),
         };
         foreach (BillingWebhookEventModel model in new[] { stale, fresh }) {
             ProcessBillingWebhookCommandHandler ingress = CreateWebhookHandler(new FakeBillingProviderGateway(BillingProviderNames.Stripe, webhookEvent: model),

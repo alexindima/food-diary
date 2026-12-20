@@ -36,6 +36,7 @@ type SidebarHarness = {
     openAdminPanel: () => void;
     pendingRoute: WritableSignal<string | null>;
     toggleMobileFood: (trigger: HTMLElement) => void;
+    toggleMobileUser: (trigger: HTMLElement) => void;
 };
 
 describe('SidebarComponent behavior', () => {
@@ -137,6 +138,31 @@ describe('SidebarComponent mobile behavior', () => {
 describe('SidebarComponent logout ownership', () => {
     beforeEach(setupSidebarTestEnvironment);
     afterEach(cleanupSidebarTestEnvironment);
+
+    it('does not restore focus to a removed mobile trigger when sign-out completes after destruction', async () => {
+        const { authService, component, dialogService, fixture, unsavedHandler } = createComponent();
+        const sidebar = component as unknown as SidebarHarness;
+        const trigger = document.createElement('button');
+        const focus = vi.spyOn(trigger, 'focus');
+        const closed = new Subject<void>();
+        dialogService.open.mockReturnValueOnce({ closed, close: closed.complete.bind(closed) });
+        sidebar.toggleMobileUser(trigger);
+        fixture.detectChanges();
+        expect(sidebar.mobileSheet()).toBe('user');
+        unsavedHandler.hasChanges.mockReturnValue(false);
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of(true) });
+        const signedOut = new Subject<void>();
+        authService.onLogoutAsync.mockReturnValueOnce(firstValueFrom(signedOut));
+
+        const pending = sidebar.logoutAsync();
+        await vi.waitFor(() => {
+            expect(authService.onLogoutAsync).toHaveBeenCalledExactlyOnceWith(true);
+        });
+        fixture.destroy();
+        signedOut.next();
+        await pending;
+        expect(focus).not.toHaveBeenCalled();
+    });
 
     it('does not open another dialog if a routed editor answers after destruction', async () => {
         const { authService, component, dialogService, fixture, unsavedHandler } = createComponent();

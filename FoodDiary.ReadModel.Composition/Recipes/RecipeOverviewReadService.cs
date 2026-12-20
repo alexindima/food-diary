@@ -307,7 +307,10 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
             isOwnedByCurrentUser,
             quality.Score,
             quality.Grade.ToString().ToLowerInvariant(),
-            SanitizeSteps(row.Steps, nestedMasses)) { AuthorName = string.IsNullOrWhiteSpace(row.AuthorName) ? null : row.AuthorName.Trim(), LanguageConfirmed = row.LanguageConfirmed, Language = row.Language,
+            SanitizeSteps(row.Steps, nestedMasses)) {
+            AuthorName = string.IsNullOrWhiteSpace(row.AuthorName) ? null : row.AuthorName.Trim(),
+            LanguageConfirmed = row.LanguageConfirmed,
+            Language = row.Language,
             MissingIngredientCount = row.IsNutritionAutoCalculated
                 ? (int)Math.Min(int.MaxValue, row.Steps.SelectMany(step => step.Ingredients).Sum(ingredient => (long)ingredient.MissingIngredientCount))
                 : 0,

@@ -178,6 +178,13 @@ describe('user manage DOM value mapper', () => {
     });
 });
 describe('profile patch compatibility', () => {
+    it('sends a cleared hydration goal only when the user explicitly resets it', () => {
+        const cleared = new UpdateUserDto({ hydrationGoal: null });
+        const unchanged = new UpdateUserDto({ firstName: 'Updated' });
+        expect(JSON.parse(JSON.stringify(cleared))).toEqual({ hydrationGoal: null });
+        expect(JSON.parse(JSON.stringify(unchanged))).toEqual({ firstName: 'Updated' });
+    });
+
     it.each(['   ', '-RU', '_RU'])('treats the historical locale %j as unset when saving the rest of the profile', language => {
         const form = { ...createUserManageFormModel(), ...mapUserToForm({ ...USER, language }) };
         expect(form.language).toBeNull();

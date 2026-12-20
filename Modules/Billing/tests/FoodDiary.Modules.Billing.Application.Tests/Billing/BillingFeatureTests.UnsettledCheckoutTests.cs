@@ -42,8 +42,11 @@ public partial class BillingFeatureTests {
         Assert.Single(fixture.Payments.Payments, item => item.Kind is BillingPaymentKinds.Transaction);
 
         ResultAssert.Success(await fixture.SendAsync(payment with {
-            UpdateId = 30, PaymentChargeId = "renewal", IsFirstRecurring = false,
-            PaymentOccurredAtUtc = fixture.Now.AddDays(30), SubscriptionExpirationUtc = fixture.Now.AddDays(60),
+            UpdateId = 30,
+            PaymentChargeId = "renewal",
+            IsFirstRecurring = false,
+            PaymentOccurredAtUtc = fixture.Now.AddDays(30),
+            SubscriptionExpirationUtc = fixture.Now.AddDays(60),
         }));
         Assert.Equal(fixture.Now.AddDays(60), fixture.AccessEnd);
         Assert.Equal(payment.PaymentChargeId, fixture.Subscription.ExternalPaymentMethodId);
@@ -64,7 +67,10 @@ public partial class BillingFeatureTests {
         IBillingRecurringProviderGateway gateway = Substitute.For<IBillingRecurringProviderGateway>();
         gateway.Provider.Returns(BillingProviderNames.YooKassa);
         BillingRecurringPaymentModel pending = CreateRenewalPayment("R", "method", "yookassa-renewal:R:pending") with {
-            Status = "pending", CurrentPeriodStartUtc = null, CurrentPeriodEndUtc = null, OccurredAtUtc = Now,
+            Status = "pending",
+            CurrentPeriodStartUtc = null,
+            CurrentPeriodEndUtc = null,
+            OccurredAtUtc = Now,
         };
         BillingRecurringPaymentModel succeeded = CreateRenewalPayment("R", "method", "yookassa-renewal:R:succeeded") with { OccurredAtUtc = Now.AddMinutes(15) };
         gateway.CreateRecurringPaymentAsync(Arg.Any<BillingRecurringPaymentRequestModel>(), Arg.Any<CancellationToken>())

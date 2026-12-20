@@ -541,6 +541,15 @@ describe('RecipeManageFacade error translations', () => {
 });
 
 describe('RecipeManageFacade stale edits', () => {
+    it.each([undefined, null, ''])('keeps the draft and rejects an edit when the revision is %j', revision => {
+        facade.updateRecipe(entityId<'recipe'>('r1'), recoveryRecipe, revision);
+
+        expect(recipeService.update).not.toHaveBeenCalled();
+        expect(facade.globalError()).toBe('FORM_ERRORS.EDIT_CONFLICT');
+        expect(facade.isSubmitting()).toBe(false);
+        expect(navigationService.navigateToRecipeListAsync).not.toHaveBeenCalled();
+    });
+
     it.each([
         ['Recipe.Changed', 'FORM_ERRORS.EDIT_CONFLICT'],
         ['Product.MeasurementConflict', 'NUTRITION_COMPLETENESS.PRODUCT_CHANGED'],

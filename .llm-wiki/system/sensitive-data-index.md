@@ -18,6 +18,11 @@ financial, and private-content fields, highlights boundary DTO/integration files
 and records possible logging review leads. It stores names and source locations,
 never runtime values.
 
+Logging leads include structured message placeholders whose names match a
+sensitive category, even when the value comes from a different type. Escaped
+braces do not introduce a placeholder. The index keeps only the candidate
+names and the location of the call.
+
 Every item is a candidate requiring source inspection. Name matching cannot prove
 that a field contains personal data or that a logging call emits its value.
 

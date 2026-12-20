@@ -868,13 +868,29 @@ describe('NotificationService saved push subscriptions', () => {
     const endpoint = 'https://push.example.test/subscriptions/device-1';
     const endpointHost = 'push.example.test';
     const createdAtUtc = '2026-05-27T09:15:00Z';
-    const updatedAtUtc = '2026-06-04T13:25:00+04:00';
+
+    it('rejects a blank push revision before it can be used as an update precondition', async () => {
+        const pending = firstValueFrom(service.getWebPushSubscriptions());
+        httpMock.expectOne(`${baseUrl}/push/subscriptions`).flush([{ endpoint, endpointHost, createdAtUtc, revision: '   ' }]);
+        await expect(pending).rejects.toThrow('Invalid push subscription revision.');
+    });
+
+    it('does not delete an endpoint that is already absent from the account snapshot', async () => {
+        const pending = firstValueFrom(service.removeWebPushSubscription(endpoint));
+        httpMock.expectOne(`${baseUrl}/push/subscriptions`).flush([]);
+        await expect(pending).resolves.toBeUndefined();
+        httpMock.expectNone(request => request.method === 'DELETE');
+    });
 
     it('rejects a profile row without a revision before mutation', async () => {
         const pending = firstValueFrom(service.getWebPushSubscriptions());
         httpMock.expectOne(`${baseUrl}/push/subscriptions`).flush([{ endpoint, endpointHost, createdAtUtc }]);
         await expect(pending).rejects.toThrow('missing required field: revision');
     });
+});
+
+describe('NotificationService push subscription mutations', () => {
+    const endpoint = 'https://push.example.test/subscriptions/device-1';
 
     it('keeps the original update snapshot on conflict, even if the caller subscribes again', async () => {
         const update = service.upsertWebPushSubscription({
@@ -910,6 +926,13 @@ describe('NotificationService saved push subscriptions', () => {
         mutation.flush(null, { status: HttpStatusCode.Conflict, statusText: 'Conflict' });
         await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.Conflict });
     });
+});
+
+describe('NotificationService push subscription metadata', () => {
+    const endpoint = 'https://push.example.test/subscriptions/device-1';
+    const endpointHost = 'push.example.test';
+    const createdAtUtc = '2026-05-27T09:15:00Z';
+    const updatedAtUtc = '2026-06-04T13:25:00+04:00';
 
     it('keeps identifying fields for legacy subscriptions while normalizing optional metadata', async () => {
         const pending = firstValueFrom(service.getWebPushSubscriptions());

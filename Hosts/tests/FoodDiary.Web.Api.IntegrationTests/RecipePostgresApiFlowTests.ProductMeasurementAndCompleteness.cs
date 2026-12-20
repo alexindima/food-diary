@@ -14,8 +14,15 @@ public sealed partial class RecipePostgresApiFlowTests {
         int before = source.GetProperty("measurementRevision").GetInt32();
         using HttpResponseMessage changed = await client.PatchAsJsonAsync($"/api/v1/products/{id}", new {
             expectedRevision = source.GetProperty("revision").GetString(),
-            baseUnit = "Pcs", baseAmount = 1, defaultPortionAmount = 1, caloriesPerBase = 150,
-            proteinsPerBase = 0, fatsPerBase = 0, carbsPerBase = 0, fiberPerBase = 0, alcoholPerBase = 0,
+            baseUnit = "Pcs",
+            baseAmount = 1,
+            defaultPortionAmount = 1,
+            caloriesPerBase = 150,
+            proteinsPerBase = 0,
+            fatsPerBase = 0,
+            carbsPerBase = 0,
+            fiberPerBase = 0,
+            alcoholPerBase = 0,
         });
         await AssertStatusCodeAsync(HttpStatusCode.OK, changed);
         JsonElement current = await client.GetFromJsonAsync<JsonElement>($"/api/v1/products/{id}");
@@ -109,12 +116,20 @@ public sealed partial class RecipePostgresApiFlowTests {
     }
 
     private static object MealWith(params object[] items) => new {
-        date = DateTime.UtcNow.Date.AddHours(8), mealType = "Breakfast", items, isNutritionAutoCalculated = true,
+        date = DateTime.UtcNow.Date.AddHours(8),
+        mealType = "Breakfast",
+        items,
+        isNutritionAutoCalculated = true,
     };
 
     private static object RecipeWith(object ingredient) => new {
-        name = "Serving", servings = 1, visibility = "Private", language = "en", languageConfirmed = true,
-        calculateNutritionAutomatically = true, steps = new[] { new { description = "Mix", ingredients = new[] { ingredient } } },
+        name = "Serving",
+        servings = 1,
+        visibility = "Private",
+        language = "en",
+        languageConfirmed = true,
+        calculateNutritionAutomatically = true,
+        steps = new[] { new { description = "Mix", ingredients = new[] { ingredient } } },
     };
 
     private static async Task<JsonElement> PostMeasuredMealAsync(HttpClient client, params object[] items) {
@@ -125,9 +140,19 @@ public sealed partial class RecipePostgresApiFlowTests {
 
     private static async Task<JsonElement> CreateMeasuredProductAsync(HttpClient client, string name, int calories, string[]? unknownNutrients = null) {
         using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/products", new {
-            name, productType = "Other", baseUnit = "G", baseAmount = 100, defaultPortionAmount = 250,
-            caloriesPerBase = calories, proteinsPerBase = 0, fatsPerBase = 0, carbsPerBase = 0,
-            fiberPerBase = 0, alcoholPerBase = 0, visibility = "Private", unknownNutrients,
+            name,
+            productType = "Other",
+            baseUnit = "G",
+            baseAmount = 100,
+            defaultPortionAmount = 250,
+            caloriesPerBase = calories,
+            proteinsPerBase = 0,
+            fatsPerBase = 0,
+            carbsPerBase = 0,
+            fiberPerBase = 0,
+            alcoholPerBase = 0,
+            visibility = "Private",
+            unknownNutrients,
         });
         await AssertStatusCodeAsync(HttpStatusCode.Created, created);
         return await created.Content.ReadFromJsonAsync<JsonElement>();

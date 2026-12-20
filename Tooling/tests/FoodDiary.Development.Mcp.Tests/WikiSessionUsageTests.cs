@@ -29,7 +29,9 @@ public sealed class WikiSessionUsageTests : IDisposable {
                 await release.Task.WaitAsync(TimeSpan.FromSeconds(10), token);
                 telemetry.RecordCacheHit();
                 return await ToolExecution.RunToolAsync(() => Task.FromResult(new {
-                    partialSuccess = true, retrievalAssessment = "low-confidence", path = "Owner.cs",
+                    partialSuccess = true,
+                    retrievalAssessment = "low-confidence",
+                    path = "Owner.cs",
                     moduleContracts = new { truncated = true },
                 }), token);
             }, CancellationToken.None).AsTask();

@@ -122,11 +122,18 @@ public sealed class ReplacementWriteTests(TestAuthApiWebApplicationFactory facto
         Guid productId = product.Id.Value;
         DateTime date = DateTime.UtcNow.Date.AddHours(8);
         object Meal(double amount) => new {
-            date, mealType = "Breakfast", comment = "Original", isNutritionAutoCalculated = true,
+            date,
+            mealType = "Breakfast",
+            comment = "Original",
+            isNutritionAutoCalculated = true,
             items = new[] { new { productId, amount } },
         };
         object Recipe(double amount) => new {
-            name = "Recipe", servings = 1, visibility = "Private", language = "en", languageConfirmed = true,
+            name = "Recipe",
+            servings = 1,
+            visibility = "Private",
+            language = "en",
+            languageConfirmed = true,
             calculateNutritionAutomatically = true,
             steps = new[] { new { description = "Mix", ingredients = new[] { new { productId, amount } } } },
         };

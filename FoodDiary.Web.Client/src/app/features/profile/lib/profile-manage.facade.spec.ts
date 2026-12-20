@@ -382,7 +382,7 @@ describe('Profile overview read recovery', () => {
 });
 
 describe('ProfileManageFacade Telegram confirmation ownership', () => {
-    it.each(['pending', 'just confirmed'])('ignores a %s dialog when leaving the profile', async state => {
+    it.each(['pending', 'just confirmed', 'failed'])('ignores a %s dialog when leaving the profile', async state => {
         const page = createEnvironmentInjector([ProfileManageFacade], TestBed.inject(EnvironmentInjector));
         const profile = page.get(ProfileManageFacade);
         const linked = { ...user, hasTelegramIdentity: true, hasGoogleIdentity: true };
@@ -396,6 +396,8 @@ describe('ProfileManageFacade Telegram confirmation ownership', () => {
         expect(confirmation.observed).toBe(true);
         if (state === 'just confirmed') {
             confirmation.next(unlinked);
+        } else if (state === 'failed') {
+            confirmation.error(new Error('Confirmation interrupted'));
         }
         page.destroy();
         expect(confirmation.observed).toBe(false);

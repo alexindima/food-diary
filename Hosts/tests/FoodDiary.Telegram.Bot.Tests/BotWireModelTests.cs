@@ -31,7 +31,7 @@ public sealed class BotWireModelTests {
              "carbTarget":200,"dailyCalorieTarget":2100,"dashboardLayout":{"mobile":["water"],"setupHintDismissed":false,"web":["meals"]},
              "desiredWaistCm":75,"desiredWeightKg":65,"email":"fixture@example.org","fastingCheckInFollowUpReminderHours":2,
              "fastingCheckInReminderHours":4,"fastingPushNotificationsEnabled":true,"fatTarget":70,"fiberTarget":25,"firstName":"Анна",
-             "gender":"female","hasGoogleIdentity":true,"hasPassword":false,"hasTelegramIdentity":true,"heightCm":170,
+             "gender":"female","goalsRevision":"goals-v3","hasGoogleIdentity":true,"hasPassword":false,"hasTelegramIdentity":true,"heightCm":170,
              "hydrationGoal":2000,"id":"11111111-1111-1111-1111-111111111111","isActive":true,"isEmailConfirmed":false,
              "language":"ru","lastLoginAtUtc":"2026-10-07T09:30:00Z","lastName":"Fixture","mustChangePassword":false,
              "profileImage":"https://storage.example/profile","profileImageAssetId":"22222222-2222-2222-2222-222222222222",

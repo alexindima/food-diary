@@ -254,7 +254,8 @@ public sealed class CatalogMealPlanBoundaryTests {
                 .Returns(snapshots.ToDictionary(snapshot => snapshot.Id));
             Composition.GetPublicRecipeSummariesAsync(Arg.Any<IReadOnlyCollection<RecipeId>>(), CancellationToken.None)
                 .Returns(snapshots.ToDictionary(snapshot => snapshot.Id, snapshot => snapshot with {
-                    Ingredients = [], IngredientStatus = RecipeIngredientStatus.SummaryOnly,
+                    Ingredients = [],
+                    IngredientStatus = RecipeIngredientStatus.SummaryOnly,
                 }));
         }
 

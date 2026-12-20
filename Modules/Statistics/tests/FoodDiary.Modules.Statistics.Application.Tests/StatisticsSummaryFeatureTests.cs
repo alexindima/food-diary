@@ -32,7 +32,8 @@ public sealed class StatisticsSummaryFeatureTests {
         ValidationResult ambiguous = await validator.ValidateAsync(query);
         Assert.Contains(ambiguous.Errors, error => string.Equals(error.PropertyName, nameof(query.BodyDateFrom), StringComparison.Ordinal));
         Assert.True((await validator.ValidateAsync(query with {
-            BodyDateFrom = new DateOnly(2024, 1, 1), BodyDateTo = new DateOnly(2024, 12, 31),
+            BodyDateFrom = new DateOnly(2024, 1, 1),
+            BodyDateTo = new DateOnly(2024, 12, 31),
         })).IsValid);
     }
 

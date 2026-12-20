@@ -66,7 +66,12 @@ using FoodDiary.Modules.Other.Service.Contracts;
 using FoodDiary.Modules.Other.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Other.Application.Abstractions;
 // using FoodDiary.Modules.Missing.Contracts;
-public class CreateItem {}
+public class CreateItem {
+    public void Observe(ILogger logger, Item item) {
+        logger.LogInformation("Event {EventId} {{Email}}", item.Id);
+        logger.LogWarning("Subscription {SubscriptionId} at {When:o}", item.Id, item.Timestamp);
+    }
+}
 "@
     foreach ($number in 1..31) {
         Write-ControllerFixture "Modules/Probe/tests/Application/Item$number.cs" 'public class ItemTest { [Fact] public void Run() {} }'
@@ -123,6 +128,12 @@ public record Observation(BillingMoneyObservation Transaction, FieldChange<strin
         @($config.optionTypes).Count -ne 1 -or $config.optionTypes[0].type -cne 'ProbeOptions' -or
         @($config.configurationFiles).Count -ne 1 -or $config.configurationFiles[0].path -cne 'Modules/Probe/appsettings.json') {
         throw 'Expected production symbols, fields and configuration only in a nested checkout.'
+    }
+    if (@($sensitive.potentialLogging).Count -ne 1 -or
+        $sensitive.potentialLogging[0].path -cne 'Modules/Probe/Application/CreateItem.cs' -or
+        @($sensitive.potentialLogging[0].fieldNames).Count -ne 1 -or
+        $sensitive.potentialLogging[0].fieldNames[0] -cne 'SubscriptionId') {
+        throw 'Structured logging must detect sensitive placeholders without a local declaration and ignore escaped braces.'
     }
     if (@($sensitive.fields).Count -ne 5 -or
         ($sensitive.fields | Where-Object name -eq 'Transaction').type -cne 'BillingMoneyObservation' -or

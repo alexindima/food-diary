@@ -62,9 +62,18 @@ public sealed class ProductPostgresApiFlowTests(PostgresApiWebApplicationFactory
         using HttpClient client = factory.CreateClient();
         AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));
         using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/products", new {
-            name = "Bread", productType = "Other", baseUnit = "G", baseAmount = 100, defaultPortionAmount = 250,
-            caloriesPerBase = 150, proteinsPerBase = 5, fatsPerBase = 7, carbsPerBase = 20,
-            fiberPerBase = 1, alcoholPerBase = 0, visibility = "Private",
+            name = "Bread",
+            productType = "Other",
+            baseUnit = "G",
+            baseAmount = 100,
+            defaultPortionAmount = 250,
+            caloriesPerBase = 150,
+            proteinsPerBase = 5,
+            fatsPerBase = 7,
+            carbsPerBase = 20,
+            fiberPerBase = 1,
+            alcoholPerBase = 0,
+            visibility = "Private",
         });
         await AssertStatusCodeAsync(HttpStatusCode.Created, created);
         JsonElement original = await created.Content.ReadFromJsonAsync<JsonElement>();
@@ -92,9 +101,15 @@ public sealed class ProductPostgresApiFlowTests(PostgresApiWebApplicationFactory
         }
 
         using HttpResponseMessage replaced = await client.PatchAsJsonAsync(path, new {
-            baseUnit = "Pcs", defaultPortionAmount = 1, expectedRevision,
-            caloriesPerBase = 90, proteinsPerBase = 3, fatsPerBase = 2, carbsPerBase = 15,
-            alcoholPerBase = 0, unknownNutrients = new[] { "fiberPerBase" },
+            baseUnit = "Pcs",
+            defaultPortionAmount = 1,
+            expectedRevision,
+            caloriesPerBase = 90,
+            proteinsPerBase = 3,
+            fatsPerBase = 2,
+            carbsPerBase = 15,
+            alcoholPerBase = 0,
+            unknownNutrients = new[] { "fiberPerBase" },
         });
         await AssertStatusCodeAsync(HttpStatusCode.OK, replaced);
         JsonElement current = await client.GetFromJsonAsync<JsonElement>(path);
@@ -102,7 +117,9 @@ public sealed class ProductPostgresApiFlowTests(PostgresApiWebApplicationFactory
         Assert.NotNull(newRevision);
         Assert.NotEqual(expectedRevision, newRevision, StringComparer.Ordinal);
         using HttpResponseMessage stale = await client.PatchAsJsonAsync(path, new {
-            expectedRevision, defaultPortionAmount = 250, caloriesPerBase = 150,
+            expectedRevision,
+            defaultPortionAmount = 250,
+            caloriesPerBase = 150,
         });
         await AssertStatusCodeAsync(HttpStatusCode.Conflict, stale);
         current = await client.GetFromJsonAsync<JsonElement>(path);

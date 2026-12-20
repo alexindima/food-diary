@@ -31,12 +31,24 @@ public partial class BillingFeatureTests {
         ProcessQueuedBillingWebhookCommandHandler worker = CreateResilientInboxHandler(inbox, new FakeUserRepository(owner), subscriptions, payments);
         DateTime paidAt = Now.AddMinutes(-2);
         BillingWebhookEventModel success = CreateWebhookPaymentEvent(owner, "succeeded", "paid") with {
-            ExternalCustomerId = "customer", ExternalPaymentMethodId = "method", Amount = 300m, Currency = "RUB",
-            CurrentPeriodStartUtc = paidAt, CurrentPeriodEndUtc = paidAt.AddMonths(1), OccurredAtUtc = paidAt, IsAuthoritativeSnapshot = true,
+            ExternalCustomerId = "customer",
+            ExternalPaymentMethodId = "method",
+            Amount = 300m,
+            Currency = "RUB",
+            CurrentPeriodStartUtc = paidAt,
+            CurrentPeriodEndUtc = paidAt.AddMonths(1),
+            OccurredAtUtc = paidAt,
+            IsAuthoritativeSnapshot = true,
         };
         BillingWebhookEventModel cancellation = success with {
-            EventId = "canceled", EventType = "payment.canceled", Status = "canceled", ExternalSubscriptionId = "abandoned",
-            ExternalPaymentMethodId = "abandoned", CurrentPeriodStartUtc = null, CurrentPeriodEndUtc = null, OccurredAtUtc = paidAt.AddMinutes(1),
+            EventId = "canceled",
+            EventType = "payment.canceled",
+            Status = "canceled",
+            ExternalSubscriptionId = "abandoned",
+            ExternalPaymentMethodId = "abandoned",
+            CurrentPeriodStartUtc = null,
+            CurrentPeriodEndUtc = null,
+            OccurredAtUtc = paidAt.AddMinutes(1),
         };
 
         await ProcessAsync(canceledFirst ? cancellation : success);
@@ -54,7 +66,10 @@ public partial class BillingFeatureTests {
 
         // A normalized cancellation or refund of the payment that funded this period still revokes it.
         BillingWebhookEventModel reversal = cancellation with {
-            EventId = "reversal", ExternalSubscriptionId = "paid", ExternalPaymentMethodId = "method", OccurredAtUtc = Now,
+            EventId = "reversal",
+            ExternalSubscriptionId = "paid",
+            ExternalPaymentMethodId = "method",
+            OccurredAtUtc = Now,
         };
         if (refundPaidPayment) {
             reversal = reversal with { EventType = "refund.succeeded", FinancialAction = BillingPaymentKinds.Refund, Status = "refunded" };
@@ -373,7 +388,10 @@ public partial class BillingFeatureTests {
 
         subscription.UpdateCheckoutContext(provider, "customer", "price_monthly", "monthly");
         await ProcessAsync(await EnqueueAsync(active with {
-            EventId = "created", EventType = "customer.subscription.created", ExternalSubscriptionId = "replacement", OccurredAtUtc = Now,
+            EventId = "created",
+            EventType = "customer.subscription.created",
+            ExternalSubscriptionId = "replacement",
+            OccurredAtUtc = Now,
         }));
         Assert.Equal("replacement", subscription.ExternalSubscriptionId);
         Assert.True(owner.HasRole(RoleNames.Premium));

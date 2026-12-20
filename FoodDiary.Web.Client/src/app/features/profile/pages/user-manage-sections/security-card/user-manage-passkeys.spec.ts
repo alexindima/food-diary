@@ -2,7 +2,7 @@ import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../../../environments/environment';
@@ -40,6 +40,76 @@ beforeEach(() => {
 
 afterEach(() => {
     http.verify();
+});
+
+describe('UserManagePasskeysComponent error recovery', () => {
+    it('requires a successful list retry before offering registration', () => {
+        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        http.expectOne(url).flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' });
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        expect(root.querySelector('[role="alert"]')?.textContent).toContain('USER_MANAGE.PASSKEYS.LOAD_FAILED');
+        expect(root.querySelector('[data-testid="passkey-add"]')).toBeNull();
+        const retry = root.querySelector('button');
+        if (!(retry instanceof HTMLButtonElement)) {
+            throw new Error('Passkey list retry button missing');
+        }
+        retry.click();
+        http.expectOne({ url, method: 'GET' }).flush([key]);
+        fixture.detectChanges();
+        expect(root.querySelector('[role="alert"]')).toBeNull();
+        expect(root.textContent).toContain(key.name);
+        expect(button(root, 'add').disabled).toBe(false);
+        expect(registerAsync).not.toHaveBeenCalled();
+    });
+
+    it('ignores duplicate actions and a late removal confirmation during registration', () => {
+        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        http.expectOne(url).flush([key]);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        const confirmation = new Subject<boolean>();
+        open.mockReturnValueOnce({ afterClosed: () => confirmation });
+        const remove = button(root, 'remove');
+        const add = button(root, 'add');
+        remove.click();
+        add.click();
+        add.click();
+        remove.click();
+        confirmation.next(true);
+        confirmation.complete();
+        expect(open).toHaveBeenCalledOnce();
+        http.expectNone(`${url}/key-id`);
+        http.expectOne(`${url}/register/options`).flush(null, {
+            status: HttpStatusCode.TooManyRequests,
+            statusText: 'Too Many Requests',
+        });
+        fixture.detectChanges();
+        expect(root.querySelector('[role="status"]')?.textContent).toContain('FORM_ERRORS.RATE_LIMITED');
+        expect(root.textContent).toContain(key.name);
+        expect(registerAsync).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['NotAllowedError', 'USER_MANAGE.PASSKEYS.CANCELLED'],
+        ['InvalidStateError', 'USER_MANAGE.PASSKEYS.EXISTS'],
+        ['UnknownError', 'USER_MANAGE.PASSKEYS.CREATE_FAILED'],
+    ])('keeps registration available after the authenticator returns %s', async (name, message) => {
+        registerAsync.mockRejectedValueOnce(new DOMException('Registration interrupted', name));
+        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        http.expectOne(url).flush([key]);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        button(root, 'add').click();
+        http.expectOne(`${url}/register/options`).flush(options);
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(root.querySelector('[role="status"]')?.textContent).toContain(message);
+        });
+        http.expectNone(`${url}/register/verify`);
+        expect(root.textContent).toContain(key.name);
+        expect(button(root, 'add').disabled).toBe(false);
+    });
 });
 
 describe('UserManagePasskeysComponent', () => {

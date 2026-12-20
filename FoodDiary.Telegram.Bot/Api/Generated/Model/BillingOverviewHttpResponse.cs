@@ -5,6 +5,8 @@ using System.Text.Json.Serialization;
 namespace FoodDiary.Telegram.Bot.Api.Generated.Model;
 
 internal sealed class BillingOverviewHttpResponse {
+    [JsonPropertyName("agreementVersion")]
+    public string? AgreementVersion { get; init; } = default!;
     [JsonPropertyName("availableProviders")]
     public List<string> AvailableProviders { get; init; } = default!;
     [JsonPropertyName("canStartPremiumTrial")]

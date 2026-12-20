@@ -1470,8 +1470,7 @@ public sealed class SqliteContextSearchReader {
             if (namedPort && item.RecordType is "code") {
                 string[] declarations = item.Title.Split('\n')[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
                 if (names.Skip(1).All(name => declarations.Contains(name, StringComparer.Ordinal))) {
-                    if (nameIndex == 0) { portModules.Add(parts[1]); }
-                    else if (!InterfacePath.IsMatch(path)) { members.Add((item, parts[1])); }
+                    if (nameIndex == 0) { portModules.Add(parts[1]); } else if (!InterfacePath.IsMatch(path)) { members.Add((item, parts[1])); }
                 }
             }
             // For a module list, show each module's own read use case before

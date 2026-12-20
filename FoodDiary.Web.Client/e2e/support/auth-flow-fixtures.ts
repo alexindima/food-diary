@@ -8,6 +8,14 @@ import { jsonFixture, OpenApiFixtures } from './openapi-fixtures.mjs';
 const RECORD_SEPARATOR = '\u001E';
 const HUB_PING = JSON.stringify({ type: MessageType.Ping }) + RECORD_SEPARATOR;
 const HTTP_NO_CONTENT = 204;
+const PASSKEY_AUTOFILL_OPTIONS = {
+    state: 'autofill-fixture',
+    optionsJson: JSON.stringify({
+        challenge: 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8',
+        userVerification: 'required',
+        allowCredentials: [],
+    }),
+};
 const contract = new OpenApiFixtures();
 
 type HubHandshakeState = { handshakes: number };
@@ -67,6 +75,10 @@ export async function installClientAuthApiAsync(
     await page.route('**/api/v1/**', async route => {
         const { pathname } = new URL(route.request().url());
         const method = route.request().method();
+        if (method === 'POST' && pathname === '/api/v1/auth/passkeys/login/options') {
+            await route.fulfill(jsonFixture(contract, method, pathname, PASSKEY_AUTOFILL_OPTIONS));
+            return;
+        }
         if (method === 'POST' && pathname === '/api/v1/auth/session') {
             if (!state.authenticated) {
                 contract.assertResponse(method, pathname, HTTP_NO_CONTENT, undefined);

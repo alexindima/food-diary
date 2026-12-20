@@ -163,7 +163,10 @@ public sealed partial class SharedBillingContextIntegrationTests {
             Assert.Equal(1, waiting.SkippedCount);
             Assert.Equal(0, waiting.FailedCount);
             TelegramStarsUpdateModel renewal = payment with {
-                UpdateId = 25, PaymentChargeId = "renewal", IsFirstRecurring = false, SubscriptionExpirationUtc = now.AddDays(60),
+                UpdateId = 25,
+                PaymentChargeId = "renewal",
+                IsFirstRecurring = false,
+                SubscriptionExpirationUtc = now.AddDays(60),
             };
             ResultAssert.Success(await CreateStarsHandler(recovery).Handle(new ProcessTelegramStarsUpdateCommand(renewal), CancellationToken.None));
         }

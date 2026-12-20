@@ -522,6 +522,25 @@ describe('Profile dietologist writes during notification refresh', () => {
 });
 
 describe('Profile dietologist conflict recovery', () => {
+    it('reloads the replacement invitation after a stale disconnect without revoking it', async () => {
+        const original = dietologistRelationship('Accepted');
+        await createComponentAsync(original, true);
+        const card = openDietologistCard();
+        const replacement = replacementDietologistRelationship();
+        dietologistService.getRelationship.mockReturnValueOnce(of(replacement));
+        dietologistService.revokeRelationship.mockReturnValueOnce(
+            throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })),
+        );
+
+        dietologistButton(card, '.user-manage__dietologist-summary-button button').click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(dietologistService.revokeRelationship).toHaveBeenCalledExactlyOnceWith(original.invitationId);
+        expect(component['dietologistRelationship']()?.invitationId).toBe(replacement.invitationId);
+    });
+
     it('reloads the current relationship on a rejected stale edit without retrying the write', async () => {
         const original = dietologistRelationship('Accepted');
         await createComponentAsync(original);

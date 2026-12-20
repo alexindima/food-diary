@@ -189,7 +189,10 @@ public sealed class AiQuotaAccountingIntegrationTests(PostgresDatabaseFixture da
         clock.Now = reservation.ExpiresOnUtc;
         UserAiUsageModel onExpiry = ResultAssert.Success(await handler.Handle(request, CancellationToken.None));
         Assert.Equal(AiQuotaReservationStatus.QuotaExceeded, await ledger.ReserveAsync(reservation with {
-            RequestId = new string('b', 64), InputTokens = 1, OutputTokens = 1, ExpiresOnUtc = clock.Now.AddMinutes(15),
+            RequestId = new string('b', 64),
+            InputTokens = 1,
+            OutputTokens = 1,
+            ExpiresOnUtc = clock.Now.AddMinutes(15),
         }));
         UserAiUsageModel expired = ResultAssert.Success(await handler.Handle(request, CancellationToken.None));
         var usage = new AiQuotaUsage("vision", "model", AiTokenUsage.FromCounts(10, 20, 30));

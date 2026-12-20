@@ -59,8 +59,13 @@ public partial class ProductsFeatureTests {
         var handler = new UpdateProductCommandHandler(repository, repository, new RecordingCleanupService(),
             new StubUserRepository(user), AllowImageAssetAccessService.Instance, ProductTransactionRunner);
         UpdateProductCommand complete = CreateUpdateProductCommand(user.Id.Value, product.Id.Value, name: "Changed", baseUnit: target) with {
-            DefaultPortionAmount = 1, CaloriesPerBase = 10, ProteinsPerBase = 2, FatsPerBase = 0,
-            CarbsPerBase = 0, FiberPerBase = 0, AlcoholPerBase = 0,
+            DefaultPortionAmount = 1,
+            CaloriesPerBase = 10,
+            ProteinsPerBase = 2,
+            FatsPerBase = 0,
+            CarbsPerBase = 0,
+            FiberPerBase = 0,
+            AlcoholPerBase = 0,
         };
 
         foreach (UpdateProductCommand incomplete in new[] {
@@ -77,7 +82,8 @@ public partial class ProductsFeatureTests {
         }
 
         ResultAssert.Success(await handler.Handle(complete with {
-            FiberPerBase = null, UnknownNutrients = ["fiberPerBase"],
+            FiberPerBase = null,
+            UnknownNutrients = ["fiberPerBase"],
         }, CancellationToken.None));
         Assert.Equal(ProductNutrient.Fiber, product.UnknownNutrients);
         Assert.Equal(0, product.FiberPerBase);

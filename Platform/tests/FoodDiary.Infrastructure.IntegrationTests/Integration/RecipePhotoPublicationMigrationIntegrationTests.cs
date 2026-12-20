@@ -52,9 +52,15 @@ public sealed class RecipePhotoPublicationMigrationIntegrationTests(PostgresData
             () => Assert.False(database.Database.HasPendingModelChanges()));
 
         RecipePublicationRevision Revision(bool current) => new() {
-            Id = Guid.NewGuid(), RecipeId = recipe.Id, OwnerId = author.Id.Value, PolicyVersionId = Guid.NewGuid(),
-            ChangeJson = "{}", ContentJson = "{}", CreatedAt = DateTimeOffset.UtcNow,
-            IsCurrent = current, Status = current ? "Pending" : "Superseded",
+            Id = Guid.NewGuid(),
+            RecipeId = recipe.Id,
+            OwnerId = author.Id.Value,
+            PolicyVersionId = Guid.NewGuid(),
+            ChangeJson = "{}",
+            ContentJson = "{}",
+            CreatedAt = DateTimeOffset.UtcNow,
+            IsCurrent = current,
+            Status = current ? "Pending" : "Superseded",
         };
     }
 

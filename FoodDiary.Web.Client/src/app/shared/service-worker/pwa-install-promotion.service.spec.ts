@@ -100,6 +100,13 @@ describe('PWA promotion visits', () => {
         expect(service.shouldShowBanner()).toBe(true);
     });
 
+    it('never writes an installation deferral in the installed app', () => {
+        pwa.isStandalone.set(true);
+        const service = start();
+        service.deferForCurrentVisit();
+        expect(saved.has(PWA_PROMOTION_VISITS_STORAGE_KEY)).toBe(false);
+    });
+
     it('pauses while checking passkeys and only defers installation until the next visit if the invitation appeared', () => {
         const service = qualify();
         const offer = TestBed.inject(PasskeyOfferService);

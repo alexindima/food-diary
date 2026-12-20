@@ -11,9 +11,18 @@ public sealed partial class RecipePostgresApiFlowTests {
         using HttpClient client = factory.CreateClient();
         AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));
         using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/products", new {
-            name = "Syrup", productType = "Other", baseUnit = "G", baseAmount = 100, defaultPortionAmount = 100,
-            caloriesPerBase = 100, proteinsPerBase = 0, fatsPerBase = 0, carbsPerBase = 25,
-            fiberPerBase = 0, alcoholPerBase = 0, visibility = "Private",
+            name = "Syrup",
+            productType = "Other",
+            baseUnit = "G",
+            baseAmount = 100,
+            defaultPortionAmount = 100,
+            caloriesPerBase = 100,
+            proteinsPerBase = 0,
+            fatsPerBase = 0,
+            carbsPerBase = 25,
+            fiberPerBase = 0,
+            alcoholPerBase = 0,
+            visibility = "Private",
         });
         await AssertStatusCodeAsync(HttpStatusCode.Created, created);
         Guid productId = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
@@ -72,7 +81,11 @@ public sealed partial class RecipePostgresApiFlowTests {
 
     private static async Task<Guid> CreateSingleIngredientRecipeAsync(HttpClient client, string name, object ingredient) {
         using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/recipes", new {
-            name, servings = 1, visibility = "Private", language = "en", languageConfirmed = true,
+            name,
+            servings = 1,
+            visibility = "Private",
+            language = "en",
+            languageConfirmed = true,
             calculateNutritionAutomatically = true,
             steps = new[] { new { description = "Mix", ingredients = new[] { ingredient } } },
         });

@@ -323,6 +323,23 @@ describe('Dashboard writes on teardown', () => {
         expect(goalsService.updateGoals).not.toHaveBeenCalled();
     });
 
+    it('does not show a late meal deletion error on a different page', async () => {
+        const { facade } = setupFacade();
+        const meal = createMeal();
+        mockMealDialog({ action: 'Delete', id: meal.id });
+        const response = new Subject<void>();
+        vi.spyOn(TestBed.inject(MealService), 'deleteById').mockReturnValue(response);
+        const error = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+        const pending = facade.openMealDetailsAsync(meal.id, meal);
+        await vi.waitFor(() => {
+            expect(response.observed).toBe(true);
+        });
+        TestBed.resetTestingModule();
+        response.error(new Error('offline'));
+        await pending;
+        expect(error).not.toHaveBeenCalled();
+    });
+
     it('invalidates nutrition without refreshing a destroyed dashboard after a confirmed meal deletion', async () => {
         const { facade } = setupFacade();
         const meal = createMeal();

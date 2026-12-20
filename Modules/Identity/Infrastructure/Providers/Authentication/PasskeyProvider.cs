@@ -76,8 +76,10 @@ public sealed class PasskeyProvider(
         PasskeyProof proof, PasskeyChallengeState challenge, CancellationToken cancellationToken) {
         try {
             AuthenticatorAttestationRawResponse? response = JsonSerializer.Deserialize<AuthenticatorAttestationRawResponse>(proof.CredentialJson);
-            if (response is not { Type: PublicKeyCredentialType.PublicKey, RawId.Length: > 0 and <= 1023,
-                    Response: { ClientDataJson.Length: > 0, AttestationObject.Length: > 0, }, } ||
+            if (response is not {
+                Type: PublicKeyCredentialType.PublicKey, RawId.Length: > 0 and <= 1023,
+                Response: { ClientDataJson.Length: > 0, AttestationObject.Length: > 0, },
+            } ||
                 !string.Equals(response.Id, WebEncoders.Base64UrlEncode(response.RawId), StringComparison.Ordinal)) {
                 return null;
             }
@@ -99,8 +101,12 @@ public sealed class PasskeyProvider(
         PasskeyProof proof, PasskeyChallengeState challenge, StoredPasskey key, CancellationToken cancellationToken) {
         try {
             AuthenticatorAssertionRawResponse? response = JsonSerializer.Deserialize<AuthenticatorAssertionRawResponse>(proof.CredentialJson);
-            if (response is not { Response: { ClientDataJson.Length: > 0, AuthenticatorData.Length: >= 37,
-                    Signature.Length: > 0, UserHandle.Length: 16, }, } ||
+            if (response is not {
+                Response: {
+                    ClientDataJson.Length: > 0, AuthenticatorData.Length: >= 37,
+                    Signature.Length: > 0, UserHandle.Length: 16,
+                },
+            } ||
                 !response.Response.UserHandle.AsSpan().SequenceEqual(key.UserId.Value.ToByteArray())) {
                 return null;
             }

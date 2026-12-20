@@ -5,8 +5,8 @@ using System.Text.Json.Serialization;
 namespace FoodDiary.Telegram.Bot.Api.Generated.Model;
 
 internal sealed class CreateHydrationFromOperationHttpRequest {
-    [JsonPropertyName("amountMl")]
-    public int AmountMl { get; init; } = default!;
     [JsonPropertyName("timestampUtc")]
     public DateTime TimestampUtc { get; init; } = default!;
+    [JsonPropertyName("amountMl")]
+    public int AmountMl { get; init; } = default!;
 }

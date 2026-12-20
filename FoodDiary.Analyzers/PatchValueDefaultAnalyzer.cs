@@ -24,8 +24,8 @@ public sealed class PatchValueDefaultAnalyzer : DiagnosticAnalyzer {
 
     private static void AnalyzeAction(SymbolAnalysisContext context) {
         if (context.Symbol is not IMethodSymbol {
-                MethodKind: MethodKind.Ordinary, DeclaredAccessibility: Accessibility.Public, IsStatic: false,
-            } method || !HasAttribute(method, "Microsoft.AspNetCore.Mvc.HttpPatchAttribute") ||
+            MethodKind: MethodKind.Ordinary, DeclaredAccessibility: Accessibility.Public, IsStatic: false,
+        } method || !HasAttribute(method, "Microsoft.AspNetCore.Mvc.HttpPatchAttribute") ||
             HasAttribute(method, "Microsoft.AspNetCore.Mvc.NonActionAttribute")) {
             return;
         }

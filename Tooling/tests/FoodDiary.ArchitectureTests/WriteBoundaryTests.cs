@@ -154,8 +154,10 @@ public sealed class WriteBoundaryTests {
                 return callback.Parent is IDelegateCreationOperation {
                     Parent: IArgumentOperation {
                         Parameter.Name: "operation",
-                        Parent: IInvocationOperation { TargetMethod.Name: nameof(IBillingTransactionRunner.ExecuteSerializedAsync),
-                            Parent: IAwaitOperation, } runner,
+                        Parent: IInvocationOperation {
+                            TargetMethod.Name: nameof(IBillingTransactionRunner.ExecuteSerializedAsync),
+                            Parent: IAwaitOperation,
+                        } runner,
                     },
                 } && SymbolEqualityComparer.Default.Equals(runner.TargetMethod.ContainingType,
                     model.Compilation.GetTypeByMetadataName(typeof(IBillingTransactionRunner).FullName!));

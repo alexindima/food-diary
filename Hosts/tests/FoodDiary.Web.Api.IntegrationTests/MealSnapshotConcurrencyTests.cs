@@ -210,8 +210,15 @@ public sealed class MealSnapshotConcurrencyTests(PostgresApiWebApplicationFactor
             recipe.UpdateIdentity(name: "Two");
             step.Update("New");
             db.Add(new RecipePublicationRevision {
-                Id = revisionId, RecipeId = recipe.Id, OwnerId = user.Id.Value, PolicyVersionId = Guid.NewGuid(),
-                CreatedAt = DateTimeOffset.UtcNow, ChangeJson = "null", ContentJson = "{}", Status = "Pending", IsCurrent = true,
+                Id = revisionId,
+                RecipeId = recipe.Id,
+                OwnerId = user.Id.Value,
+                PolicyVersionId = Guid.NewGuid(),
+                CreatedAt = DateTimeOffset.UtcNow,
+                ChangeJson = "null",
+                ContentJson = "{}",
+                Status = "Pending",
+                IsCurrent = true,
             });
             await db.SaveChangesAsync(token);
         };

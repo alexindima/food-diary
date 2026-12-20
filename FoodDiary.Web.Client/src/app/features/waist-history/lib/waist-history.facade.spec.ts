@@ -551,6 +551,22 @@ describe('Measurement revisions and current values', () => {
         expect(facade.latestWaist()).toBeNull();
     });
 
+    it('reloads the latest entry after a stale deletion without deleting the replacement', () => {
+        const page = createWaistPageSummary();
+        const original = requiredItem(page.entries, 0);
+        const updated = { ...original, revision: 'new-revision' };
+        waistEntriesService.getPageSummary.mockReturnValue(of({ ...page, latest: updated, entries: [updated] }));
+        waistEntriesService.remove.mockReturnValueOnce(throwError(() => ({ status: 409, error: { error: 'WaistEntry.Changed' } })));
+
+        facade.deleteEntry(original);
+        TestBed.tick();
+
+        expect(waistEntriesService.remove).toHaveBeenCalledExactlyOnceWith(original.id, original.revision);
+        expect(facade.deleteError()).toBe('WAIST_HISTORY.ERROR_ENTRY_CHANGED');
+        expect(facade.entries()).toEqual([updated]);
+        expect(facade.isSaving()).toBe(false);
+    });
+
     it('reloads after a conflicting edit and keeps the draft tied to its original revision', async () => {
         const page = createWaistPageSummary();
         const original = requiredItem(page.entries, 0);

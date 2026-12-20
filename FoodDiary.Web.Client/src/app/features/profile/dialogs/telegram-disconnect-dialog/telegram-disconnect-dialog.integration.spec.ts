@@ -203,6 +203,24 @@ it('continues with password confirmation after the configured Google provider fa
 });
 
 describe('Telegram disconnect with a Google account', () => {
+    it('ignores a Google initialization failure after the user cancels', async () => {
+        useSyntheticGoogleConfiguration();
+        const loading = new Subject<void>();
+        const initialized = firstValueFrom(loading);
+        initializeGoogle.mockReturnValueOnce(initialized);
+        const { root, result, component } = openDisconnect({ canUsePassword: false, canUseGoogle: true });
+        await vi.waitFor(() => {
+            TestBed.tick();
+            expect(initializeGoogle).toHaveBeenCalledOnce();
+        });
+        button(root, 'COMMON.CANCEL').click();
+        await expect(result).resolves.toBeUndefined();
+        loading.error(new Error('Google Identity script unavailable'));
+        await expect(initialized).rejects.toThrow('Google Identity script unavailable');
+        expect(component['googleUnavailable']()).toBe(false);
+        expect(disconnect).not.toHaveBeenCalled();
+    });
+
     it('ignores the provider callback and does not render its button after the dialog was cancelled', async () => {
         useSyntheticGoogleConfiguration();
         const initialization = new Subject<void>();

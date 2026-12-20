@@ -114,9 +114,9 @@ public sealed class DietologistDeliveryAnalyzer : DiagnosticAnalyzer {
             return false;
         }
         if (branch.Condition is IUnaryOperation {
-                OperatorKind: UnaryOperatorKind.Not,
-                Operand: IAwaitOperation { Operation: IInvocationOperation { TargetMethod.Name: "CanDeliverAsync" } check },
-            } && SymbolEqualityComparer.Default.Equals(check.TargetMethod.ContainingType, policy) &&
+            OperatorKind: UnaryOperatorKind.Not,
+            Operand: IAwaitOperation { Operation: IInvocationOperation { TargetMethod.Name: "CanDeliverAsync" } check },
+        } && SymbolEqualityComparer.Default.Equals(check.TargetMethod.ContainingType, policy) &&
             (branch.WhenTrue is IReturnOperation ||
                 (branch.WhenTrue is IBlockOperation exit && exit.Operations.Length == 1 && exit.Operations[0] is IReturnOperation))) {
             return true;

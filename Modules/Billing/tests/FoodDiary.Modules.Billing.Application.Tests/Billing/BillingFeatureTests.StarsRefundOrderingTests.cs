@@ -151,7 +151,8 @@ public partial class BillingFeatureTests {
         var fixture = new StarsFixture();
         ResultAssert.Success(await fixture.SendAsync(fixture.PreCheckout()));
         ResultAssert.Success(await fixture.SendAsync(fixture.Payment() with {
-            PaymentOccurredAtUtc = fixture.Now.AddDays(-35), SubscriptionExpirationUtc = fixture.Now.AddDays(-5),
+            PaymentOccurredAtUtc = fixture.Now.AddDays(-35),
+            SubscriptionExpirationUtc = fixture.Now.AddDays(-5),
         }));
         ResultAssert.Success(await fixture.SendAsync(fixture.Refund(40, "renewal")));
         BillingPayment refund = Assert.Single(fixture.Payments.Payments, payment => payment.Kind is BillingPaymentKinds.Refund);
@@ -237,7 +238,9 @@ public partial class BillingFeatureTests {
         ResultAssert.Success(await fixture.SendAsync(fixture.Payment()));
         await fixture.Payments.AddAsync(fixture.Order("other_invoice"));
         ResultAssert.Success(await fixture.SendAsync(fixture.Payment() with {
-            UpdateId = 30, PaymentChargeId = "foreign", InvoicePayload = "other_invoice",
+            UpdateId = 30,
+            PaymentChargeId = "foreign",
+            InvoicePayload = "other_invoice",
         }));
 
         ResultAssert.Failure(await fixture.SendAsync(fixture.Refund(40, "foreign")), "Billing.TelegramUpdateQuarantined");

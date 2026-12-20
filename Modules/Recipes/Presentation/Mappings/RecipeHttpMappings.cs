@@ -95,14 +95,14 @@ public static class RecipeHttpMappings {
                                     ingredient.ProductId,
                                     ingredient.NestedRecipeId,
                                     ingredient.Amount) {
-                                        ExpectedRecipeRevision = ingredient.ExpectedRecipeRevision,
-                                        ExpectedProductRevision = ingredient.ExpectedProductRevision,
-                                        ExpectedProductUnit = ingredient.ExpectedProductUnit,
-                                        PublicName = ingredient.PublicName,
-                                        PublicUnit = ingredient.PublicUnit,
-                                        TextName = ingredient.TextName,
-                                        AmountText = ingredient.AmountText,
-                                    })
+                                    ExpectedRecipeRevision = ingredient.ExpectedRecipeRevision,
+                                    ExpectedProductRevision = ingredient.ExpectedProductRevision,
+                                    ExpectedProductUnit = ingredient.ExpectedProductUnit,
+                                    PublicName = ingredient.PublicName,
+                                    PublicUnit = ingredient.PublicUnit,
+                                    TextName = ingredient.TextName,
+                                    AmountText = ingredient.AmountText,
+                                })
                             .ToList()!) { ImageAssetIds = step.ImageAssetIds })
             .ToList();
 }

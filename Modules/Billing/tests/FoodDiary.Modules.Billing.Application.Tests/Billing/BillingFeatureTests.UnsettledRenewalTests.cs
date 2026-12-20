@@ -29,7 +29,10 @@ public partial class BillingFeatureTests {
         IBillingRecurringProviderGateway recurring = Substitute.For<IBillingRecurringProviderGateway>();
         recurring.Provider.Returns(BillingProviderNames.YooKassa);
         BillingRecurringPaymentModel pending = CreateRenewalPayment("charge", "method", "yookassa-renewal:charge:pending") with {
-            Status = "pending", CurrentPeriodStartUtc = null, CurrentPeriodEndUtc = null, OccurredAtUtc = Now,
+            Status = "pending",
+            CurrentPeriodStartUtc = null,
+            CurrentPeriodEndUtc = null,
+            OccurredAtUtc = Now,
         };
         // Both replies carry the same CreatedAt when there is no capture.
         BillingRecurringPaymentModel declined = pending with { EventId = "yookassa-renewal:charge:canceled", Status = "canceled" };

@@ -352,6 +352,8 @@ describe('MealManageFormComponent save errors', () => {
     it.each([
         ['Meal.Changed', 'FORM_ERRORS.EDIT_CONFLICT'],
         ['Product.MeasurementConflict', 'NUTRITION_COMPLETENESS.PRODUCT_CHANGED'],
+        ['Recipe.ServingConflict', 'NUTRITION_COMPLETENESS.SERVING_CHANGED'],
+        ['Meal.UnknownConflict', 'QUICK_MEAL.SAVE_ERROR'],
     ])('keeps the meal draft when the API reports %s', async (code, expected) => {
         const { component, mealManageFacade } = await setupComponentAsync();
         mealManageFacade.submitMealAsync.mockRejectedValue(

@@ -127,6 +127,63 @@ describe('Dashboard passkey invitation', () => {
         expect(promotion.status()).toBe('hidden');
         expect(api.list).toHaveBeenCalledTimes(1);
     });
+});
+
+describe('Dashboard passkey invitation lifetime', () => {
+    it.each(['keys', 'offline'])('ignores late %s from the previous login before the dashboard refreshes', outcome => {
+        const pending = new Subject<unknown[]>();
+        api.list.mockReturnValueOnce(pending);
+        repeatLogin();
+        offer.recordSignIn(owner, Date.now());
+        const replacement = offer.candidate();
+        expect(replacement).not.toBeNull();
+        if (outcome === 'keys') {
+            pending.next([]);
+        } else {
+            pending.error(new Error('offline'));
+        }
+        expect(offer.candidate()).toBe(replacement);
+        expect(deferForCurrentVisit).not.toHaveBeenCalled();
+        expect(promotion.status()).toBe('hidden');
+    });
+
+    it('clears the offer when its dashboard goes away and does not nag after an ignored invitation', () => {
+        repeatLogin();
+        expect(promotion.status()).toBe('ready');
+        TestBed.resetTestingModule();
+        expect(offer.candidate()).toBeNull();
+        const nextOffer = TestBed.inject(PasskeyOfferService);
+        nextOffer.recordSignIn(owner, Date.now());
+        expect(nextOffer.candidate()).toBeNull();
+    });
+
+    it('does not request options at the expiry boundary even if the browser delayed the timer', () => {
+        repeatLogin();
+        const candidate = offer.candidate();
+        if (candidate === null) {
+            throw new Error('Expected an invitation');
+        }
+        const now = vi.spyOn(Date, 'now').mockReturnValue(candidate.expiresAt);
+        try {
+            promotion.create();
+            expect(offer.candidate()).toBeNull();
+            expect(api.beginRegistration).not.toHaveBeenCalled();
+        } finally {
+            now.mockRestore();
+        }
+    });
+
+    it('ignores an options error after sign-out without changing the next dashboard', () => {
+        const options = new Subject<unknown>();
+        api.beginRegistration.mockReturnValueOnce(options);
+        repeatLogin();
+        promotion.create();
+        offer.clear();
+        options.error(new Error('offline'));
+        TestBed.tick();
+        expect(promotion.status()).toBe('hidden');
+        expect(browser.registerAsync).not.toHaveBeenCalled();
+    });
 
     it('aborts pending browser UI when this session ends and never submits a stale proof', async () => {
         const pending = new Subject<PasskeyProof>();

@@ -37,6 +37,8 @@ internal sealed class UserHttpResponse {
     public string? FirstName { get; init; } = default!;
     [JsonPropertyName("gender")]
     public string? Gender { get; init; } = default!;
+    [JsonPropertyName("goalsRevision")]
+    public string GoalsRevision { get; init; } = default!;
     [JsonPropertyName("hasGoogleIdentity")]
     public bool HasGoogleIdentity { get; init; } = default!;
     [JsonPropertyName("hasPassword")]

@@ -9,7 +9,16 @@ public static class RecipeServingRevision {
     public static string Create(Guid id, int servings, double? calories, double? proteins, double? fats,
         double? carbs, double? fiber, double? alcohol, ProductNutrient unknownNutrients, double? totalGrams) {
         byte[] basis = JsonSerializer.SerializeToUtf8Bytes(new {
-            id, servings, calories, proteins, fats, carbs, fiber, alcohol, unknownNutrients, totalGrams,
+            id,
+            servings,
+            calories,
+            proteins,
+            fats,
+            carbs,
+            fiber,
+            alcohol,
+            unknownNutrients,
+            totalGrams,
         });
         return Convert.ToHexStringLower(SHA256.HashData(basis));
     }

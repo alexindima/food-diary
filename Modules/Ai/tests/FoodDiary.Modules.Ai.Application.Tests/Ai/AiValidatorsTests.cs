@@ -415,8 +415,10 @@ public class AiValidatorsTests {
         IAiUsageQuery usage = Substitute.For<IAiUsageQuery>();
         IAiQuotaBalanceQuery balances = Substitute.For<IAiQuotaBalanceQuery>();
         balances.GetQuotaBalanceAsync(userId, start, start.AddDays(3), CancellationToken.None).Returns(new AiUsageTotals(10, 20) {
-            ReservedInputTokens = 5, ReservedOutputTokens = 9,
-            EstimatedInputTokens = 30, EstimatedOutputTokens = 1,
+            ReservedInputTokens = 5,
+            ReservedOutputTokens = 9,
+            EstimatedInputTokens = 30,
+            EstimatedOutputTokens = 1,
         });
         var handler = new GetUserAiUsageSummaryQueryHandler(profiles, usage, balances,
             new TestReadSnapshot(), new FixedDateTimeProvider(start.AddDays(3)));

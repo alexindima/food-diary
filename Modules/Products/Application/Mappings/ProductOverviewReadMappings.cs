@@ -41,6 +41,7 @@ public static class ProductOverviewReadMappings {
             favoriteProductId) {
             Images = product.Images.Select(image => new ProductImageModel(image.ImageAssetId, image.ImageUrl)).ToList(),
             UsdaEnglishName = product.UsdaEnglishName,
-            MeasurementRevision = product.MeasurementRevision, UnknownNutrients = ProductNutrientFields.Format(product.UnknownNutrients),
+            MeasurementRevision = product.MeasurementRevision,
+            UnknownNutrients = ProductNutrientFields.Format(product.UnknownNutrients),
         }.WithRevision();
 }

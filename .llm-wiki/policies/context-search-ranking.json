@@ -68,7 +68,7 @@
     "roleScorePerMatch": 80,
     "maximumRoleScore": 240,
     "roleScoreOverrides": {"consumers": 120, "factory": 240},
-    "roleTerms": ["attribute", "binder", "configuration", "consumer", "consumers", "controller", "dialog", "entity", "exception", "facade", "factory", "gateway", "handler", "interceptor", "mapping", "middleware", "options", "plan", "provider", "remove", "renderer", "repository", "result", "sender", "service", "store", "tracker", "validator", "worker"],
+    "roleTerms": ["attribute", "binder", "configuration", "consumer", "consumers", "controller", "dialog", "entity", "exception", "facade", "factory", "form", "gateway", "handler", "interceptor", "mapping", "middleware", "options", "plan", "provider", "remove", "renderer", "repository", "result", "sender", "service", "store", "tracker", "validator", "worker"],
     "domainIntentTerms": ["domain", "entity"],
     "domainPathPrefixes": ["FoodDiary.Domain/", "Services/MailInbox/FoodDiary.MailInbox.Domain/", "Services/MailRelay/FoodDiary.MailRelay.Domain/"],
     "domainScore": 220,

@@ -433,7 +433,7 @@ describe('FastingFacade check-in refresh failures', () => {
     });
 });
 
-describe('FastingFacade session completion', () => {
+describe('FastingFacade stale session actions', () => {
     beforeEach(setupFacade);
     afterEach(teardownFacade);
 
@@ -443,6 +443,20 @@ describe('FastingFacade session completion', () => {
         expect(fastingService.end).not.toHaveBeenCalled();
     });
 
+    it('ignores duration and cycle actions after the session ends', () => {
+        const completed = { ...activeSession, endedAtUtc: utcInstant('2026-04-12T12:00:00Z'), isCompleted: true };
+        facade.currentSession.set(completed);
+
+        facade.reduceTargetByHours(CUSTOM_REDUCE_HOURS);
+        facade.skipCyclicDay();
+        facade.postponeCyclicDay();
+
+        expect(fastingService.reduceTarget).not.toHaveBeenCalled();
+        expect(fastingService.skipCyclicDay).not.toHaveBeenCalled();
+        expect(fastingService.postponeCyclicDay).not.toHaveBeenCalled();
+        expect(facade.currentSession()).toBe(completed);
+    });
+
     it('requires a fresh confirmation when the duration changes while the dialog is open', () => {
         const updated = { ...activeSession, durationRevision: activeSession.durationRevision + 1 };
         facade.currentSession.set(updated);
@@ -450,6 +464,11 @@ describe('FastingFacade session completion', () => {
         expect(fastingService.end).not.toHaveBeenCalled();
         expect(facade.currentSession()).toEqual(updated);
     });
+});
+
+describe('FastingFacade session completion', () => {
+    beforeEach(setupFacade);
+    afterEach(teardownFacade);
 
     it('refreshes the overview and explains why an end request for a replaced session failed', () => {
         facade.currentSession.set(activeSession);

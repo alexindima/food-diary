@@ -13,6 +13,7 @@ import { AuthFlowFacade } from './auth-flow.facade';
 
 let authServiceMock: {
     login: ReturnType<typeof vi.fn>;
+    getPasskeyLoginOptions: ReturnType<typeof vi.fn>;
     loginWithPasskey: ReturnType<typeof vi.fn>;
     loginWithGoogle: ReturnType<typeof vi.fn>;
     linkGoogle: ReturnType<typeof vi.fn>;
@@ -32,6 +33,7 @@ let marketingAttributionMock: {
 beforeEach(() => {
     authServiceMock = {
         login: vi.fn(),
+        getPasskeyLoginOptions: vi.fn(),
         loginWithPasskey: vi.fn(),
         loginWithGoogle: vi.fn(),
         linkGoogle: vi.fn(),
@@ -59,6 +61,15 @@ beforeEach(() => {
 });
 
 describe('AuthFlowFacade login', () => {
+    it('preserves the challenge and its opaque state without signing in while requesting options', async () => {
+        const options = { state: 'attempt', optionsJson: '{"challenge":"AQ"}' };
+        authServiceMock.getPasskeyLoginOptions.mockReturnValue(of(options));
+
+        await expect(firstValueFrom(TestBed.inject(AuthFlowFacade).getPasskeyLoginOptions())).resolves.toEqual(options);
+        expect(authServiceMock.loginWithPasskey).not.toHaveBeenCalled();
+        expect(localizationServiceMock.loadApplicationTranslationsAsync).not.toHaveBeenCalled();
+    });
+
     it('prepares the profile language on passkey login and preserves the reauthentication owner check', async () => {
         const facade = TestBed.inject(AuthFlowFacade);
         const request = { state: 'attempt', credentialJson: '{}', rememberMe: false, expectedUserId: entityId<'user'>('owner') };

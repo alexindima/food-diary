@@ -29,7 +29,13 @@ public static class CatalogMealPlanRevision {
     private static string Hash(Guid id, string name, string? description, string dietType, int durationDays,
         double? targetCaloriesPerDay, bool isCurated, IEnumerable<Day> days) {
         var state = new {
-            id, name, description, dietType, durationDays, targetCaloriesPerDay, isCurated,
+            id,
+            name,
+            description,
+            dietType,
+            durationDays,
+            targetCaloriesPerDay,
+            isCurated,
             days = days.OrderBy(day => day.DayNumber).Select(day => day with { Meals = day.Meals.OrderBy(meal => meal.Id) }),
         };
         return Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state)));

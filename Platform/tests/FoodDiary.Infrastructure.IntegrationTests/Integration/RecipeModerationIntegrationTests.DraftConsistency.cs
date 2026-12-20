@@ -59,9 +59,18 @@ public sealed partial class RecipeModerationIntegrationTests {
         RecipeModel proposal = ResultAssert.Success(await SaveAsync(change));
         Guid revisionId = GetRevisionId(proposal);
         UpdateRecipeCommand privatize = change with {
-            Name = null, ClearDescription = false, Comment = "Updated note", CookTime = null,
-            ClearPrepTime = false, Servings = null, Language = null, LanguageConfirmed = null,
-            ImageAssetIds = null, Steps = null, Visibility = nameof(Visibility.Private), ExpectedRevision = proposal.Revision!,
+            Name = null,
+            ClearDescription = false,
+            Comment = "Updated note",
+            CookTime = null,
+            ClearPrepTime = false,
+            Servings = null,
+            Language = null,
+            LanguageConfirmed = null,
+            ImageAssetIds = null,
+            Steps = null,
+            Visibility = nameof(Visibility.Private),
+            ExpectedRevision = proposal.Revision!,
         };
         ResultAssert.Failure(await SaveAsync(privatize with { ImageAssetIds = [Guid.Empty] }));
         Assert.Equal(RecipePublicationStatuses.Pending, (await GetItemAsync(provider, revisionId)).Status);

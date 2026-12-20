@@ -21,6 +21,10 @@ $categories = [ordered]@{
     privateContent = '(?i)(MessageBody|MessageContent|Comment|Notes|Prompt|ImageUrl|ImageAsset|ReportReason)'
 }
 
+# Structured logging arguments can come from another type, with no local field declaration.
+$placeholder = [regex]'(?<!\{)\{[@$]?(?<name>[A-Za-z_][A-Za-z0-9_]*)(?:,-?\d+)?(?::[^{}]*)?\}(?!\})'
+$sensitiveName = [regex]($categories.Values -join '|')
+
 # Match declaration positions, including positional records and properties with
 # attributes. A comma can separate generic arguments inside a type, but cannot
 # end it. Otherwise calls and base-interface lists look like field declarations.
@@ -93,12 +97,16 @@ foreach ($file in $sourceFiles) {
                     $call -match "\b$([regex]::Escape($_.name))\b|\{$([regex]::Escape($_.name))\}"
                 } |
                 Select-Object -ExpandProperty name -Unique
+            foreach ($token in $placeholder.Matches($call)) {
+                $property = $token.Groups['name'].Value
+                if ($sensitiveName.IsMatch($property)) { $property }
+            }
         )
         if ($matchedNames.Count -gt 0) {
             $potentialLogging.Add([pscustomobject]@{
                 path = $path
                 line = 1 + [regex]::Matches($content.Substring(0, $logMatch.Index), "`n").Count
-                fieldNames = $matchedNames
+                fieldNames = @($matchedNames | Sort-Object -Unique)
             })
         }
     }
@@ -154,7 +162,7 @@ $result = [ordered]@{
     schemaVersion = 1
     semantics = [ordered]@{
         inventory = 'Name-and-context-based candidate sensitive fields. Constructors and cancellation primitives are excluded; generic quantity Amount fields are not financial without billing or monetary context, and SQL/query text constants are not runtime identity values. Confirm semantics in source before making privacy claims.'
-        potentialLogging = 'A logging call near a candidate field name. This is a review lead, not proof that a runtime value is logged.'
+        potentialLogging = 'A logging call referencing a candidate field or a sensitive-looking structured placeholder. This is a review lead, not proof that a runtime value is logged.'
         externalTransfers = 'An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload.'
     }
     summary = [ordered]@{

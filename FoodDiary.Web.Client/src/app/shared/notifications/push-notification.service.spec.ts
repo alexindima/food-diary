@@ -442,6 +442,26 @@ describe('PushNotificationService service worker renewal', () => {
         await vi.advanceTimersByTimeAsync(0);
         expect(notificationService.removeWebPushSubscription).toHaveBeenCalledOnce();
     });
+});
+
+describe('PushNotificationService interrupted worker renewal', () => {
+    useSessionCleanupTimers();
+
+    it('keeps the device registration intact if the account changes during worker endpoint removal', async () => {
+        const current = createPushSubscription('https://push.example.com/subscriptions/removal-after-account-change');
+        await beginWithConfirmedDeviceAsync(current);
+        const pending = new Subject<void>();
+        notificationService.removeWebPushSubscription.mockReturnValueOnce(pending);
+        swPush.subscription = of(null);
+        subscriptionChanges$.next({ oldSubscription: current, newSubscription: null });
+        await vi.advanceTimersByTimeAsync(0);
+        expect(pending.observed).toBe(true);
+        authService.getUserId.mockReturnValue('user-b');
+        pending.next();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(service.currentSubscriptionEndpoint()).toBe(current.endpoint);
+        expect(notificationService.upsertWebPushSubscription).not.toHaveBeenCalled();
+    });
 
     it('lets logout clean up its own registration when a queued worker renewal belongs to the ending session', async () => {
         const current = createPushSubscription('https://push.example.com/subscriptions/logout-before-renewal');

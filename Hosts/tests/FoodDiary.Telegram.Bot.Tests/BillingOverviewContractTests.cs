@@ -9,6 +9,7 @@ public sealed class BillingOverviewContractTests {
     public void BillingOverview_PreservesTheCompleteWireContractDuringRoundTrip() {
         const string json = """
             {
+              "agreementVersion": "agreement-v2",
               "availableProviders": ["paddle"],
               "canStartPremiumTrial": false,
               "cancelAtPeriodEnd": false,

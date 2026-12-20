@@ -42,13 +42,13 @@ public static class RecipeOverviewReadMappings {
             [.. recipe.Steps.Select(ToStepModel)],
             isFavorite,
             favoriteRecipeId) {
-                ServingRevision = recipe.ServingRevision,
-                LanguageConfirmed = recipe.LanguageConfirmed,
-                Language = recipe.Language,
-                MissingIngredientCount = recipe.MissingIngredientCount,
-                UnknownNutrients = ProductNutrientFields.Format(recipe.UnknownNutrients),
-                Images = recipe.Images.Select(image => new RecipeImageModel(image.ImageAssetId, image.ImageUrl)).ToList(),
-            }.WithEditRevision();
+            ServingRevision = recipe.ServingRevision,
+            LanguageConfirmed = recipe.LanguageConfirmed,
+            Language = recipe.Language,
+            MissingIngredientCount = recipe.MissingIngredientCount,
+            UnknownNutrients = ProductNutrientFields.Format(recipe.UnknownNutrients),
+            Images = recipe.Images.Select(image => new RecipeImageModel(image.ImageAssetId, image.ImageUrl)).ToList(),
+        }.WithEditRevision();
 
     private static RecipeStepModel ToStepModel(RecipeOverviewStepReadItem step) =>
         new(

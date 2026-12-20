@@ -72,16 +72,16 @@ public static class RecipeMappings {
             steps,
             isFavorite,
             favoriteRecipeId) {
-                ServingRevision = RecipeServingRevision.Create(recipe.Id.Value, recipe.Servings, nutrition.TotalCalories,
+            ServingRevision = RecipeServingRevision.Create(recipe.Id.Value, recipe.Servings, nutrition.TotalCalories,
                     nutrition.TotalProteins, nutrition.TotalFats, nutrition.TotalCarbs, nutrition.TotalFiber, nutrition.TotalAlcohol,
                     nutrition.UnknownNutrients, RecipeServingRevision.TotalGrams(
                         steps.SelectMany(step => step.Ingredients).Select(item => (item.Amount, item.ProductBaseUnit)))),
-                LanguageConfirmed = recipe.LanguageConfirmed,
-                Language = recipe.Language,
-                MissingIngredientCount = nutrition.MissingIngredientCount,
-                UnknownNutrients = ProductNutrientFields.Format(nutrition.UnknownNutrients),
-                Images = recipe.Images.OrderBy(image => image.Position).Select(image => new RecipeImageModel(image.ImageAssetId.Value, image.ImageUrl)).ToList(),
-            }.WithEditRevision();
+            LanguageConfirmed = recipe.LanguageConfirmed,
+            Language = recipe.Language,
+            MissingIngredientCount = nutrition.MissingIngredientCount,
+            UnknownNutrients = ProductNutrientFields.Format(nutrition.UnknownNutrients),
+            Images = recipe.Images.OrderBy(image => image.Position).Select(image => new RecipeImageModel(image.ImageAssetId.Value, image.ImageUrl)).ToList(),
+        }.WithEditRevision();
     }
 
     private static RecipeStepModel ToStepModel(RecipeStep step, UserId ownerId, bool isOwnedByCurrentUser) {

@@ -594,8 +594,7 @@ public partial class BillingFeatureTests {
         public Task<bool> HasPendingActivationAsync(string provider, string customerId, CancellationToken cancellationToken) =>
             Task.FromResult(Events.Any(item => item.Status is not BillingWebhookEvent.ProcessedStatus &&
                 string.Equals(item.Provider, provider, StringComparison.Ordinal) && item.ParsedEventJson is { } json &&
-                JsonSerializer.Deserialize<BillingWebhookEventModel>(json) is
-                    { UpdatesSubscription: true, Status: "active" or "trialing" } activation &&
+                JsonSerializer.Deserialize<BillingWebhookEventModel>(json) is { UpdatesSubscription: true, Status: "active" or "trialing" } activation &&
                 string.Equals(activation.ExternalCustomerId, customerId, StringComparison.Ordinal)));
 
         public Task<bool> WasProcessedForAgreementAsync(

@@ -296,6 +296,13 @@ if (@(Compare-Object @($scanConsumers.consumers.path) @($graphConsumers.consumer
     $graphConsumers.declarationPath -ne $scanConsumers.declarationPath) {
     throw 'Graph-prefiltered contract consumers differ from the authoritative repository scan.'
 }
+if (@($consumers.consumers | Where-Object {
+    $_.path -eq 'FoodDiary.Analyzers/CompositePageSnapshotAnalyzer.cs' -and
+    $_.relationKind -eq 'qualified-name-literal' -and
+    $_.symbol -ceq 'FoodDiary.Modules.Recipes.Contracts.Common.IRecipeOverviewReadService'
+}).Count -ne 1) {
+    throw 'Code graph omitted the recipe contract metadata lookup or lost its qualified literal provenance.'
+}
 $coverage = & $manager coverage -SkipRefresh -Format Json | ConvertFrom-Json
 $powerShellCoverage = @($coverage.languages | Where-Object language -eq 'powershell')
 if ($powerShellCoverage.Count -ne 1 -or [int]$powerShellCoverage[0].files -lt 100) {

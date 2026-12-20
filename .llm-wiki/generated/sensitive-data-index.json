@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "semantics": {
     "inventory": "Name-and-context-based candidate sensitive fields. Constructors and cancellation primitives are excluded; generic quantity Amount fields are not financial without billing or monetary context, and SQL/query text constants are not runtime identity values. Confirm semantics in source before making privacy claims.",
-    "potentialLogging": "A logging call near a candidate field name. This is a review lead, not proof that a runtime value is logged.",
+    "potentialLogging": "A logging call referencing a candidate field or a sensitive-looking structured placeholder. This is a review lead, not proof that a runtime value is logged.",
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
@@ -13,7 +13,7 @@
     "financial": 209,
     "privateContent": 421,
     "boundaryFiles": 271,
-    "potentialLoggingLeads": 0,
+    "potentialLoggingLeads": 9,
     "externalTransferLeads": 3
   },
   "fields": [
@@ -78,21 +78,21 @@
       "name": "PaddleClientToken",
       "type": "string?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 28
+      "line": 30
     },
     {
       "category": "credential",
       "name": "HasPassword",
       "type": "bool",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/UserHttpResponse.cs",
-      "line": 43
+      "line": 45
     },
     {
       "category": "credential",
       "name": "MustChangePassword",
       "type": "bool",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/UserHttpResponse.cs",
-      "line": 63
+      "line": 65
     },
     {
       "category": "credential",
@@ -1443,35 +1443,35 @@
       "name": "ManageBillingAvailable",
       "type": "bool",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 24
+      "line": 26
     },
     {
       "category": "financial",
       "name": "NextBillingAttemptUtc",
       "type": "DateTime?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 26
+      "line": 28
     },
     {
       "category": "financial",
       "name": "PaddleMonthlyPriceId",
       "type": "string?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 30
+      "line": 32
     },
     {
       "category": "financial",
       "name": "PaddleYearlyPriceId",
       "type": "string?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 32
+      "line": 34
     },
     {
       "category": "financial",
       "name": "SubscriptionStatus",
       "type": "string?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 50
+      "line": 52
     },
     {
       "category": "financial",
@@ -3074,21 +3074,21 @@
       "name": "TotalCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 395
+      "line": 398
     },
     {
       "category": "health",
       "name": "IsNutritionAutoCalculated",
       "type": "bool",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 401
+      "line": 404
     },
     {
       "category": "health",
       "name": "ManualCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 402
+      "line": 405
     },
     {
       "category": "health",
@@ -3221,21 +3221,21 @@
       "name": "HeightCm",
       "type": "double?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/UserHttpResponse.cs",
-      "line": 47
+      "line": 49
     },
     {
       "category": "health",
       "name": "HydrationGoal",
       "type": "double?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/UserHttpResponse.cs",
-      "line": 49
+      "line": 51
     },
     {
       "category": "health",
       "name": "WeightKg",
       "type": "double?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/UserHttpResponse.cs",
-      "line": 89
+      "line": 91
     },
     {
       "category": "health",
@@ -9220,7 +9220,7 @@
       "name": "TelegramStarsPrice",
       "type": "int?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 52
+      "line": 54
     },
     {
       "category": "identity",
@@ -9262,14 +9262,14 @@
       "name": "HasTelegramIdentity",
       "type": "bool",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/UserHttpResponse.cs",
-      "line": 45
+      "line": 47
     },
     {
       "category": "identity",
       "name": "IsEmailConfirmed",
       "type": "bool",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/UserHttpResponse.cs",
-      "line": 55
+      "line": 57
     },
     {
       "category": "identity",
@@ -10942,21 +10942,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 388
+      "line": 391
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 390
+      "line": 393
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 391
+      "line": 394
     },
     {
       "category": "privateContent",
@@ -11026,7 +11026,7 @@
       "name": "ProfileImageAssetId",
       "type": "Guid?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/UserHttpResponse.cs",
-      "line": 67
+      "line": 69
     },
     {
       "category": "privateContent",
@@ -15726,7 +15726,71 @@
       "fieldCount": 1
     }
   ],
-  "potentialLogging": [],
+  "potentialLogging": [
+    {
+      "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
+      "line": 140,
+      "fieldNames": [
+        "SubscriptionId"
+      ]
+    },
+    {
+      "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
+      "line": 150,
+      "fieldNames": [
+        "SubscriptionId"
+      ]
+    },
+    {
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Application/Emails/Services/MailRelayMessageProcessor.cs",
+      "line": 20,
+      "fieldNames": [
+        "QueuedEmailId"
+      ]
+    },
+    {
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Application/Emails/Services/MailRelayMessageProcessor.cs",
+      "line": 45,
+      "fieldNames": [
+        "QueuedEmailId"
+      ]
+    },
+    {
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Application/Emails/Services/MailRelayMessageProcessor.cs",
+      "line": 58,
+      "fieldNames": [
+        "QueuedEmailId"
+      ]
+    },
+    {
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Application/Emails/Services/MailRelayMessageProcessor.cs",
+      "line": 75,
+      "fieldNames": [
+        "QueuedEmailId"
+      ]
+    },
+    {
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Application/Emails/Services/MailRelayMessageProcessor.cs",
+      "line": 90,
+      "fieldNames": [
+        "QueuedEmailId"
+      ]
+    },
+    {
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/RabbitMqMailRelayConsumerHostedService.cs",
+      "line": 130,
+      "fieldNames": [
+        "QueuedEmailId"
+      ]
+    },
+    {
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/RabbitMqMailRelayDispatchNotifier.cs",
+      "line": 10,
+      "fieldNames": [
+        "QueuedEmailId"
+      ]
+    }
+  ],
   "externalTransfers": [
     {
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",

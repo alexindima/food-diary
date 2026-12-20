@@ -220,10 +220,10 @@ public sealed partial class RecipeModerationIntegrationTests(PostgresDatabaseFix
             PrepTime: null, CookTime: null, Servings: null, visibility.ToString(), CalculateNutritionAutomatically: true,
             ManualCalories: null, ManualProteins: null, ManualFats: null, ManualCarbs: null, ManualFiber: null, ManualAlcohol: null,
             Steps: CreateSteps()) {
-                Language = "en",
-                ImageAssetIds = imageIds,
-                ExpectedRevision = current is null ? revision : $"{revision}.draft.{current.RevisionId:N}",
-            };
+            Language = "en",
+            ImageAssetIds = imageIds,
+            ExpectedRevision = current is null ? revision : $"{revision}.draft.{current.RevisionId:N}",
+        };
         return ResultAssert.Success(await scope.ServiceProvider.GetRequiredService<IRequestHandler<UpdateRecipeCommand, Result<RecipeModel>>>()
             .Handle(command, CancellationToken.None));
     }

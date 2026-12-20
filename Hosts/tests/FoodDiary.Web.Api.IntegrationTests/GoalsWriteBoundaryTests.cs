@@ -112,7 +112,9 @@ public sealed class GoalsWriteBoundaryTests(TestAuthApiWebApplicationFactory fac
         JsonElement before = await client.GetFromJsonAsync<JsonElement>(Profile);
         using HttpResponseMessage future = await client.PatchAsJsonAsync(Profile, new { firstName = "Changed", birthDate = DateTime.UtcNow.AddDays(2) });
         using HttpResponseMessage negative = await client.PatchAsJsonAsync(Profile, new {
-            firstName = "Changed", hydrationGoal = -1, expectedGoalsRevision = before.GetProperty("goalsRevision").GetString(),
+            firstName = "Changed",
+            hydrationGoal = -1,
+            expectedGoalsRevision = before.GetProperty("goalsRevision").GetString(),
         });
         Assert.Equal(HttpStatusCode.BadRequest, future.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, negative.StatusCode);

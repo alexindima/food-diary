@@ -78,6 +78,21 @@ describe('WearableConnectionsComponent loading', () => {
 });
 
 describe('WearableConnectionsComponent actions', () => {
+    it('reloads the replacement connection after a stale disconnect without retrying the request', () => {
+        const { component, fixture, service } = setupComponent();
+        const replacement = { ...CONNECTION, revision: 'new-revision' };
+        service.disconnect.mockReturnValueOnce(throwError(() => ({ status: 409 })));
+        service.getConnections.mockReturnValueOnce(of([replacement]));
+
+        const host = fixture.nativeElement as HTMLElement;
+        host.querySelector<HTMLButtonElement>('.provider-row button')?.click();
+        fixture.detectChanges();
+
+        expect(service.disconnect).toHaveBeenCalledExactlyOnceWith('Fitbit', 'observed');
+        expect(service.getConnections).toHaveBeenCalledTimes(2);
+        expect(requiredItem(component['providerRows'](), 0).connection).toEqual(replacement);
+    });
+
     it('delegates disconnect to service and reloads connections', () => {
         const { component, fixture, service } = setupComponent();
 

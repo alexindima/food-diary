@@ -363,6 +363,13 @@ describe('MealService saved recognition metadata', () => {
 });
 
 describe('MealService update', () => {
+    it.each([undefined, null, ''])('rejects an update locally when the revision is %j', async revision => {
+        const pending = firstValueFrom(service.update(entityId<'meal'>('m1'), createMealManageDto(), revision));
+
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.Conflict, error: { error: 'Meal.Changed' } });
+        httpMock.expectNone(`${BASE_URL}/m1`);
+    });
+
     it('should send explicit metadata and photo clears in a PATCH', async () => {
         const cleared = { mealType: null, comment: null, imageUrl: null, imageAssetId: null };
         const updateData = { ...createMealManageDto(), ...cleared };

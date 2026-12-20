@@ -55,9 +55,18 @@ public sealed class ShoppingListRevisionApiTests(PostgresApiWebApplicationFactor
         using HttpClient client = factory.CreateClient();
         AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAsync(client));
         using HttpResponseMessage product = await client.PostAsJsonAsync("/api/v1/products", new {
-            name = "Walnuts", productType = "Other", baseUnit = "G", baseAmount = 100, defaultPortionAmount = 100,
-            caloriesPerBase = 150, proteinsPerBase = 5, fatsPerBase = 7, carbsPerBase = 20,
-            fiberPerBase = 1, alcoholPerBase = 0, visibility = "Private",
+            name = "Walnuts",
+            productType = "Other",
+            baseUnit = "G",
+            baseAmount = 100,
+            defaultPortionAmount = 100,
+            caloriesPerBase = 150,
+            proteinsPerBase = 5,
+            fatsPerBase = 7,
+            carbsPerBase = 20,
+            fiberPerBase = 1,
+            alcoholPerBase = 0,
+            visibility = "Private",
         });
         Assert.Equal(HttpStatusCode.Created, product.StatusCode);
         JsonElement data = await product.Content.ReadFromJsonAsync<JsonElement>();
@@ -70,8 +79,16 @@ public sealed class ShoppingListRevisionApiTests(PostgresApiWebApplicationFactor
         Assert.NotNull(list);
         string route = $"/api/v1/shopping-lists/{list.Id}";
         using HttpResponseMessage change = await client.PatchAsJsonAsync($"/api/v1/products/{productId}", new {
-            baseUnit = "Pcs", baseAmount = 1, defaultPortionAmount = 1, expectedRevision = data.GetProperty("revision").GetString(),
-            caloriesPerBase = 15, proteinsPerBase = 0.5, fatsPerBase = 0.7, carbsPerBase = 2, fiberPerBase = 0.1, alcoholPerBase = 0,
+            baseUnit = "Pcs",
+            baseAmount = 1,
+            defaultPortionAmount = 1,
+            expectedRevision = data.GetProperty("revision").GetString(),
+            caloriesPerBase = 15,
+            proteinsPerBase = 0.5,
+            fatsPerBase = 0.7,
+            carbsPerBase = 2,
+            fiberPerBase = 0.1,
+            alcoholPerBase = 0,
         });
         Assert.Equal(HttpStatusCode.OK, change.StatusCode);
 
@@ -93,9 +110,18 @@ public sealed class ShoppingListRevisionApiTests(PostgresApiWebApplicationFactor
         AuthenticationResponseCookies.ApplyBrowserSession(owner, await RegisterAsync(owner));
         AuthenticationResponseCookies.ApplyBrowserSession(shopper, await RegisterAsync(shopper));
         using HttpResponseMessage created = await owner.PostAsJsonAsync("/api/v1/products", new {
-            name = "Walnuts", productType = "Other", baseUnit = "G", baseAmount = 100, defaultPortionAmount = 100,
-            caloriesPerBase = 150, proteinsPerBase = 5, fatsPerBase = 7, carbsPerBase = 20,
-            fiberPerBase = 1, alcoholPerBase = 0, visibility = "Public",
+            name = "Walnuts",
+            productType = "Other",
+            baseUnit = "G",
+            baseAmount = 100,
+            defaultPortionAmount = 100,
+            caloriesPerBase = 150,
+            proteinsPerBase = 5,
+            fatsPerBase = 7,
+            carbsPerBase = 20,
+            fiberPerBase = 1,
+            alcoholPerBase = 0,
+            visibility = "Public",
         });
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         JsonElement product = await created.Content.ReadFromJsonAsync<JsonElement>();
@@ -110,7 +136,8 @@ public sealed class ShoppingListRevisionApiTests(PostgresApiWebApplicationFactor
         string route = $"/api/v1/shopping-lists/{list.Id}";
 
         using HttpResponseMessage hide = await owner.PatchAsJsonAsync($"/api/v1/products/{productId}", new {
-            visibility = "Private", expectedRevision = product.GetProperty("revision").GetString(),
+            visibility = "Private",
+            expectedRevision = product.GetProperty("revision").GetString(),
         });
         Assert.Equal(HttpStatusCode.OK, hide.StatusCode);
         ShoppingListHttpResponse before = await GetListAsync(shopper, route);

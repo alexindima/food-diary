@@ -78,6 +78,7 @@ test('recipe grams decode to servings and a used recipe preserves the saved meal
         // The existing owner policy rejects edits to a recipe already used in a meal.
         const rejected = await request.patch(`${owned.frontendUrl}/api/v1/recipes/${recipeId}`, {
             headers,
+            params: { expectedRevision: wireString(recipe['revision']) },
             data: { ...recipeData, servings: 4 } satisfies UpdateRecipeHttpRequest,
         });
         expect(rejected.status()).toBe(HTTP_BAD_REQUEST);

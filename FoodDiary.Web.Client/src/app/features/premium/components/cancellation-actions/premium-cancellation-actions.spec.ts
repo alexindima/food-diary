@@ -218,6 +218,23 @@ describe('Premium cancellation', () => {
 });
 
 describe('Premium cancellation conflicts and errors', () => {
+    it('leaves the agreement unchanged if refreshing after a stale confirmation fails', async () => {
+        cancel.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })));
+        readOverview.mockReturnValueOnce(throwError(() => new Error('Offline')));
+        const { fixture, changed, action } = await setupAsync();
+        const dialog = await openDialogAsync(action, fixture);
+
+        findButton('CONFIRM', dialog).click();
+        await stabilizeAsync(fixture);
+        await waitForAvailableActionAsync(action, fixture);
+
+        expect(cancel).toHaveBeenCalledExactlyOnceWith('displayed-version');
+        expect(readOverview).toHaveBeenCalledOnce();
+        expect(changed).not.toHaveBeenCalled();
+        expect(feedback).not.toHaveBeenCalled();
+        expect(toast.error).toHaveBeenCalledExactlyOnceWith('PREMIUM_PAGE.CANCELLATION.ERROR', { key: 'premium-cancellation-result' });
+    });
+
     it('does not confirm a replacement agreement when the displayed overview changes during the dialog', async () => {
         const { fixture, action } = await setupAsync();
         const dialog = await openDialogAsync(action, fixture);

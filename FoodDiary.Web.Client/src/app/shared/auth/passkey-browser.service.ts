@@ -143,7 +143,7 @@ function descriptor(value: PublicKeyCredentialDescriptorJSON): PublicKeyCredenti
 }
 
 function decode(value: string): Uint8Array<ArrayBuffer> {
-    return Uint8Array.from(atob(value.replaceAll('-', '+').replaceAll('_', '/')), char => char.codePointAt(0) ?? 0);
+    return Uint8Array.from(atob(value.replaceAll('-', '+').replaceAll('_', '/')), char => Number(char.codePointAt(0)));
 }
 
 function encode(value: ArrayBuffer): string {
