@@ -57,11 +57,47 @@ $detected = [ordered]@{
     dockerCompose = [bool](Get-Command docker -ErrorAction SilentlyContinue)
 }
 Write-TestPlanTiming 'initialization-and-receipts'
+# Derive every intent-dependent planning decision before the cache lookup.
+# The full MCP plan echoes the request, but only these rules select checks.
+$effectivePaths = @(
+    @($ChangedPath) + @($ProposedPath) |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+        Sort-Object -Unique
+)
+$callerPathCount = $effectivePaths.Count
+$intentOnlyScope = $callerPathCount -eq 0 -and -not $historicalHead -and $BaseRef -eq 'HEAD' -and
+    -not $PSBoundParameters.ContainsKey('HeadRef')
+$normalizedIntent = ([string]$Intent).ToLowerInvariant()
+$databaseIntent = $normalizedIntent -match '\b(database|migration|index|indexes|indices|postgres|postgresql|sql|schema|query plan)\b|\u0431\u0430\u0437(?:\u0430|\u044b|\u0435|\u0443|\u043e\u0439)\s+\u0434\u0430\u043d\u043d|\u043c\u0438\u0433\u0440\u0430\u0446|\u0438\u043d\u0434\u0435\u043a\u0441|\u0441\u0445\u0435\u043c(?:\u0430|\u044b)|\u043f\u043b\u0430\u043d\s+\u0437\u0430\u043f\u0440\u043e\u0441'
+$dashboardIntent = $normalizedIntent -match '\bdashboard\b|\u0434\u0430\u0448\u0431\u043e\u0440\u0434'
+$wikiInternalIntent = $normalizedIntent -match '\b(llm[- ]?wiki|wiki(?:\.ps1| tooling)?|development mcp|вики)\b'
+$wikiOnlyScope = $callerPathCount -gt 0 -and @($effectivePaths | Where-Object { $_.Replace('\','/') -notmatch '^(?:\.llm-wiki/|scripts/ai/)' }).Count -eq 0
+$explicitDatabaseIntent = $normalizedIntent -match '\b(database|postgres|postgresql|ef\s*core|migration|query plan)\b|баз.{0,4}\s+данн|миграц|план\s+запрос'
+if (($wikiOnlyScope -or ($callerPathCount -eq 0 -and $wikiInternalIntent)) -and -not $explicitDatabaseIntent) { $databaseIntent = $false }
+$identitySessionIntent = $normalizedIntent -match '\b(active\s+sessions?|session\s+management|device\s+sessions?|refresh[- ]?tokens?|revoke\s+(?:a\s+)?session|logout\s+all\s+others)\b|\u0441\u0435\u0441\u0441\u0438|\u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432|\u043e\u0442\u0437\u044b\u0432.{0,24}\u0441\u0435\u0441\u0441|\u0437\u0430\u0432\u0435\u0440\u0448.{0,24}\u0441\u0435\u0441\u0441'
+$assessmentDimensionCount = @(
+    [regex]::Matches($normalizedIntent, '\b(correctness|reliability|concurrency|architecture|privacy|security|ci|operations|operational|project|repository|cross-layer|system-wide)\b|корректност|над[её]жност|конкурент|архитектур|приватност|конфиденциальност|безопасност|уязвимост|операц|проект|репозитор') |
+        ForEach-Object Value |
+        Sort-Object -Unique
+).Count
+$explicitRepositoryWideIntent = $normalizedIntent -match '\b(entire|whole)\s+(project|repository|codebase)\b|\brepository-wide\b|всего\s+проекта|всей\s+кодовой\s+базы'
+$repositoryAssessment = $normalizedIntent -match '\b(audit|assessment|evaluate|review)\b|аудит|оцен' -and
+    ($assessmentDimensionCount -ge 3 -or ($explicitRepositoryWideIntent -and $assessmentDimensionCount -ge 2))
+$preserveIntentFocus = $intentOnlyScope -and ($identitySessionIntent -or $databaseIntent -or $repositoryAssessment)
+$retryIntent = -not [string]::IsNullOrWhiteSpace($Intent) -and $Intent -match '(?i)idempoten|duplicate|retry|replay|deduplic'
+$fixedParentIntent = -not [string]::IsNullOrWhiteSpace($Intent) -and $Intent -match '(?i)repository root|repo root|parent traversal|fixed.*\.\.'
+$bugIntent = $Intent -match '(?i)\b(bug|fix|regression|defect)\b|\u0438\u0441\u043f\u0440\u0430\u0432|\u043e\u0448\u0438\u0431|\u0440\u0435\u0433\u0440\u0435\u0441\u0441|\u0431\u0430\u0433'
+
 $graphMarker = '.artifacts/llm-wiki/code-graph/code-graph.fingerprint'
-if ($McpScopedPlan -and ($worktreeExecutedChecks -or @($verificationReceipts | Where-Object validForCurrentState).Count -or
-    -not [IO.File]::Exists((Join-Path $repositoryRoot $graphMarker)) -or
-    -not [IO.File]::Exists((Join-Path $repositoryRoot '.artifacts/llm-wiki/code-graph/code-graph.sqlite')))) {
-    $cacheEligible = $false
+if ($McpScopedPlan -and $cacheEligible) {
+    if ($worktreeExecutedChecks -or @($verificationReceipts | Where-Object validForCurrentState).Count) {
+        Write-Verbose 'Test plan skipped the PowerShell response cache for verification evidence.'
+        $cacheEligible = $false
+    } elseif (-not [IO.File]::Exists((Join-Path $repositoryRoot $graphMarker)) -or
+        -not [IO.File]::Exists((Join-Path $repositoryRoot '.artifacts/llm-wiki/code-graph/code-graph.sqlite'))) {
+        Write-Verbose 'Test plan skipped the PowerShell response cache for an unavailable graph.'
+        $cacheEligible = $false
+    }
 }
 $queryCacheEntry = $null
 if ($SkipQueryCache) { Write-Verbose 'Test plan skipped the PowerShell response cache.' }
@@ -79,16 +115,39 @@ if ($cacheEligible) {
     }
     $cacheOptions = @{ RepositoryRoot = $repositoryRoot; Namespace = 'test-plan'; Arguments = $cacheArguments }
     if ($McpScopedPlan) {
+        # Discovery sees the sorted union. Proposed directories also have their
+        # own discovery rules, so keep that input separate and preserve ties.
+        $cacheArguments.ChangedPath = $effectivePaths
+        $cacheArguments.ProposedPath = @($ProposedPath | Sort-Object -Stable)
+        $cacheArguments.Intent = [ordered]@{
+            database = $databaseIntent; dashboard = $dashboardIntent; sessions = $identitySessionIntent
+            assessment = $repositoryAssessment; retry = $retryIntent; fixedParent = $fixedParentIntent; bug = $bugIntent
+        }
         $cacheArguments.McpPrerequisites = $detected
         $cacheOptions.DependencyPath = $graphMarker
     }
     $queryCacheEntry = Get-LlmWikiQueryCacheEntry @cacheOptions -VerifiedWorkspace $queryWorkspace
     $cachedTestPlan = Read-LlmWikiQueryCache -Entry $queryCacheEntry
+    if ($McpScopedPlan -and $null -ne $cachedTestPlan) {
+        $pendingPlan = $cachedTestPlan | ConvertFrom-Json
+        # Valid JSON alone does not identify a reusable pending plan.
+        if ($pendingPlan -isnot [pscustomobject] -or -not $pendingPlan.PSObject.Properties['commands'] -or
+            $pendingPlan.commands -isnot [array] -or @($pendingPlan.commands | Where-Object status -ne 'pending').Count -or
+            ($Compact -and -not $pendingPlan.PSObject.Properties['compact']) -or
+            (-not $Compact -and -not $pendingPlan.PSObject.Properties['intent'])) {
+            $cachedTestPlan = $null
+            $queryCacheEntry.missReason = 'invalid pending plan'
+        } elseif (-not $Compact) {
+            $pendingPlan.intent = $Intent
+            $cachedTestPlan = $pendingPlan | ConvertTo-Json -Depth 8
+        }
+    }
     if ($null -ne $cachedTestPlan) {
         Write-TestPlanTiming 'response-cache-hit'
         Write-Output $cachedTestPlan
         exit 0
     }
+    Write-Verbose "Test plan PowerShell response cache miss: $($queryCacheEntry.missReason)"
 }
 . (Join-Path $toolsRoot 'LlmWikiModuleTestRoots.ps1')
 . (Join-Path $toolsRoot 'LlmWikiProjectLookup.ps1')
@@ -140,31 +199,6 @@ $common = @{ BaseRef = $BaseRef; Format = 'Json' }
 if ($PSBoundParameters.ContainsKey('HeadRef')) {
     $common.HeadRef = if ($historicalHead) { $historicalHead } else { $HeadRef }
 }
-$effectivePaths = @(
-    @($ChangedPath) + @($ProposedPath) |
-        Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
-        Sort-Object -Unique
-)
-$callerPathCount = $effectivePaths.Count
-$intentOnlyScope = $callerPathCount -eq 0 -and -not $historicalHead -and $BaseRef -eq 'HEAD' -and
-    -not $PSBoundParameters.ContainsKey('HeadRef')
-$normalizedIntent = ([string]$Intent).ToLowerInvariant()
-$databaseIntent = $normalizedIntent -match '\b(database|migration|index|indexes|indices|postgres|postgresql|sql|schema|query plan)\b|\u0431\u0430\u0437(?:\u0430|\u044b|\u0435|\u0443|\u043e\u0439)\s+\u0434\u0430\u043d\u043d|\u043c\u0438\u0433\u0440\u0430\u0446|\u0438\u043d\u0434\u0435\u043a\u0441|\u0441\u0445\u0435\u043c(?:\u0430|\u044b)|\u043f\u043b\u0430\u043d\s+\u0437\u0430\u043f\u0440\u043e\u0441'
-$dashboardIntent = $normalizedIntent -match '\bdashboard\b|\u0434\u0430\u0448\u0431\u043e\u0440\u0434'
-$wikiInternalIntent = $normalizedIntent -match '\b(llm[- ]?wiki|wiki(?:\.ps1| tooling)?|development mcp|вики)\b'
-$wikiOnlyScope = $callerPathCount -gt 0 -and @($effectivePaths | Where-Object { $_.Replace('\','/') -notmatch '^(?:\.llm-wiki/|scripts/ai/)' }).Count -eq 0
-$explicitDatabaseIntent = $normalizedIntent -match '\b(database|postgres|postgresql|ef\s*core|migration|query plan)\b|баз.{0,4}\s+данн|миграц|план\s+запрос'
-if (($wikiOnlyScope -or ($callerPathCount -eq 0 -and $wikiInternalIntent)) -and -not $explicitDatabaseIntent) { $databaseIntent = $false }
-$identitySessionIntent = $normalizedIntent -match '\b(active\s+sessions?|session\s+management|device\s+sessions?|refresh[- ]?tokens?|revoke\s+(?:a\s+)?session|logout\s+all\s+others)\b|\u0441\u0435\u0441\u0441\u0438|\u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432|\u043e\u0442\u0437\u044b\u0432.{0,24}\u0441\u0435\u0441\u0441|\u0437\u0430\u0432\u0435\u0440\u0448.{0,24}\u0441\u0435\u0441\u0441'
-$assessmentDimensionCount = @(
-    [regex]::Matches($normalizedIntent, '\b(correctness|reliability|concurrency|architecture|privacy|security|ci|operations|operational|project|repository|cross-layer|system-wide)\b|корректност|над[её]жност|конкурент|архитектур|приватност|конфиденциальност|безопасност|уязвимост|операц|проект|репозитор') |
-        ForEach-Object Value |
-        Sort-Object -Unique
-).Count
-$explicitRepositoryWideIntent = $normalizedIntent -match '\b(entire|whole)\s+(project|repository|codebase)\b|\brepository-wide\b|всего\s+проекта|всей\s+кодовой\s+базы'
-$repositoryAssessment = $normalizedIntent -match '\b(audit|assessment|evaluate|review)\b|аудит|оцен' -and
-    ($assessmentDimensionCount -ge 3 -or ($explicitRepositoryWideIntent -and $assessmentDimensionCount -ge 2))
-$preserveIntentFocus = $intentOnlyScope -and ($identitySessionIntent -or $databaseIntent -or $repositoryAssessment)
 if ($identitySessionIntent -and $intentOnlyScope) {
     $identitySessionGroundingPaths = @(
         'Modules/Identity/Domain/Entities/Users/UserRefreshTokenSession.cs'
@@ -621,7 +655,7 @@ function Test-PlanPathAffinity([string]$Path, [string[]]$Tokens) {
     }
     return $false
 }
-if (-not $filledByChangedTests -and -not [string]::IsNullOrWhiteSpace($Intent) -and $Intent -match '(?i)idempoten|duplicate|retry|replay|deduplic') {
+if (-not $filledByChangedTests -and $retryIntent) {
     $behaviorAffinity = @($effectivePaths | ForEach-Object {
         [regex]::Matches(([string]$_).ToLowerInvariant(), '[a-z0-9]+') | ForEach-Object Value
     } | Where-Object { $_.Length -ge 5 -and $_ -notin @('fooddiary', 'modules', 'application', 'infrastructure', 'presentation', 'services') } | Sort-Object -Unique)
@@ -769,7 +803,7 @@ function Add-Scenario {
 }
 
 $fixedParentPattern = 'Join-Path\s+\$PSScriptRoot\s+[''\"](?:\.\.[\\/])+\.\.'
-$fixedParentTriggered = -not [string]::IsNullOrWhiteSpace($Intent) -and $Intent -match '(?i)repository root|repo root|parent traversal|fixed.*\.\.'
+$fixedParentTriggered = $fixedParentIntent
 if (-not $fixedParentTriggered) {
     foreach ($path in @($effectivePaths | Where-Object { $_ -match '\.ps1$' })) {
         if ((Get-LlmWikiPlanSource $path) -match $fixedParentPattern) {
@@ -804,7 +838,7 @@ if ($fixedParentTriggered) {
     Add-Scenario 'repository-root-resolution-antipattern' 'Review every fixed-depth parent traversal in the affected tool family and replace brittle root discovery with a verified resolver.' 'Repository antipattern matches plus focused Wiki smoke'
 }
 
-if ($Intent -match '(?i)\b(bug|fix|regression|defect)\b|\u0438\u0441\u043f\u0440\u0430\u0432|\u043e\u0448\u0438\u0431|\u0440\u0435\u0433\u0440\u0435\u0441\u0441|\u0431\u0430\u0433') {
+if ($bugIntent) {
     Add-Scenario 'bug-diagnosis' 'Before fixing, record reproduction, expected/actual behavior, a source-backed cause hypothesis, one minimal experiment and its observed result in existing research notes or the task journal.' 'Reproduction output and current-source anchors; explicitly report an unreproduced issue'
     Add-Scenario 'regression-red-green' 'For a meaningful automated regression, observe its expected assertion failure before the fix and a passing run of the same command and unchanged test files afterward. Record why automation is unsuitable when using a manual scenario.' 'Existing evidence-run with -RegressionPhase before/after, or the original before/after logs in task notes; build/setup errors are not the expected failure'
 }
@@ -1414,7 +1448,15 @@ if ($Format -eq 'Json') {
     # the same full workspace and graph still identify the completed MCP plan.
     if ($queryCacheEntry -and (-not $McpScopedPlan -or
         $queryCacheEntry.fingerprint -ceq (Get-LlmWikiQueryCacheEntry @cacheOptions).fingerprint)) {
-        Write-LlmWikiQueryCache -Entry $queryCacheEntry -Content $resultJson
+        $cacheJson = $resultJson
+        if ($McpScopedPlan -and -not $Compact) {
+            # A later request supplies its own text, even across MCP processes.
+            $resultOutput.intent = $null
+            $cacheJson = $resultOutput | ConvertTo-Json -Depth 8
+        }
+        Write-LlmWikiQueryCache -Entry $queryCacheEntry -Content $cacheJson
+    } elseif ($queryCacheEntry) {
+        Write-Verbose 'Test plan skipped cache publication because the workspace or graph changed during planning.'
     }
     Write-TestPlanTiming 'rank-checks-and-serialize'
     Write-Output $resultJson

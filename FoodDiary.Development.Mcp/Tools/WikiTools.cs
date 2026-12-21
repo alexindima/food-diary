@@ -79,7 +79,7 @@ public sealed class WikiTools(WikiQueryService queries, IServerStatusService sta
         [Description("Optional planned path inside the checkout. Accepts a repository-relative or absolute path.")] string? plannedPath = null,
         [Description("Optional immutable base revision for compatibility and diff analysis. Required for compatibility analysis on a clean worktree.")] string? baseRevision = null,
         [Description("Optional head revision. Defaults to the current worktree HEAD.")] string? headRevision = null,
-        [Description("Return complete search, brief, and test-plan payloads instead of compact summaries.")] bool includeDetailedContext = false,
+        [Description("Return detailed search, brief and test-plan payloads. Recover compactOmittedLinks from the contract sample. Graph traversal and sampling limits still apply.")] bool includeDetailedContext = false,
         [Description("Include verbose raw Wiki output for diagnostics. Defaults to false.")] bool includeRawOutput = false,
         [Description("Return ranked sources and module links without running the brief or test planner. A complete revision range always uses full planning.")] bool navigationOnly = false,
         CancellationToken cancellationToken = default) =>

@@ -205,6 +205,14 @@ discards both the file metadata and the catalog from the previous attempt.
 Markdown pages and agent guides use the same bounded reader while Roslyn
 processes C# changes. Each build hashes their contents even when file size and
 modification time match. Both tasks finish before the write transaction starts.
+Semantic extraction can process independent projects concurrently within the
+same worker limit. Each compilation sees only its own targets and the shared
+context. Group offsets preserve compilation identities and output order.
+
+The source inventory includes Dockerfiles in supported host and service roots
+and Python scripts in selected operational directories. These contribute
+stage names and top-level declarations. The extractor skips generic token
+harvesting for both formats to keep literal values out of search.
 
 Search projection refresh reserves the dense row IDs of surviving documents.
 When the canonical sequence matches the physical layout except for at most
@@ -227,6 +235,11 @@ occurrence uses that digest directly and duplicates retain distinct hashes.
 When the catalog is unchanged, the writer loads keyed payloads only for
 search rows it needs to render, including repairs.
 
+When a catalogue changes, the writer compares query and compiled records
+by their full keys and retains matching payloads and ordinals. It removes
+obsolete keys before reusing a search key at a new position. Contract edges
+are compared with multiplicity, including unresolved declarations.
+
 The search fingerprint covers canonical inputs. The version 2 cache stores
 fingerprints in physical order with a separate checksum for that layout.
 For FTS document sizes and a true integer rowid key, the writer checks
@@ -235,6 +248,10 @@ require distinct IDs and an explicit range and type check.
 Content, identity, features and the cache commit in the same transaction.
 Updating the layout in place lets SQLite keep unchanged pages out of its
 write-ahead log. Owner lookup uses a prefix tree to match project roots.
+The project inventory contributes to the public fingerprint. Each record
+depends on its own resolved project and layer, so moving one project keeps
+unrelated search records reusable. Removing an owner restores path-based
+classification. The final ownership validation still checks the whole graph.
 An absent, invalid or stale cache, changed parser/schema/writer/ownership implementation,
 or incomplete mirrors forces complete replacement. Existing caches upgrade on
 their first refresh. Build diagnostics report the refresh mode and written/deleted

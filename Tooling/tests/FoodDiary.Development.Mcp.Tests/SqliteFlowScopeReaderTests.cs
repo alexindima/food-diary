@@ -35,6 +35,41 @@ public sealed class SqliteFlowScopeReaderTests : IDisposable {
         Assert.DoesNotContain(result.Links, link => string.Equals(link.SourcePath, "Other/UnrelatedHandler.cs", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ExpandAsync_ChargesConvergingEdgesOnceAndStillReachesTheNextFile(bool includeWorker) {
+        const string seed = "Other/UnrelatedHandler.cs";
+        const string service = "Other/ReservationService.cs";
+        const string worker = "FoodDiary.JobManager/Services/StockReservationWorker.cs";
+        await using (SqliteConnection connection = new($"Data Source={_databasePath};Pooling=False")) {
+            await connection.OpenAsync();
+            await using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = """
+                INSERT INTO files VALUES (10,'Other/ContractService.cs'),(11,'Other/ReservationService.cs');
+                WITH RECURSIVE items(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM items WHERE n<17)
+                INSERT INTO symbols SELECT 10,'StockReservationContract' || n,'record' FROM items;
+                INSERT INTO file_tokens SELECT 6,name FROM symbols WHERE file_id=10;
+                INSERT INTO symbols SELECT 11,'StockReservationOperation','class' WHERE $worker;
+                INSERT INTO file_tokens SELECT 6,'StockReservationOperation' WHERE $worker;
+                INSERT INTO typed_edges VALUES (11,'mediator-handler','ReserveStockCommand');
+                """;
+            command.Parameters.AddWithValue("$worker", includeWorker);
+            await command.ExecuteNonQueryAsync();
+        }
+
+        DevelopmentFlowScope result = await new SqliteFlowScopeReader(_root).ExpandAsync(
+            [.. Enumerable.Repeat(seed, 13)], includeTests: false, expectedFingerprint: "current", CancellationToken.None);
+
+        Assert.Multiple(
+            () => Assert.True(result.Ready, result.UnavailableReason),
+            () => Assert.Equal(17, result.Links.Count(link => string.Equals(link.SourcePath, seed, StringComparison.Ordinal) &&
+                string.Equals(link.TargetPath, "Other/ContractService.cs", StringComparison.Ordinal))),
+            () => Assert.Equal(includeWorker, result.Links.Contains(
+                new DevelopmentFlowLink(service, worker, "mediator-dispatch", "ReserveStockCommand"))),
+            () => Assert.Equal(includeWorker, result.Truncated));
+    }
+
     [Fact]
     public async Task ExpandAsync_WithMultipleHighFanOutSeeds_StopsAtTheGlobalLinkLimit() {
         await using (SqliteConnection connection = new($"Data Source={_databasePath};Pooling=False")) {

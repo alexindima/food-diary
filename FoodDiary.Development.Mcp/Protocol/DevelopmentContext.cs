@@ -56,6 +56,9 @@ public sealed record DevelopmentContext(
             if (ExactFileNameMatch is false) {
                 warnings = [.. warnings, "No exact file name among ranked candidates. Check symbol declarations in source before using an alternative."];
             }
+            if (ModuleContracts?.CompactOmittedLinks is > 0) {
+                warnings = [.. warnings, "Compact navigation shows declarations in the matched file. Set includeDetailedContext to true for the other sampled contract links."];
+            }
             return FlowScope is { Ready: true, MissingStages.Count: > 0 } flow
                 ? [.. warnings, $"The bounded flow scope has no source evidence for these stages: {string.Join(", ", flow.MissingStages)}. Continue discovery before choosing an edit scope."]
                 : warnings;
@@ -78,12 +81,29 @@ public sealed record DevelopmentContext(
         SqlContextSearch = NavigationOnly && SqlContextSearch is { } ranked
             ? ranked.ToCompact() with { Candidates = ranked.Candidates.Take(3).ToArray() }
             : SqlContextSearch?.ToCompact(),
-        FlowScope = FlowScope is null ? null : FlowScope with {
-            Paths = FlowScope.Paths.Take(20).ToArray(),
-            Links = FlowScope.Links.Take(40).ToArray(),
-            Truncated = FlowScope.Truncated || FlowScope.Links.Count > 40,
-        },
+        FlowScope = CompactFlow(),
     };
+
+    private DevelopmentFlowScope? CompactFlow() {
+        const int pathLimit = 20;
+        const int linkLimit = 40;
+        if (FlowScope is not { } flow || (flow.Paths.Count <= pathLimit && flow.Links.Count <= linkLimit)) {
+            return FlowScope;
+        }
+        // Keep evidence for each reachable target before filling the remaining
+        // slots in discovery order. One busy endpoint can otherwise hide a worker.
+        HashSet<string> targets = [with(StringComparer.OrdinalIgnoreCase)];
+        HashSet<int> keep = [];
+        for (int i = 0; i < flow.Links.Count && keep.Count < linkLimit; i++) {
+            if (targets.Add(flow.Links[i].TargetPath)) { keep.Add(i); }
+        }
+        for (int i = 0; i < flow.Links.Count && keep.Count < linkLimit; i++) { keep.Add(i); }
+        return flow with {
+            Paths = [.. flow.Paths.Take(pathLimit)],
+            Links = [.. keep.Order().Select(i => flow.Links[i])],
+            Truncated = true,
+        };
+    }
 
     private ModuleContractScope? CompactContracts() {
         if (!NavigationOnly || ExactFileNameMatch is not true ||
@@ -102,7 +122,7 @@ public sealed record DevelopmentContext(
         ModuleContractLink[] direct = [.. contracts.Links.Where(link =>
             string.Equals(link.DeclarationPath, first.Path, StringComparison.Ordinal))];
         return direct.Length > 0 && direct.Length < contracts.Links.Count
-            ? contracts with { Links = direct, Truncated = true }
+            ? contracts with { Links = direct, Truncated = true, CompactOmittedLinks = contracts.Links.Count - direct.Length }
             : contracts;
     }
 }

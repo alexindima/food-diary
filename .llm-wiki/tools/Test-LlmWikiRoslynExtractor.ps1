@@ -86,6 +86,20 @@ internal sealed class RealCommand { }
         $calls = @($record.edges | Where-Object kind -eq 'resolved-method-call' | ForEach-Object target)
         if ('Local' -notin $calls -or 'Pick' -notin $calls) { throw "Missing project or shared context in $($record.path)." }
     }
+    $extra = Join-Path $fixtureRoot 'One/Additional.cs'
+    Set-Content -LiteralPath $extra -Value 'public class Additional { void Run() { Shared.Pick(2); } }'
+    $interleaved = @($targets) + $extra
+    $serial = $null
+    foreach ($degree in 1,4) {
+        $request = @{ paths=$interleaved; contextPaths=@($shared) + $interleaved; semantic=$true; maxConcurrency=$degree }
+        $actual = $request | ConvertTo-Json -Compress | & dotnet $dlls[0].FullName --stdin
+        if ($LASTEXITCODE -ne 0) { throw 'Interleaved Roslyn extraction failed.' }
+        $orderedPaths = @(($actual | ConvertFrom-Json).path)
+        $expected = @($targets[0],$extra,$targets[1]) | ForEach-Object { $_.Replace('\','/') }
+        if (($orderedPaths -join '|') -cne ($expected -join '|')) { throw 'Roslyn changed the project group order.' }
+        if ($degree -eq 1) { $serial = $actual }
+        elseif ($actual -cne $serial) { throw 'Parallel semantic groups changed the Roslyn output.' }
+    }
     if ($IsWindows) {
         function Invoke-RoslynWorkerRequest([string]$PipeName, [string]$Payload) {
             $pipe = [IO.Pipes.NamedPipeClientStream]::new('.', $PipeName, [IO.Pipes.PipeDirection]::InOut,

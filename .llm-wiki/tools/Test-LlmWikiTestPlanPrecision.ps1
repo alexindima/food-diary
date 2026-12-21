@@ -248,6 +248,7 @@ try {
     )) {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot "$helper.ps1") -Destination $historyTools
     }
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'LlmWikiTestSourceScanner.cs') -Destination $historyTools
     [IO.File]::WriteAllText((Join-Path $historyFixture 'FoodDiary.Web.Client/package.json'), '{}')
     [IO.File]::WriteAllText((Join-Path $historyFixture 'FoodDiary.Web.Client/angular.json'), '{}')
     $oldSource = 'scripts/ai/generator.mjs'
@@ -301,10 +302,10 @@ try {
     $marker = Join-Path $graph 'code-graph.fingerprint'
     [IO.File]::WriteAllText($marker, 'first')
     $planRequest = Join-Path $historyFixture '.git/request.json'
-    [IO.File]::WriteAllText($planRequest, (@{ schemaVersion = 1; arguments = @{
-        ChangedPath = @($oldSource); NoBaseline = $true; Format = 'Json'
-    } } | ConvertTo-Json -Depth 5))
-    function Get-FixturePlan([bool]$ExpectHit) {
+    function Get-FixturePlan([bool]$ExpectHit, [hashtable]$Overrides = @{}) {
+        $requestArguments = @{ ChangedPath = @($oldSource); NoBaseline = $true; Format = 'Json' }
+        foreach ($key in $Overrides.Keys) { $requestArguments[$key] = $Overrides[$key] }
+        [IO.File]::WriteAllText($planRequest, (@{ schemaVersion = 1; arguments = $requestArguments } | ConvertTo-Json -Depth 5))
         $output = & (Join-Path $historyTools 'Invoke-LlmWikiMcpCommand.ps1') -Command test-plan -RequestFile $planRequest -WikiPath $historyTool -Verbose 4>&1
         $timings = @($output | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] })
         if ([bool]($timings -match 'phase=response-cache-hit') -ne $ExpectHit -or
@@ -320,6 +321,41 @@ try {
         ($warmPlan | ConvertTo-Json -Depth 30 -Compress) -cne ($coldPlan | ConvertTo-Json -Depth 30 -Compress)) {
         throw 'A cached MCP plan changed the selected checks.'
     }
+    $reworded = 'Проверить "генератор" и набор файлов'
+    $sameRules = Get-FixturePlan $true @{ Objective = $reworded }
+    $coldPlan.intent = $reworded
+    if (($sameRules | ConvertTo-Json -Depth 30 -Compress) -cne ($coldPlan | ConvertTo-Json -Depth 30 -Compress)) {
+        throw 'A reworded MCP request lost the current intent or changed the plan.'
+    }
+    $planCache = Join-Path $historyFixture '.git/llm-wiki/query-cache/test-plan'
+    $pendingFile = @(Get-ChildItem -LiteralPath $planCache -Filter '*.json')[0].FullName
+    foreach ($broken in @('{}', '{"intent":null,"commands":[{"status":"satisfied"}]}')) {
+        [IO.File]::WriteAllText($pendingFile, $broken)
+        if ((Get-FixturePlan $false).commands[0].status -ne 'pending') { throw 'A malformed cache entry supplied evidence.' }
+    }
+    $null = Get-FixturePlan $false @{ Compact = $true; Objective = 'Check generator' }
+    $compactHit = Get-FixturePlan $true @{ Compact = $true; Objective = $reworded }
+    if (-not $compactHit.compact -or $compactHit.PSObject.Properties['intent']) {
+        throw 'Reusing an MCP plan changed the compact response shape.'
+    }
+    $bug = Get-FixturePlan $false @{ Objective = 'Fix generator output' }
+    $translatedBug = Get-FixturePlan $true @{ Objective = 'Исправить генератор' }
+    if ('bug-diagnosis' -notin $bug.scenarios.id -or 'bug-diagnosis' -notin $translatedBug.scenarios.id -or
+        $translatedBug.intent -cne 'Исправить генератор') { throw 'The MCP cache mixed up bug scenarios or echoed a previous request.' }
+    foreach ($objective in @('retry', 'database', 'database dashboard', 'active sessions', 'repository root',
+        'audit architecture privacy security')) {
+        $null = Get-FixturePlan $false @{ Objective = $objective }
+    }
+    foreach ($entry in Get-ChildItem -LiteralPath $planCache -Filter '*.json') {
+        if ([IO.File]::ReadAllText($entry.FullName) -match 'Fix generator output|Check generator|Исправить генератор') {
+            throw 'A shared pending plan retained request text.'
+        }
+    }
+    $null = Get-FixturePlan $false @{ ChangedPath = @($oldSource, $crossSource) }
+    $null = Get-FixturePlan $true @{ ChangedPath = @($crossSource, $oldSource) }
+    $null = Get-FixturePlan $false @{ ProposedPath = @($crossSource) }
+    $null = Get-FixturePlan $false @{ ProposedPath = @($crossSource, $oldSource) }
+    $null = Get-FixturePlan $true @{ ProposedPath = @($oldSource, $crossSource) }
     [IO.File]::WriteAllText($marker, 'other')
     $null = Get-FixturePlan $false
     $null = [IO.Directory]::CreateDirectory((Join-Path $historyFixture 'FoodDiary.Web.Client/node_modules'))
@@ -420,7 +456,6 @@ try {
     }
     # A full changed-test selection can skip scanning tests, but must preserve
     # real production consumers, even a reference found only in generated code.
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'LlmWikiTestSourceScanner.cs') -Destination $historyTools
     $editedTests = @('Tooling/tests/History.Tests/A.cs', 'Tooling/tests/History.Tests/B.cs')
     $files = @{
         'Contracts/Change.cs' = 'public class ChangedContract { }'

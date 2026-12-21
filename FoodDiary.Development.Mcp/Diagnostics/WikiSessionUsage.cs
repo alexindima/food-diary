@@ -93,6 +93,7 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
             Field(item, field) is { ValueKind: JsonValueKind.String } value ? value.GetString() : null;
         JsonElement payload = result?.StructuredContent ?? default;
         JsonElement data = Field(payload, "data");
+        JsonElement contracts = Field(data, "moduleContracts");
         string? code = Text(payload, "errorCode");
         string? assessment = Text(data, "retrievalAssessment");
         return new Sample(key, (long)elapsed.TotalMilliseconds, attempts.Hits, attempts.Misses,
@@ -102,8 +103,10 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
             Field(data, "partialSuccess").ValueKind == JsonValueKind.True,
             assessment is "unavailable", assessment is "low-confidence", assessment is "ambiguous",
             Text(Field(data, "structuredOutput"), "status") is "no-match",
-            Field(Field(data, "flowScope"), "truncated").ValueKind == JsonValueKind.True ||
-            Field(Field(data, "moduleContracts"), "truncated").ValueKind == JsonValueKind.True);
+            Field(Field(data, "flowScope"), "truncated").ValueKind == JsonValueKind.True,
+            Field(contracts, "truncated").ValueKind == JsonValueKind.True,
+            Field(contracts, "compactOmittedLinks") is { ValueKind: JsonValueKind.Number } omitted &&
+                omitted.TryGetInt32(out int count) && count > 0);
     }
 
     private async Task PublishAsync() {
@@ -174,7 +177,7 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
     private readonly record struct Key(string Session, string Source, string Tool);
     private readonly record struct Sample(Key Key, long Milliseconds, int Hits, int Misses,
         bool Error, bool Cancelled, bool Timeout, bool Partial, bool Unavailable, bool LowConfidence,
-        bool Ambiguous, bool NoMatch, bool Truncated);
+        bool Ambiguous, bool NoMatch, bool FlowTruncated, bool ContractsTruncated, bool CompactContractsFiltered);
 
     private sealed class Counters(Key key) {
         public Key Key { get; } = key;
@@ -193,6 +196,9 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
         public long Ambiguous { get; private set; }
         public long NoMatch { get; private set; }
         public long Truncated { get; private set; }
+        public long FlowTruncated { get; private set; }
+        public long ContractsTruncated { get; private set; }
+        public long CompactContractsFiltered { get; private set; }
 
         public void Add(Sample sample) {
             Calls++;
@@ -209,7 +215,10 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
             if (sample.LowConfidence) { LowConfidence++; }
             if (sample.Ambiguous) { Ambiguous++; }
             if (sample.NoMatch) { NoMatch++; }
-            if (sample.Truncated) { Truncated++; }
+            if (sample.FlowTruncated || sample.ContractsTruncated) { Truncated++; }
+            if (sample.FlowTruncated) { FlowTruncated++; }
+            if (sample.ContractsTruncated) { ContractsTruncated++; }
+            if (sample.CompactContractsFiltered) { CompactContractsFiltered++; }
         }
     }
 }

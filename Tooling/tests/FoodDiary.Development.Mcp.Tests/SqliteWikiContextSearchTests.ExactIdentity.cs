@@ -3,6 +3,58 @@ using Microsoft.Data.Sqlite;
 namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class SqliteWikiContextSearchTests {
+    [Theory]
+    [InlineData("Playwright invite e2e", "FoodDiary.Web.Client/e2e/client-smoke/invite.spec.ts", "requested artifact kind")]
+    [InlineData("GitHub Actions publish workflow", ".github/workflows/publish.yml", "requested artifact kind")]
+    [InlineData("sample Dockerfile", "FoodDiary.Sample/Dockerfile", "requested artifact kind")]
+    [InlineData("release readiness script", "scripts/deploy/release_readiness.py", "complete script identity")]
+    [InlineData("InviteComponent InviteFormComponent", "FoodDiary.Web.Client/components/invite/invite.ts", "named TypeScript source")]
+    [InlineData("angular invite form", "FoodDiary.Web.Client/components/invite/invite.ts", "named component directory")]
+    public async Task SearchAsync_ArtifactsMatchOnlyTheRequestedSourceKind(string query, string path, string reason) {
+        SeedArtifactSources();
+        var reader = new SqliteContextSearchReader(_fixtureRoot);
+        WikiContextSearchResult found = await reader.SearchAsync(query, 10, "Any", module: null, scopePaths: null,
+            CancellationToken.None, "fixture-change-set");
+
+        WikiContextSearchCandidate item = Assert.Single(found.Candidates, candidate =>
+            string.Equals(candidate.Path, path, StringComparison.Ordinal));
+        Assert.Contains(reason, item.Reasons, StringComparer.Ordinal);
+        Assert.Contains(item, found.Candidates.Take(2));
+    }
+
+    [Theory]
+    [InlineData("Playwright invite fixtures", "requested artifact kind")]
+    [InlineData("e2e invite config", "requested artifact kind")]
+    [InlineData("publish workflow docs", "requested artifact kind")]
+    [InlineData("release readiness tests", "complete script identity")]
+    [InlineData("angular invite form html template", "named component directory")]
+    public async Task SearchAsync_HelpersAndTestsDoNotRequestTheExecutableSource(string query, string reason) {
+        SeedArtifactSources();
+        var reader = new SqliteContextSearchReader(_fixtureRoot);
+        WikiContextSearchResult found = await reader.SearchAsync(query, 10, "Any", module: null, scopePaths: null,
+            CancellationToken.None, "fixture-change-set");
+
+        Assert.NotEmpty(found.Candidates);
+        Assert.DoesNotContain(found.Candidates, item => item.Reasons.Contains(reason, StringComparer.Ordinal));
+    }
+
+    private void SeedArtifactSources() => ExecuteBatchFixtureSql("""
+        DELETE FROM context_search;
+        DELETE FROM context_search_identity;
+        INSERT INTO context_search VALUES
+            ('code','fixture','FoodDiary.Web.Client/e2e/support/invite-fixtures.ts','','typescript','invite','playwright invite e2e'),
+            ('code','spec','FoodDiary.Web.Client/e2e/client-smoke/invite.spec.ts','','typescript','',''),
+            ('code','view','FoodDiary.Web.Client/components/invite/invite.ts','','typescript','InviteComponent',''),
+            ('code','form','FoodDiary.Web.Client/components/invite/invite-form/invite-form.ts','','typescript','InviteFormComponent',''),
+            ('code','workflow','.github/workflows/publish.yml','','yaml','',''),
+            ('code','hub','FoodDiary.Sample/PublishHub.cs','','csharp','PublishHub','publish workflow'),
+            ('code','docker','FoodDiary.Sample/Dockerfile','','dockerfile','build',''),
+            ('code','docker-test','Tests/DockerfileTests.cs','','csharp','DockerfileTests','Sample Dockerfile'),
+            ('code','script','scripts/deploy/release_readiness.py','','python','check_readiness',''),
+            ('code','test','scripts/deploy/test_release_readiness.py','','python','test_readiness','');
+        INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search;
+        """);
+
     [Fact]
     public async Task SearchAsync_NamedInterfaceAndMembersRequireDeclarationsInTheOwningModule() {
         ExecuteBatchFixtureSql("""

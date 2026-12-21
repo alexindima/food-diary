@@ -141,6 +141,13 @@ pending plan from the Git checkout's query cache. It checks verification
 receipts and their evidence before lookup. Executed checks, valid receipts
 and mutable baseline refs bypass this reuse. The key includes the full
 workspace content fingerprint, graph fingerprint and detected prerequisites.
+Changing the order of the same paths or rephrasing the objective can reuse
+this plan. Proposed paths remain a separate input because directories can
+select tests directly. The key uses the planner's rules for database,
+dashboard, session, repository assessment, retry, parent traversal and bug
+checks. A new entry omits the request text. The reply echoes the current
+objective. Use `-Verbose` on the MCP bridge to see PowerShell cache hits,
+misses and bypasses. MCP usage statistics count in-memory lookups only.
 If the workspace or graph changes during planning, the planner skips the
 write. CLI and revision-range plans keep their usual cache. The fast graph
 plan is separate.

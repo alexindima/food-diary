@@ -57,6 +57,9 @@ public sealed class WikiSessionUsageTests : IDisposable {
             () => Assert.Equal("request", search["key"]["source"].GetString()),
             () => Assert.Equal(1, search["partial"].GetInt32()),
             () => Assert.Equal(1, search["truncated"].GetInt32()),
+            () => Assert.Equal(1, search["contractsTruncated"].GetInt32()),
+            () => Assert.Equal(0, search["flowTruncated"].GetInt32()),
+            () => Assert.Equal(0, search["compactContractsFiltered"].GetInt32()),
             () => Assert.Equal(1, search["lowConfidence"].GetInt32()),
             () => Assert.Equal(1, search["cacheHits"].GetInt32()),
             () => Assert.Equal(0, search["cacheMisses"].GetInt32()),
@@ -64,6 +67,27 @@ public sealed class WikiSessionUsageTests : IDisposable {
             () => Assert.Equal(1, test["cacheMisses"].GetInt32()),
             () => Assert.Equal(1, test["errors"].GetInt32()),
             () => Assert.Equal(1, test["timeouts"].GetInt32()));
+    }
+
+    [Fact]
+    public async Task OverlappingFlowAndContractLimits_CountEachCallOnceAndIdentifyCompactFiltering() {
+        await using (var usage = new WikiSessionUsage(_git, TimeProvider.System, ThreadId)) {
+            foreach (bool filtered in new[] { true, false }) {
+                await usage.ObserveAsync(Request("get_development_context"), async (_, token) =>
+                    await ToolExecution.RunToolAsync(() => Task.FromResult(new {
+                        flowScope = new { truncated = true },
+                        moduleContracts = new { truncated = filtered, compactOmittedLinks = filtered ? 3 : 0 },
+                    }), token), CancellationToken.None);
+            }
+        }
+
+        string json = await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(DirectoryPath, "*.json")));
+        JsonElement search = JsonSerializer.Deserialize<JsonElement>(json)["rows"][0];
+        Assert.Multiple(
+            () => Assert.Equal(2, search["truncated"].GetInt32()),
+            () => Assert.Equal(2, search["flowTruncated"].GetInt32()),
+            () => Assert.Equal(1, search["contractsTruncated"].GetInt32()),
+            () => Assert.Equal(1, search["compactContractsFiltered"].GetInt32()));
     }
 
     [Fact]

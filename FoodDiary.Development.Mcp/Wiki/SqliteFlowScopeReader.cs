@@ -61,10 +61,13 @@ internal sealed class SqliteFlowScopeReader(string repositoryRoot) {
                     expectedFingerprint, StringComparison.Ordinal)) {
                     result = Unavailable("snapshot-mismatch");
                 } else {
-                    HashSet<string> visited = [with(StringComparer.OrdinalIgnoreCase)];
                     List<DevelopmentFlowLink> links = [];
-                    string[] frontier = [.. seedPaths.Distinct(StringComparer.OrdinalIgnoreCase).Take(12)];
-                    bool truncated = seedPaths.Count > 12;
+                    string[] seeds = [.. seedPaths.Distinct(StringComparer.OrdinalIgnoreCase).Take(13)];
+                    bool truncated = seeds.Length > 12;
+                    string[] frontier = truncated ? seeds[..12] : seeds;
+                    // Reserve each file once, even if multiple seeds or edge
+                    // kinds point at it. All distinct links remain evidence.
+                    HashSet<string> scheduled = [with(frontier, StringComparer.OrdinalIgnoreCase)];
                     SqliteCommand command = connection.CreateCommand();
                     await using IAsyncDisposable commandDisposal = command;
                     command.Transaction = transaction;
@@ -123,7 +126,7 @@ internal sealed class SqliteFlowScopeReader(string repositoryRoot) {
                         List<string> next = [];
                         foreach (string source in frontier) {
                             cancellationToken.ThrowIfCancellationRequested();
-                            if (!visited.Add(source)) { continue; }
+                            if (links.Count >= 80) { truncated = true; break; }
                             pathParameter.Value = source;
                             SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken: cancellationToken);
                             await using IAsyncDisposable readerDisposal = reader;
@@ -133,12 +136,13 @@ internal sealed class SqliteFlowScopeReader(string repositoryRoot) {
                                 string target = reader.GetString(0);
                                 if (!IsRelevantPath(target, includeTests)) { continue; }
                                 links.Add(new DevelopmentFlowLink(source, target, reader.GetString(1), reader.GetString(2)));
-                                if (!visited.Contains(target) && visited.Count + next.Count < 16) { next.Add(target); } else if (!visited.Contains(target)) { truncated = true; }
+                                if (scheduled.Contains(target)) { continue; }
+                                if (depth == 1 || scheduled.Count >= 16) { truncated = true; continue; }
+                                scheduled.Add(target);
+                                next.Add(target);
                             }
-                            if (links.Count >= 80) { break; }
                         }
-                        frontier = [.. next.Distinct(StringComparer.OrdinalIgnoreCase)];
-                        if (depth == 1 && frontier.Length > 0) { truncated = true; }
+                        frontier = [.. next];
                     }
                     result = new DevelopmentFlowScope(Ready: true,
                         [.. links.Select(link => link.TargetPath).Distinct(StringComparer.OrdinalIgnoreCase)],

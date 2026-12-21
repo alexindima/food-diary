@@ -463,7 +463,8 @@ public sealed class WikiQueryService(
     private static bool IsIndexedOrRecognizedFile(string path, WikiContextSearchResult? searchResult) =>
         Path.GetExtension(path).ToLowerInvariant() is ".cs" or ".csproj" or ".ps1" or ".mjs" or ".cjs" or ".js" or ".jsx" or
             ".ts" or ".tsx" or ".json" or ".md" or ".html" or ".scss" or ".css" or ".yml" or ".yaml" or ".toml" or
-            ".props" or ".targets" or ".sql" ||
+            ".props" or ".targets" or ".sql" or ".py" ||
+        Path.GetFileName(path).Equals("Dockerfile", StringComparison.OrdinalIgnoreCase) ||
         (searchResult is { Ready: true, Fresh: true } && searchResult.Candidates.Any(candidate =>
             string.Equals(candidate.Path, path, StringComparison.OrdinalIgnoreCase)));
 

@@ -181,12 +181,23 @@ test('the graph writer inventories new sources, documentation and projects again
     writeFileSync(join(root, 'Moved/Новый файл.ps1'), 'function Get-New {}');
     writeFileSync(join(root, 'Moved/FoodDiary.Modules.Sample.Application.csproj'), '<Project />');
     writeFileSync(join(root, 'docs/new.md'), '# Newly added');
+    mkdirSync(join(root, 'FoodDiary.Sample'));
+    mkdirSync(join(root, 'infra/observability'), { recursive: true });
+    const operationalFiles = {
+      'FoodDiary.Sample/Dockerfile': 'FROM sample AS build\nENV OPTION=NeverIndexThis\n',
+      'infra/observability/probe.py': 'async def run_probe():\n    return "NeverIndexThis"\n',
+      'infra/observability/test_probe.py': 'def test_probe(): pass\n',
+      'Moved/Dockerfile': 'FROM ignored AS not_selected',
+      'Moved/private.py': 'def not_selected(): pass',
+    };
+    for (const [path, text] of Object.entries(operationalFiles)) writeFileSync(join(root, path), text);
     // Make the first Git inventory obsolete before the final snapshot, deterministically.
     // The real writer still builds the SQLite projection, rolls back and retries.
     const script = `
       import childProcess from 'node:child_process';
       import { syncBuiltinESMExports } from 'node:module';
       const paths = ['Moved/FoodDiary.Modules.Sample.Application.csproj', 'Moved/New.ps1', 'Moved/Новый файл.ps1', 'docs/new.md'];
+      paths.push(...${JSON.stringify(Object.keys(operationalFiles))});
       const audit = process.argv[1] === 'audit';
       let changed = false;
       childProcess.execFileSync = (command, args) => {
@@ -211,11 +222,16 @@ test('the graph writer inventories new sources, documentation and projects again
       { cwd: root, timeout: 15000, encoding: 'utf8' }));
     const build = run('build');
     assert.deepEqual(run('audit'), build.ownership);
-    assert.equal(build.verifiedDirtyFiles, 4);
+    assert.equal(build.verifiedDirtyFiles, 7);
     const db = new DatabaseSync(join(root, '.artifacts/llm-wiki/code-graph/code-graph.sqlite'), { readOnly: true });
     try {
       assert.deepEqual(db.prepare('SELECT path FROM files ORDER BY id').all().map(row => row.path),
-        ['Moved/FoodDiary.Modules.Sample.Application.csproj', 'Moved/New.ps1', 'Moved/Новый файл.ps1', 'Tracked.ps1']);
+        ['Moved/FoodDiary.Modules.Sample.Application.csproj', 'Moved/New.ps1', 'Moved/Новый файл.ps1',
+          'FoodDiary.Sample/Dockerfile', 'infra/observability/probe.py', 'infra/observability/test_probe.py', 'Tracked.ps1']);
+      assert.equal(db.prepare("SELECT is_test FROM context_search_features WHERE path='infra/observability/test_probe.py'").get()?.is_test, 1);
+      assert.equal(db.prepare("SELECT COUNT(*) n FROM context_search WHERE context_search MATCH 'NeverIndexThis'").get().n, 0);
+      assert.deepEqual(db.prepare("SELECT name FROM symbols WHERE name IN ('build','run_probe') ORDER BY name").all().map(row => row.name),
+        ['build', 'run_probe']);
       assert.equal(db.prepare("SELECT module FROM context_search_features WHERE path='Moved/New.ps1'").get()?.module, 'Sample');
       assert.equal(db.prepare("SELECT record_type FROM context_search WHERE path='docs/new.md'").get()?.record_type, 'documentation');
     } finally { db.close(); }

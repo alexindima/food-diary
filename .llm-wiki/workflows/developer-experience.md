@@ -265,6 +265,10 @@ path or a directory request for tests uses the ordinary planner for runnable che
 Unscoped discovery and directory exploration use fast planning. The fast planner
 can reuse a fresh SQLite graph when its fingerprint matches the full worktree.
 The service checks that fingerprint again after both planners complete.
+Equivalent full MCP plans can share a disk entry across processes when the
+input paths, intent-dependent decisions, prerequisites and snapshot match.
+The response echoes the current intent. Verification evidence bypasses that
+entry. See the [test plan](test-plan.md) for the cache boundary.
 The 12-case development-context gate caps cold p95 at 20 seconds and warm p95
 at 10 seconds. It requires complete bundles, focused checks, bounded scope,
 and explainable SQL ranking.

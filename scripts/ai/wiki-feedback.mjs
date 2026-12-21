@@ -52,22 +52,34 @@ const counters = [
     "cacheHits", "cacheMisses", "partial", "unavailable", "lowConfidence",
     "ambiguous", "noMatch", "truncated",
 ];
+const truncationCounters = ["flowTruncated", "contractsTruncated", "compactContractsFiltered"];
+const reportCounters = [...counters, ...truncationCounters];
 const validCount = (value) => Number.isSafeInteger(value) && value >= 0;
+function validTruncation(row) {
+    // Older writers kept only the union of the two signals.
+    if (truncationCounters.every((name) => row[name] === undefined)) return true;
+    return truncationCounters.every((name) => validCount(row[name]) && row[name] <= row.truncated) &&
+        row.compactContractsFiltered <= row.contractsTruncated &&
+        row.truncated <= row.flowTruncated + row.contractsTruncated;
+}
 function validRow(row) {
     const key = row?.key;
     return key && typeof key.session === "string" && /^[a-f0-9]{24}$/u.test(key.session) &&
         ["process", "request", "environment"].includes(key.source) &&
         tools.includes(key.tool) && key.tool !== "wiki-cli" &&
-        counters.every((name) => validCount(row[name])) && row.calls > 0 && row.errors <= row.calls;
+        counters.every((name) => validCount(row[name])) && row.calls > 0 && row.errors <= row.calls &&
+        row.truncated <= row.calls && validTruncation(row);
 }
 
 function merge(totals, row) {
-    for (const name of counters) {
+    for (const name of reportCounters) {
         if (!row[name]) continue;
         totals[name] = name === "maxMs"
             ? Math.max(totals[name] ?? 0, row[name])
             : (totals[name] ?? 0) + row[name];
     }
+    if (row.truncated && row.flowTruncated === undefined)
+        totals.unclassifiedTruncated = (totals.unclassifiedTruncated ?? 0) + row.truncated;
     totals.errors ??= 0;
     totals.succeeded = totals.calls - totals.errors;
     totals.averageMs = Math.round((totals.totalMs ?? 0) / totals.calls);
@@ -131,9 +143,22 @@ function usageSummary(common, since, day, confirmed, tagged, currentSession) {
     return summary;
 }
 
+function routeTiming(durations) {
+    durations.sort((a, b) => a - b);
+    const samples = durations.length;
+    if (!samples) return { samples: 0 };
+    const percentile = fraction => Math.round(durations[Math.ceil(samples * fraction) - 1]);
+    return {
+        samples, medianMs: percentile(0.5), p95Ms: percentile(0.95),
+        maxMs: percentile(1), over10s: durations.filter(ms => ms > 10000).length,
+    };
+}
+
 // Keep the existing automatic route samples separate. A successful search
 // can still miss the implementation, and evaluation traffic can be present.
 function routeSummary(common, since, now) {
+    const withRefresh = [];
+    const withoutRefresh = [];
     const worktrees = join(common, "worktrees");
     const roots = [
         common,
@@ -156,6 +181,10 @@ function routeSummary(common, since, now) {
                 const time = Date.parse(event.recordedAtUtc);
                 if (!Number.isFinite(time) || time < since || time > now) continue;
                 summary.samples++;
+                const ms = event.durationMilliseconds;
+                if (Number.isFinite(ms) && ms >= 0 && typeof event.refreshAttempted === "boolean") {
+                    (event.refreshAttempted ? withRefresh : withoutRefresh).push(ms);
+                }
                 if (event.route !== "sqlite-unavailable") continue;
                 summary.unavailable++;
                 const reason = routeReasons.has(event.fallbackReason)
@@ -168,6 +197,8 @@ function routeSummary(common, since, now) {
             summary.unreadableLogs++;
         }
     }
+    summary.withRefresh = routeTiming(withRefresh);
+    summary.withoutRefresh = routeTiming(withoutRefresh);
     return summary;
 }
 

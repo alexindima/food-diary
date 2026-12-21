@@ -277,6 +277,16 @@ process publishes its own snapshot asynchronously. Calls to the four
 discovery tools contribute duration, errors, cache attempts and signals such
 as low confidence or truncation. A request can involve several cache lookups.
 Signals can overlap and need source confirmation before they count as misses.
+Use `flowTruncated` for graph limits and `contractsTruncated` for contract
+limits. `compactContractsFiltered` counts requests that intentionally retain
+only direct links for an exact declaration. Older snapshots contribute to
+`unclassifiedTruncated`. Each truncated call counts once in the combined total.
+
+Compare `routing.withRefresh` and `routing.withoutRefresh` to find slow searches.
+Both report the latency of the whole search route, including any wait for a
+writer. Samples without a duration or refresh flag stay in the overall count.
+Cache counters describe MCP memory lookups. A miss can still reuse the full
+test plan on disk in the PowerShell bridge.
 
 Use `usage.currentSession` to find the calling thread when its pseudonym is
 available. Request metadata takes priority over the server environment.

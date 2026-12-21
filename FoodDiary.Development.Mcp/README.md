@@ -19,9 +19,15 @@ Queries and path payloads are not written to telemetry.
 Run `node scripts/ai/wiki-feedback.mjs report 30` from the repository root
 to compare Codex usage across local worktrees. The `usage` section counts
 external discovery calls by tool and pseudonymous session, with call duration,
-outcomes, cache attempts and retrieval warnings. One call can use several
-cached commands. A session marked `process` has no usable thread ID and can
+outcomes, cache attempts and retrieval warnings. Cache hits and misses count
+in-memory MCP command lookups. One call can use several cached commands.
+The PowerShell disk cache is separate. A session marked `process` has no usable thread ID and can
 span chats. Confirmed gaps require the separate feedback step in `AGENTS.md`.
+The `truncated` count includes each call once. `flowTruncated` and
+`contractsTruncated` can overlap. `compactContractsFiltered` counts calls
+where compact navigation hid dependencies of an exact declaration. These
+calls can also have sampling limits. `unclassifiedTruncated` covers older
+snapshots that recorded only the combined count.
 The [feedback guide](../.llm-wiki/workflows/query-context.md#review-confirmed-lookup-gaps)
 describes retention and attribution.
 
@@ -121,7 +127,9 @@ the checkout produces `invalid_repository_path`.
   paths each for consumers, implementations and owner references, twelve
   `consumerAreas`, two direct tests and two `handlerTestPaths`.
   A single seed pointing at a module interface declaration raises the first
-  three path limits and the direct test limit to eight for that interface.
+  three path limits to eight for that interface. An exact module declaration
+  (including commands and DTOs) gets up to eight direct tests. Handler tests
+  can use spare slots in this ten-test sample, up to eight per group.
   Implementations across different modules take priority over registrations.
   `ownerReferencePaths` and `ownerReferenceCount` report uses within the
   declaring module separately from external consumers.
@@ -144,7 +152,8 @@ the checkout produces `invalid_repository_path`.
   For a unique exact contract file, compact navigation keeps the links
   declared in that file. When it omits dependencies such as `UserId`,
   `truncated` is true and `matchingContracts` retains the original count.
-  Pass `includeDetailedContext: true` to see the other sampled links.
+  `compactOmittedLinks` counts the sampled links recoverable by passing
+  `includeDetailedContext: true`. Other limits still apply.
   Handler lookups still show the contracts the handler consumes.
   Compare `consumerCount`, `consumerAreaCount`, `testCount` and
   `handlerTestCount` before assuming a list is complete. These static
@@ -182,7 +191,10 @@ the checkout produces `invalid_repository_path`.
   the flow paths within the twenty-path limit. For example, naming a compound
   stem such as `code-graph-inputs` keeps the implementation visible alongside
   a test returned by the graph. These hints add no links to `flowScope`.
-  `missingStages` and `truncated` expose discovery gaps and budget limits.
+  The walk schedules each file once across up to sixteen files. Compact
+  output preserves an incoming link per discovered target before adding
+  more evidence within the forty-link limit. `missingStages` and
+  `truncated` expose discovery gaps and budget limits.
   Supplying both `baseRevision` and `headRevision` uses committed Git evidence.
   Without `plannedPath`, the committed diff supplies `planningScopePaths`.
   The response marks this route as `git-range` and provides the ordinary test

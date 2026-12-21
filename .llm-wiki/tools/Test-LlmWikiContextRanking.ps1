@@ -108,7 +108,21 @@ foreach ($case in $normalizationCases) {
 $workflowOwners = @('.llm-wiki/tools/Get-LlmWikiAdaptiveWorkflow.ps1', '.llm-wiki/tools/Get-LlmWikiTestPlan.ps1')
 $weeklyCalculator = 'Modules/WeeklyCheckIn/Application/Services/WeeklyCheckInCalculator.cs'
 $weeklyTests = 'Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInCalculatorTests.cs'
+$authView = 'FoodDiary.Web.Client/src/app/features/auth/components/auth'
 $ownerCases = @(
+    @{ query = 'Где форма входа по коду из письма и экран авторизации?'; paths = @(
+        "$authView/auth.ts", "$authView/auth-email-code-form/auth-email-code-form.ts"
+    ); maxRank = 4 },
+    @{ query = 'auth-email-code-form.ts auth.ts'; paths = @(
+        "$authView/auth.ts", "$authView/auth-email-code-form/auth-email-code-form.ts"
+    ); maxRank = 2 },
+    @{ query = 'E2E тест входа по коду из письма'; paths = @('FoodDiary.Web.Client/e2e/client-smoke/email-code.spec.ts'); maxRank = 1 },
+    @{ query = 'GitHub Actions deploy workflow'; paths = @('.github/workflows/deploy.yml'); maxRank = 1 },
+    @{ query = 'Web API Dockerfile Alpine krb5-libs'; paths = @('FoodDiary.Web.Api/Dockerfile'); maxRank = 1 },
+    @{ query = 'внешний мониторинг таймауты проверок'; paths = @('infra/observability/external_monitor.py'); maxRank = 1 },
+    @{ query = 'MailRelay email delivery transport configuration'; paths = @(
+        'Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/ConfigurableRelayDeliveryTransport.cs'
+    ); maxRank = 3 },
     @{ query = 'DailyAdvices WeeklyCheckIn WeeklyGoals'; paths = @(
         'Modules/DailyAdvices/Application/Queries/GetDailyAdvice/GetDailyAdviceQueryHandler.cs',
         'Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs',

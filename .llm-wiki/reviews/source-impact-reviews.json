@@ -386,14 +386,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "e0952783f648dbd2b848fef7f6e5d9c4853e98bcfb55094e15a2e1b99f7fe76f",
-          "reviewReason": "The email code form now tracks whether the address was submitted. The generated line count increased by three and the score changed from 38.78 to 38.84. Decision counts, ranking rules and verification instructions remain accurate."
+          "sha256": "650bf2b37c4e889573472dd7bb6ea794b5030799be13643a0b91802558bfd371",
+          "reviewReason": "Compared generated hot spots after editing the Wiki writer, test planner and MCP readers. Structural counts and ranks moved. Metric definitions, product filtering and test-reference semantics are unchanged."
         }
       ],
-      "reason": "The email code form now tracks whether the address was submitted. The generated line count increased by three and the score changed from 38.78 to 38.84. Decision counts, ranking rules and verification instructions remain accurate.",
-      "baseRef": "7e80f77974",
-      "gitHead": "7e80f77974b8ac268bc0cf5ec4b056d4e4e3625a",
-      "reviewedAtUtc": "2026-12-21T14:53:48.5334260Z"
+      "reason": "Compared generated hot spots after editing the Wiki writer, test planner and MCP readers. Structural counts and ranks moved. Metric definitions, product filtering and test-reference semantics are unchanged.",
+      "baseRef": "cfa99f763a",
+      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
+      "reviewedAtUtc": "2026-12-21T18:48:33.9433545Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -448,8 +448,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "7d0e1e88c918b4c36b532a6d19cf22cd3ea3e41c1c9b4a877e774213c2421435",
-          "reviewReason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret."
+          "sha256": "9de7dc61014768f8ac652f85fc77170769f4e0b23df14a89c6ab960881980b8e",
+          "reviewReason": "The generated runtime topology changed only its source fingerprint for the MCP code changes. The service, consumer, worker and webhook records are identical."
         },
         {
           "path": "docker-compose.yml",
@@ -492,10 +492,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret.",
-      "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:32:18.3823673Z"
+      "reason": "The generated runtime topology changed only its source fingerprint for the MCP code changes. The service, consumer, worker and webhook records are identical.",
+      "baseRef": "cfa99f763a",
+      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
+      "reviewedAtUtc": "2026-12-21T18:48:34.7829165Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -511,7 +511,7 @@
       "reason": "The server binds a one-time code to the configured browser origin, performs the exchange without request logging, and validates the signed identity. The new ClientSecret candidate is configuration metadata. No value is stored in source or browser storage.",
       "baseRef": "HEAD",
       "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:15:11.5127870Z"
+      "reviewedAtUtc": "2026-12-21T12:15:11.512787Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -639,14 +639,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "8b60d31b7ac6bb209393b2c45fe96c14f400f6074dfa6fe69568a3e9643dac8c",
-          "reviewReason": "The .NET and Node context readers rank explicit conversational roles consistently. Only candidate ordering changes. There are no new HTTP operations, payloads or extraction contracts."
+          "sha256": "44eeb0cc434bf834708d6717956115dd5956c6541dfff1825e689952b63b9069",
+          "reviewReason": "Compared incremental and full contract navigation with duplicate consumers, ambiguous declarations and null owners. The generator and public contract review inputs are unchanged."
         }
       ],
-      "reason": "The .NET and Node context readers rank explicit conversational roles consistently. Only candidate ordering changes. There are no new HTTP operations, payloads or extraction contracts.",
-      "baseRef": "HEAD",
-      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
-      "reviewedAtUtc": "2026-12-21T09:35:12.4443052Z"
+      "reason": "Compared incremental and full contract navigation with duplicate consumers, ambiguous declarations and null owners. The generator and public contract review inputs are unchanged.",
+      "baseRef": "cfa99f763a",
+      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
+      "reviewedAtUtc": "2026-12-21T18:45:23.4039936Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -704,7 +704,7 @@
       "reason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed.",
       "baseRef": "HEAD",
       "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
-      "reviewedAtUtc": "2026-12-20T16:21:00.8710050Z"
+      "reviewedAtUtc": "2026-12-20T16:21:00.871005Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -1102,8 +1102,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "8b60d31b7ac6bb209393b2c45fe96c14f400f6074dfa6fe69568a3e9643dac8c",
-          "reviewReason": "The ranking adjustment is restricted to directly named conversational roles. Graph relations, impact traversal and simulation inputs remain unchanged."
+          "sha256": "44eeb0cc434bf834708d6717956115dd5956c6541dfff1825e689952b63b9069",
+          "reviewReason": "Checked dirty source reads, contract consumers and graph snapshots. Selective SQLite writes keep the existing change boundary and final snapshot check for impact analysis."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1116,10 +1116,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "The ranking adjustment is restricted to directly named conversational roles. Graph relations, impact traversal and simulation inputs remain unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
-      "reviewedAtUtc": "2026-12-21T09:35:14.4304354Z"
+      "reason": "Checked dirty source reads, contract consumers and graph snapshots. Selective SQLite writes keep the existing change boundary and final snapshot check for impact analysis.",
+      "baseRef": "cfa99f763a",
+      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
+      "reviewedAtUtc": "2026-12-21T18:45:25.4137945Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1230,8 +1230,8 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "c49f674549bd7eda59bffe1c9a483fbfd0bbca4a0b10e38dfbf270e0a467226b",
-          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
+          "sha256": "1a741743483b595763b0aa4e1cfb8945987385318c984e85a35ff7f2fa79873a",
+          "reviewReason": "Reviewed the MCP plan cache change. Only equivalent planning decisions share an entry and matching graph and source fingerprints remain required. Generator selection and order stay unchanged."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
@@ -1269,10 +1269,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "The fourth integration group changes only backend test execution. The Wiki jobs retain their existing generators, smoke groups and verification decisions.",
-      "baseRef": "HEAD",
-      "gitHead": "3e030c3dd2d3636aabc337e785e6d8dcb7b76284",
-      "reviewedAtUtc": "2026-12-21T08:26:33.1706927Z"
+      "reason": "Reviewed the MCP plan cache change. Only equivalent planning decisions share an entry and matching graph and source fingerprints remain required. Generator selection and order stay unchanged.",
+      "baseRef": "cfa99f763a",
+      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
+      "reviewedAtUtc": "2026-12-21T18:45:24.0249573Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1484,8 +1484,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "8b60d31b7ac6bb209393b2c45fe96c14f400f6074dfa6fe69568a3e9643dac8c",
-          "reviewReason": "The ranking term uses file names and existing query words. It adds no storage, logging or exposure of query content and keeps the existing privacy checks applicable."
+          "sha256": "44eeb0cc434bf834708d6717956115dd5956c6541dfff1825e689952b63b9069",
+          "reviewReason": "Operational search indexes only Python declaration names and Docker stage aliases in scoped folders. The local SQLite writer retains the existing snapshot boundary. No raw command values or telemetry payloads are added."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1493,10 +1493,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The server binds a one-time code to the configured browser origin, performs the exchange without request logging, and validates the signed identity. The new ClientSecret candidate is configuration metadata. No value is stored in source or browser storage.",
-      "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:15:14.3783018Z"
+      "reason": "Operational search indexes only Python declaration names and Docker stage aliases in scoped folders. The local SQLite writer retains the existing snapshot boundary. No raw command values or telemetry payloads are added.",
+      "baseRef": "cfa99f763a",
+      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
+      "reviewedAtUtc": "2026-12-21T18:45:22.9226922Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1702,8 +1702,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "7d0e1e88c918b4c36b532a6d19cf22cd3ea3e41c1c9b4a877e774213c2421435",
-          "reviewReason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret."
+          "sha256": "9de7dc61014768f8ac652f85fc77170769f4e0b23df14a89c6ab960881980b8e",
+          "reviewReason": "Verified that the regenerated runtime inventory has only a freshness hash change. Runtime routing, network declarations and evidence rules are unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1716,10 +1716,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret.",
-      "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:32:19.0100406Z"
+      "reason": "Verified that the regenerated runtime inventory has only a freshness hash change. Runtime routing, network declarations and evidence rules are unchanged.",
+      "baseRef": "cfa99f763a",
+      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
+      "reviewedAtUtc": "2026-12-21T18:48:34.4644417Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1728,8 +1728,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "96a1fb4a8a384c5c74dce69d983f1a61254f658a54071786152dc1418719279b",
-          "reviewReason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed."
+          "sha256": "b410d0422fe40faaec7b8bf8fb899725252de708b6cb7387850247d37744f949",
+          "reviewReason": "Reviewed ranking expansion and removal of redundant boosts. This changes discovery of existing code only. The security evidence queries, mandatory checks and review rules remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1747,10 +1747,10 @@
           "reviewReason": "The shared form role affects ordering and the logging index now finds sensitive-looking structured properties across type boundaries. Both remain source review leads under the existing security review process."
         }
       ],
-      "reason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed.",
-      "baseRef": "HEAD",
-      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
-      "reviewedAtUtc": "2026-12-20T16:21:06.8110420Z"
+      "reason": "Reviewed ranking expansion and removal of redundant boosts. This changes discovery of existing code only. The security evidence queries, mandatory checks and review rules remain unchanged.",
+      "baseRef": "cfa99f763a",
+      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
+      "reviewedAtUtc": "2026-12-21T18:45:24.6813985Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -1795,8 +1795,8 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "c49f674549bd7eda59bffe1c9a483fbfd0bbca4a0b10e38dfbf270e0a467226b",
-          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
+          "sha256": "1a741743483b595763b0aa4e1cfb8945987385318c984e85a35ff7f2fa79873a",
+          "reviewReason": "Inspected intent flags, prerequisites, read-only evidence and planned paths in the MCP test planner. The task brief keeps its own scoped inputs, caller intent and verification obligations."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiChangePolicy.ps1",
@@ -1805,14 +1805,14 @@
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
-          "sha256": "e897b96033d1157a82f647f3f9a438602bb2824f47046bddebd1eda649290520",
-          "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
+          "sha256": "345cabeea22adfe27b9917be000d88ef60703ad60a2a2b73d6af6a2b6bec6e93",
+          "reviewReason": "Inspected intent flags, prerequisites, read-only evidence and planned paths in the MCP test planner. The task brief keeps its own scoped inputs, caller intent and verification obligations."
         }
       ],
-      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
-      "baseRef": "HEAD",
-      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
-      "reviewedAtUtc": "2026-12-17T13:54:46.9861653Z"
+      "reason": "Inspected intent flags, prerequisites, read-only evidence and planned paths in the MCP test planner. The task brief keeps its own scoped inputs, caller intent and verification obligations.",
+      "baseRef": "cfa99f763a",
+      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
+      "reviewedAtUtc": "2026-12-21T18:45:27.2708028Z"
     },
     {
       "pageId": "workflow-task-contract",
@@ -2181,14 +2181,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "8b60d31b7ac6bb209393b2c45fe96c14f400f6074dfa6fe69568a3e9643dac8c",
-          "reviewReason": "The query scoring change consumes existing path tokens. It does not change graph storage, the refresh procedure, cache provenance or repair operations."
+          "sha256": "44eeb0cc434bf834708d6717956115dd5956c6541dfff1825e689952b63b9069",
+          "reviewReason": "The public graph fingerprint still covers the entire project inventory. Ownership validation, missing mirror recovery and stale cache replacement are retained. Unknown project roles remain reportable."
         }
       ],
-      "reason": "The query scoring change consumes existing path tokens. It does not change graph storage, the refresh procedure, cache provenance or repair operations.",
-      "baseRef": "HEAD",
-      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
-      "reviewedAtUtc": "2026-12-21T09:35:16.4902899Z"
+      "reason": "The public graph fingerprint still covers the entire project inventory. Ownership validation, missing mirror recovery and stale cache replacement are retained. Unknown project roles remain reportable.",
+      "baseRef": "cfa99f763a",
+      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
+      "reviewedAtUtc": "2026-12-21T18:45:28.1058879Z"
     }
   ]
 }

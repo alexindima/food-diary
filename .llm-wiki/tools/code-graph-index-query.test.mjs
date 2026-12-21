@@ -32,7 +32,7 @@ test('removing and restoring generated JSON invalidates all query and compiled r
   try {
     // Exercise the writer without executing the CLI or touching a developer's graph.
     const source = readFileSync(new URL('./code-graph.mjs', import.meta.url), 'utf8');
-    const writer = source.slice(source.indexOf('function refreshQueryLayer('), source.indexOf('\n}', source.indexOf('function refreshCompiledIndexes(')) + 2);
+    const writer = source.slice(source.indexOf('function reconcileCatalogRows('), source.indexOf('\n}', source.indexOf('function refreshCompiledIndexes(')) + 2);
     const hash = text => createHash('sha256').update(text).digest('hex');
     const refresh = new Function('repositoryRoot', 'captureIndexSources', 'refreshStandaloneIndexes',
       'sha256', 'queryDocumentSchemaVersion', 'compiledIndexSchemaVersion',
@@ -53,6 +53,24 @@ test('removing and restoring generated JSON invalidates all query and compiled r
       assert.equal(database.prepare('SELECT COUNT(*) n FROM compiled_index_records').get().n, 1);
     };
     populate();
+    // A changed header must publish its new hash without rewriting identical
+    // rows. A subsequent edit must still update the payload of a retained key.
+    const frontend = resolve(generated, 'frontend-index.json');
+    const components = resolve(generated, 'frontend-contract-index.json');
+    database.exec(`
+      CREATE TRIGGER unchanged_symbol BEFORE DELETE ON compiled_index_records BEGIN SELECT RAISE(ABORT,'symbol rewritten'); END;
+      CREATE TRIGGER unchanged_component BEFORE DELETE ON query_documents BEGIN SELECT RAISE(ABORT,'component rewritten'); END;
+    `);
+    for (const path of [frontend, components]) writeFileSync(path, readFileSync(path, 'utf8') + '\n');
+    assert.deepEqual(refresh(database), [1, 1]);
+    database.exec('DROP TRIGGER unchanged_symbol; DROP TRIGGER unchanged_component');
+    for (const path of [frontend, components]) {
+      writeFileSync(path, readFileSync(path, 'utf8').replace('"path"', '"role":"changed","path"'));
+    }
+    assert.deepEqual(refresh(database), [1, 1]);
+    for (const table of ['query_documents', 'compiled_index_records']) {
+      assert.deepEqual(database.prepare(`SELECT json_extract(payload_json,'$.role') role FROM ${table}`).all().map(row => row.role), ['changed']);
+    }
     const captured = captureIndexSources(root);
     rmSync(resolve(generated, 'frontend-contract-index.json'));
     rmSync(resolve(generated, 'frontend-index.json'));
@@ -84,6 +102,17 @@ test('removing and restoring generated JSON invalidates all query and compiled r
         ['Lookup', 'A.cs', 'Handler.cs', 0, 2], ['Lookup', 'B.cs', 'Handler.cs', 0, 2], ['Item', 'Item.cs', 'ItemTests.cs', 1, 1],
         ['WorkHandler', 'WorkHandler.cs', 'WorkTests.cs', 1, 1],
       ]);
+    // Contract edges are a multiset. Keep identical edges, remove only the
+    // surplus copy and restore an undefined declaration as SQL NULL.
+    const edge = { contract: 'Item', consumerPath: 'Duplicate.cs' };
+    const count = () => database.prepare("SELECT COUNT(*) n FROM module_contract_edges WHERE declaration IS NULL").get().n;
+    writeFileSync(contracts, JSON.stringify({ consumerEdges: [edge, edge] }));
+    refresh(database);
+    assert.equal(count(), 2);
+    database.exec("CREATE TRIGGER unchanged_edge BEFORE INSERT ON module_contract_edges BEGIN SELECT RAISE(ABORT,'edge rewritten'); END");
+    writeFileSync(contracts, JSON.stringify({ consumerEdges: [edge] }));
+    refresh(database);
+    assert.equal(count(), 1);
     rmSync(contracts);
     refresh(database);
     assert.equal(database.prepare('SELECT COUNT(*) n FROM module_contract_edges').get().n, 0);
@@ -266,10 +295,14 @@ test('catalogue insertions reuse FTS rows and expose current keys for duplicate,
     // Run the real CLI against just these catalogues, without requiring Git state or a developer's graph.
     const script = `
       import childProcess from 'node:child_process';
+      import { existsSync } from 'node:fs';
       import { syncBuiltinESMExports } from 'node:module';
       childProcess.execFileSync = (command, args) => {
         if (command === 'git' && args.includes('rev-parse')) return 'a'.repeat(40);
-        if (command === 'git' && args.includes('ls-files')) return 'AGENTS.md\\0';
+        if (command === 'git' && args.includes('ls-files')) {
+          const project = 'Area/FoodDiary.Modules.Catalog.Domain.csproj';
+          return 'AGENTS.md\\0' + (existsSync(project) ? project + '\\0' : '');
+        }
         if (command === 'git' && args.includes('status')) return '';
         throw new Error('Unexpected fixture subprocess: ' + command);
       };
@@ -333,6 +366,25 @@ test('catalogue insertions reuse FTS rows and expose current keys for duplicate,
     assert.equal(removed.writtenRecords, 0);
     assert.deepEqual(read(), initial);
     assert.equal(search()[0].recordKey, 'consumer:Орбита:Area/Card.cs:1');
+
+    const project = resolve(root, 'Area/FoodDiary.Modules.Catalog.Domain.csproj');
+    const owners = () => {
+      const db = new DatabaseSync(dbPath, { readOnly: true });
+      try {
+        return db.prepare("SELECT module, layer FROM context_search_features WHERE path='Area/Card.cs'")
+          .all().map(row => [row.module, row.layer]);
+      } finally { db.close(); }
+    };
+    const fallback = owners();
+    mkdirSync(resolve(root, 'Area'));
+    writeFileSync(project, '<Project />');
+    const addedProject = run('build').contextSearch;
+    assert.equal(addedProject.mode, 'incremental');
+    assert.equal(addedProject.writtenRecords, 4); // project, contract and two consumers
+    assert.deepEqual(owners(), [['Catalog', 'domain'], ['Catalog', 'domain']]);
+    rmSync(project);
+    assert.equal(run('build').contextSearch.mode, 'incremental');
+    assert.deepEqual(owners(), fallback);
 
     const guide = resolve(root, 'AGENTS.md');
     writeFileSync(guide, '# Первая');

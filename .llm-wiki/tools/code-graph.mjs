@@ -236,6 +236,8 @@ async function changeSetSnapshot() {
 function gitPaths() {
   return repositoryPaths()
     .filter((path) => /\.(?:cs|csproj|props|targets|ts|js|mjs|cjs|html|ps1|conf)$/.test(path)
+      || /^(?:FoodDiary\.[\w.]+|Services\/[\w-]+\/FoodDiary\.[\w.]+)\/Dockerfile$/.test(path)
+      || /^(?:infra\/observability|scripts\/(?:ci|deploy)|Services\/BugTriage\/(?:deployment|worker))\/\w+\.py$/.test(path)
       || frontendResourceKind(path)
       || /(^|\/)(?:appsettings(?:\.[^.\/]+)?|package|angular|backend-modules|module-dependencies)\.json$/.test(path)
       || /^\.llm-wiki\/policies\/[^/]+\.json$/.test(path)
@@ -264,6 +266,8 @@ function languageOf(path) {
   const resource = frontendResourceKind(path);
   if (resource) return resource;
   const extension = extname(path);
+  if (extension === '.py') return 'python';
+  if (basename(path) === 'Dockerfile') return 'dockerfile';
   if (extension === '.cs') return 'csharp';
   if (extension === '.ps1') return 'powershell';
   if (['.csproj', '.props', '.targets'].includes(extension)) return 'msbuild';
@@ -296,7 +300,13 @@ function extract(path, text) {
     }
   };
 
-  if (language === 'csharp') {
+  // Operational sources contribute declaration names, never environment
+  // values, command arguments, literal strings or their uppercase tokens.
+  if (language === 'python') {
+    addMatches(/^(?:async[ \t]+)?(?<kind>class|def)[ \t]+(?<name>[A-Za-z_]\w*)/gm);
+  } else if (language === 'dockerfile') {
+    addMatches(/^(?<kind>FROM)[ \t]+[^\r\n]*?[ \t]+AS[ \t]+(?<name>[\w.-]+)[ \t]*$/gmi);
+  } else if (language === 'csharp') {
     addMatches(/^[ \t]*(?:(?:public|internal|protected|private|file)\s+)?(?:(?:sealed|abstract|static|partial|readonly|required)\s+)*(?<kind>class|interface|record(?:\s+struct)?|struct|enum)\s+(?<name>[A-Za-z_]\w*)/gm);
     for (const match of text.matchAll(/^[ \t]*(?:public|internal|protected|private)\s+(?:static\s+|virtual\s+|override\s+|async\s+|sealed\s+|new\s+)*(?:[\w.<>,?\[\]]+\s+)+(?<name>[A-Za-z_]\w*)\s*\(/gm)) {
       symbols.push({ kind: 'method', name: match.groups.name, line: lineAt(text, match.index) });
@@ -339,11 +349,13 @@ function extract(path, text) {
     }
   }
 
-  for (const match of text.matchAll(/\b[A-Za-z_$][A-Za-z0-9_$]{2,}\b/g)) {
-    const token = match[0];
-    if (/^[A-ZI]/.test(token) || token.endsWith('Async')) tokens.add(token);
+  if (language !== 'python' && language !== 'dockerfile') {
+    for (const match of text.matchAll(/\b[A-Za-z_$][A-Za-z0-9_$]{2,}\b/g)) {
+      const token = match[0];
+      if (/^[A-ZI]/.test(token) || token.endsWith('Async')) tokens.add(token);
+    }
   }
-  if (/(^|\/)(?:tests?|[^/]+\.Tests?)(\/|$)|\.(?:spec|test)\.(?:ts|js)$/.test(path)) {
+  if (/(^|\/)(?:tests?|[^/]+\.Tests?)(\/|$)|\.(?:spec|test)\.(?:ts|js)$|(^|\/)test_\w+\.py$/.test(path)) {
     edges.push({ kind: 'test-ownership', target: path, line: 1, evidence: path, confidence: 'high' });
   }
   return { language, symbols, tokens: [...tokens], projectReferences, edges };
@@ -532,6 +544,46 @@ function openDatabaseForBuild(databasePath) {
   }
 }
 
+// Projected catalogues often change by a handful of rows. Replacing the whole
+// category dirties all its SQLite indexes and makes the WAL checkpoint dominate
+// the refresh. Keep exact rows and remove obsolete keys before inserting any
+// replacements: a stable search key can move to a different ordinal.
+function reconcileCatalogRows(scope, rows, keyColumns, select, remove, insert) {
+  const keyOf = row => JSON.stringify(row.slice(0, keyColumns));
+  const pending = new Map();
+  // Match INSERT OR REPLACE's last-write-wins semantics for duplicate keys.
+  for (const row of rows) pending.set(keyOf(row), row);
+  select.setReturnArrays?.(true);
+  for (const result of select.all(scope)) {
+    const row = Array.isArray(result) ? result : Object.values(result);
+    const key = keyOf(row);
+    const next = pending.get(key);
+    if (next && row.every((value, i) => value === next[i])) pending.delete(key);
+    else remove.run(scope, ...row.slice(0, keyColumns));
+  }
+  for (const row of pending.values()) insert.run(scope, ...row);
+}
+
+function reconcileContractEdges(database, edges) {
+  // Unlike catalogue documents, edges have no natural unique key. Preserve
+  // multiplicity, null declarations and the distinction between tests and code.
+  const previous = new Map();
+  const select = database.prepare('SELECT rowid, symbol, declaration, consumer, is_test, definition_count FROM module_contract_edges');
+  for (const row of select.all()) {
+    const key = JSON.stringify([row.symbol, row.declaration, row.consumer, row.is_test, row.definition_count]);
+    if (!previous.has(key)) previous.set(key, []);
+    previous.get(key).push(row.rowid);
+  }
+  const insert = database.prepare('INSERT INTO module_contract_edges(symbol, declaration, consumer, is_test, definition_count) VALUES (?, ?, ?, ?, ?)');
+  for (const edge of edges) {
+    const retained = previous.get(JSON.stringify(edge));
+    if (retained?.length) retained.pop();
+    else insert.run(...edge);
+  }
+  const remove = database.prepare('DELETE FROM module_contract_edges WHERE rowid = ?');
+  for (const ids of previous.values()) for (const id of ids) remove.run(id);
+}
+
 function refreshQueryLayer(database, { byPath }) {
   const hasContractTable = database.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'module_contract_edges'").get();
   // Store the navigation keys alongside the full query documents, within
@@ -545,7 +597,6 @@ function refreshQueryLayer(database, { byPath }) {
     CREATE INDEX IF NOT EXISTS ix_contract_declaration ON module_contract_edges(declaration);
     CREATE INDEX IF NOT EXISTS ix_contract_consumer ON module_contract_edges(consumer) WHERE is_test = 0;
   `);
-  const insertEdge = database.prepare('INSERT INTO module_contract_edges(symbol, declaration, consumer, is_test, definition_count) VALUES (?, ?, ?, ?, ?)');
   const sources = [
     ['modules', 'docs/architecture/backend-modules.json'],
     ['contracts', '.llm-wiki/generated/backend-contract-index.json'],
@@ -557,6 +608,9 @@ function refreshQueryLayer(database, { byPath }) {
     ['architecture-health', '.llm-wiki/generated/architecture-health-index.json'],
   ];
   const replaceCategory = database.prepare('DELETE FROM query_documents WHERE category = ?');
+  const select = database.prepare(`SELECT record_key, path, source_path, record_kind, source_ordinal, payload_json, search_key
+    FROM query_documents WHERE category = ?`);
+  const remove = database.prepare('DELETE FROM query_documents WHERE category = ? AND record_key = ? AND path = ?');
   const insert = database.prepare(`
     INSERT OR REPLACE INTO query_documents(category, record_key, path, source_path, record_kind, source_ordinal, payload_json, search_key)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -583,7 +637,7 @@ function refreshQueryLayer(database, { byPath }) {
     } else if (category === 'contracts') {
       let ordinal = 0;
       for (const value of document.contracts ?? []) records.push({ key: value.id ?? value.name ?? value.symbol ?? JSON.stringify(value), path: value.path ?? value.sourcePath ?? '', kind: 'contract', ordinal: ordinal++, value });
-      database.exec('DELETE FROM module_contract_edges');
+      const edges = [];
       for (const value of document.consumerEdges ?? []) {
         records.push({ ordinalPrefix: `consumer:${value.contract ?? ''}:${value.consumerPath ?? ''}`, path: value.consumerPath ?? '', kind: 'consumer', ordinal: ordinal++, value });
       }
@@ -594,9 +648,10 @@ function refreshQueryLayer(database, { byPath }) {
         if (value.isTest && textOnly.has(value.contract + ':' + value.consumerPath)) continue;
         const definitions = value.definitionPaths ?? [];
         for (const path of definitions.length ? definitions : [null]) {
-          insertEdge.run(value.contract, path, value.consumerPath, value.isTest ? 1 : 0, definitions.length);
+          edges.push([value.contract, path, value.consumerPath, value.isTest ? 1 : 0, definitions.length]);
         }
       }
+      reconcileContractEdges(database, edges);
     } else if (category === 'frontend-contracts') {
       let ordinal = 0;
       for (const value of document.components ?? []) records.push({ key: `component:${value.class ?? ''}:${value.path ?? ''}`, path: value.path ?? '', kind: 'component', ordinal: ordinal++, value });
@@ -640,7 +695,7 @@ function refreshQueryLayer(database, { byPath }) {
         for (const value of values) records.push({ ordinalPrefix: `${recordKind}:${value.path ?? ''}:${value.name ?? value.class ?? value.module ?? value.line ?? ''}`, path: value.path ?? '', kind: recordKind, ordinal: ordinal++, value });
       }
     }
-    replaceCategory.run(category);
+    const rows = [];
     // Keep catalogue order and public keys intact. Only the writer knows which
     // numbers are generated positions and which are real IDs or source lines.
     const occurrences = new Map();
@@ -655,8 +710,9 @@ function refreshQueryLayer(database, { byPath }) {
         occurrences.set(digest, occurrence + 1);
         searchKey = `@catalog:${digest}:${occurrence}`;
       }
-      insert.run(category, String(key), String(record.path), sourcePath, record.kind, record.ordinal, payload, searchKey);
+      rows.push([String(key), String(record.path), sourcePath, record.kind, record.ordinal, payload, searchKey]);
     }
+    reconcileCatalogRows(category, rows, 2, select, remove, insert);
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)').run(metadataKey, contentHash);
     refreshed += 1;
   }
@@ -677,6 +733,10 @@ function refreshCompiledIndexes(database, { byPath, byIndex }) {
     VALUES (?, ?, ?, ?)
   `);
   const deleteRecords = database.prepare('DELETE FROM compiled_index_records WHERE index_name = ?');
+  const select = database.prepare(`SELECT record_kind, record_key, path, source_ordinal, search_text, payload_json
+    FROM compiled_index_records WHERE index_name = ?`);
+  const remove = database.prepare(`DELETE FROM compiled_index_records
+    WHERE index_name = ? AND record_kind = ? AND record_key = ? AND path = ?`);
   const insertRecord = database.prepare(`
     INSERT OR REPLACE INTO compiled_index_records(index_name, record_kind, record_key, path, source_ordinal, search_text, payload_json)
     VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -697,44 +757,45 @@ function refreshCompiledIndexes(database, { byPath, byIndex }) {
     const { text } = source;
     const document = JSON.parse(text);
     replaceIndex.run(indexName, sourcePath, contentHash, text);
-    deleteRecords.run(indexName);
+    const rows = [];
     if (indexName === 'csharp-symbols') {
       for (const [ordinal, symbol] of (document.symbols ?? []).entries()) {
         const recordKey = `${ordinal}:${symbol.name ?? ''}:${symbol.path ?? ''}:${symbol.line ?? ''}`;
         const searchText = `${symbol.name ?? ''} ${symbol.role ?? ''} ${symbol.path ?? ''}`;
-        insertRecord.run(indexName, 'symbol', recordKey, symbol.path ?? '', ordinal, searchText, JSON.stringify(symbol));
+        rows.push(['symbol', recordKey, symbol.path ?? '', ordinal, searchText, JSON.stringify(symbol)]);
       }
       for (const [ordinal, registration] of (document.dependencyInjectionRegistrations ?? []).entries()) {
         const recordKey = `${ordinal}:${registration.service ?? ''}:${registration.implementation ?? ''}:${registration.path ?? ''}:${registration.line ?? ''}`;
         const searchText = `${registration.service ?? ''} ${registration.implementation ?? ''} ${registration.path ?? ''}`;
-        insertRecord.run(indexName, 'dependency-injection', recordKey, registration.path ?? '', ordinal, searchText, JSON.stringify(registration));
+        rows.push(['dependency-injection', recordKey, registration.path ?? '', ordinal, searchText, JSON.stringify(registration)]);
       }
       for (const [ordinal, implementation] of (document.interfaceImplementations ?? []).entries()) {
         const recordKey = `${ordinal}:${implementation.interface ?? ''}:${implementation.implementation ?? ''}:${implementation.path ?? ''}`;
         const searchText = `${implementation.interface ?? ''} ${implementation.implementation ?? ''} ${implementation.path ?? ''}`;
-        insertRecord.run(indexName, 'interface-implementation', recordKey, implementation.path ?? '', ordinal, searchText, JSON.stringify(implementation));
+        rows.push(['interface-implementation', recordKey, implementation.path ?? '', ordinal, searchText, JSON.stringify(implementation)]);
       }
     } else if (indexName === 'frontend') {
       for (const [ordinal, feature] of (document.features ?? []).entries()) {
         const recordKey = `${ordinal}:${feature.area ?? ''}:${feature.name ?? ''}:${feature.root ?? ''}`;
         const searchText = [feature.area, feature.name, feature.root, ...(feature.symbols ?? []), ...(feature.routes ?? []), ...(feature.tests ?? [])].filter(Boolean).join(' ');
-        insertRecord.run(indexName, 'feature', recordKey, feature.root ?? '', ordinal, searchText, JSON.stringify(feature));
+        rows.push(['feature', recordKey, feature.root ?? '', ordinal, searchText, JSON.stringify(feature)]);
       }
       for (const [ordinal, symbol] of (document.symbols ?? []).entries()) {
         const recordKey = `${ordinal}:${symbol.name ?? ''}:${symbol.path ?? ''}:${symbol.line ?? ''}`;
         const searchText = `${symbol.name ?? ''} ${symbol.role ?? ''} ${symbol.selector ?? ''} ${symbol.path ?? ''}`;
-        insertRecord.run(indexName, 'symbol', recordKey, symbol.path ?? '', ordinal, searchText, JSON.stringify(symbol));
+        rows.push(['symbol', recordKey, symbol.path ?? '', ordinal, searchText, JSON.stringify(symbol)]);
       }
       for (const [ordinal, route] of (document.routes ?? []).entries()) {
         const recordKey = `${ordinal}:${route.path ?? ''}:${route.source ?? ''}:${route.line ?? ''}`;
         const searchText = `${route.path ?? ''} ${route.source ?? ''}`;
-        insertRecord.run(indexName, 'route', recordKey, route.source ?? '', ordinal, searchText, JSON.stringify(route));
+        rows.push(['route', recordKey, route.source ?? '', ordinal, searchText, JSON.stringify(route)]);
       }
       for (const [ordinal, localization] of (document.localization ?? []).entries()) {
         const recordKey = `${ordinal}:${localization.name ?? ''}`;
-        insertRecord.run(indexName, 'localization', recordKey, localization.name ?? '', ordinal, localization.name ?? '', JSON.stringify(localization));
+        rows.push(['localization', recordKey, localization.name ?? '', ordinal, localization.name ?? '', JSON.stringify(localization)]);
       }
     }
+    reconcileCatalogRows(indexName, rows, 3, select, remove, insertRecord);
     refreshed += 1;
   }
   database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
@@ -1057,7 +1118,7 @@ function contextSearchFeatures(path, recordType, resolveOwner) {
   const lower = normalized.toLowerCase();
   const fileName = basename(lower);
   const extension = extname(lower);
-  const isTest = /(^|\/)(?:tests?|[^/]+\.tests?)(\/|$)|\.(?:spec|test)\.(?:ts|js|mjs|cjs)$/i.test(normalized);
+  const isTest = /(^|\/)(?:tests?|[^/]+\.tests?)(\/|$)|\.(?:spec|test)\.(?:ts|js|mjs|cjs)$|(^|\/)test_\w+\.py$/i.test(normalized);
   const project = resolveOwner(normalized);
   const { layer, module } = project && project.layer !== 'unknown' ? project : contextPathOwnership(normalized);
   const rolePatterns = [
@@ -1123,8 +1184,8 @@ function refreshContextSearch(database, documentation, catalogChanged, prefetche
     schema: contextSearchSchemaVersion,
     parserVersion,
     writerImplementation: sha256(readFileSync(import.meta.filename, 'utf8')),
-    ownershipProjects,
     ownershipImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-maintenance.mjs'), 'utf8')),
+    pathImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-path-layout.mjs'), 'utf8')),
     projectionImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-context-projection.mjs'), 'utf8')),
     resourceImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-inputs.mjs'), 'utf8')),
   }));
@@ -1135,8 +1196,16 @@ function refreshContextSearch(database, documentation, catalogChanged, prefetche
     ...documentation.map(item => ({ kind: 'documentation', source: item,
       fingerprint: sha256(JSON.stringify(['documentation', item.path, item.contentHash])) })),
   ];
-  // A renumbering changes the public snapshot even when every FTS row is reusable.
-  const fingerprint = sha256(JSON.stringify({ environmentFingerprint, records: records.map(record => record.fingerprint),
+  // A new or moved project only invalidates the rows whose effective owner
+  // changes. Losing a known owner also restores the path-based fallback.
+  for (const record of records) {
+    const owner = resolveOwner(record.source.path || record.source.sourcePath);
+    if (owner && owner.layer !== 'unknown') {
+      record.fingerprint = sha256(JSON.stringify([record.fingerprint, owner.module, owner.layer]));
+    }
+  }
+  // A renumbering or project inventory change still changes the public snapshot.
+  const fingerprint = sha256(JSON.stringify({ environmentFingerprint, ownershipProjects, records: records.map(record => record.fingerprint),
     catalogKeys: catalog.catalogKeys }));
   const metadata = database.prepare("SELECT value FROM metadata WHERE key='context_search_fingerprint'").get()?.value;
   if (metadata === fingerprint) {
@@ -2714,9 +2783,11 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const moduleTerm = String(filters.module ?? '').toLowerCase();
   const scopePaths = String(filters.path ?? '').split(';').filter(Boolean).map((path) => path.replaceAll('\\', '/').toLowerCase());
   const changeType = String(filters.changeType ?? 'Any').toLowerCase();
-  const stronglyRequestsTest = explicitlyRequestsTest &&
+  const browserSpec = directTerms.some(term => ['playwright', 'e2e'].includes(term)) &&
+    !directTerms.some(term => ['config', 'configuration', 'fixture', 'fixtures', 'runner', 'setup'].includes(term));
+  const stronglyRequestsTest = browserSpec || (explicitlyRequestsTest &&
     (changeType === 'tests' || (changeType === 'frontend' && directTerms.includes('tests')) ||
-      /^(?:(?:какие|найти|найди|покажи)\s+тесты|(?:which|what|find|show)\s+tests)(?=\s|$)/iu.test(query.trim()));
+      /^(?:(?:какие|найти|найди|покажи)\s+тесты|(?:which|what|find|show)\s+tests)(?=\s|$)/iu.test(query.trim())));
   const testSubjectWeights = stronglyRequestsTest ? testIdentityWeights(directTerms,
     candidates.map(item => ({ path: String(item.path ?? ''), identity: expandSearchText(basename(String(item.path ?? '').replaceAll('\\', '/'))).toLowerCase() })),
     contextSearchRanking.directFileNameAffinity ?? {}) : new Map();
@@ -2793,6 +2864,12 @@ function searchContext(database, query, limit, filters = {}, batchState) {
     !requestsGuidance && !frontendIntent && !wikiIntent && ['any', 'tests'].includes(changeType);
   const named = preserveSubjects && !explicitlyRequestsTest && !conversational && !requestsDocumentation && changeType === 'any'
     ? namedSources(trimmedQuery, candidates) : null;
+  const workflow = directTerms.includes('github') &&
+    directTerms.some(term => ['actions', 'workflow', 'workflows', 'yml', 'yaml'].includes(term));
+  const angularView = !explicitlyRequestsTest && !browserSpec && !backendIntent && !requestsGuidance &&
+    !directTerms.some(term => ['template', 'html', 'scss', 'css', 'styles'].includes(term)) &&
+    ['any', 'frontend'].includes(changeType) && boostTerms.some(term => ['form', 'component'].includes(term));
+  const sourceNames = new Set(trimmedQuery.toLowerCase().split(/[\s,]+/));
   const subjectTerms = new Set([...directTerms, ...directTerms.filter(term => term.endsWith('s')).flatMap(term => directTermVariants.get(term))]);
   // Expand only compact module roles here. FTS and the leading ranks keep the original query.
   const navigationRoleTerms = new Set(boostTerms);
@@ -2812,7 +2889,7 @@ function searchContext(database, query, limit, filters = {}, batchState) {
     const normalizedPath = path.toLowerCase();
     const selectorPaths = rankingPathIdentities(path).filter(selectorPath =>
       selectorPath === normalizedPath || domainIntent || requestsDomainRole || !selectorPath.startsWith('fooddiary.domain/'));
-    const isTest = /(^|\/)(?:tests?|[^/]+\.tests?)(\/|$)|\.(?:spec|test)\.(?:ts|js|mjs|cjs)$/i.test(path);
+    const isTest = /(^|\/)(?:tests?|[^/]+\.tests?)(\/|$)|\.(?:spec|test)\.(?:ts|js|mjs|cjs)$|(^|\/)test_\w+\.py$/i.test(path);
     const fileName = basename(path);
     const isExplicitTestCandidate = isTest ||
       (/^test[-_.]?/i.test(fileName) && /\.(?:cs|ps1|ts|js|mjs|cjs)$/i.test(fileName));
@@ -2836,6 +2913,41 @@ function searchContext(database, query, limit, filters = {}, batchState) {
     const searchableIdentity = `${searchablePath} ${normalizedTitle}`;
     const searchableFileIdentity = expandSearchText(basename(path)).toLowerCase();
     const fileIdentityWords = new Set(searchableFileIdentity.match(/[\p{L}\p{N}]+/gu) ?? []);
+    // Prefer the requested executable artifact to helpers mentioning it.
+    // File words disambiguate specs and workflows in the same directory.
+    if (item.recordType === 'code') {
+      const e2eSpec = browserSpec && normalizedPath.includes('/e2e/') && normalizedPath.endsWith('.spec.ts');
+      if (e2eSpec ||
+        (workflow && normalizedPath.startsWith('.github/workflows/')) ||
+        (directTerms.includes('dockerfile') && normalizedPath.endsWith('/dockerfile'))) {
+        const hits = boostTerms.filter(term => term.length >= 3 && !term.includes('-') && fileIdentityWords.has(term)).length;
+        if (!e2eSpec || hits) {
+          score += 500 + 150 * Math.min(hits, 3);
+          reasons.push('requested artifact kind');
+        }
+      }
+      if (normalizedPath.endsWith('.py') && !isTest && !explicitlyRequestsTest) {
+        const words = fileName.slice(0, -3).toLowerCase().split('_');
+        if (words.length > 1 && words.every(term => boostTerms.includes(term))) {
+          score += 500;
+          reasons.push('complete script identity');
+        }
+      }
+      if (normalizedPath.endsWith('.ts') && !isTest && !browserSpec) {
+        const explicit = sourceNames.has(fileName.toLowerCase()) ||
+          String(item.title).split('\n')[0].split(/\s+/).some(name => name.endsWith('Component') && sourceNames.has(name.toLowerCase()));
+        if (explicit) {
+          score += 700;
+          reasons.push('named TypeScript source');
+        } else if (angularView && normalizedPath.includes('/components/')) {
+          const stem = fileName.slice(0, -3).toLowerCase();
+          if (normalizedPath.endsWith('/' + stem + '/' + stem + '.ts') && stem.split('-').every(term => boostTerms.includes(term))) {
+            score += 300;
+            reasons.push('named component directory');
+          }
+        }
+      }
+    }
     const searchableFileRoleIdentity = `${searchableFileIdentity} ${applicationRoleIdentity(path)}`;
     const topLevelModuleIdentity = rankingModuleIdentity(path);
     const moduleIdentityMinimumLength = Number(contextSearchRanking.moduleIdentityMinimumLength ?? 8);

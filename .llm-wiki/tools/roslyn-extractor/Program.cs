@@ -125,15 +125,27 @@ List<ExtractionResult> ExtractBatch(string? json, string[] arguments, bool worke
         // Only competing targets need project isolation. Context declarations are shared by every group.
         Dictionary<string, string> projectKeys = uniqueContextPaths.Where(targetPaths.Contains)
             .ToDictionary(path => path, ProjectKey, StringComparer.OrdinalIgnoreCase);
-        foreach (IGrouping<string, string> group in paths.GroupBy(path => projectKeys[path], StringComparer.OrdinalIgnoreCase)) {
-            string[] groupTargets = group.ToArray();
+        // Keep the original per-project compilation identity and output order,
+        // even when a small project finishes before an earlier, larger group.
+        var groups = paths.GroupBy(path => projectKeys[path], StringComparer.OrdinalIgnoreCase).ToArray();
+        var offsets = new int[groups.Length];
+        for (int index = 1; index < groups.Length; index++) {
+            offsets[index] = offsets[index - 1] + groups[index - 1].Count();
+        }
+        var semanticResults = new ExtractionResult[paths.Length];
+        Parallel.For(0, groups.Length, parallelOptions, index => {
+            var group = groups[index];
+            int offset = offsets[index];
             SyntaxTree[] groupTrees = trees
                 .Where(item => !projectKeys.TryGetValue(item.Key, out string? owner) || string.Equals(owner, group.Key, StringComparison.OrdinalIgnoreCase))
                 .Select(item => item.Value)
                 .ToArray();
-            CSharpCompilation compilation = CSharpCompilation.Create($"LlmWiki.SemanticGraph.{results.Count}", groupTrees, references);
-            results.AddRange(groupTargets.Select(path => Extract(path, trees[path], compilation, group.Key)));
-        }
+            CSharpCompilation compilation = CSharpCompilation.Create($"LlmWiki.SemanticGraph.{offset}", groupTrees, references);
+            foreach (string path in group) {
+                semanticResults[offset++] = Extract(path, trees[path], compilation, group.Key);
+            }
+        });
+        results.AddRange(semanticResults);
     }
     return results;
 }

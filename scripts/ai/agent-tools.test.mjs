@@ -74,17 +74,24 @@ test("Wiki misses are local, deduplicated per thread and distinct from failed ro
         join(wiki, "context-routing-telemetry.json"),
         JSON.stringify({
             events: [
-                { ...failed, fallbackReason: "snapshot-mismatch" },
+                { ...failed, fallbackReason: "snapshot-mismatch", refreshAttempted: true, durationMilliseconds: 12345.75 },
                 { ...failed, fallbackReason: "raw diagnostic" },
-                { recordedAtUtc: now, route: "sqlite-primary" },
-                { ...failed, recordedAtUtc: "2026-09-30T00:00:00Z" },
+                { recordedAtUtc: now, route: "sqlite-primary", refreshAttempted: false, durationMilliseconds: 93.8 },
+                { recordedAtUtc: now, route: "sqlite-primary", refreshAttempted: true, durationMilliseconds: 10000 },
+                { ...failed, recordedAtUtc: "2026-09-30T00:00:00Z", refreshAttempted: true, durationMilliseconds: 99000 },
             ],
         }),
     );
     const report = record("report");
     assert.equal(report.confirmed, 2);
     assert.equal(report.unreadable, 1);
-    assert.equal(report.routing.samples, 3);
+    assert.equal(report.routing.samples, 4);
+    assert.deepEqual(report.routing.withRefresh, {
+        samples: 2, medianMs: 10000, p95Ms: 12346, maxMs: 12346, over10s: 1,
+    });
+    assert.deepEqual(report.routing.withoutRefresh, {
+        samples: 1, medianMs: 94, p95Ms: 94, maxMs: 94, over10s: 0,
+    });
     assert.equal(report.routing.unavailable, 2);
     assert.deepEqual(report.routing.unavailableReasons, {
         "snapshot-mismatch": 1,
@@ -154,6 +161,18 @@ test("Wiki session report combines concurrent writers and only links positively 
     assert.deepEqual(processOnly.sources, ["process"]);
     assert.equal(wikiFeedback(root, ["report", "2"], id, now).usage.calls, 4);
     assert.doesNotMatch(JSON.stringify(usage), /private query|Owner\.cs|00000000-0000/u);
+    const limited = { ...row, truncated: 1, key: { ...key, tool: "get_development_context" } };
+    write(limited);
+    write({ ...limited, flowTruncated: 1, contractsTruncated: 1, compactContractsFiltered: 1 });
+    write({ ...limited, flowTruncated: 1, contractsTruncated: 0, compactContractsFiltered: 1 });
+    const updated = wikiFeedback(root, ["report", "1"], id, now).usage;
+    assert.equal(updated.unreadableLogs, 2);
+    assert.equal(updated.truncated, 2);
+    assert.equal(updated.unclassifiedTruncated, 1);
+    assert.equal(updated.flowTruncated, 1);
+    assert.equal(updated.contractsTruncated, 1);
+    assert.equal(updated.compactContractsFiltered, 1);
+    assert.equal(updated.sessions[0].tools.get_development_context.truncated, 2);
     rmSync(directory, { recursive: true });
     writeFileSync(directory, "blocked");
     const unavailable = wikiFeedback(root, ["report"], id, now);

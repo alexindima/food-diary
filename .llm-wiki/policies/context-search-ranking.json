@@ -67,8 +67,8 @@
   "genericAffinities": {
     "roleScorePerMatch": 80,
     "maximumRoleScore": 240,
-    "roleScoreOverrides": {"consumers": 120, "factory": 240},
-    "roleTerms": ["attribute", "binder", "configuration", "consumer", "consumers", "controller", "dialog", "entity", "exception", "facade", "factory", "form", "gateway", "handler", "interceptor", "mapping", "middleware", "options", "plan", "provider", "remove", "renderer", "repository", "result", "sender", "service", "store", "tracker", "validator", "worker"],
+    "roleScoreOverrides": {"consumers": 120, "factory": 240, "transport": 160},
+    "roleTerms": ["attribute", "binder", "configuration", "consumer", "consumers", "controller", "dialog", "entity", "exception", "facade", "factory", "form", "gateway", "handler", "interceptor", "mapping", "middleware", "options", "plan", "provider", "remove", "renderer", "repository", "result", "sender", "service", "store", "tracker", "transport", "validator", "worker"],
     "domainIntentTerms": ["domain", "entity"],
     "domainPathPrefixes": ["FoodDiary.Domain/", "Services/MailInbox/FoodDiary.MailInbox.Domain/", "Services/MailRelay/FoodDiary.MailRelay.Domain/"],
     "domainScore": 220,
@@ -210,6 +210,9 @@
     "добав": ["create","add"],
     "несохран|dirty$": ["unsaved","dirty"],
     "форм": ["form"],
+    "код$|кода$|коду$|кодом$|коды$": ["code"],
+    "депло|развёртыван|развертыван|deployment$": ["deploy"],
+    "мониторинг": ["monitor"],
     "порци": ["serving"],
     "измер": ["measurement"],
     "метрическ|имперск": ["measurement","system"],
@@ -320,7 +323,7 @@
     "длитель|секунд": ["duration","timing","seconds"],
     "счетчик": ["counter"],
     "повтор": ["retry","duplicate","repeat"],
-    "получ": ["get","load"],
+    "получ|достать|достае|достаё|достал": ["get","load"],
     "защищ": ["guard","replay","security"],
     "поведен": ["behavior"],
     "верси": ["version"],
@@ -429,7 +432,7 @@
     "журнал|лог": ["log","telemetry","audit"],
     "медиатор": ["mediator","behavior"],
     "панел": ["panel"],
-    "доста": ["get","extract","resolve"],
+    "доставк|транспорт": ["delivery","transport"],
     "параметр": ["parameter"],
     "анализатор": ["analyzer","analysis"],
     "пуст": ["empty","redundant"],
@@ -439,7 +442,7 @@
     "атрибут": ["attribute"],
     "просмотр|обзор": ["read","overview"],
     "почт": ["mail","inbox"],
-    "входа": ["auth","login"],
+    "вход$|входа$|авторизаци": ["auth","login"],
     "любим|избран": ["favorite"],
     "подтвержд": ["verification","confirm"],
     "статус": ["status"],
@@ -576,13 +579,6 @@
       "minimumMatches": 2,
       "pathPrefixes": ["FoodDiary.Web.Client/scripts/"],
       "score": 1000
-    },
-    {
-      "id": "frontend-prerender-tool",
-      "queryTerms": ["prerender", "html"],
-      "minimumMatches": 2,
-      "pathPrefixes": ["FoodDiary.Web.Client/scripts/"],
-      "score": 240
     },
     {
       "id": "frontend-lighthouse-tool",
@@ -981,20 +977,11 @@
       "changeTypes": ["Api", "Backend"]
     },
     {
-      "id": "ef-configuration-role",
-      "queryTerms": ["ef", "mapping", "configuration"],
-      "minimumMatches": 2,
-      "identityTerms": ["configuration"],
-      "score": 700,
-      "identityScope": "file",
-      "changeTypes": ["Database"]
-    },
-    {
       "id": "database-table-configuration-role",
       "queryTerms": ["configuration", "table", "ef", "mapping"],
       "minimumMatches": 2,
       "identityTerms": ["configuration"],
-      "score": 850,
+      "score": 1000,
       "identityScope": "file",
       "changeTypes": ["Database"]
     },
@@ -1529,6 +1516,7 @@
     {
       "id": "explicit-hub-role",
       "queryTerms": ["hub", "signalr"],
+      "excludedQueryTerms": ["github"],
       "minimumMatches": 1,
       "identityTerms": ["hub"],
       "score": 250,
@@ -1747,15 +1735,6 @@
       "minimumMatches": 3,
       "identityTerms": ["credential", "verification", "service"],
       "minimumIdentityMatches": 3,
-      "score": 400,
-      "identityScope": "file"
-    },
-    {
-      "id": "application-cleanup-service-intent",
-      "queryTerms": ["cleanup", "application", "layer"],
-      "minimumMatches": 2,
-      "identityTerms": ["cleanup", "service"],
-      "minimumIdentityMatches": 2,
       "score": 400,
       "identityScope": "file"
     },

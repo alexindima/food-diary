@@ -12,7 +12,7 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
     private const int ConsumerLimit = 4;
     private const int AreaLimit = 12;
     private const int TestLimit = 2;
-    private const int FocusedPortLimit = 8;
+    private const int FocusedPathLimit = 8;
     private static readonly StringComparer PathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
     private static readonly HashSet<string> ExternalRoots = [with(PathComparer), "FoodDiary.JobManager", "FoodDiary.ReadModel.Composition",
         "FoodDiary.Web.Api", "FoodDiary.Initializer", "FoodDiary.Presentation.Api", "FoodDiary.Infrastructure", "FoodDiary.Telegram.Bot"];
@@ -206,23 +206,28 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
         List<ModuleContractLink> links = [];
         foreach (Candidate candidate in matches.Take(LinkLimit)) {
             cancellationToken.ThrowIfCancellationRequested();
-            // Spend the extra path budget only when a single module port is the anchor.
-            bool focused = candidate.IsPort && !candidate.Shared && seeds.Length == 1 &&
+            bool focused = !candidate.Shared && seeds.Length == 1 &&
                 string.Equals(seeds[0], candidate.Declaration, StringComparison.Ordinal);
-            int limit = focused ? FocusedPortLimit : ConsumerLimit;
+            int limit = focused && candidate.IsPort ? FocusedPathLimit : ConsumerLimit;
             string[] consumers = SelectConsumers(candidate, seeds, limit);
             string[] areas = [.. consumers.Select(path => candidate.Consumers[path]).Distinct(StringComparer.Ordinal)];
             string[] allAreas = [.. areas.Concat(candidate.Consumers.Values.Order(StringComparer.Ordinal)).Distinct(StringComparer.Ordinal)];
-            string[] tests = SampleTests(candidate.Tests, areas, focused ? FocusedPortLimit : TestLimit);
+            // A single declaration has ten test slots. Commands and DTOs can
+            // afford the same sample as ports because only ports collect
+            // implementations and owner references. Keep broad queries small.
+            string[] tests = SampleTests(candidate.Tests, areas, focused ? FocusedPathLimit : TestLimit);
+            int handlerTestLimit = focused
+                ? Math.Min(FocusedPathLimit, FocusedPathLimit + TestLimit - tests.Length)
+                : TestLimit;
             string[] handlerTests = await ReadHandlerTestsAsync(command,
                 candidate.Consumers.Keys.Concat(candidate.OwnerReferences).Concat(candidate.Origins).Distinct(StringComparer.Ordinal),
                 candidate.Tests, cancellationToken);
             truncated |= candidate.Implementations.Count > limit || candidate.Consumers.Count > limit ||
-                candidate.OwnerReferences.Count > limit || candidate.Tests.Count > tests.Length || handlerTests.Length > TestLimit;
+                candidate.OwnerReferences.Count > limit || candidate.Tests.Count > tests.Length || handlerTests.Length > handlerTestLimit;
             links.Add(new ModuleContractLink(candidate.Shared ? "Shared" : candidate.Owner!, candidate.Symbol,
                 candidate.Declaration, consumers, tests, candidate.Consumers.Count,
                 allAreas.Length, candidate.Tests.Count,
-                SampleTests(handlerTests, areas), handlerTests.Length, [.. allAreas.Take(AreaLimit)],
+                SampleTests(handlerTests, areas, handlerTestLimit), handlerTests.Length, [.. allAreas.Take(AreaLimit)],
                 hasTypes ? SampleImplementations(candidate, limit) : null, candidate.Implementations.Count, candidate.Via,
                 candidate.OwnerReferences.Count > 0
                     ? [.. seeds.Where(candidate.OwnerReferences.Contains).Union(candidate.OwnerReferences, StringComparer.Ordinal).Take(limit)]
@@ -265,7 +270,10 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
                 SELECT symbol FROM module_contract_edges WHERE declaration IN seeds AND NOT $indirect
             )
             SELECT symbol, declaration, consumer, is_test, definition_count
-            FROM module_contract_edges WHERE symbol IN matches;
+            FROM module_contract_edges WHERE symbol IN matches
+            -- An incremental refresh can retain edges in a different physical
+            -- order. Choose the same first declaration for ambiguity accounting.
+            ORDER BY symbol, declaration;
             """;
         await using (SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken)) {
             while (await reader.ReadAsync(cancellationToken)) {
@@ -450,7 +458,7 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
         [.. candidate.Implementations.DistinctBy(path => Area(path), StringComparer.Ordinal)
             .Concat(candidate.Implementations).Distinct(StringComparer.Ordinal).Take(limit)];
 
-    private static string[] SampleTests(IEnumerable<string> tests, string[] areas, int limit = TestLimit) =>
+    private static string[] SampleTests(IEnumerable<string> tests, string[] areas, int limit) =>
         [.. tests.OrderBy(path => path.StartsWith("Tooling/tests/", StringComparison.Ordinal))
             .ThenBy(path => areas.TakeWhile(area => !path.StartsWith($"Modules/{area}/tests/", StringComparison.Ordinal) &&
                 !path.Contains($"/{area}.Tests/", StringComparison.Ordinal)).Count())

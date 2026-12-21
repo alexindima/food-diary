@@ -144,6 +144,31 @@ public sealed class ProtocolCompactionTests {
     }
 
     [Fact]
+    public void CompactFlow_KeepsEvidenceForLaterTargetsAndSignalsEitherBudget() {
+        var worker = new DevelopmentFlowLink("source.cs", "worker.cs", "mediator-dispatch", "Dispatch");
+        IEnumerable<DevelopmentFlowLink> links = Enumerable.Range(1, 40).Select(i =>
+            new DevelopmentFlowLink("source.cs", "endpoint.cs", "type-reference", i.ToString(CultureInfo.InvariantCulture)));
+        var flow = new DevelopmentFlowScope(Ready: true, ["endpoint.cs", "worker.cs"], [.. links, worker], [],
+            Truncated: false, DurationMilliseconds: 1);
+        var context = new DevelopmentContext("snapshot", "head", ChangeContext: null, BackendTrace: null,
+            TestPlan: null, PartialSuccess: false, [], [], ScopeMismatch: false, [], CrossLayerScope: false, FlowScope: flow);
+        DevelopmentFlowScope compact = Assert.IsType<DevelopmentFlowScope>(context.ToCompact().FlowScope);
+        DevelopmentFlowScope paths = flow with {
+            Paths = [.. Enumerable.Range(1, 21).Select(i => i.ToString(CultureInfo.InvariantCulture))],
+            Links = [],
+        };
+        DevelopmentFlowScope pathsOnly = Assert.IsType<DevelopmentFlowScope>((context with { FlowScope = paths }).ToCompact().FlowScope);
+
+        Assert.Multiple(
+            () => Assert.Equal([.. flow.Links.Take(39), worker], compact.Links),
+            () => Assert.True(compact.Truncated),
+            () => Assert.False(flow.Truncated),
+            () => Assert.Equal(41, flow.Links.Count),
+            () => Assert.Equal(20, pathsOnly.Paths.Count),
+            () => Assert.True(pathsOnly.Truncated));
+    }
+
+    [Fact]
     public void CompactNavigation_ExactContractRetainsAllDeclarationsInFileAndOriginalCounts() {
         const string path = "Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs";
         ModuleContractLink declaration = new("RecentItems", "IRecentItemUsageRecorder", path,
@@ -159,6 +184,10 @@ public sealed class ProtocolCompactionTests {
         Assert.Multiple(
             () => Assert.Equal([declaration, sibling], compact.Links),
             () => Assert.True(compact.Truncated),
+            () => Assert.Equal(1, compact.CompactOmittedLinks),
+            () => Assert.Null(contracts.CompactOmittedLinks),
+            () => Assert.Contains(context.ToCompact().RetrievalWarnings,
+                text => text.Contains("includeDetailedContext", StringComparison.Ordinal)),
             () => Assert.Equal(3, compact.MatchingContracts),
             () => Assert.Equal(1, compact.AmbiguousContracts),
             () => Assert.Same(contracts, context.WithoutRawOutput().ModuleContracts),

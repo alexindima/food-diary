@@ -232,6 +232,49 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         Assert.Equal(2, link.HandlerTestPaths!.Count);
     }
 
+    [Theory]
+    [InlineData(3, 7, 3, 7, false)]
+    [InlineData(1, 9, 1, 8, true)]
+    [InlineData(9, 3, 8, 2, true)]
+    public async Task ReadAsync_FocusedPortSharesTestSlotsWithoutExceedingEitherLimit(
+        int direct, int indirect, int expectedDirect, int expectedIndirect, bool truncated) {
+        for (int i = 1; i < direct; i++) {
+            AddEdge(FormattableString.Invariant($"Modules/Meals/tests/Direct{i}.cs"), isTest: true);
+        }
+        for (int i = 0; i < indirect; i++) {
+            AddEdge(FormattableString.Invariant($"Modules/Meals/tests/Handler{i}.cs"),
+                "CreateMealCommandHandler", [Create], isTest: true);
+        }
+        ModuleContractScope result = await _reader.ReadAsync([Definition], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(result.Links);
+        Assert.Multiple(
+            () => Assert.Equal(truncated, result.Truncated),
+            () => Assert.Equal(direct, link.TestCount),
+            () => Assert.Equal(indirect, link.HandlerTestCount),
+            () => Assert.Equal(expectedDirect, link.TestPaths.Count),
+            () => Assert.Equal(expectedIndirect, link.HandlerTestPaths!.Count));
+    }
+
+    [Fact]
+    public async Task ReadAsync_FocusedCommandCanShowTestsUsingVacantPortSlots() {
+        const string symbol = "ReadRecentUsageQuery";
+        const string query = "Modules/RecentItems/Contracts/ReadRecentUsageQuery.cs";
+        AddEdge(Create, symbol, [query]);
+        for (int i = 0; i < 5; i++) {
+            AddEdge(FormattableString.Invariant($"Modules/Meals/tests/Query{i}.cs"), symbol, [query], isTest: true);
+        }
+        ModuleContractScope focused = await _reader.ReadAsync([query], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(focused.Links);
+        ModuleContractScope broad = await _reader.ReadAsync([query, Definition], "current", CancellationToken.None);
+        ModuleContractLink sampled = Assert.Single(broad.Links, l => string.Equals(l.Symbol, symbol, StringComparison.Ordinal));
+        Assert.Multiple(
+            () => Assert.False(focused.Truncated),
+            () => Assert.Equal(5, link.TestPaths.Count),
+            () => Assert.True(broad.Truncated),
+            () => Assert.Equal(2, sampled.TestPaths.Count),
+            () => Assert.Equal(link.TestCount, sampled.TestCount));
+    }
+
     [Fact]
     public async Task ReadAsync_PortDeclarationShowsOwnerCallersAndTheirTestsSeparatelyFromForeignConsumers() {
         const string port = "Modules/Meals/Contracts/Common/IMealAchievementEvaluationRequest.cs";
@@ -427,6 +470,27 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         AddEdge("Modules/Meals/Infrastructure/ModuleRegistration.cs", "IUserDataParticipant", [Participant]);
         AddEdge(Test, "IUserDataParticipant", [Participant], isTest: true);
         AddEdge(Provider, "IUnrelated", ["Modules/Other/Contracts/IUnrelated.cs"]);
+    }
+
+    [Fact]
+    public async Task ReadAsync_IndirectAmbiguityIsIndependentOfEdgeInsertionOrder() {
+        AddImplementationGraph();
+        const string alternate = "Modules/Zones/Contracts/IUserDataParticipant.cs";
+        AddEdge(CleanupImplementation, "IUserDataParticipant", [alternate]);
+        ModuleContractScope first = await _reader.ReadAsync([CleanupHandler], "current", CancellationToken.None);
+        Execute("DELETE FROM module_contract_edges WHERE symbol='IUserDataParticipant'", "");
+        AddEdge(CleanupImplementation, "IUserDataParticipant", [alternate]);
+        AddEdge(CleanupImplementation, "IUserDataParticipant", [Participant]);
+        AddEdge(Provider, "IUserDataParticipant", [Participant]);
+        AddEdge("Modules/Meals/Infrastructure/ModuleRegistration.cs", "IUserDataParticipant", [Participant]);
+        AddEdge(Test, "IUserDataParticipant", [Participant], isTest: true);
+        ModuleContractScope second = await _reader.ReadAsync([CleanupHandler], "current", CancellationToken.None);
+        Assert.Multiple(
+            () => Assert.True(first.Ready && second.Ready),
+            () => Assert.Empty(first.Links),
+            () => Assert.Empty(second.Links),
+            () => Assert.Equal(1, first.AmbiguousContracts),
+            () => Assert.Equal(first.AmbiguousContracts, second.AmbiguousContracts));
     }
 
     [Fact]

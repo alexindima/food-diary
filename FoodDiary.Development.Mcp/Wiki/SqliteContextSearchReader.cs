@@ -27,7 +27,7 @@ public sealed class SqliteContextSearchReader {
         RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
         TimeSpan.FromMilliseconds(100));
     private static readonly Regex TestPath = new(
-        @"(^|/)(?:tests?|[^/]+\.tests?)(/|$)|\.(?:spec|test)\.(?:ts|js|mjs|cjs)$",
+        @"(^|/)(?:tests?|[^/]+\.tests?)(/|$)|\.(?:spec|test)\.(?:ts|js|mjs|cjs)$|(^|/)test_\w+\.py$",
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
         TimeSpan.FromMilliseconds(100));
     private static readonly Regex InterfacePath = new(
@@ -739,11 +739,13 @@ public sealed class SqliteContextSearchReader {
         var directTermVariants = directTerms.ToDictionary(term => term, GetEnglishMorphologicalVariants, StringComparer.Ordinal);
         bool explicitlyRequestsTest = terms.Contains("test");
         bool explicitlyRequestsMcp = McpIntent.IsMatch(query);
-        bool stronglyRequestsTest = explicitlyRequestsTest &&
+        bool browserSpec = directTerms.Overlaps(["playwright", "e2e"]) &&
+            !directTerms.Overlaps(["config", "configuration", "fixture", "fixtures", "runner", "setup"]);
+        bool stronglyRequestsTest = browserSpec || (explicitlyRequestsTest &&
             (string.Equals(changeType, "Tests", StringComparison.OrdinalIgnoreCase) ||
                 (string.Equals(changeType, "Frontend", StringComparison.OrdinalIgnoreCase) &&
                     directTerms.Contains("tests")) ||
-                Regex.IsMatch(query.Trim(), @"^(?:(?:какие|найти|найди|покажи)\s+тесты|(?:which|what|find|show)\s+tests)(?=\s|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100)));
+                Regex.IsMatch(query.Trim(), @"^(?:(?:какие|найти|найди|покажи)\s+тесты|(?:which|what|find|show)\s+tests)(?=\s|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100))));
         Dictionary<string, int> testSubjectWeights;
         if (stronglyRequestsTest) {
             testSubjectWeights = GetTestIdentityWeights(directQueryTerms, candidates, policy.DirectFileNameAffinity);
@@ -831,6 +833,14 @@ public sealed class SqliteContextSearchReader {
             preserveSubjects && !explicitlyRequestsTest && !conversational && !requestsDocumentation &&
             string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase)
             ? NamedSources(trimmedQuery, candidates) : null;
+        bool workflow = directTerms.Contains("github") && directTerms.Overlaps(["actions", "workflow", "workflows", "yml", "yaml"]);
+        bool angularView = !explicitlyRequestsTest && !browserSpec && !backendIntent && !requestsGuidance &&
+            !directTerms.Overlaps(["template", "html", "scss", "css", "styles"]) &&
+            (string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(changeType, "Frontend", StringComparison.OrdinalIgnoreCase)) &&
+            terms.Overlaps(["form", "component"]);
+        HashSet<string> sourceNames = [with(StringComparer.OrdinalIgnoreCase),
+            .. trimmedQuery.Split([' ', ',', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries)];
         HashSet<string> subjectTerms = [with(directTerms, StringComparer.Ordinal)];
         foreach (string term in directTerms.Where(term => term is [.., 's'])) {
             subjectTerms.UnionWith(directTermVariants[term]);
@@ -890,6 +900,41 @@ public sealed class SqliteContextSearchReader {
             HashSet<string> fileIdentityWords = [with(
                 Terms.Matches(searchableFileIdentity).Select(match => match.Value),
                 StringComparer.Ordinal)];
+            // Mirror code-graph.mjs. Match an artifact by role and filename,
+            // not a fixture, helper or handler that merely mentions it.
+            if (candidate.RecordType is "code") {
+                bool e2eSpec = browserSpec && normalizedPath.Contains("/e2e/", StringComparison.Ordinal) &&
+                    normalizedPath.EndsWith(".spec.ts", StringComparison.Ordinal);
+                if (e2eSpec ||
+                    (workflow && normalizedPath.StartsWith(".github/workflows/", StringComparison.Ordinal)) ||
+                    (directTerms.Contains("dockerfile") && normalizedPath.EndsWith("/dockerfile", StringComparison.Ordinal))) {
+                    int hits = terms.Count(term => term.Length >= 3 && !term.Contains('-', StringComparison.Ordinal) && fileIdentityWords.Contains(term));
+                    if (!e2eSpec || hits > 0) {
+                        score += 500 + (150 * Math.Min(hits, 3));
+                        reasons.Add("requested artifact kind");
+                    }
+                }
+                if (normalizedPath.EndsWith(".py", StringComparison.Ordinal) && !isTest && !explicitlyRequestsTest) {
+                    string[] words = fileName[..^3].ToLowerInvariant().Split('_');
+                    if (words.Length > 1 && words.All(terms.Contains)) {
+                        score += 500;
+                        reasons.Add("complete script identity");
+                    }
+                }
+                if (normalizedPath.EndsWith(".ts", StringComparison.Ordinal) && !isTest && !browserSpec) {
+                    if (sourceNames.Contains(fileName) || candidate.Title.Split('\n')[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+                        .Any(name => name.EndsWith("Component", StringComparison.Ordinal) && sourceNames.Contains(name))) {
+                        score += 700;
+                        reasons.Add("named TypeScript source");
+                    } else if (angularView && normalizedPath.Contains("/components/", StringComparison.Ordinal)) {
+                        string stem = fileName[..^3].ToLowerInvariant();
+                        if (normalizedPath.EndsWith($"/{stem}/{stem}.ts", StringComparison.Ordinal) && stem.Split('-').All(terms.Contains)) {
+                            score += 300;
+                            reasons.Add("named component directory");
+                        }
+                    }
+                }
+            }
             string[] candidateParts = normalizedPath.Split('/', 4);
             string roleIdentity = string.Empty;
             if (candidateParts.Length == 4 && string.Equals(candidateParts[0], "modules", StringComparison.Ordinal) &&
