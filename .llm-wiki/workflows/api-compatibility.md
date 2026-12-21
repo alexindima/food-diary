@@ -149,8 +149,11 @@ including repeated statuses and rename pairs, without Git's display quoting.
 Physical discovery supplements that diff with files absent from the baseline, including
 unstaged module and legacy presentation DTOs and ignored move destinations.
 An unchanged baseline DTO is neither parsed again nor reported as newly added.
-Generated `bin` and `obj` sources remain excluded. Staged renames preserve
-identity; unstaged delete/add pairs are matched only when exactly one candidate
-has identical content. Edited or ambiguous moves retain conservative removal
-and addition findings. The regression exercises these cases in a real isolated
-Git repository with the production Roslyn parser.
+Generated `bin` and `obj` sources remain excluded. Git renames preserve identity.
+Untracked destinations require a single exact-content match. For tracked moves
+between modules that Git reports as deletion and addition, the checker also
+recognizes a unique source and destination with the same module-relative path
+when only the folder-derived file-scoped namespace changed. Roslyn still
+compares the paired DTOs. Ambiguous moves and other edits to delete/add pairs
+retain removal and addition findings. The regression exercises these cases in
+a real isolated Git repository with the production Roslyn parser.

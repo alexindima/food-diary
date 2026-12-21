@@ -171,6 +171,14 @@ describe('Passkey invitations for new browser sessions', () => {
         service.login(new LoginRequest({ email: login.email, password: login.password, expectedUserId })).subscribe();
         requests.expectOne(`${base}/login`).flush(response);
         expect(offer.candidate()).toBeNull();
+        const confirmation = firstValueFrom(
+            service.loginWithEmailCode({ email: login.email, code: '001234', rememberMe: true, expectedUserId }),
+        );
+        const request = await vi.waitFor(() => requests.expectOne(`${base}/email-code/login`));
+        expect(request.request.body).toMatchObject({ expectedUserId });
+        request.flush(response);
+        await confirmation;
+        expect(offer.candidate()).toBeNull();
         const renewal = service.completeRequiredPasswordChangeAsync('test-updated-password');
         requests.expectOne(`${base}/login`).flush(response);
         await renewal;

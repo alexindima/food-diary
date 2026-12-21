@@ -66,6 +66,21 @@ describe('AuthCodeInputComponent', () => {
         expect(fixture.componentInstance.value()).toBe('001234');
     });
 
+    it('blocks paste while disabled and associates a verification error with the input', () => {
+        const { fixture, control, host } = setup();
+        fixture.componentRef.setInput('disabled', true);
+        fixture.componentRef.setInput('error', 'Code expired');
+        fixture.detectChanges();
+        expect(control.disabled).toBe(true);
+        paste(control, '123456');
+        expect(fixture.componentInstance.value()).toBe('');
+        expect(control.getAttribute('aria-invalid')).toBe('true');
+        expect(control.getAttribute('aria-describedby')).toBe('auth-email-code-error');
+        expect(host.querySelector('#auth-email-code-error [role="alert"]')?.textContent).toBe('Code expired');
+    });
+});
+
+describe('AuthCodeInputComponent selection', () => {
     it('lets a click select and replace just one digit', () => {
         const { fixture, control, host } = setup();
         paste(control, '123456');
@@ -78,16 +93,28 @@ describe('AuthCodeInputComponent', () => {
         expect(control.selectionStart).toBe('120'.length);
     });
 
-    it('blocks paste while disabled and associates a verification error with the input', () => {
-        const { fixture, control, host } = setup();
-        fixture.componentRef.setInput('disabled', true);
-        fixture.componentRef.setInput('error', 'Code expired');
-        fixture.detectChanges();
-        expect(control.disabled).toBe(true);
+    it('preserves a browser-selected range on a double click', () => {
+        const { control } = setup();
         paste(control, '123456');
-        expect(fixture.componentInstance.value()).toBe('');
-        expect(control.getAttribute('aria-invalid')).toBe('true');
-        expect(control.getAttribute('aria-describedby')).toBe('auth-email-code-error');
-        expect(host.querySelector('#auth-email-code-error [role="alert"]')?.textContent).toBe('Code expired');
+        control.select();
+        control.dispatchEvent(new MouseEvent('click', { detail: 2 }));
+        expect(control.selectionStart).toBe(0);
+        expect(control.selectionEnd).toBe(control.value.length);
+        paste(control, '08');
+        expect(control.value).toBe('08');
+    });
+
+    it('sanitizes input and inserts a partial paste at the start when selection offsets are unavailable', () => {
+        const { control, fixture, host } = setup();
+        vi.spyOn(control, 'selectionStart', 'get').mockReturnValue(null);
+        vi.spyOn(control, 'selectionEnd', 'get').mockReturnValue(null);
+        control.value = '2-3';
+        control.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+        expect(control.value).toBe('23');
+        expect(host.querySelector('.auth-code__digit--active')?.textContent).toBe('2');
+        paste(control, '01');
+        expect(control.value).toBe('0123');
+        expect(fixture.componentInstance.value()).toBe('0123');
     });
 });

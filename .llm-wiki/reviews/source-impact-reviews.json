@@ -193,8 +193,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "f676d41d3616485b345178202eb21eca9645c75897268db48f554b4e7b8ccf6f",
-          "reviewReason": "The dependency matrix tracks the new EmailTemplates and FeatureRollouts projects. The generated health index reports no enforced drift and now lists the sign-in child views. The index schema and its project-edge and Angular component queries remain the same."
+          "sha256": "0d61df24ac17e46f08d43c22d1c8fb2922ebd3ef8bebfcf280343d958e23175c",
+          "reviewReason": "The new email code form test removes one Angular component from the inventory without direct specs. The project matrix and dependency review commands remain unchanged."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -207,10 +207,10 @@
           "reviewReason": "The dependency matrix tracks the new EmailTemplates and FeatureRollouts projects. The generated health index reports no enforced drift and now lists the sign-in child views. The index schema and its project-edge and Angular component queries remain the same."
         }
       ],
-      "reason": "The dependency matrix tracks the new EmailTemplates and FeatureRollouts projects. The generated health index reports no enforced drift and now lists the sign-in child views. The index schema and its project-edge and Angular component queries remain the same.",
-      "baseRef": "origin/master",
-      "gitHead": "f3e02b316a90deac85cfd3a318cfe169140c9646",
-      "reviewedAtUtc": "2026-12-21T09:13:13.2735202Z"
+      "reason": "The new email code form test removes one Angular component from the inventory without direct specs. The project matrix and dependency review commands remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
+      "reviewedAtUtc": "2026-12-21T09:35:06.1779966Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -298,8 +298,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "5d1f8a439bdfdf606cc3a5acce3d18c8d89e2a75e581f6c6aa788b418d6340ea",
-          "reviewReason": "Checked AuthComponent templates and their bindings for email, code, password and provider events. The register form and old Google component are retired. The existing selector, input and output lookup guidance still applies."
+          "sha256": "dc2fbc8ee418d9746b1dedd326bddad95f69c212b29b49dda514a7d72598305c",
+          "reviewReason": "The email code form now has a neighboring spec for request state and resend behavior. Its signal bindings and selector contracts are unchanged and the frontend index documentation remains accurate."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -307,10 +307,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Checked AuthComponent templates and their bindings for email, code, password and provider events. The register form and old Google component are retired. The existing selector, input and output lookup guidance still applies.",
+      "reason": "The email code form now has a neighboring spec for request state and resend behavior. Its signal bindings and selector contracts are unchanged and the frontend index documentation remains accurate.",
       "baseRef": "HEAD",
-      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
-      "reviewedAtUtc": "2026-12-21T03:12:14.4249723Z"
+      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
+      "reviewedAtUtc": "2026-12-21T09:35:08.3814908Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -386,14 +386,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "59f2e460ae6bb54414a2a0607288b725af45bc4f118411e08e196046d228f060",
-          "reviewReason": "AuthComponent now coordinates email and password transitions, changing its branch and hotspot ranking. Reviewed the updated auth paths and the unchanged metrics, test-reference and debt lookup rules. This index also includes the published Facebook callback, navigation and authorization changes."
+          "sha256": "a811adfd5dcd836b68e04894255622289b23944574ed80f4429db366ff8b47cf",
+          "reviewReason": "Reviewed the updated decision counts in the context reader and the removal of obsolete tab state in AuthComponent. Structural measurements and the interpretation of direct test references stay the same."
         }
       ],
-      "reason": "AuthComponent now coordinates email and password transitions, changing its branch and hotspot ranking. Reviewed the updated auth paths and the unchanged metrics, test-reference and debt lookup rules. This index also includes the published Facebook callback, navigation and authorization changes.",
+      "reason": "Reviewed the updated decision counts in the context reader and the removal of obsolete tab state in AuthComponent. Structural measurements and the interpretation of direct test references stay the same.",
       "baseRef": "HEAD",
-      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
-      "reviewedAtUtc": "2026-12-21T03:43:55.560469Z"
+      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
+      "reviewedAtUtc": "2026-12-21T09:35:10.4800930Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -448,8 +448,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "ae4a44b6c57b7b068d72318a913d4bbfa8d03630d91d21badb8238120d286671",
-          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
+          "sha256": "cfb3f575a4c786880291cfdbf82ea2af907ca838ae551825f1c771de29dde8f4",
+          "reviewReason": "The source fingerprint changed after the development search reader update. The 5361 input count and entire runtime relationship inventory are identical, so both documented runtime paths still apply."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -487,10 +487,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration.",
+      "reason": "The source fingerprint changed after the development search reader update. The 5361 input count and entire runtime relationship inventory are identical, so both documented runtime paths still apply.",
       "baseRef": "HEAD",
-      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
-      "reviewedAtUtc": "2026-12-20T22:08:02.3654205Z"
+      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
+      "reviewedAtUtc": "2026-12-21T09:38:55.9427182Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -623,8 +623,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "f676d41d3616485b345178202eb21eca9645c75897268db48f554b4e7b8ccf6f",
-          "reviewReason": "Checked the two added module boundaries in the manifest and project matrix, including FeatureRollouts consuming Users. The new sign-in components have template consumers. The workflow for reviewing dependency drift and investigating removal candidates is unchanged."
+          "sha256": "0d61df24ac17e46f08d43c22d1c8fb2922ebd3ef8bebfcf280343d958e23175c",
+          "reviewReason": "The direct email-code form test accounts for the change from 165 to 164 components without neighboring tests. No project reference was introduced and the removal review still requires inspecting runtime consumers."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -637,10 +637,10 @@
           "reviewReason": "Checked the two added module boundaries in the manifest and project matrix, including FeatureRollouts consuming Users. The new sign-in components have template consumers. The workflow for reviewing dependency drift and investigating removal candidates is unchanged."
         }
       ],
-      "reason": "Checked the two added module boundaries in the manifest and project matrix, including FeatureRollouts consuming Users. The new sign-in components have template consumers. The workflow for reviewing dependency drift and investigating removal candidates is unchanged.",
-      "baseRef": "origin/master",
-      "gitHead": "f3e02b316a90deac85cfd3a318cfe169140c9646",
-      "reviewedAtUtc": "2026-12-21T09:13:14.9957950Z"
+      "reason": "The direct email-code form test accounts for the change from 165 to 164 components without neighboring tests. No project reference was introduced and the removal review still requires inspecting runtime consumers.",
+      "baseRef": "HEAD",
+      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
+      "reviewedAtUtc": "2026-12-21T09:35:11.5741938Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -654,14 +654,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "601bc7cef6c821ad4e8666d12e9b9f390931c6b70d14e84e67d396171a5688ec",
-          "reviewReason": "The SQLite consumer prefilter now finds full C# metadata type names such as the recipe reader in the analyzer. The complete scan still checks methods and access. All 13 consumer paths now agree."
+          "sha256": "8b60d31b7ac6bb209393b2c45fe96c14f400f6074dfa6fe69568a3e9643dac8c",
+          "reviewReason": "The .NET and Node context readers rank explicit conversational roles consistently. Only candidate ordering changes. There are no new HTTP operations, payloads or extraction contracts."
         }
       ],
-      "reason": "The SQLite consumer prefilter now finds full C# metadata type names such as the recipe reader in the analyzer. The complete scan still checks methods and access. All 13 consumer paths now agree.",
+      "reason": "The .NET and Node context readers rank explicit conversational roles consistently. Only candidate ordering changes. There are no new HTTP operations, payloads or extraction contracts.",
       "baseRef": "HEAD",
-      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
-      "reviewedAtUtc": "2026-12-20T03:00:41.8293657Z"
+      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
+      "reviewedAtUtc": "2026-12-21T09:35:12.4443052Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -980,14 +980,14 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "601bc7cef6c821ad4e8666d12e9b9f390931c6b70d14e84e67d396171a5688ec",
-          "reviewReason": "Resolving exact C# type-name literals updates the existing consumer query. The workflow commands, task artifacts, verification scope and output fields remain unchanged."
+          "sha256": "8b60d31b7ac6bb209393b2c45fe96c14f400f6074dfa6fe69568a3e9643dac8c",
+          "reviewReason": "The role matching term affects ordering for conversational queries. Search arguments, context selection and development commands remain the same."
         }
       ],
-      "reason": "Resolving exact C# type-name literals updates the existing consumer query. The workflow commands, task artifacts, verification scope and output fields remain unchanged.",
+      "reason": "The role matching term affects ordering for conversational queries. Search arguments, context selection and development commands remain the same.",
       "baseRef": "HEAD",
-      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
-      "reviewedAtUtc": "2026-12-20T03:00:43.2340635Z"
+      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
+      "reviewedAtUtc": "2026-12-21T09:35:13.4074129Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1117,8 +1117,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "601bc7cef6c821ad4e8666d12e9b9f390931c6b70d14e84e67d396171a5688ec",
-          "reviewReason": "The recipe reader metadata lookup now appears among the consumers used for path forecasting. The same impact categories and source checks apply."
+          "sha256": "8b60d31b7ac6bb209393b2c45fe96c14f400f6074dfa6fe69568a3e9643dac8c",
+          "reviewReason": "The ranking adjustment is restricted to directly named conversational roles. Graph relations, impact traversal and simulation inputs remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1131,10 +1131,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "The recipe reader metadata lookup now appears among the consumers used for path forecasting. The same impact categories and source checks apply.",
+      "reason": "The ranking adjustment is restricted to directly named conversational roles. Graph relations, impact traversal and simulation inputs remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
-      "reviewedAtUtc": "2026-12-20T03:00:44.0954553Z"
+      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
+      "reviewedAtUtc": "2026-12-21T09:35:14.4304354Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1499,8 +1499,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "601bc7cef6c821ad4e8666d12e9b9f390931c6b70d14e84e67d396171a5688ec",
-          "reviewReason": "The logging query now reports candidate structured properties without local field declarations. They still need source inspection for actual logged values. Qualified metadata references retain the same graph and privacy query interfaces."
+          "sha256": "8b60d31b7ac6bb209393b2c45fe96c14f400f6074dfa6fe69568a3e9643dac8c",
+          "reviewReason": "The ranking term uses file names and existing query words. It adds no storage, logging or exposure of query content and keeps the existing privacy checks applicable."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1508,10 +1508,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Reconciled the uncommitted email login changes with the extracted FeatureRollouts module. The Users and Identity registrations and test dependencies remain present alongside the new rollout owner and the coordinated schema. Generated indexes reflect both sets of changes.",
+      "reason": "The ranking term uses file names and existing query words. It adds no storage, logging or exposure of query content and keeps the existing privacy checks applicable.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T19:56:39.7703841Z"
+      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
+      "reviewedAtUtc": "2026-12-21T09:35:15.5006984Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1717,8 +1717,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "ae4a44b6c57b7b068d72318a913d4bbfa8d03630d91d21badb8238120d286671",
-          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
+          "sha256": "cfb3f575a4c786880291cfdbf82ea2af907ca838ae551825f1c771de29dde8f4",
+          "reviewReason": "Compared the regenerated topology with the baseline. Only its source fingerprint changed. No registrations, runtime edges, or integration impact decisions changed."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1731,10 +1731,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration.",
+      "reason": "Compared the regenerated topology with the baseline. Only its source fingerprint changed. No registrations, runtime edges, or integration impact decisions changed.",
       "baseRef": "HEAD",
-      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
-      "reviewedAtUtc": "2026-12-20T22:08:07.4160169Z"
+      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
+      "reviewedAtUtc": "2026-12-21T09:38:57.1775826Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2196,14 +2196,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "601bc7cef6c821ad4e8666d12e9b9f390931c6b70d14e84e67d396171a5688ec",
-          "reviewReason": "The consumer query uses existing qualified-name edges and checks the full declaration name. The current graph parity regression includes the analyzer reference. No command, schema or maintenance step changed."
+          "sha256": "8b60d31b7ac6bb209393b2c45fe96c14f400f6074dfa6fe69568a3e9643dac8c",
+          "reviewReason": "The query scoring change consumes existing path tokens. It does not change graph storage, the refresh procedure, cache provenance or repair operations."
         }
       ],
-      "reason": "The consumer query uses existing qualified-name edges and checks the full declaration name. The current graph parity regression includes the analyzer reference. No command, schema or maintenance step changed.",
+      "reason": "The query scoring change consumes existing path tokens. It does not change graph storage, the refresh procedure, cache provenance or repair operations.",
       "baseRef": "HEAD",
-      "gitHead": "73fd2695c5949697445f6186e4c2dd6ff7c16db6",
-      "reviewedAtUtc": "2026-12-20T03:00:47.629577Z"
+      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
+      "reviewedAtUtc": "2026-12-21T09:35:16.4902899Z"
     }
   ]
 }

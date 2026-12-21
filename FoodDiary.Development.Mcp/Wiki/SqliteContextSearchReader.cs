@@ -1223,6 +1223,14 @@ public sealed class SqliteContextSearchReader {
                     subjectMatches[candidate.Path] = (hits * 2) + (hits == words.Length ? 1 : 0);
                 }
             }
+            if (conversational && matchedRankingPolicy && explicitRoleMatches.Length > 0) {
+                // Prose can reorder the subject and role, but must name all qualifiers.
+                string[] roleWords = [.. fileWords.Where(word => !policy.StopTerms.Contains(word, StringComparer.Ordinal))];
+                if (roleWords.Length >= 3 && roleWords.All(directTerms.Contains)) {
+                    score += conversation!.RoleScore;
+                    reasons.Add("fully named conversational role");
+                }
+            }
             int matchedFileWords = 0;
             foreach (string term in rankingTerms) {
                 if (matchedFileWords < fileWords.Length && string.Equals(fileWords[matchedFileWords], term, StringComparison.Ordinal)) {

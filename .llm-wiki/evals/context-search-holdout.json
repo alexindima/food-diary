@@ -105,7 +105,7 @@
       "id": "email-template-administration",
       "query": "administrator changes transactional email templates",
       "changeType": "Backend",
-      "expectedPaths": ["Modules/Identity/Application/Email/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs"]
+      "expectedPaths": ["Modules/EmailTemplates/Application/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs"]
     },
     {
       "id": "user-agent-parsing",

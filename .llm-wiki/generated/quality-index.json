@@ -16,11 +16,11 @@
   "hotspots": [
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2100,
-      "decisionPoints": 599,
+      "nonBlankLines": 2108,
+      "decisionPoints": 604,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 940.5
+      "structuralRiskScore": 948.16
     },
     {
       "path": ".llm-wiki/wiki.ps1",
@@ -183,14 +183,6 @@
       "structuralRiskScore": 203.74
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
-      "nonBlankLines": 629,
-      "decisionPoints": 126,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 201.58
-    },
-    {
       "path": ".llm-wiki/tools/Get-LlmWikiResearchPacket.ps1",
       "nonBlankLines": 670,
       "decisionPoints": 123,
@@ -237,6 +229,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 196.9
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
+      "nonBlankLines": 615,
+      "decisionPoints": 122,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 195.3
     },
     {
       "path": ".llm-wiki/tools/Build-LlmWikiModulePages.ps1",
@@ -3258,11 +3258,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2100,
-      "decisionPoints": 599,
+      "nonBlankLines": 2108,
+      "decisionPoints": 604,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 940.5
+      "structuralRiskScore": 948.16
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
@@ -12466,11 +12466,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
-      "nonBlankLines": 629,
-      "decisionPoints": 126,
+      "nonBlankLines": 615,
+      "decisionPoints": 122,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 201.58
+      "structuralRiskScore": 195.3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/facebook-entry-button/facebook-entry-button.ts",

@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3169,
+    "typescriptFiles": 3170,
     "symbols": 967,
     "routes": 120,
     "features": 47,
-    "specs": 1016,
+    "specs": 1017,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -575,6 +575,7 @@
         "FoodDiary.Web.Client/src/app/features/auth/auth-telegram-navigation.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-admin-redirect.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-code-input/auth-code-input.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-admin-return-url.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-countdown.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-flow.facade.spec.ts",

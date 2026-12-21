@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 123,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 165,
+    "componentsWithoutDirectSpecs": 164,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -2711,58 +2711,6 @@
         {
           "name": "edit",
           "type": ""
-        }
-      ],
-      "specPath": null
-    },
-    {
-      "class": "AuthEmailCodeFormComponent",
-      "selector": "fd-auth-email-code-form",
-      "feature": "auth",
-      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.scss"
-      ],
-      "inputs": [
-        {
-          "name": "active",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "passkeysEnabled",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "linkRequired",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "submitting",
-          "type": "Signal<boolean>",
-          "required": true
-        },
-        {
-          "name": "globalError",
-          "type": "string | null",
-          "required": true
-        }
-      ],
-      "outputs": [
-        {
-          "name": "edited",
-          "type": ""
-        },
-        {
-          "name": "verify",
-          "type": "EmailCodeLogin"
-        },
-        {
-          "name": "password",
-          "type": "string"
         }
       ],
       "specPath": null

@@ -1,0 +1,87 @@
+import { signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
+import { describe, expect, it, type Mock, vi } from 'vitest';
+
+import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
+import { AuthFlowFacade } from '../auth-lib/auth-flow.facade';
+import { AuthEmailCodeFormComponent } from './auth-email-code-form';
+
+const address = 'reader@example.test';
+
+type PendingRequest = {
+    fixture: ComponentFixture<AuthEmailCodeFormComponent>;
+    host: HTMLElement;
+    request: Mock<AuthFlowFacade['requestEmailLoginCode']>;
+    response: Subject<'success'>;
+};
+
+function startRequest(): PendingRequest {
+    const response = new Subject<'success'>();
+    const request = vi.fn<AuthFlowFacade['requestEmailLoginCode']>().mockReturnValue(response);
+    TestBed.configureTestingModule({
+        imports: [AuthEmailCodeFormComponent],
+        providers: [provideTranslateTesting(), { provide: AuthFlowFacade, useValue: { requestEmailLoginCode: request } }],
+    });
+    const fixture = TestBed.createComponent(AuthEmailCodeFormComponent);
+    fixture.componentRef.setInput('active', true);
+    fixture.componentRef.setInput('passkeysEnabled', false);
+    fixture.componentRef.setInput('linkRequired', false);
+    fixture.componentRef.setInput('submitting', signal(false));
+    fixture.componentRef.setInput('globalError', null);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const field = host.querySelector('input[type=email]');
+    if (!(field instanceof HTMLInputElement) || field.form === null) {
+        throw new Error('Expected the email form');
+    }
+    field.value = address;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    field.form.requestSubmit();
+    expect(request).toHaveBeenCalledExactlyOnceWith(address);
+    return { fixture, host, response, request };
+}
+
+describe('AuthEmailCodeFormComponent', () => {
+    it('keeps the requested address when navigation arrives before the busy state is rendered', async () => {
+        const { fixture, host, response, request } = startRequest();
+        const password = vi.fn();
+        const component = fixture.componentInstance;
+        component.password.subscribe(password);
+        const button = host.querySelector('[data-testid="password-entry"] button');
+        if (!(button instanceof HTMLButtonElement)) {
+            throw new Error('Expected the password action');
+        }
+        expect(button.disabled).toBe(false);
+        button.click();
+        component.editAddress('edited@example.test');
+        component.continueWithEmail('other@example.test');
+        expect(password).not.toHaveBeenCalled();
+        response.next('success');
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(host.querySelector('fd-auth-address')?.textContent).toContain(address);
+        expect(host.querySelector('#auth-email-code')).toBeInstanceOf(HTMLInputElement);
+        expect(request).toHaveBeenCalledOnce();
+    });
+
+    it('rejects a queued resend event during the cooldown without erasing the entered digits', async () => {
+        const { fixture, host, response, request } = startRequest();
+        response.next('success');
+        await fixture.whenStable();
+        fixture.detectChanges();
+        const field = host.querySelector('#auth-email-code');
+        const resend = [...host.querySelectorAll('button')].find(button => button.textContent.includes('AUTH.EMAIL_CODE.WAIT'));
+        if (resend === undefined || !(field instanceof HTMLInputElement)) {
+            throw new Error('Expected the code field and resend countdown');
+        }
+        field.value = '001';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(resend.disabled).toBe(true);
+        resend.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        fixture.detectChanges();
+        expect(request).toHaveBeenCalledOnce();
+        expect(field.value).toBe('001');
+    });
+});

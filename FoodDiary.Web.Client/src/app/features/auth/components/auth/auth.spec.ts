@@ -3,6 +3,7 @@ import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { type Signal, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { submit } from '@angular/forms/signals';
+import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
@@ -1107,6 +1108,58 @@ describe('Sign-in with an email code', () => {
     });
 });
 
+describe('Concurrent sign-in choices', () => {
+    it('keeps the pending Google request in control when other entry actions arrive before the next render', async () => {
+        const { fixture, initializeGoogle, authFlowFacadeSpy, routerSpy, dialogRefSpy } = createComponent(
+            'login',
+            {},
+            {
+                lastMethod: 'google',
+                googleReady: signal(true),
+            },
+        );
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const pending = new Subject<GoogleLoginResult>();
+        authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(pending);
+        requiredItem(initializeGoogle.mock.calls, 0)[0]('google-credential');
+        action(host, 'email-entry').click();
+        fixture.debugElement.query(By.css('fd-auth-providers')).triggerEventHandler('telegramSelected');
+        fixture.detectChanges();
+        expect(host.textContent).toContain('AUTH.ENTRY.LAST_GOOGLE');
+        expect(routerSpy.navigate).not.toHaveBeenCalled();
+        expect(dialogRefSpy.close).not.toHaveBeenCalled();
+        pending.next('unknown');
+        pending.complete();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(host.textContent).toContain('FORM_ERRORS.UNKNOWN');
+    });
+
+    it('keeps a single code verification pending across competing actions and reports a service failure', async () => {
+        const { fixture, authFlowFacadeSpy } = createComponent();
+        const pending = new Subject<AuthLoginResult>();
+        authFlowFacadeSpy.loginWithEmailCode.mockReturnValueOnce(pending);
+        const host = await requestCodeAsync(fixture);
+        const codeForm = fixture.debugElement.query(By.css('fd-auth-email-code-form'));
+        const emailProof = { email: 'reader@example.test', code: '123456', rememberMe: true };
+        codeForm.triggerEventHandler('verify', emailProof);
+        codeForm.triggerEventHandler('verify', emailProof);
+        codeForm.triggerEventHandler('password', emailProof.email);
+        action(host, 'auth-other-methods').click();
+        fixture.detectChanges();
+        expect(authFlowFacadeSpy.loginWithEmailCode).toHaveBeenCalledOnce();
+        expect(host.querySelector('#auth-email-code')).toBeInstanceOf(HTMLInputElement);
+        expect(action(host, 'auth-other-methods').disabled).toBe(true);
+        pending.next('unknown');
+        pending.complete();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(host.querySelector('[role="alert"]')?.textContent).toContain('FORM_ERRORS.UNKNOWN');
+        expect(action(host, 'auth-other-methods').disabled).toBe(false);
+    });
+});
+
 describe('Email code retries and access', () => {
     it('does not reveal an address on send failure and clears the error before retry', async () => {
         const { fixture, authFlowFacadeSpy } = createComponent();
@@ -1910,6 +1963,7 @@ describe('Authentication errors after switching steps', () => {
         const pending = new Subject<boolean>();
         authFlowFacadeSpy.restoreAccount.mockReturnValueOnce(pending);
         authButton(host, 'button', 'AUTH.LOGIN.RESTORE').click();
+        action(host, 'auth-change-email').click();
         fixture.detectChanges();
         expect(authFlowFacadeSpy.restoreAccount).toHaveBeenCalledOnce();
         expect(action(host, 'email-code-entry').disabled).toBe(true);

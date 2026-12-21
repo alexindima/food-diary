@@ -17,7 +17,7 @@ import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontend
 import { discoverProjectOwnership, createProjectOwnershipResolver, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
-import { applicationRoleIdentity, completeFileIdentityMatches, compoundModuleMention, contextPathOwnership, exactFileIdentity, directIdentifierTermMatchesMinimum, hyphenatedIdentifierTerms, implicitImplementationIntent, isModuleEntryPointQuery, rankingModuleIdentity, rankingPathIdentities, testIdentityWeights } from './code-graph-path-layout.mjs';
+import { applicationRoleIdentity, completeFileIdentityMatches, compoundModuleMention, contextPathOwnership, exactFileIdentity, directIdentifierTermMatchesMinimum, fullyNamedRole, hyphenatedIdentifierTerms, implicitImplementationIntent, isModuleEntryPointQuery, rankingModuleIdentity, rankingPathIdentities, testIdentityWeights } from './code-graph-path-layout.mjs';
 
 const repositoryRoot = resolve(import.meta.dirname, '../..');
 const defaultDatabasePath = resolve(repositoryRoot, '.artifacts/llm-wiki/code-graph/code-graph.sqlite');
@@ -3056,6 +3056,11 @@ function searchContext(database, query, limit, filters = {}, batchState) {
           (namedModule || path.startsWith('Shared/'))))) {
         subjectMatches.set(path, hits * 2 + (hits === words.length ? 1 : 0));
       }
+    }
+    if (conversational && matchedRankingPolicy && explicitRoleMatches.length &&
+        fullyNamedRole(path, directTerms, contextSearchRanking.stopTerms)) {
+      score += conversation.roleScore;
+      reasons.push('fully named conversational role');
     }
     if (!matchedRankingPolicy && completeFileIdentityMatches(path, boostTerms)) {
       score += Number(directFileNameAffinity.scorePerMatch ?? 0);

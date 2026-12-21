@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "summary": {
     "components": 574,
-    "componentsWithoutDirectSpecs": 165,
+    "componentsWithoutDirectSpecs": 164,
     "inputs": 2040,
     "outputs": 617,
     "apiCalls": 359,
@@ -2611,7 +2611,7 @@
           "type": "string"
         }
       ],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.spec.ts"
     },
     {
       "class": "AuthLegalLinksComponent",

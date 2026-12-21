@@ -137,11 +137,22 @@ export function directIdentifierTermMatchesMinimum(term, minimum) {
     /^[\p{L}\p{N}]+$/u.test(term) && /\p{L}/u.test(term) && /\p{N}/u.test(term));
 }
 
+function fileIdentityWords(value) {
+  const stem = String(value).replaceAll('\\', '/').split('/').at(-1).replace(/\.[^.]+$/, '');
+  return stem.replace(/([\p{Ll}\p{N}])([\p{Lu}])/gu, '$1 $2').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+}
+
+// In prose the subject and role can be reversed. A specialized implementation
+// must still have its qualifiers named, apart from connecting words.
+export function fullyNamedRole(value, directTerms, stopTerms) {
+  const words = fileIdentityWords(value).filter(word => !stopTerms.includes(word));
+  return words.length >= 3 && words.every(word => directTerms.includes(word));
+}
+
 // A fully named compound identifier is more specific than a longer helper or
 // event name sharing only its prefix. Do not boost single generic words.
 export function completeFileIdentityMatches(value, terms) {
-  const stem = String(value).replaceAll('\\', '/').split('/').at(-1).replace(/\.[^.]+$/, '');
-  const words = stem.replace(/([\p{Ll}\p{N}])([\p{Lu}])/gu, '$1 $2').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const words = fileIdentityWords(value);
   let matched = 0;
   for (const term of terms) if (matched < words.length && words[matched] === term) matched++;
   return words.length >= 2 && matched === words.length;

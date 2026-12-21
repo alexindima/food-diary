@@ -174,7 +174,7 @@
       "id": "email-template-repository",
       "query": "persist administrator managed email templates",
       "changeType": "Database",
-      "expectedPaths": ["Modules/Identity/Infrastructure/Persistence/Admin/EmailTemplateRepository.cs"]
+      "expectedPaths": ["Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplateRepository.cs"]
     },
     {
       "id": "refresh-token-session-repository",

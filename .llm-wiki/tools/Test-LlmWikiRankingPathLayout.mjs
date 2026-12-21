@@ -9,6 +9,11 @@ for (const path of ['Domain/StockBalance.cs', 'web/stock-balance.ts', 'web\\stoc
 for (const path of ['Stock.cs', 'StockBalanceChangedEvent.cs', 'stock-balance.mapper.ts', 'BalanceStock.cs']) {
   assert.equal(layout.completeFileIdentityMatches(path, ['stock', 'balance']), false);
 }
+const reservationTerms = ['command', 'handler', 'reserve', 'inventory'];
+assert.equal(layout.fullyNamedRole('ReserveCommandHandler.cs', reservationTerms, ['with']), true);
+assert.equal(layout.fullyNamedRole('ReserveWithHoldCommandHandler.cs', reservationTerms, ['with']), false);
+assert.equal(layout.fullyNamedRole('ReserveWithHoldCommandHandler.cs', [...reservationTerms, 'hold'], ['with']), true);
+assert.equal(layout.fullyNamedRole('ReserveHandler.cs', reservationTerms, ['with']), false);
 const moved = [
   ['Modules/Inventory/Application/Commands/Reserve/ReserveHandler.cs', 'FoodDiary.Application.Inventory/Commands/Reserve/ReserveHandler.cs'],
   ['Modules/Inventory/Application/Abstractions/Stock/IStockStore.cs', 'FoodDiary.Application.Abstractions/Stock/IStockStore.cs'],

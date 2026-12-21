@@ -1,8 +1,11 @@
+@use 'variables' as variables;
+
 .auth {
     margin: 0 auto;
     width: min(100%, 520px);
 
-    --fd-button-height-explicit: var(--fd-size-control-touch);
+    --fd-button-height: var(--fd-size-control-touch);
+    --fd-button-height-explicit: auto;
     --fd-button-font-size: var(--fd-text-body-sm-size);
     --fd-button-border-radius: var(--fd-radius-lg);
     --fd-button-white-space: normal;
@@ -17,6 +20,12 @@
         line-height: var(--fd-text-title-md-line-height);
         font-weight: var(--fd-font-weight-bold);
         text-wrap: balance;
+        overflow-wrap: anywhere;
+
+        @media #{variables.$media-xs} {
+            margin-inline: var(--fd-space-xxs);
+            font-size: var(--fd-text-title-md-size);
+        }
     }
     &__address {
         align-items: center;

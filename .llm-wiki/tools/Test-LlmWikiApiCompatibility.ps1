@@ -356,6 +356,21 @@ function Compare-PayloadKeySets {
     }
 }
 
+function Test-HttpDtoOwnerMove {
+    param([string]$BeforePath, [string]$CurrentPath, [string]$BeforeText, [string]$CurrentText)
+
+    # Short records can miss Git's rename threshold when only their module changes.
+    # Require the identical relative path, both exact folder-derived file-scoped
+    # namespaces, and the entire remaining source to match before comparing in Roslyn.
+    $before = $BeforePath.Split('/', 3)
+    $current = $CurrentPath.Split('/', 3)
+    if ($before[0] -cne 'Modules' -or $current[0] -cne 'Modules' -or $before[2] -cne $current[2]) { return $false }
+    $beforeHeader = 'namespace FoodDiary.' + $BeforePath.Substring(0, $BeforePath.LastIndexOf('/')).Replace('/', '.') + ";`n"
+    $currentHeader = 'namespace FoodDiary.' + $CurrentPath.Substring(0, $CurrentPath.LastIndexOf('/')).Replace('/', '.') + ";`n"
+    return $BeforeText.StartsWith($beforeHeader, [StringComparison]::Ordinal) -and
+        $CurrentText.Equals($currentHeader + $BeforeText.Substring($beforeHeader.Length), [StringComparison]::Ordinal)
+}
+
 function Get-HttpDtoProperties {
     param([string]$Content, [string]$Path)
 
@@ -768,18 +783,27 @@ if ($compareHttpDtos) {
         # Git cannot identify a rename when the destination has not been staged yet
         # or when an ignored directory name (for example, a feature named Logs) hides
         # the destination in a temporary read-only snapshot.
-        # Pair only exact-content delete/add candidates so an edited DTO remains a
-        # conservative removal/addition until its compatibility is reviewed.
-        foreach ($deletedPair in @($changedDtoPairs | Where-Object { [string]::IsNullOrWhiteSpace([string]$_.currentPath) })) {
+        # Pair only exact-content delete/add candidates for untracked destinations.
+        # Tracked module moves can also change the path-derived namespace alone.
+        $deletedPairs = @($changedDtoPairs | Where-Object { -not $_.currentPath })
+        $addedPairs = @($changedDtoPairs | Where-Object { -not $_.beforePath })
+        foreach ($deletedPair in $deletedPairs) {
             $baseLines = @(git -C $repositoryRoot show "${BaseRef}:$($deletedPair.beforePath)" 2>$null)
             if ($LASTEXITCODE -ne 0) { continue }
             $baseNormalized = (($baseLines -join "`n") -replace "`r`n", "`n").TrimEnd()
+            # Require one possible source and one destination, including untracked additions.
+            $relativePath = $deletedPair.beforePath.Split('/', 3)[-1]
+            $uniqueOwnerMove = $deletedPair.beforePath.StartsWith('Modules/', [StringComparison]::Ordinal) -and
+                @($deletedPairs | Where-Object { $_.beforePath.Split('/', 3)[-1] -ceq $relativePath }).Count -eq 1 -and
+                @($addedPairs | Where-Object { $_.currentPath.Split('/', 3)[-1] -ceq $relativePath }).Count -eq 1
             $matchingAdds = @($changedDtoPairs | Where-Object {
                 if (-not [string]::IsNullOrWhiteSpace([string]$_.beforePath)) { return $false }
                 $candidatePath = Join-Path $repositoryRoot $_.currentPath
                 if (-not (Test-Path -LiteralPath $candidatePath -PathType Leaf)) { return $false }
                 $candidateNormalized = ((Get-Content -LiteralPath $candidatePath -Raw) -replace "`r`n", "`n").TrimEnd()
-                return $candidateNormalized -ceq $baseNormalized
+                if ($candidateNormalized -ceq $baseNormalized) { return $true }
+                return $uniqueOwnerMove -and $changedCurrentPaths.Contains($_.currentPath) -and
+                    (Test-HttpDtoOwnerMove $deletedPair.beforePath $_.currentPath $baseNormalized $candidateNormalized)
             })
             if ($matchingAdds.Count -eq 1) {
                 $deletedPair.currentPath = [string]$matchingAdds[0].currentPath

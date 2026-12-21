@@ -166,7 +166,6 @@ export class AuthComponent {
     protected readonly loginSubmitLabelKey = computed(() => (this.isSubmitting() ? 'COMMON.LOADING' : 'AUTH.LOGIN.LOGIN'));
     private stopPasswordResetCooldown: (() => void) | null = null;
     private passwordResetViewVersion = 0;
-    private viewVersion = 0;
 
     private authenticatedNavigation: Promise<void> | null = null;
     private failedLoginValues: LoginFormValues | null = null;
@@ -284,7 +283,6 @@ export class AuthComponent {
         this.isSubmitting.set(true);
 
         const loginValues = this.loginModel();
-        const tabVersion = this.viewVersion;
         try {
             const request = { ...loginValues, rememberMe: !this.isAdminSignIn(), expectedUserId: this.confirmationUserId() ?? undefined };
             const result = await firstValueFrom(this.authFlowFacade.login(request));
@@ -298,7 +296,7 @@ export class AuthComponent {
                 return;
             }
 
-            if (tabVersion === this.viewVersion && this.loginValuesMatch(loginValues)) {
+            if (this.loginValuesMatch(loginValues)) {
                 this.failedLoginValues = loginValues;
                 this.handleLoginResult(result);
             }
@@ -334,15 +332,14 @@ export class AuthComponent {
         }
 
         const login = this.loginModel();
-        const tabVersion = this.viewVersion;
         this.isRestoring.set(true);
 
         this.authFlowFacade.restoreAccount(login, !this.isAdminSignIn()).subscribe(success => {
-            this.handleRestoreResult(success, tabVersion);
+            this.handleRestoreResult(success);
         });
     }
 
-    private handleRestoreResult(success: boolean, tabVersion: number): void {
+    private handleRestoreResult(success: boolean): void {
         if (this.destroyRef.destroyed) {
             return;
         }
@@ -356,16 +353,13 @@ export class AuthComponent {
         }
 
         this.isRestoring.set(false);
-        if (tabVersion === this.viewVersion) {
-            this.setGlobalError('AUTH.LOGIN.RESTORE_ERROR');
-        }
+        this.setGlobalError('AUTH.LOGIN.RESTORE_ERROR');
     }
 
     protected openPassword(email: string): void {
         if (!this.allowAlternativeSignIn() || this.providersDisabled()) {
             return;
         }
-        this.viewVersion++;
         this.clearGlobalError();
         this.emailChosen.set(true);
         this.loginForm().reset({ email, password: '' });
@@ -378,7 +372,6 @@ export class AuthComponent {
             return;
         }
         const email = this.loginModel().email;
-        this.viewVersion++;
         this.clearGlobalError();
         this.loginForm().reset({ email, password: '' });
         this.passwordAddress.set(null);
@@ -443,7 +436,6 @@ export class AuthComponent {
     }
 
     private submitPasswordless(login: Observable<AuthLoginResult>, method: 'email' | 'passkey'): void {
-        const tabVersion = this.viewVersion;
         this.clearGlobalError();
         this.isSubmitting.set(true);
         login.subscribe(result => {
@@ -454,14 +446,12 @@ export class AuthComponent {
             if (result === 'success') {
                 this.rememberMethod(method);
                 void this.completeAuthenticatedNavigationAndCloseAsync();
-            } else if (tabVersion === this.viewVersion) {
-                if (result === 'rateLimited' || result === 'accountMismatch') {
-                    this.handleLoginResult(result);
-                } else if (method === 'passkey') {
-                    this.setGlobalError('AUTH.PASSKEY.FAILED');
-                } else {
-                    this.setGlobalError(result === 'unknown' ? 'FORM_ERRORS.UNKNOWN' : 'AUTH.EMAIL_CODE.INVALID');
-                }
+            } else if (result === 'rateLimited' || result === 'accountMismatch') {
+                this.handleLoginResult(result);
+            } else if (method === 'passkey') {
+                this.setGlobalError('AUTH.PASSKEY.FAILED');
+            } else {
+                this.setGlobalError(result === 'unknown' ? 'FORM_ERRORS.UNKNOWN' : 'AUTH.EMAIL_CODE.INVALID');
             }
         });
     }
@@ -471,7 +461,6 @@ export class AuthComponent {
             return;
         }
         this.isSubmitting.set(true);
-        const tabVersion = this.viewVersion;
         const request: GoogleLoginRequest = { credential, rememberMe: true, expectedUserId: this.confirmationUserId() ?? undefined };
         this.authFlowFacade.loginWithGoogle(request).subscribe(result => {
             if (this.destroyRef.destroyed) {
@@ -481,10 +470,6 @@ export class AuthComponent {
             if (result === 'success') {
                 this.rememberMethod('google');
                 void this.completeAuthenticatedNavigationAndCloseAsync();
-                return;
-            }
-
-            if (tabVersion !== this.viewVersion) {
                 return;
             }
 

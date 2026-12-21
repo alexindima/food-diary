@@ -454,6 +454,10 @@ adapter retain their corresponding layer selectors after extraction. Application
 query handlers participate in reader/service role matching; command handlers
 participate in service role matching. These roles do not replace literal file
 identities or grant implementation affinity to contracts, validators, or tests.
+When a conversational query matches a ranking policy and names a role explicitly,
+both readers also apply the role weight if the query directly names every
+non-stop word in the file stem, in any order. This requires at least three
+words. A more specific handler needs its qualifiers to earn the same weight.
 Both readers use `form` as a role term when ranking frontend form queries.
 Generated User and Admin SDK files do not receive the frontend application-service
 role boost. They remain searchable by their exact file paths and identities.

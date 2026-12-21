@@ -353,6 +353,11 @@ are regression evidence, not a new blind evaluation. Structural ranking
 aliases preserve layer preferences for module providers and shared libraries;
 search results still name their current physical owners.
 
+The email template cases follow the repository, command, query and persistence
+configuration into `Modules/EmailTemplates`. They retain their original queries
+and thresholds. In conversational role searches, naming the whole role and
+subject can distinguish a general handler from variants with extra qualifiers.
+
 The image-upload confirmation migration case now targets the consolidated
 `InitialBaseline`, which owns `ImageAssets.IsConfirmed`. Its original query and
 the corpus's 100% thresholds are unchanged. Explicit migration questions reuse

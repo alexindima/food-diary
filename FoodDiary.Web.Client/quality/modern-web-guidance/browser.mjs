@@ -264,8 +264,15 @@ export async function runBrowser({
                         });
                     });
                 }
-                // Check untouched form errors before navigating to the password step. Focus restoration closes the dialog.
-                const lastChecks = ['browser:form-errors', 'browser:login-autocomplete', 'browser:form-attributes', 'browser:dialog-focus'];
+                // Tabbing away from the email field triggers blur validation. Check its untouched state first.
+                // Credential checks navigate between steps and the final focus check closes the dialog.
+                const lastChecks = [
+                    'browser:form-errors',
+                    'browser:focus-visible',
+                    'browser:login-autocomplete',
+                    'browser:form-attributes',
+                    'browser:dialog-focus',
+                ];
                 for (const requirement of [...selected].sort((a, b) => lastChecks.indexOf(a.check) - lastChecks.indexOf(b.check))) {
                     try {
                         const observation = await inspectPage(page, requirement.check, scenario);

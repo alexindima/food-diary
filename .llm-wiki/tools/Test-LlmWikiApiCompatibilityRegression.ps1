@@ -216,6 +216,9 @@ try {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'roslyn-extractor/bin/Release/net11.0') -Destination (Join-Path $extractorRoot 'bin/Release/net11.0') -Recurse
     $fixtureTool = Join-Path $fixtureTools 'Test-LlmWikiApiCompatibility.ps1'
     $moduleDto = 'Modules/Example/Presentation.Contracts/ExampleHttpRequest.cs'
+    $ownerDto = 'Modules/First/Presentation/Responses/FlagHttpResponse.cs'
+    $ownerSource = "namespace FoodDiary.Modules.First.Presentation.Responses;`n`npublic sealed record FlagHttpResponse(bool Enabled);"
+    Write-DtoFixtureFile $ownerDto $ownerSource
     $legacyDto = 'FoodDiary.Presentation.Api/LegacyHttpResponse.cs'
     $unicodeDto = 'Modules/Example/Presentation.Contracts/Папка с пробелом/UnicodeHttpRequest.cs'
     $originalDto = 'public sealed record ExampleHttpRequest(string Name);'
@@ -228,7 +231,7 @@ try {
     Invoke-DtoFixtureGit @('init', '--quiet')
     Invoke-DtoFixtureGit @('config', 'core.autocrlf', 'false')
     Invoke-DtoFixtureGit @('config', 'core.quotepath', 'true')
-    Invoke-DtoFixtureGit @('add', '--', '.gitignore', 'openapi.json', 'payload.json', $moduleDto, $legacyDto, $unicodeDto)
+    Invoke-DtoFixtureGit @('add', '--', '.gitignore', 'openapi.json', 'payload.json', $moduleDto, $ownerDto, $legacyDto, $unicodeDto)
     Invoke-DtoFixtureGit @('-c', 'user.name=Wiki Regression', '-c', 'user.email=wiki-regression@example.invalid', 'commit', '--quiet', '-m', 'HTTP DTO selection baseline')
 
     Write-DtoFixtureFile 'Modules/Example/Presentation/bin/GeneratedHttpRequest.cs' 'public sealed record GeneratedHttpRequest(string Name);'
@@ -269,6 +272,28 @@ try {
     $stagedRename = Get-DtoFixtureReport
     Assert-ApiCompatibility (@($stagedRename.httpDtoPaths).Count -eq 1 -and $stagedRename.httpDtoPaths[0] -ceq $stagedDestination -and @($stagedRename.changes).Count -eq 0) 'A staged rename lost identity or was classified as a new DTO.'
     Invoke-DtoFixtureGit @('mv', '--', $stagedDestination, $moduleDto)
+
+    # A short response can fall below Git's rename threshold when only its owner namespace changes.
+    $newOwnerDto = 'Modules/Second/Presentation/Responses/FlagHttpResponse.cs'
+    $newOwnerSource = $ownerSource.Replace('.First.', '.Second.')
+    Write-DtoFixtureFile $newOwnerDto $newOwnerSource
+    Remove-Item -LiteralPath (Join-Path $fixtureRoot $ownerDto)
+    $unstagedOwner = Get-DtoFixtureReport
+    Assert-ApiCompatibility ($unstagedOwner.breakingCount -eq 1 -and $unstagedOwner.additiveCount -eq 1) 'Untracked namespace changes must not establish a DTO move.'
+    Invoke-DtoFixtureGit @('add', '--', $ownerDto, $newOwnerDto)
+    $trackedOwner = Get-DtoFixtureReport
+    Assert-ApiCompatibility (@($trackedOwner.httpDtoPaths).Count -eq 1 -and $trackedOwner.httpDtoPaths[0] -ceq $newOwnerDto -and @($trackedOwner.changes).Count -eq 0) 'A tracked module-only namespace migration lost the DTO identity.'
+    $otherOwnerDto = 'Modules/Third/Presentation/Responses/FlagHttpResponse.cs'
+    Write-DtoFixtureFile $otherOwnerDto $ownerSource.Replace('.First.', '.Third.')
+    Invoke-DtoFixtureGit @('add', '--', $otherOwnerDto)
+    $ambiguousOwner = Get-DtoFixtureReport
+    Assert-ApiCompatibility ($ambiguousOwner.breakingCount -eq 1 -and $ambiguousOwner.additiveCount -eq 2) 'Multiple tracked owner candidates must retain the original removal.'
+    Invoke-DtoFixtureGit @('restore', '--source=HEAD', '--staged', '--worktree', '--', $otherOwnerDto)
+    Write-DtoFixtureFile $newOwnerDto $newOwnerSource.Replace('bool Enabled', 'int Enabled')
+    $editedOwner = Get-DtoFixtureReport
+    Assert-ApiCompatibility ($editedOwner.breakingCount -eq 1) 'A module migration hid a changed DTO property type.'
+    Invoke-DtoFixtureGit @('mv', '--', $newOwnerDto, $ownerDto)
+    Write-DtoFixtureFile $ownerDto $ownerSource
 
     $ignoredDestination = 'Modules/Example/Presentation.Contracts/Logs/ExampleHttpRequest.cs'
     Write-DtoFixtureFile $ignoredDestination $originalDto

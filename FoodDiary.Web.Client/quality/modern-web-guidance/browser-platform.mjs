@@ -125,7 +125,7 @@ async function inspectCredentialFields(dialog, check, purpose) {
 async function inspectCredentialJourney(page, check, scenario) {
     const dialog = page.getByRole('dialog').filter({ visible: true });
     if ((await dialog.count()) !== 1) return { observations: 1, findings: [{ message: 'Expected one credential dialog.' }] };
-    const switcher = dialog.getByTestId('password-entry');
+    const switcher = dialog.getByTestId('password-entry').getByRole('button');
     if (!(await switcher.isVisible()))
         return inspectCredentialFields(dialog, check, scenario.kind === 'register' ? 'new-password' : 'current-password');
 
@@ -134,10 +134,11 @@ async function inspectCredentialJourney(page, check, scenario) {
     const email = dialog.locator('input[type="email"]');
     await email.fill('reader@example.test');
     await switcher.click();
-    const back = dialog.getByTestId('auth-change-email');
+    const back = dialog.getByTestId('auth-change-email').getByRole('button');
     await back.waitFor({ state: 'visible' });
     const password = await inspectCredentialFields(dialog, check, 'current-password');
-    await back.click();
+    // Activate the actual edit button even while the mobile dialog resizes for the password field.
+    await back.press('Enter');
     await email.waitFor({ state: 'visible' });
     await email.clear();
     return {

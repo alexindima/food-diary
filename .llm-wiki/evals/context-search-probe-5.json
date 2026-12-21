@@ -72,7 +72,7 @@
       "id": "email-template-administration-reader-probe-5",
       "query": "administrator reads email template definitions",
       "changeType": "Backend",
-      "expectedPaths": ["Modules/Identity/Application/Email/Queries/GetEmailTemplates/GetEmailTemplatesQueryHandler.cs"]
+      "expectedPaths": ["Modules/EmailTemplates/Application/Queries/GetEmailTemplates/GetEmailTemplatesQueryHandler.cs"]
     },
     {
       "id": "authentication-login-event-cleanup-probe-5",

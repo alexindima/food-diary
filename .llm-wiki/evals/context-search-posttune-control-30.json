@@ -77,7 +77,7 @@
     { "id": "posttune-data-002", "cohort": "domain-persistence", "query": "value object оценки качества еды", "changeType": "Backend", "expectedPaths": ["Modules/Products/FoodQuality/ValueObjects/FoodQualityGrade.cs"] },
     { "id": "posttune-data-003", "cohort": "domain-persistence", "query": "repository квоты AI", "changeType": "Database", "expectedPaths": ["Modules/Ai/Infrastructure/Persistence/AiQuotaRepository.cs"] },
     { "id": "posttune-data-004", "cohort": "domain-persistence", "query": "outbox удаления image object", "changeType": "Database", "expectedPaths": ["Modules/Images/Infrastructure/Persistence/Images/ImageObjectDeletionOutbox.cs"] },
-    { "id": "posttune-data-005", "cohort": "domain-persistence", "query": "EF configuration шаблона email", "changeType": "Database", "expectedPaths": ["Modules/Identity/PersistenceModel/Configurations/Email/EmailTemplateConfiguration.cs"] },
+    { "id": "posttune-data-005", "cohort": "domain-persistence", "query": "EF configuration шаблона email", "changeType": "Database", "expectedPaths": ["Modules/EmailTemplates/PersistenceModel/Configurations/EmailTemplateConfiguration.cs"] },
 
     { "id": "posttune-front-001", "cohort": "frontend", "query": "frontend facade внешнего продукта OpenFoodFacts USDA", "changeType": "Frontend", "expectedPaths": ["FoodDiary.Web.Client/src/app/features/products/lib/manage/product-external-food.facade.ts"] },
     { "id": "posttune-front-002", "cohort": "frontend", "query": "Angular dialog смены пароля профиля", "changeType": "Frontend", "expectedPaths": ["FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/change-password-dialog.ts"] },
