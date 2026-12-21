@@ -95,10 +95,10 @@ describe('NavigationService', () => {
         });
     });
 
-    it('includes the preview on an explicit Facebook retry and keeps the security destination intact', async () => {
-        const returnUrl = '/profile?section=security&preview=facebook';
-        await service.navigateToAuthAsync('login', returnUrl, 'facebook');
-        expect(routerSpy.navigate).toHaveBeenCalledWith(['/'], { queryParams: { auth: 'login', returnUrl, preview: 'facebook' } });
+    it('keeps the security destination intact when signing in to link an account', async () => {
+        const returnUrl = '/profile?section=security';
+        await service.navigateToAuthAsync('login', returnUrl);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/'], { queryParams: { auth: 'login', returnUrl } });
     });
 
     it('should navigate to auth without returnUrl', async () => {

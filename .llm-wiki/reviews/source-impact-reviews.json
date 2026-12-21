@@ -59,8 +59,8 @@
       "sources": [
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
-          "sha256": "8f5bf36d1faff9bc069063468640563a8fca48e94c2b2f1d8d1dcbe210171cdd",
-          "reviewReason": "The main sign-in forms now request persistence by default. The frontend page describes session restoration, WebAuthn, independent user and administrator cookies and renewal coordination. Those behaviors still match the client and the revised browser session guide."
+          "sha256": "9ef7e223706b7e432c2e9a588468e3d4546476000f926bea83cc55d008c2dcc1",
+          "reviewReason": "The browser session guide now describes both persistent web sign-in and Facebook discovery on ordinary website and PWA URLs. The client still delegates session issuance to the API and keeps the existing recovery and passkey flows."
         },
         {
           "path": "docs/frontend/API_SDK.md",
@@ -83,10 +83,10 @@
           "reviewReason": "The generated user contract now assigns the email code operations to a lazy SDK. SSO start stays with the diary and the exchange remains in the admin SDK. Both production builds pass, and the existing SDK adapter guidance still applies."
         }
       ],
-      "reason": "The main sign-in forms now request persistence by default. The frontend page describes session restoration, WebAuthn, independent user and administrator cookies and renewal coordination. Those behaviors still match the client and the revised browser session guide.",
+      "reason": "The browser session guide now describes both persistent web sign-in and Facebook discovery on ordinary website and PWA URLs. The client still delegates session issuance to the API and keeps the existing recovery and passkey flows.",
       "baseRef": "HEAD",
-      "gitHead": "ebc40c3fa00ff9a57e46eef5ee2a86afb85a7875",
-      "reviewedAtUtc": "2026-12-21T00:31:36.9908771Z"
+      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
+      "reviewedAtUtc": "2026-12-21T03:41:14.0006940Z"
     },
     {
       "pageId": "module.mail-services",
@@ -152,8 +152,8 @@
       "sources": [
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
-          "sha256": "8f5bf36d1faff9bc069063468640563a8fca48e94c2b2f1d8d1dcbe210171cdd",
-          "reviewReason": "A different default for the existing rememberMe request field leaves Identity ownership, HttpOnly cookie issuance, fixed administrative sessions and the renewal protocol unchanged. The architecture description remains accurate."
+          "sha256": "9ef7e223706b7e432c2e9a588468e3d4546476000f926bea83cc55d008c2dcc1",
+          "reviewReason": "The Facebook entry points share the existing cookie exchange and rememberMe request with the other sign-in methods. Identity and Presentation retain session ownership and the separate admin boundary."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
@@ -161,10 +161,10 @@
           "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
         }
       ],
-      "reason": "A different default for the existing rememberMe request field leaves Identity ownership, HttpOnly cookie issuance, fixed administrative sessions and the renewal protocol unchanged. The architecture description remains accurate.",
+      "reason": "The Facebook entry points share the existing cookie exchange and rememberMe request with the other sign-in methods. Identity and Presentation retain session ownership and the separate admin boundary.",
       "baseRef": "HEAD",
-      "gitHead": "ebc40c3fa00ff9a57e46eef5ee2a86afb85a7875",
-      "reviewedAtUtc": "2026-12-21T00:31:40.1400866Z"
+      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
+      "reviewedAtUtc": "2026-12-21T03:41:14.5910718Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -361,14 +361,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "e81dce960e26b08623879064b1b55857f3d43627b292772a6a1aa2f742b92fd9",
-          "reviewReason": "Removing the checkbox and simplifying the password request reduced auth.ts to 641 nonblank lines and 100 decision points. The structural risk score and ordering were regenerated with the same scoring method. The guide describes that method and the unchanged query views."
+          "sha256": "2b111b5e173d1e920df8babc68cec5d94f341a892ae33b3e2c9bf0972021503e",
+          "reviewReason": "The combined index accounts for changes to sign-in defaults and removal of the Facebook preview checks in the callback, authorization and navigation code. Ranking, structural inputs and test references still follow the documented rules."
         }
       ],
-      "reason": "Removing the checkbox and simplifying the password request reduced auth.ts to 641 nonblank lines and 100 decision points. The structural risk score and ordering were regenerated with the same scoring method. The guide describes that method and the unchanged query views.",
+      "reason": "The combined index accounts for changes to sign-in defaults and removal of the Facebook preview checks in the callback, authorization and navigation code. Ranking, structural inputs and test references still follow the documented rules.",
       "baseRef": "HEAD",
-      "gitHead": "ebc40c3fa00ff9a57e46eef5ee2a86afb85a7875",
-      "reviewedAtUtc": "2026-12-21T00:45:57.9509405Z"
+      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
+      "reviewedAtUtc": "2026-12-21T03:41:15.4312856Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -1261,14 +1261,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "aaca6b2117fd3cccce1fab33f1964f0727abcba0ac8fdc4d946efbe7b1f42545",
-          "reviewReason": "The appended outcomes retain instruction paths, version fingerprints and task evidence. They extend the existing measurement history without changing how observations are scored."
+          "sha256": "10bbef6bbd37ed42f1e65ec4a55a0a8c0f5170fadfba5b499fcdefb25f0618e6",
+          "reviewReason": "The combined registry retains the two local authentication outcomes and adds the public Facebook outcome with its original task signals, source fingerprints and scores. The standard registry verifier validated the combined sequence of 73 events."
         }
       ],
-      "reason": "The appended outcomes retain instruction paths, version fingerprints and task evidence. They extend the existing measurement history without changing how observations are scored.",
-      "baseRef": "origin/master",
-      "gitHead": "31c8ef46073ac2d7b5d42dd7ba66d3ea8623fdb1",
-      "reviewedAtUtc": "2026-12-20T02:35:27.744304Z"
+      "reason": "The combined registry retains the two local authentication outcomes and adds the public Facebook outcome with its original task signals, source fingerprints and scores. The standard registry verifier validated the combined sequence of 73 events.",
+      "baseRef": "HEAD",
+      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
+      "reviewedAtUtc": "2026-12-21T03:41:16.2959975Z"
     },
     {
       "pageId": "workflow-integration-scan",

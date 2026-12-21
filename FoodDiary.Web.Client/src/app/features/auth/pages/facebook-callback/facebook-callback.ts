@@ -22,7 +22,6 @@ export class FacebookCallbackComponent {
     private readonly router = inject(Router);
     private readonly navigation = inject(NavigationService);
     private readonly destroyRef = inject(DestroyRef);
-    private restorePreview = false;
     protected readonly authenticated = this.auth.isAuthenticated;
     protected readonly errorKey = signal<string | null>(null);
 
@@ -35,9 +34,8 @@ export class FacebookCallbackComponent {
     protected retry(): void {
         if (this.authenticated()) {
             void this.openSecurityAsync();
-        } else if (this.restorePreview) {
-            const returnUrl = this.errorKey() === 'AUTH.FACEBOOK.LINK_REQUIRED' ? '/profile?section=security&preview=facebook' : undefined;
-            void this.navigation.navigateToAuthAsync('login', returnUrl, 'facebook');
+        } else if (this.errorKey() === 'AUTH.FACEBOOK.LINK_REQUIRED') {
+            void this.navigation.navigateToAuthAsync('login', '/profile?section=security');
         } else {
             void this.navigation.navigateToAuthAsync('login');
         }
@@ -49,7 +47,6 @@ export class FacebookCallbackComponent {
             if (this.destroyRef.destroyed) {
                 return;
             }
-            this.restorePreview = result.kind !== 'invalid';
             if (result.kind === 'linked') {
                 await this.openSecurityAsync();
             } else if (result.kind !== 'login') {
@@ -62,14 +59,12 @@ export class FacebookCallbackComponent {
                 await this.navigation.navigateToReturnUrlAsync(result.returnUrl);
             }
         } catch (error: unknown) {
-            this.restorePreview = true;
             this.errorKey.set(errorKey(error));
         }
     }
 
     private async openSecurityAsync(): Promise<void> {
-        const queryParams = this.restorePreview ? { section: 'security', preview: 'facebook' } : { section: 'security' };
-        await this.router.navigate(['/profile'], { queryParams, replaceUrl: true });
+        await this.router.navigate(['/profile'], { queryParams: { section: 'security' }, replaceUrl: true });
     }
 }
 

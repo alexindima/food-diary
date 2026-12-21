@@ -1,7 +1,6 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { inject, PLATFORM_ID, Service } from '@angular/core';
-import { ActivatedRoute, type ParamMap } from '@angular/router';
-import { catchError, defer, distinctUntilChanged, firstValueFrom, map, type Observable, of, switchMap, tap } from 'rxjs';
+import { catchError, defer, firstValueFrom, map, type Observable, of, tap } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 import { FacebookAuthService } from '../api/facebook-auth.service';
@@ -26,7 +25,6 @@ export class FacebookAuthorizationService {
     private readonly api = inject(FacebookAuthService);
     private readonly auth = inject(AuthService);
     private readonly browser = inject(BrowserWindowService);
-    private readonly route = inject(ActivatedRoute);
     private readonly session = inject(BrowserSessionStateService);
     private readonly storage = inject(BrowserStorageService);
     private readonly callback = inject(FacebookCallbackService);
@@ -35,30 +33,18 @@ export class FacebookAuthorizationService {
     private readonly pwa = inject(PwaInstallService);
 
     public enabled(): Observable<boolean> {
-        return this.inPreview(() => this.api.enabled(), false);
+        return this.supported() ? this.api.enabled().pipe(catchError(() => of(false))) : of(false);
     }
 
     public status(): Observable<boolean | null> {
-        return this.inPreview(() => this.api.status(), null);
-    }
-
-    // Temporary UI preview. The OAuth callback always has its own clean URL.
-    private inPreview<T>(request: () => Observable<T>, hidden: T): Observable<T> {
-        if (!this.supported()) {
-            return of(hidden);
-        }
-        return this.route.queryParamMap.pipe(
-            map(isFacebookPreview),
-            distinctUntilChanged(),
-            switchMap(preview => (preview ? request().pipe(catchError(() => of(hidden))) : of(hidden))),
-        );
+        return this.supported() ? this.api.status().pipe(catchError(() => of(null))) : of(null);
     }
 
     public start(intent: Login | 'link'): Observable<void> {
         return defer(() => {
             const owner = this.auth.getUserId();
             const link = intent === 'link';
-            if (!this.supported() || !isFacebookPreview(this.route.snapshot.queryParamMap) || link !== (owner !== null)) {
+            if (!this.supported() || link !== (owner !== null)) {
                 throw new Error('Facebook sign-in unavailable');
             }
             const returnUrl = link ? null : intent.returnUrl;
@@ -73,7 +59,7 @@ export class FacebookAuthorizationService {
                         url.origin !== 'https://www.facebook.com' ||
                         url.username !== '' ||
                         url.password !== '' ||
-                        !isFacebookPreview(this.route.snapshot.queryParamMap) ||
+                        !this.supported() ||
                         owner !== this.auth.getUserId()
                     ) {
                         throw new Error('Invalid Facebook authorization');
@@ -140,11 +126,6 @@ export class FacebookAuthorizationService {
     private supported(): boolean {
         return this.view !== null && !isMobileShellWindow(this.view) && !this.session.telegram && this.session.contextId() === null;
     }
-}
-
-function isFacebookPreview(params: ParamMap): boolean {
-    const values = params.getAll('preview');
-    return values.length === 1 && values[0] === 'facebook';
 }
 
 function providerFailure(response: URLSearchParams): Outcome {

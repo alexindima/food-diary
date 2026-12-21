@@ -12586,11 +12586,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/facebook-callback/facebook-callback.ts",
-      "nonBlankLines": 79,
+      "nonBlankLines": 74,
       "decisionPoints": 10,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.58
+      "structuralRiskScore": 16.48
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/mobile-login/mobile-login.ts",
@@ -18482,11 +18482,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/services/navigation.service.ts",
-      "nonBlankLines": 109,
+      "nonBlankLines": 108,
       "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.68
+      "structuralRiskScore": 9.66
     },
     {
       "path": "FoodDiary.Web.Client/src/app/services/route-loading.service.ts",
@@ -21690,11 +21690,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/auth/facebook-authorization.service.ts",
-      "nonBlankLines": 161,
-      "decisionPoints": 42,
+      "nonBlankLines": 144,
+      "decisionPoints": 39,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 66.22
+      "structuralRiskScore": 61.38
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/auth/facebook-callback.service.ts",

@@ -99,7 +99,7 @@ describe('Facebook callback navigation', () => {
         const { navigate } = render({ kind: 'linked' }, { authenticated: true });
         await vi.waitFor(() => {
             expect(navigate).toHaveBeenCalledWith(['/profile'], {
-                queryParams: { section: 'security', preview: 'facebook' },
+                queryParams: { section: 'security' },
                 replaceUrl: true,
             });
         });
@@ -131,9 +131,9 @@ describe('Facebook callback guidance', () => {
         expect(host.querySelector('[role="alert"]')?.textContent).toContain(message);
         clickRetry(host);
         if (error === 'Authentication.FacebookAccountLinkRequired') {
-            expect(navigation.navigateToAuthAsync).toHaveBeenCalledWith('login', '/profile?section=security&preview=facebook', 'facebook');
+            expect(navigation.navigateToAuthAsync).toHaveBeenCalledWith('login', '/profile?section=security');
         } else {
-            expect(navigation.navigateToAuthAsync).toHaveBeenCalledWith('login', undefined, 'facebook');
+            expect(navigation.navigateToAuthAsync).toHaveBeenCalledWith('login');
         }
     });
 
@@ -144,12 +144,12 @@ describe('Facebook callback guidance', () => {
         expect(host.querySelector('[role="alert"]')?.textContent).toContain('AUTH.FACEBOOK.CANCELLED');
         clickRetry(host);
         expect(navigate).toHaveBeenCalledWith(['/profile'], {
-            queryParams: { section: 'security', preview: 'facebook' },
+            queryParams: { section: 'security' },
             replaceUrl: true,
         });
     });
 
-    it('returns a signed-in user to security without enabling preview for an invalid callback', async () => {
+    it('returns a signed-in user to security after an invalid callback', async () => {
         const { fixture, host, navigate } = render({ kind: 'invalid' }, { authenticated: true });
         await fixture.whenStable();
         fixture.detectChanges();
@@ -157,13 +157,13 @@ describe('Facebook callback guidance', () => {
         expect(navigate).toHaveBeenCalledWith(['/profile'], { queryParams: { section: 'security' }, replaceUrl: true });
     });
 
-    it('restores the login preview for a retry after a provider failure', async () => {
+    it('returns to login for a retry after a provider failure', async () => {
         const { fixture, host, navigation } = render({ kind: 'failed' });
         await fixture.whenStable();
         fixture.detectChanges();
         expect(host.querySelector('[role="alert"]')?.textContent).toContain('AUTH.FACEBOOK.FAILED');
         clickRetry(host);
-        expect(navigation.navigateToAuthAsync).toHaveBeenCalledWith('login', undefined, 'facebook');
+        expect(navigation.navigateToAuthAsync).toHaveBeenCalledWith('login');
     });
 
     it('reports an invalid callback without exposing query parameters', async () => {

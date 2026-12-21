@@ -2,8 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, type ParamMap } from '@angular/router';
-import { BehaviorSubject, firstValueFrom } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
@@ -48,23 +47,12 @@ type Fixtures = {
     callback: FacebookCallbackService;
     http: HttpTestingController;
     browser: BrowserWindowService;
-    setPreview: (values: string[]) => void;
     navigate: BrowserWindowService['navigateCurrentTab'];
     startAsync: (intent?: Intent, authorizationUrl?: string) => Promise<void>;
     capture: (search?: string) => void;
 };
 
 function setup(options: { owner?: string; platform?: string; telegram?: boolean; pwa?: boolean; context?: string } = {}): Fixtures {
-    const queryParams = new BehaviorSubject(convertToParamMap({ preview: 'facebook' }));
-    function setPreview(values: string[]): void {
-        queryParams.next(convertToParamMap(values.length === 0 ? {} : { preview: values }));
-    }
-    const route = {
-        queryParamMap: queryParams.asObservable(),
-        get snapshot(): { queryParamMap: ParamMap } {
-            return { queryParamMap: queryParams.value };
-        },
-    };
     const auth = {
         getUserId: vi.fn<() => string | null>().mockReturnValue(options.owner ?? null),
         acceptExternalAuthentication: vi.fn(),
@@ -77,7 +65,6 @@ function setup(options: { owner?: string; platform?: string; telegram?: boolean;
         providers: [
             provideHttpClient(),
             provideHttpClientTesting(),
-            { provide: ActivatedRoute, useValue: route },
             { provide: PLATFORM_ID, useValue: options.platform ?? 'browser' },
             { provide: AuthService, useValue: auth },
             { provide: LocalizationService, useValue: localization },
@@ -95,7 +82,6 @@ function setup(options: { owner?: string; platform?: string; telegram?: boolean;
     const service = TestBed.inject(FacebookAuthorizationService);
     const storage = TestBed.inject(BrowserStorageService);
     function capture(search = query): void {
-        setPreview([]);
         browser.replaceCurrentUrl(`${callbackPath}${search}#_=_`);
         callback.capture();
     }
@@ -106,7 +92,7 @@ function setup(options: { owner?: string; platform?: string; telegram?: boolean;
         request.flush({ authorizationUrl });
         return started;
     }
-    return { service, auth, http, browser, storage, callback, navigate, localization, capture, startAsync, setPreview };
+    return { service, auth, http, browser, storage, callback, navigate, localization, capture, startAsync };
 }
 
 afterEach(() => {
@@ -118,32 +104,11 @@ afterEach(() => {
 });
 
 describe('Facebook browser availability', () => {
-    it.each([[], [''], ['other'], ['Facebook'], ['facebook', 'facebook'], ['other', 'facebook']].map(values => ({ values })))(
-        'requires a single exact preview parameter for login and linking: %o',
-        async ({ values }) => {
-            const { service, http, setPreview, auth } = setup();
-            setPreview(values);
-            expect(await firstValueFrom(service.enabled())).toBe(false);
-            expect(await firstValueFrom(service.status())).toBeNull();
-            await expect(firstValueFrom(service.start(loginIntent))).rejects.toThrow();
-            auth.getUserId.mockReturnValue('user-1');
-            await expect(firstValueFrom(service.start('link'))).rejects.toThrow();
-            http.expectNone(request => request.url.startsWith(base));
-        },
-    );
-
-    it('withdraws preview on a query-only navigation and cancels the previous availability request', () => {
-        const { service, http, setPreview } = setup();
-        const values: boolean[] = [];
-        const subscription = service.enabled().subscribe(enabled => values.push(enabled));
-        const first = http.expectOne(`${base}/configuration`);
-        setPreview([]);
-        expect(first.cancelled).toBe(true);
-        setPreview(['facebook']);
-        http.expectOne(`${base}/configuration`).flush({ enabled: true });
-        setPreview([]);
-        expect(values).toEqual([false, true, false]);
-        subscription.unsubscribe();
+    it.each([{ enabled: false }, {}, { enabled: 'true' }])('hides sign-in unless explicitly enabled by the API %o', async body => {
+        const { service, http } = setup();
+        const enabled = firstValueFrom(service.enabled());
+        http.expectOne(`${base}/configuration`).flush(body);
+        expect(await enabled).toBe(false);
     });
 
     it('does not expose web authentication inside a native shell', async () => {
@@ -153,7 +118,7 @@ describe('Facebook browser availability', () => {
         expect(await firstValueFrom(service.status())).toBeNull();
     });
 
-    it('enables the provider only when explicitly configured and reads the signed-in status', async () => {
+    it('shows sign-in and reads linking status on ordinary URLs', async () => {
         const { service, http } = setup();
         const enabled = firstValueFrom(service.enabled());
         http.expectOne({ method: 'GET', url: `${base}/configuration` }).flush({ enabled: true });
@@ -221,11 +186,11 @@ describe('Facebook authorization redirect', () => {
         expect(navigate).not.toHaveBeenCalled();
     });
 
-    it('ignores a start response after the user leaves preview', async () => {
-        const { service, http, navigate, storage, setPreview } = setup();
+    it('ignores a start response if an impersonation session begins', async () => {
+        const { service, http, navigate, storage } = setup();
         const started = firstValueFrom(service.start(loginIntent));
         const request = http.expectOne(`${base}/start`);
-        setPreview([]);
+        vi.mocked(TestBed.inject(BrowserSessionStateService).contextId).mockReturnValue('impersonation');
         request.flush({ authorizationUrl: redirect });
         await expect(started).rejects.toThrow();
         expect(navigate).not.toHaveBeenCalled();

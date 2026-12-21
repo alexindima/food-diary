@@ -8039,7 +8039,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/facebook-authorization.service.ts",
-      "line": 24
+      "line": 23
     },
     {
       "name": "FacebookCallbackService",
