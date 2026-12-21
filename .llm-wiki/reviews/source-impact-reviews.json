@@ -151,20 +151,40 @@
       "pageSha256": "e43c83dc817806fc36f6a6f0e257d9c50940b30c781f7b8b0fe8b2c388693aa3",
       "sources": [
         {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "f43ef1d2a1006be40d9cf40da6eb78b33aad5b28429e0dfa304144d1ecc5e92a",
+          "reviewReason": "EmailTemplates owns the template catalog and FeatureRollouts owns tester membership. The manifest and project tests keep both inside the existing hosts. The default persistent web session is requested through the same API, preserving the fixed admin session policy described on the page."
+        },
+        {
+          "path": "docs/architecture/backend-modules.json",
+          "sha256": "60afe6873ea568aa8ed3a7b93e03242eb34567ca5866531f9957b5bfb5a715e3",
+          "reviewReason": "EmailTemplates owns the template catalog and FeatureRollouts owns tester membership. The manifest and project tests keep both inside the existing hosts. The default persistent web session is requested through the same API, preserving the fixed admin session policy described on the page."
+        },
+        {
+          "path": "docs/architecture/module-dependencies.json",
+          "sha256": "4e81f1f2c7e44abe7123e6d8a3864e04e3175a51df60e526f83606d975d7913d",
+          "reviewReason": "EmailTemplates owns the template catalog and FeatureRollouts owns tester membership. The manifest and project tests keep both inside the existing hosts. The default persistent web session is requested through the same API, preserving the fixed admin session policy described on the page."
+        },
+        {
+          "path": "docs/BACKEND_MODULE_MAP.md",
+          "sha256": "e4743b3c591cebd28939d1da2a065951dfe16e788e9e1ff7f26a4c2fae2dd60e",
+          "reviewReason": "EmailTemplates owns the template catalog and FeatureRollouts owns tester membership. The manifest and project tests keep both inside the existing hosts. The default persistent web session is requested through the same API, preserving the fixed admin session policy described on the page."
+        },
+        {
           "path": "docs/backend/BROWSER_SESSIONS.md",
           "sha256": "9ef7e223706b7e432c2e9a588468e3d4546476000f926bea83cc55d008c2dcc1",
-          "reviewReason": "The Facebook entry points share the existing cookie exchange and rememberMe request with the other sign-in methods. Identity and Presentation retain session ownership and the separate admin boundary."
+          "reviewReason": "EmailTemplates owns the template catalog and FeatureRollouts owns tester membership. The manifest and project tests keep both inside the existing hosts. The default persistent web session is requested through the same API, preserving the fixed admin session policy described on the page."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
           "sha256": "632ea2a5caf3ce73f97fe1a5872bb08b7e1c9cabd901757c061ce5e4c7beaf4c",
-          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
+          "reviewReason": "EmailTemplates owns the template catalog and FeatureRollouts owns tester membership. The manifest and project tests keep both inside the existing hosts. The default persistent web session is requested through the same API, preserving the fixed admin session policy described on the page."
         }
       ],
-      "reason": "The Facebook entry points share the existing cookie exchange and rememberMe request with the other sign-in methods. Identity and Presentation retain session ownership and the separate admin boundary.",
-      "baseRef": "HEAD",
-      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
-      "reviewedAtUtc": "2026-12-21T03:41:14.5910718Z"
+      "reason": "EmailTemplates owns the template catalog and FeatureRollouts owns tester membership. The manifest and project tests keep both inside the existing hosts. The default persistent web session is requested through the same API, preserving the fixed admin session policy described on the page.",
+      "baseRef": "origin/master",
+      "gitHead": "f3e02b316a90deac85cfd3a318cfe169140c9646",
+      "reviewedAtUtc": "2026-12-21T09:13:14.2690043Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -174,18 +194,23 @@
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
           "sha256": "f676d41d3616485b345178202eb21eca9645c75897268db48f554b4e7b8ccf6f",
-          "reviewReason": "The Angular inventory now includes auth address, code input, provider and legal components. The change adds no .NET dependencies and leaves the project matrix and index queries intact."
+          "reviewReason": "The dependency matrix tracks the new EmailTemplates and FeatureRollouts projects. The generated health index reports no enforced drift and now lists the sign-in child views. The index schema and its project-edge and Angular component queries remain the same."
+        },
+        {
+          "path": "docs/architecture/module-dependencies.json",
+          "sha256": "4e81f1f2c7e44abe7123e6d8a3864e04e3175a51df60e526f83606d975d7913d",
+          "reviewReason": "The dependency matrix tracks the new EmailTemplates and FeatureRollouts projects. The generated health index reports no enforced drift and now lists the sign-in child views. The index schema and its project-edge and Angular component queries remain the same."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
           "sha256": "632ea2a5caf3ce73f97fe1a5872bb08b7e1c9cabd901757c061ce5e4c7beaf4c",
-          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
+          "reviewReason": "The dependency matrix tracks the new EmailTemplates and FeatureRollouts projects. The generated health index reports no enforced drift and now lists the sign-in child views. The index schema and its project-edge and Angular component queries remain the same."
         }
       ],
-      "reason": "The Angular inventory now includes auth address, code input, provider and legal components. The change adds no .NET dependencies and leaves the project matrix and index queries intact.",
-      "baseRef": "HEAD",
-      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
-      "reviewedAtUtc": "2026-12-21T03:12:13.7592346Z"
+      "reason": "The dependency matrix tracks the new EmailTemplates and FeatureRollouts projects. The generated health index reports no enforced drift and now lists the sign-in child views. The index schema and its project-edge and Angular component queries remain the same.",
+      "baseRef": "origin/master",
+      "gitHead": "f3e02b316a90deac85cfd3a318cfe169140c9646",
+      "reviewedAtUtc": "2026-12-21T09:13:13.2735202Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -599,18 +624,23 @@
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
           "sha256": "f676d41d3616485b345178202eb21eca9645c75897268db48f554b4e7b8ccf6f",
-          "reviewReason": "Checked the authentication template consumers and AuthComponent integration coverage for child views without neighboring specs. The generated Angular inventory changed while the dependency and removal review process stays the same."
+          "reviewReason": "Checked the two added module boundaries in the manifest and project matrix, including FeatureRollouts consuming Users. The new sign-in components have template consumers. The workflow for reviewing dependency drift and investigating removal candidates is unchanged."
+        },
+        {
+          "path": "docs/architecture/backend-modules.json",
+          "sha256": "60afe6873ea568aa8ed3a7b93e03242eb34567ca5866531f9957b5bfb5a715e3",
+          "reviewReason": "Checked the two added module boundaries in the manifest and project matrix, including FeatureRollouts consuming Users. The new sign-in components have template consumers. The workflow for reviewing dependency drift and investigating removal candidates is unchanged."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
           "sha256": "632ea2a5caf3ce73f97fe1a5872bb08b7e1c9cabd901757c061ce5e4c7beaf4c",
-          "reviewReason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply."
+          "reviewReason": "Checked the two added module boundaries in the manifest and project matrix, including FeatureRollouts consuming Users. The new sign-in components have template consumers. The workflow for reviewing dependency drift and investigating removal candidates is unchanged."
         }
       ],
-      "reason": "Checked the authentication template consumers and AuthComponent integration coverage for child views without neighboring specs. The generated Angular inventory changed while the dependency and removal review process stays the same.",
-      "baseRef": "HEAD",
-      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
-      "reviewedAtUtc": "2026-12-21T03:12:15.6586481Z"
+      "reason": "Checked the two added module boundaries in the manifest and project matrix, including FeatureRollouts consuming Users. The new sign-in components have template consumers. The workflow for reviewing dependency drift and investigating removal candidates is unchanged.",
+      "baseRef": "origin/master",
+      "gitHead": "f3e02b316a90deac85cfd3a318cfe169140c9646",
+      "reviewedAtUtc": "2026-12-21T09:13:14.9957950Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -850,14 +880,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/learning-promotions.json",
-          "sha256": "9a830e33c9550059a26fa474af87e90ae93f90a29e591fe7e90880dfa1a8c14c",
-          "reviewReason": "The added verification cost observations have null decisions. They record candidates for calibration without authorizing a change to thresholds or instructions."
+          "sha256": "f4112e668edacf882ec2845efb00278197e740d2912e3d3af41d640f1a310a7e",
+          "reviewReason": "The two email-code and sign-in tasks append eleven observed events to the learning registry. No events approve or apply a change. The documented review and experiment stages still apply."
         }
       ],
-      "reason": "The added verification cost observations have null decisions. They record candidates for calibration without authorizing a change to thresholds or instructions.",
+      "reason": "The two email-code and sign-in tasks append eleven observed events to the learning registry. No events approve or apply a change. The documented review and experiment stages still apply.",
       "baseRef": "origin/master",
-      "gitHead": "31c8ef46073ac2d7b5d42dd7ba66d3ea8623fdb1",
-      "reviewedAtUtc": "2026-12-20T02:35:27.2631976Z"
+      "gitHead": "f3e02b316a90deac85cfd3a318cfe169140c9646",
+      "reviewedAtUtc": "2026-12-21T09:13:15.7927425Z"
     },
     {
       "pageId": "workflow-controlled-repair-loop",
@@ -1308,8 +1338,8 @@
         },
         {
           "path": ".llm-wiki/knowledge/eval-promotions.json",
-          "sha256": "119e5070d6c448a4228d71c3dd654dd2972f6bf945c0cf124e7f013e4c9c6ff6",
-          "reviewReason": "The frontend rules retrospective added an observed candidate for i18n and npm audit costs. The record preserves the review step before activation and leaves the set of approved cases unchanged."
+          "sha256": "68dfa991942bf85033e8a6c77ec49453264e728ff017506ceeffd3fc0905d530",
+          "reviewReason": "The registry adds two observation events from the email-code and persistent sign-in tasks. Both remain candidates with no approvals or applied cases. The evaluation selection and approval process is unchanged."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1332,10 +1362,10 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         }
       ],
-      "reason": "The frontend rules retrospective added an observed candidate for i18n and npm audit costs. The record preserves the review step before activation and leaves the set of approved cases unchanged.",
+      "reason": "The registry adds two observation events from the email-code and persistent sign-in tasks. Both remain candidates with no approvals or applied cases. The evaluation selection and approval process is unchanged.",
       "baseRef": "origin/master",
-      "gitHead": "31c8ef46073ac2d7b5d42dd7ba66d3ea8623fdb1",
-      "reviewedAtUtc": "2026-12-20T02:35:28.176647Z"
+      "gitHead": "f3e02b316a90deac85cfd3a318cfe169140c9646",
+      "reviewedAtUtc": "2026-12-21T09:13:16.4503415Z"
     },
     {
       "pageId": "workflow-model-routing",
