@@ -561,6 +561,11 @@
       "pageSha256": "2e4b05262c7f1dccc4f0ff01d7b4823d64ec4825f6c6565b115c2f55330d71c4",
       "sources": [
         {
+          "path": ".github/workflows/ci-tests.yml",
+          "sha256": "24b206476db02c8369433531cff6fd5a648ed7ddefdbd4f77793cc609b633db6",
+          "reviewReason": "The CI change expands the backend test matrix to run the shared PostgreSQL suite on two workers. The API comparison base, contract snapshots and compatibility checks are unchanged."
+        },
+        {
           "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
           "sha256": "b94b65580df9664e70c32f12df7924ec4e219823682f2d8f72878139cd6b2677",
           "reviewReason": "The exported API adds two routes with request models. The admin exchange is still served and generated for admin. The unused duplicate in the internal diary SDK was removed. The compatibility comparison and the generation checks agree with the scoped contracts."
@@ -581,10 +586,10 @@
           "reviewReason": "The exported API adds two routes with request models. The admin exchange is still served and generated for admin. The unused duplicate in the internal diary SDK was removed. The compatibility comparison and the generation checks agree with the scoped contracts."
         }
       ],
-      "reason": "The exported API adds two routes with request models. The admin exchange is still served and generated for admin. The unused duplicate in the internal diary SDK was removed. The compatibility comparison and the generation checks agree with the scoped contracts.",
+      "reason": "The CI change expands the backend test matrix to run the shared PostgreSQL suite on two workers. The API comparison base, contract snapshots and compatibility checks are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T21:10:39.8741562Z"
+      "gitHead": "3e030c3dd2d3636aabc337e785e6d8dcb7b76284",
+      "reviewedAtUtc": "2026-12-21T08:26:32.2105402Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -1190,8 +1195,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "4d7bc5755fd947ea21f076851b2f958267b4be6974f714795178355c7301d05b",
-          "reviewReason": "The extra five minutes apply only to integration-1 in the backend matrix. The Wiki partitions, index regeneration and freshness checks run with their existing settings."
+          "sha256": "24b206476db02c8369433531cff6fd5a648ed7ddefdbd4f77793cc609b633db6",
+          "reviewReason": "The fourth integration group changes only backend test execution. The Wiki jobs retain their existing generators, smoke groups and verification decisions."
         },
         {
           "path": ".llm-wiki/tools/code-graph-index-query.mjs",
@@ -1249,10 +1254,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "The extra five minutes apply only to integration-1 in the backend matrix. The Wiki partitions, index regeneration and freshness checks run with their existing settings.",
+      "reason": "The fourth integration group changes only backend test execution. The Wiki jobs retain their existing generators, smoke groups and verification decisions.",
       "baseRef": "HEAD",
-      "gitHead": "bb023b19589cf999269737e61f65ad9c852d2708",
-      "reviewedAtUtc": "2026-12-20T03:32:54.2478426Z"
+      "gitHead": "3e030c3dd2d3636aabc337e785e6d8dcb7b76284",
+      "reviewedAtUtc": "2026-12-21T08:26:33.1706927Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1635,8 +1640,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "4d7bc5755fd947ea21f076851b2f958267b4be6974f714795178355c7301d05b",
-          "reviewReason": "The backend matrix retains the same four groups, outcomes and aggregate requirement. Its first runner receives more time. The Wiki report inputs, job and publication steps are unchanged."
+          "sha256": "24b206476db02c8369433531cff6fd5a648ed7ddefdbd4f77793cc609b633db6",
+          "reviewReason": "The backend aggregate waits for both parts of the PostgreSQL project through the same matrix dependency. The change report and release workflow continue to consume the same required status."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiReleaseReadiness.ps1",
@@ -1644,10 +1649,10 @@
           "reviewReason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable."
         }
       ],
-      "reason": "The backend matrix retains the same four groups, outcomes and aggregate requirement. Its first runner receives more time. The Wiki report inputs, job and publication steps are unchanged.",
+      "reason": "The backend aggregate waits for both parts of the PostgreSQL project through the same matrix dependency. The change report and release workflow continue to consume the same required status.",
       "baseRef": "HEAD",
-      "gitHead": "bb023b19589cf999269737e61f65ad9c852d2708",
-      "reviewedAtUtc": "2026-12-20T03:32:54.7220286Z"
+      "gitHead": "3e030c3dd2d3636aabc337e785e6d8dcb7b76284",
+      "reviewedAtUtc": "2026-12-21T08:26:34.0725529Z"
     },
     {
       "pageId": "workflow-risk-calibration",
@@ -1901,14 +1906,14 @@
       "sources": [
         {
           "path": "docs/TESTING_STRATEGY.md",
-          "sha256": "8649e7da00d063872ccd5fccea548861309293013d19c24bfc17b33f32ce0d73",
-          "reviewReason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged."
+          "sha256": "6514ba0b8e2517f73d78f7b659841b25802b4b27a453c1467df8f07c9b572b12",
+          "reviewReason": "The guide describes the complementary PostgreSQL filters and the test plan retains Docker preparation for each integration group. The new application test projects keep their existing ownership in the merged manifest."
         }
       ],
-      "reason": "Checked the generated module pages, architecture, data and quality indexes and CI groups. The new module owns four test projects, shared rollback tests remain in Platform and the workflow and query commands are unchanged.",
+      "reason": "The guide describes the complementary PostgreSQL filters and the test plan retains Docker preparation for each integration group. The new application test projects keep their existing ownership in the merged manifest.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:22.7681286Z"
+      "gitHead": "3e030c3dd2d3636aabc337e785e6d8dcb7b76284",
+      "reviewedAtUtc": "2026-12-21T08:26:34.9460434Z"
     },
     {
       "pageId": "workflow-trace-feature",

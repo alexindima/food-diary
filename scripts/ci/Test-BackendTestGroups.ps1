@@ -6,10 +6,24 @@ $runner = Join-Path $PSScriptRoot 'Invoke-BackendTests.ps1'
 $planPath = Join-Path $PSScriptRoot 'backend-test-groups.json'
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $plan = Get-Content -LiteralPath $planPath -Raw | ConvertFrom-Json
+$split = $plan.groups | Where-Object name -CEQ 'integration-4'
 foreach ($entry in $plan.groups) {
     $result = & $runner -Group $entry.name -PlanOnly
-    if ($result.Projects.Count -ne $entry.projects.Count) { throw 'Selected project count differs from the plan.' }
+    if ($entry.name -ceq 'integration-4') {
+        if ($result.Projects.Count -ne 1 -or $result.Projects[0] -cne $split.splitProject) { throw 'Wrong split project.' }
+        $include = $result.Filter
+    } else {
+        if (($result.Projects -join '|') -cne ($entry.projects -join '|')) { throw 'Selected projects differ from the plan.' }
+        if ($entry.name -ceq 'integration-1') { $exclude = $result.Filter }
+        elseif ($result.Filter) { throw "Unexpected test filter for $($entry.name)." }
+    }
     Write-Host "$($entry.name): $($result.Projects.Count) projects; complete partition: $($result.TotalProjects)"
+}
+
+# OR of exact class segments and its De Morgan complement also cover future classes.
+if ($include -cne (($split.classes | ForEach-Object { "FullyQualifiedName~.${_}." }) -join '|') -or
+    $exclude -cne (($split.classes | ForEach-Object { "FullyQualifiedName!~.${_}." }) -join '&')) {
+    throw 'PostgreSQL test partitions must be complementary.'
 }
 
 # Keep process/database tests out of the early lane, including mixed projects
@@ -50,5 +64,9 @@ Assert-Rejected 'duplicate-group' { param($p) $p.groups[1].name = $p.groups[0].n
 Assert-Rejected 'missing-group' { param($p) $p.groups = @($p.groups | Select-Object -SkipLast 1) } 'required backend test group is missing'
 Assert-Rejected 'empty-group' { param($p) $p.groups[0].projects = @() } 'Empty test group'
 Assert-Rejected 'unknown-schema' { param($p) $p.schemaVersion = 2 } 'Unsupported backend test plan schema'
+Assert-Rejected 'wrong-split-project' { param($p) ($p.groups | Where-Object name -EQ 'integration-4').splitProject = $p.groups[1].projects[0] } 'Only the shared PostgreSQL suite'
+Assert-Rejected 'empty-split' { param($p) ($p.groups | Where-Object name -EQ 'integration-4').classes = @() } 'Empty split class list'
+Assert-Rejected 'duplicate-split-class' { param($p) ($p.groups | Where-Object name -EQ 'integration-4').classes = @('Same', 'same') } 'Invalid or duplicate split class'
+Assert-Rejected 'raw-split-filter' { param($p) ($p.groups | Where-Object name -EQ 'integration-4').classes = @('A|B') } 'Invalid or duplicate split class'
 Write-Host 'Backend test partition checks passed.'
 & (Join-Path $PSScriptRoot '../Test-DockerReadiness.ps1')

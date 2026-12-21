@@ -74,11 +74,14 @@ public sealed class BuildWorkflowGuardrailTests {
             () => Assert.Contains("Test-BackendTestGroups.ps1", ciWorkflow, StringComparison.Ordinal),
             () => Assert.DoesNotContain("tests/*/*.csproj", ciWorkflow, StringComparison.Ordinal),
             () => Assert.DoesNotContain("needs: backend-fast", ciWorkflow, StringComparison.Ordinal),
-            () => Assert.Contains("max-parallel: 4", ciWorkflow, StringComparison.Ordinal),
+            () => Assert.Contains("max-parallel: 5", ciWorkflow, StringComparison.Ordinal),
             () => Assert.Contains("needs: [backend-format, backend-fast, backend-slow]", ciWorkflow, StringComparison.Ordinal),
             () => Assert.Contains(".result -ne 'success'", ciWorkflow, StringComparison.Ordinal),
             () => Assert.Contains("foreach ($path in $selected)", groupRunner, StringComparison.Ordinal),
-            () => Assert.DoesNotContain("--filter", groupRunner, StringComparison.Ordinal));
+            () => Assert.Single(Regex.Matches(groupRunner, "--filter", RegexOptions.None, TimeSpan.FromSeconds(1))),
+            () => Assert.Contains("if ($path -ceq $split.splitProject)", groupRunner, StringComparison.Ordinal),
+            () => Assert.Contains("FullyQualifiedName~.", groupRunner, StringComparison.Ordinal),
+            () => Assert.Contains("FullyQualifiedName!~.", groupRunner, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -86,7 +89,9 @@ public sealed class BuildWorkflowGuardrailTests {
         using var plan = JsonDocument.Parse(File.ReadAllText(
             ArchitectureTestPaths.FromRoot("scripts", "ci", "backend-test-groups.json")));
         JsonElement[] groups = [.. plan.RootElement.GetProperty("groups").EnumerateArray()];
-        string[] actualPaths = [.. groups.SelectMany(group => group.GetProperty("projects").EnumerateArray())
+        JsonElement split = Assert.Single(groups, group => group.GetProperty("name").ValueEquals("integration-4"));
+        JsonElement[] owners = [.. groups.Where(group => !group.GetProperty("name").ValueEquals("integration-4"))];
+        string[] actualPaths = [.. owners.SelectMany(group => group.GetProperty("projects").EnumerateArray())
             .Select(project => project.GetString()!)];
         var solution = XDocument.Load(ArchitectureTestPaths.FromRoot("FoodDiary.slnx"));
         var runnableNames = ProjectReferenceReader.ReadTestProjectNames()
@@ -100,9 +105,13 @@ public sealed class BuildWorkflowGuardrailTests {
         Assert.Multiple(
             () => Assert.Equal(1, plan.RootElement.GetProperty("schemaVersion").GetInt32()),
             () => Assert.Equal(
-                new[] { "fast", "integration-1", "integration-2", "integration-3", "mcp" },
+                new[] { "fast", "integration-1", "integration-2", "integration-3", "integration-4", "mcp" },
                 groups.Select(group => group.GetProperty("name").GetString()), StringComparer.Ordinal),
-            () => Assert.All(groups, group => Assert.NotEmpty(group.GetProperty("projects").EnumerateArray())),
+            () => Assert.All(owners, group => Assert.NotEmpty(group.GetProperty("projects").EnumerateArray())),
+            () => Assert.False(split.TryGetProperty("projects", out _)),
+            () => Assert.Equal("Platform/tests/FoodDiary.Infrastructure.IntegrationTests/FoodDiary.Infrastructure.IntegrationTests.csproj",
+                split.GetProperty("splitProject").GetString()),
+            () => Assert.NotEmpty(split.GetProperty("classes").EnumerateArray()),
             () => Assert.Equal(expectedPaths, actualPaths.Order(StringComparer.Ordinal), StringComparer.Ordinal));
     }
 

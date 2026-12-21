@@ -150,11 +150,16 @@ $root = Join-Path $PSScriptRoot '..'
 [IO.File]::WriteAllText((Join-Path $root 'docker-called'), "$TimeoutSeconds/$NoStart")
 if (Test-Path -LiteralPath (Join-Path $root 'reject-docker')) { throw 'Fixture Docker unavailable.' }
 '@)
-        $groups = @('fast', 'integration-1', 'integration-2', 'integration-3', 'mcp')
+        $groups = @('fast', 'integration-1', 'integration-2', 'integration-3', 'integration-4', 'mcp')
+        $sharedProject = 'FoodDiary.Infrastructure.IntegrationTests.csproj'
         $plan = @{ schemaVersion = 1; groups = @() }
         $projects = @()
         foreach ($group in $groups) {
-            $project = "$group.Tests.csproj"
+            if ($group -eq 'integration-4') {
+                $plan.groups += @{ name = $group; splitProject = $sharedProject; classes = @('FixtureTests') }
+                continue
+            }
+            $project = if ($group -eq 'integration-1') { $sharedProject } else { "$group.Tests.csproj" }
             $projects += "<Project Path=`"$project`" />"
             [IO.File]::WriteAllText((Join-Path $fixtureRoot $project),
                 '<Project><ItemGroup><PackageReference Include="Microsoft.NET.Test.Sdk" /></ItemGroup></Project>')

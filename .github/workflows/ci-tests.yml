@@ -517,13 +517,13 @@ jobs:
   backend-slow:
     name: Backend slow tests (${{ matrix.group }})
     runs-on: ubuntu-24.04
-    # The shared PostgreSQL integration suite runs as one project on the first runner.
+    # integration-1 and integration-4 run complementary parts of the shared PostgreSQL suite.
     timeout-minutes: ${{ matrix.group == 'integration-1' && 30 || 25 }}
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 5
       matrix:
-        group: [integration-1, integration-2, integration-3, mcp]
+        group: [integration-1, integration-2, integration-3, integration-4, mcp]
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
