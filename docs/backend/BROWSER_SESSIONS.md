@@ -38,22 +38,15 @@ before rolling out the new API, even when the button is hidden. The two nullable
 columns store the Meta application ID and the app-scoped user ID. FoodDiary
 does not store Facebook access tokens.
 
-### Temporary Facebook Login preview
+### Facebook Login on the website and installed PWA
 
-While the preview is active, the web client and installed PWA require a single
-exact `preview=facebook` query parameter in addition to an enabled API provider.
-Open `/?auth=login&preview=facebook` for the website, `/mobile/login?preview=facebook`
-for the standalone form, or `/profile?section=security&preview=facebook` to link an
-existing account. Both the login and registration tabs use the same preview.
-Opening an ordinary URL hides the controls again. A retry after cancellation
-and the return to profile security restore the preview in the destination URL.
-Keep the registered OAuth redirect URI unchanged.
-
-The parameter controls visibility only. Anyone can supply it. Restrict testing
-in Meta to accounts with an app role while the app is in development mode.
-Before public rollout, verify access for the intended audience, then remove
-the client preview checks and preview navigation parameters together. Keep the
-server enable switch, supported browser checks and callback validation.
+The login and registration forms offer Facebook when the API reports the
+provider is enabled. Use the ordinary website sign-in page (`/?auth=login`) or
+the standalone form (`/mobile/login`). The profile security page
+(`/profile?section=security`) supports linking an existing account. No special
+query parameter is required. Cancelling sign-in returns the user to the
+ordinary login form on retry. If linking is required, the user signs in with
+an existing method and then returns to profile security.
 
 ### Server configuration and smoke checks
 

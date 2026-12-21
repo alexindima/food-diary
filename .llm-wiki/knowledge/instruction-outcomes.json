@@ -4550,6 +4550,55 @@
       "policyFingerprint": "22acd16ce8ab68d265d3579ebbb02ed7ebd0288da6ce72846da26748f963302d",
       "previousEventHash": "614565c7b43694181f740657e047948541a157a987054af918423b5bb08b65a5",
       "eventHash": "2bffe3fc191c1670be8d2b24f8229c700cdc7035274759b3976ecfd9810df5a5"
+    },
+    {
+      "schemaVersion": 2,
+      "eventId": "b1ab2c91cd48460092716f6010931846",
+      "workspace": ".artifacts/llm-wiki/tasks/fb-public",
+      "recordedAtUtc": "2026-12-21T01:01:46.8108242Z",
+      "completionFingerprint": "a5a045f04d5056713ed847665770c99f7de48ea22d530ed42c5193e8cba34fa9",
+      "retrospectiveHash": "f8632ea5c79da719807912b027bd79873b29c3dbece9bf4c057ac825814cbc71",
+      "instructionSetFingerprint": "baf22c51c2ff64b1b5736eb8cacc33804b688d63c0159c046d068587d34fe9c7",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "fingerprint": "1869a210ec3d162c514a73ccbdbd1c01e5e2a6884ee089a208b370e4b03b40e9"
+        },
+        {
+          "path": "FoodDiary.Web.Client/AGENTS.md",
+          "fingerprint": "dea944c59696ce90d481f844f1f02918c9d30d8fdca95e5d298687872261972c"
+        },
+        {
+          "path": "FoodDiary.Web.Client/src/app/AGENTS.md",
+          "fingerprint": "8b6385621170cecb815d041c32d0d9581767972c153d8395fa328a707c21e865"
+        },
+        {
+          "path": "FoodDiary.Web.Client/src/app/features/AGENTS.md",
+          "fingerprint": "a6d97182073a246c9dc9fa52882726d72824b550ffdcee3c3f587716611c33b7"
+        }
+      ],
+      "taskSignals": {
+        "riskLevel": "critical",
+        "complexityScore": 85,
+        "complexityBandUpperBound": 100,
+        "cohortKey": "critical|complexity<=100",
+        "modelRouteId": "unrouted",
+        "contextStrategyId": "default"
+      },
+      "outcome": {
+        "score": 68.75,
+        "quality": "good",
+        "readinessScore": 100.0,
+        "confidenceScore": 90.0,
+        "critiqueScore": 85.0,
+        "verificationScore": 0.0,
+        "repairAttempts": 0,
+        "falseNegativeCount": 0
+      },
+      "success": false,
+      "policyFingerprint": "22acd16ce8ab68d265d3579ebbb02ed7ebd0288da6ce72846da26748f963302d",
+      "previousEventHash": "2bffe3fc191c1670be8d2b24f8229c700cdc7035274759b3976ecfd9810df5a5",
+      "eventHash": "73d7c272f7508aae0abeba73f314723c8eda39ff1d49c48bcd361bbb7ae2ea11"
     }
   ]
 }

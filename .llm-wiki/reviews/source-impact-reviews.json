@@ -49,8 +49,8 @@
       "sources": [
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
-          "sha256": "14666a983bbb87abd88968cffd66f21abf40768c1b0aea657d744b49dc127d57",
-          "reviewReason": "Reviewed docs/backend/BROWSER_SESSIONS.md against the auth component, FacebookAuthorizationService and security form. The temporary preview URL limits discovery while keeping the existing web and PWA browser-session contract and passkey controls described here."
+          "sha256": "cc28302bd12509cbbc06ef3ad303a47e5f0eb28a0a8e69bb588c48b7a27fc89b",
+          "reviewReason": "The website and installed PWA now use the existing Facebook provider on ordinary login, registration and profile security URLs. The shared session, passkey and impersonation behavior documented on this page remains unchanged."
         },
         {
           "path": "docs/frontend/API_SDK.md",
@@ -73,10 +73,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
+      "reason": "The website and installed PWA now use the existing Facebook provider on ordinary login, registration and profile security URLs. The shared session, passkey and impersonation behavior documented on this page remains unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
-      "reviewedAtUtc": "2026-12-20T15:51:29.3616560Z"
+      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
+      "reviewedAtUtc": "2026-12-21T00:04:52.8800496Z"
     },
     {
       "pageId": "module.mail-services",
@@ -122,8 +122,8 @@
       "sources": [
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
-          "sha256": "14666a983bbb87abd88968cffd66f21abf40768c1b0aea657d744b49dc127d57",
-          "reviewReason": "Reviewed docs/backend/BROWSER_SESSIONS.md and the clean OAuth callback flow. The server still issues opaque sessions via the existing API. Preview affects only client visibility, preserving host topology, storage, expiry and revocation boundaries."
+          "sha256": "cc28302bd12509cbbc06ef3ad303a47e5f0eb28a0a8e69bb588c48b7a27fc89b",
+          "reviewReason": "The browser session guide now documents the public Facebook entry points. They continue to use the existing API, callback and cookie lifecycle, so the architecture and renewal boundaries remain current."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
@@ -131,10 +131,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
+      "reason": "The browser session guide now documents the public Facebook entry points. They continue to use the existing API, callback and cookie lifecycle, so the architecture and renewal boundaries remain current.",
       "baseRef": "HEAD",
-      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
-      "reviewedAtUtc": "2026-12-20T15:51:29.7006313Z"
+      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
+      "reviewedAtUtc": "2026-12-21T00:04:53.3196048Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -331,14 +331,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "15c75a0d4529cc2fc2e22b60b6074529c68efb62237299dacabcf5355d6ab8df",
-          "reviewReason": "The active session edits change two nonblank line counts and their derived risk scores. Quality inventory scope and scoring instructions are unchanged."
+          "sha256": "638c8feb77c6abe351b8c03c4644f04c4e884c2875b31fe89e2faba8790d3e6d",
+          "reviewReason": "The changed counts and scores cover the Facebook callback, authorization service and navigation helper after removing the preview parameter. The index definition, calculation and interpretation of test references are unchanged."
         }
       ],
-      "reason": "The active session edits change two nonblank line counts and their derived risk scores. Quality inventory scope and scoring instructions are unchanged.",
+      "reason": "The changed counts and scores cover the Facebook callback, authorization service and navigation helper after removing the preview parameter. The index definition, calculation and interpretation of test references are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
-      "reviewedAtUtc": "2026-12-20T16:20:56.3303094Z"
+      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
+      "reviewedAtUtc": "2026-12-21T00:25:32.6929915Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -649,7 +649,7 @@
       "reason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed.",
       "baseRef": "HEAD",
       "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
-      "reviewedAtUtc": "2026-12-20T16:21:00.8710050Z"
+      "reviewedAtUtc": "2026-12-20T16:21:00.871005Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -1226,14 +1226,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "aaca6b2117fd3cccce1fab33f1964f0727abcba0ac8fdc4d946efbe7b1f42545",
-          "reviewReason": "The appended outcomes retain instruction paths, version fingerprints and task evidence. They extend the existing measurement history without changing how observations are scored."
+          "sha256": "0e159c0d316cab5bfc8f0b44ba8345b03def0efa2c9b70e00a266664b12f00cc",
+          "reviewReason": "Finishing the public Facebook sign-in task appended one sealed outcome for the existing root and Angular guides. The event chain, fingerprint inputs, effectiveness scoring and review workflow remain as documented."
         }
       ],
-      "reason": "The appended outcomes retain instruction paths, version fingerprints and task evidence. They extend the existing measurement history without changing how observations are scored.",
-      "baseRef": "origin/master",
-      "gitHead": "31c8ef46073ac2d7b5d42dd7ba66d3ea8623fdb1",
-      "reviewedAtUtc": "2026-12-20T02:35:27.744304Z"
+      "reason": "Finishing the public Facebook sign-in task appended one sealed outcome for the existing root and Angular guides. The event chain, fingerprint inputs, effectiveness scoring and review workflow remain as documented.",
+      "baseRef": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
+      "gitHead": "6c2f3fd5e133e4c8a291cdf39cb43045b6c5534e",
+      "reviewedAtUtc": "2026-12-21T01:03:28.8198352Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1695,7 +1695,7 @@
       "reason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed.",
       "baseRef": "HEAD",
       "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
-      "reviewedAtUtc": "2026-12-20T16:21:06.8110420Z"
+      "reviewedAtUtc": "2026-12-20T16:21:06.811042Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -2071,7 +2071,7 @@
       "reason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed.",
       "baseRef": "HEAD",
       "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
-      "reviewedAtUtc": "2026-12-20T16:21:03.0386960Z"
+      "reviewedAtUtc": "2026-12-20T16:21:03.038696Z"
     },
     {
       "pageId": "workflow.review-diff",

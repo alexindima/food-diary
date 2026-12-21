@@ -8,6 +8,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { environment } from '../environments/environment';
 import { stubScrollIntoView } from '../testing/dom-testing';
 import { provideTranslateTesting } from '../testing/translate-testing.module';
 import { TelegramAuthService } from './features/auth/api/telegram-auth.service';
@@ -197,7 +198,7 @@ function landing(harness: RouterTestingHarness): HTMLElement {
 }
 
 async function openedDialogAsync(harness: RouterTestingHarness, selector: string): Promise<HTMLElement> {
-    return vi.waitFor(() => {
+    const opened = await vi.waitFor(() => {
         harness.detectChanges();
         const dialog = document.body.querySelector<HTMLElement>('fd-auth-dialog');
         if (dialog === null) {
@@ -206,6 +207,14 @@ async function openedDialogAsync(harness: RouterTestingHarness, selector: string
         expect(dialog.querySelector(selector)).not.toBeNull();
         return dialog;
     });
+    TestBed.inject(HttpTestingController)
+        .expectOne({ method: 'GET', url: `${environment.apiUrls.auth}/facebook/configuration` })
+        .flush({ enabled: true });
+    await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(opened.querySelector('[data-testid="facebook-login"] button')).toBeInstanceOf(HTMLButtonElement);
+    });
+    return opened;
 }
 
 function click(root: HTMLElement, selector: string): void {

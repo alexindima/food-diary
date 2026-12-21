@@ -273,7 +273,7 @@ it('loads the Facebook callback and returns an anonymous user to sign-in after c
     expect(root(harness).querySelector('[role="alert"]')?.textContent).toContain('AUTH.FACEBOOK.CANCELLED');
     retry.click();
     await vi.waitFor(() => {
-        expect(TestBed.inject(Router).url).toBe('/?auth=login&preview=facebook');
+        expect(TestBed.inject(Router).url).toBe('/?auth=login');
         expect(root(harness).querySelector('h1')?.textContent).toBe('Diary login destination');
     });
 });

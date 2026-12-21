@@ -8,7 +8,8 @@ const contract = new OpenApiFixtures();
 const endpoint = '**/api/v1/auth/facebook';
 const state = 'synthetic-facebook-state';
 const code = 'synthetic-facebook-code';
-const previewLogin = '/mobile/login?preview=facebook';
+const mobileLogin = '/mobile/login';
+const securitySettings = '/profile?section=security';
 
 function trackFacebookRequests(page: Page): string[] {
     const paths: string[] = [];
@@ -43,34 +44,27 @@ async function installFacebookAsync(page: Page, link = false, cancel = false): P
     });
 }
 
-test('Facebook preview is limited to the current login URL even when the provider is enabled', async ({ page }, testInfo) => {
+test('Facebook is available on both tabs of the public auth dialog when enabled', async ({ page }, testInfo) => {
     const errors: Error[] = [];
     page.on('pageerror', error => errors.push(error));
     await installClientAuthApiAsync(page);
     await installFacebookAsync(page);
-    await page.goto('/?auth=login&preview=facebook');
+    await page.goto('/?auth=login');
+    await expect(page.locator('fd-auth-dialog fd-auth')).toBeVisible();
     const button = page.getByTestId('facebook-login');
     await expect(button).toBeVisible();
     await expect(button.locator('button')).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: testInfo.outputPath('facebook-desktop.png'), animations: 'disabled' });
     await page.getByRole('tab', { name: 'Register' }).click();
-    await expect(button).toBeVisible();
-
-    const requests = trackFacebookRequests(page);
-    await page.goto('/?auth=login');
-    await expect(page.locator('fd-auth-dialog fd-auth')).toBeVisible();
-    await expect(button).toHaveCount(0);
-    await page.getByRole('tab', { name: 'Register' }).click();
     await expect(page.getByRole('tab', { name: 'Register' })).toHaveAttribute('aria-selected', 'true');
-    await expect(button).toHaveCount(0);
-    expect(requests).toEqual([]);
+    await expect(button).toBeVisible();
     expect(errors).toEqual([]);
 });
 
-test('Facebook stays hidden in preview when disabled and registration keeps working', async ({ page }) => {
+test('Facebook stays hidden when disabled and registration keeps working', async ({ page }) => {
     await installClientAuthApiAsync(page);
     const config = page.waitForResponse(response => response.url().endsWith('/auth/facebook/configuration'));
-    await page.goto(previewLogin);
+    await page.goto(mobileLogin);
     await config;
     await expect(page.getByTestId('facebook-login')).toHaveCount(0);
     await page.getByRole('tab', { name: 'Register' }).click();
@@ -94,7 +88,7 @@ test('Facebook sign-in consumes a callback once and reloads the existing diary',
             }),
         );
     });
-    await page.goto(previewLogin);
+    await page.goto(mobileLogin);
     await page.getByTestId('facebook-login').locator('button').click();
     await expect(page).toHaveURL(/\/dashboard$/u);
     await expect(page.locator('fd-dashboard')).toBeVisible();
@@ -123,7 +117,7 @@ test('Facebook registration in standalone PWA mode remembers the session and req
             }),
         );
     });
-    await page.goto(previewLogin);
+    await page.goto(mobileLogin);
     await page.getByRole('tab', { name: 'Register' }).click();
     await page.getByTestId('facebook-login').locator('button').click();
     await expect(page.locator('fd-email-verification-pending')).toBeVisible();
@@ -137,7 +131,8 @@ test('Facebook cancellation on mobile returns to a clean Russian login without c
     });
     const session = await installClientAuthApiAsync(page, userFixture({ language: 'ru' }));
     await installFacebookAsync(page, false, true);
-    await page.goto(previewLogin);
+    const requests = trackFacebookRequests(page);
+    await page.goto(mobileLogin);
     const button = page.getByTestId('facebook-login').locator('button');
     await expect(button).toHaveAccessibleName('Продолжить через Facebook');
     await page.screenshot({ path: testInfo.outputPath('facebook-mobile-ru.png'), animations: 'disabled' });
@@ -147,8 +142,12 @@ test('Facebook cancellation on mobile returns to a clean Russian login without c
     await expect(page).toHaveURL(/\/auth\/facebook\/callback$/u);
     await expect(page.locator('fd-facebook-callback [role="alert"]')).toContainText('Вы отменили запрос в Facebook');
     await page.getByRole('button', { name: 'Вернуться ко входу' }).click();
-    await expect(page).toHaveURL(url => url.searchParams.get('auth') === 'login' && url.searchParams.get('preview') === 'facebook');
+    await expect(page).toHaveURL(url => url.search === '?auth=login');
     await expect(button).toBeVisible();
+    await button.click();
+    await expect(page.locator('fd-facebook-callback [role="alert"]')).toContainText('Вы отменили запрос в Facebook');
+    expect(requests.filter(path => path.endsWith('/start'))).toHaveLength(2);
+    expect(requests).not.toContain('/api/v1/auth/facebook');
     expect(session.authenticated).toBe(false);
     expect(session.unexpectedRequests).toEqual([]);
 });
@@ -156,11 +155,17 @@ test('Facebook cancellation on mobile returns to a clean Russian login without c
 test('Facebook link returns to the existing security settings and preserves the active account', async ({ page }) => {
     const session = await installClientAuthApiAsync(page);
     session.authenticated = true;
-    await installFacebookAsync(page, true);
-    let linked = false;
     await page.route('**/api/v1/{weight,waist}-entries/latest', async route => route.fulfill({ status: 204 }));
     await page.route('**/api/v1/auth/passkeys', async route => route.fulfill({ json: [] }));
     await page.route('**/api/v1/auth/sessions?*', async route => route.fulfill({ json: [] }));
+    const status = page.waitForResponse(response => response.url().endsWith('/auth/facebook/status'));
+    await page.goto(securitySettings);
+    await status;
+    await expect(page.locator('fd-user-manage-facebook')).toBeAttached();
+    await expect(page.getByTestId('facebook-link')).toHaveCount(0);
+
+    await installFacebookAsync(page, true);
+    let linked = false;
     await page.route(`${endpoint}/status`, async route =>
         route.fulfill(jsonFixture(contract, 'GET', route.request().url(), { enabled: true, linked })),
     );
@@ -169,20 +174,11 @@ test('Facebook link returns to the existing security settings and preserves the 
         linked = true;
         await route.fulfill(jsonFixture(contract, 'POST', route.request().url(), session.user));
     });
-    const requests = trackFacebookRequests(page);
-    await page.goto('/profile?section=security');
-    await expect(page.locator('fd-user-manage-facebook')).toBeAttached();
-    await expect(page.getByTestId('facebook-link')).toHaveCount(0);
-    expect(requests).toEqual([]);
-
-    await page.goto('/profile?section=security&preview=facebook');
+    await page.reload();
     await page.getByTestId('facebook-link').locator('button').click();
     await expect(page.getByText('Facebook', { exact: true })).toBeVisible();
     await expect(page.getByTestId('facebook-link')).toHaveCount(0);
-    await expect(page).toHaveURL(
-        url =>
-            url.pathname === '/profile' && url.searchParams.get('section') === 'security' && url.searchParams.get('preview') === 'facebook',
-    );
+    await expect(page).toHaveURL(securitySettings);
     expect(linked).toBe(true);
     expect(session.unexpectedRequests).toEqual([]);
 });
