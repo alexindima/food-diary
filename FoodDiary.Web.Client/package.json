@@ -200,7 +200,7 @@
         "eslint-plugin-unicorn": "^81.0.2",
         "globals": "^17.15.0",
         "husky": "^9.1.7",
-        "jsdom": "^31.2.0",
+        "jsdom": "^31.3.0",
         "lighthouse": "^13.9.0",
         "ng-morph": "^5.0.2",
         "postcss-scss": "^4.0.9",
