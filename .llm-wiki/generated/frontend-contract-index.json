@@ -3,12 +3,12 @@
   "summary": {
     "components": 573,
     "componentsWithoutDirectSpecs": 164,
-    "inputs": 2034,
+    "inputs": 2032,
     "outputs": 610,
     "apiCalls": 359,
     "templatesWithTranslations": 427,
-    "translationKeys": 2569,
-    "consumerEdges": 1487,
+    "translationKeys": 2568,
+    "consumerEdges": 1486,
     "consumedComponents": 371,
     "unconsumedComponents": 201
   },
@@ -2494,11 +2494,6 @@
           "name": "globalError",
           "type": "string | null",
           "required": true
-        },
-        {
-          "name": "showRememberMe",
-          "type": "boolean",
-          "required": true
         }
       ],
       "outputs": [
@@ -2551,11 +2546,6 @@
         "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.scss"
       ],
       "inputs": [
-        {
-          "name": "showRememberMe",
-          "type": "",
-          "required": false
-        },
         {
           "name": "passkeysEnabled",
           "type": "",
@@ -26162,7 +26152,6 @@
         "AUTH.EMAIL_CODE.SENT",
         "AUTH.LOGIN.EMAIL",
         "AUTH.LOGIN.EMAIL_PLACEHOLDER",
-        "AUTH.LOGIN.REMEMBER_ME",
         "AUTH.REGISTER.AGREE_TO_TERMS",
         "COMMON.LOADING"
       ]
@@ -26181,7 +26170,6 @@
         "AUTH.LOGIN.FORGOT_PASSWORD",
         "AUTH.LOGIN.PASSWORD",
         "AUTH.LOGIN.PASSWORD_PLACEHOLDER",
-        "AUTH.LOGIN.REMEMBER_ME",
         "AUTH.LOGIN.RESTORE",
         "COMMON.LOADING"
       ]
@@ -32066,7 +32054,6 @@
       "inputsUsed": [
         "globalError",
         "initial",
-        "showRememberMe",
         "submitting"
       ],
       "outputsHandled": [
@@ -32120,7 +32107,6 @@
         "isSubmitting",
         "loginSubmitLabelKey",
         "passkeysEnabled",
-        "showRememberMe",
         "showRestoreAction"
       ],
       "outputsHandled": [
@@ -40311,18 +40297,6 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
       "consumerFeature": "auth",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.html",
-      "occurrences": 2,
-      "inputsUsed": [
-        "label"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiCheckboxComponent",
-      "selector": "fd-ui-checkbox",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
-      "consumerFeature": "auth",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-login-form/auth-login-form.html",
       "occurrences": 1,
       "inputsUsed": [
         "label"

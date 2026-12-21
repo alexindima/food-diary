@@ -2705,11 +2705,6 @@
           "name": "globalError",
           "type": "string | null",
           "required": true
-        },
-        {
-          "name": "showRememberMe",
-          "type": "boolean",
-          "required": true
         }
       ],
       "outputs": [

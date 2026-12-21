@@ -73,6 +73,10 @@
         }
     }
 
+    &__link--forgot-password {
+        align-self: flex-end;
+    }
+
     &__hint {
         margin: 0;
         text-align: center;

@@ -69,9 +69,9 @@ async function signInAsync(page: Page, userId: string, standalone: boolean): Pro
     expect(result['accessToken']).toBeUndefined();
     expect(result['refreshToken']).toBeUndefined();
     expect(wireRecord(result['user'])['id']).toBe(userId);
-    if (standalone) {
-        expect(wireRecord(response.request().postDataJSON())['rememberMe']).toBe(true);
-    } else {
+    expect(wireRecord(response.request().postDataJSON())['rememberMe']).toBe(true);
+    expect(result['rememberMe']).toBe(true);
+    if (!standalone) {
         const replay = await page.request.post(response.url(), {
             headers: { ...browserHeaders, origin: new URL(response.url()).origin },
             data: wireRecord(response.request().postDataJSON()),

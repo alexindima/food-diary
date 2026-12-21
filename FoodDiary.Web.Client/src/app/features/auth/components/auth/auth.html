@@ -26,7 +26,6 @@
             <div role="tabpanel" [id]="modeTabs.panelIds().get(authMode())" [attr.aria-labelledby]="modeTabs.tabIds().get(authMode())">
                 <fd-auth-email-code-form
                     [initial]="options"
-                    [showRememberMe]="showRememberMe()"
                     [globalError]="globalError()"
                     [submitting]="isSubmitting()"
                     (edited)="clearGlobalError()"
@@ -54,7 +53,6 @@
                 } @else {
                     <fd-auth-login-form
                         [form]="loginForm"
-                        [showRememberMe]="showRememberMe()"
                         [errors]="loginFieldErrors()"
                         [globalError]="globalError()"
                         [isSubmitting]="isSubmitting()"

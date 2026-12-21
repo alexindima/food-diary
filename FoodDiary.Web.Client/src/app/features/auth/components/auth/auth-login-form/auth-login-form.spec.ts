@@ -40,14 +40,11 @@ function createComponent(): AuthLoginFormTestContext {
 }
 
 describe('AuthLoginFormComponent', () => {
-    it('hides the remember checkbox when the installed app remembers automatically', () => {
+    it('offers password sign-in without a remember-me checkbox', () => {
         const { fixture } = createComponent();
         const root = fixture.nativeElement as HTMLElement;
-        expect(root.querySelector('fd-ui-checkbox')).not.toBeNull();
-        fixture.componentRef.setInput('showRememberMe', false);
-        fixture.detectChanges();
-        expect(root.querySelector('fd-ui-checkbox')).toBeNull();
-        expect(root.querySelector('input[type="password"]')).not.toBeNull();
+        expect(root.querySelector('input[type="password"]')).toBeInstanceOf(HTMLInputElement);
+        expect(root.querySelector('input[type="checkbox"]')).toBeNull();
     });
 
     it('renders a native POST form and exposes the Google button', () => {

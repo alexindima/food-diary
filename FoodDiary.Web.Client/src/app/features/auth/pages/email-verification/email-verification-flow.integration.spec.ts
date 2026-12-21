@@ -365,7 +365,7 @@ describe('Telegram diary transfer authorization errors', () => {
         await expectVerificationTextAsync(harness, 'AUTH.TELEGRAM_DIARY.REVIEW');
 
         expect(login).toHaveBeenCalledTimes(2);
-        expect(login).toHaveBeenLastCalledWith({ email: EMAIL, password: PASSWORD, rememberMe: false, expectedUserId: ACCOUNT });
+        expect(login).toHaveBeenLastCalledWith({ email: EMAIL, password: PASSWORD, rememberMe: true, expectedUserId: ACCOUNT });
         expect(auth.transferTelegramDiary).toHaveBeenLastCalledWith(TICKET, undefined);
         expect(auth.onLogoutAsync).not.toHaveBeenCalled();
     });

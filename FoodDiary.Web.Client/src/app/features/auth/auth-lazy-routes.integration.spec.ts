@@ -335,7 +335,7 @@ describe('Mobile email code sign-in', () => {
         code.dispatchEvent(new Event('input', { bubbles: true }));
         action(harness, 'AUTH.EMAIL_CODE.CONTINUE').click();
         await expectDashboardAsync(harness);
-        expect(authFlow.loginWithEmailCode).toHaveBeenCalledExactlyOnceWith({ email: EMAIL, code: '000001', rememberMe: false });
+        expect(authFlow.loginWithEmailCode).toHaveBeenCalledExactlyOnceWith({ email: EMAIL, code: '000001', rememberMe: true });
         expect(authFlow.login).not.toHaveBeenCalled();
         expect(browser.clearInterval).toHaveBeenCalledTimes(2);
     });

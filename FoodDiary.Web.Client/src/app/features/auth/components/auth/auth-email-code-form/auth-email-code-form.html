@@ -27,9 +27,6 @@
             [label]="'AUTH.EMAIL_CODE.LABEL' | translate"
             (paste)="pasteCode($event)"
         />
-        @if (showRememberMe()) {
-            <fd-ui-checkbox [formField]="fields.rememberMe" [label]="'AUTH.LOGIN.REMEMBER_ME' | translate" />
-        }
     } @else {
         <p class="auth__hint fd-ui-body-sm">{{ 'AUTH.EMAIL_CODE.HINT' | translate }}</p>
         <fd-ui-input

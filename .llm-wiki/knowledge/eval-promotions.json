@@ -6431,6 +6431,82 @@
       },
       "reason": "",
       "eventHash": "90547d9628aaa400f5ab62724443d113cad05c4f8bcd9151be2a9a56b8522dcb"
+    },
+    {
+      "schemaVersion": 1,
+      "sequence": 43,
+      "kind": "observed",
+      "candidateId": "learned-b5b6cf1924e2386f",
+      "createdAtUtc": "2026-12-21T02:09:14.5643125Z",
+      "previousHash": "90547d9628aaa400f5ab62724443d113cad05c4f8bcd9151be2a9a56b8522dcb",
+      "observation": {
+        "workspace": ".artifacts/llm-wiki/tasks/login-default-20261221",
+        "retrospectiveHash": "d9f367a38c784da4e144b34b8ad0c14df818cab1e72db694eca46065920161a1",
+        "packetFingerprint": "b8af6e7c2b645f65be09425d947a3f53bc7d07ad90706ea8124477de0ed382e2",
+        "signals": [
+          {
+            "id": "cost-frontend-i18n",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'frontend-i18n'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "error=29075%",
+              "frontend-i18n"
+            ]
+          }
+        ],
+        "case": {
+          "id": "learned-b5b6cf1924e2386f",
+          "changedPaths": [
+            "docs/backend/BROWSER_SESSIONS.md",
+            "FoodDiary.Web.Client/assets/i18n/en.json",
+            "FoodDiary.Web.Client/assets/i18n/en/core.json",
+            "FoodDiary.Web.Client/assets/i18n/ru.json",
+            "FoodDiary.Web.Client/assets/i18n/ru/core.json",
+            "FoodDiary.Web.Client/e2e/client-live/passkeys.spec.ts",
+            "FoodDiary.Web.Client/e2e/client-live/user-lifecycle.spec.ts",
+            "FoodDiary.Web.Client/e2e/client-smoke/email-code.spec.ts",
+            "FoodDiary.Web.Client/e2e/client-smoke/facebook.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/auth/auth-lazy-routes.integration.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.html",
+            "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.ts",
+            "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-form.factory.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-form.factory.ts",
+            "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-form.manager.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth.types.ts",
+            "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-login-form/auth-login-form.html",
+            "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-login-form/auth-login-form.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-login-form/auth-login-form.ts",
+            "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.html",
+            "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.scss",
+            "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
+            "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/email-verification-flow.integration.spec.ts"
+          ],
+          "expectedModules": [],
+          "expectedScopes": [
+            "Documentation",
+            "Frontend",
+            "Localization",
+            "Tests"
+          ],
+          "expectedRules": [
+            "frontend-component-contract",
+            "frontend-component-style",
+            "frontend-workspace",
+            "localization-pair",
+            "security-sensitive"
+          ],
+          "expectedChecks": [
+            "frontend-i18n",
+            "frontend-verify"
+          ],
+          "expectedViolationRules": []
+        },
+        "caseHash": "1fc2ce71cef967211ffc430ce413dce0866a8d7260a0b3dcad472651bc004ab9"
+      },
+      "reason": "",
+      "eventHash": "20b176b273b1d10109c8d0b1dc7e4cead921c4f195913df4ad7b69ecb1a542cc"
     }
   ]
 }

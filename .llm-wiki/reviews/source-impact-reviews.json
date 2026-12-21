@@ -59,8 +59,8 @@
       "sources": [
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
-          "sha256": "14666a983bbb87abd88968cffd66f21abf40768c1b0aea657d744b49dc127d57",
-          "reviewReason": "Reviewed docs/backend/BROWSER_SESSIONS.md against the auth component, FacebookAuthorizationService and security form. The temporary preview URL limits discovery while keeping the existing web and PWA browser-session contract and passkey controls described here."
+          "sha256": "8f5bf36d1faff9bc069063468640563a8fca48e94c2b2f1d8d1dcbe210171cdd",
+          "reviewReason": "The main sign-in forms now request persistence by default. The frontend page describes session restoration, WebAuthn, independent user and administrator cookies and renewal coordination. Those behaviors still match the client and the revised browser session guide."
         },
         {
           "path": "docs/frontend/API_SDK.md",
@@ -83,10 +83,10 @@
           "reviewReason": "The generated user contract now assigns the email code operations to a lazy SDK. SSO start stays with the diary and the exchange remains in the admin SDK. Both production builds pass, and the existing SDK adapter guidance still applies."
         }
       ],
-      "reason": "The generated user contract now assigns the email code operations to a lazy SDK. SSO start stays with the diary and the exchange remains in the admin SDK. Both production builds pass, and the existing SDK adapter guidance still applies.",
+      "reason": "The main sign-in forms now request persistence by default. The frontend page describes session restoration, WebAuthn, independent user and administrator cookies and renewal coordination. Those behaviors still match the client and the revised browser session guide.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T21:10:37.6132843Z"
+      "gitHead": "ebc40c3fa00ff9a57e46eef5ee2a86afb85a7875",
+      "reviewedAtUtc": "2026-12-21T00:31:36.9908771Z"
     },
     {
       "pageId": "module.mail-services",
@@ -152,8 +152,8 @@
       "sources": [
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
-          "sha256": "14666a983bbb87abd88968cffd66f21abf40768c1b0aea657d744b49dc127d57",
-          "reviewReason": "Reviewed docs/backend/BROWSER_SESSIONS.md and the clean OAuth callback flow. The server still issues opaque sessions via the existing API. Preview affects only client visibility, preserving host topology, storage, expiry and revocation boundaries."
+          "sha256": "8f5bf36d1faff9bc069063468640563a8fca48e94c2b2f1d8d1dcbe210171cdd",
+          "reviewReason": "A different default for the existing rememberMe request field leaves Identity ownership, HttpOnly cookie issuance, fixed administrative sessions and the renewal protocol unchanged. The architecture description remains accurate."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
@@ -161,10 +161,10 @@
           "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
         }
       ],
-      "reason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration.",
+      "reason": "A different default for the existing rememberMe request field leaves Identity ownership, HttpOnly cookie issuance, fixed administrative sessions and the renewal protocol unchanged. The architecture description remains accurate.",
       "baseRef": "HEAD",
-      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
-      "reviewedAtUtc": "2026-12-20T22:07:55.6116694Z"
+      "gitHead": "ebc40c3fa00ff9a57e46eef5ee2a86afb85a7875",
+      "reviewedAtUtc": "2026-12-21T00:31:40.1400866Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -173,8 +173,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "e97f313e90f48e8b010578a0025281f683ff76864fc23a71424bf23cfefdad08",
-          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
+          "sha256": "aeb24187a48840fcd29ca35451e8efa324bed68cdcd4e94db77200ac7e40e6f2",
+          "reviewReason": "The health snapshot only drops showRememberMe from the email code form inputs. The dependency checks, candidate interpretation, health views and investigation workflow still apply."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
@@ -182,10 +182,10 @@
           "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
         }
       ],
-      "reason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration.",
+      "reason": "The health snapshot only drops showRememberMe from the email code form inputs. The dependency checks, candidate interpretation, health views and investigation workflow still apply.",
       "baseRef": "HEAD",
-      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
-      "reviewedAtUtc": "2026-12-20T22:07:54.5875294Z"
+      "gitHead": "ebc40c3fa00ff9a57e46eef5ee2a86afb85a7875",
+      "reviewedAtUtc": "2026-12-21T00:32:03.1638496Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -273,8 +273,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "cc954a8b9d19d9108846db96081c8d829f8c0ca772ab619f6e6705a5c96c645c",
-          "reviewReason": "The refreshed index covers the new form, API calls and localized text. The documented component, consumer and translation queries and freshness checks did not change."
+          "sha256": "0f484b8abed195adb5bd163fd74fe6e6175ffce87fad5e1579bd39937ccda67f",
+          "reviewReason": "The refreshed records remove two showRememberMe inputs, the unused translation key and one checkbox consumer. The documented selector, input, translation and consumer queries and generation commands are unchanged."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -282,10 +282,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The refreshed index covers the new form, API calls and localized text. The documented component, consumer and translation queries and freshness checks did not change.",
+      "reason": "The refreshed records remove two showRememberMe inputs, the unused translation key and one checkbox consumer. The documented selector, input, translation and consumer queries and generation commands are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T21:10:38.3400851Z"
+      "gitHead": "ebc40c3fa00ff9a57e46eef5ee2a86afb85a7875",
+      "reviewedAtUtc": "2026-12-21T00:32:00.2805577Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -361,14 +361,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "75f26c35f34b462774524171e0093a2bac2cc0696ad9089cdf34c493c70e5f91",
-          "reviewReason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply."
+          "sha256": "e81dce960e26b08623879064b1b55857f3d43627b292772a6a1aa2f742b92fd9",
+          "reviewReason": "Removing the checkbox and simplifying the password request reduced auth.ts to 641 nonblank lines and 100 decision points. The structural risk score and ordering were regenerated with the same scoring method. The guide describes that method and the unchanged query views."
         }
       ],
-      "reason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply.",
+      "reason": "Removing the checkbox and simplifying the password request reduced auth.ts to 641 nonblank lines and 100 decision points. The structural risk score and ordering were regenerated with the same scoring method. The guide describes that method and the unchanged query views.",
       "baseRef": "HEAD",
-      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
-      "reviewedAtUtc": "2026-12-20T22:08:00.9300135Z"
+      "gitHead": "ebc40c3fa00ff9a57e46eef5ee2a86afb85a7875",
+      "reviewedAtUtc": "2026-12-21T00:45:57.9509405Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -593,8 +593,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "e97f313e90f48e8b010578a0025281f683ff76864fc23a71424bf23cfefdad08",
-          "reviewReason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply."
+          "sha256": "aeb24187a48840fcd29ca35451e8efa324bed68cdcd4e94db77200ac7e40e6f2",
+          "reviewReason": "The health snapshot only drops showRememberMe from the email code form inputs. The dependency checks, candidate interpretation, health views and investigation workflow still apply."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
@@ -602,10 +602,10 @@
           "reviewReason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply."
         }
       ],
-      "reason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply.",
+      "reason": "The health snapshot only drops showRememberMe from the email code form inputs. The dependency checks, candidate interpretation, health views and investigation workflow still apply.",
       "baseRef": "HEAD",
-      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
-      "reviewedAtUtc": "2026-12-20T22:08:03.4921575Z"
+      "gitHead": "ebc40c3fa00ff9a57e46eef5ee2a86afb85a7875",
+      "reviewedAtUtc": "2026-12-21T00:32:04.3775146Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

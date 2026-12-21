@@ -34,18 +34,21 @@ for (const standalone of [false, true]) {
         await page.route('**/api/v1/auth/email-code/login', async route => {
             logins++;
             const request = route.request();
-            expect(request.postDataJSON()).toEqual({ email: address, code: '001234', rememberMe: standalone });
+            expect(request.postDataJSON()).toEqual({ email: address, code: '001234', rememberMe: true });
             session.authenticated = true;
             await route.fulfill(
                 jsonFixture(contract, request.method(), request.url(), {
                     sessionId: '00000000-0000-4000-8000-000000000002',
                     roles: ['User'],
                     user: session.user,
-                    rememberMe: standalone,
+                    rememberMe: true,
                 }),
             );
         });
         await page.goto(standalone ? '/mobile/login' : '/?auth=login');
+        const login = page.locator('fd-auth-login-form form');
+        await expect(login).toBeVisible();
+        await expect(login.getByRole('checkbox')).toHaveCount(0);
         if (standalone) {
             await page.getByRole('tab', { name: 'Регистрация' }).click();
         }
@@ -65,7 +68,7 @@ for (const standalone of [false, true]) {
         const code = form.locator('input[autocomplete="one-time-code"]');
         await expect(code).toBeFocused();
         await expect(form.getByRole('status')).toContainText(address);
-        await expect(form.getByRole('checkbox')).toHaveCount(standalone ? 0 : 1);
+        await expect(form.getByRole('checkbox')).toHaveCount(0);
         await page.screenshot({ path: testInfo.outputPath('email-verify.png'), animations: 'disabled' });
         await code.evaluate(input => {
             const clipboardData = new DataTransfer();

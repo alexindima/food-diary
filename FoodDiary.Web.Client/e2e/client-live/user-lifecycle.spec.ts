@@ -79,6 +79,10 @@ test('ordinary-user login, cookie refresh and reload reach the same owned profil
         const metadata = wireRecord(await restored.json());
         expect(metadata['accessToken']).toBeUndefined();
         expect(metadata['refreshToken']).toBeUndefined();
+        expect(metadata['rememberMe']).toBe(true);
+        const cookies = await context.cookies(owned.frontendUrl);
+        const sessionCookie = cookies.find(cookie => cookie.name === 'fooddiary.browser' || cookie.name === '__Host-fooddiary.browser');
+        expect(sessionCookie?.expires).toBeGreaterThan(0);
         expect(wireString(metadata['sessionId'])).toBeTruthy();
         await page.reload();
         await expect(page.locator('fd-dashboard')).toBeVisible();

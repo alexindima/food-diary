@@ -14,7 +14,6 @@ describe('auth form factory', () => {
         expect(createLoginFormModel()).toEqual({
             email: '',
             password: '',
-            rememberMe: false,
         });
     });
 

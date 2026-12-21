@@ -185,12 +185,11 @@ describe('Facebook sign-in', () => {
         const start = vi.fn<FacebookAuthorizationService['start']>().mockReturnValue(of(undefined));
         const facebook = { enabled: vi.fn().mockReturnValue(of(true)), start };
         const { fixture, component } = createComponent(mode, { initialReturnUrl: '/products' }, { facebook });
-        component['loginModel'].update(model => ({ ...model, rememberMe: true }));
         fixture.detectChanges();
         const button = authButton(fixture.nativeElement as HTMLElement, '[data-testid="facebook-login"] button', '');
         expect(button.getAttribute('aria-label')).toBe('AUTH.FACEBOOK.CONTINUE');
         button.click();
-        expect(start).toHaveBeenCalledWith({ rememberMe: mode === 'login', returnUrl: '/products' });
+        expect(start).toHaveBeenCalledWith({ rememberMe: true, returnUrl: '/products' });
         expect(component['isSubmitting']()).toBe(false);
     });
 
@@ -285,14 +284,13 @@ describe('Passkey sign-in', () => {
             .fn<PasskeyBrowserService['signInAsync']>()
             .mockReturnValueOnce(firstValueFrom(pending))
             .mockResolvedValue(proof);
-        const { component, fixture, navigationServiceSpy, authFlowFacadeSpy } = createComponent(
+        const { fixture, navigationServiceSpy, authFlowFacadeSpy } = createComponent(
             'login',
             { initialReturnUrl: '/dashboard' },
             {
                 passkeys: { isSupported: () => true, supportsAutofillAsync: vi.fn().mockResolvedValue(true), signInAsync },
             },
         );
-        component['loginModel'].update(value => ({ ...value, rememberMe: true }));
         fixture.detectChanges();
         await vi.waitFor(() => {
             expect(signInAsync).toHaveBeenCalledOnce();
@@ -344,7 +342,7 @@ describe('Passkey verification results', () => {
             fixture.detectChanges();
             expect(host.querySelector('[role="alert"]')?.textContent).toContain(errorKey);
         });
-        expect(authFlowFacadeSpy.loginWithPasskey).toHaveBeenCalledExactlyOnceWith({ ...proof, expectedUserId, rememberMe: false });
+        expect(authFlowFacadeSpy.loginWithPasskey).toHaveBeenCalledExactlyOnceWith({ ...proof, expectedUserId, rememberMe: true });
         expect(passkeyButton(host).disabled).toBe(false);
         expect(navigationServiceSpy.navigateToReturnUrlAsync).not.toHaveBeenCalled();
     });
@@ -457,7 +455,7 @@ describe('AuthComponent rendered login', () => {
     ])('keeps a fast %s response visible until credentials are edited', async (result, errorKey) => {
         const { authFlowFacadeSpy, component, fixture } = createComponent('login');
         const element = fixture.nativeElement as HTMLElement;
-        component['loginModel'].set({ email: 'user@example.com', password: 'password123', rememberMe: false });
+        component['loginModel'].set({ email: 'user@example.com', password: 'password123' });
         fixture.detectChanges();
         await fixture.whenStable();
         authFlowFacadeSpy.login.mockReturnValue(of(result));
@@ -469,7 +467,7 @@ describe('AuthComponent rendered login', () => {
         expect(authFlowFacadeSpy.login).toHaveBeenCalledExactlyOnceWith({
             email: 'user@example.com',
             password: 'password123',
-            rememberMe: false,
+            rememberMe: true,
         });
         expect(element.querySelector('form')?.getAttribute('aria-busy')).toBe('false');
         expect(element.querySelector('[role="alert"]')?.textContent).toContain(errorKey);
@@ -502,7 +500,7 @@ describe('AuthComponent rendered login', () => {
             expect(authFlowFacadeSpy.login).toHaveBeenCalledExactlyOnceWith({
                 email: 'autofilled@example.com',
                 password: 'autofilled-password123',
-                rememberMe: false,
+                rememberMe: true,
             });
         });
         fixture.detectChanges();
@@ -534,7 +532,7 @@ describe('AuthComponent login', () => {
         authFlowFacadeSpy.restoreAccount.mockReturnValue(of(false));
         const email = loginInput(host, 'email');
         const password = loginInput(host, 'password');
-        const credentials = { email: email.value, password: password.value, rememberMe: false };
+        const credentials = { email: email.value, password: password.value };
         const restore = authButton(host, 'button', 'AUTH.LOGIN.RESTORE');
 
         restore.click();
@@ -545,7 +543,7 @@ describe('AuthComponent login', () => {
         expect(restore.disabled).toBe(false);
         expect(email.value).toBe(credentials.email);
         expect(password.value).toBe(credentials.password);
-        expect(authFlowFacadeSpy.restoreAccount).toHaveBeenCalledExactlyOnceWith(credentials, false);
+        expect(authFlowFacadeSpy.restoreAccount).toHaveBeenCalledExactlyOnceWith(credentials, true);
         expect(dialogRefSpy.close).not.toHaveBeenCalled();
     });
 
@@ -730,7 +728,7 @@ describe('Admin handoff after a rendered sign-in', () => {
         try {
             submitRenderedLogin(fixture);
             await vi.waitFor(() => {
-                expect(authFlowFacadeSpy.login).toHaveBeenCalledOnce();
+                expect(authFlowFacadeSpy.login).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ rememberMe: false }));
             });
             expect(authServiceSpy.startAdminSso).not.toHaveBeenCalled();
 
@@ -1121,18 +1119,17 @@ describe('Sign-in with an email code', () => {
         expect(authFlowFacadeSpy.loginWithEmailCode).not.toHaveBeenCalled();
     });
 
-    it('supports numeric autofill and leading zeros, preserves remember me, and completes normal navigation', async () => {
+    it('supports numeric autofill and leading zeros and remembers sign-in without a checkbox', async () => {
         const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = createComponent('login', {
             initialReturnUrl: '/products',
         });
-        emailCodeInput(fixture.nativeElement as HTMLElement, 'input[type="checkbox"]').click();
         const host = await requestCodeAsync(fixture);
         const input = emailCodeInput(host, '#auth-email-code');
         expect(input.autocomplete).toBe('one-time-code');
         expect(input.inputMode).toBe('numeric');
         expect(input.maxLength).toBe('001234'.length);
         expect(input.type).toBe('text');
-        expect(emailCodeInput(host, 'input[type="checkbox"]').checked).toBe(true);
+        expect(host.querySelector('input[type="checkbox"]')).toBeNull();
         enterCode(host, '12x456');
         submitAuthForm(host);
         await fixture.whenStable();
@@ -1610,7 +1607,7 @@ describe('Account restoration after browser autofill', () => {
         expect(authFlowFacadeSpy.login).toHaveBeenCalledTimes(2);
         expect(authFlowFacadeSpy.login).toHaveBeenLastCalledWith(expect.objectContaining({ email, password }));
         authButton(host, 'button', 'AUTH.LOGIN.RESTORE').click();
-        expect(authFlowFacadeSpy.restoreAccount).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ email, password }), false);
+        expect(authFlowFacadeSpy.restoreAccount).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ email, password }), true);
     });
 });
 
@@ -1640,7 +1637,7 @@ describe('Account restoration before the prompt redraws', () => {
         expect(authFlowFacadeSpy.login).toHaveBeenCalledTimes(2);
         expect(authFlowFacadeSpy.login).toHaveBeenLastCalledWith(expect.objectContaining({ email: replacement }));
         authButton(host, 'button', 'AUTH.LOGIN.RESTORE').click();
-        expect(authFlowFacadeSpy.restoreAccount).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ email: replacement }), false);
+        expect(authFlowFacadeSpy.restoreAccount).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ email: replacement }), true);
     });
 
     it('focuses the newly invalid address before the restore prompt redraws', async () => {

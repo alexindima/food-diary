@@ -7,7 +7,6 @@ export type PasswordResetFieldErrors = Record<(typeof PASSWORD_RESET_ERROR_FIELD
 export type LoginFormValues = {
     email: string;
     password: string;
-    rememberMe: boolean;
 };
 
 export type RegisterFormValues = {
@@ -22,6 +21,5 @@ export type PasswordResetFormValues = {
 
 export type EmailCodeOptions = {
     email: string;
-    rememberMe: boolean;
     agreeTerms: boolean;
 };

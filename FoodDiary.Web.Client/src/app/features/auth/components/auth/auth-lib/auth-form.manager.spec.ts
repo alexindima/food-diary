@@ -76,7 +76,7 @@ describe('AuthFormManager', () => {
 
     it('accepts the 256-character login boundary literally and rejects longer passwords', () => {
         const password = ` ${'p'.repeat(PASSWORD_CONTRACT_MAX_LENGTH - 2)} `;
-        manager.loginModel.set({ email: 'user@example.test', password, rememberMe: false });
+        manager.loginModel.set({ email: 'user@example.test', password });
 
         expect(manager.loginForm().valid()).toBe(true);
         expect(manager.loginModel().password).toBe(password);

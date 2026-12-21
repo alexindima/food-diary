@@ -4287,7 +4287,7 @@
       "role": "Component",
       "selector": "fd-auth-login-form",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-login-form/auth-login-form.ts",
-      "line": 33
+      "line": 31
     },
     {
       "name": "AuthPasskeyLoginComponent",
@@ -4322,7 +4322,7 @@
       "role": "Component",
       "selector": "fd-auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
-      "line": 71
+      "line": 70
     },
     {
       "name": "FacebookEntryButtonComponent",
@@ -9189,8 +9189,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2096,
-      "russianProperties": 2096,
+      "englishProperties": 2095,
+      "russianProperties": 2095,
       "countsMatch": true
     },
     {

@@ -171,12 +171,15 @@ access-ticket caps. There is no principal cache. The real PostgreSQL session-lis
 regression measures four SELECTs: two authentication reads plus the endpoint's
 current-session guard and list projection (previously five SELECTs).
 
-Ordinary browser sessions start with a 30-day lifetime, or 90 days with remember-me.
-Remember-me also makes the cookie persistent; otherwise it is a browser session
+The main site requests a persistent session by default for password, email code,
+passkey and Facebook sign-ins and for account restoration. Google and Telegram
+also use persistent sessions for ordinary browser sign-ins. The sign-in forms
+have no remember-me checkbox. A password sign-in for an admin handoff keeps
+its previous session-only default. The separate admin session rules still apply.
+
+A remembered session starts with a 90-day lifetime and a persistent cookie.
+A non-remembered session starts with a 30-day lifetime and a browser session
 cookie (browser session restoration settings can preserve such cookies).
-Google and Telegram ordinary browser sign-ins always use remember-me, independently
-of the password form checkbox. Installed PWA password sign-ins also request
-remember-me automatically, and their login form hides the redundant checkbox.
 
 `POST /api/v1/auth/session?rememberMe=true` can make an existing ordinary browser
 session persistent after PWA installation or at its first standalone startup.

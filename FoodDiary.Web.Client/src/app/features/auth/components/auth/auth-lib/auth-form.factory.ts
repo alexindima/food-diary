@@ -11,7 +11,6 @@ export function createLoginFormModel(): LoginFormValues {
     return {
         email: '',
         password: '',
-        rememberMe: false,
     };
 }
 

@@ -61,7 +61,6 @@ export class AuthEmailCodeFormComponent {
     public readonly initial = input.required<EmailCodeOptions>();
     public readonly submitting = input.required<boolean>();
     public readonly globalError = input.required<string | null>();
-    public readonly showRememberMe = input.required<boolean>();
     public readonly edited = output();
     public readonly verify = output<EmailCodeLogin>();
     public readonly back = output<EmailCodeOptions>();
@@ -86,8 +85,7 @@ export class AuthEmailCodeFormComponent {
         }
         this.clearError();
         if (this.sent()) {
-            const { code, rememberMe } = this.values();
-            this.verify.emit({ email: this.address(), code, rememberMe });
+            this.verify.emit({ email: this.address(), code: this.values().code, rememberMe: true });
         } else if (this.resume()) {
             this.showCode();
         } else {
@@ -119,8 +117,7 @@ export class AuthEmailCodeFormComponent {
 
     protected close(): void {
         if (!this.busy()) {
-            const { rememberMe, agreeTerms } = this.values();
-            this.back.emit({ email: this.address(), rememberMe, agreeTerms });
+            this.back.emit({ email: this.address(), agreeTerms: this.values().agreeTerms });
         }
     }
 

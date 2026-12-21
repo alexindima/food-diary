@@ -84,7 +84,7 @@ test('Facebook sign-in consumes a callback once and reloads the existing diary',
     let exchanges = 0;
     await page.route(endpoint, async route => {
         exchanges++;
-        expect(route.request().postDataJSON()).toMatchObject({ state, code });
+        expect(route.request().postDataJSON()).toEqual({ state, code, rememberMe: true });
         session.authenticated = true;
         await route.fulfill(
             jsonFixture(contract, 'POST', route.request().url(), {

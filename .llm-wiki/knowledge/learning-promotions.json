@@ -19160,6 +19160,74 @@
       "targetId": "",
       "reason": "",
       "eventHash": "f5b4e6b2d0e2c78aad38518545053c2b66f7a1d3d7467e14c4a3764b9ae345cf"
+    },
+    {
+      "schemaVersion": 1,
+      "sequence": 157,
+      "kind": "observed",
+      "id": "learning-90fec7b6a6aa17e3d440",
+      "createdAtUtc": "2026-12-21T02:09:11.5928599Z",
+      "previousHash": "f5b4e6b2d0e2c78aad38518545053c2b66f7a1d3d7467e14c4a3764b9ae345cf",
+      "observation": {
+        "workspace": ".artifacts/llm-wiki/tasks/login-default-20261221",
+        "retrospectiveHash": "d9f367a38c784da4e144b34b8ad0c14df818cab1e72db694eca46065920161a1",
+        "completionFingerprint": "50dd0b72a10adaf90cac68494c0b9106a2219dc18a0715758e5ae73e424f20d7",
+        "packetFingerprint": "b8af6e7c2b645f65be09425d947a3f53bc7d07ad90706ea8124477de0ed382e2",
+        "sourceCandidateId": "cost-frontend-i18n",
+        "type": "cost-calibration",
+        "target": "verification-calibration",
+        "statement": "Adjust the expected cost of 'frontend-i18n'; the previous forecast overestimated actual effort.",
+        "rationale": "Expected 1167s versus 4s, error 29075%.",
+        "score": 70,
+        "evidence": [
+          "error=29075%",
+          "frontend-i18n"
+        ],
+        "tags": [
+          "calibration",
+          "cost",
+          "verification"
+        ],
+        "data": {
+          "checkId": "frontend-i18n",
+          "recommendedSeconds": 4.0,
+          "expectedSeconds": 1167.0,
+          "errorPercent": 29075.0
+        },
+        "changedPaths": [
+          "docs/backend/BROWSER_SESSIONS.md",
+          "FoodDiary.Web.Client/assets/i18n/en.json",
+          "FoodDiary.Web.Client/assets/i18n/en/core.json",
+          "FoodDiary.Web.Client/assets/i18n/ru.json",
+          "FoodDiary.Web.Client/assets/i18n/ru/core.json",
+          "FoodDiary.Web.Client/e2e/client-live/passkeys.spec.ts",
+          "FoodDiary.Web.Client/e2e/client-live/user-lifecycle.spec.ts",
+          "FoodDiary.Web.Client/e2e/client-smoke/email-code.spec.ts",
+          "FoodDiary.Web.Client/e2e/client-smoke/facebook.spec.ts",
+          "FoodDiary.Web.Client/src/app/features/auth/auth-lazy-routes.integration.spec.ts",
+          "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.html",
+          "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.ts",
+          "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-form.factory.spec.ts",
+          "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-form.factory.ts",
+          "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-form.manager.spec.ts",
+          "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth.types.ts",
+          "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-login-form/auth-login-form.html",
+          "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-login-form/auth-login-form.spec.ts",
+          "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-login-form/auth-login-form.ts",
+          "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.html",
+          "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.scss",
+          "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.spec.ts",
+          "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
+          "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/email-verification-flow.integration.spec.ts"
+        ],
+        "subjectIds": [
+          "frontend-i18n"
+        ]
+      },
+      "decision": null,
+      "targetId": "",
+      "reason": "",
+      "eventHash": "3786a97e6f84a0335371137de1bf031601cce2a653044e8a99b4ed110e89d984"
     }
   ],
   "hashSchemaVersion": 2

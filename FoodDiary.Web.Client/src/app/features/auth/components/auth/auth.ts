@@ -34,7 +34,6 @@ import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
 import type { UserId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
-import { PwaInstallService } from '../../../../shared/service-worker/pwa-install.service';
 import type { EmailCodeLogin } from '../../models/auth.data';
 import type { GoogleLoginRequest } from '../../models/google-auth.data';
 import { FacebookEntryButtonComponent } from '../facebook-entry-button/facebook-entry-button';
@@ -84,7 +83,6 @@ export class AuthComponent {
     private readonly facebook = inject(FacebookAuthorizationService);
     private readonly passkeyBrowser = inject(PasskeyBrowserService);
     private readonly browserWindow = inject(BrowserWindowService);
-    private readonly pwa = inject(PwaInstallService);
 
     public readonly inlineSignIn = input(false);
     public readonly signedIn = output();
@@ -108,11 +106,9 @@ export class AuthComponent {
             await this.registerAsync();
         },
     });
-    protected readonly showRememberMe = computed(() => !this.pwa.shouldRememberSession());
+    private readonly isAdminSignIn = computed(() => (this.initialAdminReturnUrl() ?? '').length > 0);
     private readonly supportsPasskeys = signal(false);
-    protected readonly passkeysEnabled = computed(
-        () => this.supportsPasskeys() && (this.initialAdminReturnUrl() ?? '').length === 0 && !this.googleLinkRequired(),
-    );
+    protected readonly passkeysEnabled = computed(() => this.supportsPasskeys() && !this.isAdminSignIn() && !this.googleLinkRequired());
 
     private readonly initialView = computed(() => ({
         mode: this.initialMode(),
@@ -139,7 +135,7 @@ export class AuthComponent {
             !this.inlineSignIn() &&
             !this.hideTelegram() &&
             this.confirmationUserId() === null &&
-            (this.initialAdminReturnUrl() ?? '').length === 0 &&
+            !this.isAdminSignIn() &&
             !this.googleLinkRequired(),
     );
     protected readonly facebookEnabled = computed(() => this.allowAlternativeSignIn() && this.facebookConfigured());
@@ -202,7 +198,7 @@ export class AuthComponent {
 
     private loginValuesMatch(expected: LoginFormValues | null): boolean {
         const current = this.loginModel();
-        return current.email === expected?.email && current.password === expected.password && current.rememberMe === expected.rememberMe;
+        return current.email === expected?.email && current.password === expected.password;
     }
 
     private registerRenderingEffects(): void {
@@ -210,7 +206,7 @@ export class AuthComponent {
             this.renderGoogleButton();
         });
         effect(() => {
-            if ((this.initialAdminReturnUrl() ?? '').length === 0) {
+            if (!this.isAdminSignIn()) {
                 return;
             }
 
@@ -243,9 +239,8 @@ export class AuthComponent {
         }
         this.clearGlobalError();
         this.isSubmitting.set(true);
-        const rememberMe = this.authMode() === 'login' && this.loginModel().rememberMe;
         this.facebook
-            .start({ rememberMe, returnUrl: this.initialReturnUrl() })
+            .start({ rememberMe: true, returnUrl: this.initialReturnUrl() })
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: () => {
@@ -272,9 +267,8 @@ export class AuthComponent {
         const loginValues = this.loginModel();
         const tabVersion = this.authTabVersion;
         try {
-            const result = await firstValueFrom(
-                this.authFlowFacade.login({ ...loginValues, expectedUserId: this.confirmationUserId() ?? undefined }),
-            );
+            const request = { ...loginValues, rememberMe: !this.isAdminSignIn(), expectedUserId: this.confirmationUserId() ?? undefined };
+            const result = await firstValueFrom(this.authFlowFacade.login(request));
             if (this.destroyRef.destroyed) {
                 return;
             }
@@ -327,7 +321,7 @@ export class AuthComponent {
         const tabVersion = this.authTabVersion;
         this.isRestoring.set(true);
 
-        this.authFlowFacade.restoreAccount(login, login.rememberMe).subscribe(success => {
+        this.authFlowFacade.restoreAccount(login, !this.isAdminSignIn()).subscribe(success => {
             this.handleRestoreResult(success, tabVersion);
         });
     }
@@ -399,19 +393,18 @@ export class AuthComponent {
         const registration = this.registerModel();
         this.emailCode.set({
             email: this.authMode() === 'login' ? login.email : registration.email,
-            rememberMe: login.rememberMe,
             agreeTerms: this.authMode() === 'register' && registration.agreeTerms,
         });
     }
 
-    protected closeEmailCode({ email, rememberMe, agreeTerms }: EmailCodeOptions): void {
+    protected closeEmailCode({ email, agreeTerms }: EmailCodeOptions): void {
         if (this.isLoginSubmitDisabled()) {
             return;
         }
         this.clearGlobalError();
         this.emailCode.set(null);
         if (this.authMode() === 'login') {
-            this.loginForm().reset({ email, rememberMe, password: '' });
+            this.loginForm().reset({ email, password: '' });
         } else {
             this.registerForm().reset({ email, agreeTerms, password: '' });
         }
@@ -430,7 +423,7 @@ export class AuthComponent {
         }
         const login = this.authFlowFacade.loginWithPasskey({
             ...proof,
-            rememberMe: this.loginModel().rememberMe,
+            rememberMe: true,
             expectedUserId: this.confirmationUserId() ?? undefined,
         });
         this.submitPasswordless(login, 'passkey');
