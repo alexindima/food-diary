@@ -45,8 +45,10 @@ function createComponent(adminReturnUrl: string | null = null): {
                     provide: AuthGoogleManager,
                     useValue: {
                         ready: vi.fn().mockReturnValue(false),
+                        busy: vi.fn().mockReturnValue(false),
+                        usesAuthorizationCode: vi.fn().mockReturnValue(false),
                         initializeAsync: vi.fn().mockResolvedValue(void 0),
-                        renderButton: vi.fn(),
+                        start: vi.fn(),
                     },
                 },
             ],

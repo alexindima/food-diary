@@ -6,8 +6,8 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1978,
-    "credential": 197,
+    "candidateFields": 1979,
+    "credential": 198,
     "identity": 241,
     "health": 910,
     "financial": 209,
@@ -723,6 +723,13 @@
       "type": "string",
       "path": "Modules/Identity/Infrastructure/Providers/Options/FacebookAuthOptions.cs",
       "line": 10
+    },
+    {
+      "category": "credential",
+      "name": "ClientSecret",
+      "type": "string",
+      "path": "Modules/Identity/Infrastructure/Providers/Options/GoogleAuthOptions.cs",
+      "line": 7
     },
     {
       "category": "credential",

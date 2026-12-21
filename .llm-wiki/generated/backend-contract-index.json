@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1874,
+    "contracts": 1875,
     "ambiguousContracts": 35,
-    "consumerEdges": 19894,
-    "productionConsumerEdges": 11198,
-    "testConsumerEdges": 8696,
-    "consumedContracts": 1874,
+    "consumerEdges": 19903,
+    "productionConsumerEdges": 11203,
+    "testConsumerEdges": 8700,
+    "consumedContracts": 1875,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -15806,6 +15806,23 @@
       ],
       "definitionPaths": [
         "Modules/Ai/Application.Abstractions/Common/IFoodRecognitionJobStore.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "IGoogleCodeExchange",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "interface"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IGoogleCodeExchange.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -93021,7 +93038,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.ExternalLogin.cs",
       "isTest": true,
-      "referenceCount": 7
+      "referenceCount": 9
     },
     {
       "contract": "GoogleLoginCommand",
@@ -93047,7 +93064,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AuthHttpMappingsTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 5
     },
     {
       "contract": "GoogleLoginCommand",
@@ -93138,7 +93155,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AuthHttpMappingsTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 6
     },
     {
       "contract": "GoogleLoginHttpRequest",
@@ -116354,7 +116371,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/Application/Authentication/Commands/GoogleLogin/GoogleLoginCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "IdentityErrors",
@@ -116560,6 +116577,19 @@
         "Modules/Identity/Contracts/Errors/IdentityErrors.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/Infrastructure/Providers/Authentication/GoogleCodeExchange.cs",
+      "isTest": false,
+      "referenceCount": 4
+    },
+    {
+      "contract": "IdentityErrors",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Contracts/Errors/IdentityErrors.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/Infrastructure/Providers/Authentication/GoogleTokenValidator.cs",
       "isTest": false,
       "referenceCount": 6
@@ -116693,6 +116723,19 @@
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Integrations/FacebookAuthProviderTests.cs",
       "isTest": true,
       "referenceCount": 9
+    },
+    {
+      "contract": "IdentityErrors",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Contracts/Errors/IdentityErrors.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Integrations/GoogleCodeExchangeTests.cs",
+      "isTest": true,
+      "referenceCount": 6
     },
     {
       "contract": "IdentityErrors",
@@ -127745,6 +127788,71 @@
       "referenceCount": 1
     },
     {
+      "contract": "IGoogleCodeExchange",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IGoogleCodeExchange.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/Application/Authentication/Commands/GoogleLogin/GoogleLoginCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IGoogleCodeExchange",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IGoogleCodeExchange.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/Infrastructure/IdentityProviderRegistration.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IGoogleCodeExchange",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IGoogleCodeExchange.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/Infrastructure/Providers/Authentication/GoogleCodeExchange.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IGoogleCodeExchange",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IGoogleCodeExchange.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.ExternalLogin.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IGoogleCodeExchange",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IGoogleCodeExchange.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Integrations/GoogleCodeExchangeTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
       "contract": "IGoogleTokenValidator",
       "roles": [
         "Validator"
@@ -127793,6 +127901,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/Infrastructure/IdentityProviderRegistration.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IGoogleTokenValidator",
+      "roles": [
+        "Validator"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IGoogleTokenValidator.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/Infrastructure/Providers/Authentication/GoogleCodeExchange.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -127860,6 +127981,19 @@
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.DisconnectTelegram.cs",
       "isTest": true,
       "referenceCount": 6
+    },
+    {
+      "contract": "IGoogleTokenValidator",
+      "roles": [
+        "Validator"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IGoogleTokenValidator.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Integrations/GoogleCodeExchangeTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "IGoogleTokenValidator",

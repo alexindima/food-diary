@@ -17,19 +17,30 @@ type GoogleIdentityApi = {
         cancel_on_tap_outside?: boolean;
     }) => void;
     renderButton: (element: HTMLElement, options: Record<string, unknown>) => void;
-    prompt: () => void;
-    cancel: () => void;
+};
+
+type GoogleAuthorizationApi = {
+    initCodeClient: (options: {
+        client_id: string;
+        scope: string;
+        ux_mode: 'popup';
+        select_account: boolean;
+        include_granted_scopes: boolean;
+        callback: (response: { code?: string; error?: string }) => void;
+        error_callback: (error: { type: string }) => void;
+    }) => { requestCode: () => void };
 };
 
 type GoogleIdentityWindow = Window & {
     google?: {
         accounts?: {
             id?: GoogleIdentityApi;
+            oauth2?: GoogleAuthorizationApi;
         };
     };
 };
 
-const MAX_GOOGLE_BUTTON_WIDTH = 400;
+export type GoogleCodeRequest = () => Promise<string | null>;
 
 @Service()
 export class GoogleIdentityService {
@@ -77,12 +88,7 @@ export class GoogleIdentityService {
         this.initializedClientId = options.clientId;
     }
 
-    public renderButton(
-        target: HTMLElement,
-        theme: 'outline' | 'filled_blue' = 'outline',
-        locale = 'en',
-        layout: 'default' | 'dialog' = 'default',
-    ): void {
+    public renderButton(target: HTMLElement, theme: 'outline' | 'filled_blue' = 'outline', locale = 'en'): void {
         if (!this.isBrowser) {
             return;
         }
@@ -95,33 +101,58 @@ export class GoogleIdentityService {
         // A dark embedding color scheme makes the light Google document paint an opaque canvas.
         this.renderer.setStyle(target, 'color-scheme', 'only light', RendererStyleFlags2.DashCase);
         this.renderer.setProperty(target, 'textContent', '');
-        const width = layout === 'dialog' ? Math.min(MAX_GOOGLE_BUTTON_WIDTH, target.clientWidth) : 0;
         googleIdentity.renderButton(target, {
             type: 'standard',
             size: 'large',
             theme: this.themeService.theme() === 'dark' ? 'filled_black' : theme,
             text: 'continue_with',
-            shape: layout === 'dialog' ? 'rectangular' : 'pill',
-            ...(width > 0 ? { width: String(width) } : {}),
+            shape: 'pill',
             logo_alignment: 'left',
             locale,
         });
     }
 
-    public prompt(): void {
+    public async prepareCodeRequestAsync(clientId: string): Promise<GoogleCodeRequest> {
         if (!this.isBrowser) {
-            return;
+            throw new Error('Google Identity Services are only available in the browser');
         }
-
-        this.getGoogleIdentityApi()?.prompt();
-    }
-
-    public cancel(): void {
-        if (!this.isBrowser) {
-            return;
+        await this.loadScriptAsync();
+        const authorization = (this.document.defaultView as GoogleIdentityWindow | null)?.google?.accounts?.oauth2;
+        if (authorization === undefined) {
+            throw new Error('Google authorization unavailable');
         }
-
-        this.getGoogleIdentityApi()?.cancel();
+        // Keep requestCode synchronous with the user's click. Each popup owns its callbacks.
+        return async () =>
+            new Promise<string | null>((resolve, reject) => {
+                const fail = (): void => {
+                    reject(new Error('Google authorization failed'));
+                };
+                authorization
+                    .initCodeClient({
+                        client_id: clientId,
+                        scope: 'openid email profile',
+                        ux_mode: 'popup',
+                        select_account: true,
+                        include_granted_scopes: false,
+                        callback: response => {
+                            if (response.error === 'access_denied') {
+                                resolve(null);
+                            } else if (response.error !== undefined || response.code === undefined || response.code.length === 0) {
+                                fail();
+                            } else {
+                                resolve(response.code);
+                            }
+                        },
+                        error_callback: error => {
+                            if (error.type === 'popup_closed') {
+                                resolve(null);
+                            } else {
+                                fail();
+                            }
+                        },
+                    })
+                    .requestCode();
+            });
     }
 
     private async loadScriptAsync(): Promise<void> {

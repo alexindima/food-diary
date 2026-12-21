@@ -14,8 +14,49 @@ async function returnToOtherMethodsAsync(auth: Locator, language: 'ru' | 'en'): 
     await expect(button).toHaveAccessibleName(language === 'ru' ? 'Другие способы входа' : 'Other ways to sign in');
     await button.click();
     await expect(auth.locator('input#auth-login-email')).toHaveValue(address);
+    await expect(auth.locator('.auth[role="group"]')).toBeFocused();
     await expect(auth.getByTestId('passkey-login')).toBeVisible();
 }
+
+test('mobile dialog keeps email first and provider buttons aligned despite a saved passkey preference', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => {
+        localStorage.setItem('fd.auth.lastMethod', 'passkey');
+    });
+    await installClientAuthApiAsync(page, userFixture({ email: address, language: 'ru' }));
+    await page.route('**/api/v1/auth/facebook/configuration', async route =>
+        route.fulfill(jsonFixture(contract, 'GET', route.request().url(), { enabled: true })),
+    );
+    await page.goto('/ru?auth=login');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeFocused();
+    const body = dialog.locator('.fd-ui-dialog__body');
+    const email = dialog.locator('input#auth-login-email');
+    await expect(email).toBeVisible();
+    await expect(email).not.toBeFocused();
+    await expect(dialog.getByRole('button')).toContainText([
+        'Получить код',
+        'Войти с паролем',
+        'Войти с ключом доступа',
+        'Продолжить через Facebook',
+        'Продолжить с Telegram',
+    ]);
+    await expect(dialog.locator('fd-auth-providers iframe')).toHaveCount(0);
+    const fitsAsync = async (): Promise<boolean> =>
+        body.evaluate(element => {
+            const sizes = Array.from(element.querySelectorAll('fd-auth-providers button'), button => {
+                const { x, width, height } = button.getBoundingClientRect();
+                return `${x}:${width}:${height}`;
+            });
+            return element.scrollWidth <= element.clientWidth && new Set(sizes).size === 1;
+        });
+    await expect.poll(fitsAsync).toBe(true);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect.poll(fitsAsync).toBe(true);
+    await expect(dialog).toBeFocused();
+    await email.click();
+    await expect(email).toBeFocused();
+});
 
 async function pasteCodeAsync(code: Locator): Promise<void> {
     await code.evaluate(input => {
@@ -67,6 +108,7 @@ for (const standalone of [false, true]) {
         const auth = page.locator('fd-auth');
         const email = auth.locator('input#auth-login-email');
         await expect(email).toBeVisible();
+        await expect(email).not.toBeFocused();
         await expect(auth.getByRole('tab')).toHaveCount(0);
         await expect(auth.getByRole('checkbox')).toHaveCount(0);
         await expect(auth.locator('input[type="password"]')).toBeHidden();
@@ -139,6 +181,7 @@ test('password sign-in uses the chosen address and never requests an email code'
     await field.fill('discard-this-draft');
     await dialog.getByTestId('auth-change-email').click();
     await expect(email).toHaveValue('first@example.test');
+    await expect(email).toBeFocused();
     await email.fill(address);
     await dialog.getByTestId('password-entry').click();
     await expect(field).toHaveValue('');

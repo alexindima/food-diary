@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7746,
+    "productionFiles": 7748,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1122,
@@ -231,14 +231,6 @@
       "structuralRiskScore": 196.9
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
-      "nonBlankLines": 615,
-      "decisionPoints": 122,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 195.3
-    },
-    {
       "path": ".llm-wiki/tools/Build-LlmWikiModulePages.ps1",
       "nonBlankLines": 648,
       "decisionPoints": 119,
@@ -293,6 +285,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 180.48
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
+      "nonBlankLines": 587,
+      "decisionPoints": 111,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 178.24
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/meals.service.ts",
@@ -10874,11 +10874,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/google-login-http-request.ts",
-      "nonBlankLines": 14,
+      "nonBlankLines": 15,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.28
+      "structuralRiskScore": 0.3
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/login-http-request.ts",
@@ -12354,11 +12354,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.ts",
-      "nonBlankLines": 213,
-      "decisionPoints": 22,
+      "nonBlankLines": 214,
+      "decisionPoints": 23,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 37.26
+      "structuralRiskScore": 38.78
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-legal-links/auth-legal-links.ts",
@@ -12418,11 +12418,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-google.manager.ts",
-      "nonBlankLines": 152,
-      "decisionPoints": 19,
+      "nonBlankLines": 111,
+      "decisionPoints": 23,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 31.54
+      "structuralRiskScore": 36.72
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth.types.ts",
@@ -12442,11 +12442,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.ts",
-      "nonBlankLines": 92,
+      "nonBlankLines": 91,
       "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 24.34
+      "structuralRiskScore": 24.32
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-password-reset-form/auth-password-reset-form.ts",
@@ -12458,19 +12458,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-providers/auth-providers.ts",
-      "nonBlankLines": 68,
-      "decisionPoints": 5,
+      "nonBlankLines": 26,
+      "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.86
+      "structuralRiskScore": 0.52
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
-      "nonBlankLines": 615,
-      "decisionPoints": 122,
+      "nonBlankLines": 587,
+      "decisionPoints": 111,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 195.3
+      "structuralRiskScore": 178.24
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/facebook-entry-button/facebook-entry-button.ts",
@@ -20018,11 +20018,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/google-login-http-request.ts",
-      "nonBlankLines": 14,
+      "nonBlankLines": 15,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.28
+      "structuralRiskScore": 0.3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/health-area-score-http-response.ts",
@@ -21722,19 +21722,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/auth/google-auth.data.ts",
-      "nonBlankLines": 6,
+      "nonBlankLines": 7,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.12
+      "structuralRiskScore": 0.14
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/auth/google-identity.service.ts",
-      "nonBlankLines": 135,
-      "decisionPoints": 14,
+      "nonBlankLines": 168,
+      "decisionPoints": 19,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 23.7
+      "structuralRiskScore": 31.86
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/auth/passkey-browser.service.ts",
@@ -40497,6 +40497,14 @@
       "structuralRiskScore": 0.14
     },
     {
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IGoogleCodeExchange.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
       "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IGoogleTokenValidator.cs",
       "nonBlankLines": 5,
       "decisionPoints": 0,
@@ -41274,19 +41282,19 @@
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/GoogleLogin/GoogleLoginCommand.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 11,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.22
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/GoogleLogin/GoogleLoginCommandHandler.cs",
-      "nonBlankLines": 70,
-      "decisionPoints": 8,
+      "nonBlankLines": 78,
+      "decisionPoints": 11,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.4
+      "structuralRiskScore": 20.06
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/GoogleLogin/GoogleLoginCommandValidator.cs",
@@ -42674,11 +42682,11 @@
     },
     {
       "path": "Modules/Identity/Infrastructure/IdentityProviderRegistration.cs",
-      "nonBlankLines": 68,
+      "nonBlankLines": 74,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.86
+      "structuralRiskScore": 2.98
     },
     {
       "path": "Modules/Identity/Infrastructure/Persistence/Authentication/EmailLoginCodeEligibility.cs",
@@ -42785,6 +42793,14 @@
       "structuralRiskScore": 39.74
     },
     {
+      "path": "Modules/Identity/Infrastructure/Providers/Authentication/GoogleCodeExchange.cs",
+      "nonBlankLines": 64,
+      "decisionPoints": 11,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 17.78
+    },
+    {
       "path": "Modules/Identity/Infrastructure/Providers/Authentication/GoogleTokenValidator.cs",
       "nonBlankLines": 88,
       "decisionPoints": 14,
@@ -42850,11 +42866,11 @@
     },
     {
       "path": "Modules/Identity/Infrastructure/Providers/Options/GoogleAuthOptions.cs",
-      "nonBlankLines": 13,
-      "decisionPoints": 3,
+      "nonBlankLines": 23,
+      "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.76
+      "structuralRiskScore": 19.96
     },
     {
       "path": "Modules/Identity/Infrastructure/Providers/Options/PasskeyProviderOptions.cs",
@@ -43170,11 +43186,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Mappings/AuthHttpMappings.cs",
-      "nonBlankLines": 265,
-      "decisionPoints": 7,
+      "nonBlankLines": 268,
+      "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.8
+      "structuralRiskScore": 18.86
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Mappings/AuthHttpResponseMappings.cs",
@@ -43330,11 +43346,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/GoogleLoginHttpRequest.cs",
-      "nonBlankLines": 8,
+      "nonBlankLines": 9,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.16
+      "structuralRiskScore": 0.18
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/LoginHttpRequest.cs",
@@ -73155,13 +73171,14 @@
       "role": "Validator",
       "path": "Modules/Identity/Infrastructure/Providers/Authentication/GoogleTokenValidator.cs",
       "line": 16,
-      "testReferenceCount": 10,
+      "testReferenceCount": 11,
       "testReferences": [
         "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/BrowserSessionApiTests.cs",
         "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FacebookBrowserApiTests.cs",
         "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.DisconnectTelegram.cs",
         "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.ExternalLogin.cs",
         "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.cs",
+        "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Integrations/GoogleCodeExchangeTests.cs",
         "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Integrations/GoogleTokenValidatorTests.cs",
         "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.Tests/Integrations/ProviderRegistrationTests.cs",
         "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs",

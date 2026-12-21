@@ -9,30 +9,112 @@ import { GoogleIdentityService } from './google-identity.service';
 const CLIENT_ID = 'google-client-id';
 const UPDATED_CLIENT_ID = 'updated-client-id';
 const CREDENTIAL = 'credential-token';
-const NARROW_DIALOG_WIDTH = 286;
-const WIDE_DIALOG_WIDTH = 520;
 
 type GoogleIdentityApiMock = {
-    cancel: ReturnType<typeof vi.fn<GoogleIdentityApi['cancel']>>;
     initialize: ReturnType<typeof vi.fn<GoogleIdentityApi['initialize']>>;
-    prompt: ReturnType<typeof vi.fn<GoogleIdentityApi['prompt']>>;
     renderButton: ReturnType<typeof vi.fn<GoogleIdentityApi['renderButton']>>;
 } & GoogleIdentityApi;
 
 type GoogleIdentityApi = {
-    cancel: () => void;
     initialize: (config: { client_id: string; callback: (response: { credential?: string | null }) => void }) => void;
-    prompt: () => void;
     renderButton: (element: HTMLElement, options: Record<string, unknown>) => void;
+};
+
+type PopupConfig = {
+    callback: (response: { code?: string; error?: string }) => void;
+    error_callback: (response: { type: string }) => void;
 };
 
 const googleWindow = window as Window & {
     google?: {
         accounts?: {
             id?: GoogleIdentityApi;
+            oauth2?: { initCodeClient: (config: PopupConfig) => { requestCode: () => void } };
         };
     };
 };
+
+describe('GoogleIdentityService browser authorization', () => {
+    beforeEach(resetGoogleIdentityTestState);
+    afterEach(resetGoogleIdentityTestState);
+    it('prepares OAuth without prompting, requests one code on click and ignores a duplicate callback', async () => {
+        const service = setupBrowserService();
+        const requestCode = vi.fn();
+        const initCodeClient = vi.fn((config: PopupConfig) => ({
+            requestCode: (): void => {
+                requestCode();
+                config.callback({ code: 'first-code' });
+                config.callback({ code: 'duplicate' });
+            },
+        }));
+        const ready = service.prepareCodeRequestAsync(CLIENT_ID);
+        googleWindow.google = { accounts: { oauth2: { initCodeClient } } };
+        getGoogleScript().onload?.(new Event('load'));
+        const request = await ready;
+        expect(initCodeClient).not.toHaveBeenCalled();
+        const result = request();
+        expect(requestCode).toHaveBeenCalledOnce();
+        expect(initCodeClient).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                client_id: CLIENT_ID,
+                scope: 'openid email profile',
+                ux_mode: 'popup',
+                select_account: true,
+                include_granted_scopes: false,
+            }),
+        );
+        await expect(result).resolves.toBe('first-code');
+    });
+
+    it('distinguishes cancellations from provider and popup failures', async () => {
+        const service = setupBrowserService();
+        const initCodeClient = vi.fn((_config: PopupConfig) => ({ requestCode: vi.fn() }));
+        const ready = service.prepareCodeRequestAsync(CLIENT_ID);
+        googleWindow.google = { accounts: { oauth2: { initCodeClient } } };
+        getGoogleScript().onload?.(new Event('load'));
+        const request = await ready;
+        const respondAsync = async (respondTo: (config: PopupConfig) => void): Promise<string | null> => {
+            const result = request();
+            const config = initCodeClient.mock.calls.at(-1)?.[0];
+            if (config === undefined) {
+                throw new Error('Missing popup config');
+            }
+            respondTo(config);
+            return result;
+        };
+        await expect(
+            respondAsync(config => {
+                config.callback({ error: 'access_denied' });
+            }),
+        ).resolves.toBeNull();
+        await expect(
+            respondAsync(config => {
+                config.error_callback({ type: 'popup_closed' });
+            }),
+        ).resolves.toBeNull();
+        await expect(
+            respondAsync(config => {
+                config.callback({});
+            }),
+        ).rejects.toThrow('Google authorization failed');
+        await expect(
+            respondAsync(config => {
+                config.callback({ error: 'invalid_request' });
+            }),
+        ).rejects.toThrow('Google authorization failed');
+        await expect(
+            respondAsync(config => {
+                config.error_callback({ type: 'popup_failed_to_open' });
+            }),
+        ).rejects.toThrow('Google authorization failed');
+    });
+
+    it('rejects a loaded SDK without the OAuth client', async () => {
+        const ready = setupBrowserService().prepareCodeRequestAsync(CLIENT_ID);
+        getGoogleScript().onload?.(new Event('load'));
+        await expect(ready).rejects.toThrow('Google authorization unavailable');
+    });
+});
 
 describe('GoogleIdentityService browser initialization', () => {
     let googleIdentityApi: GoogleIdentityApiMock;
@@ -108,14 +190,12 @@ describe('GoogleIdentityService browser controls', () => {
         vi.restoreAllMocks();
     });
 
-    it('renders button and forwards prompt/cancel when Google API is available', () => {
+    it('renders the account linking button when Google API is available', () => {
         const service = setupBrowserService();
         const target = document.createElement('div');
         googleWindow.google = { accounts: { id: googleIdentityApi } };
 
         service.renderButton(target, 'filled_blue');
-        service.prompt();
-        service.cancel();
 
         expect(googleIdentityApi.renderButton).toHaveBeenCalledWith(
             target,
@@ -124,23 +204,6 @@ describe('GoogleIdentityService browser controls', () => {
                 shape: 'pill',
                 locale: 'en',
             }),
-        );
-        expect(googleIdentityApi.prompt).toHaveBeenCalledOnce();
-        expect(googleIdentityApi.cancel).toHaveBeenCalledOnce();
-    });
-
-    it.each([
-        [NARROW_DIALOG_WIDTH, '286'],
-        [WIDE_DIALOG_WIDTH, '400'],
-    ] as const)('fits a %i px sign-in dialog within the Google width limit', (width, expectedWidth) => {
-        const service = setupBrowserService(signal<AppThemeName>('ocean'));
-        const target = document.createElement('div');
-        Object.defineProperty(target, 'clientWidth', { value: width });
-        googleWindow.google = { accounts: { id: googleIdentityApi } };
-        service.renderButton(target, 'outline', 'ru', 'dialog');
-        expect(googleIdentityApi.renderButton).toHaveBeenCalledWith(
-            target,
-            expect.objectContaining({ theme: 'outline', locale: 'ru', width: expectedWidth, shape: 'rectangular', size: 'large' }),
         );
     });
 
@@ -262,13 +325,12 @@ describe('GoogleIdentityService server guards', () => {
             'Google Identity Services are only available in the browser',
         );
 
+        await expect(service.prepareCodeRequestAsync(CLIENT_ID)).rejects.toThrow(
+            'Google Identity Services are only available in the browser',
+        );
         service.renderButton(document.createElement('div'));
-        service.prompt();
-        service.cancel();
 
         expect(googleApi.renderButton).not.toHaveBeenCalled();
-        expect(googleApi.prompt).not.toHaveBeenCalled();
-        expect(googleApi.cancel).not.toHaveBeenCalled();
     });
 });
 
@@ -304,8 +366,6 @@ function createGoogleIdentityApiMock(): GoogleIdentityApiMock {
     return {
         initialize: vi.fn<GoogleIdentityApi['initialize']>(),
         renderButton: vi.fn<GoogleIdentityApi['renderButton']>(),
-        prompt: vi.fn<GoogleIdentityApi['prompt']>(),
-        cancel: vi.fn<GoogleIdentityApi['cancel']>(),
     };
 }
 

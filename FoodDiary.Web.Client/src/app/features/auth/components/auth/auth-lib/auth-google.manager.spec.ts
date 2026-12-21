@@ -1,42 +1,29 @@
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../../../../environments/environment';
-import { requiredItem } from '../../../../../../testing/required-item';
-import { GoogleIdentityService } from '../../../../../shared/auth/google-identity.service';
+import { BrowserSessionStateService } from '../../../../../shared/auth/browser-session-state.service';
+import { type GoogleCodeRequest, GoogleIdentityService } from '../../../../../shared/auth/google-identity.service';
 import { AuthGoogleManager } from './auth-google.manager';
 
-let googleIdentityServiceSpy: {
-    [Method in 'initializeAsync' | 'prompt' | 'renderButton']: Mock<GoogleIdentityService[Method]>;
-};
-let translateServiceSpy: {
-    getCurrentLang: ReturnType<typeof vi.fn>;
-    getFallbackLang: ReturnType<typeof vi.fn>;
-    instant: ReturnType<typeof vi.fn>;
-};
 const originalGoogleClient = environment.googleClientId;
+const clientId = 'google-client-id';
+const onCredential = vi.fn();
+const unavailable = vi.fn();
+const requestCode = vi.fn<GoogleCodeRequest>();
+const prepare = vi.fn<GoogleIdentityService['prepareCodeRequestAsync']>();
 
 beforeEach(() => {
-    environment.googleClientId = 'google-client-id';
-    googleIdentityServiceSpy = {
-        initializeAsync: vi.fn().mockResolvedValue(void 0),
-        prompt: vi.fn(),
-        renderButton: vi.fn(),
-    };
-    translateServiceSpy = {
-        getCurrentLang: vi.fn(() => 'en'),
-        getFallbackLang: vi.fn(() => 'en'),
-        instant: vi.fn((key: string) => key),
-    };
-
+    environment.googleClientId = clientId;
+    vi.resetAllMocks();
+    prepare.mockResolvedValue(requestCode);
     TestBed.configureTestingModule({
         providers: [
             AuthGoogleManager,
-            { provide: GoogleIdentityService, useValue: googleIdentityServiceSpy },
-            { provide: TranslateService, useValue: translateServiceSpy },
+            { provide: BrowserSessionStateService, useValue: { telegram: false } },
+            { provide: GoogleIdentityService, useValue: { prepareCodeRequestAsync: prepare } },
         ],
     });
 });
@@ -45,86 +32,149 @@ afterEach(() => {
     environment.googleClientId = originalGoogleClient;
 });
 
-describe('AuthGoogleManager initialization', () => {
-    it('should initialize Google identity and mark manager ready', async () => {
+describe('AuthGoogleManager web sign-in', () => {
+    it.each(['missing client', 'server', 'Telegram Mini App'])('avoids loading Google with %s', async reason => {
+        if (reason === 'server') {
+            TestBed.overrideProvider(PLATFORM_ID, { useValue: 'server' });
+        } else if (reason === 'Telegram Mini App') {
+            TestBed.overrideProvider(BrowserSessionStateService, { useValue: { telegram: true } });
+        } else {
+            environment.googleClientId = undefined;
+        }
         const manager = TestBed.inject(AuthGoogleManager);
+        await manager.initializeAsync(onCredential, unavailable);
+        manager.start();
+        expect(manager.ready()).toBe(false);
+        expect(prepare).not.toHaveBeenCalled();
+    });
 
-        await manager.initializeAsync(vi.fn());
-
-        expect(googleIdentityServiceSpy.initializeAsync).toHaveBeenCalled();
-        expect(googleIdentityServiceSpy.prompt).toHaveBeenCalled();
+    it('opens a single popup on click, then releases the busy guard before submitting the code', async () => {
+        const manager = TestBed.inject(AuthGoogleManager);
+        const pending = new Subject<string>();
+        requestCode.mockReturnValue(firstValueFrom(pending));
+        onCredential.mockImplementation(() => {
+            expect(manager.busy()).toBe(false);
+        });
+        await manager.initializeAsync(onCredential, unavailable);
         expect(manager.ready()).toBe(true);
+        expect(manager.usesAuthorizationCode()).toBe(true);
+        expect(prepare).toHaveBeenCalledExactlyOnceWith(clientId);
+        expect(requestCode).not.toHaveBeenCalled();
+        manager.start();
+        manager.start();
+        expect(requestCode).toHaveBeenCalledOnce();
+        expect(manager.busy()).toBe(true);
+        pending.next('code');
+        await vi.waitFor(() => {
+            expect(onCredential).toHaveBeenCalledExactlyOnceWith('code');
+        });
+        expect(unavailable).not.toHaveBeenCalled();
     });
 
-    it('should keep manager not ready when initialization fails', async () => {
+    it('makes cancellation silent and allows retry after popup failure', async () => {
         const manager = TestBed.inject(AuthGoogleManager);
-        googleIdentityServiceSpy.initializeAsync.mockRejectedValue(new Error('fail'));
-
-        await manager.initializeAsync(vi.fn());
-
-        expect(manager.ready()).toBe(false);
+        requestCode.mockResolvedValueOnce(null).mockRejectedValueOnce(new Error('blocked'));
+        await manager.initializeAsync(onCredential, unavailable);
+        manager.start();
+        await vi.waitFor(() => {
+            expect(manager.busy()).toBe(false);
+        });
+        expect(unavailable).not.toHaveBeenCalled();
+        manager.start();
+        await vi.waitFor(() => {
+            expect(unavailable).toHaveBeenCalledOnce();
+        });
+        expect(manager.busy()).toBe(false);
+        expect(onCredential).not.toHaveBeenCalled();
     });
 
-    it.each([
-        { clientId: '', configuration: 'empty' },
-        { clientId: undefined, configuration: 'omitted' },
-    ])('keeps Google disabled when the client id is $configuration', async ({ clientId }) => {
-        environment.googleClientId = clientId;
+    it('keeps the button when the script fails and retries loading without automatically opening a popup', async () => {
+        prepare.mockRejectedValueOnce(new Error('offline'));
         const manager = TestBed.inject(AuthGoogleManager);
-
-        await manager.initializeAsync(vi.fn());
-
-        expect(googleIdentityServiceSpy.initializeAsync).not.toHaveBeenCalled();
-        expect(googleIdentityServiceSpy.prompt).not.toHaveBeenCalled();
-        expect(manager.ready()).toBe(false);
+        await manager.initializeAsync(onCredential, unavailable);
+        expect(manager.ready()).toBe(true);
+        manager.start();
+        expect(unavailable).toHaveBeenCalledOnce();
+        expect(prepare).toHaveBeenCalledTimes(2);
+        expect(requestCode).not.toHaveBeenCalled();
     });
 });
 
-describe('AuthGoogleManager render', () => {
-    it('renders the preferred Google action in the unified dialog', async () => {
+describe('AuthGoogleManager popup lifetime', () => {
+    it.each([true, false])('ignores a late popup after closing the dialog (rejected %s)', async rejected => {
+        const pending = new Subject<string>();
+        requestCode.mockReturnValue(firstValueFrom(pending));
         const manager = TestBed.inject(AuthGoogleManager);
-        const target = document.createElement('div');
-        target.innerHTML = '<span>old</span>';
-        await manager.initializeAsync(vi.fn());
-        manager.renderButton(target, true);
-        expect(target.innerHTML).toBe('');
-        expect(googleIdentityServiceSpy.renderButton).toHaveBeenCalledWith(target, 'filled_blue', 'en', 'dialog');
-    });
-
-    it('should render the button with Russian Google locale when Russian UI is active', async () => {
-        translateServiceSpy.getCurrentLang.mockReturnValue('ru');
-        const manager = TestBed.inject(AuthGoogleManager);
-        const loginButton = document.createElement('div');
-        await manager.initializeAsync(vi.fn());
-
-        manager.renderButton(loginButton);
-
-        expect(googleIdentityServiceSpy.renderButton).toHaveBeenCalledWith(loginButton, 'outline', 'ru', 'dialog');
-    });
-
-    it('waits for the browser provider and an active form before rendering a Google button', async () => {
-        const manager = TestBed.inject(AuthGoogleManager);
-        const pending = new Subject<void>();
-        googleIdentityServiceSpy.initializeAsync.mockReturnValueOnce(firstValueFrom(pending));
-        const initialization = manager.initializeAsync(vi.fn());
+        await manager.initializeAsync(onCredential, unavailable);
+        manager.start();
+        TestBed.resetTestingModule();
+        if (rejected) {
+            pending.error(new Error('closed'));
+        } else {
+            pending.next('late');
+        }
         await vi.waitFor(() => {
-            expect(pending.observed).toBe(true);
+            expect(manager.busy()).toBe(false);
         });
-        const loginTarget = document.createElement('div');
-        manager.renderButton(loginTarget);
-        expect(manager.ready()).toBe(false);
-        expect(googleIdentityServiceSpy.renderButton).not.toHaveBeenCalled();
+        manager.start();
+        expect(requestCode).toHaveBeenCalledOnce();
+        expect(onCredential).not.toHaveBeenCalled();
+        expect(unavailable).not.toHaveBeenCalled();
+    });
+});
 
-        pending.next();
+describe('AuthGoogleManager mobile shell', () => {
+    it('keeps the ID token flow and allows another tap after cancellation or missing token', async () => {
+        const { initialize, login } = nativeGoogle();
+        login
+            .mockRejectedValueOnce(new Error('cancelled'))
+            .mockResolvedValueOnce({ provider: 'google', result: null })
+            .mockResolvedValueOnce({ provider: 'google', result: { idToken: '' } })
+            .mockResolvedValueOnce({ provider: 'google', result: { idToken: 'native-token' } });
+        const manager = TestBed.inject(AuthGoogleManager);
+        await manager.initializeAsync(onCredential, unavailable);
+        expect(initialize).toHaveBeenCalledExactlyOnceWith({ google: { webClientId: clientId } });
+        expect(manager.usesAuthorizationCode()).toBe(false);
+        expect(prepare).not.toHaveBeenCalled();
+        manager.start();
+        await vi.waitFor(() => {
+            expect(manager.busy()).toBe(false);
+        });
+        manager.start();
+        await vi.waitFor(() => {
+            expect(manager.busy()).toBe(false);
+        });
+        manager.start();
+        await vi.waitFor(() => {
+            expect(manager.busy()).toBe(false);
+        });
+        manager.start();
+        await vi.waitFor(() => {
+            expect(onCredential).toHaveBeenCalledExactlyOnceWith('native-token');
+        });
+        expect(unavailable).not.toHaveBeenCalled();
+    });
+
+    it.each([true, false])('offers web sign-in when native is unavailable (installed %s)', async hasPlugin => {
+        const { initialize } = nativeGoogle({ hasPlugin });
+        initialize.mockRejectedValueOnce(new Error('not supported'));
+        const manager = TestBed.inject(AuthGoogleManager);
+        await manager.initializeAsync(onCredential, unavailable);
+        expect(prepare).toHaveBeenCalledExactlyOnceWith(clientId);
+        expect(manager.usesAuthorizationCode()).toBe(true);
+    });
+
+    it('avoids the web fallback if the owner is destroyed during plugin initialization', async () => {
+        const { initialize } = nativeGoogle();
+        const pending = new Subject<void>();
+        initialize.mockReturnValue(firstValueFrom(pending));
+        const manager = TestBed.inject(AuthGoogleManager);
+        const initialization = manager.initializeAsync(onCredential, unavailable);
+        TestBed.resetTestingModule();
+        pending.error(new Error('unavailable'));
         await initialization;
-        expect(manager.ready()).toBe(true);
-        // The password reset view can temporarily replace the Google button target.
-        manager.renderButton(undefined);
-        expect(googleIdentityServiceSpy.renderButton).not.toHaveBeenCalled();
-
-        const registerTarget = document.createElement('div');
-        manager.renderButton(registerTarget);
-        expect(googleIdentityServiceSpy.renderButton).toHaveBeenCalledExactlyOnceWith(registerTarget, 'outline', 'en', 'dialog');
+        expect(prepare).not.toHaveBeenCalled();
+        expect(manager.ready()).toBe(false);
     });
 });
 
@@ -149,149 +199,3 @@ function nativeGoogle({ hasPlugin = true } = {}): {
     });
     return { initialize, login };
 }
-
-function nativeButton(target: HTMLElement): HTMLButtonElement {
-    const button = target.querySelector('button');
-    if (button === null) {
-        throw new Error('Expected the native Google button.');
-    }
-    return button;
-}
-
-describe('AuthGoogleManager native buttons', () => {
-    it('renders the appropriate action, allows a retry after cancellation and coalesces rapid clicks', async () => {
-        const { initialize, login } = nativeGoogle();
-        const manager = TestBed.inject(AuthGoogleManager);
-        const callback = vi.fn<(credential: string) => void>();
-        await manager.initializeAsync(callback);
-        expect(initialize).toHaveBeenCalledExactlyOnceWith({ google: { webClientId: 'google-client-id' } });
-        expect(googleIdentityServiceSpy.initializeAsync).not.toHaveBeenCalled();
-
-        const loginTarget = document.createElement('div');
-        manager.renderButton(loginTarget);
-        const original = nativeButton(loginTarget);
-        manager.renderButton(loginTarget, true);
-        const button = nativeButton(loginTarget);
-        expect(loginTarget.querySelectorAll('button')).toHaveLength(1);
-        expect(button.textContent).toBe('AUTH.GOOGLE.LOGIN_BUTTON');
-        original.click();
-        expect(login).not.toHaveBeenCalled();
-
-        const pending = new Subject<NativeResult>();
-        const pendingOutcome = firstValueFrom(pending);
-        const cancelled = new Subject<NativeResult>();
-        const cancelledOutcome = firstValueFrom(cancelled);
-        login
-            .mockReturnValueOnce(pendingOutcome)
-            .mockReturnValueOnce(cancelledOutcome)
-            .mockResolvedValueOnce({ provider: 'google', result: { idToken: 'accepted-fixture' } });
-        button.click();
-        button.click();
-        expect(login).toHaveBeenCalledExactlyOnceWith({ provider: 'google' });
-        pending.next({ provider: 'google', result: null });
-        pending.complete();
-        await pendingOutcome;
-        expect(callback).not.toHaveBeenCalled();
-        button.click();
-        const dismissal = new Error('User dismissed Google');
-        cancelled.error(dismissal);
-        await expect(cancelledOutcome).rejects.toBe(dismissal);
-        expect(callback).not.toHaveBeenCalled();
-        expect(manager.ready()).toBe(true);
-        button.click();
-        await vi.waitFor(() => {
-            expect(callback).toHaveBeenCalledExactlyOnceWith('accepted-fixture');
-        });
-    });
-
-    it.each(['native initialization failure', 'missing native plugin', 'server platform'])(
-        'uses browser adapter initialization for %s',
-        async reason => {
-            const { initialize, login } = nativeGoogle({ hasPlugin: reason !== 'missing native plugin' });
-            if (reason === 'server platform') {
-                TestBed.overrideProvider(PLATFORM_ID, { useValue: 'server' });
-            } else if (reason === 'native initialization failure') {
-                initialize.mockRejectedValueOnce(new Error('Native initialization unavailable'));
-            }
-            const manager = TestBed.inject(AuthGoogleManager);
-            const callback = vi.fn<(credential: string) => void>();
-            await manager.initializeAsync(callback);
-            expect(initialize).toHaveBeenCalledTimes(Number(reason === 'native initialization failure'));
-            expect(googleIdentityServiceSpy.initializeAsync).toHaveBeenCalledOnce();
-            expect(requiredItem(googleIdentityServiceSpy.initializeAsync.mock.calls, 0)[0].clientId).toBe('google-client-id');
-            expect(googleIdentityServiceSpy.prompt).toHaveBeenCalledOnce();
-            expect(login).not.toHaveBeenCalled();
-        },
-    );
-});
-
-describe('AuthGoogleManager component lifetime', () => {
-    it('drops a native result if the owning injector closes while the provider is open', async () => {
-        const { login } = nativeGoogle();
-        const manager = TestBed.inject(AuthGoogleManager);
-        const pending = new Subject<NativeResult>();
-        const pendingOutcome = firstValueFrom(pending);
-        login.mockReturnValue(pendingOutcome);
-        const callback = vi.fn<(credential: string) => void>();
-        await manager.initializeAsync(callback);
-        const target = document.createElement('div');
-        manager.renderButton(target);
-        const button = nativeButton(target);
-        button.click();
-        expect(login).toHaveBeenCalledOnce();
-
-        TestBed.resetTestingModule();
-        pending.next({ provider: 'google', result: { idToken: 'late-fixture' } });
-        pending.complete();
-        await pendingOutcome;
-        button.click();
-        expect(login).toHaveBeenCalledOnce();
-        expect(callback).not.toHaveBeenCalled();
-    });
-
-    it('drops a browser Google callback after its owner closes', async () => {
-        const manager = TestBed.inject(AuthGoogleManager);
-        const callback = vi.fn<(credential: string) => void>();
-        await manager.initializeAsync(callback);
-        const browserCallback = requiredItem(googleIdentityServiceSpy.initializeAsync.mock.calls, 0)[0].callback;
-        browserCallback('current-browser-fixture');
-        TestBed.resetTestingModule();
-        browserCallback('late-browser-fixture');
-        expect(callback).toHaveBeenCalledExactlyOnceWith('current-browser-fixture');
-    });
-});
-
-describe('AuthGoogleManager pending initialization', () => {
-    it('does not open Google One Tap when the browser provider becomes ready after its owner closes', async () => {
-        const manager = TestBed.inject(AuthGoogleManager);
-        const pending = new Subject<void>();
-        googleIdentityServiceSpy.initializeAsync.mockReturnValue(firstValueFrom(pending));
-        const initialization = manager.initializeAsync(vi.fn());
-        await vi.waitFor(() => {
-            expect(googleIdentityServiceSpy.initializeAsync).toHaveBeenCalledOnce();
-        });
-
-        TestBed.resetTestingModule();
-        pending.next();
-        await initialization;
-
-        expect(googleIdentityServiceSpy.prompt).not.toHaveBeenCalled();
-        expect(manager.ready()).toBe(false);
-    });
-
-    it('does not initialize the browser fallback after the owner closes during native initialization', async () => {
-        const { initialize } = nativeGoogle();
-        const manager = TestBed.inject(AuthGoogleManager);
-        const pending = new Subject<void>();
-        initialize.mockReturnValue(firstValueFrom(pending));
-        const initialization = manager.initializeAsync(vi.fn());
-        expect(initialize).toHaveBeenCalledOnce();
-
-        TestBed.resetTestingModule();
-        pending.error(new Error('Native initialization unavailable'));
-        await initialization;
-
-        expect(googleIdentityServiceSpy.initializeAsync).not.toHaveBeenCalled();
-        expect(manager.ready()).toBe(false);
-    });
-});

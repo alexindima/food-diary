@@ -1,4 +1,5 @@
 using System.Text.Json;
+using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Models;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Mappings;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.AdminSsoExchange;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.ConfirmPasswordReset;
@@ -132,19 +133,62 @@ public sealed class AuthHttpMappingsTests {
         GoogleLoginCommand command = request.ToCommand();
 
         Assert.Equal(request.Credential, command.Credential);
+        Assert.Null(command.AuthorizationCodeOrigin);
     }
 
     [Fact]
     public void GoogleLoginRequest_ToCommand_WithHttpContext_MapsClientContext() {
         var request = new GoogleLoginHttpRequest("google-credential");
         HttpContext httpContext = CreateHttpContext("203.0.113.13", "GoogleAgent/1.0");
+        httpContext.Request.Headers[BrowserSessionCookieService.ClientHeader] = "web";
+        httpContext.Request.Headers.Origin = "https://app.example.test";
 
         GoogleLoginCommand command = request.ToCommand(httpContext);
 
         Assert.Equal(request.Credential, command.Credential);
+        Assert.Null(command.AuthorizationCodeOrigin);
         Assert.Equal("google", command.ClientContext!.AuthProvider);
         Assert.Equal("203.0.113.13", command.ClientContext.IpAddress);
         Assert.Equal("GoogleAgent/1.0", command.ClientContext.UserAgent);
+    }
+
+    [Fact]
+    public void GoogleLoginRequest_WithWebAuthorizationCode_MapsExactRequestOriginOnlyForBrowserLogin() {
+        const string origin = "https://app.example.test:8443";
+        var request = new GoogleLoginHttpRequest("browser-code", RememberMe: true, ExpectedUserId: Guid.NewGuid(), AuthorizationCode: true);
+        HttpContext context = CreateHttpContext("203.0.113.13", "GoogleAgent/1.0");
+        context.Request.Headers[BrowserSessionCookieService.ClientHeader] = "web";
+        context.Request.Headers.Origin = origin;
+
+        GoogleLoginCommand command = request.ToCommand(context);
+
+        Assert.Equal(request.Credential, command.Credential);
+        Assert.Equal(request.ExpectedUserId, command.ExpectedUserId);
+        Assert.True(command.RememberMe);
+        Assert.Equal(AuthenticationCredentialKind.Browser, command.ClientContext!.CredentialKind);
+        Assert.Equal(origin, command.AuthorizationCodeOrigin);
+        Assert.Equal(string.Empty, request.ToCommand().AuthorizationCodeOrigin);
+        Assert.Equal(string.Empty, request.ToAdminCommand(context).AuthorizationCodeOrigin);
+    }
+
+    [Theory]
+    [InlineData("web", null)]
+    [InlineData(null, "https://app.example.test")]
+    [InlineData("admin", "https://app.example.test")]
+    [InlineData("telegram", "https://app.example.test")]
+    public void GoogleLoginRequest_WithoutWebClientAndOrigin_KeepsCodeDistinctFromIdToken(string? client, string? origin) {
+        var request = new GoogleLoginHttpRequest("browser-code", AuthorizationCode: true);
+        HttpContext context = CreateHttpContext("203.0.113.13", "GoogleAgent/1.0");
+        if (client is not null) {
+            context.Request.Headers[BrowserSessionCookieService.ClientHeader] = client;
+        }
+        if (origin is not null) {
+            context.Request.Headers.Origin = origin;
+        }
+
+        GoogleLoginCommand command = request.ToCommand(context);
+
+        Assert.Equal(string.Empty, command.AuthorizationCodeOrigin);
     }
 
     [Fact]

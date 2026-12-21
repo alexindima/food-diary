@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
@@ -20,7 +20,6 @@ import { NavigationService } from '../../../../services/navigation.service';
 import { FacebookAuthorizationService } from '../../../../shared/auth/facebook-authorization.service';
 import { PasskeyBrowserService } from '../../../../shared/auth/passkey-browser.service';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
-import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
 import { TelegramAuthFacade } from '../../lib/telegram-auth.facade';
 import { AuthComponent } from './auth';
@@ -51,11 +50,7 @@ type AuthComponentTestContext = {
         startAdminSso: Mock<AuthService['startAdminSso']>;
     };
     initializeGoogle: Mock<AuthGoogleManager['initializeAsync']>;
-    storage: {
-        getItem: Mock<BrowserStorageService['getItem']>;
-        setItem: Mock<BrowserStorageService['setItem']>;
-        removeItem: Mock<BrowserStorageService['removeItem']>;
-    };
+    startGoogle: Mock<AuthGoogleManager['start']>;
     navigationServiceSpy: {
         navigateToEmailVerificationPendingAsync: ReturnType<typeof vi.fn>;
         navigateToRequiredPasswordChangeAsync: ReturnType<typeof vi.fn>;
@@ -70,8 +65,7 @@ type AuthFixtureOptions = {
     location?: Pick<Location, 'origin' | 'assign'>;
     passkeys?: Partial<PasskeyBrowserService>;
     facebook?: Partial<FacebookAuthorizationService>;
-    googleReady?: Signal<boolean>;
-    lastMethod?: string;
+    google?: Partial<Pick<AuthGoogleManager, 'ready' | 'busy' | 'usesAuthorizationCode'>>;
 };
 
 function createAuthFlowSpy(): AuthComponentTestContext['authFlowFacadeSpy'] {
@@ -88,21 +82,12 @@ function createAuthFlowSpy(): AuthComponentTestContext['authFlowFacadeSpy'] {
     };
 }
 
-function createStorageSpy(lastMethod?: string): AuthComponentTestContext['storage'] {
-    return {
-        getItem: vi.fn<BrowserStorageService['getItem']>().mockReturnValue(lastMethod ?? null),
-        setItem: vi.fn<BrowserStorageService['setItem']>(),
-        removeItem: vi.fn<BrowserStorageService['removeItem']>(),
-    };
-}
-
 function createComponent(
     mode: 'login' | 'register' = 'login',
     inputs: Record<string, unknown> = {},
-    { authenticated = signal(false), location, passkeys, facebook, googleReady = signal(false), lastMethod }: AuthFixtureOptions = {},
+    { authenticated = signal(false), location, passkeys, facebook, google }: AuthFixtureOptions = {},
 ): AuthComponentTestContext {
     const authFlowFacadeSpy = createAuthFlowSpy();
-    const storage = createStorageSpy(lastMethod);
     const authServiceSpy = {
         isAuthenticated: vi.fn(authenticated),
         isEmailConfirmed: vi.fn().mockReturnValue(true),
@@ -120,10 +105,14 @@ function createComponent(
     const routerSpy = { navigate: vi.fn().mockResolvedValue(true) };
     const dialogRefSpy = { close: vi.fn() };
     const initializeGoogle = vi.fn<AuthGoogleManager['initializeAsync']>().mockResolvedValue(undefined);
+    const startGoogle = vi.fn<AuthGoogleManager['start']>();
     const googleManagerSpy = {
-        ready: googleReady,
+        ready: signal(false),
+        busy: signal(false),
+        usesAuthorizationCode: signal(false),
+        ...google,
         initializeAsync: initializeGoogle,
-        renderButton: vi.fn(),
+        start: startGoogle,
     };
 
     TestBed.configureTestingModule({
@@ -134,7 +123,6 @@ function createComponent(
             { provide: AuthFlowFacade, useValue: authFlowFacadeSpy },
             { provide: FacebookAuthorizationService, useValue: facebook ?? { enabled: vi.fn().mockReturnValue(of(false)) } },
             { provide: PasskeyBrowserService, useValue: passkeys ?? { isSupported: (): boolean => false } },
-            { provide: BrowserStorageService, useValue: storage },
             { provide: NavigationService, useValue: navigationServiceSpy },
             { provide: Router, useValue: routerSpy },
             { provide: FdUiDialogRef, useValue: dialogRefSpy },
@@ -168,7 +156,7 @@ function createComponent(
         authFlowFacadeSpy,
         authServiceSpy,
         initializeGoogle,
-        storage,
+        startGoogle,
         component: fixture.componentInstance,
         fixture,
         navigationServiceSpy,
@@ -296,118 +284,116 @@ function passkeyButton(host: HTMLElement): HTMLButtonElement {
 
 const proof = { state: 'attempt', credentialJson: 'signed' };
 
-describe('Google button layout', () => {
-    it('still renders the preferred Google button when resize observation is unavailable', () => {
-        vi.stubGlobal('ResizeObserver', undefined);
-        onTestFinished(() => {
-            vi.unstubAllGlobals();
-        });
-        const googleReady = signal(false);
-        const { fixture } = createComponent('login', {}, { googleReady, lastMethod: 'google' });
-        const manager = fixture.debugElement.injector.get(AuthGoogleManager);
-        const render = vi.spyOn(manager, 'renderButton');
-        googleReady.set(true);
-        fixture.detectChanges();
-        const button = (fixture.nativeElement as HTMLElement).querySelector('.auth__google-button:not([hidden])');
-        expect(button).toBeInstanceOf(HTMLElement);
-        expect(render).toHaveBeenCalledExactlyOnceWith(button, true);
-    });
-
-    it('renders after the button becomes visible and resizes only when the available width changes', () => {
-        const initialWidth = 356;
-        const narrowWidth = 286;
-        const disconnect = vi.fn();
-        const observe = vi.fn();
-        let notify: () => void = vi.fn();
-        vi.stubGlobal('ResizeObserver', function mockResizeObserver(callback: () => void) {
-            notify = callback;
-            return { observe, disconnect, unobserve: vi.fn() };
-        });
-        onTestFinished(() => {
-            vi.unstubAllGlobals();
-        });
-        const googleReady = signal(false);
-        const { fixture } = createComponent('login', {}, { googleReady });
-        const target = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.auth__google-button');
-        if (target === null) {
-            throw new Error('Missing Google button container');
-        }
-        let width = initialWidth;
-        Object.defineProperty(target, 'clientWidth', { get: () => (target.hasAttribute('hidden') ? 0 : width) });
-        const renderedWidths: number[] = [];
-        const manager = fixture.debugElement.injector.get(AuthGoogleManager);
-        vi.spyOn(manager, 'renderButton').mockImplementation(() => {
-            renderedWidths.push(target.clientWidth);
-        });
-        expect(target.hidden).toBe(true);
-        googleReady.set(true);
-        fixture.detectChanges();
-        expect(observe).toHaveBeenCalledWith(target);
-        expect(renderedWidths).toEqual([initialWidth]);
-        notify();
-        width = 0;
-        notify();
-        width = narrowWidth;
-        notify();
-        expect(renderedWidths).toEqual([initialWidth, narrowWidth]);
-        fixture.destroy();
-        expect(disconnect).toHaveBeenCalledOnce();
-    });
-});
-
-describe('Returning sign-in methods', () => {
-    it.each(['google', 'passkey'] as const)('prioritizes a recent %s when available and keeps email accessible', method => {
-        const { component, fixture, authFlowFacadeSpy } = createComponent(
+describe('Google entry button', () => {
+    it('keeps email first as providers become available and waits for an explicit Google click', () => {
+        const ready = signal(false);
+        const { fixture, startGoogle, authFlowFacadeSpy } = createComponent(
             'login',
             {},
             {
-                lastMethod: method,
-                googleReady: signal(true),
+                google: { ready },
+                facebook: { enabled: vi.fn().mockReturnValue(of(true)) },
                 passkeys: { isSupported: () => true, supportsAutofillAsync: vi.fn().mockResolvedValue(false) },
             },
         );
-        fixture.detectChanges();
-        expect(component['preferred']()).toBe(method);
-        expect(component['showEmailForm']()).toBe(false);
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.textContent).toContain(method === 'google' ? 'AUTH.ENTRY.LAST_GOOGLE' : 'AUTH.ENTRY.LAST_PASSKEY');
-        action(host, 'email-entry').click();
+        const email = loginInput(host, 'email');
+        expect(host.ownerDocument.activeElement).not.toBe(email);
+        expect(host.querySelector('[data-testid="google-login"]')).toBeNull();
+        enterAuthEmail(fixture, 'draft@example.test');
+        ready.set(true);
         fixture.detectChanges();
-        expect(component['preferred']()).toBeNull();
-        expect(component['showEmailForm']()).toBe(true);
-        expect(loginInput(fixture.nativeElement as HTMLElement, 'email').value).toBe('');
-        expect(authFlowFacadeSpy.requestEmailLoginCode).not.toHaveBeenCalled();
+        expect(loginInput(host, 'email')).toBe(email);
+        expect(email.value).toBe('draft@example.test');
+        expect([...host.querySelectorAll('button')].map(button => button.textContent.trim())).toEqual([
+            'AUTH.EMAIL_CODE.SEND',
+            'AUTH.ENTRY.PASSWORD',
+            'AUTH.GOOGLE.CONTINUE',
+            expect.stringContaining('AUTH.PASSKEY.SIGN_IN'),
+            'AUTH.FACEBOOK.CONTINUE',
+            'AUTH.TELEGRAM.CONTINUE',
+        ]);
+        const button = action(host, 'google-login');
+        expect(button.getAttribute('aria-label')).toBe('AUTH.GOOGLE.CONTINUE');
+        expect(button.querySelector('svg')).toBeInstanceOf(SVGSVGElement);
+        expect(button.className).toBe(action(host, 'facebook-login').className);
+        expect(startGoogle).not.toHaveBeenCalled();
+        button.click();
+        expect(startGoogle).toHaveBeenCalledOnce();
         expect(authFlowFacadeSpy.loginWithGoogle).not.toHaveBeenCalled();
+        expect(authFlowFacadeSpy.requestEmailLoginCode).not.toHaveBeenCalled();
     });
 
-    it.each(['passkey', 'google', 'unexpected'])('falls back to email when a saved choice of %s is unavailable', lastMethod => {
-        const { component, fixture } = createComponent('login', {}, { lastMethod });
-        fixture.detectChanges();
-        expect(component['preferred']()).toBeNull();
-        expect(component['showEmailForm']()).toBe(true);
-        expect(loginInput(fixture.nativeElement as HTMLElement, 'email').value).toBe('');
-    });
-
-    it('keeps the email draft intact when the preferred Google method becomes available during typing', () => {
-        const googleReady = signal(false);
-        const { fixture } = createComponent('login', {}, { lastMethod: 'google', googleReady });
+    it('prevents competing actions during the Google prompt, releases them on failure and allows retry', () => {
+        const busy = signal(false);
+        const { fixture, initializeGoogle, startGoogle, routerSpy, authFlowFacadeSpy } = createComponent(
+            'login',
+            {},
+            { google: { ready: signal(true), busy } },
+        );
         const host = fixture.nativeElement as HTMLElement;
         enterAuthEmail(fixture, 'draft@example.test');
-        googleReady.set(true);
+        const button = action(host, 'google-login');
+        button.click();
+        busy.set(true);
+        button.click();
+        fixture.debugElement.query(By.css('fd-auth-providers')).triggerEventHandler('telegramSelected');
         fixture.detectChanges();
+        expect(startGoogle).toHaveBeenCalledOnce();
+        expect(routerSpy.navigate).not.toHaveBeenCalled();
+        expect(button.disabled).toBe(true);
+        expect(action(host, 'email-code-entry').disabled).toBe(true);
+        expect(action(host, 'password-entry').disabled).toBe(true);
+        busy.set(false);
+        requiredItem(initializeGoogle.mock.calls, 0)[1]();
+        fixture.detectChanges();
+        expect(host.querySelector('[role="alert"]')?.textContent).toContain('AUTH.GOOGLE.UNAVAILABLE');
+        expect(button.disabled).toBe(false);
+        expect(action(host, 'email-code-entry').disabled).toBe(false);
         expect(loginInput(host, 'email').value).toBe('draft@example.test');
-        expect(host.textContent).not.toContain('AUTH.ENTRY.LAST_GOOGLE');
+        button.click();
+        fixture.detectChanges();
+        expect(host.querySelector('[role="alert"]')).toBeNull();
+        expect(startGoogle).toHaveBeenCalledTimes(2);
+        expect(authFlowFacadeSpy.loginWithGoogle).not.toHaveBeenCalled();
+    });
+});
+
+describe('AuthComponent Google response', () => {
+    it('reveals the current provider failure after a previous email request failed', async () => {
+        const { fixture, initializeGoogle, authFlowFacadeSpy } = createComponent('login', {}, { google: { ready: signal(true) } });
+        authFlowFacadeSpy.requestEmailLoginCode.mockReturnValueOnce(of('rateLimited'));
+        const host = fixture.nativeElement as HTMLElement;
+        enterAuthEmail(fixture, 'draft@example.test');
+        action(host, 'email-code-entry').click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(host.querySelector('[role="alert"]')?.textContent).toContain('FORM_ERRORS.RATE_LIMITED');
+        action(host, 'google-login').click();
+        requiredItem(initializeGoogle.mock.calls, 0)[1]();
+        fixture.detectChanges();
+        expect(host.querySelector('[role="alert"]')?.textContent).toContain('AUTH.GOOGLE.UNAVAILABLE');
     });
 
-    it('only saves the method name after successful Google sign-in and never persists a failed credential', async () => {
-        const { fixture, authFlowFacadeSpy, initializeGoogle, storage } = createComponent();
-        authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(of('unknown')).mockReturnValueOnce(of('success'));
-        const receive = requiredItem(initializeGoogle.mock.calls, 0)[0];
-        receive('failed-credential');
-        expect(storage.setItem).not.toHaveBeenCalled();
-        receive('successful-credential');
-        await fixture.whenStable();
-        expect(storage.setItem).toHaveBeenCalledExactlyOnceWith('local', 'fd.auth.lastMethod', 'google');
+    it.each([true, false])('marks only authorization codes in the Google request (code flow %s)', usesCode => {
+        const busy = signal(false);
+        const { fixture, initializeGoogle, authFlowFacadeSpy } = createComponent(
+            'login',
+            {},
+            { google: { ready: signal(true), busy, usesAuthorizationCode: signal(usesCode) } },
+        );
+        authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(of('unknown'));
+        action(fixture.nativeElement as HTMLElement, 'google-login').click();
+        busy.set(true);
+        fixture.detectChanges();
+        busy.set(false);
+        requiredItem(initializeGoogle.mock.calls, 0)[0]('google-fixture');
+        expect(authFlowFacadeSpy.loginWithGoogle).toHaveBeenCalledExactlyOnceWith({
+            credential: 'google-fixture',
+            ...(usesCode ? { authorizationCode: true } : {}),
+            rememberMe: true,
+            expectedUserId: undefined,
+        });
     });
 });
 
@@ -431,21 +417,18 @@ function startVerification(): AuthComponentTestContext & { result: Subject<AuthL
 }
 
 describe('Returning to sign-in methods', () => {
-    it.each(['password-entry', 'email-code-entry'])('restores the preferred method and keeps the address after %s', async step => {
-        const { fixture, authFlowFacadeSpy } = createComponent('login', {}, { lastMethod: 'google', googleReady: signal(true) });
+    it.each(['password-entry', 'email-code-entry'])('restores all choices and keeps the address after %s', async step => {
+        const { fixture, authFlowFacadeSpy } = createComponent('login', {}, { google: { ready: signal(true) } });
         const host = fixture.nativeElement as HTMLElement;
-        fixture.detectChanges();
-        action(host, 'email-entry').click();
-        fixture.detectChanges();
         enterAuthEmail(fixture, 'reader@example.test');
         action(host, step).click();
         await fixture.whenStable();
         fixture.detectChanges();
+        expect(host.querySelector('[data-testid="google-login"]')).toBeNull();
         action(host, 'auth-other-methods').click();
         fixture.detectChanges();
-        expect(host.textContent).toContain('AUTH.ENTRY.LAST_GOOGLE');
-        action(host, 'email-entry').click();
-        fixture.detectChanges();
+        expect(action(host, 'google-login').disabled).toBe(false);
+        expect(host.ownerDocument.activeElement).toBe(host.querySelector('.auth'));
         expect(loginInput(host, 'email').value).toBe('reader@example.test');
         expect(authFlowFacadeSpy.requestEmailLoginCode).toHaveBeenCalledTimes(step === 'email-code-entry' ? 1 : 0);
     });
@@ -1139,7 +1122,7 @@ describe('Sign-in with an email code', () => {
     });
 
     it('supports numeric autofill and leading zeros and remembers sign-in without a checkbox', async () => {
-        const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy, storage } = createComponent('login', {
+        const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = createComponent('login', {
             initialReturnUrl: '/products',
         });
         const host = await requestCodeAsync(fixture);
@@ -1163,18 +1146,16 @@ describe('Sign-in with an email code', () => {
         });
         expect(navigationServiceSpy.navigateToReturnUrlAsync).toHaveBeenCalledExactlyOnceWith('/products');
         expect(dialogRefSpy.close).toHaveBeenCalledOnce();
-        expect(storage.removeItem).toHaveBeenCalledExactlyOnceWith('local', 'fd.auth.lastMethod');
     });
 });
 
 describe('Concurrent sign-in choices', () => {
     it('keeps the pending Google request in control when other entry actions arrive before the next render', async () => {
-        const { fixture, initializeGoogle, authFlowFacadeSpy, routerSpy, dialogRefSpy } = createComponent(
+        const { fixture, initializeGoogle, startGoogle, authFlowFacadeSpy, routerSpy, dialogRefSpy } = createComponent(
             'login',
             {},
             {
-                lastMethod: 'google',
-                googleReady: signal(true),
+                google: { ready: signal(true) },
             },
         );
         fixture.detectChanges();
@@ -1182,10 +1163,13 @@ describe('Concurrent sign-in choices', () => {
         const pending = new Subject<GoogleLoginResult>();
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(pending);
         requiredItem(initializeGoogle.mock.calls, 0)[0]('google-credential');
-        action(host, 'email-entry').click();
+        action(host, 'google-login').click();
+        action(host, 'password-entry').click();
         fixture.debugElement.query(By.css('fd-auth-providers')).triggerEventHandler('telegramSelected');
         fixture.detectChanges();
-        expect(host.textContent).toContain('AUTH.ENTRY.LAST_GOOGLE');
+        expect(startGoogle).not.toHaveBeenCalled();
+        expect(action(host, 'google-login').disabled).toBe(true);
+        expect(action(host, 'password-entry').disabled).toBe(true);
         expect(routerSpy.navigate).not.toHaveBeenCalled();
         expect(dialogRefSpy.close).not.toHaveBeenCalled();
         pending.next('unknown');

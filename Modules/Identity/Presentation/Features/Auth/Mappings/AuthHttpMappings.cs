@@ -120,14 +120,17 @@ public static class AuthHttpMappings {
             return new GoogleLoginCommand(
                 Credential: request.Credential,
                 RememberMe: request.RememberMe,
-                ExpectedUserId: request.ExpectedUserId);
+                ExpectedUserId: request.ExpectedUserId,
+                AuthorizationCodeOrigin: request.AuthorizationCode ? string.Empty : null);
         }
         public GoogleLoginCommand ToCommand(HttpContext httpContext) {
-            return new GoogleLoginCommand(
-                Credential: request.Credential,
-                RememberMe: request.RememberMe,
-                ClientContext: httpContext.ToAuthenticationClientContext("google"),
-                ExpectedUserId: request.ExpectedUserId);
+            GoogleLoginCommand command = request.ToCommand() with {
+                ClientContext = httpContext.ToAuthenticationClientContext("google"),
+            };
+            if (request.AuthorizationCode && httpContext.Request.Headers[BrowserSessionCookieService.ClientHeader] == "web") {
+                return command with { AuthorizationCodeOrigin = httpContext.Request.Headers.Origin.ToString() };
+            }
+            return command;
         }
 
         public GoogleLoginCommand ToAdminCommand(HttpContext httpContext) => request.ToCommand() with {

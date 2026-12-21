@@ -26,7 +26,6 @@ export class AuthPasskeyLoginComponent {
     private pending: AbortController | null = null;
     private autofill: { started: number; options: Promise<PasskeyOptions> } | null = null;
 
-    public readonly primary = input(false);
     public readonly disabled = input.required<boolean>();
     public readonly selected = output<PasskeyProof>();
     protected readonly prompting = signal(false);

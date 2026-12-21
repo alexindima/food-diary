@@ -240,6 +240,8 @@ services:
       # Host-network Nginx reaches this bridge-network API through its gateway.
       - path: .forwarded-proxy.env
         required: false
+      - path: /etc/fooddiary/google-auth.env
+        required: false
     volumes:
       - api-data-protection-keys:/var/lib/fooddiary/data-protection-keys
     tmpfs:
@@ -296,6 +298,8 @@ services:
       - path: .env
       # Host-network Nginx reaches this bridge-network API through its gateway.
       - path: .forwarded-proxy.env
+        required: false
+      - path: /etc/fooddiary/google-auth.env
         required: false
     volumes:
       - api-data-protection-keys:/var/lib/fooddiary/data-protection-keys

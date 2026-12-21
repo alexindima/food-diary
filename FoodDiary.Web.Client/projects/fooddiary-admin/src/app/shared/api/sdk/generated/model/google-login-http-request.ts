@@ -9,6 +9,7 @@
  */
 
 export interface GoogleLoginHttpRequest {
+    authorizationCode?: boolean;
     credential?: string;
     expectedUserId?: string | null;
     rememberMe?: boolean;

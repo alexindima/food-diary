@@ -17,11 +17,20 @@ public sealed class GoogleLoginCommandHandler(
     INotificationDeduplicationService notificationDeduplicationService,
     INotificationWriter notificationWriter,
     IGoogleTokenValidator googleTokenValidator,
+    IGoogleCodeExchange googleCodeExchange,
     TimeProvider dateTimeProvider,
     IAuthenticationTokenService authenticationTokenService)
     : ICommandHandler<GoogleLoginCommand, Result<AuthenticationModel>> {
     public async Task<Result<AuthenticationModel>> Handle(GoogleLoginCommand command, CancellationToken cancellationToken) {
-        Result<GoogleIdentityPayload> payloadResult = await googleTokenValidator.ValidateCredentialAsync(command.Credential, cancellationToken);
+        if (command.AuthorizationCodeOrigin is not null &&
+            (string.IsNullOrWhiteSpace(command.AuthorizationCodeOrigin) ||
+             command.ClientContext?.CredentialKind != AuthenticationCredentialKind.Browser)) {
+            return Result.Failure<AuthenticationModel>(IdentityErrors.GoogleInvalidToken);
+        }
+
+        Result<GoogleIdentityPayload> payloadResult = command.AuthorizationCodeOrigin is { } origin
+            ? await googleCodeExchange.ExchangeAsync(command.Credential, origin, cancellationToken)
+            : await googleTokenValidator.ValidateCredentialAsync(command.Credential, cancellationToken);
         if (!payloadResult.IsSuccess) {
             return Result.Failure<AuthenticationModel>(payloadResult.Error);
         }

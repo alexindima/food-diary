@@ -125,7 +125,13 @@ async function openVerificationAsync(options: VerificationSetup = {}): Promise<V
             providers: [
                 {
                     provide: AuthGoogleManager,
-                    useValue: { ready: signal(false), initializeAsync: vi.fn().mockResolvedValue(undefined), renderButton: vi.fn() },
+                    useValue: {
+                        ready: signal(false),
+                        busy: signal(false),
+                        usesAuthorizationCode: signal(false),
+                        initializeAsync: vi.fn().mockResolvedValue(undefined),
+                        start: vi.fn(),
+                    },
                 },
             ],
         },

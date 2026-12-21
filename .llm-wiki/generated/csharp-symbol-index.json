@@ -8,14 +8,14 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5360,
-    "symbols": 5342,
-    "interfaceImplementationLinks": 253,
+    "sourceFiles": 5362,
+    "symbols": 5344,
+    "interfaceImplementationLinks": 254,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2746,
+      "class": 2747,
       "enum": 86,
-      "interface": 501,
+      "interface": 502,
       "record": 1848,
       "record class": 5,
       "record struct": 146,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2333,
+      "Other": 2335,
       "Query": 341,
       "QueryHandler": 251,
       "ReadModelRepository": 33,
@@ -18048,6 +18048,13 @@
       "line": 5
     },
     {
+      "name": "IGoogleCodeExchange",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IGoogleCodeExchange.cs",
+      "line": 5
+    },
+    {
       "name": "IGoogleTokenValidator",
       "kind": "interface",
       "role": "Validator",
@@ -20055,6 +20062,13 @@
       "role": "Other",
       "path": "Modules/Identity/Infrastructure/Providers/Authentication/FacebookAuthProvider.cs",
       "line": 16
+    },
+    {
+      "name": "GoogleCodeExchange",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Infrastructure/Providers/Authentication/GoogleCodeExchange.cs",
+      "line": 12
     },
     {
       "name": "GoogleTokenValidator",
@@ -38144,6 +38158,13 @@
       "interfacePath": "Modules/Ai/Application.Abstractions/Common/IFoodRecognitionJobStore.cs",
       "implementation": "FoodRecognitionJobStore",
       "implementationPath": "Modules/Ai/Infrastructure/Persistence/FoodRecognitionJobStore.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IGoogleCodeExchange",
+      "interfacePath": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IGoogleCodeExchange.cs",
+      "implementation": "GoogleCodeExchange",
+      "implementationPath": "Modules/Identity/Infrastructure/Providers/Authentication/GoogleCodeExchange.cs",
       "confidence": "naming-convention"
     },
     {

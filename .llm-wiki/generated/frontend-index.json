@@ -4296,7 +4296,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-google.manager.ts",
-      "line": 33
+      "line": 32
     },
     {
       "name": "AuthLoginFormComponent",
@@ -4324,14 +4324,14 @@
       "role": "Component",
       "selector": "fd-auth-providers",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-providers/auth-providers.ts",
-      "line": 30
+      "line": 17
     },
     {
       "name": "AuthComponent",
       "role": "Component",
       "selector": "fd-auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
-      "line": 70
+      "line": 68
     },
     {
       "name": "FacebookEntryButtonComponent",
@@ -8062,7 +8062,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/google-identity.service.ts",
-      "line": 35
+      "line": 46
     },
     {
       "name": "PasskeyBrowserService",
@@ -9198,8 +9198,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2109,
-      "russianProperties": 2109,
+      "englishProperties": 2105,
+      "russianProperties": 2105,
       "countsMatch": true
     },
     {

@@ -183,14 +183,14 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: UserRefreshTokenSession, UserLoginEvent
-- Public contract files: 63
+- Public contract files: 64
 - Observed external consumer groups: 6
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 63
-- Interfaces: 28
+- Public contract types: 64
+- Interfaces: 29
 - DTO/read-model/projection types: 2
 - Enums: 2
 - Exported repository-shaped contracts: 11
@@ -210,6 +210,7 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - `interface IAuthenticationTokenService`
 - `interface IEmailVerificationNotifier`
 - `interface IFacebookAuthProvider`
+- `interface IGoogleCodeExchange`
 - `interface IGoogleTokenValidator`
 - `interface IJwtTokenGenerator`
 - `interface IPasskeyProvider`
@@ -227,14 +228,13 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - `interface ITelegramOidcProvider`
 - `interface ITelegramOidcTokenValidator`
 - `interface ITelegramOperationPolicy`
-- `interface ITelegramOperationStore`
-- ... 33 more type(s)
+- ... 34 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 118 matching test files across 6 layers.
+Showing 30 of 119 matching test files across 6 layers.
 - [application] `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/ActiveSessionManagementTests.cs`
 - [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/BrowserSessionStateGuardTests.cs`
 - [integration] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/ActiveSessionProjectionIntegrationTests.cs`

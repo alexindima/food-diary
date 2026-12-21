@@ -306,7 +306,9 @@
       "type": "GoogleAuthOptions",
       "section": "GoogleAuth",
       "properties": [
-        "ClientId"
+        "BrowserOrigin",
+        "ClientId",
+        "ClientSecret"
       ],
       "path": "Modules/Identity/Infrastructure/Providers/Options/GoogleAuthOptions.cs"
     },

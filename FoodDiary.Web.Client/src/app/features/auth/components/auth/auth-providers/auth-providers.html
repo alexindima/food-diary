@@ -1,52 +1,50 @@
-<ng-template #google>
-    <div
-        #googleLoginButton
-        class="auth__google-button"
-        [hidden]="!ready()"
-        [attr.inert]="disabled() ? '' : null"
-        [attr.aria-label]="'AUTH.GOOGLE.LOGIN_BUTTON' | translate"
-    ></div>
-</ng-template>
-<ng-template #passkey>
-    @if (passkeysEnabled()) {
-        <fd-auth-passkey-login
-            class="fd-stack fd-gap-sm"
-            [primary]="preferred() === 'passkey'"
-            [disabled]="disabled()"
-            (selected)="passkeySelected.emit($event)"
-        />
-    }
-</ng-template>
 <div class="fd-stack fd-gap-sm">
-    @if (preferred(); as method) {
-        <h2 class="auth__heading">{{ 'AUTH.ENTRY.WELCOME' | translate }}</h2>
-        <p class="auth__hint fd-ui-body-sm">
-            {{ (method === 'google' ? 'AUTH.ENTRY.LAST_GOOGLE' : 'AUTH.ENTRY.LAST_PASSKEY') | translate }}
-        </p>
-        <ng-container [ngTemplateOutlet]="method === 'google' ? google : passkey" />
-        <fd-ui-form-error [error]="globalError()" />
-    }
     <div class="auth__divider fd-row fd-gap-sm">
         <span>{{ 'AUTH.ENTRY.OR' | translate }}</span>
     </div>
-    @if (preferred()) {
+    @if (googleEnabled()) {
         <fd-ui-button
-            data-testid="email-entry"
+            fill="outline"
+            size="md"
             type="button"
             variant="secondary"
-            fill="outline"
+            data-testid="google-login"
             [stretchContent]="true"
             [fullWidth]="true"
-            (click)="emailSelected.emit()"
-            ><span class="auth-provider-label"
-                ><fd-ui-icon name="email" /><span>{{ 'AUTH.ENTRY.EMAIL' | translate }}</span></span
-            ></fd-ui-button
+            [loading]="googleBusy()"
+            [disabled]="disabled()"
+            [disabledReason]="'COMMON.LOADING' | translate"
+            [ariaLabel]="'AUTH.GOOGLE.CONTINUE' | translate"
+            (click)="googleSelected.emit()"
         >
+            <span class="auth-provider-label">
+                <svg viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+                    <path
+                        fill="#4285f4"
+                        d="M17.64 9.205c0-.638-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.715v2.258h2.909c1.703-1.568 2.683-3.878 2.683-6.613Z"
+                    />
+                    <path
+                        fill="#34a853"
+                        d="M9 18c2.43 0 4.468-.806 5.957-2.182l-2.91-2.258c-.805.54-1.835.86-3.047.86-2.34 0-4.321-1.582-5.03-3.71H.962v2.332A9 9 0 0 0 9 18Z"
+                    />
+                    <path
+                        fill="#fbbc05"
+                        d="M3.97 10.71A5.41 5.41 0 0 1 3.69 9c0-.593.101-1.17.28-1.71V4.958H.962A9.02 9.02 0 0 0 0 9c0 1.454.347 2.826.962 4.042Z"
+                    />
+                    <path
+                        fill="#ea4335"
+                        d="M9 3.58c1.321 0 2.507.455 3.44 1.346l2.582-2.58C13.464.89 11.427 0 9 0A9 9 0 0 0 .962 4.958L3.97 7.29C4.679 5.162 6.66 3.58 9 3.58Z"
+                    />
+                </svg>
+                <span>{{ 'AUTH.GOOGLE.CONTINUE' | translate }}</span>
+            </span>
+        </fd-ui-button>
     }
-    <ng-container [ngTemplateOutlet]="preferred() === 'google' ? null : google" />
-    <ng-container [ngTemplateOutlet]="preferred() === 'passkey' ? null : passkey" />
+    @if (passkeysEnabled()) {
+        <fd-auth-passkey-login class="fd-stack fd-gap-sm" [disabled]="disabled()" (selected)="passkeySelected.emit($event)" />
+    }
     @if (!hiddenTelegram()) {
         <fd-facebook-entry-button [visible]="facebookEnabled()" [disabled]="disabled()" (selected)="facebookSelected.emit()" />
-        <fd-telegram-entry-button (selected)="telegramSelected.emit()" />
+        <fd-telegram-entry-button [attr.inert]="disabled() ? '' : null" (selected)="telegramSelected.emit()" />
     }
 </div>

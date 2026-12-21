@@ -4036,6 +4036,9 @@
             "GoogleLoginHttpRequest": {
                 "additionalProperties": false,
                 "properties": {
+                    "authorizationCode": {
+                        "type": "boolean"
+                    },
                     "credential": {
                         "type": "string"
                     },

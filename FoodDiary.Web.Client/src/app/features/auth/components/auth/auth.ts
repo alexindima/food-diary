@@ -6,6 +6,7 @@ import {
     computed,
     DestroyRef,
     effect,
+    type ElementRef,
     inject,
     Injector,
     input,
@@ -33,7 +34,6 @@ import { PasskeyBrowserService } from '../../../../shared/auth/passkey-browser.s
 import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
 import type { UserId } from '../../../../shared/models/semantics/entity-id';
-import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
 import type { EmailCodeLogin } from '../../models/auth.data';
 import type { GoogleLoginRequest } from '../../models/google-auth.data';
@@ -48,8 +48,6 @@ import { AuthGoogleManager } from './auth-lib/auth-google.manager';
 import { AuthLoginFormComponent } from './auth-login-form/auth-login-form';
 import { AuthPasswordResetFormComponent } from './auth-password-reset-form/auth-password-reset-form';
 import { AuthProvidersComponent } from './auth-providers/auth-providers';
-
-const LAST_METHOD = 'fd.auth.lastMethod';
 
 @Component({
     selector: 'fd-auth',
@@ -83,7 +81,6 @@ export class AuthComponent {
     private readonly facebook = inject(FacebookAuthorizationService);
     private readonly passkeyBrowser = inject(PasskeyBrowserService);
     private readonly browserWindow = inject(BrowserWindowService);
-    private readonly storage = inject(BrowserStorageService);
 
     public readonly inlineSignIn = input(false);
     public readonly signedIn = output();
@@ -94,6 +91,7 @@ export class AuthComponent {
     public readonly initialReturnUrl = input<string | null>(null);
     public readonly initialAdminReturnUrl = input<string | null>(null);
     private readonly loginFormComponent = viewChild(AuthLoginFormComponent);
+    private readonly entry = viewChild.required<ElementRef<HTMLElement>>('entry');
     private readonly codeForm = viewChild(AuthEmailCodeFormComponent);
     private readonly isBrowser = isPlatformBrowser(this.platformId);
     private readonly formManager = new AuthFormManager({
@@ -116,34 +114,20 @@ export class AuthComponent {
     protected readonly globalError = translatedMessage(this.translateService, this.globalErrorKey);
     protected readonly isSubmitting = signal<boolean>(false);
     protected readonly googleReady = this.googleManager.ready;
+    protected readonly googleBusy = this.googleManager.busy;
     protected readonly googleLinkRequired = signal(false);
     private readonly facebookConfigured = signal(false);
     protected readonly allowAlternativeSignIn = computed(
         () => !this.inlineSignIn() && !this.hideTelegram() && this.confirmationUserId() === null && !this.isAdminSignIn(),
     );
     protected readonly facebookEnabled = computed(() => this.allowAlternativeSignIn() && this.facebookConfigured());
-    private readonly lastMethod = signal<string | null>(null);
-    private readonly emailChosen = signal(false);
     private readonly passwordAddress = signal<string | null>(null);
     private readonly passwordStep = computed(() => this.passwordAddress() !== null);
     protected readonly showPassword = computed(() => !this.allowAlternativeSignIn() || this.passwordStep());
     protected readonly resumeCode = computed(() => this.codeForm()?.resume() ?? false);
     protected readonly codeSent = computed(() => this.codeForm()?.sent() ?? false);
     protected readonly showProviders = computed(() => !this.showPasswordReset() && !this.codeSent() && !this.passwordStep());
-    protected readonly preferred = computed(() => {
-        if (!this.allowAlternativeSignIn() || this.emailChosen() || this.googleLinkRequired() || !this.showProviders()) {
-            return null;
-        }
-        const method = this.lastMethod();
-        if (method === 'passkey' && this.passkeysEnabled()) {
-            return 'passkey';
-        }
-        if (method === 'google' && this.googleReady()) {
-            return 'google';
-        }
-        return null;
-    });
-    protected readonly showEmailForm = computed(() => !this.showPasswordReset() && !this.showPassword() && this.preferred() === null);
+    protected readonly showEmailForm = computed(() => !this.showPasswordReset() && !this.showPassword());
     protected readonly showOtherMethods = computed(
         () => this.allowAlternativeSignIn() && !this.showPasswordReset() && (this.passwordStep() || this.codeSent()),
     );
@@ -162,7 +146,7 @@ export class AuthComponent {
     protected readonly passwordResetCooldownSeconds = signal<number>(0);
     protected readonly loginFieldErrors = this.formManager.loginFieldErrors;
     protected readonly passwordResetFieldErrors = this.formManager.passwordResetFieldErrors;
-    protected readonly isLoginSubmitDisabled = computed(() => this.isSubmitting() || this.isRestoring());
+    protected readonly isLoginSubmitDisabled = computed(() => this.isSubmitting() || this.isRestoring() || this.googleBusy());
     protected readonly loginSubmitLabelKey = computed(() => (this.isSubmitting() ? 'COMMON.LOADING' : 'AUTH.LOGIN.LOGIN'));
     private stopPasswordResetCooldown: (() => void) | null = null;
     private passwordResetViewVersion = 0;
@@ -172,9 +156,6 @@ export class AuthComponent {
 
     public constructor() {
         afterNextRender(() => {
-            if (this.allowAlternativeSignIn() && !this.initialPasswordReset()) {
-                this.lastMethod.set(this.storage.getItem('local', LAST_METHOD));
-            }
             this.supportsPasskeys.set(this.passkeyBrowser.isSupported());
             if (this.allowAlternativeSignIn()) {
                 this.facebook
@@ -187,9 +168,14 @@ export class AuthComponent {
         });
         this.subscribeFormChanges();
         this.registerRenderingEffects();
-        void this.googleManager.initializeAsync(credential => {
-            this.onGoogleCredential(credential);
-        });
+        void this.googleManager.initializeAsync(
+            credential => {
+                this.onGoogleCredential(credential);
+            },
+            () => {
+                this.setGlobalError('AUTH.GOOGLE.UNAVAILABLE');
+            },
+        );
     }
 
     private subscribeFormChanges(): void {
@@ -233,6 +219,14 @@ export class AuthComponent {
             preserveFragment: true,
             ...(returnUrl !== null && returnUrl.length > 0 ? { queryParams: { returnUrl } } : {}),
         });
+    }
+
+    protected startGoogle(): void {
+        if (!this.googleReady() || this.providersDisabled() || !this.showProviders()) {
+            return;
+        }
+        this.clearGlobalError();
+        this.googleManager.start();
     }
 
     protected startFacebook(): void {
@@ -290,7 +284,6 @@ export class AuthComponent {
                 return;
             }
             if (result === 'success') {
-                this.rememberMethod('password');
                 await this.completeAuthenticatedNavigationAsync();
                 this.closeDialogIfAny();
                 return;
@@ -361,13 +354,12 @@ export class AuthComponent {
             return;
         }
         this.clearGlobalError();
-        this.emailChosen.set(true);
         this.loginForm().reset({ email, password: '' });
         this.passwordAddress.set(email);
         afterNextRender(() => this.loginFormComponent()?.focusPassword(), { injector: this.injector });
     }
 
-    protected changeEmail(): void {
+    protected changeEmail(focus: 'email' | 'methods' = 'email'): void {
         if (this.isLoginSubmitDisabled()) {
             return;
         }
@@ -375,8 +367,7 @@ export class AuthComponent {
         this.clearGlobalError();
         this.loginForm().reset({ email, password: '' });
         this.passwordAddress.set(null);
-        this.emailChosen.set(true);
-        this.codeForm()?.editAddress(email);
+        this.codeForm()?.editAddress(email, focus);
     }
 
     protected otherMethods(): void {
@@ -384,25 +375,11 @@ export class AuthComponent {
             return;
         }
         if (this.passwordStep()) {
-            this.changeEmail();
+            this.changeEmail('methods');
         } else {
-            this.codeForm()?.editAddress();
+            this.codeForm()?.editAddress(undefined, 'methods');
         }
-        this.emailChosen.set(false);
-    }
-
-    protected onEmailEdit(): void {
-        this.emailChosen.set(true);
-        this.clearGlobalError();
-    }
-
-    protected useEmail(): void {
-        if (this.providersDisabled()) {
-            return;
-        }
-        this.clearGlobalError();
-        this.emailChosen.set(true);
-        this.codeForm()?.editAddress();
+        this.entry().nativeElement.focus();
     }
 
     protected requestCode(): void {
@@ -444,7 +421,6 @@ export class AuthComponent {
             }
             this.isSubmitting.set(false);
             if (result === 'success') {
-                this.rememberMethod(method);
                 void this.completeAuthenticatedNavigationAndCloseAsync();
             } else if (result === 'rateLimited' || result === 'accountMismatch') {
                 this.handleLoginResult(result);
@@ -461,14 +437,18 @@ export class AuthComponent {
             return;
         }
         this.isSubmitting.set(true);
-        const request: GoogleLoginRequest = { credential, rememberMe: true, expectedUserId: this.confirmationUserId() ?? undefined };
+        const request: GoogleLoginRequest = {
+            credential,
+            ...(this.googleManager.usesAuthorizationCode() ? { authorizationCode: true } : {}),
+            rememberMe: true,
+            expectedUserId: this.confirmationUserId() ?? undefined,
+        };
         this.authFlowFacade.loginWithGoogle(request).subscribe(result => {
             if (this.destroyRef.destroyed) {
                 return;
             }
             this.isSubmitting.set(false);
             if (result === 'success') {
-                this.rememberMethod('google');
                 void this.completeAuthenticatedNavigationAndCloseAsync();
                 return;
             }
@@ -490,17 +470,6 @@ export class AuthComponent {
 
             this.setGlobalError('FORM_ERRORS.UNKNOWN');
         });
-    }
-
-    private rememberMethod(method: 'google' | 'passkey' | 'password' | 'email'): void {
-        if (!this.allowAlternativeSignIn()) {
-            return;
-        }
-        if (method === 'google' || method === 'passkey') {
-            this.storage.setItem('local', LAST_METHOD, method);
-        } else {
-            this.storage.removeItem('local', LAST_METHOD);
-        }
     }
 
     protected onPasswordResetOpen(): void {

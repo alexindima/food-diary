@@ -26,6 +26,7 @@ public sealed partial class AuthenticationCommandHandlerTests {
             CreateUserAuthenticationIdentityService(new StubUserRepository(user)), notifications,
             new StubNotificationWriter(notifications),
             new StubGoogleTokenValidator(new GoogleIdentityPayload(GoogleIssuer, GoogleSubject, user.Email!, "Alex", "User", "en")),
+            new StubGoogleCodeExchange(),
             new StubDateTimeProvider(), tokens);
         AuthenticationClientContext? client = admin
             ? new AuthenticationClientContext("google", IpAddress: null, UserAgent: null, CredentialKind: AuthenticationCredentialKind.AdminBrowser)
@@ -41,6 +42,68 @@ public sealed partial class AuthenticationCommandHandlerTests {
 
     private const string GoogleIssuer = "https://accounts.google.com";
     private const string GoogleSubject = "google-subject";
+    private const string GoogleBrowserOrigin = "https://app.example.test:8443";
+
+    private sealed class StubGoogleCodeExchange(GoogleIdentityPayload? payload = null) : IGoogleCodeExchange {
+        public List<(string Code, string Origin, CancellationToken Token)> Calls { get; } = [];
+
+        public Task<Result<GoogleIdentityPayload>> ExchangeAsync(string code, string origin, CancellationToken cancellationToken) {
+            Calls.Add((code, origin, cancellationToken));
+            return Task.FromResult(Result.Success(payload ?? throw new InvalidOperationException("Unexpected Google code exchange.")));
+        }
+    }
+
+    [Fact]
+    public async Task GoogleLoginHandler_WithBrowserCode_ExchangesOnceAndIssuesRememberedSessionForLinkedAccount() {
+        var user = User.Create("google-linked@example.test", "hash");
+        user.LinkGoogleIdentity(GoogleIssuer, GoogleSubject);
+        var payload = new GoogleIdentityPayload(GoogleIssuer, GoogleSubject, Assert.IsType<string>(user.Email), "Alex", "User", "en");
+        var exchange = new StubGoogleCodeExchange(payload);
+        var notifications = new StubNotificationRepository();
+        var tokens = new StubAuthenticationTokenService();
+        var handler = new GoogleLoginCommandHandler(
+            CreateUserAuthenticationIdentityService(new StubUserRepository(user)), notifications, new StubNotificationWriter(notifications),
+            new StubGoogleTokenValidator(payload, validateFailure: true), exchange, new StubDateTimeProvider(), tokens);
+        var client = new AuthenticationClientContext("google", IpAddress: null, UserAgent: null, CredentialKind: AuthenticationCredentialKind.Browser);
+        var command = new GoogleLoginCommand("browser-code", RememberMe: true, ClientContext: client, AuthorizationCodeOrigin: GoogleBrowserOrigin);
+        using var source = new CancellationTokenSource();
+
+        Result<AuthenticationModel> result = await handler.Handle(command, source.Token);
+
+        ResultAssert.Success(result);
+        Assert.Equal((command.Credential, GoogleBrowserOrigin, source.Token), Assert.Single(exchange.Calls));
+        Assert.Equal(user.Id, tokens.LastPrincipal!.UserId);
+        Assert.Equal(client, tokens.LastClientContext);
+        Assert.True(tokens.LastRememberMe);
+        Assert.Empty(notifications.Notifications);
+    }
+
+    [Theory]
+    [InlineData(AuthenticationCredentialKind.Browser, "")]
+    [InlineData(AuthenticationCredentialKind.Browser, "  ")]
+    [InlineData(AuthenticationCredentialKind.Bearer, GoogleBrowserOrigin)]
+    [InlineData(AuthenticationCredentialKind.AdminBrowser, GoogleBrowserOrigin)]
+    [InlineData(null, GoogleBrowserOrigin)]
+    public async Task GoogleLoginHandler_WithoutBrowserOrOrigin_RejectsCodeBeforeExchange(AuthenticationCredentialKind? kind, string origin) {
+        var notifications = new StubNotificationRepository();
+        var tokens = new StubAuthenticationTokenService();
+        var exchange = new StubGoogleCodeExchange();
+        var handler = new GoogleLoginCommandHandler(
+            CreateUserAuthenticationIdentityService(new StubUserRepository()), notifications, new StubNotificationWriter(notifications),
+            new StubGoogleTokenValidator(new GoogleIdentityPayload(GoogleIssuer, GoogleSubject, "google@example.test", "Alex", "User", "en")),
+            exchange, new StubDateTimeProvider(), tokens);
+        AuthenticationClientContext? client = kind is { } credentialKind
+            ? new AuthenticationClientContext("google", IpAddress: null, UserAgent: null, CredentialKind: credentialKind)
+            : null;
+        var command = new GoogleLoginCommand("browser-code", ClientContext: client, AuthorizationCodeOrigin: origin);
+
+        Result<AuthenticationModel> result = await handler.Handle(command, CancellationToken.None);
+
+        ResultAssert.Failure(result, "Authentication.GoogleInvalidToken");
+        Assert.Empty(exchange.Calls);
+        Assert.Null(tokens.LastPrincipal);
+        Assert.Empty(notifications.Notifications);
+    }
 
     [Fact]
     public async Task GoogleLoginHandler_WhenCredentialValidationFails_ReturnsFailure() {
@@ -53,6 +116,7 @@ public sealed partial class AuthenticationCommandHandlerTests {
             new StubGoogleTokenValidator(
                 new GoogleIdentityPayload(GoogleIssuer, GoogleSubject, "google@example.com", "Alex", "User", "en"),
                 validateFailure: true),
+            new StubGoogleCodeExchange(),
             new StubDateTimeProvider(),
             tokenService);
 
@@ -75,6 +139,7 @@ public sealed partial class AuthenticationCommandHandlerTests {
             notificationRepository,
             new StubNotificationWriter(notificationRepository),
             new StubGoogleTokenValidator(new GoogleIdentityPayload(GoogleIssuer, GoogleSubject, Assert.IsType<string>(user.Email), "Alex", "User", "en")),
+            new StubGoogleCodeExchange(),
             new StubDateTimeProvider(),
             tokenService);
 
@@ -95,6 +160,7 @@ public sealed partial class AuthenticationCommandHandlerTests {
             notificationRepository,
             new StubNotificationWriter(notificationRepository),
             new StubGoogleTokenValidator(new GoogleIdentityPayload(GoogleIssuer, GoogleSubject, Assert.IsType<string>(user.Email), "Alex", "User", "en")),
+            new StubGoogleCodeExchange(),
             new StubDateTimeProvider(),
             new StubAuthenticationTokenService());
 
@@ -113,6 +179,7 @@ public sealed partial class AuthenticationCommandHandlerTests {
             notificationRepository,
             new StubNotificationWriter(notificationRepository),
             new StubGoogleTokenValidator(new GoogleIdentityPayload(GoogleIssuer, GoogleSubject, "google@example.com", "Alex", "User", "en")),
+            new StubGoogleCodeExchange(),
             new StubDateTimeProvider(),
             new StubAuthenticationTokenService());
 
@@ -135,6 +202,7 @@ public sealed partial class AuthenticationCommandHandlerTests {
             notificationRepository,
             new StubNotificationWriter(notificationRepository),
             new StubGoogleTokenValidator(new GoogleIdentityPayload(GoogleIssuer, GoogleSubject, "google@example.com", "Alex", "User", "en")),
+            new StubGoogleCodeExchange(),
             new StubDateTimeProvider(),
             new StubAuthenticationTokenService());
 
@@ -154,6 +222,7 @@ public sealed partial class AuthenticationCommandHandlerTests {
             notificationRepository,
             new StubNotificationWriter(notificationRepository),
             new StubGoogleTokenValidator(new GoogleIdentityPayload(GoogleIssuer, GoogleSubject, Assert.IsType<string>(user.Email), "Alex", "User", "en")),
+            new StubGoogleCodeExchange(),
             new StubDateTimeProvider(),
             new StubAuthenticationTokenService());
 

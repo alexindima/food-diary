@@ -33,6 +33,12 @@ public static class IdentityProviderRegistration {
             .Validate(GoogleAuthOptions.HasValidClientId,
                 "GoogleAuth:ClientId must be empty or contain at most 512 non-whitespace characters.")
             .ValidateOnStart();
+        services.AddHttpClient<IGoogleCodeExchange, GoogleCodeExchange>()
+            .RemoveAllLoggers()
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+            });
         services.AddOptions<TelegramAuthOptions>()
             .Bind(configuration.GetSection(TelegramAuthOptions.SectionName))
             .Validate(TelegramAuthOptions.HasValidAuthTtl,

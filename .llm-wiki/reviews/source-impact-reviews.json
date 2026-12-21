@@ -59,8 +59,8 @@
       "sources": [
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
-          "sha256": "9ef7e223706b7e432c2e9a588468e3d4546476000f926bea83cc55d008c2dcc1",
-          "reviewReason": "The browser session guide now describes both persistent web sign-in and Facebook discovery on ordinary website and PWA URLs. The client still delegates session issuance to the API and keeps the existing recovery and passkey flows."
+          "sha256": "7e87f0d945eb525f7ba35a8ea0811faba875e3df804f2851b8bc2ce06e308b42",
+          "reviewReason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret."
         },
         {
           "path": "docs/frontend/API_SDK.md",
@@ -74,19 +74,19 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
-          "sha256": "859d4e8772c3b3ca0e3fd3028adeb327e2573cb2e21bfe29474f5f4f022e6dfd",
-          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
+          "sha256": "1bc60147cacf21c982f58c5829abb740c298e1415060465a37139c6e05fcfb18",
+          "reviewReason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret."
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "ac4b549d1d6782cb2967173a3ddbd5bffffe03c43d60e2ba6314fcbfea867fc3",
-          "reviewReason": "The generated user contract now assigns the email code operations to a lazy SDK. SSO start stays with the diary and the exchange remains in the admin SDK. Both production builds pass, and the existing SDK adapter guidance still applies."
+          "sha256": "bee2eb30bdcdf3c71b6dbaafee575be01370dfb03da63e968befbd6559c4f5ae",
+          "reviewReason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret."
         }
       ],
-      "reason": "The browser session guide now describes both persistent web sign-in and Facebook discovery on ordinary website and PWA URLs. The client still delegates session issuance to the API and keeps the existing recovery and passkey flows.",
+      "reason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret.",
       "baseRef": "HEAD",
-      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
-      "reviewedAtUtc": "2026-12-21T03:41:14.0006940Z"
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:32:17.2705917Z"
     },
     {
       "pageId": "module.mail-services",
@@ -172,8 +172,8 @@
         },
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
-          "sha256": "9ef7e223706b7e432c2e9a588468e3d4546476000f926bea83cc55d008c2dcc1",
-          "reviewReason": "EmailTemplates owns the template catalog and FeatureRollouts owns tester membership. The manifest and project tests keep both inside the existing hosts. The default persistent web session is requested through the same API, preserving the fixed admin session policy described on the page."
+          "sha256": "7e87f0d945eb525f7ba35a8ea0811faba875e3df804f2851b8bc2ce06e308b42",
+          "reviewReason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
@@ -181,10 +181,10 @@
           "reviewReason": "EmailTemplates owns the template catalog and FeatureRollouts owns tester membership. The manifest and project tests keep both inside the existing hosts. The default persistent web session is requested through the same API, preserving the fixed admin session policy described on the page."
         }
       ],
-      "reason": "EmailTemplates owns the template catalog and FeatureRollouts owns tester membership. The manifest and project tests keep both inside the existing hosts. The default persistent web session is requested through the same API, preserving the fixed admin session policy described on the page.",
-      "baseRef": "origin/master",
-      "gitHead": "f3e02b316a90deac85cfd3a318cfe169140c9646",
-      "reviewedAtUtc": "2026-12-21T09:13:14.2690043Z"
+      "reason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret.",
+      "baseRef": "HEAD",
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:32:17.8161165Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -193,8 +193,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "0d61df24ac17e46f08d43c22d1c8fb2922ebd3ef8bebfcf280343d958e23175c",
-          "reviewReason": "The new email code form test removes one Angular component from the inventory without direct specs. The project matrix and dependency review commands remain unchanged."
+          "sha256": "4a7c28871a33a889d7cce50bf7b4fe7992c43494b946f51bcd09a0b746fe564d",
+          "reviewReason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -207,10 +207,10 @@
           "reviewReason": "The dependency matrix tracks the new EmailTemplates and FeatureRollouts projects. The generated health index reports no enforced drift and now lists the sign-in child views. The index schema and its project-edge and Angular component queries remain the same."
         }
       ],
-      "reason": "The new email code form test removes one Angular component from the inventory without direct specs. The project matrix and dependency review commands remain unchanged.",
+      "reason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply.",
       "baseRef": "HEAD",
-      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
-      "reviewedAtUtc": "2026-12-21T09:35:06.1779966Z"
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:15:06.7489473Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -219,19 +219,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "148b3455406eeaacd70f3b514d20d11edba23a6b035128ea080fe6b817fee1f7",
-          "reviewReason": "The EmailTemplates extraction keeps the Admin endpoints and template DTOs stable. The separate email code endpoints and generated SDK bindings stay with the pending authentication work. The backend contract index resolves template queries to EmailTemplates."
+          "sha256": "aa14614550432d973931ee5bb1311977275fd6c33e9a0b8062e3e7d0e5cef150",
+          "reviewReason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "3da62677156bd6c3becdfdc7d453bc90dce5d10866412545d568d4f2d8d16a74",
-          "reviewReason": "The EmailTemplates extraction keeps the Admin endpoints and template DTOs stable. The separate email code endpoints and generated SDK bindings stay with the pending authentication work. The backend contract index resolves template queries to EmailTemplates."
+          "sha256": "a123045d20e8a85651ef303707984415dcf1ef8644f6db92e31650b73bbe8914",
+          "reviewReason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid."
         }
       ],
-      "reason": "The EmailTemplates extraction keeps the Admin endpoints and template DTOs stable. The separate email code endpoints and generated SDK bindings stay with the pending authentication work. The backend contract index resolves template queries to EmailTemplates.",
+      "reason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid.",
       "baseRef": "HEAD",
-      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
-      "reviewedAtUtc": "2026-12-20T22:07:58.0245456Z"
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:15:08.5970149Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -240,14 +240,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/configuration-index.json",
-          "sha256": "2860ce33e5885d33005902215abb87a6e6aea6c8b12fa3d242d6b19d633044ca",
-          "reviewReason": "FacebookAuthOptions adds provider configuration keys with an explicit enable switch. The configuration index inventories key names. The existing configuration lookup and rollout checks still apply."
+          "sha256": "54348b2437b8919f9f464c36c77e8f534c239ae0a16a98af183c9e463422666d",
+          "reviewReason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply."
         }
       ],
-      "reason": "FacebookAuthOptions adds provider configuration keys with an explicit enable switch. The configuration index inventories key names. The existing configuration lookup and rollout checks still apply.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:49.9399097Z"
+      "reason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply.",
+      "baseRef": "HEAD",
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:15:09.0724973Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -298,8 +298,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "dc2fbc8ee418d9746b1dedd326bddad95f69c212b29b49dda514a7d72598305c",
-          "reviewReason": "The email code form now has a neighboring spec for request state and resend behavior. Its signal bindings and selector contracts are unchanged and the frontend index documentation remains accurate."
+          "sha256": "f1915e209e8b7247f272f9e3b9a5cd250374dc607213182a587f52a35c9be048",
+          "reviewReason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -307,10 +307,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The email code form now has a neighboring spec for request state and resend behavior. Its signal bindings and selector contracts are unchanged and the frontend index documentation remains accurate.",
+      "reason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid.",
       "baseRef": "HEAD",
-      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
-      "reviewedAtUtc": "2026-12-21T09:35:08.3814908Z"
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:15:09.6876716Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -381,19 +381,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "3da62677156bd6c3becdfdc7d453bc90dce5d10866412545d568d4f2d8d16a74",
-          "reviewReason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply."
+          "sha256": "a123045d20e8a85651ef303707984415dcf1ef8644f6db92e31650b73bbe8914",
+          "reviewReason": "New AuthGoogleManager test covers Telegram Mini App transport. Native ID tokens and normal browser flow remain separately covered."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "5dfaa4d7567ecbe1ddcab8aa5e74a194e4ecae2e148b59cc0fe2ae9c8368a493",
-          "reviewReason": "Reviewed the two changed metrics for AuthProvidersComponent and GoogleIdentityService. Post-render sizing and resize cleanup change local decision counts only. The index method, tracked markers and interpretation are unchanged."
+          "sha256": "397ce3ff50fb4e55c9bcb30222fd759219889d2801ce7d3a6d725593401a37e8",
+          "reviewReason": "New AuthGoogleManager test covers Telegram Mini App transport. Native ID tokens and normal browser flow remain separately covered."
         }
       ],
-      "reason": "Reviewed the two changed metrics for AuthProvidersComponent and GoogleIdentityService. Post-render sizing and resize cleanup change local decision counts only. The index method, tracked markers and interpretation are unchanged.",
+      "reason": "New AuthGoogleManager test covers Telegram Mini App transport. Native ID tokens and normal browser flow remain separately covered.",
       "baseRef": "HEAD",
-      "gitHead": "ecb3a530cc0a172b97aee6bfc7c4306fe90a1efc",
-      "reviewedAtUtc": "2026-12-21T11:23:17.2668158Z"
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:19:52.8287846Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -448,8 +448,13 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "cfb3f575a4c786880291cfdbf82ea2af907ca838ae551825f1c771de29dde8f4",
-          "reviewReason": "The source fingerprint changed after the development search reader update. The 5361 input count and entire runtime relationship inventory are identical, so both documented runtime paths still apply."
+          "sha256": "7d0e1e88c918b4c36b532a6d19cf22cd3ea3e41c1c9b4a877e774213c2421435",
+          "reviewReason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret."
+        },
+        {
+          "path": "docker-compose.yml",
+          "sha256": "b8cd816e2d0a20e874051a79437ec7fd52ca59549010ae7cc48d86cc53c50c95",
+          "reviewReason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -487,10 +492,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "The source fingerprint changed after the development search reader update. The 5361 input count and entire runtime relationship inventory are identical, so both documented runtime paths still apply.",
+      "reason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret.",
       "baseRef": "HEAD",
-      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
-      "reviewedAtUtc": "2026-12-21T09:38:55.9427182Z"
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:32:18.3823673Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -499,14 +504,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "0a84b7eacd73ba4249956322f8a5539f30804e6ee599c6bc9b874bbc8741bff4",
-          "reviewReason": "Reconciled the uncommitted email login changes with the extracted FeatureRollouts module. The Users and Identity registrations and test dependencies remain present alongside the new rollout owner and the coordinated schema. Generated indexes reflect both sets of changes."
+          "sha256": "a2be887158b3911b58d22b675e4f04971b5ce6a73b27110860031b6313b4f7ae",
+          "reviewReason": "The server binds a one-time code to the configured browser origin, performs the exchange without request logging, and validates the signed identity. The new ClientSecret candidate is configuration metadata. No value is stored in source or browser storage."
         }
       ],
-      "reason": "Reconciled the uncommitted email login changes with the extracted FeatureRollouts module. The Users and Identity registrations and test dependencies remain present alongside the new rollout owner and the coordinated schema. Generated indexes reflect both sets of changes.",
+      "reason": "The server binds a one-time code to the configured browser origin, performs the exchange without request logging, and validates the signed identity. The new ClientSecret candidate is configuration metadata. No value is stored in source or browser storage.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T19:56:38.4207744Z"
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:15:11.5127870Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -583,38 +588,18 @@
     {
       "pageId": "workflow-api-compatibility",
       "pagePath": ".llm-wiki/workflows/api-compatibility.md",
-      "pageSha256": "2e4b05262c7f1dccc4f0ff01d7b4823d64ec4825f6c6565b115c2f55330d71c4",
+      "pageSha256": "10c8bc1523c65f37f073560632d74ea159557035d739fe824e3d43d9b126d434",
       "sources": [
         {
-          "path": ".github/workflows/ci-tests.yml",
-          "sha256": "24b206476db02c8369433531cff6fd5a648ed7ddefdbd4f77793cc609b633db6",
-          "reviewReason": "The CI change expands the backend test matrix to run the shared PostgreSQL suite on two workers. The API comparison base, contract snapshots and compatibility checks are unchanged."
-        },
-        {
-          "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
-          "sha256": "b94b65580df9664e70c32f12df7924ec4e219823682f2d8f72878139cd6b2677",
-          "reviewReason": "The exported API adds two routes with request models. The admin exchange is still served and generated for admin. The unused duplicate in the internal diary SDK was removed. The compatibility comparison and the generation checks agree with the scoped contracts."
-        },
-        {
-          "path": "docs/frontend/API_SDK.md",
-          "sha256": "097b7a7a83aeee0ad150a4cc1b335113b79050dbfdd36eb6741e7f598e63e050",
-          "reviewReason": "The exported API adds two routes with request models. The admin exchange is still served and generated for admin. The unused duplicate in the internal diary SDK was removed. The compatibility comparison and the generation checks agree with the scoped contracts."
-        },
-        {
-          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApiSnapshots.cs",
-          "sha256": "a450b10df91d6ed349e94a0268edb6443617bc322633cfb13824cae7c53460e8",
-          "reviewReason": "The exported API adds two routes with request models. The admin exchange is still served and generated for admin. The unused duplicate in the internal diary SDK was removed. The compatibility comparison and the generation checks agree with the scoped contracts."
-        },
-        {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "9d5bfbc61f69285efbf5aaaa3fc9af89be262f2cce8fe99e53b8d7415fea3cc2",
-          "reviewReason": "The exported API adds two routes with request models. The admin exchange is still served and generated for admin. The unused duplicate in the internal diary SDK was removed. The compatibility comparison and the generation checks agree with the scoped contracts."
+          "sha256": "38ef8d4a701cbe7eedc804efe2d0443be7491e285bfe21e518716fa7ab7ac556",
+          "reviewReason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid."
         }
       ],
-      "reason": "The CI change expands the backend test matrix to run the shared PostgreSQL suite on two workers. The API comparison base, contract snapshots and compatibility checks are unchanged.",
+      "reason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid.",
       "baseRef": "HEAD",
-      "gitHead": "3e030c3dd2d3636aabc337e785e6d8dcb7b76284",
-      "reviewedAtUtc": "2026-12-21T08:26:32.2105402Z"
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:15:12.0839442Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -623,8 +608,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "0d61df24ac17e46f08d43c22d1c8fb2922ebd3ef8bebfcf280343d958e23175c",
-          "reviewReason": "The direct email-code form test accounts for the change from 165 to 164 components without neighboring tests. No project reference was introduced and the removal review still requires inspecting runtime consumers."
+          "sha256": "4a7c28871a33a889d7cce50bf7b4fe7992c43494b946f51bcd09a0b746fe564d",
+          "reviewReason": "The provider order and left aligned icons are covered by rendered login checks. Identity, account-linking and architecture tests exercise the new exchange without changing the established test routing."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -637,10 +622,10 @@
           "reviewReason": "Checked the two added module boundaries in the manifest and project matrix, including FeatureRollouts consuming Users. The new sign-in components have template consumers. The workflow for reviewing dependency drift and investigating removal candidates is unchanged."
         }
       ],
-      "reason": "The direct email-code form test accounts for the change from 165 to 164 components without neighboring tests. No project reference was introduced and the removal review still requires inspecting runtime consumers.",
+      "reason": "The provider order and left aligned icons are covered by rendered login checks. Identity, account-linking and architecture tests exercise the new exchange without changing the established test routing.",
       "baseRef": "HEAD",
-      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
-      "reviewedAtUtc": "2026-12-21T09:35:11.5741938Z"
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:15:12.5760666Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -964,14 +949,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/configuration-index.json",
-          "sha256": "2860ce33e5885d33005902215abb87a6e6aea6c8b12fa3d242d6b19d633044ca",
-          "reviewReason": "FacebookAuthOptions adds provider configuration keys with an explicit enable switch. The configuration index inventories key names. The existing configuration lookup and rollout checks still apply."
+          "sha256": "54348b2437b8919f9f464c36c77e8f534c239ae0a16a98af183c9e463422666d",
+          "reviewReason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply."
         }
       ],
-      "reason": "FacebookAuthOptions adds provider configuration keys with an explicit enable switch. The configuration index inventories key names. The existing configuration lookup and rollout checks still apply.",
-      "baseRef": "origin/master",
-      "gitHead": "2068df1b94bff32de8f199180ddb5518e9d20451",
-      "reviewedAtUtc": "2026-12-20T15:56:54.9757911Z"
+      "reason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply.",
+      "baseRef": "HEAD",
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:15:13.8413971Z"
     },
     {
       "pageId": "workflow-developer-experience",
@@ -1494,8 +1479,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "0a84b7eacd73ba4249956322f8a5539f30804e6ee599c6bc9b874bbc8741bff4",
-          "reviewReason": "Reconciled the uncommitted email login changes with the extracted FeatureRollouts module. The Users and Identity registrations and test dependencies remain present alongside the new rollout owner and the coordinated schema. Generated indexes reflect both sets of changes."
+          "sha256": "a2be887158b3911b58d22b675e4f04971b5ce6a73b27110860031b6313b4f7ae",
+          "reviewReason": "The server binds a one-time code to the configured browser origin, performs the exchange without request logging, and validates the signed identity. The new ClientSecret candidate is configuration metadata. No value is stored in source or browser storage."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1508,10 +1493,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The ranking term uses file names and existing query words. It adds no storage, logging or exposure of query content and keeps the existing privacy checks applicable.",
+      "reason": "The server binds a one-time code to the configured browser origin, performs the exchange without request logging, and validates the signed identity. The new ClientSecret candidate is configuration metadata. No value is stored in source or browser storage.",
       "baseRef": "HEAD",
-      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
-      "reviewedAtUtc": "2026-12-21T09:35:15.5006984Z"
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:15:14.3783018Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1717,8 +1702,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "cfb3f575a4c786880291cfdbf82ea2af907ca838ae551825f1c771de29dde8f4",
-          "reviewReason": "Compared the regenerated topology with the baseline. Only its source fingerprint changed. No registrations, runtime edges, or integration impact decisions changed."
+          "sha256": "7d0e1e88c918b4c36b532a6d19cf22cd3ea3e41c1c9b4a877e774213c2421435",
+          "reviewReason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1731,10 +1716,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Compared the regenerated topology with the baseline. Only its source fingerprint changed. No registrations, runtime edges, or integration impact decisions changed.",
+      "reason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret.",
       "baseRef": "HEAD",
-      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
-      "reviewedAtUtc": "2026-12-21T09:38:57.1775826Z"
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:32:19.0100406Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2010,8 +1995,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "0a84b7eacd73ba4249956322f8a5539f30804e6ee599c6bc9b874bbc8741bff4",
-          "reviewReason": "Reconciled the uncommitted email login changes with the extracted FeatureRollouts module. The Users and Identity registrations and test dependencies remain present alongside the new rollout owner and the coordinated schema. Generated indexes reflect both sets of changes."
+          "sha256": "a2be887158b3911b58d22b675e4f04971b5ce6a73b27110860031b6313b4f7ae",
+          "reviewReason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply."
         },
         {
           "path": "AGENTS.md",
@@ -2019,10 +2004,10 @@
           "reviewReason": "The added root rules govern billing, aggregate replacement, recipient checks and relay data access. The sensitive inventory changes source lines only. These rules do not change policy triggers or the evidence workflow."
         }
       ],
-      "reason": "Reconciled the uncommitted email login changes with the extracted FeatureRollouts module. The Users and Identity registrations and test dependencies remain present alongside the new rollout owner and the coordinated schema. Generated indexes reflect both sets of changes.",
+      "reason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T19:56:38.9728391Z"
+      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
+      "reviewedAtUtc": "2026-12-21T12:15:13.1405968Z"
     },
     {
       "pageId": "workflow.evals",

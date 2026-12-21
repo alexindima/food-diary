@@ -1,4 +1,4 @@
-<div class="auth fd-stack fd-gap-sm">
+<div #entry class="auth fd-stack fd-gap-sm" tabindex="-1" role="group" [attr.aria-label]="'AUTH.DIALOG_TITLE' | translate">
     @if (allowAlternativeSignIn()) {
         <fd-auth-email-code-form
             [active]="showEmailForm()"
@@ -6,7 +6,7 @@
             [globalError]="globalError()"
             [submitting]="isLoginSubmitDisabled"
             [linkRequired]="googleLinkRequired()"
-            (edited)="onEmailEdit()"
+            (edited)="clearGlobalError()"
             (verify)="onEmailCodeSubmit($event)"
             (password)="openPassword($event)"
         />
@@ -44,13 +44,13 @@
     }
     @if (showProviders()) {
         <fd-auth-providers
-            [preferred]="preferred()"
+            [googleEnabled]="googleReady()"
+            [googleBusy]="googleBusy()"
             [passkeysEnabled]="passkeysEnabled()"
             [hiddenTelegram]="hideTelegram()"
             [facebookEnabled]="facebookEnabled()"
             [disabled]="providersDisabled()"
-            [globalError]="globalError()"
-            (emailSelected)="useEmail()"
+            (googleSelected)="startGoogle()"
             (passkeySelected)="onPasskey($event)"
             (facebookSelected)="startFacebook()"
             (telegramSelected)="openTelegram()"

@@ -442,11 +442,7 @@
         "ENTRY": {
             "TITLE": "Sign in or create an account",
             "ACCEPT": "By creating an account, you accept the",
-            "WELCOME": "Welcome back",
-            "LAST_GOOGLE": "You last signed in on this device with Google.",
-            "LAST_PASSKEY": "You last signed in on this device with a passkey.",
             "OR": "or",
-            "EMAIL": "Continue with email",
             "PASSWORD": "Sign in with password",
             "PASSWORD_TITLE": "Enter your password",
             "CODE_TITLE": "Check your inbox",
@@ -557,9 +553,9 @@
         },
         "GOOGLE": {
             "OR": "or continue with",
-            "LOGIN_BUTTON": "Continue with Google",
+            "CONTINUE": "Continue with Google",
             "REGISTER_BUTTON": "Register with Google",
-            "UNAVAILABLE": "Google sign-in is unavailable right now.",
+            "UNAVAILABLE": "Couldn’t open Google sign-in. Allow pop-ups for this site or choose another sign-in method.",
             "LINK_REQUIRED_ACTION": "Google sign-in isn’t connected yet. Sign in as usual, then connect Google in Security and sign-in in your Food Diary profile.",
             "LINK_REQUIRED_TITLE": "Google sign-in isn’t connected yet",
             "LINK_REQUIRED_DESCRIPTION": "This email already has a Food Diary account. Sign in as usual, then connect Google in Security and sign-in. We’ll take you there."

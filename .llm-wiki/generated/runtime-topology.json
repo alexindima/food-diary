@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "970d3b5222013ad37cd6c5458e4c6138f8285331d0840a7ebaf710309badaa70",
-    "sourceFileCount": 5361
+    "sourceFingerprint": "7347f691aa3285ae427a3061c3b06fc7cc0ceb2d5c51db07de81ce4fd9708d61",
+    "sourceFileCount": 5363
   },
   "summary": {
     "composeServices": 20,
     "hostedServices": 18,
-    "httpClients": 28,
+    "httpClients": 29,
     "webhooks": 22,
     "recurringJobRegistrations": 22,
-    "networkPolicies": 59
+    "networkPolicies": 60
   },
   "semantics": {
     "declared": "Compose fields describe repository declarations, not effective production exposure or IAM.",
@@ -799,6 +799,13 @@
         "timeout-or-delay"
       ],
       "behaviorSignalScope": "class-window"
+    },
+    {
+      "contract": "IGoogleCodeExchange",
+      "implementation": "GoogleCodeExchange",
+      "registrationPath": "Modules/Identity/Infrastructure/IdentityProviderRegistration.cs",
+      "behaviorSignals": [],
+      "behaviorSignalScope": "registration-window"
     },
     {
       "contract": "IMailInboxClient",
@@ -1694,6 +1701,25 @@
       ],
       "behaviorSignals": [
         "cancellation-propagation-candidate",
+        "timeout-or-delay"
+      ],
+      "behaviorSignalScope": "policy-file",
+      "evidenceStatus": "inferred-from-code",
+      "runtimeEvidenceRequired": [
+        "effective DNS result at connection time",
+        "effective proxy and redirect behavior"
+      ]
+    },
+    {
+      "name": "GoogleCodeExchange",
+      "path": "Modules/Identity/Infrastructure/Providers/Authentication/GoogleCodeExchange.cs",
+      "securitySignals": [
+        "ip-address-policy",
+        "uri-policy"
+      ],
+      "behaviorSignals": [
+        "cancellation-propagation-candidate",
+        "duplicate-or-replay-control",
         "timeout-or-delay"
       ],
       "behaviorSignalScope": "policy-file",

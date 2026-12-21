@@ -28,6 +28,7 @@ describe('Public landing account dialog ownership', () => {
         const router = TestBed.inject(Router);
         click(landing(harness), '.hero__cta--secondary button');
         const login = await openedDialogAsync(harness, '#auth-login-email');
+        expect(document.activeElement).toBe(login.closest('[role="dialog"]'));
         const email = login.querySelector<HTMLInputElement>('#auth-login-email');
         if (email === null) {
             throw new Error('Expected the sign-in email field');
@@ -45,6 +46,7 @@ describe('Public landing account dialog ownership', () => {
 
         click(landing(harness), '.hero__cta--primary button');
         const registration = await openedDialogAsync(harness, '#auth-login-email');
+        expect(document.activeElement).toBe(registration.closest('[role="dialog"]'));
         expect(registration).not.toBe(login);
         expect(registration.querySelector<HTMLInputElement>('#auth-login-email')?.value).toBe('');
         expect(registration.querySelector('input[type="checkbox"], [role="tab"], #current-password')).toBeNull();
@@ -191,7 +193,13 @@ async function renderLandingAsync(): Promise<RouterTestingHarness> {
             providers: [
                 {
                     provide: AuthGoogleManager,
-                    useValue: { ready: signal(false), initializeAsync: vi.fn().mockResolvedValue(undefined), renderButton: vi.fn() },
+                    useValue: {
+                        ready: signal(false),
+                        busy: signal(false),
+                        usesAuthorizationCode: signal(false),
+                        initializeAsync: vi.fn().mockResolvedValue(undefined),
+                        start: vi.fn(),
+                    },
                 },
             ],
         },

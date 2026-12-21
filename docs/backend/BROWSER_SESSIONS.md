@@ -3,6 +3,36 @@
 The user website and admin UI authenticate through opaque HttpOnly cookies in
 the existing API (ADR 0058). Telegram's server bot retains bearer authentication.
 
+## Google sign-in on the user website
+
+The Google button opens the account chooser only on a click. The web client
+posts the one-time authorization code to the existing Google login endpoint
+with `authorizationCode: true` and `X-FoodDiary-Client: web`. The API checks the
+browser Origin, exchanges the code and validates the signed ID token before
+applying the usual account linking and session rules. Native login, admin
+authentication and profile linking continue to send ID tokens.
+
+Before deploying, verify that the API's existing `GoogleAuth__ClientId` matches
+the website's OAuth web client in Google Cloud. Register the website under
+Authorized JavaScript origins for that same client.
+
+In production, keep these settings in `/etc/fooddiary/google-auth.env` on the
+server, owned by root with mode `0600`.
+
+- `GoogleAuth__ClientSecret` holds the secret for that OAuth web client.
+- `GoogleAuth__BrowserOrigin` is the exact website origin, such as
+  `https://fooddiary.club`. Include any non-default port and omit the path and
+  trailing slash. Use HTTPS outside local development.
+
+Only `api` and `api-green` load this optional file. Keep the secret out of
+the shared `fooddiary.env`, client builds, and logs. Creating or updating the
+file leaves running containers unchanged. The next deployment applies it
+when Compose creates the new API container. Without the exchange settings,
+the API cannot complete Google sign-in on the website. After deployment,
+verify sign-in with a linked account and cancellation of the chooser.
+
+## Forwarded proxy configuration
+
 Production Nginx uses host networking and reaches the bridge-network API through
 the Compose gateway. Before recreating API, deployment runs
 `python3 scripts/deploy/configure_forwarded_proxy.py` from `/opt/fooddiary`.

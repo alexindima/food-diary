@@ -9,4 +9,5 @@ public sealed record GoogleLoginCommand(
     string Credential,
     bool RememberMe = false,
     AuthenticationClientContext? ClientContext = null,
-    Guid? ExpectedUserId = null) : ICommand<Result<AuthenticationModel>>;
+    Guid? ExpectedUserId = null,
+    string? AuthorizationCodeOrigin = null) : ICommand<Result<AuthenticationModel>>;

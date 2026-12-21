@@ -44,7 +44,7 @@ export class PublicAuthDialogService {
         const dialog = this.fdDialogService.open(AuthDialogComponent, {
             preset: 'form',
             ariaLabel: this.translate.instant('AUTH.DIALOG_TITLE'),
-            autoFocus: '#auth-login-email',
+            autoFocus: 'dialog',
             data: { mode, returnUrl, adminReturnUrl, messageKey },
         });
         if (destroyRef !== undefined) {

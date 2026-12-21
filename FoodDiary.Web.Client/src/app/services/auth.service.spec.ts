@@ -165,8 +165,10 @@ describe('Passkey invitations for new browser sessions', () => {
         signIn();
         expect(offer.candidate()).toBeNull();
         const expectedUserId = entityId<'user'>(response.user.id);
-        service.loginWithGoogle({ credential: 'google-fixture', expectedUserId }).subscribe();
-        requests.expectOne(`${base}/google`).flush(response);
+        service.loginWithGoogle({ credential: 'google-code', authorizationCode: true, expectedUserId }).subscribe();
+        const google = requests.expectOne(`${base}/google`);
+        expect(google.request.body).toEqual({ credential: 'google-code', authorizationCode: true, expectedUserId, rememberMe: true });
+        google.flush(response);
         expect(offer.candidate()).toBeNull();
         service.login(new LoginRequest({ email: login.email, password: login.password, expectedUserId })).subscribe();
         requests.expectOne(`${base}/login`).flush(response);

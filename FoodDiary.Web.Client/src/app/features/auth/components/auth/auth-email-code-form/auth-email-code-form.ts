@@ -77,7 +77,7 @@ export class AuthEmailCodeFormComponent {
     private readonly lastAddress = signal('');
     private expiry: number | null = null;
     private stopCountdown?: () => void;
-    protected readonly error = computed(() => this.sendError() ?? this.globalError());
+    protected readonly error = computed(() => this.globalError() ?? this.sendError());
     // eslint-disable-next-line local/prefer-protected-template-members -- AuthComponent coordinates the challenge across email and password steps.
     public readonly sending = signal(false);
     protected readonly busy = computed(() => this.sending() || this.submitting()());
@@ -123,7 +123,6 @@ export class AuthEmailCodeFormComponent {
         this.destroyRef.onDestroy(() => {
             this.browser.clearTimeout(this.expiry);
         });
-        this.focusField();
     }
 
     protected clearError(): void {
@@ -153,14 +152,16 @@ export class AuthEmailCodeFormComponent {
     }
 
     // eslint-disable-next-line local/prefer-protected-template-members -- AuthComponent coordinates the challenge across email and password steps.
-    public editAddress(address = this.address()): void {
+    public editAddress(address = this.address(), focus: 'email' | 'methods' = 'email'): void {
         if (this.busy()) {
             return;
         }
         this.clearError();
         this.sent.set(false);
         this.fields().reset({ email: address, code: '' });
-        this.focusField();
+        if (focus === 'email') {
+            this.focusField();
+        }
     }
 
     // eslint-disable-next-line local/prefer-protected-template-members -- AuthComponent coordinates the challenge across email and password steps.

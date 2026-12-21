@@ -1,10 +1,9 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { DestroyRef, inject, PLATFORM_ID, RendererFactory2, Service, signal } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { computed, DestroyRef, inject, PLATFORM_ID, Service, signal } from '@angular/core';
 
 import { environment } from '../../../../../../environments/environment';
-import { GoogleIdentityService } from '../../../../../shared/auth/google-identity.service';
-import { resolveTranslateLanguage } from '../../../../../shared/i18n/translate-language.utils';
+import { BrowserSessionStateService } from '../../../../../shared/auth/browser-session-state.service';
+import { type GoogleCodeRequest, GoogleIdentityService } from '../../../../../shared/auth/google-identity.service';
 import { isMobileShellWindow } from '../../../../../shared/platform/mobile-shell-runtime';
 
 type SocialLoginGoogleResult = {
@@ -32,143 +31,95 @@ type CapacitorWindow = Window & {
 @Service()
 export class AuthGoogleManager {
     private readonly googleIdentityService = inject(GoogleIdentityService);
+    private readonly session = inject(BrowserSessionStateService);
     private readonly document = inject(DOCUMENT);
     private readonly platformId = inject(PLATFORM_ID);
-    private readonly renderer = inject(RendererFactory2).createRenderer(null, null);
-    private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
-    private readonly isBrowser = isPlatformBrowser(this.platformId);
-
-    public readonly ready = signal<boolean>(false);
+    private readonly clientId = environment.googleClientId ?? '';
     private readonly nativePlugin = signal<SocialLoginPlugin | null>(null);
-    private callback: ((credential: string) => void) | null = null;
-    private nativeClickUnlisten: (() => void) | null = null;
-    private nativeLoginInProgress = false;
+    private requestCodeAsync: GoogleCodeRequest | null = null;
+    private onCredential?: (credential: string) => void;
+    private onUnavailable?: () => void;
 
-    public constructor() {
-        this.destroyRef.onDestroy(() => {
-            this.callback = null;
-            this.nativeClickUnlisten?.();
-        });
-    }
+    public readonly ready = signal(false);
+    public readonly busy = signal(false);
+    public readonly usesAuthorizationCode = computed(() => this.nativePlugin() === null);
 
-    public async initializeAsync(callback: (credential: string) => void): Promise<void> {
-        this.callback = callback;
-        const clientId = environment.googleClientId ?? '';
-        if (clientId.length === 0) {
+    public async initializeAsync(onCredential: (credential: string) => void, onUnavailable: () => void): Promise<void> {
+        if (!isPlatformBrowser(this.platformId) || this.clientId.length === 0) {
             return;
         }
 
-        const socialLogin = await this.tryInitializeNativeAsync(clientId);
-        if (this.destroyRef.destroyed) {
-            return;
-        }
-        if (socialLogin !== null) {
-            this.nativePlugin.set(socialLogin);
-            this.ready.set(true);
-            return;
-        }
-        await this.initializeBrowserAsync(clientId);
-    }
-
-    public renderButton(target: HTMLElement | undefined, preferred = false): void {
-        if (target === undefined || !this.ready()) {
-            return;
-        }
-        this.renderer.setProperty(target, 'textContent', '');
-        const socialLogin = this.nativePlugin();
-        if (socialLogin !== null) {
-            this.renderNativeButton(target, socialLogin);
-            return;
-        }
-        this.googleIdentityService.renderButton(target, preferred ? 'filled_blue' : 'outline', this.getGoogleLocale(), 'dialog');
-    }
-
-    private async initializeBrowserAsync(clientId: string): Promise<void> {
-        try {
-            await this.googleIdentityService.initializeAsync({
-                clientId,
-                callback: credential => {
-                    this.callback?.(credential);
-                },
-            });
-            if (this.destroyRef.destroyed) {
-                return;
+        this.onCredential = onCredential;
+        this.onUnavailable = onUnavailable;
+        const plugin = this.getNativePlugin();
+        if (plugin !== undefined) {
+            try {
+                await plugin.initialize({ google: { webClientId: this.clientId } });
+                this.nativePlugin.set(plugin);
+            } catch {
+                // A shell without an available plugin can still offer the web flow.
             }
-            this.ready.set(true);
-            this.googleIdentityService.prompt();
-        } catch {
-            this.ready.set(false);
         }
-    }
-
-    private getGoogleLocale(): string {
-        return resolveTranslateLanguage(this.translateService) === 'ru' ? 'ru' : 'en';
-    }
-
-    private async tryInitializeNativeAsync(clientId: string): Promise<SocialLoginPlugin | null> {
-        const socialLogin = this.getSocialLoginPlugin();
-        if (socialLogin === null) {
-            return null;
-        }
-
-        try {
-            await socialLogin.initialize({
-                google: {
-                    webClientId: clientId,
-                },
-            });
-            return socialLogin;
-        } catch {
-            return null;
-        }
-    }
-
-    private renderNativeButton(target: HTMLElement, socialLogin: SocialLoginPlugin): void {
-        this.nativeClickUnlisten?.();
-        this.nativeClickUnlisten = null;
-
-        const button = this.document.createElement('button');
-        this.renderer.setAttribute(button, 'type', 'button');
-        this.renderer.addClass(button, 'auth__native-google-button');
-        this.renderer.setProperty(button, 'textContent', this.translateService.instant('AUTH.GOOGLE.LOGIN_BUTTON'));
-        this.renderer.appendChild(target, button);
-        this.nativeClickUnlisten = this.renderer.listen(button, 'click', () => {
-            void this.loginNativeAsync(socialLogin);
-        });
-    }
-
-    private async loginNativeAsync(socialLogin: SocialLoginPlugin): Promise<void> {
-        if (this.nativeLoginInProgress) {
+        // The popup exchange requires browser cookie transport. Mini Apps use Telegram bearer sessions.
+        if (this.destroyRef.destroyed || (this.session.telegram && this.usesAuthorizationCode())) {
             return;
         }
-
-        this.nativeLoginInProgress = true;
-        try {
-            const response = await socialLogin.login({
-                provider: 'google',
-            });
-            const idToken = response.result?.idToken ?? '';
-            if (idToken.length > 0) {
-                this.callback?.(idToken);
-            }
-        } catch {
-            this.ready.set(true);
-        } finally {
-            this.nativeLoginInProgress = false;
+        this.ready.set(true);
+        if (this.usesAuthorizationCode()) {
+            await this.prepareBrowserAsync();
         }
     }
 
-    private getSocialLoginPlugin(): SocialLoginPlugin | null {
-        if (!this.isBrowser) {
-            return null;
+    public start(): void {
+        if (!this.ready() || this.busy() || this.destroyRef.destroyed) {
+            return;
         }
+        void this.loginAsync();
+    }
 
+    private async prepareBrowserAsync(): Promise<void> {
+        try {
+            this.requestCodeAsync = await this.googleIdentityService.prepareCodeRequestAsync(this.clientId);
+        } catch {
+            this.requestCodeAsync = null;
+        }
+    }
+
+    private getNativePlugin(): SocialLoginPlugin | undefined {
         const windowRef = this.document.defaultView as CapacitorWindow | null;
-        if (windowRef === null || !isMobileShellWindow(windowRef)) {
+        return windowRef !== null && isMobileShellWindow(windowRef) ? windowRef.Capacitor?.Plugins?.SocialLogin : undefined;
+    }
+
+    private async requestCredentialAsync(plugin: SocialLoginPlugin | null): Promise<string | null> {
+        if (plugin !== null) {
+            const response = await plugin.login({ provider: 'google' });
+            return response.result?.idToken ?? null;
+        }
+        if (this.requestCodeAsync === null) {
+            void this.prepareBrowserAsync();
+            this.onUnavailable?.();
             return null;
         }
+        return this.requestCodeAsync();
+    }
 
-        return windowRef.Capacitor?.Plugins?.SocialLogin ?? null;
+    private async loginAsync(): Promise<void> {
+        const plugin = this.nativePlugin();
+        this.busy.set(true);
+        let credential: string | null;
+        try {
+            credential = await this.requestCredentialAsync(plugin);
+        } catch {
+            if (plugin === null && !this.destroyRef.destroyed) {
+                this.onUnavailable?.();
+            }
+            return;
+        } finally {
+            this.busy.set(false);
+        }
+        if (credential !== null && credential.length > 0 && !this.destroyRef.destroyed) {
+            this.onCredential?.(credential);
+        }
     }
 }

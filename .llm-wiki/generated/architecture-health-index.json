@@ -2745,11 +2745,6 @@
       ],
       "inputs": [
         {
-          "name": "primary",
-          "type": "",
-          "required": false
-        },
-        {
           "name": "disabled",
           "type": "boolean",
           "required": true
@@ -2775,8 +2770,13 @@
       ],
       "inputs": [
         {
-          "name": "preferred",
-          "type": "'google' | 'passkey' | null",
+          "name": "googleEnabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "googleBusy",
+          "type": "boolean",
           "required": true
         },
         {
@@ -2798,16 +2798,11 @@
           "name": "disabled",
           "type": "boolean",
           "required": true
-        },
-        {
-          "name": "globalError",
-          "type": "string | null",
-          "required": true
         }
       ],
       "outputs": [
         {
-          "name": "emailSelected",
+          "name": "googleSelected",
           "type": ""
         },
         {

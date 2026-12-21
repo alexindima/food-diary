@@ -41,7 +41,7 @@ describe('Public account-access dialog', () => {
         expect(open).not.toHaveBeenCalled();
     });
 
-    it.each(['login', 'register'] as const)('names the %s dialog while preserving its focus and return destination', async mode => {
+    it.each(['login', 'register'] as const)('focuses the named %s dialog and preserves the return destination', async mode => {
         const open = vi.fn<(component: unknown, config: FdUiDialogConfig) => PublicAuthDialogRef>().mockReturnValue({
             afterClosed: () => of(undefined),
         });
@@ -53,7 +53,7 @@ describe('Public account-access dialog', () => {
             expect.any(Function),
             expect.objectContaining({
                 ariaLabel: 'AUTH.DIALOG_TITLE',
-                autoFocus: '#auth-login-email',
+                autoFocus: 'dialog',
             }),
         );
         expect(requiredItem(open.mock.calls, 0)[1].data).toMatchObject({ mode, returnUrl: '/explore' });

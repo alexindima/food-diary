@@ -35206,6 +35206,12 @@
       "Name": "GoogleLoginHttpRequest",
       "Properties": [
         {
+          "Name": "authorizationCode",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "credential",
           "Required": false,
           "Type": "string",
