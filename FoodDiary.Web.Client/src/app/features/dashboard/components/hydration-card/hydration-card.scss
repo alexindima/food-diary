@@ -31,20 +31,17 @@
         margin-top: var(--fd-space-xs);
     }
 
-    &__vessel {
-        position: relative;
-        width: var(--hydration-vessel-width);
-        height: var(--hydration-vessel-height);
-        overflow: hidden;
-        clip-path: polygon(2% 0, 98% 0, 88% 100%, 12% 100%);
-        border-radius: var(--fd-radius-md) var(--fd-radius-md) var(--fd-radius-lg) var(--fd-radius-lg);
-        background: color-mix(in srgb, var(--fd-color-sky-500) 58%, var(--fd-color-border));
-        filter: var(--fd-shadow-filter-drop-sm);
-        isolation: isolate;
-    }
-
     &__vessel-wrap {
         position: relative;
+        height: var(--hydration-vessel-height);
+    }
+
+    &__vessel {
+        // Compensate for the transparent margins without changing the button's hit area.
+        position: absolute;
+        inset: -6% -12%;
+        background: url('/assets/images/hydration-glass.webp') center / 100% 100% no-repeat;
+        pointer-events: none;
     }
 
     &__details {
@@ -77,12 +74,10 @@
     }
 
     &__vessel-inner {
+        // Map 0–100% to the space between the thick base and the inside of the rim.
         position: absolute;
-        inset: 3px 3px 4px;
-        overflow: hidden;
-        clip-path: polygon(1% 0, 99% 0, 88% 100%, 12% 100%);
-        border-radius: var(--fd-radius-sm) var(--fd-radius-sm) var(--fd-radius-md) var(--fd-radius-md);
-        background: color-mix(in srgb, var(--fd-color-blue-500) 7%, var(--fd-color-surface-muted));
+        inset: 14% 0 15%;
+        clip-path: polygon(14.5% 0, 85.5% 0, 77% 98.6%, 68% 100%, 32% 100%, 23% 98.6%);
     }
 
     &__water {
@@ -90,45 +85,17 @@
         right: 0;
         bottom: 0;
         left: 0;
-        min-height: 0;
-        background: linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--fd-color-sky-500) 82%, var(--fd-color-white)),
-            var(--fd-color-blue-500)
-        );
+        overflow: hidden;
+
+        // Only the middle of the filled glass photo (35–85%) contains water.
+        background: url('/assets/images/hydration-water.webp') center 70% / 119% 200% no-repeat;
         @media (prefers-reduced-motion: no-preference) {
             transition: height 680ms cubic-bezier(0.22, 1, 0.36, 1);
         }
-        will-change: height;
     }
 
-    &__water::before {
-        content: '';
-        position: absolute;
-        top: calc(var(--fd-space-xs) * -1);
-        left: 0;
-        width: 200%;
-        height: var(--fd-space-md);
-        background: color-mix(in srgb, var(--fd-color-sky-500) 82%, var(--fd-color-white));
-        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 16'%3E%3Cpath d='M0 7C12 4 24 4 36 7S60 10 72 7S84 4 96 7V16H0Z' fill='black'/%3E%3C/svg%3E");
-        mask-position: left top;
-        mask-repeat: repeat-x;
-        mask-size: 50% 100%;
-        @media (prefers-reduced-motion: no-preference) {
-            animation: hydration-wave 5s linear infinite;
-        }
-    }
-
-    &__water--empty {
-        opacity: 0;
-    }
-
-    &__water::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(110deg, color-mix(in srgb, var(--fd-color-white) 18%, transparent), transparent 42%);
-        pointer-events: none;
+    &__water--empty &__bubble {
+        display: none;
     }
 
     &__bubble {
@@ -203,7 +170,6 @@
             transition: none;
         }
 
-        &__water::before,
         &__bubble,
         &__added-volume {
             animation: none;
@@ -225,12 +191,6 @@
     100% {
         opacity: 0;
         transform: translateY(calc(var(--fd-space-lg) * -1));
-    }
-}
-
-@keyframes hydration-wave {
-    to {
-        transform: translateX(-50%);
     }
 }
 
