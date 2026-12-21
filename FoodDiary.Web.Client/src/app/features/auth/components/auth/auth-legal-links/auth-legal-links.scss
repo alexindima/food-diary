@@ -1,0 +1,27 @@
+.auth-legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fd-space-xs) var(--fd-space-sm);
+    text-align: center;
+    text-wrap: balance;
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-helper-size);
+    line-height: var(--fd-text-caption-line-height);
+    margin-top: var(--fd-space-sm);
+    a {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+        text-decoration-color: var(--fd-color-border-strong);
+    }
+    &--registration {
+        flex-direction: column;
+    }
+    &--registration a,
+    a:hover {
+        color: var(--fd-color-primary-700);
+        text-decoration-color: currentColor;
+    }
+}

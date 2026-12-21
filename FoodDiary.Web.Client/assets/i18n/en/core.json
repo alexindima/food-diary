@@ -439,12 +439,27 @@
         }
     },
     "AUTH": {
+        "ENTRY": {
+            "TITLE": "Sign in or create an account",
+            "ACCEPT": "By creating an account, you accept the",
+            "WELCOME": "Welcome back",
+            "LAST_GOOGLE": "You last signed in on this device with Google.",
+            "LAST_PASSKEY": "You last signed in on this device with a passkey.",
+            "OR": "or",
+            "EMAIL": "Continue with email",
+            "PASSWORD": "Sign in with password",
+            "PASSWORD_TITLE": "Enter your password",
+            "CODE_TITLE": "Check your inbox",
+            "SENT": "We sent a 6-digit code to",
+            "EDIT": "Change",
+            "EXPIRES": "Your code is valid for 10 minutes"
+        },
         "EMAIL_CODE": {
             "SIGN_IN": "Sign in with an email code",
             "SIGN_UP": "Sign up with an email code",
-            "HINT": "We’ll email you a one-time code. If you’re new here, we’ll create your account when you enter the code.",
+            "HINT": "We’ll email you a code. If you’re new here, we’ll create an account once you verify your email.",
             "SEND": "Send code",
-            "ENTER": "Enter the code",
+            "ENTER": "Enter email code",
             "SENT": "Check {{email}} for your code. It’s valid for 10 minutes.",
             "EDIT": "Change email",
             "LABEL": "6-digit code",
@@ -545,9 +560,9 @@
             "LOGIN_BUTTON": "Continue with Google",
             "REGISTER_BUTTON": "Register with Google",
             "UNAVAILABLE": "Google sign-in is unavailable right now.",
-            "LINK_REQUIRED_TITLE": "This email already has a FoodDiary account",
-            "LINK_REQUIRED_DESCRIPTION": "For your security, sign in with your existing email and password. We will then link the Google account you just confirmed.",
-            "LINK_REQUIRED_ACTION": "Enter the password for your existing FoodDiary account to continue."
+            "LINK_REQUIRED_ACTION": "Google sign-in isn’t connected yet. Sign in as usual, then connect Google in Security and sign-in in your Food Diary profile.",
+            "LINK_REQUIRED_TITLE": "Google sign-in isn’t connected yet",
+            "LINK_REQUIRED_DESCRIPTION": "This email already has a Food Diary account. Sign in as usual, then connect Google in Security and sign-in. We’ll take you there."
         },
         "TELEGRAM_DIARY": {
             "CANCELLED": "Your diaries are still separate.",

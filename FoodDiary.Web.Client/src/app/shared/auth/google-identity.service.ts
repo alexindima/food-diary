@@ -29,6 +29,8 @@ type GoogleIdentityWindow = Window & {
     };
 };
 
+const MAX_GOOGLE_BUTTON_WIDTH = 400;
+
 @Service()
 export class GoogleIdentityService {
     private readonly document = inject(DOCUMENT);
@@ -75,7 +77,12 @@ export class GoogleIdentityService {
         this.initializedClientId = options.clientId;
     }
 
-    public renderButton(target: HTMLElement, theme: 'outline' | 'filled_blue' = 'outline', locale = 'en'): void {
+    public renderButton(
+        target: HTMLElement,
+        theme: 'outline' | 'filled_blue' = 'outline',
+        locale = 'en',
+        layout: 'default' | 'dialog' = 'default',
+    ): void {
         if (!this.isBrowser) {
             return;
         }
@@ -93,7 +100,8 @@ export class GoogleIdentityService {
             size: 'large',
             theme: this.themeService.theme() === 'dark' ? 'filled_black' : theme,
             text: 'continue_with',
-            shape: 'pill',
+            shape: layout === 'dialog' ? 'rectangular' : 'pill',
+            ...(layout === 'dialog' && target.clientWidth > 0 ? { width: Math.min(MAX_GOOGLE_BUTTON_WIDTH, target.clientWidth) } : {}),
             logo_alignment: 'left',
             locale,
         });

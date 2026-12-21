@@ -1,0 +1,36 @@
+<label class="fd-visually-hidden-focusable" for="auth-email-code">{{ label() }}</label>
+<div class="auth-code" [class.auth-code--invalid]="resolvedError()">
+    @for (cell of cells(); track cell.index) {
+        <span
+            aria-hidden="true"
+            class="auth-code__digit"
+            [class.auth-code__digit--active]="cell.active"
+            [class.auth-code__digit--selected]="cell.selected"
+            >{{ cell.digit }}</span
+        >
+    }
+    <input
+        #control
+        class="auth-code__control"
+        id="auth-email-code"
+        name="auth-email-code"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        enterkeyhint="go"
+        spellcheck="false"
+        required
+        [attr.maxlength]="length"
+        [value]="value()"
+        [disabled]="disabled()"
+        [attr.aria-invalid]="resolvedError() ? 'true' : null"
+        [attr.aria-describedby]="resolvedError() ? 'auth-email-code-error' : null"
+        (focus)="trackSelection(control)"
+        (blur)="touched.set(true)"
+        (selectionchange)="trackSelection(control)"
+        (click)="selectDigit(control, $event)"
+        (input)="onInput(control)"
+        (paste)="onPaste(control, $event)"
+    />
+</div>
+<fd-ui-form-error id="auth-email-code-error" [error]="resolvedError()" />

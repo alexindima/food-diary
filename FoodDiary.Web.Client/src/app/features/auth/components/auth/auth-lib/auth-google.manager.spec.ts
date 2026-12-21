@@ -81,19 +81,14 @@ describe('AuthGoogleManager initialization', () => {
 });
 
 describe('AuthGoogleManager render', () => {
-    it('should render the button for current mode only', async () => {
+    it('renders the preferred Google action in the unified dialog', async () => {
         const manager = TestBed.inject(AuthGoogleManager);
-        const loginButton = document.createElement('div');
-        const registerButton = document.createElement('div');
-        loginButton.innerHTML = '<span>old</span>';
-        registerButton.innerHTML = '<span>old</span>';
+        const target = document.createElement('div');
+        target.innerHTML = '<span>old</span>';
         await manager.initializeAsync(vi.fn());
-
-        manager.renderButton('register', loginButton, registerButton);
-
-        expect(loginButton.innerHTML).toBe('');
-        expect(registerButton.innerHTML).toBe('');
-        expect(googleIdentityServiceSpy.renderButton).toHaveBeenCalledWith(registerButton, 'filled_blue', 'en');
+        manager.renderButton(target, true);
+        expect(target.innerHTML).toBe('');
+        expect(googleIdentityServiceSpy.renderButton).toHaveBeenCalledWith(target, 'filled_blue', 'en', 'dialog');
     });
 
     it('should render the button with Russian Google locale when Russian UI is active', async () => {
@@ -102,9 +97,9 @@ describe('AuthGoogleManager render', () => {
         const loginButton = document.createElement('div');
         await manager.initializeAsync(vi.fn());
 
-        manager.renderButton('login', loginButton, undefined);
+        manager.renderButton(loginButton);
 
-        expect(googleIdentityServiceSpy.renderButton).toHaveBeenCalledWith(loginButton, 'filled_blue', 'ru');
+        expect(googleIdentityServiceSpy.renderButton).toHaveBeenCalledWith(loginButton, 'outline', 'ru', 'dialog');
     });
 
     it('waits for the browser provider and an active form before rendering a Google button', async () => {
@@ -116,20 +111,20 @@ describe('AuthGoogleManager render', () => {
             expect(pending.observed).toBe(true);
         });
         const loginTarget = document.createElement('div');
-        manager.renderButton('login', loginTarget, undefined);
+        manager.renderButton(loginTarget);
         expect(manager.ready()).toBe(false);
         expect(googleIdentityServiceSpy.renderButton).not.toHaveBeenCalled();
 
         pending.next();
         await initialization;
         expect(manager.ready()).toBe(true);
-        // The password reset view can temporarily replace both Google button targets.
-        manager.renderButton('login', undefined, undefined);
+        // The password reset view can temporarily replace the Google button target.
+        manager.renderButton(undefined);
         expect(googleIdentityServiceSpy.renderButton).not.toHaveBeenCalled();
 
         const registerTarget = document.createElement('div');
-        manager.renderButton('register', undefined, registerTarget);
-        expect(googleIdentityServiceSpy.renderButton).toHaveBeenCalledExactlyOnceWith(registerTarget, 'filled_blue', 'en');
+        manager.renderButton(registerTarget);
+        expect(googleIdentityServiceSpy.renderButton).toHaveBeenCalledExactlyOnceWith(registerTarget, 'outline', 'en', 'dialog');
     });
 });
 
@@ -173,14 +168,12 @@ describe('AuthGoogleManager native buttons', () => {
         expect(googleIdentityServiceSpy.initializeAsync).not.toHaveBeenCalled();
 
         const loginTarget = document.createElement('div');
-        const registerTarget = document.createElement('div');
-        manager.renderButton('login', loginTarget, registerTarget);
-        expect(nativeButton(loginTarget).textContent).toBe('AUTH.GOOGLE.LOGIN_BUTTON');
+        manager.renderButton(loginTarget);
         const original = nativeButton(loginTarget);
-        manager.renderButton('register', loginTarget, registerTarget);
-        expect(loginTarget.querySelector('button')).toBeNull();
-        const button = nativeButton(registerTarget);
-        expect(button.textContent).toBe('AUTH.GOOGLE.REGISTER_BUTTON');
+        manager.renderButton(loginTarget, true);
+        const button = nativeButton(loginTarget);
+        expect(loginTarget.querySelectorAll('button')).toHaveLength(1);
+        expect(button.textContent).toBe('AUTH.GOOGLE.LOGIN_BUTTON');
         original.click();
         expect(login).not.toHaveBeenCalled();
 
@@ -242,7 +235,7 @@ describe('AuthGoogleManager component lifetime', () => {
         const callback = vi.fn<(credential: string) => void>();
         await manager.initializeAsync(callback);
         const target = document.createElement('div');
-        manager.renderButton('login', target, undefined);
+        manager.renderButton(target);
         const button = nativeButton(target);
         button.click();
         expect(login).toHaveBeenCalledOnce();

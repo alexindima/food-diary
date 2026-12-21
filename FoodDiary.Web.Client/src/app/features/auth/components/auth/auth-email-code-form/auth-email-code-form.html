@@ -1,57 +1,49 @@
-<form method="post" class="auth__form fd-stack fd-gap-md" [formRoot]="fields" [attr.aria-busy]="busy()" (input)="clearError()">
-    @if (sent()) {
-        <div class="auth__notice fd-stack fd-gap-xs">
-            <p class="auth__code-address fd-ui-body-sm" role="status">{{ 'AUTH.EMAIL_CODE.SENT' | translate: { email: address() } }}</p>
-            <fd-ui-button
-                class="auth__link"
-                type="button"
-                variant="secondary"
-                fill="text"
-                [disabled]="busy()"
-                [disabledReason]="'COMMON.LOADING' | translate"
-                (click)="editAddress()"
-            >
-                {{ 'AUTH.EMAIL_CODE.EDIT' | translate }}
-            </fd-ui-button>
-        </div>
-        <fd-ui-input
-            id="auth-email-code"
-            appearance="auth"
-            type="text"
-            inputMode="numeric"
-            autocomplete="one-time-code"
-            enterKeyHint="go"
-            [maximumLength]="6"
-            [selectOnFocus]="true"
-            [formField]="fields.code"
-            [label]="'AUTH.EMAIL_CODE.LABEL' | translate"
-            (paste)="pasteCode($event)"
-        />
-    } @else {
-        <p class="auth__hint fd-ui-body-sm">{{ 'AUTH.EMAIL_CODE.HINT' | translate }}</p>
-        <fd-ui-input
-            id="auth-code-email"
-            appearance="auth"
-            type="email"
-            autocomplete="username"
-            enterKeyHint="go"
-            [maximumLength]="320"
-            [formField]="fields.email"
-            [label]="'AUTH.LOGIN.EMAIL' | translate"
-            [placeholder]="'AUTH.LOGIN.EMAIL_PLACEHOLDER' | translate"
-        />
-        <fd-ui-checkbox class="auth__terms" label="" [formField]="fields.agreeTerms">
-            <span
-                class="auth__checkbox-text fd-ui-body-sm"
-                [innerHTML]="'AUTH.REGISTER.AGREE_TO_TERMS' | translate: { privacyUrl: privacyUrl() }"
-            ></span>
-        </fd-ui-checkbox>
-    }
-    <div class="auth__actions fd-stack fd-gap-sm">
-        <fd-ui-button type="submit" appearance="brand-action" size="lg" variant="primary" [loading]="busy()" [fullWidth]="true">
+@if (active()) {
+    <form method="post" class="auth__form fd-stack fd-gap-sm" [formRoot]="fields" [attr.aria-busy]="busy()">
+        @if (sent()) {
+            <fd-auth-address [email]="address()" [disabled]="busy()" (edit)="editAddress()" />
+            <fd-auth-code-input
+                [formField]="fields.code"
+                [label]="'AUTH.EMAIL_CODE.LABEL' | translate"
+                [error]="error()"
+                (edited)="clearError()"
+            />
+            <p class="auth__hint fd-ui-caption">{{ 'AUTH.ENTRY.EXPIRES' | translate }}</p>
+        } @else {
+            @if (linkRequired()) {
+                <h2 class="auth__heading">{{ 'AUTH.GOOGLE.LINK_REQUIRED_TITLE' | translate }}</h2>
+                <p class="auth__hint fd-ui-body-sm" role="status">{{ 'AUTH.GOOGLE.LINK_REQUIRED_DESCRIPTION' | translate }}</p>
+            } @else {
+                <h2 class="auth__heading">{{ 'AUTH.ENTRY.TITLE' | translate }}</h2>
+                <p class="auth__hint fd-ui-body-sm">{{ 'AUTH.EMAIL_CODE.HINT' | translate }}</p>
+            }
+            <fd-ui-input
+                id="auth-login-email"
+                appearance="auth"
+                type="email"
+                enterKeyHint="go"
+                [autocomplete]="passkeysEnabled() ? 'username webauthn' : 'username'"
+                [maximumLength]="320"
+                [formField]="fields.email"
+                [label]="'AUTH.LOGIN.EMAIL' | translate"
+                [placeholder]="'AUTH.LOGIN.EMAIL_PLACEHOLDER' | translate"
+                (input)="clearError()"
+            />
+            <fd-ui-form-error [error]="error()" />
+        }
+        <fd-ui-button
+            type="submit"
+            appearance="brand-action"
+            size="lg"
+            variant="primary"
+            [attr.data-testid]="sent() ? 'email-code-verify' : 'email-code-entry'"
+            [loading]="busy()"
+            [fullWidth]="true"
+            [disabled]="sent() && fields.code().invalid()"
+            [disabledReason]="'AUTH.EMAIL_CODE.FORMAT' | translate"
+        >
             {{ (sent() ? 'AUTH.EMAIL_CODE.CONTINUE' : resume() ? 'AUTH.EMAIL_CODE.ENTER' : 'AUTH.EMAIL_CODE.SEND') | translate }}
         </fd-ui-button>
-        <fd-ui-form-error [error]="error()" />
         @if (sent()) {
             <fd-ui-button
                 type="button"
@@ -64,18 +56,23 @@
             >
                 {{ (remaining() > 0 ? 'AUTH.EMAIL_CODE.WAIT' : 'AUTH.EMAIL_CODE.RESEND') | translate: { seconds: remaining() } }}
             </fd-ui-button>
+            <div class="auth__divider fd-row fd-gap-sm">
+                <span>{{ 'AUTH.ENTRY.OR' | translate }}</span>
+            </div>
         }
         <fd-ui-button
             type="button"
-            size="lg"
+            data-testid="password-entry"
             variant="secondary"
-            fill="outline"
+            [class.auth__link]="!sent()"
+            [class.auth__link--center]="!sent()"
+            [fill]="sent() ? 'outline' : 'text'"
             [fullWidth]="true"
             [disabled]="busy()"
             [disabledReason]="'COMMON.LOADING' | translate"
-            (click)="close()"
+            (click)="openPassword()"
         >
-            {{ 'AUTH.EMAIL_CODE.BACK' | translate }}
+            {{ 'AUTH.ENTRY.PASSWORD' | translate }}
         </fd-ui-button>
-    </div>
-</form>
+    </form>
+}

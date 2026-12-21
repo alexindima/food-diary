@@ -127,6 +127,18 @@ describe('GoogleIdentityService browser controls', () => {
         expect(googleIdentityApi.cancel).toHaveBeenCalledOnce();
     });
 
+    it('fits the sign-in dialog without changing the profile button', () => {
+        const service = setupBrowserService(signal<AppThemeName>('ocean'));
+        const target = document.createElement('div');
+        Object.defineProperty(target, 'clientWidth', { value: 286 });
+        googleWindow.google = { accounts: { id: googleIdentityApi } };
+        service.renderButton(target, 'outline', 'ru', 'dialog');
+        expect(googleIdentityApi.renderButton).toHaveBeenCalledWith(
+            target,
+            expect.objectContaining({ theme: 'outline', locale: 'ru', width: 286, shape: 'rectangular' }),
+        );
+    });
+
     it('uses the dark Google button and keeps the iframe backdrop transparent on dark pages', () => {
         const theme = signal<AppThemeName>('dark');
         const service = setupBrowserService(theme);

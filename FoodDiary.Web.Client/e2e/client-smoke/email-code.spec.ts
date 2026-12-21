@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 
 import { userFixture } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
@@ -7,6 +7,24 @@ import { jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 const contract = new OpenApiFixtures();
 const address = 'reader@example.test';
 const noContent = 204;
+const codeLength = 6;
+
+async function returnToOtherMethodsAsync(auth: Locator, language: 'ru' | 'en'): Promise<void> {
+    const button = auth.getByTestId('auth-other-methods').locator('button');
+    await expect(button).toHaveAccessibleName(language === 'ru' ? 'Другие способы входа' : 'Other ways to sign in');
+    await button.click();
+    await expect(auth.locator('input#auth-login-email')).toHaveValue(address);
+    await expect(auth.getByTestId('passkey-login')).toBeVisible();
+}
+
+async function pasteCodeAsync(code: Locator): Promise<void> {
+    await code.evaluate(input => {
+        const clipboardData = new DataTransfer();
+        clipboardData.setData('text/plain', '001 234');
+        input.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
+    });
+    await expect(code).toHaveValue('001234');
+}
 
 for (const standalone of [false, true]) {
     const language = standalone ? 'ru' : 'en';
@@ -46,36 +64,38 @@ for (const standalone of [false, true]) {
             );
         });
         await page.goto(standalone ? '/mobile/login' : '/?auth=login');
-        const login = page.locator('fd-auth-login-form form');
-        await expect(login).toBeVisible();
-        await expect(login.getByRole('checkbox')).toHaveCount(0);
-        if (standalone) {
-            await page.getByRole('tab', { name: 'Регистрация' }).click();
-        }
+        const auth = page.locator('fd-auth');
+        const email = auth.locator('input#auth-login-email');
+        await expect(email).toBeVisible();
+        await expect(auth.getByRole('tab')).toHaveCount(0);
+        await expect(auth.getByRole('checkbox')).toHaveCount(0);
+        await expect(auth.locator('input[type="password"]')).toBeHidden();
+        const prefix = standalone ? '/ru' : '';
+        await expect(auth.locator(`a[href="${prefix}/privacy-policy"]`)).toBeVisible();
+        await expect(auth.locator(`a[href="${prefix}/terms-of-service"]`)).toBeVisible();
         const entry = page.getByTestId('email-code-entry').locator('button');
-        await expect(entry).toHaveAccessibleName(standalone ? 'Регистрация по коду из письма' : 'Sign in with an email code');
+        await expect(entry).toHaveAccessibleName(standalone ? 'Получить код' : 'Send code');
         await expect(entry).toBeInViewport({ ratio: 1 });
         await page.screenshot({ path: testInfo.outputPath('email-entry.png'), animations: 'disabled' });
-        await page.locator('fd-auth input[type="email"]').fill(address);
-        await entry.press('Enter');
-        const form = page.locator('fd-auth-email-code-form');
-        await expect(form.locator('#auth-code-email')).toHaveValue(address);
-        await expect(form.locator('.auth__terms a')).toHaveAttribute('href', standalone ? '/ru/privacy-policy' : '/privacy-policy');
-        await expect(form.locator('input[type="password"]')).toHaveCount(0);
-        await form.locator('.auth__terms').getByRole('checkbox').press('Space');
+        await email.fill(address);
         await page.screenshot({ path: testInfo.outputPath('email-request.png'), animations: 'disabled' });
-        await form.locator('button[type="submit"]').click();
-        const code = form.locator('input[autocomplete="one-time-code"]');
+        await email.press('Enter');
+        const code = auth.locator('input[autocomplete="one-time-code"]');
         await expect(code).toBeFocused();
-        await expect(form.getByRole('status')).toContainText(address);
-        await expect(form.getByRole('checkbox')).toHaveCount(0);
+        await expect(code).toHaveAttribute('inputmode', 'numeric');
+        await expect(auth.locator('.auth-code__digit:visible')).toHaveCount(codeLength);
+        await expect(auth).toContainText(address);
+        await expect(auth.getByRole('checkbox')).toHaveCount(0);
         await page.screenshot({ path: testInfo.outputPath('email-verify.png'), animations: 'disabled' });
-        await code.evaluate(input => {
-            const clipboardData = new DataTransfer();
-            clipboardData.setData('text/plain', '001 234');
-            input.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
-        });
-        await expect(code).toHaveValue('001234');
+        await returnToOtherMethodsAsync(auth, language);
+        await entry.click();
+        await expect(code).toBeFocused();
+        await auth.getByTestId('password-entry').click();
+        await expect(auth.locator('input[autocomplete="current-password"]')).toBeVisible();
+        await expect(auth).toContainText(address);
+        await auth.getByTestId('email-code-entry').click();
+        await expect(code).toBeFocused();
+        await pasteCodeAsync(code);
         await code.press('Enter');
         await expect(page.locator('fd-dashboard')).toBeVisible();
         await page.reload();
@@ -86,3 +106,53 @@ for (const standalone of [false, true]) {
         expect(session.unexpectedRequests).toEqual([]);
     });
 }
+
+test('password sign-in uses the chosen address and never requests an email code', async ({ page }, testInfo) => {
+    const session = await installClientAuthApiAsync(page, userFixture({ email: address, hasPassword: true }));
+    const password = 'SyntheticPassword123!';
+    let logins = 0;
+    await page.route('**/api/v1/auth/login', async route => {
+        logins++;
+        const request = route.request();
+        expect(request.postDataJSON()).toMatchObject({ email: address, password, rememberMe: true });
+        session.authenticated = true;
+        await route.fulfill(
+            jsonFixture(contract, request.method(), request.url(), {
+                sessionId: '00000000-0000-4000-8000-000000000002',
+                roles: ['User'],
+                user: session.user,
+                rememberMe: true,
+            }),
+        );
+    });
+    await page.goto('/?auth=register');
+    const dialog = page.getByRole('dialog');
+    const email = dialog.locator('input#auth-login-email');
+    await email.fill('first@example.test');
+    await dialog.getByTestId('password-entry').click();
+    const field = dialog.locator('input[autocomplete="current-password"]');
+    await expect(field).toHaveAttribute('type', 'password');
+    await dialog.getByRole('button', { name: 'Show password' }).click();
+    await expect(field).toHaveAttribute('type', 'text');
+    await dialog.getByRole('button', { name: 'Hide password' }).click();
+    await expect(field).toHaveAttribute('type', 'password');
+    await field.fill('discard-this-draft');
+    await dialog.getByTestId('auth-change-email').click();
+    await expect(email).toHaveValue('first@example.test');
+    await email.fill(address);
+    await dialog.getByTestId('password-entry').click();
+    await expect(field).toHaveValue('');
+    await expect(dialog).toContainText(address);
+    await expect(dialog.getByRole('checkbox')).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath('password-entry.png'), animations: 'disabled' });
+    await returnToOtherMethodsAsync(dialog, 'en');
+    await dialog.getByTestId('password-entry').click();
+    await dialog.getByRole('button', { name: 'Forgot password?' }).click();
+    await expect(dialog.getByLabel('Email', { exact: true })).toHaveValue(address);
+    await dialog.getByRole('button', { name: 'Back to login' }).click();
+    await field.fill(password);
+    await field.press('Enter');
+    await expect(page.locator('fd-dashboard')).toBeVisible();
+    expect(logins).toBe(1);
+    expect(session.unexpectedRequests).toEqual([]);
+});

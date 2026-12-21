@@ -57,7 +57,7 @@ export async function snapshotDom(page) {
 }
 
 export async function inspectPage(page, check, scenario) {
-    if (platformBrowserChecks.has(check)) return inspectPlatformPage(page, check, scenario);
+    if (platformBrowserChecks.has(check) || check === 'browser:login-autocomplete') return inspectPlatformPage(page, check, scenario);
     if (check === 'browser:axe') {
         const module = await dependency('@axe-core/playwright');
         const AxeBuilder = module.default;
@@ -148,7 +148,7 @@ export async function inspectPage(page, check, scenario) {
     return page.evaluate(
         ({ check, locale }) => {
             const findings = [];
-            let observations = 1;
+            const observations = 1;
             const fail = message => findings.push({ message });
             if (check === 'browser:document-language' && !document.documentElement.lang.toLowerCase().startsWith(locale))
                 fail(`Document language does not match ${locale}.`);
@@ -162,17 +162,6 @@ export async function inspectPage(page, check, scenario) {
                 const viewport = document.querySelector('meta[name="viewport"]')?.content ?? '';
                 if (/user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*(?:0(?:\.\d+)?|1(?:\.0+)?)\s*(?:,|$)/iu.test(viewport))
                     fail('Viewport metadata restricts user zoom.');
-            }
-            if (check === 'browser:login-autocomplete') {
-                const root = document.querySelector('[role="dialog"], dialog[open]');
-                const email = root?.querySelector('input[type="email"]');
-                const password = root?.querySelector('input[autocomplete="current-password"], input[type="password"]');
-                observations = 2;
-                const username = root?.querySelector('[data-testid="passkey-login"] button') ? 'username webauthn' : 'username';
-                if (!email || email.getAttribute('autocomplete')?.trim().toLowerCase() !== username)
-                    fail(`Rendered login email must use autocomplete="${username}".`);
-                if (!password || password.getAttribute('autocomplete')?.trim().toLowerCase() !== 'current-password')
-                    fail('Rendered login password must use autocomplete="current-password".');
             }
             return { observations, findings };
         },
@@ -275,10 +264,9 @@ export async function runBrowser({
                         });
                     });
                 }
-                // Focus restoration closes the dialog, so inspect it last.
-                for (const requirement of [...selected].sort(
-                    (a, b) => Number(a.check === 'browser:dialog-focus') - Number(b.check === 'browser:dialog-focus'),
-                )) {
+                // Check untouched form errors before navigating to the password step. Focus restoration closes the dialog.
+                const lastChecks = ['browser:form-errors', 'browser:login-autocomplete', 'browser:form-attributes', 'browser:dialog-focus'];
+                for (const requirement of [...selected].sort((a, b) => lastChecks.indexOf(a.check) - lastChecks.indexOf(b.check))) {
                     try {
                         const observation = await inspectPage(page, requirement.check, scenario);
                         records.push({ requirement: requirement.id, case: scenario.id, ...observation });

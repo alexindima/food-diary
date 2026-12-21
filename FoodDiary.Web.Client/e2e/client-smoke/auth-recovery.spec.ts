@@ -205,6 +205,7 @@ test('signing in to a replacement account in another tab clears the old pending 
     });
     await other.goto('/?auth=login');
     await other.getByLabel('Email', { exact: true }).fill('replacement@example.test');
+    await other.getByTestId('password-entry').click();
     await other.getByLabel('Password', { exact: true }).fill('SyntheticPassword123!');
     await other.getByRole('button', { name: 'Login', exact: true }).click();
     await expect(other.locator('fd-dashboard')).toBeVisible();

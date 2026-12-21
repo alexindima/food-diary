@@ -113,20 +113,24 @@ test.describe('client smoke', () => {
         await page.goto('/?auth=login');
 
         await expect(page.locator('fd-auth-dialog fd-auth')).toBeVisible();
-        await expect(page.locator('fd-auth .auth__form')).toBeVisible();
+        await expect(page.locator('fd-auth input#auth-login-email')).toBeVisible();
     });
 });
 
 test.describe('client auth smoke', () => {
-    test('renders standalone login and registration on mobile', async ({ page }) => {
+    test('renders one standalone sign-in and registration form on mobile', async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto('/mobile/login');
 
         await expect(page.getByRole('heading', { name: 'Food Diary', level: 1 })).toBeVisible();
-        await expect(page.getByRole('tab', { name: 'Login' })).toHaveAttribute('aria-selected', 'true');
-        await page.getByRole('tab', { name: 'Register' }).click();
-        await expect(page.getByRole('checkbox', { name: 'I have read the Privacy Policy' })).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Register' })).toBeVisible();
+        const auth = page.locator('fd-auth');
+        await expect(auth.getByLabel('Email', { exact: true })).toBeVisible();
+        await expect(auth.getByTestId('email-code-entry')).toBeVisible();
+        await expect(auth.getByTestId('password-entry')).toBeVisible();
+        await expect(auth.getByRole('tab')).toHaveCount(0);
+        await expect(auth.getByRole('checkbox')).toHaveCount(0);
+        await expect(auth.locator('a[href="/terms-of-service"]')).toBeVisible();
+        await expect(auth.locator('a[href="/privacy-policy"]')).toBeVisible();
         await expectNoHorizontalOverflowAsync(page);
     });
 

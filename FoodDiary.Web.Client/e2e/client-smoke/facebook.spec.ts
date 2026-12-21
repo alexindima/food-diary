@@ -44,7 +44,7 @@ async function installFacebookAsync(page: Page, link = false, cancel = false): P
     });
 }
 
-test('Facebook is available on both tabs of the public auth dialog when enabled', async ({ page }, testInfo) => {
+test('Facebook is available on the public login and registration URLs when enabled', async ({ page }, testInfo) => {
     const errors: Error[] = [];
     page.on('pageerror', error => errors.push(error));
     await installClientAuthApiAsync(page);
@@ -55,20 +55,19 @@ test('Facebook is available on both tabs of the public auth dialog when enabled'
     await expect(button).toBeVisible();
     await expect(button.locator('button')).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: testInfo.outputPath('facebook-desktop.png'), animations: 'disabled' });
-    await page.getByRole('tab', { name: 'Register' }).click();
-    await expect(page.getByRole('tab', { name: 'Register' })).toHaveAttribute('aria-selected', 'true');
+    await page.goto('/?auth=register');
+    await expect(page.getByTestId('email-code-entry')).toBeVisible();
     await expect(button).toBeVisible();
     expect(errors).toEqual([]);
 });
 
-test('Facebook stays hidden when disabled and registration keeps working', async ({ page }) => {
+test('Facebook stays hidden when disabled and other sign-in methods remain available', async ({ page }) => {
     await installClientAuthApiAsync(page);
     const config = page.waitForResponse(response => response.url().endsWith('/auth/facebook/configuration'));
     await page.goto(mobileLogin);
     await config;
-    await expect(page.getByTestId('facebook-login')).toHaveCount(0);
-    await page.getByRole('tab', { name: 'Register' }).click();
-    await expect(page.getByRole('button', { name: 'Register' })).toBeVisible();
+    await expect(page.getByTestId('email-code-entry')).toBeVisible();
+    await expect(page.getByTestId('password-entry')).toBeVisible();
     await expect(page.getByTestId('facebook-login')).toHaveCount(0);
 });
 
@@ -118,7 +117,6 @@ test('Facebook registration in standalone PWA mode remembers the session and req
         );
     });
     await page.goto(mobileLogin);
-    await page.getByRole('tab', { name: 'Register' }).click();
     await page.getByTestId('facebook-login').locator('button').click();
     await expect(page.locator('fd-email-verification-pending')).toBeVisible();
     expect(session.unexpectedRequests).toEqual([]);

@@ -92,7 +92,63 @@ async function inspectBounds(page) {
     });
 }
 
+async function inspectCredentialFields(dialog, check, purpose) {
+    return dialog.evaluate(
+        (root, { check, purpose }) => {
+            const findings = [];
+            const fail = message => findings.push({ message });
+            const form = root.querySelector('form');
+            if (!form) return { observations: 1, findings: [{ message: 'Expected a rendered credential form.' }] };
+            const email = form.querySelector('input[type="email"]');
+            const password = form.querySelector('input[type="password"]');
+            const username = root.querySelector('[data-testid="passkey-login"] button') ? 'username webauthn' : 'username';
+            if (email?.getAttribute('autocomplete')?.trim().toLowerCase() !== username)
+                fail(`Credential email must use autocomplete="${username}".`);
+            if (purpose && password?.getAttribute('autocomplete')?.trim().toLowerCase() !== purpose)
+                fail(`Credential password must be masked and use autocomplete="${purpose}".`);
+            if (check === 'browser:form-attributes') {
+                if (form.method !== 'post') fail('Credential form transport must be POST.');
+                for (const field of [email, password].filter(Boolean)) {
+                    if (!field.required || !field.name || !field.id || !field.labels?.length)
+                        fail('Credential controls require required, stable name/id and an associated visible label.');
+                    if (field.type === 'email' && field.spellcheck !== false) fail('Account identifiers must disable spellchecking.');
+                    if (!field.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true })))
+                        fail('Credential fields must allow pasting.');
+                }
+            }
+            return { observations: purpose ? 2 : 1, findings };
+        },
+        { check, purpose },
+    );
+}
+
+async function inspectCredentialJourney(page, check, scenario) {
+    const dialog = page.getByRole('dialog').filter({ visible: true });
+    if ((await dialog.count()) !== 1) return { observations: 1, findings: [{ message: 'Expected one credential dialog.' }] };
+    const switcher = dialog.getByTestId('password-entry');
+    if (!(await switcher.isVisible()))
+        return inspectCredentialFields(dialog, check, scenario.kind === 'register' ? 'new-password' : 'current-password');
+
+    // Both public entry points start with the email-only form. Never submit the address to the mail service.
+    const entry = await inspectCredentialFields(dialog, check, null);
+    const email = dialog.locator('input[type="email"]');
+    await email.fill('reader@example.test');
+    await switcher.click();
+    const back = dialog.getByTestId('auth-change-email');
+    await back.waitFor({ state: 'visible' });
+    const password = await inspectCredentialFields(dialog, check, 'current-password');
+    await back.click();
+    await email.waitFor({ state: 'visible' });
+    await email.clear();
+    return {
+        observations: entry.observations + password.observations,
+        findings: [...entry.findings, ...password.findings],
+    };
+}
+
 export async function inspectPlatformPage(page, check, scenario) {
+    if (check === 'browser:form-attributes' || check === 'browser:login-autocomplete')
+        return inspectCredentialJourney(page, check, scenario);
     if (check === 'browser:focus-visible') {
         const root = scenario.openDialog ? page.getByRole('dialog') : page.locator('main');
         const candidates = root.locator('button, input:not([type="hidden"]), select, textarea, a[href]');
@@ -206,7 +262,7 @@ export async function inspectPlatformPage(page, check, scenario) {
         return { observations: 4, findings, detail: 'Untouched state, submit availability, invalid focus/ARIA and error association.' };
     }
     return page.evaluate(
-        ({ check, kind }) => {
+        ({ check }) => {
             const findings = [],
                 fail = message => findings.push({ message });
             const visible = element => element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
@@ -267,27 +323,6 @@ export async function inspectPlatformPage(page, check, scenario) {
                         );
                 }
             }
-            if (check === 'browser:form-attributes') {
-                const form = document.querySelector('[role="dialog"] form, dialog[open] form');
-                if (!form) return { observations: 1, findings: [{ message: 'Expected a rendered credential form.' }] };
-                const email = form.querySelector('input[type="email"]');
-                const purpose = kind === 'register' ? 'new-password' : 'current-password';
-                const password = form.querySelector(`input[autocomplete="${purpose}"]`);
-                if (form.method !== 'post') fail('Credential form transport must be POST.');
-                const passkeys = kind === 'login' && form.querySelector('[data-testid="passkey-login"] button');
-                const username = passkeys ? 'username webauthn' : 'username';
-                if (!email || email.getAttribute('autocomplete')?.trim().toLowerCase() !== username)
-                    fail(`Credential email must use autocomplete="${username}".`);
-                if (!password || password.type !== 'password')
-                    fail('Credential password must be masked and identify its current/new purpose.');
-                for (const field of [email, password].filter(Boolean)) {
-                    if (!field.required || !field.name || !field.id || !field.labels?.length)
-                        fail('Credential controls require required, stable name/id and an associated visible label.');
-                    if (field.type === 'email' && field.spellcheck !== false) fail('Account identifiers must disable spellchecking.');
-                    if (!field.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true })))
-                        fail('Credential fields must allow pasting.');
-                }
-            }
             if (check === 'browser:resource-bounds') {
                 for (const [selector, limit, label] of [
                     ['img[fetchpriority="high"]', 2, 'high-priority images'],
@@ -301,6 +336,6 @@ export async function inspectPlatformPage(page, check, scenario) {
             }
             return { observations: 1, findings };
         },
-        { check, kind: scenario.kind },
+        { check },
     );
 }

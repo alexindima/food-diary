@@ -6,7 +6,7 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
     selector: 'fd-facebook-entry-button',
     imports: [TranslatePipe, FdUiButtonComponent],
     templateUrl: './facebook-entry-button.html',
-    styleUrl: './facebook-entry-button.scss',
+    styleUrls: ['./facebook-entry-button.scss', '../auth/auth-provider-label.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '[hidden]': '!visible()' },
 })

@@ -1,124 +1,74 @@
-﻿<div class="auth fd-stack fd-gap-md">
-    <div [hidden]="inlineSignIn()">
-        <fd-ui-tabs
-            #modeTabs
-            class="auth__tabs"
-            [ariaLabel]="'AUTH.DIALOG_TITLE' | translate"
-            [tabs]="authTabs"
-            [selectedValue]="authMode()"
-            (selectedValueChange)="changeAuthMode($event)"
+<div class="auth fd-stack fd-gap-sm">
+    @if (allowAlternativeSignIn()) {
+        <fd-auth-email-code-form
+            [active]="showEmailForm()"
+            [passkeysEnabled]="passkeysEnabled()"
+            [globalError]="globalError()"
+            [submitting]="isLoginSubmitDisabled"
+            [linkRequired]="googleLinkRequired()"
+            (edited)="onEmailEdit()"
+            (verify)="onEmailCodeSubmit($event)"
+            (password)="openPassword($event)"
         />
-    </div>
-
-    <p class="auth__subtitle fd-ui-body-sm" [hidden]="confirmationUserId() !== null || emailCode() !== null">
-        {{ subtitle() | translate }}
-    </p>
-
-    <div class="auth__content fd-stack fd-gap-md">
-        @if (emailCode(); as options) {
-            @let otherMode = authMode() === 'login' ? 'register' : 'login';
-            <div
-                role="tabpanel"
-                hidden
-                [id]="modeTabs.panelIds().get(otherMode)"
-                [attr.aria-labelledby]="modeTabs.tabIds().get(otherMode)"
-            ></div>
-            <div role="tabpanel" [id]="modeTabs.panelIds().get(authMode())" [attr.aria-labelledby]="modeTabs.tabIds().get(authMode())">
-                <fd-auth-email-code-form
-                    [initial]="options"
-                    [globalError]="globalError()"
-                    [submitting]="isSubmitting()"
-                    (edited)="clearGlobalError()"
-                    (verify)="onEmailCodeSubmit($event)"
-                    (back)="closeEmailCode($event)"
-                />
-            </div>
-        } @else if (authMode() === 'login') {
-            <div
-                [attr.role]="inlineSignIn() ? null : 'tabpanel'"
-                [id]="modeTabs.panelIds().get('login')"
-                [attr.aria-labelledby]="inlineSignIn() ? null : modeTabs.tabIds().get('login')"
-                [hidden]="authMode() !== 'login'"
-            >
-                @if (showPasswordReset()) {
-                    <fd-auth-password-reset-form
-                        [form]="passwordResetForm"
-                        [errors]="passwordResetFieldErrors()"
-                        [globalError]="globalError()"
-                        [isPasswordResetting]="isPasswordResetting()"
-                        [passwordResetSent]="passwordResetSent()"
-                        [passwordResetCooldownSeconds]="passwordResetCooldownSeconds()"
-                        (passwordResetClose)="onPasswordResetClose()"
-                    />
-                } @else {
-                    <fd-auth-login-form
-                        [form]="loginForm"
-                        [errors]="loginFieldErrors()"
-                        [globalError]="globalError()"
-                        [isSubmitting]="isSubmitting()"
-                        [isRestoring]="isRestoring()"
-                        [showRestoreAction]="showRestoreAction()"
-                        [googleReady]="googleReady()"
-                        [googleLinkRequired]="googleLinkRequired()"
-                        [passkeysEnabled]="passkeysEnabled()"
-                        [emailCodeEnabled]="allowAlternativeSignIn()"
-                        [loginSubmitLabelKey]="loginSubmitLabelKey()"
-                        [isSubmitDisabled]="isLoginSubmitDisabled()"
-                        (emailCodeOpen)="openEmailCode()"
-                        (passkeySelected)="onPasskey($event)"
-                        (loginNativeInput)="onLoginNativeInput()"
-                        (passwordResetOpen)="onPasswordResetOpen()"
-                        (restoreSubmit)="onRestoreSubmit()"
-                    >
-                        @if (!hideTelegram()) {
-                            <fd-telegram-entry-button (selected)="openTelegram()" />
-                            <fd-facebook-entry-button
-                                [visible]="facebookEnabled()"
-                                [disabled]="isLoginSubmitDisabled()"
-                                (selected)="startFacebook()"
-                            />
-                        }
-                    </fd-auth-login-form>
-                }
-            </div>
-            <div
-                role="tabpanel"
-                hidden
-                [id]="modeTabs.panelIds().get('register')"
-                [attr.aria-labelledby]="modeTabs.tabIds().get('register')"
-            ></div>
-        } @else {
-            <div
-                role="tabpanel"
-                hidden
-                [id]="modeTabs.panelIds().get('login')"
-                [attr.aria-labelledby]="modeTabs.tabIds().get('login')"
-            ></div>
-            <div
-                role="tabpanel"
-                [id]="modeTabs.panelIds().get('register')"
-                [attr.aria-labelledby]="modeTabs.tabIds().get('register')"
-                [hidden]="authMode() !== 'register'"
-            >
-                <fd-auth-register-form
-                    [emailCodeEnabled]="allowAlternativeSignIn()"
-                    [form]="registerForm"
-                    [errors]="registerFieldErrors()"
-                    [globalError]="globalError()"
-                    [isSubmitting]="isSubmitting()"
-                    [googleReady]="googleReady()"
-                    (emailCodeOpen)="openEmailCode()"
-                >
-                    @if (!hideTelegram()) {
-                        <fd-telegram-entry-button (selected)="openTelegram()" />
-                        <fd-facebook-entry-button
-                            [visible]="facebookEnabled()"
-                            [disabled]="isLoginSubmitDisabled()"
-                            (selected)="startFacebook()"
-                        />
-                    }
-                </fd-auth-register-form>
-            </div>
-        }
-    </div>
+    }
+    @if (showPasswordReset()) {
+        <h2 class="auth__heading">{{ 'AUTH.RESET.TITLE' | translate }}</h2>
+        <fd-auth-password-reset-form
+            [form]="passwordResetForm"
+            [errors]="passwordResetFieldErrors()"
+            [globalError]="globalError()"
+            [isPasswordResetting]="isPasswordResetting()"
+            [passwordResetSent]="passwordResetSent()"
+            [passwordResetCooldownSeconds]="passwordResetCooldownSeconds()"
+            (passwordResetClose)="onPasswordResetClose()"
+        />
+    } @else if (showPassword()) {
+        <fd-auth-login-form
+            [form]="loginForm"
+            [errors]="loginFieldErrors()"
+            [globalError]="globalError()"
+            [isSubmitting]="isSubmitting()"
+            [isRestoring]="isRestoring()"
+            [showRestoreAction]="showRestoreAction()"
+            [passkeysEnabled]="passkeysEnabled()"
+            [emailCodeEnabled]="allowAlternativeSignIn()"
+            [loginSubmitLabelKey]="loginSubmitLabelKey()"
+            [isSubmitDisabled]="isLoginSubmitDisabled()"
+            [resumeCode]="resumeCode()"
+            (emailCodeOpen)="requestCode()"
+            (changeEmail)="changeEmail()"
+            (loginNativeInput)="onLoginNativeInput()"
+            (passwordResetOpen)="onPasswordResetOpen()"
+            (restoreSubmit)="onRestoreSubmit()"
+        />
+    }
+    @if (showProviders()) {
+        <fd-auth-providers
+            [preferred]="preferred()"
+            [passkeysEnabled]="passkeysEnabled()"
+            [hiddenTelegram]="hideTelegram()"
+            [facebookEnabled]="facebookEnabled()"
+            [disabled]="providersDisabled()"
+            [globalError]="globalError()"
+            (emailSelected)="useEmail()"
+            (passkeySelected)="onPasskey($event)"
+            (facebookSelected)="startFacebook()"
+            (telegramSelected)="openTelegram()"
+        />
+    }
+    @if (showOtherMethods()) {
+        <fd-ui-button
+            data-testid="auth-other-methods"
+            class="auth__link auth__link--center"
+            variant="secondary"
+            fill="text"
+            type="button"
+            [disabled]="providersDisabled()"
+            [disabledReason]="'COMMON.LOADING' | translate"
+            (click)="otherMethods()"
+        >
+            {{ 'AUTH.EMAIL_CODE.BACK' | translate }}
+        </fd-ui-button>
+    }
+    <fd-auth-legal-links [registration]="needsRegistrationNotice()" [hidden]="inlineSignIn()" />
 </div>

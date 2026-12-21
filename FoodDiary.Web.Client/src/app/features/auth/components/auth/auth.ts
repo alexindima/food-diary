@@ -18,9 +18,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { focusFirstInvalidField } from 'fd-ui-kit/form/fd-ui-form.directive';
-import { FdUiTabsComponent } from 'fd-ui-kit/tabs/fd-ui-tabs';
 import { firstValueFrom, type Observable } from 'rxjs';
 
 import { environment } from '../../../../../environments/environment';
@@ -33,34 +33,34 @@ import { PasskeyBrowserService } from '../../../../shared/auth/passkey-browser.s
 import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
 import type { UserId } from '../../../../shared/models/semantics/entity-id';
+import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
 import type { EmailCodeLogin } from '../../models/auth.data';
 import type { GoogleLoginRequest } from '../../models/google-auth.data';
-import { FacebookEntryButtonComponent } from '../facebook-entry-button/facebook-entry-button';
-import { TelegramEntryButtonComponent } from '../telegram-entry-button/telegram-entry-button';
 import { AuthEmailCodeFormComponent } from './auth-email-code-form/auth-email-code-form';
-import type { EmailCodeOptions, LoginFormValues } from './auth-lib/auth.types';
+import { AuthLegalLinksComponent } from './auth-legal-links/auth-legal-links';
+import type { LoginFormValues } from './auth-lib/auth.types';
 import { buildAdminSignInUrl, buildAdminUnauthorizedUrl, normalizeAdminReturnUrl } from './auth-lib/auth-admin-return-url.utils';
 import { startSecondsCountdown } from './auth-lib/auth-countdown.utils';
-import { AuthFlowFacade, type AuthLoginResult, type AuthRegisterResult } from './auth-lib/auth-flow.facade';
-import { AUTH_TABS } from './auth-lib/auth-form.config';
+import { AuthFlowFacade, type AuthLoginResult } from './auth-lib/auth-flow.facade';
 import { AuthFormManager } from './auth-lib/auth-form.manager';
 import { AuthGoogleManager } from './auth-lib/auth-google.manager';
 import { AuthLoginFormComponent } from './auth-login-form/auth-login-form';
 import { AuthPasswordResetFormComponent } from './auth-password-reset-form/auth-password-reset-form';
-import { AuthRegisterFormComponent } from './auth-register-form/auth-register-form';
+import { AuthProvidersComponent } from './auth-providers/auth-providers';
+
+const LAST_METHOD = 'fd.auth.lastMethod';
 
 @Component({
     selector: 'fd-auth',
     imports: [
         TranslatePipe,
-        FdUiTabsComponent,
+        FdUiButtonComponent,
+        AuthProvidersComponent,
+        AuthLegalLinksComponent,
         AuthEmailCodeFormComponent,
         AuthLoginFormComponent,
         AuthPasswordResetFormComponent,
-        AuthRegisterFormComponent,
-        FacebookEntryButtonComponent,
-        TelegramEntryButtonComponent,
     ],
     templateUrl: './auth.html',
     styleUrl: './auth.scss',
@@ -83,6 +83,7 @@ export class AuthComponent {
     private readonly facebook = inject(FacebookAuthorizationService);
     private readonly passkeyBrowser = inject(PasskeyBrowserService);
     private readonly browserWindow = inject(BrowserWindowService);
+    private readonly storage = inject(BrowserStorageService);
 
     public readonly inlineSignIn = input(false);
     public readonly signedIn = output();
@@ -93,7 +94,7 @@ export class AuthComponent {
     public readonly initialReturnUrl = input<string | null>(null);
     public readonly initialAdminReturnUrl = input<string | null>(null);
     private readonly loginFormComponent = viewChild(AuthLoginFormComponent);
-    private readonly registerFormComponent = viewChild(AuthRegisterFormComponent);
+    private readonly codeForm = viewChild(AuthEmailCodeFormComponent);
     private readonly isBrowser = isPlatformBrowser(this.platformId);
     private readonly formManager = new AuthFormManager({
         loginAsync: async (): Promise<void> => {
@@ -102,27 +103,14 @@ export class AuthComponent {
         requestPasswordResetAsync: async (): Promise<void> => {
             await this.requestPasswordResetAsync();
         },
-        registerAsync: async (): Promise<void> => {
-            await this.registerAsync();
-        },
     });
     private readonly isAdminSignIn = computed(() => (this.initialAdminReturnUrl() ?? '').length > 0);
     private readonly supportsPasskeys = signal(false);
-    protected readonly passkeysEnabled = computed(() => this.supportsPasskeys() && !this.isAdminSignIn() && !this.googleLinkRequired());
-
-    private readonly initialView = computed(() => ({
-        mode: this.initialMode(),
-        passwordReset: this.initialPasswordReset(),
-        returnUrl: this.initialReturnUrl(),
-        adminReturnUrl: this.initialAdminReturnUrl(),
-    }));
-    protected readonly authMode = linkedSignal(() => this.initialView().mode);
+    protected readonly passkeysEnabled = computed(() => this.supportsPasskeys() && !this.isAdminSignIn());
 
     protected readonly loginForm = this.formManager.loginForm;
-    protected readonly registerForm = this.formManager.registerForm;
     protected readonly passwordResetForm = this.formManager.passwordResetForm;
     protected readonly loginModel = this.formManager.loginModel;
-    protected readonly registerModel = this.formManager.registerModel;
     protected readonly passwordResetModel = this.formManager.passwordResetModel;
     private readonly globalErrorKey = signal<string | null>(null);
     protected readonly globalError = translatedMessage(this.translateService, this.globalErrorKey);
@@ -131,38 +119,63 @@ export class AuthComponent {
     protected readonly googleLinkRequired = signal(false);
     private readonly facebookConfigured = signal(false);
     protected readonly allowAlternativeSignIn = computed(
-        () =>
-            !this.inlineSignIn() &&
-            !this.hideTelegram() &&
-            this.confirmationUserId() === null &&
-            !this.isAdminSignIn() &&
-            !this.googleLinkRequired(),
+        () => !this.inlineSignIn() && !this.hideTelegram() && this.confirmationUserId() === null && !this.isAdminSignIn(),
     );
     protected readonly facebookEnabled = computed(() => this.allowAlternativeSignIn() && this.facebookConfigured());
-    protected readonly emailCode = signal<EmailCodeOptions | null>(null);
-    protected readonly subtitle = computed(() => (this.authMode() === 'login' ? 'AUTH.LOGIN.SUBTITLE' : 'AUTH.REGISTER.SUBTITLE'));
+    private readonly lastMethod = signal<string | null>(null);
+    private readonly emailChosen = signal(false);
+    private readonly passwordAddress = signal<string | null>(null);
+    private readonly passwordStep = computed(() => this.passwordAddress() !== null);
+    protected readonly showPassword = computed(() => !this.allowAlternativeSignIn() || this.passwordStep());
+    protected readonly resumeCode = computed(() => this.codeForm()?.resume() ?? false);
+    protected readonly codeSent = computed(() => this.codeForm()?.sent() ?? false);
+    protected readonly showProviders = computed(() => !this.showPasswordReset() && !this.codeSent() && !this.passwordStep());
+    protected readonly preferred = computed(() => {
+        if (!this.allowAlternativeSignIn() || this.emailChosen() || this.googleLinkRequired() || !this.showProviders()) {
+            return null;
+        }
+        const method = this.lastMethod();
+        if (method === 'passkey' && this.passkeysEnabled()) {
+            return 'passkey';
+        }
+        if (method === 'google' && this.googleReady()) {
+            return 'google';
+        }
+        return null;
+    });
+    protected readonly showEmailForm = computed(() => !this.showPasswordReset() && !this.showPassword() && this.preferred() === null);
+    protected readonly showOtherMethods = computed(
+        () => this.allowAlternativeSignIn() && !this.showPasswordReset() && (this.passwordStep() || this.codeSent()),
+    );
+    protected readonly providersDisabled = computed(() => this.isLoginSubmitDisabled() || (this.codeForm()?.sending() ?? false));
+    protected readonly needsRegistrationNotice = computed(
+        () => this.allowAlternativeSignIn() && !this.showPasswordReset() && !this.passwordStep(),
+    );
+    private readonly successReturnUrl = computed(() =>
+        this.googleLinkRequired() && this.allowAlternativeSignIn() ? '/profile?section=security' : this.initialReturnUrl(),
+    );
     protected readonly showRestoreAction = signal<boolean>(false);
     protected readonly isRestoring = signal<boolean>(false);
-    protected readonly showPasswordReset = linkedSignal(() => this.initialView().passwordReset);
+    protected readonly showPasswordReset = linkedSignal(() => this.initialPasswordReset());
     protected readonly isPasswordResetting = signal<boolean>(false);
     protected readonly passwordResetSent = signal<boolean>(false);
     protected readonly passwordResetCooldownSeconds = signal<number>(0);
     protected readonly loginFieldErrors = this.formManager.loginFieldErrors;
-    protected readonly registerFieldErrors = this.formManager.registerFieldErrors;
     protected readonly passwordResetFieldErrors = this.formManager.passwordResetFieldErrors;
     protected readonly isLoginSubmitDisabled = computed(() => this.isSubmitting() || this.isRestoring());
     protected readonly loginSubmitLabelKey = computed(() => (this.isSubmitting() ? 'COMMON.LOADING' : 'AUTH.LOGIN.LOGIN'));
     private stopPasswordResetCooldown: (() => void) | null = null;
     private passwordResetViewVersion = 0;
-    private authTabVersion = 0;
-    protected readonly authTabs = AUTH_TABS;
+    private viewVersion = 0;
 
     private authenticatedNavigation: Promise<void> | null = null;
-    private pendingGoogleLinkCredential: string | null = null;
     private failedLoginValues: LoginFormValues | null = null;
 
     public constructor() {
         afterNextRender(() => {
+            if (this.allowAlternativeSignIn() && !this.initialPasswordReset()) {
+                this.lastMethod.set(this.storage.getItem('local', LAST_METHOD));
+            }
             this.supportsPasskeys.set(this.passkeyBrowser.isSupported());
             if (this.allowAlternativeSignIn()) {
                 this.facebook
@@ -187,10 +200,6 @@ export class AuthComponent {
             }
         });
         effect(() => {
-            this.registerModel();
-            this.clearGlobalError();
-        });
-        effect(() => {
             this.passwordResetModel();
             this.clearGlobalError();
         });
@@ -202,9 +211,6 @@ export class AuthComponent {
     }
 
     private registerRenderingEffects(): void {
-        effect(() => {
-            this.renderGoogleButton();
-        });
         effect(() => {
             if (!this.isAdminSignIn()) {
                 return;
@@ -218,29 +224,26 @@ export class AuthComponent {
         });
     }
 
-    protected changeAuthMode(value: string): void {
-        this.authMode.set(value === 'register' ? 'register' : 'login');
-        this.emailCode.set(null);
-        this.authTabVersion++;
-        this.formManager.resetAll();
-        this.pendingGoogleLinkCredential = null;
-        this.googleLinkRequired.set(false);
-        this.onPasswordResetClose();
-    }
-
     protected openTelegram(): void {
+        if (this.providersDisabled()) {
+            return;
+        }
+        const returnUrl = this.successReturnUrl();
         this.dialogRef?.close();
-        void this.router?.navigate(['/auth/telegram'], { preserveFragment: true });
+        void this.router?.navigate(['/auth/telegram'], {
+            preserveFragment: true,
+            ...(returnUrl !== null && returnUrl.length > 0 ? { queryParams: { returnUrl } } : {}),
+        });
     }
 
     protected startFacebook(): void {
-        if (!this.facebookEnabled() || this.isLoginSubmitDisabled()) {
+        if (!this.facebookEnabled() || this.providersDisabled()) {
             return;
         }
         this.clearGlobalError();
         this.isSubmitting.set(true);
         this.facebook
-            .start({ rememberMe: true, returnUrl: this.initialReturnUrl() })
+            .start({ rememberMe: true, returnUrl: this.successReturnUrl() })
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: () => {
@@ -253,10 +256,26 @@ export class AuthComponent {
             });
     }
 
-    private async loginAsync(): Promise<void> {
+    private preparePasswordAction(): boolean {
+        if (!this.showPassword() || this.showPasswordReset() || this.isLoginSubmitDisabled()) {
+            return false;
+        }
         this.syncLoginNativeValues();
+        // Password managers can silently replace the hidden username, even before the password input event.
+        const selected = this.passwordAddress();
+        if (selected !== null && (this.loginModel().email !== selected || this.loginForm.email().invalid())) {
+            this.changeEmail();
+            return false;
+        }
+        return true;
+    }
 
-        if (this.loginForm().invalid() || this.isLoginSubmitDisabled()) {
+    private async loginAsync(): Promise<void> {
+        if (!this.preparePasswordAction()) {
+            return;
+        }
+
+        if (this.loginForm().invalid()) {
             this.loginForm().markAsTouched();
             this.formManager.updateFieldErrors();
             return;
@@ -265,7 +284,7 @@ export class AuthComponent {
         this.isSubmitting.set(true);
 
         const loginValues = this.loginModel();
-        const tabVersion = this.authTabVersion;
+        const tabVersion = this.viewVersion;
         try {
             const request = { ...loginValues, rememberMe: !this.isAdminSignIn(), expectedUserId: this.confirmationUserId() ?? undefined };
             const result = await firstValueFrom(this.authFlowFacade.login(request));
@@ -273,16 +292,13 @@ export class AuthComponent {
                 return;
             }
             if (result === 'success') {
-                if (this.pendingGoogleLinkCredential !== null) {
-                    await this.completeGoogleLinkAsync(this.pendingGoogleLinkCredential);
-                    return;
-                }
+                this.rememberMethod('password');
                 await this.completeAuthenticatedNavigationAsync();
                 this.closeDialogIfAny();
                 return;
             }
 
-            if (tabVersion === this.authTabVersion && this.loginValuesMatch(loginValues)) {
+            if (tabVersion === this.viewVersion && this.loginValuesMatch(loginValues)) {
                 this.failedLoginValues = loginValues;
                 this.handleLoginResult(result);
             }
@@ -297,7 +313,9 @@ export class AuthComponent {
 
     protected onRestoreSubmit(): void {
         const previousLogin = this.loginModel();
-        this.syncLoginNativeValues();
+        if (!this.preparePasswordAction()) {
+            return;
+        }
         if (this.loginModel() !== previousLogin) {
             this.clearGlobalError();
             return;
@@ -305,10 +323,8 @@ export class AuthComponent {
 
         this.loginForm().markAsTouched();
         this.formManager.updateFieldErrors();
-        if (this.loginForm().invalid() || this.isLoginSubmitDisabled()) {
-            if (this.loginForm().invalid()) {
-                focusFirstInvalidField(this.loginForm);
-            }
+        if (this.loginForm().invalid()) {
+            focusFirstInvalidField(this.loginForm);
             return;
         }
 
@@ -318,7 +334,7 @@ export class AuthComponent {
         }
 
         const login = this.loginModel();
-        const tabVersion = this.authTabVersion;
+        const tabVersion = this.viewVersion;
         this.isRestoring.set(true);
 
         this.authFlowFacade.restoreAccount(login, !this.isAdminSignIn()).subscribe(success => {
@@ -340,85 +356,82 @@ export class AuthComponent {
         }
 
         this.isRestoring.set(false);
-        if (tabVersion === this.authTabVersion) {
+        if (tabVersion === this.viewVersion) {
             this.setGlobalError('AUTH.LOGIN.RESTORE_ERROR');
         }
     }
 
-    private async registerAsync(): Promise<void> {
-        if (this.registerForm().invalid() || this.isSubmitting()) {
-            this.registerForm().markAsTouched();
-            this.formManager.updateFieldErrors();
+    protected openPassword(email: string): void {
+        if (!this.allowAlternativeSignIn() || this.providersDisabled()) {
             return;
         }
-
-        this.isSubmitting.set(true);
-
-        const tabVersion = this.authTabVersion;
-        const submitted = this.registerModel();
-        try {
-            const result = await firstValueFrom(this.authFlowFacade.register(submitted));
-            if (this.destroyRef.destroyed) {
-                return;
-            }
-            if (result === 'success') {
-                await this.navigationService.navigateToEmailVerificationPendingAsync();
-                this.closeDialogIfAny();
-                return;
-            }
-
-            if (tabVersion === this.authTabVersion) {
-                this.handleRegisterResult(result, submitted.email);
-            }
-        } finally {
-            this.isSubmitting.set(false);
-        }
-    }
-
-    private renderGoogleButton(): void {
-        this.googleManager.renderButton(
-            this.authMode(),
-            this.loginFormComponent()?.googleButton()?.nativeElement,
-            this.registerFormComponent()?.googleButton()?.nativeElement,
-        );
-    }
-
-    protected openEmailCode(): void {
-        if (!this.allowAlternativeSignIn() || this.isLoginSubmitDisabled()) {
-            return;
-        }
-        this.syncLoginNativeValues();
+        this.viewVersion++;
         this.clearGlobalError();
-        const login = this.loginModel();
-        const registration = this.registerModel();
-        this.emailCode.set({
-            email: this.authMode() === 'login' ? login.email : registration.email,
-            agreeTerms: this.authMode() === 'register' && registration.agreeTerms,
-        });
+        this.emailChosen.set(true);
+        this.loginForm().reset({ email, password: '' });
+        this.passwordAddress.set(email);
+        afterNextRender(() => this.loginFormComponent()?.focusPassword(), { injector: this.injector });
     }
 
-    protected closeEmailCode({ email, agreeTerms }: EmailCodeOptions): void {
+    protected changeEmail(): void {
         if (this.isLoginSubmitDisabled()) {
             return;
         }
+        const email = this.loginModel().email;
+        this.viewVersion++;
         this.clearGlobalError();
-        this.emailCode.set(null);
-        if (this.authMode() === 'login') {
-            this.loginForm().reset({ email, password: '' });
-        } else {
-            this.registerForm().reset({ email, agreeTerms, password: '' });
+        this.loginForm().reset({ email, password: '' });
+        this.passwordAddress.set(null);
+        this.emailChosen.set(true);
+        this.codeForm()?.editAddress(email);
+    }
+
+    protected otherMethods(): void {
+        if (!this.showOtherMethods() || this.providersDisabled()) {
+            return;
         }
+        if (this.passwordStep()) {
+            this.changeEmail();
+        } else {
+            this.codeForm()?.editAddress();
+        }
+        this.emailChosen.set(false);
+    }
+
+    protected onEmailEdit(): void {
+        this.emailChosen.set(true);
+        this.clearGlobalError();
+    }
+
+    protected useEmail(): void {
+        if (this.providersDisabled()) {
+            return;
+        }
+        this.clearGlobalError();
+        this.emailChosen.set(true);
+        this.codeForm()?.editAddress();
+    }
+
+    protected requestCode(): void {
+        if (!this.allowAlternativeSignIn() || !this.preparePasswordAction()) {
+            return;
+        }
+        const email = this.loginModel().email;
+        this.clearGlobalError();
+        this.passwordAddress.set(null);
+        this.loginForm().reset({ email, password: '' });
+        this.codeForm()?.continueWithEmail(email);
     }
 
     protected onEmailCodeSubmit(proof: EmailCodeLogin): void {
-        if (!this.allowAlternativeSignIn() || this.emailCode() === null || this.isLoginSubmitDisabled()) {
+        if (!this.allowAlternativeSignIn() || !this.showEmailForm() || !this.codeSent() || this.isLoginSubmitDisabled()) {
             return;
         }
         this.submitPasswordless(this.authFlowFacade.loginWithEmailCode(proof), 'email');
     }
 
     protected onPasskey(proof: PasskeyProof): void {
-        if (!this.passkeysEnabled() || this.isLoginSubmitDisabled() || this.showPasswordReset() || this.authMode() !== 'login') {
+        if (!this.passkeysEnabled() || this.providersDisabled() || !this.showProviders()) {
             return;
         }
         const login = this.authFlowFacade.loginWithPasskey({
@@ -430,7 +443,7 @@ export class AuthComponent {
     }
 
     private submitPasswordless(login: Observable<AuthLoginResult>, method: 'email' | 'passkey'): void {
-        const tabVersion = this.authTabVersion;
+        const tabVersion = this.viewVersion;
         this.clearGlobalError();
         this.isSubmitting.set(true);
         login.subscribe(result => {
@@ -439,8 +452,9 @@ export class AuthComponent {
             }
             this.isSubmitting.set(false);
             if (result === 'success') {
+                this.rememberMethod(method);
                 void this.completeAuthenticatedNavigationAndCloseAsync();
-            } else if (tabVersion === this.authTabVersion) {
+            } else if (tabVersion === this.viewVersion) {
                 if (result === 'rateLimited' || result === 'accountMismatch') {
                     this.handleLoginResult(result);
                 } else if (method === 'passkey') {
@@ -453,11 +467,11 @@ export class AuthComponent {
     }
 
     private onGoogleCredential(credential: string): void {
-        if (this.isSubmitting() || this.emailCode() !== null) {
+        if (this.providersDisabled() || !this.showProviders()) {
             return;
         }
         this.isSubmitting.set(true);
-        const tabVersion = this.authTabVersion;
+        const tabVersion = this.viewVersion;
         const request: GoogleLoginRequest = { credential, rememberMe: true, expectedUserId: this.confirmationUserId() ?? undefined };
         this.authFlowFacade.loginWithGoogle(request).subscribe(result => {
             if (this.destroyRef.destroyed) {
@@ -465,11 +479,12 @@ export class AuthComponent {
             }
             this.isSubmitting.set(false);
             if (result === 'success') {
+                this.rememberMethod('google');
                 void this.completeAuthenticatedNavigationAndCloseAsync();
                 return;
             }
 
-            if (tabVersion !== this.authTabVersion) {
+            if (tabVersion !== this.viewVersion) {
                 return;
             }
 
@@ -479,7 +494,12 @@ export class AuthComponent {
             }
 
             if (result === 'accountLinkRequired') {
-                this.prepareGoogleLinkLogin(credential);
+                if (!this.allowAlternativeSignIn()) {
+                    this.setGlobalError('AUTH.GOOGLE.LINK_REQUIRED_ACTION');
+                    return;
+                }
+                this.clearGlobalError();
+                this.googleLinkRequired.set(true);
                 return;
             }
 
@@ -487,46 +507,21 @@ export class AuthComponent {
         });
     }
 
-    private prepareGoogleLinkLogin(credential: string): void {
-        const showLinkPrompt = (): void => {
-            this.pendingGoogleLinkCredential = credential;
-            this.googleLinkRequired.set(true);
-            this.setGlobalError('AUTH.GOOGLE.LINK_REQUIRED_ACTION');
-        };
-
-        if (this.authMode() === 'login') {
-            showLinkPrompt();
+    private rememberMethod(method: 'google' | 'passkey' | 'password' | 'email'): void {
+        if (!this.allowAlternativeSignIn()) {
             return;
         }
-
-        this.changeAuthMode('login');
-        const tabVersion = this.authTabVersion;
-        afterNextRender(
-            () => {
-                if (this.authTabVersion === tabVersion) {
-                    showLinkPrompt();
-                }
-            },
-            { injector: this.injector },
-        );
-    }
-
-    private async completeGoogleLinkAsync(credential: string): Promise<void> {
-        const linked = await firstValueFrom(this.authFlowFacade.linkGoogle(credential));
-        if (this.destroyRef.destroyed) {
-            return;
+        if (method === 'google' || method === 'passkey') {
+            this.storage.setItem('local', LAST_METHOD, method);
+        } else {
+            this.storage.removeItem('local', LAST_METHOD);
         }
-        this.pendingGoogleLinkCredential = null;
-        this.googleLinkRequired.set(false);
-        await this.navigationService.navigateToProfileAsync({ googleLink: linked ? 'success' : 'failed' });
-        this.closeDialogIfAny();
     }
 
     protected onPasswordResetOpen(): void {
-        if (this.showPasswordReset()) {
+        if (!this.preparePasswordAction()) {
             return;
         }
-        this.syncLoginNativeValues();
         this.clearGlobalError();
         this.passwordResetForm().reset({
             email: this.loginModel().email,
@@ -626,7 +621,7 @@ export class AuthComponent {
             return;
         }
 
-        await this.navigationService.navigateToReturnUrlAsync(this.initialReturnUrl());
+        await this.navigationService.navigateToReturnUrlAsync(this.successReturnUrl());
     }
 
     private async tryBuildAdminRedirectUrlAsync(): Promise<string | null> {
@@ -675,18 +670,6 @@ export class AuthComponent {
         } else {
             this.setGlobalError('FORM_ERRORS.UNKNOWN');
             this.showRestoreAction.set(false);
-        }
-    }
-
-    private handleRegisterResult(result: AuthRegisterResult, submittedEmail: string): void {
-        if (result === 'emailExists') {
-            this.formManager.setRegisterEmailExistsError(submittedEmail);
-        } else if (result === 'rateLimited') {
-            this.setGlobalError('FORM_ERRORS.RATE_LIMITED');
-        } else if (result === 'accountDeleted') {
-            this.setGlobalError('AUTH.REGISTER.ACCOUNT_DELETED');
-        } else {
-            this.setGlobalError('FORM_ERRORS.UNKNOWN');
         }
     }
 

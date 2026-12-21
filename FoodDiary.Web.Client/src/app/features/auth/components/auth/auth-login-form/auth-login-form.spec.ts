@@ -30,8 +30,6 @@ function createComponent(): AuthLoginFormTestContext {
     fixture.componentRef.setInput('isSubmitting', false);
     fixture.componentRef.setInput('isRestoring', false);
     fixture.componentRef.setInput('showRestoreAction', false);
-    fixture.componentRef.setInput('googleReady', true);
-    fixture.componentRef.setInput('googleLinkRequired', false);
     fixture.componentRef.setInput('loginSubmitLabelKey', 'AUTH.LOGIN.LOGIN');
     fixture.componentRef.setInput('isSubmitDisabled', false);
     fixture.detectChanges();
@@ -47,23 +45,14 @@ describe('AuthLoginFormComponent', () => {
         expect(root.querySelector('input[type="checkbox"]')).toBeNull();
     });
 
-    it('renders a native POST form and exposes the Google button', () => {
-        const { component, fixture } = createComponent();
-        const host = fixture.nativeElement as HTMLElement;
-
-        expect(host.querySelector('form')?.method).toBe('post');
-        expect(component['googleButton']()?.nativeElement.classList.contains('auth__google-button')).toBe(true);
-    });
-
-    it('should explain the Google linking flow when required', () => {
+    it('preserves the username for autofill on the dedicated password step', () => {
         const { fixture } = createComponent();
-        fixture.componentRef.setInput('googleLinkRequired', true);
+        fixture.componentRef.setInput('emailCodeEnabled', true);
         fixture.detectChanges();
-
-        const notice = (fixture.nativeElement as HTMLElement).querySelector('[role="status"]');
-
-        expect(notice?.textContent).toContain('AUTH.GOOGLE.LINK_REQUIRED_TITLE');
-        expect(notice?.textContent).toContain('AUTH.GOOGLE.LINK_REQUIRED_DESCRIPTION');
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('form')?.method).toBe('post');
+        expect(host.querySelector('[hidden] input[autocomplete="username"]')).toBeInstanceOf(HTMLInputElement);
+        expect(host.querySelector('[data-testid="auth-change-email"] button')).toBeInstanceOf(HTMLButtonElement);
     });
 
     it('should cancel native submit and delegate to FormRoot submission', async () => {

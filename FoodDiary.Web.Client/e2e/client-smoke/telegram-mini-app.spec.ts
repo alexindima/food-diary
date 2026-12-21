@@ -206,7 +206,8 @@ test('Mini App respects explicit logout across reload and allows a genuinely new
     expect(calls.logout).toBe(1);
     await page.reload();
     await expect(page).toHaveURL(/\/\?auth=login$/u);
-    await expect(page.locator('input[type="password"]')).toBeVisible();
+    await expect(page.locator('input#auth-login-email')).toBeVisible();
+    await expect(page.getByTestId('password-entry')).toBeVisible();
     expect(calls.begin).toBe(1);
     calls.proof = 'new-synthetic-telegram-launch';
     await page.goto(`/#tgWebAppData=${calls.proof}`);

@@ -1,0 +1,52 @@
+<ng-template #google>
+    <div
+        #googleLoginButton
+        class="auth__google-button"
+        [hidden]="!ready()"
+        [attr.inert]="disabled() ? '' : null"
+        [attr.aria-label]="'AUTH.GOOGLE.LOGIN_BUTTON' | translate"
+    ></div>
+</ng-template>
+<ng-template #passkey>
+    @if (passkeysEnabled()) {
+        <fd-auth-passkey-login
+            class="fd-stack fd-gap-sm"
+            [primary]="preferred() === 'passkey'"
+            [disabled]="disabled()"
+            (selected)="passkeySelected.emit($event)"
+        />
+    }
+</ng-template>
+<div class="fd-stack fd-gap-sm">
+    @if (preferred(); as method) {
+        <h2 class="auth__heading">{{ 'AUTH.ENTRY.WELCOME' | translate }}</h2>
+        <p class="auth__hint fd-ui-body-sm">
+            {{ (method === 'google' ? 'AUTH.ENTRY.LAST_GOOGLE' : 'AUTH.ENTRY.LAST_PASSKEY') | translate }}
+        </p>
+        <ng-container [ngTemplateOutlet]="method === 'google' ? google : passkey" />
+        <fd-ui-form-error [error]="globalError()" />
+    }
+    <div class="auth__divider fd-row fd-gap-sm">
+        <span>{{ 'AUTH.ENTRY.OR' | translate }}</span>
+    </div>
+    @if (preferred()) {
+        <fd-ui-button
+            data-testid="email-entry"
+            type="button"
+            variant="secondary"
+            fill="outline"
+            [stretchContent]="true"
+            [fullWidth]="true"
+            (click)="emailSelected.emit()"
+            ><span class="auth-provider-label"
+                ><fd-ui-icon name="email" /><span>{{ 'AUTH.ENTRY.EMAIL' | translate }}</span></span
+            ></fd-ui-button
+        >
+    }
+    <ng-container [ngTemplateOutlet]="preferred() === 'google' ? null : google" />
+    <ng-container [ngTemplateOutlet]="preferred() === 'passkey' ? null : passkey" />
+    @if (!hiddenTelegram()) {
+        <fd-facebook-entry-button [visible]="facebookEnabled()" [disabled]="disabled()" (selected)="facebookSelected.emit()" />
+        <fd-telegram-entry-button (selected)="telegramSelected.emit()" />
+    }
+</div>

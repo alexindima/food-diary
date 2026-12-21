@@ -1,24 +1,9 @@
-import type {
-    LoginFieldErrors,
-    LoginFormValues,
-    PasswordResetFieldErrors,
-    PasswordResetFormValues,
-    RegisterFieldErrors,
-    RegisterFormValues,
-} from './auth.types';
+import type { LoginFieldErrors, LoginFormValues, PasswordResetFieldErrors, PasswordResetFormValues } from './auth.types';
 
 export function createLoginFormModel(): LoginFormValues {
     return {
         email: '',
         password: '',
-    };
-}
-
-export function createRegisterFormModel(): RegisterFormValues {
-    return {
-        email: '',
-        password: '',
-        agreeTerms: false,
     };
 }
 
@@ -32,14 +17,6 @@ export function createEmptyLoginFieldErrors(): LoginFieldErrors {
     return {
         email: null,
         password: null,
-    };
-}
-
-export function createEmptyRegisterFieldErrors(): RegisterFieldErrors {
-    return {
-        email: null,
-        password: null,
-        agreeTerms: null,
     };
 }
 

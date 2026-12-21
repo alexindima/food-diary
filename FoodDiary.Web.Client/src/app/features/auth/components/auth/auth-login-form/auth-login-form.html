@@ -1,26 +1,23 @@
 <form
     method="post"
-    class="auth__form fd-stack fd-gap-md"
+    class="auth__form fd-stack fd-gap-sm"
     [formRoot]="form()"
     [attr.aria-busy]="isSubmitting() || isRestoring()"
     (input)="loginNativeInput.emit()"
 >
-    @if (googleLinkRequired()) {
-        <div class="auth__notice fd-stack fd-gap-xs" role="status" aria-live="polite">
-            <strong>{{ 'AUTH.GOOGLE.LINK_REQUIRED_TITLE' | translate }}</strong>
-            <span>{{ 'AUTH.GOOGLE.LINK_REQUIRED_DESCRIPTION' | translate }}</span>
-        </div>
+    @if (emailCodeEnabled()) {
+        <fd-auth-address [email]="form().email().value()" [password]="true" [disabled]="isSubmitDisabled()" (edit)="changeEmail.emit()" />
     }
 
     @let loginErrors = errors();
-    <div class="auth__field fd-stack fd-gap-xs">
+    <div class="auth__field" [hidden]="emailCodeEnabled()">
         <fd-ui-input
             #loginEmail
             appearance="auth"
             type="email"
             enterKeyHint="next"
             id="auth-login-email"
-            [autocomplete]="passkeysEnabled() ? 'username webauthn' : 'username'"
+            [autocomplete]="!emailCodeEnabled() && passkeysEnabled() ? 'username webauthn' : 'username'"
             [formField]="form().email"
             [label]="'AUTH.LOGIN.EMAIL' | translate"
             [placeholder]="'AUTH.LOGIN.EMAIL_PLACEHOLDER' | translate"
@@ -69,6 +66,9 @@
             {{ loginSubmitLabelKey() | translate }}
         </fd-ui-button>
         @if (emailCodeEnabled()) {
+            <div class="auth__divider fd-row fd-gap-sm">
+                <span>{{ 'AUTH.ENTRY.OR' | translate }}</span>
+            </div>
             <fd-ui-button
                 type="button"
                 size="lg"
@@ -81,11 +81,8 @@
                 [disabledReason]="isSubmitDisabled() ? ('COMMON.LOADING' | translate) : null"
                 (click)="emailCodeOpen.emit()"
             >
-                {{ 'AUTH.EMAIL_CODE.SIGN_IN' | translate }}
+                {{ (resumeCode() ? 'AUTH.EMAIL_CODE.ENTER' : 'AUTH.EMAIL_CODE.SEND') | translate }}
             </fd-ui-button>
-        }
-        @if (passkeysEnabled()) {
-            <fd-auth-passkey-login class="fd-stack fd-gap-sm" [disabled]="isSubmitDisabled()" (selected)="passkeySelected.emit($event)" />
         }
         <fd-ui-form-error [error]="globalError()" />
         @if (showRestoreAction()) {
@@ -101,16 +98,5 @@
                 {{ 'AUTH.LOGIN.RESTORE' | translate }}
             </fd-ui-button>
         }
-    </div>
-
-    <div class="auth__divider fd-row fd-gap-xs">
-        <span class="fd-ui-stat-value">{{ 'AUTH.GOOGLE.OR' | translate }}</span>
-    </div>
-
-    <div class="auth__providers fd-row fd-gap-sm">
-        <fd-auth-google-section unavailableKey="AUTH.GOOGLE.UNAVAILABLE" [isReady]="googleReady()">
-            <div #googleLoginButton class="auth__google-button" [aria-label]="'AUTH.GOOGLE.LOGIN_BUTTON' | translate"></div>
-        </fd-auth-google-section>
-        <ng-content />
     </div>
 </form>

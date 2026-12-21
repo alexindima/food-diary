@@ -9,7 +9,7 @@ import { TelegramAuthFacade } from '../../lib/telegram-auth.facade';
     selector: 'fd-telegram-entry-button',
     imports: [TranslatePipe, FdUiButtonComponent],
     templateUrl: './telegram-entry-button.html',
-    styleUrl: './telegram-entry-button.scss',
+    styleUrls: ['./telegram-entry-button.scss', '../auth/auth-provider-label.scss'],
     providers: [TelegramAuthFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {

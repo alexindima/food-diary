@@ -1,0 +1,12 @@
+<footer class="auth-legal" [class.auth-legal--registration]="registration()">
+    <span>
+        @if (registration()) {
+            <span>{{ 'AUTH.ENTRY.ACCEPT' | translate }} </span>
+        }
+        <a target="_blank" rel="noopener noreferrer" [href]="termsUrl()">{{ 'FOOTER.BOTTOM.TERMS_OF_USE' | translate }}</a>
+        @if (registration()) {
+            <span>.</span>
+        }
+    </span>
+    <a target="_blank" rel="noopener noreferrer" [href]="privacyUrl()">{{ 'FOOTER.BOTTOM.PRIVACY_POLICY' | translate }}</a>
+</footer>

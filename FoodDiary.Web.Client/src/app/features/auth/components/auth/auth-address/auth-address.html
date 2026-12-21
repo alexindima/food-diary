@@ -1,0 +1,22 @@
+<div class="auth__address fd-stack fd-gap-xs">
+    <div class="auth__badge"><fd-ui-icon size="xl" [name]="password() ? 'lock' : 'email'" /></div>
+    <h2 class="auth__heading">{{ (password() ? 'AUTH.ENTRY.PASSWORD_TITLE' : 'AUTH.ENTRY.CODE_TITLE') | translate }}</h2>
+    @if (!password()) {
+        <p class="auth__hint fd-ui-body-sm">{{ 'AUTH.ENTRY.SENT' | translate }}</p>
+    }
+    <div class="auth__address-row fd-row fd-gap-sm">
+        <strong class="auth__code-address">{{ email() }}</strong>
+        <fd-ui-button
+            class="auth__link"
+            data-testid="auth-change-email"
+            type="button"
+            variant="secondary"
+            fill="text"
+            [disabled]="disabled()"
+            [disabledReason]="'COMMON.LOADING' | translate"
+            [ariaLabel]="'AUTH.EMAIL_CODE.EDIT' | translate"
+            (click)="edit.emit()"
+            >{{ 'AUTH.ENTRY.EDIT' | translate }}</fd-ui-button
+        >
+    </div>
+</div>

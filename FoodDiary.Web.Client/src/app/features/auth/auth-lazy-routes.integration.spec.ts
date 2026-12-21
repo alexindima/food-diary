@@ -56,6 +56,7 @@ const TELEGRAM_ENTRY = '/auth/telegram';
 const TELEGRAM_CALLBACK = '/auth/telegram/callback';
 const TELEGRAM_PROVIDER_URL = 'https://oauth.telegram.org/auth?client_id=fixture';
 const DASHBOARD = '/dashboard';
+const MOBILE_TELEGRAM_ENTRY = `${TELEGRAM_ENTRY}?returnUrl=${encodeURIComponent(DASHBOARD)}`;
 const REQUIRED_PASSWORD = '/change-password-required';
 const ACCOUNT = entityId<'user'>('fixture-route-account');
 const EMAIL = 'route-account@example.test';
@@ -127,9 +128,10 @@ function telegramBoundary(): TelegramBoundary {
 }
 
 type BrowserBoundary = {
-    [Method in 'open' | 'replaceCurrentUrl' | 'getPathname' | 'getSearch' | 'setInterval' | 'clearInterval']: Mock<
-        BrowserWindowService[Method]
-    >;
+    [
+        Method in
+            'open' | 'replaceCurrentUrl' | 'getPathname' | 'getSearch' | 'setInterval' | 'clearInterval' | 'setTimeout' | 'clearTimeout'
+    ]: Mock<BrowserWindowService[Method]>;
 };
 type UsersBoundary = Pick<UserFacade, 'user'> & { [Method in 'getInfo' | 'changePassword']: Mock<UserFacade[Method]> };
 type RealtimeBoundary = { [Method in 'connectAsync' | 'disconnectAsync']: Mock<EmailVerificationRealtimeService[Method]> };
@@ -165,6 +167,8 @@ function configureAuthRoutes(authenticated = false, requiresPasswordChange = fal
         }),
         getPathname: vi.fn<BrowserWindowService['getPathname']>(() => browserUrl.pathname),
         getSearch: vi.fn<BrowserWindowService['getSearch']>(() => browserUrl.search),
+        setTimeout: vi.fn<BrowserWindowService['setTimeout']>().mockReturnValue(null),
+        clearTimeout: vi.fn<BrowserWindowService['clearTimeout']>(),
         setInterval: vi.fn<BrowserWindowService['setInterval']>(),
         clearInterval: vi.fn<BrowserWindowService['clearInterval']>(),
     };
@@ -231,7 +235,10 @@ function localBoundaryProviders(): Provider[] {
         },
         { provide: TelegramBackupEmailFlowService, useValue: { handleCallbackAsync: vi.fn().mockResolvedValue(false) } },
         { provide: TelegramUnlinkFlowService, useValue: { handleCallbackAsync: vi.fn().mockResolvedValue('unhandled') } },
-        { provide: BrowserStorageService, useValue: { getJson: (): null => null, setJson: vi.fn(), removeItem: vi.fn() } },
+        {
+            provide: BrowserStorageService,
+            useValue: { getItem: (): null => null, getJson: (): null => null, setItem: vi.fn(), setJson: vi.fn(), removeItem: vi.fn() },
+        },
         { provide: AuthCookieSessionService, useValue: { run: <T>(request: () => Observable<T>): Observable<T> => request() } },
     ];
 }
@@ -253,6 +260,32 @@ function action(harness: RouterTestingHarness, label: string): HTMLButtonElement
         throw new Error(`Expected the route action ${label}`);
     }
     return button;
+}
+
+function enterMobileEmail(harness: RouterTestingHarness): void {
+    const email = root(harness).querySelector('#auth-login-email');
+    if (!(email instanceof HTMLInputElement)) {
+        throw new Error('Expected the mobile email field');
+    }
+    email.value = EMAIL;
+    email.dispatchEvent(new Event('input', { bubbles: true }));
+    harness.detectChanges();
+}
+
+function openMobilePassword(harness: RouterTestingHarness): HTMLFormElement {
+    enterMobileEmail(harness);
+    const entry = root(harness).querySelector('[data-testid="password-entry"] button');
+    if (!(entry instanceof HTMLButtonElement)) {
+        throw new Error('Expected the password sign-in action');
+    }
+    entry.click();
+    const form = root(harness).querySelector('fd-auth-login-form form');
+    if (!(form instanceof HTMLFormElement)) {
+        throw new Error('Expected the rendered mobile password form');
+    }
+    expect(form.querySelector<HTMLInputElement>('#auth-login-email')?.value).toBe(EMAIL);
+    expect(form.querySelector('#current-password[autocomplete="current-password"]')).toBeInstanceOf(HTMLInputElement);
+    return form;
 }
 
 function enterPasswords(harness: RouterTestingHarness, values: string[]): void {
@@ -295,23 +328,18 @@ describe('Mobile email code sign-in', () => {
         const resendSeconds = 60;
         browser.setInterval.mockReturnValue(timer);
         const harness = await RouterTestingHarness.create(MOBILE_LOGIN);
+        expect(root(harness).querySelector('[role="tab"], input[type="checkbox"], #current-password')).toBeNull();
+        enterMobileEmail(harness);
         const entry = root(harness).querySelector('[data-testid="email-code-entry"] button');
         if (!(entry instanceof HTMLButtonElement)) {
             throw new Error('Expected the email sign-in action');
         }
         entry.click();
-        const email = root(harness).querySelector('#auth-code-email');
-        const agreement = root(harness).querySelector('.auth__terms input');
-        if (!(email instanceof HTMLInputElement) || !(agreement instanceof HTMLInputElement)) {
-            throw new Error('Expected the email request form');
-        }
-        email.value = EMAIL;
-        email.dispatchEvent(new Event('input', { bubbles: true }));
-        agreement.click();
-        action(harness, 'AUTH.EMAIL_CODE.SEND').click();
         await vi.waitFor(() => {
             expect(action(harness, 'AUTH.EMAIL_CODE.WAIT').disabled).toBe(true);
         });
+        expect(authFlow.requestEmailLoginCode).toHaveBeenCalledExactlyOnceWith(EMAIL);
+        expect(root(harness).querySelectorAll('.auth-code__digit')).toHaveLength('000001'.length);
         expect(root(harness).querySelector('input[type="checkbox"]')).toBeNull();
         const code = root(harness).querySelector('#auth-email-code');
         if (!(code instanceof HTMLInputElement)) {
@@ -349,13 +377,10 @@ describe('Lazy mobile and Telegram routes', () => {
         const restoration = new Subject<boolean>();
         authFlow.restoreAccount.mockReturnValueOnce(restoration);
         const harness = await RouterTestingHarness.create(MOBILE_LOGIN);
-        const form = root(harness).querySelector('form');
-        const email = form?.querySelector<HTMLInputElement>('#auth-login-email');
-        if (form === null || email === null || email === undefined) {
-            throw new Error('Expected a rendered mobile sign-in form');
-        }
-        email.value = EMAIL;
-        email.dispatchEvent(new Event('input', { bubbles: true }));
+        const form = openMobilePassword(harness);
+        expect(authFlow.requestEmailLoginCode).not.toHaveBeenCalled();
+        expect(root(harness).querySelectorAll('fd-auth-legal-links a')).toHaveLength(2);
+        expect(root(harness).querySelector('fd-auth-legal-links')?.textContent).not.toContain('AUTH.ENTRY.ACCEPT');
         enterPasswords(harness, [FIXTURE_PASSWORD]);
 
         form.requestSubmit();
@@ -379,12 +404,12 @@ describe('Lazy mobile and Telegram routes', () => {
         const router = TestBed.inject(Router);
 
         expect(router.url).toBe(MOBILE_LOGIN);
-        expect(root(harness).querySelector('input#auth-login-email[autocomplete="username"]')).not.toBeNull();
-        expect(root(harness).querySelector('input#current-password[autocomplete="current-password"]')).not.toBeNull();
+        expect(root(harness).querySelector('input#auth-login-email[autocomplete="username"]')).toBeInstanceOf(HTMLInputElement);
+        expect(root(harness).querySelector('input#current-password')).toBeNull();
         const telegramEntry = await vi.waitFor(() => action(harness, 'AUTH.TELEGRAM.CONTINUE'));
         telegramEntry.click();
         await vi.waitFor(() => {
-            expect(router.url).toBe(TELEGRAM_ENTRY);
+            expect(router.url).toBe(MOBILE_TELEGRAM_ENTRY);
             expect(root(harness).querySelector('h1')?.textContent).toContain('AUTH.TELEGRAM.TITLE');
         });
 
@@ -482,7 +507,7 @@ it('keeps the native Telegram entry available in a Mini App when standalone OAut
 
     action(harness, 'AUTH.TELEGRAM.CONTINUE').click();
     await vi.waitFor(() => {
-        expect(TestBed.inject(Router).url).toBe(TELEGRAM_ENTRY);
+        expect(TestBed.inject(Router).url).toBe(MOBILE_TELEGRAM_ENTRY);
         expect(root(harness).querySelector('h1')?.textContent).toContain('AUTH.TELEGRAM.TITLE');
     });
     expect(telegramApi.startOidc).not.toHaveBeenCalled();
@@ -499,13 +524,13 @@ describe('Mobile password reset cooldown lifetime', () => {
         authFlow.requestPasswordReset.mockReturnValueOnce(of('success'));
         const harness = await RouterTestingHarness.create(MOBILE_LOGIN);
 
+        openMobilePassword(harness);
         action(harness, 'AUTH.LOGIN.FORGOT_PASSWORD').click();
         const email = root(harness).querySelector<HTMLInputElement>('input[autocomplete="email"]');
         if (email === null) {
             throw new Error('Expected a rendered recovery email field');
         }
-        email.value = EMAIL;
-        email.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(email.value).toBe(EMAIL);
         action(harness, 'AUTH.RESET.SEND').click();
 
         await vi.waitFor(() => {

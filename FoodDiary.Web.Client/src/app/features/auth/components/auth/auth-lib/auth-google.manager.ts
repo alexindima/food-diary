@@ -7,8 +7,6 @@ import { GoogleIdentityService } from '../../../../../shared/auth/google-identit
 import { resolveTranslateLanguage } from '../../../../../shared/i18n/translate-language.utils';
 import { isMobileShellWindow } from '../../../../../shared/platform/mobile-shell-runtime';
 
-export type AuthGoogleMode = 'login' | 'register';
-
 type SocialLoginGoogleResult = {
     provider: 'google';
     result?: {
@@ -73,29 +71,17 @@ export class AuthGoogleManager {
         await this.initializeBrowserAsync(clientId);
     }
 
-    public renderButton(mode: AuthGoogleMode, loginButton: HTMLElement | undefined, registerButton: HTMLElement | undefined): void {
-        if (!this.ready()) {
+    public renderButton(target: HTMLElement | undefined, preferred = false): void {
+        if (target === undefined || !this.ready()) {
             return;
         }
-
-        [loginButton, registerButton].forEach(element => {
-            if (element !== undefined) {
-                this.renderer.setProperty(element, 'innerHTML', '');
-            }
-        });
-
-        const target = mode === 'login' ? loginButton : registerButton;
-        if (target === undefined) {
-            return;
-        }
-
+        this.renderer.setProperty(target, 'textContent', '');
         const socialLogin = this.nativePlugin();
         if (socialLogin !== null) {
-            this.renderNativeButton(mode, target, socialLogin);
+            this.renderNativeButton(target, socialLogin);
             return;
         }
-
-        this.googleIdentityService.renderButton(target, 'filled_blue', this.getGoogleLocale());
+        this.googleIdentityService.renderButton(target, preferred ? 'filled_blue' : 'outline', this.getGoogleLocale(), 'dialog');
     }
 
     private async initializeBrowserAsync(clientId: string): Promise<void> {
@@ -138,24 +124,18 @@ export class AuthGoogleManager {
         }
     }
 
-    private renderNativeButton(mode: AuthGoogleMode, target: HTMLElement, socialLogin: SocialLoginPlugin): void {
+    private renderNativeButton(target: HTMLElement, socialLogin: SocialLoginPlugin): void {
         this.nativeClickUnlisten?.();
         this.nativeClickUnlisten = null;
 
         const button = this.document.createElement('button');
         this.renderer.setAttribute(button, 'type', 'button');
         this.renderer.addClass(button, 'auth__native-google-button');
-        this.renderer.setProperty(button, 'textContent', this.getNativeButtonText(mode));
+        this.renderer.setProperty(button, 'textContent', this.translateService.instant('AUTH.GOOGLE.LOGIN_BUTTON'));
         this.renderer.appendChild(target, button);
         this.nativeClickUnlisten = this.renderer.listen(button, 'click', () => {
             void this.loginNativeAsync(socialLogin);
         });
-    }
-
-    private getNativeButtonText(mode: AuthGoogleMode): string {
-        const key = mode === 'login' ? 'AUTH.GOOGLE.LOGIN_BUTTON' : 'AUTH.GOOGLE.REGISTER_BUTTON';
-
-        return this.translateService.instant(key);
     }
 
     private async loginNativeAsync(socialLogin: SocialLoginPlugin): Promise<void> {

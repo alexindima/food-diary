@@ -45,12 +45,16 @@ async function openSecurityAsync(page: Page): Promise<void> {
     await page.getByText('Security and sign-in', { exact: true }).click();
 }
 
-async function signOutAsync(page: Page): Promise<void> {
+async function signOutAsync(page: Page, returningWithPasskey: boolean): Promise<void> {
     const logout = await page.request.post('/api/v1/auth/logout', { headers: browserHeaders });
     expect(logout.status()).toBe(HTTP_NO_CONTENT);
     await page.goto('/mobile/login');
     await expect(page.getByRole('button', { name: 'Sign in with a passkey' })).toBeVisible();
-    await expect(page.getByLabel('Email', { exact: true })).toHaveAttribute('autocomplete', 'username webauthn');
+    if (returningWithPasskey) {
+        await expect(page.getByTestId('email-entry')).toBeVisible();
+    } else {
+        await expect(page.getByLabel('Email', { exact: true })).toHaveAttribute('autocomplete', 'username webauthn');
+    }
 }
 
 async function checkOriginAsync(response: Response): Promise<void> {
@@ -97,12 +101,13 @@ async function revokeAndVerifyAsync(app: Page): Promise<void> {
     const removal = await removed;
     expect(removal.status()).toBe(HTTP_NO_CONTENT);
     await expect(app.getByText(PASSKEY_NAME, { exact: true })).toHaveCount(0);
-    await signOutAsync(app);
+    await signOutAsync(app, true);
     const rejected = app.waitForResponse(`**${PASSKEYS}/login/verify`);
     await app.getByRole('button', { name: 'Sign in with a passkey' }).click();
     const rejection = await rejected;
     expect(rejection.status()).toBe(HTTP_UNAUTHORIZED);
-    await expect(app.getByRole('button', { name: 'Login', exact: true })).toBeVisible();
+    await app.getByTestId('email-entry').click();
+    await expect(app.getByLabel('Email', { exact: true })).toHaveAttribute('autocomplete', 'username webauthn');
     const anonymous = await app.request.get('/api/v1/users/info');
     expect(anonymous.status()).toBe(HTTP_UNAUTHORIZED);
 }
@@ -155,7 +160,7 @@ test('a website passkey signs in from the browser and standalone app until revok
         expect(savedResponse.status()).toBe(HTTP_NO_CONTENT);
         await checkOriginAsync(savedResponse);
         await expect(browser.getByText(PASSKEY_NAME, { exact: true })).toBeVisible();
-        await signOutAsync(browser);
+        await signOutAsync(browser, false);
         await signInAsync(browser, userId, false);
 
         // CDP authenticators are scoped to a page. Model the same synthetic key in the app.
@@ -167,7 +172,7 @@ test('a website passkey signs in from the browser and standalone app until revok
         await browser.close();
         const appDevice = await addAuthenticatorAsync(app);
         await appDevice.session.send('WebAuthn.addCredential', { authenticatorId: appDevice.authenticatorId, credential });
-        await signOutAsync(app);
+        await signOutAsync(app, true);
         await signInAsync(app, userId, true);
         await revokeAndVerifyAsync(app);
     } finally {

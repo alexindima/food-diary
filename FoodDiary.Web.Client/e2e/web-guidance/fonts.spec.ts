@@ -25,6 +25,8 @@ for (const path of ['/', '/ru']) {
             .first()
             .click();
         await expect(page.getByRole('dialog')).toBeVisible();
+        await page.locator('input#auth-login-email').fill('reader@example.test');
+        await page.getByTestId('password-entry').click();
         await expect(page.locator('input[autocomplete="current-password"]')).toBeVisible();
     });
 }

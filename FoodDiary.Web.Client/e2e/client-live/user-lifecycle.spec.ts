@@ -55,8 +55,8 @@ test('ordinary-user login, cookie refresh and reload reach the same owned profil
     const page = await context.newPage();
     try {
         await page.goto('/mobile/login');
-        await expect(page.getByRole('tab', { name: 'Login', exact: true })).toHaveAttribute('aria-selected', 'true');
         await page.getByLabel('Email', { exact: true }).fill(email);
+        await page.getByTestId('password-entry').click();
         await page.getByLabel('Password', { exact: true }).fill(password);
         await page.getByRole('button', { name: 'Login', exact: true }).click();
         const consent = page.getByRole('dialog', { name: 'Processing your health and tracking data', exact: true });

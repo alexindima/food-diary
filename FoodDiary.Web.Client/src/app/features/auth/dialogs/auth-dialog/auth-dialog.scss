@@ -1,4 +1,12 @@
+:host {
+    display: block;
+    width: min(100%, var(--fd-size-dialog-panel-width-sm));
+    margin-inline: auto;
+}
+
 .auth-dialog__shell {
+    --fd-size-dialog-panel-width-md: var(--fd-size-dialog-panel-width-sm);
+    --fd-space-dialog-padding-sm: var(--fd-space-lg);
     --fd-dialog-shell-shadow: var(--fd-shadow-auth-dialog);
     --fd-dialog-max-height: var(--fd-dialog-max-height-detail);
     position: relative;
@@ -6,8 +14,8 @@
 
 .auth-dialog__close {
     position: absolute;
-    top: var(--fd-space-dialog-padding);
-    right: var(--fd-space-dialog-padding);
+    top: var(--fd-space-sm);
+    right: var(--fd-space-sm);
     z-index: 1;
     display: inline-flex;
     align-items: center;

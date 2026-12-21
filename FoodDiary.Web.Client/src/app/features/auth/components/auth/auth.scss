@@ -1,34 +1,42 @@
-@use 'variables' as variables;
-
 .auth {
     margin: 0 auto;
     width: min(100%, 520px);
 
-    &__tabs {
-        --fd-tabs-height: var(--fd-size-control-chip);
-        --fd-tabs-item-padding-inline: calc(var(--fd-space-lg) + var(--fd-space-xxs));
-        --fd-tabs-color: var(--fd-color-text-muted);
-        --fd-tabs-color-hover: color-mix(in srgb, var(--fd-color-primary-300) 72%, var(--fd-color-white));
-        --fd-tabs-color-active: var(--fd-color-primary-600);
-        --fd-tabs-active-border-color: var(--fd-color-primary-600);
-        --fd-tabs-border-color: var(--fd-color-border-divider-strong);
-        --fd-tabs-label-opacity: 0.72;
-        --fd-tabs-label-opacity-active: 1;
-        margin-bottom: var(--fd-space-xs);
-    }
+    --fd-button-height-explicit: var(--fd-size-control-touch);
+    --fd-button-font-size: var(--fd-text-body-sm-size);
+    --fd-button-border-radius: var(--fd-radius-lg);
+    --fd-button-white-space: normal;
 
-    &__subtitle {
-        margin: var(--fd-space-xs) 0 var(--fd-space-md);
+    &__field[hidden] {
+        display: none;
+    }
+    &__heading {
+        margin: var(--fd-space-xs) var(--fd-space-lg) var(--fd-space-xxs);
         text-align: center;
-        color: var(--fd-color-text-muted);
+        font-size: var(--fd-text-page-title-mobile-size);
+        line-height: var(--fd-text-title-md-line-height);
+        font-weight: var(--fd-font-weight-bold);
+        text-wrap: balance;
     }
-
-    &__notice {
-        padding: var(--fd-space-md);
-        border: var(--fd-border-width-default) solid var(--fd-color-primary-200);
-        border-radius: var(--fd-radius-md);
-        background: color-mix(in srgb, var(--fd-color-primary-50) 82%, var(--fd-color-white));
-        color: var(--fd-color-text);
+    &__address {
+        align-items: center;
+    }
+    &__address-row {
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        font-size: var(--fd-text-body-sm-size);
+        min-width: 0;
+        max-width: 100%;
+    }
+    &__badge {
+        display: grid;
+        place-items: center;
+        width: var(--fd-size-control-xl);
+        aspect-ratio: 1;
+        background: color-mix(in srgb, var(--fd-color-primary-600) 8%, transparent);
+        color: var(--fd-color-primary-600);
+        border-radius: var(--fd-radius-xl);
     }
 
     &__link {
@@ -73,11 +81,18 @@
         }
     }
 
+    &__link--center,
+    &__address-row &__link {
+        align-self: center;
+        margin: 0;
+    }
     &__link--forgot-password {
         align-self: flex-end;
     }
 
     &__hint {
+        font-size: var(--fd-text-caption-size);
+        text-wrap: balance;
         margin: 0;
         text-align: center;
         color: var(--fd-color-text-muted);
@@ -89,6 +104,8 @@
     }
 
     &__divider {
+        font-size: var(--fd-text-caption-size);
+        margin-block: var(--fd-space-xs);
         align-items: center;
         color: var(--fd-color-text-muted);
 
@@ -101,18 +118,12 @@
         }
     }
 
-    &__providers {
-        justify-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-    }
-
     &__actions {
         min-width: 0;
         --fd-button-white-space: normal;
     }
 
-    &__google-button {
+    &__google-button:not([hidden]) {
         display: inline-flex;
         width: 100%;
         justify-content: center;
@@ -142,39 +153,4 @@
             outline-offset: var(--fd-focus-ring-offset);
         }
     }
-
-    &__google-hint {
-        text-align: center;
-        color: var(--fd-color-text-muted);
-    }
-
-    &__checkbox-text {
-        color: var(--fd-color-text-muted);
-
-        a {
-            color: var(--fd-color-primary-600);
-            font-weight: var(--fd-font-weight-medium);
-        }
-    }
-}
-
-:host(.auth-dialog__auth) .auth {
-    width: min(100%, 580px);
-}
-
-:host fd-ui-checkbox {
-    --fd-checkbox-control-size: var(--fd-size-checkbox-control);
-    --fd-checkbox-control-radius: var(--fd-radius-sm);
-    --fd-checkbox-control-border-color: color-mix(in srgb, var(--fd-color-border-strong) 100%, transparent);
-    --fd-checkbox-control-checked-background: var(--fd-color-primary-600);
-    --fd-checkbox-control-checked-border: var(--fd-color-primary-600);
-    --fd-checkbox-label-color: var(--fd-color-text-muted);
-}
-
-:host .auth__terms .fd-ui-checkbox__label {
-    align-items: flex-start;
-}
-
-:host .auth__terms .fd-ui-checkbox__control {
-    margin-top: var(--fd-space-micro);
 }

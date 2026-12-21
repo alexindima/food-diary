@@ -53,7 +53,7 @@ describe('Public account-access dialog', () => {
             expect.any(Function),
             expect.objectContaining({
                 ariaLabel: 'AUTH.DIALOG_TITLE',
-                autoFocus: mode === 'login' ? '#auth-login-email' : '#auth-register-email',
+                autoFocus: '#auth-login-email',
             }),
         );
         expect(requiredItem(open.mock.calls, 0)[1].data).toMatchObject({ mode, returnUrl: '/explore' });

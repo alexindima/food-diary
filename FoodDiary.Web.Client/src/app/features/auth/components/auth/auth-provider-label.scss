@@ -1,0 +1,16 @@
+.auth-provider-label {
+    display: grid;
+    align-items: center;
+    grid-template-columns: var(--fd-size-icon-md) minmax(0, 1fr) var(--fd-size-icon-md);
+    gap: var(--fd-space-xs);
+    text-align: center;
+    font-size: var(--fd-text-caption-size);
+    font-weight: var(--fd-font-weight-semibold);
+    line-height: var(--fd-text-caption-line-height);
+    white-space: normal;
+    svg {
+        width: var(--fd-size-icon-md);
+        height: var(--fd-size-icon-md);
+        color: var(--fd-color-primary-500);
+    }
+}

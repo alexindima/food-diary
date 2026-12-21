@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 123,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 164,
+    "componentsWithoutDirectSpecs": 165,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -2682,6 +2682,40 @@
       "specPath": null
     },
     {
+      "class": "AuthAddressComponent",
+      "selector": "fd-auth-address",
+      "feature": "auth",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-address/auth-address.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-address/auth-address.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.scss"
+      ],
+      "inputs": [
+        {
+          "name": "email",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "password",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "edit",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "AuthEmailCodeFormComponent",
       "selector": "fd-auth-email-code-form",
       "feature": "auth",
@@ -2692,13 +2726,23 @@
       ],
       "inputs": [
         {
-          "name": "initial",
-          "type": "EmailCodeOptions",
+          "name": "active",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "passkeysEnabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "linkRequired",
+          "type": "boolean",
           "required": true
         },
         {
           "name": "submitting",
-          "type": "boolean",
+          "type": "Signal<boolean>",
           "required": true
         },
         {
@@ -2717,30 +2761,25 @@
           "type": "EmailCodeLogin"
         },
         {
-          "name": "back",
-          "type": "EmailCodeOptions"
+          "name": "password",
+          "type": "string"
         }
       ],
       "specPath": null
     },
     {
-      "class": "AuthGoogleSectionComponent",
-      "selector": "fd-auth-google-section",
+      "class": "AuthLegalLinksComponent",
+      "selector": "fd-auth-legal-links",
       "feature": "auth",
-      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-google-section/auth-google-section.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-google-section/auth-google-section.html",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-legal-links/auth-legal-links.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-legal-links/auth-legal-links.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.scss"
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-legal-links/auth-legal-links.scss"
       ],
       "inputs": [
         {
-          "name": "isReady",
+          "name": "registration",
           "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "unavailableKey",
-          "type": "string",
           "required": true
         }
       ],
@@ -2753,8 +2792,15 @@
       "feature": "auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.html",
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-provider-label.scss"
+      ],
       "inputs": [
+        {
+          "name": "primary",
+          "type": "",
+          "required": false
+        },
         {
           "name": "disabled",
           "type": "boolean",
@@ -2770,27 +2816,65 @@
       "specPath": null
     },
     {
-      "class": "AuthRegisterFieldsComponent",
-      "selector": "fd-auth-register-fields",
+      "class": "AuthProvidersComponent",
+      "selector": "fd-auth-providers",
       "feature": "auth",
-      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-register-fields/auth-register-fields.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-register-fields/auth-register-fields.html",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-providers/auth-providers.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-providers/auth-providers.html",
       "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-provider-label.scss",
         "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.scss"
       ],
       "inputs": [
         {
-          "name": "form",
-          "type": "FieldTree<RegisterFormValues>",
+          "name": "preferred",
+          "type": "'google' | 'passkey' | null",
           "required": true
         },
         {
-          "name": "errors",
-          "type": "RegisterFieldErrors",
+          "name": "passkeysEnabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "facebookEnabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "hiddenTelegram",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "globalError",
+          "type": "string | null",
           "required": true
         }
       ],
-      "outputs": [],
+      "outputs": [
+        {
+          "name": "emailSelected",
+          "type": ""
+        },
+        {
+          "name": "passkeySelected",
+          "type": "PasskeyProof"
+        },
+        {
+          "name": "telegramSelected",
+          "type": ""
+        },
+        {
+          "name": "facebookSelected",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {
@@ -2800,6 +2884,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/facebook-entry-button/facebook-entry-button.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/facebook-entry-button/facebook-entry-button.html",
       "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-provider-label.scss",
         "FoodDiary.Web.Client/src/app/features/auth/components/facebook-entry-button/facebook-entry-button.scss"
       ],
       "inputs": [

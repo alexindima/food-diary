@@ -7,31 +7,33 @@ import {
     inject,
     Injector,
     input,
-    linkedSignal,
     output,
+    type Signal,
     signal,
     viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { disabled, email, form, FormField, hidden, pattern, required, validate } from '@angular/forms/signals';
+import { disabled, email, form, FormField, hidden, pattern, required, submit } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCheckboxComponent } from 'fd-ui-kit/checkbox/fd-ui-checkbox';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { firstValueFrom } from 'rxjs';
 
-import { localizedPublicPath } from '../../../../../config/public-site-paths';
 import { AUTH_EMAIL_RESEND_COOLDOWN_SECONDS } from '../../../../../config/runtime-ui.tokens';
-import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { translatedMessage } from '../../../../../shared/i18n/translated-message';
+import { MS_PER_MINUTE } from '../../../../../shared/lib/time.constants';
 import { BrowserWindowService } from '../../../../../shared/platform/browser-window.service';
 import type { EmailCodeLogin } from '../../../models/auth.data';
-import type { EmailCodeOptions } from '../auth-lib/auth.types';
+import { AuthAddressComponent } from '../auth-address/auth-address';
+import { AuthCodeInputComponent } from '../auth-code-input/auth-code-input';
 import { startSecondsCountdown } from '../auth-lib/auth-countdown.utils';
 import { AuthFlowFacade } from '../auth-lib/auth-flow.facade';
 
+// Matches EmailLoginProof.LifetimeMinutes. The server always verifies the challenge.
+const CODE_LIFETIME_MINUTES = 10;
+const CODE_LIFETIME_MS = CODE_LIFETIME_MINUTES * MS_PER_MINUTE;
 const CODE_FORMAT = /^\d{6}$/u;
 
 @Component({
@@ -42,12 +44,14 @@ const CODE_FORMAT = /^\d{6}$/u;
         TranslatePipe,
         FdUiInputComponent,
         FdUiButtonComponent,
-        FdUiCheckboxComponent,
+        AuthAddressComponent,
+        AuthCodeInputComponent,
         FdUiFormErrorComponent,
     ],
     templateUrl: './auth-email-code-form.html',
     styleUrl: '../auth.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '[hidden]': '!active()' },
 })
 export class AuthEmailCodeFormComponent {
     private readonly flow = inject(AuthFlowFacade);
@@ -56,31 +60,41 @@ export class AuthEmailCodeFormComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly browser = inject(BrowserWindowService);
     private readonly resendSeconds = inject(AUTH_EMAIL_RESEND_COOLDOWN_SECONDS);
-    private readonly language = injectCurrentLanguage();
-
-    public readonly initial = input.required<EmailCodeOptions>();
-    public readonly submitting = input.required<boolean>();
+    public readonly active = input.required<boolean>();
+    public readonly passkeysEnabled = input.required<boolean>();
+    public readonly linkRequired = input.required<boolean>();
+    public readonly submitting = input.required<Signal<boolean>>();
     public readonly globalError = input.required<string | null>();
     public readonly edited = output();
     public readonly verify = output<EmailCodeLogin>();
-    public readonly back = output<EmailCodeOptions>();
+    public readonly password = output<string>();
+    private readonly codeInput = viewChild(AuthCodeInputComponent);
 
     private readonly field = viewChild(FdUiInputComponent);
     private readonly sendErrorKey = signal<string | null>(null);
     private readonly sendError = translatedMessage(this.translate, this.sendErrorKey);
-    private readonly values = linkedSignal(() => ({ ...this.initial(), code: '' }));
+    private readonly values = signal({ email: '', code: '' });
     private readonly lastAddress = signal('');
+    private expiry: number | null = null;
     private stopCountdown?: () => void;
-    protected readonly privacyUrl = computed(() => localizedPublicPath('/privacy-policy', this.language() === 'ru' ? 'ru' : 'en'));
     protected readonly error = computed(() => this.sendError() ?? this.globalError());
-    protected readonly sending = signal(false);
-    protected readonly busy = computed(() => this.sending() || this.submitting());
-    protected readonly sent = signal(false);
+    // eslint-disable-next-line local/prefer-protected-template-members -- AuthComponent coordinates the challenge across email and password steps.
+    public readonly sending = signal(false);
+    protected readonly busy = computed(() => this.sending() || this.submitting()());
+    // eslint-disable-next-line local/prefer-protected-template-members -- AuthComponent coordinates the challenge across email and password steps.
+    public readonly sent = signal(false);
     protected readonly remaining = signal(0);
     protected readonly address = computed(() => this.values().email.trim());
-    protected readonly resume = computed(() => this.remaining() > 0 && this.address().toLowerCase() === this.lastAddress());
+    // eslint-disable-next-line local/prefer-protected-template-members -- The password step labels its code action using the pending challenge.
+    public readonly resume = computed(() => this.lastAddress() !== '' && this.address().toLowerCase() === this.lastAddress());
     private readonly submitFormAsync = async (): Promise<void> => {
-        if (this.busy() || this.fields().invalid()) {
+        if (this.busy()) {
+            return;
+        }
+        this.syncAddress();
+        if (this.fields().invalid()) {
+            this.fields().markAsTouched();
+            this.focusField();
             return;
         }
         this.clearError();
@@ -98,15 +112,17 @@ export class AuthEmailCodeFormComponent {
             disabled(path, { when: () => this.busy() });
             required(path.email);
             email(path.email);
-            validate(path.agreeTerms, ({ value }) => (value() ? undefined : { kind: 'required' }));
             hidden(path.code, { when: () => !this.sent() });
             required(path.code, { message: 'AUTH.EMAIL_CODE.FORMAT' });
             pattern(path.code, CODE_FORMAT, { message: 'AUTH.EMAIL_CODE.FORMAT' });
         },
-        { submission: { action: this.submitFormAsync } },
+        { submission: { action: this.submitFormAsync, ignoreValidators: 'all' } },
     );
 
     public constructor() {
+        this.destroyRef.onDestroy(() => {
+            this.browser.clearTimeout(this.expiry);
+        });
         this.focusField();
     }
 
@@ -115,32 +131,53 @@ export class AuthEmailCodeFormComponent {
         this.edited.emit();
     }
 
-    protected close(): void {
-        if (!this.busy()) {
-            this.back.emit({ email: this.address(), agreeTerms: this.values().agreeTerms });
+    protected openPassword(): void {
+        if (this.busy()) {
+            return;
+        }
+        this.syncAddress();
+        if (this.fields.email().invalid()) {
+            this.fields.email().markAsTouched();
+            this.field()?.focus();
+            return;
+        }
+        this.clearError();
+        this.password.emit(this.address());
+    }
+
+    private syncAddress(): void {
+        const address = this.field()?.readNativeValue().trim();
+        if (address !== undefined && address !== this.values().email) {
+            this.fields.email().value.set(address);
         }
     }
 
-    protected editAddress(): void {
-        if (!this.busy()) {
-            this.clearError();
-            this.sent.set(false);
-            this.fields.code().reset('');
+    // eslint-disable-next-line local/prefer-protected-template-members -- AuthComponent coordinates the challenge across email and password steps.
+    public editAddress(address = this.address()): void {
+        if (this.busy()) {
+            return;
+        }
+        this.clearError();
+        this.sent.set(false);
+        this.fields().reset({ email: address, code: '' });
+        this.focusField();
+    }
+
+    // eslint-disable-next-line local/prefer-protected-template-members -- AuthComponent coordinates the challenge across email and password steps.
+    public continueWithEmail(address: string): void {
+        if (this.busy()) {
+            return;
+        }
+        if (this.sent() && this.resume() && this.address() === address) {
             this.focusField();
+            return;
         }
-    }
-
-    protected pasteCode(event: ClipboardEvent): void {
-        const code = event.clipboardData?.getData('text/plain').replaceAll(/[\s-]/gu, '');
-        if (code !== undefined && !this.busy() && CODE_FORMAT.test(code)) {
-            event.preventDefault();
-            this.clearError();
-            this.fields.code().value.set(code);
-        }
+        this.editAddress(address);
+        void submit(this.fields);
     }
 
     protected async sendAsync(): Promise<void> {
-        if (this.busy() || this.resume()) {
+        if (this.busy() || (this.resume() && this.remaining() > 0)) {
             return;
         }
         this.clearError();
@@ -158,6 +195,11 @@ export class AuthEmailCodeFormComponent {
             return;
         }
         this.lastAddress.set(address.toLowerCase());
+        this.browser.clearTimeout(this.expiry);
+        this.expiry = this.browser.setTimeout(() => {
+            this.lastAddress.set('');
+            this.expiry = null;
+        }, CODE_LIFETIME_MS);
         this.stopCountdown?.();
         this.stopCountdown = startSecondsCountdown(this.remaining, this.resendSeconds, this.destroyRef, this.browser);
         this.showCode();
@@ -170,6 +212,15 @@ export class AuthEmailCodeFormComponent {
     }
 
     private focusField(): void {
-        afterNextRender(() => this.field()?.focus(), { injector: this.injector });
+        afterNextRender(
+            () => {
+                if (this.sent()) {
+                    this.codeInput()?.focus();
+                } else {
+                    this.field()?.focus();
+                }
+            },
+            { injector: this.injector },
+        );
     }
 }

@@ -1,6 +1,6 @@
 import { type HttpInterceptorFn, HttpResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
+import { getDebugNode, signal } from '@angular/core';
 import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -44,9 +44,13 @@ describe('Public landing account dialog ownership', () => {
         expect(document.body.querySelector('fd-auth-dialog')).toBeNull();
 
         click(landing(harness), '.hero__cta--primary button');
-        const registration = await openedDialogAsync(harness, '#auth-register-email');
+        const registration = await openedDialogAsync(harness, '#auth-login-email');
         expect(registration).not.toBe(login);
-        expect(registration.querySelector<HTMLInputElement>('#auth-register-email')?.value).toBe('');
+        expect(registration.querySelector<HTMLInputElement>('#auth-login-email')?.value).toBe('');
+        expect(registration.querySelector('input[type="checkbox"], [role="tab"], #current-password')).toBeNull();
+        expect(registration.querySelector('fd-auth-legal-links')?.textContent).toContain('AUTH.ENTRY.ACCEPT');
+        expect(registration.querySelector('a[href="/ru/terms-of-service"]')).toBeInstanceOf(HTMLAnchorElement);
+        expect(registration.querySelector('a[href="/ru/privacy-policy"]')).toBeInstanceOf(HTMLAnchorElement);
         expect(router.url).toBe('/ru?auth=register');
         click(registration, 'button[aria-label="COMMON.CLOSE"]');
         await vi.waitFor(() => {
@@ -73,8 +77,14 @@ describe('Public landing account dialog while loading', () => {
         expect(document.body.querySelector('fd-auth-dialog')).toBeNull();
 
         pending.release();
-        const dialog = await openedDialogAsync(harness, '#auth-login-email, #auth-register-email');
-        expect(dialog.querySelector('#auth-register-email'), 'The latest landing choice must match the rendered form').not.toBeNull();
+        const dialog = await openedDialogAsync(harness, '#auth-login-email');
+        const host = dialog.querySelector('fd-auth');
+        if (!(host instanceof HTMLElement)) {
+            throw new Error('Expected the unified authentication form');
+        }
+        expect(getDebugNode(host)?.injector.get(AuthComponent).initialMode()).toBe('register');
+        expect(host.querySelector('[data-testid="email-code-entry"] button')).toBeInstanceOf(HTMLButtonElement);
+        expect(host.querySelector('[data-testid="password-entry"] button')).toBeInstanceOf(HTMLButtonElement);
         expect(document.body.querySelectorAll('fd-auth-dialog')).toHaveLength(1);
         expect(router.url).toBe('/?auth=register');
 

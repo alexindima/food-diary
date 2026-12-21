@@ -173,8 +173,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "aeb24187a48840fcd29ca35451e8efa324bed68cdcd4e94db77200ac7e40e6f2",
-          "reviewReason": "The health snapshot only drops showRememberMe from the email code form inputs. The dependency checks, candidate interpretation, health views and investigation workflow still apply."
+          "sha256": "f676d41d3616485b345178202eb21eca9645c75897268db48f554b4e7b8ccf6f",
+          "reviewReason": "The Angular inventory now includes auth address, code input, provider and legal components. The change adds no .NET dependencies and leaves the project matrix and index queries intact."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
@@ -182,10 +182,10 @@
           "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
         }
       ],
-      "reason": "The health snapshot only drops showRememberMe from the email code form inputs. The dependency checks, candidate interpretation, health views and investigation workflow still apply.",
+      "reason": "The Angular inventory now includes auth address, code input, provider and legal components. The change adds no .NET dependencies and leaves the project matrix and index queries intact.",
       "baseRef": "HEAD",
-      "gitHead": "ebc40c3fa00ff9a57e46eef5ee2a86afb85a7875",
-      "reviewedAtUtc": "2026-12-21T00:32:03.1638496Z"
+      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
+      "reviewedAtUtc": "2026-12-21T03:12:13.7592346Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -273,8 +273,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "0f484b8abed195adb5bd163fd74fe6e6175ffce87fad5e1579bd39937ccda67f",
-          "reviewReason": "The refreshed records remove two showRememberMe inputs, the unused translation key and one checkbox consumer. The documented selector, input, translation and consumer queries and generation commands are unchanged."
+          "sha256": "5d1f8a439bdfdf606cc3a5acce3d18c8d89e2a75e581f6c6aa788b418d6340ea",
+          "reviewReason": "Checked AuthComponent templates and their bindings for email, code, password and provider events. The register form and old Google component are retired. The existing selector, input and output lookup guidance still applies."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -282,10 +282,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The refreshed records remove two showRememberMe inputs, the unused translation key and one checkbox consumer. The documented selector, input, translation and consumer queries and generation commands are unchanged.",
+      "reason": "Checked AuthComponent templates and their bindings for email, code, password and provider events. The register form and old Google component are retired. The existing selector, input and output lookup guidance still applies.",
       "baseRef": "HEAD",
-      "gitHead": "ebc40c3fa00ff9a57e46eef5ee2a86afb85a7875",
-      "reviewedAtUtc": "2026-12-21T00:32:00.2805577Z"
+      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
+      "reviewedAtUtc": "2026-12-21T03:12:14.4249723Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -361,14 +361,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "2b111b5e173d1e920df8babc68cec5d94f341a892ae33b3e2c9bf0972021503e",
-          "reviewReason": "The combined index accounts for changes to sign-in defaults and removal of the Facebook preview checks in the callback, authorization and navigation code. Ranking, structural inputs and test references still follow the documented rules."
+          "sha256": "59f2e460ae6bb54414a2a0607288b725af45bc4f118411e08e196046d228f060",
+          "reviewReason": "AuthComponent now coordinates email and password transitions, changing its branch and hotspot ranking. Reviewed the updated auth paths and the unchanged metrics, test-reference and debt lookup rules. This index also includes the published Facebook callback, navigation and authorization changes."
         }
       ],
-      "reason": "The combined index accounts for changes to sign-in defaults and removal of the Facebook preview checks in the callback, authorization and navigation code. Ranking, structural inputs and test references still follow the documented rules.",
+      "reason": "AuthComponent now coordinates email and password transitions, changing its branch and hotspot ranking. Reviewed the updated auth paths and the unchanged metrics, test-reference and debt lookup rules. This index also includes the published Facebook callback, navigation and authorization changes.",
       "baseRef": "HEAD",
       "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
-      "reviewedAtUtc": "2026-12-21T03:41:15.4312856Z"
+      "reviewedAtUtc": "2026-12-21T03:43:55.560469Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -598,8 +598,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "aeb24187a48840fcd29ca35451e8efa324bed68cdcd4e94db77200ac7e40e6f2",
-          "reviewReason": "The health snapshot only drops showRememberMe from the email code form inputs. The dependency checks, candidate interpretation, health views and investigation workflow still apply."
+          "sha256": "f676d41d3616485b345178202eb21eca9645c75897268db48f554b4e7b8ccf6f",
+          "reviewReason": "Checked the authentication template consumers and AuthComponent integration coverage for child views without neighboring specs. The generated Angular inventory changed while the dependency and removal review process stays the same."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
@@ -607,10 +607,10 @@
           "reviewReason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply."
         }
       ],
-      "reason": "The health snapshot only drops showRememberMe from the email code form inputs. The dependency checks, candidate interpretation, health views and investigation workflow still apply.",
+      "reason": "Checked the authentication template consumers and AuthComponent integration coverage for child views without neighboring specs. The generated Angular inventory changed while the dependency and removal review process stays the same.",
       "baseRef": "HEAD",
-      "gitHead": "ebc40c3fa00ff9a57e46eef5ee2a86afb85a7875",
-      "reviewedAtUtc": "2026-12-21T00:32:04.3775146Z"
+      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
+      "reviewedAtUtc": "2026-12-21T03:12:15.6586481Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
