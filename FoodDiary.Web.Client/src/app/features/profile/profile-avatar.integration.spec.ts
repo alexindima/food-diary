@@ -368,6 +368,9 @@ describe('Profile avatar ownership', () => {
 describe('Profile replacement draft cleanup', () => {
     it.each([false, true])('cleans up only the discarded upload and restores the saved avatar (delete fails=%s)', async fail => {
         const { router, upload, update, deleteAsset } = await renderProfileAsync();
+        const previewUrl = 'blob:avatar-preview';
+        vi.spyOn(URL, 'createObjectURL').mockReturnValue(previewUrl);
+        const revokePreview = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
         upload.mockReturnValueOnce(of(imageSelection(NEW_AVATAR_URL, NEW_AVATAR_ASSET)));
         if (fail) {
             deleteAsset.mockReturnValueOnce(throwError(() => new Error('Cleanup unavailable')));
@@ -378,6 +381,7 @@ describe('Profile replacement draft cleanup', () => {
             expect(avatarUrl(router)).toBe(NEW_AVATAR_URL);
         });
         expect(upload).toHaveBeenCalledOnce();
+        expect(revokePreview).toHaveBeenCalledWith(previewUrl);
         expect(update).not.toHaveBeenCalled();
         expect(deleteAsset).not.toHaveBeenCalled();
 

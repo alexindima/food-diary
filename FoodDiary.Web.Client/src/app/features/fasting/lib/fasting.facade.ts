@@ -165,7 +165,7 @@ export class FastingFacade {
 
     public readonly isActive = computed(() => {
         const session = this.currentSession();
-        return session !== null && session.endedAtUtc === null;
+        return session?.endedAtUtc === null;
     });
 
     public readonly plannedDurationHours = computed(() => {
@@ -209,7 +209,7 @@ export class FastingFacade {
     public readonly isOvertime = computed(() => this.elapsedMs() > this.totalMs());
     public readonly canExtendActiveSession = computed(() => {
         const session = this.currentSession();
-        return session !== null && session.endedAtUtc === null && session.planType === 'Extended';
+        return session?.endedAtUtc === null && session.planType === 'Extended';
     });
 
     public initialize(): void {
@@ -602,7 +602,7 @@ export class FastingFacade {
             this.syncCheckInFromSession(overview.currentSession);
         }
 
-        if (overview.currentSession !== null && overview.currentSession.endedAtUtc === null) {
+        if (overview.currentSession?.endedAtUtc === null) {
             this.startTimer();
             return;
         }

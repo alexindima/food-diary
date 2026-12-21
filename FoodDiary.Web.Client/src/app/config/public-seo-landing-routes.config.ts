@@ -9,6 +9,20 @@ type PublicSeoLandingRouteDefinition = {
     relatedPaths: readonly string[];
 };
 
+function seoPageKeys<Key extends string>(
+    baseKey: Key,
+): {
+    readonly titleKey: `SEO.${Key}`;
+    readonly descriptionKey: `SEO.${Key}_DESCRIPTION`;
+    readonly baseKey: Key;
+} {
+    return {
+        titleKey: `SEO.${baseKey}`,
+        descriptionKey: `SEO.${baseKey}_DESCRIPTION`,
+        baseKey,
+    };
+}
+
 export const PUBLIC_SEO_LANDING_ROUTES = [
     {
         path: 'food-diary',
@@ -38,9 +52,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'calorie-counter',
-        titleKey: 'SEO.CALORIE_COUNTER_PAGE',
-        descriptionKey: 'SEO.CALORIE_COUNTER_PAGE_DESCRIPTION',
-        baseKey: 'CALORIE_COUNTER_PAGE',
+        ...seoPageKeys('CALORIE_COUNTER_PAGE'),
         featureKeys: ['DAILY_LOG', 'MACROS', 'GOALS', 'RECIPES', 'PROGRESS', 'COACHING'],
         stepKeys: ['TARGETS', 'LOG', 'REVIEW'],
         faqKeys: ['SCOPE', 'MACROS', 'WEIGHT_LOSS', 'GOALS'],
@@ -48,9 +60,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'meal-planner',
-        titleKey: 'SEO.MEAL_PLANNER_PAGE',
-        descriptionKey: 'SEO.MEAL_PLANNER_PAGE_DESCRIPTION',
-        baseKey: 'MEAL_PLANNER_PAGE',
+        ...seoPageKeys('MEAL_PLANNER_PAGE'),
         featureKeys: ['WEEKLY_PLAN', 'RECIPES', 'SHOPPING', 'ROUTINE', 'ADJUSTMENTS', 'COACHING'],
         stepKeys: ['GOALS', 'BUILD', 'FOLLOW'],
         faqKeys: ['WEEK', 'SHOPPING', 'RECIPES', 'FLEXIBLE'],
@@ -65,9 +75,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'macro-tracker',
-        titleKey: 'SEO.MACRO_TRACKER_PAGE',
-        descriptionKey: 'SEO.MACRO_TRACKER_PAGE_DESCRIPTION',
-        baseKey: 'MACRO_TRACKER_PAGE',
+        ...seoPageKeys('MACRO_TRACKER_PAGE'),
         featureKeys: ['BALANCE', 'MEALS', 'GOALS', 'PATTERNS', 'RECIPES', 'COACHING'],
         stepKeys: ['TARGETS', 'TRACK', 'OPTIMIZE'],
         faqKeys: ['TRACKING', 'CALORIES', 'GOALS', 'BODY_COMPOSITION'],
@@ -75,9 +83,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'intermittent-fasting',
-        titleKey: 'SEO.INTERMITTENT_FASTING_PAGE',
-        descriptionKey: 'SEO.INTERMITTENT_FASTING_PAGE_DESCRIPTION',
-        baseKey: 'INTERMITTENT_FASTING_PAGE',
+        ...seoPageKeys('INTERMITTENT_FASTING_PAGE'),
         featureKeys: ['WINDOWS', 'MEALS', 'CONSISTENCY', 'PROGRESS', 'FLEXIBILITY', 'COACHING'],
         stepKeys: ['SCHEDULE', 'TRACK', 'REVIEW'],
         faqKeys: ['TRACKER', 'CALORIES', 'SCHEDULE', 'RESULTS'],
@@ -85,9 +91,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'meal-tracker',
-        titleKey: 'SEO.MEAL_TRACKER_PAGE',
-        descriptionKey: 'SEO.MEAL_TRACKER_PAGE_DESCRIPTION',
-        baseKey: 'MEAL_TRACKER_PAGE',
+        ...seoPageKeys('MEAL_TRACKER_PAGE'),
         featureKeys: ['QUICK_LOGGING', 'MEAL_HISTORY', 'RECIPES', 'NUTRITION_TOTALS', 'ROUTINE', 'PROGRESS'],
         stepKeys: ['START', 'LOG', 'REVIEW'],
         faqKeys: ['QUICK', 'CALORIES', 'HISTORY', 'RECIPES'],
@@ -95,9 +99,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'weight-loss-app',
-        titleKey: 'SEO.WEIGHT_LOSS_APP_PAGE',
-        descriptionKey: 'SEO.WEIGHT_LOSS_APP_PAGE_DESCRIPTION',
-        baseKey: 'WEIGHT_LOSS_APP_PAGE',
+        ...seoPageKeys('WEIGHT_LOSS_APP_PAGE'),
         featureKeys: ['GOALS', 'CALORIES', 'MEALS', 'BODY_METRICS', 'WEEKLY_REVIEW', 'COACHING'],
         stepKeys: ['SETUP', 'FOLLOW', 'ADJUST'],
         faqKeys: ['WEIGHT_LOSS', 'GOALS', 'BODY', 'COACHING'],
@@ -112,9 +114,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'dietologist-collaboration',
-        titleKey: 'SEO.DIETOLOGIST_COLLABORATION_PAGE',
-        descriptionKey: 'SEO.DIETOLOGIST_COLLABORATION_PAGE_DESCRIPTION',
-        baseKey: 'DIETOLOGIST_COLLABORATION_PAGE',
+        ...seoPageKeys('DIETOLOGIST_COLLABORATION_PAGE'),
         featureKeys: ['INVITES', 'VISIBILITY', 'MEALS', 'PROGRESS', 'PLANS', 'WORKFLOW'],
         stepKeys: ['INVITE', 'SHARE', 'REVIEW'],
         faqKeys: ['INVITE', 'PRIVACY', 'SHARING', 'PLANS'],
@@ -122,9 +122,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'nutrition-planner',
-        titleKey: 'SEO.NUTRITION_PLANNER_PAGE',
-        descriptionKey: 'SEO.NUTRITION_PLANNER_PAGE_DESCRIPTION',
-        baseKey: 'NUTRITION_PLANNER_PAGE',
+        ...seoPageKeys('NUTRITION_PLANNER_PAGE'),
         featureKeys: ['GOALS', 'MEAL_PLANS', 'SHOPPING', 'RECIPES', 'REVIEW', 'COACHING'],
         stepKeys: ['DEFINE', 'PLAN', 'REFINE'],
         faqKeys: ['PLANNER', 'GOALS', 'SHOPPING', 'ROUTINE'],
@@ -139,9 +137,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'weight-tracker',
-        titleKey: 'SEO.WEIGHT_TRACKER_PAGE',
-        descriptionKey: 'SEO.WEIGHT_TRACKER_PAGE_DESCRIPTION',
-        baseKey: 'WEIGHT_TRACKER_PAGE',
+        ...seoPageKeys('WEIGHT_TRACKER_PAGE'),
         featureKeys: ['WEIGHT_HISTORY', 'PATTERNS', 'MEALS', 'GOALS', 'CHECK_INS', 'COACHING'],
         stepKeys: ['BASELINE', 'TRACK', 'REVIEW'],
         faqKeys: ['TRACKER', 'PROGRESS', 'MEALS', 'GOALS'],
@@ -149,9 +145,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'body-progress-tracker',
-        titleKey: 'SEO.BODY_PROGRESS_TRACKER_PAGE',
-        descriptionKey: 'SEO.BODY_PROGRESS_TRACKER_PAGE_DESCRIPTION',
-        baseKey: 'BODY_PROGRESS_TRACKER_PAGE',
+        ...seoPageKeys('BODY_PROGRESS_TRACKER_PAGE'),
         featureKeys: ['METRICS', 'WAIST', 'WEIGHT', 'TRENDS', 'CHECK_INS', 'ROUTINE'],
         stepKeys: ['STARTING_POINT', 'LOG', 'COMPARE'],
         faqKeys: ['METRICS', 'WAIST', 'WEIGHT', 'TRENDS'],
@@ -159,9 +153,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'shopping-list-for-meal-planning',
-        titleKey: 'SEO.SHOPPING_LIST_MEAL_PLANNER_PAGE',
-        descriptionKey: 'SEO.SHOPPING_LIST_MEAL_PLANNER_PAGE_DESCRIPTION',
-        baseKey: 'SHOPPING_LIST_MEAL_PLANNER_PAGE',
+        ...seoPageKeys('SHOPPING_LIST_MEAL_PLANNER_PAGE'),
         featureKeys: ['PLANS', 'GROCERIES', 'RECIPES', 'REPEATABLE', 'ORGANIZED', 'WEEKLY_FLOW'],
         stepKeys: ['BUILD', 'EXPORT', 'FOLLOW'],
         faqKeys: ['SHOPPING', 'RECIPES', 'WEEK', 'FLOW'],
@@ -169,9 +161,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'nutrition-tracker',
-        titleKey: 'SEO.NUTRITION_TRACKER_PAGE',
-        descriptionKey: 'SEO.NUTRITION_TRACKER_PAGE_DESCRIPTION',
-        baseKey: 'NUTRITION_TRACKER_PAGE',
+        ...seoPageKeys('NUTRITION_TRACKER_PAGE'),
         featureKeys: ['MEALS', 'CALORIES', 'MACROS', 'GOALS', 'PROGRESS', 'PLANNING'],
         stepKeys: ['START', 'TRACK', 'REVIEW'],
         faqKeys: ['TRACKER', 'CALORIES', 'MACROS', 'PLANNING'],
@@ -179,9 +169,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'food-log',
-        titleKey: 'SEO.FOOD_LOG_PAGE',
-        descriptionKey: 'SEO.FOOD_LOG_PAGE_DESCRIPTION',
-        baseKey: 'FOOD_LOG_PAGE',
+        ...seoPageKeys('FOOD_LOG_PAGE'),
         featureKeys: ['QUICK_ENTRIES', 'MEAL_HISTORY', 'NOTES', 'RECIPES', 'TOTALS', 'PROGRESS'],
         stepKeys: ['WRITE', 'REUSE', 'UNDERSTAND'],
         faqKeys: ['LOG', 'DIARY', 'CALORIES', 'HISTORY'],
@@ -189,9 +177,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'protein-tracker',
-        titleKey: 'SEO.PROTEIN_TRACKER_PAGE',
-        descriptionKey: 'SEO.PROTEIN_TRACKER_PAGE_DESCRIPTION',
-        baseKey: 'PROTEIN_TRACKER_PAGE',
+        ...seoPageKeys('PROTEIN_TRACKER_PAGE'),
         featureKeys: ['PROTEIN_TOTALS', 'MEALS', 'GOALS', 'RECIPES', 'TRENDS', 'MACROS'],
         stepKeys: ['SET_TARGET', 'LOG_MEALS', 'REVIEW'],
         faqKeys: ['PROTEIN', 'MACROS', 'CALORIES', 'RECIPES'],
@@ -199,9 +185,7 @@ export const PUBLIC_SEO_LANDING_ROUTES = [
     },
     {
         path: 'meal-prep-planner',
-        titleKey: 'SEO.MEAL_PREP_PLANNER_PAGE',
-        descriptionKey: 'SEO.MEAL_PREP_PLANNER_PAGE_DESCRIPTION',
-        baseKey: 'MEAL_PREP_PLANNER_PAGE',
+        ...seoPageKeys('MEAL_PREP_PLANNER_PAGE'),
         featureKeys: ['WEEKLY_PREP', 'RECIPES', 'SHOPPING', 'REPEAT_MEALS', 'GOALS', 'ADJUSTMENTS'],
         stepKeys: ['CHOOSE', 'PREPARE', 'FOLLOW'],
         faqKeys: ['PREP', 'SHOPPING', 'RECIPES', 'FLEXIBLE'],

@@ -5,6 +5,19 @@ import { PUBLIC_SEO_LANDING_ROUTES, SEO_PAGE_LABEL_KEYS } from './public-seo-lan
 import { isPublicMarketingPath, localizedPublicPath, PUBLIC_MARKETING_PATHS } from './public-site-paths';
 
 describe('public SEO landing routes config', () => {
+    it('preserves SEO metadata when page content and search labels use different translation keys', () => {
+        expect(PUBLIC_SEO_LANDING_ROUTES.find(page => page.path === 'food-diary')).toMatchObject({
+            baseKey: 'NUTRITION_DIARY_PAGE',
+            titleKey: 'SEO.FOOD_DIARY_PAGE',
+            descriptionKey: 'SEO.FOOD_DIARY_PAGE_DESCRIPTION',
+        });
+        expect(PUBLIC_SEO_LANDING_ROUTES.find(page => page.path === 'shopping-list-for-meal-planning')).toMatchObject({
+            baseKey: 'SHOPPING_LIST_MEAL_PLANNER_PAGE',
+            titleKey: 'SEO.SHOPPING_LIST_MEAL_PLANNER_PAGE',
+            descriptionKey: 'SEO.SHOPPING_LIST_MEAL_PLANNER_PAGE_DESCRIPTION',
+        });
+    });
+
     it('keeps route paths, labels, and related links in sync', () => {
         const routePaths = new Set(PUBLIC_SEO_LANDING_ROUTES.map(route => route.path));
 

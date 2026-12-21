@@ -386,14 +386,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "397ce3ff50fb4e55c9bcb30222fd759219889d2801ce7d3a6d725593401a37e8",
-          "reviewReason": "New AuthGoogleManager test covers Telegram Mini App transport. Native ID tokens and normal browser flow remain separately covered."
+          "sha256": "c76db6a9ae096b3152d3bbf6cc27ed9d0373d05d42ff1ee1702cf34734d645f7",
+          "reviewReason": "Reviewed the regenerated quality index after simplifying nullable guards for the new TypeScript ESLint rules. Frontend line and decision counts, risk scores and ranking changed. The scoring model, test reference semantics, debt inventory rules and verification commands described on this page are unchanged."
         }
       ],
-      "reason": "New AuthGoogleManager test covers Telegram Mini App transport. Native ID tokens and normal browser flow remain separately covered.",
-      "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:19:52.8287846Z"
+      "reason": "Reviewed the regenerated quality index after simplifying nullable guards for the new TypeScript ESLint rules. Frontend line and decision counts, risk scores and ranking changed. The scoring model, test reference semantics, debt inventory rules and verification commands described on this page are unchanged.",
+      "baseRef": "1731b6d6fb",
+      "gitHead": "5c24d0c438862728df404b153e16cec87aaf5331",
+      "reviewedAtUtc": "2026-12-21T13:44:50.8862127Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -1070,14 +1070,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "8b513cc1191f69d028a11eb875ed79d545045807f8c2dca664a7585ea8ca0844",
-          "reviewReason": "The frontend package replaces angularx-qrcode with uqr for the lazy public recipe QR dialog. The browser tooling, Playwright commands and visual evidence workflow are unchanged."
+          "sha256": "e0e03a6c9950d863fbcc0e4a3a21853b8c8fe0d01047d2409f749ac47178a510",
+          "reviewReason": "Reviewed the Dependabot updates to FoodDiary.Web.Client/package.json. Only dependency versions changed. All 117 npm scripts and the @playwright/test range ^1.65.2 are unchanged, so the documented Chrome and Playwright invocation, responsive checks and evidence requirements remain accurate."
         }
       ],
-      "reason": "The frontend package replaces angularx-qrcode with uqr for the lazy public recipe QR dialog. The browser tooling, Playwright commands and visual evidence workflow are unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "3bf679f56fa6c4ee4e26fa8843ac1a9820db8e14",
-      "reviewedAtUtc": "2026-12-14T18:38:05.886129Z"
+      "reason": "Reviewed the Dependabot updates to FoodDiary.Web.Client/package.json. Only dependency versions changed. All 117 npm scripts and the @playwright/test range ^1.65.2 are unchanged, so the documented Chrome and Playwright invocation, responsive checks and evidence requirements remain accurate.",
+      "baseRef": "1731b6d6fb",
+      "gitHead": "5c24d0c438862728df404b153e16cec87aaf5331",
+      "reviewedAtUtc": "2026-12-21T13:42:27.2483364Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",

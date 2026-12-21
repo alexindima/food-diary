@@ -250,7 +250,7 @@ export class DashboardFacade {
     public readonly mealPreviewEntries = createMealPreviewSignal(this.meals, this.isTodaySelected);
     public readonly fastingIsActive = computed(() => {
         const session = this.currentFastingSession();
-        return session !== null && session.endedAtUtc === null;
+        return session?.endedAtUtc === null;
     });
     public readonly placeholderIcon = placeholderIcon;
     public readonly placeholderLabel = placeholderLabel;

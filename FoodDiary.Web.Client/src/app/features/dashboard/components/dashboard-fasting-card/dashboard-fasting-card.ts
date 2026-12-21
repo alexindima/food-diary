@@ -145,7 +145,7 @@ export class DashboardFastingCardComponent {
         });
         effect(() => {
             const session = this.session();
-            if (session !== null && session.endedAtUtc === null) {
+            if (session?.endedAtUtc === null) {
                 this.startTimer();
                 return;
             }

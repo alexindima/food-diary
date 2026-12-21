@@ -107,7 +107,7 @@ export class ProductManageFacade {
 
     private resolveProductForSave(product: Product | null): Product | null {
         const retry = this.savedProductForRetry;
-        if (retry !== null && retry.original === product) {
+        if (retry?.original === product) {
             return retry.saved;
         }
         this.savedProductForRetry = null;

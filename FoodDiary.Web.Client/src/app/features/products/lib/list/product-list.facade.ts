@@ -699,11 +699,7 @@ export class ProductListFacade {
     }
 
     private routeModelMatches(search: string | null, onlyMine: boolean): boolean {
-        return (
-            this.activeRouteQuery !== null &&
-            this.activeRouteQuery.search === normalizeProductListSearch(search) &&
-            this.activeRouteQuery.onlyMine === onlyMine
-        );
+        return this.activeRouteQuery?.search === normalizeProductListSearch(search) && this.activeRouteQuery.onlyMine === onlyMine;
     }
 
     private syncProductFavoriteState(productId: string, isFavorite: boolean, favoriteProductId: FavoriteProductId | null): void {

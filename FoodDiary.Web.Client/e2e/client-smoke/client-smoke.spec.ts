@@ -1101,7 +1101,7 @@ test.describe('dashboard regression', () => {
                 const summary = page.locator('fd-dashboard-summary-block');
                 expect(
                     await card.evaluate(
-                        (element, next) => Boolean(element.compareDocumentPosition(next as Node) & Node.DOCUMENT_POSITION_FOLLOWING),
+                        (element, next) => Boolean(element.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING),
                         await summary.elementHandle(),
                     ),
                 ).toBe(true);

@@ -76,12 +76,18 @@ for [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c).
 
 ## Angular build Vite override
 
-Reviewed on 2026-10-22. `@angular/build 22.2.3`, still the latest release,
-requires exactly `vite 8.3.0`. The web workspace's scoped `@angular/build`
-override uses `$vite` to share its direct `vite ^8.3.4` dependency, locked to
-8.3.4, instead of retaining a vulnerable nested installation. This stays within
-Vite 8.3 and does not override unrelated consumers. TechRadar separately raises
-its direct Vite minimum to `^8.2.4`, locked to the patched 8.2.4 release.
+Reviewed on 2026-12-21. The web workspace's scoped `@angular/build` override
+uses `$vite` to share the direct `vite ^8.4.4` dependency, locked to 8.4.4.
+It originally replaced a vulnerable nested Vite 8.3.0. A fresh resolution
+without the override now installs `@angular/build 22.3.2` with its own exact
+Vite 8.3.8 alongside the top-level Vite 8.4.x. Both copies passed npm audit.
+Removing the override still requires the Angular and Storybook compatibility
+checks below.
+
+TechRadar has a separate lockfile. Its direct Vite dependency moved from
+8.2.4 to `^8.4.4` (locked to 8.4.4) to address the
+[development server vulnerability](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).
+No TechRadar override is required.
 
 The affected Vite versions bundle vulnerable development-server code:
 
@@ -99,8 +105,8 @@ Vite with `--host 0.0.0.0`. These advisories concern development tooling;
 installation does not by itself prove every attack prerequisite or an affected
 production runtime.
 
-Remove the scoped override after updating Angular build to a compatible release
-whose dependency declaration resolves patched Vite without it. Check a fresh
+Remove the scoped override after verifying compatibility with Angular build's
+own patched Vite dependency. Check a fresh
 resolution and every nested copy, both npm audits, harmless advisory probes,
 Angular development serving and tests, client/admin and Storybook builds, and
 the TechRadar build. Keep the web workspace's direct safe Vite minimum while

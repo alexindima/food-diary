@@ -140,8 +140,7 @@ export class FastingControlsComponent {
     protected readonly canManageCurrentCyclicDay = computed(() => {
         const session = this.currentSession();
         return (
-            session !== null &&
-            session.endedAtUtc === null &&
+            session?.endedAtUtc === null &&
             session.planType === 'Cyclic' &&
             (session.occurrenceKind === 'FastDay' || session.occurrenceKind === 'EatDay')
         );
@@ -524,8 +523,7 @@ export class FastingControlsComponent {
     private matchesActiveSession(sessionId: FastingSession['id'], expected?: FastingSession): boolean {
         const session = this.currentSession();
         return (
-            session !== null &&
-            session.id === sessionId &&
+            session?.id === sessionId &&
             session.endedAtUtc === null &&
             (expected === undefined ||
                 (session.plannedDurationHours === expected.plannedDurationHours && session.durationRevision === expected.durationRevision))

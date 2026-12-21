@@ -148,7 +148,7 @@ describe('durable food recognition', () => {
         await vi.advanceTimersByTimeAsync(0);
         http.expectOne(`${url}/${id}`).flush(completed);
         await vi.advanceTimersByTimeAsync(0);
-        const fingerprints = digest.mock.calls.map(call => new TextDecoder().decode(call[1] as ArrayBuffer));
+        const fingerprints = digest.mock.calls.map(call => new TextDecoder().decode(call[1]));
         expect(fingerprints.length).toBeGreaterThanOrEqual(2);
         expect(fingerprints.map(value => JSON.parse(value) as object)).toEqual(
             fingerprints.map(() => ({ ...productRequest, description: null })),

@@ -443,8 +443,7 @@ export class RecipeManageComponent implements UnsavedEditor {
         const text = recipeLanguageText(recipeData);
         const detected = detectRecipeLanguage(text);
         const acknowledged =
-            (this.languageAcknowledgement !== null &&
-                this.languageAcknowledgement.language === recipeData.language &&
+            (this.languageAcknowledgement?.language === recipeData.language &&
                 !hasSubstantiallyChangedRecipeText(this.languageAcknowledgement.text, text)) ||
             (previous?.languageConfirmed === true &&
                 previous.language === recipeData.language &&

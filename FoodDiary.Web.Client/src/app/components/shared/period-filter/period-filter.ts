@@ -64,5 +64,5 @@ function areDateRangesEqual(currentRange: DateRangeValue, nextRange: { start: Da
 }
 
 function areDatesEqual(currentDate: Date | null, nextDate: Date): boolean {
-    return currentDate !== null && currentDate.getTime() === nextDate.getTime();
+    return currentDate?.getTime() === nextDate.getTime();
 }

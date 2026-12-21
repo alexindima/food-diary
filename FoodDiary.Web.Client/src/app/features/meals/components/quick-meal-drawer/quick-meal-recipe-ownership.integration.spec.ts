@@ -1,5 +1,6 @@
 import { type HttpRequest, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
+import { provideLocationMocks } from '@angular/common/testing';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, RouterOutlet, type Routes, withComponentInputBinding } from '@angular/router';
@@ -338,6 +339,8 @@ async function renderRecipesAsync(
                 ],
                 withComponentInputBinding(),
             ),
+            // Keep a previous dialog's deferred history.back() from closing the reopened editor.
+            provideLocationMocks(),
             {
                 provide: AuthService,
                 useValue: { isPremium: signal(false), isAuthenticated: signal(true), getUserId: (): string => 'quick-meal-recipe-user' },

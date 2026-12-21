@@ -5,7 +5,7 @@
       "source": "Directory.Packages.props"
     },
     "angular": {
-      "version": "^22.3.3",
+      "version": "^22.3.4",
       "source": "FoodDiary.Web.Client/package.json"
     },
     "typescript": {
