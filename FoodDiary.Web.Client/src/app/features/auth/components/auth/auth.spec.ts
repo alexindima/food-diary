@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { beforeEach, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
@@ -295,6 +295,65 @@ function passkeyButton(host: HTMLElement): HTMLButtonElement {
 }
 
 const proof = { state: 'attempt', credentialJson: 'signed' };
+
+describe('Google button layout', () => {
+    it('still renders the preferred Google button when resize observation is unavailable', () => {
+        vi.stubGlobal('ResizeObserver', undefined);
+        onTestFinished(() => {
+            vi.unstubAllGlobals();
+        });
+        const googleReady = signal(false);
+        const { fixture } = createComponent('login', {}, { googleReady, lastMethod: 'google' });
+        const manager = fixture.debugElement.injector.get(AuthGoogleManager);
+        const render = vi.spyOn(manager, 'renderButton');
+        googleReady.set(true);
+        fixture.detectChanges();
+        const button = (fixture.nativeElement as HTMLElement).querySelector('.auth__google-button:not([hidden])');
+        expect(button).toBeInstanceOf(HTMLElement);
+        expect(render).toHaveBeenCalledExactlyOnceWith(button, true);
+    });
+
+    it('renders after the button becomes visible and resizes only when the available width changes', () => {
+        const initialWidth = 356;
+        const narrowWidth = 286;
+        const disconnect = vi.fn();
+        const observe = vi.fn();
+        let notify: () => void = vi.fn();
+        vi.stubGlobal('ResizeObserver', function mockResizeObserver(callback: () => void) {
+            notify = callback;
+            return { observe, disconnect, unobserve: vi.fn() };
+        });
+        onTestFinished(() => {
+            vi.unstubAllGlobals();
+        });
+        const googleReady = signal(false);
+        const { fixture } = createComponent('login', {}, { googleReady });
+        const target = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.auth__google-button');
+        if (target === null) {
+            throw new Error('Missing Google button container');
+        }
+        let width = initialWidth;
+        Object.defineProperty(target, 'clientWidth', { get: () => (target.hasAttribute('hidden') ? 0 : width) });
+        const renderedWidths: number[] = [];
+        const manager = fixture.debugElement.injector.get(AuthGoogleManager);
+        vi.spyOn(manager, 'renderButton').mockImplementation(() => {
+            renderedWidths.push(target.clientWidth);
+        });
+        expect(target.hidden).toBe(true);
+        googleReady.set(true);
+        fixture.detectChanges();
+        expect(observe).toHaveBeenCalledWith(target);
+        expect(renderedWidths).toEqual([initialWidth]);
+        notify();
+        width = 0;
+        notify();
+        width = narrowWidth;
+        notify();
+        expect(renderedWidths).toEqual([initialWidth, narrowWidth]);
+        fixture.destroy();
+        expect(disconnect).toHaveBeenCalledOnce();
+    });
+});
 
 describe('Returning sign-in methods', () => {
     it.each(['google', 'passkey'] as const)('prioritizes a recent %s when available and keeps email accessible', method => {

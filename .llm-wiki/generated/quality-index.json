@@ -12458,11 +12458,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-providers/auth-providers.ts",
-      "nonBlankLines": 47,
-      "decisionPoints": 0,
+      "nonBlankLines": 68,
+      "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.94
+      "structuralRiskScore": 8.86
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
@@ -21730,11 +21730,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/auth/google-identity.service.ts",
-      "nonBlankLines": 134,
-      "decisionPoints": 15,
+      "nonBlankLines": 135,
+      "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.18
+      "structuralRiskScore": 23.7
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/auth/passkey-browser.service.ts",

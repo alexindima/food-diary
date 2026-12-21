@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, type ElementRef, inject, input, output, viewChild } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, type ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
@@ -41,9 +41,32 @@ export class AuthProvidersComponent {
     public readonly telegramSelected = output();
     public readonly facebookSelected = output();
     protected readonly ready = this.google.ready;
+
     public constructor() {
-        effect(() => {
-            this.google.renderButton(this.button()?.nativeElement, this.preferred() === 'google');
+        // Google sizes its own button once. Wait until Angular has removed [hidden] before measuring.
+        afterRenderEffect(onCleanup => {
+            const target = this.button()?.nativeElement;
+            if (target === undefined || !this.ready()) {
+                return;
+            }
+            const preferred = this.preferred() === 'google';
+            let width = target.clientWidth;
+            this.google.renderButton(target, preferred);
+
+            if (typeof ResizeObserver === 'undefined') {
+                return;
+            }
+            const observer = new ResizeObserver(() => {
+                const nextWidth = target.clientWidth;
+                if (nextWidth !== width && nextWidth > 0) {
+                    width = nextWidth;
+                    this.google.renderButton(target, preferred);
+                }
+            });
+            observer.observe(target);
+            onCleanup(() => {
+                observer.disconnect();
+            });
         });
     }
 }

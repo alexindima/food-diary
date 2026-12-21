@@ -133,10 +133,12 @@
     }
 
     &__google-button:not([hidden]) {
-        display: inline-flex;
+        display: flex;
         width: 100%;
+        min-width: 0;
+        align-items: center;
         justify-content: center;
-        min-height: var(--fd-size-control-md);
+        min-height: var(--fd-size-control-touch);
     }
 
     &__native-google-button {

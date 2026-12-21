@@ -9,6 +9,8 @@ import { GoogleIdentityService } from './google-identity.service';
 const CLIENT_ID = 'google-client-id';
 const UPDATED_CLIENT_ID = 'updated-client-id';
 const CREDENTIAL = 'credential-token';
+const NARROW_DIALOG_WIDTH = 286;
+const WIDE_DIALOG_WIDTH = 520;
 
 type GoogleIdentityApiMock = {
     cancel: ReturnType<typeof vi.fn<GoogleIdentityApi['cancel']>>;
@@ -127,15 +129,18 @@ describe('GoogleIdentityService browser controls', () => {
         expect(googleIdentityApi.cancel).toHaveBeenCalledOnce();
     });
 
-    it('fits the sign-in dialog without changing the profile button', () => {
+    it.each([
+        [NARROW_DIALOG_WIDTH, '286'],
+        [WIDE_DIALOG_WIDTH, '400'],
+    ] as const)('fits a %i px sign-in dialog within the Google width limit', (width, expectedWidth) => {
         const service = setupBrowserService(signal<AppThemeName>('ocean'));
         const target = document.createElement('div');
-        Object.defineProperty(target, 'clientWidth', { value: 286 });
+        Object.defineProperty(target, 'clientWidth', { value: width });
         googleWindow.google = { accounts: { id: googleIdentityApi } };
         service.renderButton(target, 'outline', 'ru', 'dialog');
         expect(googleIdentityApi.renderButton).toHaveBeenCalledWith(
             target,
-            expect.objectContaining({ theme: 'outline', locale: 'ru', width: 286, shape: 'rectangular' }),
+            expect.objectContaining({ theme: 'outline', locale: 'ru', width: expectedWidth, shape: 'rectangular', size: 'large' }),
         );
     });
 

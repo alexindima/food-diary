@@ -386,14 +386,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "a811adfd5dcd836b68e04894255622289b23944574ed80f4429db366ff8b47cf",
-          "reviewReason": "Reviewed the updated decision counts in the context reader and the removal of obsolete tab state in AuthComponent. Structural measurements and the interpretation of direct test references stay the same."
+          "sha256": "5dfaa4d7567ecbe1ddcab8aa5e74a194e4ecae2e148b59cc0fe2ae9c8368a493",
+          "reviewReason": "Reviewed the two changed metrics for AuthProvidersComponent and GoogleIdentityService. Post-render sizing and resize cleanup change local decision counts only. The index method, tracked markers and interpretation are unchanged."
         }
       ],
-      "reason": "Reviewed the updated decision counts in the context reader and the removal of obsolete tab state in AuthComponent. Structural measurements and the interpretation of direct test references stay the same.",
+      "reason": "Reviewed the two changed metrics for AuthProvidersComponent and GoogleIdentityService. Post-render sizing and resize cleanup change local decision counts only. The index method, tracked markers and interpretation are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
-      "reviewedAtUtc": "2026-12-21T09:35:10.4800930Z"
+      "gitHead": "ecb3a530cc0a172b97aee6bfc7c4306fe90a1efc",
+      "reviewedAtUtc": "2026-12-21T11:23:17.2668158Z"
     },
     {
       "pageId": "system.repository-catalog",

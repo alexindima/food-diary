@@ -95,13 +95,14 @@ export class GoogleIdentityService {
         // A dark embedding color scheme makes the light Google document paint an opaque canvas.
         this.renderer.setStyle(target, 'color-scheme', 'only light', RendererStyleFlags2.DashCase);
         this.renderer.setProperty(target, 'textContent', '');
+        const width = layout === 'dialog' ? Math.min(MAX_GOOGLE_BUTTON_WIDTH, target.clientWidth) : 0;
         googleIdentity.renderButton(target, {
             type: 'standard',
             size: 'large',
             theme: this.themeService.theme() === 'dark' ? 'filled_black' : theme,
             text: 'continue_with',
             shape: layout === 'dialog' ? 'rectangular' : 'pill',
-            ...(layout === 'dialog' && target.clientWidth > 0 ? { width: Math.min(MAX_GOOGLE_BUTTON_WIDTH, target.clientWidth) } : {}),
+            ...(width > 0 ? { width: String(width) } : {}),
             logo_alignment: 'left',
             locale,
         });
