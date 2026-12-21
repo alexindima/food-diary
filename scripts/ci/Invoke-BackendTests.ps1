@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('fast', 'integration-1', 'integration-2', 'integration-3', 'mcp')]
+    [ValidateSet('fast', 'integration-1', 'integration-2', 'integration-3', 'integration-4', 'mcp', IgnoreCase = $false)]
     [string]$Group,
     [string]$PlanPath = (Join-Path $PSScriptRoot 'backend-test-groups.json'),
     [switch]$PlanOnly,
@@ -16,7 +16,7 @@ $plan = Get-Content -LiteralPath $PlanPath -Raw | ConvertFrom-Json
 if ($plan.schemaVersion -ne 1) { throw 'Unsupported backend test plan schema.' }
 
 # An explicit partition makes new or moved test projects a reviewable CI change.
-# No name/category filters: every test in every registered project runs once.
+# Each project has one owner. Only the shared PostgreSQL suite has a second runner.
 [xml]$solution = Get-Content -LiteralPath (Join-Path $repositoryRoot 'FoodDiary.slnx') -Raw
 $expected = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 foreach ($node in $solution.SelectNodes('//Project')) {
@@ -28,10 +28,18 @@ foreach ($node in $solution.SelectNodes('//Project')) {
 }
 $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $groupNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-$requiredGroups = @('fast', 'integration-1', 'integration-2', 'integration-3', 'mcp')
+$requiredGroups = @('fast', 'integration-1', 'integration-2', 'integration-3', 'integration-4', 'mcp')
 foreach ($entry in $plan.groups) {
     if ($entry.name -cnotin $requiredGroups -or -not $groupNames.Add($entry.name)) {
         throw "Unknown or duplicate test group: $($entry.name)"
+    }
+    if ($entry.name -ceq 'integration-4') {
+        if ($entry.PSObject.Properties['projects']) { throw 'The split group cannot own projects.' }
+        $split = $entry
+        continue
+    }
+    if ($entry.PSObject.Properties['splitProject'] -or $entry.PSObject.Properties['classes']) {
+        throw "Only integration-4 can define a split."
     }
     if (@($entry.projects).Count -eq 0) { throw "Empty test group: $($entry.name)" }
     foreach ($path in $entry.projects) {
@@ -43,9 +51,30 @@ if ($groupNames.Count -ne $requiredGroups.Count) { throw 'A required backend tes
 if (-not $seen.SetEquals($expected)) {
     throw "Unassigned test projects: $(($expected | Where-Object { -not $seen.Contains($_) }) -join ', ')"
 }
+$owner = $plan.groups | Where-Object name -CEQ 'integration-1'
+if ($split.splitProject -isnot [string] -or $owner.projects -cnotcontains $split.splitProject -or
+    [IO.Path]::GetFileName($split.splitProject) -cne 'FoodDiary.Infrastructure.IntegrationTests.csproj') {
+    throw 'Only the shared PostgreSQL suite owned by integration-1 may be split.'
+}
+if ($split.classes -isnot [array] -or $split.classes.Count -eq 0) { throw 'Empty split class list.' }
+$classes = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+foreach ($class in $split.classes) {
+    if ($class -isnot [string] -or $class -cnotmatch '\A[A-Za-z_][A-Za-z0-9_]*\z' -or -not $classes.Add($class)) {
+        throw "Invalid or duplicate split class: $class"
+    }
+}
+
+# Derive both predicates from the same list. New classes automatically run on the owner.
 $selected = @(($plan.groups | Where-Object name -CEQ $Group).projects)
+$filter = $null
+if ($Group -ceq 'integration-4') {
+    $selected = @($split.splitProject)
+    $filter = ($split.classes | ForEach-Object { "FullyQualifiedName~.$_." }) -join '|'
+} elseif ($Group -ceq 'integration-1') {
+    $filter = ($split.classes | ForEach-Object { "FullyQualifiedName!~.$_." }) -join '&'
+}
 if ($PlanOnly) {
-    [pscustomobject]@{ Group = $Group; Projects = $selected; TotalProjects = $seen.Count }
+    [pscustomobject]@{ Group = $Group; Projects = $selected; TotalProjects = $seen.Count; SplitProject = $split.splitProject; Filter = $filter }
     return
 }
 
@@ -123,11 +152,15 @@ try {
         $timer = [Diagnostics.Stopwatch]::StartNew()
         $testFailure = $null
         try {
-            Invoke-DotnetStep @(
+            $testArguments = @(
                 'test', $path, '-c', 'Release', '--no-build', '--no-restore',
                 '--artifacts-path', $buildRoot, '--logger', "trx;LogFileName=$trxName",
                 '--results-directory', $resultsRoot
-            ) $activeLog
+            )
+            if ($path -ceq $split.splitProject) {
+                $testArguments += @('--filter', $filter)
+            }
+            Invoke-DotnetStep $testArguments $activeLog
         } catch { $testFailure = $_ }
         $timer.Stop()
         $trxPath = Join-Path $resultsRoot $trxName

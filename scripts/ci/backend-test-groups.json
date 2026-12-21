@@ -180,6 +180,22 @@
       ]
     },
     {
+      "name": "integration-4",
+      "splitProject": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/FoodDiary.Infrastructure.IntegrationTests.csproj",
+      "classes": [
+        "AdditionalPersistenceRepositoryIntegrationTests",
+        "BoundaryReliabilityIntegrationTests",
+        "FoodRecognitionJobStoreIntegrationTests",
+        "MealPlanRecipePrivacyIntegrationTests",
+        "MigrationSafetyIntegrationTests",
+        "PersistenceRepositoryCoverageIntegrationTests",
+        "RecipeModerationIntegrationTests",
+        "SharedBillingContextIntegrationTests",
+        "SharedDeliveryContextsIntegrationTests",
+        "UserCleanupServiceIntegrationTests"
+      ]
+    },
+    {
       "name": "mcp",
       "projects": [
         "Tooling/tests/FoodDiary.Development.Mcp.Tests/FoodDiary.Development.Mcp.Tests.csproj"

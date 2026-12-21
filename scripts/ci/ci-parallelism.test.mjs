@@ -245,11 +245,13 @@ test("frontend aggregate rejects failure, cancellation, skips and missing execut
 test("backend starts every group independently and still requires all groups and formatting", () => {
     assert.equal(jobs["backend-slow"].needs, undefined);
     assert.equal(jobs["backend-slow"].strategy["fail-fast"], false);
-    assert.equal(jobs["backend-slow"].strategy["max-parallel"], 4);
+    assert.equal(jobs["backend-slow"].strategy["max-parallel"], 5);
+    assert.equal(jobs["backend-slow"]["timeout-minutes"], "${{ matrix.group == 'integration-1' && 30 || 25 }}");
     assert.deepEqual(jobs["backend-slow"].strategy.matrix.group, [
         "integration-1",
         "integration-2",
         "integration-3",
+        "integration-4",
         "mcp",
     ]);
     assert.deepEqual(jobs["dotnet-tests"].needs, [

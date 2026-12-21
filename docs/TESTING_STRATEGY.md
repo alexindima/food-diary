@@ -92,25 +92,35 @@ its CI result and follow its deployment when that release is authorized. See the
 
 `backend-fast` builds and runs domain, application, presentation, client and
 other unit-only projects. It starts independently of `backend-slow`, whose
-matrix has at most four concurrent jobs: `integration-1`, `integration-2`,
-`integration-3`, and `mcp`. Each job has its own runner, builds its selected
-projects and transitive dependencies once,
-and executes its projects sequentially. This bounds Docker resource pressure;
-existing xUnit collection isolation remains in effect. Mixed infrastructure
-projects run wholly in a slow group, including their unit tests.
+matrix runs up to five jobs concurrently (`integration-1` through `integration-4`
+and `mcp`). Each runner builds its selected projects and transitive dependencies
+once and executes its projects sequentially. This bounds Docker resource pressure
+and preserves xUnit collection isolation. Mixed infrastructure projects keep
+their unit tests in the slow matrix.
 The architecture suite runs wholly in `integration-1` because its project-format
 convention test launches PowerShell. Its tests remain mandatory and unfiltered.
 
-The three integration groups were balanced using observed CI project durations,
-not project counts. `scripts/ci/backend-test-groups.json` is the explicit
-partition. `Test-BackendTestGroups.ps1` checks that every solution project with
-`Microsoft.NET.Test.Sdk` belongs to exactly one nonempty group and tests rejection
+Use observed CI project durations when balancing integration groups.
+`scripts/ci/backend-test-groups.json` records project ownership.
+`Test-BackendTestGroups.ps1` checks that every solution project with
+`Microsoft.NET.Test.Sdk` has exactly one owner and tests rejection
 of incomplete/duplicate plans. It also rejects known Docker/PowerShell/slow-test
 markers in the fast group. Adding or moving a test project requires updating this
-manifest. No category or name filters remove tests from CI. The former PostgreSQL
-critical-flow job is superseded by the complete integration projects: both the
-Users-owned repository tests and central cleanup tests now run at their actual
-paths, without the old empty filter or a duplicate API smoke run.
+manifest.
+
+`integration-1` owns `Platform/tests/FoodDiary.Infrastructure.IntegrationTests`.
+Both `integration-1` and `integration-4` build this whole project. The
+`integration-4` entry uses `splitProject` and `classes` in place of `projects`
+to select the ten most expensive classes identified by CI TRX timings.
+The runner joins `FullyQualifiedName~.ClassName.` conditions with OR for
+`integration-4`. It joins the matching `FullyQualifiedName!~.ClassName.`
+conditions with AND for `integration-1`. Both filters use the same list of
+validated class names, so each test runs once and new classes default to
+`integration-1`. All other projects run without filters.
+
+The former PostgreSQL critical-flow job is superseded by the complete integration
+projects. Both the Users-owned repository tests and central cleanup tests now run
+at their actual paths, without the old empty filter or a duplicate API smoke run.
 
 `backend-format` checks formatting and builds the complete solution independently
 of the early tests. The existing `Backend .NET tests and formatting` status is a
@@ -129,9 +139,11 @@ Reproduce a group from the repository root with PowerShell 7:
 ./scripts/ci/Invoke-BackendTests.ps1 -Group fast -PlanOnly
 ./scripts/ci/Invoke-BackendTests.ps1 -Group fast
 ./scripts/ci/Invoke-BackendTests.ps1 -Group integration-1
+./scripts/ci/Invoke-BackendTests.ps1 -Group integration-4
 ./scripts/ci/Invoke-BackendTests.ps1 -Group mcp
 ```
 
+Run both `integration-1` and `integration-4` to cover the shared PostgreSQL suite.
 Use `integration-2` and `integration-3` for the other database/service groups.
 Slow integration groups need Docker; MCP needs Node, PowerShell and the frontend
 compiler dependencies installed. Group outputs stay under
@@ -211,8 +223,8 @@ last Engine diagnostic. Missing CLI and Windows container mode fail immediately.
 Check `docker desktop status`, `docker desktop logs` and `docker context show`
 when the error persists; a WSL or Desktop failure still needs diagnosis.
 
-`scripts/ci/Invoke-BackendTests.ps1 -Group integration-1` (also `integration-2`
-and `integration-3`) performs this check automatically **before restore/build**.
+`scripts/ci/Invoke-BackendTests.ps1` performs this check automatically
+**before restore/build** for `integration-1` through `integration-4`.
 Its controls are `-DockerTimeoutSeconds 300` and `-NoDockerStart`. Fast/MCP groups
 and `-PlanOnly` do not invoke Docker. Readiness output is recorded in
 `.artifacts/backend-ci/<group>/logs/<group>-docker.log`; failure metadata reports

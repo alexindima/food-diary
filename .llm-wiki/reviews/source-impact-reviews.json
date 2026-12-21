@@ -531,6 +531,11 @@
       "pageSha256": "2e4b05262c7f1dccc4f0ff01d7b4823d64ec4825f6c6565b115c2f55330d71c4",
       "sources": [
         {
+          "path": ".github/workflows/ci-tests.yml",
+          "sha256": "24b206476db02c8369433531cff6fd5a648ed7ddefdbd4f77793cc609b633db6",
+          "reviewReason": "Only the backend-slow matrix changes. API compatibility checks, comparison revisions and contract gates keep the same commands and inputs."
+        },
+        {
           "path": "docs/frontend/API_SDK.md",
           "sha256": "d9d150bbe12d342996c3480a0d92d01e43ebf1280ff4a22045612df93cb752c3",
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
@@ -546,10 +551,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
+      "reason": "Only the backend-slow matrix changes. API compatibility checks, comparison revisions and contract gates keep the same commands and inputs.",
       "baseRef": "HEAD",
-      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
-      "reviewedAtUtc": "2026-12-20T15:51:30.1266525Z"
+      "gitHead": "81c9f19b6d9cefbc0b647f970fdbe4b51f5611b8",
+      "reviewedAtUtc": "2026-12-21T01:48:44.5131174Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -1155,8 +1160,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "4d7bc5755fd947ea21f076851b2f958267b4be6974f714795178355c7301d05b",
-          "reviewReason": "The extra five minutes apply only to integration-1 in the backend matrix. The Wiki partitions, index regeneration and freshness checks run with their existing settings."
+          "sha256": "24b206476db02c8369433531cff6fd5a648ed7ddefdbd4f77793cc609b633db6",
+          "reviewReason": "Splitting PostgreSQL test execution adds a backend runner. Wiki generator ordering, caches, smoke shards and the independent Wiki job remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/code-graph-index-query.mjs",
@@ -1214,10 +1219,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "The extra five minutes apply only to integration-1 in the backend matrix. The Wiki partitions, index regeneration and freshness checks run with their existing settings.",
+      "reason": "Splitting PostgreSQL test execution adds a backend runner. Wiki generator ordering, caches, smoke shards and the independent Wiki job remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "bb023b19589cf999269737e61f65ad9c852d2708",
-      "reviewedAtUtc": "2026-12-20T03:32:54.2478426Z"
+      "gitHead": "81c9f19b6d9cefbc0b647f970fdbe4b51f5611b8",
+      "reviewedAtUtc": "2026-12-21T01:48:47.3259757Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1600,8 +1605,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "4d7bc5755fd947ea21f076851b2f958267b4be6974f714795178355c7301d05b",
-          "reviewReason": "The backend matrix retains the same four groups, outcomes and aggregate requirement. Its first runner receives more time. The Wiki report inputs, job and publication steps are unchanged."
+          "sha256": "24b206476db02c8369433531cff6fd5a648ed7ddefdbd4f77793cc609b633db6",
+          "reviewReason": "The additional integration runner still contributes to the existing aggregate backend status. The change report and publication workflow keep their inputs and outputs."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiReleaseReadiness.ps1",
@@ -1609,10 +1614,10 @@
           "reviewReason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable."
         }
       ],
-      "reason": "The backend matrix retains the same four groups, outcomes and aggregate requirement. Its first runner receives more time. The Wiki report inputs, job and publication steps are unchanged.",
+      "reason": "The additional integration runner still contributes to the existing aggregate backend status. The change report and publication workflow keep their inputs and outputs.",
       "baseRef": "HEAD",
-      "gitHead": "bb023b19589cf999269737e61f65ad9c852d2708",
-      "reviewedAtUtc": "2026-12-20T03:32:54.7220286Z"
+      "gitHead": "81c9f19b6d9cefbc0b647f970fdbe4b51f5611b8",
+      "reviewedAtUtc": "2026-12-21T01:48:43.7184564Z"
     },
     {
       "pageId": "workflow-risk-calibration",
@@ -1862,18 +1867,18 @@
     {
       "pageId": "workflow-test-plan",
       "pagePath": ".llm-wiki/workflows/test-plan.md",
-      "pageSha256": "41bba93c682596fc02372fda32dfa6df8efaf16176028d43ec3b0e79c18bcfdf",
+      "pageSha256": "7a969ec4aeea46c79ef5ad8cfe58cf063da91799f0dd26a26e9bc94d0bd1af47",
       "sources": [
         {
-          "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
-          "sha256": "9534bef450b08222952d0dc01bdf355a0e3b25a2a55a714b1385ce1b4cff4328",
-          "reviewReason": "The shared receipt scan filters already ordered paths without a second sort. Tests confirm generated-only edits still invalidate the query digest and source edits invalidate the receipt. Selection and evidence requirements remain in force."
+          "path": "docs/TESTING_STRATEGY.md",
+          "sha256": "ad857fec9c5c7a3a141d3f26ab920e02578891c680c93a0b8781c23509ef84da",
+          "reviewReason": "The testing strategy now describes complementary PostgreSQL runners. The planner still selects BuildWorkflowGuardrailTests for workflow changes and Docker readiness still precedes every integration runner."
         }
       ],
-      "reason": "The shared receipt scan filters already ordered paths without a second sort. Tests confirm generated-only edits still invalidate the query digest and source edits invalidate the receipt. Selection and evidence requirements remain in force.",
+      "reason": "The testing strategy now describes complementary PostgreSQL runners. The planner still selects BuildWorkflowGuardrailTests for workflow changes and Docker readiness still precedes every integration runner.",
       "baseRef": "HEAD",
-      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
-      "reviewedAtUtc": "2026-12-14T02:04:03.04699Z"
+      "gitHead": "81c9f19b6d9cefbc0b647f970fdbe4b51f5611b8",
+      "reviewedAtUtc": "2026-12-21T01:48:45.4510607Z"
     },
     {
       "pageId": "workflow-trace-feature",
