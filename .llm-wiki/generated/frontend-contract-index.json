@@ -44633,6 +44633,7 @@
         "appearance",
         "autocomplete",
         "enterKeyHint",
+        "error",
         "id",
         "label",
         "maximumLength",

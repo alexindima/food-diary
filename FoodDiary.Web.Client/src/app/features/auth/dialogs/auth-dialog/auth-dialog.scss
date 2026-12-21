@@ -5,8 +5,10 @@
 }
 
 .auth-dialog__shell {
+    // Leave room for focus rings inside the scrollable body without narrowing the form.
+    --auth-focus-inset: var(--fd-space-xs);
     --fd-size-dialog-panel-width-md: var(--fd-size-dialog-panel-width-sm);
-    --fd-space-dialog-padding-sm: var(--fd-space-lg);
+    --fd-space-dialog-padding-sm: var(--fd-space-lg) calc(var(--fd-space-lg) - var(--auth-focus-inset));
     --fd-dialog-shell-shadow: var(--fd-shadow-auth-dialog);
     --fd-dialog-max-height: var(--fd-dialog-max-height-detail);
     position: relative;
@@ -45,10 +47,11 @@
 
 .auth-dialog__auth {
     display: block;
+    padding-inline: var(--auth-focus-inset);
 }
 
 .auth-dialog__context {
-    margin: var(--fd-space-lg) var(--fd-space-md) 0;
+    margin: var(--fd-space-lg) calc(var(--fd-space-md) + var(--auth-focus-inset)) 0;
     text-align: center;
     color: var(--fd-color-text-muted);
 }

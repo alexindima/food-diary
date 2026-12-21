@@ -298,8 +298,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "f1915e209e8b7247f272f9e3b9a5cd250374dc607213182a587f52a35c9be048",
-          "reviewReason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid."
+          "sha256": "c1d2ec55db068dabd7eb9db713ef50ab330642722de9bfb39f037561ff01ec97",
+          "reviewReason": "Checked the new error input binding on fd-ui-input in the email code form. The public input and selector already exist. Only the consumer entry changed, so the documented lookup and freshness checks remain accurate."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -307,10 +307,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid.",
-      "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:15:09.6876716Z"
+      "reason": "Checked the new error input binding on fd-ui-input in the email code form. The public input and selector already exist. Only the consumer entry changed, so the documented lookup and freshness checks remain accurate.",
+      "baseRef": "7e80f77974",
+      "gitHead": "7e80f77974b8ac268bc0cf5ec4b056d4e4e3625a",
+      "reviewedAtUtc": "2026-12-21T14:53:47.7491516Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -386,14 +386,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "c76db6a9ae096b3152d3bbf6cc27ed9d0373d05d42ff1ee1702cf34734d645f7",
-          "reviewReason": "Reviewed the regenerated quality index after simplifying nullable guards for the new TypeScript ESLint rules. Frontend line and decision counts, risk scores and ranking changed. The scoring model, test reference semantics, debt inventory rules and verification commands described on this page are unchanged."
+          "sha256": "e0952783f648dbd2b848fef7f6e5d9c4853e98bcfb55094e15a2e1b99f7fe76f",
+          "reviewReason": "The email code form now tracks whether the address was submitted. The generated line count increased by three and the score changed from 38.78 to 38.84. Decision counts, ranking rules and verification instructions remain accurate."
         }
       ],
-      "reason": "Reviewed the regenerated quality index after simplifying nullable guards for the new TypeScript ESLint rules. Frontend line and decision counts, risk scores and ranking changed. The scoring model, test reference semantics, debt inventory rules and verification commands described on this page are unchanged.",
-      "baseRef": "1731b6d6fb",
-      "gitHead": "5c24d0c438862728df404b153e16cec87aaf5331",
-      "reviewedAtUtc": "2026-12-21T13:44:50.8862127Z"
+      "reason": "The email code form now tracks whether the address was submitted. The generated line count increased by three and the score changed from 38.78 to 38.84. Decision counts, ranking rules and verification instructions remain accurate.",
+      "baseRef": "7e80f77974",
+      "gitHead": "7e80f77974b8ac268bc0cf5ec4b056d4e4e3625a",
+      "reviewedAtUtc": "2026-12-21T14:53:48.5334260Z"
     },
     {
       "pageId": "system.repository-catalog",

@@ -71,6 +71,7 @@ export class AuthEmailCodeFormComponent {
     private readonly codeInput = viewChild(AuthCodeInputComponent);
 
     private readonly field = viewChild(FdUiInputComponent);
+    protected readonly addressSubmitted = signal(false);
     private readonly sendErrorKey = signal<string | null>(null);
     private readonly sendError = translatedMessage(this.translate, this.sendErrorKey);
     private readonly values = signal({ email: '', code: '' });
@@ -91,7 +92,7 @@ export class AuthEmailCodeFormComponent {
         if (this.busy()) {
             return;
         }
-        this.syncAddress();
+        this.prepareAddressSubmission();
         if (this.fields().invalid()) {
             this.fields().markAsTouched();
             this.focusField();
@@ -134,7 +135,7 @@ export class AuthEmailCodeFormComponent {
         if (this.busy()) {
             return;
         }
-        this.syncAddress();
+        this.prepareAddressSubmission();
         if (this.fields.email().invalid()) {
             this.fields.email().markAsTouched();
             this.field()?.focus();
@@ -144,7 +145,8 @@ export class AuthEmailCodeFormComponent {
         this.password.emit(this.address());
     }
 
-    private syncAddress(): void {
+    private prepareAddressSubmission(): void {
+        this.addressSubmitted.set(true);
         const address = this.field()?.readNativeValue().trim();
         if (address !== undefined && address !== this.values().email) {
             this.fields.email().value.set(address);
@@ -158,6 +160,7 @@ export class AuthEmailCodeFormComponent {
         }
         this.clearError();
         this.sent.set(false);
+        this.addressSubmitted.set(false);
         this.fields().reset({ email: address, code: '' });
         if (focus === 'email') {
             this.focusField();

@@ -12354,11 +12354,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.ts",
-      "nonBlankLines": 214,
+      "nonBlankLines": 217,
       "decisionPoints": 23,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.78
+      "structuralRiskScore": 38.84
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-legal-links/auth-legal-links.ts",

@@ -17,6 +17,7 @@
                 <h2 class="auth__heading">{{ 'AUTH.ENTRY.TITLE' | translate }}</h2>
                 <p class="auth__hint fd-ui-body-sm">{{ 'AUTH.EMAIL_CODE.HINT' | translate }}</p>
             }
+            <!-- An empty override suppresses blur errors. Null restores the field's translated validation messages. -->
             <fd-ui-input
                 id="auth-login-email"
                 appearance="auth"
@@ -25,6 +26,7 @@
                 [autocomplete]="passkeysEnabled() ? 'username webauthn' : 'username'"
                 [maximumLength]="320"
                 [formField]="fields.email"
+                [error]="addressSubmitted() ? null : ''"
                 [label]="'AUTH.LOGIN.EMAIL' | translate"
                 [placeholder]="'AUTH.LOGIN.EMAIL_PLACEHOLDER' | translate"
                 (input)="clearError()"

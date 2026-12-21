@@ -8,6 +8,7 @@ const contract = new OpenApiFixtures();
 const address = 'reader@example.test';
 const noContent = 204;
 const codeLength = 6;
+const focusRingWidth = 3;
 
 async function returnToOtherMethodsAsync(auth: Locator, language: 'ru' | 'en'): Promise<void> {
     const button = auth.getByTestId('auth-other-methods').locator('button');
@@ -50,12 +51,33 @@ test('mobile dialog keeps email first and provider buttons aligned despite a sav
             });
             return element.scrollWidth <= element.clientWidth && new Set(sizes).size === 1;
         });
+    const checkFocusAsync = async (): Promise<void> => {
+        await expect(email).not.toBeFocused();
+        await email.click();
+        await expect(email).toBeFocused();
+        await expect.poll(fitsAsync).toBe(true);
+        // Focus shadows do not contribute to scrollWidth. Check both edges of the scrollport.
+        const focusClearance = await dialog.locator('.fd-ui-input__control-wrap:focus-within').evaluate(control => {
+            const scrollport = control.closest('.fd-ui-dialog__body');
+            if (scrollport === null) {
+                throw new Error('Expected the focused email field inside the dialog body');
+            }
+            const left = scrollport.getBoundingClientRect().left + scrollport.clientLeft;
+            const bounds = control.getBoundingClientRect();
+            return Math.min(bounds.left - left, left + scrollport.clientWidth - bounds.right);
+        });
+        expect(focusClearance).toBeGreaterThanOrEqual(focusRingWidth);
+        await page.keyboard.press('Tab');
+        await expect(email).not.toBeFocused();
+        await expect(dialog.locator('#auth-login-email-error')).toHaveCount(0);
+    };
     await expect.poll(fitsAsync).toBe(true);
     await page.setViewportSize({ width: 320, height: 568 });
     await expect.poll(fitsAsync).toBe(true);
     await expect(dialog).toBeFocused();
-    await email.click();
-    await expect(email).toBeFocused();
+    await checkFocusAsync();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await checkFocusAsync();
 });
 
 async function pasteCodeAsync(code: Locator): Promise<void> {

@@ -1078,6 +1078,46 @@ function enterCode(host: HTMLElement, value: string): void {
     code.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+describe('Email validation on the sign-in screen', () => {
+    it.each([
+        ['', 'FORM_ERRORS.REQUIRED'],
+        ['reader@', 'FORM_ERRORS.EMAIL'],
+    ] as const)('hides validation for "%s" until requesting a code, then validates each edit', async (value, error) => {
+        const { fixture, authFlowFacadeSpy } = createComponent();
+        const host = fixture.nativeElement as HTMLElement;
+        const field = loginInput(host, 'email');
+        const alert = '#auth-login-email-error[role="alert"]';
+        field.focus();
+        enterAuthEmail(fixture, value);
+        expect(document.activeElement).toBe(field);
+        expect(host.querySelector(alert)).toBeNull();
+        field.blur();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(field.getAttribute('aria-invalid')).toBeNull();
+        expect(host.querySelector(alert)).toBeNull();
+
+        const send = action(host, 'email-code-entry');
+        send.click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(authFlowFacadeSpy.requestEmailLoginCode).not.toHaveBeenCalled();
+        expect(field.getAttribute('aria-invalid')).toBe('true');
+        expect(field.getAttribute('aria-describedby')).toBe('auth-login-email-error');
+        expect(host.querySelector(alert)?.textContent).toContain(error);
+
+        enterAuthEmail(fixture, value === '' ? 'reader@' : '');
+        expect(host.querySelector(alert)?.textContent).toContain(value === '' ? 'FORM_ERRORS.EMAIL' : 'FORM_ERRORS.REQUIRED');
+        enterAuthEmail(fixture, 'reader@example.test');
+        expect(field.getAttribute('aria-invalid')).toBeNull();
+        expect(host.querySelector(alert)).toBeNull();
+        expect(authFlowFacadeSpy.requestEmailLoginCode).not.toHaveBeenCalled();
+        send.click();
+        await fixture.whenStable();
+        expect(authFlowFacadeSpy.requestEmailLoginCode).toHaveBeenCalledExactlyOnceWith('reader@example.test');
+    });
+});
+
 describe('Sign-in with an email code', () => {
     it.each(['email-code-entry', 'password-entry'] as const)('uses the most recent autofilled address for %s', async id => {
         const { fixture, authFlowFacadeSpy } = createComponent();
@@ -1103,6 +1143,7 @@ describe('Sign-in with an email code', () => {
         enterAuthEmail(fixture, email);
         action(host, 'password-entry').click();
         fixture.detectChanges();
+        expect(loginInput(host, 'email').getAttribute('aria-invalid')).toBe('true');
         expect(host.querySelector('#current-password')).toBeNull();
         expect(authFlowFacadeSpy.login).not.toHaveBeenCalled();
         submitAuthForm(host);
