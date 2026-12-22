@@ -19228,6 +19228,67 @@
       "targetId": "",
       "reason": "",
       "eventHash": "3786a97e6f84a0335371137de1bf031601cce2a653044e8a99b4ed110e89d984"
+    },
+    {
+      "schemaVersion": 1,
+      "sequence": 158,
+      "kind": "observed",
+      "id": "learning-90fec7b6a6aa17e3d440",
+      "createdAtUtc": "2026-12-22T20:27:45.257443Z",
+      "previousHash": "3786a97e6f84a0335371137de1bf031601cce2a653044e8a99b4ed110e89d984",
+      "observation": {
+        "workspace": ".artifacts/llm-wiki/tasks/session-b436bdf61b084e10bb87be700cc612b9",
+        "retrospectiveHash": "a6d657ef12e50dc7baf1194b262cea3bbf6ab79ce75e8c1ae2a4d71322faa078",
+        "completionFingerprint": "1e5ff2aa571956e60bfc16bd565197b5ec0795c541bda16f7d6d5a3b4a5588c7",
+        "packetFingerprint": "d3b8209ca06739cb3c73e07966d4918e1a97a8791e34cdb79a58a9a1fba4aa99",
+        "sourceCandidateId": "cost-frontend-i18n",
+        "type": "cost-calibration",
+        "target": "verification-calibration",
+        "statement": "Adjust the expected cost of 'frontend-i18n'; the previous forecast overestimated actual effort.",
+        "rationale": "Expected 1023s versus 2s, error 51050%.",
+        "score": 70,
+        "evidence": [
+          "error=51050%",
+          "frontend-i18n"
+        ],
+        "tags": [
+          "calibration",
+          "cost",
+          "verification"
+        ],
+        "data": {
+          "checkId": "frontend-i18n",
+          "recommendedSeconds": 2.0,
+          "expectedSeconds": 1023.0,
+          "errorPercent": 51050.0
+        },
+        "changedPaths": [
+          "FoodDiary.Web.Client/assets/i18n/en.json",
+          "FoodDiary.Web.Client/assets/i18n/en/app.json",
+          "FoodDiary.Web.Client/assets/i18n/en/core.json",
+          "FoodDiary.Web.Client/assets/i18n/ru.json",
+          "FoodDiary.Web.Client/assets/i18n/ru/app.json",
+          "FoodDiary.Web.Client/assets/i18n/ru/core.json",
+          "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/emoji-picker/fd-ui-emoji-picker.scss",
+          "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/satiety-scale/fd-ui-satiety-scale.stories.ts",
+          "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/satiety-scale/fd-ui-satiety-scale.ts",
+          "FoodDiary.Web.Client/src/app/components/shared/meal-satiety-fields/meal-satiety-fields.spec.ts",
+          "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-check-in-card/fasting-check-in-card.scss",
+          "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-check-in-card/fasting-check-in-card.spec.ts",
+          "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.spec.ts",
+          "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.ts",
+          "FoodDiary.Web.Client/src/app/features/fasting/fasting-history.integration.spec.ts",
+          "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-page.constants.ts",
+          "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail-lib/meal-detail.mapper.spec.ts"
+        ],
+        "subjectIds": [
+          "frontend-i18n"
+        ]
+      },
+      "decision": null,
+      "targetId": "",
+      "reason": "",
+      "eventHash": "1522b0115b2732ce6cc520e25a7b21cd4fe95a1c89192541894abfc4568f9681"
     }
   ],
   "hashSchemaVersion": 2

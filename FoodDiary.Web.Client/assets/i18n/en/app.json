@@ -1276,7 +1276,7 @@
             "ITEMS_TITLE": "Meal items",
             "ITEMS_DESCRIPTION": "Add products, recipes, or AI-recognized items that make up this meal.",
             "SATIETY_TITLE": "Satiety notes",
-            "SATIETY_DESCRIPTION": "Record how full you felt before and after the meal for better context.",
+            "SATIETY_DESCRIPTION": "Record your hunger before the meal and how full you feel afterwards.",
             "NUTRITION_TITLE": "Nutrition summary",
             "NUTRITION_DESCRIPTION": "Review calories, macros, warnings, and save actions before submitting.",
             "BALANCE_LEFT": "remaining",
@@ -1289,24 +1289,24 @@
     },
     "HUNGER_BEFORE_SCALE": {
         "LEVEL_1": {
-            "TITLE": "Very hungry",
-            "DESCRIPTION": "Strong hunger, hard to wait."
+            "TITLE": "Not hungry",
+            "DESCRIPTION": "You have no desire to eat."
         },
         "LEVEL_2": {
-            "TITLE": "Hungry",
-            "DESCRIPTION": "Ready to eat soon."
+            "TITLE": "Slightly hungry",
+            "DESCRIPTION": "You’re starting to feel hungry."
         },
         "LEVEL_3": {
-            "TITLE": "Slightly hungry",
-            "DESCRIPTION": "A little hungry, but still comfortable."
+            "TITLE": "Moderately hungry",
+            "DESCRIPTION": "You feel hungry but can still focus on what you’re doing."
         },
         "LEVEL_4": {
-            "TITLE": "Barely hungry",
-            "DESCRIPTION": "Hunger is weak or almost gone."
+            "TITLE": "Hungry",
+            "DESCRIPTION": "You feel a strong urge to eat."
         },
         "LEVEL_5": {
-            "TITLE": "Not hungry",
-            "DESCRIPTION": "Calm and not hungry."
+            "TITLE": "Very hungry",
+            "DESCRIPTION": "Hunger makes it hard to focus or wait."
         }
     },
     "SATIETY_AFTER_SCALE": {
@@ -2991,16 +2991,16 @@
             "HUNGER": "Hunger",
             "ENERGY": "Energy",
             "MOOD": "Mood",
-            "HUNGER_LEVEL_1": "Very hungry",
-            "HUNGER_LEVEL_1_DESCRIPTION": "Hard to wait, strong physical hunger.",
-            "HUNGER_LEVEL_2": "Hungry",
-            "HUNGER_LEVEL_2_DESCRIPTION": "Noticeable hunger, but still manageable.",
-            "HUNGER_LEVEL_3": "Neutral",
-            "HUNGER_LEVEL_3_DESCRIPTION": "Some hunger signals, no strong discomfort.",
-            "HUNGER_LEVEL_4": "Calm",
-            "HUNGER_LEVEL_4_DESCRIPTION": "Low hunger and easy to continue.",
-            "HUNGER_LEVEL_5": "Comfortable",
-            "HUNGER_LEVEL_5_DESCRIPTION": "No meaningful hunger right now.",
+            "HUNGER_LEVEL_1": "Not hungry",
+            "HUNGER_LEVEL_1_DESCRIPTION": "You have no desire to eat.",
+            "HUNGER_LEVEL_2": "Slightly hungry",
+            "HUNGER_LEVEL_2_DESCRIPTION": "You’re starting to feel hungry.",
+            "HUNGER_LEVEL_3": "Moderately hungry",
+            "HUNGER_LEVEL_3_DESCRIPTION": "You feel hungry but can still focus on what you’re doing.",
+            "HUNGER_LEVEL_4": "Hungry",
+            "HUNGER_LEVEL_4_DESCRIPTION": "You feel a strong urge to eat.",
+            "HUNGER_LEVEL_5": "Very hungry",
+            "HUNGER_LEVEL_5_DESCRIPTION": "Hunger makes it hard to focus or wait.",
             "ENERGY_LEVEL_1": "Exhausted",
             "ENERGY_LEVEL_1_DESCRIPTION": "Very low energy, consider pausing or ending the fast.",
             "ENERGY_LEVEL_2": "Low",

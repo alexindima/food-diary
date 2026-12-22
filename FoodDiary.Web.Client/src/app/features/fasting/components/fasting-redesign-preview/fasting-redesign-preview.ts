@@ -7,6 +7,7 @@ import { FdUiProgressRingComponent } from 'fd-ui-kit/progress-ring/fd-ui-progres
 
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
+import { MAX_CHECK_IN_LEVEL } from '../../../../shared/lib/fasting.constants';
 import { buildFastingTimerCardComputedState } from '../../../../shared/lib/fasting-timer-card-state';
 import { HOURS_PER_DAY, MS_PER_HOUR } from '../../../../shared/lib/time.constants';
 import type { FastingSession, FastingStats } from '../../../../shared/models/fasting.data';
@@ -339,7 +340,7 @@ function buildRhythmDay(
 }
 
 function getWellbeingScores(session: FastingSession): number[] {
-    const scores = session.checkIns.flatMap(checkIn => [checkIn.hungerLevel, checkIn.energyLevel, checkIn.moodLevel]);
+    const scores = session.checkIns.flatMap(checkIn => [hungerComfort(checkIn.hungerLevel), checkIn.energyLevel, checkIn.moodLevel]);
     if (
         scores.length === 0 &&
         session.checkInAtUtc !== null &&
@@ -347,9 +348,13 @@ function getWellbeingScores(session: FastingSession): number[] {
         session.energyLevel !== null &&
         session.moodLevel !== null
     ) {
-        scores.push(session.hungerLevel, session.energyLevel, session.moodLevel);
+        scores.push(hungerComfort(session.hungerLevel), session.energyLevel, session.moodLevel);
     }
     return scores;
+}
+
+function hungerComfort(hungerLevel: number): number {
+    return MAX_CHECK_IN_LEVEL + 1 - hungerLevel;
 }
 
 function formatRhythmProtocol(session: FastingSession, translate: (key: string) => string): string {

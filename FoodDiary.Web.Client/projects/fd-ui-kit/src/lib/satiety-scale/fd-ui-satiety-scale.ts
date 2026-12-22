@@ -17,17 +17,19 @@ export type FdUiSatietyScaleLevel = {
 export const DEFAULT_HUNGER_LEVELS: FdUiSatietyScaleLevel[] = [
     {
         value: 1,
-        emoji: '😫',
+        emoji: '😌',
         titleKey: 'HUNGER_BEFORE_SCALE.LEVEL_1.TITLE',
         descriptionKey: 'HUNGER_BEFORE_SCALE.LEVEL_1.DESCRIPTION',
-        gradient: 'linear-gradient(135deg, var(--fd-color-red-700), var(--fd-color-danger))',
+        gradient:
+            'linear-gradient(135deg, color-mix(in srgb, var(--fd-color-sky-500) 60%, var(--fd-color-teal-500)), var(--fd-color-sky-500))',
     },
     {
         value: 2,
-        emoji: '🥺',
+        emoji: '🙂',
         titleKey: 'HUNGER_BEFORE_SCALE.LEVEL_2.TITLE',
         descriptionKey: 'HUNGER_BEFORE_SCALE.LEVEL_2.DESCRIPTION',
-        gradient: 'linear-gradient(135deg, var(--fd-color-red-600), var(--fd-color-orange-500))',
+        gradient:
+            'linear-gradient(135deg, color-mix(in srgb, var(--fd-color-green-500) 55%, var(--fd-color-yellow-300)), color-mix(in srgb, var(--fd-color-green-500) 82%, var(--fd-color-white)))',
     },
     {
         value: 3,
@@ -38,19 +40,17 @@ export const DEFAULT_HUNGER_LEVELS: FdUiSatietyScaleLevel[] = [
     },
     {
         value: 4,
-        emoji: '🙂',
+        emoji: '😟',
         titleKey: 'HUNGER_BEFORE_SCALE.LEVEL_4.TITLE',
         descriptionKey: 'HUNGER_BEFORE_SCALE.LEVEL_4.DESCRIPTION',
-        gradient:
-            'linear-gradient(135deg, color-mix(in srgb, var(--fd-color-green-500) 55%, var(--fd-color-yellow-300)), color-mix(in srgb, var(--fd-color-green-500) 82%, var(--fd-color-white)))',
+        gradient: 'linear-gradient(135deg, var(--fd-color-red-600), var(--fd-color-orange-500))',
     },
     {
         value: 5,
-        emoji: '😌',
+        emoji: '😫',
         titleKey: 'HUNGER_BEFORE_SCALE.LEVEL_5.TITLE',
         descriptionKey: 'HUNGER_BEFORE_SCALE.LEVEL_5.DESCRIPTION',
-        gradient:
-            'linear-gradient(135deg, color-mix(in srgb, var(--fd-color-sky-500) 60%, var(--fd-color-teal-500)), var(--fd-color-sky-500))',
+        gradient: 'linear-gradient(135deg, var(--fd-color-red-700), var(--fd-color-danger))',
     },
 ];
 

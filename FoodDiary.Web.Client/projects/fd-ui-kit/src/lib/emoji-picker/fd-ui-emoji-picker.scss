@@ -26,6 +26,16 @@
     flex: 1 1 0;
 }
 
+// Keep five-point scales on one line while preserving the button height.
+.fd-ui-emoji-picker:has(> :where(:nth-child(5):last-child)):not(.fd-ui-emoji-picker--with-labels, .fd-ui-emoji-picker--with-descriptions) {
+    --fd-emoji-picker-gap: var(--fd-space-xxs);
+
+    .fd-ui-emoji-picker__option {
+        width: min(var(--fd-emoji-picker-option-width), calc((100% - 4 * var(--fd-emoji-picker-gap)) / 5));
+        min-width: min(var(--fd-size-control-compact), var(--fd-emoji-picker-option-width));
+    }
+}
+
 .fd-ui-emoji-picker--size-sm {
     --fd-emoji-picker-option-width: var(--fd-size-control-lg);
     --fd-emoji-picker-option-height: var(--fd-size-control-lg);

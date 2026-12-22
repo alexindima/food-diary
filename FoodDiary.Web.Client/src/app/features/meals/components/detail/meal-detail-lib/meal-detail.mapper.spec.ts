@@ -316,6 +316,16 @@ describe('buildMealDetailViewModel historical fields', () => {
 
 describe('buildMealDetailViewModel satiety text', () => {
     it.each([
+        { level: 1, emoji: '😌' },
+        { level: 5, emoji: '😫' },
+    ])('shows the correct hunger intensity for level $level without reversing satiety', ({ level, emoji }) => {
+        const view = buildMealDetailViewModel(createMeal({ preMealSatietyLevel: level, postMealSatietyLevel: 4 }), translate);
+
+        expect(view.preMealSatietyMeta).toMatchObject({ emoji, title: `translated:HUNGER_BEFORE_SCALE.LEVEL_${level}.TITLE` });
+        expect(view.postMealSatietyMeta).toMatchObject({ emoji: '😋', title: 'translated:SATIETY_AFTER_SCALE.LEVEL_4.TITLE' });
+    });
+
+    it.each([
         {
             title: 'shows the separate recorded levels for hunger before and satiety after the meal',
             preMealSatietyLevel: 2,

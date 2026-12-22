@@ -5379,7 +5379,7 @@
       "role": "Component",
       "selector": "fd-fasting-redesign-preview",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.ts",
-      "line": 54
+      "line": 55
     },
     {
       "name": "FastingSafetyDialogComponent",

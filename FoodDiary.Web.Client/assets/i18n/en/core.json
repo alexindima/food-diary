@@ -1214,24 +1214,24 @@
     },
     "HUNGER_BEFORE_SCALE": {
         "LEVEL_1": {
-            "TITLE": "Very hungry",
-            "DESCRIPTION": "Strong hunger, hard to wait."
+            "TITLE": "Not hungry",
+            "DESCRIPTION": "You have no desire to eat."
         },
         "LEVEL_2": {
-            "TITLE": "Hungry",
-            "DESCRIPTION": "Ready to eat soon."
+            "TITLE": "Slightly hungry",
+            "DESCRIPTION": "You’re starting to feel hungry."
         },
         "LEVEL_3": {
-            "TITLE": "Slightly hungry",
-            "DESCRIPTION": "A little hungry, but still comfortable."
+            "TITLE": "Moderately hungry",
+            "DESCRIPTION": "You feel hungry but can still focus on what you’re doing."
         },
         "LEVEL_4": {
-            "TITLE": "Barely hungry",
-            "DESCRIPTION": "Hunger is weak or almost gone."
+            "TITLE": "Hungry",
+            "DESCRIPTION": "You feel a strong urge to eat."
         },
         "LEVEL_5": {
-            "TITLE": "Not hungry",
-            "DESCRIPTION": "Calm and not hungry."
+            "TITLE": "Very hungry",
+            "DESCRIPTION": "Hunger makes it hard to focus or wait."
         }
     },
     "SATIETY_AFTER_SCALE": {

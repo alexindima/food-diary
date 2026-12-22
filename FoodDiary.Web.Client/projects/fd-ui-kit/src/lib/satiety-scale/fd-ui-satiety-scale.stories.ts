@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 
-import { FdUiSatietyScaleComponent } from './fd-ui-satiety-scale';
+import { DEFAULT_HUNGER_LEVELS, FdUiSatietyScaleComponent } from './fd-ui-satiety-scale';
 
 const meta: Meta<FdUiSatietyScaleComponent> = {
     title: 'Components/SatietyScale',
@@ -21,6 +21,7 @@ type Story = StoryObj<FdUiSatietyScaleComponent>;
 export const Grid: Story = {
     args: {
         label: 'How hungry are you?',
+        levels: DEFAULT_HUNGER_LEVELS,
         layout: 'grid',
     },
 };
@@ -34,8 +35,9 @@ export const Vertical: Story = {
 
 export const WithHint: Story = {
     args: {
-        label: 'How full do you feel?',
-        hint: 'Rate from 0 (starving) to 9 (overly full)',
+        label: 'How hungry are you?',
+        levels: DEFAULT_HUNGER_LEVELS,
+        hint: 'Rate from 1 (not hungry) to 5 (very hungry)',
         layout: 'grid',
     },
 };
@@ -51,6 +53,7 @@ export const WithError: Story = {
 export const Required: Story = {
     args: {
         label: 'Hunger Level',
+        levels: DEFAULT_HUNGER_LEVELS,
         required: true,
         layout: 'grid',
     },

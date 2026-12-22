@@ -1,3 +1,5 @@
+import { DEFAULT_HUNGER_LEVELS } from 'fd-ui-kit/satiety-scale/fd-ui-satiety-scale';
+
 export type FastingEmojiScaleOption = {
     value: number;
     emoji: string;
@@ -8,13 +10,7 @@ export const FASTING_HARD_STOP_THRESHOLD_HOURS = 168;
 export const FASTING_SESSION_CHECK_INS_PAGE_SIZE = 5;
 export const FASTING_CHECK_IN_NOTES_MAX_LENGTH = 500;
 
-export const FASTING_HUNGER_EMOJI_SCALE: FastingEmojiScaleOption[] = [
-    { value: 1, emoji: '\u{1F62B}' },
-    { value: 2, emoji: '\u{1F61F}' },
-    { value: 3, emoji: '\u{1F610}' },
-    { value: 4, emoji: '\u{1F642}' },
-    { value: 5, emoji: '\u{1F60C}' },
-];
+export const FASTING_HUNGER_EMOJI_SCALE: FastingEmojiScaleOption[] = DEFAULT_HUNGER_LEVELS.map(({ value, emoji }) => ({ value, emoji }));
 
 export const FASTING_ENERGY_EMOJI_SCALE: FastingEmojiScaleOption[] = [
     { value: 1, emoji: '\u{1F634}' },

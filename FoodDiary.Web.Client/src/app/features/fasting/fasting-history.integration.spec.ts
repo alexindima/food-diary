@@ -115,7 +115,7 @@ describe('Fasting wellbeing history', () => {
                 {
                     id: 'b7410a8f-8962-4918-994d-8b084803a788',
                     checkedInAtUtc: '2026-05-18T12:00:00.308400Z',
-                    hungerLevel: 4,
+                    hungerLevel: 5,
                     energyLevel: 2,
                     moodLevel: 3,
                     symptoms: [],
@@ -124,7 +124,7 @@ describe('Fasting wellbeing history', () => {
                 {
                     id: '637c70a8-18a5-4528-85e3-ea24bb3e69f9',
                     checkedInAtUtc: '2026-05-18T12:00:00.308900Z',
-                    hungerLevel: 2,
+                    hungerLevel: 1,
                     energyLevel: 3,
                     moodLevel: 4,
                     symptoms: [],
@@ -141,6 +141,8 @@ describe('Fasting wellbeing history', () => {
         expect(entries).toHaveLength(2);
         expect(details.textContent).toContain(firstNote);
         expect(details.textContent).toContain(secondNote);
+        expect(details.textContent).toContain('Hunger 😫 · Energy 😮‍💨 · Mood 😐');
+        expect(details.textContent).toContain('Hunger 😌 · Energy 🙂 · Mood 🙂');
 
         const chart = requireFastingElement(details, 'fd-fasting-check-in-chart');
         const points = Array.from(chart.querySelectorAll<HTMLElement>('.fd-ui-line-chart__point'));
@@ -149,7 +151,7 @@ describe('Fasting wellbeing history', () => {
         assert.isDefined(firstHunger);
         assert.isDefined(secondHunger);
         expect(firstHunger.style.left).not.toBe(secondHunger.style.left);
-        expect(firstHunger.style.top).not.toBe(secondHunger.style.top);
+        expect(Number.parseFloat(firstHunger.style.top)).toBeLessThan(Number.parseFloat(secondHunger.style.top));
     });
 });
 

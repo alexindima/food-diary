@@ -77,8 +77,15 @@ describe('FastingCheckInCardComponent', () => {
         const symptomChips = requiredItem(fixture.debugElement.queryAll(By.css('fd-ui-chip-select')), 1).componentInstance as OptionsHost;
 
         expect(emojiPicker.options()[0]).toMatchObject({
+            value: 1,
+            emoji: '😌',
             ariaLabel: 'FASTING.CHECK_IN.HUNGER_LEVEL_1. FASTING.CHECK_IN.HUNGER_LEVEL_1_DESCRIPTION',
             hint: 'FASTING.CHECK_IN.HUNGER_LEVEL_1. FASTING.CHECK_IN.HUNGER_LEVEL_1_DESCRIPTION',
+        });
+        expect(emojiPicker.options().at(-1)).toMatchObject({
+            value: 5,
+            emoji: '😫',
+            ariaLabel: 'FASTING.CHECK_IN.HUNGER_LEVEL_5. FASTING.CHECK_IN.HUNGER_LEVEL_5_DESCRIPTION',
         });
         expect(symptomChips.options()[0]).toMatchObject({
             ariaLabel: 'FASTING.CHECK_IN.SYMPTOMS.HEADACHE. FASTING.CHECK_IN.SYMPTOM_HINTS.HEADACHE',

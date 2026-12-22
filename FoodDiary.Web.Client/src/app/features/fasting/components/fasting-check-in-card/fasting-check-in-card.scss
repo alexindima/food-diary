@@ -108,7 +108,7 @@
         gap: var(--fd-space-md);
 
         .fasting__checkin-field {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
             gap: var(--fd-space-sm);
             padding: var(--fd-space-sm);
         }
@@ -117,6 +117,11 @@
             width: 100%;
             flex-direction: row;
             align-items: center;
+        }
+
+        .fasting__checkin-selection {
+            text-align: end;
+            text-wrap: balance;
         }
 
         .fasting__symptom-divider {

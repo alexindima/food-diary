@@ -140,17 +140,23 @@ describe('FastingRedesignPreviewComponent', () => {
         expect(component['wellbeingKey']()).toBe('FASTING.REDESIGN.WELLBEING_SYMPTOMS');
     });
 
-    it('calculates wellbeing from all check-in dimensions', () => {
+    it.each([
+        { hungerLevel: 1, expected: 'FASTING.REDESIGN.WELLBEING_GOOD' },
+        { hungerLevel: 5, expected: 'FASTING.REDESIGN.WELLBEING_NEUTRAL' },
+    ])('counts hunger $hungerLevel inversely in both session and check-in wellbeing', ({ hungerLevel, expected }) => {
+        const scores = { hungerLevel, energyLevel: 4, moodLevel: 4 };
+        const time = utcInstant('2026-08-11T16:00:00Z');
+        fixture.componentRef.setInput('session', createSession({ ...scores, checkInAtUtc: time }));
+        expect(component['wellbeingKey']()).toBe(expected);
+
         fixture.componentRef.setInput(
             'session',
             createSession({
                 checkIns: [
                     {
                         id: 'check-in-1',
-                        checkedInAtUtc: '2026-08-11T16:00:00Z',
-                        hungerLevel: 4,
-                        energyLevel: 5,
-                        moodLevel: 4,
+                        checkedInAtUtc: time,
+                        ...scores,
                         symptoms: [],
                         notes: null,
                     },
@@ -158,7 +164,7 @@ describe('FastingRedesignPreviewComponent', () => {
             }),
         );
 
-        expect(component['wellbeingKey']()).toBe('FASTING.REDESIGN.WELLBEING_GOOD');
+        expect(component['wellbeingKey']()).toBe(expected);
     });
 
     it('describes an extended fast without promising a following eating phase', () => {

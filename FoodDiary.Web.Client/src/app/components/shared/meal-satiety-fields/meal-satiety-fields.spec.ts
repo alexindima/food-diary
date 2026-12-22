@@ -79,6 +79,7 @@ describe('MealSatietyFieldsComponent', () => {
             throw new Error('Expected the first keyboard-accessible hunger rating');
         }
         expect(group?.getAttribute('aria-label')).toBe('Before the meal. Unanswered.');
+        expect(component['hungerEmojiOptions']().map(option => option.emoji)).toEqual(['😌', '🙂', '😐', '😟', '😫']);
         first.focus();
         first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
         fixture.detectChanges();
