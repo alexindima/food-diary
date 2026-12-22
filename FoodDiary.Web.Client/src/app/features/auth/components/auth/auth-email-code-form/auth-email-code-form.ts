@@ -84,12 +84,14 @@ export class AuthEmailCodeFormComponent {
     protected readonly busy = computed(() => this.sending() || this.submitting()());
     // eslint-disable-next-line local/prefer-protected-template-members -- AuthComponent coordinates the challenge across email and password steps.
     public readonly sent = signal(false);
+    protected readonly retryAvailable = signal(false);
     protected readonly remaining = signal(0);
     protected readonly address = computed(() => this.values().email.trim());
     // eslint-disable-next-line local/prefer-protected-template-members -- The password step labels its code action using the pending challenge.
     public readonly resume = computed(() => this.lastAddress() !== '' && this.address().toLowerCase() === this.lastAddress());
     private readonly submitFormAsync = async (): Promise<void> => {
-        if (this.busy()) {
+        // The code step verifies edits directly. Enter must not repeat an attempt.
+        if (this.busy() || this.sent()) {
             return;
         }
         this.prepareAddressSubmission();
@@ -99,9 +101,7 @@ export class AuthEmailCodeFormComponent {
             return;
         }
         this.clearError();
-        if (this.sent()) {
-            this.verify.emit({ email: this.address(), code: this.values().code, rememberMe: true });
-        } else if (this.resume()) {
+        if (this.resume()) {
             this.showCode();
         } else {
             await this.sendAsync();
@@ -129,6 +129,26 @@ export class AuthEmailCodeFormComponent {
     protected clearError(): void {
         this.sendErrorKey.set(null);
         this.edited.emit();
+    }
+
+    protected verifyCode(): void {
+        if (!this.active() || !this.sent() || this.busy()) {
+            return;
+        }
+        this.retryAvailable.set(false);
+        this.clearError();
+        if (this.fields().valid()) {
+            this.verify.emit({ email: this.address(), code: this.values().code, rememberMe: true });
+        }
+    }
+
+    // eslint-disable-next-line local/prefer-protected-template-members -- AuthComponent reports the outcome of the code verification request.
+    public verificationFailed(retryable: boolean): void {
+        this.retryAvailable.set(retryable);
+        if (!retryable) {
+            this.fields.code().reset('');
+        }
+        this.focusField();
     }
 
     protected openPassword(): void {
@@ -210,6 +230,7 @@ export class AuthEmailCodeFormComponent {
     }
 
     private showCode(): void {
+        this.retryAvailable.set(false);
         this.fields.code().reset('');
         this.sent.set(true);
         this.focusField();

@@ -24,7 +24,7 @@
         [value]="value()"
         [disabled]="disabled()"
         [attr.aria-invalid]="resolvedError() ? 'true' : null"
-        [attr.aria-describedby]="resolvedError() ? 'auth-email-code-error' : null"
+        [attr.aria-describedby]="resolvedError() ? 'auth-email-code-error' : 'auth-email-code-hint'"
         (focus)="trackSelection(control)"
         (blur)="touched.set(true)"
         (selectionchange)="trackSelection(control)"

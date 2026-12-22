@@ -422,12 +422,17 @@ export class AuthComponent {
             this.isSubmitting.set(false);
             if (result === 'success') {
                 void this.completeAuthenticatedNavigationAndCloseAsync();
-            } else if (result === 'rateLimited' || result === 'accountMismatch') {
+                return;
+            }
+            if (method === 'email') {
+                this.codeForm()?.verificationFailed(result === 'unknown' || result === 'rateLimited');
+            }
+            if (result === 'rateLimited' || result === 'accountMismatch') {
                 this.handleLoginResult(result);
             } else if (method === 'passkey') {
                 this.setGlobalError('AUTH.PASSKEY.FAILED');
             } else {
-                this.setGlobalError(result === 'unknown' ? 'FORM_ERRORS.UNKNOWN' : 'AUTH.EMAIL_CODE.INVALID');
+                this.setGlobalError(result === 'unknown' ? 'AUTH.EMAIL_CODE.UNAVAILABLE' : 'AUTH.EMAIL_CODE.INVALID');
             }
         });
     }

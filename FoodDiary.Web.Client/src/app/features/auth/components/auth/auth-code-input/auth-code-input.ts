@@ -65,8 +65,11 @@ export class AuthCodeInputComponent implements FormValueControl<string> {
             control.value = clean;
             control.setSelectionRange(caret, caret);
         }
-        this.value.set(clean);
         this.trackSelection(control);
+        if (clean === this.value() || this.disabled()) {
+            return;
+        }
+        this.value.set(clean);
         this.edited.emit();
     }
 
@@ -85,7 +88,12 @@ export class AuthCodeInputComponent implements FormValueControl<string> {
             control.value = digits;
             control.setSelectionRange(this.length, this.length);
         } else {
-            control.setRangeText(digits, control.selectionStart ?? 0, control.selectionEnd ?? 0, 'end');
+            const start = control.selectionStart ?? 0;
+            const end = control.selectionEnd ?? 0;
+            if (control.value.length - (end - start) + digits.length > this.length) {
+                return;
+            }
+            control.setRangeText(digits, start, end, 'end');
         }
         this.onInput(control);
     }

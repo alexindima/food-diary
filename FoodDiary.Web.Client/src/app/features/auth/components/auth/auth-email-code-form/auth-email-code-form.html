@@ -5,10 +5,28 @@
             <fd-auth-code-input
                 [formField]="fields.code"
                 [label]="'AUTH.EMAIL_CODE.LABEL' | translate"
-                [error]="error()"
-                (edited)="clearError()"
+                [error]="retryAvailable() ? null : error()"
+                (edited)="verifyCode()"
             />
-            <p class="auth__hint fd-ui-caption">{{ 'AUTH.ENTRY.EXPIRES' | translate }}</p>
+            <p id="auth-email-code-hint" class="auth__hint fd-ui-caption" role="status">
+                {{ (busy() && !sending() ? 'AUTH.EMAIL_CODE.CHECKING' : 'AUTH.ENTRY.EXPIRES') | translate }}
+            </p>
+            @if (retryAvailable()) {
+                <fd-ui-form-error [error]="error()" />
+                <fd-ui-button
+                    type="button"
+                    data-testid="email-code-retry"
+                    appearance="brand-action"
+                    size="lg"
+                    variant="primary"
+                    [fullWidth]="true"
+                    [disabled]="busy()"
+                    [disabledReason]="'COMMON.LOADING' | translate"
+                    (click)="verifyCode()"
+                >
+                    {{ 'ERRORS.RETRY' | translate }}
+                </fd-ui-button>
+            }
         } @else {
             @if (linkRequired()) {
                 <h2 class="auth__heading">{{ 'AUTH.GOOGLE.LINK_REQUIRED_TITLE' | translate }}</h2>
@@ -32,20 +50,18 @@
                 (input)="clearError()"
             />
             <fd-ui-form-error [error]="error()" />
+            <fd-ui-button
+                type="submit"
+                appearance="brand-action"
+                size="lg"
+                variant="primary"
+                data-testid="email-code-entry"
+                [loading]="busy()"
+                [fullWidth]="true"
+            >
+                {{ (resume() ? 'AUTH.EMAIL_CODE.ENTER' : 'AUTH.EMAIL_CODE.SEND') | translate }}
+            </fd-ui-button>
         }
-        <fd-ui-button
-            type="submit"
-            appearance="brand-action"
-            size="lg"
-            variant="primary"
-            [attr.data-testid]="sent() ? 'email-code-verify' : 'email-code-entry'"
-            [loading]="busy()"
-            [fullWidth]="true"
-            [disabled]="sent() && fields.code().invalid()"
-            [disabledReason]="'AUTH.EMAIL_CODE.FORMAT' | translate"
-        >
-            {{ (sent() ? 'AUTH.EMAIL_CODE.CONTINUE' : resume() ? 'AUTH.EMAIL_CODE.ENTER' : 'AUTH.EMAIL_CODE.SEND') | translate }}
-        </fd-ui-button>
         @if (sent()) {
             <fd-ui-button
                 type="button"

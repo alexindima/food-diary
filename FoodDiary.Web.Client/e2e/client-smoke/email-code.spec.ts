@@ -1,14 +1,25 @@
-import { expect, type Locator, test } from '@playwright/test';
+import { expect, type Locator, type Route, test } from '@playwright/test';
 
 import { userFixture } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
+import { expectDialogInputFocusRingAsync } from '../support/dialog-assertions';
 import { jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 
 const contract = new OpenApiFixtures();
 const address = 'reader@example.test';
 const noContent = 204;
 const codeLength = 6;
-const focusRingWidth = 3;
+
+async function supportsPasskeysAsync(auth: Locator): Promise<boolean> {
+    return auth.evaluate(
+        () =>
+            window.isSecureContext &&
+            typeof PublicKeyCredential === 'function' &&
+            typeof navigator.credentials === 'object' &&
+            typeof navigator.credentials.create === 'function' &&
+            typeof navigator.credentials.get === 'function',
+    );
+}
 
 async function returnToOtherMethodsAsync(auth: Locator, language: 'ru' | 'en'): Promise<void> {
     const button = auth.getByTestId('auth-other-methods').locator('button');
@@ -16,7 +27,7 @@ async function returnToOtherMethodsAsync(auth: Locator, language: 'ru' | 'en'): 
     await button.click();
     await expect(auth.locator('input#auth-login-email')).toHaveValue(address);
     await expect(auth.locator('.auth[role="group"]')).toBeFocused();
-    await expect(auth.getByTestId('passkey-login')).toBeVisible();
+    await expect(auth.getByTestId('passkey-login')).toBeVisible({ visible: await supportsPasskeysAsync(auth) });
 }
 
 test('mobile dialog keeps email first and provider buttons aligned despite a saved passkey preference', async ({ page }) => {
@@ -35,10 +46,12 @@ test('mobile dialog keeps email first and provider buttons aligned despite a sav
     const email = dialog.locator('input#auth-login-email');
     await expect(email).toBeVisible();
     await expect(email).not.toBeFocused();
+    const supportsPasskeys = await supportsPasskeysAsync(dialog);
+    await expect(dialog.getByTestId('passkey-login')).toHaveCount(supportsPasskeys ? 1 : 0);
     await expect(dialog.getByRole('button')).toContainText([
         'Получить код',
         'Войти с паролем',
-        'Войти с ключом доступа',
+        ...(supportsPasskeys ? ['Войти с ключом доступа'] : []),
         'Продолжить через Facebook',
         'Продолжить с Telegram',
     ]);
@@ -56,17 +69,7 @@ test('mobile dialog keeps email first and provider buttons aligned despite a sav
         await email.click();
         await expect(email).toBeFocused();
         await expect.poll(fitsAsync).toBe(true);
-        // Focus shadows do not contribute to scrollWidth. Check both edges of the scrollport.
-        const focusClearance = await dialog.locator('.fd-ui-input__control-wrap:focus-within').evaluate(control => {
-            const scrollport = control.closest('.fd-ui-dialog__body');
-            if (scrollport === null) {
-                throw new Error('Expected the focused email field inside the dialog body');
-            }
-            const left = scrollport.getBoundingClientRect().left + scrollport.clientLeft;
-            const bounds = control.getBoundingClientRect();
-            return Math.min(bounds.left - left, left + scrollport.clientWidth - bounds.right);
-        });
-        expect(focusClearance).toBeGreaterThanOrEqual(focusRingWidth);
+        await expectDialogInputFocusRingAsync(dialog);
         await page.keyboard.press('Tab');
         await expect(email).not.toBeFocused();
         await expect(dialog.locator('#auth-login-email-error')).toHaveCount(0);
@@ -84,9 +87,24 @@ async function pasteCodeAsync(code: Locator): Promise<void> {
     await code.evaluate(input => {
         const clipboardData = new DataTransfer();
         clipboardData.setData('text/plain', '001 234');
-        input.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
+        // Firefox drops clipboardData passed to the synthetic ClipboardEvent constructor.
+        const paste = new ClipboardEvent('paste', { bubbles: true, cancelable: true });
+        Object.defineProperty(paste, 'clipboardData', { value: clipboardData });
+        input.dispatchEvent(paste);
     });
-    await expect(code).toHaveValue('001234');
+}
+
+async function completeLoginAsync(route: Route, session: Awaited<ReturnType<typeof installClientAuthApiAsync>>): Promise<void> {
+    const request = route.request();
+    session.authenticated = true;
+    await route.fulfill(
+        jsonFixture(contract, request.method(), request.url(), {
+            sessionId: '00000000-0000-4000-8000-000000000002',
+            roles: ['User'],
+            user: session.user,
+            rememberMe: true,
+        }),
+    );
 }
 
 for (const standalone of [false, true]) {
@@ -116,15 +134,7 @@ for (const standalone of [false, true]) {
             logins++;
             const request = route.request();
             expect(request.postDataJSON()).toEqual({ email: address, code: '001234', rememberMe: true });
-            session.authenticated = true;
-            await route.fulfill(
-                jsonFixture(contract, request.method(), request.url(), {
-                    sessionId: '00000000-0000-4000-8000-000000000002',
-                    roles: ['User'],
-                    user: session.user,
-                    rememberMe: true,
-                }),
-            );
+            await completeLoginAsync(route, session);
         });
         await page.goto(standalone ? '/mobile/login' : '/?auth=login');
         const auth = page.locator('fd-auth');
@@ -148,6 +158,8 @@ for (const standalone of [false, true]) {
         await expect(code).toBeFocused();
         await expect(code).toHaveAttribute('inputmode', 'numeric');
         await expect(auth.locator('.auth-code__digit:visible')).toHaveCount(codeLength);
+        await expect(auth.getByRole('button', { name: standalone ? 'Продолжить' : 'Continue', exact: true })).toHaveCount(0);
+        await expect(auth.getByTestId('email-code-retry')).toHaveCount(0);
         await expect(auth).toContainText(address);
         await expect(auth.getByRole('checkbox')).toHaveCount(0);
         await page.screenshot({ path: testInfo.outputPath('email-verify.png'), animations: 'disabled' });
@@ -159,17 +171,68 @@ for (const standalone of [false, true]) {
         await expect(auth).toContainText(address);
         await auth.getByTestId('email-code-entry').click();
         await expect(code).toBeFocused();
-        await pasteCodeAsync(code);
-        await code.press('Enter');
-        await expect(page.locator('fd-dashboard')).toBeVisible();
+        if (standalone) {
+            await code.pressSequentially('00123');
+            await expect(code).toHaveValue('00123');
+            expect(logins).toBe(0);
+            await code.press('4');
+        } else {
+            await pasteCodeAsync(code);
+        }
+        // The dashboard host appears before the authenticated diary has loaded.
+        const diary = page.locator('fd-dashboard .dashboard__grid');
+        await expect(diary).toBeVisible();
         await page.reload();
-        await expect(page.locator('fd-dashboard')).toBeVisible();
+        await expect(diary).toBeVisible();
         expect(sends).toBe(1);
         expect(logins).toBe(1);
         expect(errors).toEqual([]);
         expect(session.unexpectedRequests).toEqual([]);
     });
 }
+
+test('a complete code submits once and a network failure allows a deliberate retry without retyping', async ({ page }) => {
+    const session = await installClientAuthApiAsync(page, userFixture({ email: address }));
+    await page.route('**/api/v1/auth/email-code/request', async route => route.fulfill({ status: noContent }));
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => {
+        release = resolve;
+    });
+    let attempts = 0;
+    await page.route('**/api/v1/auth/email-code/login', async route => {
+        attempts++;
+        expect(route.request().postDataJSON()).toEqual({ email: address, code: '001234', rememberMe: true });
+        if (attempts === 1) {
+            await pending;
+            await route.abort('failed');
+            return;
+        }
+        await completeLoginAsync(route, session);
+    });
+    await page.goto('/?auth=login');
+    const auth = page.locator('fd-auth');
+    await auth.locator('input#auth-login-email').fill(address);
+    await auth.getByTestId('email-code-entry').click();
+    const code = auth.locator('input[autocomplete="one-time-code"]');
+    try {
+        await code.fill('001234');
+        await expect.poll(() => attempts).toBe(1);
+        await expect(auth.locator('fd-auth-email-code-form form')).toHaveAttribute('aria-busy', 'true');
+        await page.keyboard.press('Enter');
+    } finally {
+        release();
+    }
+    const retry = auth.getByTestId('email-code-retry');
+    await expect(retry).toBeVisible();
+    await expect(auth.getByRole('alert')).toContainText('We couldn’t check your code');
+    await expect(code).toHaveValue('001234');
+    await expect(code).not.toHaveAttribute('aria-invalid', 'true');
+    expect(attempts).toBe(1);
+    await retry.click();
+    await expect(page.locator('fd-dashboard')).toBeVisible();
+    expect(attempts).toBe(2);
+    expect(session.unexpectedRequests).toEqual([]);
+});
 
 test('password sign-in uses the chosen address and never requests an email code', async ({ page }, testInfo) => {
     const session = await installClientAuthApiAsync(page, userFixture({ email: address, hasPassword: true }));
@@ -179,15 +242,7 @@ test('password sign-in uses the chosen address and never requests an email code'
         logins++;
         const request = route.request();
         expect(request.postDataJSON()).toMatchObject({ email: address, password, rememberMe: true });
-        session.authenticated = true;
-        await route.fulfill(
-            jsonFixture(contract, request.method(), request.url(), {
-                sessionId: '00000000-0000-4000-8000-000000000002',
-                roles: ['User'],
-                user: session.user,
-                rememberMe: true,
-            }),
-        );
+        await completeLoginAsync(route, session);
     });
     await page.goto('/?auth=register');
     const dialog = page.getByRole('dialog');
@@ -210,9 +265,11 @@ test('password sign-in uses the chosen address and never requests an email code'
     await expect(dialog).toContainText(address);
     await expect(dialog.getByRole('checkbox')).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath('password-entry.png'), animations: 'disabled' });
+    await field.fill(password);
     await returnToOtherMethodsAsync(dialog, 'en');
     await dialog.getByTestId('password-entry').click();
-    await dialog.getByRole('button', { name: 'Forgot password?' }).click();
+    await expect(field).toHaveValue('');
+    await dialog.getByRole('button', { name: 'Forgot password?' }).press('Enter');
     await expect(dialog.getByLabel('Email', { exact: true })).toHaveValue(address);
     await dialog.getByRole('button', { name: 'Back to login' }).click();
     await field.fill(password);

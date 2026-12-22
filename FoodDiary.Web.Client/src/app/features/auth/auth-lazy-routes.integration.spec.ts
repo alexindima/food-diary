@@ -351,8 +351,9 @@ describe('Mobile email code sign-in', () => {
         if (!(code instanceof HTMLInputElement)) {
             throw new Error('Expected the code input');
         }
-        code.value = '123456';
+        code.value = '12345';
         code.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(authFlow.loginWithEmailCode).not.toHaveBeenCalled();
         const tick = requiredItem(browser.setInterval.mock.calls, 0)[0];
         for (let elapsed = 1; elapsed < resendSeconds; elapsed++) {
             tick();
@@ -367,7 +368,6 @@ describe('Mobile email code sign-in', () => {
         expect(authFlow.requestEmailLoginCode).toHaveBeenCalledTimes(2);
         code.value = '000001';
         code.dispatchEvent(new Event('input', { bubbles: true }));
-        action(harness, 'AUTH.EMAIL_CODE.CONTINUE').click();
         await expectDashboardAsync(harness);
         expect(authFlow.loginWithEmailCode).toHaveBeenCalledExactlyOnceWith({ email: EMAIL, code: '000001', rememberMe: true });
         expect(authFlow.login).not.toHaveBeenCalled();

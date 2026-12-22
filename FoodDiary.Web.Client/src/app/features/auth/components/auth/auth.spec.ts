@@ -748,7 +748,6 @@ describe('AuthComponent Google login', () => {
         } else {
             const host = await requestCodeAsync(fixture);
             enterCode(host, '123456');
-            submitAuthForm(host);
         }
         await vi.waitFor(() => {
             expect(navigationServiceSpy.navigateToReturnUrlAsync).toHaveBeenCalledExactlyOnceWith('/profile?section=security');
@@ -1178,7 +1177,6 @@ describe('Sign-in with an email code', () => {
         await fixture.whenStable();
         expect(authFlowFacadeSpy.loginWithEmailCode).not.toHaveBeenCalled();
         enterCode(host, '001234');
-        submitAuthForm(host);
         await fixture.whenStable();
         expect(authFlowFacadeSpy.loginWithEmailCode).toHaveBeenCalledExactlyOnceWith({
             email: 'reader@example.test',
@@ -1239,7 +1237,7 @@ describe('Concurrent sign-in choices', () => {
         pending.complete();
         await fixture.whenStable();
         fixture.detectChanges();
-        expect(host.querySelector('[role="alert"]')?.textContent).toContain('FORM_ERRORS.UNKNOWN');
+        expect(host.querySelector('[role="alert"]')?.textContent).toContain('AUTH.EMAIL_CODE.UNAVAILABLE');
         expect(action(host, 'auth-other-methods').disabled).toBe(false);
     });
 });
@@ -1266,9 +1264,10 @@ describe('Email code retries and access', () => {
         authFlowFacadeSpy.loginWithEmailCode.mockReturnValueOnce(pending);
         const host = await requestCodeAsync(fixture);
         enterCode(host, '123456');
-        submitAuthForm(host);
         fixture.detectChanges();
-        expect(authButton(host, 'button', 'AUTH.EMAIL_CODE.CONTINUE').disabled).toBe(true);
+        expect(authFlowFacadeSpy.loginWithEmailCode).toHaveBeenCalledOnce();
+        expect(host.querySelector('button[type="submit"]')).toBeNull();
+        expect(host.querySelector('[role="status"]')?.textContent).toContain('AUTH.EMAIL_CODE.CHECKING');
         submitAuthForm(host);
         expect(authFlowFacadeSpy.loginWithEmailCode).toHaveBeenCalledOnce();
         expect(action(host, 'password-entry').disabled).toBe(true);
@@ -1277,7 +1276,15 @@ describe('Email code retries and access', () => {
         await fixture.whenStable();
         fixture.detectChanges();
         expect(host.textContent).toContain('AUTH.EMAIL_CODE.INVALID');
+        const input = emailCodeInput(host, '#auth-email-code');
+        expect(input.value).toBe('');
+        expect(document.activeElement).toBe(input);
+        expect(host.querySelector('[data-testid="email-code-retry"]')).toBeNull();
+        enterCode(host, '00123');
+        expect(authFlowFacadeSpy.loginWithEmailCode).toHaveBeenCalledOnce();
         expect(action(host, 'password-entry').disabled).toBe(false);
+        enterCode(host, '001234');
+        expect(authFlowFacadeSpy.loginWithEmailCode).toHaveBeenCalledTimes(2);
     });
 });
 
@@ -1289,7 +1296,6 @@ describe('Email code recovery and availability', () => {
             authFlowFacadeSpy.loginWithEmailCode.mockReturnValueOnce(of('invalidCredentials'));
             const host = await requestCodeAsync(fixture);
             enterCode(host, '001234');
-            submitAuthForm(host);
             await fixture.whenStable();
             fixture.detectChanges();
             expect(host.querySelector('[role="alert"]')?.textContent).toContain('AUTH.EMAIL_CODE.INVALID');
@@ -1362,7 +1368,6 @@ describe('Email challenge lifetime', () => {
         fixture.detectChanges();
         expect(authFlowFacadeSpy.requestEmailLoginCode.mock.calls).toEqual([['reader@example.test'], ['changed@example.test']]);
         enterCode(host, '000123');
-        submitAuthForm(host);
         await fixture.whenStable();
         expect(authFlowFacadeSpy.loginWithEmailCode).toHaveBeenCalledExactlyOnceWith({
             email: 'changed@example.test',
@@ -1704,7 +1709,7 @@ describe('Reviewing an address replaced by a password manager', () => {
     it('never reuses a previous code when password autofill selects another account', async () => {
         const { fixture, authFlowFacadeSpy } = createComponent();
         const host = await requestCodeAsync(fixture);
-        enterCode(host, '123456');
+        enterCode(host, '12345');
         action(host, 'password-entry').click();
         fixture.detectChanges();
         loginInput(host, 'email').value = 'other@example.test';
@@ -1898,7 +1903,6 @@ describe('AuthComponent pending form results after destruction', () => {
         authFlowFacadeSpy.loginWithEmailCode.mockReturnValueOnce(pending);
         const host = await requestCodeAsync(fixture);
         enterCode(host, '000123');
-        submitAuthForm(host);
         await vi.waitFor(() => {
             expect(authFlowFacadeSpy.loginWithEmailCode).toHaveBeenCalledOnce();
         });

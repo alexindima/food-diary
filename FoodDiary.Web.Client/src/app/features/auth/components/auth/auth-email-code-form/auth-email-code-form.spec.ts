@@ -44,6 +44,32 @@ function startRequest(): PendingRequest {
 }
 
 describe('AuthEmailCodeFormComponent', () => {
+    it('verifies a completed edit once and ignores implicit submits, duplicate events and a resumed view', async () => {
+        const { fixture, host, response } = startRequest();
+        const verify = vi.fn();
+        fixture.componentInstance.verify.subscribe(verify);
+        response.next('success');
+        await fixture.whenStable();
+        fixture.detectChanges();
+        const field = host.querySelector('#auth-email-code');
+        if (!(field instanceof HTMLInputElement) || field.form === null) {
+            throw new Error('Expected the code form');
+        }
+        field.value = '00123';
+        field.dispatchEvent(new Event('input'));
+        expect(verify).not.toHaveBeenCalled();
+        field.value = '001234';
+        field.dispatchEvent(new Event('input'));
+        expect(verify).toHaveBeenCalledExactlyOnceWith({ email: address, code: '001234', rememberMe: true });
+        field.dispatchEvent(new Event('input'));
+        field.form.requestSubmit();
+        fixture.componentRef.setInput('active', false);
+        fixture.detectChanges();
+        fixture.componentRef.setInput('active', true);
+        await fixture.whenStable();
+        expect(verify).toHaveBeenCalledOnce();
+    });
+
     it('keeps the requested address when navigation arrives before the busy state is rendered', async () => {
         const { fixture, host, response, request } = startRequest();
         const password = vi.fn();

@@ -448,7 +448,7 @@
             "CODE_TITLE": "Check your inbox",
             "SENT": "We sent a 6-digit code to",
             "EDIT": "Change",
-            "EXPIRES": "Your code is valid for 10 minutes"
+            "EXPIRES": "We’ll check the code automatically. It’s valid for 10 minutes."
         },
         "EMAIL_CODE": {
             "SIGN_IN": "Sign in with an email code",
@@ -461,7 +461,8 @@
             "LABEL": "6-digit code",
             "FORMAT": "Enter all 6 digits from the email.",
             "INVALID": "This code is incorrect or has expired. Check the latest email or request a new code.",
-            "CONTINUE": "Continue",
+            "CHECKING": "Checking your code…",
+            "UNAVAILABLE": "We couldn’t check your code. Please try again.",
             "WAIT": "Resend in {{seconds}} s",
             "RESEND": "Resend code",
             "BACK": "Other ways to sign in"

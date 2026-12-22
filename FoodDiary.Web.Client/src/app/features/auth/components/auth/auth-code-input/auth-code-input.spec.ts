@@ -78,6 +78,19 @@ describe('AuthCodeInputComponent', () => {
         expect(control.getAttribute('aria-describedby')).toBe('auth-email-code-error');
         expect(host.querySelector('#auth-email-code-error [role="alert"]')?.textContent).toBe('Code expired');
     });
+
+    it('ignores overflowing partial pastes and duplicate input events after a complete paste', () => {
+        const { fixture, control } = setup();
+        const edited = vi.fn();
+        fixture.componentInstance.edited.subscribe(edited);
+        paste(control, '0012');
+        paste(control, '345');
+        expect(control.value).toBe('0012');
+        paste(control, '34');
+        control.dispatchEvent(new Event('input'));
+        expect(control.value).toBe('001234');
+        expect(edited).toHaveBeenCalledTimes(2);
+    });
 });
 
 describe('AuthCodeInputComponent selection', () => {
