@@ -1,10 +1,12 @@
 import type { Routes } from '@angular/router';
 
+import { DASHBOARD_MEASUREMENT_PROVIDERS } from '../../composition/dashboard-measurement.providers';
 import { unsavedChangesGuard } from '../../guards/unsaved-changes.guard';
 
 const routes: Routes = [
     {
         path: '',
+        providers: DASHBOARD_MEASUREMENT_PROVIDERS,
         canDeactivate: [unsavedChangesGuard],
         loadComponent: async () => import('./pages/dashboard').then(m => m.DashboardComponent),
     },

@@ -1,0 +1,116 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.measurement-chart__plot {
+    position: relative;
+    margin-inline: var(--fd-space-xxs);
+    color: var(--accent);
+    cursor: crosshair;
+    touch-action: pan-y;
+    user-select: none;
+
+    &:has(input:focus-visible) {
+        outline: var(--fd-outline-focus);
+        outline-offset: var(--fd-outline-offset);
+        border-radius: var(--fd-radius-sm);
+    }
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 50%;
+        border-block: var(--fd-border-subtle);
+    }
+}
+
+.measurement-chart__defs {
+    position: absolute;
+}
+
+fd-ui-line-chart {
+    --fd-line-chart-height: 60px;
+    --fd-line-chart-point-size: 5px;
+    --fd-line-chart-axis-opacity: 0.62;
+    pointer-events: none;
+}
+
+input,
+.measurement-chart__cursor {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+input {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+}
+
+.measurement-chart__cursor {
+    z-index: 2;
+
+    &::after {
+        content: '';
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        width: 10px;
+        height: 10px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        border: var(--fd-border-width-strong) solid var(--fd-bg-surface);
+        background: var(--accent);
+        outline: 3px solid color-mix(in srgb, var(--accent) 17%, transparent);
+    }
+
+    &--active::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        left: var(--x);
+        border-left: var(--fd-border-width) dashed currentColor;
+        opacity: 0.4;
+    }
+}
+
+.measurement-chart__tooltip {
+    position: absolute;
+    left: var(--x);
+    bottom: calc(100% - var(--y) + 10px);
+    width: max-content;
+    max-width: 100%;
+    transform: translateX(calc(-1 * var(--x)));
+    border-radius: var(--fd-radius-sm);
+    padding: var(--fd-space-xxs) var(--fd-space-xs);
+    background: var(--fd-color-text);
+    color: var(--fd-bg-surface);
+    font-size: var(--fd-text-helper-size);
+    line-height: 1.2;
+    box-shadow: var(--fd-shadow-sm);
+
+    &--below {
+        bottom: auto;
+        top: calc(var(--y) + 10px);
+    }
+}
+
+.measurement-chart__dates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--fd-space-xs);
+    text-align: center;
+    font-size: var(--fd-text-helper-size);
+    line-height: 1.25;
+
+    span:first-child {
+        text-align: start;
+    }
+
+    span:last-child {
+        text-align: end;
+    }
+}

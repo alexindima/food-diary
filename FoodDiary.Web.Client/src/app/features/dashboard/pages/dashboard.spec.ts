@@ -564,6 +564,7 @@ class DashboardTestState {
         weightTrend: { weightTrendCurrent: signal(null), weightTrendChange: signal(null), weightTrendSeries: signal([]) },
         waistTrend: { waistTrendCurrent: signal(null), waistTrendChange: signal(null), waistTrendSeries: signal([]) },
         desiredWeightKg: signal(null),
+        desiredWaistCm: signal(null),
         nutrientBars: signal([]),
         mealRingData: signal({ dailyGoal: 2000, dailyConsumed: 0, weeklyConsumed: 0, weeklyGoal: 14000, nutrientBars: [] }),
         mealPreviewEntries: signal([]),

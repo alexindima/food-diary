@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7772,
+    "productionFiles": 7779,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1122,
@@ -640,11 +640,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "nonBlankLines": 590,
+      "nonBlankLines": 592,
       "decisionPoints": 74,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 122.8
+      "structuralRiskScore": 122.84
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/shopping-lists.service.ts",
@@ -12297,6 +12297,14 @@
       "structuralRiskScore": 13.4
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/composition/dashboard-measurement.providers.ts",
+      "nonBlankLines": 43,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.86
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/composition/feature-action.providers.ts",
       "nonBlankLines": 142,
       "decisionPoints": 0,
@@ -13281,20 +13289,44 @@
       "structuralRiskScore": 5.14
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.config.ts",
-      "nonBlankLines": 5,
-      "decisionPoints": 0,
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-chart.ts",
+      "nonBlankLines": 73,
+      "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.1
+      "structuralRiskScore": 13.46
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-entry.ts",
+      "nonBlankLines": 119,
+      "decisionPoints": 17,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 27.88
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.ts",
+      "nonBlankLines": 121,
+      "decisionPoints": 17,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 27.92
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.config.ts",
+      "nonBlankLines": 61,
+      "decisionPoints": 11,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 17.72
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.ts",
-      "nonBlankLines": 164,
-      "decisionPoints": 10,
+      "nonBlankLines": 137,
+      "decisionPoints": 11,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18.28
+      "structuralRiskScore": 19.24
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/contracts/dashboard-date.ts",
@@ -13306,11 +13338,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/dashboard.routes.ts",
-      "nonBlankLines": 10,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.24
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.ts",
@@ -13439,6 +13471,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 7.08
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-measurement.facade.ts",
+      "nonBlankLines": 79,
+      "decisionPoints": 12,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 19.58
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-nutrition-dialog.facade.ts",
@@ -13658,19 +13698,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-trend-block.ts",
-      "nonBlankLines": 47,
+      "nonBlankLines": 38,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.44
+      "structuralRiskScore": 2.26
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "nonBlankLines": 590,
+      "nonBlankLines": 592,
       "decisionPoints": 74,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 122.8
+      "structuralRiskScore": 122.84
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
@@ -18073,6 +18113,14 @@
       "structuralRiskScore": 0.28
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/waist-history/contracts/waist-measurement-actions.ts",
+      "nonBlankLines": 11,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.22
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/dialogs/waist-goal-history-dialog/waist-goal-history-dialog.ts",
       "nonBlankLines": 76,
       "decisionPoints": 5,
@@ -18431,6 +18479,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 10.92
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/weight-history/contracts/weight-measurement-actions.ts",
+      "nonBlankLines": 11,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.22
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/dialogs/weight-goal-history-dialog/weight-goal-history-dialog.ts",

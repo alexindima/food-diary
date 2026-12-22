@@ -1,0 +1,38 @@
+:host {
+    display: block;
+}
+.measurement-entry {
+    text-align: center;
+    padding-block: var(--fd-space-xs);
+    &__amount {
+        color: var(--fd-color-text-muted);
+    }
+    &__feedback {
+        display: grid;
+        align-content: center;
+        min-block-size: 2rem;
+    }
+    input {
+        font-family: inherit;
+        font-weight: var(--fd-font-weight-semibold);
+        font-size: var(--fd-text-metric-lg-size);
+        line-height: var(--fd-text-metric-lg-line-height);
+        width: 6.5ch;
+        max-width: 100%;
+        min-width: 0;
+        padding: var(--fd-space-xxs) 0;
+        text-align: center;
+        color: var(--fd-color-text);
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        border-bottom: var(--fd-border-width-strong) solid var(--fd-color-text-muted);
+        &:focus {
+            outline: none;
+            border-bottom-color: var(--fd-color-primary-600);
+            @media (forced-colors: active) {
+                outline: var(--fd-border-width-strong) solid Highlight;
+            }
+        }
+    }
+}

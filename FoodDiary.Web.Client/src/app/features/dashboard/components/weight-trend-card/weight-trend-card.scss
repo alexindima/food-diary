@@ -1,84 +1,135 @@
 :host {
     display: block;
 }
-
 .weight-trend-card {
-    --wt-accent: var(--fd-color-blue-500);
-    --wt-accent-muted: color-mix(in srgb, var(--fd-color-primary-100) 72%, var(--fd-color-surface-raised));
-    --wt-surface: var(--fd-color-surface);
+    --fd-icon-size: var(--fd-size-icon-sm);
+    --fd-button-font-weight: var(--fd-font-weight-medium);
+    --fd-button-letter-spacing: normal;
+    --fd-button-text-padding-x: 0;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     width: 100%;
+    padding: var(--fd-space-sm) var(--fd-space-md);
     border-radius: var(--fd-radius-card);
-    padding: var(--fd-space-card-profile-gap) var(--fd-space-card-profile-gap) var(--fd-space-stat-tile-padding);
     border: var(--fd-border-strong);
-    box-shadow: var(--fd-shadow-lg);
     background: var(--fd-bg-card-surface);
+    box-shadow: var(--fd-shadow-lg);
     color: var(--fd-color-text);
-    overflow: hidden;
-    position: relative;
-
-    &--loading {
-        opacity: 0.75;
-        pointer-events: none;
-    }
-
-    &__period {
-        white-space: nowrap;
-    }
-
-    &__delta {
-        color: var(--fd-color-text);
-        white-space: nowrap;
-    }
-
-    &__value-row {
-        line-height: 1;
-    }
-
-    &__value {
-        color: var(--fd-color-text);
-    }
-
-    &__goal {
-        --fd-text-caption-weight: var(--fd-font-weight-regular);
-        margin-top: var(--fd-space-xxs);
-        text-align: right;
-    }
-
-    &__chart {
-        margin-top: var(--fd-space-sm);
-        height: var(--fd-size-control-sm);
-    }
-
-    &__chart fd-ui-line-chart {
-        --fd-line-chart-height: var(--fd-size-control-sm);
-        --fd-line-chart-point-size: var(--fd-space-xxs);
-    }
-
-    &__sparse {
-        margin-top: var(--fd-space-sm);
-        padding-top: var(--fd-space-sm);
-        border-top: var(--fd-border-subtle);
-        flex-wrap: wrap;
-    }
-
-    &__empty {
-        flex-wrap: wrap;
-    }
-
-    &__action {
-        position: relative;
-        z-index: 1;
-        flex-shrink: 0;
-    }
-
-    &__history-link {
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-
-        &:focus-visible {
-            outline: none;
-            box-shadow: var(--fd-shadow-focus);
+    font-variant-numeric: tabular-nums;
+    fd-ui-icon {
+        color: var(--metric-accent);
+        &[hidden] {
+            display: none;
         }
+    }
+
+    // The overview sizes the shared grid cell, even while the editor or history is visible.
+    &__overview,
+    fd-measurement-panel {
+        grid-area: 1 / 1;
+    }
+    &__overview {
+        display: flex;
+        flex-direction: column;
+        min-block-size: 15.5rem;
+        &[inert] {
+            visibility: hidden;
+        }
+    }
+    fd-measurement-panel {
+        contain: size;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    &__heading {
+        margin: 0;
+        --fd-icon-size: var(--fd-size-icon-md);
+    }
+    &__metrics {
+        margin: var(--fd-space-xs) 0 var(--fd-space-xxs);
+    }
+    &__value {
+        font-size: clamp(var(--fd-text-metric-lg-size), 11cqi, var(--fd-text-metric-hero-size));
+        line-height: 1.15;
+    }
+    &__balance {
+        display: grid;
+        justify-items: end;
+        gap: var(--fd-space-micro);
+        text-align: end;
+    }
+    &__delta {
+        font-weight: var(--fd-font-weight-semibold);
+        font-size: var(--fd-text-body-sm-size);
+    }
+    &__chart {
+        margin: var(--fd-space-sm) 0 var(--fd-space-xs);
+    }
+    &__sparse {
+        flex: 1;
+        padding-block: var(--fd-space-xxs);
+        font-size: var(--fd-text-body-sm-size);
+        text-wrap: pretty;
+        span {
+            line-height: 1.4;
+        }
+    }
+    &__calendar {
+        flex-shrink: 0;
+        width: clamp(2.5rem, 17cqi, 3.5rem);
+        color: var(--metric-accent);
+    }
+    &__empty {
+        flex: 1;
+        padding: var(--fd-space-md) 0;
+    }
+    &__illustration {
+        --fd-icon-size: var(--fd-size-control-sm);
+        position: relative;
+        flex-shrink: 0;
+        width: var(--fd-size-control-xl);
+        aspect-ratio: 1;
+        border-radius: var(--fd-radius-pill);
+        background: color-mix(in srgb, var(--metric-accent) 9%, transparent);
+        &::after,
+        &::before {
+            position: absolute;
+            color: var(--metric-accent);
+            content: '✦';
+        }
+        &::after {
+            top: 0;
+            right: 0;
+        }
+        &::before {
+            bottom: 0;
+            left: 0;
+            font-size: var(--fd-text-caption-size);
+        }
+    }
+    &__goal--visible::before {
+        content: '';
+        width: var(--fd-size-icon-md);
+        border-top: var(--fd-border-width) dashed var(--metric-accent);
+    }
+    &__footer {
+        margin-top: auto;
+        border-top: var(--fd-border-subtle);
+        padding-top: var(--fd-space-xs);
+    }
+    &__action {
+        margin-inline-start: auto;
+        --fd-button-text-padding-x: var(--fd-space-sm);
+        --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
+        --fd-button-font-weight: var(--fd-font-weight-semibold);
+    }
+}
+@container (max-width:280px) {
+    .weight-trend-card__heading {
+        font-size: var(--fd-text-body-sm-size);
+    }
+    .weight-trend-card__metrics {
+        flex-wrap: wrap;
     }
 }

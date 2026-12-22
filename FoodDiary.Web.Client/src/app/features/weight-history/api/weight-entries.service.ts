@@ -44,10 +44,10 @@ export class WeightEntriesService {
             );
     }
 
-    public getHistoryPage(dateTo?: CalendarDate): Observable<WeightEntry[]> {
+    public getHistoryPage(dateTo?: CalendarDate, limit = MEASUREMENT_HISTORY_FETCH_LIMIT): Observable<WeightEntry[]> {
         return this.sdk.client
             .getWeightEntries(
-                { version: this.sdk.version, limit: MEASUREMENT_HISTORY_FETCH_LIMIT, sort: 'desc', dateTo },
+                { version: this.sdk.version, limit, sort: 'desc', dateTo },
                 'body',
                 false,
                 sdkRequestOptions(undefined, new HttpContext().set(SKIP_GLOBAL_LOADING, true)),

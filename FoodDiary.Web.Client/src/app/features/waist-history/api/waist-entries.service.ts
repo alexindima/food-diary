@@ -44,10 +44,10 @@ export class WaistEntriesService {
             );
     }
 
-    public getHistoryPage(dateTo?: CalendarDate): Observable<WaistEntry[]> {
+    public getHistoryPage(dateTo?: CalendarDate, limit = MEASUREMENT_HISTORY_FETCH_LIMIT): Observable<WaistEntry[]> {
         return this.sdk.client
             .getWaistEntries(
-                { version: this.sdk.version, limit: MEASUREMENT_HISTORY_FETCH_LIMIT, sort: 'desc', dateTo },
+                { version: this.sdk.version, limit, sort: 'desc', dateTo },
                 'body',
                 false,
                 sdkRequestOptions(undefined, new HttpContext().set(SKIP_GLOBAL_LOADING, true)),

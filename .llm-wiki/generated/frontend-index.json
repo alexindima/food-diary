@@ -8,17 +8,17 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3201,
-    "symbols": 981,
+    "typescriptFiles": 3211,
+    "symbols": 985,
     "routes": 120,
     "features": 47,
-    "specs": 1024,
+    "specs": 1027,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 574,
+      "Component": 577,
       "Directive": 23,
-      "Facade": 96,
+      "Facade": 97,
       "Other": 45,
       "Pipe": 8,
       "Service": 234
@@ -679,6 +679,7 @@
         "DashboardLayoutService",
         "DashboardLocalDayFacade",
         "DashboardMealsBlockComponent",
+        "DashboardMeasurementFacade",
         "DashboardNotificationSettingsDialogComponent",
         "DashboardNotificationSettingsFacade",
         "DashboardNutritionBlockComponent",
@@ -698,6 +699,9 @@
         "MealTimelineComponent",
         "MealTimelineDetailsComponent",
         "MealTimelineEntryComponent",
+        "MeasurementChartComponent",
+        "MeasurementEntryComponent",
+        "MeasurementPanelComponent",
         "NutritionDetailsDialogComponent",
         "NutritionDetailsFacade",
         "NutritionDetailsSourcesComponent",
@@ -727,6 +731,8 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-content/tdee-insight-card-content.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-chart.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/dashboard-route.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.spec.ts",
@@ -737,6 +743,7 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-date.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-layout.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-local-day.facade.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-measurement.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-nutrition-dialog.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-nutrition.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-setup.facade.spec.ts",
@@ -4824,11 +4831,32 @@
       "line": 17
     },
     {
+      "name": "MeasurementChartComponent",
+      "role": "Component",
+      "selector": "fd-measurement-chart",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-chart.ts",
+      "line": 16
+    },
+    {
+      "name": "MeasurementEntryComponent",
+      "role": "Component",
+      "selector": "fd-measurement-entry",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-entry.ts",
+      "line": 41
+    },
+    {
+      "name": "MeasurementPanelComponent",
+      "role": "Component",
+      "selector": "fd-measurement-panel",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.ts",
+      "line": 39
+    },
+    {
       "name": "WeightTrendCardComponent",
       "role": "Component",
       "selector": "fd-weight-trend-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.ts",
-      "line": 40
+      "line": 41
     },
     {
       "name": "DashboardNotificationSettingsDialogComponent",
@@ -4913,6 +4941,13 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-local-day.facade.ts",
       "line": 10
+    },
+    {
+      "name": "DashboardMeasurementFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-measurement.facade.ts",
+      "line": 25
     },
     {
       "name": "DashboardNutritionDialogFacade",
@@ -5038,7 +5073,7 @@
       "role": "Component",
       "selector": "fd-dashboard-trend-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-trend-block.ts",
-      "line": 22
+      "line": 15
     },
     {
       "name": "DashboardComponent",
@@ -9127,7 +9162,7 @@
     {
       "path": "",
       "source": "FoodDiary.Web.Client/src/app/features/dashboard/dashboard.routes.ts",
-      "line": 7
+      "line": 8
     },
     {
       "path": "",
@@ -9295,8 +9330,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4332,
-      "russianProperties": 4332,
+      "englishProperties": 4353,
+      "russianProperties": 4353,
       "countsMatch": true
     },
     {

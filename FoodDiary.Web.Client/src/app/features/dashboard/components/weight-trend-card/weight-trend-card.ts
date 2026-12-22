@@ -1,176 +1,144 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiLineChartComponent, type FdUiLineChartPoint, type FdUiLineChartReferenceLine } from 'fd-ui-kit';
+import {
+    afterNextRender,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    Injector,
+    input,
+    linkedSignal,
+    viewChild,
+} from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
 
-import { DashboardWidgetFrameComponent } from '../../../../components/shared/dashboard-widget-frame/dashboard-widget-frame';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
-import { formatDateValue, parseCalendarDateUtc, parseDateValue } from '../../../../shared/lib/local-date.utils';
+import { formatDateValue, parseCalendarDateUtc } from '../../../../shared/lib/local-date.utils';
+import { measurementDateInputValue } from '../../../../shared/lib/measurement-date.utils';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
-import {
-    WEIGHT_TREND_CHART_MINIMUM_PADDING,
-    WEIGHT_TREND_CHART_RANGE_PADDING_RATIO,
-    WEIGHT_TREND_DISPLAY_FRACTION_DIGITS,
-    WEIGHT_TREND_FILL_COLOR_PERCENT,
-    WEIGHT_TREND_MINIMUM_CHART_POINTS,
-} from './weight-trend-card.config';
+import type { DashboardMeasurementKind } from '../../lib/dashboard-measurement.facade';
+import { MeasurementChartComponent } from './measurement-chart';
+import { MeasurementPanelComponent, type MeasurementPanelMode } from './measurement-panel';
+import { chartPoints, measurementBounds, measurementValue, measurementWindow, type WeightTrendPoint } from './weight-trend-card.config';
 
-export type WeightTrendPoint = {
-    date: string | Date;
-    value: number | null;
-};
+export type { WeightTrendPoint } from './weight-trend-card.config';
 
 @Component({
     selector: 'fd-weight-trend-card',
     imports: [
         LocalizedNumberPipe,
         TranslatePipe,
-        RouterLink,
         FdUiButtonComponent,
-        FdUiLineChartComponent,
-        DashboardWidgetFrameComponent,
-        NgTemplateOutlet,
+        FdUiIconComponent,
+        MeasurementChartComponent,
+        MeasurementPanelComponent,
     ],
     templateUrl: './weight-trend-card.html',
     styleUrl: './weight-trend-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeightTrendCardComponent {
-    private readonly translateService = inject(TranslateService);
-    private readonly measurements = inject(MeasurementSystemService);
-    private readonly router = inject(Router);
-
+    private readonly injector = inject(Injector);
+    private readonly units = inject(MeasurementSystemService);
+    private readonly entryAction = viewChild.required<FdUiButtonComponent>('entryAction');
+    private readonly historyAction = viewChild.required<FdUiButtonComponent>('historyAction');
     protected readonly locale = injectCurrentLanguage();
     public readonly title = input<string>('WEIGHT_CARD.TITLE');
     public readonly currentWeight = input.required<number | null>();
+    public readonly day = input.required<string>();
     public readonly currentDate = input<string | null>(null);
     public readonly change = input.required<number | null>();
-    public readonly timeframeLabel = input.required<string>();
     public readonly actionLabelKey = input<string>('WEIGHT_TREND_CARD.ADD_WEIGHT');
     public readonly actionRoute = input<string>('/weight-history');
     public readonly firstMeasurementKey = input<string>('WEIGHT_TREND_CARD.FIRST_MEASUREMENT');
-    public readonly twoMeasurementsKey = input<string>('WEIGHT_TREND_CARD.TWO_MEASUREMENTS');
-    public readonly stableTrendKey = input<string>('WEIGHT_TREND_CARD.STABLE_TREND');
     public readonly points = input.required<WeightTrendPoint[]>();
     public readonly isLoading = input.required<boolean>();
-    public readonly unitKey = input<string>('WEIGHT_CARD.KG');
-    public readonly measurementKind = input<'weight' | 'length'>('weight');
+    public readonly measurementKind = input<DashboardMeasurementKind>('weight');
     public readonly emptyStateKey = input<string>('WEIGHT_TREND_CARD.NO_DATA');
-    public readonly iconName = input<string | null>('monitor_weight');
+    public readonly iconName = input<string>('monitor_weight');
     public readonly accentColor = input<string>('var(--fd-color-blue-500)');
     public readonly targetValue = input<number | null>(null);
 
-    protected readonly measurementPoints = computed<ReadonlyArray<FdUiLineChartPoint & { value: number }>>(() => {
-        const points = this.points()
-            .flatMap(({ date, value }) => {
-                if (value === null || !Number.isFinite(value)) {
-                    return [];
-                }
-
-                const encodedDate = typeof date === 'string' ? date : parseDateValue(date)?.toISOString();
-                const calendarDate = parseCalendarDateUtc(encodedDate);
-                return calendarDate === null ? [] : [{ timestamp: calendarDate.getTime(), value }];
-            })
-            .sort((left, right) => left.timestamp - right.timestamp);
-        const firstTimestamp = points[0]?.timestamp ?? 0;
-        const lastTimestamp = points.at(-1)?.timestamp ?? firstTimestamp;
-        const range = lastTimestamp - firstTimestamp;
-        const formatter = new Intl.DateTimeFormat(this.locale(), {
+    protected readonly panel = linkedSignal({
+        source: () => [this.day(), this.measurementKind(), this.units.system()],
+        computation: (): MeasurementPanelMode | null => null,
+    });
+    protected readonly period = computed(() => measurementWindow(this.day(), this.locale()));
+    protected readonly measurementPoints = computed(() =>
+        chartPoints(this.points(), this.period(), this.locale(), value => this.display(value)),
+    );
+    protected readonly measurementCount = computed(() => this.measurementPoints().length);
+    protected readonly showChart = computed(() => this.measurementCount() >= 2);
+    protected readonly sparseHintKey = computed(() => {
+        if (this.measurementCount() === 1) {
+            return this.firstMeasurementKey();
+        }
+        return this.measurementKind() === 'weight' ? 'WEIGHT_TREND_CARD.WEIGHT_HINT' : 'WEIGHT_TREND_CARD.WAIST_HINT';
+    });
+    protected readonly hasEntry = computed(
+        () => measurementDateInputValue(this.currentDate() ?? '') === this.day() || this.measurementPoints().at(-1)?.xPosition === 1,
+    );
+    protected readonly actionKey = computed(() => {
+        if (!this.hasEntry()) {
+            return this.actionLabelKey();
+        }
+        return this.measurementKind() === 'weight' ? 'WEIGHT_TREND_CARD.EDIT_WEIGHT' : 'WEIGHT_TREND_CARD.EDIT_WAIST';
+    });
+    protected readonly measurementDateLabel = computed(() => {
+        const date = parseCalendarDateUtc(this.currentDate());
+        return formatDateValue(date, this.locale(), {
             day: 'numeric',
             month: 'long',
+            year: date?.getUTCFullYear() === parseCalendarDateUtc(this.day())?.getUTCFullYear() ? undefined : 'numeric',
             timeZone: 'UTC',
         });
-
-        return points.map(point => ({
-            label: formatter.format(point.timestamp),
-            value: this.displayValue(point.value),
-            xPosition: range > 0 ? (point.timestamp - firstTimestamp) / range : undefined,
-        }));
     });
-    protected readonly measurementCount = computed(() => this.measurementPoints().length);
-    protected readonly hasMeasurements = computed(() => this.measurementCount() > 0);
-    protected readonly hasEnoughMeasurements = computed(() => this.measurementCount() >= WEIGHT_TREND_MINIMUM_CHART_POINTS);
-    protected readonly showChart = this.hasEnoughMeasurements;
-    protected readonly sparseMessageKey = computed(() => {
-        if (!this.hasMeasurements()) {
-            return 'WEIGHT_TREND_CARD.NO_RECENT_MEASUREMENTS';
-        }
-        return this.measurementCount() === 1 ? this.firstMeasurementKey() : this.twoMeasurementsKey();
+    protected readonly displayTarget = computed(() => {
+        const value = this.targetValue();
+        return value !== null && Number.isFinite(value) && value > 0 ? this.display(value) : null;
     });
-    protected readonly measurementDateLabel = computed(() =>
-        formatDateValue(parseCalendarDateUtc(this.currentDate()), this.locale(), {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-            timeZone: 'UTC',
-        }),
+    protected readonly chartBounds = computed(() =>
+        measurementBounds(
+            this.measurementPoints().map(point => point.value),
+            this.displayTarget(),
+        ),
     );
-    protected readonly chartBounds = computed(() => {
-        const values = this.measurementPoints().map(point => point.value);
-        const minimum = Math.min(...values);
-        const maximum = Math.max(...values);
-        const padding = Math.max((maximum - minimum) * WEIGHT_TREND_CHART_RANGE_PADDING_RATIO, WEIGHT_TREND_CHART_MINIMUM_PADDING);
-        return { minimum: minimum - padding, maximum: maximum + padding };
-    });
-
-    protected readonly chartFillColor = computed(
-        () => `color-mix(in srgb, ${this.accentColor()} ${WEIGHT_TREND_FILL_COLOR_PERCENT}%, transparent)`,
-    );
-    protected readonly referenceLines = computed<readonly FdUiLineChartReferenceLine[]>(() => {
-        const targetValue = this.targetValue();
-        return targetValue === null
-            ? []
-            : [
-                  {
-                      value: this.displayValue(targetValue),
-                      color: this.accentColor(),
-                  },
-              ];
-    });
-    protected readonly goalLabel = computed(() => {
-        const targetValue = this.targetValue();
-        return targetValue === null
-            ? null
-            : this.translateService.instant('WEIGHT_TREND_CARD.CHART_GOAL', {
-                  value: new Intl.NumberFormat(this.locale(), {
-                      maximumFractionDigits: 1,
-                  }).format(this.displayValue(targetValue)),
-                  unit: this.translateService.instant(this.displayUnitKey()),
-              });
-    });
-
     protected readonly formattedChangeValue = computed(() => {
-        const delta = this.displayValue(this.change() ?? 0, WEIGHT_TREND_DISPLAY_FRACTION_DIGITS);
+        const delta = this.display(this.change() ?? 0);
         if (delta === 0 || !Number.isFinite(delta)) {
             return null;
         }
-        const sign = delta > 0 ? '+' : '';
-        const formattedDelta = new Intl.NumberFormat(this.locale(), {
-            minimumFractionDigits: WEIGHT_TREND_DISPLAY_FRACTION_DIGITS,
-            maximumFractionDigits: WEIGHT_TREND_DISPLAY_FRACTION_DIGITS,
-        }).format(delta);
-        return `${sign}${formattedDelta}`;
+        return new Intl.NumberFormat(this.locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'always' }).format(
+            delta,
+        );
     });
-
     protected readonly displayCurrentValue = computed(() => {
         const value = this.currentWeight();
-        return value === null || !Number.isFinite(value) ? null : this.displayValue(value);
+        return value === null || !Number.isFinite(value) ? null : this.display(value);
     });
     protected readonly displayUnitKey = computed(() =>
-        this.measurementKind() === 'weight' ? this.measurements.weightUnitKey() : this.measurements.lengthUnitKey(),
+        this.measurementKind() === 'weight' ? this.units.weightUnitKey() : this.units.lengthUnitKey(),
     );
 
-    protected addMeasurement(): void {
+    protected open(mode: MeasurementPanelMode): void {
         if (!this.isLoading()) {
-            void this.router.navigateByUrl(this.router.createUrlTree([this.actionRoute()], { queryParams: { addEntry: true } }));
+            this.panel.set(mode);
         }
     }
 
-    private displayValue(value: number, fractionDigits?: number): number {
-        return this.measurementKind() === 'weight'
-            ? this.measurements.displayWeight(value, fractionDigits)
-            : this.measurements.displayLength(value, fractionDigits);
+    protected dismiss(mode: MeasurementPanelMode): void {
+        this.panel.set(null);
+        const trigger = mode === 'history' ? this.historyAction() : this.entryAction();
+        afterNextRender(
+            () => {
+                trigger.focus();
+            },
+            { injector: this.injector },
+        );
+    }
+
+    private display(value: number): number {
+        return measurementValue(this.units, this.measurementKind(), value);
     }
 }

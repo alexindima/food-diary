@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { describe, expect, it, type MockInstance, vi } from 'vitest';
+import { assert, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
@@ -9,12 +9,27 @@ import { DashboardTrendBlockComponent } from './dashboard-trend-block';
 
 describe('Dashboard trend navigation', () => {
     for (const route of ['/weight-history', '/waist-history']) {
+        it(`keeps the ${route} card stationary on hover and keyboard focus`, async () => {
+            const { fixture } = await setupAsync(false, route);
+            const shell = (fixture.nativeElement as HTMLElement).querySelector('.dashboard-card-shell');
+            assert.instanceOf(shell, HTMLElement);
+            expect(shell.style.cursor).not.toBe('pointer');
+            shell.dispatchEvent(new MouseEvent('mouseenter'));
+            expect(shell.style.transform).toBe('');
+            shell.dispatchEvent(new MouseEvent('mouseleave'));
+            shell.querySelector('button')?.focus();
+            expect(shell.style.transform).toBe('');
+            expect(shell.style.boxShadow).toBe('');
+        });
+
         it(`exposes ${route} as a native keyboard-accessible history link`, async () => {
             const { fixture } = await setupAsync(false, route);
+            (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.weight-trend-card__history button')?.click();
+            fixture.detectChanges();
             const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a');
             expect(link?.getAttribute('href')).toBe(route);
             expect(link?.tabIndex).toBe(0);
-            expect(link?.getAttribute('aria-label')).toBe('WEIGHT_CARD.TITLE');
+            expect(link?.textContent).toContain('WEIGHT_TREND_CARD.ALL_HISTORY');
             expect((fixture.nativeElement as HTMLElement).querySelector('[role="button"]')).toBeNull();
         });
     }
@@ -26,6 +41,8 @@ describe('Dashboard trend navigation', () => {
     });
     it.each(['/weight-history', '/waist-history'])('opens %s in normal mode', async route => {
         const { fixture, navigate } = await setupAsync(false, route);
+        (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.weight-trend-card__history button')?.click();
+        fixture.detectChanges();
         (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a')?.click();
         expect(navigate).toHaveBeenCalledOnce();
         expect(requiredItem(navigate.mock.calls, 0)[0].toString()).toBe(route);
@@ -33,9 +50,11 @@ describe('Dashboard trend navigation', () => {
 
     it.each(['/weight-history', '/waist-history'])('opens the add editor for %s without also opening history', async route => {
         const { fixture, navigate } = await setupAsync(false, route);
-        (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button')?.click();
-        expect(navigate).toHaveBeenCalledOnce();
-        expect(requiredItem(navigate.mock.calls, 0)[0].toString()).toBe(`${route}?addEntry=true`);
+        const host = fixture.nativeElement as HTMLElement;
+        host.querySelector<HTMLButtonElement>('.weight-trend-card__action button')?.click();
+        fixture.detectChanges();
+        expect(host.querySelector('.measurement-entry input')).not.toBeNull();
+        expect(navigate).not.toHaveBeenCalled();
     });
 
     it('only toggles visibility while editing the dashboard', async () => {
@@ -64,6 +83,8 @@ async function setupAsync(
     fixture.componentRef.setInput('actionRoute', route);
     for (const [key, value] of Object.entries({
         shouldRender: true,
+        day: '2026-05-18',
+        measurementKind: route === '/weight-history' ? 'weight' : 'length',
         cardClass: '',
         current: null,
         change: null,

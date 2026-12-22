@@ -27,7 +27,7 @@ const sections: Array<{ component: Type<unknown>; content: string; inputs: Recor
     {
         component: DashboardTrendBlockComponent,
         content: 'fd-weight-trend-card',
-        inputs: { cardClass: '', current: 72, change: -1, points: [] },
+        inputs: { cardClass: '', day: '2026-10-29', current: 72, change: -1, points: [] },
     },
     { component: DashboardTdeeBlockComponent, content: 'fd-tdee-insight-card', inputs: { insight: null } },
     { component: DashboardAdviceBlockComponent, content: 'fd-daily-advice-card', inputs: { advice: null } },

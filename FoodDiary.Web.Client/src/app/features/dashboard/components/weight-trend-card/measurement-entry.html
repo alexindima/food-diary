@@ -1,0 +1,54 @@
+<form class="measurement-entry fd-stack fd-gap-sm" method="post" [formRoot]="form" (submit)="submit($event)">
+    <span class="fd-ui-caption fd-ui-text-muted">{{
+        (editing() ? 'WEIGHT_TREND_CARD.EDIT_ENTRY' : 'WEIGHT_TREND_CARD.NEW_ENTRY') | translate
+    }}</span>
+    <div class="fd-row fd-align-center fd-justify-center fd-gap-sm">
+        <fd-ui-button
+            type="button"
+            icon="remove"
+            appearance="muted-icon"
+            size="sm"
+            variant="secondary"
+            [ariaLabel]="'WEIGHT_TREND_CARD.LESS' | translate"
+            [disabled]="disabled()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="step(-1)"
+        />
+        <div class="measurement-entry__amount fd-row fd-align-baseline fd-gap-xs fd-min-w-0">
+            <!-- As in hydration-portion, fd-ui-input has no centered, underline-only metric appearance. -->
+            <input
+                #amountInput
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                enterkeyhint="done"
+                [formField]="form.amount"
+                [attr.aria-label]="`${label()} (${unit()})`"
+                [attr.aria-invalid]="showError()"
+                (focus)="amountInput.select()"
+            />
+            {{ unit() }}
+        </div>
+        <fd-ui-button
+            type="button"
+            icon="add"
+            appearance="muted-icon"
+            size="sm"
+            variant="secondary"
+            [ariaLabel]="'WEIGHT_TREND_CARD.MORE' | translate"
+            [disabled]="disabled()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="step(1)"
+        />
+    </div>
+    <div class="measurement-entry__feedback">
+        @if (showError()) {
+            <fd-ui-form-error [error]="'WEIGHT_TREND_CARD.INVALID' | translate: range()" />
+        } @else if (saveError(); as error) {
+            <fd-ui-form-error [error]="error | translate" />
+        }
+    </div>
+    @if (!conflict()) {
+        <fd-ui-button type="submit" [fullWidth]="true" [loading]="saving()">{{ 'WEIGHT_TREND_CARD.SAVE' | translate }}</fd-ui-button>
+    }
+</form>

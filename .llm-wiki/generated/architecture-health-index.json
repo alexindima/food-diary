@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 122,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 171,
+    "componentsWithoutDirectSpecs": 172,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -3903,6 +3903,65 @@
         {
           "name": "favoriteToggle",
           "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MeasurementEntryComponent",
+      "selector": "fd-measurement-entry",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-entry.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-entry.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-entry.scss"
+      ],
+      "inputs": [
+        {
+          "name": "kind",
+          "type": "DashboardMeasurementKind",
+          "required": true
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "initial",
+          "type": "number | null",
+          "required": true
+        },
+        {
+          "name": "editing",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "saving",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "conflict",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "saveError",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "save",
+          "type": "number"
         }
       ],
       "specPath": null

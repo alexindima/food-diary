@@ -46,6 +46,7 @@ import { AiMealCreateFacade } from '../meals/contracts/ai-meal-create';
 import { FAVORITE_MEAL_ACTIONS, MEAL_ACTIONS } from '../meals/contracts/meal-actions';
 import { DashboardService } from './api/dashboard.service';
 import dashboardRoutes from './dashboard.routes';
+import { DashboardMeasurementFacade } from './lib/dashboard-measurement.facade';
 import { DashboardComponent } from './pages/dashboard';
 import { DashboardQuickAddComponent } from './pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add';
 
@@ -266,7 +267,7 @@ function dashboardScreen(developmentScreens: Map<string, DevelopmentScreen>): De
 }
 
 describe('Dashboard once a first weight measurement has been recorded', () => {
-    it('shows the first measurement and opens its add-entry route without a trend chart', async () => {
+    it('opens the existing measurement for the dashboard day in place without drawing a trend yet', async () => {
         const snapshot = makeSnapshot();
         const date = calendarDate(DASHBOARD_DATE);
         const firstWeightKg = 76.5;
@@ -286,11 +287,22 @@ describe('Dashboard once a first weight measurement has been recorded', () => {
         expect(card.querySelector('.weight-trend-card__delta')).toBeNull();
 
         const addMeasurement = element(harness, 'fd-weight-trend-card.dashboard__card--weight-trend .weight-trend-card__action button');
-        expect(addMeasurement.textContent).toContain('WEIGHT_TREND_CARD.ADD_WEIGHT');
-        addMeasurement.click();
-        await vi.waitFor(() => {
-            expect(router.url).toBe('/weight-history?addEntry=true');
-        });
+        expect(addMeasurement.getAttribute('aria-label')).toBe('WEIGHT_TREND_CARD.EDIT_WEIGHT');
+        const history = vi
+            .spyOn(DashboardMeasurementFacade.prototype, 'historyAsync')
+            .mockResolvedValue([{ kind: 'weight', id: entityId<'weight-entry'>('first'), date, revision: '1', value: firstWeightKg }]);
+        try {
+            const before = router.url;
+            addMeasurement.click();
+            harness.detectChanges();
+            await harness.fixture.whenStable();
+            harness.detectChanges();
+            expect(history).toHaveBeenCalledWith('weight', DASHBOARD_DATE);
+            expect(card.querySelector<HTMLInputElement>('.measurement-entry input')?.value).toBe(String(firstWeightKg));
+            expect(router.url).toBe(before);
+        } finally {
+            history.mockRestore();
+        }
     });
 });
 

@@ -1,0 +1,68 @@
+<div
+    #plot
+    class="measurement-chart__plot"
+    [style.--accent]="accent()"
+    (pointerdown)="inspect($event, plot, slider)"
+    (pointermove)="inspect($event, plot, slider)"
+    (pointerleave)="$event.pointerType === 'mouse' && inspected.set(null)"
+    (pointercancel)="inspected.set(null)"
+>
+    <svg class="measurement-chart__defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient x1="0" x2="0" y1="0" y2="1" [attr.id]="gradientId">
+                <stop stop-color="currentColor" stop-opacity=".19" />
+                <stop offset="1" stop-color="currentColor" stop-opacity=".025" />
+            </linearGradient>
+        </defs>
+    </svg>
+    <fd-ui-line-chart
+        horizontalEdgeInset="none"
+        verticalEdgeInset="none"
+        [title]="title()"
+        [points]="points()"
+        [locale]="locale()"
+        [lineColor]="accent()"
+        [fillColor]="`url(#${gradientId})`"
+        [showArea]="true"
+        [minValue]="minimum()"
+        [maxValue]="maximum()"
+        [referenceLines]="references()"
+        [valueSuffix]="unit()"
+    />
+    <!-- The UI kit has no observation slider. Keep native keyboard and assistive technology support. -->
+    <input
+        #slider
+        type="range"
+        min="0"
+        step="1"
+        [attr.max]="stops().length - 1"
+        [value]="index()"
+        [attr.aria-label]="title()"
+        [attr.aria-valuetext]="cursor()?.text"
+        (input)="inspected.set(slider.valueAsNumber)"
+        (focus)="inspected.set(index())"
+        (blur)="inspected.set(null)"
+        (keydown.escape)="inspected.set(null)"
+    />
+    @if (cursor(); as point) {
+        <div
+            class="measurement-chart__cursor"
+            aria-hidden="true"
+            [class.measurement-chart__cursor--active]="inspected() !== null"
+            [style.--x]="point.x"
+            [style.--y]="point.y"
+        >
+            <span
+                class="measurement-chart__tooltip"
+                [hidden]="inspected() === null"
+                [class.measurement-chart__tooltip--below]="point.below"
+                >{{ point.text }}</span
+            >
+        </div>
+    }
+</div>
+<div class="measurement-chart__dates fd-ui-text-muted" aria-hidden="true">
+    @for (dateLabel of dates(); track $index) {
+        <span>{{ dateLabel }}</span>
+    }
+</div>

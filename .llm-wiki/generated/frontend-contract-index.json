@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 586,
-    "componentsWithoutDirectSpecs": 171,
-    "inputs": 2092,
-    "outputs": 633,
+    "components": 589,
+    "componentsWithoutDirectSpecs": 172,
+    "inputs": 2110,
+    "outputs": 635,
     "apiCalls": 359,
-    "templatesWithTranslations": 439,
-    "translationKeys": 2611,
-    "consumerEdges": 1522,
-    "consumedComponents": 385,
+    "templatesWithTranslations": 440,
+    "translationKeys": 2624,
+    "consumerEdges": 1530,
+    "consumedComponents": 388,
     "unconsumedComponents": 200
   },
   "components": [
@@ -4365,6 +4365,11 @@
           "required": true
         },
         {
+          "name": "day",
+          "type": "string",
+          "required": true
+        },
+        {
           "name": "currentDate",
           "type": "string | null",
           "required": false
@@ -4386,11 +4391,6 @@
         },
         {
           "name": "titleKey",
-          "type": "string",
-          "required": false
-        },
-        {
-          "name": "unitKey",
           "type": "string",
           "required": false
         },
@@ -4420,18 +4420,8 @@
           "required": false
         },
         {
-          "name": "twoMeasurementsKey",
-          "type": "string",
-          "required": false
-        },
-        {
-          "name": "stableTrendKey",
-          "type": "string",
-          "required": false
-        },
-        {
           "name": "iconName",
-          "type": "string | null",
+          "type": "string",
           "required": false
         },
         {
@@ -4790,6 +4780,173 @@
       "specPath": null
     },
     {
+      "class": "MeasurementChartComponent",
+      "selector": "fd-measurement-chart",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-chart.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-chart.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-chart.scss"
+      ],
+      "inputs": [
+        {
+          "name": "points",
+          "type": "readonly FdUiLineChartPoint[]",
+          "required": true
+        },
+        {
+          "name": "minimum",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "maximum",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "target",
+          "type": "number | null",
+          "required": false
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "accent",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "dates",
+          "type": "readonly string[]",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-chart.spec.ts"
+    },
+    {
+      "class": "MeasurementEntryComponent",
+      "selector": "fd-measurement-entry",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-entry.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-entry.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-entry.scss"
+      ],
+      "inputs": [
+        {
+          "name": "kind",
+          "type": "DashboardMeasurementKind",
+          "required": true
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "initial",
+          "type": "number | null",
+          "required": true
+        },
+        {
+          "name": "editing",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "saving",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "conflict",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "saveError",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "save",
+          "type": "number"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MeasurementPanelComponent",
+      "selector": "fd-measurement-panel",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.scss"
+      ],
+      "inputs": [
+        {
+          "name": "day",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "DashboardMeasurementKind",
+          "required": true
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "type": "MeasurementPanelMode",
+          "required": true
+        },
+        {
+          "name": "hasEntry",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "route",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "initial",
+          "type": "number | null",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "dismiss",
+          "type": ""
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.spec.ts"
+    },
+    {
       "class": "NutritionDetailsDialogComponent",
       "selector": "fd-nutrition-details-dialog",
       "feature": "dashboard",
@@ -5131,6 +5288,11 @@
           "required": true
         },
         {
+          "name": "day",
+          "type": "string",
+          "required": true
+        },
+        {
           "name": "currentDate",
           "type": "string | null",
           "required": false
@@ -5138,11 +5300,6 @@
         {
           "name": "change",
           "type": "number | null",
-          "required": true
-        },
-        {
-          "name": "timeframeLabel",
-          "type": "string",
           "required": true
         },
         {
@@ -5161,16 +5318,6 @@
           "required": false
         },
         {
-          "name": "twoMeasurementsKey",
-          "type": "string",
-          "required": false
-        },
-        {
-          "name": "stableTrendKey",
-          "type": "string",
-          "required": false
-        },
-        {
           "name": "points",
           "type": "WeightTrendPoint[]",
           "required": true
@@ -5181,13 +5328,8 @@
           "required": true
         },
         {
-          "name": "unitKey",
-          "type": "string",
-          "required": false
-        },
-        {
           "name": "measurementKind",
-          "type": "'weight' | 'length'",
+          "type": "DashboardMeasurementKind",
           "required": false
         },
         {
@@ -5197,7 +5339,7 @@
         },
         {
           "name": "iconName",
-          "type": "string | null",
+          "type": "string",
           "required": false
         },
         {
@@ -27427,8 +27569,38 @@
     },
     {
       "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-entry.html",
+      "keys": [
+        "DISABLED_HINTS.OPERATION_BUSY",
+        "WEIGHT_TREND_CARD.INVALID",
+        "WEIGHT_TREND_CARD.LESS",
+        "WEIGHT_TREND_CARD.MORE",
+        "WEIGHT_TREND_CARD.SAVE"
+      ]
+    },
+    {
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.html",
+      "keys": [
+        "DISABLED_HINTS.OPERATION_BUSY",
+        "WEIGHT_TREND_CARD.ALL_HISTORY",
+        "WEIGHT_TREND_CARD.CLOSE",
+        "WEIGHT_TREND_CARD.EDIT",
+        "WEIGHT_TREND_CARD.HISTORY",
+        "WEIGHT_TREND_CARD.HISTORY_EMPTY",
+        "WEIGHT_TREND_CARD.LOADING",
+        "WEIGHT_TREND_CARD.LOAD_ERROR",
+        "WEIGHT_TREND_CARD.RELOAD"
+      ]
+    },
+    {
+      "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.html",
       "keys": [
+        "DISABLED_HINTS.OPERATION_BUSY",
+        "WEIGHT_TREND_CARD.CHART_GOAL",
+        "WEIGHT_TREND_CARD.EMPTY_TITLE",
+        "WEIGHT_TREND_CARD.HISTORY",
         "WEIGHT_TREND_CARD.LATEST_MEASUREMENT",
         "WEIGHT_TREND_CARD.NO_CHANGE",
         "WEIGHT_TREND_CARD.OVER_PERIOD"
@@ -27571,13 +27743,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-block.html",
       "keys": [
         "DASHBOARD.SETTINGS.LOCKED"
-      ]
-    },
-    {
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-trend-block.html",
-      "keys": [
-        "WEIGHT_TREND_CARD.LAST_30_DAYS"
       ]
     },
     {
@@ -33526,7 +33691,9 @@
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-trend-block.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "hoverable"
+      ],
       "outputsHandled": []
     },
     {
@@ -33755,6 +33922,7 @@
         "change",
         "current",
         "currentDate",
+        "day",
         "emptyStateKey",
         "firstMeasurementKey",
         "iconName",
@@ -33762,12 +33930,9 @@
         "measurementKind",
         "points",
         "shouldRender",
-        "stableTrendKey",
         "state",
         "targetValue",
-        "titleKey",
-        "twoMeasurementsKey",
-        "unitKey"
+        "titleKey"
       ],
       "outputsHandled": [
         "blockToggle"
@@ -33836,20 +34001,6 @@
       "occurrences": 1,
       "inputsUsed": [
         "helpText",
-        "iconName",
-        "iconTone",
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "DashboardWidgetFrameComponent",
-      "selector": "fd-dashboard-widget-frame",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-frame/dashboard-widget-frame.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
         "iconName",
         "iconTone",
         "title"
@@ -37383,12 +37534,56 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.html",
-      "occurrences": 1,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-entry.html",
+      "occurrences": 3,
       "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fullWidth",
         "icon",
         "loading",
+        "size",
+        "type",
         "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "iconSize",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -43146,6 +43341,30 @@
       "component": "FdUiFormErrorComponent",
       "selector": "fd-ui-form-error",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-entry.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "error"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiFormErrorComponent",
+      "selector": "fd-ui-form-error",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "error"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiFormErrorComponent",
+      "selector": "fd-ui-form-error",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-meals-card.html",
       "occurrences": 1,
@@ -44008,6 +44227,30 @@
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.html",
       "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.html",
+      "occurrences": 4,
       "inputsUsed": [
         "name"
       ],
@@ -46584,20 +46827,21 @@
       "selector": "fd-ui-line-chart",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/line-chart/fd-ui-line-chart.ts",
       "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-chart.html",
       "occurrences": 1,
       "inputsUsed": [
         "fillColor",
         "horizontalEdgeInset",
         "lineColor",
+        "locale",
         "maxValue",
         "minValue",
         "points",
         "referenceLines",
         "showArea",
-        "showPoints",
         "title",
-        "valueSuffix"
+        "valueSuffix",
+        "verticalEdgeInset"
       ],
       "outputsHandled": []
     },
@@ -50966,6 +51210,66 @@
       ]
     },
     {
+      "component": "MeasurementChartComponent",
+      "selector": "fd-measurement-chart",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-chart.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "accent",
+        "dates",
+        "maximum",
+        "minimum",
+        "points",
+        "target",
+        "title",
+        "unit"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "MeasurementEntryComponent",
+      "selector": "fd-measurement-entry",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-entry.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "conflict",
+        "editing",
+        "initial",
+        "kind",
+        "label",
+        "saveError",
+        "saving",
+        "unit"
+      ],
+      "outputsHandled": [
+        "save"
+      ]
+    },
+    {
+      "component": "MeasurementPanelComponent",
+      "selector": "fd-measurement-panel",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "day",
+        "hasEntry",
+        "initial",
+        "kind",
+        "mode",
+        "route",
+        "unit"
+      ],
+      "outputsHandled": [
+        "dismiss"
+      ]
+    },
+    {
       "component": "MediaCardComponent",
       "selector": "fd-media-card",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/media-card/media-card.ts",
@@ -54077,18 +54381,15 @@
         "change",
         "currentDate",
         "currentWeight",
+        "day",
         "emptyStateKey",
         "firstMeasurementKey",
         "iconName",
         "isLoading",
         "measurementKind",
         "points",
-        "stableTrendKey",
         "targetValue",
-        "timeframeLabel",
-        "title",
-        "twoMeasurementsKey",
-        "unitKey"
+        "title"
       ],
       "outputsHandled": []
     }
