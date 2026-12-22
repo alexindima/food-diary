@@ -6,4 +6,9 @@ public sealed record DailyCaloriesHttpResponse(
     double Proteins,
     double Fats,
     double Carbs,
-    double Fiber);
+    double Fiber,
+    double? CalorieGoal = null,
+    double? ProteinGoal = null,
+    double? FatGoal = null,
+    double? CarbGoal = null,
+    double? FiberGoal = null);

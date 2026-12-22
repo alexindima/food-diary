@@ -125,7 +125,8 @@ public sealed class DashboardHttpMappingsTests {
                 FatGoal: 70,
                 CarbGoal: 200,
                 FiberGoal: 30),
-            [new DailyCaloriesModel(date, 1850, Proteins: 120, Fats: 65, Carbs: 180, Fiber: 25)],
+            [new DailyCaloriesModel(date, 1850, Proteins: 120, Fats: 65, Carbs: 180, Fiber: 25,
+                CalorieGoal: 1960, ProteinGoal: 135, FatGoal: 72, CarbGoal: 230, FiberGoal: null)],
             new DashboardWeightModel(
                 new WeightPointModel(date, 80.5),
                 new WeightPointModel(date.AddDays(-1), 81.2),
@@ -210,7 +211,12 @@ public sealed class DashboardHttpMappingsTests {
             () => Assert.Equal(120, weeklyPoint.Proteins),
             () => Assert.Equal(65, weeklyPoint.Fats),
             () => Assert.Equal(180, weeklyPoint.Carbs),
-            () => Assert.Equal(25, weeklyPoint.Fiber));
+            () => Assert.Equal(25, weeklyPoint.Fiber),
+            () => Assert.Equal(1960, weeklyPoint.CalorieGoal),
+            () => Assert.Equal(135, weeklyPoint.ProteinGoal),
+            () => Assert.Equal(72, weeklyPoint.FatGoal),
+            () => Assert.Equal(230, weeklyPoint.CarbGoal),
+            () => Assert.Null(weeklyPoint.FiberGoal));
         Assert.Equal(80.5, response.Weight.Latest!.WeightKg);
         Assert.Equal(88.3, response.Waist.Latest!.CircumferenceCm);
         MealHttpResponse mappedMeal = Assert.Single(response.Meals.Items);

@@ -22,24 +22,31 @@ const DATA: readonly FdUiBarChartCategory[] = [
     { label: 'Wed\n15', values: [{ label: 'A', value: 0 }], highlighted: true },
 ];
 
+async function createChartAsync(): Promise<ComponentFixture<FdUiTrendChartComponent>> {
+    await TestBed.configureTestingModule({ imports: [FdUiTrendChartComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(FdUiTrendChartComponent);
+    fixture.componentRef.setInput('title', 'Totals');
+    fixture.componentRef.setInput('axisUnit', 'kcal');
+    fixture.componentRef.setInput('categories', DATA);
+    fixture.detectChanges();
+    return fixture;
+}
+
+function requiredElement(root: HTMLElement, selector: string): HTMLElement {
+    const element = root.querySelector(selector);
+    if (!(element instanceof HTMLElement)) {
+        throw new Error(`Missing ${selector}`);
+    }
+    return element;
+}
+
 describe('FdUiTrendChartComponent', () => {
     let fixture: ComponentFixture<FdUiTrendChartComponent>;
     const host = (): HTMLElement => fixture.nativeElement as HTMLElement;
-    const find = (selector: string): HTMLElement => {
-        const element = host().querySelector(selector);
-        if (!(element instanceof HTMLElement)) {
-            throw new Error(`Missing ${selector}`);
-        }
-        return element;
-    };
+    const find = (selector: string): HTMLElement => requiredElement(host(), selector);
 
     beforeEach(async () => {
-        await TestBed.configureTestingModule({ imports: [FdUiTrendChartComponent] }).compileComponents();
-        fixture = TestBed.createComponent(FdUiTrendChartComponent);
-        fixture.componentRef.setInput('title', 'Totals');
-        fixture.componentRef.setInput('axisUnit', 'kcal');
-        fixture.componentRef.setInput('categories', DATA);
-        fixture.detectChanges();
+        fixture = await createChartAsync();
     });
 
     it('scales the stack and reference against the same rounded ticks and formats totals', () => {
@@ -53,6 +60,19 @@ describe('FdUiTrendChartComponent', () => {
         expect(host().querySelectorAll('.trend__bar > span')).toHaveLength(SEGMENTS);
         expect(find('.trend__bar > span').style.height).toMatch(/^66\.66/);
         expect(Number.parseFloat(find('.fd-ui-bar-chart__reference-line').style.top)).toBeCloseTo(TOP);
+    });
+
+    it('uses the highest daily reference on a common scale, stepping or leaving gaps by category', () => {
+        const highest = 3000;
+        fixture.componentRef.setInput('referenceValue', TARGET);
+        fixture.componentRef.setInput('referenceValues', [highest, ENERGY, null]);
+        fixture.detectChanges();
+        expect(host().querySelector('.fd-ui-bar-chart__reference-line')).toBeNull();
+        expect(find('.fd-ui-bar-chart__axis-label').textContent.trim()).toBe(String(highest));
+        expect(host().querySelector('.trend__targets path')?.getAttribute('d')).toMatch(/^M0,0H[\d.]+V50H[\d.]+$/);
+        fixture.componentRef.setInput('referenceValues', [highest, 0, ENERGY]);
+        fixture.detectChanges();
+        expect(host().querySelector('.trend__targets path')?.getAttribute('d')).toMatch(/^M0,0H[\d.]+M[\d.]+,50H100$/);
     });
 
     it('retains a selectable missing date between a logged day and a real zero', () => {

@@ -5,7 +5,7 @@
     [fdUiPreventUnload]="layout.hasLayoutChanges()"
     [class.dashboard--editing]="layout.isEditingLayout()"
 >
-    <fd-page-header [title]="dashboardTitle()" [subtitle]="'DASHBOARD.SUBTITLE' | translate" [compactActions]="true">
+    <fd-page-header [title]="dashboardTitle()" [subtitle]="dashboardSubtitle()" [compactActions]="true">
         <fd-ui-button
             class="dashboard__today-action"
             data-fd-overflow-primary
@@ -91,24 +91,25 @@
             (click)="startDashboardWelcomeTour()"
         />
 
-        <ng-template #headerSettings>
-            <fd-ui-button
-                class="dashboard__settings-action"
-                data-tour-id="dashboard-layout-settings"
-                appearance="toolbar"
-                variant="secondary"
-                fill="outline"
-                icon="tune"
-                [ariaLabel]="'DASHBOARD.ACTIONS.OPEN_SETTINGS' | translate"
-                [fdUiHint]="'DASHBOARD.ACTIONS.OPEN_SETTINGS' | translate"
-                [class.dashboard__settings-action--active]="layout.isEditingLayout()"
-                [disabled]="layout.isSaving() || setup.isSaving()"
-                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                [ariaPressed]="layout.isEditingLayout()"
-                (click)="layout.openSettings()"
-            />
-        </ng-template>
-        <ng-container [ngTemplateOutlet]="isMobile() ? null : headerSettings" />
+        @let settingsLabel =
+            layout.isEditingLayout()
+                ? (editSaveActionLabel() ?? ('DASHBOARD.SETTINGS.DONE' | translate))
+                : ('DASHBOARD.ACTIONS.OPEN_SETTINGS' | translate);
+        <fd-ui-button
+            class="dashboard__settings-action"
+            appearance="toolbar"
+            variant="secondary"
+            fill="outline"
+            [attr.data-tour-id]="isMobile() ? null : 'dashboard-layout-settings'"
+            [icon]="layout.isEditingLayout() ? 'check' : 'tune'"
+            [ariaLabel]="settingsLabel"
+            [fdUiHint]="settingsLabel"
+            [class.dashboard__settings-action--active]="layout.isEditingLayout()"
+            [disabled]="layout.isSaving() || setup.isSaving()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            [ariaPressed]="layout.isEditingLayout()"
+            (click)="layout.openSettings()"
+        />
     </fd-page-header>
 
     <fd-page-body>
@@ -184,6 +185,7 @@
                     </ng-template>
                     <div class="dashboard__column fd-grid">
                         <ng-container [ngTemplateOutlet]="fastingFirst() ? fastingBlock : null" />
+                        <ng-container [ngTemplateOutlet]="hydrationPlacement() === 'after-fasting' ? hydrationBlock : null" />
                         <fd-dashboard-summary-block
                             [shouldRender]="blockStates.summary.shouldRender"
                             [state]="blockStates.summary"
@@ -192,7 +194,7 @@
                             (blockToggle)="layout.toggleBlock('summary')"
                         />
 
-                        <ng-container [ngTemplateOutlet]="mobileHydrationFirst() ? hydrationBlock : null" />
+                        <ng-container [ngTemplateOutlet]="hydrationPlacement() === 'after-summary' ? hydrationBlock : null" />
                         <fd-dashboard-meals-block
                             [shouldRender]="blockStates.meals.shouldRender"
                             [state]="blockStates.meals"
@@ -240,7 +242,7 @@
                         [class.fd-grid]="showDashboardAside()"
                         [hidden]="!showDashboardAside()"
                     >
-                        <ng-container [ngTemplateOutlet]="mobileHydrationFirst() ? null : hydrationBlock" />
+                        <ng-container [ngTemplateOutlet]="hydrationPlacement() === 'aside' ? hydrationBlock : null" />
 
                         <fd-dashboard-cycle-block
                             [shouldRender]="blockStates.cycle.shouldRender && !cycleHidden()"

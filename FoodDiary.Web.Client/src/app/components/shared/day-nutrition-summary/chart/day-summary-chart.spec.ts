@@ -179,6 +179,12 @@ describe('Day summary responsive geometry', () => {
         expect(line.getAttribute('x2')).not.toBe(x);
         expect(bounds).not.toHaveBeenCalled();
         expect(observer.disconnect).not.toHaveBeenCalled();
+        // At the narrowest two-column summary the chart still has labels on its sides.
+        width.mockReturnValue(DOMRect.fromRect({ width: 454 }));
+        observer.notify();
+        fixture.detectChanges();
+        expect(line.getAttribute('y1')).toBe('17');
+        expect(arc.getAttribute('d')).toBe(wideArc);
         width.mockReturnValue(DOMRect.fromRect({ width: 360 }));
         label.mockReturnValue(DOMRect.fromRect({ x: 0, y: 0, width: 165, height: 98 }));
         observer.notify();

@@ -66,7 +66,9 @@ public static class DashboardHttpResponseMappings {
 
     extension(DailyCaloriesModel model) {
         private DailyCaloriesHttpResponse ToHttpResponse() {
-            return new DailyCaloriesHttpResponse(model.Date, model.Calories, model.Proteins, model.Fats, model.Carbs, model.Fiber);
+            return new DailyCaloriesHttpResponse(
+                model.Date, model.Calories, model.Proteins, model.Fats, model.Carbs, model.Fiber,
+                model.CalorieGoal, model.ProteinGoal, model.FatGoal, model.CarbGoal, model.FiberGoal);
         }
     }
 

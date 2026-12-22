@@ -6,7 +6,8 @@ const PERCENT = 100;
 const VIEWBOX_SIZE = 416;
 const VIEWBOX_OFFSET = -48;
 const LABEL_EDGE_INSET = 1.5;
-const STACKED_BELOW = 486;
+// Match the stacked grid in day-summary-chart.scss so connectors meet the correct label edges.
+const STACKED_BELOW = 452;
 
 type Point = { x: number; y: number };
 export type ChartLayout = { unitsPerPixel: number; below: boolean; ends: Point[] };

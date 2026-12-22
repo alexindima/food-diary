@@ -240,6 +240,7 @@ The existing bar chart supports grouped comparisons and dense datasets.
 - `axisUnit` appears in italics above the automatic vertical scale. Both hide at container widths up to 350px or with no records and no target. `axisValueFormatter` formats the scale and totals. A positive `referenceValue` draws a dashed target and participates in scaling.
 - The native column buttons emit the zero-based index through `categorySelected`, including for dates without records. Set `highlighted` on the active category to keep the selection in sync with a detail panel.
 - `--fd-trend-chart-height` controls the entire chart including its dates and axis unit. The default is 280px.
+- For a changing target, pass `referenceValues` in category order. This overrides `referenceValue` and draws one step per category on the same scale. Missing, null and nonpositive values leave a gap. Include each applicable target in its category's accessible label.
 
 See Storybook `Components/Charts/Trend Chart` for interactive examples.
 

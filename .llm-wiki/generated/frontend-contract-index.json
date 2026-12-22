@@ -3,7 +3,7 @@
   "summary": {
     "components": 591,
     "componentsWithoutDirectSpecs": 172,
-    "inputs": 2114,
+    "inputs": 2115,
     "outputs": 660,
     "apiCalls": 359,
     "templatesWithTranslations": 440,
@@ -10715,6 +10715,11 @@
         {
           "name": "referenceValue",
           "type": "number | null",
+          "required": false
+        },
+        {
+          "name": "referenceValues",
+          "type": "ReadonlyArray<number | null> | null",
           "required": false
         }
       ],
@@ -27665,9 +27670,11 @@
       "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.html",
       "keys": [
+        "COMMON.SAVE",
         "DISABLED_HINTS.OPERATION_BUSY",
         "GENERAL.UNITS.ML",
         "HYDRATION_CARD.EDIT_GOAL",
+        "HYDRATION_CARD.HISTORY",
         "HYDRATION_CARD.HISTORY_EARLIER",
         "HYDRATION_CARD.HISTORY_EMPTY",
         "HYDRATION_CARD.HISTORY_LATER",
@@ -27925,8 +27932,8 @@
         "DASHBOARD.ACTIONS.OPEN_SETTINGS",
         "DASHBOARD.ACTIONS.START_TOUR",
         "DASHBOARD.LOADING",
+        "DASHBOARD.SETTINGS.DONE",
         "DASHBOARD.SETTINGS.TITLE",
-        "DASHBOARD.SUBTITLE",
         "DASHBOARD.TITLE_SHORT",
         "DISABLED_HINTS.EDIT_LAYOUT_ACTIVE",
         "DISABLED_HINTS.OPERATION_BUSY",
@@ -37726,7 +37733,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.html",
-      "occurrences": 5,
+      "occurrences": 6,
       "inputsUsed": [
         "ariaLabel",
         "disabled",
@@ -50311,6 +50318,7 @@
         "categories",
         "mode",
         "referenceValue",
+        "referenceValues",
         "title"
       ],
       "outputsHandled": [

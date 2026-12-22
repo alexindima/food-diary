@@ -10,8 +10,11 @@ public static class DashboardMapping {
     public static DashboardStatisticsModel ToStatisticsModel(DashboardStatisticsBucketReadModel? response, DashboardUserContextModel? user) =>
         DashboardStatisticsMapper.ToModel(response, user);
 
-    public static IReadOnlyList<DailyCaloriesModel> ToWeeklyCalories(IReadOnlyList<DashboardStatisticsBucketReadModel> responses) =>
-        DashboardStatisticsMapper.ToWeeklyCalories(responses);
+    public static IReadOnlyList<DailyCaloriesModel> ToWeeklyCalories(
+        IReadOnlyList<DashboardStatisticsBucketReadModel> responses,
+        DashboardUserContextModel user,
+        TimeZoneInfo timeZone) =>
+        DashboardStatisticsMapper.ToWeeklyCalories(responses, user, timeZone);
 
     public static DashboardWeightModel ToWeightModel(IReadOnlyList<DashboardWeightPointReadModel> entries, double? desired) =>
         DashboardBodyMapper.ToWeightModel(entries, desired);

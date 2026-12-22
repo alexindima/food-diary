@@ -378,7 +378,7 @@ describe('Dashboard native layout editing', () => {
         expect(element(harness, HYDRATION_TILE).querySelector('fd-hydration-card')).not.toBeNull();
 
         hideHydration(harness);
-        const edit = button(dashboard, EDIT_ACTION);
+        const edit = button(element(harness, 'fd-page-header'), 'DASHBOARD.SETTINGS.SAVE');
         expect(edit.getAttribute('aria-pressed')).toBe('true');
         expect(element(harness, HYDRATION_TILE).getAttribute('aria-pressed')).toBe('false');
         expect(element(harness, HYDRATION_TILE).querySelector('[inert]')).not.toBeNull();
@@ -1420,7 +1420,37 @@ describe('Dashboard inline hydration history', () => {
 });
 
 describe('Dashboard hydration history deletion', () => {
-    it.each(['close button', 'Escape'])('applies only pending water deletions on %s and refreshes the same day', async close => {
+    it.each(['close button', 'Escape'])('discards pending deletions on %s and restores the original history', async close => {
+        useDashboardDay();
+        const timestampUtc = utcInstant(new Date().toISOString());
+        const entry = { id: entityId<'hydration-entry'>('00000000-0000-4000-8000-000000000001'), timestampUtc, amountMl: 500 };
+        const snapshot = { ...makeSnapshot(), hydrationHistory: { entries: [entry], hasMore: false } };
+        const { harness, refreshSnapshot } = await renderDashboardAsync(snapshot, null, { realHydration: true });
+        const http = TestBed.inject(HttpTestingController);
+        const opener = button(element(harness, HYDRATION_TILE), 'HYDRATION_CARD.OPEN_DETAILS');
+        opener.click();
+        redraw(harness);
+        const history = element(harness, HYDRATION_HISTORY);
+        button(history, 'HYDRATION_CARD.HISTORY_REMOVE').click();
+        redraw(harness);
+
+        if (close === 'Escape') {
+            button(history, 'HYDRATION_CARD.HISTORY_RESTORE').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        } else {
+            button(history, 'HYDRATION_CARD.HISTORY_DISCARD').click();
+        }
+        redraw(harness);
+        expect(history.isConnected).toBe(false);
+        expect(document.activeElement).toBe(opener);
+        expect(refreshSnapshot).not.toHaveBeenCalled();
+        http.expectNone(request => request.method === 'DELETE');
+        opener.click();
+        redraw(harness);
+        expect(element(harness, HYDRATION_HISTORY).querySelector('.hydration-history__amount')?.textContent).toContain('500');
+        http.verify();
+    });
+
+    it('applies only pending water deletions on save and refreshes the same day', async () => {
         useDashboardDay();
         const timestampUtc = utcInstant(new Date().toISOString());
         const kept = { id: entityId<'hydration-entry'>('00000000-0000-4000-8000-000000000001'), timestampUtc, amountMl: 175 };
@@ -1444,11 +1474,7 @@ describe('Dashboard hydration history deletion', () => {
         expect(history.querySelector('.hydration-history__total')?.textContent).toContain('175');
         http.expectNone(request => request.method === 'DELETE');
 
-        if (close === 'Escape') {
-            button(history, 'HYDRATION_CARD.HISTORY_RESTORE').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-        } else {
-            button(history, 'HYDRATION_CARD.HISTORY_SAVE_AND_CLOSE').click();
-        }
+        button(history, 'COMMON.SAVE').click();
         redraw(harness);
         expect(history.isConnected).toBe(false);
         expect(document.activeElement).toBe(element(harness, `${HYDRATION_TILE} .hydration-card`));

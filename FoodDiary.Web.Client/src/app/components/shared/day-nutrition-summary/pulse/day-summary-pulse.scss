@@ -213,6 +213,7 @@ input {
 
     span {
         text-align: right;
+        text-wrap: balance;
     }
 }
 
@@ -248,7 +249,7 @@ input {
     }
 }
 
-@container day (534px <= width < 775px) {
+@container day (534px <= width < 688px) {
     :host {
         grid-template-columns: minmax(0, 1fr) minmax(210px, 0.96fr);
         grid-template-rows: 1fr;

@@ -534,6 +534,8 @@ public partial class DietologistFeatureTests {
         DashboardSnapshotModel snapshot = CreateDashboardSnapshot();
         snapshot = snapshot with {
             Statistics = snapshot.Statistics with { ProteinGoal = 140, FatGoal = 70, CarbGoal = 240, FiberGoal = 30 },
+            WeeklyCalories = [new DailyCaloriesModel(snapshot.Date, 1200, Proteins: 100, Fats: 55, Carbs: 80, Fiber: 10,
+                CalorieGoal: 1800, ProteinGoal: 125, FatGoal: 65, CarbGoal: 205, FiberGoal: 26)],
             Hydration = new HydrationDailyModel(snapshot.Date, TotalMl: 250, GoalMl: 2500),
         };
         var users = new InMemoryUserRepository();
@@ -562,8 +564,14 @@ public partial class DietologistFeatureTests {
             () => Assert.Equal(goals ? 80 : (double?)null, dashboard.Waist.DesiredWaistCm),
             () => Assert.Equal(250, dashboard.Hydration.TotalMl),
             () => Assert.Equal(goals ? 2500 : (double?)null, dashboard.Hydration.GoalMl),
-            () => Assert.Equal(statistics ? snapshot.WeeklyCalories.Count : 0, dashboard.WeeklyCalories.Count),
             () => Assert.Equal(snapshot.Meals, dashboard.Meals));
+        if (statistics) {
+            DailyCaloriesModel point = Assert.Single(dashboard.WeeklyCalories);
+            Assert.Equal(goals ? snapshot.WeeklyCalories[0]
+                : new DailyCaloriesModel(snapshot.Date, 1200, Proteins: 100, Fats: 55, Carbs: 80, Fiber: 10), point);
+        } else {
+            Assert.Empty(dashboard.WeeklyCalories);
+        }
     }
 
     [Fact]

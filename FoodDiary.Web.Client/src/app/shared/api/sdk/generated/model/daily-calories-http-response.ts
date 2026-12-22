@@ -9,10 +9,15 @@
  */
 
 export interface DailyCaloriesHttpResponse {
+    calorieGoal?: number | null;
     calories?: number;
+    carbGoal?: number | null;
     carbs?: number;
     date?: string;
+    fatGoal?: number | null;
     fats?: number;
     fiber?: number;
+    fiberGoal?: number | null;
+    proteinGoal?: number | null;
     proteins?: number;
 }

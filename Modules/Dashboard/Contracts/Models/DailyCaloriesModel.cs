@@ -6,4 +6,9 @@ public sealed record DailyCaloriesModel(
     double Proteins = 0,
     double Fats = 0,
     double Carbs = 0,
-    double Fiber = 0);
+    double Fiber = 0,
+    double? CalorieGoal = null,
+    double? ProteinGoal = null,
+    double? FatGoal = null,
+    double? CarbGoal = null,
+    double? FiberGoal = null);

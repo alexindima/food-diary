@@ -221,13 +221,25 @@
     }
 }
 
-@container day (width >= 775px) {
+@container day (width >= 688px) {
     .current {
         display: none;
     }
 }
 
-@container day (width < 775px) {
+// Leave at least 454px for the chart, keeping the four labels around the contour.
+@container day (688px <= width < 775px) {
+    .day-summary {
+        grid-template-columns: minmax(0, 1fr) clamp(200px, 29cqi, 219px);
+        gap: var(--fd-space-xs);
+        padding-inline: var(--fd-space-sm);
+    }
+    .day-summary__details {
+        padding-inline-start: var(--fd-space-xs);
+    }
+}
+
+@container day (width < 688px) {
     .day-summary {
         grid-template-columns: minmax(0, 1fr);
         gap: calc(var(--fd-space-sm) + var(--fd-space-micro));
@@ -241,7 +253,7 @@
     }
 }
 
-@container day (534px <= width < 775px) {
+@container day (534px <= width < 688px) {
     .help {
         flex-direction: row;
         align-items: safe center;

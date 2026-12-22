@@ -71,7 +71,7 @@ svg {
     }
 }
 
-@container day (534px <= width < 775px) {
+@container day (534px <= width < 688px) {
     :host {
         flex-direction: row;
         gap: var(--fd-space-lg);

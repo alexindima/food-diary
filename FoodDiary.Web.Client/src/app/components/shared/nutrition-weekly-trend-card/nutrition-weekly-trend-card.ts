@@ -105,10 +105,11 @@ export class NutritionWeeklyTrendCardComponent {
         return key === null ? 'NUTRITION_TREND.TITLE' : METRIC_LABEL_KEYS[key];
     });
     protected readonly unitKey = computed(() => (this.activeNutrient() === null ? 'GENERAL.UNITS.KCAL' : 'GENERAL.UNITS.G'));
-    protected readonly target = computed(() => {
-        const key = this.activeNutrient();
-        const value = key === null ? this.dailyGoal() : this.nutrientGoals()[key];
-        return value !== null && value !== undefined && value > 0 ? value : null;
+    protected readonly target = computed(() => this.selectedPoint()?.goals[this.activeNutrient() ?? 'calories'] ?? null);
+    protected readonly varyingTargets = computed(() => {
+        const key = this.activeNutrient() ?? 'calories';
+        const values = this.trendPoints().map(point => point.goals[key]);
+        return values.some(value => value !== values[0]) ? values : null;
     });
     protected readonly targetLabel = computed(() => this.chartFormatter().format(this.target() ?? 0));
     protected readonly average = computed(() => {
@@ -136,9 +137,7 @@ export class NutritionWeeklyTrendCardComponent {
     });
     protected readonly selectedDay = computed(() => {
         const point = this.selectedPoint();
-        return point === undefined
-            ? null
-            : trendDay(point, this.trendPoints(), { ...this.nutrientGoals(), calories: this.dailyGoal() }, this.chartFormatter());
+        return point === undefined ? null : trendDay(point, this.trendPoints(), this.chartFormatter());
     });
     protected selectDay(index: number): void {
         this.selectedDate.set(this.trendPoints()[index]?.dateKey ?? this.currentDateKey());
@@ -180,9 +179,10 @@ export class NutritionWeeklyTrendCardComponent {
     protected readonly trendPoints = computed(() => {
         this.translationChange();
         const locale = resolveTranslateLanguage(this.translateService);
+        const fallback = { ...this.nutrientGoals(), calories: this.dailyGoal() };
         return this.points()
             .slice(-this.visibleDays())
-            .map(point => trendPoint(point, locale));
+            .map(point => trendPoint(point, locale, fallback));
     });
     protected readonly hasChartData = computed(() => this.trendPoints().some(point => point.calories > 0));
     // The public preview keeps its existing non-selectable chart and insight.
@@ -199,13 +199,19 @@ export class NutritionWeeklyTrendCardComponent {
         const interactive = this.interactive();
         const metric = this.activeNutrient() ?? 'calories';
         const unit = this.translateService.instant(this.unitKey());
+        const targets = this.varyingTargets();
         return this.trendPoints().map((point, index, points) => {
             const value = point.hasEntries
                 ? `${this.chartFormatter().format(point[metric])} ${unit}`
                 : this.translateService.instant('NUTRITION_TREND.NO_ENTRIES');
+            const target = targets?.[index];
+            const goalLabel =
+                target !== undefined && target !== null
+                    ? `, ${this.translateService.instant('NUTRITION_TREND.GOAL')} ${this.chartFormatter().format(target)} ${unit}`
+                    : '';
             return {
                 label: interactive ? `${point.weekday}\n${point.dayLabel}` : `${point.dayLabel}\n${point.monthLabel}`,
-                ariaLabel: interactive ? `${point.label}: ${value}` : `${point.label}: ${point.calories}`,
+                ariaLabel: interactive ? `${point.label}: ${value}${goalLabel}` : `${point.label}: ${point.calories}`,
                 highlighted: interactive ? point === this.selectedPoint() : index === points.length - 1,
                 values: this.categoryValues(point),
             };

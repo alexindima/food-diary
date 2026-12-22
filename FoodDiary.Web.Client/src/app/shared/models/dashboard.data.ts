@@ -55,6 +55,11 @@ export type WeeklyCaloriesPoint = {
     fats?: number;
     carbs?: number;
     fiber?: number;
+    calorieGoal?: number | null;
+    proteinGoal?: number | null;
+    fatGoal?: number | null;
+    carbGoal?: number | null;
+    fiberGoal?: number | null;
 };
 
 export type DashboardWeight = {

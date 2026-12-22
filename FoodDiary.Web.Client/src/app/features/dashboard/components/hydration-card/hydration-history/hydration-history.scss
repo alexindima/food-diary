@@ -19,6 +19,21 @@ h3 {
 }
 
 .hydration-history {
+    &__compact {
+        display: none;
+    }
+
+    @container (width < 284px) {
+        &__title,
+        &__pending {
+            display: none;
+        }
+
+        &__compact {
+            display: inline;
+        }
+    }
+
     &__total {
         font-size: var(--fd-text-section-title-size);
         line-height: var(--fd-text-section-title-line-height);

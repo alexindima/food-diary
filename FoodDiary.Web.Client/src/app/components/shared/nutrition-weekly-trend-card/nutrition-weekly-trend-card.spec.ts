@@ -256,6 +256,44 @@ it('follows the dashboard date and drops the previous day selection when that da
     expect(host.querySelector('.nutrition-trend__open-day')?.getAttribute('href')).toBe(`/dashboard?date=${LATEST_VISIBLE_DAY}`);
 });
 
+describe('Nutrition trend daily goals', () => {
+    it('compares to each date’s own targets and preserves explicit gaps across ranges', async () => {
+        const fixture = await setupInteractiveAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const first = requiredItem(fixture.componentInstance.points(), 0);
+        const proteinGoal = 125;
+        const fallbackProtein = 150;
+        const proteinPercent = 80;
+        const fullPercent = 100;
+        fixture.componentRef.setInput('nutrientGoals', { proteins: fallbackProtein });
+        fixture.componentRef.setInput('points', [
+            { ...first, calorieGoal: BASE_CALORIES, proteinGoal },
+            ...fixture.componentInstance.points().slice(1, -1),
+            { ...first, date: LATEST_VISIBLE_DAY, calorieGoal: null, proteinGoal: null },
+        ]);
+        fixture.detectChanges();
+        const chart = trendChart(fixture);
+        expect(chart.referenceValue()).toBeNull();
+        expect(host.querySelector('.nutrition-trend__day-goal')).toBeNull();
+        expect(chart.referenceValues()?.[0]).toBe(BASE_CALORIES);
+        expect(chart.referenceValues()?.[1]).toBe(DAILY_GOAL);
+        trendButton(host, DAY_BUTTON).click();
+        fixture.detectChanges();
+        expect(chart.referenceValue()).toBe(BASE_CALORIES);
+        expect(fixture.componentInstance['selectedDay']()?.goalPercent).toBe(fullPercent);
+        expect(fixture.componentInstance['selectedDay']()?.balanceKey).toBe('NUTRITION_TREND.ON_TARGET');
+        trendButton(host, '.nutrition-trend__metric--proteins').click();
+        fixture.detectChanges();
+        expect(chart.referenceValue()).toBe(proteinGoal);
+        expect(trendButton(host, '.nutrition-trend__metric--proteins').textContent).toContain(`${proteinPercent}%`);
+        trendButton(host, SHORT_RANGE).click();
+        fixture.detectChanges();
+        expect(chart.referenceValues()).toEqual([fallbackProtein, fallbackProtein, null]);
+        expect(chart.referenceValue()).toBeNull();
+        expect(trendButton(host, '.nutrition-trend__metric--proteins').textContent).not.toContain('%');
+    });
+});
+
 describe('Nutrition trend metric selection', () => {
     it.each([
         { metric: 'proteins', goal: 135, grams: 100 },

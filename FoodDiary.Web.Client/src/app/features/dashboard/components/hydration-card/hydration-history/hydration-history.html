@@ -1,7 +1,10 @@
 @let busyHint = 'DISABLED_HINTS.OPERATION_BUSY' | translate;
 @let pageLabel = 'HYDRATION_CARD.HISTORY_PAGE' | translate: { page: page(), pages: pages() };
 <div class="fd-row fd-align-center fd-gap-xxs">
-    <h3>{{ title() | translate }}</h3>
+    <h3>
+        <span class="hydration-history__title">{{ title() | translate }}</span>
+        <span class="hydration-history__compact">{{ 'HYDRATION_CARD.HISTORY' | translate }}</span>
+    </h3>
     <fd-ui-button
         class="hydration-history__goal"
         fill="text"
@@ -15,6 +18,16 @@
         (click)="goalAction.emit()"
     />
     <fd-ui-button
+        class="hydration-history__save"
+        fill="text"
+        [hidden]="!hasChanges()"
+        [disabled]="busy()"
+        [disabledReason]="busyHint"
+        (click)="saveChanges()"
+    >
+        {{ 'COMMON.SAVE' | translate }}
+    </fd-ui-button>
+    <fd-ui-button
         #back
         class="hydration-history__nav"
         variant="secondary"
@@ -22,8 +35,6 @@
         icon="close"
         iconSize="sm"
         [ariaLabel]="closeLabel() | translate"
-        [disabled]="busy()"
-        [disabledReason]="busyHint"
         (click)="close()"
     />
 </div>
@@ -44,7 +55,10 @@
         @let amount = row.amountMl | localizedNumber: language();
         <li class="hydration-history__entry fd-row fd-align-center fd-justify-between fd-gap-sm">
             @if (row.removed) {
-                <span class="fd-ui-caption">{{ 'HYDRATION_CARD.HISTORY_REMOVED' | translate: { value: amount } }}</span>
+                <span class="fd-ui-caption hydration-history__pending">{{
+                    'HYDRATION_CARD.HISTORY_REMOVED' | translate: { value: amount }
+                }}</span>
+                <span class="fd-ui-caption hydration-history__compact">−{{ amount }} {{ 'GENERAL.UNITS.ML' | translate }}</span>
             } @else {
                 <time [attr.datetime]="row.timestampUtc">{{ time }}</time>
                 <strong class="hydration-history__amount">+{{ amount }} {{ 'GENERAL.UNITS.ML' | translate }}</strong>

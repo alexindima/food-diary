@@ -68,12 +68,12 @@ strong {
     margin-top: auto;
 }
 
-@container day (width < 775px) {
+@container day (width < 688px) {
     .totals {
         display: none;
     }
 }
-@container day (534px <= width < 775px) {
+@container day (534px <= width < 688px) {
     :host {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);

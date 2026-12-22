@@ -1968,9 +1968,8 @@
         "ADD_MANUAL_HINT": "Add manually"
     },
     "DASHBOARD": {
-        "SUBTITLE": "Daily overview",
-        "TITLE": "Meal for today",
-        "TITLE_FOR_DATE": "Meal for {{ date }}",
+        "TITLE": "My day",
+        "TITLE_FOR_DATE": "Overview for {{ date }}",
         "PROGRESS_TITLE": "Daily progress",
         "CONSUMED_TODAY": "Consumed today",
         "GOAL_LABEL": "Daily goal",
@@ -3602,9 +3601,9 @@
         "HISTORY_LATER": "Later entries",
         "HISTORY_PAGE": "{{page}} of {{pages}}",
         "HISTORY_REMOVE": "Delete {{value}} ml at {{time}}",
-        "HISTORY_REMOVED": "Removed {{value}} ml",
+        "HISTORY_REMOVED": "To remove · {{value}} ml",
         "HISTORY_RESTORE": "Restore",
-        "HISTORY_SAVE_AND_CLOSE": "Close history and save changes",
+        "HISTORY_DISCARD": "Close history without saving changes",
         "HISTORY_RECENT": "Latest {{count}}",
         "HISTORY_BACK": "Back to water card",
         "DELETE_ERROR": "Some entries could not be deleted. Check your history and try again.",

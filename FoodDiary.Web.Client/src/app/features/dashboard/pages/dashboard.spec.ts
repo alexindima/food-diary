@@ -127,7 +127,9 @@ describe('Dashboard page composition loading', () => {
         fixture.detectChanges();
         expect(child('fd-dashboard-summary-block').properties['data']).toEqual(expect.objectContaining({ mealCount: 1, dailyConsumed: 0 }));
     });
+});
 
+describe('Dashboard fasting priority', () => {
     it('prioritizes an active fast once and does not jump when refreshed into an eating phase', async () => {
         const { fixture, facade, host } = await setupAsync(true);
         const firstBlock = (): string | undefined => host.querySelector('.dashboard__column')?.firstElementChild?.tagName;
@@ -139,6 +141,19 @@ describe('Dashboard page composition loading', () => {
         facade.isTodaySelected.set(false);
         fixture.detectChanges();
         expect(firstBlock()).toBe('FD-DASHBOARD-SUMMARY-BLOCK');
+    });
+
+    it('moves water ahead of the summary only for a visible priority fast on mobile', async () => {
+        const { fixture, viewport, host, facade } = await setupAsync(true);
+        viewport.isMobile.set(true);
+        fixture.detectChanges();
+        const hydration = (): Element | null => host.querySelector('fd-dashboard-hydration-block');
+        expect(hydration()?.previousElementSibling?.tagName).toBe('FD-DASHBOARD-FASTING-BLOCK');
+        expect(hydration()?.nextElementSibling?.tagName).toBe('FD-DASHBOARD-SUMMARY-BLOCK');
+        facade.fastingIsActive.set(false);
+        fixture.detectChanges();
+        expect(hydration()?.previousElementSibling?.tagName).toBe('FD-DASHBOARD-SUMMARY-BLOCK');
+        expect(host.querySelectorAll('fd-dashboard-hydration-block')).toHaveLength(1);
     });
 
     it('waits for the initial snapshot before deciding fasting priority', async () => {
@@ -165,8 +180,18 @@ it('renders a zero-meal summary without a snapshot and updates it when the snaps
     expect(child('fd-dashboard-summary-block').properties['data']).toEqual(expect.objectContaining({ mealCount: 1, dailyConsumed: 0 }));
 });
 
-describe('Dashboard page actions', () => {
-    it('moves the single layout action between the header and the end of the mobile dashboard', async () => {
+describe('Dashboard header', () => {
+    it('shows the local weekday and adds the date only when it is absent from the title', async () => {
+        const { fixture, facade, child } = await setupAsync();
+        facade.selectedDate.set(new Date('2026-09-03T00:00:00'));
+        fixture.detectChanges();
+        expect(child('fd-page-header').properties['subtitle']).toBe('Thursday, September 3');
+        facade.isTodaySelected.set(false);
+        fixture.detectChanges();
+        expect(child('fd-page-header').properties['subtitle']).toBe('Thursday');
+    });
+
+    it('keeps one tour anchor and exposes layout settings in both the mobile menu and footer', async () => {
         const { fixture, host, viewport, layout, child } = await setupAsync();
         const action = '[data-tour-id="dashboard-layout-settings"]';
         const label = 'DASHBOARD.ACTIONS.OPEN_SETTINGS';
@@ -179,15 +204,20 @@ describe('Dashboard page actions', () => {
         fixture.detectChanges();
         expect(host.querySelectorAll(action)).toHaveLength(1);
         expect(host.querySelector(`fd-page-header ${action}`)).toBeNull();
+        const menuSettings = child('fd-page-header .dashboard__settings-action');
+        expect(menuSettings.properties['ariaLabel']).toBe(label);
+        menuSettings.triggerEventHandler('click');
+        expect(layout.openSettings).toHaveBeenCalledOnce();
         const mobile = host.querySelector(`.dashboard__grid + .dashboard__mobile-settings ${action}`);
         expect(mobile).toBeInstanceOf(HTMLElement);
         expect(mobile?.textContent).toContain(label);
         child(action).triggerEventHandler('click');
-        expect(layout.openSettings).toHaveBeenCalledOnce();
+        expect(layout.openSettings).toHaveBeenCalledTimes(2);
 
         layout.isEditingLayout.set(true);
         fixture.detectChanges();
         expect(mobile?.textContent).toContain('DASHBOARD.SETTINGS.DONE');
+        expect(menuSettings.properties['ariaLabel']).toBe('DASHBOARD.SETTINGS.DONE');
         expect(child('fd-dashboard-edit-hint').properties['actionLabel']).toBe('DASHBOARD.SETTINGS.DONE');
         layout.hasLayoutChanges.set(true);
         fixture.detectChanges();
@@ -199,7 +229,9 @@ describe('Dashboard page actions', () => {
         expect(host.querySelector('.dashboard__mobile-settings')).toBeNull();
         expect(child(`fd-page-header ${action}`).properties['ariaPressed']).toBe(true);
     });
+});
 
+describe('Dashboard page actions', () => {
     it('disables date editing, hides quick add and toggles cards instead of navigating in layout mode', async () => {
         const { fixture, layout, host, child, navigation, dialog } = await setupAsync(false, false, { renderTdee: true });
         layout.isEditingLayout.set(true);

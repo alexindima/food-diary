@@ -46,9 +46,7 @@ export class HydrationHistoryComponent {
     protected readonly title = computed(() => (this.canDelete() ? 'HYDRATION_CARD.HISTORY_TODAY' : 'HYDRATION_CARD.DETAILS_TITLE'));
     protected readonly busy = computed(() => this.isLoading() || this.draft().submitted);
     protected readonly hasChanges = computed(() => this.draft().removed.length > 0);
-    protected readonly closeLabel = computed(() =>
-        this.hasChanges() ? 'HYDRATION_CARD.HISTORY_SAVE_AND_CLOSE' : 'HYDRATION_CARD.HISTORY_BACK',
-    );
+    protected readonly closeLabel = computed(() => (this.hasChanges() ? 'HYDRATION_CARD.HISTORY_DISCARD' : 'HYDRATION_CARD.HISTORY_BACK'));
     protected readonly page = computed(() => this.draft().page + 1);
     protected readonly pages = computed(() => Math.max(1, Math.ceil(this.entries().length / PAGE_SIZE)));
     protected readonly rows = computed(() => {
@@ -72,11 +70,11 @@ export class HydrationHistoryComponent {
 
     protected close(event?: Event): void {
         event?.stopPropagation();
-        if (this.busy()) {
-            return;
-        }
-        if (!this.hasChanges() || !this.canDelete()) {
-            this.dismiss.emit();
+        this.dismiss.emit();
+    }
+
+    protected saveChanges(): void {
+        if (this.busy() || !this.hasChanges() || !this.canDelete()) {
             return;
         }
         this.draft.update(draft => ({ ...draft, submitted: true }));

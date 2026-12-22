@@ -269,7 +269,12 @@ export class DashboardComponent {
 
         return buildDashboardHeaderState(isToday, selectedDateLabel);
     });
-    protected readonly mobileHydrationFirst = computed(() => this.isMobile() && this.isTodaySelected());
+    protected readonly hydrationPlacement = computed(() => {
+        if (!this.isMobile() || !this.isTodaySelected()) {
+            return 'aside';
+        }
+        return this.fastingFirst() && this.shouldRenderFastingWidget() ? 'after-fasting' : 'after-summary';
+    });
     protected readonly calendarLocale = computed(() => {
         this.languageChange();
         return resolveTranslateLanguage(this.translateService);
@@ -279,6 +284,14 @@ export class DashboardComponent {
         const titleKey = this.isMobile() ? headerState.compactTitleKey : headerState.fullTitleKey;
 
         return this.translateService.instant(titleKey, headerState.titleParams ?? undefined);
+    });
+    protected readonly dashboardSubtitle = computed(() => {
+        const locale = this.calendarLocale();
+        const options: Intl.DateTimeFormatOptions = this.isTodaySelected()
+            ? { weekday: 'long', day: 'numeric', month: 'long' }
+            : { weekday: 'long' };
+        const date = new Intl.DateTimeFormat(locale, options).format(this.selectedDate());
+        return date.charAt(0).toLocaleUpperCase(locale) + date.slice(1);
     });
     protected readonly mealsPreviewState = computed<DashboardMealsPreviewState>(() =>
         buildDashboardMealsPreviewState(this.isTodaySelected()),

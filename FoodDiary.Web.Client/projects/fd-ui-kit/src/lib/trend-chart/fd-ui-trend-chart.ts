@@ -21,13 +21,18 @@ export class FdUiTrendChartComponent {
     public readonly axisUnit = input('');
     public readonly axisValueFormatter = input<(value: number) => string>(value => String(Math.round(value)));
     public readonly referenceValue = input<number | null>(null);
+    public readonly referenceValues = input<ReadonlyArray<number | null> | null>(null);
     public readonly categorySelected = output<number>();
 
     private readonly data = computed(() => this.categories().map(trendCategory));
-    private readonly target = computed(() => {
-        const value = this.referenceValue();
-        return value !== null && value > 0 && Number.isFinite(value) ? value : 0;
+    private readonly targets = computed(() => {
+        const values = this.referenceValues();
+        return this.data().map((_, index) => {
+            const value = values === null ? this.referenceValue() : values[index];
+            return value !== null && value !== undefined && value > 0 && Number.isFinite(value) ? value : 0;
+        });
     });
+    private readonly target = computed(() => Math.max(0, ...this.targets()));
     private readonly upperBound = computed(() => Math.max(this.target(), ...this.data().map(item => item.total ?? 0)));
     private readonly ticks = computed(() => trendTicks(this.upperBound()));
     private readonly maximum = computed(() => this.ticks()[0] ?? 1);
@@ -36,7 +41,7 @@ export class FdUiTrendChartComponent {
     protected readonly tickLabels = computed(() => this.ticks().map(this.axisValueFormatter()));
     protected readonly references = computed<readonly FdUiBarChartReferenceLineView[]>(() => {
         const value = this.target();
-        return value === 0
+        return value === 0 || this.referenceValues() !== null
             ? []
             : [
                   {
@@ -46,6 +51,24 @@ export class FdUiTrendChartComponent {
                       labelAtTop: false,
                   },
               ];
+    });
+    protected readonly targetPath = computed(() => {
+        if (this.referenceValues() === null || this.target() === 0) {
+            return null;
+        }
+        const values = this.targets();
+        const width = PERCENT / values.length;
+        const max = this.maximum();
+        return values
+            .map((value, index) => {
+                if (value === 0) {
+                    return '';
+                }
+                const y = PERCENT - (value / max) * PERCENT;
+                const start = index > 0 && values[index - 1] !== 0 ? `V${y}` : `M${index * width},${y}`;
+                return `${start}H${(index + 1) * width}`;
+            })
+            .join('');
     });
     protected readonly columns = computed(() => {
         const format = this.axisValueFormatter();

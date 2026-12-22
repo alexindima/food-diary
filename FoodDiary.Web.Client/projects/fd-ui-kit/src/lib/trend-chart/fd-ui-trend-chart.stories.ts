@@ -30,6 +30,7 @@ const meta: Meta<FdUiTrendChartComponent> = {
         return {
             props: {
                 ...args,
+                referenceValues: args.referenceValues ?? null,
                 selected,
                 data: computed(() => args.categories.map((item, index) => ({ ...item, highlighted: selected() === index }))),
             },
@@ -39,6 +40,7 @@ const meta: Meta<FdUiTrendChartComponent> = {
                     [mode]="mode"
                     [axisUnit]="axisUnit"
                     [referenceValue]="referenceValue"
+                    [referenceValues]="referenceValues"
                     [categories]="data()"
                     (categorySelected)="selected.set($event)"
                 />
@@ -59,6 +61,17 @@ export const Composition: Story = {
             label: day.label,
             values: nutrients.map(label => ({ label, value: day.energy?.[label] ?? null, color: tones[label] })),
         })),
+    },
+};
+
+const lightDay = 1900;
+const regularDay = 2100;
+const activeDay = 2400;
+
+export const DailyTargets: Story = {
+    args: {
+        ...Composition.args,
+        referenceValues: [lightDay, lightDay, activeDay, null, regularDay, regularDay, activeDay],
     },
 };
 

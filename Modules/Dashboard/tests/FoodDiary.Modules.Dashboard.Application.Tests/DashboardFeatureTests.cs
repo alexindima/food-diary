@@ -148,7 +148,8 @@ public class DashboardFeatureTests {
             new(day1, day1, 1800, 90, 60, 220, 25, TotalProteins: 90, TotalFats: 60, TotalCarbs: 220, TotalFiber: 25),
         };
 
-        IReadOnlyList<DailyCaloriesModel> calories = DashboardMapping.ToWeeklyCalories(responses);
+        DashboardUserContextModel user = CreateDashboardUserContext(User.Create("weekly@example.com", "hash"));
+        IReadOnlyList<DailyCaloriesModel> calories = DashboardMapping.ToWeeklyCalories(responses, user, TimeZoneInfo.Utc);
 
         Assert.Collection(
             calories,

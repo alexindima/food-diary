@@ -11990,7 +11990,7 @@
       "kind": "class",
       "role": "Mapper",
       "path": "Modules/Dashboard/Application/Services/DashboardStatisticsMapper.cs",
-      "line": 6
+      "line": 8
     },
     {
       "name": "DashboardStatisticsReadService",

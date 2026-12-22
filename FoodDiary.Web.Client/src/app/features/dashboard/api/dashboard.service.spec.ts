@@ -194,8 +194,8 @@ function dashboardSnapshotFixture(): DashboardSnapshotHttpResponse {
     return {
         ...MOCK_SNAPSHOT,
         weeklyCalories: [
-            { date: earlier, calories: 1850 },
-            { date: today, calories: 2000 },
+            { date: earlier, calories: 1850, calorieGoal: 1850, proteinGoal: 100, fatGoal: 70, carbGoal: 200, fiberGoal: null },
+            { date: today, calories: 2000, calorieGoal: 2200, proteinGoal: 125, fatGoal: null, carbGoal: 260, fiberGoal: 30 },
         ],
         weight: {
             latest: { date: today, weightKg: 76.4 },

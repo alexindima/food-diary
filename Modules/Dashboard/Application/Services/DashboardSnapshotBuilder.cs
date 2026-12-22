@@ -80,7 +80,7 @@ public sealed class DashboardSnapshotBuilder : IDashboardSnapshotBuilder {
             context.CurrentUser.GetCalorieTargetForDate(context.Calendar.Date) ?? 0,
             GetPeriodCalorieGoal(context),
             BuildStatistics(readModel.Statistics, context, dailyGoals),
-            DashboardMapping.ToWeeklyCalories(readModel.WeeklyStatistics),
+            DashboardMapping.ToWeeklyCalories(readModel.WeeklyStatistics, context.CurrentUser, context.Calendar.TimeZone),
             BuildWeight(readModel.Body, context),
             BuildWaist(readModel.Body, context),
             DashboardMapping.ToMealsModel(readModel.Meals),

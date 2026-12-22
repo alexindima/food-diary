@@ -102,17 +102,19 @@ describe('HydrationHistoryComponent selected day', () => {
 });
 
 describe('HydrationHistoryComponent staged deletions', () => {
-    it('keeps rows in place and only submits the remaining removals once on close', async () => {
+    it('keeps rows in place and only submits the remaining removals once on explicit save', async () => {
         const history = historyFixture();
         const { fixture, host, button } = await setupAsync(history);
         const confirm = vi.fn();
         fixture.componentInstance.confirm.subscribe(confirm);
+        expect(host.querySelector<HTMLElement>('.hydration-history__save')?.hidden).toBe(true);
         button('action').click();
         fixture.detectChanges();
         expect(host.querySelector('.hydration-history__total')?.textContent).toContain('1,000');
         expect(button('action').textContent).toContain('HYDRATION_CARD.HISTORY_RESTORE');
-        expect(button('nav').getAttribute('aria-label')).toBe('HYDRATION_CARD.HISTORY_SAVE_AND_CLOSE');
-        expect(host.querySelector('.hydration-history__done')).toBeNull();
+        expect(button('nav').getAttribute('aria-label')).toBe('HYDRATION_CARD.HISTORY_DISCARD');
+        expect(host.querySelector<HTMLElement>('.hydration-history__save')?.hidden).toBe(false);
+        expect(host.querySelector<HTMLElement>('.hydration-history__goal')?.hidden).toBe(true);
         expect(host.querySelectorAll('.hydration-history__entry')).toHaveLength(PAGE_SIZE);
         button('action', 1).click();
         button('pager').click();
@@ -124,13 +126,13 @@ describe('HydrationHistoryComponent staged deletions', () => {
         fixture.detectChanges();
         expect(host.querySelector('.hydration-history__total')?.textContent).toContain('750');
         expect(confirm).not.toHaveBeenCalled();
-        button('nav').click();
-        button('nav').click();
+        button('save').click();
+        button('save').click();
         expect(confirm).toHaveBeenCalledExactlyOnceWith([requiredItem(history.entries, 1).id, requiredItem(history.entries, PAGE_SIZE).id]);
     });
 
     it('closes without submitting after restoring the last removed entry', async () => {
-        const { fixture, button } = await setupAsync();
+        const { fixture, host, button } = await setupAsync();
         const confirm = vi.fn();
         const dismiss = vi.fn();
         fixture.componentInstance.confirm.subscribe(confirm);
@@ -140,11 +142,15 @@ describe('HydrationHistoryComponent staged deletions', () => {
         button('action').click();
         fixture.detectChanges();
         expect(button('nav').getAttribute('aria-label')).toBe('HYDRATION_CARD.HISTORY_BACK');
+        expect(host.querySelector<HTMLElement>('.hydration-history__save')?.hidden).toBe(true);
+        expect(host.querySelector<HTMLElement>('.hydration-history__goal')?.hidden).toBe(false);
         button('nav').click();
         expect(dismiss).toHaveBeenCalledOnce();
         expect(confirm).not.toHaveBeenCalled();
     });
+});
 
+describe('HydrationHistoryComponent snapshot and permission changes', () => {
     it('discards old staged ids when a snapshot is replaced and goes back without confirming', async () => {
         const { fixture, host, button } = await setupAsync();
         const confirm = vi.fn();
@@ -171,8 +177,9 @@ describe('HydrationHistoryComponent staged deletions', () => {
         fixture.componentRef.setInput('isLoading', true);
         fixture.detectChanges();
         expect(button('action').disabled).toBe(true);
-        expect(button('nav').disabled).toBe(true);
-        button('nav').click();
+        expect(button('save').disabled).toBe(true);
+        expect(button('nav').disabled).toBe(false);
+        button('save').click();
         fixture.componentRef.setInput('canDelete', false);
         fixture.componentRef.setInput('isLoading', false);
         fixture.detectChanges();

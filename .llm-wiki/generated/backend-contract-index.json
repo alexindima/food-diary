@@ -3,8 +3,8 @@
   "summary": {
     "contracts": 1876,
     "ambiguousContracts": 35,
-    "consumerEdges": 19906,
-    "productionConsumerEdges": 11205,
+    "consumerEdges": 19907,
+    "productionConsumerEdges": 11206,
     "testConsumerEdges": 8701,
     "consumedContracts": 1876,
     "unconsumedContracts": 0
@@ -66773,7 +66773,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/GetDietologistClientDashboardQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "DietologistPermissionsReadModel",
@@ -259522,6 +259522,19 @@
       "consumerPath": "Modules/Dashboard/Application/Services/DashboardSnapshotBuilder.cs",
       "isTest": false,
       "referenceCount": 4
+    },
+    {
+      "contract": "UserDailyGoals",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/UserDailyGoals.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dashboard/Application/Services/DashboardStatisticsMapper.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "UserDailyGoals",

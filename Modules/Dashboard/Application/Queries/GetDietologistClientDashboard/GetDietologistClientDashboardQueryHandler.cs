@@ -116,7 +116,7 @@ public sealed class GetDietologistClientDashboardQueryHandler(
                     FatGoal: null,
                     CarbGoal: null,
                     FiberGoal: null),
-            WeeklyCalories = permissions.ShareStatistics ? dashboard.WeeklyCalories : [],
+            WeeklyCalories = FilterWeeklyCalories(dashboard.WeeklyCalories, permissions),
             Weight = permissions.ShareWeight
                 ? dashboard.Weight with { DesiredWeightKg = permissions.ShareGoals ? dashboard.Weight.DesiredWeightKg : null }
                 : new DashboardWeightModel(Latest: null, Previous: null, DesiredWeightKg: null),
@@ -137,4 +137,14 @@ public sealed class GetDietologistClientDashboardQueryHandler(
             TdeeInsight = null,
             CurrentCycle = null,
         };
+
+    private static IReadOnlyList<DailyCaloriesModel> FilterWeeklyCalories(
+        IReadOnlyList<DailyCaloriesModel> days, DietologistPermissionsReadModel permissions) {
+        if (!permissions.ShareStatistics) {
+            return [];
+        }
+
+        return permissions.ShareGoals ? days : [.. days.Select(day =>
+            new DailyCaloriesModel(day.Date, day.Calories, day.Proteins, day.Fats, day.Carbs, day.Fiber))];
+    }
 }

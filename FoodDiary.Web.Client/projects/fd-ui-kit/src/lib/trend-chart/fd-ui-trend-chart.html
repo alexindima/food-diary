@@ -3,6 +3,11 @@
         <fd-ui-bar-chart-axis class="trend__axis" aria-hidden="true" [axisUnit]="axisUnit()" [tickLabels]="tickLabels()" />
     }
     <fd-ui-bar-chart-surface class="trend__surface" [tickLabels]="tickLabels()" [referenceLineViews]="references()">
+        @if (targetPath(); as steps) {
+            <svg class="trend__targets" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path fill="none" stroke="currentColor" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" [attr.d]="steps" />
+            </svg>
+        }
         @if (curve(); as path) {
             <svg class="trend__curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <path class="trend__area" [attr.d]="path.area" />

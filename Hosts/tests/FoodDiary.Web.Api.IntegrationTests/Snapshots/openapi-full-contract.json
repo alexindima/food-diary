@@ -32239,11 +32239,25 @@
       "Name": "DailyCaloriesHttpResponse",
       "Properties": [
         {
+          "Name": "calorieGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
           "Name": "calories",
           "Required": false,
           "Type": "number",
           "Format": "double",
           "Nullable": false
+        },
+        {
+          "Name": "carbGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
         },
         {
           "Name": "carbs",
@@ -32260,6 +32274,13 @@
           "Nullable": false
         },
         {
+          "Name": "fatGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
           "Name": "fats",
           "Required": false,
           "Type": "number",
@@ -32272,6 +32293,20 @@
           "Type": "number",
           "Format": "double",
           "Nullable": false
+        },
+        {
+          "Name": "fiberGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "proteinGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
         },
         {
           "Name": "proteins",
