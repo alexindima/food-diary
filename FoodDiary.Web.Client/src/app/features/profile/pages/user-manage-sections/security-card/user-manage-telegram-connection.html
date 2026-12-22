@@ -1,56 +1,71 @@
-<div class="user-manage__login-method user-manage__login-method--access fd-row fd-gap-sm">
-    <fd-ui-icon class="user-manage__login-method-icon" name="send" />
-    <div class="user-manage__login-method-info fd-stack fd-gap-xs">
+<div class="user-manage__security-row">
+    <span class="user-manage__security-icon"
+        ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+                fill="var(--fd-color-sky-500)"
+                d="M21.44 3.6 18.3 20.04c-.24 1.16-.86 1.44-1.74.9l-4.78-3.53-2.3 2.22c-.25.26-.46.47-.95.47l.34-4.87 8.87-8.02c.39-.34-.08-.54-.6-.2L6.18 13.92l-4.72-1.48c-1.03-.32-1.05-1.03.22-1.53L20.12 3.8c.85-.31 1.59-.2 1.32-.2Z"
+            /></svg
+    ></span>
+    <div class="user-manage__security-copy">
         <div class="user-manage__method-heading">
-            <span class="user-manage__login-method-title">Telegram</span>
-            <span class="user-manage__connection-status" [class.user-manage__connection-status--connected]="hasTelegramIdentity()">
-                {{ (hasTelegramIdentity() ? 'USER_MANAGE.METHOD_CONNECTED' : 'USER_MANAGE.METHOD_NOT_CONNECTED') | translate }}
-            </span>
-        </div>
-        <p class="user-manage__login-method-description fd-ui-body-sm">
-            {{ (hasTelegramIdentity() ? 'USER_MANAGE.TELEGRAM_CONNECTED_HINT' : 'AUTH.TELEGRAM.CONNECT_HINT') | translate }}
-        </p>
-        <div class="user-manage__method-actions">
-            @if (!hasTelegramIdentity()) {
-                <fd-ui-button type="button" variant="secondary" routerLink="/auth/telegram">{{
-                    'AUTH.TELEGRAM.LINK' | translate
-                }}</fd-ui-button>
-            } @else {
-                @if (botUrl; as url) {
-                    <a class="user-manage__bot-link" target="_blank" rel="noopener noreferrer" [href]="url">
-                        {{ 'USER_MANAGE.TELEGRAM_OPEN_BOT' | translate }}
-                        <fd-ui-icon name="open_in_new" />
-                    </a>
-                }
-                <fd-ui-button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    fill="outline"
-                    [loading]="isUnlinkingTelegram()"
-                    [disabled]="!canUnlinkTelegram() || isUnlinkingTelegram()"
-                    [disabledReason]="
-                        (isUnlinkingTelegram() ? 'DISABLED_HINTS.OPERATION_BUSY' : 'USER_MANAGE.TELEGRAM_BACKUP_REQUIRED') | translate
-                    "
-                    (click)="telegramUnlink.emit()"
-                >
-                    {{ 'USER_MANAGE.TELEGRAM_UNLINK' | translate }}
-                </fd-ui-button>
+            <strong>Telegram</strong>
+            @if (hasTelegramIdentity()) {
+                <span class="user-manage__connection-status user-manage__connection-status--connected fd-ui-body-sm">{{
+                    'USER_MANAGE.METHOD_CONNECTED' | translate
+                }}</span>
             }
         </div>
-        @if (hasTelegramIdentity() && !canUnlinkTelegram()) {
-            <p class="user-manage__login-method-description fd-ui-body-sm">{{ 'USER_MANAGE.TELEGRAM_BACKUP_REQUIRED' | translate }}</p>
-        }
-        @if (unlinkError(); as error) {
-            <p
-                class="user-manage__method-feedback fd-ui-body-sm"
-                tabindex="-1"
-                [class.user-manage__method-error]="error !== 'USER_MANAGE.TELEGRAM_UNLINK_CANCELLED'"
-                [attr.role]="error === 'USER_MANAGE.TELEGRAM_UNLINK_CANCELLED' ? 'status' : 'alert'"
-                [fdUiFocusWhen]="true"
-            >
-                {{ error | translate }}
-            </p>
-        }
+        <p class="user-manage__login-method-description fd-ui-body-sm">
+            {{ (hasTelegramIdentity() ? 'USER_MANAGE.TELEGRAM_CONNECTED_HINT' : 'USER_MANAGE.TELEGRAM_DIARY_HINT') | translate }}
+        </p>
     </div>
+    @if (!hasTelegramIdentity()) {
+        <fd-ui-button
+            type="button"
+            size="sm"
+            variant="secondary"
+            fill="outline"
+            routerLink="/auth/telegram"
+            [ariaLabel]="'AUTH.TELEGRAM.LINK' | translate"
+        >
+            {{ 'USER_MANAGE.CONNECT' | translate }}
+        </fd-ui-button>
+    } @else {
+        <div class="user-manage__security-action user-manage__method-actions">
+            @if (botUrl; as url) {
+                <a class="user-manage__bot-link" target="_blank" rel="noopener noreferrer" [href]="url">
+                    {{ 'USER_MANAGE.TELEGRAM_OPEN_BOT' | translate }}
+                    <fd-ui-icon name="open_in_new" />
+                </a>
+            }
+            <fd-ui-button
+                type="button"
+                size="sm"
+                variant="secondary"
+                fill="outline"
+                [loading]="isUnlinkingTelegram()"
+                [disabled]="!canUnlinkTelegram() || isUnlinkingTelegram()"
+                [disabledReason]="
+                    (isUnlinkingTelegram() ? 'DISABLED_HINTS.OPERATION_BUSY' : 'USER_MANAGE.TELEGRAM_BACKUP_REQUIRED') | translate
+                "
+                (click)="telegramUnlink.emit()"
+            >
+                {{ 'USER_MANAGE.TELEGRAM_UNLINK' | translate }}
+            </fd-ui-button>
+        </div>
+    }
 </div>
+@if (hasTelegramIdentity() && !canUnlinkTelegram()) {
+    <p class="user-manage__login-method-description fd-ui-body-sm">{{ 'USER_MANAGE.TELEGRAM_BACKUP_REQUIRED' | translate }}</p>
+}
+@if (unlinkError(); as error) {
+    <p
+        class="user-manage__method-feedback fd-ui-body-sm"
+        tabindex="-1"
+        [class.user-manage__method-error]="error !== 'USER_MANAGE.TELEGRAM_UNLINK_CANCELLED'"
+        [attr.role]="error === 'USER_MANAGE.TELEGRAM_UNLINK_CANCELLED' ? 'status' : 'alert'"
+        [fdUiFocusWhen]="true"
+    >
+        {{ error | translate }}
+    </p>
+}

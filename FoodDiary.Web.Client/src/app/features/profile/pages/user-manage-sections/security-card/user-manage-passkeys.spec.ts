@@ -1,5 +1,6 @@
 import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { of, Subject } from 'rxjs';
@@ -8,6 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { environment } from '../../../../../../environments/environment';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { PasskeyBrowserService } from '../../../../../shared/auth/passkey-browser.service';
+import { ActiveSessionsFacade } from '../../../lib/active-sessions.facade';
+import type { ActiveSession } from '../../../models/active-session.model';
 import { UserManagePasskeysComponent } from './user-manage-passkeys';
 
 const url = `${environment.apiUrls.auth}/passkeys`;
@@ -17,12 +20,14 @@ const proof = { state: options.state, credentialJson: 'credential' };
 
 const registerAsync = vi.fn<PasskeyBrowserService['registerAsync']>();
 const open = vi.fn();
+const sessions = signal<Array<Pick<ActiveSession, 'isCurrent' | 'browser' | 'operatingSystem'>>>([]);
 let http: HttpTestingController;
 
 beforeEach(() => {
     TestBed.resetTestingModule();
     registerAsync.mockReset().mockResolvedValue(proof);
     open.mockReset();
+    sessions.set([]);
     TestBed.configureTestingModule({
         providers: [
             provideHttpClient(),
@@ -33,6 +38,7 @@ beforeEach(() => {
                 useValue: { canManage: (): boolean => true, isSupported: (): boolean => true, registerAsync },
             },
             { provide: FdUiDialogService, useValue: { open } },
+            { provide: ActiveSessionsFacade, useValue: { sessions } },
         ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -71,10 +77,12 @@ describe('UserManagePasskeysComponent error recovery', () => {
         const confirmation = new Subject<boolean>();
         open.mockReturnValueOnce({ afterClosed: () => confirmation });
         const remove = button(root, 'remove');
-        const add = button(root, 'add');
+        button(root, 'add').click();
+        fixture.detectChanges();
+        const create = button(root, 'create');
         remove.click();
-        add.click();
-        add.click();
+        create.click();
+        create.click();
         remove.click();
         confirmation.next(true);
         confirmation.complete();
@@ -101,6 +109,8 @@ describe('UserManagePasskeysComponent error recovery', () => {
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
         button(root, 'add').click();
+        fixture.detectChanges();
+        button(root, 'create').click();
         http.expectOne(`${url}/register/options`).flush(options);
         await vi.waitFor(() => {
             fixture.detectChanges();
@@ -108,7 +118,51 @@ describe('UserManagePasskeysComponent error recovery', () => {
         });
         http.expectNone(`${url}/register/verify`);
         expect(root.textContent).toContain(key.name);
-        expect(button(root, 'add').disabled).toBe(false);
+        expect(button(root, 'create').disabled).toBe(false);
+    });
+});
+
+describe('UserManagePasskeysComponent passkey name', () => {
+    it('offers the current session name, leaves the keyboard closed and discards cancelled edits', () => {
+        sessions.set([
+            { isCurrent: false, browser: 'Safari', operatingSystem: 'iOS' },
+            { isCurrent: true, browser: ' Chrome ', operatingSystem: 'Windows' },
+        ]);
+        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        http.expectOne(url).flush([]);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        expect(root.querySelector('#passkey-name')).toBeNull();
+        button(root, 'add').click();
+        fixture.detectChanges();
+        const input = nameInput(root);
+        expect(input.value).toBe('Chrome · Windows');
+        expect(input.ownerDocument.activeElement).not.toBe(input);
+        input.value = 'Work laptop';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        sessions.set([{ isCurrent: true, browser: null, operatingSystem: 'Windows' }]);
+        fixture.detectChanges();
+        expect(input.value).toBe('Work laptop');
+        button(root, 'cancel').click();
+        fixture.detectChanges();
+        expect(root.querySelector('#passkey-name')).toBeNull();
+        expect(root.ownerDocument.activeElement).toBe(button(root, 'add'));
+        button(root, 'add').click();
+        fixture.detectChanges();
+        expect(nameInput(root).value).toBe('Windows');
+        http.expectNone(`${url}/register/options`);
+        expect(registerAsync).not.toHaveBeenCalled();
+    });
+
+    it('falls back to the localized name instead of naming the key after another device', () => {
+        sessions.set([{ isCurrent: false, browser: 'Safari', operatingSystem: 'iOS' }]);
+        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        http.expectOne(url).flush([]);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        button(root, 'add').click();
+        fixture.detectChanges();
+        expect(nameInput(root).value).toBe('USER_MANAGE.PASSKEYS.DEFAULT_NAME');
     });
 });
 
@@ -119,14 +173,13 @@ describe('UserManagePasskeysComponent', () => {
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
         expect(registerAsync).not.toHaveBeenCalled();
-        const input = root.querySelector('#passkey-name');
-        if (!(input instanceof HTMLInputElement)) {
-            throw new Error('Passkey name input missing');
-        }
+        button(root, 'add').click();
+        fixture.detectChanges();
+        const input = nameInput(root);
         input.value = ' Laptop ';
         input.dispatchEvent(new Event('input', { bubbles: true }));
         fixture.detectChanges();
-        button(root, 'add').click();
+        button(root, 'create').click();
         http.expectOne({ url: `${url}/register/options`, method: 'POST' }).flush(options);
         const request = await vi.waitFor(() => http.expectOne({ url: `${url}/register/verify`, method: 'POST' }));
         expect(registerAsync).toHaveBeenCalledOnce();
@@ -135,6 +188,7 @@ describe('UserManagePasskeysComponent', () => {
         http.expectOne({ url, method: 'GET' }).flush([key]);
         fixture.detectChanges();
         expect(root.textContent).toContain(key.name);
+        expect(root.querySelector('#passkey-name')).toBeNull();
         expect(root.textContent).toContain('USER_MANAGE.PASSKEYS.CREATED');
         expect(root.textContent).toContain('USER_MANAGE.PASSKEYS.ADDED');
     });
@@ -172,6 +226,8 @@ describe('UserManagePasskeysComponent', () => {
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
         button(root, 'add').click();
+        fixture.detectChanges();
+        button(root, 'create').click();
         http.expectOne(`${url}/register/options`).flush(
             { error: 'Authentication.PasskeyReauthenticationRequired' },
             { status: HttpStatusCode.Forbidden, statusText: 'Forbidden' },
@@ -181,6 +237,14 @@ describe('UserManagePasskeysComponent', () => {
         expect(registerAsync).not.toHaveBeenCalled();
     });
 });
+
+function nameInput(root: HTMLElement): HTMLInputElement {
+    const input = root.querySelector('#passkey-name');
+    if (!(input instanceof HTMLInputElement)) {
+        throw new Error('Passkey name input missing');
+    }
+    return input;
+}
 
 function button(root: HTMLElement, action: string): HTMLButtonElement {
     const target = root.querySelector(`[data-testid="passkey-${action}"] button`);

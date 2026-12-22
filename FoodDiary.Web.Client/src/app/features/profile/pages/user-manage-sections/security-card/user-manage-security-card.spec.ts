@@ -9,7 +9,9 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { environment } from '../../../../../../environments/environment';
 import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
+import { FacebookAuthorizationService } from '../../../../../shared/auth/facebook-authorization.service';
 import { GoogleIdentityService } from '../../../../../shared/auth/google-identity.service';
+import { PasskeyBrowserService } from '../../../../../shared/auth/passkey-browser.service';
 import { utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
 import { ActiveSessionsService } from '../../../api/active-sessions.service';
@@ -52,8 +54,12 @@ describe('UserManageSecurityCardComponent', () => {
         const emitted = vi.fn();
         fixture.componentInstance.googleCredential.subscribe(emitted);
 
-        await fixture.whenStable();
+        expect(googleIdentityService.initializeAsync).not.toHaveBeenCalled();
+        await toggleGoogleAsync(fixture);
         callback?.('credential');
+        await toggleGoogleAsync(fixture);
+        callback?.('late-credential');
+        expect(emitted).toHaveBeenCalledOnce();
 
         expect(googleIdentityService.renderButton).toHaveBeenCalled();
         expect(emitted).toHaveBeenCalledWith('credential');
@@ -125,6 +131,16 @@ describe('Active sessions', () => {
         const host = fixture.nativeElement as HTMLElement;
         const sessions = Array.from(host.querySelectorAll('.user-manage__session'));
         const labels = ['BROWSER', 'TELEGRAM_MINI_APP', 'ADMIN', 'OTHER'];
+        const details = host.querySelector('details.user-manage__sessions');
+        expect(details).toBeInstanceOf(HTMLDetailsElement);
+        const summary = host.querySelector('details.user-manage__sessions > summary');
+        if (!(summary instanceof HTMLElement) || !(details instanceof HTMLDetailsElement)) {
+            throw new Error('Expected sessions disclosure');
+        }
+        expect(details.open).toBe(false);
+        expect(summary.textContent).toContain(String(rows.length));
+        summary.click();
+        expect(details.open).toBe(true);
         expect(sessions).toHaveLength(rows.length);
         expect(host.querySelectorAll('.user-manage__session button')).toHaveLength(rows.filter(row => !row.isCurrent).length);
         for (const [index, session] of sessions.entries()) {
@@ -194,10 +210,22 @@ it.each([undefined, 'https://example.com'])('keeps Telegram unlink available wit
     expect(card?.querySelector('button')?.disabled).toBe(false);
 });
 
+async function toggleGoogleAsync(fixture: ComponentFixture<UserManageSecurityCardComponent>): Promise<void> {
+    const host = fixture.nativeElement as HTMLElement;
+    const button = host.querySelector('[data-testid="google-link"] button');
+    if (!(button instanceof HTMLButtonElement)) {
+        throw new Error('Expected Google connect control');
+    }
+    button.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+}
 describe('Profile Google connection startup', () => {
     it('keeps the password action available when Google is unconfigured', async () => {
         environment.googleClientId = undefined;
         const fixture = await createFixtureAsync(false);
+        await toggleGoogleAsync(fixture);
         const host = fixture.nativeElement as HTMLElement;
 
         expect(host.querySelector('.user-manage__method-actions [role="status"]')?.textContent).toContain('USER_MANAGE.GOOGLE_UNAVAILABLE');
@@ -210,6 +238,7 @@ describe('Profile Google connection startup', () => {
         environment.googleClientId = 'configured-client';
         googleIdentityService.initializeAsync.mockRejectedValueOnce(new Error('Identity SDK unavailable'));
         const fixture = await createFixtureAsync(false);
+        await toggleGoogleAsync(fixture);
         const host = fixture.nativeElement as HTMLElement;
         const status = host.querySelector('.user-manage__method-actions [role="status"]');
 
@@ -225,6 +254,7 @@ describe('Profile Google connection startup', () => {
         environment.googleClientId = 'configured-client';
         googleIdentityService.initializeAsync.mockResolvedValue(undefined);
         const fixture = await createFixtureAsync(false);
+        await toggleGoogleAsync(fixture);
         const host = fixture.nativeElement as HTMLElement;
         const target = host.querySelector('.user-manage__google-button');
         expect(target).not.toBeNull();
@@ -363,7 +393,13 @@ async function createFixtureAsync(
 ): Promise<ComponentFixture<UserManageSecurityCardComponent>> {
     const testingModule = TestBed.configureTestingModule({
         imports: [UserManageSecurityCardComponent],
-        providers: [provideTranslateTesting(), provideRouter([]), { provide: GoogleIdentityService, useValue: googleIdentityService }],
+        providers: [
+            provideTranslateTesting(),
+            provideRouter([]),
+            { provide: FacebookAuthorizationService, useValue: { status: vi.fn().mockReturnValue(of(false)) } },
+            { provide: PasskeyBrowserService, useValue: { canManage: (): boolean => false, isSupported: (): boolean => false } },
+            { provide: GoogleIdentityService, useValue: googleIdentityService },
+        ],
     });
     testingModule.overrideComponent(UserManageSecurityCardComponent, {
         add: { providers: [{ provide: ActiveSessionsService, useValue: sessionApi }] },

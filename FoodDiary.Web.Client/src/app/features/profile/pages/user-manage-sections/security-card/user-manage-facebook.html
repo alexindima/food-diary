@@ -1,34 +1,41 @@
 @if (linked() !== null) {
-    <div class="user-manage__login-method user-manage__login-method--access fd-row fd-gap-sm">
-        <fd-ui-icon class="user-manage__login-method-icon" name="link" />
-        <div class="user-manage__login-method-info fd-stack fd-gap-xs">
-            <div class="user-manage__method-heading">
-                <span class="user-manage__login-method-title">Facebook</span>
-                <span class="user-manage__connection-status" [class.user-manage__connection-status--connected]="linked()">
-                    {{ (linked() ? 'USER_MANAGE.METHOD_CONNECTED' : 'USER_MANAGE.METHOD_NOT_CONNECTED') | translate }}
-                </span>
-            </div>
-            @if (!linked()) {
-                <p class="user-manage__login-method-description fd-ui-body-sm">
-                    {{ (unsavedChanges() ? 'AUTH.FACEBOOK.SAVE_FIRST' : 'AUTH.FACEBOOK.CONNECT_HINT') | translate }}
-                </p>
-                <div class="user-manage__method-actions">
-                    <fd-ui-button
-                        type="button"
-                        variant="secondary"
-                        data-testid="facebook-link"
-                        [loading]="busy()"
-                        [disabled]="unsavedChanges()"
-                        [disabledReason]="'AUTH.FACEBOOK.SAVE_FIRST' | translate"
-                        (click)="link()"
-                    >
-                        {{ 'AUTH.FACEBOOK.CONNECT' | translate }}
-                    </fd-ui-button>
-                </div>
-                @if (failed()) {
-                    <p role="alert">{{ 'AUTH.FACEBOOK.FAILED' | translate }}</p>
-                }
+    <div class="user-manage__security-row">
+        <span class="user-manage__security-icon"
+            ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                    fill="var(--fd-color-blue-500)"
+                    d="M12 0a12 12 0 0 0-1.88 23.85v-8.38H7.08V12h3.04V9.36c0-3.01 1.8-4.68 4.54-4.68 1.31 0 2.69.24 2.69.24v2.95h-1.52c-1.49 0-1.95.92-1.95 1.87V12h3.33l-.53 3.47h-2.8v8.38A12 12 0 0 0 12 0Z"
+                /></svg
+        ></span>
+        <div class="user-manage__security-copy">
+            <strong>Facebook</strong>
+            @if (!linked() && unsavedChanges()) {
+                <p class="user-manage__login-method-description fd-ui-body-sm">{{ 'AUTH.FACEBOOK.SAVE_FIRST' | translate }}</p>
             }
         </div>
+        @if (linked()) {
+            <span class="user-manage__connection-status--connected fd-row fd-gap-xxs fd-ui-body-sm">
+                <fd-ui-icon name="check_circle" size="sm" />
+                {{ 'USER_MANAGE.METHOD_CONNECTED' | translate }}
+            </span>
+        } @else {
+            <fd-ui-button
+                type="button"
+                variant="secondary"
+                fill="outline"
+                size="sm"
+                data-testid="facebook-link"
+                [ariaLabel]="'AUTH.FACEBOOK.CONNECT' | translate"
+                [loading]="busy()"
+                [disabled]="unsavedChanges()"
+                [disabledReason]="'AUTH.FACEBOOK.SAVE_FIRST' | translate"
+                (click)="link()"
+            >
+                {{ 'USER_MANAGE.CONNECT' | translate }}
+            </fd-ui-button>
+        }
     </div>
+    @if (!linked() && failed()) {
+        <p role="alert">{{ 'AUTH.FACEBOOK.FAILED' | translate }}</p>
+    }
 }

@@ -32,6 +32,9 @@ export class UserManageActiveSessionsComponent {
         Tablet: { icon: 'tablet', labelKey: 'USER_MANAGE.SESSION_TABLET' },
         Other: { icon: 'devices', labelKey: 'USER_MANAGE.UNKNOWN_DEVICE' },
     };
+    protected readonly sessionCount = computed(() =>
+        this.activeSessions.isLoading() || this.activeSessions.error() === 'load' ? null : this.activeSessions.sessions().length,
+    );
     protected readonly sessionErrorKey = computed(() =>
         this.activeSessions.error() === 'revoke' ? 'USER_MANAGE.ACTIVE_SESSIONS_REVOKE_ERROR' : 'USER_MANAGE.ACTIVE_SESSIONS_ERROR',
     );

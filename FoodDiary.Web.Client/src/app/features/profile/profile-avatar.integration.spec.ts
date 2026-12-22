@@ -19,6 +19,7 @@ import { AuthService } from '../../services/auth.service';
 import { FrontendObservabilityService } from '../../services/frontend-observability.service';
 import type { DietologistRelationshipHttpResponse } from '../../shared/api/sdk/generated/model/dietologist-relationship-http-response';
 import { type UserProfileOverview, UserService } from '../../shared/api/user.service';
+import { FacebookAuthorizationService } from '../../shared/auth/facebook-authorization.service';
 import { GoogleIdentityService } from '../../shared/auth/google-identity.service';
 import { PasskeyBrowserService } from '../../shared/auth/passkey-browser.service';
 import { TelegramBackupEmailFlowService } from '../../shared/auth/telegram-backup-email-flow.service';
@@ -159,6 +160,7 @@ function profileBoundaryProviders(): Provider[] {
     return [
         { provide: DIETOLOGIST_RELATIONSHIP_ACTIONS, useValue: { getRelationship: () => of(null) } },
         { provide: AuthService, useValue: { isAdmin: () => false } },
+        { provide: FacebookAuthorizationService, useValue: { status: () => of(false) } },
         { provide: PasskeyBrowserService, useValue: { canManage: (): boolean => false, isSupported: (): boolean => false } },
         { provide: TelegramWebAppService, useValue: {} },
         { provide: TelegramBackupEmailFlowService, useValue: { read: () => null } },
@@ -1409,11 +1411,12 @@ async function setupProfileGoogleLinkAsync(): Promise<ProfileGoogleLinkFixture> 
     http.expectOne(request => request.method === 'GET' && request.url === `${environment.apiUrls.auth}/sessions`).flush([]);
     const profile = profilePage(router);
     const security = profile.querySelector('fd-user-manage-security-card');
-    const summary = security?.closest('details')?.querySelector('summary');
-    if (security === null || !(summary instanceof HTMLElement)) {
-        throw new Error('Expected the rendered profile security section');
+    const connectButton = security?.querySelector('[data-testid="google-link"] button');
+    if (security === null || !(connectButton instanceof HTMLButtonElement)) {
+        throw new Error('Expected the rendered profile Google connection action');
     }
-    summary.click();
+    expect(initializeAsync).not.toHaveBeenCalled();
+    connectButton.click();
     const google = await vi.waitFor(() => {
         router.detectChanges();
         return getButton(security, googleLabel);
@@ -1443,7 +1446,7 @@ describe('Profile Google connection', () => {
         router.detectChanges();
         expect(profile.querySelector('.user-manage__form > .user-manage__error')?.textContent).toContain('USER_MANAGE.GOOGLE_LINK_ERROR');
         expect(google.closest('[aria-busy]')?.getAttribute('aria-busy')).toBe('false');
-        expect(security.textContent).toContain('USER_MANAGE.GOOGLE_NOT_CONNECTED');
+        expect(security.querySelector('[data-testid="google-link"] button')?.getAttribute('aria-expanded')).toBe('true');
         expect(toastMessages()).toContain('USER_MANAGE.GOOGLE_LINK_ERROR');
 
         google.click();
@@ -1484,12 +1487,9 @@ describe('Profile Google connection', () => {
 
 function openProfilePasswordDialog(router: RouterTestingHarness, action: string): HTMLElement {
     const method = profilePage(router).querySelector('fd-user-manage-password-method');
-    const summary = method?.closest('details')?.querySelector('summary');
-    if (method === null || summary === null || summary === undefined) {
-        throw new Error('Expected the rendered profile password controls');
+    if (!(method instanceof HTMLElement) || method.closest('details') !== null) {
+        throw new Error('Expected the password controls in a permanent card');
     }
-    summary.click();
-    router.detectChanges();
     getButton(method, action).click();
     TestBed.tick();
     const dialog = document.querySelector('fd-change-password-dialog');
@@ -1564,25 +1564,22 @@ describe('Profile Telegram disconnect with unavailable browser history', () => {
         }).toEqual({
             mountedAtHistoryWrite: true,
             beforeConfirmation: { disabled: true, status: 'USER_MANAGE.METHOD_CONNECTED', alert: null },
-            afterConfirmation: { status: 'USER_MANAGE.METHOD_NOT_CONNECTED', alert: null },
+            afterConfirmation: { status: 'USER_MANAGE.CONNECT', alert: null },
         });
     });
 });
 
 function revealProfileTelegramControls(router: RouterTestingHarness): { connection: Element; trigger: HTMLButtonElement } {
     const connection = profilePage(router).querySelector('fd-user-manage-telegram-connection');
-    const summary = connection?.closest('details')?.querySelector('summary');
-    if (connection === null || summary === null || summary === undefined) {
-        throw new Error('Expected the rendered profile Telegram controls');
+    if (!(connection instanceof HTMLElement) || connection.closest('details') !== null) {
+        throw new Error('Expected the Telegram controls in a permanent card');
     }
-    summary.click();
-    router.detectChanges();
     return { connection, trigger: getButton(connection, 'USER_MANAGE.TELEGRAM_UNLINK') };
 }
 
 function profileTelegramConnectionState(connection: Element): { status: string | null; alert: string | null } {
     return {
-        status: connection.querySelector('.user-manage__connection-status')?.textContent.trim() ?? null,
+        status: connection.querySelector('.user-manage__connection-status, button')?.textContent.trim() ?? null,
         alert: connection.querySelector('[role="alert"]')?.textContent.trim() ?? null,
     };
 }
@@ -1925,14 +1922,9 @@ describe('Profile backup email when browser session storage is unavailable', () 
 
 function requestBackupEmail(router: RouterTestingHarness, email: string): void {
     const widget = profilePage(router).querySelector<HTMLElement>('fd-user-manage-backup-email');
-    const accordion = widget?.closest('details');
-    const summary = accordion?.querySelector('summary');
-    if (widget === null || summary === null || summary === undefined) {
-        throw new Error('Expected backup email settings on the profile');
+    if (!(widget instanceof HTMLElement) || widget.closest('details') !== null) {
+        throw new Error('Expected backup email settings in a permanent card');
     }
-    summary.click();
-    router.detectChanges();
-    expect(accordion?.open).toBe(true);
     typeIntoProfile(accountField(widget, 'input[type="email"]'), email, router);
     getButton(widget, 'USER_MANAGE.BACKUP_EMAIL_SEND').click();
 }

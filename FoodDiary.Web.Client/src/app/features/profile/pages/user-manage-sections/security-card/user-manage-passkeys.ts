@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiTextEnterDirective } from 'fd-ui-kit';
+import { FdUiFocusWhenDirective, FdUiTextEnterDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -12,6 +12,7 @@ import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { UserDateTimePipe } from '../../../../../shared/i18n/user-date-time.pipe';
 import type { Passkey } from '../../../../../shared/models/passkey.model';
+import { ActiveSessionsFacade } from '../../../lib/active-sessions.facade';
 import { PasskeysFacade } from '../../../lib/passkeys.facade';
 
 @Component({
@@ -19,6 +20,7 @@ import { PasskeysFacade } from '../../../lib/passkeys.facade';
     imports: [
         FormField,
         TranslatePipe,
+        FdUiFocusWhenDirective,
         FdUiTextEnterDirective,
         FdUiButtonComponent,
         FdUiIconComponent,
@@ -34,19 +36,42 @@ export class UserManagePasskeysComponent {
     private readonly dialogs = inject(FdUiDialogService);
     private readonly translate = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly activeSessions = inject(ActiveSessionsFacade);
     protected readonly passkeys = inject(PasskeysFacade);
     protected readonly locale = injectCurrentLanguage();
+    protected readonly maxNameLength = 100;
     protected readonly name = form(signal({ name: '' })).name;
+    protected readonly editing = signal(false);
+    protected readonly restoreAddFocus = signal(false);
+    protected readonly suggestedName = computed(() => {
+        const current = this.activeSessions.sessions().find(session => session.isCurrent);
+        const label = [current?.browser?.trim(), current?.operatingSystem?.trim()].filter(Boolean).join(' · ');
+        if (label.length > 0) {
+            return label.slice(0, this.maxNameLength);
+        }
+        this.locale();
+        return this.translate.instant('USER_MANAGE.PASSKEYS.DEFAULT_NAME');
+    });
 
     public constructor() {
         this.passkeys.load();
     }
 
+    protected startSetup(): void {
+        this.passkeys.message.set(null);
+        this.name().value.set(this.suggestedName());
+        this.editing.set(true);
+    }
+
+    protected closeSetup(): void {
+        this.editing.set(false);
+        this.restoreAddFocus.set(true);
+    }
+
     protected add(): void {
         const draft = this.name().value().trim();
-        const name = draft.length > 0 ? draft : this.translate.instant('USER_MANAGE.PASSKEYS.DEFAULT_NAME');
-        this.passkeys.create(name, () => {
-            this.name().value.set('');
+        this.passkeys.create(draft.length > 0 ? draft : this.suggestedName(), () => {
+            this.closeSetup();
         });
     }
 

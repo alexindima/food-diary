@@ -20,7 +20,7 @@ import { form, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective, FdUiPreventUnloadDirective } from 'fd-ui-kit';
+import { FdUiFocusWhenDirective, FdUiHintDirective, FdUiPreventUnloadDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiFormDirective, focusFirstInvalidField } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
@@ -91,6 +91,7 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
         UserManageDietologistCardComponent,
         UserManageNotificationsCardComponent,
         UserManageSecurityCardComponent,
+        FdUiFocusWhenDirective,
         UserManageBackupEmailComponent,
         UserManageComparisonWidgetsComponent,
     ],
@@ -162,6 +163,9 @@ export class UserManageComponent {
     protected readonly hasLoadedProfile = computed(() => this.facade.user() !== null);
     protected readonly isSavingProfile = this.facade.isSavingProfile;
     protected readonly isSurfaceBusy = computed(() => this.surfaceBusySignals().includes(true));
+    protected readonly focusSecurity = computed(
+        () => this.section() === 'security' && this.hasLoadedProfile() && this.intent() !== 'set-password',
+    );
     protected readonly hasPassword = computed(() => hasProfilePassword(this.facade.user()));
     protected readonly hasGoogleIdentity = computed(() => this.facade.user()?.hasGoogleIdentity ?? false);
     protected readonly hasTelegramIdentity = computed(() => this.facade.user()?.hasTelegramIdentity ?? false);
@@ -171,14 +175,15 @@ export class UserManageComponent {
     });
     protected readonly isUnlinkingTelegram = this.facade.isUnlinkingTelegram;
     protected readonly telegramUnlinkError = this.facade.telegramUnlinkError;
-    protected readonly securityExpanded = signal(false);
 
     protected unlinkTelegram(): void {
         void this.facade.unlinkTelegramAsync();
     }
     protected readonly accountEmail = computed(() => this.facade.user()?.email ?? '');
     protected readonly canUsePassword = computed(
-        () => this.hasPassword() || (Boolean(this.facade.user()?.email) && this.facade.user()?.isEmailConfirmed === true),
+        () =>
+            this.hasLoadedProfile() &&
+            (this.hasPassword() || (Boolean(this.facade.user()?.email) && this.facade.user()?.isEmailConfirmed === true)),
     );
     protected readonly isLinkingGoogle = this.facade.isLinkingGoogle;
     protected readonly passwordActionState = computed<PasswordActionState>(() => {
@@ -211,11 +216,6 @@ export class UserManageComponent {
     }
 
     public constructor() {
-        effect(() => {
-            if (this.telegramUnlinkError() !== null || this.section() === 'security') {
-                this.securityExpanded.set(true);
-            }
-        });
         this.buildSelectOptions();
         this.watchTranslations();
         this.watchGoogleLinkResult();

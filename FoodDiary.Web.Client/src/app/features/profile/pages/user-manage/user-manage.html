@@ -40,7 +40,6 @@
                     [currentWaist]="currentWaist()"
                     [hasWeightLoadError]="hasWeightLoadError()"
                     [hasWaistLoadError]="hasWaistLoadError()"
-                    [(securityExpanded)]="securityExpanded"
                     (userFormPatch)="onUserFormPatch($event)"
                     (birthDateEdited)="markUserFormChanged()"
                     (birthDateInputInvalidChange)="birthDateInputInvalid.set($event)"
@@ -48,11 +47,11 @@
                     (weightRetry)="retryWeight()"
                     (waistRetry)="retryWaist()"
                 >
-                    <fd-user-manage-backup-email profileSecurity />
                     <fd-user-manage-security-card
                         profileSecurity
                         data-tour-id="user-manage-security"
-                        [expanded]="securityExpanded()"
+                        tabindex="-1"
+                        [fdUiFocusWhen]="focusSecurity()"
                         [unsavedChanges]="hasUnsavedProfileChanges()"
                         [email]="accountEmail()"
                         [hasGoogleIdentity]="hasGoogleIdentity()"
@@ -66,7 +65,9 @@
                         (telegramUnlink)="unlinkTelegram()"
                         (googleCredential)="linkGoogle($event)"
                         (passwordChange)="openChangePasswordDialog()"
-                    />
+                    >
+                        <fd-user-manage-backup-email />
+                    </fd-user-manage-security-card>
 
                     <fd-user-manage-notifications-card
                         profileNotifications

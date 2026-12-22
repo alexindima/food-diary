@@ -1,19 +1,25 @@
 @if (visible()) {
     <section class="user-manage__email fd-stack fd-gap-xs" aria-labelledby="backup-email-title">
-        <h3 id="backup-email-title">{{ 'USER_MANAGE.BACKUP_EMAIL_TITLE' | translate }}</h3>
         @if (accountEmail(); as address) {
-            <p class="user-manage__email-address">{{ address }}</p>
-            <p class="user-manage__login-method-description fd-ui-body-sm" role="status">
-                {{
-                    (confirmed()
-                        ? hasPassword()
-                            ? 'USER_MANAGE.EMAIL_PASSWORD_READY'
-                            : 'USER_MANAGE.EMAIL_PASSWORD_MISSING'
-                        : 'USER_MANAGE.EMAIL_UNCONFIRMED'
-                    ) | translate
-                }}
-            </p>
+            <div class="user-manage__security-row">
+                <fd-ui-icon class="user-manage__security-icon" name="mail" />
+                <div class="user-manage__security-copy">
+                    <strong id="backup-email-title">{{
+                        (confirmed() ? 'USER_MANAGE.EMAIL_CODE' : 'USER_MANAGE.EMAIL') | translate
+                    }}</strong>
+                    <p class="user-manage__login-method-description fd-ui-body-sm">{{ address }}</p>
+                </div>
+                <span
+                    class="user-manage__security-action user-manage__connection-status fd-row fd-gap-xxs fd-ui-body-sm"
+                    role="status"
+                    [class.user-manage__connection-status--connected]="confirmed()"
+                >
+                    <fd-ui-icon size="sm" [name]="confirmed() ? 'check_circle' : 'info'" />
+                    {{ (confirmed() ? 'USER_MANAGE.EMAIL_CONFIRMED' : 'USER_MANAGE.EMAIL_UNCONFIRMED') | translate }}
+                </span>
+            </div>
         } @else {
+            <strong id="backup-email-title">{{ 'USER_MANAGE.BACKUP_EMAIL_TITLE' | translate }}</strong>
             <p>{{ 'USER_MANAGE.BACKUP_EMAIL_HINT' | translate }}</p>
             <fd-ui-input
                 #emailInput

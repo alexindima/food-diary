@@ -68,24 +68,29 @@ describe('UserManageComponent measurement recovery', () => {
 });
 
 describe('UserManageComponent guided tour', () => {
-    it('opens the security section on return from a Facebook connection', async () => {
+    it('keeps security visible before and after returning from a Facebook connection', async () => {
         await createComponentAsync(null);
+        const host = fixture.nativeElement as HTMLElement;
+        const section = host.querySelector('fd-ui-card fd-user-manage-security-card');
+        expect(section).toBeInstanceOf(HTMLElement);
+        expect(section?.closest('details')).toBeNull();
         fixture.componentRef.setInput('section', 'security');
         fixture.detectChanges();
-        const details = (fixture.nativeElement as HTMLElement).querySelector('fd-user-manage-security-card')?.closest('details');
-        expect(details?.open).toBe(true);
+        expect(host.querySelector('fd-ui-card fd-user-manage-security-card')).toBe(section);
     });
 
-    it('reveals security feedback after a Telegram callback and keeps the section open for retry', async () => {
+    it('renders Telegram callback feedback without opening sessions', async () => {
         await createComponentAsync(null);
-        const section = (fixture.nativeElement as HTMLElement).querySelector('fd-user-manage-security-card')?.closest('details');
-        expect(section?.open).toBe(false);
+        const host = fixture.nativeElement as HTMLElement;
         facade.telegramUnlinkError.set('USER_MANAGE.TELEGRAM_UNLINK_ERROR');
         fixture.detectChanges();
-        expect(section?.open).toBe(true);
+        expect(host.querySelector('fd-user-manage-telegram-connection [role="alert"]')?.textContent).toContain(
+            'USER_MANAGE.TELEGRAM_UNLINK_ERROR',
+        );
+        expect(host.querySelector<HTMLDetailsElement>('details.user-manage__sessions')?.open).toBe(false);
         facade.telegramUnlinkError.set(null);
         fixture.detectChanges();
-        expect(section?.open).toBe(true);
+        expect(host.querySelector('fd-user-manage-telegram-connection [role="alert"]')).toBeNull();
     });
 
     it('reveals every tour section before starting without opening unrelated accordions', async () => {
@@ -1638,11 +1643,9 @@ describe('Profile draft and security actions after account updates', () => {
 
 function securityButton(label: string): HTMLButtonElement {
     const host = fixture.nativeElement as HTMLElement;
-    const section = host.querySelector('fd-user-manage-security-card')?.closest('details');
-    section?.querySelector('summary')?.click();
-    fixture.detectChanges();
+    const section = host.querySelector('fd-ui-card fd-user-manage-security-card');
     const button = [...(section?.querySelectorAll('button') ?? [])].find(candidate => candidate.textContent.trim() === label);
-    if (button === undefined || section?.open !== true) {
+    if (button === undefined || section?.closest('details') !== null) {
         throw new Error('Expected an action in the open security section');
     }
     return button;

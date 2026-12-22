@@ -35,6 +35,7 @@ public sealed class EmailCodeBrowserApiTests(ApiWebApplicationFactory factory) :
         Assert.Multiple(
             () => Assert.Equal(email, body["user"]["email"].GetString()),
             () => Assert.True(body["user"]["isEmailConfirmed"].GetBoolean()),
+            () => Assert.False(body["user"]["hasPassword"].GetBoolean()),
             () => Assert.True(body["rememberMe"].GetBoolean()),
             () => Assert.False(body.TryGetProperty("accessToken", out _)),
             () => Assert.False(body.TryGetProperty("refreshToken", out _)),
@@ -43,6 +44,13 @@ public sealed class EmailCodeBrowserApiTests(ApiWebApplicationFactory factory) :
                 value.Contains("httponly", StringComparison.OrdinalIgnoreCase)));
         using HttpResponseMessage session = await browser.PostAsync("/api/v1/auth/session", content: null);
         session.EnsureSuccessStatusCode();
+        using HttpResponseMessage overview = await browser.GetAsync("/api/v1/users/overview");
+        overview.EnsureSuccessStatusCode();
+        JsonElement profile = (await overview.Content.ReadFromJsonAsync<JsonElement>())["user"];
+        Assert.Multiple(
+            () => Assert.Equal(body["user"]["id"].GetGuid(), profile["id"].GetGuid()),
+            () => Assert.True(profile["isEmailConfirmed"].GetBoolean()),
+            () => Assert.False(profile["hasPassword"].GetBoolean()));
         using HttpResponseMessage replay = await browser.PostAsJsonAsync(LoginRoute, request);
         Assert.Equal(HttpStatusCode.Unauthorized, replay.StatusCode);
         Assert.False(replay.Headers.Contains("Set-Cookie"));
@@ -74,7 +82,10 @@ public sealed class EmailCodeBrowserApiTests(ApiWebApplicationFactory factory) :
         using HttpResponseMessage success = Assert.Single(responses, response => response.IsSuccessStatusCode);
         using HttpResponseMessage rejected = Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Unauthorized);
         Assert.False(rejected.Headers.Contains("Set-Cookie"));
-        Assert.Equal(id, (await success.Content.ReadFromJsonAsync<JsonElement>())["user"]["id"].GetGuid());
+        JsonElement user = (await success.Content.ReadFromJsonAsync<JsonElement>())["user"];
+        Assert.Multiple(
+            () => Assert.Equal(id, user["id"].GetGuid()),
+            () => Assert.True(user["hasPassword"].GetBoolean()));
     }
 
     [RequiresDockerFact]

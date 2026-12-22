@@ -61,8 +61,14 @@ for (const language of ['ru', 'en'] as const) {
         });
 
         await page.goto('/profile');
-        await page.getByText(ru ? 'Безопасность и вход' : 'Security and sign-in', { exact: true }).click();
-        const panel = page.getByRole('region', { name: ru ? 'Активные сессии' : 'Active sessions', exact: true });
+        const security = page.locator('fd-ui-card fd-user-manage-security-card');
+        await expect(page.getByText(ru ? 'Безопасность и вход' : 'Security and sign-in', { exact: true })).toBeVisible();
+        const panel = security.locator('details.user-manage__sessions');
+        const summary = panel.locator('summary');
+        await expect(summary).toContainText(ru ? 'Активные сессии' : 'Active sessions');
+        await expect(panel).toHaveJSProperty('open', false);
+        await summary.click();
+        await expect(panel).toHaveJSProperty('open', true);
         const rows = panel.locator('.user-manage__session');
         await expect(rows).toHaveCount(sessions.length);
         const heading = rows.first().locator('.user-manage__method-heading');

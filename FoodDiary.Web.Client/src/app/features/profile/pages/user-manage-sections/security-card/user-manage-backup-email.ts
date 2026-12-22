@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiTextEnterDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { fdUiCoerceInputTextValue, FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { interval } from 'rxjs';
 
@@ -13,7 +14,7 @@ const SECOND_MS = 1000;
 
 @Component({
     selector: 'fd-user-manage-backup-email',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiInputComponent, FdUiTextEnterDirective],
+    imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent, FdUiInputComponent, FdUiTextEnterDirective],
     templateUrl: './user-manage-backup-email.html',
     styleUrl: '../../user-manage/user-manage.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,7 +27,6 @@ export class UserManageBackupEmailComponent {
     protected readonly visible = computed(() => this.facade.user()?.hasTelegramIdentity === true || this.accountEmail() !== null);
     protected readonly accountEmail = computed(() => this.facade.user()?.email ?? null);
     protected readonly confirmed = computed(() => this.facade.user()?.isEmailConfirmed === true);
-    protected readonly hasPassword = computed(() => this.facade.user()?.hasPassword === true);
     private readonly now = signal(Date.now());
     protected readonly resendSeconds = computed(() => Math.max(0, Math.ceil((this.facade.backupEmailResendAt() - this.now()) / SECOND_MS)));
 

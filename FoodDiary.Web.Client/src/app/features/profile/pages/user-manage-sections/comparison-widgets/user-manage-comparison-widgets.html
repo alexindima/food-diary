@@ -284,6 +284,14 @@
         </fd-ui-card>
     </div>
 
+    <fd-ui-card class="profile-comparison__widget fd-stack fd-gap-md" role="region" aria-labelledby="profile-security-title">
+        <div class="profile-comparison__widget-title fd-row fd-gap-xs">
+            <fd-ui-icon name="lock" />
+            <strong id="profile-security-title">{{ 'USER_MANAGE.SECURITY_SECTION' | translate }}</strong>
+        </div>
+        <ng-content select="[profileSecurity]" />
+    </fd-ui-card>
+
     <section class="profile-comparison__section-links fd-stack" [attr.aria-label]="'USER_MANAGE.COMPARISON.OTHER_SECTIONS' | translate">
         <details class="profile-comparison__accordion profile-comparison__appearance">
             <summary>
@@ -307,17 +315,6 @@
                     [options]="uiStyleOptions()"
                     (valueChange)="userFormPatch.emit({ uiStyle: $event })"
                 />
-            </div>
-        </details>
-        <details #security class="profile-comparison__accordion" [open]="securityExpanded()" (toggle)="securityExpanded.set(security.open)">
-            <summary>
-                <fd-ui-icon name="lock" />
-                <strong>{{ 'USER_MANAGE.SECURITY_SECTION' | translate }}</strong>
-                <span>{{ 'USER_MANAGE.SECURITY_DESC' | translate }}</span>
-                <fd-ui-icon class="profile-comparison__accordion-chevron" name="expand_more" />
-            </summary>
-            <div class="profile-comparison__accordion-content">
-                <ng-content select="[profileSecurity]" />
             </div>
         </details>
         <details class="profile-comparison__accordion">

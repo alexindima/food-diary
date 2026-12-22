@@ -69,13 +69,14 @@ describe('UserManageBackupEmailComponent', () => {
         expect((fixture.nativeElement as HTMLElement).textContent).toContain('confirmed@example.com');
     });
 
-    it.each([false, true])('describes confirmed email according to password availability %s', hasPassword => {
+    it.each([false, true])('shows only email confirmation, independently of password availability %s', hasPassword => {
         facade.user.set({ hasTelegramIdentity: false, email: 'user@example.test', isEmailConfirmed: true, hasPassword });
         const fixture = TestBed.createComponent(UserManageBackupEmailComponent);
         fixture.detectChanges();
-        expect((fixture.nativeElement as HTMLElement).querySelector('[role="status"]')?.textContent).toContain(
-            hasPassword ? 'USER_MANAGE.EMAIL_PASSWORD_READY' : 'USER_MANAGE.EMAIL_PASSWORD_MISSING',
-        );
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('[role="status"]')?.textContent).toContain('USER_MANAGE.EMAIL_CONFIRMED');
+        expect(host.textContent).toContain('USER_MANAGE.EMAIL_CODE');
+        expect(host.textContent).not.toContain('PASSWORD');
     });
 
     it('explains an invalid submit and focuses its field without sending a request', () => {

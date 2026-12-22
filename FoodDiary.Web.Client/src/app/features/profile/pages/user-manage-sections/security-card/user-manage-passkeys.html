@@ -1,24 +1,93 @@
 @if (passkeys.visible) {
-    <section class="user-manage__sessions fd-stack fd-gap-sm" aria-labelledby="passkeys-title" [attr.aria-busy]="passkeys.busy()">
-        <div class="user-manage__sessions-header">
-            <h3 id="passkeys-title">{{ 'USER_MANAGE.PASSKEYS.TITLE' | translate }}</h3>
-            <p class="fd-ui-body-sm">
-                {{ (passkeys.supported ? 'USER_MANAGE.PASSKEYS.HINT' : 'USER_MANAGE.PASSKEYS.UNSUPPORTED') | translate }}
-            </p>
+    <section class="fd-stack fd-gap-sm" aria-labelledby="passkeys-title" [attr.aria-busy]="passkeys.busy()">
+        <div class="user-manage__security-row">
+            <fd-ui-icon class="user-manage__security-icon" name="fingerprint" />
+            <div class="user-manage__security-copy">
+                <strong id="passkeys-title">{{ 'USER_MANAGE.PASSKEYS.TITLE' | translate }}</strong>
+                <p class="user-manage__login-method-description fd-ui-body-sm">
+                    {{ (passkeys.supported ? 'USER_MANAGE.PASSKEYS.HINT' : 'USER_MANAGE.PASSKEYS.UNSUPPORTED') | translate }}
+                </p>
+            </div>
+            @if (passkeys.supported && !passkeys.loadFailed() && !editing()) {
+                <fd-ui-button
+                    data-testid="passkey-add"
+                    class="user-manage__security-action"
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    fill="outline"
+                    [ariaLabel]="'USER_MANAGE.PASSKEYS.ADD' | translate"
+                    [disabled]="passkeys.busy()"
+                    [disabledReason]="passkeys.busy() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
+                    [fdUiFocusWhen]="restoreAddFocus()"
+                    (fdUiFocused)="restoreAddFocus.set(false)"
+                    (click)="startSetup()"
+                >
+                    {{ 'COMMON.ADD' | translate }}
+                </fd-ui-button>
+            }
         </div>
+        @if (passkeys.loadFailed()) {
+            <p role="alert">{{ 'USER_MANAGE.PASSKEYS.LOAD_FAILED' | translate }}</p>
+            <fd-ui-button type="button" variant="secondary" fill="outline" (click)="passkeys.load()">
+                {{ 'USER_MANAGE.ACTIVE_SESSIONS_RELOAD' | translate }}
+            </fd-ui-button>
+        } @else if (editing()) {
+            <div class="fd-ui-surface fd-ui-surface--raised fd-stack fd-gap-sm">
+                <p class="user-manage__login-method-description fd-ui-body-sm" tabindex="-1" [fdUiFocusWhen]="true">
+                    {{ 'USER_MANAGE.PASSKEYS.SETUP_HINT' | translate }}
+                </p>
+                <fd-ui-input
+                    id="passkey-name"
+                    autocomplete="off"
+                    [formField]="name"
+                    [maximumLength]="maxNameLength"
+                    [controlReadonly]="passkeys.busy()"
+                    [label]="'USER_MANAGE.PASSKEYS.NAME' | translate"
+                    [placeholder]="suggestedName()"
+                    (fdUiTextEnter)="add()"
+                />
+                <div class="fd-row fd-wrap fd-justify-end fd-gap-sm">
+                    <fd-ui-button
+                        data-testid="passkey-cancel"
+                        type="button"
+                        variant="secondary"
+                        fill="outline"
+                        [disabled]="passkeys.busy()"
+                        [disabledReason]="passkeys.busy() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
+                        (click)="closeSetup()"
+                    >
+                        {{ 'COMMON.CANCEL' | translate }}
+                    </fd-ui-button>
+                    <fd-ui-button
+                        data-testid="passkey-create"
+                        type="button"
+                        [loading]="passkeys.creating()"
+                        [disabled]="passkeys.busy()"
+                        [disabledReason]="passkeys.busy() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
+                        (click)="add()"
+                    >
+                        {{ 'USER_MANAGE.PASSKEYS.CREATE' | translate }}
+                    </fd-ui-button>
+                </div>
+            </div>
+        }
+        @if (passkeys.message(); as message) {
+            <p class="fd-ui-body-sm" role="status">{{ message | translate }}</p>
+        }
         @for (key of passkeys.keys(); track key.id) {
-            <div class="user-manage__login-method user-manage__passkey fd-row fd-gap-sm">
-                <fd-ui-icon class="user-manage__login-method-icon" name="key" />
-                <div class="user-manage__login-method-info fd-stack fd-gap-xxs">
-                    <strong class="user-manage__login-method-title user-manage__email-address">{{ key.name }}</strong>
-                    <div class="user-manage__login-method-description fd-ui-body-sm">
+            <div class="user-manage__security-row">
+                <fd-ui-icon class="user-manage__security-icon" name="key" />
+                <div class="user-manage__security-copy">
+                    <strong class="user-manage__email-address">{{ key.name }}</strong>
+                    <p class="user-manage__login-method-description fd-ui-body-sm">
                         {{ (key.lastUsedAtUtc ? 'USER_MANAGE.PASSKEYS.LAST_USED' : 'USER_MANAGE.PASSKEYS.CREATED') | translate }}
                         {{ key.lastUsedAtUtc ?? key.createdAtUtc | userDateTime: 'medium' : locale() }}
-                    </div>
+                    </p>
                 </div>
                 <fd-ui-button
                     data-testid="passkey-remove"
-                    class="user-manage__passkey-remove"
+                    class="user-manage__security-action"
                     type="button"
                     size="sm"
                     variant="secondary"
@@ -30,38 +99,6 @@
                     {{ 'USER_MANAGE.PASSKEYS.REMOVE' | translate }}
                 </fd-ui-button>
             </div>
-        }
-        @if (passkeys.loadFailed()) {
-            <p role="alert">{{ 'USER_MANAGE.PASSKEYS.LOAD_FAILED' | translate }}</p>
-            <fd-ui-button type="button" variant="secondary" fill="outline" (click)="passkeys.load()">
-                {{ 'USER_MANAGE.ACTIVE_SESSIONS_RELOAD' | translate }}
-            </fd-ui-button>
-        } @else if (passkeys.supported) {
-            <fd-ui-input
-                id="passkey-name"
-                autocomplete="off"
-                [formField]="name"
-                [maximumLength]="100"
-                [label]="'USER_MANAGE.PASSKEYS.NAME' | translate"
-                [placeholder]="'USER_MANAGE.PASSKEYS.DEFAULT_NAME' | translate"
-                (fdUiTextEnter)="add()"
-            />
-            <fd-ui-button
-                data-testid="passkey-add"
-                type="button"
-                variant="secondary"
-                fill="outline"
-                icon="add"
-                [loading]="passkeys.creating()"
-                [disabled]="passkeys.busy()"
-                [disabledReason]="passkeys.busy() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-                (click)="add()"
-            >
-                {{ 'USER_MANAGE.PASSKEYS.ADD' | translate }}
-            </fd-ui-button>
-        }
-        @if (passkeys.message(); as message) {
-            <p class="fd-ui-body-sm" role="status">{{ message | translate }}</p>
         }
     </section>
 }

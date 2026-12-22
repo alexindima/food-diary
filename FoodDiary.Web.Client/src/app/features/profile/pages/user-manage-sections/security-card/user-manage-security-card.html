@@ -1,4 +1,90 @@
-<div class="user-manage__security fd-stack fd-gap-sm">
+<section class="user-manage__security-group" aria-labelledby="login-methods-title">
+    <h3 id="login-methods-title">{{ 'USER_MANAGE.SIGN_IN_METHODS' | translate }}</h3>
+    <ng-content />
+    <fd-user-manage-password-method
+        [available]="canUsePassword()"
+        [actionState]="passwordActionState()"
+        (passwordChange)="passwordChange.emit()"
+    />
+    @defer (on viewport; when focused()) {
+        <fd-user-manage-passkeys />
+    } @placeholder {
+        <div class="user-manage__security-placeholder" aria-hidden="true"></div>
+    }
+</section>
+
+<section class="user-manage__security-group" aria-labelledby="login-providers-title">
+    <h3 id="login-providers-title">{{ 'USER_MANAGE.SIGN_IN_PROVIDERS' | translate }}</h3>
+    <div class="user-manage__security-row">
+        <span class="user-manage__security-icon"
+            ><svg viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+                <path
+                    fill="#4285f4"
+                    d="M17.64 9.205c0-.638-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.715v2.258h2.909c1.703-1.568 2.683-3.878 2.683-6.613Z"
+                />
+                <path
+                    fill="#34a853"
+                    d="M9 18c2.43 0 4.468-.806 5.957-2.182l-2.91-2.258c-.805.54-1.835.86-3.047.86-2.34 0-4.321-1.582-5.03-3.71H.962v2.332A9 9 0 0 0 9 18Z"
+                />
+                <path
+                    fill="#fbbc05"
+                    d="M3.97 10.71A5.41 5.41 0 0 1 3.69 9c0-.593.101-1.17.28-1.71V4.958H.962A9.02 9.02 0 0 0 0 9c0 1.454.347 2.826.962 4.042Z"
+                />
+                <path
+                    fill="#ea4335"
+                    d="M9 3.58c1.321 0 2.507.455 3.44 1.346l2.582-2.58C13.464.89 11.427 0 9 0A9 9 0 0 0 .962 4.958L3.97 7.29C4.679 5.162 6.66 3.58 9 3.58Z"
+                /></svg
+        ></span>
+        <div class="user-manage__security-copy">
+            <strong>Google</strong>
+            @if (hasGoogleIdentity()) {
+                <p class="user-manage__login-method-description fd-ui-body-sm">
+                    {{ 'USER_MANAGE.GOOGLE_CONNECTED_AS' | translate: { email: email() } }}
+                </p>
+            }
+        </div>
+        @if (hasGoogleIdentity()) {
+            <span class="user-manage__security-action user-manage__connection-status--connected fd-row fd-gap-xxs fd-ui-body-sm">
+                <fd-ui-icon name="check_circle" size="sm" />
+                {{ 'USER_MANAGE.METHOD_CONNECTED' | translate }}
+            </span>
+        } @else {
+            <fd-ui-button
+                data-testid="google-link"
+                type="button"
+                variant="secondary"
+                fill="outline"
+                size="sm"
+                [ariaLabel]="(googleExpanded() ? 'COMMON.CANCEL' : 'USER_MANAGE.GOOGLE_CONNECT') | translate"
+                [ariaExpanded]="googleExpanded()"
+                [ariaControls]="googleExpanded() ? 'profile-google-connect' : null"
+                [loading]="isLinkingGoogle()"
+                (click)="toggleGoogle()"
+            >
+                {{ (googleExpanded() ? 'COMMON.CANCEL' : 'USER_MANAGE.CONNECT') | translate }}
+            </fd-ui-button>
+        }
+    </div>
+    @if (googleExpanded() && !hasGoogleIdentity()) {
+        <div id="profile-google-connect" class="user-manage__method-actions">
+            <div
+                #googleButton
+                class="user-manage__google-button"
+                [attr.aria-busy]="isLinkingGoogle()"
+                [attr.inert]="isLinkingGoogle() ? '' : null"
+            ></div>
+            @if (!isGoogleReady()) {
+                <span class="user-manage__connection-status" role="status">
+                    {{ (isGoogleUnavailable() ? 'USER_MANAGE.GOOGLE_UNAVAILABLE' : 'USER_MANAGE.GOOGLE_LOADING') | translate }}
+                </span>
+            }
+        </div>
+    }
+    @defer (on viewport; when focused()) {
+        <fd-user-manage-facebook [unsavedChanges]="unsavedChanges()" />
+    } @placeholder {
+        <div class="user-manage__security-placeholder" aria-hidden="true"></div>
+    }
     <fd-user-manage-telegram-connection
         [hasTelegramIdentity]="hasTelegramIdentity()"
         [canUnlinkTelegram]="canUnlinkTelegram()"
@@ -6,55 +92,5 @@
         [unlinkError]="telegramUnlinkError()"
         (telegramUnlink)="telegramUnlink.emit()"
     />
-    <div class="user-manage__login-method user-manage__login-method--access fd-row fd-gap-sm">
-        <div class="user-manage__google-mark" aria-hidden="true">G</div>
-        <div class="user-manage__login-method-info fd-stack fd-gap-xxs">
-            <div class="user-manage__method-heading">
-                <span class="user-manage__login-method-title">Google</span>
-                <span class="user-manage__connection-status" [class.user-manage__connection-status--connected]="hasGoogleIdentity()">
-                    {{ (hasGoogleIdentity() ? 'USER_MANAGE.METHOD_CONNECTED' : 'USER_MANAGE.METHOD_NOT_CONNECTED') | translate }}
-                </span>
-            </div>
-            @if (hasGoogleIdentity()) {
-                <div class="user-manage__login-method-description fd-ui-body-sm">
-                    {{ 'USER_MANAGE.GOOGLE_CONNECTED_AS' | translate: { email: email() } }}
-                </div>
-            } @else {
-                <div class="user-manage__login-method-description fd-ui-body-sm">
-                    {{ 'USER_MANAGE.GOOGLE_NOT_CONNECTED' | translate }}
-                </div>
-                <div class="user-manage__method-actions">
-                    <div
-                        #googleButton
-                        class="user-manage__google-button"
-                        [attr.aria-busy]="isLinkingGoogle()"
-                        [class.user-manage__google-button--busy]="isLinkingGoogle()"
-                    ></div>
-                    @if (isGoogleUnavailable()) {
-                        <span class="user-manage__connection-status" role="status">
-                            {{ 'USER_MANAGE.GOOGLE_UNAVAILABLE' | translate }}
-                        </span>
-                    } @else if (!isGoogleReady()) {
-                        <span class="user-manage__connection-status" role="status">
-                            {{ 'USER_MANAGE.GOOGLE_LOADING' | translate }}
-                        </span>
-                    }
-                </div>
-            }
-        </div>
-    </div>
-
-    @defer (when expanded()) {
-        <fd-user-manage-facebook [unsavedChanges]="unsavedChanges()" />
-    }
-    <fd-user-manage-password-method
-        [available]="canUsePassword()"
-        [actionState]="passwordActionState()"
-        (passwordChange)="passwordChange.emit()"
-    />
-</div>
-
-@defer (when expanded()) {
-    <fd-user-manage-passkeys />
-}
+</section>
 <fd-user-manage-active-sessions />

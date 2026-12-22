@@ -2019,8 +2019,7 @@ test('Telegram disconnection requires confirmation and keeps the profile open', 
     });
 
     await page.goto('/profile');
-    await page.getByText('Безопасность и вход', { exact: true }).click();
-    const telegram = page.locator('fd-user-manage-telegram-connection');
+    const telegram = page.locator('fd-ui-card fd-user-manage-security-card fd-user-manage-telegram-connection');
     const disconnect = telegram.getByRole('button', { name: 'Отключить Telegram' });
     const dialog = page.getByRole('dialog', { name: 'Отключить Telegram' });
     await disconnect.click();
@@ -2041,7 +2040,8 @@ test('Telegram disconnection requires confirmation and keeps the profile open', 
     await password.fill('fixture-password');
     await submit.click();
     await expect(dialog).toBeHidden();
-    await expect(telegram).toContainText('Не подключён');
+    await expect(telegram.getByRole('button', { name: 'Подключить Telegram', exact: true })).toBeVisible();
+    await expect(telegram).toContainText('Дневник будет доступен и в боте.');
     await expect(page.getByText('Telegram отключён. Вы остались в профиле.')).toBeVisible();
     await expect(page).toHaveURL(/\/profile$/u);
     expect(attempts).toBe(2);

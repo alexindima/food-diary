@@ -42,7 +42,30 @@ async function addAuthenticatorAsync(page: Page): Promise<{ session: CDPSession;
 
 async function openSecurityAsync(page: Page): Promise<void> {
     await page.goto('/profile');
-    await page.getByText('Security and sign-in', { exact: true }).click();
+    const security = page.locator('fd-ui-card fd-user-manage-security-card');
+    await security.scrollIntoViewIfNeeded();
+    const passkeys = security.locator('fd-user-manage-passkeys');
+    await expect(passkeys.getByRole('button', { name: 'Add passkey', exact: true })).toBeVisible();
+}
+
+async function registerPasskeyAsync(browser: Page): Promise<void> {
+    await openSecurityAsync(browser);
+    const add = browser.getByTestId('passkey-add').getByRole('button');
+    const name = browser.getByLabel('Passkey name');
+    await expect(name).toBeHidden();
+    await add.click();
+    await expect(name).toHaveValue(/\S/u);
+    await browser.getByTestId('passkey-cancel').getByRole('button').click();
+    await expect(name).toBeHidden();
+    await add.click();
+    await name.fill(PASSKEY_NAME);
+    const saved = browser.waitForResponse(`**${PASSKEYS}/register/verify`);
+    await browser.getByTestId('passkey-create').getByRole('button').click();
+    const savedResponse = await saved;
+    expect(savedResponse.status()).toBe(HTTP_NO_CONTENT);
+    await checkOriginAsync(savedResponse);
+    await expect(name).toBeHidden();
+    await expect(browser.getByText(PASSKEY_NAME, { exact: true })).toBeVisible();
 }
 
 async function signOutAsync(page: Page): Promise<void> {
@@ -152,14 +175,7 @@ test('a website passkey signs in from the browser and standalone app until revok
         await browser.setViewportSize({ width: 1280, height: 900 });
         await prepareProfileAsync(context.request, email, owned.credentials.password);
         const device = await addAuthenticatorAsync(browser);
-        await openSecurityAsync(browser);
-        await browser.getByLabel('Passkey name').fill(PASSKEY_NAME);
-        const saved = browser.waitForResponse(`**${PASSKEYS}/register/verify`);
-        await browser.getByRole('button', { name: 'Add passkey' }).click();
-        const savedResponse = await saved;
-        expect(savedResponse.status()).toBe(HTTP_NO_CONTENT);
-        await checkOriginAsync(savedResponse);
-        await expect(browser.getByText(PASSKEY_NAME, { exact: true })).toBeVisible();
+        await registerPasskeyAsync(browser);
         await signOutAsync(browser);
         await signInAsync(browser, userId, false);
 
