@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7780,
+    "productionFiles": 7785,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1122,
@@ -12297,6 +12297,14 @@
       "structuralRiskScore": 13.4
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/composition/dashboard-fasting.providers.ts",
+      "nonBlankLines": 22,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.44
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/composition/dashboard-measurement.providers.ts",
       "nonBlankLines": 43,
       "decisionPoints": 0,
@@ -13170,19 +13178,43 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.ts",
-      "nonBlankLines": 176,
-      "decisionPoints": 23,
+      "nonBlankLines": 216,
+      "decisionPoints": 20,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.02
+      "structuralRiskScore": 34.32
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-timeline.ts",
-      "nonBlankLines": 103,
-      "decisionPoints": 19,
+      "nonBlankLines": 80,
+      "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 30.56
+      "structuralRiskScore": 13.6
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-panorama/fasting-panorama.ts",
+      "nonBlankLines": 109,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 3.68
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-plan.ts",
+      "nonBlankLines": 128,
+      "decisionPoints": 10,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 17.56
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-quick-check/fasting-quick-check.ts",
+      "nonBlankLines": 149,
+      "decisionPoints": 24,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 38.98
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.ts",
@@ -13370,11 +13402,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/dashboard.routes.ts",
-      "nonBlankLines": 12,
+      "nonBlankLines": 13,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.24
+      "structuralRiskScore": 0.26
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.ts",
@@ -13626,11 +13658,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-fasting-block/dashboard-fasting-block.ts",
-      "nonBlankLines": 26,
+      "nonBlankLines": 27,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.52
+      "structuralRiskScore": 0.54
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-hydration-block/dashboard-hydration-block.ts",
@@ -13690,11 +13722,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "nonBlankLines": 557,
+      "nonBlankLines": 556,
       "decisionPoints": 66,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 110.14
+      "structuralRiskScore": 110.12
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
@@ -14303,6 +14335,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 1.96
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/contracts/fasting-check-in-actions.ts",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/fasting.routes.ts",

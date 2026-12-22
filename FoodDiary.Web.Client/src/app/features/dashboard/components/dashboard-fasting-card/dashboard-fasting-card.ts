@@ -1,195 +1,224 @@
-import { DecimalPipe } from '@angular/common';
 import {
-    afterRenderEffect,
+    afterNextRender,
     ChangeDetectionStrategy,
     Component,
     computed,
-    DestroyRef,
     effect,
     type ElementRef,
     inject,
+    Injector,
     input,
+    linkedSignal,
+    output,
     signal,
     viewChild,
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiIconComponent } from 'fd-ui-kit';
 
-import { DashboardWidgetFrameComponent } from '../../../../components/shared/dashboard-widget-frame/dashboard-widget-frame';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { buildFastingTimerCardComputedState } from '../../../../shared/lib/fasting-timer-card-state';
+import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
+import { formatFastingDuration } from '../../../../shared/lib/fasting-timer-card-state';
 import { PERCENT_MULTIPLIER } from '../../../../shared/lib/nutrition.constants';
-import { MS_PER_SECOND } from '../../../../shared/lib/time.constants';
+import { HOURS_PER_DAY, MINUTES_PER_HOUR, MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND } from '../../../../shared/lib/time.constants';
 import type { FastingSession } from '../../../../shared/models/fasting.data';
-import { buildDashboardFastingCycle, buildDashboardFastingDayTicks, buildDashboardFastingTimeline } from './dashboard-fasting-timeline';
+import { buildDashboardFastingCycle, buildDashboardFastingTimeline, buildFastingScale } from './dashboard-fasting-timeline';
+import { FastingPanoramaComponent } from './fasting-panorama/fasting-panorama';
+import { FastingPlanComponent } from './fasting-plan';
+import { FastingQuickCheckComponent } from './fasting-quick-check/fasting-quick-check';
 
-const EMPTY_DURATION_MS = 0;
+type Panel = 'overview' | 'plan' | 'check-in';
+const SECONDS_SUFFIX = -3;
 
 @Component({
     selector: 'fd-dashboard-fasting-card',
-    imports: [DecimalPipe, TranslatePipe, FdUiIconComponent, DashboardWidgetFrameComponent],
+    imports: [
+        TranslatePipe,
+        UserDateTimePipe,
+        FdUiIconComponent,
+        FastingPanoramaComponent,
+        FastingPlanComponent,
+        FastingQuickCheckComponent,
+    ],
     templateUrl: './dashboard-fasting-card.html',
     styleUrl: './dashboard-fasting-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardFastingCardComponent {
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly translateService = inject(TranslateService);
-    protected readonly currentLanguage = injectCurrentLanguage();
-    private readonly now = signal(new Date());
-    private timerInterval: ReturnType<typeof setInterval> | null = null;
-    private readonly cycleList = viewChild<ElementRef<HTMLOListElement>>('cycleList');
-    private positionedCycleDay: Element | null = null;
+    private readonly injector = inject(Injector);
+    private readonly translate = inject(TranslateService);
 
     public readonly session = input.required<FastingSession | null>();
-    protected readonly timeline = computed(() => buildDashboardFastingTimeline(this.session(), this.elapsedMs()));
-    private readonly timeFormatter = computed(
-        () => new Intl.DateTimeFormat(this.currentLanguage(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
-    );
-    private readonly dateFormatter = computed(() => new Intl.DateTimeFormat(this.currentLanguage(), { day: 'numeric', month: 'short' }));
-    protected readonly dayTicks = computed(() =>
-        buildDashboardFastingDayTicks(this.timeline()).map(tick => ({
-            position: tick.position,
-            label: this.dateFormatter().format(tick.date),
-        })),
-    );
-    protected readonly axisLabels = computed(() => {
-        const axis = this.timeline();
-        return {
-            currentTime: this.formatTime(axis.current),
-            startTime: this.formatTime(axis.start),
-            startDateLabel: this.formatDate(axis.start),
-            boundaryTime: this.formatTime(axis.boundaryDate),
-            endTime: this.formatTime(axis.end),
-            endDateLabel: this.formatDate(axis.end),
-        };
+    public readonly navigate = output();
+    public readonly refresh = output();
+
+    protected readonly language = injectCurrentLanguage();
+    private readonly planButton = viewChild<ElementRef<HTMLButtonElement>>('planButton');
+    private readonly checkButton = viewChild<ElementRef<HTMLButtonElement>>('checkButton');
+    private readonly now = signal(new Date());
+    private readonly sessionId = computed(() => this.session()?.id);
+    protected readonly panel = linkedSignal<Panel>(() => {
+        this.sessionId();
+        return 'overview';
     });
-    protected readonly fastFill = computed(() =>
-        this.timeline().intermittent ? Math.min(this.timeline().position, this.timeline().boundary) : this.timeline().position,
-    );
-    protected readonly eatFill = computed(() =>
-        this.timeline().intermittent ? Math.max(0, this.timeline().position - this.timeline().boundary) : 0,
-    );
-    protected readonly cycleDays = computed(() => buildDashboardFastingCycle(this.session()));
-    protected readonly cycleProtocol = computed(() => `${this.session()?.cyclicFastDays ?? 1}:${this.session()?.cyclicEatDays ?? 1}`);
+    protected readonly showElapsed = linkedSignal(() => {
+        this.sessionId();
+        return false;
+    });
+    protected readonly minuteOfDay = computed(() => this.now().getHours() * MINUTES_PER_HOUR + this.now().getMinutes());
+    protected readonly timeline = computed(() => {
+        const session = this.session();
+        const start = session !== null ? Date.parse(session.startedAtUtc) : Number.NaN;
+        const end = session === null || session.endedAtUtc === null ? this.now().getTime() : Date.parse(session.endedAtUtc);
+        const elapsed = Number.isFinite(end - start) ? Math.max(0, end - start) : 0;
+        return buildDashboardFastingTimeline(session, elapsed);
+    });
+    private readonly cycleDays = computed(() => buildDashboardFastingCycle(this.session()));
+    protected readonly protocol = computed(() => {
+        this.language();
+        const session = this.session();
+        const axis = this.timeline();
+        if (session === null) {
+            return '';
+        }
+        if (axis.intermittent) {
+            return `${axis.fastHours}:${HOURS_PER_DAY - axis.fastHours}`;
+        }
+        const days = this.cycleDays();
+        if (days.length === 0) {
+            return this.hours(axis.durationHours);
+        }
+        const fast = days.filter(day => !day.eating).length;
+        const day = days.find(item => item.current)?.day;
+        const label = this.translate.instant('DASHBOARD.FASTING_CARD.CYCLE_DAY', { day, total: days.length });
+        return `${fast}:${days.length - fast} · ${label}`;
+    });
     protected readonly phaseIcon = computed(() => (this.timeline().eating ? 'restaurant' : 'bedtime'));
-    protected readonly phaseLabelKey = computed(() => (this.timeline().eating ? 'FASTING.EATING_WINDOW' : 'FASTING.FASTING_WINDOW'));
-    protected readonly stageTitleKey = computed(() => (this.timeline().eating ? 'FASTING.EATING_WINDOW' : this.fastingStageTitleKey()));
-    protected readonly stageDescriptionKey = computed(() => {
-        if (this.timeline().eating) {
-            return 'FASTING.REDESIGN.STAGE_DESCRIPTION.EATING';
+    protected readonly over = computed(() => this.timeline().remainingMs < 0);
+    protected readonly timerLabel = computed(() => {
+        if (this.showElapsed()) {
+            return 'DASHBOARD.FASTING_CARD.ELAPSED';
         }
-        const titleKey = this.state().stage?.titleKey;
-        return (
-            titleKey?.replace('FASTING.STAGES.', 'FASTING.REDESIGN.STAGE_DESCRIPTION.').replace('.TITLE', '') ??
-            'FASTING.REDESIGN.STAGE_DESCRIPTION.EARLY'
-        );
-    });
-    protected readonly phaseDurationHours = computed(() => {
+        if (this.over()) {
+            return 'DASHBOARD.FASTING_CARD.OVER';
+        }
         const axis = this.timeline();
-        return axis.intermittent ? (axis.eating ? axis.eatHours : axis.fastHours) : (this.session()?.plannedDurationHours ?? 0);
-    });
-    protected readonly stageSummary = computed(() => {
-        this.currentLanguage();
-        const view = this.state();
-        if (view.isOvertime) {
-            return this.translateService.instant('FASTING.REDESIGN.PAST_TARGET');
+        if (axis.intermittent) {
+            return axis.eating ? 'FASTING.NEXT_FAST' : 'DASHBOARD.FASTING_CARD.UNTIL_EATING';
         }
-        if (!this.timeline().eating && view.nextStageFormatted !== null) {
-            return this.translateService.instant('FASTING.STAGES.NEXT_IN', { time: view.nextStageFormatted });
+        if (axis.eating) {
+            return 'DASHBOARD.FASTING_CARD.UNTIL_WINDOW_END';
         }
-        return `${this.translateService.instant(view.remainingLabelKey)}: ${view.remainingFormatted}`;
+        const days = this.cycleDays();
+        if (days.length === 0) {
+            return 'DASHBOARD.FASTING_CARD.UNTIL_GOAL';
+        }
+        const current = days.findIndex(day => day.current);
+        return days[current + 1]?.eating === true ? 'DASHBOARD.FASTING_CARD.UNTIL_EATING' : 'DASHBOARD.FASTING_CARD.UNTIL_DAY_END';
     });
-
-    private fastingStageTitleKey(): string {
-        const key = this.state().stage?.titleKey;
-        return key === 'FASTING.STAGES.STORED_ENERGY.TITLE' ? 'FASTING.REDESIGN.STORED_ENERGY_SHORT' : (key ?? 'FASTING.REDESIGN.READY');
-    }
-
-    private formatTime(date: Date | null): string {
-        return date === null ? '—' : this.timeFormatter().format(date);
-    }
-
-    private formatDate(date: Date | null): string {
-        return date === null ? '' : this.dateFormatter().format(date);
-    }
-
-    protected readonly state = computed(() =>
-        buildFastingTimerCardComputedState({
-            session: this.session(),
-            elapsedMs: this.elapsedMs(),
-        }),
+    protected readonly markIcon = computed(() => {
+        if (this.showElapsed()) {
+            return this.phaseIcon();
+        }
+        if (this.timerLabel() === 'DASHBOARD.FASTING_CARD.UNTIL_EATING') {
+            return 'restaurant';
+        }
+        return this.timeline().eating ? 'bedtime' : 'flag';
+    });
+    protected readonly toggleLabel = computed(() => {
+        if (!this.showElapsed()) {
+            return 'DASHBOARD.FASTING_CARD.SHOW_ELAPSED';
+        }
+        return this.over() ? 'DASHBOARD.FASTING_CARD.SHOW_OVERTIME' : 'DASHBOARD.FASTING_CARD.SHOW_REMAINING';
+    });
+    protected readonly elapsed = computed(() => formatFastingDuration(this.timeline().elapsedMs));
+    protected readonly clock = computed(() => {
+        const remaining = this.timeline().remainingMs;
+        const countdown = Math.ceil(remaining / MS_PER_SECOND) * MS_PER_SECOND;
+        const value = this.showElapsed() ? this.elapsed() : formatFastingDuration(Math.abs(countdown));
+        const prefix = !this.showElapsed() && this.over() ? '+' : '';
+        return { main: prefix + value.slice(0, SECONDS_SUFFIX), seconds: value.slice(SECONDS_SUFFIX) };
+    });
+    protected readonly mark = computed(() => {
+        this.language();
+        const axis = this.timeline();
+        const date = this.showElapsed() ? axis.start : axis.end;
+        if (date === null) {
+            return '—';
+        }
+        const today = this.now();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(today.getDate() + 1);
+        const yesterday = new Date(today);
+        yesterday.setDate(today.getDate() - 1);
+        const key = [today, tomorrow, yesterday].findIndex(day => day.toDateString() === date.toDateString());
+        const label = ['TODAY', 'TOMORROW', 'YESTERDAY'][key] ?? 'DATE_AT';
+        return this.translate.instant(`DASHBOARD.FASTING_CARD.${label}`, {
+            time: this.timeFormat().format(date),
+            date: this.dateFormat().format(date),
+        });
+    });
+    private readonly timeFormat = computed(
+        () => new Intl.DateTimeFormat(this.language(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
     );
-    protected readonly progress = computed(() => Math.min(PERCENT_MULTIPLIER, Math.max(EMPTY_DURATION_MS, this.state().progressPercent)));
-    protected readonly stageColor = computed(() => {
-        const state = this.state();
-        if (state.isOvertime || this.timeline().eating) {
-            return 'var(--fd-color-green-500)';
-        }
-
-        return state.ringColor ?? 'var(--fd-color-primary-500)';
+    private readonly dateFormat = computed(() => new Intl.DateTimeFormat(this.language(), { day: 'numeric', month: 'short' }));
+    protected readonly checkInTime = computed(() => {
+        const value = this.session()?.checkInAtUtc;
+        return value !== undefined && value !== null && Number.isFinite(Date.parse(value))
+            ? this.timeFormat().format(new Date(value))
+            : null;
+    });
+    protected readonly summary = computed(() => {
+        this.language();
+        const axis = this.timeline();
+        const swapped = this.showElapsed();
+        const total = this.hours(axis.durationHours);
+        const left = Math.abs(axis.remainingMs);
+        const time = this.shortDuration(swapped ? left : axis.elapsedMs);
+        const label =
+            swapped && this.over() ? 'DASHBOARD.FASTING_CARD.OVER' : swapped ? 'FASTING.REMAINING' : 'DASHBOARD.FASTING_CARD.ELAPSED';
+        return { label, time, total };
+    });
+    protected readonly percent = computed(() => Math.round(this.timeline().position));
+    private readonly duration = computed(() => this.timeline().durationHours);
+    protected readonly scale = computed(() => buildFastingScale(this.duration()));
+    protected readonly segments = computed(() => {
+        const elapsed = this.timeline().elapsedMs / MS_PER_HOUR;
+        return this.scale().segments.map(segment => ({
+            ...segment,
+            fill: Math.max(0, Math.min(1, (elapsed - segment.offset) / segment.hours)) * PERCENT_MULTIPLIER,
+        }));
     });
 
     public constructor() {
-        afterRenderEffect(() => {
-            const list = this.cycleList()?.nativeElement;
-            const currentIndex = this.cycleDays().findIndex(day => day.current);
-            const current = list?.children.item(currentIndex) ?? null;
-            if (list === undefined || current === null || this.positionedCycleDay === current) {
+        effect(onCleanup => {
+            if (this.session()?.endedAtUtc !== null) {
                 return;
             }
-            const listBounds = list.getBoundingClientRect();
-            const currentBounds = current.getBoundingClientRect();
-            list.scrollLeft += currentBounds.left - listBounds.left + (currentBounds.width - list.clientWidth) / 2;
-            this.positionedCycleDay = current;
-        });
-        effect(() => {
-            const session = this.session();
-            if (session?.endedAtUtc === null) {
-                this.startTimer();
-                return;
-            }
-
-            this.stopTimer();
-        });
-
-        this.destroyRef.onDestroy(() => {
-            this.stopTimer();
-        });
-    }
-
-    private elapsedMs(): number {
-        const session = this.session();
-        if (session === null) {
-            return EMPTY_DURATION_MS;
-        }
-
-        const start = new Date(session.startedAtUtc).getTime();
-        const end = session.endedAtUtc === null ? this.now().getTime() : new Date(session.endedAtUtc).getTime();
-        if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
-            return EMPTY_DURATION_MS;
-        }
-
-        return end - start;
-    }
-
-    private startTimer(): void {
-        if (this.timerInterval !== null) {
-            return;
-        }
-
-        this.now.set(new Date());
-        this.timerInterval = setInterval(() => {
             this.now.set(new Date());
-        }, MS_PER_SECOND);
+            const interval = setInterval(() => {
+                this.now.set(new Date());
+            }, MS_PER_SECOND);
+            onCleanup(() => {
+                clearInterval(interval);
+            });
+        });
     }
 
-    private stopTimer(): void {
-        if (this.timerInterval === null) {
-            return;
-        }
+    protected closePanel(): void {
+        const button = this.panel() === 'plan' ? this.planButton : this.checkButton;
+        this.panel.set('overview');
+        afterNextRender(() => button()?.nativeElement.focus({ preventScroll: true }), { injector: this.injector });
+    }
 
-        clearInterval(this.timerInterval);
-        this.timerInterval = null;
+    private hours(value: number): string {
+        return `${value} ${this.translate.instant('FASTING.HOURS')}`;
+    }
+    private shortDuration(ms: number): string {
+        const hours = Math.floor(ms / MS_PER_HOUR);
+        const minutes = Math.floor(ms / MS_PER_MINUTE) % MINUTES_PER_HOUR;
+        const hoursText = hours > 0 ? this.hours(hours) : '';
+        const minutesText = hours === 0 || minutes > 0 ? `${minutes} ${this.translate.instant('FASTING.MINUTES')}` : '';
+        return [hoursText, minutesText].filter(Boolean).join(' ');
     }
 }

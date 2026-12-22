@@ -1,0 +1,43 @@
+<header class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+    <h3 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+        <fd-ui-icon name="date_range" />
+        {{ 'DASHBOARD.FASTING_CARD.PLAN_TITLE' | translate }}
+    </h3>
+    <fd-ui-button
+        #closeButton
+        size="xs"
+        fill="text"
+        appearance="muted-icon"
+        icon="close"
+        [ariaLabel]="'COMMON.CLOSE' | translate"
+        (click)="closePanel.emit()"
+    />
+</header>
+<p class="fd-ui-caption fd-ui-text-muted">
+    {{ mode() | translate }} · {{ protocol() }}{{ timeline().intermittent ? ` · ${('DASHBOARD.FASTING_CARD.DAILY' | translate)}` : '' }}
+</p>
+<ol #list class="dashboard-fasting-card__days">
+    @for (row of rows(); track $index) {
+        <li class="fd-row fd-align-center fd-gap-xs" [attr.aria-current]="row.current ? 'step' : null">
+            <fd-ui-icon size="sm" [name]="row.icon" />
+            <span>
+                @if (row.day) {
+                    {{ 'FASTING.DAY_LABEL' | translate: { day: row.day } }} ·
+                }
+                {{ row.label | translate }}
+                @if (row.duration) {
+                    · {{ row.duration }} {{ 'FASTING.HOURS' | translate }}
+                }
+            </span>
+            <span class="stamp">
+                <small>{{ row.date | userDateTime: 'd MMM' : language() }}</small>
+                {{ row.date | userDateTime: 'HH:mm' : language() }}
+            </span>
+        </li>
+    }
+</ol>
+<footer class="fd-row fd-justify-end">
+    <fd-ui-button size="sm" fill="text" (click)="navigate.emit()">
+        {{ 'DASHBOARD.FASTING_CARD.OPEN_FASTING' | translate }} <fd-ui-icon name="arrow_forward" size="sm" />
+    </fd-ui-button>
+</footer>

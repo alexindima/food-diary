@@ -1,0 +1,97 @@
+:host {
+    display: block;
+    container-type: inline-size;
+    height: 100%;
+    min-height: 0;
+}
+
+.quick-check {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--fd-space-xs);
+    height: 100%;
+    padding: var(--fd-space-sm) var(--fd-space-md);
+    color: var(--fd-color-text);
+}
+
+fd-ui-icon {
+    color: var(--fd-color-primary);
+}
+
+.quick-check__scales {
+    display: grid;
+    gap: var(--fd-space-xs);
+    align-content: safe center;
+    overflow-y: auto;
+    padding: var(--fd-space-xxs);
+}
+
+.quick-check__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 1.65fr);
+    align-items: center;
+    gap: var(--fd-space-sm);
+}
+
+.quick-check__label {
+    display: grid;
+    gap: var(--fd-space-xxs);
+    font-size: var(--fd-text-body-sm-size);
+}
+
+.quick-check__label span,
+footer {
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-caption-size);
+    line-height: var(--fd-text-caption-line-height);
+}
+
+.quick-check__error {
+    color: var(--fd-color-danger);
+}
+
+fd-ui-emoji-picker {
+    --fd-emoji-picker-emoji-size-sm: var(--fd-text-body-sm-size);
+    --fd-size-control-lg: var(--fd-size-control-md);
+    --fd-radius-card: var(--fd-radius-control);
+    --fd-shadow-emoji-picker-option: var(--fd-shadow-none);
+    --fd-shadow-emoji-picker-option-hover: var(--fd-shadow-none);
+    --fd-shadow-emoji-picker-option-selected: var(--fd-shadow-none);
+    --fd-color-border-emoji-picker-option: color-mix(in srgb, var(--fd-color-text-muted) 28%, var(--fd-color-border-strong));
+    --fd-color-border-emoji-picker-option-hover: color-mix(in srgb, var(--fd-color-primary) 65%, var(--fd-color-border-strong));
+    --fd-color-border-emoji-picker-option-selected: var(--fd-color-primary);
+    --fd-bg-emoji-picker-option-hover: color-mix(in srgb, var(--fd-color-primary) 6%, var(--fd-color-surface-raised));
+    --fd-bg-emoji-picker-option-selected: color-mix(in srgb, var(--fd-color-primary) 14%, var(--fd-color-surface-raised));
+}
+
+:host-context([data-theme='dark']) fd-ui-emoji-picker {
+    color-scheme: dark;
+}
+
+@media (pointer: coarse) {
+    fd-ui-emoji-picker {
+        --fd-size-control-lg: var(--fd-size-control-touch);
+    }
+}
+
+@container (width < 380px) {
+    .quick-check {
+        padding-inline: var(--fd-space-sm);
+    }
+
+    .quick-check__row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--fd-space-xxs);
+    }
+
+    .quick-check__label {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--fd-space-sm);
+    }
+
+    .quick-check__label span {
+        text-align: end;
+    }
+}

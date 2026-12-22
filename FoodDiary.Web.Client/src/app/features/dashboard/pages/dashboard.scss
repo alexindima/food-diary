@@ -138,13 +138,6 @@ $color-text-secondary: var(--fd-color-text-muted);
 
         &--fasting {
             width: 100%;
-            cursor: pointer;
-        }
-
-        &--fasting-hero {
-            > .fd-ui-card {
-                min-height: 0;
-            }
         }
 
         &--motivation-wide {

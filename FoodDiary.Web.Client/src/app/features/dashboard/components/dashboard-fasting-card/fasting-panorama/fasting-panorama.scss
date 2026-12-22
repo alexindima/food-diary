@@ -1,0 +1,111 @@
+:host {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    container: panorama / inline-size;
+    background:
+        radial-gradient(
+            ellipse 37% 67% at 74% 70%,
+            color-mix(in srgb, var(--glow) 92%, transparent),
+            color-mix(in srgb, var(--mist) 62%, transparent) 38%,
+            transparent
+        ),
+        linear-gradient(var(--zenith), var(--sky) 47%, var(--horizon) 71%);
+}
+
+:host::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background:
+        linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--shade) 94%, transparent),
+            color-mix(in srgb, var(--shade) 80%, transparent) 30%,
+            transparent 65%
+        ),
+        linear-gradient(color-mix(in srgb, var(--shade) 65%, transparent), transparent 38%);
+}
+
+.layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.orb {
+    position: absolute;
+    width: clamp(47px, 8.6cqi, 64px);
+    left: calc(61% + var(--arc) * 21%);
+    top: calc(47% - var(--height) * 19%);
+    transform: translate(-50%, -50%);
+    opacity: max(var(--birds), var(--stars));
+    filter: drop-shadow(0 0 11px color-mix(in srgb, var(--glow) 55%, transparent));
+}
+
+.lake {
+    position: absolute;
+    inset: 72% 0 0;
+    background: linear-gradient(178deg, var(--horizon), var(--lake) 36%, var(--hills));
+}
+
+@container panorama (max-width: 500px) {
+    :host::after {
+        background:
+            linear-gradient(
+                90deg,
+                color-mix(in srgb, var(--shade) 90%, transparent),
+                color-mix(in srgb, var(--shade) 74%, transparent) 43%,
+                transparent 76%
+            ),
+            linear-gradient(color-mix(in srgb, var(--shade) 74%, transparent), transparent 43%);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .spark,
+    .reflections {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+
+    .spark {
+        animation: twinkle 4.8s ease-in-out infinite;
+        &:nth-of-type(even) {
+            animation-delay: -2s;
+        }
+        &:nth-of-type(3n) {
+            animation-delay: -3.5s;
+        }
+    }
+
+    .reflections {
+        animation: ripple 5s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+        0%,
+        100% {
+            opacity: 0.4;
+            transform: scale(0.7);
+        }
+        45% {
+            opacity: 1;
+            transform: scale(1.18);
+        }
+    }
+
+    @keyframes ripple {
+        0%,
+        100% {
+            opacity: 0.55;
+            transform: scaleX(0.91);
+        }
+        50% {
+            opacity: 0.98;
+            transform: scaleX(1.08);
+        }
+    }
+}

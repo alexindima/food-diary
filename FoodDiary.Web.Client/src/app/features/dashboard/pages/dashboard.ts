@@ -324,7 +324,6 @@ export class DashboardComponent {
 
         return {
             fasting: stateFor('fasting', {
-                alwaysInteractive: true,
                 editingLabelKey: 'DASHBOARD.FASTING_EDIT_TITLE',
                 defaultLabelKey: 'FASTING.TITLE',
             }),

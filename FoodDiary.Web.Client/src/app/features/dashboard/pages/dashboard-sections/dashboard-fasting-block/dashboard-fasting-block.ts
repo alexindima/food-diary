@@ -26,4 +26,5 @@ export class DashboardFastingBlockComponent {
     public readonly session = input.required<DashboardFastingSession>();
 
     public readonly blockClick = output();
+    public readonly refresh = output();
 }

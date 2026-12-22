@@ -1200,41 +1200,100 @@ async function expectQuickMealStyleAsync(bar: Locator): Promise<void> {
     }
 }
 
+async function expectDashboardFastingTimerAsync(card: Locator, remaining: string, elapsed: string): Promise<void> {
+    const scale = card.getByRole('progressbar');
+    const timer = card.locator('.dashboard-fasting-card__timer');
+    const clock = timer.locator('.dashboard-fasting-card__clock');
+    await expect(scale).toHaveAttribute('aria-valuetext', elapsed);
+    await expect(clock).toHaveText(remaining);
+    const [clockBox, scaleBox] = await Promise.all([dashboardBoundsAsync(clock), dashboardBoundsAsync(scale)]);
+    expect(clockBox.y + clockBox.height).toBeLessThanOrEqual(scaleBox.y);
+    await timer.click();
+    await expect(clock).toHaveText(elapsed);
+    await timer.click();
+    await expect(clock).toHaveText(remaining);
+}
+
+async function expectDashboardCycleDayAsync(card: Locator, label: string): Promise<void> {
+    await card.locator('button.dashboard-fasting-card__plan').click();
+    const days = card.locator('ol.dashboard-fasting-card__days');
+    // Scroll only the panel. The card must bring the active day into view on its own.
+    await days.scrollIntoViewIfNeeded();
+    const current = days.locator('li[aria-current="step"]');
+    await expect(current).toHaveCount(1);
+    await expect(current).toContainText(label);
+    await expect(current).toBeInViewport({ ratio: 1 });
+}
+
 test.describe('dashboard regression', () => {
     test.use({ timezoneId: 'UTC' });
     test.beforeEach(async ({ page }) => {
-        await page.clock.install({ time: new Date('2026-04-19T12:00:00Z') });
+        await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
         await authenticateUserAsync(page);
         await mockAuthenticatedClientApiAsync(page);
     });
 
+    test('fasting check-in saves three ratings once and returns to the refreshed timer', async ({ page }) => {
+        await page.setViewportSize({ width: DASHBOARD_NARROW_WIDTH, height: 844 });
+        const snapshot = createDashboardRegressionSnapshot();
+        const session = { ...createDashboardRegressionFast('Intermittent'), id: '00000000-0000-4000-8000-000000000031' };
+        snapshot['currentFastingSession'] = session;
+        const ratings = { hungerLevel: 1, energyLevel: 4, moodLevel: 5, symptoms: [] };
+        const checkInAtUtc = '2026-04-19T12:00:00Z';
+        const writes: unknown[] = [];
+        await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
+        await page.route(/\/api\/v1\/fasting\/current\/check-in\/?(?:\?|$)/u, async route => {
+            const request = route.request();
+            const body: unknown = request.postDataJSON();
+            writes.push({ method: request.method(), params: Object.fromEntries(new URL(request.url()).searchParams), body });
+            const saved = {
+                ...session,
+                ...ratings,
+                checkInAtUtc,
+                checkIns: [{ ...ratings, id: '00000000-0000-4000-8000-000000000032', checkedInAtUtc: checkInAtUtc, notes: null }],
+            };
+            snapshot['currentFastingSession'] = saved;
+            await route.fulfill(jsonFixture(fixtureContract, 'PUT', request.url(), saved));
+        });
+        await page.goto('/dashboard');
+        const card = page.locator('fd-dashboard-fasting-card');
+        const checkIn = card.locator('.dashboard-fasting-card__check-in');
+        await checkIn.click();
+        const save = card.getByRole('button', { name: 'Save', exact: true });
+        await card.getByRole('radiogroup', { name: 'Hunger' }).getByRole('radio', { name: '1 — Not hungry' }).click();
+        await card.getByRole('radiogroup', { name: 'Energy' }).getByRole('radio', { name: '4 — Good' }).click();
+        await expect(save).toBeDisabled();
+        await card.getByRole('radiogroup', { name: 'Mood' }).getByRole('radio', { name: '5 — Great' }).click();
+        await expectNoHorizontalOverflowAsync(page);
+        await save.click();
+        await expect(checkIn).toContainText('Logged · 12:00');
+        await expect(card.getByRole('timer')).toHaveText('15:00:00');
+        expect(writes).toEqual([
+            {
+                method: 'PUT',
+                params: { expectedSessionId: session.id, expectedCheckInCount: '0' },
+                body: { ...ratings, checkInNotes: null },
+            },
+        ]);
+    });
+
     for (const width of DASHBOARD_TEST_WIDTHS) {
         for (const phase of ['Intermittent', 'Extended', 'Cyclic'] as const) {
-            test(`${phase} at ${width}px keeps current marker clear of the timer`, async ({ page }) => {
+            test(`${phase} at ${width}px puts active fasting first and switches the timer above the scale`, async ({ page }) => {
                 await page.setViewportSize({ width, height: 900 });
                 const snapshot = createDashboardRegressionSnapshot();
-                snapshot['currentFastingSession'] = createDashboardRegressionFast(phase);
+                const session = createDashboardRegressionFast(phase);
+                snapshot['currentFastingSession'] =
+                    phase === 'Cyclic' ? { ...session, cyclicFastDays: 30, cyclicPhaseDayNumber: 30, cyclicPhaseDayTotal: 30 } : session;
                 await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
                 await page.goto('/dashboard');
                 const card = page.locator('fd-dashboard-fasting-card');
-                // Bring the card below onboarding into view without scrolling its current-day chip.
                 await card.scrollIntoViewIfNeeded();
-                await expect(card.locator('.dashboard-fasting-card__elapsed')).toHaveText(/^01:00:\d{2}$/u);
-                const marker = await dashboardBoundsAsync(card.locator('.dashboard-fasting-card__now'));
-                const timer = await dashboardBoundsAsync(card.locator('.dashboard-fasting-card__elapsed'));
-                expect(marker).not.toBeNull();
-                expect(timer).not.toBeNull();
-                expect(timer.y).toBeGreaterThanOrEqual(marker.y + marker.height);
-                const summary = page.locator('fd-dashboard-summary-block');
-                expect(
-                    await card.evaluate(
-                        (element, next) => Boolean(element.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING),
-                        await summary.elementHandle(),
-                    ),
-                ).toBe(true);
+                await expectDashboardFastingTimerAsync(card, phase === 'Intermittent' ? '15:00:00' : '23:00:00', '01:00:00');
+                await expect(card.locator('.dashboard-fasting-card__check-in')).toBeVisible();
+                await expect(page.locator('.dashboard__column > fd-dashboard-fasting-block:first-child')).toHaveCount(1);
                 if (phase === 'Cyclic') {
-                    await expect(card.locator('[aria-current="step"]')).toHaveCount(1);
-                    await expect(card.locator('[aria-current="step"]')).toBeInViewport();
+                    await expectDashboardCycleDayAsync(card, 'Day 30');
                 }
                 await expectNoHorizontalOverflowAsync(page);
             });
@@ -1245,35 +1304,34 @@ test.describe('dashboard regression', () => {
 test.describe('dashboard regression eating phases', () => {
     test.use({ timezoneId: 'UTC' });
     for (const phase of ['Intermittent', 'Cyclic'] as const) {
-        test(`${phase} eating state keeps summary first and shows the current cycle day on mobile`, async ({ page }) => {
-            await page.clock.install({ time: new Date('2026-04-19T12:00:00Z') });
+        test(`${phase} eating state keeps summary first and times the eating window on mobile`, async ({ page }) => {
+            await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
             await authenticateUserAsync(page);
             await mockAuthenticatedClientApiAsync(page);
             await page.setViewportSize({ width: 390, height: 844 });
             const snapshot = createDashboardRegressionSnapshot();
-            snapshot['currentFastingSession'] = {
-                ...createDashboardRegressionFast(phase),
-                startedAtUtc: '2026-04-18T18:00:00Z',
-                occurrenceKind: phase === 'Cyclic' ? 'EatDay' : 'FastingWindow',
-                cyclicPhaseDayNumber: 2,
-                cyclicPhaseDayTotal: 3,
-            };
+            const session = createDashboardRegressionFast(phase);
+            snapshot['currentFastingSession'] =
+                phase === 'Cyclic'
+                    ? {
+                          ...session,
+                          startedAtUtc: '2026-04-19T10:00:00Z',
+                          occurrenceKind: 'EatDay',
+                          initialPlannedDurationHours: 8,
+                          plannedDurationHours: 8,
+                          cyclicPhaseDayNumber: 2,
+                          cyclicPhaseDayTotal: DASHBOARD_CYCLE_EAT_DAYS,
+                      }
+                    : { ...session, startedAtUtc: '2026-04-18T18:00:00Z' };
             await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
             await page.goto('/dashboard');
             await page.locator('fd-dashboard-fasting-block').scrollIntoViewIfNeeded();
             const card = page.locator('fd-dashboard-fasting-card');
             await expect(card.locator('.dashboard-fasting-card-shell--eating')).toBeVisible();
-            await expect(card.locator('.dashboard-fasting-card__stage')).toContainText('Eating');
-            await expect(page.locator('.dashboard__column').first().locator(':scope > :first-child')).toHaveJSProperty(
-                'tagName',
-                'FD-DASHBOARD-SUMMARY-BLOCK',
-            );
+            await expectDashboardFastingTimerAsync(card, '06:00:00', '02:00:00');
+            await expect(page.locator('.dashboard__column > fd-dashboard-summary-block:first-child')).toHaveCount(1);
             if (phase === 'Cyclic') {
-                await card.locator('.dashboard-fasting-card__days').scrollIntoViewIfNeeded();
-                await expect(card.locator('[aria-current="step"]')).toContainText('Day 3');
-                await expect(card.locator('[aria-current="step"]')).toBeInViewport({ ratio: 1 });
-            } else {
-                await expect(card.locator('.dashboard-fasting-card__elapsed')).toHaveText(/^02:00:\d{2}$/u);
+                await expectDashboardCycleDayAsync(card, 'Day 3');
             }
             await expectNoHorizontalOverflowAsync(page);
         });

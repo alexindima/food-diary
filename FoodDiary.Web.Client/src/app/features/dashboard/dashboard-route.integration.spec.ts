@@ -424,7 +424,7 @@ describe('Dashboard native layout editing', () => {
     });
 });
 
-it('changes fasting card visibility by keyboard in edit mode and opens fasting outside edit mode', async () => {
+it('toggles fasting by keyboard in edit mode and navigates only from the plan in normal mode', async () => {
     const durationHours = 16;
     const snapshot: DashboardSnapshot = {
         ...makeSnapshot(),
@@ -462,13 +462,15 @@ it('changes fasting card visibility by keyboard in edit mode and opens fasting o
         { ...savedUser(), dashboardLayout: { ...BASE_LAYOUT, mobile: BASE_LAYOUT.web } },
         { startUrl: '/dashboard' },
     );
-    const fasting = (): HTMLElement => element(harness, '.dashboard__block--fasting[role="button"]');
+    const fasting = (): HTMLElement => element(harness, '.dashboard__block--fasting');
     const dashboard = element(harness, '.dashboard');
     const edit = button(dashboard, EDIT_ACTION);
-    expect(fasting().getAttribute('aria-label')).toBe('FASTING.TITLE');
+    expect(fasting().getAttribute('role')).toBeNull();
+    expect(element(harness, '.dashboard-fasting-card-shell').getAttribute('aria-label')).toBe('FASTING.TITLE');
 
     edit.click();
     redraw(harness);
+    expect(fasting().getAttribute('role')).toBe('button');
     expect(fasting().getAttribute('aria-pressed')).toBe('true');
     fasting().focus();
     expect(document.activeElement).toBe(fasting());
@@ -485,9 +487,14 @@ it('changes fasting card visibility by keyboard in edit mode and opens fasting o
     expect(updateLayout).not.toHaveBeenCalled();
     expect(fasting().getAttribute('aria-pressed')).toBeNull();
 
-    fasting().focus();
-    expect(document.activeElement).toBe(fasting());
-    fasting().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true, bubbles: true }));
+    expect(fasting().getAttribute('role')).toBeNull();
+    element(harness, '.dashboard-fasting-card__timer').click();
+    redraw(harness);
+    expect(router.url).toBe('/dashboard');
+    element(harness, '.dashboard-fasting-card__plan').click();
+    redraw(harness);
+    expect(router.url).toBe('/dashboard');
+    element(harness, 'fd-fasting-plan footer button').click();
     await vi.waitFor(() => {
         expect(router.url).toBe('/fasting');
     });

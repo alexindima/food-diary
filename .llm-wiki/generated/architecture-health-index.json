@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 171,
+    "componentsWithoutDirectSpecs": 172,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -3355,6 +3355,10 @@
         {
           "name": "blockClick",
           "type": ""
+        },
+        {
+          "name": "refresh",
+          "type": ""
         }
       ],
       "specPath": null
@@ -3699,6 +3703,44 @@
         {
           "name": "applyGoal",
           "type": "number"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "FastingPlanComponent",
+      "selector": "fd-fasting-plan",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-plan.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-plan.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-plan.scss"
+      ],
+      "inputs": [
+        {
+          "name": "session",
+          "type": "FastingSession",
+          "required": true
+        },
+        {
+          "name": "timeline",
+          "type": "DashboardFastingTimeline",
+          "required": true
+        },
+        {
+          "name": "protocol",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "closePanel",
+          "type": ""
+        },
+        {
+          "name": "navigate",
+          "type": ""
         }
       ],
       "specPath": null

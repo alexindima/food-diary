@@ -10,5 +10,5 @@ import { FdCardHoverDirective } from '../../../../shared/ui/card-hover.directive
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardCardShellComponent {
-    public readonly hoverable = input(true);
+    public readonly hoverable = input(false);
 }

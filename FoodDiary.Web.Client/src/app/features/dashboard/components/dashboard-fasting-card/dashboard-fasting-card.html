@@ -1,126 +1,114 @@
-@let view = state();
-@let axis = timeline();
-@let labels = axisLabels();
+@let current = session();
+@let phase = timeline();
+@let info = summary();
 <section
     class="dashboard-fasting-card-shell"
-    [class.dashboard-fasting-card-shell--eating]="axis.eating"
+    [class.dashboard-fasting-card-shell--eating]="phase.eating"
     [attr.aria-label]="'FASTING.TITLE' | translate"
 >
-    <fd-dashboard-widget-frame [title]="'FASTING.TITLE' | translate">
-        <div class="dashboard-fasting-card">
-            @if (cycleDays().length) {
-                <section class="dashboard-fasting-card__cycle">
-                    <div class="fd-row fd-align-center fd-gap-sm">
-                        <fd-ui-icon name="calendar_month" size="lg" />
-                        <strong>{{ 'FASTING.CYCLIC_TYPE' | translate }} · {{ cycleProtocol() }}</strong>
-                    </div>
-                    <ol #cycleList class="dashboard-fasting-card__days">
-                        @for (day of cycleDays(); track day.day) {
-                            <li
-                                [class.is-current]="day.current"
-                                [class.is-complete]="day.complete"
-                                [attr.aria-current]="day.current ? 'step' : null"
-                            >
-                                <span class="dashboard-fasting-card__day-dot" aria-hidden="true"></span>
-                                <strong>{{ 'FASTING.DAY_LABEL' | translate: { day: day.day } }}</strong>
-                                <span class="dashboard-fasting-card__day-caption">
-                                    {{ day.labelKey | translate
-                                    }}<strong class="dashboard-fasting-card__today" [hidden]="!day.current">
-                                        · {{ 'FASTING.REDESIGN.TODAY' | translate }}</strong
-                                    >
-                                </span>
-                            </li>
-                        }
-                    </ol>
-                </section>
-            }
-            <div class="dashboard-fasting-card__labels">
-                <div
-                    class="dashboard-fasting-card__phase fd-row fd-align-center fd-gap-sm"
-                    [class.is-active]="!axis.intermittent || !axis.eating"
+    @if (current && panel() === 'plan') {
+        <fd-fasting-plan
+            [session]="current"
+            [timeline]="phase"
+            [protocol]="protocol()"
+            (closePanel)="closePanel()"
+            (navigate)="navigate.emit()"
+        />
+    } @else if (current && panel() === 'check-in') {
+        <fd-fasting-quick-check [session]="current" (closePanel)="closePanel()" (refresh)="refresh.emit()" />
+    } @else {
+        <div class="dashboard-fasting-card__scene">
+            <fd-fasting-panorama [minuteOfDay]="minuteOfDay()" [eating]="phase.eating" />
+            <header class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+                <h3
+                    class="fd-ui-card-title fd-row fd-align-center fd-gap-xs"
+                    [class.dashboard-fasting-card__cycle]="current?.planType === 'Cyclic'"
                 >
-                    <fd-ui-icon size="lg" [name]="axis.intermittent ? 'bedtime' : phaseIcon()" />
-                    <div class="dashboard-fasting-card__period fd-stack">
-                        <strong>{{ (axis.intermittent ? 'FASTING.FASTING_WINDOW' : phaseLabelKey()) | translate }}</strong>
-                        <span
-                            >{{ axis.intermittent ? axis.fastHours : session()?.plannedDurationHours }}
-                            {{ 'FASTING.HOURS' | translate }}</span
-                        >
-                    </div>
-                </div>
-                @if (axis.intermittent) {
-                    <div class="dashboard-fasting-card__phase fd-row fd-align-center fd-gap-sm" [class.is-active]="axis.eating">
-                        <fd-ui-icon name="restaurant" size="lg" />
-                        <div class="dashboard-fasting-card__period fd-stack">
-                            <strong>{{ 'FASTING.EATING_WINDOW' | translate }}</strong>
-                            <span>{{ axis.eatHours }} {{ 'FASTING.HOURS' | translate }}</span>
-                        </div>
-                    </div>
-                }
+                    <fd-ui-icon [name]="phaseIcon()" />
+                    {{ (phase.eating ? 'FASTING.EATING_WINDOW' : 'FASTING.TITLE') | translate }}
+                    <span class="dashboard-fasting-card__protocol">{{ protocol() }}</span>
+                </h3>
+                <button #planButton type="button" class="dashboard-fasting-card__plan" [disabled]="!current" (click)="panel.set('plan')">
+                    <fd-ui-icon name="date_range" size="sm" />
+                    {{ 'DASHBOARD.FASTING_CARD.PLAN' | translate }}
+                </button>
+            </header>
+            <button
+                type="button"
+                class="dashboard-fasting-card__timer"
+                [title]="toggleLabel() | translate"
+                [attr.aria-label]="`${(timerLabel() | translate)} ${clock().main}${clock().seconds}. ${(toggleLabel() | translate)}`"
+                (click)="showElapsed.set(!showElapsed())"
+            >
+                <span class="fd-row fd-align-center fd-gap-xs"
+                    >{{ timerLabel() | translate }} <fd-ui-icon name="swap_horiz" size="sm"
+                /></span>
+                <strong class="dashboard-fasting-card__clock" role="timer" aria-live="off"
+                    >{{ clock().main }}<small>{{ clock().seconds }}</small></strong
+                >
+            </button>
+            <div class="dashboard-fasting-card__mark fd-row fd-align-center fd-gap-xs">
+                <fd-ui-icon size="sm" [name]="markIcon()" />
+                {{ showElapsed() ? `${('DASHBOARD.FASTING_CARD.START' | translate)} · ` : '' }}{{ mark() }}
             </div>
-            <div class="dashboard-fasting-card__timeline" [class.dashboard-fasting-card__timeline--dated]="!axis.intermittent">
+        </div>
+        <div class="dashboard-fasting-card__lower">
+            <div class="dashboard-fasting-card__summary fd-row fd-align-baseline fd-gap-xs">
+                @if (over() && !showElapsed()) {
+                    <span>{{ 'DASHBOARD.FASTING_CARD.REACHED' | translate: { duration: info.total } }}</span>
+                } @else {
+                    <span>
+                        {{ info.label | translate }} <b>{{ info.time }}</b>
+                        <span [hidden]="showElapsed()" [class.dashboard-fasting-card__total]="!phase.intermittent">{{
+                            'DASHBOARD.FASTING_CARD.OF' | translate: { duration: info.total }
+                        }}</span>
+                    </span>
+                }
+                <b class="dashboard-fasting-card__percent">{{ percent() }}%</b>
+            </div>
+            <button
+                #checkButton
+                type="button"
+                class="dashboard-fasting-card__check-in"
+                [disabled]="!current || !!current.endedAtUtc"
+                (click)="panel.set('check-in')"
+            >
+                <fd-ui-icon size="sm" [name]="checkInTime() ? 'done' : 'monitor_heart'" />
+                {{
+                    checkInTime()
+                        ? ('DASHBOARD.FASTING_CARD.RECORDED' | translate: { time: checkInTime() })
+                        : ('DASHBOARD.FASTING_CARD.CHECK_IN' | translate)
+                }}
+            </button>
+            <div class="dashboard-fasting-card__scale">
                 <div
                     class="dashboard-fasting-card__track"
                     role="progressbar"
                     aria-valuemin="0"
                     aria-valuemax="100"
-                    [attr.aria-label]="'FASTING.REDESIGN.ELAPSED' | translate"
-                    [attr.aria-valuenow]="axis.position"
-                    [attr.aria-valuetext]="view.elapsedFormatted"
+                    [attr.aria-label]="'DASHBOARD.FASTING_CARD.PROGRESS' | translate"
+                    [attr.aria-valuenow]="percent()"
+                    [attr.aria-valuetext]="elapsed()"
                 >
-                    @if (axis.intermittent) {
-                        <span class="dashboard-fasting-card__eating-track" [style.left.%]="axis.boundary"></span>
+                    @for (part of segments(); track part.offset) {
+                        <i [style.flex-grow]="part.hours" [style.--fill]="`${part.fill}%`"></i>
                     }
-                    <span class="dashboard-fasting-card__fill" [style.width.%]="fastFill()"></span>
-                    <span class="dashboard-fasting-card__eating-fill" [style.left.%]="axis.boundary" [style.width.%]="eatFill()"></span>
+                    <span class="dashboard-fasting-card__marker" [style.left.%]="phase.position"></span>
                 </div>
-                @for (tick of dayTicks(); track tick.position) {
-                    <span class="dashboard-fasting-card__day-tick" aria-hidden="true" [style.left.%]="tick.position">
-                        {{ tick.label }}
-                    </span>
-                }
-                <span class="dashboard-fasting-card__marker" aria-hidden="true" [style.left.%]="axis.position"></span
-                ><span class="dashboard-fasting-card__now" [style.--position]="`${axis.position}%`"
-                    >{{ 'FASTING.REDESIGN.NOW' | translate }}<strong>{{ labels.currentTime }}</strong></span
-                >
-                <div class="dashboard-fasting-card__ticks">
+                <div class="dashboard-fasting-card__labels fd-row fd-align-center fd-justify-between">
                     <span
-                        ><span>{{ labels.startTime }}</span>
-                        <small [hidden]="axis.intermittent">{{ labels.startDateLabel }}</small>
-                    </span>
-                    <span class="dashboard-fasting-card__boundary" [hidden]="!axis.intermittent" [style.left.%]="axis.boundary">{{
-                        labels.boundaryTime
+                        >{{ !phase.start || phase.intermittent ? '' : `${(phase.start | userDateTime: 'd MMM' : language())} · `
+                        }}<b>{{ phase.start | userDateTime: 'HH:mm' : language() }}</b></span
+                    >
+                    <span class="dashboard-fasting-card__step" [hidden]="segments().length < 2">{{
+                        'DASHBOARD.FASTING_CARD.STEP' | translate: { duration: `${scale().step} ${('FASTING.HOURS' | translate)}` }
                     }}</span>
                     <span
-                        ><span>{{ labels.endTime }}</span>
-                        <small [hidden]="axis.intermittent">{{ labels.endDateLabel }}</small>
-                    </span>
-                </div>
-            </div>
-            <div class="dashboard-fasting-card__metrics">
-                <div class="dashboard-fasting-card__timer">
-                    <strong class="dashboard-fasting-card__elapsed">{{ view.elapsedFormatted }}</strong>
-                    <span>{{
-                        'FASTING.REDESIGN.PHASE_PROGRESS'
-                            | translate: { hours: phaseDurationHours(), percent: (progress() | number: '1.0-0' : currentLanguage()) }
-                    }}</span>
-                </div>
-                <div class="dashboard-fasting-card__remaining" [hidden]="axis.intermittent">
-                    <span>{{ view.remainingLabelKey | translate }}</span>
-                    <strong>{{ view.remainingFormatted }}</strong>
-                </div>
-            </div>
-            <div class="dashboard-fasting-card__stage">
-                <fd-ui-icon class="dashboard-fasting-card__stage-icon" name="autorenew" size="lg" [style.color]="stageColor()" />
-                <div class="fd-stack fd-gap-xxs">
-                    <div class="dashboard-fasting-card__stage-heading">
-                        <strong>{{ stageTitleKey() | translate }}</strong><span class="dashboard-fasting-card__stage-description">
-                            · {{ stageDescriptionKey() | translate }}</span
-                        >
-                    </div>
-                    <span>{{ stageSummary() }}</span>
+                        >{{ !phase.start || phase.intermittent ? '' : `${(phase.end | userDateTime: 'd MMM' : language())} · `
+                        }}<b>{{ phase.end | userDateTime: 'HH:mm' : language() }}</b></span
+                    >
                 </div>
             </div>
         </div>
-    </fd-dashboard-widget-frame>
+    }
 </section>

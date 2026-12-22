@@ -1,0 +1,57 @@
+<div class="quick-check">
+    <header class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+        <h3 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+            <fd-ui-icon name="favorite_border" />
+            {{ 'DASHBOARD.FASTING_CARD.CHECK_IN' | translate }}
+        </h3>
+        <fd-ui-button
+            #closeButton
+            variant="secondary"
+            appearance="muted-icon"
+            size="sm"
+            icon="close"
+            [ariaLabel]="'COMMON.CLOSE' | translate"
+            [disabled]="saving()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="dismiss()"
+        />
+    </header>
+
+    <div class="quick-check__scales">
+        @for (row of rows(); track row.metric) {
+            <div class="quick-check__row">
+                <div class="quick-check__label">
+                    <strong>{{ row.key | translate }}</strong>
+                    <span>{{ row.caption }}</span>
+                </div>
+                <fd-ui-emoji-picker
+                    size="sm"
+                    [fullWidth]="true"
+                    [ariaLabel]="row.key | translate"
+                    [selectedValue]="row.selected"
+                    [options]="row.options"
+                    (optionSelected)="select(row.metric, $event.value)"
+                />
+            </div>
+        }
+    </div>
+
+    <footer class="fd-row fd-align-center fd-justify-between fd-gap-sm">
+        <span role="status" [class.quick-check__error]="failed()">
+            @if (failed()) {
+                {{ 'DASHBOARD.FASTING_CARD.CHECK_IN_ERROR' | translate }}
+            } @else if (!ratings()) {
+                {{ 'DASHBOARD.FASTING_CARD.CHECK_IN_HINT' | translate }}
+            }
+        </span>
+        <fd-ui-button
+            size="sm"
+            [disabled]="!ratings()"
+            [disabledReason]="'DASHBOARD.FASTING_CARD.CHECK_IN_HINT' | translate"
+            [loading]="saving()"
+            (click)="save()"
+        >
+            {{ 'COMMON.SAVE' | translate }}
+        </fd-ui-button>
+    </footer>
+</div>

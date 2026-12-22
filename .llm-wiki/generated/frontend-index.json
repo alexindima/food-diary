@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3210,
-    "symbols": 983,
+    "typescriptFiles": 3218,
+    "symbols": 986,
     "routes": 120,
     "features": 47,
-    "specs": 1027,
+    "specs": 1030,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 575,
+      "Component": 578,
       "Directive": 23,
       "Facade": 97,
       "Other": 45,
@@ -692,6 +692,9 @@
         "DashboardSummaryBlockComponent",
         "DashboardTdeeBlockComponent",
         "DashboardTrendBlockComponent",
+        "FastingPanoramaComponent",
+        "FastingPlanComponent",
+        "FastingQuickCheckComponent",
         "HydrationCardActionsComponent",
         "HydrationCardComponent",
         "HydrationHistoryComponent",
@@ -723,6 +726,8 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/daily-advice-card/daily-advice-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-panorama/fasting-panorama.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-quick-check/fasting-quick-check.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.spec.ts",
@@ -4742,7 +4747,28 @@
       "role": "Component",
       "selector": "fd-dashboard-fasting-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.ts",
-      "line": 35
+      "line": 47
+    },
+    {
+      "name": "FastingPanoramaComponent",
+      "role": "Component",
+      "selector": "fd-fasting-panorama",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-panorama/fasting-panorama.ts",
+      "line": 74
+    },
+    {
+      "name": "FastingPlanComponent",
+      "role": "Component",
+      "selector": "fd-fasting-plan",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-plan.ts",
+      "line": 30
+    },
+    {
+      "name": "FastingQuickCheckComponent",
+      "role": "Component",
+      "selector": "fd-fasting-quick-check",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-quick-check/fasting-quick-check.ts",
+      "line": 39
     },
     {
       "name": "DashboardPasskeyPromotionComponent",
@@ -9146,7 +9172,7 @@
     {
       "path": "",
       "source": "FoodDiary.Web.Client/src/app/features/dashboard/dashboard.routes.ts",
-      "line": 8
+      "line": 9
     },
     {
       "path": "",
@@ -9314,8 +9340,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4365,
-      "russianProperties": 4365,
+      "englishProperties": 4396,
+      "russianProperties": 4396,
       "countsMatch": true
     },
     {

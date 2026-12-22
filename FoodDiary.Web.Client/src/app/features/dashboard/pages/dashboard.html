@@ -215,6 +215,7 @@
                                 [state]="blockStates.fasting"
                                 [isEditingLayout]="layout.isEditingLayout()"
                                 [session]="fastingCurrentSession()"
+                                (refresh)="facade.reload(true)"
                                 (blockClick)="openFastingPage()"
                             />
                         </ng-template>
