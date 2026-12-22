@@ -161,11 +161,14 @@
     max-height: calc(
         var(--fd-dialog-max-height) - var(--fd-dialog-vertical-padding) - var(--fd-dialog-header-block) - var(--fd-dialog-footer-block)
     );
+
+    // Extend the scrollport into the panel padding so focus rings fit without moving the content.
+    margin-inline-start: calc(-1 * var(--fd-space-xs));
+    padding-inline-start: var(--fd-space-xs);
     padding-block: var(--fd-dialog-body-padding-block);
     scrollbar-gutter: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--fd-dialog-scrollbar-thumb) var(--fd-dialog-scrollbar-track);
-    padding-inline-end: 0;
     overflow-y: auto;
 }
 
@@ -177,7 +180,8 @@
 
 .fd-ui-dialog--body-scroll-edge .fd-ui-dialog__body {
     scrollbar-gutter: auto;
-    padding-inline-end: 0;
+    margin-inline-end: calc(-1 * var(--fd-space-xs));
+    padding-inline-end: var(--fd-space-xs);
 }
 
 .fd-ui-dialog__body::-webkit-scrollbar {

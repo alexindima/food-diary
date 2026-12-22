@@ -23,6 +23,7 @@ import {
     createUserOverview,
     TEST_IMAGE_URLS,
 } from '../support/client-api-fixtures';
+import { expectDialogInputFocusRingAsync } from '../support/dialog-assertions';
 import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 
 const fixtureContract = new OpenApiFixtures();
@@ -3028,6 +3029,7 @@ async function editMealAmountAsync(page: Page, amount: string): Promise<void> {
     await dialog.getByRole('spinbutton', { name: 'Amount' }).fill('0');
     await expect(dialog.getByRole('button', { name: 'Add to meal', exact: true })).toBeDisabled();
     await dialog.getByRole('spinbutton', { name: 'Amount' }).fill(amount);
+    await expectDialogInputFocusRingAsync(dialog);
     await dialog.getByRole('button', { name: 'Add to meal', exact: true }).click();
     await expect(dialog).toHaveCount(0);
 }
