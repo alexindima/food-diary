@@ -4,10 +4,13 @@ import { applicationConfig } from '@storybook/angular-vite';
 
 import { FdUiSidebarComponent } from './fd-ui-sidebar';
 
-const meta: Meta<FdUiSidebarComponent> = {
+type SidebarStoryArgs = FdUiSidebarComponent & { expandAriaLabel: string };
+
+const meta: Meta<SidebarStoryArgs> = {
     title: 'Components/Sidebar',
     component: FdUiSidebarComponent,
     tags: ['autodocs'],
+    parameters: { layout: 'fullscreen' },
     decorators: [
         applicationConfig({
             providers: [provideRouter([], withDisabledInitialNavigation())],
@@ -19,6 +22,7 @@ const meta: Meta<FdUiSidebarComponent> = {
         logoText: 'FD',
         collapsed: false,
         collapseAriaLabel: 'Collapse sidebar',
+        expandAriaLabel: 'Expand sidebar',
         pendingRoute: null,
         notificationBadge: 0,
         sections: [
@@ -57,21 +61,26 @@ const meta: Meta<FdUiSidebarComponent> = {
         props: args,
         template: `
             <div
-                [style.grid-template-columns]="collapsed ? '72px minmax(0, 1fr)' : '280px minmax(0, 1fr)'"
-                style="display: grid; min-height: 720px; background: var(--fd-bg-page);"
+                [style.--sidebar-width]="collapsed ? 'var(--fd-layout-shell-sidebar-collapsed-width)' : 'var(--fd-layout-shell-sidebar-width)'"
+                style="display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); background: var(--fd-bg-page);"
             >
                 <fd-ui-sidebar
                     [brandTitle]="brandTitle"
                     [brandSubtitle]="brandSubtitle"
                     [logoText]="logoText"
+                    [logoMaskUrl]="logoMaskUrl"
                     [pendingRoute]="pendingRoute"
+                    [notificationAriaLabel]="notificationAriaLabel"
+                    [notificationHint]="notificationHint"
                     [notificationBadge]="notificationBadge"
                     [collapsed]="collapsed"
-                    [collapseAriaLabel]="collapseAriaLabel"
+                    [collapseAriaLabel]="collapsed ? expandAriaLabel : collapseAriaLabel"
                     [sections]="sections"
                     [bottomSections]="bottomSections"
+                    (collapsedToggle)="collapsed = !collapsed"
+                    (notificationClick)="notificationBadge = 0"
                 >
-                    <div fdUiSidebarFooter style="padding: var(--fd-space-xs) var(--fd-space-sm); color: var(--fd-color-text-muted);">
+                    <div fdUiSidebarFooter [hidden]="collapsed" style="padding: var(--fd-space-xs) var(--fd-space-sm); color: var(--fd-color-text-muted);">
                         Footer slot
                     </div>
                 </fd-ui-sidebar>
@@ -84,21 +93,25 @@ const meta: Meta<FdUiSidebarComponent> = {
 };
 
 export default meta;
-type Story = StoryObj<FdUiSidebarComponent>;
+type Story = StoryObj<SidebarStoryArgs>;
 
 export const Default: Story = {};
 
 export const Collapsed: Story = {
     args: {
         collapsed: true,
-        collapseAriaLabel: 'Expand sidebar',
     },
 };
 
 export const WithNotification: Story = {
     args: {
-        notificationAriaLabel: 'Notifications',
-        notificationHint: 'Notifications',
+        brandTitle: 'Food Diary',
+        brandSubtitle: 'Пользователь',
+        logoMaskUrl: '/images/header/logo-mask.svg',
+        notificationAriaLabel: 'Уведомления',
+        notificationHint: 'Уведомления',
+        collapseAriaLabel: 'Свернуть навигацию',
+        expandAriaLabel: 'Развернуть навигацию',
         notificationBadge: 4,
     },
 };

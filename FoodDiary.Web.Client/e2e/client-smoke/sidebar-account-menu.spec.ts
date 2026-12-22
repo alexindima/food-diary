@@ -12,14 +12,7 @@ const MOBILE_KEYBOARD_WIDTH = 390;
 const MOBILE_KEYBOARD_HEIGHT = 844;
 
 test('shows complete account menu labels with collapsed desktop navigation', async ({ page }, testInfo) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.addInitScript(() => {
-        localStorage.setItem('fd_language', 'ru');
-    });
-    const session = await installClientAuthApiAsync(page, userFixture({ language: 'ru', surfaceStyle: 'glass' }));
-    session.authenticated = true;
-    await page.goto('/dashboard');
-    await expect(page.locator('fd-dashboard')).toBeVisible();
+    await openRussianDesktopAsync(page, { surfaceStyle: 'glass' });
     await expect(page.locator('html')).toHaveAttribute('data-surface-style', 'glass');
 
     await page.getByRole('button', { name: 'Свернуть навигацию' }).click();
@@ -47,13 +40,40 @@ test('shows complete account menu labels with collapsed desktop navigation', asy
     await expect(trigger).toBeFocused();
 });
 
+test('keeps the desktop header actions visible while the menu scrolls', async ({ page }, testInfo) => {
+    await openRussianDesktopAsync(page, { theme: 'ocean' });
+
+    const sidebar = page.locator('fd-sidebar-desktop aside');
+    const header = sidebar.locator('fd-ui-sidebar-brand');
+    const bell = header.getByRole('button', { name: 'Уведомления' });
+    const collapse = header.getByRole('button', { name: 'Свернуть навигацию' });
+    const transparent = 'rgba(0, 0, 0, 0)';
+    await expect(bell).toHaveCSS('background-color', transparent);
+    await expect(collapse).toHaveCSS('background-color', transparent);
+    await sidebar.screenshot({ path: testInfo.outputPath('sidebar-expanded.png') });
+    await bell.hover();
+    await expect(bell).not.toHaveCSS('background-color', transparent);
+    await collapse.hover();
+    await expect(bell).toHaveCSS('background-color', transparent);
+    await expect(collapse).not.toHaveCSS('background-color', transparent);
+    await collapse.click();
+    const expand = header.getByRole('button', { name: 'Развернуть навигацию' });
+    await expect(expand).toBeInViewport();
+    await sidebar.screenshot({ path: testInfo.outputPath('sidebar-collapsed.png') });
+
+    await page.setViewportSize({ width: FIRST_DESKTOP_WIDTH, height: 500 });
+    await sidebar.getByRole('button', { name: 'Меню пользователя' }).scrollIntoViewIfNeeded();
+    await expect(sidebar.getByRole('link').first()).not.toBeInViewport();
+    await expect(bell).toBeInViewport({ ratio: 1 });
+    await expect(expand).toBeInViewport({ ratio: 1 });
+});
+
 test('closes the desktop account menu when keyboard focus moves to the page', async ({ page }) => {
     await openSidebarAtWidthAsync(page, DESKTOP_WIDTH);
     const trigger = page.locator('fd-sidebar-desktop .sidebar__user');
     const menu = page.getByRole('menu', { name: 'User menu' });
     const profile = menu.getByRole('menuitem', { name: 'Profile', exact: true });
     const logout = menu.getByRole('menuitem', { name: 'Logout', exact: true });
-    const collapse = page.getByRole('button', { name: 'Collapse navigation' });
     const viewport = page.getByRole('region', { name: 'Skip to main content' });
 
     await trigger.press('Enter');
@@ -61,20 +81,27 @@ test('closes the desktop account menu when keyboard focus moves to the page', as
     await page.keyboard.press('Tab');
     await expect(logout).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(collapse).toBeFocused();
-
-    await page.keyboard.press('Enter');
-    const expand = page.getByRole('button', { name: 'Expand navigation' });
-    await expect(expand).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(collapse).toBeFocused();
-
-    await page.keyboard.press('Tab');
     await expect(viewport).toBeFocused();
 
     await expect.soft(menu).toBeHidden();
     await page.keyboard.press('Escape');
     await expect(viewport).toBeFocused();
+});
+
+test('keeps the desktop navigation toggle reachable after notifications and focused in both layouts', async ({ page }) => {
+    await openSidebarAtWidthAsync(page, DESKTOP_WIDTH);
+    const sidebar = page.locator('fd-sidebar-desktop');
+    const notifications = sidebar.getByRole('button', { name: 'Notifications' });
+    const collapse = sidebar.getByRole('button', { name: 'Collapse navigation' });
+    const expand = sidebar.getByRole('button', { name: 'Expand navigation' });
+
+    await notifications.focus();
+    await page.keyboard.press('Tab');
+    await expect(collapse).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(expand).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(collapse).toBeFocused();
 });
 
 test('restores the remounted mobile User button after cancelling a keyboard logout', async ({ page, baseURL }, testInfo) => {
@@ -203,9 +230,21 @@ test.describe('sidebar viewport transitions', () => {
     });
 });
 
-async function openSidebarAtWidthAsync(page: Page, width: number, height = VIEWPORT_HEIGHT): ReturnType<typeof installClientAuthApiAsync> {
+async function openRussianDesktopAsync(page: Page, appearance: Parameters<typeof userFixture>[0]): Promise<void> {
+    await page.addInitScript(() => {
+        localStorage.setItem('fd_language', 'ru');
+    });
+    await openSidebarAtWidthAsync(page, DESKTOP_WIDTH, VIEWPORT_HEIGHT, userFixture({ ...appearance, language: 'ru' }));
+}
+
+async function openSidebarAtWidthAsync(
+    page: Page,
+    width: number,
+    height = VIEWPORT_HEIGHT,
+    user = userFixture(),
+): ReturnType<typeof installClientAuthApiAsync> {
     await page.setViewportSize({ width, height });
-    const session = await installClientAuthApiAsync(page, userFixture());
+    const session = await installClientAuthApiAsync(page, user);
     session.authenticated = true;
     await page.goto('/dashboard');
     await expect(page.locator('fd-dashboard')).toBeVisible();

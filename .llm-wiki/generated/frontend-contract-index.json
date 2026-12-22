@@ -34477,6 +34477,8 @@
       "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/sidebar/fd-ui-sidebar.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
+        "ariaExpanded",
         "ariaLabel",
         "fill",
         "icon",

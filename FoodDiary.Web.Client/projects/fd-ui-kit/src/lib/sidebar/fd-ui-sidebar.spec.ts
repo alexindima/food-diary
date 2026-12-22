@@ -31,7 +31,7 @@ import { FdUiSidebarSectionComponent } from './fd-ui-sidebar-section';
             [sections]="sections"
             [bottomSections]="bottomSections"
             [collapsed]="collapsed()"
-            collapseAriaLabel="Toggle navigation"
+            [collapseAriaLabel]="collapsed() ? 'Expand navigation' : 'Collapse navigation'"
             (notificationClick)="notificationClicks = notificationClicks + 1"
             (routeSelected)="onRouteSelected($event)"
             (actionSelected)="onActionSelected($event)"
@@ -113,6 +113,10 @@ function host(fixture: ComponentFixture<FdUiSidebarTestHostComponent>): HTMLElem
     return fixture.nativeElement as HTMLElement;
 }
 
+function brandButtons(fixture: ComponentFixture<FdUiSidebarTestHostComponent>): NodeListOf<HTMLButtonElement> {
+    return host(fixture).querySelectorAll<HTMLButtonElement>('fd-ui-sidebar-brand button');
+}
+
 describe('FdUiSidebarComponent', () => {
     it('should render brand text and notification state', () => {
         const fixture = setup();
@@ -146,15 +150,6 @@ describe('FdUiSidebarComponent', () => {
         expect(nativeEl.querySelector('.test-sidebar-footer')?.textContent).toContain('Footer slot');
     });
 
-    it('should emit notification click', () => {
-        const fixture = setup();
-        const button = host(fixture).querySelector<HTMLButtonElement>('.fd-ui-sidebar__brand-notifications button');
-
-        button?.click();
-
-        expect(fixture.componentInstance['notificationClicks']).toBe(1);
-    });
-
     it('should render every item as an accessible icon control when collapsed', () => {
         const fixture = setup();
         fixture.componentInstance.collapsed.set(true);
@@ -173,15 +168,6 @@ describe('FdUiSidebarComponent', () => {
             'Goals',
         ]);
         expect(nativeEl.querySelector('.fd-ui-sidebar__section-header')).toBeNull();
-    });
-
-    it('should emit collapse toggle', () => {
-        const fixture = setup();
-        const button = host(fixture).querySelector<HTMLButtonElement>('.fd-ui-sidebar__collapse-toggle button');
-
-        button?.click();
-
-        expect(fixture.componentInstance.collapseToggleCount).toBe(1);
     });
 
     it('should emit route, action, and section toggle events', () => {
@@ -203,6 +189,40 @@ describe('FdUiSidebarComponent', () => {
 });
 
 describe('FdUiSidebarComponent brand and item metadata', () => {
+    it('keeps notifications independent of the navigation toggle when collapsed', () => {
+        const fixture = setup();
+        fixture.componentInstance.collapsed.set(true);
+        fixture.detectChanges();
+        const notifications = requiredItem(brandButtons(fixture), 0);
+
+        expect(notifications.getAttribute('aria-label')).toBe('Notifications');
+        notifications.click();
+
+        expect(fixture.componentInstance.notificationClicks).toBe(1);
+        expect(fixture.componentInstance.collapseToggleCount).toBe(0);
+    });
+
+    it('keeps the same navigation toggle after notifications in the brand header when collapsing', () => {
+        const fixture = setup();
+        const buttons = brandButtons(fixture);
+
+        expect(buttons).toHaveLength(2);
+        expect(requiredItem(buttons, 0).getAttribute('aria-label')).toBe('Notifications');
+        const toggle = requiredItem(buttons, 1);
+        expect(toggle.getAttribute('aria-label')).toBe('Collapse navigation');
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+
+        toggle.click();
+        expect(fixture.componentInstance.collapseToggleCount).toBe(1);
+        expect(fixture.componentInstance.notificationClicks).toBe(0);
+
+        fixture.componentInstance.collapsed.set(true);
+        fixture.detectChanges();
+        expect(requiredItem(brandButtons(fixture), 1)).toBe(toggle);
+        expect(toggle.getAttribute('aria-label')).toBe('Expand navigation');
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    });
+
     it('uses a configured decorative logo mask and falls back to the brand text when cleared', () => {
         const fixture = setup();
         const root = host(fixture);

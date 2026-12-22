@@ -1,13 +1,7 @@
-:host(.fd-ui-sidebar__brand--collapsed) .fd-ui-sidebar__logo,
-:host(.fd-ui-sidebar__brand--collapsed) .fd-ui-sidebar__logo-mark {
-    width: var(--fd-size-control-md);
-    height: var(--fd-size-control-md);
-}
-
 .fd-ui-sidebar__logo {
     flex: 0 0 auto;
-    width: var(--fd-size-control-md-plus);
-    height: var(--fd-size-control-md-plus);
+    width: var(--fd-ui-sidebar-logo-size);
+    height: var(--fd-ui-sidebar-logo-size);
     border-radius: var(--fd-radius-lg);
     background: var(--fd-ui-sidebar-logo-background);
     color: var(--fd-ui-sidebar-logo-text);
@@ -15,8 +9,8 @@
 
 .fd-ui-sidebar__logo-mark {
     display: block;
-    width: var(--fd-size-control-md-plus);
-    height: var(--fd-size-control-md-plus);
+    width: 100%;
+    height: 100%;
     background: var(--fd-ui-sidebar-logo-mark-background);
     -webkit-mask: var(--fd-ui-sidebar-logo-mask-url) center / contain no-repeat;
     mask: var(--fd-ui-sidebar-logo-mask-url) center / contain no-repeat;
@@ -35,6 +29,7 @@
     line-height: 1.2;
     min-width: 0;
     flex: 1 1 auto;
+    overflow-wrap: anywhere;
 }
 
 .fd-ui-sidebar__brand-title {
