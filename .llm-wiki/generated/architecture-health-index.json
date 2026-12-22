@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 122,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 167,
+    "componentsWithoutDirectSpecs": 170,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -3766,6 +3766,143 @@
       "specPath": null
     },
     {
+      "class": "MealTimelineComponent",
+      "selector": "fd-meal-timeline",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.scss"
+      ],
+      "inputs": [
+        {
+          "name": "entries",
+          "type": "readonly DashboardMealPreviewEntry[]",
+          "required": true
+        },
+        {
+          "name": "emptyKey",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "showDateActions",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "showEmptyState",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "favoriteLoadingIds",
+          "type": "ReadonlySet<string>",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "favoriteToggle",
+          "type": "{ id: string }"
+        },
+        {
+          "name": "open",
+          "type": "{ id: string }"
+        },
+        {
+          "name": "viewAll",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealTimelineDetailsComponent",
+      "selector": "fd-meal-timeline-details",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-details/meal-timeline-details.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-details/meal-timeline-details.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-details/meal-timeline-details.scss"
+      ],
+      "inputs": [
+        {
+          "name": "items",
+          "type": "readonly MealTimelineItem[]",
+          "required": true
+        },
+        {
+          "name": "comment",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "manual",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "collapse",
+          "type": ""
+        },
+        {
+          "name": "open",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealTimelineEntryComponent",
+      "selector": "fd-meal-timeline-entry",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.scss"
+      ],
+      "inputs": [
+        {
+          "name": "meal",
+          "type": "Meal",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "expanded",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "favoriteLoading",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "toggleDetails",
+          "type": ""
+        },
+        {
+          "name": "open",
+          "type": ""
+        },
+        {
+          "name": "favoriteToggle",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "NutritionDetailsSourcesComponent",
       "selector": "fd-nutrition-details-sources",
       "feature": "dashboard",
@@ -6806,6 +6943,11 @@
         },
         {
           "name": "mealType",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "inlineMeal",
           "type": "string | null",
           "required": false
         },

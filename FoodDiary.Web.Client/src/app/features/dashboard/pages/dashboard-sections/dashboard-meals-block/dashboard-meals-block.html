@@ -6,15 +6,12 @@
         [state]="state()"
         (blockActivated)="blockToggle.emit()"
     >
-        <fd-meals-preview
+        <fd-meal-timeline
             fdDashboardBlockContent
-            titleKey="DASHBOARD.MEALS_TITLE"
-            viewAllKey="DASHBOARD.MEALS_VIEW_ALL"
             [state]="state()"
             [entries]="entries()"
             [emptyKey]="previewState().emptyKey"
-            [showAddButtons]="previewState().showDateActions"
-            [showAiButtons]="previewState().showDateActions"
+            [showDateActions]="previewState().showDateActions"
             [showEmptyState]="previewState().showEmptyState"
             [isAiMealSaving]="isAiMealSaving()"
             [aiMealClearToken]="aiMealClearToken()"

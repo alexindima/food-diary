@@ -930,6 +930,39 @@ const DASHBOARD_AI_MEAL_AMOUNT = 200;
 const DASHBOARD_AI_MEAL_NUTRIENTS = { calories: 160, protein: 8, fat: 4, carbs: 24, fiber: 6, alcohol: 0 };
 
 describe('Dashboard independent meal recognition drafts', () => {
+    it.each(['close button', 'Escape'])('replaces the Dinner row and restores focus and its draft after %s', async close => {
+        useDashboardDay();
+        const { harness } = await renderDashboardAsync(makeSnapshot(), savedUser(), { realMealComposer: true });
+        const dinner = dashboardMealSlot(harness, 'DINNER');
+        const trigger = button(dinner, 'MEALS_PREVIEW.ADD_TO_MEAL');
+        trigger.focus();
+        trigger.click();
+        redraw(harness);
+
+        const panel = element(harness, '.meals-preview__ai-panel:not([hidden])');
+        const input = composerInput(panel);
+        expect(trigger.hidden).toBe(true);
+        expect(trigger.getAttribute('aria-controls')).toBe(panel.id);
+        expect(document.activeElement).toBe(input);
+        typeComposerText(panel, DASHBOARD_AI_MEAL_NAME);
+        if (close === 'Escape') {
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        } else {
+            button(panel, 'MEALS_PREVIEW.COLLAPSE_MEAL').click();
+        }
+        redraw(harness);
+
+        expect(panel.hidden).toBe(true);
+        expect(trigger.hidden).toBe(false);
+        expect(trigger.getAttribute('aria-expanded')).toBe('false');
+        expect(document.activeElement).toBe(trigger);
+        trigger.click();
+        redraw(harness);
+        expect(panel.hidden).toBe(false);
+        expect(document.activeElement).toBe(composerInput(panel));
+        expect(composerInput(panel).value).toBe(DASHBOARD_AI_MEAL_NAME);
+    });
+
     it.each(['dinner', 'quick add'] as const)('clears only the submitting composer after %s saves a meal', async source => {
         useDashboardDay();
         const { harness } = await renderDashboardAsync(
@@ -955,9 +988,16 @@ describe('Dashboard independent meal recognition drafts', () => {
         const write = http.expectOne(request => request.method === 'POST' && request.url.endsWith('/meals'));
         expect(write.request.body).toMatchObject({ aiSessions: [{ source: 'Text' }] });
         expect(composerInput(other).value).toBe(otherDraft);
+        redraw(harness);
+        const panel = element(harness, '.meals-preview__ai-panel:not([hidden])');
+        expect(button(panel, 'MEALS_PREVIEW.COLLAPSE_MEAL').disabled).toBe(true);
+        panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        redraw(harness);
+        expect(panel.hidden).toBe(false);
         write.flush(dashboardAiMealResponse());
         redraw(harness);
 
+        expect(panel.hidden).toBe(source === 'dinner');
         expect(composerInput(other).value).toBe(otherDraft);
         expect(composerInput(submitting).value).toBe('');
         expect(submitting.querySelector('fd-ai-photo-result')).toBeNull();
@@ -1013,7 +1053,7 @@ it('keeps Breakfast open when an earlier Dinner save clears its own draft', asyn
 });
 
 function dashboardMealSlot(harness: RouterTestingHarness, slot: 'BREAKFAST' | 'DINNER'): Element {
-    const entries = element(harness, 'fd-meals-preview').querySelectorAll('fd-meals-preview-entry');
+    const entries = element(harness, 'fd-meal-timeline').querySelectorAll('fd-meals-preview-entry');
     const entry = Array.from(entries).find(item => item.textContent.includes(`MEAL_CARD.MEAL_TYPES.${slot}`));
     if (entry === undefined) {
         throw new Error(`Expected the empty ${slot} slot`);
@@ -1718,6 +1758,39 @@ describe('Dashboard native layout by measured content width', () => {
     });
 });
 
+describe('Dashboard meal timeline', () => {
+    it('expands one meal at a time, restores focus on close and opens the selected meal from its composition', async () => {
+        const { harness, dialogs, readSnapshot } = await renderDashboardAsync(nutritionSnapshot());
+        const timeline = element(harness, 'fd-meal-timeline');
+        const toggles = timeline.querySelectorAll<HTMLButtonElement>('.meal-entry__toggle');
+        const breakfast = requiredItem(toggles, 0);
+        const dinner = requiredItem(toggles, 1);
+        breakfast.click();
+        redraw(harness);
+        expect(breakfast.getAttribute('aria-expanded')).toBe('true');
+        dinner.click();
+        redraw(harness);
+        expect(breakfast.getAttribute('aria-expanded')).toBe('false');
+        expect(timeline.querySelectorAll('.meal-entry__details')).toHaveLength(1);
+        expect(element(harness, '.meal-entry__details').id).toBe(dinner.getAttribute('aria-controls'));
+        button(timeline, 'COMMON.CLOSE').click();
+        redraw(harness);
+        expect(timeline.querySelector('.meal-entry__details')).toBeNull();
+        expect(document.activeElement).toBe(dinner);
+        expect(document.querySelector('fd-meal-detail')).toBeNull();
+
+        dinner.click();
+        redraw(harness);
+        const open = vi.spyOn(dialogs, 'open');
+        element(harness, '.meal-entry__details > fd-ui-button button').click();
+        await findLazyDialogAsync(harness, { selector: 'fd-meal-detail', loadAsync: async () => import('../meals/contracts/meal-detail') });
+        expect(open).toHaveBeenCalledOnce();
+        expect(open.mock.lastCall?.[1]).toMatchObject({ data: { id: 'dinner' } });
+        dialogs.closeAll();
+        expect(readSnapshot).toHaveBeenCalledOnce();
+    });
+});
+
 describe('Dashboard native meal navigation', () => {
     it('shows a historical meal without a recorded slot once and leaves out the current-day placeholders', async () => {
         useDashboardDay();
@@ -1746,10 +1819,10 @@ describe('Dashboard native meal navigation', () => {
             startUrl: `/dashboard?date=${historicalDate}`,
         });
         const mealPreview = element(harness, '[data-tour-id="dashboard-meals"]');
-        const mealCards = mealPreview.querySelectorAll('fd-meal-card');
+        const mealRows = mealPreview.querySelectorAll('fd-meal-timeline-entry');
 
-        expect(mealCards).toHaveLength(1);
-        expect(requiredItem(mealCards, 0).textContent).toContain('Imported lunch note');
+        expect(mealRows).toHaveLength(1);
+        expect(requiredItem(mealRows, 0).textContent).toContain('Imported lunch note');
         expect(mealPreview.querySelector('.meals-preview__placeholder')).toBeNull();
         expect(router.url).toBe(`/dashboard?date=${historicalDate}`);
         expect(readSnapshot).toHaveBeenCalledOnce();
@@ -1758,18 +1831,15 @@ describe('Dashboard native meal navigation', () => {
     it('routes an expanded breakfast placeholder to the manual meal editor with its meal slot', async () => {
         useDashboardDay();
         const { harness, router } = await renderDashboardAsync();
-        const dashboard = element(harness, '.dashboard');
-        const breakfast = Array.from(dashboard.querySelectorAll<HTMLButtonElement>('.meals-preview__placeholder-main')).find(candidate =>
-            candidate.textContent.includes('MEAL_CARD.MEAL_TYPES.BREAKFAST'),
-        );
-        if (breakfast === undefined) {
-            throw new Error('Expected a breakfast placeholder on the current dashboard');
-        }
+        const breakfast = button(dashboardMealSlot(harness, 'BREAKFAST'), 'MEALS_PREVIEW.ADD_TO_MEAL');
         breakfast.click();
         redraw(harness);
 
+        expect(breakfast.hidden).toBe(true);
         expect(breakfast.getAttribute('aria-expanded')).toBe('true');
-        button(element(harness, '.meals-preview__placeholder--expanded'), 'AI_INPUT_BAR.ADD_MANUALLY').click();
+        const manual = button(element(harness, '.meals-preview__ai-panel:not([hidden])'), 'AI_INPUT_BAR.ADD_MANUALLY');
+        expect(document.activeElement).toBe(manual);
+        manual.click();
         await vi.waitFor(() => {
             const url = router.parseUrl(router.url);
             expect(url.root.children['primary']?.segments.map(segment => segment.path)).toEqual(['meals', 'add']);

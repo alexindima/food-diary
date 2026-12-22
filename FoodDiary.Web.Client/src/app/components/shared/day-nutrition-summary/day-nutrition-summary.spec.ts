@@ -66,7 +66,19 @@ describe('Day summary', () => {
         expect(get('.meal-heading').textContent).toContain('Meal 3');
         expect(get('.day-summary__calorie-value').textContent.replaceAll(/\D/g, '')).toBe('1001');
         expect(get('.legend').hidden).toBe(false);
+        expect(get('.legend-keys').textContent).toMatch(/DASHBOARD\.DAY_SUMMARY\.GOAL\s*DASHBOARD\.DAY_SUMMARY\.OVER/u);
         expect(get('.day-summary__nutrient-value strong').textContent).toContain('100');
+    });
+
+    it('explains the chart before a goal is exceeded and leaves help available without targets', () => {
+        const { fixture, get, click } = render({ ...DAY, dailyGoal: 0 });
+        expect(get('.legend').hidden).toBe(false);
+        fixture.componentRef.setInput('data', { ...DAY, dailyGoal: 0, nutrientBars: null });
+        fixture.detectChanges();
+        expect(get('.legend').hidden).toBe(true);
+        expect(get('.info').hidden).toBe(false);
+        click('.info button');
+        expect(get('.help').textContent).toContain('DASHBOARD.DAY_SUMMARY.PETAL_LEGEND');
     });
 
     it('keeps an empty day distinct from one zero-calorie meal, without a replay or extra action', () => {
@@ -89,6 +101,7 @@ describe('Day summary', () => {
         expect(get('.meal-heading').textContent).toContain('Meal 3');
         expect(get('.control').hidden).toBe(true);
         expect(get('.info').hidden).toBe(true);
+        expect(get('.legend').hidden).toBe(true);
         expect(host.querySelector('fd-day-summary-details')).toBeNull();
     });
 });
@@ -130,7 +143,8 @@ describe('Day playback', () => {
         fixture.detectChanges();
         expect(mode()).toBe('REPLAY');
         expect(get('.day-summary__calorie-value').textContent).toContain('800');
-        expect(get('.legend').hidden).toBe(true);
+        expect(get('.legend').hidden).toBe(false);
+        expect(get('.legend').textContent).toContain('DASHBOARD.DAY_SUMMARY.GOAL');
         expect(get('.meal-heading').textContent).toContain('Meal 3');
     });
 
@@ -144,6 +158,8 @@ describe('Day playback', () => {
         fixture.componentInstance.seekMeal(0);
         fixture.detectChanges();
         expect(mode()).toBe('PLAY');
+        expect(get('.legend').textContent).toContain('DASHBOARD.DAY_SUMMARY.ALL_DAY');
+        expect(get('.legend').querySelector('.legend-keys')).toBeNull();
         click('.legend button');
         expect(mode()).toBe('REPLAY');
         const protein = get('.day-summary__nutrient--protein');

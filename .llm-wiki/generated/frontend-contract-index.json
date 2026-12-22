@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 580,
-    "componentsWithoutDirectSpecs": 167,
-    "inputs": 2066,
-    "outputs": 625,
+    "components": 584,
+    "componentsWithoutDirectSpecs": 170,
+    "inputs": 2081,
+    "outputs": 631,
     "apiCalls": 359,
-    "templatesWithTranslations": 435,
-    "translationKeys": 2596,
-    "consumerEdges": 1503,
-    "consumedComponents": 379,
+    "templatesWithTranslations": 438,
+    "translationKeys": 2607,
+    "consumerEdges": 1515,
+    "consumedComponents": 383,
     "unconsumedComponents": 200
   },
   "components": [
@@ -4643,6 +4643,143 @@
         {
           "name": "submitAmount",
           "type": "number"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealTimelineComponent",
+      "selector": "fd-meal-timeline",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.scss"
+      ],
+      "inputs": [
+        {
+          "name": "entries",
+          "type": "readonly DashboardMealPreviewEntry[]",
+          "required": true
+        },
+        {
+          "name": "emptyKey",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "showDateActions",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "showEmptyState",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "favoriteLoadingIds",
+          "type": "ReadonlySet<string>",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "favoriteToggle",
+          "type": "{ id: string }"
+        },
+        {
+          "name": "open",
+          "type": "{ id: string }"
+        },
+        {
+          "name": "viewAll",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealTimelineDetailsComponent",
+      "selector": "fd-meal-timeline-details",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-details/meal-timeline-details.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-details/meal-timeline-details.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-details/meal-timeline-details.scss"
+      ],
+      "inputs": [
+        {
+          "name": "items",
+          "type": "readonly MealTimelineItem[]",
+          "required": true
+        },
+        {
+          "name": "comment",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "manual",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "collapse",
+          "type": ""
+        },
+        {
+          "name": "open",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealTimelineEntryComponent",
+      "selector": "fd-meal-timeline-entry",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.scss"
+      ],
+      "inputs": [
+        {
+          "name": "meal",
+          "type": "Meal",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "expanded",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "favoriteLoading",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "toggleDetails",
+          "type": ""
+        },
+        {
+          "name": "open",
+          "type": ""
+        },
+        {
+          "name": "favoriteToggle",
+          "type": ""
         }
       ],
       "specPath": null
@@ -16135,6 +16272,11 @@
           "required": false
         },
         {
+          "name": "inlineMeal",
+          "type": "string | null",
+          "required": false
+        },
+        {
           "name": "manualPrefixLabelKey",
           "type": "",
           "required": false
@@ -16198,6 +16340,11 @@
         },
         {
           "name": "mealType",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "inlineMeal",
           "type": "string | null",
           "required": false
         },
@@ -18252,6 +18399,30 @@
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/meal-satiety-fields/meal-satiety-fields.spec.ts"
     },
     {
+      "class": "MealThumbnailComponent",
+      "selector": "fd-meal-thumbnail",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/meal-card/meal-thumbnail/meal-thumbnail.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/meal-card/meal-thumbnail/meal-thumbnail.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/meal-card/meal-thumbnail/meal-thumbnail.scss"
+      ],
+      "inputs": [
+        {
+          "name": "meal",
+          "type": "MealCardItem",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/components/shared/meal-card/meal-thumbnail/meal-thumbnail.spec.ts"
+    },
+    {
       "class": "MealsPreviewComponent",
       "selector": "fd-meals-preview",
       "feature": "shared",
@@ -18302,16 +18473,6 @@
           "required": false
         },
         {
-          "name": "isAiMealSaving",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "aiMealClearToken",
-          "type": "",
-          "required": false
-        },
-        {
           "name": "favoriteLoadingIds",
           "type": "ReadonlySet<string>",
           "required": false
@@ -18330,14 +18491,6 @@
         {
           "name": "viewAll",
           "type": ""
-        },
-        {
-          "name": "add",
-          "type": "string | null | undefined"
-        },
-        {
-          "name": "aiMealCreateRequested",
-          "type": "AiInputBarResult"
         },
         {
           "name": "open",
@@ -18360,6 +18513,11 @@
           "name": "entry",
           "type": "MealPreviewEntry",
           "required": true
+        },
+        {
+          "name": "inline",
+          "type": "",
+          "required": false
         },
         {
           "name": "showAddButtons",
@@ -27108,6 +27266,40 @@
     },
     {
       "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-details/meal-timeline-details.html",
+      "keys": [
+        "COMMON.CLOSE",
+        "GENERAL.UNITS.KCAL",
+        "MEAL_TIMELINE.COMPOSITION",
+        "MEAL_TIMELINE.MANUAL",
+        "MEAL_TIMELINE.NO_ITEMS",
+        "MEAL_TIMELINE.OPEN",
+        "MEAL_TIMELINE.UNAVAILABLE"
+      ]
+    },
+    {
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.html",
+      "keys": [
+        "GENERAL.UNITS.KCAL",
+        "MEAL_TIMELINE.COMPOSITION",
+        "MEAL_TIMELINE.MORE",
+        "NUTRITION_COMPLETENESS.MEAL_PARTIAL",
+        "PRODUCT_CARD.QUALITY_EXPLANATION",
+        "PRODUCT_CARD.QUALITY_HELP",
+        "PRODUCT_CARD.QUALITY_SCORE"
+      ]
+    },
+    {
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.html",
+      "keys": [
+        "DASHBOARD.MEALS_TITLE",
+        "MEAL_TIMELINE.DIARY"
+      ]
+    },
+    {
+      "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-content/tdee-insight-card-content.html",
       "keys": [
         "TDEE_CARD.APPLY",
@@ -29765,8 +29957,7 @@
         "AI_RECOGNITION.ERROR_CONSENT",
         "AI_RECOGNITION.SHOW_RECENT",
         "DISABLED_HINTS.OPERATION_BUSY",
-        "MEAL_LIST.VOICE_MIC_TITLE",
-        "MEAL_LIST.VOICE_PLACEHOLDER"
+        "MEAL_LIST.VOICE_MIC_TITLE"
       ]
     },
     {
@@ -29954,7 +30145,10 @@
       "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/day-nutrition-summary.html",
       "keys": [
+        "DASHBOARD.DAY_SUMMARY.ALL_DAY",
+        "DASHBOARD.DAY_SUMMARY.GOAL",
         "DASHBOARD.DAY_SUMMARY.HELP_TITLE",
+        "DASHBOARD.DAY_SUMMARY.OVER",
         "DASHBOARD.DAY_SUMMARY.PETAL_LEGEND",
         "DASHBOARD.DAY_SUMMARY.PULSE_HELP",
         "DASHBOARD.DAY_SUMMARY.RING_HELP",
@@ -30132,6 +30326,9 @@
       "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/meals-preview/meals-preview-entry/meals-preview-entry.html",
       "keys": [
+        "COMMON.ADD",
+        "MEALS_PREVIEW.COLLAPSE_MEAL",
+        "MEALS_PREVIEW.SAVING_HINT",
         "MEAL_CARD.MEAL_TYPES.OTHER"
       ]
     },
@@ -32134,6 +32331,7 @@
       "inputsUsed": [
         "active",
         "clearToken",
+        "inlineMeal",
         "isProcessing",
         "manualActionLabelKey",
         "mealType",
@@ -32206,6 +32404,7 @@
         "active",
         "clearToken",
         "historyLabelKey",
+        "inlineMeal",
         "isProcessing",
         "mealType",
         "mode"
@@ -33958,6 +34157,25 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/entity-card/entity-card-thumb/entity-card-thumb.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/entity-card/entity-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "collage",
+        "hasPreviewImage",
+        "imageAlt",
+        "imageIcon",
+        "imageUrl",
+        "previewInteraction"
+      ],
+      "outputsHandled": [
+        "preview"
+      ]
+    },
+    {
+      "component": "EntityCardThumbComponent",
+      "selector": "fd-entity-card-thumb",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/entity-card/entity-card-thumb/entity-card-thumb.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/meal-card/meal-thumbnail/meal-thumbnail.html",
       "occurrences": 1,
       "inputsUsed": [
         "collage",
@@ -36192,6 +36410,25 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/meals-preview/meals-preview-entry/meals-preview-entry.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "iconSize",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/meals-preview/meals-preview.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -36947,6 +37184,35 @@
         "icon",
         "loading",
         "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-details/meal-timeline-details.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
+        "fill",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -43531,6 +43797,45 @@
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.html",
       "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-details/meal-timeline-details.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.html",
+      "occurrences": 2,
       "inputsUsed": [
         "name",
         "size"
@@ -50330,30 +50635,72 @@
       ]
     },
     {
-      "component": "MealsPreviewComponent",
-      "selector": "fd-meals-preview",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/meals-preview/meals-preview.ts",
+      "component": "MealThumbnailComponent",
+      "selector": "fd-meal-thumbnail",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/meal-card/meal-thumbnail/meal-thumbnail.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "meal",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "MealTimelineComponent",
+      "selector": "fd-meal-timeline",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-meals-block/dashboard-meals-block.html",
       "occurrences": 1,
       "inputsUsed": [
-        "aiMealClearToken",
         "emptyKey",
         "entries",
         "favoriteLoadingIds",
-        "isAiMealSaving",
-        "showAddButtons",
-        "showAiButtons",
-        "showEmptyState",
-        "titleKey",
-        "viewAllKey"
+        "showDateActions",
+        "showEmptyState"
       ],
       "outputsHandled": [
-        "add",
-        "aiMealCreateRequested",
         "favoriteToggle",
         "open",
         "viewAll"
+      ]
+    },
+    {
+      "component": "MealTimelineDetailsComponent",
+      "selector": "fd-meal-timeline-details",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-details/meal-timeline-details.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "comment",
+        "items",
+        "manual"
+      ],
+      "outputsHandled": [
+        "collapse",
+        "open"
+      ]
+    },
+    {
+      "component": "MealTimelineEntryComponent",
+      "selector": "fd-meal-timeline-entry",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "expanded",
+        "favoriteLoading",
+        "meal",
+        "title"
+      ],
+      "outputsHandled": [
+        "favoriteToggle",
+        "open",
+        "toggleDetails"
       ]
     },
     {
@@ -50371,7 +50718,6 @@
         "viewAllKey"
       ],
       "outputsHandled": [
-        "add",
         "open",
         "viewAll"
       ]
@@ -50398,6 +50744,28 @@
         "aiToggle",
         "favoriteToggle",
         "open"
+      ]
+    },
+    {
+      "component": "MealsPreviewEntryComponent",
+      "selector": "fd-meals-preview-entry",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/meals-preview/meals-preview-entry/meals-preview-entry.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "aiMealClearToken",
+        "entry",
+        "expandedAiSlot",
+        "inline",
+        "isAiMealSaving",
+        "showAddButtons",
+        "showAiButtons"
+      ],
+      "outputsHandled": [
+        "add",
+        "aiMealCreateRequested",
+        "aiToggle"
       ]
     },
     {
@@ -50517,6 +50885,22 @@
         "fiber",
         "proteins",
         "quality"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "NutrientBadgesComponent",
+      "selector": "fd-nutrient-badges",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/nutrient-badges/nutrient-badges.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "alcohol",
+        "carbs",
+        "fats",
+        "fiber",
+        "proteins"
       ],
       "outputsHandled": []
     },

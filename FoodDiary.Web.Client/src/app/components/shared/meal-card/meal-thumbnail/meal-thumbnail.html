@@ -1,0 +1,12 @@
+<fd-entity-card-thumb
+    imageIcon="restaurant"
+    [imageUrl]="photos.coverImage()"
+    [imageAlt]="title()"
+    [collage]="collage()"
+    [hasPreviewImage]="photos.hasPreviewImage()"
+    [previewInteraction]="interaction()"
+    (preview)="photos.open()"
+/>
+@if (photos.previewImageCount() > 1) {
+    <span class="meal-thumbnail__count fd-place-center" aria-hidden="true">{{ photos.previewImageCount() }}</span>
+}

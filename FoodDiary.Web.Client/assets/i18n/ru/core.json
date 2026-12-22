@@ -1019,6 +1019,7 @@
             "PULSE_SEEK": "Приём пищи на графике",
             "PULSE_POSITION": "{{current}} из {{total}}",
             "PULSE_VALUE": "{{name}}, {{time}}, {{value}} ккал. Всего {{total}} ккал",
+            "GOAL": "Цель",
             "GOAL_ARC": "Цель · 100%",
             "NO_GOAL": "Без цели",
             "LEFT_SHORT": "ещё {{value}} {{unit}}",

@@ -1,0 +1,89 @@
+@let record = meal();
+@let time = record.date | userDateTime: 'HH:mm';
+@let calories = record.totalCalories | number: '1.0-0' : locale();
+@let unit = 'GENERAL.UNITS.KCAL' | translate;
+<div class="meal-entry">
+    <button
+        #toggle
+        class="meal-entry__toggle"
+        type="button"
+        [attr.aria-label]="`${title()}, ${time}, ${calories} ${unit}, ${('MEAL_TIMELINE.COMPOSITION' | translate)}`"
+        [attr.aria-expanded]="expanded()"
+        [attr.aria-controls]="expanded() ? detailsId() : null"
+        (click)="toggleDetails.emit()"
+    ></button>
+    <div class="meal-entry__heading">
+        <h3 class="meal-entry__title">{{ title() }}</h3>
+        <time class="meal-entry__time" [attr.datetime]="record.date">{{ time }}</time>
+    </div>
+    <div class="meal-entry__energy fd-row fd-align-center">
+        <span
+            >{{ calories }} <span class="meal-entry__unit">{{ unit }}</span></span
+        >
+        @if (canFavorite()) {
+            @let label = favoriteLabel() | translate;
+            <button
+                type="button"
+                class="meal-entry__favorite fd-place-center"
+                [class.meal-entry__favorite--active]="record.isFavorite"
+                [fdUiHint]="label"
+                [attr.aria-label]="`${label} · ${title()} ${time}`"
+                [attr.aria-pressed]="!!record.isFavorite"
+                [disabled]="favoriteLoading()"
+                (click)="favoriteToggle.emit()"
+            >
+                <fd-ui-icon size="md" [name]="record.isFavorite ? 'star' : 'star_border'" />
+            </button>
+        }
+    </div>
+    <div class="meal-entry__summary">
+        @for (description of descriptions(); track $index) {
+            <span class="meal-entry__description">
+                <span class="meal-entry__names">{{ description.text || (fallbackKey() | translate) }}</span>
+                <span class="meal-entry__more" [hidden]="!description.rest">{{
+                    'MEAL_TIMELINE.MORE' | translate: { count: description.rest }
+                }}</span>
+            </span>
+        }
+    </div>
+    <div class="meal-entry__nutrition fd-row fd-align-center fd-gap-xs">
+        <fd-nutrient-badges
+            class="nutrient-badges--inline"
+            [proteins]="record.totalProteins"
+            [fats]="record.totalFats"
+            [carbs]="record.totalCarbs"
+            [fiber]="record.totalFiber"
+            [alcohol]="record.totalAlcohol"
+        />
+        @if (quality(); as rating) {
+            <button
+                type="button"
+                class="meal-entry__quality fd-place-center"
+                [attr.data-grade]="rating.grade"
+                [attr.aria-label]="`${('PRODUCT_CARD.QUALITY_SCORE' | translate)} ${rating.score}. ${('PRODUCT_CARD.QUALITY_HELP' | translate)}`"
+                [fdUiHint]="'PRODUCT_CARD.QUALITY_EXPLANATION' | translate"
+                [fdUiHintToggleOnClick]="true"
+            >
+                <span class="fd-inline-center fd-gap-xxs">
+                    <fd-ui-icon name="eco" size="sm" />
+                    {{ rating.score }}
+                </span>
+            </button>
+        }
+    </div>
+    <fd-meal-thumbnail class="meal-entry__photo" [meal]="record" [title]="title()" />
+    @if (record.unknownNutrients?.length) {
+        <span class="meal-entry__warning">{{ 'NUTRITION_COMPLETENESS.MEAL_PARTIAL' | translate }}</span>
+    }
+</div>
+@if (expanded()) {
+    <fd-meal-timeline-details
+        class="meal-entry__details fd-motion-enter"
+        [id]="detailsId()"
+        [items]="items()"
+        [comment]="record.comment"
+        [manual]="!record.isNutritionAutoCalculated"
+        (open)="open.emit()"
+        (collapse)="toggleDetails.emit(); toggle.focus()"
+    />
+}

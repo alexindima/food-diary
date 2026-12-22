@@ -1,0 +1,30 @@
+:host {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--meal-photo-radius, var(--fd-radius-md));
+}
+
+:host(:not(.meal-thumbnail--previewable)) {
+    pointer-events: none;
+}
+
+.meal-thumbnail__count {
+    position: absolute;
+    inset-block-start: var(--fd-space-xxs);
+    inset-inline-start: var(--fd-space-xxs);
+    min-width: var(--fd-size-pill-height-tiny);
+    height: var(--fd-size-pill-height-tiny);
+    padding-inline: var(--fd-space-xxs);
+    border-radius: var(--fd-radius-pill);
+    background: var(--fd-bg-scrim);
+    color: var(--fd-color-white);
+    font-size: var(--fd-text-helper-size);
+    font-weight: var(--fd-font-weight-semibold);
+    pointer-events: none;
+}
+
+:host(:hover) .meal-thumbnail__count,
+:host(:focus-within) .meal-thumbnail__count {
+    opacity: 0;
+}

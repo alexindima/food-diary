@@ -51,8 +51,6 @@ import { createWaistTrendSignals, createWeightTrendSignals } from './dashboard-t
 import { completeDashboardMeals, NUTRITION_DAY_PAGE_SIZE } from './nutrition-details.loader';
 import { resolveDashboardNutritionInsight } from './nutrition-insight.policy';
 
-const MEAL_PREVIEW_LIMIT = 10;
-
 type DashboardSnapshotLoad = {
     requestId: number;
     showLoader: boolean;
@@ -223,7 +221,7 @@ export class DashboardFacade {
     public readonly todayCalories = computed(() => this.snapshot()?.statistics.totalCalories ?? 0);
     public readonly caloriesBurned = computed(() => this.snapshot()?.caloriesBurned ?? 0);
     public readonly meals = computed<Meal[]>(() =>
-        (this.snapshot()?.meals.items ?? []).slice(0, MEAL_PREVIEW_LIMIT).map(meal => ({ ...meal, ...this.favoriteStates()[meal.id] })),
+        (this.snapshot()?.meals.items ?? []).map(meal => ({ ...meal, ...this.favoriteStates()[meal.id] })),
     );
     public readonly latestWeight = computed(() => this.snapshot()?.weight.latest?.weightKg ?? null);
     public readonly latestWeightDate = computed(() => this.snapshot()?.weight.latest?.date ?? null);

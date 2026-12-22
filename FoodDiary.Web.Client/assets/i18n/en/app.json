@@ -1013,6 +1013,10 @@
         "LUNCH_PLACEHOLDER": "What did you have for lunch?",
         "DINNER_PLACEHOLDER": "What did you have for dinner?",
         "SNACK_PLACEHOLDER": "What did you snack on?",
+        "COMPACT_BREAKFAST": "What’s for breakfast?",
+        "COMPACT_LUNCH": "What’s for lunch?",
+        "COMPACT_DINNER": "What’s for dinner?",
+        "COMPACT_SNACK": "What was your snack?",
         "EXAMPLE": "Omelet and toast",
         "FULL_EXAMPLE": "For example, a two-egg omelet and toast",
         "FAVORITES_ACTION": "From favorites",
@@ -1040,6 +1044,15 @@
         "AGREE_LABEL": "I have read and agree to the processing of my data as described above",
         "ACCEPT": "I Accept",
         "CANCEL": "Cancel"
+    },
+    "MEAL_TIMELINE": {
+        "DIARY": "Open diary",
+        "MORE": "{{count}} more",
+        "COMPOSITION": "Meal items",
+        "OPEN": "Open meal",
+        "MANUAL": "Calories and nutrients entered manually",
+        "NO_ITEMS": "No items listed",
+        "UNAVAILABLE": "Name unavailable"
     },
     "MEAL_DETAIL": {
         "TITLE": "Meal Details",

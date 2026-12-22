@@ -65,6 +65,8 @@ export class DayNutritionSummaryComponent {
     public readonly interactive = input(false);
     public readonly demo = input(false);
 
+    private readonly legendSpace = viewChild.required<ElementRef<HTMLElement>>('legendSpace');
+    private readonly legendButton = viewChild.required<FdUiButtonComponent, ElementRef<HTMLElement>>('legendButton', { read: ElementRef });
     private readonly side = viewChild.required<ElementRef<HTMLElement>>('side');
     private readonly sideButton = viewChild.required<FdUiButtonComponent>('sideButton');
     private trigger: HTMLElement | null = null;
@@ -75,13 +77,11 @@ export class DayNutritionSummaryComponent {
     protected readonly language = computed(() => this.translate.currentLang() ?? 'en');
     protected readonly time = computed(() => this.data().meals[this.playback.index()]?.time);
     protected readonly meals = computed(() => this.data().meals.slice(0, this.playback.index() + 1));
-    protected readonly overflow = computed(() => {
-        const { dailyConsumed, dailyGoal, nutrientBars } = this.data();
-        return (
-            (dailyGoal > 0 && dailyConsumed > dailyGoal) || nutrientBars?.some(bar => bar.target > 0 && bar.current > bar.target) === true
-        );
+    protected readonly legendFits = signal(true);
+    protected readonly showLegend = computed(() => {
+        const { dailyGoal, nutrientBars } = this.data();
+        return this.interactive() && (!this.playback.atEnd() || dailyGoal > 0 || nutrientBars?.some(bar => bar.target > 0) === true);
     });
-    protected readonly showLegend = computed(() => this.interactive() && (this.overflow() || !this.playback.atEnd()));
     protected readonly showControl = computed(() => this.interactive() && (this.panel() !== null || this.playback.last() > 0));
     protected readonly control = computed(() => {
         if (this.panel() !== null) {
@@ -154,6 +154,7 @@ export class DayNutritionSummaryComponent {
                 side.scrollIntoView({ block: 'nearest' });
             }
         });
+        this.observeLegendFit();
         afterNextRender(() => {
             if (typeof IntersectionObserver !== 'undefined' && this.demo()) {
                 this.observer = new IntersectionObserver(entries => {
@@ -166,6 +167,28 @@ export class DayNutritionSummaryComponent {
             }
         });
         this.destroyRef.onDestroy(() => this.observer?.disconnect());
+    }
+
+    private observeLegendFit(): void {
+        afterRenderEffect(onCleanup => {
+            if (!this.showLegend() || !this.playback.atEnd()) {
+                return;
+            }
+            const space = this.legendSpace().nativeElement;
+            const button = this.legendButton().nativeElement;
+            const update = (): void => {
+                this.legendFits.set(button.getBoundingClientRect().width <= space.getBoundingClientRect().width);
+            };
+            update();
+            if (typeof ResizeObserver !== 'undefined') {
+                const observer = new ResizeObserver(update);
+                observer.observe(space);
+                observer.observe(button);
+                onCleanup(() => {
+                    observer.disconnect();
+                });
+            }
+        });
     }
 
     // eslint-disable-next-line local/prefer-protected-template-members -- The landing tour also selects a meal from its adjacent list.

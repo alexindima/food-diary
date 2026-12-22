@@ -42,13 +42,11 @@ const MOBILE_HEADER_MAX_PADDING = 4;
 const MOBILE_ACTION_SIZE = 44;
 const DESKTOP_TOOLBAR_ACTION_SIZE = 38;
 const MOBILE_CARD_CONTENT_MAX_GAP = 12;
-const MEAL_PREVIEW_HEADER_ACTION_SIZE = 32;
-const MEAL_PREVIEW_HEADER_MAX_GAP = 4;
+const MEAL_TIMELINE_HEADER_ACTION_SIZE = 32;
+const MEAL_TIMELINE_HEADER_MAX_GAP = 4;
+const MEAL_TIMELINE_MAX_TIME_INSET = 16;
 const MINIMUM_MOBILE_WIDTH = 320;
 const COMPACT_MEAL_PHOTO_SIZE = 64;
-const COMPACT_MEAL_PADDING = 8;
-const COMPACT_MEAL_METADATA_GAP = 4;
-const COMPACT_MEAL_FOOTER_MAX_GAP = 12;
 const DESKTOP_CARD_CONTENT_MAX_GAP = 16;
 const MOBILE_NAVIGATION_DIALOG_COUNT = 4;
 // Five shell requests include the unread count and the feed loaded after the SignalR handshake.
@@ -1078,8 +1076,15 @@ test.describe('dashboard quick meal entry', () => {
     for (const role of ['User', 'Premium'] as const) {
         test(`${role} keeps manual entry and history available across widths`, async ({ page }) => {
             const premium = role === 'Premium';
+            const uiStyle = premium ? 'modern' : 'classic';
             await authenticateUserAsync(page, role);
             await mockAuthenticatedClientApiAsync(page);
+            const user = { ...createUser(), uiStyle };
+            await page.route('**/api/v1/users/info', async route => route.fulfill(jsonResponse(user)));
+            await page.route('**/api/v1/users/overview', async route => route.fulfill(jsonResponse({ ...createUserOverview(), user })));
+            await page.route('**/api/v1/auth/session', async route =>
+                route.fulfill(jsonResponse({ sessionId: '00000000-0000-4000-8000-000000000002', roles: [role], user })),
+            );
             await page.route('**/api/v1/ai/food/recognitions/page?*', async route => {
                 const url = new URL(route.request().url());
                 const limit = Number(url.searchParams.get('limit'));
@@ -1096,6 +1101,7 @@ test.describe('dashboard quick meal entry', () => {
             const input = bar.getByRole('textbox', { name: /^Describe your meal/u });
             const supportsSpeech = await page.evaluate(() => 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
             await expect(manual).toBeVisible();
+            await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
             await expect(history).toBeVisible();
             await expect(upgrade).toBeVisible({ visible: !premium });
             await expect(input).toBeVisible({ visible: premium });
@@ -1104,6 +1110,7 @@ test.describe('dashboard quick meal entry', () => {
 
             for (const width of [DASHBOARD_DESKTOP_WIDTH, DASHBOARD_NARROW_WIDTH]) {
                 await page.setViewportSize({ width, height: 900 });
+                await expectQuickMealStyleAsync(bar);
                 const primary = await dashboardBoundsAsync(premium ? input : manual);
                 const secondary = await dashboardBoundsAsync(premium ? manual : upgrade);
                 const recent = await dashboardBoundsAsync(history);
@@ -1130,6 +1137,30 @@ test.describe('dashboard quick meal entry', () => {
         });
     }
 });
+
+async function expectQuickMealStyleAsync(bar: Locator): Promise<void> {
+    const composer = bar.locator('.ai-input-bar__composer');
+    const summaryShadow = await bar
+        .page()
+        .locator('fd-day-nutrition-summary .day-summary')
+        .evaluate(element => getComputedStyle(element).boxShadow);
+    await expect(composer).toHaveCSS('box-shadow', summaryShadow);
+    const radii = await composer.evaluate(element => {
+        const tokens = getComputedStyle(document.documentElement);
+        const buttons = element.querySelectorAll('.ai-input-bar__controls button, .ai-input-bar__actions button');
+        return {
+            cardRadius: tokens.getPropertyValue('--fd-radius-card').trim(),
+            buttonRadius: tokens.getPropertyValue('--fd-radius-button').trim(),
+            composer: getComputedStyle(element).borderRadius,
+            buttons: Array.from(buttons, button => getComputedStyle(button).borderRadius),
+        };
+    });
+    expect(radii.composer).toBe(radii.cardRadius);
+    expect(radii.buttons.length).toBeGreaterThan(0);
+    for (const radius of radii.buttons) {
+        expect(radius).toBe(radii.buttonRadius);
+    }
+}
 
 test.describe('dashboard regression', () => {
     test.use({ timezoneId: 'UTC' });
@@ -1211,92 +1242,208 @@ test.describe('dashboard regression eating phases', () => {
     }
 });
 
-test.describe('mobile compact meal cards', () => {
-    test.use({ timezoneId: 'Asia/Tbilisi', isMobile: true, hasTouch: true });
-    for (const uiStyle of ['classic', 'modern']) {
-        for (const width of [MINIMUM_MOBILE_WIDTH, DASHBOARD_MOBILE_WIDTH]) {
-            test(`${uiStyle} compact meal cards at ${width}px`, async ({ page }, testInfo) => {
+for (const width of [MINIMUM_MOBILE_WIDTH, DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_WIDTH]) {
+    test.describe(`dashboard meal timeline at ${width}px`, () => {
+        const mobile = width !== DASHBOARD_DESKTOP_WIDTH;
+        test.use({ timezoneId: 'Asia/Tbilisi', isMobile: mobile, hasTouch: mobile, viewport: { width, height: 1000 } });
+        for (const { uiStyle, theme } of [
+            { uiStyle: 'classic', theme: width === DASHBOARD_MOBILE_WIDTH ? 'leaf' : 'ocean' },
+            { uiStyle: 'modern', theme: 'dark' },
+        ]) {
+            test(`${uiStyle} ${theme} keeps snacks in chronological order and expands meals inline`, async ({ page }, testInfo) => {
                 const runtimeErrors: string[] = [];
                 page.on('pageerror', error => runtimeErrors.push(error.message));
                 await page.clock.install({ time: new Date('2026-04-19T12:00:00Z') });
                 await authenticateUserAsync(page);
                 await mockAuthenticatedClientApiAsync(page);
-                const user = { ...createUser(), language: 'ru', uiStyle };
+                const user = { ...createUser(), language: 'ru', uiStyle, theme };
                 await page.route('**/api/v1/users/info', async route => route.fulfill(jsonResponse(user)));
                 await page.route('**/api/v1/users/overview', async route => route.fulfill(jsonResponse({ ...createUserOverview(), user })));
                 await page.route('**/api/v1/auth/session', async route =>
                     route.fulfill(jsonResponse({ sessionId: '00000000-0000-4000-8000-000000000002', roles: ['User'], user })),
                 );
                 await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route =>
-                    route.fulfill(jsonResponse(createCompactMealCardSnapshot())),
+                    route.fulfill(jsonResponse(createMealTimelineSnapshot())),
                 );
-                await page.setViewportSize({ width, height: 1000 });
-                await page.goto('/dashboard');
-                const preview = page.locator('fd-dashboard-meals-block fd-meals-preview');
-                await expect(preview.locator('fd-meal-card')).toHaveCount(2);
-                await preview.evaluate(element => {
-                    element.scrollIntoView({ block: 'start' });
+                await page.route(`**/api/v1/favorite-meals/${fixtureUuid('timeline-favorite')}`, async route => {
+                    expect(route.request().method()).toBe('DELETE');
+                    await route.fulfill({ status: HTTP_NO_CONTENT_STATUS });
                 });
+                await page.goto('/dashboard');
+                const timeline = page.locator('fd-dashboard-meals-block fd-meal-timeline');
+                const entries = timeline.locator('fd-meal-timeline-entry');
+                await expect(entries.locator('.meal-entry__title')).toContainText(['Обед', 'Перекус', 'Обед']);
+                await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+                await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+                const times = timeline.locator(mobile ? '.meal-entry__time:visible' : '.meal-timeline__time:visible');
+                await expect(times).toHaveText(['12:53', '13:03', '13:14']);
+                const soup = entries.first();
+                const toggle = soup.locator('.meal-entry__toggle');
+                await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+                await timeline.scrollIntoViewIfNeeded();
                 await testInfo.attach('webmcp-status', {
                     body: (await page.locator('meta[name="fooddiary-webmcp"]').getAttribute('content')) ?? '{}',
                     contentType: 'application/json',
                 });
-                await preview.screenshot({ path: testInfo.outputPath('meal-cards.png') });
-                const card = preview.locator('fd-meal-card').first();
-                await card.screenshot({ path: testInfo.outputPath('meal-card-photo.png') });
-                await preview
-                    .locator('fd-meal-card')
-                    .nth(1)
-                    .screenshot({ path: testInfo.outputPath('meal-card-placeholder.png') });
-                const frame = card.locator('.media-card');
-                const photo = await dashboardBoundsAsync(card.locator('.media-card__media'));
-                const frameStyle = await frame.evaluate(element => {
-                    const style = getComputedStyle(element);
-                    return {
-                        top: Number.parseFloat(style.paddingTop),
-                        bottom: Number.parseFloat(style.paddingBottom),
-                        height: element.clientHeight,
-                    };
-                });
-                await testInfo.attach('meal-card-geometry', {
-                    body: JSON.stringify({ photo, frameStyle }),
-                    contentType: 'application/json',
-                });
-                expect(Math.round(photo.width)).toBeLessThanOrEqual(COMPACT_MEAL_PHOTO_SIZE);
-                expect(frameStyle.top).toBeLessThanOrEqual(COMPACT_MEAL_PADDING);
-                expect(frameStyle.bottom).toBeLessThanOrEqual(COMPACT_MEAL_PADDING);
-                const metadataGap = await card.locator('.entity-card__title-block').evaluate(element => getComputedStyle(element).rowGap);
-                expect(Number.parseFloat(metadataGap)).toBeLessThanOrEqual(COMPACT_MEAL_METADATA_GAP);
-                const nutrients = await dashboardBoundsAsync(card.locator('.nutrient-badges__macros'));
-                const metadata = await dashboardBoundsAsync(card.locator('.entity-card__title-block'));
-                const quality = await dashboardBoundsAsync(card.locator('.nutrient-badges__chip--quality'));
-                const headerBottom = Math.max(photo.y + photo.height, metadata.y + metadata.height, quality.y + quality.height);
-                expect(Math.round(nutrients.y - headerBottom)).toBeLessThanOrEqual(COMPACT_MEAL_PADDING);
-                await expectCompactMealFooterAsync(card);
-                const help = card.getByRole('button', { name: 'Как считается полезность', exact: true });
-                const helpBox = await dashboardBoundsAsync(help);
-                expect(Math.round(helpBox.height)).toBeGreaterThanOrEqual(MOBILE_ACTION_SIZE);
+                await timeline.screenshot({ path: testInfo.outputPath('meal-timeline.png') });
+                const contrast = await new AxeBuilder({ page }).include('fd-meal-timeline').withRules(['color-contrast']).analyze();
+                expect(contrast.violations).toEqual([]);
+                const help = soup.getByRole('button', { name: /Как считается полезность/u });
+                await expectMealTimelineLayoutAsync(timeline, soup, help, mobile);
+                await expectNoHorizontalOverflowAsync(page);
+                await expect(entries.last().locator('fd-meal-thumbnail[aria-hidden="true"] img')).toHaveAttribute('src', /\/lunch\.svg$/u);
+                await soup.locator('fd-meal-thumbnail').getByRole('button').press('Enter');
+                const gallery = page.locator('fd-ui-image-preview-dialog');
+                await expect(gallery).toBeVisible();
+                await page.keyboard.press('Escape');
+                await expect(gallery).toHaveCount(0);
+                await expect(toggle).toHaveAttribute('aria-expanded', 'false');
                 await help.click();
                 await expect(help).toHaveAttribute('aria-describedby', /fd-ui-hint-/u);
                 await help.click();
+                await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+                await soup.getByRole('button', { name: /^Убрать из избранного/u }).press('Enter');
+                await expect(soup.getByRole('button', { name: /^Добавить в избранное/u })).toBeVisible();
+                await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+                if (mobile) {
+                    await toggle.tap();
+                } else {
+                    await toggle.press('Enter');
+                }
+                await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+                await expect(soup.locator('.meal-entry__details')).toContainText('Сметана');
+                await expect(page.locator('fd-meal-detail')).toHaveCount(0);
                 await expect(page).toHaveURL('/dashboard');
                 await expectNoHorizontalOverflowAsync(page);
+                await toggle.press('Space');
+                await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+                await expect(soup.locator('.meal-entry__details')).toBeHidden();
                 expect(runtimeErrors).toEqual([]);
             });
         }
-    }
-});
+    });
+}
 
-function createCompactMealCardSnapshot(): Record<string, unknown> {
+for (const width of [MINIMUM_MOBILE_WIDTH, DASHBOARD_NARROW_WIDTH, DASHBOARD_DESKTOP_WIDTH]) {
+    test.describe(`dashboard meal timeline input at ${width}px`, () => {
+        const mobile = width !== DASHBOARD_DESKTOP_WIDTH;
+        test.use({ timezoneId: 'UTC', isMobile: mobile, hasTouch: mobile, viewport: { width, height: 900 } });
+        for (const role of ['User', 'Premium'] as const) {
+            test(`${role} replaces the empty slot and restores it on Escape or close`, async ({ page }, testInfo) => {
+                await page.clock.install({ time: new Date('2026-04-19T12:00:00Z') });
+                await authenticateUserAsync(page, role);
+                await mockAuthenticatedClientApiAsync(page);
+                await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route =>
+                    route.fulfill(jsonResponse(createMealTimelineSnapshot())),
+                );
+                await page.goto('/dashboard');
+                const timeline = page.locator('fd-dashboard-meals-block fd-meal-timeline');
+                const slot = timeline.locator('fd-meals-preview-entry').first();
+                const open = slot.getByRole('button', { name: 'Add food: Breakfast', exact: true });
+                const panel = slot.locator('.meals-preview__ai-panel');
+                const close = panel.getByRole('button', { name: 'Collapse food input: Breakfast', exact: true });
+                const premium = role === 'Premium';
+                const manual = panel.getByRole('button', { name: premium ? 'Manually' : 'Add manually', exact: true });
+                const history = panel.getByRole('button', { name: 'Recognition history', exact: true });
+                const input = panel.getByRole('textbox');
+                if (mobile) {
+                    await open.tap();
+                } else {
+                    await open.press('Enter');
+                }
+                await expect(panel.locator('fd-ai-input-action-bar')).toHaveCount(1);
+                await expect(slot.locator('.meals-preview__placeholder-main')).toBeHidden();
+                await expect(slot.getByText('Breakfast', { exact: true }).filter({ visible: true })).toHaveCount(premium ? 0 : 1);
+                await expect(close).toBeVisible();
+                await expect(manual).toBeVisible();
+                await expect(history).toBeVisible();
+                await expect(premium ? input : manual).toBeFocused();
+                await expectNoHorizontalOverflowAsync(page);
+                await timeline.screenshot({ path: testInfo.outputPath('inline-breakfast.png') });
+                const draft = 'Two eggs and toast';
+                if (premium) {
+                    await expect(input).toHaveAccessibleName(/breakfast/iu);
+                    const capture = await mealCaptureControlsAsync(panel);
+                    const desktopRow = [input, ...capture, manual, history, close];
+                    const mobileActions = [manual, history, ...capture];
+                    await expectInlineMealRowsAsync(slot, mobile ? [[input, close], mobileActions] : [desktopRow]);
+                    await input.fill(draft);
+                    await expect(panel.getByRole('button', { name: 'Add', exact: true })).toBeVisible();
+                    await expectNoHorizontalOverflowAsync(page);
+                    await input.press('Escape');
+                } else {
+                    await expect(input).toBeHidden();
+                    const upgrade = panel.getByRole('button', { name: /Premium/u });
+                    await expect(upgrade).toBeVisible();
+                    const rows = mobile ? [[close], [manual], [upgrade, history]] : [[manual, upgrade, history, close]];
+                    await expectInlineMealRowsAsync(slot, rows);
+                    await manual.press('Escape');
+                }
+                await expect(panel).toBeHidden();
+                await expect(open).toBeFocused();
+                await open.click();
+                if (premium) {
+                    await expect(input).toBeFocused();
+                    await expect(input).toHaveValue(draft);
+                }
+                await close.click();
+                await expect(panel).toBeHidden();
+                await expect(open).toBeFocused();
+                await expect(page).toHaveURL('/dashboard');
+                if (!premium) {
+                    await open.click();
+                    await manual.click();
+                    await expect(page).toHaveURL(url => url.pathname === '/meals/add' && url.searchParams.get('mealType') === 'BREAKFAST');
+                    await expect(page.locator('fd-item-select-dialog')).toBeVisible();
+                }
+            });
+        }
+    });
+}
+
+async function mealCaptureControlsAsync(panel: Locator): Promise<Locator[]> {
+    const controls = [panel.getByRole('button', { name: 'Recognize from photo', exact: true })];
+    if (await panel.page().evaluate(() => 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+        controls.push(panel.getByRole('button', { name: 'Speak your meal', exact: true }));
+    }
+    return controls;
+}
+
+async function expectInlineMealRowsAsync(slot: Locator, rows: Locator[][]): Promise<void> {
+    const area = await dashboardBoundsAsync(slot);
+    let top = area.y;
+    for (const row of rows) {
+        let left = area.x;
+        let bottom = top;
+        let center: number | undefined;
+        for (const control of row) {
+            const box = await dashboardBoundsAsync(control);
+            center ??= box.y + box.height / 2;
+            expect(box.y + box.height / 2).toBeCloseTo(center, 0);
+            expect(box.y).toBeGreaterThanOrEqual(top);
+            expect(box.x).toBeGreaterThanOrEqual(left);
+            left = box.x + box.width;
+            bottom = Math.max(bottom, box.y + box.height);
+        }
+        expect(left).toBeLessThanOrEqual(area.x + area.width);
+        top = bottom;
+    }
+    expect(top).toBeLessThanOrEqual(area.y + area.height);
+}
+
+function createMealTimelineSnapshot(): Record<string, unknown> {
     const soupId = 'e09f5f5f-a5d9-5af4-8045-2946ea17eb0d';
     const toastId = '37cb02e4-3010-59a4-a1fd-0122bf12ada9';
+    const snackId = fixtureUuid('timeline-snack');
     return {
         ...createDashboardSnapshot(),
         meals: {
             items: [
                 {
                     ...createMeal(soupId, '2026-04-19T08:53:00.000Z', [
-                        createMealItem('59eb5058-fad0-5149-9704-7e7189d59a77', soupId, 'Куриный суп с овощами, хлеб, сметана', ''),
+                        createMealItem('59eb5058-fad0-5149-9704-7e7189d59a77', soupId, 'Куриный суп с овощами', ''),
+                        createMealItem(fixtureUuid('timeline-bread'), soupId, 'Хлеб', ''),
+                        createMealItem(fixtureUuid('timeline-cream'), soupId, 'Сметана', ''),
                     ]),
                     mealType: 'Lunch',
                     imageUrl: '/assets/images/stubs/meals/lunch-soup-photo.webp',
@@ -1307,6 +1454,8 @@ function createCompactMealCardSnapshot(): Record<string, unknown> {
                     totalFiber: 15,
                     qualityScore: 21,
                     qualityGrade: 'red',
+                    isFavorite: true,
+                    favoriteMealId: fixtureUuid('timeline-favorite'),
                 },
                 {
                     ...createMeal(toastId, '2026-04-19T09:14:00.000Z', [
@@ -1321,8 +1470,21 @@ function createCompactMealCardSnapshot(): Record<string, unknown> {
                     qualityScore: 46,
                     qualityGrade: 'yellow',
                 },
+                {
+                    ...createMeal(snackId, '2026-04-19T09:03:00.000Z', [
+                        createMealItem(fixtureUuid('timeline-apple'), snackId, 'Яблоко', ''),
+                    ]),
+                    mealType: 'Snack',
+                    totalCalories: 110,
+                    totalProteins: 1,
+                    totalFats: 0,
+                    totalCarbs: 27,
+                    totalFiber: 5,
+                    qualityScore: 85,
+                    qualityGrade: 'green',
+                },
             ],
-            total: 2,
+            total: 3,
         },
     };
 }
@@ -1337,7 +1499,7 @@ test.describe('dashboard compact meal header', () => {
 
     for (const language of ['en', 'ru'] as const) {
         for (const width of [MINIMUM_MOBILE_WIDTH, DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_WIDTH]) {
-            test(`${language} title and all action share a row at ${width}px for today and history`, async ({ page }, testInfo) => {
+            test(`${language} title and diary action share a row at ${width}px for today and history`, async ({ page }, testInfo) => {
                 const runtimeErrors: string[] = [];
                 page.on('pageerror', error => runtimeErrors.push(error.message));
                 page.on('console', message => {
@@ -1375,25 +1537,29 @@ test.describe('dashboard compact meal header', () => {
                 }, language);
                 for (const path of ['/dashboard', '/dashboard?date=2026-04-18']) {
                     await page.goto(path);
-                    const preview = page.locator('fd-dashboard-meals-block fd-meals-preview');
-                    await preview.scrollIntoViewIfNeeded();
-                    const title = preview.getByRole('heading', { name: language === 'ru' ? 'Приёмы пищи' : 'Meals', exact: true });
-                    const all = preview.getByRole('button', { name: language === 'ru' ? 'Все' : 'All', exact: true });
+                    const timeline = page.locator('fd-dashboard-meals-block fd-meal-timeline');
+                    await timeline.scrollIntoViewIfNeeded();
+                    const title = timeline.getByRole('heading', { name: language === 'ru' ? 'Приёмы пищи' : 'Meals', exact: true });
+                    const diary = timeline.getByRole('button', { name: language === 'ru' ? 'В дневник' : 'Open diary', exact: true });
                     await expect(title).toBeVisible();
-                    await expect(all).toBeVisible();
+                    await expect(diary).toBeVisible();
                     const titleBox = await dashboardBoundsAsync(title);
-                    const actionBox = await dashboardBoundsAsync(all);
+                    const actionBox = await dashboardBoundsAsync(diary);
                     expect(Math.abs(titleBox.y + titleBox.height / 2 - actionBox.y - actionBox.height / 2)).toBeLessThanOrEqual(1);
                     expect(actionBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width);
-                    expect(Math.round(actionBox.height)).toBe(MEAL_PREVIEW_HEADER_ACTION_SIZE);
-                    const headerToListGap = await mealPreviewHeaderGapAsync(preview);
-                    expect(headerToListGap).toBeLessThanOrEqual(MEAL_PREVIEW_HEADER_MAX_GAP);
+                    expect(Math.round(actionBox.height)).toBe(MEAL_TIMELINE_HEADER_ACTION_SIZE);
+                    const header = await dashboardBoundsAsync(timeline.locator('.meal-timeline__header'));
+                    const list = await dashboardBoundsAsync(timeline.locator('.meal-timeline__list'));
+                    const headerToListGap = list.y - header.y - header.height;
+                    expect(headerToListGap).toBeGreaterThanOrEqual(0);
+                    expect(headerToListGap).toBeLessThanOrEqual(MEAL_TIMELINE_HEADER_MAX_GAP);
+                    await expect(timeline.locator('.meal-timeline__row--empty')).toHaveCount(path.includes('?') ? 0 : 2);
                     await expectNoHorizontalOverflowAsync(page);
                     await testInfo.attach('webmcp-status', {
                         body: (await page.locator('meta[name="fooddiary-webmcp"]').getAttribute('content')) ?? '{}',
                         contentType: 'application/json',
                     });
-                    await preview.screenshot({ path: testInfo.outputPath(`${path.includes('?') ? 'history' : 'today'}.png`) });
+                    await timeline.screenshot({ path: testInfo.outputPath(`${path.includes('?') ? 'history' : 'today'}.png`) });
                 }
                 expect(runtimeErrors).toEqual([]);
             });
@@ -1462,11 +1628,10 @@ for (const scenario of [
                 });
                 const dashboardPath = historical ? `/dashboard?date=${day}` : '/dashboard';
                 await page.goto(dashboardPath);
-                const all = page.locator('fd-dashboard-meals-block').getByRole('button', { name: 'All', exact: true });
-                await all.scrollIntoViewIfNeeded();
+                const diary = page.locator('fd-dashboard-meals-block').getByRole('button', { name: 'Open diary', exact: true });
+                await diary.scrollIntoViewIfNeeded();
                 const requestPromise = page.waitForRequest(request => new URL(request.url()).pathname.endsWith('/meals/overview'));
-                await all.focus();
-                await page.keyboard.press('Enter');
+                await diary.press('Enter');
                 const request = await requestPromise;
                 expect(new URL(request.url()).searchParams.get('dateFrom')).toBe(start);
                 const query = new URL(request.url()).searchParams;
@@ -1512,12 +1677,12 @@ test.describe('dashboard regression interactions', () => {
             expect(carbs.y).toBeGreaterThan(protein.y + protein.height);
             expect(carbs.x).toBeLessThan(fiber.x);
             expect(fiber.y).toBeCloseTo(carbs.y, 0);
+            await summary.locator('.info button').click();
+            await expect(summary.locator('.help')).toBeVisible();
             await expectNoHorizontalOverflowAsync(page);
         });
     }
-    test('day summary keeps its height when enlarged help text needs scrolling', async ({ page }) => {
-        await expectStableDaySummaryHelpAsync(page);
-    });
+    test('day summary keeps its height when enlarged help text needs scrolling', async ({ page }) => expectStableDaySummaryHelpAsync(page));
 
     test('mobile today has one water card before meals; historical dates disable quick additions', async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
@@ -1573,20 +1738,25 @@ test.describe('dashboard regression interactions', () => {
 async function expectStableDaySummaryHelpAsync(page: Page): Promise<void> {
     await page.setViewportSize({ width: 1600, height: 1000 });
     await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route =>
-        route.fulfill(jsonResponse({ ...createDashboardRegressionSnapshot(), dailyGoal: 800 })),
+        route.fulfill(jsonResponse({ ...createMealTimelineSnapshot(), dailyGoal: 800 })),
     );
     await page.goto('/dashboard');
     const summary = page.locator('fd-day-nutrition-summary');
     await summary.scrollIntoViewIfNeeded();
-    await page.addStyleTag({ content: 'fd-day-nutrition-summary :is(h3, .help p) { font-size: 1.25rem !important; }' });
+    await page.addStyleTag({ content: 'fd-day-nutrition-summary :is(h2, h3, .help p) { font-size: 1.25rem !important; }' });
     await page.evaluate(async () => {
         await document.fonts.ready;
     });
     const { height } = await dashboardBoundsAsync(summary);
     const help = summary.locator('.help');
     const close = summary.locator('.control button');
-    for (const trigger of ['.legend button', '.info button']) {
-        await summary.locator(trigger).click();
+    const legend = summary.locator('.legend button');
+    const info = summary.locator('.info button');
+    await expect(legend.locator('.goal-dash')).toBeVisible();
+    await expect(legend.locator('.hatch')).toBeVisible();
+    await expect(legend).toHaveText(/Goal\s*Over goal/u, { useInnerText: true });
+    for (const trigger of [legend, info]) {
+        await trigger.click();
         await expect(help).toBeVisible();
         const opened = await dashboardBoundsAsync(summary);
         expect(opened.height).toBeCloseTo(height, 0);
@@ -1597,6 +1767,30 @@ async function expectStableDaySummaryHelpAsync(page: Page): Promise<void> {
         const closed = await dashboardBoundsAsync(summary);
         expect(closed.height).toBeCloseTo(height, 0);
     }
+
+    await page.setViewportSize({ width: MINIMUM_MOBILE_WIDTH, height: 1000 });
+    await expect(legend).toBeHidden();
+    await expect(legend.locator('.goal-dash')).toBeHidden();
+    await expect(legend.locator('.hatch')).toBeHidden();
+    await info.click();
+    await expect(help).toBeVisible();
+    await close.click();
+    await expect(help).toBeHidden();
+    await expectNoHorizontalOverflowAsync(page);
+
+    const replay = summary.getByRole('button', { name: 'Replay day', exact: true });
+    await replay.click();
+    await expect(legend).toBeVisible();
+    await expect(legend).toHaveAccessibleName('Full day');
+    await summary.getByRole('button', { name: 'Pause', exact: true }).click();
+    await expectNoHorizontalOverflowAsync(page);
+    await page.setViewportSize({ width: DASHBOARD_DESKTOP_WIDTH, height: 1000 });
+    await expect(legend).toBeVisible();
+    await expect(legend).toHaveAccessibleName('Full day');
+    await legend.click();
+    await expect(replay).toBeVisible();
+    await expect(legend.locator('.goal-dash')).toBeVisible();
+    await expect(legend.locator('.hatch')).toBeVisible();
 }
 
 test.describe('dashboard nutrition trend geometry', () => {
@@ -2806,17 +3000,6 @@ async function dashboardBoundsAsync(locator: Locator): Promise<{ x: number; y: n
     return bounds;
 }
 
-async function mealPreviewHeaderGapAsync(preview: Locator): Promise<number> {
-    return preview.evaluate(element => {
-        const header = element.querySelector('.meals-preview__header')?.getBoundingClientRect();
-        const list = element.querySelector('.meals-preview__list')?.getBoundingClientRect();
-        if (header === undefined || list === undefined) {
-            throw new Error('Expected the meal preview header and list');
-        }
-        return list.top - header.bottom;
-    });
-}
-
 async function expectResponsiveDaySummaryAsync(chart: Locator): Promise<void> {
     const detail = await dashboardBoundsAsync(chart.locator('.nutrition-trend__day'));
     const bars = await dashboardBoundsAsync(chart.locator('.nutrition-trend__chart'));
@@ -2831,26 +3014,25 @@ async function expectResponsiveDaySummaryAsync(chart: Locator): Promise<void> {
     }
 }
 
-async function expectCompactMealFooterAsync(card: Locator): Promise<void> {
-    const geometry = await card.evaluate(element => {
-        const frame = element.querySelector('.media-card')?.getBoundingClientRect();
-        const nutrients = element.querySelector('.nutrient-badges__macros')?.getBoundingClientRect();
-        const label = element.querySelector('.nutrient-badges__quality-label')?.getBoundingClientRect();
-        const help = element.querySelector('.nutrient-badges__quality-help button')?.getBoundingClientRect();
-        if (frame === undefined || nutrients === undefined || label === undefined || help === undefined) {
-            throw new Error('Expected the meal card and healthiness help');
-        }
-        return {
-            gap: frame.bottom - nutrients.bottom,
-            qualityGap: nutrients.top - label.bottom,
-            helpTop: help.top - frame.top,
-            helpBottom: frame.bottom - help.bottom,
-        };
-    });
-    expect(Math.round(geometry.gap)).toBeLessThanOrEqual(COMPACT_MEAL_FOOTER_MAX_GAP);
-    expect(Math.round(geometry.qualityGap)).toBeGreaterThanOrEqual(0);
-    expect(Math.round(geometry.helpTop)).toBeGreaterThanOrEqual(0);
-    expect(Math.round(geometry.helpBottom)).toBeGreaterThanOrEqual(0);
+async function expectMealTimelineLayoutAsync(timeline: Locator, entry: Locator, help: Locator, mobile: boolean): Promise<void> {
+    const photo = await dashboardBoundsAsync(entry.locator('fd-meal-thumbnail'));
+    const quality = await dashboardBoundsAsync(help);
+    const nutrients = await dashboardBoundsAsync(entry.locator('.nutrient-badges__macros'));
+    const row = await dashboardBoundsAsync(entry);
+    expect(Math.round(quality.y - row.y)).toBeGreaterThanOrEqual(0);
+    expect(Math.round(row.y + row.height - quality.y - quality.height)).toBeGreaterThanOrEqual(0);
+    expect(Math.round(nutrients.x + nutrients.width)).toBeLessThanOrEqual(Math.round(quality.x));
+    if (mobile) {
+        expect(Math.round(photo.width)).toBeLessThanOrEqual(COMPACT_MEAL_PHOTO_SIZE);
+        expect(Math.round(quality.height)).toBeGreaterThanOrEqual(MOBILE_ACTION_SIZE);
+        expect(Math.round(nutrients.y)).toBeGreaterThanOrEqual(Math.round(photo.y + photo.height));
+    } else {
+        const list = await dashboardBoundsAsync(timeline.locator('.meal-timeline__list'));
+        const time = await dashboardBoundsAsync(timeline.locator('.meal-timeline__time').first());
+        expect(Math.round(time.x - list.x)).toBeLessThanOrEqual(MEAL_TIMELINE_MAX_TIME_INSET);
+        expect(time.x + time.width).toBeLessThanOrEqual(row.x);
+        expect(Math.round(photo.x)).toBeGreaterThanOrEqual(Math.round(quality.x + quality.width));
+    }
 }
 
 test.describe('dashboard TDEE accessibility regression', () => {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, inject, input, output, viewChild } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
@@ -15,6 +15,8 @@ import type { AiInputBarMode, AiInputBarResult } from './ai-input-bar.types';
 })
 export class AiInputActionBarComponent {
     protected readonly isPremium = inject(AuthService).isPremium;
+    private readonly composer = viewChild.required(AiInputBarComponent);
+    private readonly manualButton = viewChild.required(FdUiButtonComponent);
 
     public readonly active = input(true);
     public readonly isProcessing = input(false);
@@ -23,6 +25,7 @@ export class AiInputActionBarComponent {
     public readonly historyLabelKey = input<string | null>('MEALS_PREVIEW.HISTORY_ACTION');
     public readonly mode = input<AiInputBarMode>('emit');
     public readonly mealType = input<string | null>(null);
+    public readonly inlineMeal = input<string | null>(null);
     public readonly manualPrefixLabelKey = input('MEAL_LIST.MANUAL_ADD_OR');
     public readonly manualActionLabelKey = input('AI_INPUT_BAR.MANUAL_ACTION');
     public readonly manualActionIcon = input('add');
@@ -37,4 +40,13 @@ export class AiInputActionBarComponent {
         }
         return this.mode() === 'emit' ? 'AI_INPUT_BAR.ADD_PRODUCT' : 'AI_INPUT_BAR.ADD_MANUALLY';
     });
+
+    public constructor() {
+        afterRenderEffect(() => {
+            if (this.inlineMeal() !== null && this.active()) {
+                const target = this.isPremium() ? this.composer() : this.manualButton();
+                target.focus();
+            }
+        });
+    }
 }

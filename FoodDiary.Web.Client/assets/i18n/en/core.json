@@ -1019,6 +1019,7 @@
             "PULSE_SEEK": "Meal on chart",
             "PULSE_POSITION": "{{current}} of {{total}}",
             "PULSE_VALUE": "{{name}}, {{time}}, {{value}} kcal. Total {{total}} kcal",
+            "GOAL": "Goal",
             "GOAL_ARC": "Goal · 100%",
             "NO_GOAL": "No goal",
             "LEFT_SHORT": "{{value}} {{unit}} left",

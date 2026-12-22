@@ -88,6 +88,87 @@
     width: 100%;
 }
 
+.meals-preview__placeholder--inline {
+    border: 0;
+    background: transparent;
+
+    .meals-preview__placeholder-main {
+        position: relative;
+        min-height: var(--fd-size-control-xl);
+        padding: 0;
+        background: transparent;
+        border-radius: var(--fd-radius-sm);
+
+        &[hidden] {
+            display: none;
+        }
+
+        // The timeline node is part of the same hit target.
+        &::before {
+            content: '';
+            position: absolute;
+            inset-block: 0;
+            inset-inline-end: 100%;
+            width: calc(var(--node) + var(--rail-gap));
+        }
+
+        &:where(:enabled:hover, :enabled:focus-visible) {
+            .meals-preview__placeholder-text {
+                color: var(--fd-color-primary-700);
+            }
+
+            .meals-preview__placeholder-toggle {
+                background: var(--fd-bg-brand-tint);
+            }
+        }
+
+        @media (forced-colors: none) {
+            --fd-outline-focus-strong: none;
+
+            &:where(:focus-visible) .meals-preview__placeholder-toggle {
+                outline: var(--fd-outline-focus);
+                outline-offset: var(--fd-outline-offset);
+            }
+        }
+    }
+
+    .meals-preview__placeholder-icon {
+        display: none;
+    }
+
+    .meals-preview__placeholder-text {
+        font-size: var(--fd-text-body-sm-size);
+        font-weight: var(--fd-font-weight-semibold);
+    }
+
+    .meals-preview__placeholder-toggle {
+        padding: var(--fd-space-xs);
+        border-radius: var(--fd-radius-button);
+        color: var(--fd-color-primary-700);
+        font-size: var(--fd-text-caption-size);
+        font-weight: var(--fd-font-weight-medium);
+    }
+
+    .meals-preview__ai-panel {
+        padding: 0;
+    }
+
+    .meals-preview__close {
+        --fd-button-width: var(--ai-input-control-size);
+        --fd-button-height: var(--ai-input-control-size);
+        --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .meals-preview__placeholder-toggle,
+        .meals-preview__placeholder-text {
+            transition:
+                background-color 180ms ease,
+                color 180ms ease;
+        }
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .meals-preview__placeholder,
     .meals-preview__placeholder-main {

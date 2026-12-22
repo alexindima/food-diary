@@ -72,6 +72,7 @@
     }
 
     &__quick-add {
+        --ai-input-composer-shadow: var(--fd-shadow-lg);
         margin-bottom: var(--fd-space-dashboard-column-gap);
     }
 

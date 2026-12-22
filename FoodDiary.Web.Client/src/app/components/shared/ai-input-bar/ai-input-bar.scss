@@ -47,12 +47,12 @@
 
     &__composer {
         border: var(--fd-border-default);
-        border-radius: max(var(--fd-radius-card), var(--fd-radius-xl));
+        border-radius: var(--fd-radius-card);
         background: var(--fd-bg-surface-raised);
-        box-shadow: var(--fd-shadow-sm);
+        box-shadow: var(--ai-input-composer-shadow, var(--fd-shadow-sm));
 
         @media (forced-colors: none) {
-            &:has(:where(.ai-input-bar__input:focus-visible)) {
+            &:where(:not(.ai-input-bar__composer--inline)):has(:where(.ai-input-bar__input:focus-visible)) {
                 border-color: var(--ai-entry-ink);
                 outline: var(--fd-border-width) solid var(--ai-entry-ink);
                 box-shadow: 0 0 0 var(--fd-space-xxs) var(--fd-bg-ai-button-surface);
@@ -84,7 +84,6 @@
         flex-shrink: 0;
         --fd-button-padding-x: var(--fd-space-sm);
         --fd-button-font-weight: var(--fd-font-weight-semibold);
-        --fd-button-border-radius: var(--fd-radius-lg);
         --fd-button-secondary-background-default: color-mix(in srgb, var(--fd-color-primary) 9%, var(--fd-bg-surface-raised));
         --fd-button-secondary-background-hover: color-mix(in srgb, var(--fd-color-primary) 15%, var(--fd-bg-surface-raised));
         --fd-button-secondary-background-active: color-mix(in srgb, var(--fd-color-primary) 20%, var(--fd-bg-surface-raised));
@@ -255,7 +254,7 @@
     &__controls--text &__capture {
         visibility: hidden;
         opacity: 0;
-        transform: translateX(var(--fd-space-xs)) scale(0.9);
+        transform: translateX(var(--ai-control-shift, var(--fd-space-xs))) scale(0.9);
         pointer-events: none;
     }
 
@@ -279,7 +278,6 @@
 
     &__action-btn {
         --fd-button-padding-x: 0;
-        --fd-button-border-radius: var(--fd-radius-lg);
         --fd-button-disabled-opacity: 0.4;
         --fd-button-shadow-default: var(--fd-shadow-none);
         --fd-button-shadow-hover: var(--fd-shadow-none);
@@ -318,7 +316,6 @@
 
     &__submit {
         --fd-button-padding-x: 0;
-        --fd-button-border-radius: var(--fd-radius-lg);
         --fd-button-border-default: transparent;
         --fd-button-border-hover: transparent;
         --fd-button-border-active: transparent;
@@ -367,7 +364,7 @@
 }
 
 @container meal-entry (width < 620px) {
-    .ai-input-bar__row:not(.ai-input-bar__row--basic) {
+    :where(.ai-input-bar__composer:not(.ai-input-bar__composer--inline)) .ai-input-bar__row:not(.ai-input-bar__row--basic) {
         @include stacked-entry;
     }
 
@@ -381,7 +378,7 @@
         --fd-button-width: 100%;
     }
 
-    .ai-input-bar__history-space {
+    :where(.ai-input-bar__composer:not(.ai-input-bar__composer--inline)) .ai-input-bar__history-space {
         inline-size: var(--fd-size-control-sm);
     }
 
@@ -401,6 +398,127 @@
 @media (any-pointer: coarse) {
     :host {
         --ai-input-control-size: var(--fd-size-control-touch);
+    }
+}
+
+.ai-input-bar__composer--inline {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+
+    .ai-input-bar__row {
+        grid-template-columns: minmax(0, 1fr) auto auto auto;
+        grid-template-areas: 'field tools actions close';
+        gap: var(--ai-input-action-gap);
+        padding: calc((var(--fd-size-control-xl) - var(--ai-input-control-size)) / 2) 0;
+    }
+
+    .ai-input-bar:not([hidden]) {
+        display: contents;
+    }
+
+    .ai-input-bar__icon {
+        display: none;
+    }
+
+    .ai-input-bar__meal-name {
+        grid-area: field;
+        font-size: var(--fd-text-body-sm-size);
+        font-weight: var(--fd-font-weight-semibold);
+    }
+
+    .ai-input-bar__input {
+        grid-area: field;
+        width: 100%;
+        border-radius: 0;
+        padding-inline: var(--fd-space-xxs);
+        font-size: var(--fd-text-body-size);
+        background: linear-gradient(90deg, var(--fd-color-primary), var(--fd-color-ai)) left bottom / 100% var(--fd-border-width) no-repeat;
+
+        &:focus {
+            background-size: 100% var(--fd-border-width-strong);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            animation: meal-underline 340ms ease-out;
+        }
+    }
+
+    .ai-input-bar__controls {
+        grid-area: tools;
+        --ai-control-shift: 0;
+    }
+
+    .ai-input-bar__actions {
+        grid-area: actions;
+        padding: 0;
+        border: 0;
+        gap: var(--fd-space-xxs);
+    }
+
+    .ai-input-bar__manual-actions {
+        --fd-button-padding-x: var(--fd-space-xs);
+        --fd-button-secondary-background-default: transparent;
+    }
+
+    .ai-input-bar__dismiss {
+        grid-area: close;
+    }
+
+    @container meal-entry (width >= 520px) {
+        .ai-input-bar__action-btn:not(.ai-input-bar__action-btn--mic-active) {
+            --fd-button-secondary-background-default: transparent;
+        }
+    }
+
+    @container meal-entry (width < 620px) {
+        .ai-input-bar__row--basic {
+            grid-template-columns: minmax(0, 1fr) var(--ai-input-control-size);
+            grid-template-areas: 'field close' 'actions actions';
+        }
+    }
+
+    @container meal-entry (width < 560px) {
+        .ai-input-bar__history-space {
+            inline-size: var(--fd-size-control-sm);
+        }
+    }
+
+    @container meal-entry (width < 520px) {
+        .ai-input-bar__row:where(:not(.ai-input-bar__row--basic)) {
+            grid-template-columns: minmax(0, 1fr) auto var(--ai-input-control-size);
+            grid-template-areas: 'field field close' 'actions tools tools';
+            gap: var(--fd-space-xxs);
+        }
+
+        .ai-input-bar__controls {
+            justify-self: end;
+        }
+
+        .ai-input-bar__actions {
+            --fd-button-text-padding-x: var(--fd-space-xxs);
+        }
+
+        .ai-input-bar__history-space {
+            justify-content: flex-start;
+        }
+    }
+
+    @container meal-entry (width < 300px) {
+        .ai-input-bar__actions {
+            --fd-button-gap: var(--fd-space-xxs);
+            --fd-button-font-size: var(--fd-text-helper-size);
+        }
+
+        .ai-input-bar__manual-actions {
+            --fd-button-padding-x: var(--fd-space-micro);
+        }
+    }
+}
+
+@keyframes meal-underline {
+    from {
+        background-size: 0 var(--fd-border-width-strong);
     }
 }
 

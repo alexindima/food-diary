@@ -46,12 +46,12 @@ import type { AiPhotoEditApplied } from './ai-photo-result/ai-photo-result-lib/a
 
 const CONTEXT_PLACEHOLDER_WIDTH = 256;
 const EXAMPLE_PLACEHOLDER_WIDTH = 320;
-const MEAL_PLACEHOLDERS: Record<MealTypeOption, string> = {
-    BREAKFAST: 'AI_INPUT_BAR.BREAKFAST_PLACEHOLDER',
-    LUNCH: 'AI_INPUT_BAR.LUNCH_PLACEHOLDER',
-    DINNER: 'AI_INPUT_BAR.DINNER_PLACEHOLDER',
-    SNACK: 'AI_INPUT_BAR.SNACK_PLACEHOLDER',
-    OTHER: 'AI_INPUT_BAR.SHORT_PLACEHOLDER',
+const MEAL_PLACEHOLDERS: Record<MealTypeOption, { full: string; compact: string }> = {
+    BREAKFAST: { full: 'AI_INPUT_BAR.BREAKFAST_PLACEHOLDER', compact: 'AI_INPUT_BAR.COMPACT_BREAKFAST' },
+    LUNCH: { full: 'AI_INPUT_BAR.LUNCH_PLACEHOLDER', compact: 'AI_INPUT_BAR.COMPACT_LUNCH' },
+    DINNER: { full: 'AI_INPUT_BAR.DINNER_PLACEHOLDER', compact: 'AI_INPUT_BAR.COMPACT_DINNER' },
+    SNACK: { full: 'AI_INPUT_BAR.SNACK_PLACEHOLDER', compact: 'AI_INPUT_BAR.COMPACT_SNACK' },
+    OTHER: { full: 'AI_INPUT_BAR.SHORT_PLACEHOLDER', compact: 'AI_INPUT_BAR.SHORT_PLACEHOLDER' },
 };
 
 const SPEECH_ERROR_KEYS: Record<SpeechRecognitionFailure, string> = {
@@ -107,6 +107,7 @@ export class AiInputBarComponent {
     public readonly clearToken = input(0);
     public readonly mode = input<AiInputBarMode>('emit');
     public readonly mealType = input<string | null>(null);
+    public readonly inlineMeal = input<string | null>(null);
     public readonly historyLabelKey = input<string | null>(null);
     public readonly mealRecognized = output<AiInputBarResult>();
     public readonly mealCreateRequested = output<AiInputBarResult>();
@@ -115,16 +116,18 @@ export class AiInputBarComponent {
     protected readonly inputFocused = signal(false);
     protected readonly placeholderKey = computed(() => {
         const width = this.inputWidth();
+        const compact = width > 0 && width < CONTEXT_PLACEHOLDER_WIDTH;
+        const placeholder = MEAL_PLACEHOLDERS[normalizeMealType(this.mealType()) ?? 'OTHER'];
+        if (this.inlineMeal() !== null) {
+            return compact ? placeholder.compact : placeholder.full;
+        }
         if (this.inputFocused()) {
             return width >= EXAMPLE_PLACEHOLDER_WIDTH ? 'AI_INPUT_BAR.FULL_EXAMPLE' : 'AI_INPUT_BAR.EXAMPLE';
         }
         if (this.mode() === 'emit') {
             return 'AI_INPUT_BAR.EDITOR_PLACEHOLDER';
         }
-        if (width > 0 && width < CONTEXT_PLACEHOLDER_WIDTH) {
-            return 'AI_INPUT_BAR.SHORT_PLACEHOLDER';
-        }
-        return MEAL_PLACEHOLDERS[normalizeMealType(this.mealType()) ?? 'OTHER'];
+        return compact ? 'AI_INPUT_BAR.SHORT_PLACEHOLDER' : placeholder.full;
     });
     protected readonly voiceText = signal('');
     protected readonly isHistoryLabelCompact = signal(false);
@@ -235,6 +238,11 @@ export class AiInputBarComponent {
                 });
             }
         });
+    }
+
+    // eslint-disable-next-line local/prefer-protected-template-members -- The enclosing action bar focuses the newly opened meal slot.
+    public focus(): void {
+        this.textInput().nativeElement.focus();
     }
 
     protected onTextInput(value: string): void {

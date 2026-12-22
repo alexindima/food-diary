@@ -8,16 +8,16 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3185,
-    "symbols": 974,
+    "typescriptFiles": 3195,
+    "symbols": 979,
     "routes": 120,
     "features": 47,
-    "specs": 1021,
+    "specs": 1023,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 568,
-      "Directive": 22,
+      "Component": 572,
+      "Directive": 23,
       "Facade": 96,
       "Other": 45,
       "Pipe": 8,
@@ -695,6 +695,9 @@
         "HydrationCardComponent",
         "HydrationHistoryComponent",
         "HydrationPortionComponent",
+        "MealTimelineComponent",
+        "MealTimelineDetailsComponent",
+        "MealTimelineEntryComponent",
         "NutritionDetailsDialogComponent",
         "NutritionDetailsFacade",
         "NutritionDetailsSourcesComponent",
@@ -739,6 +742,7 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-setup.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-trend.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/lib/meal-timeline-items.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/nutrition-details.loader.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/nutrition-details.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/nutrition-insight.policy.spec.ts",
@@ -4019,7 +4023,14 @@
       "role": "Component",
       "selector": "fd-meal-card",
       "path": "FoodDiary.Web.Client/src/app/components/shared/meal-card/meal-card.ts",
-      "line": 53
+      "line": 22
+    },
+    {
+      "name": "MealThumbnailComponent",
+      "role": "Component",
+      "selector": "fd-meal-thumbnail",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/meal-card/meal-thumbnail/meal-thumbnail.ts",
+      "line": 20
     },
     {
       "name": "MealDetailsFieldsComponent",
@@ -4036,11 +4047,18 @@
       "line": 16
     },
     {
+      "name": "MealSlotControls",
+      "role": "Directive",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/components/shared/meals-preview/meal-slot-controls.ts",
+      "line": 7
+    },
+    {
       "name": "MealsPreviewEntryComponent",
       "role": "Component",
       "selector": "fd-meals-preview-entry",
       "path": "FoodDiary.Web.Client/src/app/components/shared/meals-preview/meals-preview-entry/meals-preview-entry.ts",
-      "line": 19
+      "line": 32
     },
     {
       "name": "MealsPreviewComponent",
@@ -4750,6 +4768,27 @@
       "line": 37
     },
     {
+      "name": "MealTimelineDetailsComponent",
+      "role": "Component",
+      "selector": "fd-meal-timeline-details",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-details/meal-timeline-details.ts",
+      "line": 16
+    },
+    {
+      "name": "MealTimelineEntryComponent",
+      "role": "Component",
+      "selector": "fd-meal-timeline-entry",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.ts",
+      "line": 35
+    },
+    {
+      "name": "MealTimelineComponent",
+      "role": "Component",
+      "selector": "fd-meal-timeline",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.ts",
+      "line": 25
+    },
+    {
       "name": "TdeeInsightCardContentComponent",
       "role": "Component",
       "selector": "fd-tdee-insight-card-content",
@@ -4880,7 +4919,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
-      "line": 65
+      "line": 63
     },
     {
       "name": "NutritionDetailsFacade",
@@ -9242,16 +9281,16 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4319,
-      "russianProperties": 4319,
+      "englishProperties": 4331,
+      "russianProperties": 4331,
       "countsMatch": true
     },
     {
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2136,
-      "russianProperties": 2136,
+      "englishProperties": 2137,
+      "russianProperties": 2137,
       "countsMatch": true
     },
     {

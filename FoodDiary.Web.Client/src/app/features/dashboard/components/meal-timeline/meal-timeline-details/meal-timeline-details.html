@@ -1,0 +1,28 @@
+<div class="fd-row fd-align-center fd-justify-between">
+    <strong>{{ 'MEAL_TIMELINE.COMPOSITION' | translate }}</strong>
+    <fd-ui-button size="sm" variant="secondary" fill="text" [ariaLabel]="'COMMON.CLOSE' | translate" (click)="collapse.emit()">
+        <fd-ui-icon name="close" size="sm" />
+    </fd-ui-button>
+</div>
+@for (item of items(); track $index) {
+    <div class="meal-composition__item fd-row fd-align-center fd-gap-xs">
+        <span class="meal-composition__name">{{ item.name || ('MEAL_TIMELINE.UNAVAILABLE' | translate) }}</span>
+        <span>{{ item.amount | number: '1.0-3' : locale() }} {{ item.unitKey ? (item.unitKey | translate) : item.unitText }}</span>
+        @if (item.calories !== null) {
+            <span class="meal-composition__calories"
+                >{{ item.calories | number: '1.0-0' : locale() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</span
+            >
+        }
+    </div>
+} @empty {
+    <span>{{ 'MEAL_TIMELINE.NO_ITEMS' | translate }}</span>
+}
+@if (manual()) {
+    <div>{{ 'MEAL_TIMELINE.MANUAL' | translate }}</div>
+}
+@if (comment()) {
+    <div class="meal-composition__comment">{{ comment() }}</div>
+}
+<fd-ui-button size="sm" variant="primary" fill="text" (click)="open.emit()">
+    <span class="fd-inline-center fd-gap-xs">{{ 'MEAL_TIMELINE.OPEN' | translate }} <fd-ui-icon name="arrow_forward" size="sm" /></span>
+</fd-ui-button>

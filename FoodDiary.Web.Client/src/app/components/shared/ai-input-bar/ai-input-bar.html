@@ -1,5 +1,11 @@
-<div class="ai-input-bar__composer" [class.ai-input-bar__composer--attached]="hasAttachedResult()">
+@let inline = inlineMeal() !== null;
+<div
+    class="ai-input-bar__composer"
+    [class.ai-input-bar__composer--attached]="hasAttachedResult()"
+    [class.ai-input-bar__composer--inline]="inline"
+>
     <div class="ai-input-bar__row" [class.ai-input-bar__row--basic]="!isPremium()">
+        <span class="ai-input-bar__meal-name" [hidden]="!inline || isPremium()">{{ inlineMeal() }}</span>
         <div class="ai-input-bar fd-row" [hidden]="!isPremium()">
             <fd-image-upload-field
                 #photoUpload
@@ -20,7 +26,7 @@
                 enterkeyhint="send"
                 class="ai-input-bar__input fd-ui-body-sm"
                 [placeholder]="placeholderKey() | translate"
-                [attr.aria-label]="'MEAL_LIST.VOICE_PLACEHOLDER' | translate"
+                [attr.aria-label]="(inline ? placeholderKey() : 'MEAL_LIST.VOICE_PLACEHOLDER') | translate"
                 [value]="voiceText()"
                 [disabled]="isDisabled()"
                 (focus)="inputFocused.set(true)"
@@ -126,6 +132,7 @@
                 </fd-ui-button>
             </div>
         </div>
+        <div class="ai-input-bar__dismiss" [hidden]="!inline"><ng-content select="[inputClose]" /></div>
     </div>
     @if (speechErrorKey(); as errorKey) {
         <div class="ai-input-bar__speech-feedback" animate.enter="ai-input-bar__speech-feedback--enter">

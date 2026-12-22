@@ -1,5 +1,4 @@
 import type { DayNutritionSummaryData } from '../../../../components/shared/day-nutrition-summary/day-summary.types';
-import type { MealPreviewEntry } from '../../../../components/shared/meals-preview/meals-preview-lib/meals-preview.types';
 import type { CyclePredictions, CycleResponse } from '../../../../shared/models/cycle.data';
 import type { DailyAdvice } from '../../../../shared/models/daily-advice.data';
 import type { DashboardHydrationHistory } from '../../../../shared/models/dashboard.data';
@@ -59,7 +58,7 @@ export type DashboardFastingSession = FastingSession | null;
 
 export type DashboardSummaryData = DayNutritionSummaryData;
 
-export type DashboardMealPreviewEntry = MealPreviewEntry;
+export type { DashboardMealPreviewEntry } from '../../lib/dashboard-nutrition.utils';
 export type DashboardWeightTrendPoint = WeightTrendPoint;
 export type DashboardDailyAdvice = DailyAdvice | null;
 export type DashboardTdeeInsight = TdeeInsight | null;

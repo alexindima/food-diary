@@ -8,10 +8,16 @@
     />
 } @else if (showAddButtons()) {
     @let mealLabel = entry().labelKey || 'MEAL_CARD.MEAL_TYPES.OTHER' | translate;
-    <div class="meals-preview__placeholder" [class.meals-preview__placeholder--expanded]="isExpanded()">
+    <div
+        class="meals-preview__placeholder"
+        [class.meals-preview__placeholder--inline]="inline()"
+        [class.meals-preview__placeholder--expanded]="isExpanded()"
+    >
         <button
+            #trigger
             class="meals-preview__placeholder-main fd-row fd-align-center fd-gap-card-content"
             type="button"
+            [hidden]="inline() && isExpanded()"
             [disabled]="isAiMealSaving()"
             [attr.aria-expanded]="canExpand() ? isExpanded() : null"
             [attr.aria-controls]="canExpand() ? panelId : null"
@@ -24,7 +30,10 @@
                 <fd-ui-icon size="sm" [name]="entry().icon || 'restaurant_menu'" />
             </span>
             <span class="meals-preview__placeholder-text fd-ui-body">{{ mealLabel }}</span>
-            <fd-ui-icon class="meals-preview__placeholder-toggle" size="md" [name]="isExpanded() ? 'close' : 'add'" />
+            <span class="meals-preview__placeholder-toggle fd-row fd-align-center fd-gap-xxs">
+                <fd-ui-icon size="md" [name]="isExpanded() ? 'close' : 'add'" />
+                <span [hidden]="!inline()">{{ 'COMMON.ADD' | translate }}</span>
+            </span>
         </button>
         @if (canExpand()) {
             <div class="meals-preview__ai-panel" [id]="panelId" [hidden]="!isExpanded()">
@@ -32,13 +41,30 @@
                     <fd-ai-input-action-bar
                         mode="create"
                         manualActionLabelKey="MEALS_PREVIEW.MANUAL_ACTION"
+                        [inlineMeal]="inline() ? mealLabel : null"
                         [mealType]="entry().slot ?? null"
                         [active]="isExpanded()"
                         [isProcessing]="isAiMealSaving()"
                         [clearToken]="aiMealClearToken()"
                         (mealCreateRequested)="aiMealCreateRequested.emit($event)"
                         (manualAction)="add.emit(entry().slot)"
-                    />
+                    >
+                        @if (inline()) {
+                            <fd-ui-button
+                                inputClose
+                                class="meals-preview__close"
+                                icon="close"
+                                iconSize="md"
+                                size="sm"
+                                fill="text"
+                                variant="secondary"
+                                [disabled]="isAiMealSaving()"
+                                [disabledReason]="'MEALS_PREVIEW.SAVING_HINT' | translate"
+                                [ariaLabel]="'MEALS_PREVIEW.COLLAPSE_MEAL' | translate: { meal: mealLabel }"
+                                (click)="closeInline()"
+                            />
+                        }
+                    </fd-ai-input-action-bar>
                 }
             </div>
         }

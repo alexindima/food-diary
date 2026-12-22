@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 import type { AiInputBarResult } from '../../../../../components/shared/ai-input-bar/ai-input-bar.types';
-import { MealsPreviewComponent } from '../../../../../components/shared/meals-preview/meals-preview';
+import { MealTimelineComponent } from '../../../components/meal-timeline/meal-timeline';
 import { DashboardBlockContentDirective, DashboardBlockHostDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState, DashboardMealPreviewEntry, DashboardMealsPreviewState } from '../../dashboard-lib/dashboard-view.types';
 
 @Component({
     selector: 'fd-dashboard-meals-block',
-    imports: [DashboardBlockContentDirective, DashboardBlockHostDirective, MealsPreviewComponent],
+    imports: [DashboardBlockContentDirective, DashboardBlockHostDirective, MealTimelineComponent],
     templateUrl: './dashboard-meals-block.html',
     styleUrl: '../../dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

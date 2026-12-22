@@ -437,3 +437,45 @@
         @include split-quality-layout;
     }
 }
+
+:host(.nutrient-badges--inline) {
+    .nutrient-badges__macros {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--fd-space-xxs) var(--fd-space-md);
+    }
+
+    .nutrient-badges__chip {
+        gap: var(--fd-space-xxs);
+        white-space: nowrap;
+    }
+
+    .nutrient-badges__chip-value {
+        font-size: var(--fd-text-body-tiny-size);
+        font-weight: var(--fd-font-weight-medium);
+    }
+
+    .nutrient-badges__unit {
+        color: var(--fd-color-text-muted);
+        font-weight: var(--fd-font-weight-regular);
+    }
+
+    @container (max-width: 548px) {
+        .nutrient-badges__macros {
+            column-gap: clamp(var(--fd-space-xxs), 2.5cqi, var(--fd-space-sm));
+        }
+        .nutrient-badges__chip-value {
+            font-size: var(--fd-text-helper-size);
+        }
+        .nutrient-badges__chip {
+            gap: var(--fd-space-micro);
+        }
+    }
+
+    @container (max-width: 315px) {
+        .nutrient-badges__macros {
+            column-gap: var(--fd-space-xxs);
+        }
+    }
+}

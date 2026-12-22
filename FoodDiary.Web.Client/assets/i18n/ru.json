@@ -1085,6 +1085,7 @@
             "PULSE_SEEK": "Приём пищи на графике",
             "PULSE_POSITION": "{{current}} из {{total}}",
             "PULSE_VALUE": "{{name}}, {{time}}, {{value}} ккал. Всего {{total}} ккал",
+            "GOAL": "Цель",
             "GOAL_ARC": "Цель · 100%",
             "NO_GOAL": "Без цели",
             "LEFT_SHORT": "ещё {{value}} {{unit}}",
@@ -6305,6 +6306,10 @@
         "LUNCH_PLACEHOLDER": "Что было на обед?",
         "DINNER_PLACEHOLDER": "Что было на ужин?",
         "SNACK_PLACEHOLDER": "Чем перекусили?",
+        "COMPACT_BREAKFAST": "Что на завтрак?",
+        "COMPACT_LUNCH": "Что на обед?",
+        "COMPACT_DINNER": "Что на ужин?",
+        "COMPACT_SNACK": "Чем перекусили?",
         "EXAMPLE": "Омлет и тост",
         "FULL_EXAMPLE": "Например, омлет из двух яиц и тост",
         "FAVORITES_ACTION": "Из избранного",
@@ -6332,6 +6337,15 @@
         "AGREE_LABEL": "Я ознакомился и согласен с обработкой моих данных, описанной выше",
         "ACCEPT": "Принимаю",
         "CANCEL": "Отмена"
+    },
+    "MEAL_TIMELINE": {
+        "DIARY": "В дневник",
+        "MORE": "ещё {{count}}",
+        "COMPOSITION": "Состав",
+        "OPEN": "Открыть приём",
+        "MANUAL": "Калории и нутриенты введены вручную",
+        "NO_ITEMS": "Состав не указан",
+        "UNAVAILABLE": "Название недоступно"
     },
     "MEAL_DETAIL": {
         "TITLE": "Детали приёма пищи",

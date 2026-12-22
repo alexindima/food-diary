@@ -1,4 +1,5 @@
 import type { DaySummaryProduct } from '../../../components/shared/day-nutrition-summary/day-summary.types';
+import { isIncludedMealAiItem } from '../../../shared/lib/meal-ai-item.utils';
 import type { DashboardSnapshot } from '../../../shared/models/dashboard.data';
 import type { Meal, MealItem } from '../../../shared/models/meal.data';
 import { NUTRITION_METRICS, type NutritionMetric, type NutritionSource } from '../models/nutrition-details.types';
@@ -116,6 +117,17 @@ function buildMealSources(meal: Meal, metric: NutritionMetric, language: string)
     return savedItemSources(meal, metric, language)?.filter(source => source.value > 0) ?? fallback('unavailable');
 }
 
+/** Preserves the order of saved meal items followed by the included AI items. */
+export function savedMealItemCalories(meal: Meal, language: string): number[] | null {
+    if (!meal.isNutritionAutoCalculated || meal.unknownNutrients?.includes('caloriesPerBase') === true) {
+        return null;
+    }
+    if (meal.items.some(item => (item.product ?? item.recipe)?.unknownNutrients?.includes('caloriesPerBase') === true)) {
+        return null;
+    }
+    return savedItemSources(meal, 'calories', language)?.map(source => source.value) ?? null;
+}
+
 function savedItemSources(meal: Meal, metric: NutritionMetric, language: string): NutritionSource[] | null {
     const total = meal[METRIC_FIELDS[metric].total];
     // Read the saved projection only; never resolve today's product/recipe in a historical meal.
@@ -167,7 +179,7 @@ function aiSources(meal: Meal, metric: NutritionMetric, language: string): Nutri
     const sources: NutritionSource[] = [];
     for (const session of meal.aiSessions ?? []) {
         for (const item of session.items) {
-            if (item.resolution === 'Rejected') {
+            if (!isIncludedMealAiItem(item)) {
                 continue;
             }
             sources.push({

@@ -1,0 +1,30 @@
+:host {
+    display: block;
+    padding-block: var(--fd-space-xxs) var(--fd-space-xs);
+    border-top: var(--fd-border-subtle);
+    font-size: var(--fd-text-body-xs-size);
+    color: var(--fd-color-text-muted);
+    overflow-wrap: anywhere;
+    line-height: var(--fd-text-body-sm-line-height);
+}
+
+.meal-composition__item {
+    min-height: var(--fd-size-control-xxs);
+    font-variant-numeric: tabular-nums;
+}
+
+.meal-composition__name {
+    flex: 1;
+    min-width: 0;
+    color: var(--fd-color-text);
+}
+
+.meal-composition__calories {
+    width: 6em;
+    text-align: end;
+}
+
+.meal-composition__comment {
+    white-space: pre-line;
+    margin-block: var(--fd-space-xs);
+}

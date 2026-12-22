@@ -59,13 +59,14 @@ const MIDNIGHT_DELAY_MS = 1000;
 const TOAST_ANIMATION_BUFFER_MS = 500;
 
 describe('Dashboard nutrition timeline', () => {
-    it('reuses page one and keeps the meal preview bounded while loading the whole day', () => {
+    it('reuses page one and checks the entire day before adding missing meal slots', () => {
         const { facade, dashboardService, snapshot } = setupFacade();
         const meals = Array.from({ length: NUTRITION_DAY_PAGE_SIZE + 1 }, (_, index) => ({
             ...createMeal(),
             id: entityId<'meal'>(`meal-${index}`),
+            mealType: index === NUTRITION_DAY_PAGE_SIZE ? 'BREAKFAST' : 'SNACK',
+            date: utcInstant(index === NUTRITION_DAY_PAGE_SIZE ? '2026-03-15T08:00:00Z' : '2026-03-15T11:00:00Z'),
         }));
-        const previewLimit = 10;
         const page = (items: Meal[]): DashboardSnapshot => ({
             ...snapshot,
             statistics: {
@@ -90,7 +91,11 @@ describe('Dashboard nutrition timeline', () => {
             expect.any(HttpContext),
         );
         expect(facade.snapshot()?.meals.items).toEqual(meals);
-        expect(facade.meals()).toHaveLength(previewLimit);
+        expect(facade.meals()).toHaveLength(meals.length);
+        const entries = facade.mealPreviewEntries();
+        expect(requiredItem(entries, 0).meal).toEqual(requiredItem(meals, NUTRITION_DAY_PAGE_SIZE));
+        expect(entries.filter(entry => entry.meal !== null)).toHaveLength(meals.length);
+        expect(entries.filter(entry => entry.meal === null).map(entry => entry.slot)).toEqual(['LUNCH', 'DINNER']);
     });
 });
 

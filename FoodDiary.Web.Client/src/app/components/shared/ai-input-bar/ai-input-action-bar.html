@@ -3,6 +3,7 @@
         [mode]="mode()"
         [active]="active()"
         [mealType]="mealType()"
+        [inlineMeal]="inlineMeal()"
         [historyLabelKey]="historyLabelKey()"
         [isProcessing]="isProcessing()"
         [clearToken]="clearToken()"
@@ -27,5 +28,6 @@
             </fd-ui-button>
         </div>
         <ng-content select="[manualActions]" ngProjectAs="[manualActions]" />
+        <ng-content select="[inputClose]" ngProjectAs="[inputClose]" />
     </fd-ai-input-bar>
 </div>

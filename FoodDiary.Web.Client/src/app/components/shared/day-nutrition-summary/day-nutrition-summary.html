@@ -20,18 +20,31 @@
                 [ariaPressed]="panel() === 'help'"
                 (click)="select('help')"
             />
-            <fd-ui-button
-                class="legend"
-                size="xs"
-                fill="text"
-                [hidden]="!showLegend()"
-                [variant]="atEnd ? 'secondary' : 'primary'"
-                (click)="legend()"
-            >
-                <span class="hatch" aria-hidden="true" [hidden]="!atEnd"></span>
-                {{ (atEnd ? 'DASHBOARD.DAY_SUMMARY.OVER' : 'DASHBOARD.DAY_SUMMARY.ALL_DAY') | translate }}
-                <span aria-hidden="true" [hidden]="atEnd">↗</span>
-            </fd-ui-button>
+            <div #legendSpace class="legend-space" [class.legend-space--keys]="atEnd">
+                <fd-ui-button
+                    #legendButton
+                    class="legend"
+                    size="xs"
+                    fill="text"
+                    [hidden]="!showLegend()"
+                    [class.legend--hidden]="atEnd && !legendFits()"
+                    [variant]="atEnd ? 'secondary' : 'primary'"
+                    [ariaPressed]="atEnd ? panel() === 'help' : null"
+                    (click)="legend()"
+                >
+                    @if (atEnd) {
+                        <span class="legend-keys">
+                            <span class="goal-dash" aria-hidden="true"></span>
+                            {{ 'DASHBOARD.DAY_SUMMARY.GOAL' | translate }}
+                            <span class="hatch" aria-hidden="true"></span>
+                            {{ 'DASHBOARD.DAY_SUMMARY.OVER' | translate }}
+                        </span>
+                    } @else {
+                        {{ 'DASHBOARD.DAY_SUMMARY.ALL_DAY' | translate }}
+                        <span aria-hidden="true">↗</span>
+                    }
+                </fd-ui-button>
+            </div>
         </div>
         <fd-day-summary-chart
             [data]="data()"

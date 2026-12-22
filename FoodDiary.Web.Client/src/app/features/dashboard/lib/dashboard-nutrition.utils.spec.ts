@@ -2,7 +2,6 @@ import { signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 
 import { nutritionMealFixture } from '../../../../testing/nutrition-details.fixtures';
-import { requiredItem } from '../../../../testing/required-item';
 import type { DashboardSnapshot, DashboardStatistics } from '../../../shared/models/dashboard.data';
 import type { Meal } from '../../../shared/models/meal.data';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
@@ -17,8 +16,6 @@ import {
 } from './dashboard-nutrition.utils';
 
 const BAR_COUNT = 4;
-const PREVIEW_WITHOUT_SLOTS_COUNT = 2;
-const TODAY_SLOT_COUNT = 3;
 const CALORIES = 2000;
 const PROTEIN = 100;
 const FATS = 70;
@@ -66,7 +63,7 @@ describe('dashboard-nutrition.utils', () => {
 });
 
 describe('Day summary meal timeline', () => {
-    it('localizes real times and orders chronologically without reordering the preview', () => {
+    it('localizes real times and orders chronologically without reordering the source', () => {
         const breakfast = nutritionMealFixture({ id: 'a', date: new Date('2026-10-28T08:05:00').toISOString(), mealType: 'Breakfast' });
         const dinner = nutritionMealFixture({ id: 'b', date: new Date('2026-10-28T20:15:00').toISOString(), mealType: 'DINNER' });
         const meals = [dinner, breakfast];
@@ -206,9 +203,9 @@ function registerMealPreviewTests(): void {
     describe('createMealPreviewSignal', () => {
         it.each([
             ['BREAKFAST', ['early', 'late', 'LUNCH', 'DINNER']],
-            ['LUNCH', ['BREAKFAST', 'early', 'late', 'DINNER']],
-            ['DINNER', ['BREAKFAST', 'LUNCH', 'early', 'late']],
-        ])('keeps all %s meals together in ascending time order before the next slot', (mealType, expected) => {
+            ['LUNCH', ['early', 'late', 'BREAKFAST', 'DINNER']],
+            ['DINNER', ['early', 'late', 'BREAKFAST', 'LUNCH']],
+        ])('orders repeated %s meals chronologically and appends only missing slots', (mealType, expected) => {
             const laterMeal = createPreviewMeal('late', mealType, '2026-10-28T06:14:00+04:00');
             const earlierMeal = createPreviewMeal('early', mealType, '2026-10-28T05:53:00+04:00');
             const source = [laterMeal, earlierMeal];
@@ -231,57 +228,62 @@ function registerMealPreviewTests(): void {
             expect(preview().map(entry => entry.meal?.id ?? entry.slot)).toEqual(['early', 'late', 'LUNCH', 'DINNER']);
         });
 
-        it('keeps snacks and untyped meals once after the main slots and normalizes meal types', () => {
+        it('interleaves snacks and unknown meals with main meals by time and normalizes their types', () => {
             const meals = signal([
                 createPreviewMeal('snack', 'SNACK', '2026-10-28T10:00:00Z'),
-                createPreviewMeal('late', 'breakfast', '2026-10-28T02:14:00Z'),
+                createPreviewMeal('late', 'breakfast', '2026-10-28T10:14:00Z'),
                 createPreviewMeal('early', ' BREAKFAST ', '2026-10-28T01:53:00Z'),
                 createPreviewMeal('other', null, '2026-10-28T12:00:00Z'),
+                createPreviewMeal('unknown', 'BRUNCH', '2026-10-28T09:00:00Z'),
             ]);
             const preview = createMealPreviewSignal(meals, signal(true));
 
-            expect(preview().map(entry => entry.meal?.id ?? entry.slot)).toEqual(['early', 'late', 'LUNCH', 'DINNER', 'snack', 'other']);
-            expect(preview().map(entry => entry.slot)).toEqual(['BREAKFAST', 'BREAKFAST', 'LUNCH', 'DINNER', 'SNACK', undefined]);
+            expect(preview().map(entry => entry.meal?.id ?? entry.slot)).toEqual([
+                'early',
+                'unknown',
+                'snack',
+                'late',
+                'other',
+                'LUNCH',
+                'DINNER',
+            ]);
+            expect(preview().map(entry => entry.slot)).toEqual([
+                'BREAKFAST',
+                undefined,
+                'SNACK',
+                'BREAKFAST',
+                undefined,
+                'LUNCH',
+                'DINNER',
+            ]);
         });
 
-        it('should return meals without slots when not today', () => {
+        it('uses the same tie-breaker as the day summary on every date and removes placeholders on other days', () => {
             const meals = signal([
-                { id: '1', mealType: 'LUNCH' },
-                { id: '2', mealType: 'DINNER' },
-            ] as never[]);
-            const isTodaySelected = signal(false);
-
+                createPreviewMeal('c', 'DINNER', '2026-10-28T18:00:00Z'),
+                createPreviewMeal('b', 'LUNCH', '2026-10-28T13:00:00Z'),
+                createPreviewMeal('a', 'SNACK', '2026-10-28T13:00:00Z'),
+            ]);
+            const isTodaySelected = signal(true);
             const preview = createMealPreviewSignal(meals, isTodaySelected);
-            const result = preview();
 
-            expect(result).toHaveLength(PREVIEW_WITHOUT_SLOTS_COUNT);
-            expect(requiredItem(result, 0).meal).toBeTruthy();
-            expect(requiredItem(result, 0).slot).toBe('LUNCH');
+            expect(preview().map(entry => entry.meal?.id ?? entry.slot)).toEqual(['a', 'b', 'c', 'BREAKFAST']);
+            isTodaySelected.set(false);
+            expect(preview().map(entry => entry.meal?.id)).toEqual(['a', 'b', 'c']);
+            expect(preview().map(entry => entry.labelKey)).toEqual(buildDaySummaryMeals(meals(), 'en', key => key).map(meal => meal.name));
         });
 
-        it('should fill empty slots when today is selected', () => {
-            const meals = signal([{ id: '1', mealType: 'LUNCH' }] as never[]);
+        it('shows all three empty slots only on an empty current day', () => {
             const isTodaySelected = signal(true);
+            const preview = createMealPreviewSignal(signal([]), isTodaySelected);
 
-            const preview = createMealPreviewSignal(meals, isTodaySelected);
-            const result = preview();
-
-            expect(result.length).toBeGreaterThanOrEqual(TODAY_SLOT_COUNT);
-            const breakfastSlot = result.find(e => e.slot === 'BREAKFAST');
-            expect(breakfastSlot?.meal).toBeNull();
-            const lunchSlot = result.find(e => e.slot === 'LUNCH');
-            expect(lunchSlot?.meal).toBeTruthy();
-        });
-
-        it('should return empty placeholder slots when no meals today', () => {
-            const meals = signal([] as never[]);
-            const isTodaySelected = signal(true);
-
-            const preview = createMealPreviewSignal(meals, isTodaySelected);
-            const result = preview();
-
-            expect(result).toHaveLength(TODAY_SLOT_COUNT);
-            expect(result.every(e => e.meal === null)).toBe(true);
+            expect(preview()).toMatchObject([
+                { slot: 'BREAKFAST', meal: null },
+                { slot: 'LUNCH', meal: null },
+                { slot: 'DINNER', meal: null },
+            ]);
+            isTodaySelected.set(false);
+            expect(preview()).toEqual([]);
         });
     });
 }

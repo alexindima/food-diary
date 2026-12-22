@@ -1,6 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import {
+    afterNextRender,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    type ElementRef,
+    inject,
+    Injector,
+    input,
+    linkedSignal,
+    output,
+    viewChild,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
 
 import { AiInputActionBarComponent } from '../../ai-input-bar/ai-input-action-bar';
 import type { AiInputBarResult } from '../../ai-input-bar/ai-input-bar.types';
@@ -11,13 +23,18 @@ let nextPanelId = 0;
 
 @Component({
     selector: 'fd-meals-preview-entry',
-    imports: [TranslatePipe, FdUiIconComponent, MealCardComponent, AiInputActionBarComponent],
+    imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent, MealCardComponent, AiInputActionBarComponent],
     templateUrl: './meals-preview-entry.html',
     styleUrl: '../meals-preview.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '(keydown.escape)': 'closeInline($event)' },
 })
 export class MealsPreviewEntryComponent {
+    private readonly injector = inject(Injector);
+    private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>('trigger');
+
     public readonly entry = input.required<MealPreviewEntry>();
+    public readonly inline = input(false);
     public readonly showAddButtons = input.required<boolean>();
     public readonly showAiButtons = input.required<boolean>();
     public readonly expandedAiSlot = input<string | null>(null);
@@ -48,5 +65,25 @@ export class MealsPreviewEntryComponent {
         } else {
             this.add.emit(this.entry().slot);
         }
+    }
+
+    protected closeInline(event?: Event): void {
+        if (
+            !this.inline() ||
+            !this.isExpanded() ||
+            this.isAiMealSaving() ||
+            event?.defaultPrevented === true ||
+            (event instanceof KeyboardEvent && event.isComposing)
+        ) {
+            return;
+        }
+        event?.stopPropagation();
+        this.activate();
+        afterNextRender(
+            () => {
+                this.trigger()?.nativeElement.focus({ preventScroll: true });
+            },
+            { injector: this.injector },
+        );
     }
 }

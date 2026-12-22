@@ -1,0 +1,233 @@
+.meal-entry {
+    --photo: 76px;
+    --entry-action: var(--fd-size-control-sm);
+    --entry-text: var(--fd-text-title-xs-size);
+    --entry-subtle: var(--fd-text-body-tiny-size);
+    display: grid;
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) auto var(--photo);
+    grid-template-areas:
+        'title energy photo'
+        'names names photo'
+        'nutrition nutrition photo';
+    align-items: center;
+    gap: var(--fd-space-xxs) calc(var(--fd-space-sm) + var(--fd-space-micro));
+    padding-block: var(--fd-space-sm);
+    box-sizing: border-box;
+    min-height: 119px;
+    font-size: var(--entry-text);
+    line-height: var(--fd-text-title-xs-line-height);
+    font-variant-numeric: tabular-nums;
+}
+
+.meal-entry__heading {
+    grid-area: title;
+    min-width: 0;
+}
+
+.meal-entry__title {
+    margin: 0;
+    font-size: inherit;
+    font-weight: var(--fd-font-weight-semibold);
+    overflow-wrap: anywhere;
+}
+
+.meal-entry__time {
+    display: none;
+}
+
+.meal-entry__energy {
+    grid-area: energy;
+    white-space: nowrap;
+    font-weight: var(--fd-font-weight-semibold);
+
+    &:has(.meal-entry__favorite) {
+        margin-inline-end: max(calc(0px - var(--fd-space-xs)), calc((var(--fd-size-icon-lg) - var(--entry-action)) / 2));
+    }
+}
+
+.meal-entry__unit,
+.meal-entry__time,
+.meal-entry__summary,
+.meal-entry__warning {
+    font-size: var(--entry-subtle);
+    color: var(--fd-color-text-muted);
+    font-weight: var(--fd-font-weight-regular);
+}
+
+.meal-entry__summary {
+    grid-area: names;
+    min-width: 0;
+}
+
+.meal-entry__description {
+    display: none;
+    align-items: center;
+    gap: var(--fd-space-xs);
+    &:first-child {
+        display: flex;
+    }
+}
+
+.meal-entry__names {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.meal-entry__more {
+    white-space: nowrap;
+    color: var(--fd-color-primary-600);
+    background: var(--fd-bg-brand-tint);
+    padding: var(--fd-space-micro) var(--fd-space-xxs);
+    border-radius: var(--fd-radius-sm);
+    font-size: var(--fd-text-helper-size);
+    font-weight: var(--fd-font-weight-medium);
+}
+
+.meal-entry__photo {
+    --meal-photo-radius: var(--fd-radius-lg);
+    grid-area: photo;
+    width: var(--photo);
+    height: var(--photo);
+}
+
+.meal-entry__nutrition {
+    grid-area: nutrition;
+    min-width: 0;
+}
+
+.meal-entry__warning {
+    grid-column: 1 / -1;
+}
+
+.meal-entry__toggle,
+.meal-entry__favorite,
+.meal-entry__quality {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    border-radius: var(--fd-radius-md);
+    &:focus-visible {
+        outline: var(--fd-outline-focus);
+        outline-offset: var(--fd-outline-offset);
+    }
+}
+
+// The row is one disclosure. Keep independent actions above its hit area.
+.meal-entry__toggle {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+
+    &:is(:hover, :focus-visible, [aria-expanded='true']) + .meal-entry__heading {
+        color: var(--fd-color-primary-600);
+    }
+}
+
+.meal-entry__favorite,
+.meal-entry__quality,
+.meal-thumbnail--previewable {
+    position: relative;
+    z-index: 2;
+}
+
+.meal-entry__favorite {
+    width: var(--entry-action);
+    height: var(--entry-action);
+    color: var(--fd-color-favorite-muted);
+    &:disabled {
+        cursor: wait;
+    }
+    &:hover,
+    &--active {
+        color: var(--fd-color-amber-500);
+    }
+}
+
+.meal-entry__quality {
+    color: light-dark(var(--fd-color-emerald-700), var(--fd-color-success));
+    min-width: var(--fd-size-control-touch);
+    min-height: var(--entry-action);
+    font-weight: var(--fd-font-weight-semibold);
+    font-size: var(--fd-text-helper-size);
+    &[data-grade='yellow'] {
+        color: light-dark(var(--fd-color-orange-700), var(--fd-color-orange-300));
+    }
+    &[data-grade='red'] {
+        color: light-dark(var(--fd-color-red-700), var(--fd-color-danger));
+    }
+    span {
+        padding: var(--fd-space-micro) var(--fd-space-xxs);
+        border-radius: var(--fd-radius-md);
+        background: color-mix(in srgb, currentColor 9%, transparent);
+    }
+}
+
+@container meal-timeline (max-width: 548px) {
+    .meal-entry {
+        --photo: 57px;
+        --entry-action: var(--fd-size-control-touch);
+        --entry-text: var(--fd-text-body-size);
+        --entry-subtle: var(--fd-text-helper-size);
+        grid-template-columns: var(--photo) minmax(0, 1fr) auto;
+        grid-template-areas:
+            'photo title energy'
+            'photo names names'
+            'nutrition nutrition nutrition';
+        column-gap: var(--fd-space-xs);
+        min-height: 130px;
+        padding-block: var(--fd-space-xs);
+    }
+
+    .meal-entry__photo {
+        --meal-photo-radius: var(--fd-radius-md);
+    }
+
+    .meal-entry__time {
+        display: block;
+    }
+
+    .meal-entry__energy {
+        align-self: start;
+        margin-top: calc(0px - var(--fd-space-xs));
+    }
+
+    .meal-entry__description {
+        &:first-child {
+            display: none;
+        }
+        &:nth-child(2) {
+            display: flex;
+        }
+    }
+}
+
+@container meal-timeline (max-width: 342px) {
+    .meal-entry {
+        --photo: 45px;
+        --entry-text: var(--fd-text-body-sm-size);
+    }
+    .meal-entry__description {
+        &:nth-child(2) {
+            display: none;
+        }
+        &:last-child {
+            display: flex;
+        }
+    }
+}
+
+@container meal-timeline (max-width: 315px) {
+    .meal-entry {
+        --photo: 39px;
+        --entry-text: var(--fd-text-body-xs-size);
+        column-gap: var(--fd-space-xxs);
+    }
+    .meal-entry__nutrition {
+        gap: var(--fd-space-xxs);
+    }
+}

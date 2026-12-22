@@ -1,0 +1,59 @@
+<section class="meal-timeline fd-stack fd-gap-xxs">
+    <div class="meal-timeline__header fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-header">
+        <h2 class="meal-timeline__title fd-ui-title-md">{{ 'DASHBOARD.MEALS_TITLE' | translate }}</h2>
+        <fd-ui-button class="meal-timeline__diary" variant="primary" fill="text" size="sm" (click)="viewAll.emit()">
+            <span class="fd-row fd-align-center fd-gap-xs">
+                {{ 'MEAL_TIMELINE.DIARY' | translate }}
+                <fd-ui-icon name="arrow_forward" size="sm" />
+            </span>
+        </fd-ui-button>
+    </div>
+    @if (entries().length) {
+        <ol class="meal-timeline__list">
+            @for (entry of entries(); track entry.meal?.id ?? entry.slot) {
+                <li
+                    class="meal-timeline__row"
+                    [class.meal-timeline__row--empty]="!entry.meal"
+                    [class.meal-timeline__row--active]="!entry.meal && expandedAiSlot() === entry.slot"
+                >
+                    <div class="meal-timeline__rail fd-row fd-align-center">
+                        @if (entry.meal; as meal) {
+                            <time class="meal-timeline__time" [attr.datetime]="meal.date">{{ meal.date | userDateTime: 'HH:mm' }}</time>
+                        }
+                        <span class="meal-timeline__node fd-place-center" aria-hidden="true">
+                            <fd-ui-icon size="md" [name]="entry.icon" />
+                        </span>
+                    </div>
+                    @if (entry.meal; as meal) {
+                        <fd-meal-timeline-entry
+                            class="meal-timeline__content"
+                            [meal]="meal"
+                            [title]="entry.labelKey | translate"
+                            [expanded]="expandedId() === meal.id"
+                            [favoriteLoading]="favoriteLoadingIds().has(meal.id)"
+                            (toggleDetails)="toggleMeal(meal.id)"
+                            (favoriteToggle)="favoriteToggle.emit(meal)"
+                            (open)="open.emit(meal)"
+                        />
+                    } @else if (showDateActions()) {
+                        <fd-meals-preview-entry
+                            class="meal-timeline__content"
+                            [inline]="true"
+                            [entry]="entry"
+                            [showAddButtons]="true"
+                            [showAiButtons]="true"
+                            [expandedAiSlot]="expandedAiSlot()"
+                            [isAiMealSaving]="isAiMealSaving()"
+                            [aiMealClearToken]="aiMealClearTokens().get(entry.slot ?? '') ?? 0"
+                            (add)="add.emit($event)"
+                            (aiToggle)="toggleAi($event)"
+                            (aiMealCreateRequested)="createMealFromAiResult($event)"
+                        />
+                    }
+                </li>
+            }
+        </ol>
+    } @else if (showEmptyState()) {
+        <div class="meal-timeline__empty fd-ui-body-sm">{{ emptyKey() | translate }}</div>
+    }
+</section>
