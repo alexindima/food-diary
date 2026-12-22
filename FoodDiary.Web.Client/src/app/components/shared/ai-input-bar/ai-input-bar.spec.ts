@@ -24,6 +24,7 @@ import { publicImageUrl } from '../../../shared/models/semantics/image-location'
 import { type SpeechRecognitionFailure, SpeechRecognitionService } from '../../../shared/platform/speech-recognition.service';
 import { PrivacyConsentFacade } from '../../../shared/privacy/privacy-consent.facade';
 import { FoodRecognitionHistoryDialogComponent } from '../food-recognition-history/food-recognition-history-dialog';
+import { AiInputActionBarComponent } from './ai-input-action-bar';
 import { AiInputBarComponent } from './ai-input-bar';
 import type { AiInputBarMealDetails, AiInputBarResult } from './ai-input-bar.types';
 import { AiPhotoResultComponent } from './ai-photo-result/ai-photo-result';
@@ -82,6 +83,7 @@ type AiInputBarTestContext = {
         open: ReturnType<typeof vi.fn>;
     };
     fixture: ComponentFixture<AiInputBarComponent>;
+    isPremium: ReturnType<typeof signal<boolean>>;
     navigationService: {
         navigateToPremiumAccessAsync: ReturnType<typeof vi.fn>;
     };
@@ -101,15 +103,14 @@ type SpeechRecognitionMock = {
     isOwnedBy: SpeechRecognitionService['isOwnedBy'];
 };
 
-async function setupAiInputBarAsync(
-    mode: 'create' | 'emit' = 'emit',
-    options: {
-        aiConsentAcceptedAt?: string | null;
-        isPremium?: boolean;
-        speechSupported?: boolean;
-        overlayUpload?: Observable<ImageSelection>;
-    } = {},
-): Promise<AiInputBarTestContext> {
+type AiInputBarTestOptions = {
+    aiConsentAcceptedAt?: string | null;
+    isPremium?: boolean;
+    speechSupported?: boolean;
+    overlayUpload?: Observable<ImageSelection>;
+};
+
+async function configureAiInputBarAsync(options: AiInputBarTestOptions): Promise<Omit<AiInputBarTestContext, 'component' | 'fixture'>> {
     const aiFoodService = {
         parseFoodText: vi.fn().mockReturnValue(of({ items: VISION_ITEMS })),
         analyzeFoodImage: vi.fn().mockReturnValue(of({ items: VISION_ITEMS })),
@@ -126,6 +127,7 @@ async function setupAiInputBarAsync(
         acceptAiConsent: vi.fn().mockReturnValue(of(void 0)),
     };
     const navigationService = { navigateToPremiumAccessAsync: vi.fn() };
+    const isPremium = signal(options.isPremium ?? true);
     const speechRecognition = createSpeechRecognitionMock(options.speechSupported ?? false);
     const dialogService = {
         open: vi.fn(
@@ -144,7 +146,7 @@ async function setupAiInputBarAsync(
     };
 
     await TestBed.configureTestingModule({
-        imports: [AiInputBarComponent],
+        imports: [AiInputBarComponent, AiInputActionBarComponent],
         providers: [
             provideTranslateTesting(),
             { provide: AiFoodFacade, useValue: aiFoodService },
@@ -153,7 +155,7 @@ async function setupAiInputBarAsync(
                 provide: UserFacade,
                 useValue: userFacade,
             },
-            { provide: AuthService, useValue: { isPremium: signal(options.isPremium ?? true), getUserId: (): string => 'ai-draft-user' } },
+            { provide: AuthService, useValue: { isPremium, getUserId: (): string => 'ai-draft-user' } },
             { provide: LocalizationService, useValue: { getCurrentLanguage: (): string => 'en' } },
             { provide: NavigationService, useValue: navigationService },
             ...(options.overlayUpload === undefined ? [{ provide: FdUiDialogService, useValue: dialogService }] : []),
@@ -171,10 +173,15 @@ async function setupAiInputBarAsync(
         ],
     }).compileComponents();
 
+    return { aiFoodService, dialogService, isPremium, navigationService, userFacade, speechRecognition };
+}
+
+async function setupAiInputBarAsync(mode: 'create' | 'emit' = 'emit', options: AiInputBarTestOptions = {}): Promise<AiInputBarTestContext> {
+    const services = await configureAiInputBarAsync(options);
     const fixture = TestBed.createComponent(AiInputBarComponent);
     const component = fixture.componentInstance;
     fixture.componentRef.setInput('mode', mode);
-    return { aiFoodService, component, dialogService, fixture, navigationService, userFacade, speechRecognition };
+    return { ...services, component, fixture };
 }
 
 function createSpeechRecognitionMock(isSupported: boolean): SpeechRecognitionMock {
@@ -593,6 +600,80 @@ describe('Rendered AI composer entry points', () => {
     });
 });
 
+describe('AiInputActionBarComponent meal entry', () => {
+    it.each([
+        { isPremium: false, mode: 'create', label: 'AI_INPUT_BAR.ADD_MANUALLY' },
+        { isPremium: false, mode: 'emit', label: 'AI_INPUT_BAR.ADD_PRODUCT' },
+        { isPremium: true, mode: 'create', label: 'AI_INPUT_BAR.MANUAL_ACTION' },
+        { isPremium: true, mode: 'emit', label: 'AI_INPUT_BAR.MANUAL_ACTION' },
+    ])(
+        'gates AI entry while keeping manual entry and history in $mode mode with isPremium=$isPremium',
+        async ({ isPremium, mode, label }) => {
+            const { dialogService } = await configureAiInputBarAsync({ isPremium, speechSupported: true });
+            const fixture = TestBed.createComponent(AiInputActionBarComponent);
+            fixture.componentRef.setInput('mode', mode);
+            const manualAction = vi.fn();
+            fixture.componentInstance.manualAction.subscribe(manualAction);
+            fixture.detectChanges();
+
+            const input = selectRecognitionControl(fixture, '.ai-input-bar__input', HTMLInputElement);
+            const camera = selectRecognitionControl(fixture, 'button[aria-label="AI_INPUT_BAR.PHOTO_TITLE"]', HTMLButtonElement);
+            const microphone = selectRecognitionControl(fixture, 'button[aria-label="MEAL_LIST.VOICE_MIC_TITLE"]', HTMLButtonElement);
+            for (const control of [input, camera, microphone]) {
+                expect(control.closest('[hidden]') === null).toBe(isPremium);
+            }
+            const manual = selectRecognitionControl(fixture, '.ai-input-bar__manual-actions button', HTMLButtonElement);
+            const history = selectRecognitionControl(fixture, '.ai-input-bar__history button', HTMLButtonElement);
+            expect(manual.closest('[hidden]')).toBeNull();
+            expect(manual.getAttribute('aria-label')).toBe(label);
+            expect(history.closest('[hidden]')).toBeNull();
+            manual.click();
+            expect(manualAction).toHaveBeenCalledOnce();
+            expect(dialogService.open).not.toHaveBeenCalled();
+            history.click();
+            expect(dialogService.open).toHaveBeenCalledExactlyOnceWith(FoodRecognitionHistoryDialogComponent, expect.anything());
+
+            fixture.componentRef.setInput('isProcessing', true);
+            fixture.detectChanges();
+            expect(manual.disabled).toBe(true);
+            expect(history.disabled).toBe(true);
+        },
+    );
+
+    it('shows the meal context at rest and an example while typing without changing the accessible name', async () => {
+        const { fixture } = await setupAiInputBarAsync('create');
+        fixture.detectChanges();
+        const input = selectRecognitionControl(fixture, '.ai-input-bar__input', HTMLInputElement);
+        expect(input.placeholder).toBe('AI_INPUT_BAR.SHORT_PLACEHOLDER');
+
+        fixture.componentRef.setInput('mealType', 'Lunch');
+        fixture.detectChanges();
+        expect(input.placeholder).toBe('AI_INPUT_BAR.LUNCH_PLACEHOLDER');
+        const wideInput = 400;
+        const narrowInput = 140;
+        const inputRect = vi.spyOn(input, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, wideInput));
+        fixture.componentRef.setInput('historyLabelKey', 'MEALS_PREVIEW.HISTORY_ACTION');
+        input.focus();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(input.placeholder).toBe('AI_INPUT_BAR.FULL_EXAMPLE');
+
+        inputRect.mockReturnValue(new DOMRect(0, 0, narrowInput));
+        fixture.componentRef.setInput('historyLabelKey', null);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(input.placeholder).toBe('AI_INPUT_BAR.EXAMPLE');
+        expect(input.getAttribute('aria-label')).toBe('MEAL_LIST.VOICE_PLACEHOLDER');
+        input.blur();
+        fixture.detectChanges();
+        expect(input.placeholder).toBe('AI_INPUT_BAR.SHORT_PLACEHOLDER');
+
+        fixture.componentRef.setInput('mode', 'emit');
+        fixture.detectChanges();
+        expect(input.placeholder).toBe('AI_INPUT_BAR.EDITOR_PLACEHOLDER');
+    });
+});
+
 describe('AiInputBarComponent history access', () => {
     it('opens recent recognitions from the food input', async () => {
         const { dialogService, fixture } = await setupAiInputBarAsync();
@@ -700,6 +781,24 @@ describe('AiInputBarComponent text recognition', () => {
 });
 
 describe('AiInputBarComponent access gates and errors', () => {
+    it('stops recording and ignores a late transcript when Premium access ends', async () => {
+        const { component, dialogService, fixture, isPremium, speechRecognition, aiFoodService } = await setupAiInputBarAsync('create', {
+            speechSupported: true,
+        });
+        fixture.detectChanges();
+        await component['toggleMicAsync']();
+        const onTranscript = requiredItem(speechRecognition.start.mock.calls, 0)[1];
+        expect(speechRecognition.isListening()).toBe(true);
+
+        isPremium.set(false);
+        fixture.detectChanges();
+        expect(speechRecognition.isListening()).toBe(false);
+        onTranscript('two eggs');
+        expect(component['voiceText']()).toBe('');
+        expect(dialogService.open).not.toHaveBeenCalled();
+        expect(aiFoodService.parseFoodText).not.toHaveBeenCalled();
+    });
+
     it('opens premium dialog and navigates when non-premium user confirms upgrade', async () => {
         const { aiFoodService, component, dialogService, fixture, navigationService } = await setupAiInputBarAsync('emit', {
             isPremium: false,
@@ -1371,7 +1470,7 @@ it('disables sending while text recognition is pending and recovers the control 
     recognition.error(new Error('Recognition is temporarily unavailable'));
     fixture.detectChanges();
     expect(send.disabled).toBe(false);
-    expect(send.querySelector('fd-ui-icon')?.textContent).toContain('send');
+    expect(send.querySelector('fd-ui-icon')?.textContent).toContain('arrow_upward');
     expect(input.value).toBe('breakfast');
 });
 
@@ -1527,7 +1626,7 @@ function enterRecognitionText(fixture: ComponentFixture<AiInputBarComponent>, te
 }
 
 function selectRecognitionControl<T extends HTMLElement>(
-    fixture: ComponentFixture<AiInputBarComponent>,
+    fixture: ComponentFixture<AiInputBarComponent> | ComponentFixture<AiInputActionBarComponent>,
     selector: string,
     elementType: typeof HTMLElement & { prototype: T },
 ): T {
@@ -1994,7 +2093,8 @@ describe('AI input history label space', () => {
         }
 
         expect(history.classList.contains('ai-input-bar__history--compact')).toBe(false);
-        expect(observe.mock.calls).toEqual([[space], [label], [overhead]]);
+        const textInput = selectRecognitionControl(fixture, '.ai-input-bar__input', HTMLInputElement);
+        expect(observe.mock.calls).toEqual([[textInput], [textInput], [space], [label], [overhead]]);
 
         spaceRect.mockReturnValue(new DOMRect(0, 0, crampedWidth));
         resize.next();
@@ -2009,7 +2109,7 @@ describe('AI input history label space', () => {
 
         expect(history.classList.contains('ai-input-bar__history--compact')).toBe(false);
         fixture.destroy();
-        expect(disconnect).toHaveBeenCalledOnce();
+        expect(disconnect).toHaveBeenCalledTimes(2);
         resize.complete();
     });
 });

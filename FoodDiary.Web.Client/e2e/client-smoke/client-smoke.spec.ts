@@ -666,15 +666,15 @@ function observeNetworkAudit(page: Page): {
 async function stabilizeAccessibilityPageAsync(page: Page, route: (typeof ACCESSIBILITY_ROUTES)[number]): Promise<void> {
     await expect(page.locator('body')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', /^(?:en|ru)$/u);
-    if (route === '/dashboard') {
-        await expect(page.getByRole('textbox', { name: 'Describe your meal, e.g. "two eggs and toast"...', exact: true })).toBeVisible();
+    if (route === '/dashboard' || route === '/meals') {
+        const entry = page.locator(route === '/dashboard' ? 'fd-dashboard-quick-add' : 'fd-meal-list fd-ai-input-action-bar');
+        await expect(entry.getByRole('button', { name: 'Add manually', exact: true })).toBeVisible();
     }
     if (route === '/meals') {
         const controls = page.locator('fd-meal-list .meal-list__icon-button > button:visible');
         for (const control of await controls.all()) {
             await expect(control).toHaveAccessibleName(/\S+/u);
         }
-        await expect(page.locator('fd-meal-list fd-ai-input-action-bar input[type="text"]')).toHaveAttribute('placeholder', /\S+/u);
     }
     if (route === '/fasting') {
         await expect(page.locator('.fd-ui-progress-ring')).toHaveAttribute('aria-label', /\S+/u);
@@ -1074,6 +1074,63 @@ const DASHBOARD_DAY_HOURS = 24;
 const DASHBOARD_CYCLE_EAT_DAYS = 3;
 
 // Dashboard regressions run with intercepted APIs; no local diary is changed.
+test.describe('dashboard quick meal entry', () => {
+    for (const role of ['User', 'Premium'] as const) {
+        test(`${role} keeps manual entry and history available across widths`, async ({ page }) => {
+            const premium = role === 'Premium';
+            await authenticateUserAsync(page, role);
+            await mockAuthenticatedClientApiAsync(page);
+            await page.route('**/api/v1/ai/food/recognitions/page?*', async route => {
+                const url = new URL(route.request().url());
+                const limit = Number(url.searchParams.get('limit'));
+                await route.fulfill(
+                    jsonFixture(fixtureContract, 'GET', url.pathname, { data: [], page: 1, limit, totalItems: 0, totalPages: 0 }),
+                );
+            });
+            await page.goto('/dashboard');
+
+            const bar = page.locator('fd-dashboard-quick-add');
+            const manual = bar.getByRole('button', { name: premium ? 'Manually' : 'Add manually', exact: true });
+            const history = bar.getByRole('button', { name: 'Recognition history', exact: true });
+            const upgrade = bar.getByRole('button', { name: /Premium/u });
+            const input = bar.getByRole('textbox', { name: /^Describe your meal/u });
+            const supportsSpeech = await page.evaluate(() => 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+            await expect(manual).toBeVisible();
+            await expect(history).toBeVisible();
+            await expect(upgrade).toBeVisible({ visible: !premium });
+            await expect(input).toBeVisible({ visible: premium });
+            await expect(bar.getByRole('button', { name: 'Recognize from photo' })).toBeVisible({ visible: premium });
+            await expect(bar.getByRole('button', { name: 'Speak your meal' })).toBeVisible({ visible: premium && supportsSpeech });
+
+            for (const width of [DASHBOARD_DESKTOP_WIDTH, DASHBOARD_NARROW_WIDTH]) {
+                await page.setViewportSize({ width, height: 900 });
+                const primary = await dashboardBoundsAsync(premium ? input : manual);
+                const secondary = await dashboardBoundsAsync(premium ? manual : upgrade);
+                const recent = await dashboardBoundsAsync(history);
+                expect(secondary.y + secondary.height / 2).toBeCloseTo(recent.y + recent.height / 2, 0);
+                expect(secondary.x + secondary.width).toBeLessThanOrEqual(recent.x);
+                if (width === DASHBOARD_DESKTOP_WIDTH) {
+                    expect(primary.y + primary.height / 2).toBeCloseTo(secondary.y + secondary.height / 2, 0);
+                    expect(primary.x + primary.width).toBeLessThanOrEqual(secondary.x);
+                } else {
+                    expect(primary.y + primary.height).toBeLessThanOrEqual(secondary.y);
+                }
+                await expectNoHorizontalOverflowAsync(page);
+            }
+
+            if (!premium) {
+                await upgrade.click();
+                await expect(page.locator('fd-premium-required-dialog')).toBeVisible();
+                await page.keyboard.press('Escape');
+            }
+            await history.click();
+            await page.getByRole('button', { name: 'Back to recognition', exact: true }).click();
+            await manual.click();
+            await expect(page.locator('fd-item-select-dialog')).toBeVisible();
+        });
+    }
+});
+
 test.describe('dashboard regression', () => {
     test.use({ timezoneId: 'UTC' });
     test.beforeEach(async ({ page }) => {
@@ -3511,7 +3568,7 @@ test.describe('product creation behavior', () => {
         await authenticateUserAsync(page);
         await mockAuthenticatedClientApiAsync(page);
         await page.goto('/meals/add');
-        await page.getByRole('button', { name: 'Manually', exact: true }).click();
+        await page.locator('fd-ai-input-bar').getByRole('button', { name: 'Add product', exact: true }).click();
         await page.locator('fd-item-select-dialog').getByRole('button', { name: 'Create', exact: true }).click();
         const productDialog = page.locator('fd-product-add-dialog');
         await productDialog.getByRole('button', { name: 'Show product form tour', exact: true }).click();

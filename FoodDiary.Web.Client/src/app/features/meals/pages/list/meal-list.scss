@@ -32,7 +32,13 @@
     }
 
     &__ai-placeholder {
-        min-height: 76px;
+        min-height: calc(var(--fd-size-control-md) + 2 * (var(--fd-space-sm) + var(--fd-border-width)));
+    }
+
+    @container meal-entry (width < 490px) {
+        &__favorite-label {
+            display: none;
+        }
     }
 
     &__favorite-count {

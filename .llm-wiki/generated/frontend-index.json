@@ -3683,7 +3683,7 @@
       "role": "Component",
       "selector": "fd-ai-input-action-bar",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-action-bar.ts",
-      "line": 15
+      "line": 16
     },
     {
       "name": "AiInputBarFacade",
@@ -3697,7 +3697,7 @@
       "role": "Component",
       "selector": "fd-ai-input-bar",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.ts",
-      "line": 71
+      "line": 82
     },
     {
       "name": "AiPhotoDetailsPanelComponent",
@@ -9242,8 +9242,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4308,
-      "russianProperties": 4308,
+      "englishProperties": 4319,
+      "russianProperties": 4319,
       "countsMatch": true
     },
     {

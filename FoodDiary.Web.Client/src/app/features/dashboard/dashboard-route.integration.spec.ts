@@ -1769,7 +1769,7 @@ describe('Dashboard native meal navigation', () => {
         redraw(harness);
 
         expect(breakfast.getAttribute('aria-expanded')).toBe('true');
-        button(element(harness, '.meals-preview__placeholder--expanded'), 'MEALS_PREVIEW.MANUAL_ACTION').click();
+        button(element(harness, '.meals-preview__placeholder--expanded'), 'AI_INPUT_BAR.ADD_MANUALLY').click();
         await vi.waitFor(() => {
             const url = router.parseUrl(router.url);
             expect(url.root.children['primary']?.segments.map(segment => segment.path)).toEqual(['meals', 'add']);

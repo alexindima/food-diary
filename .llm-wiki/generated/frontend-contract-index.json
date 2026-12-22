@@ -3,12 +3,12 @@
   "summary": {
     "components": 580,
     "componentsWithoutDirectSpecs": 167,
-    "inputs": 2065,
+    "inputs": 2066,
     "outputs": 625,
     "apiCalls": 359,
-    "templatesWithTranslations": 434,
+    "templatesWithTranslations": 435,
     "translationKeys": 2596,
-    "consumerEdges": 1504,
+    "consumerEdges": 1503,
     "consumedComponents": 379,
     "unconsumedComponents": 200
   },
@@ -16100,6 +16100,11 @@
       ],
       "inputs": [
         {
+          "name": "active",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "isProcessing",
           "type": "",
           "required": false
@@ -29744,11 +29749,19 @@
     },
     {
       "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-action-bar.html",
+      "keys": [
+        "MEALS_PREVIEW.SAVING_HINT"
+      ]
+    },
+    {
+      "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.html",
       "keys": [
         "AI_INPUT_BAR.ADD_ACTION",
         "AI_INPUT_BAR.PHOTO_TITLE",
-        "AI_INPUT_BAR.SHORT_PLACEHOLDER",
+        "AI_INPUT_BAR.PREMIUM",
+        "AI_INPUT_BAR.WITH_AI",
         "AI_RECOGNITION.ERROR_CONSENT",
         "AI_RECOGNITION.SHOW_RECENT",
         "DISABLED_HINTS.OPERATION_BUSY",
@@ -30119,8 +30132,6 @@
       "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/meals-preview/meals-preview-entry/meals-preview-entry.html",
       "keys": [
-        "MEALS_PREVIEW.MANUAL_ACTION",
-        "MEALS_PREVIEW.SAVING_HINT",
         "MEAL_CARD.MEAL_TYPES.OTHER"
       ]
     },
@@ -32117,6 +32128,26 @@
       "component": "AiInputActionBarComponent",
       "selector": "fd-ai-input-action-bar",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-action-bar.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/meals-preview/meals-preview-entry/meals-preview-entry.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "active",
+        "clearToken",
+        "isProcessing",
+        "manualActionLabelKey",
+        "mealType",
+        "mode"
+      ],
+      "outputsHandled": [
+        "manualAction",
+        "mealCreateRequested"
+      ]
+    },
+    {
+      "component": "AiInputActionBarComponent",
+      "selector": "fd-ai-input-action-bar",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-action-bar.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add.html",
       "occurrences": 1,
@@ -32172,6 +32203,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-action-bar.html",
       "occurrences": 1,
       "inputsUsed": [
+        "active",
         "clearToken",
         "historyLabelKey",
         "isProcessing",
@@ -32181,25 +32213,6 @@
       "outputsHandled": [
         "mealCreateRequested",
         "mealRecognized"
-      ]
-    },
-    {
-      "component": "AiInputBarComponent",
-      "selector": "fd-ai-input-bar",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/meals-preview/meals-preview-entry/meals-preview-entry.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "active",
-        "clearToken",
-        "historyLabelKey",
-        "isProcessing",
-        "mealType",
-        "mode"
-      ],
-      "outputsHandled": [
-        "mealCreateRequested"
       ]
     },
     {
@@ -35793,10 +35806,10 @@
       "occurrences": 1,
       "inputsUsed": [
         "ariaLabel",
+        "disabled",
+        "disabledReason",
         "fill",
         "icon",
-        "iconSize",
-        "size",
         "type",
         "variant"
       ],
@@ -35808,7 +35821,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.html",
-      "occurrences": 4,
+      "occurrences": 5,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
@@ -36170,26 +36183,6 @@
         "disabledReason",
         "fill",
         "size",
-        "variant"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiButtonComponent",
-      "selector": "fd-ui-button",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/meals-preview/meals-preview-entry/meals-preview-entry.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "ariaLabel",
-        "disabled",
-        "disabledReason",
-        "fill",
-        "icon",
-        "iconSize",
-        "size",
-        "type",
         "variant"
       ],
       "outputsHandled": []

@@ -1,19 +1,32 @@
-@use 'variables' as variables;
-
 :host {
+    container: meal-entry / inline-size;
     display: block;
     min-width: 0;
+    --ai-input-control-size: var(--fd-size-control-md);
+    --ai-input-action-gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+    --ai-entry-ink: color-mix(in srgb, var(--fd-color-ai) 75%, var(--fd-color-text));
+    --manual-entry-ink: color-mix(in srgb, var(--fd-color-primary) 80%, var(--fd-color-text));
 }
 
 .ai-input-bar {
-    --ai-input-control-size: var(--fd-size-control-md);
     --ai-input-transition: 180ms ease;
-    gap: var(--fd-space-actions-gap);
-    padding: var(--fd-space-surface-padding);
+    gap: var(--fd-space-xs);
     min-width: 0;
 
-    &--speech-error {
-        padding-block-end: calc(var(--fd-space-surface-padding) / 2);
+    &[hidden] {
+        display: none;
+    }
+
+    &__row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        padding: var(--fd-space-sm);
+        gap: var(--fd-space-sm);
+
+        &--basic {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 
     &__speech-feedback {
@@ -34,8 +47,17 @@
 
     &__composer {
         border: var(--fd-border-default);
-        border-radius: var(--fd-radius-input);
+        border-radius: max(var(--fd-radius-card), var(--fd-radius-xl));
         background: var(--fd-bg-surface-raised);
+        box-shadow: var(--fd-shadow-sm);
+
+        @media (forced-colors: none) {
+            &:has(:where(.ai-input-bar__input:focus-visible)) {
+                border-color: var(--ai-entry-ink);
+                outline: var(--fd-border-width) solid var(--ai-entry-ink);
+                box-shadow: 0 0 0 var(--fd-space-xxs) var(--fd-bg-ai-button-surface);
+            }
+        }
 
         &--attached {
             border-bottom-left-radius: 0;
@@ -43,10 +65,14 @@
         }
     }
 
+    &__row:where(:not(.ai-input-bar__row--basic)) &__actions {
+        padding-inline-start: var(--fd-space-sm);
+        border-inline-start: var(--fd-border-default);
+    }
+
     &__actions {
-        padding: var(--fd-space-micro) var(--fd-space-xs);
-        border-top: var(--fd-border-muted);
-        --fd-button-touch-min-size: var(--fd-size-control-sm);
+        --fd-button-height: var(--ai-input-control-size);
+        --fd-button-gap: var(--ai-input-action-gap);
         --fd-button-font-size: var(--fd-text-caption-size);
         --fd-button-font-weight: var(--fd-font-weight-regular);
         --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
@@ -56,13 +82,51 @@
 
     &__manual-actions {
         flex-shrink: 0;
-        width: max-content;
-        max-width: calc(100% - var(--fd-size-control-sm) - var(--fd-space-xs));
+        --fd-button-padding-x: var(--fd-space-sm);
+        --fd-button-font-weight: var(--fd-font-weight-semibold);
+        --fd-button-border-radius: var(--fd-radius-lg);
+        --fd-button-secondary-background-default: color-mix(in srgb, var(--fd-color-primary) 9%, var(--fd-bg-surface-raised));
+        --fd-button-secondary-background-hover: color-mix(in srgb, var(--fd-color-primary) 15%, var(--fd-bg-surface-raised));
+        --fd-button-secondary-background-active: color-mix(in srgb, var(--fd-color-primary) 20%, var(--fd-bg-surface-raised));
+        --fd-button-secondary-border-default: transparent;
+        --fd-button-secondary-border-hover: transparent;
+        --fd-button-secondary-border-active: transparent;
+        --fd-button-secondary-text-default: var(--manual-entry-ink);
+        --fd-button-text-hover: var(--manual-entry-ink);
+        --fd-button-text-active: var(--manual-entry-ink);
+        --fd-button-shadow-default: var(--fd-shadow-none);
+        --fd-button-shadow-hover: var(--fd-shadow-none);
+    }
+
+    &__premium {
+        flex-shrink: 0;
+        --fd-button-secondary-text-text-default: var(--ai-entry-ink);
+        --fd-button-text-hover: var(--ai-entry-ink);
+        --fd-button-text-active: var(--ai-entry-ink);
+    }
+
+    &__badge {
+        display: inline-block;
+        margin-inline-start: var(--fd-space-xxs);
+        padding: var(--fd-space-micro) var(--ai-input-action-gap);
+        border-radius: var(--fd-radius-sm);
+        background: var(--fd-bg-ai-button-surface);
+        font-size: var(--fd-text-helper-size);
+        font-weight: var(--fd-font-weight-medium);
+    }
+
+    &__extras {
+        display: flex;
+
+        &:empty {
+            display: none;
+        }
     }
 
     &__history-space {
         display: flex;
-        flex: 1 1 0;
+        flex: 1 1 auto;
+        inline-size: calc(2 * var(--fd-size-control-lg));
         justify-content: flex-end;
         min-inline-size: var(--fd-size-control-sm);
         contain: inline-size;
@@ -118,8 +182,9 @@
     }
 
     &__icon {
-        color: var(--fd-color-ai-strong);
+        color: var(--ai-entry-ink);
         flex-shrink: 0;
+        margin-inline-start: var(--fd-space-xxs);
     }
 
     &__input {
@@ -128,12 +193,12 @@
         width: 0;
         min-width: 0;
         height: var(--ai-input-control-size);
-        padding: 0 var(--fd-space-xs);
+        padding: 0;
         border: none;
         border-radius: var(--fd-radius-input);
-        outline: none;
+        caret-color: var(--ai-entry-ink);
         font-family: inherit;
-        font-size: inherit;
+        font-size: var(--fd-text-body-size);
         font-weight: inherit;
         line-height: inherit;
         color: var(--fd-color-text);
@@ -141,9 +206,9 @@
         overflow: hidden;
         text-overflow: ellipsis;
 
-        &:focus-visible {
-            outline: var(--fd-border-width-strong) solid var(--fd-color-ai);
-            outline-offset: calc(-1 * var(--fd-border-width-strong));
+        // The whole composer draws the focus ring. System palettes keep the native field outline.
+        @media (forced-colors: none) {
+            --fd-outline-focus-strong: none;
         }
 
         &::placeholder {
@@ -159,7 +224,7 @@
     &__controls {
         position: relative;
         flex-shrink: 0;
-        width: calc(2 * var(--ai-input-control-size) + var(--fd-space-actions-gap));
+        width: calc(2 * var(--ai-input-control-size) + var(--ai-input-action-gap));
         height: var(--ai-input-control-size);
         @media (prefers-reduced-motion: no-preference) {
             transition: width var(--ai-input-transition);
@@ -177,7 +242,7 @@
         inset-block: 0;
         inset-inline-end: 0;
         display: flex;
-        gap: var(--fd-space-actions-gap);
+        gap: var(--ai-input-action-gap);
         @media (prefers-reduced-motion: no-preference) {
             transition:
                 opacity var(--ai-input-transition),
@@ -214,7 +279,7 @@
 
     &__action-btn {
         --fd-button-padding-x: 0;
-        --fd-button-border-radius: var(--fd-radius-button);
+        --fd-button-border-radius: var(--fd-radius-lg);
         --fd-button-disabled-opacity: 0.4;
         --fd-button-shadow-default: var(--fd-shadow-none);
         --fd-button-shadow-hover: var(--fd-shadow-none);
@@ -226,13 +291,13 @@
         --fd-button-secondary-background-hover: var(--fd-bg-ai-button-surface-hover);
         --fd-button-secondary-background-active: var(--fd-bg-ai-button-surface-active);
         --fd-button-secondary-background-disabled: var(--fd-bg-ai-button-surface);
-        --fd-button-secondary-border-default: var(--fd-color-border-ai-button);
+        --fd-button-secondary-border-default: transparent;
         --fd-button-secondary-border-hover: var(--fd-color-border-ai-button-hover);
         --fd-button-secondary-border-active: var(--fd-color-border-ai-button-active);
-        --fd-button-secondary-border-disabled: var(--fd-color-border-ai-button);
-        --fd-button-secondary-text-default: var(--fd-color-ai-strong);
-        --fd-button-secondary-text-hover: var(--fd-color-ai-strong);
-        --fd-button-secondary-text-active: var(--fd-color-ai-strong);
+        --fd-button-secondary-border-disabled: transparent;
+        --fd-button-secondary-text-default: var(--ai-entry-ink);
+        --fd-button-secondary-text-hover: var(--ai-entry-ink);
+        --fd-button-secondary-text-active: var(--ai-entry-ink);
         --fd-button-secondary-text-disabled: var(--fd-color-ai-strong);
 
         &--mic-active {
@@ -253,7 +318,7 @@
 
     &__submit {
         --fd-button-padding-x: 0;
-        --fd-button-border-radius: var(--fd-radius-button);
+        --fd-button-border-radius: var(--fd-radius-lg);
         --fd-button-border-default: transparent;
         --fd-button-border-hover: transparent;
         --fd-button-border-active: transparent;
@@ -283,34 +348,59 @@
     margin-top: calc(0px - var(--fd-border-width));
 }
 
-@media #{variables.$media-tablet} {
-    .ai-input-bar {
-        gap: var(--fd-space-xs);
-        padding: var(--fd-space-xs) var(--fd-space-sm);
+@mixin stacked-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fd-space-xs);
 
-        &--speech-error {
-            padding-block-end: var(--fd-space-xxs);
-        }
-
-        &__action-btn,
-        &__submit {
-            --fd-button-icon-size: var(--fd-size-button-icon-lg);
-        }
-
-        &__action-btn:where(:not(.ai-input-bar__action-btn--mic-active)) {
-            --fd-button-secondary-background-default: color-mix(in srgb, var(--fd-color-ai) 6%, var(--fd-bg-surface-raised));
-            --fd-button-secondary-border-default: transparent;
-            --fd-button-secondary-border-disabled: transparent;
-        }
+    .ai-input-bar__actions {
+        border-inline-start: 0;
+        border-block-start: var(--fd-border-default);
+        padding-inline-start: 0;
+        padding-block-start: var(--fd-space-xs);
     }
 }
-@media (any-pointer: coarse) {
-    .ai-input-bar {
-        --ai-input-control-size: var(--fd-size-control-touch);
+
+@container meal-entry (width < 780px) {
+    .ai-input-bar__row:not(.ai-input-bar__row--basic):has(:where(.ai-input-bar__extras:not(:empty))) {
+        @include stacked-entry;
+    }
+}
+
+@container meal-entry (width < 620px) {
+    .ai-input-bar__row:not(.ai-input-bar__row--basic) {
+        @include stacked-entry;
     }
 
-    .ai-input-bar__input {
-        font-size: var(--fd-text-body-size);
+    .ai-input-bar__row--basic .ai-input-bar__actions {
+        flex-wrap: wrap;
+    }
+
+    .ai-input-bar__row--basic .ai-input-bar__manual-actions {
+        flex-basis: 100%;
+        --fd-button-host-width: 100%;
+        --fd-button-width: 100%;
+    }
+
+    .ai-input-bar__history-space {
+        inline-size: var(--fd-size-control-sm);
+    }
+
+    .ai-input-bar__icon {
+        margin-inline-start: 0;
+    }
+}
+
+@container meal-entry (width < 370px) {
+    .ai-input-bar__actions {
+        gap: var(--fd-space-xxs);
+        --fd-button-text-padding-x: var(--fd-space-xxs);
+        --fd-button-gap: var(--fd-space-xxs);
+    }
+}
+
+@media (any-pointer: coarse) {
+    :host {
+        --ai-input-control-size: var(--fd-size-control-touch);
     }
 }
 

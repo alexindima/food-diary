@@ -1575,7 +1575,7 @@ describe('Meal editor launch and item picker', () => {
         fixture.detectChanges();
         mealManageFacade.createMealItem.mockClear();
         const host = fixture.nativeElement as HTMLElement;
-        const add = host.querySelector<HTMLButtonElement>('button[aria-label="AI_INPUT_BAR.MANUAL_ACTION"]');
+        const add = host.querySelector<HTMLButtonElement>('button[aria-label="AI_INPUT_BAR.ADD_PRODUCT"]');
         if (add === null) {
             throw new Error('Expected the rendered manual add action');
         }
@@ -1893,7 +1893,7 @@ describe('Meal editor visible language and development projection', () => {
         const picker = new Subject<MealItemFormValues | null>();
         openDialog.mockReturnValueOnce({ afterClosed: () => picker, close: vi.fn() });
         const host = fixture.nativeElement as HTMLElement;
-        requiredMealButton(host, 'button[aria-label="AI_INPUT_BAR.MANUAL_ACTION"]').click();
+        requiredMealButton(host, 'button[aria-label="AI_INPUT_BAR.ADD_PRODUCT"]').click();
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(openDialog.mock.lastCall?.[1]).toMatchObject({ data: { item: { product: null, recipe: null } } });

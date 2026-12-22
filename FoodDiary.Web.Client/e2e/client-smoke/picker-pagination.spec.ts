@@ -66,7 +66,7 @@ for (const scenario of [
             await page.getByRole('button', { name: 'Add ingredient', exact: true }).click();
             await page.getByRole('textbox', { name: 'Select ingredient', exact: true }).click();
         } else {
-            await page.getByRole('button', { name: 'Manually', exact: true }).first().click();
+            await page.locator('fd-ai-input-bar').getByRole('button', { name: 'Add product', exact: true }).click();
         }
         const picker = page.getByRole('dialog', { name: scenario.title, exact: true });
         await expect(picker.getByText('Product on page 1', { exact: true })).toBeVisible();

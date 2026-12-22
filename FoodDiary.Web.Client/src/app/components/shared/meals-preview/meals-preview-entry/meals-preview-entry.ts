@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiIconComponent } from 'fd-ui-kit';
 
-import { AiInputBarComponent } from '../../ai-input-bar/ai-input-bar';
+import { AiInputActionBarComponent } from '../../ai-input-bar/ai-input-action-bar';
 import type { AiInputBarResult } from '../../ai-input-bar/ai-input-bar.types';
 import { MealCardComponent, type MealCardItem } from '../../meal-card/meal-card';
 import type { MealPreviewEntry } from '../meals-preview-lib/meals-preview.types';
@@ -11,7 +11,7 @@ let nextPanelId = 0;
 
 @Component({
     selector: 'fd-meals-preview-entry',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent, MealCardComponent, AiInputBarComponent],
+    imports: [TranslatePipe, FdUiIconComponent, MealCardComponent, AiInputActionBarComponent],
     templateUrl: './meals-preview-entry.html',
     styleUrl: '../meals-preview.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

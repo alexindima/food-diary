@@ -76,9 +76,11 @@
                     size="sm"
                     iconSize="sm"
                     icon="star"
+                    [ariaLabel]="'AI_INPUT_BAR.FAVORITES_ACTION' | translate"
+                    [fdUiHint]="'AI_INPUT_BAR.FAVORITES_ACTION' | translate"
                     (click)="openFavoritesAsync()"
                 >
-                    {{ 'AI_INPUT_BAR.FAVORITES_ACTION' | translate }}
+                    <span class="meal-list__favorite-label">{{ 'AI_INPUT_BAR.FAVORITES_ACTION' | translate }}</span>
                     @if (favoriteTotalCount() > 0) {
                         <span class="meal-list__favorite-count">{{ favoriteTotalCount() }}</span>
                     }

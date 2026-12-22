@@ -1,6 +1,7 @@
 <div class="ai-input-action-bar fd-stack fd-gap-card-profile">
     <fd-ai-input-bar
         [mode]="mode()"
+        [active]="active()"
         [mealType]="mealType()"
         [historyLabelKey]="historyLabelKey()"
         [isProcessing]="isProcessing()"
@@ -14,17 +15,17 @@
             }
             <fd-ui-button
                 type="button"
-                variant="secondary"
-                fill="text"
-                size="sm"
-                iconSize="sm"
+                fill="solid"
+                [variant]="isPremium() ? 'secondary' : 'primary'"
+                [disabled]="isProcessing()"
+                [disabledReason]="'MEALS_PREVIEW.SAVING_HINT' | translate"
                 [icon]="manualActionIcon()"
-                [ariaLabel]="manualActionLabelKey() | translate"
+                [ariaLabel]="manualLabelKey() | translate"
                 (click)="manualAction.emit()"
             >
-                {{ manualActionLabelKey() | translate }}
+                {{ manualLabelKey() | translate }}
             </fd-ui-button>
-            <ng-content select="[manualActions]" />
         </div>
+        <ng-content select="[manualActions]" ngProjectAs="[manualActions]" />
     </fd-ai-input-bar>
 </div>

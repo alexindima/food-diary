@@ -1201,7 +1201,7 @@ describe('Routed meal manual item cancellation', () => {
         api.update.mockReturnValueOnce(of(savedMeal(ORIGINAL_NOTE, CORRECTED_AMOUNT)));
         const harness = await RouterTestingHarness.create(MEAL_URL);
         const editor = requireEditor(harness, 'fd-meal-edit');
-        const addItem = nativeEditorButton(editor, 'AI_INPUT_BAR.MANUAL_ACTION');
+        const addItem = nativeEditorButton(editor, 'AI_INPUT_BAR.ADD_PRODUCT');
 
         addItem.click();
         const draft = await waitForEmptyMealItemPickerAsync(harness);

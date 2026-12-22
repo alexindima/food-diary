@@ -29,31 +29,16 @@
         @if (canExpand()) {
             <div class="meals-preview__ai-panel" [id]="panelId" [hidden]="!isExpanded()">
                 @if (hasOpened()) {
-                    <fd-ai-input-bar
+                    <fd-ai-input-action-bar
                         mode="create"
-                        historyLabelKey="MEALS_PREVIEW.HISTORY_ACTION"
+                        manualActionLabelKey="MEALS_PREVIEW.MANUAL_ACTION"
                         [mealType]="entry().slot ?? null"
                         [active]="isExpanded()"
                         [isProcessing]="isAiMealSaving()"
                         [clearToken]="aiMealClearToken()"
                         (mealCreateRequested)="aiMealCreateRequested.emit($event)"
-                    >
-                        <fd-ui-button
-                            inputActions
-                            type="button"
-                            variant="secondary"
-                            fill="text"
-                            size="sm"
-                            icon="add"
-                            iconSize="sm"
-                            [ariaLabel]="'MEALS_PREVIEW.MANUAL_ACTION' | translate"
-                            [disabled]="isAiMealSaving()"
-                            [disabledReason]="'MEALS_PREVIEW.SAVING_HINT' | translate"
-                            (click)="add.emit(entry().slot)"
-                        >
-                            {{ 'MEALS_PREVIEW.MANUAL_ACTION' | translate }}
-                        </fd-ui-button>
-                    </fd-ai-input-bar>
+                        (manualAction)="add.emit(entry().slot)"
+                    />
                 }
             </div>
         }

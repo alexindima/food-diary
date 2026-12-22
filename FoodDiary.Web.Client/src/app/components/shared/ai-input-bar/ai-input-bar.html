@@ -1,84 +1,132 @@
 <div class="ai-input-bar__composer" [class.ai-input-bar__composer--attached]="hasAttachedResult()">
-    <div class="ai-input-bar fd-row fd-gap-control" [class.ai-input-bar--speech-error]="speechErrorKey() !== null">
-        <fd-image-upload-field
-            #photoUpload
-            class="ai-input-bar__hidden-upload"
-            appearance="hidden"
-            [requireHealthConsent]="true"
-            [cropEnabled]="false"
-            [resizeMaxDimension]="1536"
-            [clearRequest]="photoUploadClearRequest()"
-            (imagePreparationStarted)="onPhotoPreparationStarted($event)"
-            (imagePreparationFailed)="onPhotoPreparationFailed()"
-            (imageChanged)="onPhotoSelected($event)"
-        />
-        <fd-ui-icon class="ai-input-bar__icon" name="auto_awesome" />
-        <input
-            #textInput
-            type="text"
-            enterkeyhint="send"
-            class="ai-input-bar__input fd-ui-body-sm"
-            [placeholder]="'AI_INPUT_BAR.SHORT_PLACEHOLDER' | translate"
-            [attr.aria-label]="'MEAL_LIST.VOICE_PLACEHOLDER' | translate"
-            [value]="voiceText()"
-            [disabled]="isDisabled()"
-            (input)="onTextInput(textInput.value)"
-            (fdUiTextEnter)="submitTextAsync()"
-        />
-        @let hasText = !!voiceText().trim();
-        <div
-            class="ai-input-bar__controls"
-            [class.ai-input-bar__controls--text]="hasText"
-            [class.ai-input-bar__controls--single]="!isSpeechSupported"
-        >
-            <div class="ai-input-bar__capture" [inert]="hasText">
-                <fd-ui-button
-                    class="ai-input-bar__action-btn"
-                    variant="secondary"
-                    fill="solid"
-                    icon="photo_camera"
-                    iconSize="lg"
-                    fdUiHintPosition="bottom"
-                    [disabled]="isDisabled()"
-                    [fdUiHint]="'AI_INPUT_BAR.PHOTO_TITLE' | translate"
-                    [ariaLabel]="'AI_INPUT_BAR.PHOTO_TITLE' | translate"
-                    (click)="onPhotoClickAsync(photoUpload)"
-                />
-                @if (isSpeechSupported) {
+    <div class="ai-input-bar__row" [class.ai-input-bar__row--basic]="!isPremium()">
+        <div class="ai-input-bar fd-row" [hidden]="!isPremium()">
+            <fd-image-upload-field
+                #photoUpload
+                class="ai-input-bar__hidden-upload"
+                appearance="hidden"
+                [requireHealthConsent]="true"
+                [cropEnabled]="false"
+                [resizeMaxDimension]="1536"
+                [clearRequest]="photoUploadClearRequest()"
+                (imagePreparationStarted)="onPhotoPreparationStarted($event)"
+                (imagePreparationFailed)="onPhotoPreparationFailed()"
+                (imageChanged)="onPhotoSelected($event)"
+            />
+            <fd-ui-icon class="ai-input-bar__icon" name="auto_awesome" />
+            <input
+                #textInput
+                type="text"
+                enterkeyhint="send"
+                class="ai-input-bar__input fd-ui-body-sm"
+                [placeholder]="placeholderKey() | translate"
+                [attr.aria-label]="'MEAL_LIST.VOICE_PLACEHOLDER' | translate"
+                [value]="voiceText()"
+                [disabled]="isDisabled()"
+                (focus)="inputFocused.set(true)"
+                (blur)="inputFocused.set(false)"
+                (input)="onTextInput(textInput.value)"
+                (fdUiTextEnter)="submitTextAsync()"
+            />
+            @let hasText = !!voiceText().trim();
+            <div
+                class="ai-input-bar__controls"
+                [class.ai-input-bar__controls--text]="hasText"
+                [class.ai-input-bar__controls--single]="!isSpeechSupported"
+            >
+                <div class="ai-input-bar__capture" [inert]="hasText">
                     <fd-ui-button
                         class="ai-input-bar__action-btn"
                         variant="secondary"
                         fill="solid"
+                        icon="photo_camera"
                         iconSize="lg"
                         fdUiHintPosition="bottom"
-                        [icon]="microphoneIcon()"
-                        [ariaPressed]="isListening()"
-                        [class.ai-input-bar__action-btn--mic-active]="isListening()"
-                        [disabled]="isMicrophoneDisabled()"
-                        [disabledReason]="isMicrophoneDisabled() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-                        [fdUiHint]="'MEAL_LIST.VOICE_MIC_TITLE' | translate"
-                        [ariaLabel]="'MEAL_LIST.VOICE_MIC_TITLE' | translate"
-                        (click)="toggleMicAsync()"
+                        [disabled]="isDisabled()"
+                        [fdUiHint]="'AI_INPUT_BAR.PHOTO_TITLE' | translate"
+                        [ariaLabel]="'AI_INPUT_BAR.PHOTO_TITLE' | translate"
+                        (click)="onPhotoClickAsync(photoUpload)"
                     />
-                }
+                    @if (isSpeechSupported) {
+                        <fd-ui-button
+                            class="ai-input-bar__action-btn"
+                            variant="secondary"
+                            fill="solid"
+                            iconSize="lg"
+                            fdUiHintPosition="bottom"
+                            [icon]="microphoneIcon()"
+                            [ariaPressed]="isListening()"
+                            [class.ai-input-bar__action-btn--mic-active]="isListening()"
+                            [disabled]="isMicrophoneDisabled()"
+                            [disabledReason]="isMicrophoneDisabled() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
+                            [fdUiHint]="'MEAL_LIST.VOICE_MIC_TITLE' | translate"
+                            [ariaLabel]="'MEAL_LIST.VOICE_MIC_TITLE' | translate"
+                            (click)="toggleMicAsync()"
+                        />
+                    }
+                </div>
+                <div class="ai-input-bar__send" [inert]="!hasText">
+                    <fd-ui-button
+                        class="ai-input-bar__submit"
+                        variant="primary"
+                        fill="solid"
+                        appearance="ai-action"
+                        iconSize="lg"
+                        [icon]="textSubmitIcon()"
+                        [disabled]="isDisabled()"
+                        [disabledReason]="isDisabled() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
+                        [ariaLabel]="'AI_INPUT_BAR.ADD_ACTION' | translate"
+                        (click)="submitTextAsync()"
+                    />
+                </div>
             </div>
-            <div class="ai-input-bar__send" [inert]="!hasText">
+        </div>
+
+        <div class="ai-input-bar__actions fd-row fd-gap-xs">
+            <div class="ai-input-bar__manual-actions">
+                <ng-content select="[inputActions]" />
+            </div>
+            <fd-ui-button
+                class="ai-input-bar__premium"
+                type="button"
+                variant="secondary"
+                fill="text"
+                icon="auto_awesome"
+                size="sm"
+                [hidden]="isPremium()"
+                [disabled]="isDisabled()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="ensurePremium()"
+            >
+                {{ 'AI_INPUT_BAR.WITH_AI' | translate }}
+                <span class="ai-input-bar__badge">{{ 'AI_INPUT_BAR.PREMIUM' | translate }}</span>
+            </fd-ui-button>
+            <div class="ai-input-bar__extras"><ng-content select="[manualActions]" /></div>
+            <div #historySpaceElement class="ai-input-bar__history-space">
                 <fd-ui-button
-                    class="ai-input-bar__submit"
-                    variant="primary"
-                    fill="solid"
-                    appearance="ai-action"
-                    iconSize="lg"
-                    [icon]="textSubmitIcon()"
+                    class="ai-input-bar__history"
+                    type="button"
+                    icon="history"
+                    variant="secondary"
+                    fill="text"
+                    size="sm"
+                    iconSize="sm"
+                    [class.ai-input-bar__history--labeled]="historyLabelKey() !== null"
+                    [class.ai-input-bar__history--compact]="isHistoryLabelCompact()"
+                    [ariaLabel]="'AI_RECOGNITION.SHOW_RECENT' | translate"
+                    [fdUiHint]="'AI_RECOGNITION.SHOW_RECENT' | translate"
                     [disabled]="isDisabled()"
-                    [disabledReason]="isDisabled() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-                    [ariaLabel]="'AI_INPUT_BAR.ADD_ACTION' | translate"
-                    (click)="submitTextAsync()"
-                />
+                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                    (click)="openRecognitionHistory()"
+                >
+                    <span #historyLabelElement class="ai-input-bar__history-label">{{
+                        historyLabelKey() ?? 'AI_RECOGNITION.SHOW_RECENT' | translate
+                    }}</span>
+                    <span #historyButtonOverhead class="ai-input-bar__history-overhead" aria-hidden="true"></span>
+                </fd-ui-button>
             </div>
         </div>
     </div>
-
     @if (speechErrorKey(); as errorKey) {
         <div class="ai-input-bar__speech-feedback" animate.enter="ai-input-bar__speech-feedback--enter">
             <div class="ai-input-bar__speech-feedback-content">
@@ -96,35 +144,6 @@
     @if (aiConsentSaveFailed()) {
         <fd-ui-inline-alert appearance="notice" severity="danger" role="alert" [message]="'AI_RECOGNITION.ERROR_CONSENT' | translate" />
     }
-
-    <div class="ai-input-bar__actions fd-row fd-gap-xs">
-        <div class="ai-input-bar__manual-actions">
-            <ng-content select="[inputActions]" />
-        </div>
-        <div #historySpaceElement class="ai-input-bar__history-space">
-            <fd-ui-button
-                class="ai-input-bar__history"
-                type="button"
-                icon="history"
-                variant="secondary"
-                fill="text"
-                size="sm"
-                iconSize="sm"
-                [class.ai-input-bar__history--labeled]="historyLabelKey() !== null"
-                [class.ai-input-bar__history--compact]="isHistoryLabelCompact()"
-                [ariaLabel]="'AI_RECOGNITION.SHOW_RECENT' | translate"
-                [fdUiHint]="'AI_RECOGNITION.SHOW_RECENT' | translate"
-                [disabled]="isDisabled()"
-                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                (click)="openRecognitionHistory()"
-            >
-                <span #historyLabelElement class="ai-input-bar__history-label">{{
-                    historyLabelKey() ?? 'AI_RECOGNITION.SHOW_RECENT' | translate
-                }}</span>
-                <span #historyButtonOverhead class="ai-input-bar__history-overhead" aria-hidden="true"></span>
-            </fd-ui-button>
-        </div>
-    </div>
 </div>
 
 @if (hasTextResult()) {

@@ -25,6 +25,7 @@ import { NavigationService } from '../../../services/navigation.service';
 import { AiMealInputDraftService } from '../../../shared/forms/ai-meal-input-draft.service';
 import { LocalizationService } from '../../../shared/i18n/localization.service';
 import { resolveAppLocale } from '../../../shared/lib/locale.constants';
+import { type MealTypeOption, normalizeMealType } from '../../../shared/lib/meal-type.util';
 import { UserFacade } from '../../../shared/lib/user.facade';
 import type { FoodRecognitionJob } from '../../../shared/models/food-recognition.data';
 import type { ImageSelection } from '../../../shared/models/image-upload.data';
@@ -42,6 +43,16 @@ import { buildPhotoAiInputBarResult, buildTextAiInputBarResult } from './ai-inpu
 import type { AiInputBarMealDetails, AiInputBarMode, AiInputBarResult, AiRecognitionSource } from './ai-input-bar.types';
 import { AiPhotoResultComponent } from './ai-photo-result/ai-photo-result';
 import type { AiPhotoEditApplied } from './ai-photo-result/ai-photo-result-lib/ai-photo-result.types';
+
+const CONTEXT_PLACEHOLDER_WIDTH = 256;
+const EXAMPLE_PLACEHOLDER_WIDTH = 320;
+const MEAL_PLACEHOLDERS: Record<MealTypeOption, string> = {
+    BREAKFAST: 'AI_INPUT_BAR.BREAKFAST_PLACEHOLDER',
+    LUNCH: 'AI_INPUT_BAR.LUNCH_PLACEHOLDER',
+    DINNER: 'AI_INPUT_BAR.DINNER_PLACEHOLDER',
+    SNACK: 'AI_INPUT_BAR.SNACK_PLACEHOLDER',
+    OTHER: 'AI_INPUT_BAR.SHORT_PLACEHOLDER',
+};
 
 const SPEECH_ERROR_KEYS: Record<SpeechRecognitionFailure, string> = {
     unsupported: 'AI_INPUT_BAR.VOICE_ERROR_UNSUPPORTED',
@@ -81,6 +92,8 @@ export class AiInputBarComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly speechRecognition = inject(SpeechRecognitionService);
     private readonly speechOwner = {};
+    private readonly textInput = viewChild.required<ElementRef<HTMLInputElement>>('textInput');
+    private readonly inputWidth = signal(0);
     private readonly historySpaceElement = viewChild.required<ElementRef<HTMLElement>>('historySpaceElement');
     private readonly historyLabelElement = viewChild.required<ElementRef<HTMLElement>>('historyLabelElement');
     private readonly historyButtonOverhead = viewChild.required<ElementRef<HTMLElement>>('historyButtonOverhead');
@@ -98,6 +111,21 @@ export class AiInputBarComponent {
     public readonly mealRecognized = output<AiInputBarResult>();
     public readonly mealCreateRequested = output<AiInputBarResult>();
 
+    protected readonly isPremium = this.authService.isPremium;
+    protected readonly inputFocused = signal(false);
+    protected readonly placeholderKey = computed(() => {
+        const width = this.inputWidth();
+        if (this.inputFocused()) {
+            return width >= EXAMPLE_PLACEHOLDER_WIDTH ? 'AI_INPUT_BAR.FULL_EXAMPLE' : 'AI_INPUT_BAR.EXAMPLE';
+        }
+        if (this.mode() === 'emit') {
+            return 'AI_INPUT_BAR.EDITOR_PLACEHOLDER';
+        }
+        if (width > 0 && width < CONTEXT_PLACEHOLDER_WIDTH) {
+            return 'AI_INPUT_BAR.SHORT_PLACEHOLDER';
+        }
+        return MEAL_PLACEHOLDERS[normalizeMealType(this.mealType()) ?? 'OTHER'];
+    });
     protected readonly voiceText = signal('');
     protected readonly isHistoryLabelCompact = signal(false);
     protected readonly speechErrorKey = signal<string | null>(null);
@@ -130,7 +158,7 @@ export class AiInputBarComponent {
     protected readonly hasAttachedResult = this.hasTextResult;
     protected readonly microphoneIcon = computed(() => (this.isListening() ? 'mic' : 'mic_none'));
     protected readonly textSubmitIcon = computed(() =>
-        this.textIsAnalyzing() || this.textIsNutritionLoading() ? 'hourglass_empty' : 'send',
+        this.textIsAnalyzing() || this.textIsNutritionLoading() ? 'hourglass_empty' : 'arrow_upward',
     );
 
     protected readonly isDisabled = computed(
@@ -161,7 +189,11 @@ export class AiInputBarComponent {
             this.dismissPhotoResult();
         });
         effect(() => {
-            if (!this.active()) {
+            if (!this.isPremium()) {
+                this.speechErrorKey.set(null);
+                this.aiConsentSaveFailed.set(false);
+            }
+            if (!this.active() || !this.isPremium()) {
                 this.recognitionActionVersion++;
                 this.speechRecognition.stop(this.speechOwner);
             }
@@ -175,21 +207,27 @@ export class AiInputBarComponent {
             });
         });
         afterRenderEffect(onCleanup => {
-            if (!this.active() || this.historyLabelKey() === null) {
+            if (!this.active()) {
                 return;
             }
+            const inputElement = this.textInput().nativeElement;
+            const showHistoryLabel = this.historyLabelKey() !== null;
             const space = this.historySpaceElement().nativeElement;
             const label = this.historyLabelElement().nativeElement;
             const overhead = this.historyButtonOverhead().nativeElement;
             const Observer = space.ownerDocument.defaultView?.ResizeObserver;
             const update = (): void => {
+                this.inputWidth.set(inputElement.getBoundingClientRect().width);
+                if (!showHistoryLabel) {
+                    return;
+                }
                 const historyWidth = label.getBoundingClientRect().width + overhead.getBoundingClientRect().width;
                 this.isHistoryLabelCompact.set(historyWidth > space.getBoundingClientRect().width);
             };
             update();
             if (Observer !== undefined) {
                 const observer = new Observer(update);
-                for (const element of [space, label, overhead]) {
+                for (const element of showHistoryLabel ? [inputElement, space, label, overhead] : [inputElement]) {
                     observer.observe(element);
                 }
                 onCleanup(() => {
@@ -262,10 +300,12 @@ export class AiInputBarComponent {
         const version = this.recognitionActionVersion;
         this.speechRecognition.start(
             resolveAppLocale(this.localizationService.getCurrentLanguage()),
-            (transcript: string): void => {
+            transcript => {
                 this.onSpeechTranscript(transcript, version);
             },
-            this.onSpeechError.bind(this),
+            failure => {
+                this.onSpeechError(failure, version);
+            },
             this.speechOwner,
         );
     }
@@ -277,8 +317,10 @@ export class AiInputBarComponent {
         }
     }
 
-    private onSpeechError(failure: SpeechRecognitionFailure): void {
-        this.speechErrorKey.set(SPEECH_ERROR_KEYS[failure]);
+    private onSpeechError(failure: SpeechRecognitionFailure, version: number): void {
+        if (this.isCurrentRecognitionAction(version)) {
+            this.speechErrorKey.set(SPEECH_ERROR_KEYS[failure]);
+        }
     }
 
     protected onTextAddToMeal(details: AiInputBarMealDetails): void {
@@ -533,8 +575,8 @@ export class AiInputBarComponent {
             });
     }
 
-    private ensurePremium(): boolean {
-        if (this.authService.isPremium()) {
+    protected ensurePremium(): boolean {
+        if (this.isPremium()) {
             return true;
         }
 
@@ -581,7 +623,7 @@ export class AiInputBarComponent {
     }
 
     private isCurrentRecognitionAction(version: number): boolean {
-        return !this.destroyRef.destroyed && this.active() && version === this.recognitionActionVersion;
+        return !this.destroyRef.destroyed && this.active() && this.isPremium() && version === this.recognitionActionVersion;
     }
 
     private async ensureAiConsentAsync(version: number): Promise<boolean> {
