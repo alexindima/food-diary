@@ -1,11 +1,13 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, effect, inject, Injectable, type ResourceLoaderParams, signal, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { isUncertainCreateFailure } from 'fd-api/replayable-create';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import type { Observable } from 'rxjs';
-import { catchError, finalize, firstValueFrom, map, of, switchMap } from 'rxjs';
+import { catchError, finalize, firstValueFrom, forkJoin, map, of, switchMap } from 'rxjs';
 
 import { NavigationService } from '../../../services/navigation.service';
 import { developmentRequestContext } from '../../../shared/development/development-request-context';
@@ -20,7 +22,7 @@ import type { FastingSession } from '../../../shared/models/fasting.data';
 import type { HydrationEntry } from '../../../shared/models/hydration.data';
 import type { Meal } from '../../../shared/models/meal.data';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
-import type { FavoriteMealId, MealId } from '../../../shared/models/semantics/entity-id';
+import type { FavoriteMealId, HydrationEntryId, MealId } from '../../../shared/models/semantics/entity-id';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { afterOwnedDialogClosed } from '../../../shared/ui/after-owned-dialog-closed';
@@ -343,6 +345,41 @@ export class DashboardFacade {
         });
     }
 
+    public deleteHydrationEntries(ids: readonly HydrationEntryId[]): void {
+        this.localDay.refresh();
+        if (!this.isTodaySelected() || this.isHydrationLoading()) {
+            return;
+        }
+        const day = formatDateInputValue(this.selectedDate());
+        const history = this.snapshot()?.hydrationHistory?.entries ?? [];
+        const visibleIds = new Set(
+            history.filter(entry => formatDateInputValue(new Date(entry.timestampUtc)) === day).map(entry => entry.id),
+        );
+        const selected = [...new Set(ids)].filter(id => visibleIds.has(id));
+        if (selected.length === 0) {
+            return;
+        }
+
+        const restoreUndo = this.hydrationUndoToast !== null;
+        this.dismissHydrationUndoToast();
+        const requests = selected.map(id =>
+            this.hydrationService.deleteEntry(id).pipe(
+                map(() => id),
+                catchError((error: unknown) => of(error instanceof HttpErrorResponse && error.status === HTTP_STATUS.NotFound ? id : null)),
+            ),
+        );
+        runTrackedRequest(this.destroyRef, this.isHydrationUpdating, forkJoin(requests), {
+            next: results => {
+                const removed = new Set(results.filter(id => id !== null));
+                if (removed.size < selected.length && day === formatDateInputValue(this.selectedDate())) {
+                    this.toastService.error(this.translateService.instant('HYDRATION_CARD.DELETE_ERROR'));
+                }
+                this.refreshAfterHydrationDeletion(day, removed, restoreUndo);
+            },
+            error: () => this.toastService.error(this.translateService.instant('HYDRATION_CARD.DELETE_ERROR')),
+        });
+    }
+
     public undoHydration(): void {
         const entry = this.lastHydrationUndo();
         if (entry === null || this.isHydrationMutationPending()) {
@@ -352,17 +389,29 @@ export class DashboardFacade {
         this.dismissHydrationUndoToast();
         runTrackedRequest(this.destroyRef, this.isHydrationUpdating, this.hydrationService.deleteEntry(entry.id), {
             next: () => {
-                this.hydrationUndoEntries.update(entries => entries.filter(item => item.entry.id !== entry.id));
-                this.loadDashboardSnapshot(false, true, () => {
-                    const previous = this.lastHydrationUndo();
-                    if (previous !== null) {
-                        this.showHydrationUndoToast(previous, day);
-                    }
-                });
+                this.refreshAfterHydrationDeletion(day, new Set([entry.id]), true);
             },
             error: () => {
                 this.showHydrationUndoToast(entry, day, 'HYDRATION_CARD.UNDO_ERROR');
             },
+        });
+    }
+
+    private refreshAfterHydrationDeletion(day: string, removed: ReadonlySet<HydrationEntryId>, restoreUndo: boolean): void {
+        this.hydrationUndoEntries.update(entries => entries.filter(item => !removed.has(item.entry.id)));
+        if (day !== formatDateInputValue(this.selectedDate())) {
+            return;
+        }
+        this.loadDashboardSnapshot(false, true, () => {
+            if (this.destroyRef.destroyed || day !== formatDateInputValue(this.selectedDate())) {
+                return;
+            }
+            // A failed silent refresh keeps the previous snapshot. Only subtract entries still present in that snapshot.
+            this.snapshotRequest.updateData(snapshot => withoutDeletedHydration(snapshot, removed));
+            const previous = this.lastHydrationUndo();
+            if (restoreUndo && previous !== null) {
+                this.showHydrationUndoToast(previous, day);
+            }
         });
     }
 
@@ -381,6 +430,13 @@ export class DashboardFacade {
         });
         const ref = errorKey === undefined ? this.toastService.success(message, options) : this.toastService.error(message, options);
         this.hydrationUndoToast = ref;
+        ref.afterDismissed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => {
+                if (this.hydrationUndoToast === ref) {
+                    this.hydrationUndoToast = null;
+                }
+            });
         ref.onAction()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(() => {
@@ -523,4 +579,21 @@ export class DashboardFacade {
         const language = resolveTranslateLanguage(this.translateService);
         return language.replace(/[_-].*$/s, '');
     }
+}
+
+function withoutDeletedHydration(snapshot: DashboardSnapshot, removed: ReadonlySet<HydrationEntryId>): DashboardSnapshot {
+    const history = snapshot.hydrationHistory;
+    if (history === null || history === undefined || snapshot.hydration === null || snapshot.hydration === undefined) {
+        return snapshot;
+    }
+    const portions = new Map(history.entries.filter(entry => removed.has(entry.id)).map(entry => [entry.id, entry.amountMl]));
+    if (portions.size === 0) {
+        return snapshot;
+    }
+    const removedMl = [...portions.values()].reduce((sum, amount) => sum + amount, 0);
+    return {
+        ...snapshot,
+        hydration: { ...snapshot.hydration, totalMl: Math.max(0, snapshot.hydration.totalMl - removedMl) },
+        hydrationHistory: { ...history, entries: history.entries.filter(entry => !removed.has(entry.id)) },
+    };
 }

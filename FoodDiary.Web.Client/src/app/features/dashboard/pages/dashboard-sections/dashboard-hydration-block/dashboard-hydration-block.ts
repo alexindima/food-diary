@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
+import type { HydrationEntryId } from '../../../../../shared/models/semantics/entity-id';
 import { DashboardCardShellComponent } from '../../../components/dashboard-card-shell/dashboard-card-shell';
 import { HydrationCardComponent } from '../../../components/hydration-card/hydration-card';
 import { DashboardBlockContentDirective, DashboardBlockHostDirective } from '../../dashboard-lib/dashboard-block-host.directive';
@@ -22,5 +23,6 @@ export class DashboardHydrationBlockComponent {
 
     public readonly blockToggle = output();
     public readonly addClick = output<number>();
+    public readonly deleteEntries = output<readonly HydrationEntryId[]>();
     public readonly goalAction = output();
 }

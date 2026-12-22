@@ -1,9 +1,10 @@
-@use 'variables' as variables;
-
 .hydration-card {
-    --hydration-vessel-width: calc(var(--fd-size-control-xl) + var(--fd-space-md));
-    --hydration-vessel-height: calc(var(--fd-size-control-xl) * 2);
-    --hydration-accent-text: color-mix(in srgb, var(--fd-color-blue-500) 70%, var(--fd-color-text));
+    --hydration-vessel-width: calc(var(--fd-size-control-xl) + var(--fd-space-lg) + var(--fd-space-xs));
+    --hydration-vessel-height: calc(var(--fd-size-control-xl) * 2 + var(--fd-space-lg));
+    --hydration-ink: color-mix(in srgb, var(--fd-color-primary-700) 86%, var(--fd-color-text));
+    --hydration-wash: color-mix(in srgb, var(--fd-color-primary) 8%, var(--fd-color-surface));
+    --hydration-tint: color-mix(in srgb, var(--fd-color-primary) 14%, var(--fd-color-surface));
+    container-type: inline-size;
     position: relative;
     width: 100%;
     overflow: hidden;
@@ -18,22 +19,33 @@
         opacity: 0.78;
     }
 
-    &__percent {
-        color: var(--fd-color-text-muted);
-        white-space: nowrap;
+    &__history {
+        --fd-button-padding-x: var(--fd-space-xs);
+        --fd-button-font-size: var(--fd-text-caption-size);
+        --fd-button-gap: var(--fd-space-xxs);
+        --fd-button-font-weight: var(--fd-font-weight-medium);
+        --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
+        margin-block: calc(-1 * var(--fd-space-xxs));
     }
 
     &__overview {
         display: grid;
-        grid-template-columns: var(--hydration-vessel-width) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) var(--hydration-vessel-width);
         align-items: center;
-        gap: var(--fd-space-lg);
-        margin-top: var(--fd-space-xs);
+        gap: var(--fd-space-sm);
+        padding-inline-end: var(--fd-space-xs);
     }
 
     &__vessel-wrap {
         position: relative;
         height: var(--hydration-vessel-height);
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 92% 0 -4%;
+            background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--fd-color-slate-900) 22%, transparent), transparent);
+        }
     }
 
     &__vessel {
@@ -56,20 +68,27 @@
     &__added-volume {
         position: absolute;
         z-index: 1;
-        inset-inline: 0;
+        inset-inline-end: 0;
+        min-width: 100%;
+        width: max-content;
         top: var(--fd-space-lg);
         border: var(--fd-border-width) solid var(--fd-color-border-strong);
         border-radius: var(--fd-radius-sm);
         padding: var(--fd-space-xxs);
         background: var(--fd-bg-surface-raised);
         box-shadow: var(--fd-shadow-sm);
-        color: var(--hydration-accent-text);
+        color: var(--hydration-ink);
         font-weight: var(--fd-font-weight-semibold);
         text-align: center;
         white-space: nowrap;
         pointer-events: none;
         @media (prefers-reduced-motion: no-preference) {
             animation: hydration-added 1.6s ease-out both;
+        }
+
+        &--low {
+            top: auto;
+            bottom: var(--fd-space-xs);
         }
     }
 
@@ -80,17 +99,42 @@
         clip-path: polygon(14.5% 0, 85.5% 0, 77% 98.6%, 68% 100%, 32% 100%, 23% 98.6%);
     }
 
-    &__water {
+    &__water,
+    &__future {
         position: absolute;
         right: 0;
         bottom: 0;
         left: 0;
-        overflow: hidden;
 
-        // Only the middle of the filled glass photo (35–85%) contains water.
-        background: url('/assets/images/hydration-water.webp') center 70% / 119% 200% no-repeat;
         @media (prefers-reduced-motion: no-preference) {
             transition: height 680ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    }
+
+    &__water {
+        height: var(--hydration-level);
+    }
+
+    &__water-body,
+    &__water::after {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+    }
+
+    &__water-body,
+    &__water::after,
+    &__future {
+        // Only the middle of the filled glass photo (35–85%) contains water.
+        background: url('/assets/images/hydration-water.webp') center 70% / 119% 200% no-repeat;
+    }
+
+    &__future {
+        opacity: 0;
+        border-top: var(--fd-border-width) dashed var(--fd-color-text);
+
+        &--visible {
+            opacity: 0.48;
         }
     }
 
@@ -141,6 +185,12 @@
 
     &__total {
         color: var(--fd-color-text);
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(var(--fd-text-metric-lg-size), 14cqi, calc(var(--fd-text-metric-hero-size) + var(--fd-space-xs)));
+
+        &--long {
+            font-size: min(10.5cqi, var(--fd-text-metric-hero-size));
+        }
     }
 
     &__unit,
@@ -149,19 +199,68 @@
     }
 
     &__remaining {
-        color: var(--fd-color-text-muted);
-        font-weight: var(--fd-font-weight-regular);
+        display: flex;
+        align-items: center;
+        gap: var(--fd-space-xxs);
+        margin-top: var(--fd-space-sm);
+        font-weight: var(--fd-font-weight-medium);
+        &--preview {
+            color: var(--hydration-ink);
+        }
+    }
+
+    &__check {
+        display: none;
     }
 
     &--goal-reached &__remaining {
-        color: var(--fd-color-emerald-500);
+        color: color-mix(in srgb, var(--fd-color-success) 52%, var(--fd-color-text));
     }
 
-    @media #{variables.$media-compact} {
-        --hydration-vessel-width: calc(var(--fd-size-control-xl) + var(--fd-space-sm));
+    &--goal-reached &__check {
+        display: inline-flex;
+    }
 
+    @media (prefers-reduced-motion: no-preference) {
+        // Saving a custom portion recreates the glass instead of updating an existing one.
+        @starting-style {
+            &--pouring &__water {
+                height: var(--hydration-from);
+            }
+        }
+
+        // Keep the base and bubbles still. Blend just the moving surface into the water below.
+        &--pouring &__water-body {
+            clip-path: inset(calc(10% + 3px) 0 0);
+        }
+
+        &--pouring &__water::after {
+            content: '';
+            mask-image: linear-gradient(var(--fd-color-white) calc(10% + 6px), transparent calc(20% + 6px));
+            transform-origin: center top;
+            animation: hydration-settle 950ms 140ms ease-in-out;
+        }
+
+        &__check--celebrating {
+            position: relative;
+            animation: hydration-check 520ms 260ms ease-out;
+
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border-radius: 50%;
+                border: var(--fd-border-width) solid currentColor;
+                animation: hydration-ring 620ms 360ms ease-out both;
+            }
+        }
+    }
+
+    @container (width < 280px) {
         &__overview {
-            gap: var(--fd-space-md);
+            --hydration-vessel-width: calc(var(--fd-size-control-xl) + var(--fd-space-sm));
+            --hydration-vessel-height: calc(var(--fd-size-control-xl) * 2);
+            padding-block: var(--fd-space-xs);
         }
     }
 
@@ -174,6 +273,50 @@
         &__added-volume {
             animation: none;
         }
+    }
+}
+
+@keyframes hydration-settle {
+    16% {
+        transform: skewY(-3.6deg);
+    }
+
+    40% {
+        transform: skewY(2.2deg);
+    }
+
+    63% {
+        transform: skewY(-1.1deg);
+    }
+
+    83% {
+        transform: skewY(0.45deg);
+    }
+}
+
+@keyframes hydration-check {
+    25% {
+        transform: scale(1.22);
+    }
+
+    60% {
+        transform: scale(0.96);
+    }
+}
+
+@keyframes hydration-ring {
+    0% {
+        opacity: 0;
+        transform: scale(0.75);
+    }
+
+    24% {
+        opacity: 0.6;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.65);
     }
 }
 

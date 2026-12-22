@@ -1,21 +1,41 @@
 @if (canAdd()) {
+    @let localizedAmount = amount() | localizedNumber: language();
+    @let busyReason = isLoading() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null;
     <div class="hydration-card__quick-add" role="group" [attr.aria-label]="'HYDRATION_CARD.QUICK_ADD_LABEL' | translate">
-        @for (amount of addAmounts; track amount) {
-            <fd-ui-button
-                class="hydration-card__quick-action"
-                size="sm"
-                variant="secondary"
-                fill="outline"
-                [class.hydration-card__quick-action--confirmed]="addedAmount() === amount"
-                [fullWidth]="true"
-                [ariaLabel]="'HYDRATION_CARD.ADD_AMOUNT' | translate: { value: amount }"
-                [disabled]="isLoading()"
-                [disabledReason]="isLoading() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-                (click)="addClick.emit(amount)"
-            >
-                +{{ amount }} {{ 'GENERAL.UNITS.ML' | translate }}
-            </fd-ui-button>
-        }
+        <fd-ui-button
+            #quick
+            class="hydration-card__quick-action"
+            variant="primary"
+            icon="add"
+            iconSize="sm"
+            [fullWidth]="true"
+            [class.hydration-card__quick-action--confirmed]="confirmed()"
+            [ariaLabel]="'HYDRATION_CARD.ADD_AMOUNT' | translate: { value: localizedAmount }"
+            [disabled]="isLoading()"
+            [disabledReason]="busyReason"
+            (pointerenter)="previewChange.emit($event.pointerType !== 'touch')"
+            (pointerleave)="previewChange.emit(false)"
+            (focusin)="previewChange.emit(true)"
+            (focusout)="previewChange.emit(false)"
+            (click)="addClick.emit()"
+        >
+            {{ localizedAmount }} {{ 'GENERAL.UNITS.ML' | translate }}
+        </fd-ui-button>
+        <fd-ui-button
+            #custom
+            class="hydration-card__quick-action hydration-card__custom-action"
+            variant="secondary"
+            fill="outline"
+            [fullWidth]="true"
+            [disabled]="isLoading()"
+            [disabledReason]="busyReason"
+            (click)="customClick.emit()"
+        >
+            <span class="fd-row fd-align-center fd-gap-xxs">
+                <fd-ui-icon class="hydration-card__custom-icon" name="tune" size="sm" />
+                {{ 'HYDRATION_CARD.CUSTOM' | translate }}
+            </span>
+        </fd-ui-button>
     </div>
 } @else {
     <p class="hydration-card__selected-day-hint fd-ui-caption">{{ 'HYDRATION_CARD.SELECTED_DAY_HINT' | translate }}</p>

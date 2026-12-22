@@ -4,6 +4,8 @@ import type { CyclePredictions, CycleResponse } from '../../../../shared/models/
 import type { DailyAdvice } from '../../../../shared/models/daily-advice.data';
 import type { DashboardHydrationHistory } from '../../../../shared/models/dashboard.data';
 import type { FastingSession } from '../../../../shared/models/fasting.data';
+import type { CalendarDate } from '../../../../shared/models/semantics/date-value';
+import type { UserId } from '../../../../shared/models/semantics/entity-id';
 import type { TdeeInsight } from '../../../../shared/models/tdee-insight.data';
 import type { WeightTrendPoint } from '../../components/weight-trend-card/weight-trend-card';
 
@@ -41,6 +43,8 @@ export type DashboardMealsPreviewState = {
 };
 
 export type DashboardHydrationCardState = {
+    ownerId: UserId | null;
+    day: CalendarDate;
     total: number;
     goal: number | null;
     history?: DashboardHydrationHistory | null;

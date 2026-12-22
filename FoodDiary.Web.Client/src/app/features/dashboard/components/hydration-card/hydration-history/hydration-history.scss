@@ -1,0 +1,120 @@
+:host {
+    --history-target: var(--fd-size-control-compact);
+    --history-action-inset: calc(var(--fd-space-xxs) + var(--fd-space-micro) / 2);
+    --fd-button-height: var(--fd-size-control-chip);
+    --fd-button-min-width: var(--fd-size-control-chip);
+    --fd-button-text-padding-x: var(--fd-space-xxs);
+    display: grid;
+    align-content: space-between;
+    gap: var(--fd-space-xxs);
+    min-block-size: 230px;
+    font-variant-numeric: tabular-nums;
+}
+
+h3 {
+    flex: 1;
+    margin: 0;
+    font-size: var(--fd-text-body-size);
+    line-height: var(--fd-line-height-base);
+    font-weight: var(--fd-font-weight-semibold);
+}
+
+.hydration-history {
+    &__total {
+        font-size: var(--fd-text-section-title-size);
+        line-height: var(--fd-text-section-title-line-height);
+        font-weight: var(--fd-font-weight-semibold);
+    }
+
+    &__hint {
+        font-size: var(--fd-text-helper-size);
+        font-weight: var(--fd-text-helper-weight);
+        white-space: nowrap;
+    }
+
+    &__entries {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        min-block-size: calc(3 * (var(--history-target) + var(--fd-border-width)));
+        font-size: var(--fd-text-body-xs-size);
+    }
+
+    &__entry {
+        box-sizing: content-box;
+        min-block-size: var(--history-target);
+        border-top: var(--fd-border-subtle);
+    }
+
+    &__amount {
+        margin-inline-start: auto;
+        font-weight: var(--fd-font-weight-semibold);
+    }
+
+    &__entry time,
+    &__entry span,
+    &__empty,
+    &__hint,
+    &__pager,
+    &__pager span {
+        color: var(--fd-color-text-muted);
+    }
+
+    &__pager--hidden {
+        visibility: hidden;
+    }
+
+    &__nav {
+        --fd-button-secondary-text-background-default: var(--fd-bg-page);
+        --fd-button-secondary-text-background-disabled: var(--fd-bg-page);
+    }
+
+    &__goal {
+        --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
+    }
+
+    &__action {
+        --fd-button-min-width: var(--history-target);
+        --fd-button-height: var(--history-target);
+        --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
+        --fd-button-secondary-text-background-hover: transparent;
+        --fd-button-secondary-text-background-active: transparent;
+        --fd-button-secondary-text-text-hover: var(--history-ink);
+        --fd-button-transform-hover: none;
+        --fd-button-font-size: var(--fd-text-body-micro-size);
+        --fd-button-text-padding-x: 0;
+        --history-hover: var(--fd-bg-danger-transparent-hover);
+        --history-ink: var(--fd-color-danger);
+        position: relative;
+        isolation: isolate;
+
+        // Keep the entire 36/44 px button clickable while insetting the visual feedback.
+        &:is(:hover, :focus-within) {
+            --fd-button-secondary-text-text-default: var(--history-ink);
+
+            &::before {
+                content: '';
+                position: absolute;
+                inset: var(--history-action-inset);
+                border-radius: min(var(--fd-radius-md), var(--fd-radius-button));
+                background: var(--history-hover);
+                pointer-events: none;
+            }
+        }
+
+        &--restore {
+            --history-ink: var(--hydration-ink);
+            --history-hover: var(--hydration-wash);
+            --fd-button-secondary-text-text-default: var(--history-ink);
+            --fd-button-text-padding-x: calc(var(--history-action-inset) + var(--fd-space-xxs) + var(--fd-space-micro));
+            --fd-button-white-space: nowrap;
+        }
+    }
+}
+
+@media (any-pointer: coarse) {
+    :host {
+        --history-target: var(--fd-size-control-touch);
+        --history-action-inset: var(--fd-space-xs);
+    }
+}

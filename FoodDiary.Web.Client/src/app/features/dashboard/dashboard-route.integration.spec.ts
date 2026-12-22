@@ -70,7 +70,7 @@ const BASE_LAYOUT: DashboardLayoutSettings = {
 };
 const HIDDEN_HYDRATION: DashboardLayoutSettings = { web: ['summary', 'meals', 'fasting'], mobile: BASE_LAYOUT.mobile };
 const HYDRATION_TILE = '[data-tour-id="dashboard-hydration"]';
-const HYDRATION_DETAILS_DIALOG = 'fd-hydration-details-dialog';
+const HYDRATION_HISTORY = `${HYDRATION_TILE} fd-hydration-history`;
 const EDIT_ACTION = 'DASHBOARD.ACTIONS.OPEN_SETTINGS';
 const DIALOG_SELECTOR = 'fd-unsaved-changes-dialog';
 const NUTRITION_DIALOG = {
@@ -695,7 +695,7 @@ describe('Dashboard hydration undo during snapshot retry', () => {
         const hydrationUrl = environment.apiUrls.hydration;
         const receipt = { id: entryId, timestampUtc, amountMl } satisfies HydrationEntryHttpResponse;
         refreshSnapshot.mockReturnValueOnce(throwError(() => new Error('Dashboard snapshot unavailable')));
-        button(element(harness, HYDRATION_TILE), `+${amountMl} GENERAL.UNITS.ML`).click();
+        button(element(harness, HYDRATION_TILE), 'HYDRATION_CARD.ADD_AMOUNT').click();
         const adding = http.expectOne({ method: 'POST', url: hydrationUrl });
         expect(adding.request.body).toEqual({ amountMl, timestampUtc });
         adding.flush(receipt);
@@ -1177,18 +1177,20 @@ describe('Dashboard nutrition detail from the day summary', () => {
     });
 });
 
-describe('Dashboard hydration details', () => {
-    it('removes the open hydration details when leaving Dashboard', async () => {
+describe('Dashboard inline hydration history', () => {
+    it('opens history inside the water card and removes it when leaving Dashboard', async () => {
         const { harness } = await renderDashboardAsync();
 
-        button(element(harness, HYDRATION_TILE), 'HYDRATION_CARD.OPEN_DETAILS').click();
+        element(harness, `${HYDRATION_TILE} .hydration-card__history button`).click();
         redraw(harness);
-        expect(document.querySelector(HYDRATION_DETAILS_DIALOG)?.textContent).toContain('HYDRATION_CARD.RECORDED');
+        const history = element(harness, HYDRATION_HISTORY);
+        expect(history.textContent).toContain('HYDRATION_CARD.HISTORY_EMPTY');
+        expect(history.querySelector('.hydration-history__total')?.textContent).toContain('500');
 
         await harness.navigateByUrl(OTHER_URL, OtherPageComponent);
         redraw(harness);
         expect(harness.routeNativeElement?.textContent).toContain('Another page');
-        expect(document.querySelector(HYDRATION_DETAILS_DIALOG)).toBeNull();
+        expect(history.isConnected).toBe(false);
     });
 
     it('opens goal settings from the rendered hydration history', async () => {
@@ -1204,23 +1206,71 @@ describe('Dashboard hydration details', () => {
 
         button(element(harness, HYDRATION_TILE), 'HYDRATION_CARD.OPEN_DETAILS').click();
         redraw(harness);
-        const dialog = document.querySelector(HYDRATION_DETAILS_DIALOG);
-        if (dialog === null) {
-            throw new Error('Expected hydration details');
-        }
-        expect(dialog.querySelector('dd')?.textContent).toContain('500');
-        expect(dialog.querySelector('time')?.getAttribute('datetime')).toBe(timestampUtc);
-        expect(dialog.querySelector('.hydration-history__amount')?.textContent).toContain('175');
+        const history = element(harness, HYDRATION_HISTORY);
+        expect(history.querySelector('.hydration-history__total')?.textContent).toContain('500');
+        expect(history.querySelector('time')?.getAttribute('datetime')).toBe(timestampUtc);
+        expect(history.querySelector('.hydration-history__amount')?.textContent).toContain('175');
 
-        button(dialog, 'HYDRATION_CARD.EDIT_GOAL').click();
+        button(history, 'HYDRATION_CARD.EDIT_GOAL').click();
         await harness.fixture.whenStable();
         expect(router.url).toBe('/goals');
-        expect(document.querySelector(HYDRATION_DETAILS_DIALOG)).toBeNull();
+        expect(history.isConnected).toBe(false);
     });
 });
 
-describe('Dashboard hydration details localization', () => {
-    it('updates the recorded amounts in the same open history dialog when the app language changes', async () => {
+describe('Dashboard hydration history deletion', () => {
+    it.each(['close button', 'Escape'])('applies only pending water deletions on %s and refreshes the same day', async close => {
+        useDashboardDay();
+        const timestampUtc = utcInstant(new Date().toISOString());
+        const kept = { id: entityId<'hydration-entry'>('00000000-0000-4000-8000-000000000001'), timestampUtc, amountMl: 175 };
+        const removed = { id: entityId<'hydration-entry'>('00000000-0000-4000-8000-000000000002'), timestampUtc, amountMl: 325 };
+        const snapshot = { ...makeSnapshot(), hydrationHistory: { entries: [kept, removed], hasMore: false } };
+        const { harness, readSnapshot, refreshSnapshot } = await renderDashboardAsync(snapshot, null, { realHydration: true });
+        const http = TestBed.inject(HttpTestingController);
+        onTestFinished(() => {
+            http.verify();
+        });
+        button(element(harness, HYDRATION_TILE), 'HYDRATION_CARD.OPEN_DETAILS').click();
+        redraw(harness);
+        const history = element(harness, HYDRATION_HISTORY);
+        button(history, 'HYDRATION_CARD.HISTORY_REMOVE').click();
+        redraw(harness);
+        button(history, 'HYDRATION_CARD.HISTORY_REMOVE').click();
+        redraw(harness);
+        expect(history.querySelectorAll('.hydration-history__amount')).toHaveLength(0);
+        button(history, 'HYDRATION_CARD.HISTORY_RESTORE').click();
+        redraw(harness);
+        expect(history.querySelector('.hydration-history__total')?.textContent).toContain('175');
+        http.expectNone(request => request.method === 'DELETE');
+
+        if (close === 'Escape') {
+            button(history, 'HYDRATION_CARD.HISTORY_RESTORE').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        } else {
+            button(history, 'HYDRATION_CARD.HISTORY_SAVE_AND_CLOSE').click();
+        }
+        redraw(harness);
+        expect(history.isConnected).toBe(false);
+        expect(document.activeElement).toBe(element(harness, `${HYDRATION_TILE} .hydration-card`));
+        const deletion = http.expectOne({ method: 'DELETE', url: `${environment.apiUrls.hydration}/${removed.id}` });
+        expect(refreshSnapshot).not.toHaveBeenCalled();
+        refreshSnapshot.mockReturnValueOnce(
+            of({
+                ...snapshot,
+                hydration: { dateUtc: calendarDate(DASHBOARD_DATE), totalMl: kept.amountMl, goalMl: 2000 },
+                hydrationHistory: { entries: [kept], hasMore: false },
+            }),
+        );
+        deletion.flush(null, { status: 204, statusText: 'No Content' });
+        redraw(harness);
+        expect(refreshSnapshot).toHaveBeenCalledOnce();
+        expect(refreshSnapshot.mock.lastCall?.[0].date).toEqual(requiredItem(readSnapshot.mock.calls, 0)[0].date);
+        expect(element(harness, `${HYDRATION_TILE} [role="progressbar"]`).getAttribute('aria-valuenow')).toBe('175');
+    });
+});
+
+describe('Dashboard inline hydration history localization', () => {
+    it('updates the labels and amounts in place when the app language changes', async () => {
+        useDashboardDay();
         const timestampUtc = utcInstant('2026-05-18T08:15:00Z');
         const totalMl = 1500;
         const amountMl = 1250;
@@ -1234,18 +1284,16 @@ describe('Dashboard hydration details localization', () => {
         };
         const { harness, readSnapshot } = await renderDashboardAsync(snapshot);
         const translate = TestBed.inject(TranslateService);
-        translate.setTranslation('en', { HYDRATION_CARD: { RECORDED: 'Recorded' } }, true);
-        translate.setTranslation('ru', { HYDRATION_CARD: { RECORDED: 'Выпито' } }, true);
+        translate.setTranslation('en', { HYDRATION_CARD: { HISTORY_TODAY: 'Water today', EDIT_GOAL: 'Edit water goal' } }, true);
+        translate.setTranslation('ru', { HYDRATION_CARD: { HISTORY_TODAY: 'Вода за сегодня', EDIT_GOAL: 'Настроить цель по воде' } }, true);
         await firstValueFrom(translate.use('en'));
 
         button(element(harness, HYDRATION_TILE), 'HYDRATION_CARD.OPEN_DETAILS').click();
         redraw(harness);
-        const dialog = document.querySelector(HYDRATION_DETAILS_DIALOG);
-        if (dialog === null) {
-            throw new Error('Expected hydration details');
-        }
-        const english = readHydrationDetails(dialog);
-        expect(english.recorded).toContain('Recorded');
+        const history = element(harness, HYDRATION_HISTORY);
+        const english = readHydrationHistory(history);
+        expect(english.title).toContain('Water today');
+        expect(english.goalAction).toBe('Edit water goal');
         expect(english.total).toContain('1,500');
         expect(english.amount).toContain('1,250');
         expect(english.timestamp).toBe(timestampUtc);
@@ -1253,9 +1301,10 @@ describe('Dashboard hydration details localization', () => {
         await firstValueFrom(translate.use('ru'));
         redraw(harness);
 
-        expect(document.querySelector(HYDRATION_DETAILS_DIALOG)).toBe(dialog);
-        const russian = readHydrationDetails(dialog);
-        expect(russian.recorded).toContain('Выпито');
+        expect(element(harness, HYDRATION_HISTORY)).toBe(history);
+        const russian = readHydrationHistory(history);
+        expect(russian.title).toContain('Вода за сегодня');
+        expect(russian.goalAction).toBe('Настроить цель по воде');
         expect(russian.total).toContain('1\u00A0500');
         expect(russian.amount).toContain('1\u00A0250');
         expect(russian.timestamp).toBe(timestampUtc);
@@ -1263,17 +1312,19 @@ describe('Dashboard hydration details localization', () => {
     });
 });
 
-function readHydrationDetails(dialog: Element): {
-    recorded: string | undefined;
+function readHydrationHistory(history: Element): {
+    title: string | undefined;
+    goalAction: string | null | undefined;
     total: string | undefined;
     amount: string | undefined;
     timestamp: string | null | undefined;
 } {
     return {
-        recorded: dialog.querySelector('dt')?.textContent,
-        total: dialog.querySelector('dd')?.textContent,
-        amount: dialog.querySelector('.hydration-history__amount')?.textContent,
-        timestamp: dialog.querySelector('time')?.getAttribute('datetime'),
+        title: history.querySelector('h3')?.textContent,
+        goalAction: history.querySelector('.hydration-history__goal button')?.getAttribute('aria-label'),
+        total: history.querySelector('.hydration-history__total')?.textContent,
+        amount: history.querySelector('.hydration-history__amount')?.textContent,
+        timestamp: history.querySelector('time')?.getAttribute('datetime'),
     };
 }
 

@@ -1,0 +1,60 @@
+<form method="post" class="hydration-portion" [formRoot]="form" [attr.aria-busy]="isLoading()" (submit)="submit($event)">
+    <div class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+        <h3 class="hydration-portion__title">{{ 'HYDRATION_CARD.PORTION_TITLE' | translate }}</h3>
+        <fd-ui-button
+            class="hydration-portion__close"
+            type="button"
+            variant="secondary"
+            icon="close"
+            [ariaLabel]="'HYDRATION_CARD.HISTORY_BACK' | translate"
+            [disabled]="isLoading()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="dismiss.emit()"
+        />
+    </div>
+
+    <div>
+        <div class="hydration-portion__amount fd-row fd-align-baseline fd-justify-center">
+            <!-- fd-ui-input has no centered, underline-only metric appearance. Keep its native equivalent scoped to this editor. -->
+            <label class="fd-visually-hidden-focusable" for="hydration-portion-ml">{{ 'HYDRATION_CARD.PORTION_INPUT' | translate }}</label>
+            <input
+                #amountInput
+                id="hydration-portion-ml"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                enterkeyhint="done"
+                [formField]="form.amount"
+                [attr.aria-invalid]="showError()"
+                [attr.aria-describedby]="showError() ? 'hydration-portion-error' : null"
+                (focus)="amountInput.select()"
+            />
+            <span>{{ 'GENERAL.UNITS.ML' | translate }}</span>
+        </div>
+        @if (showError()) {
+            <fd-ui-form-error id="hydration-portion-error" [error]="'HYDRATION_CARD.PORTION_ERROR' | translate: limit" />
+        }
+    </div>
+
+    <div class="hydration-portion__presets">
+        @for (preset of presets; track preset) {
+            <fd-ui-button
+                class="hydration-portion__preset"
+                type="button"
+                variant="secondary"
+                [fullWidth]="true"
+                [ariaLabel]="`${preset} ${('GENERAL.UNITS.ML' | translate)}`"
+                [ariaPressed]="amount() === preset"
+                [class.hydration-portion__preset--active]="amount() === preset"
+                [disabled]="isLoading()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="choosePreset(preset)"
+                >{{ preset }}</fd-ui-button
+            >
+        }
+    </div>
+
+    <fd-ui-button class="hydration-portion__save" type="submit" icon="add" [fullWidth]="true" [loading]="isLoading()">
+        {{ 'HYDRATION_CARD.PORTION_SAVE' | translate }}
+    </fd-ui-button>
+</form>

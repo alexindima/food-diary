@@ -1,0 +1,98 @@
+@let busyHint = 'DISABLED_HINTS.OPERATION_BUSY' | translate;
+@let pageLabel = 'HYDRATION_CARD.HISTORY_PAGE' | translate: { page: page(), pages: pages() };
+<div class="fd-row fd-align-center fd-gap-xxs">
+    <h3>{{ title() | translate }}</h3>
+    <fd-ui-button
+        class="hydration-history__goal"
+        fill="text"
+        variant="secondary"
+        icon="edit"
+        iconSize="sm"
+        [hidden]="hasChanges()"
+        [ariaLabel]="'HYDRATION_CARD.EDIT_GOAL' | translate"
+        [disabled]="busy()"
+        [disabledReason]="busyHint"
+        (click)="goalAction.emit()"
+    />
+    <fd-ui-button
+        #back
+        class="hydration-history__nav"
+        variant="secondary"
+        fill="text"
+        icon="close"
+        iconSize="sm"
+        [ariaLabel]="closeLabel() | translate"
+        [disabled]="busy()"
+        [disabledReason]="busyHint"
+        (click)="close()"
+    />
+</div>
+<div class="hydration-history__total" aria-live="polite" aria-atomic="true">
+    {{ previewTotal() | localizedNumber: language() }} {{ 'GENERAL.UNITS.ML' | translate }}
+    @if ((goal() ?? 0) > 0) {
+        {{ 'HYDRATION_CARD.OF_GOAL' | translate: { goal: (goal() | localizedNumber: language()) } }}
+    }
+    @if (history()?.hasMore) {
+        <span class="hydration-history__hint"
+            >· {{ 'HYDRATION_CARD.HISTORY_RECENT' | translate: { count: history()?.entries.length } }}</span
+        >
+    }
+</div>
+<ol class="hydration-history__entries">
+    @for (row of rows(); track row.id) {
+        @let time = row.timestampUtc | userDateTime: 'HH:mm' : language();
+        @let amount = row.amountMl | localizedNumber: language();
+        <li class="hydration-history__entry fd-row fd-align-center fd-justify-between fd-gap-sm">
+            @if (row.removed) {
+                <span class="fd-ui-caption">{{ 'HYDRATION_CARD.HISTORY_REMOVED' | translate: { value: amount } }}</span>
+            } @else {
+                <time [attr.datetime]="row.timestampUtc">{{ time }}</time>
+                <strong class="hydration-history__amount">+{{ amount }} {{ 'GENERAL.UNITS.ML' | translate }}</strong>
+            }
+            @if (canDelete()) {
+                <fd-ui-button
+                    class="hydration-history__action"
+                    variant="secondary"
+                    fill="text"
+                    iconSize="xs"
+                    [class.hydration-history__action--restore]="row.removed"
+                    [icon]="row.removed ? 'undo' : 'delete'"
+                    [ariaLabel]="
+                        row.removed
+                            ? ('HYDRATION_CARD.HISTORY_RESTORE' | translate)
+                            : ('HYDRATION_CARD.HISTORY_REMOVE' | translate: { value: amount, time: time })
+                    "
+                    [disabled]="busy()"
+                    [disabledReason]="busyHint"
+                    (click)="toggleRemoval(row.id)"
+                    >{{ row.removed ? ('HYDRATION_CARD.HISTORY_RESTORE' | translate) : '' }}</fd-ui-button
+                >
+            }
+        </li>
+    } @empty {
+        <li class="hydration-history__empty">{{ 'HYDRATION_CARD.HISTORY_EMPTY' | translate }}</li>
+    }
+</ol>
+<div class="hydration-history__pager fd-row fd-align-center fd-justify-between" [class.hydration-history__pager--hidden]="pages() === 1">
+    <fd-ui-button
+        class="hydration-history__nav"
+        variant="secondary"
+        fill="text"
+        icon="chevron_left"
+        [ariaLabel]="'HYDRATION_CARD.HISTORY_EARLIER' | translate"
+        [disabled]="page() === pages()"
+        [disabledReason]="pageLabel"
+        (click)="changePage(1)"
+    />
+    <span class="fd-ui-caption" aria-live="polite">{{ pageLabel }}</span>
+    <fd-ui-button
+        class="hydration-history__nav"
+        variant="secondary"
+        fill="text"
+        icon="chevron_right"
+        [ariaLabel]="'HYDRATION_CARD.HISTORY_LATER' | translate"
+        [disabled]="page() === 1"
+        [disabledReason]="pageLabel"
+        (click)="changePage(-1)"
+    />
+</div>

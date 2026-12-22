@@ -36,7 +36,8 @@ import { connectDevelopmentScreen, DevelopmentToolError } from '../../../shared/
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
 import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
 import { UserFacade } from '../../../shared/lib/user.facade';
-import { entityId } from '../../../shared/models/semantics/entity-id';
+import { calendarDate } from '../../../shared/models/semantics/date-value';
+import { entityId, type HydrationEntryId } from '../../../shared/models/semantics/entity-id';
 import { ViewportService } from '../../../shared/platform/viewport.service';
 import { ThemeService } from '../../../shared/theme/theme.service';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
@@ -262,6 +263,8 @@ export class DashboardComponent {
         const hydration = this.hydration();
 
         return {
+            ownerId: this.userFacade.user()?.id ?? null,
+            day: calendarDate(formatDateInputValue(this.selectedDate())),
             total: hydration?.totalMl ?? 0,
             goal: hydration?.goalMl ?? null,
             history: this.facade.snapshot()?.hydrationHistory ?? null,
@@ -513,6 +516,10 @@ export class DashboardComponent {
 
     protected addHydration(amount: number): void {
         this.facade.addHydration(amount);
+    }
+
+    protected deleteHydrationEntries(ids: readonly HydrationEntryId[]): void {
+        this.facade.deleteHydrationEntries(ids);
     }
 
     protected applyTdeeGoal(target: number): void {

@@ -1,17 +1,20 @@
 :host {
     display: block;
 }
+
 .hydration-card {
     &__quick-add {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: var(--fd-space-xs);
-        margin-top: var(--fd-space-lg);
-        padding-top: var(--fd-space-md);
-        border-top: var(--fd-border-subtle);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--fd-space-sm);
+        margin-top: var(--fd-space-md);
     }
 
     &__quick-action {
+        --fd-button-padding-x: var(--fd-space-xs);
+        --fd-button-gap: var(--fd-space-xxs);
+        --fd-button-min-width: 0;
+        --fd-button-height: var(--fd-size-control-touch);
         min-width: 0;
     }
 
@@ -25,12 +28,20 @@
         margin: var(--fd-space-sm) 0 0;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        &__quick-action--confirmed {
-            animation: none;
+    @container (width < 290px) {
+        &__quick-action {
+            --fd-button-font-size: var(--fd-text-caption-size);
+            --fd-button-padding-x: var(--fd-space-xxs);
+        }
+    }
+
+    @container (width < 270px) {
+        &__custom-icon {
+            display: none;
         }
     }
 }
+
 @keyframes hydration-confirmed {
     50% {
         transform: translateY(calc(var(--fd-space-micro) * -1));

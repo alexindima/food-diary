@@ -1,20 +1,27 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, viewChild } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
-import { HYDRATION_CARD_ADD_AMOUNTS_ML } from '../hydration-card.config';
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
+import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number.pipe';
 
 @Component({
     selector: 'fd-hydration-card-actions',
-    imports: [TranslatePipe, FdUiButtonComponent],
+    imports: [TranslatePipe, LocalizedNumberPipe, FdUiButtonComponent, FdUiIconComponent],
     templateUrl: './hydration-card-actions.html',
     styleUrl: './hydration-card-actions.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HydrationCardActionsComponent {
+    protected readonly language = injectCurrentLanguage();
     public readonly canAdd = input.required<boolean>();
     public readonly isLoading = input.required<boolean>();
-    public readonly addedAmount = input.required<number | null>();
-    public readonly addClick = output<number>();
-    protected readonly addAmounts = HYDRATION_CARD_ADD_AMOUNTS_ML;
+    public readonly amount = input.required<number>();
+    public readonly confirmed = input.required<boolean>();
+    public readonly addClick = output();
+    public readonly customClick = output();
+    public readonly previewChange = output<boolean>();
+    public readonly custom = viewChild<FdUiButtonComponent>('custom');
+    public readonly quick = viewChild<FdUiButtonComponent>('quick');
 }

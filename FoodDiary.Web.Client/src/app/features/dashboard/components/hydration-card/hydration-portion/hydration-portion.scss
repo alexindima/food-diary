@@ -1,0 +1,95 @@
+:host {
+    display: block;
+}
+
+.hydration-portion {
+    --portion-gap: calc(var(--fd-space-xxs) + var(--fd-border-width));
+    --fd-button-letter-spacing: normal;
+    --fd-button-font-weight: var(--fd-font-weight-semibold);
+    --fd-button-secondary-border-default: transparent;
+    display: grid;
+    min-height: 230px;
+    align-content: space-between;
+    gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+
+    &__title {
+        margin: 0;
+        font-size: var(--fd-text-body-size);
+        font-weight: var(--fd-font-weight-semibold);
+        line-height: var(--fd-line-height-base);
+    }
+
+    &__close {
+        --fd-button-padding-x: 0;
+        --fd-button-width: var(--fd-size-control-chip);
+        --fd-button-height: var(--fd-size-control-chip);
+        --fd-button-secondary-background-default: var(--fd-bg-page);
+    }
+
+    &__amount {
+        gap: var(--portion-gap);
+        color: var(--fd-color-text-muted);
+        font-size: var(--fd-text-title-xs-size);
+        font-weight: var(--fd-font-weight-regular);
+
+        input {
+            width: 5.8ch;
+            min-width: 0;
+            padding: 0 0 var(--fd-border-width-emphasis);
+            border: 0;
+            border-bottom: var(--fd-border-width-strong) solid color-mix(in srgb, var(--fd-color-text-muted) 55%, transparent);
+            border-radius: 0;
+            background: transparent;
+            color: var(--fd-color-text);
+            text-align: center;
+            font-family: inherit;
+            font-size: calc(2 * var(--fd-text-body-lg-size));
+            font-weight: var(--fd-font-weight-semibold);
+            line-height: 1.4;
+
+            &:focus {
+                outline: none;
+                border-bottom-color: var(--fd-color-primary);
+                padding-block-end: var(--fd-border-width-strong);
+                border-bottom-width: var(--fd-border-width-emphasis);
+
+                @media (forced-colors: active) {
+                    outline: var(--fd-border-width-strong) solid Highlight;
+                    outline-offset: var(--fd-outline-offset);
+                }
+            }
+
+            &::selection {
+                background: var(--hydration-tint);
+                color: var(--hydration-ink);
+            }
+        }
+    }
+
+    &__presets {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--portion-gap);
+    }
+
+    &__preset {
+        --fd-button-padding-x: var(--fd-space-xxs);
+        --fd-button-height: var(--fd-size-control-compact);
+        --fd-button-font-size: var(--fd-text-body-xs-size);
+        --fd-button-secondary-text-default: var(--hydration-ink);
+        --fd-button-secondary-background-default: var(--hydration-wash);
+        --fd-button-secondary-background-hover: var(--hydration-tint);
+        --fd-button-secondary-border-hover: var(--fd-color-primary);
+
+        &--active {
+            --fd-button-secondary-background-default: var(--hydration-tint);
+            --fd-button-secondary-border-default: var(--fd-color-primary);
+        }
+    }
+
+    &__save {
+        --fd-button-height: var(--fd-size-control-md-plus);
+        --fd-button-gap: var(--portion-gap);
+        --fd-button-font-size: var(--fd-text-body-sm-size);
+    }
+}

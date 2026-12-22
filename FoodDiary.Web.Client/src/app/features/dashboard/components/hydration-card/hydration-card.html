@@ -1,88 +1,156 @@
 @let goalProgress = progress();
+@let saved = feedback();
 <div
+    #card
     class="hydration-card fd-min-w-0"
+    role="group"
+    tabindex="-1"
+    [attr.aria-label]="'HYDRATION_CARD.TITLE' | translate"
     [class.hydration-card--loading]="isLoading()"
     [class.hydration-card--goal-reached]="goalProgress?.reached"
+    [class.hydration-card--pouring]="saved?.fromLevel"
     [attr.aria-busy]="isLoading()"
 >
-    <fd-dashboard-widget-frame iconName="water_drop" iconTone="info" [title]="'HYDRATION_CARD.TITLE' | translate">
-        @if (goalProgress) {
-            <span fdDashboardWidgetHeaderEnd class="hydration-card__percent fd-ui-caption">
-                {{ goalProgress.percent | localizedNumber: language() }}%
-            </span>
+    @switch (panel()) {
+        @case ('portion') {
+            <fd-hydration-portion
+                [initialAmount]="amount()"
+                [isLoading]="isLoading()"
+                (dismiss)="closePanel()"
+                (submitAmount)="onAdd($event, true)"
+            />
         }
-
-        @if (goalProgress) {
-            <div class="hydration-card__overview">
-                <div class="hydration-card__vessel-wrap">
-                    <div
-                        class="hydration-card__vessel"
-                        role="progressbar"
-                        [attr.aria-label]="'HYDRATION_CARD.PROGRESS_LABEL' | translate"
-                        [attr.aria-valuemin]="0"
-                        [attr.aria-valuemax]="goalProgress.goal"
-                        [attr.aria-valuenow]="goalProgress.value"
-                    >
-                        <div class="hydration-card__vessel-inner">
+        @case ('history') {
+            <fd-hydration-history
+                [total]="total()"
+                [goal]="goal()"
+                [history]="history()"
+                [isLoading]="isLoading()"
+                [canDelete]="canAdd()"
+                (dismiss)="closePanel()"
+                (confirm)="onDelete($event)"
+                (goalAction)="goalAction.emit()"
+            />
+        }
+        @default {
+            <fd-dashboard-widget-frame iconName="water_drop" iconTone="info" [title]="'HYDRATION_CARD.TITLE' | translate">
+                <fd-ui-button
+                    #historyButton
+                    fdDashboardWidgetHeaderEnd
+                    class="hydration-card__history"
+                    icon="history"
+                    iconSize="sm"
+                    size="sm"
+                    variant="secondary"
+                    fill="text"
+                    [disabled]="isLoading()"
+                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                    (click)="openPanel('history')"
+                >
+                    {{ 'HYDRATION_CARD.HISTORY' | translate }}
+                </fd-ui-button>
+                @if (goalProgress) {
+                    <div class="hydration-card__overview">
+                        <div class="hydration-card__metrics fd-stack fd-gap-xxs">
+                            <div class="hydration-card__value fd-row fd-align-baseline fd-gap-xxs">
+                                <span
+                                    class="hydration-card__total fd-ui-metric-hero fd-min-w-0"
+                                    [class.hydration-card__total--long]="longTotal()"
+                                    >{{ total() | localizedNumber: language() }}</span
+                                >
+                                <span class="hydration-card__unit fd-ui-metric-unit">{{ 'GENERAL.UNITS.ML' | translate }}</span>
+                            </div>
+                            <div class="hydration-card__goal fd-ui-caption">
+                                {{ 'HYDRATION_CARD.OF_GOAL' | translate: { goal: (goalProgress.goal | localizedNumber: language()) } }}
+                            </div>
                             <div
-                                class="hydration-card__water"
-                                [class.hydration-card__water--empty]="total() <= 0"
-                                [style.height]="goalProgress.fillLevel"
+                                class="hydration-card__remaining fd-ui-body-sm"
+                                [class.hydration-card__remaining--preview]="goalProgress.preview"
                             >
-                                <span class="hydration-card__bubble hydration-card__bubble--one"></span>
-                                <span class="hydration-card__bubble hydration-card__bubble--two"></span>
-                                <span class="hydration-card__bubble hydration-card__bubble--three"></span>
+                                <fd-ui-icon
+                                    class="hydration-card__check"
+                                    name="check_circle"
+                                    size="sm"
+                                    [class.hydration-card__check--celebrating]="saved?.fromLevel && goalProgress.reached"
+                                />
+                                <span>{{
+                                    goalProgress.statusKey | translate: { value: (goalProgress.statusValue | localizedNumber: language()) }
+                                }}</span>
                             </div>
                         </div>
+                        <div class="hydration-card__vessel-wrap">
+                            <div
+                                class="hydration-card__vessel"
+                                role="progressbar"
+                                [attr.aria-label]="'HYDRATION_CARD.PROGRESS_LABEL' | translate"
+                                [attr.aria-valuemin]="0"
+                                [attr.aria-valuemax]="goalProgress.goal"
+                                [attr.aria-valuenow]="goalProgress.value"
+                            >
+                                <div class="hydration-card__vessel-inner">
+                                    <div
+                                        class="hydration-card__future"
+                                        [class.hydration-card__future--visible]="goalProgress.preview"
+                                        [style.height]="goalProgress.futureLevel"
+                                    ></div>
+                                    <div
+                                        class="hydration-card__water"
+                                        [class.hydration-card__water--empty]="total() <= 0"
+                                        [style.--hydration-from]="saved?.fromLevel"
+                                        [style.--hydration-level]="goalProgress.fillLevel"
+                                    >
+                                        <div class="hydration-card__water-body">
+                                            <span class="hydration-card__bubble hydration-card__bubble--one"></span>
+                                            <span class="hydration-card__bubble hydration-card__bubble--two"></span>
+                                            <span class="hydration-card__bubble hydration-card__bubble--three"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <fd-ui-button
+                                #glassButton
+                                class="hydration-card__details"
+                                variant="secondary"
+                                fill="text"
+                                [ariaLabel]="'HYDRATION_CARD.OPEN_DETAILS' | translate"
+                                [disabled]="isLoading()"
+                                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                                (click)="openPanel('history', true)"
+                            />
+                            @if (saved) {
+                                <span
+                                    class="hydration-card__added-volume fd-ui-body-sm"
+                                    aria-hidden="true"
+                                    [class.hydration-card__added-volume--low]="goalProgress.labelBelowSurface"
+                                >
+                                    +{{ saved.amount | localizedNumber: language() }} {{ 'GENERAL.UNITS.ML' | translate }}
+                                </span>
+                            }
+                        </div>
                     </div>
-                    <fd-ui-button
-                        class="hydration-card__details"
-                        variant="secondary"
-                        fill="text"
-                        ariaHasPopup="dialog"
-                        [ariaLabel]="'HYDRATION_CARD.OPEN_DETAILS' | translate"
-                        [disabled]="isLoading()"
-                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                        (click)="openDetails()"
-                    />
-                    @if (addedAmount(); as amount) {
-                        <span class="hydration-card__added-volume fd-ui-body-sm" aria-hidden="true">
-                            +{{ amount | localizedNumber: language() }} {{ 'GENERAL.UNITS.ML' | translate }}
-                        </span>
-                    }
-                </div>
-
-                <div class="hydration-card__metrics fd-stack fd-gap-xxs">
-                    <div class="hydration-card__value fd-row fd-align-baseline fd-gap-xxs">
+                } @else {
+                    <div class="hydration-card__value hydration-card__value--without-goal fd-row fd-align-baseline fd-gap-xxs">
                         <span class="hydration-card__total fd-ui-metric-hero fd-min-w-0">{{ total() | localizedNumber: language() }}</span>
                         <span class="hydration-card__unit fd-ui-metric-unit">{{ 'GENERAL.UNITS.ML' | translate }}</span>
                     </div>
-                    <div class="hydration-card__goal fd-ui-caption">
-                        {{ 'HYDRATION_CARD.OF_GOAL' | translate: { goal: (goalProgress.goal | localizedNumber: language()) } }}
-                    </div>
-                    <div class="hydration-card__remaining fd-ui-body-sm">
-                        @if (goalProgress.reached) {
-                            {{ 'HYDRATION_CARD.GOAL_REACHED' | translate }}
-                        } @else {
-                            {{ 'HYDRATION_CARD.REMAINING' | translate: { value: (goalProgress.remaining | localizedNumber: language()) } }}
-                        }
-                    </div>
-                </div>
-            </div>
-        } @else {
-            <div class="hydration-card__value hydration-card__value--without-goal fd-row fd-align-baseline fd-gap-xxs">
-                <span class="hydration-card__total fd-ui-metric-hero fd-min-w-0">{{ total() | localizedNumber: language() }}</span>
-                <span class="hydration-card__unit fd-ui-metric-unit">{{ 'GENERAL.UNITS.ML' | translate }}</span>
-            </div>
-            <fd-notice-banner
-                type="info"
-                [title]="'HYDRATION_CARD.GOAL_TITLE' | translate"
-                [message]="'HYDRATION_CARD.GOAL_BODY' | translate"
-                [actionLabel]="'HYDRATION_CARD.GOAL_ACTION' | translate"
-                (action)="onGoalAction()"
-            />
+                    <fd-notice-banner
+                        type="info"
+                        [title]="'HYDRATION_CARD.GOAL_TITLE' | translate"
+                        [message]="'HYDRATION_CARD.GOAL_BODY' | translate"
+                        [actionLabel]="'HYDRATION_CARD.GOAL_ACTION' | translate"
+                        (action)="goalAction.emit()"
+                    />
+                }
+                <fd-hydration-card-actions
+                    [canAdd]="canAdd()"
+                    [isLoading]="isLoading()"
+                    [amount]="amount()"
+                    [confirmed]="saved !== null"
+                    (addClick)="onAdd(amount())"
+                    (customClick)="openPanel('portion')"
+                    (previewChange)="preview.set($event)"
+                />
+            </fd-dashboard-widget-frame>
         }
-
-        <fd-hydration-card-actions [canAdd]="canAdd()" [isLoading]="isLoading()" [addedAmount]="addedAmount()" (addClick)="onAdd($event)" />
-    </fd-dashboard-widget-frame>
+    }
 </div>

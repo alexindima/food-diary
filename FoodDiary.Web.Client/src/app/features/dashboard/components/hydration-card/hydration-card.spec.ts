@@ -1,19 +1,19 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { type Observable, of, Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
-import { HydrationDetailsDialogComponent } from '../../dialogs/hydration-details-dialog/hydration-details-dialog';
+import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
 import { HydrationCardComponent } from './hydration-card';
-import { HYDRATION_CARD_ADD_AMOUNTS_ML, HYDRATION_CARD_FEEDBACK_MS } from './hydration-card.config';
+import { HYDRATION_CARD_ADD_AMOUNTS_ML, HYDRATION_CARD_FEEDBACK_MS, HYDRATION_MAX_AMOUNT_ML } from './hydration-card.config';
 
 const TOTAL_ML = 1500;
 const GOAL_ML = 2000;
 const OVER_GOAL_TOTAL_ML = 3000;
 const ABOVE_PROGRESS_DISPLAY_LIMIT_ML = 5000;
 const VALID_ADD_AMOUNT_ML = 250;
+const FRACTIONAL_AMOUNT_ML = 1.2;
 
 describe('HydrationCardComponent saved feedback', () => {
     afterEach(() => vi.useRealTimers());
@@ -23,7 +23,7 @@ describe('HydrationCardComponent saved feedback', () => {
         fixture.detectChanges();
         vi.useFakeTimers();
         const host = fixture.nativeElement as HTMLElement;
-        requiredItem(host.querySelectorAll<HTMLButtonElement>('.hydration-card__quick-action button'), 1).click();
+        requiredItem(host.querySelectorAll<HTMLButtonElement>('.hydration-card__quick-action button'), 0).click();
         fixture.componentRef.setInput('isLoading', true);
         fixture.detectChanges();
         expect(host.querySelector('.hydration-card__added-volume')).toBeNull();
@@ -69,6 +69,63 @@ describe('HydrationCardComponent saved feedback', () => {
     });
 });
 
+describe('HydrationCardComponent water motion', () => {
+    const pouring = '.hydration-card--pouring';
+    const celebrating = '.hydration-card__check--celebrating';
+
+    it('starts at the saved level and celebrates only the portion crossing the target', async () => {
+        const { fixture } = await setupComponentAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.detectChanges();
+        const add = getButton(host, '.hydration-card__quick-action');
+        const save = (total: number): void => {
+            add.click();
+            fixture.componentRef.setInput('isLoading', true);
+            fixture.detectChanges();
+            expect(host.querySelector(pouring)).toBeNull();
+            fixture.componentRef.setInput('total', total);
+            confirmEntry(fixture, String(total));
+        };
+
+        add.focus();
+        fixture.detectChanges();
+        expect(host.querySelector(pouring)).toBeNull();
+        save(TOTAL_ML + VALID_ADD_AMOUNT_ML);
+        const water = requiredItem(host.querySelectorAll<HTMLElement>('.hydration-card__water'), 0);
+        expect(water.style.getPropertyValue('--hydration-from')).toBe('75%');
+        expect(host.querySelector(pouring)).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector(celebrating)).toBeNull();
+        save(GOAL_ML);
+        expect(water.style.getPropertyValue('--hydration-from')).toBe('87.5%');
+        expect(host.querySelector(celebrating)).toBeInstanceOf(HTMLElement);
+        getButton(host, '.hydration-card__history').click();
+        fixture.detectChanges();
+        getButton(host, '.hydration-history__nav').click();
+        fixture.detectChanges();
+        expect(host.querySelector(celebrating)).toBeNull();
+
+        getButton(host, '.hydration-card__quick-action').click();
+        fixture.componentRef.setInput('total', GOAL_ML + VALID_ADD_AMOUNT_ML);
+        confirmEntry(fixture, 'extra');
+        expect(host.querySelector('.hydration-card--goal-reached')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector(pouring)).toBeNull();
+    });
+
+    it('does not animate an unchanged snapshot or a changed goal', async () => {
+        const { fixture } = await setupComponentAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.detectChanges();
+        getButton(host, '.hydration-card__quick-action').click();
+        confirmEntry(fixture, 'unchanged');
+        expect(host.querySelector(pouring)).toBeNull();
+        getButton(host, '.hydration-card__quick-action').click();
+        fixture.componentRef.setInput('total', TOTAL_ML + VALID_ADD_AMOUNT_ML);
+        fixture.componentRef.setInput('goal', TOTAL_ML + VALID_ADD_AMOUNT_ML);
+        confirmEntry(fixture, 'edited');
+        expect(host.querySelector(pouring)).toBeNull();
+    });
+});
+
 describe('HydrationCardComponent context changes and details', () => {
     it('does not flash an addition on a historical day selected while the request was saving', async () => {
         const { component, fixture } = await setupComponentAsync();
@@ -81,23 +138,24 @@ describe('HydrationCardComponent context changes and details', () => {
         expect((fixture.nativeElement as HTMLElement).querySelector('.hydration-card__added-volume')).toBeNull();
     });
 
-    it('opens details through the glass button and forwards the goal action only when requested', async () => {
-        const closed = new Subject<boolean | undefined>();
-        const { component, fixture, dialogOpen } = await setupComponentAsync({}, closed);
+    it('opens history from the glass, restores focus on escape, and forwards goal changes', async () => {
+        const { component, fixture } = await setupComponentAsync();
         const goal = vi.fn();
         component.goalAction.subscribe(goal);
         fixture.detectChanges();
-        const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.hydration-card__details button');
-        expect(button?.getAttribute('aria-haspopup')).toBe('dialog');
-        expect(button?.getAttribute('aria-label')).toBe('HYDRATION_CARD.OPEN_DETAILS');
-        button?.click();
-        expect(dialogOpen).toHaveBeenCalledWith(HydrationDetailsDialogComponent, {
-            size: 'sm',
-            data: { total: TOTAL_ML, history: null },
-        });
-        closed.next(undefined);
-        expect(goal).not.toHaveBeenCalled();
-        closed.next(true);
+        const host = fixture.nativeElement as HTMLElement;
+        const glass = getButton(host, '.hydration-card__details');
+        expect(glass.getAttribute('aria-label')).toBe('HYDRATION_CARD.OPEN_DETAILS');
+        glass.click();
+        fixture.detectChanges();
+        expect(host.querySelector('fd-hydration-history')).toBeInstanceOf(HTMLElement);
+        getButton(host, '.hydration-history__nav').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        fixture.detectChanges();
+        expect(host.querySelector('fd-hydration-history')).toBeNull();
+        expect(document.activeElement).toBe(getButton(host, '.hydration-card__details'));
+        getButton(host, '.hydration-card__history').click();
+        fixture.detectChanges();
+        getButton(host, '.hydration-history__goal').click();
         expect(goal).toHaveBeenCalledOnce();
     });
 });
@@ -129,7 +187,7 @@ describe('HydrationCardComponent amount and progress', () => {
         component.addClick.subscribe(add);
         fixture.detectChanges();
         const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.hydration-card__quick-action button');
-        expect(buttons).toHaveLength(HYDRATION_CARD_ADD_AMOUNTS_ML.length);
+        expect(buttons).toHaveLength(2);
         buttons.forEach(button => {
             expect(button.disabled).toBe(true);
             button.click();
@@ -164,20 +222,21 @@ describe('HydrationCardComponent amount and progress', () => {
         expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(String(GOAL_ML));
         expect(host.textContent).toContain('HYDRATION_CARD.GOAL_REACHED');
     });
-    it('renders all quick amounts and emits the selected valid amount', async () => {
+    it('previews the next level without changing the saved amount, and emits once on click', async () => {
         const { component, fixture } = await setupComponentAsync();
-        const addSpy = vi.fn();
-        component['addClick'].subscribe(addSpy);
+        const add = vi.fn();
+        component.addClick.subscribe(add);
         fixture.detectChanges();
-
-        const element = fixture.nativeElement as HTMLElement;
-        const buttons = element.querySelectorAll('.hydration-card__quick-action');
-
-        expect(buttons).toHaveLength(HYDRATION_CARD_ADD_AMOUNTS_ML.length);
-        buttons.forEach(button => button.querySelector<HTMLButtonElement>('button')?.click());
-        HYDRATION_CARD_ADD_AMOUNTS_ML.forEach((amount, index) => {
-            expect(addSpy).toHaveBeenNthCalledWith(index + 1, amount);
-        });
+        const host = fixture.nativeElement as HTMLElement;
+        const quick = getButton(host, '.hydration-card__quick-action');
+        quick.focus();
+        fixture.detectChanges();
+        expect(host.querySelector<HTMLElement>('.hydration-card__future--visible')?.style.height).toBe('87.5%');
+        expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(String(TOTAL_ML));
+        expect(add).not.toHaveBeenCalled();
+        quick.click();
+        quick.click();
+        expect(add).toHaveBeenCalledExactlyOnceWith(VALID_ADD_AMOUNT_ML);
     });
 
     it('does not emit when adding is unavailable or the amount is unsupported', async () => {
@@ -190,7 +249,9 @@ describe('HydrationCardComponent amount and progress', () => {
 
         fixture.componentRef.setInput('canAdd', true);
         fixture.detectChanges();
-        component['onAdd'](1);
+        for (const invalid of [0, -1, FRACTIONAL_AMOUNT_ML, Number.NaN, HYDRATION_MAX_AMOUNT_ML + 1]) {
+            component['onAdd'](invalid);
+        }
 
         expect(addSpy).not.toHaveBeenCalled();
     });
@@ -201,20 +262,20 @@ describe('Rendered hydration progress', () => {
         const { fixture } = await setupComponentAsync({ total: TOTAL_ML, goal: GOAL_ML });
         const host = fixture.nativeElement as HTMLElement;
         fixture.detectChanges();
-        expect(host.querySelector('.hydration-card__percent')?.textContent).toContain('75%');
-        expect(host.querySelector<HTMLElement>('.hydration-card__water')?.style.height).toBe('75%');
+
+        expect(host.querySelector<HTMLElement>('.hydration-card__water')?.style.getPropertyValue('--hydration-level')).toBe('75%');
 
         fixture.componentRef.setInput('total', ABOVE_PROGRESS_DISPLAY_LIMIT_ML);
         fixture.detectChanges();
-        expect(host.querySelector('.hydration-card__percent')?.textContent).toContain('200%');
-        expect(host.querySelector<HTMLElement>('.hydration-card__water')?.style.height).toBe('100%');
+
+        expect(host.querySelector<HTMLElement>('.hydration-card__water')?.style.getPropertyValue('--hydration-level')).toBe('100%');
         expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(String(GOAL_ML));
         expect(host.querySelector('.hydration-card--goal-reached')).not.toBeNull();
 
         fixture.componentRef.setInput('goal', null);
         fixture.detectChanges();
         expect(host.querySelector('.hydration-card__total')?.textContent.trim()).toBe('5,000');
-        expect(host.querySelector('.hydration-card__percent')).toBeNull();
+        expect(host.querySelector('.hydration-card__history')).toBeInstanceOf(HTMLElement);
         expect(host.querySelector('[role="progressbar"]')).toBeNull();
         expect(host.querySelector('.hydration-card--goal-reached')).toBeNull();
 
@@ -232,21 +293,27 @@ async function setupComponentAsync(
         isLoading: boolean;
         canAdd: boolean;
     }> = {},
-    closed: Observable<boolean | undefined> = of(undefined),
 ): Promise<{
     component: HydrationCardComponent;
     fixture: ComponentFixture<HydrationCardComponent>;
-    dialogOpen: ReturnType<typeof vi.fn>;
+    storage: {
+        getJson: ReturnType<typeof vi.fn>;
+        setJson: ReturnType<typeof vi.fn>;
+    };
 }> {
-    const dialogOpen = vi.fn(() => ({ close: vi.fn(), afterClosed: (): Observable<boolean | undefined> => closed }));
+    const prefs = new Map<string, unknown>();
+    const storage = {
+        getJson: vi.fn((_scope: string, key: string) => prefs.get(key) ?? null),
+        setJson: vi.fn((_scope: string, key: string, amount: number) => prefs.set(key, amount)),
+    };
     await TestBed.resetTestingModule()
         .configureTestingModule({
             imports: [HydrationCardComponent],
             providers: [
                 provideTranslateTesting(),
                 {
-                    provide: FdUiDialogService,
-                    useValue: { open: dialogOpen },
+                    provide: BrowserStorageService,
+                    useValue: storage,
                 },
             ],
         })
@@ -261,6 +328,108 @@ async function setupComponentAsync(
     return {
         component: fixture.componentInstance,
         fixture,
-        dialogOpen,
+        storage,
     };
 }
+
+function getButton(host: HTMLElement, selector: string): HTMLButtonElement {
+    const button = host.querySelector(`${selector} button`);
+    if (!(button instanceof HTMLButtonElement)) {
+        throw new Error(`Missing button ${selector}`);
+    }
+    return button;
+}
+
+function fillAmount(fixture: ComponentFixture<HydrationCardComponent>, text: string): HTMLInputElement {
+    const host = fixture.nativeElement as HTMLElement;
+    const input = host.querySelector('.hydration-portion__amount input');
+    if (!(input instanceof HTMLInputElement)) {
+        throw new Error('Missing portion editor');
+    }
+    input.value = text;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    return input;
+}
+
+describe('Hydration card custom portion', () => {
+    const alice = entityId<'user'>('alice');
+    const bob = entityId<'user'>('bob');
+    const portion = 325;
+    const openEditorAsync = async (): Promise<Awaited<ReturnType<typeof setupComponentAsync>> & { host: HTMLElement }> => {
+        const result = await setupComponentAsync();
+        const { fixture } = result;
+        fixture.componentRef.setInput('ownerId', alice);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        getButton(host, '.hydration-card__custom-action').click();
+        fixture.detectChanges();
+        return { ...result, host };
+    };
+
+    it('submits preset and custom portions, remembering only server-confirmed values for the correct owner', async () => {
+        const { component, fixture, host, storage } = await openEditorAsync();
+        const append = vi.fn();
+        component.addClick.subscribe(append);
+        const presets = host.querySelectorAll<HTMLButtonElement>('.hydration-portion__preset button');
+        expect(presets).toHaveLength(HYDRATION_CARD_ADD_AMOUNTS_ML.length);
+        requiredItem(presets, presets.length - 1).click();
+        fixture.detectChanges();
+        expect(host.querySelector<HTMLInputElement>('input')?.value).toBe('500');
+        fillAmount(fixture, String(portion));
+        getButton(host, '.hydration-portion__save').click();
+        expect(append).toHaveBeenCalledExactlyOnceWith(portion);
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+        expect(storage.setJson).not.toHaveBeenCalled();
+        fixture.componentRef.setInput('total', TOTAL_ML + portion);
+        confirmEntry(fixture, 'receipt');
+        expect(host.querySelector('.hydration-card--pouring')).toBeInstanceOf(HTMLElement);
+        expect(storage.setJson).toHaveBeenCalledExactlyOnceWith('local', expect.stringContaining(alice), portion);
+        expect(getButton(host, '.hydration-card__quick-action').textContent).toContain(String(portion));
+        fixture.componentRef.setInput('ownerId', bob);
+        fixture.detectChanges();
+        expect(getButton(host, '.hydration-card__quick-action').textContent).toContain(String(VALID_ADD_AMOUNT_ML));
+        fixture.componentRef.setInput('ownerId', alice);
+        fixture.detectChanges();
+        getButton(host, '.hydration-card__quick-action').click();
+        expect(append).toHaveBeenNthCalledWith(2, portion);
+    });
+
+    it('rejects empty, fractional and out-of-range drafts, and keeps failed submissions available for retry', async () => {
+        const { component, fixture, host, storage } = await openEditorAsync();
+        const append = vi.fn();
+        component.addClick.subscribe(append);
+        for (const draft of ['', '0', '-1', '1.5', '2e3', '10001']) {
+            fillAmount(fixture, draft);
+            getButton(host, '.hydration-portion__save').click();
+            fixture.detectChanges();
+            expect(host.querySelector('fd-ui-form-error')).toBeInstanceOf(HTMLElement);
+        }
+        expect(append).not.toHaveBeenCalled();
+        const field = fillAmount(fixture, String(portion));
+        getButton(host, '.hydration-portion__save').click();
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.detectChanges();
+        expect(field.isConnected).toBe(true);
+        expect(field.value).toBe(String(portion));
+        expect(storage.setJson).not.toHaveBeenCalled();
+        getButton(host, '.hydration-portion__save').click();
+        expect(append).toHaveBeenCalledTimes(2);
+    });
+
+    it('ignores a receipt for an earlier account and invalid stored preferences', async () => {
+        const { fixture, host, storage } = await openEditorAsync();
+        fillAmount(fixture, String(portion));
+        getButton(host, '.hydration-portion__save').click();
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+        storage.getJson.mockReturnValue(-1);
+        fixture.componentRef.setInput('ownerId', bob);
+        confirmEntry(fixture, 'from-alice');
+        expect(storage.setJson).not.toHaveBeenCalled();
+        expect(getButton(host, '.hydration-card__quick-action').textContent).toContain(String(VALID_ADD_AMOUNT_ML));
+    });
+});
