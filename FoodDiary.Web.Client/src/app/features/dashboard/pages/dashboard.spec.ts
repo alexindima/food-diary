@@ -18,6 +18,7 @@ import { type UnsavedChangesHandler, UnsavedChangesService } from '../../../serv
 import { PasskeyOfferService } from '../../../shared/auth/passkey-offer.service';
 import { UserFacade } from '../../../shared/lib/user.facade';
 import type { FastingSession } from '../../../shared/models/fasting.data';
+import type { Meal } from '../../../shared/models/meal.data';
 import { calendarDate, utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { User } from '../../../shared/models/user.data';
@@ -28,9 +29,7 @@ import { AiMealCreateFacade } from '../../meals/contracts/ai-meal-create';
 import type { TdeeInsightDialogAction } from '../dialogs/tdee-insight-dialog/tdee-insight-dialog-lib/tdee-insight-dialog.types';
 import { DashboardFacade } from '../lib/dashboard.facade';
 import { DashboardLayoutService } from '../lib/dashboard-layout.service';
-import { DashboardNutritionDialogFacade } from '../lib/dashboard-nutrition-dialog.facade';
 import { DashboardSetupFacade } from '../lib/dashboard-setup.facade';
-import type { NutritionDetailsAction } from '../models/nutrition-details.types';
 import { DashboardComponent } from './dashboard';
 import { DashboardTdeeBlockComponent } from './dashboard-sections/dashboard-tdee-block/dashboard-tdee-block';
 
@@ -499,7 +498,11 @@ class DashboardTestState {
     public readonly facade = {
         selectedDate: signal(new Date()),
         isTodaySelected: signal(true),
-        snapshot: signal<{ dailyGoal: number; meals: { total: number }; weight?: { latest: { weightKg: number } | null } } | null>({
+        snapshot: signal<{
+            dailyGoal: number;
+            meals: { total: number; items?: Meal[] };
+            weight?: { latest: { weightKg: number } | null };
+        } | null>({
             dailyGoal: 2000,
             meals: { total: 0 },
         }),
@@ -609,7 +612,6 @@ async function setupAsync(fasting = false, initiallyLoading = false, options?: {
                 providers: [
                     { provide: UserFacade, useValue: { user, getInfoSilently: vi.fn().mockReturnValue(of(null)) } },
                     { provide: DashboardFacade, useValue: facade },
-                    DashboardNutritionDialogFacade,
                     { provide: DashboardLayoutService, useValue: layout },
                     { provide: DashboardSetupFacade, useValue: { isSaving: signal(false) } },
                     {
@@ -679,47 +681,26 @@ type DashboardTestContext = {
     router: { navigate: MockInstance<Router['navigate']> };
 };
 
-describe('Dashboard nutrition details orchestration', () => {
-    it('opens one selected-day dialog and then the chosen meal even outside the dashboard preview', async () => {
-        const { dialog, child, facade } = await setupAsync();
-        const closed = new Subject<NutritionDetailsAction | undefined>();
-        dialog.open.mockReturnValue({ afterClosed: () => closed });
-        const date = new Date('2026-10-28T00:00:00');
-        facade.selectedDate.set(date);
-        child('fd-dashboard-summary-block').triggerEventHandler('details', 'protein');
-        child('fd-dashboard-summary-block').triggerEventHandler('details', 'protein');
-        await vi.waitFor(() => {
-            expect(dialog.open).toHaveBeenCalledOnce();
-        });
-        expect(dialog.open).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ data: { date, metric: 'protein' } }));
-        const meal = nutritionMealFixture({ id: 'outside-preview' });
-        closed.next({ kind: 'meal', meal });
-        closed.complete();
-        await vi.waitFor(() => {
-            expect(facade.openMealDetailsAsync).toHaveBeenCalledExactlyOnceWith(meal.id, meal);
+describe('Dashboard inline day summary', () => {
+    it('passes the selected calendar day and its full timeline to the summary independently of the preview list', async () => {
+        const { fixture, facade, child } = await setupAsync();
+        const selected = new Date('2026-10-28T00:00:00');
+        const breakfast = nutritionMealFixture({ date: new Date('2026-10-28T08:15:00').toISOString() });
+        facade.selectedDate.set(selected);
+        facade.snapshot.set({ dailyGoal: CALORIE_TARGET, meals: { total: 1, items: [breakfast] } });
+        fixture.detectChanges();
+        expect(facade.mealPreviewEntries()).toEqual([]);
+        expect(child('fd-dashboard-summary-block').properties['data']).toMatchObject({
+            dayKey: '2026-10-28',
+            mealCount: 1,
+            meals: [{ time: '08:15', calories: breakfast.totalCalories, icon: 'sun' }],
         });
     });
 
-    it.each(['diary', 'goals'] as const)('continues to the existing %s flow after closing', async kind => {
-        const { dialog, child, navigation, facade } = await setupAsync();
-        dialog.open.mockReturnValue({ afterClosed: () => of({ kind }) });
-        child('fd-dashboard-summary-block').triggerEventHandler('details', 'calories');
-        if (kind === 'diary') {
-            await vi.waitFor(() => {
-                expect(navigation.navigateToMealListAsync).toHaveBeenCalledExactlyOnceWith(facade.selectedDate());
-            });
-        } else {
-            await vi.waitFor(() => {
-                expect(navigation.navigateToGoalsAsync).toHaveBeenCalledOnce();
-            });
-        }
-    });
-
-    it('does not open metric details while rearranging the dashboard', async () => {
-        const { dialog, child, layout, fixture } = await setupAsync();
+    it('locks inline controls while arranging the dashboard', async () => {
+        const { fixture, child, layout } = await setupAsync();
         layout.isEditingLayout.set(true);
-        child('fd-dashboard-summary-block').triggerEventHandler('details', 'protein');
-        await fixture.whenStable();
-        expect(dialog.open).not.toHaveBeenCalled();
+        fixture.detectChanges();
+        expect(child('fd-dashboard-summary-block').properties['isEditingLayout']).toBe(true);
     });
 });

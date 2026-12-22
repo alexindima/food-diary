@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 122,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 165,
+    "componentsWithoutDirectSpecs": 167,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -3628,10 +3628,6 @@
         {
           "name": "blockToggle",
           "type": ""
-        },
-        {
-          "name": "details",
-          "type": "string"
         }
       ],
       "specPath": null
@@ -6504,19 +6500,6 @@
       "specPath": null
     },
     {
-      "class": "LandingPreviewTourComponent",
-      "selector": "fd-landing-preview-tour",
-      "feature": "public",
-      "path": "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-preview-tour.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-preview-tour.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-preview-tour.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
-      "specPath": null
-    },
-    {
       "class": "LandingStepsComponent",
       "selector": "fd-landing-steps",
       "feature": "public",
@@ -6994,6 +6977,77 @@
           "type": "ClientTask"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "DaySummaryContourComponent",
+      "selector": "fd-day-summary-contour",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/chart/day-summary-contour.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/chart/day-summary-contour.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/chart/day-summary-contour.scss"
+      ],
+      "inputs": [
+        {
+          "name": "calories",
+          "type": "CalorieReading",
+          "required": true
+        },
+        {
+          "name": "bars",
+          "type": "readonly NutrientReading[]",
+          "required": true
+        },
+        {
+          "name": "geometry",
+          "type": "ChartLayout",
+          "required": true
+        },
+        {
+          "name": "selected",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "DaySummaryDetailsComponent",
+      "selector": "fd-day-summary-details",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/details/day-summary-details.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/details/day-summary-details.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/details/day-summary-details.scss"
+      ],
+      "inputs": [
+        {
+          "name": "metric",
+          "type": "SummaryMetric",
+          "required": true
+        },
+        {
+          "name": "meals",
+          "type": "readonly DaySummaryMeal[]",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "DaySummaryEmptyComponent",
+      "selector": "fd-day-summary-empty",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/empty/day-summary-empty.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/empty/day-summary-empty.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/empty/day-summary-empty.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
       "specPath": null
     },
     {

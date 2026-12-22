@@ -1,0 +1,61 @@
+@let item = metric();
+<div class="totals">
+    <span
+        ><strong>{{ item.value | localizedNumber: language() : 0 : 1 }}</strong>
+        <span [hidden]="!item.goal">{{
+            'DASHBOARD.NUTRITION_DETAILS.OF_GOAL' | translate: { value: (item.goal | localizedNumber: language() : 0 : 1), unit: item.unit }
+        }}</span>
+        <span [hidden]="item.goal">{{ item.unit }}</span>
+    </span>
+    <span [hidden]="!item.goal">{{ difference() | localizedNumber: language() : 0 : 1 }} {{ item.unit }} {{ balance() | translate }}</span>
+</div>
+<fd-ui-segmented-toggle
+    size="compact"
+    appearance="soft"
+    [fullWidth]="true"
+    [stackOnNarrow]="false"
+    [ariaLabel]="'DASHBOARD.DAY_SUMMARY.SOURCES' | translate"
+    [options]="groups"
+    [selectedValue]="group()"
+    (selectedValueChange)="group.set($event)"
+/>
+<div class="sources" aria-live="polite">
+    @for (row of visible(); track $index) {
+        <div class="source">
+            <span class="name" [attr.title]="row.name">{{ row.name }}</span>
+            <strong>{{ row.amount | localizedNumber: language() : 0 : 1 }} {{ item.unit }}</strong>
+            <span class="caption"
+                ><span [hidden]="!row.fallback">{{ 'DASHBOARD.DAY_SUMMARY.MEAL_TOTAL' | translate }} · </span>{{ row.caption }}</span
+            >
+            <span class="percent">{{ row.share | localizedNumber: language() }}%</span>
+            <div class="bar"><div [style.width.%]="row.share" [style.background]="item.color"></div></div>
+        </div>
+    } @empty {
+        <p>{{ 'DASHBOARD.NUTRITION_DETAILS.EMPTY' | translate }}</p>
+    }
+</div>
+<div class="pages" [hidden]="pages() < 2">
+    <fd-ui-button
+        variant="secondary"
+        fill="outline"
+        size="xs"
+        icon="chevron_left"
+        iconSize="sm"
+        [disabled]="!page()"
+        [disabledReason]="'DASHBOARD.DAY_SUMMARY.FIRST_PAGE' | translate"
+        [ariaLabel]="'DASHBOARD.DAY_SUMMARY.PREVIOUS_PAGE' | translate"
+        (click)="page.set(page() - 1)"
+    />
+    <span>{{ 'DASHBOARD.DAY_SUMMARY.PULSE_POSITION' | translate: { current: page() + 1, total: pages() } }}</span>
+    <fd-ui-button
+        variant="secondary"
+        fill="outline"
+        size="xs"
+        icon="chevron_right"
+        iconSize="sm"
+        [disabled]="page() + 1 >= pages()"
+        [disabledReason]="'DASHBOARD.DAY_SUMMARY.LAST_PAGE' | translate"
+        [ariaLabel]="'DASHBOARD.DAY_SUMMARY.NEXT_PAGE' | translate"
+        (click)="page.set(page() + 1)"
+    />
+</div>

@@ -1,25 +1,29 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers -- Static landing preview fixtures intentionally expose concrete nutrition values. */
+import type {
+    DayNutritionSummaryData,
+    DaySummaryMeal,
+    DaySummaryProduct,
+    DaySummaryValues,
+} from '../../../../components/shared/day-nutrition-summary/day-summary.types';
 import type { MealPreviewEntry } from '../../../../components/shared/meals-preview/meals-preview-lib/meals-preview.types';
 import type { NutrientBar } from '../../../../components/shared/nutrition-summary/nutrition-summary.types';
 import type {
     NutritionTrendInsight,
     NutritionTrendPoint,
 } from '../../../../components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card';
-import type { Meal } from '../../../../shared/models/meal.data';
+import { formatDateInputValue } from '../../../../shared/lib/local-date.utils';
+import type { MealTypeOption } from '../../../../shared/lib/meal-type.util';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../shared/models/product.data';
 import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import type { QuickMealItem } from '../../../meals/contracts/quick-meal';
 
+type PreviewMeal = DaySummaryMeal & { slot: MealTypeOption };
+type PreviewDay = DayNutritionSummaryData & { meals: PreviewMeal[]; nutrientBars: NutrientBar[] };
+
 export type LandingPreviewContent = {
-    heroSummaryCard: {
-        dailyGoal: number;
-        dailyConsumed: number;
-        weeklyConsumed: number;
-        weeklyGoal: number;
-        nutrientBars: NutrientBar[];
-    };
+    heroSummaryCard: PreviewDay;
     nutritionTrend: {
         points: NutritionTrendPoint[];
         dailyGoal: number;
@@ -32,7 +36,7 @@ export type LandingPreviewContent = {
 };
 
 type TranslateFn = (key: string) => string;
-const PREVIEW_CALORIE_TOTALS = [1540, 1820, 1670, 2140, 1760, 1980, 1450];
+const PREVIOUS_DAYS = [1540, 1820, 1670, 2140, 1760, 1980];
 const PREVIEW_PROTEIN_RATIO = 0.032;
 const PREVIEW_FAT_RATIO = 0.03;
 const PREVIEW_CARB_RATIO = 0.055;
@@ -41,22 +45,22 @@ const PREVIEW_FIBER_RATIO = 0.007;
 export function buildLandingPreviewContent(translate: TranslateFn, now: Date = new Date()): LandingPreviewContent {
     const previewProducts = buildPreviewProducts(translate, now);
     const previewRecipes = buildPreviewRecipes(translate, now);
+    const heroSummaryCard = buildHeroSummaryCard(translate);
 
     return {
-        heroSummaryCard: buildHeroSummaryCard(),
-        nutritionTrend: buildNutritionTrend(now),
-        guestMealEntries: buildGuestMeals(translate, now),
+        heroSummaryCard,
+        nutritionTrend: buildNutritionTrend(now, heroSummaryCard),
+        guestMealEntries: buildGuestMeals(heroSummaryCard.meals, now),
         previewProducts,
         previewRecipes,
         previewQuickItems: buildPreviewQuickItems(previewProducts, previewRecipes),
     };
 }
 
-function buildNutritionTrend(now: Date): LandingPreviewContent['nutritionTrend'] {
-    const totals = PREVIEW_CALORIE_TOTALS;
-    const points = totals.map((calories, index) => {
+function buildNutritionTrend(now: Date, day: PreviewDay): LandingPreviewContent['nutritionTrend'] {
+    const points = PREVIOUS_DAYS.map((calories, index) => {
         const date = new Date(now);
-        date.setDate(now.getDate() - (totals.length - 1 - index));
+        date.setDate(now.getDate() - (PREVIOUS_DAYS.length - index));
 
         return {
             date: date.toISOString(),
@@ -68,26 +72,86 @@ function buildNutritionTrend(now: Date): LandingPreviewContent['nutritionTrend']
         };
     });
 
+    const { protein, ...totals } = sumNutrition(day.meals);
+    points.push({ date: now.toISOString(), proteins: protein, ...totals });
     return {
         points,
-        dailyGoal: 2000,
-        insight: { kind: 'in-progress', tone: 'neutral', metric: 'calories', current: 1450, goal: 2000 },
+        dailyGoal: day.dailyGoal,
+        insight: { kind: 'in-progress', tone: 'neutral', metric: 'calories', current: day.dailyConsumed, goal: day.dailyGoal },
     };
 }
 
-function buildHeroSummaryCard(): LandingPreviewContent['heroSummaryCard'] {
+function sumNutrition(rows: readonly DaySummaryValues[]): DaySummaryValues {
+    return rows.reduce<DaySummaryValues>(
+        (sum, row) => ({
+            calories: sum.calories + row.calories,
+            protein: sum.protein + row.protein,
+            fats: sum.fats + row.fats,
+            carbs: sum.carbs + row.carbs,
+            fiber: sum.fiber + row.fiber,
+        }),
+        { calories: 0, protein: 0, fats: 0, carbs: 0, fiber: 0 },
+    );
+}
+
+function buildPreviewDayMeals(translate: TranslateFn): PreviewMeal[] {
+    const product = (key: string, values: DaySummaryValues): DaySummaryProduct => ({
+        name: translate(`LANDING_PREVIEW_TOUR.PREVIEW_DATA.DAY_FOODS.${key}`),
+        ...values,
+    });
+    const meal = (slot: MealTypeOption, icon: DaySummaryMeal['icon'], time: string, products: DaySummaryProduct[]): PreviewMeal => ({
+        slot,
+        name: translate(`MEAL_CARD.MEAL_TYPES.${slot}`),
+        time,
+        icon,
+        products,
+        ...sumNutrition(products),
+    });
+    return [
+        meal('BREAKFAST', 'sun', '08:15', [
+            product('OATMEAL', { calories: 260, protein: 11, fats: 7, carbs: 38, fiber: 5 }),
+            product('YOGURT', { calories: 100, protein: 14, fats: 2, carbs: 6, fiber: 0 }),
+            product('BERRIES', { calories: 50, protein: 1, fats: 0, carbs: 11, fiber: 3 }),
+        ]),
+        meal('SNACK', 'apple', '10:30', [
+            product('BANANA', { calories: 100, protein: 1, fats: 0, carbs: 24, fiber: 3 }),
+            product('ALMONDS', { calories: 80, protein: 3, fats: 7, carbs: 2, fiber: 2 }),
+        ]),
+        meal('LUNCH', 'dish', '13:10', [
+            product('CHICKEN', { calories: 230, protein: 43, fats: 6, carbs: 0, fiber: 0 }),
+            product('QUINOA', { calories: 240, protein: 9, fats: 4, carbs: 42, fiber: 6 }),
+            product('SALAD', { calories: 150, protein: 3, fats: 12, carbs: 8, fiber: 5 }),
+        ]),
+        meal('SNACK', 'apple', '16:30', [
+            product('COTTAGE_CHEESE', { calories: 110, protein: 17, fats: 4, carbs: 2, fiber: 0 }),
+            product('BERRIES', { calories: 40, protein: 1, fats: 0, carbs: 9, fiber: 2 }),
+        ]),
+        meal('DINNER', 'moon', '19:45', [
+            product('SALMON', { calories: 260, protein: 28, fats: 16, carbs: 0, fiber: 0 }),
+            product('POTATOES', { calories: 170, protein: 4, fats: 0, carbs: 38, fiber: 3 }),
+            product('BROCCOLI', { calories: 60, protein: 4, fats: 1, carbs: 9, fiber: 5 }),
+        ]),
+    ];
+}
+
+export function buildHeroSummaryCard(translate: TranslateFn): PreviewDay {
+    const meals = buildPreviewDayMeals(translate);
+    const totals = sumNutrition(meals);
     return {
+        dayKey: 'preview',
+        meals,
+        mealCount: meals.length,
         dailyGoal: 2000,
-        dailyConsumed: 1450,
-        weeklyConsumed: 8200,
+        dailyConsumed: totals.calories,
+        weeklyConsumed: PREVIOUS_DAYS.reduce((sum, calories) => sum + calories, totals.calories),
         weeklyGoal: 14000,
         nutrientBars: [
             {
                 id: 'protein',
                 label: 'Protein',
                 labelKey: 'GENERAL.NUTRIENTS.PROTEIN',
-                current: 110,
-                target: 140,
+                current: totals.protein,
+                target: 150,
                 unit: 'g',
                 unitKey: 'GENERAL.UNITS.G',
                 colorStart: 'var(--fd-gradient-brand-start)',
@@ -97,7 +161,7 @@ function buildHeroSummaryCard(): LandingPreviewContent['heroSummaryCard'] {
                 id: 'carbs',
                 label: 'Carbs',
                 labelKey: 'GENERAL.NUTRIENTS.CARB',
-                current: 180,
+                current: totals.carbs,
                 target: 250,
                 unit: 'g',
                 unitKey: 'GENERAL.UNITS.G',
@@ -108,7 +172,7 @@ function buildHeroSummaryCard(): LandingPreviewContent['heroSummaryCard'] {
                 id: 'fats',
                 label: 'Fats',
                 labelKey: 'GENERAL.NUTRIENTS.FAT',
-                current: 45,
+                current: totals.fats,
                 target: 70,
                 unit: 'g',
                 unitKey: 'GENERAL.UNITS.G',
@@ -119,7 +183,7 @@ function buildHeroSummaryCard(): LandingPreviewContent['heroSummaryCard'] {
                 id: 'fiber',
                 label: 'Fiber',
                 labelKey: 'SHARED.NUTRIENTS_SUMMARY.FIBER',
-                current: 18,
+                current: totals.fiber,
                 target: 30,
                 unit: 'g',
                 unitKey: 'GENERAL.UNITS.G',
@@ -130,38 +194,25 @@ function buildHeroSummaryCard(): LandingPreviewContent['heroSummaryCard'] {
     };
 }
 
-function buildGuestMeals(translate: TranslateFn, now: Date): MealPreviewEntry[] {
-    const comment = translate('LANDING_PREVIEW_TOUR.PREVIEW_DATA.MEAL_COMMENT');
-    const lunch: Meal = {
-        id: entityId<'meal'>('guest-lunch'),
-        date: utcInstant(now.toISOString()),
-        mealType: 'LUNCH',
-        totalCalories: 430,
-        totalProteins: 24,
-        totalFats: 12,
-        totalCarbs: 52,
-        totalFiber: 7,
-        totalAlcohol: 0,
-        isNutritionAutoCalculated: true,
-        manualCalories: null,
-        manualProteins: null,
-        manualFats: null,
-        manualCarbs: null,
-        manualFiber: null,
-        manualAlcohol: null,
-        preMealSatietyLevel: null,
-        postMealSatietyLevel: null,
-        comment,
-        imageUrl: 'assets/images/stubs/meals/lunch-soup-photo.webp',
-        imageAssetId: null,
-        items: [],
-    };
-
-    return [
-        { slot: 'BREAKFAST', icon: 'wb_sunny', labelKey: 'MEAL_CARD.MEAL_TYPES.BREAKFAST', meal: null },
-        { slot: 'LUNCH', icon: 'lunch_dining', labelKey: 'MEAL_CARD.MEAL_TYPES.LUNCH', meal: lunch },
-        { slot: 'DINNER', icon: 'nights_stay', labelKey: 'MEAL_CARD.MEAL_TYPES.DINNER', meal: null },
-    ];
+function buildGuestMeals(meals: PreviewMeal[], now: Date): MealPreviewEntry[] {
+    const day = formatDateInputValue(now);
+    const entries = meals.map<MealPreviewEntry>((meal, index) => ({
+        slot: meal.slot,
+        meal: {
+            id: `guest-${index}`,
+            date: new Date(`${day}T${meal.time}:00`),
+            mealType: meal.slot,
+            totalCalories: meal.calories,
+            totalProteins: meal.protein,
+            totalFats: meal.fats,
+            totalCarbs: meal.carbs,
+            totalFiber: meal.fiber,
+            totalAlcohol: 0,
+            items: meal.products.map(({ name }) => ({ product: { name } })),
+        },
+    }));
+    entries.push({ slot: 'OTHER', icon: 'restaurant_menu', labelKey: 'MEALS_PREVIEW.PLACEHOLDER' });
+    return entries;
 }
 
 function buildPreviewProducts(translate: TranslateFn, now: Date): [Product, Product, ...Product[]] {

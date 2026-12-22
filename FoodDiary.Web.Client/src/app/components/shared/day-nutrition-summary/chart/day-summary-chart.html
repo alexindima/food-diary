@@ -1,0 +1,86 @@
+@let reading = calories();
+@let kcal = 'MEAL_RING.UNIT' | translate;
+
+<div #layout class="day-summary__layout">
+    <fd-day-summary-contour
+        class="day-summary__visual"
+        [bars]="bars()"
+        [calories]="reading"
+        [geometry]="geometry()"
+        [selected]="highlighted() ?? selected()"
+    />
+
+    <div
+        class="day-summary__calories"
+        [fdDaySummaryMetric]="interactive()"
+        [selected]="selected() === 'calories'"
+        (metricActivated)="selectMetric.emit('calories')"
+    >
+        @if (empty()) {
+            <span>{{ 'DASHBOARD.DAY_SUMMARY.CALORIES' | translate }}</span>
+        }
+        <strong class="day-summary__calorie-value">{{ reading.current | localizedNumber: language() }}</strong>
+        <span class="day-summary__goal-label">
+            {{
+                reading.goal > 0
+                    ? ('DASHBOARD.DAY_SUMMARY.OF_GOAL' | translate: { value: (reading.goal | localizedNumber: language()) })
+                    : kcal
+            }}
+        </span>
+        @if (reading.goal <= 0) {
+            <span class="day-summary__balance">{{ 'DASHBOARD.DAY_SUMMARY.NO_GOAL' | translate }}</span>
+        } @else if (reading.delta === 0) {
+            <span class="day-summary__balance day-summary__balance--met">{{ 'DASHBOARD.DAY_SUMMARY.TARGET_REACHED' | translate }}</span>
+        } @else if (!empty()) {
+            <strong class="day-summary__balance" [class.day-summary__balance--over]="reading.delta > 0">
+                {{ reading.delta > 0 ? '+' : '' }}{{ reading.difference | localizedNumber: language() }} {{ kcal }}
+            </strong>
+            <span>{{ (reading.delta > 0 ? 'DASHBOARD.DAY_SUMMARY.BALANCE_OVER' : 'DASHBOARD.DAY_SUMMARY.BALANCE_LEFT') | translate }}</span>
+        }
+    </div>
+
+    @for (bar of bars(); track bar.id) {
+        @let unit = bar.unitKey ? (bar.unitKey | translate) : bar.unit;
+        @let difference = bar.difference | localizedNumber: language() : 0 : (bar.difference < 1 ? 2 : 0);
+        <div
+            #nutrientLabel
+            [class]="`day-summary__nutrient day-summary__nutrient--${bar.id}`"
+            [class.day-summary__nutrient--missing]="bar.target <= 0"
+            [style.--tone]="bar.colorEnd"
+            [style.--empty]="bar.empty"
+            [fdDaySummaryMetric]="interactive()"
+            [selected]="selected() === bar.id"
+            (pointerenter)="highlighted.set(interactive() && $event.pointerType === 'mouse' ? bar.id : null)"
+            (pointerleave)="highlighted.set(null)"
+            (focus)="highlighted.set(interactive() ? bar.id : null)"
+            (blur)="highlighted.set(null)"
+            (metricActivated)="selectMetric.emit(bar.id)"
+        >
+            <svg class="day-summary__guide" aria-hidden="true" focusable="false">
+                <rect width="100%" height="100%" />
+            </svg>
+            <span class="day-summary__nutrient-label">
+                <fd-ui-icon [name]="bar.icon" [style.color]="bar.colorEnd" />
+                {{ bar.labelKey ? (bar.labelKey | translate) : bar.label }}
+            </span>
+            <span class="day-summary__nutrient-value">
+                <strong>{{ bar.current | localizedNumber: language() }}</strong>
+                <span>{{ bar.target > 0 ? `/ ${(bar.target | localizedNumber: language())} ` : '' }}{{ unit }}</span>
+            </span>
+            <span class="day-summary__figures">
+                @if (bar.target > 0) {
+                    <strong class="day-summary__nutrient-percent">{{ bar.percent | localizedNumber: language() }}%</strong>
+                    @if (bar.delta > 0) {
+                        <strong>+{{ difference }} {{ unit }}</strong>
+                    } @else if (bar.delta === 0) {
+                        <span>{{ 'DASHBOARD.DAY_SUMMARY.MET_SHORT' | translate }}</span>
+                    } @else if (!empty()) {
+                        <span>{{ 'DASHBOARD.DAY_SUMMARY.LEFT_SHORT' | translate: { value: difference, unit } }}</span>
+                    }
+                } @else {
+                    <span>{{ 'DASHBOARD.DAY_SUMMARY.NO_GOAL' | translate }}</span>
+                }
+            </span>
+        </div>
+    }
+</div>

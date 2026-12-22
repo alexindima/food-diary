@@ -58,30 +58,38 @@ export class LandingPreviewTourComponent {
         });
     }
 
+    protected selectPreviewMeal(id: string, summary: DayNutritionSummaryComponent, block: HTMLElement): void {
+        const index = this.preview().guestMealEntries.findIndex(entry => entry.meal?.id === id);
+        if (index !== -1) {
+            summary.seekMeal(index);
+            this.scrollIntoView(block, 'nearest');
+        }
+    }
+
     protected addPreviewProduct(product: Product, draftBlock: HTMLElement): void {
         this.quickMealService.addProduct(product);
-        this.scrollDraftIntoView(draftBlock);
+        this.scrollIntoView(draftBlock, 'center');
     }
 
     protected addPreviewRecipe(recipe: Recipe, draftBlock: HTMLElement): void {
         this.quickMealService.addRecipe(recipe);
-        this.scrollDraftIntoView(draftBlock);
+        this.scrollIntoView(draftBlock, 'center');
     }
 
     protected async navigateToAuthAsync(mode: PublicAuthMode): Promise<void> {
         await this.authNavigationService.navigateAsync(mode);
     }
 
-    private scrollDraftIntoView(draftBlock: HTMLElement): void {
+    private scrollIntoView(element: HTMLElement, block: ScrollLogicalPosition): void {
         const reducedMotionQuery = this.browserWindow.matchMedia('(prefers-reduced-motion: reduce)');
         if (reducedMotionQuery === null) {
             return;
         }
         const prefersReducedMotion = reducedMotionQuery.matches;
         const scroll = (): void => {
-            draftBlock.scrollIntoView({
+            element.scrollIntoView({
                 behavior: prefersReducedMotion ? 'instant' : 'smooth',
-                block: 'center',
+                block,
                 inline: 'nearest',
             });
         };

@@ -1,456 +1,268 @@
 :host {
     display: block;
     min-width: 0;
-    container-type: inline-size;
+    container: day / inline-size;
+    --paper: var(--fd-bg-surface);
+    --ink: var(--fd-color-text);
+    --sub: var(--fd-color-text-muted);
+    --accent: var(--fd-color-primary);
+    --line: var(--fd-color-border);
+    --hair: color-mix(in srgb, var(--line) 62%, transparent);
+    --tint: var(--fd-bg-surface-muted);
+    --soft: color-mix(in srgb, var(--accent) 6%, var(--paper));
+    --tray: color-mix(in srgb, var(--accent) 9%, var(--paper));
+    --extra: light-dark(#b84b08, #ffb374);
+}
+
+[hidden] {
+    display: none;
 }
 
 .day-summary {
+    --heading-height: calc(var(--fd-size-control-compact) - var(--fd-space-micro));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(219px, 26cqi, 253px);
+    align-items: stretch;
+    gap: calc(var(--fd-space-sm) + var(--fd-space-xs));
     position: relative;
     isolation: isolate;
-    overflow: hidden;
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     border: var(--fd-border-strong);
     border-radius: var(--fd-radius-card);
     background: var(--fd-bg-card-surface);
     box-shadow: var(--fd-shadow-lg);
-    color: var(--fd-color-text);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
 
-    &::before {
-        content: '';
-        position: absolute;
-        inset-inline-end: -12%;
-        inset-block: -8%;
-        width: 55%;
-        background: var(--fd-color-text);
-        mask: url('/assets/images/day-summary-wheat.svg') right center / contain no-repeat;
-        opacity: 0.03;
-        pointer-events: none;
-        z-index: -1;
+.overview,
+.day-summary__details {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fd-space-sm);
+}
+
+.day-summary__details {
+    // A wrapped title takes space from the body, keeping the whole panel the same height.
+    --body-height: 288px;
+    box-sizing: content-box;
+    min-block-size: calc(var(--heading-height) + var(--fd-space-xs) + var(--body-height));
+    container: side / inline-size;
+    padding-inline-start: calc(var(--fd-space-sm) + var(--fd-space-xxs) + var(--fd-space-micro));
+    border-inline-start: 1px solid var(--line);
+    gap: var(--fd-space-xs);
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+    min-height: var(--heading-height);
+    flex-shrink: 0;
+    h2,
+    h3 {
+        margin: 0;
+        line-height: 1.24;
     }
+}
 
-    &__layout {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        width: 100%;
-        gap: var(--fd-space-xs);
-        align-items: center;
+.heading h3 {
+    font-size: var(--fd-text-body-size);
+}
+.current {
+    color: var(--sub);
+    font-size: var(--fd-text-body-micro-size);
+}
+.body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    > :only-child {
+        flex: 1;
+        min-width: 0;
     }
+}
 
-    &__visual {
-        container-type: inline-size;
-        position: relative;
-        grid-area: 2 / 1 / 3 / -1;
-        width: min(100%, 364px);
-        aspect-ratio: 1;
-        justify-self: center;
-        margin-block: -30px;
+.help {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: var(--fd-space-xxs);
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    color: var(--sub);
+    font-size: var(--fd-text-body-micro-size);
+    line-height: 1.38;
+    text-wrap: pretty;
+    p {
+        margin: 0;
     }
+    p + p {
+        border-top: 1px solid var(--hair);
+        padding-block-start: var(--fd-space-xs);
+    }
+    &:focus-visible {
+        outline: var(--fd-border-width-strong) solid var(--accent);
+        outline-offset: var(--fd-space-micro);
+    }
+}
 
-    &__contour {
+.legend,
+.control {
+    margin-inline-start: auto;
+}
+.legend {
+    --fd-button-font-size: var(--fd-text-helper-size);
+    --fd-button-font-weight: var(--fd-font-weight-medium);
+}
+.hatch:not([hidden]) {
+    display: inline-block;
+    width: 14px;
+    height: 9px;
+    background: repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 4px);
+    margin-inline-end: var(--fd-space-xxs);
+}
+
+.control {
+    flex: none;
+    --fd-button-width: 34px;
+    --fd-button-height-explicit: 34px;
+    background: var(--soft);
+    border-radius: var(--fd-radius-md);
+    svg {
         display: block;
-        width: 100%;
-        height: 100%;
-        overflow: visible;
-    }
-
-    &__contour-track {
+        width: 21px;
+        height: 21px;
         fill: none;
-        stroke: var(--fd-color-text-subtle);
-        stroke-width: 46;
-        opacity: 0.05;
-    }
-
-    &__contour-path {
-        @media (prefers-reduced-motion: no-preference) {
-            transition: d 420ms ease;
-        }
-    }
-
-    // Keep opacity on the SVG group: an HTML opacity layer escapes its clip in WebKit.
-    &__contour-fill {
-        opacity: 0.85;
-    }
-
-    &__contour-color {
-        width: 100%;
-        height: 100%;
-    }
-
-    &__contour-goal,
-    &__contour-inner {
-        fill: none;
-        stroke: var(--fd-color-text-subtle);
-        stroke-width: 0.8;
-        opacity: 0.55;
-        pointer-events: none;
-    }
-
-    &__contour-goal {
-        stroke-dasharray: 3 4;
-    }
-
-    &__contour-inner {
-        stroke: var(--fd-color-text-muted);
-        stroke-width: 3;
-        opacity: 0.35;
-    }
-
-    &__calorie-ring {
-        fill: none;
-        stroke: var(--fd-color-text);
-        stroke-width: 3;
-        opacity: 0.75;
-        pointer-events: none;
-        @media (prefers-reduced-motion: no-preference) {
-            transition: stroke-dashoffset 420ms ease;
-        }
-    }
-
-    &__connector {
+        color: var(--accent);
         stroke: currentColor;
-        stroke-width: 1;
-        stroke-dasharray: 3 3;
-        opacity: 0.65;
-    }
-
-    &__anchor {
-        fill: currentColor;
-        stroke: var(--fd-bg-surface);
+        stroke-linecap: round;
+        stroke-linejoin: round;
         stroke-width: 2;
     }
-
-    &__anchor-halo {
+    .transport,
+    .repeat,
+    .close {
+        transform-box: view-box;
+        transform-origin: center;
+    }
+    .transport {
+        stroke-width: 1.42;
+        fill: currentColor;
+    }
+    .repeat,
+    .close {
         opacity: 0;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1;
+        transform: rotate(-58deg) scale(0.54);
     }
-
-    &__anchor-halo--visible {
+    &[data-mode='REPLAY'],
+    &[data-mode='CLOSE'] {
+        background: transparent;
+        svg {
+            color: var(--sub);
+        }
+        .transport {
+            opacity: 0;
+            transform: scale(0.55);
+        }
+    }
+    &[data-mode='CLOSE'] {
+        background: var(--tint);
+    }
+    &[data-mode='CLOSE'] .close,
+    &[data-mode='REPLAY'] .repeat {
         opacity: 1;
+        transform: none;
     }
+}
 
-    &__calories {
-        padding: 0;
-        border: 0;
-        background: none;
-        border-radius: var(--fd-radius-pill);
-        position: absolute;
-        inset: 29%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
+@media (prefers-reduced-motion: no-preference) {
+    .transport,
+    .repeat,
+    .close {
+        transition:
+            transform 0.18s cubic-bezier(0.2, 0.6, 0.25, 1),
+            opacity 0.16s ease;
     }
-
-    &__calorie-value {
-        font-size: min(9cqw, var(--fd-text-metric-hero-size));
-        line-height: 1.1;
-        color: var(--fd-color-text-strong);
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
+    .transport path {
+        transition: d 0.18s ease-in-out;
     }
-
-    &__unit,
-    &__goal-label,
-    &__legend,
-    &__nutrient-value {
-        color: var(--fd-color-text-muted);
+    .control {
+        transition: background 0.18s ease;
     }
+}
 
-    &__goal-label {
-        margin-top: var(--fd-space-xs);
-        font-weight: var(--fd-font-weight-regular);
-        color: var(--fd-color-text-subtle);
-    }
-
-    &__unit,
-    &__balance-label {
-        font-weight: var(--fd-font-weight-regular);
-    }
-
-    &__calories &__unit,
-    &__calories &__goal-label,
-    &__balance-label {
-        font-size: min(3.6cqw, var(--fd-text-caption-size));
-        line-height: 1.3;
-    }
-
-    &__remaining {
-        font-weight: var(--fd-font-weight-bold);
-        font-variant-numeric: tabular-nums;
-        display: flex;
-        flex-direction: column;
-        margin-top: var(--fd-space-xs);
-        padding-top: var(--fd-space-xs);
-        border-top: var(--fd-border-strong);
-        font-size: min(4.4cqw, var(--fd-text-body-sm-size));
-        line-height: 1.3;
-        white-space: nowrap;
-        color: var(--fd-color-text);
-    }
-
-    &__remaining--excess,
-    &__nutrient-percent--excess {
-        color: var(--fd-color-warning);
-    }
-
-    &__details,
-    &__nutrients {
-        display: contents;
-    }
-
-    &__nutrient {
-        display: grid;
-        background: var(--fd-bg-surface);
-        box-sizing: border-box;
-        width: 160px;
-        max-width: 100%;
-        padding: var(--fd-space-sm);
-        border: var(--fd-border-width) dashed var(--nutrient-color);
-        border-radius: var(--fd-radius-md);
-        gap: var(--fd-space-xxs);
-        min-width: 0;
-        grid-row: 1;
-    }
-
-    &__metric-action {
-        appearance: none;
-        font-family: inherit;
-        color: inherit;
-        cursor: pointer;
-
-        &:focus-visible {
-            outline: var(--fd-outline-focus-strong);
-            outline-offset: var(--fd-outline-offset);
-        }
-
-        &:hover {
-            box-shadow: var(--fd-shadow-sm);
-        }
-
-        &:active {
-            opacity: 0.85;
-        }
-    }
-
-    &__interaction-hint {
-        margin: 0 0 var(--fd-space-sm);
-    }
-
-    &__nutrient--carbs,
-    &__nutrient--fiber {
-        grid-row: 3;
-    }
-
-    &__nutrient--protein,
-    &__nutrient--carbs {
-        grid-column: 1;
-        justify-self: start;
-    }
-
-    &__nutrient--fats,
-    &__nutrient--fiber {
-        grid-column: 2;
-        justify-self: end;
-        text-align: right;
-        justify-items: end;
-    }
-
-    &__nutrient-percent {
-        font-size: var(--fd-text-body-size);
-        font-weight: var(--fd-font-weight-bold);
-        font-variant-numeric: tabular-nums;
-    }
-
-    &__nutrient-label {
-        font-weight: var(--fd-font-weight-medium);
-        display: inline-flex;
-        align-items: center;
-        gap: var(--fd-space-xs);
-    }
-
-    &__nutrient-label fd-ui-icon {
-        flex: 0 0 auto;
-    }
-
-    &__nutrient--fats .day-summary__nutrient-label,
-    &__nutrient--fiber .day-summary__nutrient-label {
-        flex-direction: row-reverse;
-    }
-
-    &__nutrient-value {
-        font-size: var(--fd-text-caption-size);
-        font-weight: var(--fd-font-weight-regular);
-        font-variant-numeric: tabular-nums;
-    }
-
-    &__legend {
-        grid-column: 1 / -1;
-        grid-row: 4;
-        margin: var(--fd-space-md) 0 0;
-        text-align: center;
-        text-wrap: balance;
-    }
-
-    &__pulse {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-rows: minmax(var(--fd-size-control-sm), auto) auto;
-        column-gap: var(--fd-space-xs);
-        row-gap: 0;
-        padding: var(--fd-space-xxs) var(--fd-space-md) var(--fd-space-sm);
-        border: var(--fd-border-strong);
-        border-radius: var(--fd-radius-card);
-        background: color-mix(in srgb, var(--fd-color-text-muted) 5%, var(--fd-bg-surface));
-        text-align: start;
-        text-wrap: pretty;
-    }
-
-    &__pulse-label,
-    &__pulse-content {
-        grid-column: 1;
-        min-width: 0;
-    }
-
-    &__pulse-label {
-        font-size: var(--fd-text-helper-size);
-        font-weight: var(--fd-font-weight-medium);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        grid-row: 1;
-        align-self: center;
-    }
-
-    &__pulse-icon {
-        color: color-mix(in srgb, var(--fd-color-amber-500) 70%, var(--fd-color-text-muted));
-    }
-
-    &__pulse-content {
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: 100%;
-        grid-column: 1 / -1;
-        grid-row: 2;
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scroll-snap-type: x mandatory;
-        @media (prefers-reduced-motion: no-preference) {
-            scroll-behavior: smooth;
-        }
-        scrollbar-width: none;
-        line-height: 1.35;
-    }
-
-    &__pulse-content > span {
-        min-width: 0;
-        scroll-snap-align: start;
-        scroll-snap-stop: always;
-        line-height: inherit;
-        font-weight: var(--fd-font-weight-regular);
-    }
-
-    &__pulse-content strong {
-        color: var(--fd-color-text);
-        font-weight: var(--fd-font-weight-bold);
-    }
-
-    &__pulse-controls {
-        --fd-button-width: var(--fd-size-control-sm);
-        --fd-button-min-width: var(--fd-size-control-sm);
-        --fd-button-touch-min-size: var(--fd-size-control-sm);
-        --fd-button-transform-hover: none;
-        font-variant-numeric: tabular-nums;
-        display: flex;
-        grid-column: 2;
-        grid-row: 1;
-        align-items: center;
-        justify-content: center;
-        gap: var(--fd-space-sm);
-
-        @media (hover: none) {
-            --fd-button-ghost-background-hover: var(--fd-button-ghost-background-default);
-        }
-    }
-
-    &__pulse-controls[hidden] {
+@container day (width >= 775px) {
+    .current {
         display: none;
     }
+}
 
-    @container (max-width: 759px) {
-        &__layout {
-            // The SVG arrives before the labels in streamed prerendered HTML.
-            // Reserve their compact rows before parsing completes; longer text can still grow.
-            --day-summary-label-lines: calc((var(--fd-text-body-sm-size) + var(--fd-text-caption-size) + var(--fd-text-body-size)) * 1.25);
-            --day-summary-label-spacing: calc((var(--fd-space-xxs) + var(--fd-space-micro) + var(--fd-border-width)) * 2);
-            --day-summary-nutrient-row-min: calc(var(--day-summary-label-lines) + var(--day-summary-label-spacing));
-            --day-summary-pulse-lines: calc(var(--fd-size-control-sm) + var(--fd-text-body-sm-size) * 1.35);
-            --day-summary-pulse-spacing: calc(
-                var(--fd-space-micro) + var(--fd-space-xxs) + var(--fd-border-width) * 2 + var(--fd-space-md)
-            );
-            --day-summary-pulse-row-min: calc(var(--day-summary-pulse-lines) + var(--day-summary-pulse-spacing));
-            grid-template-rows:
-                minmax(var(--day-summary-nutrient-row-min), max-content) auto minmax(var(--day-summary-nutrient-row-min), max-content)
-                minmax(var(--day-summary-pulse-row-min), max-content);
-        }
-
-        &__nutrient {
-            padding-block: var(--fd-space-xxs);
-            gap: var(--fd-space-micro);
-        }
-
-        &__nutrient-label,
-        &__nutrient-value,
-        &__nutrient-percent {
-            line-height: 1.25;
-        }
-
-        &__pulse {
-            padding: var(--fd-space-micro) var(--fd-space-sm) var(--fd-space-xxs);
-        }
+@container day (width < 775px) {
+    .day-summary {
+        grid-template-columns: minmax(0, 1fr);
+        gap: calc(var(--fd-space-sm) + var(--fd-space-micro));
     }
-
-    @container (min-width: 760px) {
-        &__layout {
-            grid-template-columns: 160px minmax(0, 1fr) 160px;
-            grid-template-rows: repeat(2, 152px) auto;
-            row-gap: 0;
-        }
-
-        &__visual {
-            grid-area: 1 / 2 / 3 / 3;
-            margin-block: -30px;
-        }
-
-        &__nutrient {
-            align-self: start;
-        }
-
-        &__nutrient--fats,
-        &__nutrient--fiber {
-            grid-column: 3;
-        }
-
-        &__nutrient--carbs,
-        &__nutrient--fiber {
-            grid-row: 2;
-            align-self: end;
-        }
-
-        &__legend {
-            grid-row: 3;
-        }
+    .day-summary__details {
+        --body-height: 160px;
+        border-inline-start: 0;
+        padding-inline-start: 0;
+        padding-block-start: calc(var(--fd-space-sm) + var(--fd-space-micro));
+        border-block-start: 1px solid var(--line);
     }
+}
 
-    @media (prefers-reduced-motion: reduce) {
-        &__pulse-content {
-            scroll-behavior: auto;
-        }
+@container day (534px <= width < 775px) {
+    .help {
+        flex-direction: row;
+        align-items: safe center;
+        gap: var(--fd-space-md);
+    }
+    .help p {
+        flex: 1;
+    }
+    .help p + p {
+        border: 0;
+        padding-block-start: 0;
+    }
+}
 
-        &__contour-path,
-        &__calorie-ring {
-            transition: none;
-        }
+@container day (width < 534px) {
+    .day-summary {
+        padding: var(--fd-space-sm);
+        gap: calc(var(--fd-space-xs) + var(--fd-space-micro));
+    }
+    .day-summary__details {
+        --body-height: 230px;
+        padding-block-start: var(--fd-space-xs);
+    }
+    .overview {
+        gap: var(--fd-space-xs);
+    }
+    .heading {
+        gap: var(--fd-space-xxs);
+    }
+    .heading h2,
+    .heading h3 {
+        font-size: var(--fd-text-body-sm-size);
+    }
+}
+@container day (width < 360px) {
+    .day-summary {
+        padding-inline: var(--fd-space-xs);
+    }
+    .heading h2,
+    .heading h3 {
+        font-size: var(--fd-text-body-xs-size);
+    }
+    .legend {
+        --fd-button-font-size: var(--fd-text-helper-size);
+    }
+    .help {
+        font-size: var(--fd-text-helper-size);
     }
 }

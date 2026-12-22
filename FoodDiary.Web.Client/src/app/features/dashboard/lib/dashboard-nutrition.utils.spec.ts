@@ -1,12 +1,14 @@
 import { signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 
+import { nutritionMealFixture } from '../../../../testing/nutrition-details.fixtures';
 import { requiredItem } from '../../../../testing/required-item';
 import type { DashboardSnapshot, DashboardStatistics } from '../../../shared/models/dashboard.data';
 import type { Meal } from '../../../shared/models/meal.data';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import {
+    buildDaySummaryMeals,
     createMealPreviewSignal,
     createMealRingSignal,
     createNutrientBarsSignal,
@@ -61,6 +63,27 @@ describe('dashboard-nutrition.utils', () => {
     registerNutrientSignalTests();
     registerMealRingTests();
     registerMealPreviewTests();
+});
+
+describe('Day summary meal timeline', () => {
+    it('localizes real times and orders chronologically without reordering the preview', () => {
+        const breakfast = nutritionMealFixture({ id: 'a', date: new Date('2026-10-28T08:05:00').toISOString(), mealType: 'Breakfast' });
+        const dinner = nutritionMealFixture({ id: 'b', date: new Date('2026-10-28T20:15:00').toISOString(), mealType: 'DINNER' });
+        const meals = [dinner, breakfast];
+        const summary = buildDaySummaryMeals(meals, 'ru', key => `ru:${key}`);
+        expect(summary).toMatchObject([
+            { name: 'ru:MEAL_CARD.MEAL_TYPES.BREAKFAST', time: '08:05', icon: 'sun', calories: 200, protein: 10 },
+            { name: 'ru:MEAL_CARD.MEAL_TYPES.DINNER', time: '20:15', icon: 'moon' },
+        ]);
+        expect(meals).toEqual([dinner, breakfast]);
+    });
+
+    it('preserves a manual meal without inventing an ingredient breakdown', () => {
+        const meal = nutritionMealFixture({ mealType: null, isNutritionAutoCalculated: false, totalCalories: 0, totalProteins: 0 });
+        expect(buildDaySummaryMeals([meal], 'en', key => key)).toMatchObject([
+            { name: 'MEAL_CARD.MEAL_TYPES.OTHER', calories: 0, products: [] },
+        ]);
+    });
 });
 
 function registerPlaceholderTests(): void {

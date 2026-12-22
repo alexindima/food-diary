@@ -6,7 +6,7 @@ import { requiredItem } from '../../../../testing/required-item';
 import type { DashboardSnapshot } from '../../../shared/models/dashboard.data';
 import type { DashboardSnapshotQuery } from '../api/dashboard.service';
 import { getDashboardDateUtc } from './dashboard-date.utils';
-import { loadNutritionDay } from './nutrition-details.loader';
+import { completeDashboardMeals, loadNutritionDay } from './nutrition-details.loader';
 
 const date = new Date('2026-10-28T00:00:00');
 const PAGE_SIZE = 100;
@@ -17,6 +17,15 @@ const page = (start: number, end: number): DashboardSnapshot =>
     nutritionSnapshotFixture(meals.slice(start, end), { meals: { items: meals.slice(start, end), total: meals.length } });
 
 describe('Complete nutrition day loading', () => {
+    it('keeps a single dashboard request for ordinary days and rejects mixed pages with inconsistent totals', async () => {
+        const first = nutritionSnapshotFixture([nutritionMealFixture()]);
+        const request = vi.fn(() => of(page(PAGE_SIZE, MEAL_COUNT)));
+        expect(await firstValueFrom(completeDashboardMeals(first, query, request))).toBe(first);
+        expect(request).not.toHaveBeenCalled();
+        await expect(firstValueFrom(completeDashboardMeals(page(0, PAGE_SIZE), query, request))).rejects.toThrow('Nutrition day changed');
+        expect(request).toHaveBeenCalledExactlyOnceWith({ ...query, page: 2, pageSize: PAGE_SIZE });
+    });
+
     it('loads beyond the dashboard preview and publishes only after the last page', () => {
         const secondPage = new Subject<DashboardSnapshot>();
         const request = vi

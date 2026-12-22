@@ -28,7 +28,11 @@ describe('HeroComponent hydration', () => {
             const blocks = await fixture.getDeferBlocks();
             expect(blocks).toHaveLength(1);
             await blocks[0]?.render(DeferBlockState.Complete);
-            expect(element.querySelector('fd-day-nutrition-summary')).not.toBeNull();
+            expect(element.querySelector('fd-day-nutrition-summary')).toMatchObject({
+                interactive: true,
+                demo: true,
+                data: { mealCount: 5, dayKey: 'preview' },
+            });
         } finally {
             fixture.destroy();
         }

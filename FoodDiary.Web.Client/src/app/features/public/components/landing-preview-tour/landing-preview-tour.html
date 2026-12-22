@@ -8,8 +8,8 @@
             </div>
 
             <div class="landing-preview__showcase-grid">
-                <div class="landing-preview__hero-card landing-preview__hero-card--embedded">
-                    <fd-day-nutrition-summary [data]="preview().heroSummaryCard" />
+                <div #summaryBlock class="landing-preview__hero-card landing-preview__hero-card--embedded">
+                    <fd-day-nutrition-summary #summary [data]="preview().heroSummaryCard" [interactive]="true" [demo]="true" />
                 </div>
 
                 <div class="landing-preview__meals-card">
@@ -20,6 +20,7 @@
                         [entries]="preview().guestMealEntries"
                         [showAddButtons]="true"
                         (add)="navigateToAuthAsync('register')"
+                        (open)="selectPreviewMeal($event.id, summary, summaryBlock)"
                         (viewAll)="navigateToAuthAsync('login')"
                     />
 

@@ -1,220 +1,218 @@
 import {
+    afterNextRender,
     afterRenderEffect,
     ChangeDetectionStrategy,
     Component,
     computed,
-    type ElementRef,
+    DestroyRef,
+    DOCUMENT,
+    effect,
+    ElementRef,
     inject,
     input,
-    linkedSignal,
-    output,
     signal,
+    untracked,
     viewChild,
-    viewChildren,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
-import { merge, startWith } from 'rxjs';
+import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { LocalizedNumberPipe } from '../../../shared/i18n/localized-number.pipe';
-import { getLocalizedNumberFormatter } from '../../../shared/i18n/localized-number-formatter';
-import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
-import { requiredAt } from '../../../shared/lib/required-at';
-import { DashboardWidgetFrameComponent } from '../dashboard-widget-frame/dashboard-widget-frame';
-import type { NutrientBar } from '../nutrition-summary/nutrition-summary.types';
-import { buildDayNutrientContour, EXTREME_NUTRIENT_PERCENT, getDayNutrientAnchor } from './day-nutrition-contour.utils';
-import { buildDayNutrientBarViewModels, calculateDaySummaryPercent } from './day-nutrition-summary.utils';
-import { DaySummaryMetricDirective } from './day-summary-metric.directive';
+import { DaySummaryChartComponent } from './chart/day-summary-chart';
+import type { DayNutritionSummaryData } from './day-summary.types';
+import { DaySummaryPlayback } from './day-summary-playback';
+import { DaySummaryDetailsComponent, type SummaryMetric } from './details/day-summary-details';
+import { DaySummaryEmptyComponent } from './empty/day-summary-empty';
+import { DaySummaryPulseComponent } from './pulse/day-summary-pulse';
 
-const PERCENT = 100;
-const COMPARISON_MAXIMUM_FRACTION_DIGITS = 3;
-let uniqueId = 0;
+function isMetric(key: string | null): key is keyof typeof METRIC_ICONS {
+    return key !== null && Object.hasOwn(METRIC_ICONS, key);
+}
 
-type DayNutritionSummaryData = {
-    dailyGoal: number;
-    mealCount?: number;
-    dailyConsumed: number;
-    weeklyConsumed: number;
-    weeklyGoal: number | null;
-    nutrientBars: NutrientBar[] | null;
+const METRIC_ICONS = {
+    calories: 'local_fire_department',
+    protein: 'fitness_center',
+    carbs: 'grass',
+    fats: 'water_drop',
+    fiber: 'spa',
 };
 
 @Component({
     selector: 'fd-day-nutrition-summary',
     imports: [
-        DaySummaryMetricDirective,
+        DaySummaryChartComponent,
+        DaySummaryPulseComponent,
+        DaySummaryEmptyComponent,
+        DaySummaryDetailsComponent,
         LocalizedNumberPipe,
         TranslatePipe,
-        DashboardWidgetFrameComponent,
-        FdUiIconComponent,
         FdUiButtonComponent,
+        FdUiHintDirective,
+        FdUiIconComponent,
     ],
     templateUrl: './day-nutrition-summary.html',
     styleUrl: './day-nutrition-summary.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '(keydown.escape)': 'dismiss($event)' },
 })
 export class DayNutritionSummaryComponent {
-    private readonly translateService = inject(TranslateService);
-
-    private readonly visual = viewChild<ElementRef<HTMLElement>>('visual');
-    private readonly visualLayout = viewChild.required<ElementRef<HTMLElement>>('visualLayout');
-    private readonly pulseViewport = viewChild<ElementRef<HTMLElement>>('pulseViewport');
-    private readonly nutrientLabels = viewChildren<ElementRef<HTMLElement>>('nutrientLabel');
-    protected readonly connectorEnds = signal<Record<string, { x: number; y: number }>>({});
-    private readonly translationChange = toSignal(
-        merge(this.translateService.onLangChange, this.translateService.onTranslationChange).pipe(startWith(null)),
-        { initialValue: null },
-    );
+    private readonly document = inject(DOCUMENT);
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly translate = inject(TranslateService);
+    private readonly destroyRef = inject(DestroyRef);
 
     public readonly data = input.required<DayNutritionSummaryData>();
     public readonly interactive = input(false);
-    public readonly details = output<string>();
-    protected readonly insightIndex = linkedSignal({ source: this.data, computation: () => 0 });
-    protected readonly insights = computed(() => {
-        this.translationChange();
-        const translate = (key: string): string => this.translateService.instant(`DASHBOARD.DAY_SUMMARY.${key}`);
-        const bars = this.bars().filter(bar => bar.target > 0);
-        if ((this.data().mealCount ?? 0) === 0 && this.data().dailyConsumed === 0 && bars.every(bar => bar.current === 0)) {
-            return [{ title: translate('PULSE_EMPTY_TITLE'), text: translate('PULSE_EMPTY_TEXT') }];
-        }
-        const result = [{ title: translate('PULSE_CALORIES'), text: this.calorieComparisonText() }];
-        const highest = [...bars].sort((a, b) => b.percent - a.percent).at(0);
-        const lowest = [...bars].sort((a, b) => a.percent - b.percent).at(0);
-        if (highest !== undefined && highest.current > highest.target) {
-            result.push({ title: highest.labelText, text: highest.comparisonText });
-        }
-        if (lowest !== undefined && lowest.current < lowest.target) {
-            result.push({ title: lowest.labelText, text: lowest.comparisonText });
-        }
-        return result;
-    });
-    protected readonly activeInsight = computed(() => requiredAt(this.insights(), this.insightIndex() % this.insights().length));
+    public readonly demo = input(false);
 
-    protected moveInsight(viewport: HTMLElement, direction: number): void {
-        const index = (this.insightIndex() + direction + this.insights().length) % this.insights().length;
-        viewport.scrollTo({ left: index * viewport.clientWidth });
-    }
+    private readonly side = viewChild.required<ElementRef<HTMLElement>>('side');
+    private readonly sideButton = viewChild.required<FdUiButtonComponent>('sideButton');
+    private trigger: HTMLElement | null = null;
+    private observer?: IntersectionObserver;
 
-    protected onPulseScroll(): void {
-        const viewport = this.pulseViewport()?.nativeElement;
-        if (viewport === undefined || viewport.clientWidth === 0) {
-            return;
-        }
-        const index = Math.round(viewport.scrollLeft / viewport.clientWidth);
-        this.insightIndex.set(Math.max(0, Math.min(index, this.insights().length - 1)));
-    }
-    protected readonly chartId = `day-nutrition-${uniqueId++}`;
-    protected readonly language = computed(() => {
-        this.translationChange();
-        return resolveTranslateLanguage(this.translateService);
-    });
-    protected readonly dailyPercent = computed(() => calculateDaySummaryPercent(this.data().dailyConsumed, this.data().dailyGoal));
-    protected readonly calorieRingProgress = computed(() => {
-        const { dailyConsumed, dailyGoal } = this.data();
-        if (!Number.isFinite(dailyConsumed) || !Number.isFinite(dailyGoal) || dailyGoal <= 0) {
-            return 0;
-        }
-        return Math.min(PERCENT, Math.max(0, (dailyConsumed / dailyGoal) * PERCENT));
-    });
-    protected readonly calorieDifference = computed(() => Math.abs(this.data().dailyGoal - this.data().dailyConsumed));
-    protected readonly calorieComparisonText = computed(() => {
-        this.translationChange();
-
-        return this.buildComparisonText(this.data().dailyConsumed, this.data().dailyGoal, this.translateService.instant('MEAL_RING.UNIT'));
-    });
-    protected readonly bars = computed(() => {
-        this.translationChange();
-
-        return buildDayNutrientBarViewModels(this.data().nutrientBars ?? [], PERCENT).map(bar => {
-            const unitText = bar.unitKey !== undefined && bar.unitKey.length > 0 ? this.translateService.instant(bar.unitKey) : bar.unit;
-
-            return {
-                ...bar,
-                icon: this.getNutrientIcon(bar.id),
-                labelText: bar.labelKey !== undefined && bar.labelKey.length > 0 ? this.translateService.instant(bar.labelKey) : bar.label,
-                unitText,
-                anchor: getDayNutrientAnchor(bar.id, bar.percent),
-                isExtreme: bar.percent >= EXTREME_NUTRIENT_PERCENT,
-                comparisonText: this.buildComparisonText(bar.current, bar.target, unitText),
-            };
-        });
-    });
-
-    protected readonly contourPath = computed(() => buildDayNutrientContour(this.bars()));
-    protected readonly contourGradient = computed(() => {
-        const colors = ['fats', 'fiber', 'carbs', 'protein', 'fats'].map(
-            id => this.bars().find(bar => bar.id === id)?.colorEnd ?? 'transparent',
+    protected readonly playback = new DaySummaryPlayback(this.data);
+    protected readonly panel = signal<string | null>(null);
+    protected readonly language = computed(() => this.translate.currentLang() ?? 'en');
+    protected readonly time = computed(() => this.data().meals[this.playback.index()]?.time);
+    protected readonly meals = computed(() => this.data().meals.slice(0, this.playback.index() + 1));
+    protected readonly overflow = computed(() => {
+        const { dailyConsumed, dailyGoal, nutrientBars } = this.data();
+        return (
+            (dailyGoal > 0 && dailyConsumed > dailyGoal) || nutrientBars?.some(bar => bar.target > 0 && bar.current > bar.target) === true
         );
-        return `conic-gradient(from 45deg, ${colors.join(', ')})`;
+    });
+    protected readonly showLegend = computed(() => this.interactive() && (this.overflow() || !this.playback.atEnd()));
+    protected readonly showControl = computed(() => this.interactive() && (this.panel() !== null || this.playback.last() > 0));
+    protected readonly control = computed(() => {
+        if (this.panel() !== null) {
+            return 'CLOSE';
+        }
+        if (this.playback.playing()) {
+            return 'PAUSE';
+        }
+        if (this.playback.atEnd()) {
+            return 'REPLAY';
+        }
+        return this.playback.index() === 0 ? 'PLAY' : 'CONTINUE';
+    });
+    private readonly bar = computed(() => this.data().nutrientBars?.find(item => item.id === this.panel()));
+    protected readonly metric = computed<SummaryMetric | null>(() => {
+        this.language();
+        const key = this.panel();
+        if (!isMetric(key)) {
+            return null;
+        }
+        const bar = this.bar();
+        return {
+            key,
+            value: this.playback.target()[key],
+            goal: bar?.target ?? this.data().dailyGoal,
+            unit:
+                bar !== undefined
+                    ? bar.unitKey !== undefined && bar.unitKey.length > 0
+                        ? this.translate.instant(bar.unitKey)
+                        : bar.unit
+                    : this.translate.instant('MEAL_RING.UNIT'),
+            color: bar?.colorEnd ?? 'var(--accent)',
+        };
+    });
+    protected readonly sideIcon = computed(() => {
+        const metric = this.metric();
+        return metric !== null ? METRIC_ICONS[metric.key] : this.panel() !== null ? 'info_outline' : 'auto_awesome';
+    });
+    protected readonly sideTitle = computed(() => {
+        const bar = this.bar();
+        if (bar !== undefined) {
+            return bar.labelKey ?? bar.label;
+        }
+        if (this.metric() !== null) {
+            return 'DASHBOARD.DAY_SUMMARY.CALORIES';
+        }
+        return this.panel() !== null ? 'DASHBOARD.DAY_SUMMARY.HELP_TITLE' : 'DASHBOARD.DAY_SUMMARY.PULSE_TITLE';
     });
 
     public constructor() {
-        afterRenderEffect(() => {
-            this.data();
-            const viewport = this.pulseViewport()?.nativeElement;
-            if (viewport !== undefined && viewport.scrollLeft !== 0) {
-                viewport.scrollTo({ left: 0, behavior: 'instant' });
-            }
+        effect(() => {
+            const data = this.data();
+            this.interactive();
+            untracked(() => {
+                this.panel.set(null);
+                this.trigger = null;
+                this.playback.reset(data.dayKey);
+            });
         });
-        afterRenderEffect(onCleanup => {
-            const visual = this.visual()?.nativeElement;
-            const labels = this.nutrientLabels().map(label => label.nativeElement);
-            const bars = this.bars();
-            if (visual === undefined || typeof ResizeObserver === 'undefined') {
+        afterRenderEffect(() => {
+            if (this.panel() === null) {
                 return;
             }
-
-            const update = (): void => {
-                const chart = visual.getBoundingClientRect();
-                if (chart.width === 0) {
-                    return;
-                }
-                const viewBoxSize = 416;
-                const viewBoxOffset = -48;
-                const half = 2;
-                const scale = viewBoxSize / chart.width;
-                const ends: Record<string, { x: number; y: number }> = {};
-                labels.forEach((label, index) => {
-                    const bar = bars[index];
-                    if (bar === undefined || bar.anchor === null) {
-                        return;
-                    }
-                    const rect = label.getBoundingClientRect();
-                    const x = (rect.left + rect.width / half - chart.left) * scale + viewBoxOffset;
-                    const y = (rect.top + rect.height / half - chart.top) * scale + viewBoxOffset;
-                    const dx = x - bar.anchor.x;
-                    const dy = y - bar.anchor.y;
-                    const inset = Math.min(((rect.width / half) * scale) / Math.abs(dx), ((rect.height / half) * scale) / Math.abs(dy), 1);
-                    ends[bar.id] = { x: x - dx * inset, y: y - dy * inset };
-                });
-                this.connectorEnds.set(ends);
-            };
-            const observer = new ResizeObserver(update);
-            observer.observe(visual);
-            observer.observe(this.visualLayout().nativeElement);
-            labels.forEach(label => {
-                observer.observe(label);
-            });
-            update();
-            onCleanup(() => {
-                observer.disconnect();
-            });
+            if (this.trigger?.matches(':focus-visible') === true) {
+                this.sideButton().focus();
+            }
+            // On a phone the newly opened breakdown can be below the fold.
+            const side = this.side().nativeElement;
+            if (side.getBoundingClientRect().bottom > this.document.documentElement.clientHeight) {
+                side.scrollIntoView({ block: 'nearest' });
+            }
         });
+        afterNextRender(() => {
+            if (typeof IntersectionObserver !== 'undefined' && this.demo()) {
+                this.observer = new IntersectionObserver(entries => {
+                    if (entries.some(entry => entry.isIntersecting)) {
+                        this.observer?.disconnect();
+                        this.playback.enter();
+                    }
+                });
+                this.observer.observe(this.host.nativeElement);
+            }
+        });
+        this.destroyRef.onDestroy(() => this.observer?.disconnect());
     }
 
-    private getNutrientIcon(id: string): string {
-        return id === 'protein' ? 'fitness_center' : id === 'carbs' ? 'grass' : id === 'fats' ? 'water_drop' : 'spa';
-    }
-
-    private buildComparisonText(current: number, target: number, unit: string): string {
-        const difference = Math.round(Math.abs(target - current));
-        if (current === target) {
-            return this.translateService.instant('DASHBOARD.DAY_SUMMARY.TARGET_REACHED');
+    // eslint-disable-next-line local/prefer-protected-template-members -- The landing tour also selects a meal from its adjacent list.
+    public seekMeal(index: number): void {
+        if (this.interactive() && Number.isInteger(index) && index >= 0 && index < this.data().meals.length) {
+            this.observer?.disconnect();
+            this.panel.set(null);
+            this.playback.seek(index);
         }
+    }
 
-        const key = current > target ? 'DASHBOARD.DAY_SUMMARY.EXCEEDED_BY' : 'DASHBOARD.DAY_SUMMARY.REMAINING';
-        const value = getLocalizedNumberFormatter(this.language(), 0, COMPARISON_MAXIMUM_FRACTION_DIGITS).format(difference);
-        return this.translateService.instant(key, { value, unit });
+    protected select(key: string): void {
+        this.observer?.disconnect();
+        this.playback.stop();
+        if (this.panel() === key) {
+            this.dismiss();
+            return;
+        }
+        const active = this.document.activeElement;
+        this.trigger = active instanceof HTMLElement && this.host.nativeElement.contains(active) ? active : null;
+        this.panel.set(key);
+    }
+
+    protected dismiss(event?: Event): void {
+        if (this.panel() !== null) {
+            event?.stopPropagation();
+            this.panel.set(null);
+            this.trigger?.focus({ preventScroll: true });
+            this.trigger = null;
+        }
+    }
+
+    protected legend(): void {
+        if (this.playback.atEnd()) {
+            this.select('help');
+        } else {
+            this.panel.set(null);
+            this.playback.seek(this.playback.last());
+        }
+    }
+
+    protected activate(): void {
+        this.observer?.disconnect();
+        if (this.panel() !== null) {
+            this.dismiss();
+        } else if (this.interactive()) {
+            this.playback.toggle();
+        }
     }
 }

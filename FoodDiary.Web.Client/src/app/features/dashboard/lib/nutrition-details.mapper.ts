@@ -1,6 +1,7 @@
+import type { DaySummaryProduct } from '../../../components/shared/day-nutrition-summary/day-summary.types';
 import type { DashboardSnapshot } from '../../../shared/models/dashboard.data';
 import type { Meal, MealItem } from '../../../shared/models/meal.data';
-import type { NutritionMetric, NutritionSource } from '../models/nutrition-details.types';
+import { NUTRITION_METRICS, type NutritionMetric, type NutritionSource } from '../models/nutrition-details.types';
 
 const TOTAL_ROUNDING_TOLERANCE = 0.011;
 // Dashboard statistics round to two decimals. Allow for that rounding and floating-point sums.
@@ -77,6 +78,29 @@ export function buildNutritionSources(meals: readonly Meal[], metric: NutritionM
     return meals.flatMap(meal => buildMealSources(meal, metric, language)).sort((left, right) => right.value - left.value);
 }
 
+/** A meal with manual totals or incomplete saved items only has a reliable meal-level breakdown. */
+export function buildDaySummaryProducts(meal: Meal, language: string): DaySummaryProduct[] {
+    if (!meal.isNutritionAutoCalculated) {
+        return [];
+    }
+    const products = new Map<string, DaySummaryProduct>();
+    for (const metric of NUTRITION_METRICS) {
+        const sources = savedItemSources(meal, metric, language);
+        if (sources === null) {
+            return [];
+        }
+        for (const { id, name, value } of sources) {
+            if (name === null || name.trim().length === 0) {
+                return [];
+            }
+            const product = products.get(id) ?? { name, calories: 0, protein: 0, fats: 0, carbs: 0, fiber: 0 };
+            product[metric] = value;
+            products.set(id, product);
+        }
+    }
+    return [...products.values()];
+}
+
 function buildMealSources(meal: Meal, metric: NutritionMetric, language: string): NutritionSource[] {
     const total = meal[METRIC_FIELDS[metric].total];
     if (total <= 0) {
@@ -89,7 +113,11 @@ function buildMealSources(meal: Meal, metric: NutritionMetric, language: string)
     if (!meal.isNutritionAutoCalculated) {
         return fallback('manual');
     }
+    return savedItemSources(meal, metric, language)?.filter(source => source.value > 0) ?? fallback('unavailable');
+}
 
+function savedItemSources(meal: Meal, metric: NutritionMetric, language: string): NutritionSource[] | null {
+    const total = meal[METRIC_FIELDS[metric].total];
     // Read the saved projection only; never resolve today's product/recipe in a historical meal.
     const items = meal.items.map(item => itemSource(meal, item, metric));
     const sources = items.filter((source): source is NutritionSource => source !== null);
@@ -98,9 +126,9 @@ function buildMealSources(meal: Meal, metric: NutritionMetric, language: string)
     // Stored meal totals round to two decimals. An incomplete or changed projection must
     // not masquerade as a complete product breakdown or redistribute manual differences.
     if (items.includes(null) || !Number.isFinite(sum) || Math.abs(sum - total) > TOTAL_ROUNDING_TOLERANCE) {
-        return fallback('unavailable');
+        return null;
     }
-    return sources.filter(source => source.value > 0);
+    return sources;
 }
 
 function itemSource(meal: Meal, item: MealItem, metric: NutritionMetric): NutritionSource | null {

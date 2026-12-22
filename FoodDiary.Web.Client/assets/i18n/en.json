@@ -1059,23 +1059,53 @@
             "OPEN_DIARY": "Open food log"
         },
         "DAY_SUMMARY": {
-            "PULSE_PREVIOUS": "Previous insight",
-            "PULSE_NEXT": "Next insight",
+            "FIRST_PAGE": "This is the first page",
+            "LAST_PAGE": "This is the last page",
+            "PULSE_FIRST": "This is the first meal",
+            "PULSE_LAST": "This is the last meal",
+            "PULSE_PREVIOUS": "Previous meal",
+            "PULSE_NEXT": "Next meal",
             "BALANCE_LEFT": "remaining",
             "BALANCE_OVER": "over goal",
-            "HELP_TITLE": "How to read the shape",
+            "HELP_TITLE": "Reading the summary",
             "PULSE_CALORIES": "Daily calories",
-            "PULSE_EMPTY_TEXT": "Add the first meal for this day",
+            "PULSE_EMPTY_TEXT": "After your first meal, you’ll see your calories throughout the day here.",
             "PULSE_EMPTY_TITLE": "No meals recorded yet",
             "PULSE_TITLE": "Daily pulse",
-            "PETAL_LEGEND": "Inner ring = calorie progress. Dashed outline = 100% of nutrient goals. Above 100%, growth is compressed and capped. Double marker = 250% or more.",
+            "PETAL_LEGEND": "The dashed line marks daily goals. Hatching shows how far each nutrient goes past its goal.",
             "OF_GOAL": "of {{value}} kcal",
             "TITLE": "Day summary",
             "GOAL_MARKER": "Nutrient goal",
             "CALORIE_PROGRESS": "Daily calorie progress",
             "REMAINING": "{{value}} {{unit}} remaining",
             "EXCEEDED_BY": "Exceeded by {{value}} {{unit}}",
-            "TARGET_REACHED": "Target reached"
+            "TARGET_REACHED": "Target reached",
+            "PULSE_GOAL": "Goal {{value}} kcal",
+            "PULSE_SHARE": "{{value}}% of day",
+            "PULSE_SEEK": "Meal on chart",
+            "PULSE_POSITION": "{{current}} of {{total}}",
+            "PULSE_VALUE": "{{name}}, {{time}}, {{value}} kcal. Total {{total}} kcal",
+            "GOAL_ARC": "Goal · 100%",
+            "NO_GOAL": "No goal",
+            "LEFT_SHORT": "{{value}} {{unit}} left",
+            "MET_SHORT": "On goal",
+            "AS_OF": "By {{time}}",
+            "ALL_DAY": "Full day",
+            "OVER": "Over goal",
+            "PLAY": "Play day",
+            "CONTINUE": "Continue from this meal",
+            "PAUSE": "Pause",
+            "REPLAY": "Replay day",
+            "CLOSE": "Return to daily pulse",
+            "RING_HELP": "The inner ring tracks calories. A second lap shows progress up to 200% of your goal.",
+            "PULSE_HELP": "Pick a meal on the chart to see totals at that time. Select calories or a nutrient to see its sources.",
+            "CALORIES": "Calories",
+            "SOURCES": "Group sources by",
+            "PRODUCTS": "Foods",
+            "MEALS": "Meals",
+            "PREVIOUS_PAGE": "Previous page",
+            "NEXT_PAGE": "Next page",
+            "MEAL_TOTAL": "Meal total"
         },
         "SUBTITLE": "Daily overview",
         "TITLE": "Meal for today",
@@ -2784,7 +2814,7 @@
             "FEATURE_4": "Weight, waist, fasting, and weekly reviews",
             "FEATURE_5": "Controlled nutrition professional access",
             "NOTE_TITLE": "No scattered spreadsheets",
-            "NOTE_TEXT": "Demo values show how the summary works. Set your own goals in your account."
+            "NOTE_TEXT": "Select a point on the chart or replay the day to see how each meal changed the totals."
         },
         "MOCK_TITLE": "Food Diary Dashboard",
         "MOCK_CALORIES": "Consumed today",
@@ -2964,8 +2994,8 @@
                 },
                 "SUMMARY": {
                     "EYEBROW": "Overview",
-                    "TITLE": "Daily totals stay visible",
-                    "SUBTITLE": "Calories and macro balance update as you build a plan."
+                    "TITLE": "See how the day unfolded",
+                    "SUBTITLE": "Choose a meal in the list to see your calorie and nutrient totals up to that point."
                 },
                 "NUTRITION": {
                     "EYEBROW": "Nutrition",
@@ -3001,7 +3031,20 @@
             "DRAWER_HINT": "Preview: edit and save actions unlock after you sign up."
         },
         "PREVIEW_DATA": {
-            "MEAL_COMMENT": "Quinoa salad with chicken and avocado",
+            "DAY_FOODS": {
+                "OATMEAL": "Oatmeal with milk",
+                "YOGURT": "Greek yogurt",
+                "BERRIES": "Berries",
+                "BANANA": "Banana",
+                "ALMONDS": "Almonds",
+                "CHICKEN": "Chicken breast",
+                "QUINOA": "Quinoa",
+                "SALAD": "Avocado salad",
+                "COTTAGE_CHEESE": "Cottage cheese",
+                "SALMON": "Salmon",
+                "POTATOES": "Roast potatoes",
+                "BROCCOLI": "Broccoli"
+            },
             "PRODUCTS": {
                 "YOGURT": {
                     "NAME": "Greek yogurt 2%",

@@ -1,0 +1,65 @@
+@let reading = calories();
+<!-- A shared ring represents one value. This contour combines four independently moving peaks with the calorie ring. -->
+<svg class="day-summary__contour" viewBox="-48 -48 416 416" aria-hidden="true" focusable="false">
+    <defs>
+        <clipPath [id]="chartId">
+            <path class="day-summary__contour-path" clip-rule="evenodd" [attr.d]="shape().path" />
+        </clipPath>
+        <pattern width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)" [id]="`${chartId}-stripe`">
+            <path class="day-summary__stripe" d="M0 0V6" />
+        </pattern>
+        <path [id]="`${chartId}-arc`" [attr.d]="shape().goalArc" />
+    </defs>
+    <circle class="day-summary__track" cx="160" cy="160" r="140" />
+    <g class="day-summary__contour-fill" [attr.clip-path]="`url(#${chartId})`">
+        <foreignObject x="-48" y="-48" width="416" height="416">
+            <div class="day-summary__contour-color" [style.background]="gradient()"></div>
+        </foreignObject>
+        <path
+            fill-rule="evenodd"
+            d="M-48 -48H368V368H-48Z M20 160a140 140 0 1 0 280 0a140 140 0 1 0 -280 0Z"
+            [attr.fill]="`url(#${chartId}-stripe)`"
+        />
+    </g>
+    @if (hasGoal()) {
+        <circle class="day-summary__contour-goal" cx="160" cy="160" r="140" />
+        <text class="day-summary__caption" text-anchor="middle" [attr.font-size]="labelSize()">
+            <textPath startOffset="50%" [attr.href]="`#${chartId}-arc`">{{ 'DASHBOARD.DAY_SUMMARY.GOAL_ARC' | translate }}</textPath>
+        </text>
+    }
+    <g transform="rotate(-90 160 160)">
+        <circle class="day-summary__groove" cx="160" cy="160" r="94" />
+        <circle
+            class="day-summary__calorie-ring"
+            cx="160"
+            cy="160"
+            r="94"
+            pathLength="100"
+            stroke-dasharray="100 100"
+            [attr.stroke-dashoffset]="reading.remaining"
+            [attr.opacity]="reading.remaining < 100 ? 1 : 0"
+        />
+        @if (reading.overflow > 0) {
+            <circle
+                class="day-summary__overflow"
+                cx="160"
+                cy="160"
+                r="94"
+                pathLength="100"
+                stroke-dasharray="100 100"
+                [attr.stroke-dashoffset]="100 - reading.overflow"
+            />
+        }
+    </g>
+    @for (bar of bars(); track bar.id) {
+        @if (bar.anchor; as anchor) {
+            <g [style.color]="bar.colorEnd" [class.day-summary__highlight]="selected() === bar.id">
+                @if (geometry().ends[$index]; as end) {
+                    <line class="day-summary__connector" [attr.x1]="end.x" [attr.y1]="end.y" [attr.x2]="anchor.x" [attr.y2]="anchor.y" />
+                }
+                <circle class="day-summary__halo" [attr.r]="9 * geometry().unitsPerPixel" [attr.cx]="anchor.x" [attr.cy]="anchor.y" />
+                <circle class="day-summary__anchor" [attr.r]="5.1 * geometry().unitsPerPixel" [attr.cx]="anchor.x" [attr.cy]="anchor.y" />
+            </g>
+        }
+    }
+</svg>

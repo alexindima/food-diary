@@ -1,0 +1,106 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    gap: calc(var(--fd-space-xs) + var(--fd-space-micro));
+    font-size: var(--fd-text-helper-size);
+    line-height: 1.3;
+    color: var(--sub);
+}
+.totals,
+.pages {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--fd-space-xxs);
+    align-items: center;
+    flex-wrap: wrap;
+    &[hidden] {
+        display: none;
+    }
+}
+.totals strong {
+    font-size: var(--fd-text-title-sm-size);
+}
+.totals > span:first-child {
+    display: inline-flex;
+    gap: var(--fd-space-xxs);
+    align-items: baseline;
+}
+.sources {
+    display: grid;
+    align-content: start;
+    gap: var(--fd-space-xs);
+}
+.source {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+}
+.name,
+strong {
+    color: var(--ink);
+    font-size: var(--fd-text-body-micro-size);
+}
+.caption,
+.name {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.percent,
+strong {
+    text-align: end;
+}
+.bar {
+    margin-top: var(--fd-space-xxs);
+    grid-column: 1/-1;
+    height: 4px;
+    border-radius: var(--fd-radius-sm);
+    background: var(--tray);
+    div {
+        height: 100%;
+        border-radius: inherit;
+    }
+}
+.pages {
+    --fd-button-touch-min-size: var(--fd-size-control-sm);
+    margin-top: auto;
+}
+
+@container day (width < 775px) {
+    .totals {
+        display: none;
+    }
+}
+@container day (534px <= width < 775px) {
+    :host {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+        grid-template-rows: auto 1fr;
+        gap: calc(var(--fd-space-xs) + var(--fd-space-micro)) var(--fd-space-lg);
+        padding-top: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+        box-sizing: border-box;
+    }
+    .sources {
+        grid-area: 1 / 2 / -1 / 3;
+    }
+    .pages {
+        margin-top: 0;
+        align-self: start;
+    }
+}
+@container day (width < 534px) {
+    :host,
+    .sources {
+        gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+    }
+}
+@container side (width < 222px) {
+    .totals {
+        font-size: calc(var(--fd-text-helper-size) * 0.92);
+    }
+    .totals strong {
+        font-size: var(--fd-text-body-size);
+    }
+}

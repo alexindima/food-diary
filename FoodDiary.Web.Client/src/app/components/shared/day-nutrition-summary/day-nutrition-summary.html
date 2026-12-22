@@ -1,169 +1,100 @@
+@let frame = playback.frame();
+@let atEnd = playback.atEnd();
+@let mode = control();
+@let action = `DASHBOARD.DAY_SUMMARY.${mode}` | translate;
 <section class="day-summary" [attr.aria-label]="'DASHBOARD.DAY_SUMMARY.TITLE' | translate">
-    <fd-dashboard-widget-frame
-        [title]="'DASHBOARD.DAY_SUMMARY.TITLE' | translate"
-        [helpText]="'DASHBOARD.DAY_SUMMARY.PETAL_LEGEND' | translate"
-    >
-        <p class="day-summary__interaction-hint fd-ui-caption fd-ui-text-muted" [hidden]="!interactive()">
-            {{ 'DASHBOARD.NUTRITION_DETAILS.INTERACTION_HINT' | translate }}
-        </p>
-        <div #visualLayout class="day-summary__layout">
-            <div #visual class="day-summary__visual">
-                <!-- A data-shaped SVG is local to this summary; UI-kit rings encode a single metric. -->
-                <svg class="day-summary__contour" viewBox="-48 -48 416 416" aria-hidden="true" focusable="false">
-                    <defs>
-                        <clipPath [id]="chartId">
-                            <path class="day-summary__contour-path" clip-rule="evenodd" [attr.d]="contourPath()" />
-                        </clipPath>
-                    </defs>
-                    <circle class="day-summary__contour-track" cx="160" cy="160" r="117" />
-                    <g class="day-summary__contour-fill" [attr.clip-path]="`url(#${chartId})`">
-                        <foreignObject x="-48" y="-48" width="416" height="416">
-                            <div class="day-summary__contour-color" [style.background]="contourGradient()"></div>
-                        </foreignObject>
-                    </g>
-                    <circle class="day-summary__contour-goal" cx="160" cy="160" r="140" />
-                    <circle class="day-summary__contour-inner" cx="160" cy="160" r="94" />
-                    <circle
-                        class="day-summary__calorie-ring"
-                        cx="160"
-                        cy="160"
-                        r="94"
-                        pathLength="100"
-                        transform="rotate(-90 160 160)"
-                        stroke-dasharray="100 100"
-                        [attr.stroke-dashoffset]="100 - calorieRingProgress()"
-                    />
-                    @for (bar of bars(); track bar.id) {
-                        @if (bar.anchor; as anchor) {
-                            <g [style.color]="bar.colorEnd">
-                                @if (connectorEnds()[bar.id]; as end) {
-                                    <line
-                                        class="day-summary__connector"
-                                        [attr.x1]="end.x"
-                                        [attr.y1]="end.y"
-                                        [attr.x2]="anchor.x"
-                                        [attr.y2]="anchor.y"
-                                    />
-                                }
-                                <circle class="day-summary__anchor" r="5" [attr.cx]="anchor.x" [attr.cy]="anchor.y" />
-                                <circle
-                                    class="day-summary__anchor-halo"
-                                    r="8"
-                                    [class.day-summary__anchor-halo--visible]="bar.isExtreme"
-                                    [attr.cx]="anchor.x"
-                                    [attr.cy]="anchor.y"
-                                />
-                            </g>
-                        }
-                    }
-                </svg>
-                <div
-                    class="day-summary__calories"
-                    [fdDaySummaryMetric]="interactive()"
-                    [attr.aria-label]="'DASHBOARD.NUTRITION_DETAILS.OPEN_CALORIES' | translate"
-                    (metricActivated)="details.emit('calories')"
-                >
-                    <strong class="day-summary__calorie-value fd-ui-metric-hero">{{
-                        data().dailyConsumed | localizedNumber: language()
-                    }}</strong>
-                    <span class="day-summary__unit fd-ui-body-sm">{{ 'MEAL_RING.UNIT' | translate }}</span>
-                    <span class="day-summary__goal-label fd-ui-caption">
-                        {{ 'DASHBOARD.DAY_SUMMARY.OF_GOAL' | translate: { value: (data().dailyGoal | localizedNumber: language()) } }}
-                    </span>
-                    <span class="day-summary__remaining fd-ui-caption" [class.day-summary__remaining--excess]="dailyPercent() > 100">
-                        <span>{{ calorieDifference() | localizedNumber: language() }} {{ 'MEAL_RING.UNIT' | translate }}</span
-                        ><span class="day-summary__balance-label">{{
-                            (data().dailyConsumed > data().dailyGoal
-                                ? 'DASHBOARD.DAY_SUMMARY.BALANCE_OVER'
-                                : 'DASHBOARD.DAY_SUMMARY.BALANCE_LEFT'
-                            ) | translate
-                        }}</span>
-                    </span>
-                </div>
-            </div>
-            <div class="day-summary__details">
-                <div class="day-summary__nutrients">
-                    @for (bar of bars(); track bar.id) {
-                        <div
-                            #nutrientLabel
-                            [fdDaySummaryMetric]="interactive()"
-                            [class]="`day-summary__nutrient day-summary__nutrient--${bar.id}`"
-                            [style.--nutrient-color]="bar.colorEnd"
-                            [attr.aria-label]="
-                                'DASHBOARD.NUTRITION_DETAILS.OPEN_NUTRIENT'
-                                    | translate
-                                        : {
-                                              nutrient: bar.labelText,
-                                              current: (bar.current | localizedNumber: language()),
-                                              target: (bar.target | localizedNumber: language()),
-                                              unit: bar.unitText,
-                                          }
-                            "
-                            (metricActivated)="details.emit(bar.id)"
-                        >
-                            <span class="day-summary__nutrient-label fd-ui-body-sm">
-                                <fd-ui-icon [name]="bar.icon" [style.color]="bar.colorEnd" />
-                                {{ bar.labelText }}
-                            </span>
-                            <span class="day-summary__nutrient-value fd-ui-meta-text">
-                                {{ bar.current | localizedNumber: language() }} / {{ bar.target | localizedNumber: language() }}
-                                {{ bar.unitText }}
-                            </span>
-                            <strong
-                                class="day-summary__nutrient-percent fd-ui-caption"
-                                [style.color]="bar.colorEnd"
-                                [class.day-summary__nutrient-percent--excess]="bar.isExcess"
-                            >
-                                {{ bar.percent }}%
-                            </strong>
-                        </div>
-                    }
-                </div>
-                <div
-                    class="day-summary__legend day-summary__pulse"
-                    role="region"
-                    [attr.aria-label]="'DASHBOARD.DAY_SUMMARY.PULSE_TITLE' | translate"
-                >
-                    <span class="day-summary__pulse-label fd-ui-caption">
-                        <span class="day-summary__pulse-icon" aria-hidden="true">✦</span>
-                        {{ 'DASHBOARD.DAY_SUMMARY.PULSE_TITLE' | translate }}
-                    </span>
-                    <div
-                        #pulseViewport
-                        class="day-summary__pulse-content"
-                        role="group"
-                        tabindex="0"
-                        [attr.aria-label]="'DASHBOARD.DAY_SUMMARY.PULSE_TITLE' | translate"
-                        (scroll)="onPulseScroll()"
-                    >
-                        @for (insight of insights(); track $index) {
-                            <span class="fd-ui-body-sm" aria-hidden="true"
-                                ><strong>{{ insight.title }}</strong> · {{ insight.text }}</span
-                            >
-                        }
-                    </div>
-                    <div class="fd-visually-hidden-focusable" aria-live="polite" aria-atomic="true">
-                        {{ activeInsight().title }} · {{ activeInsight().text }}
-                    </div>
-                    <div class="day-summary__pulse-controls" [hidden]="insights().length < 2">
-                        <fd-ui-button
-                            variant="ghost"
-                            size="sm"
-                            icon="chevron_left"
-                            [ariaLabel]="'DASHBOARD.DAY_SUMMARY.PULSE_PREVIOUS' | translate"
-                            (click)="moveInsight(pulseViewport, -1)"
-                        />
-                        <span class="fd-ui-caption">{{ insightIndex() + 1 }} / {{ insights().length }}</span>
-                        <fd-ui-button
-                            variant="ghost"
-                            size="sm"
-                            icon="chevron_right"
-                            [ariaLabel]="'DASHBOARD.DAY_SUMMARY.PULSE_NEXT' | translate"
-                            (click)="moveInsight(pulseViewport, 1)"
-                        />
-                    </div>
-                </div>
-            </div>
+    <div class="overview">
+        <div class="heading">
+            <h2 class="fd-ui-card-title">
+                {{ (atEnd ? 'DASHBOARD.DAY_SUMMARY.TITLE' : 'DASHBOARD.DAY_SUMMARY.AS_OF') | translate: { time: time() } }}
+            </h2>
+            <fd-ui-button
+                class="info"
+                variant="secondary"
+                fill="text"
+                size="xs"
+                icon="info_outline"
+                iconSize="sm"
+                [hidden]="!interactive()"
+                [ariaLabel]="'DASHBOARD.DAY_SUMMARY.HELP_TITLE' | translate"
+                [ariaPressed]="panel() === 'help'"
+                (click)="select('help')"
+            />
+            <fd-ui-button
+                class="legend"
+                size="xs"
+                fill="text"
+                [hidden]="!showLegend()"
+                [variant]="atEnd ? 'secondary' : 'primary'"
+                (click)="legend()"
+            >
+                <span class="hatch" aria-hidden="true" [hidden]="!atEnd"></span>
+                {{ (atEnd ? 'DASHBOARD.DAY_SUMMARY.OVER' : 'DASHBOARD.DAY_SUMMARY.ALL_DAY') | translate }}
+                <span aria-hidden="true" [hidden]="atEnd">↗</span>
+            </fd-ui-button>
         </div>
-    </fd-dashboard-widget-frame>
+        <fd-day-summary-chart
+            [data]="data()"
+            [values]="frame.values"
+            [interactive]="interactive()"
+            [selected]="panel()"
+            (selectMetric)="select($event)"
+        />
+    </div>
+    <div #side class="day-summary__details">
+        <div class="heading">
+            <fd-ui-icon [name]="sideIcon()" [style.color]="metric()?.color ?? 'var(--accent)'" />
+            <h3 class="fd-ui-card-title" aria-live="polite">{{ sideTitle() | translate }}</h3>
+            <span class="current" [hidden]="!metric()"
+                >· {{ metric()?.value | localizedNumber: language() : 0 : 1 }} {{ metric()?.unit }}</span
+            >
+            <fd-ui-button
+                #sideButton
+                class="control"
+                size="xs"
+                fill="text"
+                variant="secondary"
+                [hidden]="!showControl()"
+                [attr.data-mode]="mode"
+                [ariaLabel]="action"
+                [fdUiHint]="action"
+                (click)="activate()"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <g class="transport">
+                        <path [attr.d]="mode === 'PAUSE' ? 'M5.8 4.9L8.9 4.9L8.9 19.1L5.8 19.1Z' : 'M6 4.2L12.6 8L12.6 16L6 19.8Z'" />
+                        <path
+                            [attr.d]="mode === 'PAUSE' ? 'M15.1 4.9L18.2 4.9L18.2 19.1L15.1 19.1Z' : 'M12.6 8L19.5 12L19.5 12L12.6 16Z'"
+                        />
+                    </g>
+                    <path class="repeat" d="M3.4 10V4m0 6h6M3.6 9.7A8.55 8.55 0 1 1 4 15.3" />
+                    <path class="close" d="M6 6L18 18M18 6L6 18" />
+                </svg>
+            </fd-ui-button>
+        </div>
+        <div class="body">
+            @if (metric(); as item) {
+                <fd-day-summary-details [metric]="item" [meals]="meals()" />
+            } @else if (panel() === 'help') {
+                <div class="help" role="region" tabindex="0" [attr.aria-label]="'DASHBOARD.DAY_SUMMARY.HELP_TITLE' | translate">
+                    <p>{{ 'DASHBOARD.DAY_SUMMARY.PETAL_LEGEND' | translate }}</p>
+                    <p>{{ 'DASHBOARD.DAY_SUMMARY.RING_HELP' | translate }}</p>
+                    <p>{{ 'DASHBOARD.DAY_SUMMARY.PULSE_HELP' | translate }}</p>
+                </div>
+            } @else if (data().meals.length) {
+                <fd-day-summary-pulse
+                    [meals]="data().meals"
+                    [index]="playback.index()"
+                    [position]="frame.position"
+                    [opacity]="frame.opacity"
+                    [goal]="data().dailyGoal"
+                    [calories]="frame.values.calories"
+                    [interactive]="interactive()"
+                    (seek)="seekMeal($event)"
+                />
+            } @else {
+                <fd-day-summary-empty />
+            }
+        </div>
+    </div>
 </section>

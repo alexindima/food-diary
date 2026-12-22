@@ -8,18 +8,18 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3172,
-    "symbols": 968,
+    "typescriptFiles": 3185,
+    "symbols": 974,
     "routes": 120,
     "features": 47,
-    "specs": 1017,
+    "specs": 1021,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 563,
+      "Component": 568,
       "Directive": 22,
       "Facade": 96,
-      "Other": 44,
+      "Other": 45,
       "Pipe": 8,
       "Service": 234
     }
@@ -734,6 +734,7 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-date.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-layout.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-local-day.facade.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-nutrition-dialog.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-nutrition.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-setup.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-trend.utils.spec.ts",
@@ -1400,6 +1401,7 @@
         "FoodDiary.Web.Client/src/app/features/public/components/features/features.spec.ts",
         "FoodDiary.Web.Client/src/app/features/public/components/hero/hero.spec.ts",
         "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-preview-tour-data.mapper.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-preview-tour.spec.ts",
         "FoodDiary.Web.Client/src/app/features/public/components/public-site-footer/public-site-footer.spec.ts",
         "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-site-header.spec.ts",
         "FoodDiary.Web.Client/src/app/features/public/landing-preview.integration.spec.ts",
@@ -3859,11 +3861,25 @@
       "line": 11
     },
     {
+      "name": "DaySummaryChartComponent",
+      "role": "Component",
+      "selector": "fd-day-summary-chart",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/chart/day-summary-chart.ts",
+      "line": 30
+    },
+    {
+      "name": "DaySummaryContourComponent",
+      "role": "Component",
+      "selector": "fd-day-summary-contour",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/chart/day-summary-contour.ts",
+      "line": 17
+    },
+    {
       "name": "DayNutritionSummaryComponent",
       "role": "Component",
       "selector": "fd-day-nutrition-summary",
       "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/day-nutrition-summary.ts",
-      "line": 57
+      "line": 58
     },
     {
       "name": "DaySummaryMetricDirective",
@@ -3871,6 +3887,34 @@
       "selector": "[fdDaySummaryMetric]",
       "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/day-summary-metric.directive.ts",
       "line": 16
+    },
+    {
+      "name": "DaySummaryPlayback",
+      "role": "Other",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/day-summary-playback.ts",
+      "line": 62
+    },
+    {
+      "name": "DaySummaryDetailsComponent",
+      "role": "Component",
+      "selector": "fd-day-summary-details",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/details/day-summary-details.ts",
+      "line": 36
+    },
+    {
+      "name": "DaySummaryEmptyComponent",
+      "role": "Component",
+      "selector": "fd-day-summary-empty",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/empty/day-summary-empty.ts",
+      "line": 13
+    },
+    {
+      "name": "DaySummaryPulseComponent",
+      "role": "Component",
+      "selector": "fd-day-summary-pulse",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/pulse/day-summary-pulse.ts",
+      "line": 27
     },
     {
       "name": "DynamicProgressBarComponent",
@@ -4836,7 +4880,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
-      "line": 62
+      "line": 65
     },
     {
       "name": "NutritionDetailsFacade",
@@ -4948,7 +4992,7 @@
       "role": "Component",
       "selector": "fd-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "line": 124
+      "line": 117
     },
     {
       "name": "DietologistService",
@@ -9206,16 +9250,16 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2106,
-      "russianProperties": 2106,
+      "englishProperties": 2136,
+      "russianProperties": 2136,
       "countsMatch": true
     },
     {
       "name": "landing.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 301,
-      "russianProperties": 301,
+      "englishProperties": 313,
+      "russianProperties": 313,
       "countsMatch": true
     },
     {

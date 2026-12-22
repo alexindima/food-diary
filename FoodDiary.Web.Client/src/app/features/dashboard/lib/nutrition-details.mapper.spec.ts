@@ -5,6 +5,7 @@ import { requiredItem } from '../../../../testing/required-item';
 import { createEmptyRecipeSnapshot, mealItemFromStored } from '../../../shared/models/meal.data';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import {
+    buildDaySummaryProducts,
     buildNutritionSources,
     hasMatchingNutritionTotal,
     nutritionDayProgress,
@@ -18,6 +19,44 @@ describe('Nutrition source attribution', () => {
     registerPortionTests();
     registerAiTests();
     registerFallbackTests();
+});
+
+describe('Meal product detail in the day summary', () => {
+    it('groups saved portions across all metrics only when the breakdown matches the recorded meal', () => {
+        const meal = nutritionMealFixture({
+            items: [
+                {
+                    id: 'product-item',
+                    mealId: 'meal-1',
+                    productId: 'product-1',
+                    productName: 'Milk',
+                    productBaseAmount: 100,
+                    productCaloriesPerBase: 100,
+                    productProteinsPerBase: 8,
+                    amount: 50,
+                },
+                {
+                    id: 'recipe-item',
+                    mealId: 'meal-1',
+                    recipeId: 'recipe-1',
+                    recipeName: 'Soup',
+                    recipeServings: 4,
+                    recipeTotalCalories: 400,
+                    recipeTotalProteins: 16,
+                    recipeTotalFats: 0,
+                    recipeTotalCarbs: 0,
+                    recipeTotalFiber: 0,
+                    amount: 1.5,
+                },
+            ],
+        });
+        expect(buildDaySummaryProducts(meal, 'en')).toEqual([
+            { name: 'Milk', calories: 50, protein: 4, carbs: 0, fats: 0, fiber: 0 },
+            { name: 'Soup', calories: 150, protein: 6, carbs: 0, fats: 0, fiber: 0 },
+        ]);
+        expect(buildDaySummaryProducts({ ...meal, totalCalories: 400 }, 'en')).toEqual([]);
+        expect(buildDaySummaryProducts({ ...meal, isNutritionAutoCalculated: false }, 'en')).toEqual([]);
+    });
 });
 
 function registerPortionTests(): void {
@@ -79,6 +118,7 @@ function registerAiTests(): void {
         ['en', 'Курица', 'Chicken'],
     ] as const)('uses the recorded AI totals and the selected language %s with translation %s', (language, nameLocal, expectedName) => {
         const meal = nutritionMealFixture({
+            totalCalories: 100,
             totalProteins: 7,
             aiSessions: [
                 {
@@ -120,6 +160,9 @@ function registerAiTests(): void {
             ],
         });
         expect(buildNutritionSources([meal], 'protein', language)).toMatchObject([{ name: expectedName, value: 7, kind: 'ai' }]);
+        expect(buildDaySummaryProducts(meal, language)).toEqual([
+            { name: expectedName, calories: 100, protein: 7, fats: 0, carbs: 0, fiber: 0 },
+        ]);
     });
 }
 

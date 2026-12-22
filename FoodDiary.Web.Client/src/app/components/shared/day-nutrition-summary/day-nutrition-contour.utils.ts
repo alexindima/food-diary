@@ -8,7 +8,11 @@ const PERCENT = 100;
 const MAX_VISUAL_PROGRESS = 2;
 const OVERFLOW_SATURATION_MULTIPLIER = 10;
 const OVERFLOW_LOG_SCALE = 1 / Math.log2(OVERFLOW_SATURATION_MULTIPLIER);
-export const EXTREME_NUTRIENT_PERCENT = 250;
+const LABEL_HALF_WIDTH = 42;
+const LABEL_TOP_GAP = 7;
+const LABEL_BOTTOM_GAP = 15;
+const LABEL_HALF_ANGLE = 0.62;
+const LABEL_MAX_SHIFT = 11;
 const MAX_VALLEY_DEPTH = 0.9;
 const HALF_SECTOR = 0.5;
 const QUARTER_TURN = Math.PI / 2;
@@ -16,6 +20,9 @@ const START_ANGLE = -Math.PI + QUARTER_TURN / 2;
 const NUTRIENT_ORDER: readonly string[] = ['protein', 'fats', 'fiber', 'carbs'];
 
 type NutrientProgress = { id: string; percent: number };
+const INNER_PATH = Array.from({ length: POINTS }, (_, index) => point(START_ANGLE + (index / POINTS) * Math.PI * 2, INNER_RADIUS)).join(
+    ' L ',
+);
 
 export function getDayNutrientAnchor(id: string, percent: number): { x: number; y: number } | null {
     const index = NUTRIENT_ORDER.indexOf(id);
@@ -29,8 +36,17 @@ export function getDayNutrientAnchor(id: string, percent: number): { x: number; 
     return { x, y };
 }
 
-/** Equal neighbours form an arc; differences deepen the shared valley with zero endpoint slopes. */
 export function buildDayNutrientContour(bars: readonly NutrientProgress[]): string {
+    return buildDayNutrientShape(bars, false, 1).path;
+}
+
+/** Equal neighbours form an arc; differences deepen the shared valley with zero endpoint slopes. */
+export function buildDayNutrientShape(
+    bars: readonly NutrientProgress[],
+    below: boolean,
+    unitsPerPixel: number,
+): { path: string; goalArc: string } {
+    let labelEdge = GOAL_RADIUS;
     const percentages = NUTRIENT_ORDER.map(id => {
         const percent = bars.find(bar => bar.id === id)?.percent ?? 0;
         return Number.isFinite(percent) ? Math.max(0, percent) : 0;
@@ -55,11 +71,22 @@ export function buildDayNutrientContour(bars: readonly NutrientProgress[]): stri
         const to = descending ? valley : next;
         const blend = (1 - Math.cos(localPosition * Math.PI)) / 2;
         const radius = INNER_RADIUS + (GOAL_RADIUS - INNER_RADIUS) * (from + (to - from) * blend);
-        return point(START_ANGLE + position * QUARTER_TURN, radius);
+        const angle = START_ANGLE + position * QUARTER_TURN;
+        // Only peaks behind the goal caption should push the text away from the dotted circle.
+        const lowerHalf = Math.sin(angle) > 0;
+        if (lowerHalf === below && radius > labelEdge && Math.abs(Math.cos(angle) * radius) < LABEL_HALF_WIDTH * unitsPerPixel) {
+            labelEdge = radius;
+        }
+        return point(angle, radius);
     });
-    const inner = Array.from({ length: POINTS }, (_, index) => point(START_ANGLE + (index / POINTS) * Math.PI * 2, INNER_RADIUS));
-
-    return `M ${outer.join(' L ')} Z M ${inner.join(' L ')} Z`;
+    const edge = Math.min(labelEdge, GOAL_RADIUS + LABEL_MAX_SHIFT * unitsPerPixel);
+    const r = edge + (below ? LABEL_BOTTOM_GAP : LABEL_TOP_GAP) * unitsPerPixel;
+    const dx = Math.sin(LABEL_HALF_ANGLE) * r;
+    const y = CENTER + (below ? 1 : -1) * Math.cos(LABEL_HALF_ANGLE) * r;
+    return {
+        path: `M ${outer.join(' L ')} Z M ${INNER_PATH} Z`,
+        goalArc: `M ${CENTER - dx} ${y} A ${r} ${r} 0 0 ${below ? 0 : 1} ${CENTER + dx} ${y}`,
+    };
 }
 
 function point(angle: number, radius: number): string {

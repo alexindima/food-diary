@@ -89,7 +89,13 @@
 
 .landing-preview__hero-card--embedded {
     margin-top: 0;
-    height: 100%;
+    min-width: 0;
+
+    // Keep the chart in view while picking one of the later meals in the adjacent list.
+    @media (min-width: 1180px) and (min-height: 720px) {
+        position: sticky;
+        top: var(--fd-space-md);
+    }
 }
 
 .landing-preview__hero-card > :where(:not(template)) {
@@ -114,7 +120,7 @@
 
 .landing-preview__showcase-grid {
     display: grid;
-    grid-template-columns: minmax(320px, 0.92fr) minmax(0, 1.08fr);
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     gap: var(--fd-landing-grid-gap);
     align-items: start;
 }
@@ -305,7 +311,7 @@
     }
 
     .landing-preview__showcase-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 

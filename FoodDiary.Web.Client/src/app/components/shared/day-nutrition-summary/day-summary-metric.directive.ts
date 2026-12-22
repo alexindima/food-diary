@@ -6,7 +6,7 @@ import { Directive, input, output } from '@angular/core';
     host: {
         '[attr.role]': 'fdDaySummaryMetric() ? "button" : null',
         '[attr.tabindex]': 'fdDaySummaryMetric() ? 0 : null',
-        '[attr.aria-haspopup]': 'fdDaySummaryMetric() ? "dialog" : null',
+        '[attr.aria-pressed]': 'fdDaySummaryMetric() ? selected() : null',
         '[class.day-summary__metric-action]': 'fdDaySummaryMetric()',
         '(click)': 'activate()',
         '(keydown.enter)': 'activateFromKeyboard($event)',
@@ -15,6 +15,7 @@ import { Directive, input, output } from '@angular/core';
 })
 export class DaySummaryMetricDirective {
     public readonly fdDaySummaryMetric = input(false);
+    public readonly selected = input(false);
     public readonly metricActivated = output();
 
     protected activate(): void {

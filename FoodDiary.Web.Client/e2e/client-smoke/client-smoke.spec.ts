@@ -1458,6 +1458,10 @@ test.describe('dashboard regression interactions', () => {
             await expectNoHorizontalOverflowAsync(page);
         });
     }
+    test('day summary keeps its height when enlarged help text needs scrolling', async ({ page }) => {
+        await expectStableDaySummaryHelpAsync(page);
+    });
+
     test('mobile today has one water card before meals; historical dates disable quick additions', async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route =>
@@ -1508,6 +1512,35 @@ test.describe('dashboard regression interactions', () => {
         await expect(page.locator('fd-dashboard-quick-add')).toBeVisible();
     });
 });
+
+async function expectStableDaySummaryHelpAsync(page: Page): Promise<void> {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route =>
+        route.fulfill(jsonResponse({ ...createDashboardRegressionSnapshot(), dailyGoal: 800 })),
+    );
+    await page.goto('/dashboard');
+    const summary = page.locator('fd-day-nutrition-summary');
+    await summary.scrollIntoViewIfNeeded();
+    await page.addStyleTag({ content: 'fd-day-nutrition-summary :is(h3, .help p) { font-size: 1.25rem !important; }' });
+    await page.evaluate(async () => {
+        await document.fonts.ready;
+    });
+    const { height } = await dashboardBoundsAsync(summary);
+    const help = summary.locator('.help');
+    const close = summary.locator('.control button');
+    for (const trigger of ['.legend button', '.info button']) {
+        await summary.locator(trigger).click();
+        await expect(help).toBeVisible();
+        const opened = await dashboardBoundsAsync(summary);
+        expect(opened.height).toBeCloseTo(height, 0);
+        await expect(help).toHaveCSS('overflow-y', 'auto');
+        expect(await help.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+        await close.click();
+        await expect(help).toBeHidden();
+        const closed = await dashboardBoundsAsync(summary);
+        expect(closed.height).toBeCloseTo(height, 0);
+    }
+}
 
 test.describe('dashboard nutrition trend geometry', () => {
     test.use({ timezoneId: 'UTC' });

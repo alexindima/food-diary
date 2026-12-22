@@ -1,5 +1,5 @@
+import type { DayNutritionSummaryData } from '../../../../components/shared/day-nutrition-summary/day-summary.types';
 import type { MealPreviewEntry } from '../../../../components/shared/meals-preview/meals-preview-lib/meals-preview.types';
-import type { NutrientBar } from '../../../../components/shared/nutrition-summary/nutrition-summary.types';
 import type { CyclePredictions, CycleResponse } from '../../../../shared/models/cycle.data';
 import type { DailyAdvice } from '../../../../shared/models/daily-advice.data';
 import type { DashboardHydrationHistory } from '../../../../shared/models/dashboard.data';
@@ -57,14 +57,7 @@ export type DashboardCycleCardState = {
 
 export type DashboardFastingSession = FastingSession | null;
 
-export type DashboardSummaryData = {
-    dailyGoal: number;
-    mealCount?: number;
-    dailyConsumed: number;
-    weeklyConsumed: number;
-    weeklyGoal: number | null;
-    nutrientBars: NutrientBar[] | null;
-};
+export type DashboardSummaryData = DayNutritionSummaryData;
 
 export type DashboardMealPreviewEntry = MealPreviewEntry;
 export type DashboardWeightTrendPoint = WeightTrendPoint;

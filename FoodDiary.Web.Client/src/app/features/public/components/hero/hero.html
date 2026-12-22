@@ -40,7 +40,7 @@
                 <!-- Parse the note before the large chart; CSS keeps its visible position below it. -->
                 <p class="hero__subtitle hero__sample-note">{{ 'LANDING_HERO.PANEL.NOTE_TEXT' | translate }}</p>
                 @defer (on immediate; hydrate on viewport; hydrate on interaction) {
-                    <fd-day-nutrition-summary [data]="sampleSummary" />
+                    <fd-day-nutrition-summary [data]="sampleSummary()" [interactive]="true" [demo]="true" />
                 }
             </article>
         </div>

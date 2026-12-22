@@ -1,12 +1,45 @@
 import { computed, type Signal } from '@angular/core';
 
+import type { DaySummaryMeal } from '../../../components/shared/day-nutrition-summary/day-summary.types';
 import type { MealPreviewEntry } from '../../../components/shared/meals-preview/meals-preview-lib/meals-preview.types';
 import type { NutrientBar } from '../../../components/shared/nutrition-summary/nutrition-summary.types';
+import { formatTimeInputValue } from '../../../shared/lib/local-date.utils';
 import { type MealTypeOption, normalizeMealType } from '../../../shared/lib/meal-type.util';
 import type { DashboardSnapshot } from '../../../shared/models/dashboard.data';
 import type { Meal } from '../../../shared/models/meal.data';
+import { buildDaySummaryProducts } from './nutrition-details.mapper';
 
 const MEAL_SLOTS: ReadonlySet<MealTypeOption> = new Set(['BREAKFAST', 'LUNCH', 'DINNER']);
+const SUMMARY_ICONS: Record<MealTypeOption, DaySummaryMeal['icon']> = {
+    BREAKFAST: 'sun',
+    LUNCH: 'dish',
+    DINNER: 'moon',
+    SNACK: 'apple',
+    OTHER: 'dish',
+};
+
+export function buildDaySummaryMeals(meals: readonly Meal[], language: string, translate: (key: string) => string): DaySummaryMeal[] {
+    const locale = language.replace(/[_-].*$/s, '');
+    return [...meals]
+        .sort((a, b) => {
+            const elapsed = Date.parse(a.date) - Date.parse(b.date);
+            return elapsed === 0 ? a.id.localeCompare(b.id) : elapsed;
+        })
+        .map(meal => {
+            const slot = normalizeMealType(meal.mealType) ?? 'OTHER';
+            return {
+                name: translate(placeholderLabel(slot)),
+                time: formatTimeInputValue(new Date(meal.date)),
+                icon: SUMMARY_ICONS[slot],
+                calories: meal.totalCalories,
+                protein: meal.totalProteins,
+                fats: meal.totalFats,
+                carbs: meal.totalCarbs,
+                fiber: meal.totalFiber,
+                products: buildDaySummaryProducts(meal, locale),
+            };
+        });
+}
 
 export function placeholderIcon(slot?: string | null): string {
     switch (slot) {

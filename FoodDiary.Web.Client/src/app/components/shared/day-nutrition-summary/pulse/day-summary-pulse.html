@@ -1,0 +1,128 @@
+@let graph = trace();
+@let runner = cursor();
+@let current = meal();
+@let amount = current.calories | localizedNumber: language();
+@let unit = 'MEAL_RING.UNIT' | translate;
+
+<div class="graph">
+    <div class="caption">
+        @if (goal() > 0) {
+            <span class="goal">{{
+                'DASHBOARD.DAY_SUMMARY.PULSE_GOAL' | translate: { value: (goal() | localizedNumber: language()) }
+            }}</span>
+            <strong [class.excess]="calories() > goal()">{{ progress() | localizedNumber: language() }}%</strong>
+        } @else {
+            <span>{{ 'DASHBOARD.DAY_SUMMARY.PULSE_CALORIES' | translate }}</span>
+            <strong>{{ calories() | localizedNumber: language() }} {{ unit }}</strong>
+        }
+    </div>
+    <div class="trace" [class.solo]="single()">
+        <div class="axis" aria-hidden="true">
+            <div class="limit" [hidden]="goal() <= 0" [style.top.%]="graph.goalY"></div>
+            <svg class="plot">
+                @if (single()) {
+                    <text x="50%" dy="-17" text-anchor="middle" [attr.y]="`${runner.y}%`">{{ amount }} {{ unit }}</text>
+                } @else {
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient x1="0" x2="0" y1="0" y2="1" [attr.id]="`${id}-area`">
+                                <stop offset="0" stop-color="var(--accent)" stop-opacity=".21" />
+                                <stop offset="1" stop-color="var(--accent)" stop-opacity=".012" />
+                            </linearGradient>
+                            <linearGradient gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="100" [attr.id]="`${id}-line`">
+                                <stop stop-color="var(--extra)" [attr.offset]="`${graph.goalY}%`" />
+                                <stop stop-color="var(--accent)" [attr.offset]="`${graph.goalY}%`" />
+                            </linearGradient>
+                            <clipPath [attr.id]="`${id}-trail`">
+                                <rect height="100" [attr.width]="runner.x" />
+                            </clipPath>
+                        </defs>
+                        <path class="curve" stroke="var(--line)" [attr.d]="graph.path" />
+                        <g [attr.opacity]="opacity()" [attr.clip-path]="`url(#${id}-trail)`">
+                            <path [attr.d]="`${graph.path} V100 H0 Z`" [attr.fill]="`url(#${id}-area)`" />
+                            <path class="curve" [attr.d]="graph.path" [attr.stroke]="`url(#${id}-line)`" />
+                        </g>
+                    </svg>
+                }
+                <g [style.--played]="`${opacity() * 100}%`">
+                    @for (point of graph.points; track $index) {
+                        <circle
+                            class="dot"
+                            r="3.05"
+                            [attr.cx]="`${point.x}%`"
+                            [attr.cy]="`${point.y}%`"
+                            [class.passed]="$index <= position()"
+                            [class.excess]="goal() > 0 && point.sum > goal()"
+                        />
+                    }
+                </g>
+                <g class="cursor" [style.--excess]="`${runner.excessTint}%`" [attr.opacity]="opacity()">
+                    <circle opacity=".18" [attr.cx]="`${runner.x}%`" [attr.cy]="`${runner.y}%`" [attr.r]="runner.halo" />
+                    <circle class="head" r="4.85" [attr.cx]="`${runner.x}%`" [attr.cy]="`${runner.y}%`" />
+                </g>
+            </svg>
+        </div>
+        <div class="times" aria-hidden="true">
+            <time>{{ meals()[0]?.time }}</time>
+            <time [hidden]="single()">{{ meals()[meals().length - 1]?.time }}</time>
+        </div>
+        <!-- The UI kit has no range control. Its native thumb tracks the chart stops for touch, mouse and keyboard. -->
+        <input
+            #slider
+            type="range"
+            min="0"
+            step="1"
+            [attr.max]="meals().length - 1"
+            [value]="index()"
+            [disabled]="single() || !interactive()"
+            [attr.aria-label]="'DASHBOARD.DAY_SUMMARY.PULSE_SEEK' | translate"
+            [attr.aria-valuetext]="
+                'DASHBOARD.DAY_SUMMARY.PULSE_VALUE'
+                    | translate
+                        : { name: current.name, time: current.time, value: amount, total: (selectedTotal() | localizedNumber: language()) }
+            "
+            (input)="select(slider.valueAsNumber)"
+        />
+    </div>
+</div>
+<div class="meal" [class.solo]="single()">
+    @for (active of [current]; track active.time) {
+        <div class="meal-heading">
+            <fd-ui-icon size="sm" [name]="icon()" />
+            <strong>{{ active.name }}</strong>
+            <time>{{ active.time }}</time>
+        </div>
+        <div class="dish" [hidden]="!single()">{{ active.products[0]?.name }}</div>
+        <div class="amount">
+            <strong>+{{ amount }} {{ unit }}</strong>
+            <span [hidden]="single()">{{ 'DASHBOARD.DAY_SUMMARY.PULSE_SHARE' | translate: { value: share() } }}</span>
+        </div>
+    }
+    <div class="pager" [class.static]="!interactive()" [hidden]="single()">
+        <fd-ui-button
+            variant="outline"
+            size="sm"
+            icon="chevron_left"
+            iconSize="sm"
+            [hidden]="!interactive()"
+            [disabled]="!interactive() || index() === 0"
+            [disabledReason]="'DASHBOARD.DAY_SUMMARY.PULSE_FIRST' | translate"
+            [ariaLabel]="'DASHBOARD.DAY_SUMMARY.PULSE_PREVIOUS' | translate"
+            (click)="select(index() - 1)"
+        />
+        <span aria-live="polite">{{
+            'DASHBOARD.DAY_SUMMARY.PULSE_POSITION' | translate: { current: index() + 1, total: meals().length }
+        }}</span>
+        <fd-ui-button
+            variant="outline"
+            size="sm"
+            icon="chevron_right"
+            iconSize="sm"
+            [hidden]="!interactive()"
+            [disabled]="!interactive() || index() === meals().length - 1"
+            [disabledReason]="'DASHBOARD.DAY_SUMMARY.PULSE_LAST' | translate"
+            [ariaLabel]="'DASHBOARD.DAY_SUMMARY.PULSE_NEXT' | translate"
+            (click)="select(index() + 1)"
+        />
+    </div>
+</div>

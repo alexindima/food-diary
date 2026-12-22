@@ -40,7 +40,7 @@
             "FEATURE_4": "Weight, waist, fasting, and weekly reviews",
             "FEATURE_5": "Controlled nutrition professional access",
             "NOTE_TITLE": "No scattered spreadsheets",
-            "NOTE_TEXT": "Demo values show how the summary works. Set your own goals in your account."
+            "NOTE_TEXT": "Select a point on the chart or replay the day to see how each meal changed the totals."
         },
         "MOCK_TITLE": "Food Diary Dashboard",
         "MOCK_CALORIES": "Consumed today",
@@ -227,8 +227,8 @@
                 },
                 "SUMMARY": {
                     "EYEBROW": "Overview",
-                    "TITLE": "Daily totals stay visible",
-                    "SUBTITLE": "Calories and macro balance update as you build a plan."
+                    "TITLE": "See how the day unfolded",
+                    "SUBTITLE": "Choose a meal in the list to see your calorie and nutrient totals up to that point."
                 },
                 "NUTRITION": {
                     "EYEBROW": "Nutrition",
@@ -264,7 +264,20 @@
             "DRAWER_HINT": "Preview: edit and save actions unlock after you sign up."
         },
         "PREVIEW_DATA": {
-            "MEAL_COMMENT": "Quinoa salad with chicken and avocado",
+            "DAY_FOODS": {
+                "OATMEAL": "Oatmeal with milk",
+                "YOGURT": "Greek yogurt",
+                "BERRIES": "Berries",
+                "BANANA": "Banana",
+                "ALMONDS": "Almonds",
+                "CHICKEN": "Chicken breast",
+                "QUINOA": "Quinoa",
+                "SALAD": "Avocado salad",
+                "COTTAGE_CHEESE": "Cottage cheese",
+                "SALMON": "Salmon",
+                "POTATOES": "Roast potatoes",
+                "BROCCOLI": "Broccoli"
+            },
             "PRODUCTS": {
                 "YOGURT": {
                     "NAME": "Greek yogurt 2%",

@@ -1,0 +1,106 @@
+:host {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: var(--fd-space-md);
+    min-height: 0;
+    height: 100%;
+    text-align: center;
+}
+
+.welcome-art {
+    --deep: color-mix(in srgb, var(--accent) 82%, #000);
+    --tip: color-mix(in srgb, var(--accent) 60%, #0ff);
+    --fiber: light-dark(#ec4899, #fa56a4);
+    --morning: light-dark(#ee9d30, #ffbc62);
+    --porcelain: light-dark(#cfdfff, #a4e1d0);
+    --shine: light-dark(#fff, #effffa);
+    --blueberry: light-dark(#46539e, #6064ac);
+    --fruit: light-dark(#f95966, #ff6878);
+    --sprig: light-dark(#26b28a, #32c89a);
+    --sun: light-dark(#ffce75, #ffbf60);
+    --grain: light-dark(#f3ba7d, #efac65);
+    --seed: light-dark(#b86432, #b45f34);
+    display: block;
+    width: min(236px, 100%);
+    max-height: 58%;
+    color: var(--accent);
+}
+
+.copy {
+    font-size: var(--fd-text-body-size);
+    line-height: 1.25;
+    text-wrap: balance;
+
+    p {
+        font-size: var(--fd-text-body-micro-size);
+        line-height: 1.46;
+        margin: var(--fd-space-xs) auto 0;
+        color: var(--sub);
+        max-width: 224px;
+    }
+}
+
+@container day (534px <= width < 775px) {
+    :host {
+        flex-direction: row;
+        gap: var(--fd-space-lg);
+        text-align: start;
+    }
+    .welcome-art {
+        width: 226px;
+        max-height: 100%;
+    }
+    .copy p {
+        max-width: 246px;
+    }
+}
+
+@container day (width < 534px) {
+    :host {
+        gap: var(--fd-space-sm);
+    }
+    .welcome-art {
+        width: 196px;
+    }
+    .copy p {
+        max-width: 282px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .twinkle {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: glint 5.4s ease-in-out infinite;
+
+        &.second {
+            animation-delay: -3.6s;
+        }
+        &.third {
+            animation-delay: -1.8s;
+        }
+    }
+}
+
+@keyframes glint {
+    0%,
+    36%,
+    100% {
+        opacity: 0.74;
+        transform: scale(0.91);
+    }
+    8% {
+        opacity: 0.36;
+        transform: scale(0.58);
+    }
+    19% {
+        opacity: 1;
+        transform: scale(1.25);
+    }
+    29% {
+        opacity: 0.86;
+        transform: scale(0.98);
+    }
+}

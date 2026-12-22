@@ -34,7 +34,7 @@ import { PasskeyOfferService } from '../../../shared/auth/passkey-offer.service'
 import { devDay, devRecord } from '../../../shared/development/development-input';
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../shared/development/development-tools';
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
-import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
+import { formatDateInputValue, parseDateValue } from '../../../shared/lib/local-date.utils';
 import { UserFacade } from '../../../shared/lib/user.facade';
 import { calendarDate } from '../../../shared/models/semantics/date-value';
 import { entityId, type HydrationEntryId } from '../../../shared/models/semantics/entity-id';
@@ -50,7 +50,7 @@ import { parseDashboardDate } from '../lib/dashboard-date.utils';
 import { shouldPrioritizeDashboardFasting } from '../lib/dashboard-fasting-priority';
 import { DashboardLayoutService } from '../lib/dashboard-layout.service';
 import { DashboardLocalDayFacade } from '../lib/dashboard-local-day.facade';
-import { DashboardNutritionDialogFacade } from '../lib/dashboard-nutrition-dialog.facade';
+import { buildDaySummaryMeals } from '../lib/dashboard-nutrition.utils';
 import { DashboardSetupFacade } from '../lib/dashboard-setup.facade';
 import type {
     DashboardBlockId,
@@ -108,14 +108,7 @@ import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-tre
     ],
     templateUrl: './dashboard.html',
     styleUrl: './dashboard.scss',
-    providers: [
-        AiMealCreateFacade,
-        DashboardLayoutService,
-        DashboardLocalDayFacade,
-        DashboardFacade,
-        DashboardNutritionDialogFacade,
-        DashboardSetupFacade,
-    ],
+    providers: [AiMealCreateFacade, DashboardLayoutService, DashboardLocalDayFacade, DashboardFacade, DashboardSetupFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'dashboard-host',
@@ -127,7 +120,6 @@ export class DashboardComponent {
     private readonly navigationService = inject(NavigationService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly dialogService = inject(FdUiDialogService);
-    private readonly nutritionDialogs = inject(DashboardNutritionDialogFacade);
     private readonly translateService = inject(TranslateService);
     private readonly unsavedChangesService = inject(UnsavedChangesService);
     private readonly themeService = inject(ThemeService);
@@ -280,15 +272,16 @@ export class DashboardComponent {
         };
     });
     protected readonly dashboardSummaryData = computed<DashboardSummaryData>(() => {
-        const ringData = this.mealRingData();
-
+        this.languageChange();
+        const snapshot = this.snapshot();
         return {
-            mealCount: this.snapshot()?.meals.total ?? 0,
-            dailyGoal: ringData.dailyGoal,
-            dailyConsumed: ringData.dailyConsumed,
-            weeklyConsumed: ringData.weeklyConsumed,
-            weeklyGoal: ringData.weeklyGoal,
-            nutrientBars: ringData.nutrientBars,
+            ...this.mealRingData(),
+            // The previous snapshot remains visible while a different day is loading.
+            dayKey: formatDateInputValue(parseDateValue(snapshot?.date) ?? this.selectedDate()),
+            mealCount: snapshot?.meals.total ?? 0,
+            meals: buildDaySummaryMeals(snapshot?.meals.items ?? [], resolveTranslateLanguage(this.translateService), key =>
+                this.translateService.instant(key),
+            ),
         };
     });
     protected readonly dashboardBlockStates = computed<Record<DashboardBlockId, DashboardBlockState & { shouldRender: boolean }>>(() => {
@@ -488,10 +481,6 @@ export class DashboardComponent {
 
     protected async manageMealsAsync(): Promise<void> {
         await this.navigationService.navigateToMealListAsync(this.selectedDate());
-    }
-
-    protected async openNutritionDetailsAsync(metric: string): Promise<void> {
-        await this.nutritionDialogs.openAsync(metric);
     }
 
     protected onMealCreated(): void {

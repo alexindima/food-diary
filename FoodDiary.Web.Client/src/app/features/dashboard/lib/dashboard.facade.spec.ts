@@ -26,6 +26,7 @@ import { DashboardFacade } from './dashboard.facade';
 import { HYDRATION_UNDO_TOAST_DURATION_MS } from './dashboard-facade.config';
 import { DashboardLayoutService } from './dashboard-layout.service';
 import { DashboardLocalDayFacade } from './dashboard-local-day.facade';
+import { NUTRITION_DAY_PAGE_SIZE } from './nutrition-details.loader';
 
 const UPDATED_HYDRATION_ML = 750;
 const TEST_YEAR = 2026;
@@ -56,6 +57,42 @@ const DEFAULT_SNAPSHOT_CALORIES = 1200;
 const UPDATED_SNAPSHOT_CALORIES = 1800;
 const MIDNIGHT_DELAY_MS = 1000;
 const TOAST_ANIMATION_BUFFER_MS = 500;
+
+describe('Dashboard nutrition timeline', () => {
+    it('reuses page one and keeps the meal preview bounded while loading the whole day', () => {
+        const { facade, dashboardService, snapshot } = setupFacade();
+        const meals = Array.from({ length: NUTRITION_DAY_PAGE_SIZE + 1 }, (_, index) => ({
+            ...createMeal(),
+            id: entityId<'meal'>(`meal-${index}`),
+        }));
+        const previewLimit = 10;
+        const page = (items: Meal[]): DashboardSnapshot => ({
+            ...snapshot,
+            statistics: {
+                totalCalories: meals.reduce((sum, meal) => sum + meal.totalCalories, 0),
+                averageProteins: 0,
+                averageFats: 0,
+                averageCarbs: 0,
+                averageFiber: 0,
+            },
+            meals: { items, total: meals.length },
+        });
+        dashboardService.getSnapshot.mockReturnValueOnce(of(page(meals.slice(0, NUTRITION_DAY_PAGE_SIZE))));
+        dashboardService.getSnapshotSilentlyStrict.mockReturnValueOnce(of(page(meals.slice(NUTRITION_DAY_PAGE_SIZE))));
+        facade.initialize();
+        TestBed.tick();
+        expect(dashboardService.getSnapshot).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ page: 1, pageSize: NUTRITION_DAY_PAGE_SIZE }),
+            expect.any(HttpContext),
+        );
+        expect(dashboardService.getSnapshotSilentlyStrict).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ page: 2, pageSize: NUTRITION_DAY_PAGE_SIZE }),
+            expect.any(HttpContext),
+        );
+        expect(facade.snapshot()?.meals.items).toEqual(meals);
+        expect(facade.meals()).toHaveLength(previewLimit);
+    });
+});
 
 describe('Dashboard midnight rollover', () => {
     afterEach(() => {

@@ -16,6 +16,7 @@ import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
+import { nutritionMealFixture } from '../../../testing/nutrition-details.fixtures';
 import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import type { AiInputBarResult } from '../../components/shared/ai-input-bar/ai-input-bar.types';
@@ -73,10 +74,10 @@ const HYDRATION_TILE = '[data-tour-id="dashboard-hydration"]';
 const HYDRATION_HISTORY = `${HYDRATION_TILE} fd-hydration-history`;
 const EDIT_ACTION = 'DASHBOARD.ACTIONS.OPEN_SETTINGS';
 const DIALOG_SELECTOR = 'fd-unsaved-changes-dialog';
-const NUTRITION_DIALOG = {
-    selector: 'fd-nutrition-details-dialog',
-    loadAsync: async (): Promise<unknown> => import('./dialogs/nutrition-details-dialog/nutrition-details-dialog'),
-};
+const SUMMARY = 'fd-day-nutrition-summary';
+const CALORIES = `${SUMMARY} .day-summary__calories`;
+const INLINE_DETAILS = 'fd-day-summary-details';
+const CURRENT_MEAL = 'fd-day-summary-pulse .meal-heading';
 const TDEE_DIALOG = {
     selector: 'fd-tdee-insight-dialog',
     loadAsync: async (): Promise<unknown> => import('./dialogs/tdee-insight-dialog/tdee-insight-dialog'),
@@ -1124,56 +1125,94 @@ describe('Dashboard repeated toolbar activation', () => {
     });
 });
 
-describe('Dashboard nutrition detail from the day summary', () => {
-    it('leaves nutrition details unopened when the dashboard is destroyed during the lazy import', async () => {
-        const { harness, dialogs, refreshSnapshot } = await renderDashboardAsync();
+function nutritionSnapshot(day = DASHBOARD_DATE): DashboardSnapshot {
+    const breakfast = nutritionMealFixture({
+        id: 'breakfast',
+        date: new Date(`${day}T08:15:00`).toISOString(),
+        mealType: 'BREAKFAST',
+        totalCalories: 470,
+        totalProteins: 30,
+        totalFats: 15,
+        totalCarbs: 45,
+        totalFiber: 4,
+    });
+    const dinner = nutritionMealFixture({
+        id: 'dinner',
+        date: new Date(`${day}T19:45:00`).toISOString(),
+        mealType: 'DINNER',
+        totalCalories: 730,
+        totalProteins: 50,
+        totalFats: 25,
+        totalCarbs: 55,
+        totalFiber: 6,
+    });
+    return { ...makeSnapshot(), date: day, dateTo: day, meals: { total: 2, items: [dinner, breakfast] } };
+}
+
+describe('Dashboard inline nutrition details', () => {
+    it('stops replay at the selected meal, then returns to the paused timeline on Escape', async () => {
+        const { harness, dialogs, readSnapshot, refreshSnapshot } = await renderDashboardAsync(nutritionSnapshot());
         const open = vi.spyOn(dialogs, 'open');
-        const calories = element(harness, '[aria-label="DASHBOARD.NUTRITION_DETAILS.OPEN_CALORIES"]');
+        const summary = element(harness, SUMMARY);
+        button(summary, 'DASHBOARD.DAY_SUMMARY.REPLAY').click();
+        redraw(harness);
+        expect(element(harness, CURRENT_MEAL).textContent).toContain('08:15');
+        expect(button(summary, 'DASHBOARD.DAY_SUMMARY.PAUSE').disabled).toBe(false);
 
-        calories.click();
+        element(harness, CALORIES).click();
+        redraw(harness);
+        const details = element(harness, INLINE_DETAILS);
+        expect(summary.contains(details)).toBe(true);
+        expect(details.querySelectorAll('.source')).toHaveLength(1);
+        expect(details.textContent).toContain('470');
+        expect(details.textContent).not.toContain('730');
+        details.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        redraw(harness);
+        expect(summary.querySelector(INLINE_DETAILS)).toBeNull();
+        expect(element(harness, CURRENT_MEAL).textContent).toContain('08:15');
+        expect(button(summary, 'DASHBOARD.DAY_SUMMARY.PLAY').disabled).toBe(false);
         harness.fixture.destroy();
-        await NUTRITION_DIALOG.loadAsync();
-
         expect(open).not.toHaveBeenCalled();
+        expect(readSnapshot).toHaveBeenCalledOnce();
         expect(refreshSnapshot).not.toHaveBeenCalled();
-        expect(document.querySelector(NUTRITION_DIALOG.selector)).toBeNull();
+        expect(document.querySelector('fd-nutrition-details-dialog')).toBeNull();
     });
 
-    it('retries the selected historical day and closes back to the same dashboard', async () => {
-        const { harness, router, readSnapshot, refreshSnapshot } = await renderDashboardAsync();
+    it('retries the selected historical day and opens its full breakdown from the keyboard without another request', async () => {
+        useDashboardDay();
+        const historicalDate = '2026-05-17';
+        const startUrl = `/dashboard?date=${historicalDate}`;
+        const { harness, router, readSnapshot, refreshSnapshot, dialogs } = await renderDashboardAsync(null, null, { startUrl });
+        const open = vi.spyOn(dialogs, 'open');
         const dashboard = element(harness, '.dashboard');
-        const calories = element(harness, '[aria-label="DASHBOARD.NUTRITION_DETAILS.OPEN_CALORIES"]');
-        const firstRead = new Subject<DashboardSnapshot>();
-        refreshSnapshot.mockReturnValueOnce(firstRead);
+        readSnapshot.mockReturnValueOnce(of(nutritionSnapshot(historicalDate)));
+        button(dashboard, 'ERRORS.RETRY').click();
+        redraw(harness);
+        expect(element(harness, CURRENT_MEAL).textContent).toContain('19:45');
+        const calories = element(harness, CALORIES);
         expect(calories.getAttribute('role')).toBe('button');
+        calories.focus();
         calories.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-        const dialog = await findLazyDialogAsync(harness, NUTRITION_DIALOG);
-        expect(dialog.textContent).toContain('DASHBOARD.NUTRITION_DETAILS.LOADING');
-        expect(refreshSnapshot).toHaveBeenCalledTimes(1);
-        const originalRequest = refreshSnapshot.mock.lastCall?.[0];
-
-        firstRead.error(new Error('Failed to load the full day'));
-        await harness.fixture.whenStable();
         redraw(harness);
-        expect(dialog.textContent).toContain('DASHBOARD.NUTRITION_DETAILS.ERROR_TITLE');
-        expect(dialog.querySelector('.nutrition-details__summary')).toBeNull();
-
-        const empty = makeSnapshot();
-        empty.statistics.totalCalories = 0;
-        refreshSnapshot.mockReturnValueOnce(of(empty));
-        button(dialog, 'DASHBOARD.NUTRITION_DETAILS.RETRY').click();
-        await harness.fixture.whenStable();
+        expect(calories.getAttribute('aria-pressed')).toBe('true');
+        const details = element(harness, INLINE_DETAILS);
+        expect(details.querySelectorAll('.source')).toHaveLength(2);
+        expect(details.textContent).toContain('08:15');
+        expect(details.textContent).toContain('19:45');
+        button(element(harness, SUMMARY), 'DASHBOARD.DAY_SUMMARY.CLOSE').click();
         redraw(harness);
-        expect(dialog.textContent).toContain('DASHBOARD.NUTRITION_DETAILS.EMPTY');
-        expect(dialog.querySelector('.nutrition-details__summary')).not.toBeNull();
-        expect(refreshSnapshot).toHaveBeenLastCalledWith(originalRequest);
-        expect(originalRequest?.date).toEqual(requiredItem(readSnapshot.mock.calls, 0)[0].date);
-
-        button(dialog, 'COMMON.CLOSE').click();
-        redraw(harness);
-        expect(document.querySelector(NUTRITION_DIALOG.selector)).toBeNull();
-        expect(router.url).toBe(DASHBOARD_URL);
+        expect(dashboard.querySelector(INLINE_DETAILS)).toBeNull();
+        expect(calories.getAttribute('aria-pressed')).toBe('false');
+        expect(document.activeElement).toBe(calories);
+        expect(element(harness, CURRENT_MEAL).textContent).toContain('19:45');
+        expect(router.url).toBe(startUrl);
         expect(element(harness, '.dashboard')).toBe(dashboard);
+        expect(readSnapshot.mock.calls.map(([query]) => query.date.toISOString().slice(0, DASHBOARD_DATE.length))).toEqual([
+            historicalDate,
+            historicalDate,
+        ]);
+        expect(refreshSnapshot).not.toHaveBeenCalled();
+        expect(open).not.toHaveBeenCalled();
     });
 });
 
@@ -1496,25 +1535,37 @@ describe('Mounted Dashboard dialog ownership', () => {
         expect(document.querySelector(toolbar.selector)).toBeNull();
     });
 
-    it('keeps a mounted nutrition details request through Dashboard date changes and cancels it on departure', async () => {
-        const { harness, refreshSnapshot } = await renderDashboardAsync();
-        const pending = new Subject<DashboardSnapshot>();
-        refreshSnapshot.mockReturnValueOnce(pending);
-        element(harness, '[aria-label="DASHBOARD.NUTRITION_DETAILS.OPEN_CALORIES"]').click();
-        const dialog = await findLazyDialogAsync(harness, NUTRITION_DIALOG);
-        expect(dialog.textContent).toContain('DASHBOARD.NUTRITION_DETAILS.LOADING');
-        expect(pending.observed).toBe(true);
+    it('resets summary selection on day changes and cancels an unfinished dashboard read on departure', async () => {
+        const { harness, router, readSnapshot, refreshSnapshot } = await renderDashboardAsync(nutritionSnapshot());
+        const dashboard = element(harness, '.dashboard');
+        button(element(harness, SUMMARY), 'DASHBOARD.DAY_SUMMARY.PULSE_PREVIOUS').click();
+        redraw(harness);
+        expect(element(harness, CURRENT_MEAL).textContent).toContain('08:15');
+        element(harness, CALORIES).click();
+        redraw(harness);
+        expect(element(harness, INLINE_DETAILS).querySelectorAll('.source')).toHaveLength(1);
 
+        readSnapshot.mockReturnValueOnce(of(nutritionSnapshot('2026-05-17')));
         await harness.navigateByUrl(anotherDashboardDay, DashboardComponent);
         redraw(harness);
-        expect(document.querySelector(NUTRITION_DIALOG.selector)).toBe(dialog);
-        expect(pending.observed).toBe(true);
+        expect(element(harness, '.dashboard')).toBe(dashboard);
+        expect(dashboard.querySelector(INLINE_DETAILS)).toBeNull();
+        expect(element(harness, CURRENT_MEAL).textContent).toContain('19:45');
+        expect(element(harness, CALORIES).getAttribute('aria-pressed')).toBe('false');
+        expect(readSnapshot).toHaveBeenCalledTimes(2);
 
+        const pending = new Subject<DashboardSnapshot>();
+        readSnapshot.mockReturnValueOnce(pending);
+        await router.navigateByUrl(DASHBOARD_URL);
+        redraw(harness);
+        expect(pending.observed).toBe(true);
         await harness.navigateByUrl(OTHER_URL, OtherPageComponent);
         redraw(harness);
         expect(harness.routeNativeElement?.textContent).toContain('Another page');
-        expect(document.querySelector(NUTRITION_DIALOG.selector)).toBeNull();
+        expect(document.querySelector(INLINE_DETAILS)).toBeNull();
+        expect(document.querySelector('fd-nutrition-details-dialog')).toBeNull();
         expect(pending.observed).toBe(false);
+        expect(refreshSnapshot).not.toHaveBeenCalled();
     });
 });
 
