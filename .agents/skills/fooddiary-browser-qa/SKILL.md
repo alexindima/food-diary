@@ -91,6 +91,12 @@ Check page identity, meaningful rendered content, framework error overlays,
 relevant console errors, and the requested keyboard or viewport variants.
 Report checks that the chosen runtime cannot perform as untested.
 
+For persistent animations, frequent UI updates or suspected background work,
+consider [fooddiary-frontend-performance](../fooddiary-frontend-performance/SKILL.md).
+Compare idle rendering on the same screen with focus, in a visible unfocused
+window and in a hidden tab. Its optional probes cover timers, animation costs
+and retained memory across SPA navigation.
+
 For a broad user/admin audit, follow
 [fooddiary-journey-audit](../fooddiary-journey-audit/SKILL.md) for scenario coverage,
 owned fixtures, network-failure probes and cleanup. Chrome through Playwright

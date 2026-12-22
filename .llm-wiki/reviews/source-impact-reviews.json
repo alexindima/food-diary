@@ -1064,6 +1064,11 @@
       "pageSha256": "25b7940b80e58552f87cc95cdfe14e76fd13f503930b2c5d3a01ba637536c643",
       "sources": [
         {
+          "path": ".agents/skills/fooddiary-browser-qa/SKILL.md",
+          "sha256": "37fdfc957b824b3854f38a6aac2ccfc7a60a51d4b9db1fbe7a8d8e89fe4f0e2d",
+          "reviewReason": "Reviewed the optional idle profiling link in fooddiary-browser-qa. The linked skill reuses the task-owned Chrome session and keeps the browser choice, WebMCP preparation and visual evidence checklist intact."
+        },
+        {
           "path": "FoodDiary.Web.Client/AGENTS.md",
           "sha256": "dea944c59696ce90d481f844f1f02918c9d30d8fdca95e5d298687872261972c",
           "reviewReason": "The package scripts discover lint suites under eslint/tests including motion. The browser scripts, visual evidence flow and application dependencies are unchanged."
@@ -1074,10 +1079,10 @@
           "reviewReason": "Reviewed the Dependabot updates to FoodDiary.Web.Client/package.json. Only dependency versions changed. All 117 npm scripts and the @playwright/test range ^1.65.2 are unchanged, so the documented Chrome and Playwright invocation, responsive checks and evidence requirements remain accurate."
         }
       ],
-      "reason": "Reviewed the Dependabot updates to FoodDiary.Web.Client/package.json. Only dependency versions changed. All 117 npm scripts and the @playwright/test range ^1.65.2 are unchanged, so the documented Chrome and Playwright invocation, responsive checks and evidence requirements remain accurate.",
-      "baseRef": "1731b6d6fb",
-      "gitHead": "5c24d0c438862728df404b153e16cec87aaf5331",
-      "reviewedAtUtc": "2026-12-21T13:42:27.2483364Z"
+      "reason": "Reviewed the optional idle profiling link in fooddiary-browser-qa. The linked skill reuses the task-owned Chrome session and keeps the browser choice, WebMCP preparation and visual evidence checklist intact.",
+      "baseRef": "HEAD",
+      "gitHead": "84ebf2b5726d009d43daba7aee8e6593f5a7578f",
+      "reviewedAtUtc": "2026-12-22T22:30:03.7213816Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",

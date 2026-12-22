@@ -1,0 +1,4 @@
+interface:
+  display_name: "FoodDiary Frontend Performance"
+  short_description: "Profile idle CPU, animation, focus and memory in FoodDiary"
+  default_prompt: "Use $fooddiary-frontend-performance to profile a local FoodDiary page at rest and check for rendering or background work regressions."
