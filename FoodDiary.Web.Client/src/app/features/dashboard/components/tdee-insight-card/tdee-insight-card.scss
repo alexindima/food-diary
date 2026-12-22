@@ -1,73 +1,121 @@
-@use 'variables' as variables;
-
 :host {
     display: block;
+    container-type: inline-size;
 }
-
 .tdee-card {
+    --fd-icon-size: var(--fd-size-icon-sm);
+    --fd-button-text-padding-x: 0;
+    --fd-button-font-weight: var(--fd-font-weight-medium);
+    --fd-button-letter-spacing: normal;
+    --energy-hot: var(--fd-color-orange-500);
+    --energy-accent: var(--fd-color-primary-600);
+    --energy-weight: var(--fd-color-nutrition-proteins);
+    --energy-ink: color-mix(in srgb, var(--energy-accent) 65%, var(--fd-color-text));
+    --energy-rail: color-mix(in srgb, var(--fd-color-text-muted) 14%, transparent);
+    --energy-footer: 3.5rem;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fd-space-xs);
+    block-size: 19.75rem;
+    padding: var(--fd-space-sm) var(--fd-space-md);
     border-radius: var(--fd-radius-card);
-    padding: var(--fd-space-card-profile-gap);
     border: var(--fd-border-strong);
     background: var(--fd-bg-card-surface);
     box-shadow: var(--fd-shadow-lg);
     color: var(--fd-color-text);
-
-    &--loading {
-        opacity: 0.75;
-        pointer-events: none;
+    font-variant-numeric: tabular-nums;
+    &__heading {
+        min-height: var(--fd-size-control-compact);
     }
-
-    &__header {
-        margin-bottom: var(--fd-space-micro);
+    &__heading h3 {
+        margin: 0;
     }
-
+    fd-ui-icon {
+        color: var(--energy-accent);
+    }
+    .tdee-card__fire {
+        color: var(--energy-hot);
+    }
+    &__details {
+        flex: none;
+    }
+    &__info {
+        display: none;
+    }
+    &__summary {
+        min-block-size: 4.75rem;
+    }
     &__number {
-        color: var(--fd-color-text);
+        font-size: clamp(var(--fd-text-metric-lg-size), 11cqi, var(--fd-text-metric-hero-size));
+        font-weight: var(--fd-font-weight-semibold);
+        line-height: 1.14;
+        letter-spacing: -0.04em;
     }
-
-    &__confidence {
-        --fd-pill-border: transparent;
-        --fd-pill-bg: color-mix(in srgb, var(--fd-color-text-muted) 8%, transparent);
-        --fd-pill-color: var(--fd-color-text-muted);
-        width: fit-content;
-        text-transform: none;
+    &__source {
+        --fd-icon-size: var(--fd-size-icon-xs);
     }
-
-    &__meta {
-        padding: var(--fd-space-micro) 0;
-    }
-
-    &__meta-value {
-        text-align: right;
-    }
-
-    &__suggestion {
-        margin-top: var(--fd-space-xs);
-        padding-top: var(--fd-space-md);
-        border-top: var(--fd-border-subtle);
-    }
-
-    &__suggestion-title {
-        color: color-mix(in srgb, var(--fd-color-amber-500) 70%, var(--fd-color-text-muted));
-    }
-
-    &__calculated-goal {
-        padding: var(--fd-space-sm);
-        border: var(--fd-border-subtle);
-        border-radius: var(--fd-radius-panel);
-        background: var(--fd-color-surface-raised);
-    }
-
-    &__explanation {
-        --fd-text-caption-weight: var(--fd-font-weight-regular);
-    }
-
+    &__settings,
     &__loading,
     &__empty {
-        padding: var(--fd-space-micro) 0;
-
-        fd-ui-icon {
-            color: var(--fd-color-warning);
+        grid-row: 2/-1;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    &__loading,
+    &__empty {
+        justify-content: center;
+    }
+    &__settings {
+        padding: var(--fd-space-xs);
+        margin: 0 calc(-1 * var(--fd-space-xs));
+    }
+    &__settings [hidden] {
+        display: none;
+    }
+}
+@container (max-width: 328px) {
+    .tdee-card {
+        block-size: 20.5rem;
+        padding-inline: var(--fd-space-sm);
+        &__heading h3 {
+            font-size: var(--fd-text-body-sm-size);
         }
+        &__source {
+            font-size: var(--fd-text-label-floating-size);
+        }
+    }
+}
+@container (max-width: 300px) {
+    .tdee-card {
+        &__more,
+        &__details-text {
+            display: none;
+        }
+        &__info {
+            display: inline-flex;
+            --fd-icon-size: var(--fd-size-icon-md);
+        }
+        &__details {
+            min-width: var(--fd-size-control-sm);
+        }
+    }
+}
+@media (any-pointer: coarse) {
+    .tdee-card {
+        block-size: 21.5rem;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .tdee-card__settings,
+    fd-tdee-balance,
+    fd-tdee-tracking {
+        animation: energy-enter 0.24s ease-out;
+    }
+}
+@keyframes energy-enter {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
     }
 }

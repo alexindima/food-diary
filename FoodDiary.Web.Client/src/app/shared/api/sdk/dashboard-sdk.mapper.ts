@@ -23,6 +23,17 @@ export function tdeeInsightFromSdk(response: TdeeInsightHttpResponse): TdeeInsig
             'goalAdjustmentHint',
         ]),
         goalsRevision: value.goalsRevision,
+        tracking: sdkMaybe(value.tracking, tracking => {
+            const days = requireSdkFields(tracking, [
+                'endDate',
+                'nutritionDays',
+                'weightCounts',
+                'requiredNutritionDays',
+                'requiredWeightEntries',
+                'requiredWeightSpanDays',
+            ]);
+            return { ...days, endDate: calendarDate(days.endDate) };
+        }),
         confidence: sdkEnum(value.confidence, ['none', 'low', 'medium', 'high'] as const),
     };
 }

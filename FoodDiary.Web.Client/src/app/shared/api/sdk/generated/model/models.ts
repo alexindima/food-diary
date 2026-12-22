@@ -227,6 +227,7 @@ export * from './statistics-summary-http-response';
 export * from './submit-cancellation-feedback-http-request';
 export * from './symptom-log-http-model';
 export * from './tdee-insight-http-response';
+export * from './tdee-tracking-http-response';
 export * from './telegram-auth-http-request';
 export * from './telegram-authentication-intent-http-response';
 export * from './telegram-backup-email-http-request';

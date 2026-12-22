@@ -265,23 +265,43 @@ describe('Dashboard live updates', () => {
         expect(dashboardService.getSnapshotSilentlyStrict).not.toHaveBeenCalled();
     });
 
-    it('refreshes the selected day after a meal is saved elsewhere without resetting the page', () => {
-        const { facade, dashboardService } = setupFacade();
-        facade.initialize(new Date(TEST_YEAR, 2, SELECTED_DAY));
-        TestBed.tick();
-        TestBed.tick();
-        expect(dashboardService.getSnapshotSilentlyStrict).not.toHaveBeenCalled();
+    it.each(['reportMealMutation', 'reportBodyMetricMutation'] as const)(
+        'refreshes the selected day and energy estimate after %s',
+        report => {
+            const { facade, dashboardService, snapshot } = setupFacade();
+            facade.initialize(new Date(TEST_YEAR, 2, SELECTED_DAY));
+            TestBed.tick();
+            TestBed.tick();
+            expect(dashboardService.getSnapshotSilentlyStrict).not.toHaveBeenCalled();
+            expect(facade.tdeeInsight()).toBeNull();
 
-        TestBed.inject(NutritionDataInvalidationService).reportMealMutation();
-        TestBed.tick();
+            const updated: DashboardSnapshot = {
+                ...snapshot,
+                tdeeInsight: {
+                    estimatedTdee: TDEE_TARGET,
+                    adaptiveTdee: null,
+                    bmr: null,
+                    suggestedCalorieTarget: null,
+                    currentCalorieTarget: DAILY_CALORIE_GOAL,
+                    weightTrendPerWeek: null,
+                    confidence: 'none',
+                    dataDaysUsed: 0,
+                    goalAdjustmentHint: null,
+                },
+            };
+            dashboardService.getSnapshotSilentlyStrict.mockReturnValueOnce(of(updated));
+            TestBed.inject(NutritionDataInvalidationService)[report]();
+            TestBed.tick();
 
-        expect(dashboardService.getSnapshotSilentlyStrict).toHaveBeenCalledExactlyOnceWith(
-            expect.objectContaining({ date: new Date(Date.UTC(TEST_YEAR, 2, SELECTED_DAY)) }),
-            expect.any(HttpContext),
-        );
-        expect(facade.selectedDate()).toEqual(new Date(TEST_YEAR, 2, SELECTED_DAY));
-        expect(facade.isLoading()).toBe(false);
-    });
+            expect(dashboardService.getSnapshotSilentlyStrict).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({ date: new Date(Date.UTC(TEST_YEAR, 2, SELECTED_DAY)) }),
+                expect.any(HttpContext),
+            );
+            expect(facade.selectedDate()).toEqual(new Date(TEST_YEAR, 2, SELECTED_DAY));
+            expect(facade.tdeeInsight()).toEqual(updated.tdeeInsight);
+            expect(facade.isLoading()).toBe(false);
+        },
+    );
 });
 
 function pendingDashboardDialog(): { close: ReturnType<typeof vi.fn>; closed: Subject<unknown> } {
@@ -340,20 +360,6 @@ describe('Dashboard dialog ownership', () => {
         await pending;
         expect(edit).not.toHaveBeenCalled();
         expect(close).not.toHaveBeenCalled();
-    });
-
-    it('dismisses the TDEE dialog and resolves without an action on teardown', async () => {
-        const { facade } = setupFacade();
-        const { close, closed } = pendingDashboardDialog();
-        const pending = facade.openTdeeDetailsAsync();
-        await vi.waitFor(() => {
-            expect(closed.observed).toBe(true);
-        });
-        TestBed.resetTestingModule();
-        expect(closed.observed).toBe(false);
-        closed.next({ type: 'goals' });
-        await expect(pending).resolves.toBeUndefined();
-        expect(close).toHaveBeenCalledOnce();
     });
 });
 
@@ -1064,18 +1070,6 @@ describe('DashboardFacade snapshot mapping', () => {
 });
 
 describe('DashboardFacade view data (2)', () => {
-    it('opens TDEE details with the current snapshot insight', async () => {
-        const { facade } = setupFacade();
-        facade.initialize();
-        TestBed.tick();
-        const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
-        const dialog = { afterClosed: (): Observable<undefined> => of(undefined) };
-        open.mockReturnValue(dialog as ReturnType<FdUiDialogService['open']>);
-        await expect(facade.openTdeeDetailsAsync()).resolves.toBeUndefined();
-        expect(open).toHaveBeenCalledWith(expect.any(Function), expect.objectContaining({ size: 'md' }));
-        expect(open.mock.calls[0]?.[1]?.data).toMatchObject({ insight: null });
-        expect(open.mock.calls[0]?.[1]?.data).toHaveProperty('applyGoalAsync', expect.any(Function));
-    });
     it('cancels a pending water write when the page is destroyed', () => {
         const { facade, hydrationService, dashboardService } = setupFacade();
         const pending = new Subject<HydrationEntry>();

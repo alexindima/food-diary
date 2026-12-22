@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 589,
-    "componentsWithoutDirectSpecs": 172,
-    "inputs": 2110,
-    "outputs": 635,
+    "components": 587,
+    "componentsWithoutDirectSpecs": 171,
+    "inputs": 2103,
+    "outputs": 649,
     "apiCalls": 359,
-    "templatesWithTranslations": 440,
-    "translationKeys": 2624,
-    "consumerEdges": 1530,
-    "consumedComponents": 388,
-    "unconsumedComponents": 200
+    "templatesWithTranslations": 437,
+    "translationKeys": 2623,
+    "consumerEdges": 1531,
+    "consumedComponents": 387,
+    "unconsumedComponents": 199
   },
   "components": [
     {
@@ -4307,6 +4307,11 @@
           "required": true
         },
         {
+          "name": "dailyGoal",
+          "type": "number | null",
+          "required": false
+        },
+        {
           "name": "isHistorical",
           "type": "",
           "required": false
@@ -4324,8 +4329,24 @@
       ],
       "outputs": [
         {
-          "name": "blockClick",
-          "type": "Event"
+          "name": "blockToggle",
+          "type": ""
+        },
+        {
+          "name": "profileAction",
+          "type": ""
+        },
+        {
+          "name": "goalsAction",
+          "type": ""
+        },
+        {
+          "name": "mealAction",
+          "type": ""
+        },
+        {
+          "name": "weightAction",
+          "type": ""
         },
         {
           "name": "applyGoal",
@@ -4999,6 +5020,58 @@
       "specPath": null
     },
     {
+      "class": "TdeeBalanceComponent",
+      "selector": "fd-tdee-balance",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-balance.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-balance.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-balance.scss"
+      ],
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "expenditure",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "showGoal",
+          "type": ""
+        },
+        {
+          "name": "setup",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "TdeeEmblemComponent",
+      "selector": "fd-tdee-emblem",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-emblem.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-emblem.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-emblem.scss"
+      ],
+      "inputs": [
+        {
+          "name": "adaptive",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "TdeeInsightCardComponent",
       "selector": "fd-tdee-insight-card",
       "feature": "dashboard",
@@ -5012,6 +5085,11 @@
           "name": "insight",
           "type": "TdeeInsight | null",
           "required": true
+        },
+        {
+          "name": "dailyGoal",
+          "type": "number | null",
+          "required": false
         },
         {
           "name": "isHistorical",
@@ -5033,6 +5111,22 @@
         {
           "name": "applyGoal",
           "type": "number"
+        },
+        {
+          "name": "goalsAction",
+          "type": ""
+        },
+        {
+          "name": "profileAction",
+          "type": ""
+        },
+        {
+          "name": "mealAction",
+          "type": ""
+        },
+        {
+          "name": "weightAction",
+          "type": ""
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.spec.ts"
@@ -5044,7 +5138,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-content/tdee-insight-card-content.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-content/tdee-insight-card-content.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.scss"
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-content/tdee-insight-card-content.scss"
       ],
       "inputs": [
         {
@@ -5077,9 +5171,7 @@
       "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-details/tdee-insight-card-details.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-details/tdee-insight-card-details.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.scss"
-      ],
+      "stylePaths": [],
       "inputs": [
         {
           "name": "insight",
@@ -5096,175 +5188,77 @@
       "specPath": null
     },
     {
-      "class": "TdeeInsightDialogComponent",
-      "selector": "fd-tdee-insight-dialog",
+      "class": "TdeeTrackingComponent",
+      "selector": "fd-tdee-tracking",
       "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.html",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.spec.ts"
-    },
-    {
-      "class": "TdeeInsightDialogFooterComponent",
-      "selector": "fd-tdee-insight-dialog-footer",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-footer/tdee-insight-dialog-footer.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-footer/tdee-insight-dialog-footer.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.scss"
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking.scss"
       ],
       "inputs": [
         {
-          "name": "suggestedTarget",
-          "type": "number | null",
+          "name": "insight",
+          "type": "TdeeInsight | null",
           "required": true
-        },
-        {
-          "name": "isApplying",
-          "type": "",
-          "required": false
         }
       ],
       "outputs": [
         {
-          "name": "dialogClose",
-          "type": "TdeeInsightDialogAction"
+          "name": "mealAction",
+          "type": ""
         },
         {
-          "name": "suggestionApply",
-          "type": "number"
+          "name": "weightAction",
+          "type": ""
+        },
+        {
+          "name": "profileAction",
+          "type": ""
         }
       ],
       "specPath": null
     },
     {
-      "class": "TdeeInsightDialogHintComponent",
-      "selector": "fd-tdee-insight-dialog-hint",
+      "class": "TdeeTrackingNoteComponent",
+      "selector": "fd-tdee-tracking-note",
       "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-hint/tdee-insight-dialog-hint.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-hint/tdee-insight-dialog-hint.html",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking-note.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking-note.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.scss"
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking-note.scss"
       ],
       "inputs": [
-        {
-          "name": "locale",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "hintKey",
-          "type": "string | null",
-          "required": true
-        },
-        {
-          "name": "showSuggestion",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "insight",
-          "type": "TdeeInsight | null",
-          "required": true
-        }
-      ],
-      "outputs": [],
-      "specPath": null
-    },
-    {
-      "class": "TdeeInsightDialogMetricsComponent",
-      "selector": "fd-tdee-insight-dialog-metrics",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-metrics/tdee-insight-dialog-metrics.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-metrics/tdee-insight-dialog-metrics.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.scss"
-      ],
-      "inputs": [
-        {
-          "name": "locale",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "insight",
-          "type": "TdeeInsight",
-          "required": true
-        },
-        {
-          "name": "weightTrendKgPerWeek",
-          "type": "number | null",
-          "required": true
-        }
-      ],
-      "outputs": [],
-      "specPath": null
-    },
-    {
-      "class": "TdeeInsightDialogSetupComponent",
-      "selector": "fd-tdee-insight-dialog-setup",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-setup/tdee-insight-dialog-setup.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-setup/tdee-insight-dialog-setup.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.scss"
-      ],
-      "inputs": [
-        {
-          "name": "items",
-          "type": "readonly TdeeSetupItem[]",
-          "required": true
-        }
-      ],
-      "outputs": [],
-      "specPath": null
-    },
-    {
-      "class": "TdeeInsightDialogSummaryComponent",
-      "selector": "fd-tdee-insight-dialog-summary",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-summary/tdee-insight-dialog-summary.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-summary/tdee-insight-dialog-summary.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.scss"
-      ],
-      "inputs": [
-        {
-          "name": "locale",
-          "type": "string",
-          "required": true
-        },
         {
           "name": "insight",
           "type": "TdeeInsight | null",
           "required": true
         },
         {
-          "name": "stateKey",
-          "type": "string",
+          "name": "progress",
+          "type": "TrackingProgress | null",
           "required": true
         },
         {
-          "name": "effectiveTdee",
-          "type": "number | null",
-          "required": true
-        },
-        {
-          "name": "summaryKey",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "confidenceKey",
-          "type": "string",
+          "name": "active",
+          "type": "'food' | 'weight' | null",
           "required": true
         }
       ],
-      "outputs": [],
+      "outputs": [
+        {
+          "name": "mealAction",
+          "type": ""
+        },
+        {
+          "name": "weightAction",
+          "type": ""
+        },
+        {
+          "name": "profileAction",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {
@@ -27535,14 +27529,24 @@
     },
     {
       "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-balance.html",
+      "keys": [
+        "TDEE_CARD.BURN",
+        "TDEE_CARD.KCAL",
+        "TDEE_CARD.NO_GOAL",
+        "TDEE_CARD.SET_GOAL",
+        "TDEE_CARD.TRY_GOAL"
+      ]
+    },
+    {
+      "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-content/tdee-insight-card-content.html",
       "keys": [
         "TDEE_CARD.APPLY",
         "TDEE_CARD.CALCULATED_GOAL",
         "TDEE_CARD.CURRENT_GOAL",
-        "TDEE_CARD.GOAL_TITLE",
         "TDEE_CARD.KCAL",
-        "TDEE_CARD.KCAL_DAY"
+        "TDEE_CARD.TITLE"
       ]
     },
     {
@@ -27561,10 +27565,34 @@
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.html",
       "keys": [
         "TDEE_CARD.CURRENT_ESTIMATE_NOTICE",
+        "TDEE_CARD.DETAILS",
         "TDEE_CARD.EMPTY",
-        "TDEE_CARD.HELP",
+        "TDEE_CARD.GOALS",
+        "TDEE_CARD.KCAL_DAY",
         "TDEE_CARD.LOADING",
+        "TDEE_CARD.PROFILE",
+        "TDEE_CARD.SETUP",
         "TDEE_CARD.TITLE"
+      ]
+    },
+    {
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking-note.html",
+      "keys": [
+        "TDEE_CARD.ADD_MEAL",
+        "TDEE_CARD.FOOD_RULE",
+        "TDEE_CARD.HISTORY",
+        "TDEE_CARD.MEAL",
+        "TDEE_CARD.PROFILE",
+        "TDEE_CARD.WEIGHT_RULE"
+      ]
+    },
+    {
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking.html",
+      "keys": [
+        "TDEE_CARD.KCAL",
+        "TDEE_CARD.PROGRESS"
       ]
     },
     {
@@ -27654,63 +27682,6 @@
         "DASHBOARD.NUTRITION_DETAILS.SOURCE_COUNT",
         "DASHBOARD.NUTRITION_DETAILS.UNATTRIBUTED",
         "DASHBOARD.NUTRITION_DETAILS.UNATTRIBUTED_HINT"
-      ]
-    },
-    {
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-footer/tdee-insight-dialog-footer.html",
-      "keys": [
-        "DISABLED_HINTS.OPERATION_BUSY",
-        "TDEE_CARD.APPLY",
-        "TDEE_DIALOG.ACTIONS.GOALS",
-        "TDEE_DIALOG.ACTIONS.MEAL",
-        "TDEE_DIALOG.ACTIONS.PROFILE",
-        "TDEE_DIALOG.ACTIONS.WEIGHT"
-      ]
-    },
-    {
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-hint/tdee-insight-dialog-hint.html",
-      "keys": [
-        "TDEE_DIALOG.SUGGESTED_TARGET"
-      ]
-    },
-    {
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-metrics/tdee-insight-dialog-metrics.html",
-      "keys": [
-        "GENERAL.TIME.WEEK_SHORT",
-        "TDEE_CARD.BMR",
-        "TDEE_CARD.FORMULA_ESTIMATE",
-        "TDEE_CARD.KCAL",
-        "TDEE_CARD.WEIGHT_TREND",
-        "TDEE_DIALOG.ADAPTIVE",
-        "TDEE_DIALOG.METRICS"
-      ]
-    },
-    {
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-setup/tdee-insight-dialog-setup.html",
-      "keys": [
-        "TDEE_DIALOG.SETUP.SUBTITLE",
-        "TDEE_DIALOG.SETUP.TITLE"
-      ]
-    },
-    {
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-summary/tdee-insight-dialog-summary.html",
-      "keys": [
-        "TDEE_CARD.KCAL_DAY",
-        "TDEE_DIALOG.DATA_DAYS",
-        "TDEE_DIALOG.EMPTY_TITLE"
-      ]
-    },
-    {
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.html",
-      "keys": [
-        "TDEE_CARD.APPLY_ERROR",
-        "TDEE_DIALOG.TITLE"
       ]
     },
     {
@@ -33681,7 +33652,9 @@
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-block.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "hoverable"
+      ],
       "outputsHandled": []
     },
     {
@@ -33895,6 +33868,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
       "occurrences": 1,
       "inputsUsed": [
+        "dailyGoal",
         "insight",
         "isApplyingGoal",
         "isHistorical",
@@ -33904,7 +33878,11 @@
       ],
       "outputsHandled": [
         "applyGoal",
-        "blockClick"
+        "blockToggle",
+        "goalsAction",
+        "mealAction",
+        "profileAction",
+        "weightAction"
       ]
     },
     {
@@ -33986,21 +33964,6 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.html",
       "occurrences": 1,
       "inputsUsed": [
-        "iconName",
-        "iconTone",
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "DashboardWidgetFrameComponent",
-      "selector": "fd-dashboard-widget-frame",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-frame/dashboard-widget-frame.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "helpText",
         "iconName",
         "iconTone",
         "title"
@@ -37519,13 +37482,76 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-balance.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "iconSize",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-content/tdee-insight-card-content.html",
       "occurrences": 1,
       "inputsUsed": [
         "fill",
         "loading",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "appearance",
+        "ariaExpanded",
+        "ariaLabel",
+        "fill",
+        "icon",
+        "iconSize",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking-note.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "ariaLabel",
+        "fill",
+        "icon",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaExpanded",
+        "fill",
+        "fullWidth",
         "size",
-        "variant"
+        "stretchContent"
       ],
       "outputsHandled": []
     },
@@ -37631,24 +37657,6 @@
         "fill",
         "fullWidth",
         "stretchContent",
-        "variant"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiButtonComponent",
-      "selector": "fd-ui-button",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-footer/tdee-insight-dialog-footer.html",
-      "occurrences": 5,
-      "inputsUsed": [
-        "disabled",
-        "disabledReason",
-        "fill",
-        "icon",
-        "loading",
-        "type",
         "variant"
       ],
       "outputsHandled": []
@@ -42309,21 +42317,6 @@
       "component": "FdUiDialogComponent",
       "selector": "fd-ui-dialog",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "bodyScrollInset",
-        "dismissible",
-        "size",
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiDialogComponent",
-      "selector": "fd-ui-dialog",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-review/bulk-recommendation-review.html",
       "occurrences": 1,
@@ -44225,8 +44218,44 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-balance.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.html",
+      "occurrences": 5,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking-note.html",
       "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking.html",
+      "occurrences": 4,
       "inputsUsed": [
         "name"
       ],
@@ -44263,42 +44292,6 @@
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-sources.html",
       "occurrences": 1,
-      "inputsUsed": [
-        "name"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiIconComponent",
-      "selector": "fd-ui-icon",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-hint/tdee-insight-dialog-hint.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "name"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiIconComponent",
-      "selector": "fd-ui-icon",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-setup/tdee-insight-dialog-setup.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "name"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiIconComponent",
-      "selector": "fd-ui-icon",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-summary/tdee-insight-dialog-summary.html",
-      "occurrences": 3,
       "inputsUsed": [
         "name"
       ],
@@ -53769,6 +53762,34 @@
       "outputsHandled": []
     },
     {
+      "component": "TdeeBalanceComponent",
+      "selector": "fd-tdee-balance",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-balance.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "expenditure",
+        "goal"
+      ],
+      "outputsHandled": [
+        "setup",
+        "showGoal"
+      ]
+    },
+    {
+      "component": "TdeeEmblemComponent",
+      "selector": "fd-tdee-emblem",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-emblem.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "adaptive"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "TdeeInsightCardComponent",
       "selector": "fd-tdee-insight-card",
       "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.ts",
@@ -53776,13 +53797,18 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-block.html",
       "occurrences": 1,
       "inputsUsed": [
+        "dailyGoal",
         "insight",
         "isApplyingGoal",
         "isHistorical",
         "isLoading"
       ],
       "outputsHandled": [
-        "applyGoal"
+        "applyGoal",
+        "goalsAction",
+        "mealAction",
+        "profileAction",
+        "weightAction"
       ]
     },
     {
@@ -53815,78 +53841,51 @@
       "outputsHandled": []
     },
     {
-      "component": "TdeeInsightDialogFooterComponent",
-      "selector": "fd-tdee-insight-dialog-footer",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-footer/tdee-insight-dialog-footer.ts",
+      "component": "TdeeInsightCardDetailsComponent",
+      "selector": "fd-tdee-insight-card-details",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-details/tdee-insight-card-details.ts",
       "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "isApplying",
-        "suggestedTarget"
-      ],
-      "outputsHandled": [
-        "dialogClose",
-        "suggestionApply"
-      ]
-    },
-    {
-      "component": "TdeeInsightDialogHintComponent",
-      "selector": "fd-tdee-insight-dialog-hint",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-hint/tdee-insight-dialog-hint.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "hintKey",
-        "insight",
-        "locale",
-        "showSuggestion"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "TdeeInsightDialogMetricsComponent",
-      "selector": "fd-tdee-insight-dialog-metrics",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-metrics/tdee-insight-dialog-metrics.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking.html",
       "occurrences": 1,
       "inputsUsed": [
         "insight",
-        "locale",
         "weightTrendKgPerWeek"
       ],
       "outputsHandled": []
     },
     {
-      "component": "TdeeInsightDialogSetupComponent",
-      "selector": "fd-tdee-insight-dialog-setup",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-setup/tdee-insight-dialog-setup.ts",
+      "component": "TdeeTrackingComponent",
+      "selector": "fd-tdee-tracking",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking.ts",
       "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.html",
       "occurrences": 1,
       "inputsUsed": [
-        "items"
+        "insight"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "mealAction",
+        "profileAction",
+        "weightAction"
+      ]
     },
     {
-      "component": "TdeeInsightDialogSummaryComponent",
-      "selector": "fd-tdee-insight-dialog-summary",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-summary/tdee-insight-dialog-summary.ts",
+      "component": "TdeeTrackingNoteComponent",
+      "selector": "fd-tdee-tracking-note",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking-note.ts",
       "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking.html",
       "occurrences": 1,
       "inputsUsed": [
-        "confidenceKey",
-        "effectiveTdee",
+        "active",
         "insight",
-        "locale",
-        "stateKey",
-        "summaryKey"
+        "progress"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "mealAction",
+        "profileAction",
+        "weightAction"
+      ]
     },
     {
       "component": "TelegramDiaryTransferComponent",

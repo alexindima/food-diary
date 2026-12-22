@@ -8,7 +8,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiPreventUnloadDirective } from 'fd-ui-kit';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { firstValueFrom, of, Subject } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, type MockInstance, onTestFinished, vi } from 'vitest';
 
 import { nutritionMealFixture } from '../../../../testing/nutrition-details.fixtures';
@@ -26,7 +26,6 @@ import { ViewportService } from '../../../shared/platform/viewport.service';
 import { ThemeService } from '../../../shared/theme/theme.service';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
 import { AiMealCreateFacade } from '../../meals/contracts/ai-meal-create';
-import type { TdeeInsightDialogAction } from '../dialogs/tdee-insight-dialog/tdee-insight-dialog-lib/tdee-insight-dialog.types';
 import { DashboardFacade } from '../lib/dashboard.facade';
 import { DashboardLayoutService } from '../lib/dashboard-layout.service';
 import { DashboardSetupFacade } from '../lib/dashboard-setup.facade';
@@ -112,6 +111,7 @@ describe('Dashboard page composition loading', () => {
         expect(host.querySelector('fd-dashboard-quick-add')).toBeNull();
         expect(child('fd-dashboard-hydration-block').properties['canAdd']).toBe(false);
         expect(child('fd-dashboard-tdee-block').properties['isHistorical']).toBe(true);
+        expect(child('fd-dashboard-tdee-block').properties['dailyGoal']).toBe(facade.snapshot()?.dailyGoal);
         expect(child('fd-dashboard-fasting-block').properties['shouldRender']).toBe(false);
         expect(host.querySelector('fd-dashboard-hydration-block')?.closest('.dashboard__column--aside')).toBeInstanceOf(Element);
         facade.isTodaySelected.set(true);
@@ -201,17 +201,21 @@ describe('Dashboard page actions', () => {
     });
 
     it('disables date editing, hides quick add and toggles cards instead of navigating in layout mode', async () => {
-        const { fixture, layout, host, child, navigation, facade } = await setupAsync();
+        const { fixture, layout, host, child, navigation, dialog } = await setupAsync(false, false, { renderTdee: true });
         layout.isEditingLayout.set(true);
         fixture.detectChanges();
         expect(host.querySelector('.dashboard--editing')).not.toBeNull();
         expect(host.querySelector('fd-dashboard-quick-add')).toBeNull();
         expect(child('fd-ui-date-picker-button').properties['disabled']).toBe(true);
         child('fd-dashboard-fasting-block').triggerEventHandler('blockClick');
-        child('fd-dashboard-tdee-block').triggerEventHandler('blockClick', new MouseEvent('click'));
+        const block = host.querySelector('fd-dashboard-tdee-block [role="button"]');
+        expect(block).toBeInstanceOf(HTMLElement);
+        expect(block?.getAttribute('aria-label')).toBe('TDEE_CARD.TITLE');
+        expect(block?.querySelector('fd-dashboard-card-shell[inert]')).toBeInstanceOf(HTMLElement);
+        block?.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', cancelable: true, bubbles: true }));
         expect(layout.toggleBlock.mock.calls).toEqual([['fasting'], ['tdee']]);
         expect(navigation.navigateToFastingAsync).not.toHaveBeenCalled();
-        expect(facade.openTdeeDetailsAsync).not.toHaveBeenCalled();
+        expect(dialog.open).not.toHaveBeenCalled();
         child('fd-dashboard-edit-hint').triggerEventHandler('save');
         expect(layout.saveAsync).toHaveBeenCalledOnce();
     });
@@ -320,41 +324,28 @@ describe('Dashboard layout draft protection', () => {
     });
 });
 
-describe('Dashboard TDEE dialog continuation', () => {
-    it('does not follow a TDEE action once the dashboard is destroyed', async () => {
-        const { fixture, facade, navigation } = await setupAsync(false, false, { renderTdee: true });
-        const closed = new Subject<TdeeInsightDialogAction>();
-        facade.openTdeeDetailsAsync.mockReturnValueOnce(firstValueFrom(closed));
-        const pending = fixture.componentInstance['openTdeeDetailsAsync']();
-        closed.next({ type: 'goals' });
-        fixture.destroy();
-        await pending;
-        expect(navigation.navigateToGoalsAsync).not.toHaveBeenCalled();
+describe('Dashboard inline energy card', () => {
+    it('leaves the whole block stationary and inert to clicks outside its controls', async () => {
+        const { host, layout, dialog } = await setupAsync(false, false, { renderTdee: true });
+        const shell = host.querySelector<HTMLElement>('fd-dashboard-tdee-block .dashboard-card-shell');
+        expect(shell).toBeInstanceOf(HTMLElement);
+        expect(shell?.closest('.dashboard__block')?.hasAttribute('role')).toBe(false);
+        shell?.dispatchEvent(new MouseEvent('mouseenter'));
+        expect(shell?.style.transform).toBe('');
+        shell?.click();
+        expect(layout.toggleBlock).not.toHaveBeenCalled();
+        expect(dialog.open).not.toHaveBeenCalled();
     });
 
     it.each([
-        ['profile', 'navigateToProfileAsync', []],
-        ['meal', 'navigateToMealAddAsync', [undefined, { manual: true }]],
-        ['weight', 'navigateToWeightHistoryAsync', []],
-        ['goals', 'navigateToGoalsAsync', []],
-        [undefined, undefined, []],
-    ] as const)('continues to %s only after the insight dialog closes', async (type, method, routeArgs) => {
-        const { host, facade, navigation } = await setupAsync(false, false, { renderTdee: true });
-        const closed = new Subject<TdeeInsightDialogAction | undefined>();
-        const dialogResult = firstValueFrom(closed);
-        facade.openTdeeDetailsAsync.mockReturnValueOnce(dialogResult);
-        const button = host.querySelector<HTMLButtonElement>('button.dashboard__tdee-action');
-        expect(button?.getAttribute('aria-label')).toBe('TDEE_CARD.TITLE');
-        button?.click();
-
-        expect(facade.openTdeeDetailsAsync).toHaveBeenCalledOnce();
-        for (const navigate of Object.values(navigation)) {
-            expect(navigate).not.toHaveBeenCalled();
-        }
-
-        closed.next(type === undefined ? undefined : { type });
-        closed.complete();
-        await dialogResult;
+        ['profileAction', 'navigateToProfileAsync', []],
+        ['mealAction', 'navigateToMealAddAsync', [undefined, { manual: true }]],
+        ['weightAction', 'navigateToWeightHistoryAsync', []],
+        ['goalsAction', 'navigateToGoalsAsync', []],
+    ] as const)('routes %s directly from the card', async (action, method, routeArgs) => {
+        const { child, navigation, dialog } = await setupAsync(false, false, { renderTdee: true });
+        child('fd-tdee-insight-card').triggerEventHandler(action);
+        expect(dialog.open).not.toHaveBeenCalled();
 
         for (const [key, navigate] of Object.entries(navigation)) {
             if (key === method) {
@@ -580,7 +571,6 @@ class DashboardTestState {
         addHydration: vi.fn(),
         undoHydration: vi.fn(),
         applyTdeeGoal: vi.fn(),
-        openTdeeDetailsAsync: vi.fn<DashboardFacade['openTdeeDetailsAsync']>().mockResolvedValue(undefined),
         reload: vi.fn(),
     };
     public readonly layout = {

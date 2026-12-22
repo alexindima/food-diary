@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1979,
+    "candidateFields": 1989,
     "credential": 198,
     "identity": 241,
-    "health": 910,
+    "health": 920,
     "financial": 209,
     "privateContent": 421,
-    "boundaryFiles": 273,
+    "boundaryFiles": 274,
     "potentialLoggingLeads": 9,
     "externalTransferLeads": 3
   },
@@ -7124,6 +7124,41 @@
     },
     {
       "category": "health",
+      "name": "NutritionDays",
+      "type": "IReadOnlyList<bool>",
+      "path": "Modules/Tdee/Contracts/Models/TdeeTrackingModel.cs",
+      "line": 6
+    },
+    {
+      "category": "health",
+      "name": "WeightCounts",
+      "type": "IReadOnlyList<int>",
+      "path": "Modules/Tdee/Contracts/Models/TdeeTrackingModel.cs",
+      "line": 7
+    },
+    {
+      "category": "health",
+      "name": "RequiredNutritionDays",
+      "type": "int",
+      "path": "Modules/Tdee/Contracts/Models/TdeeTrackingModel.cs",
+      "line": 8
+    },
+    {
+      "category": "health",
+      "name": "RequiredWeightEntries",
+      "type": "int",
+      "path": "Modules/Tdee/Contracts/Models/TdeeTrackingModel.cs",
+      "line": 9
+    },
+    {
+      "category": "health",
+      "name": "RequiredWeightSpanDays",
+      "type": "int",
+      "path": "Modules/Tdee/Contracts/Models/TdeeTrackingModel.cs",
+      "line": 10
+    },
+    {
+      "category": "health",
       "name": "EstimatedTdee",
       "type": "double?",
       "path": "Modules/Tdee/Presentation.Contracts/Responses/TdeeInsightHttpResponse.cs",
@@ -7142,6 +7177,41 @@
       "type": "double?",
       "path": "Modules/Tdee/Presentation.Contracts/Responses/TdeeInsightHttpResponse.cs",
       "line": 9
+    },
+    {
+      "category": "health",
+      "name": "NutritionDays",
+      "type": "IReadOnlyList<bool>",
+      "path": "Modules/Tdee/Presentation.Contracts/Responses/TdeeTrackingHttpResponse.cs",
+      "line": 6
+    },
+    {
+      "category": "health",
+      "name": "WeightCounts",
+      "type": "IReadOnlyList<int>",
+      "path": "Modules/Tdee/Presentation.Contracts/Responses/TdeeTrackingHttpResponse.cs",
+      "line": 7
+    },
+    {
+      "category": "health",
+      "name": "RequiredNutritionDays",
+      "type": "int",
+      "path": "Modules/Tdee/Presentation.Contracts/Responses/TdeeTrackingHttpResponse.cs",
+      "line": 8
+    },
+    {
+      "category": "health",
+      "name": "RequiredWeightEntries",
+      "type": "int",
+      "path": "Modules/Tdee/Presentation.Contracts/Responses/TdeeTrackingHttpResponse.cs",
+      "line": 9
+    },
+    {
+      "category": "health",
+      "name": "RequiredWeightSpanDays",
+      "type": "int",
+      "path": "Modules/Tdee/Presentation.Contracts/Responses/TdeeTrackingHttpResponse.cs",
+      "line": 10
     },
     {
       "category": "health",
@@ -15481,6 +15551,13 @@
         "health"
       ],
       "fieldCount": 3
+    },
+    {
+      "path": "Modules/Tdee/Presentation.Contracts/Responses/TdeeTrackingHttpResponse.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 5
     },
     {
       "path": "Modules/Usda/Presentation/Responses/UsdaFoodPortionHttpResponse.cs",

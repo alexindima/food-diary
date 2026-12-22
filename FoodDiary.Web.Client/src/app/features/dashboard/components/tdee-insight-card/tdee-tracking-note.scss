@@ -1,0 +1,17 @@
+:host {
+    width: 100%;
+    min-width: 0;
+    line-height: 1.25;
+    --fd-icon-size: var(--fd-size-icon-sm);
+    --fd-button-touch-min-size: var(--fd-size-control-sm);
+}
+fd-ui-button,
+fd-ui-icon {
+    flex: none;
+}
+fd-ui-icon {
+    color: var(--energy-accent);
+}
+span {
+    min-width: 0;
+}

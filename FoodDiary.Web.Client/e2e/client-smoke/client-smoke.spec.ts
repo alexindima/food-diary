@@ -1739,8 +1739,9 @@ test.describe('dashboard regression interactions', () => {
         await expect(page.locator('fd-hydration-card')).toHaveCount(1);
         await page.locator('fd-dashboard-hydration-block').scrollIntoViewIfNeeded();
         await expect(page.locator('fd-hydration-card .hydration-card__quick-action')).toHaveCount(0);
-        await page.locator('fd-dashboard-tdee-block').scrollIntoViewIfNeeded();
-        await expect(page.locator('fd-tdee-insight-card')).toContainText('current', { ignoreCase: true });
+        const energy = page.locator('fd-tdee-insight-card');
+        await energy.locator('.tdee-balance__goal button').click();
+        await expect(energy.locator('.tdee-card__settings')).toContainText('current', { ignoreCase: true });
     });
 
     test('the weekly chart preserves its plot with a responsive day summary and opens the selected date', async ({ page }) => {
@@ -2723,6 +2724,16 @@ for (const kind of ['weight', 'waist'] as const) {
     });
 }
 
+async function expectEnergyPreviewResetAsync(card: Locator): Promise<void> {
+    const goal = card.locator('.tdee-balance__goal button');
+    const slider = card.getByRole('slider');
+    await slider.press('ArrowRight');
+    await expect(goal).toContainText('1,901');
+    await slider.press('Escape');
+    await expect(goal).toContainText('1,900');
+    await expect(slider).toHaveValue('1900');
+}
+
 test.describe('dashboard regression writes', () => {
     test.use({ timezoneId: 'UTC' });
     test.beforeEach(async ({ page }) => {
@@ -2751,25 +2762,31 @@ test.describe('dashboard regression writes', () => {
         expect(requests).toEqual([expect.objectContaining({ amountMl: 250 })]);
     });
 
-    test('applying a calculated goal updates the target without opening the details dialog', async ({ page }) => {
+    test('applying a calculated goal from the inline energy card updates the target', async ({ page }) => {
         const snapshot = createDashboardRegressionSnapshot();
         const insight: Record<string, unknown> = { ...createTdeeInsight(), goalsRevision: '1', suggestedCalorieTarget: 2100 };
         snapshot['tdeeInsight'] = insight;
         const requests: unknown[] = [];
         await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
         await page.route(/\/api\/v1\/goals\/?(?:\?|$)/u, async route => {
-            requests.push(route.request().postDataJSON());
+            const body: unknown = route.request().postDataJSON();
+            requests.push({ revision: new URL(route.request().url()).searchParams.get('expectedRevision'), body });
             snapshot['dailyGoal'] = 2100;
             insight['currentCalorieTarget'] = 2100;
             await route.fulfill(jsonResponse({ revision: '2', dailyCalorieTarget: 2100, calorieCyclingEnabled: false }));
         });
         await page.goto('/dashboard');
-        await page.locator('fd-dashboard-tdee-block').scrollIntoViewIfNeeded();
-        const apply = page.locator('fd-tdee-insight-card').getByRole('button', { name: 'Apply', exact: true });
+        const card = page.locator('fd-tdee-insight-card');
+        const goal = card.locator('.tdee-balance__goal button');
+        await expectEnergyPreviewResetAsync(card);
+        expect(requests).toEqual([]);
+        await goal.click();
+        const apply = card.getByRole('button', { name: 'Apply', exact: true });
         await apply.click();
         await expect(apply).toHaveCount(0);
-        expect(requests).toEqual([{ dailyCalorieTarget: 2100 }]);
-        await expect(page.locator('fd-tdee-insight-dialog')).toHaveCount(0);
+        expect(requests).toEqual([{ revision: '1', body: { dailyCalorieTarget: 2100 } }]);
+        await expect(goal).toContainText('2,100');
+        await expect(page.getByRole('dialog')).toHaveCount(0);
         await expect(page.locator('.day-summary__goal-label')).toContainText('2,100');
     });
 
@@ -3274,29 +3291,88 @@ async function expectMealTimelineLayoutAsync(timeline: Locator, entry: Locator, 
     }
 }
 
+async function readTdeeSummaryOffsetsAsync(card: Locator): Promise<{ numberY: number; unitY: number }> {
+    const [surface, value, unit] = await Promise.all([
+        dashboardBoundsAsync(card.locator('.tdee-card')),
+        dashboardBoundsAsync(card.locator('.tdee-card__number')),
+        dashboardBoundsAsync(card.locator('.tdee-card__summary .fd-ui-meta-text')),
+    ]);
+    return { numberY: value.y - surface.y, unitY: unit.y - surface.y };
+}
+
 test.describe('dashboard TDEE accessibility regression', () => {
-    for (const key of ['Enter', 'Space']) {
-        test(`opens details once with ${key} while help remains a separate control`, async ({ page }) => {
+    for (const [key, width] of [
+        ['Enter', DASHBOARD_DESKTOP_WIDTH],
+        ['Space', MINIMUM_MOBILE_WIDTH],
+    ] as const) {
+        test(`opens inline energy details once with ${key} and preserves the card height at ${width}px`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
             await authenticateUserAsync(page);
             await mockAuthenticatedClientApiAsync(page);
+            const snapshot = createDashboardRegressionSnapshot();
+            snapshot['tdeeInsight'] = createTrackedTdeeInsight();
+            await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
             await page.goto('/dashboard');
             const block = page.locator('fd-dashboard-tdee-block');
             await block.scrollIntoViewIfNeeded();
-            await expect(block.locator('fd-tdee-insight-card')).toBeVisible();
-            const help = block.getByRole('button', { name: /^The formula estimate uses your profile and activity\./u });
-            await help.click();
-            await expect(page.getByRole('tooltip')).toContainText('The formula estimate uses your profile and activity.');
-            await expect(page.locator('fd-tdee-insight-dialog')).toHaveCount(0);
+            const card = block.locator('fd-tdee-insight-card');
+            const toggle = card.locator('.tdee-card__details button');
+            await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+            await page.evaluate(async () => {
+                await document.fonts.ready;
+            });
+            const { height } = await dashboardBoundsAsync(card);
+            const originalOffsets = await readTdeeSummaryOffsetsAsync(card);
             const results = await new AxeBuilder({ page }).include('fd-dashboard-tdee-block').analyze();
             expect(results.violations).toEqual([]);
-            const open = block.getByRole('button', { name: 'Energy expenditure', exact: true });
-            await open.focus();
-            await expect(open).toBeFocused();
-            await open.press(key);
-            await expect(page.locator('fd-tdee-insight-dialog')).toHaveCount(1);
+            await toggle.focus();
+            await expect(toggle).toBeFocused();
+            await toggle.press(key);
+            await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+            await expect(page.getByRole('dialog')).toHaveCount(0);
+            await expect(card.locator('.tdee-card__tracking')).toBeVisible();
+            const opened = await dashboardBoundsAsync(card);
+            expect(opened.height).toBeCloseTo(height, 0);
+            const openedOffsets = await readTdeeSummaryOffsetsAsync(card);
+            expect(openedOffsets.numberY).toBeCloseTo(originalOffsets.numberY, 0);
+            expect(openedOffsets.unitY).toBeCloseTo(originalOffsets.unitY, 0);
+            const rows = card.locator('.tdee-tracking__row button');
+            await expect(rows).toHaveCount(2);
+            for (const row of await rows.all()) {
+                await row.press(key);
+                await expect(row).toHaveAttribute('aria-expanded', 'true');
+                const expanded = await dashboardBoundsAsync(card);
+                expect(expanded.height).toBeCloseTo(height, 0);
+            }
+            const details = await new AxeBuilder({ page }).include('fd-dashboard-tdee-block').analyze();
+            expect(details.violations).toEqual([]);
+            await toggle.press(key);
+            await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+            await expect(card.locator('.tdee-balance__goal button')).toBeVisible();
+            const closed = await dashboardBoundsAsync(card);
+            expect(closed.height).toBeCloseTo(height, 0);
+            const closedOffsets = await readTdeeSummaryOffsetsAsync(card);
+            expect(closedOffsets.numberY).toBeCloseTo(originalOffsets.numberY, 0);
+            expect(closedOffsets.unitY).toBeCloseTo(originalOffsets.unitY, 0);
         });
     }
 });
+
+function createTrackedTdeeInsight(): Record<string, unknown> {
+    const period = 29;
+    const nutritionCount = 14;
+    return {
+        ...createTdeeInsight(),
+        tracking: {
+            endDate: '2026-04-19',
+            nutritionDays: Array.from({ length: period }, (_, index) => index < nutritionCount),
+            weightCounts: Array.from({ length: period }, (_, index) => (index % DASHBOARD_WEEK_DAYS === 0 ? 1 : 0)),
+            requiredNutritionDays: nutritionCount,
+            requiredWeightEntries: 3,
+            requiredWeightSpanDays: 14,
+        },
+    };
+}
 
 const FAVORITES_MOBILE_WIDTH = 390;
 const FAVORITES_DESKTOP_WIDTH = 1280;

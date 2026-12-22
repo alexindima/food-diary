@@ -1,31 +1,90 @@
-<div class="tdee-card fd-stack fd-gap-sm" [class.tdee-card--loading]="isLoading()">
-    <fd-dashboard-widget-frame
-        iconName="local_fire_department"
-        iconTone="energy"
-        [title]="'TDEE_CARD.TITLE' | translate"
-        [helpText]="'TDEE_CARD.HELP' | translate"
-    >
-        <div class="tdee-card__body fd-stack fd-gap-xs">
-            @if (isHistorical()) {
-                <p class="fd-ui-caption fd-ui-text-muted">{{ 'TDEE_CARD.CURRENT_ESTIMATE_NOTICE' | translate }}</p>
+@let overview = panel() === 'overview';
+@let details = panel() === 'details';
+@let estimate = effectiveTdee();
+<section class="tdee-card fd-min-w-0" [attr.aria-label]="'TDEE_CARD.TITLE' | translate" [attr.aria-busy]="isLoading()">
+    <div class="tdee-card__heading fd-row fd-align-center fd-justify-between fd-gap-xs">
+        <h3 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+            <fd-ui-icon [name]="headerIcon()" [class.tdee-card__fire]="overview" />
+            {{ titleKey() | translate }}
+        </h3>
+        <fd-ui-button
+            #toggle
+            class="tdee-card__details"
+            fill="text"
+            size="xs"
+            iconSize="sm"
+            [hidden]="!estimate || isLoading()"
+            [appearance]="overview ? 'default' : 'muted-icon'"
+            [icon]="overview ? undefined : 'close'"
+            [ariaExpanded]="details"
+            [ariaLabel]="(overview ? 'TDEE_CARD.DETAILS' : 'TDEE_CARD.CLOSE') | translate"
+            (click)="togglePanel()"
+        >
+            @if (overview) {
+                <span class="tdee-card__details-text">{{ 'TDEE_CARD.DETAILS' | translate }}</span>
+                <fd-ui-icon class="tdee-card__more" name="chevron_right" />
+                <fd-ui-icon class="tdee-card__info" name="info_outline" />
             }
-            @if (isLoading()) {
-                <div class="tdee-card__loading fd-row fd-gap-xs fd-ui-action-text fd-ui-text-muted">
-                    <fd-ui-icon name="hourglass_empty" />
-                    <span>{{ 'TDEE_CARD.LOADING' | translate }}</span>
-                </div>
-            } @else if (effectiveTdee(); as currentEffectiveTdee) {
+        </fd-ui-button>
+    </div>
+    @if (isLoading()) {
+        <div class="tdee-card__loading fd-row fd-align-center fd-gap-xs fd-ui-text-muted">
+            <fd-ui-icon name="hourglass_empty" /> {{ 'TDEE_CARD.LOADING' | translate }}
+        </div>
+    } @else if (estimate) {
+        @if (panel() === 'goal') {
+            <div class="tdee-card__settings fd-stack fd-gap-sm">
+                <p class="fd-ui-caption fd-ui-text-muted" [hidden]="!isHistorical()">
+                    {{ 'TDEE_CARD.CURRENT_ESTIMATE_NOTICE' | translate }}
+                </p>
                 <fd-tdee-insight-card-content
                     [insight]="insight()"
-                    [effectiveTdee]="currentEffectiveTdee"
+                    [effectiveTdee]="estimate"
                     [isApplyingGoal]="isApplyingGoal()"
                     (applyGoal)="onApplyGoal($event)"
                 />
-            } @else {
-                <div class="tdee-card__empty fd-row fd-gap-xs fd-ui-action-text fd-ui-text-muted">
-                    <span>{{ 'TDEE_CARD.EMPTY' | translate }}</span>
+                <div class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+                    <fd-ui-button size="sm" fill="text" icon="person_outline" (click)="profileAction.emit()">{{
+                        'TDEE_CARD.PROFILE' | translate
+                    }}</fd-ui-button>
+                    <fd-ui-button size="sm" fill="text" icon="flag" (click)="goalsAction.emit()">{{
+                        'TDEE_CARD.GOALS' | translate
+                    }}</fd-ui-button>
                 </div>
+            </div>
+        } @else {
+            <div class="tdee-card__summary fd-row fd-align-center fd-justify-between fd-gap-xs">
+                <div class="fd-stack fd-gap-xxs">
+                    <div class="fd-row fd-align-baseline fd-gap-xs">
+                        <strong class="tdee-card__number">{{ estimate | number: '1.0-0' : locale() }}</strong>
+                        <span class="fd-ui-meta-text fd-ui-text-muted">{{ 'TDEE_CARD.KCAL_DAY' | translate }}</span>
+                    </div>
+                    <div class="tdee-card__source fd-row fd-align-center fd-gap-xxs fd-ui-caption fd-ui-text-muted">
+                        <fd-ui-icon [name]="sourceIcon()" />
+                        {{ details && period() ? period() : (sourceKey() | translate) }}
+                    </div>
+                </div>
+                <fd-tdee-emblem [adaptive]="adaptive()" />
+            </div>
+            @if (details) {
+                <fd-tdee-tracking
+                    class="tdee-card__tracking"
+                    [insight]="insight()"
+                    (mealAction)="mealAction.emit()"
+                    (weightAction)="weightAction.emit()"
+                    (profileAction)="profileAction.emit()"
+                />
+            } @else {
+                <fd-tdee-balance [expenditure]="estimate" [goal]="target()" (showGoal)="openGoal()" (setup)="goalsAction.emit()" />
             }
+        }
+    } @else {
+        <div class="tdee-card__empty fd-stack fd-gap-sm fd-align-start">
+            <fd-tdee-emblem [adaptive]="false" />
+            <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'TDEE_CARD.EMPTY' | translate }}</p>
+            <fd-ui-button size="sm" fill="outline" icon="person_outline" (click)="profileAction.emit()">{{
+                'TDEE_CARD.SETUP' | translate
+            }}</fd-ui-button>
         </div>
-    </fd-dashboard-widget-frame>
-</div>
+    }
+</section>

@@ -48,6 +48,7 @@ public class TdeeFeatureTests {
 
         ResultAssert.Success(result);
         double? bmr = User.CalculateBmr(80, user.HeightCm, user.BirthDate, user.Gender);
+        Assert.Equal(new int[29], Assert.IsType<TdeeTrackingModel>(result.Value.Tracking).WeightCounts);
         Assert.Multiple(
             () => Assert.Equal(bmr, result.Value.Bmr),
             () => Assert.Equal(User.CalculateEstimatedTdee(bmr, user.ActivityLevel), result.Value.EstimatedTdee),
@@ -125,6 +126,62 @@ public class TdeeFeatureTests {
 
         ResultAssert.Success(result);
         Assert.Equal(0, result.Value.DataDaysUsed);
+        TdeeTrackingModel tracking = Assert.IsType<TdeeTrackingModel>(result.Value.Tracking);
+        Assert.Equal(DateOnly.FromDateTime(Today), tracking.EndDate);
+        Assert.Equal(new bool[29], tracking.NutritionDays);
+        Assert.Equal(new int[29], tracking.WeightCounts);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(14)]
+    public async Task GetTdeeInsight_TracksActualSamplesEvenWhenTheAdaptiveEstimateIsUnavailable(int nutritionDays) {
+        var user = User.Create("tracking@example.com", "hash");
+        var selectedDay = new DateOnly(2026, 3, 29);
+        var end = selectedDay.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        DateTime start = end.AddDays(-28);
+        IReadOnlyList<WeightEntryModel> weights = [
+            new(Guid.NewGuid(), user.Id.Value, start, 70),
+            new(Guid.NewGuid(), user.Id.Value, start.AddDays(7), 70),
+            new(Guid.NewGuid(), user.Id.Value, start.AddDays(7), 70),
+            new(Guid.NewGuid(), user.Id.Value, end, 70),
+        ];
+        ISender sender = Substitute.For<ISender>();
+        sender.Send(Arg.Any<ReadWeightEntriesQuery>(), Arg.Any<CancellationToken>())
+            .Returns(call => Task.FromResult<IReadOnlyList<WeightEntryModel>>(
+                call.Arg<ReadWeightEntriesQuery>().Limit == 1 ? [weights[^1]] : weights));
+        sender.Send(Arg.Any<ReadExerciseEntriesQuery>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<ExerciseEntryModel>>([]));
+        IReadOnlyList<MealDailyCalories> buckets = [
+            .. Enumerable.Range(0, nutritionDays - 1).Select(day => new MealDailyCalories(start.AddDays(day), 2100)),
+            new(end.AddDays(-1), 0),
+            new(end, 2100),
+        ];
+        var handler = new GetTdeeInsightQueryHandler(
+            CreateProfileService(user), sender, CreateStatisticsReadService(buckets),
+            new StubDateTimeProvider(), CreateCurrentUserAccessService(user), CreateCalendar());
+
+        Result<TdeeInsightModel> result = await handler.Handle(
+            new GetTdeeInsightQuery(user.Id.Value, selectedDay, "Europe/Berlin"), CancellationToken.None);
+
+        ResultAssert.Success(result);
+        TdeeTrackingModel tracking = Assert.IsType<TdeeTrackingModel>(result.Value.Tracking);
+        Assert.Equal(selectedDay, tracking.EndDate);
+        Assert.Equal(14, tracking.RequiredNutritionDays);
+        Assert.Equal(3, tracking.RequiredWeightEntries);
+        Assert.Equal(14, tracking.RequiredWeightSpanDays);
+        Assert.Equal(29, tracking.NutritionDays.Count);
+        Assert.True(tracking.NutritionDays[0]);
+        Assert.False(tracking.NutritionDays[^2]);
+        Assert.True(tracking.NutritionDays[^1]);
+        Assert.Equal(nutritionDays, tracking.NutritionDays.Count(static day => day));
+        Assert.Equal(29, tracking.WeightCounts.Count);
+        Assert.Equal(1, tracking.WeightCounts[0]);
+        Assert.Equal(2, tracking.WeightCounts[7]);
+        Assert.Equal(1, tracking.WeightCounts[^1]);
+        Assert.Equal(weights.Count, tracking.WeightCounts.Sum());
+        Assert.Equal(nutritionDays == 14 ? 2100d : null, result.Value.AdaptiveTdee);
+        Assert.Equal(nutritionDays == 14 ? 14 : 0, result.Value.DataDaysUsed);
     }
 
     [Fact]
@@ -273,11 +330,11 @@ public class TdeeFeatureTests {
         return repository;
     }
 
-    private static IMealDailyCalorieReadService CreateStatisticsReadService() {
+    private static IMealDailyCalorieReadService CreateStatisticsReadService(IReadOnlyList<MealDailyCalories>? buckets = null) {
         IMealDailyCalorieReadService service = Substitute.For<IMealDailyCalorieReadService>();
         service
             .GetDailyCaloriesAsync(Arg.Any<UserId>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>(), Arg.Any<TimeZoneInfo>())
-            .Returns(Task.FromResult(Result.Success<IReadOnlyList<MealDailyCalories>>([])));
+            .Returns(Task.FromResult(Result.Success<IReadOnlyList<MealDailyCalories>>(buckets ?? [])));
         return service;
     }
 

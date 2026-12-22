@@ -292,9 +292,14 @@
                             [shouldRender]="blockStates.tdee.shouldRender"
                             [state]="blockStates.tdee"
                             [insight]="tdeeInsight()"
+                            [dailyGoal]="snapshot()?.dailyGoal ?? null"
                             [isLoading]="isLoading()"
                             [isApplyingGoal]="facade.isApplyingTdeeGoal()"
-                            (blockClick)="openTdeeInsight($event)"
+                            (blockToggle)="layout.toggleBlock('tdee')"
+                            (profileAction)="openProfileAsync()"
+                            (goalsAction)="openGoalsAsync()"
+                            (mealAction)="addMealAsync()"
+                            (weightAction)="openWeightHistoryAsync()"
                             (applyGoal)="applyTdeeGoal($event)"
                         />
 

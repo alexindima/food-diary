@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5362,
-    "symbols": 5344,
+    "sourceFiles": 5364,
+    "symbols": 5346,
     "interfaceImplementationLinks": 254,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
       "class": 2747,
       "enum": 86,
       "interface": 502,
-      "record": 1848,
+      "record": 1850,
       "record class": 5,
       "record struct": 146,
       "struct": 1,
@@ -35,14 +35,14 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2335,
+      "Other": 2336,
       "Query": 341,
       "QueryHandler": 251,
       "ReadModelRepository": 33,
       "ReadRepository": 41,
       "Repository": 113,
       "Request": 204,
-      "Response": 301,
+      "Response": 302,
       "Service": 192,
       "Validator": 243,
       "ValueObject": 185,
@@ -29423,6 +29423,13 @@
       "line": 3
     },
     {
+      "name": "TdeeTrackingModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Tdee/Contracts/Models/TdeeTrackingModel.cs",
+      "line": 4
+    },
+    {
       "name": "GetTdeeInsightQuery",
       "kind": "record",
       "role": "Query",
@@ -29435,6 +29442,13 @@
       "role": "Response",
       "path": "Modules/Tdee/Presentation.Contracts/Responses/TdeeInsightHttpResponse.cs",
       "line": 3
+    },
+    {
+      "name": "TdeeTrackingHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Tdee/Presentation.Contracts/Responses/TdeeTrackingHttpResponse.cs",
+      "line": 4
     },
     {
       "name": "TdeeHttpResponseMappings",

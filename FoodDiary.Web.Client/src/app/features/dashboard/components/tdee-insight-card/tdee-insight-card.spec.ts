@@ -2,146 +2,169 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
-import type { TdeeInsight } from '../../../../shared/models/tdee-insight.data';
+import { calendarDate } from '../../../../shared/models/semantics/date-value';
+import type { TdeeInsight, TdeeTracking } from '../../../../shared/models/tdee-insight.data';
 import { TdeeInsightCardComponent } from './tdee-insight-card';
 
 const ESTIMATED_TDEE = 2300;
 const ADAPTIVE_TDEE = 2450;
 const SUGGESTED_TARGET = 2100;
+const TARGET = 2000;
+const TRACKING: TdeeTracking = {
+    endDate: calendarDate('2026-03-01'),
+    nutritionDays: [true, false, true],
+    weightCounts: [1, 0, 2],
+    requiredNutritionDays: 14,
+    requiredWeightEntries: 3,
+    requiredWeightSpanDays: 14,
+};
+const INSIGHT: TdeeInsight = {
+    estimatedTdee: ESTIMATED_TDEE,
+    adaptiveTdee: null,
+    bmr: 1700,
+    suggestedCalorieTarget: SUGGESTED_TARGET,
+    currentCalorieTarget: TARGET,
+    weightTrendPerWeek: null,
+    confidence: 'none',
+    dataDaysUsed: 0,
+    goalAdjustmentHint: null,
+    tracking: TRACKING,
+};
+const DETAILS = '.tdee-card__details button';
+const GOAL = '.tdee-balance__goal button';
+const APPLY = '.tdee-card__calculated-goal button';
+
+async function setupComponentAsync(insight: TdeeInsight | null = INSIGHT): Promise<{
+    fixture: ComponentFixture<TdeeInsightCardComponent>;
+    host: HTMLElement;
+    component: TdeeInsightCardComponent;
+    click: (selector: string) => void;
+    button: (selector: string) => HTMLButtonElement;
+}> {
+    await TestBed.resetTestingModule()
+        .configureTestingModule({ imports: [TdeeInsightCardComponent], providers: [provideTranslateTesting()] })
+        .compileComponents();
+    const fixture: ComponentFixture<TdeeInsightCardComponent> = TestBed.createComponent(TdeeInsightCardComponent);
+    fixture.componentRef.setInput('insight', insight);
+    fixture.componentRef.setInput('isLoading', false);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const button = (selector: string): HTMLButtonElement => {
+        const control = host.querySelector(selector);
+        if (!(control instanceof HTMLButtonElement)) {
+            throw new Error(`Missing button ${selector}`);
+        }
+        return control;
+    };
+    const click = (selector: string): void => {
+        button(selector).click();
+        fixture.detectChanges();
+    };
+    return { fixture, host, component: fixture.componentInstance, click, button };
+}
 
 describe('TdeeInsightCardComponent', () => {
-    it('uses adaptive tdee as the effective value when available', async () => {
-        const { component, fixture } = await setupComponentAsync({
-            ...createInsight(),
-            adaptiveTdee: ADAPTIVE_TDEE,
-            estimatedTdee: ESTIMATED_TDEE,
-        });
-
+    it('shows a formula estimate and opens the two tracking rows in place even before adaptation', async () => {
+        const { host, button, click, fixture } = await setupComponentAsync();
+        expect(host.textContent).toContain('TDEE_CARD.FORMULA_DESCRIPTION');
+        expect(host.querySelector('.tdee-card__number')?.textContent.trim()).toBe(ESTIMATED_TDEE.toLocaleString('en'));
+        expect(host.querySelector('.tdee-card__tracking')).toBeNull();
+        click(DETAILS);
+        expect(button(DETAILS).getAttribute('aria-expanded')).toBe('true');
+        expect(host.querySelectorAll('.tdee-tracking__row button')).toHaveLength(2);
+        const recordedDates = TRACKING.nutritionDays.filter(Boolean).length + TRACKING.weightCounts.filter(count => count > 0).length;
+        expect(host.querySelectorAll('.tdee-tracking__days .is-recorded')).toHaveLength(recordedDates);
+        expect(host.textContent).toContain('TDEE_CARD.MISSING_FOOD');
+        click('.tdee-tracking__row button');
+        expect(host.textContent).toContain('TDEE_CARD.FOOD_RULE');
+        click('.tdee-tracking__row--weight button');
+        expect(host.textContent).toContain('TDEE_CARD.WEIGHT_RULE');
+        expect(host.textContent).not.toContain('TDEE_CARD.FOOD_RULE');
+        button(DETAILS).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         fixture.detectChanges();
-
-        expect(component['effectiveTdee']()).toBe(ADAPTIVE_TDEE);
+        expect(button(DETAILS).getAttribute('aria-expanded')).toBe('false');
+        expect(button(GOAL)).toBeInstanceOf(HTMLButtonElement);
     });
 
-    it('applies the suggested target through the actual button without opening the parent card', async () => {
-        const { component, fixture } = await setupComponentAsync(createInsight());
-        const applySpy = vi.fn();
-        const parentClick = vi.fn();
-        component.applyGoal.subscribe(applySpy);
+    it('prefers the diary estimate, compares the formula and closes on a day change', async () => {
+        const insight = { ...INSIGHT, adaptiveTdee: ADAPTIVE_TDEE };
+        const { host, click, fixture } = await setupComponentAsync(insight);
+        expect(host.querySelector('.tdee-card__number')?.textContent.trim()).toBe(ADAPTIVE_TDEE.toLocaleString('en'));
+        click(DETAILS);
+        expect(host.textContent).toContain('TDEE_CARD.FORMULA_BELOW');
+        fixture.componentRef.setInput('insight', { ...insight, tracking: { ...TRACKING, endDate: calendarDate('2026-03-02') } });
         fixture.detectChanges();
-        const host = fixture.nativeElement as HTMLElement;
-        host.addEventListener('click', parentClick);
-        const button = host.querySelector<HTMLButtonElement>('.tdee-card__calculated-goal button');
-        expect(button).not.toBeNull();
-        button?.click();
-        expect(applySpy).toHaveBeenCalledExactlyOnceWith(SUGGESTED_TARGET);
-        expect(parentClick).not.toHaveBeenCalled();
+        expect(host.querySelector('.tdee-card__tracking')).toBeNull();
     });
 
-    it.each([null, { ...createInsight(), suggestedCalorieTarget: null }])(
-        'does not offer an apply action without a target',
-        async insight => {
-            const { fixture } = await setupComponentAsync(insight);
-            fixture.detectChanges();
-            expect((fixture.nativeElement as HTMLElement).querySelector('.tdee-card__calculated-goal')).toBeNull();
-        },
-    );
-
-    it('shows loading instead of stale actionable data', async () => {
-        const { fixture } = await setupComponentAsync(createInsight());
-        fixture.componentRef.setInput('isLoading', true);
+    it('previews a comparison without writing and restores the selected day goal on release', async () => {
+        const { fixture, host, component } = await setupComponentAsync();
+        const apply = vi.fn();
+        component.applyGoal.subscribe(apply);
+        fixture.componentRef.setInput('dailyGoal', ADAPTIVE_TDEE);
         fixture.detectChanges();
-        const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('.tdee-card__loading')).not.toBeNull();
-        expect(host.querySelector('fd-tdee-insight-card-content')).toBeNull();
+        const slider = host.querySelector('input');
+        if (!(slider instanceof HTMLInputElement)) {
+            throw new Error('Expected a range input');
+        }
+        expect(slider.valueAsNumber).toBe(ADAPTIVE_TDEE);
+        slider.valueAsNumber = ESTIMATED_TDEE;
+        slider.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+        expect(host.textContent).toContain('TDEE_CARD.GOAL_EQUAL');
+        slider.dispatchEvent(new Event('pointerup'));
+        fixture.detectChanges();
+        expect(slider.valueAsNumber).toBe(ADAPTIVE_TDEE);
+        expect(apply).not.toHaveBeenCalled();
     });
+});
 
-    it('only explains the current estimate when viewing a historical date', async () => {
-        const { fixture } = await setupComponentAsync(createInsight());
-        fixture.detectChanges();
-        const host = fixture.nativeElement as HTMLElement;
-        expect(host.textContent).not.toContain('TDEE_CARD.CURRENT_ESTIMATE_NOTICE');
-        fixture.componentRef.setInput('isHistorical', true);
-        fixture.detectChanges();
-        expect(host.textContent).toContain('TDEE_CARD.CURRENT_ESTIMATE_NOTICE');
-        fixture.componentRef.setInput('isHistorical', false);
-        fixture.detectChanges();
-        expect(host.textContent).not.toContain('TDEE_CARD.CURRENT_ESTIMATE_NOTICE');
-    });
-
-    it('disables application while the request is pending and restores it for retry', async () => {
-        const { component, fixture } = await setupComponentAsync(createInsight());
+describe('TdeeInsightCardComponent goal actions', () => {
+    it('keeps current-goal changes explicit on historical dates and locks repeated submissions', async () => {
+        const { component, fixture, host, click, button } = await setupComponentAsync();
         const applied = vi.fn();
         component.applyGoal.subscribe(applied);
+        fixture.componentRef.setInput('isHistorical', true);
+        fixture.detectChanges();
+        click(GOAL);
+        expect(host.textContent).toContain('TDEE_CARD.CURRENT_ESTIMATE_NOTICE');
         fixture.componentRef.setInput('isApplyingGoal', true);
         fixture.detectChanges();
-        const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.tdee-card__calculated-goal button');
-        expect(button?.disabled).toBe(true);
-        button?.click();
-        component['onApplyGoal']();
+        expect(button(APPLY).disabled).toBe(true);
+        click(APPLY);
         expect(applied).not.toHaveBeenCalled();
         fixture.componentRef.setInput('isApplyingGoal', false);
         fixture.detectChanges();
-        button?.click();
+        click(APPLY);
         expect(applied).toHaveBeenCalledExactlyOnceWith(SUGGESTED_TARGET);
+        fixture.componentRef.setInput('insight', { ...INSIGHT, currentCalorieTarget: SUGGESTED_TARGET });
+        fixture.detectChanges();
+        expect(button(GOAL)).toBeInstanceOf(HTMLButtonElement);
     });
 
-    it('does not emit when suggested target is missing', async () => {
-        const { component } = await setupComponentAsync({ ...createInsight(), suggestedCalorieTarget: null });
-        const applySpy = vi.fn();
-        component['applyGoal'].subscribe(applySpy);
+    it('retains summary metrics for older responses and never fabricates tracking days', async () => {
+        const { host, click } = await setupComponentAsync({ ...INSIGHT, tracking: null, suggestedCalorieTarget: null });
+        click(DETAILS);
+        expect(host.textContent).toContain('TDEE_CARD.BMR');
+        expect(host.querySelector('.tdee-tracking__days')).toBeNull();
+        click(DETAILS);
+        click(GOAL);
+        expect(host.querySelector(APPLY)).toBeNull();
+    });
 
-        component['onApplyGoal']();
-
-        expect(applySpy).not.toHaveBeenCalled();
+    it('provides setup actions without a goal or estimate, and hides stale actions during loading', async () => {
+        const { component, host, fixture, click } = await setupComponentAsync(null);
+        const setup = vi.fn();
+        component.profileAction.subscribe(setup);
+        component.goalsAction.subscribe(setup);
+        click('.tdee-card__empty button');
+        fixture.componentRef.setInput('insight', { ...INSIGHT, currentCalorieTarget: null });
+        fixture.detectChanges();
+        click('fd-tdee-balance button');
+        expect(setup).toHaveBeenCalledTimes(2);
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+        expect(host.querySelector('.tdee-card__loading')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('fd-tdee-balance')).toBeNull();
     });
 });
-
-it('shows a formula estimate without claiming adaptive confidence', async () => {
-    const { fixture } = await setupComponentAsync({
-        ...createInsight(),
-        adaptiveTdee: null,
-        estimatedTdee: ESTIMATED_TDEE,
-        confidence: 'none',
-    });
-    fixture.detectChanges();
-
-    const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('.tdee-card__number')?.textContent.trim()).toBe(ESTIMATED_TDEE.toLocaleString('en'));
-    expect(host.textContent).toContain('TDEE_CARD.FORMULA_DESCRIPTION');
-    expect(host.querySelector('.tdee-card__confidence')).toBeNull();
-});
-
-async function setupComponentAsync(insight: TdeeInsight | null): Promise<{
-    component: TdeeInsightCardComponent;
-    fixture: ComponentFixture<TdeeInsightCardComponent>;
-}> {
-    await TestBed.resetTestingModule()
-        .configureTestingModule({
-            imports: [TdeeInsightCardComponent],
-            providers: [provideTranslateTesting()],
-        })
-        .compileComponents();
-
-    const fixture = TestBed.createComponent(TdeeInsightCardComponent);
-    fixture.componentRef.setInput('insight', insight);
-    fixture.componentRef.setInput('isLoading', false);
-
-    return {
-        component: fixture.componentInstance,
-        fixture,
-    };
-}
-
-function createInsight(): TdeeInsight {
-    return {
-        estimatedTdee: ESTIMATED_TDEE,
-        adaptiveTdee: null,
-        bmr: 1700,
-        suggestedCalorieTarget: SUGGESTED_TARGET,
-        currentCalorieTarget: 2000,
-        weightTrendPerWeek: -0.25,
-        confidence: 'medium',
-        dataDaysUsed: 21,
-        goalAdjustmentHint: 'increase',
-    };
-}

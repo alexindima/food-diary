@@ -7707,10 +7707,53 @@
                         "nullable": true,
                         "type": "number"
                     },
+                    "tracking": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TdeeTrackingHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
                     "weightTrendPerWeek": {
                         "format": "double",
                         "nullable": true,
                         "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "TdeeTrackingHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "endDate": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "nutritionDays": {
+                        "items": {
+                            "type": "boolean"
+                        },
+                        "type": "array"
+                    },
+                    "requiredNutritionDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "requiredWeightEntries": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "requiredWeightSpanDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "weightCounts": {
+                        "items": {
+                            "format": "int32",
+                            "type": "integer"
+                        },
+                        "type": "array"
                     }
                 },
                 "type": "object"

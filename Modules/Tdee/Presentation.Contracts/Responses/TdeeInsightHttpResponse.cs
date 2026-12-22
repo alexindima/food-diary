@@ -10,4 +10,5 @@ public sealed record TdeeInsightHttpResponse(
     string Confidence,
     int DataDaysUsed,
     string? GoalAdjustmentHint,
-    string GoalsRevision = "");
+    string GoalsRevision = "",
+    TdeeTrackingHttpResponse? Tracking = null);

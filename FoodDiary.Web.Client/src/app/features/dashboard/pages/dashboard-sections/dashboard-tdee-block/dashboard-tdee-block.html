@@ -1,21 +1,17 @@
 @if (shouldRender()) {
-    <div fdDashboardBlockHost class="dashboard__block dashboard__block--tdee" [state]="state()" (blockActivated)="blockClick.emit($event)">
-        @if (state().inert === null) {
-            <button
-                fdUiStopActivation
-                fdUiStopActivationKeyboardOnly
-                class="dashboard__tdee-action"
-                type="button"
-                [attr.aria-label]="state().ariaLabel"
-            ></button>
-        }
-        <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()">
+    <div fdDashboardBlockHost class="dashboard__block" [state]="state()" (blockActivated)="activate()">
+        <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()" [hoverable]="false">
             <fd-tdee-insight-card
                 class="dashboard__card dashboard__card--tdee"
                 [insight]="insight()"
+                [dailyGoal]="dailyGoal()"
                 [isHistorical]="isHistorical()"
                 [isLoading]="isLoading()"
                 [isApplyingGoal]="isApplyingGoal()"
+                (profileAction)="profileAction.emit()"
+                (goalsAction)="goalsAction.emit()"
+                (mealAction)="mealAction.emit()"
+                (weightAction)="weightAction.emit()"
                 (applyGoal)="applyGoal.emit($event)"
             />
         </fd-dashboard-card-shell>

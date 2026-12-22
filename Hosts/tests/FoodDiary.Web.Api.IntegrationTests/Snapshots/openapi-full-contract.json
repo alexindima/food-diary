@@ -40947,11 +40947,64 @@
           "Nullable": true
         },
         {
+          "Name": "tracking",
+          "Required": false,
+          "Reference": "#/components/schemas/TdeeTrackingHttpResponse",
+          "Nullable": false
+        },
+        {
           "Name": "weightTrendPerWeek",
           "Required": false,
           "Type": "number",
           "Format": "double",
           "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "TdeeTrackingHttpResponse",
+      "Properties": [
+        {
+          "Name": "endDate",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "nutritionDays",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "boolean"
+        },
+        {
+          "Name": "requiredNutritionDays",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "requiredWeightEntries",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "requiredWeightSpanDays",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "weightCounts",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "integer"
         }
       ]
     },

@@ -338,7 +338,7 @@ export class DashboardComponent {
                 editingLabelKey: 'WEIGHT_CARD.TITLE',
             }),
             waist: stateFor('waist', { defaultLabelKey: 'WAIST_CARD.TITLE', editingLabelKey: 'WAIST_CARD.TITLE' }),
-            tdee: stateFor('tdee', { defaultLabelKey: 'TDEE_CARD.TITLE', editingLabelKey: 'TDEE_CARD.TITLE' }),
+            tdee: stateFor('tdee', { editingLabelKey: 'TDEE_CARD.TITLE' }),
             advice: stateFor('advice', { editingLabelKey: 'DASHBOARD.ADVICE_TITLE' }),
         };
     });
@@ -539,45 +539,6 @@ export class DashboardComponent {
 
     protected applyTdeeGoal(target: number): void {
         this.facade.applyTdeeGoal(target);
-    }
-
-    protected openTdeeInsight(event?: Event): void {
-        event?.stopPropagation();
-
-        if (this.layout.isEditingLayout()) {
-            this.layout.toggleBlock('tdee');
-            return;
-        }
-
-        void this.openTdeeDetailsAsync();
-    }
-
-    protected async openTdeeDetailsAsync(): Promise<void> {
-        const action = await this.facade.openTdeeDetailsAsync();
-        if (this.destroyRef.destroyed) {
-            return;
-        }
-        switch (action?.type) {
-            case 'profile': {
-                void this.openProfileAsync();
-                break;
-            }
-            case 'meal': {
-                void this.addMealAsync();
-                break;
-            }
-            case 'weight': {
-                void this.openWeightHistoryAsync();
-                break;
-            }
-            case 'goals': {
-                void this.openGoalsAsync();
-                break;
-            }
-            case undefined: {
-                break;
-            }
-        }
     }
 
     protected openFastingPage(): void {

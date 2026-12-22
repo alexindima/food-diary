@@ -1,0 +1,77 @@
+:host {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) var(--energy-footer);
+    gap: var(--fd-space-xs);
+    --fd-icon-size: var(--fd-size-icon-xs);
+}
+.tdee-tracking {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    gap: var(--fd-space-xxs);
+    &__row {
+        --row-tone: var(--energy-accent);
+        --fd-button-text-padding-x: var(--fd-space-xxs);
+        margin-inline: calc(-1 * var(--fd-space-xxs));
+        &--weight {
+            --row-tone: var(--energy-weight);
+        }
+    }
+    &__data {
+        width: 100%;
+        color: var(--fd-color-text);
+        font-size: var(--fd-text-caption-size);
+    }
+    &__label {
+        color: var(--fd-color-text-muted);
+    }
+    &__label fd-ui-icon {
+        color: var(--row-tone);
+    }
+    &__days {
+        display: flex;
+        gap: var(--fd-space-micro);
+        span {
+            flex: 1;
+            height: 0.62rem;
+            background: var(--energy-rail);
+            border-radius: var(--fd-size-progress-radius-sm);
+            &:nth-child(7n + 8) {
+                margin-left: var(--fd-space-xxs);
+            }
+        }
+        .is-recorded {
+            background: var(--row-tone);
+        }
+    }
+    &__row--weight &__days span {
+        border-radius: var(--fd-radius-pill);
+    }
+    &__footer {
+        border-top: var(--fd-border-subtle);
+        padding-top: var(--fd-space-xxs);
+        justify-content: space-between;
+        overflow-y: auto;
+        line-height: 1.25;
+        font-size: var(--fd-text-label-floating-size);
+        color: var(--fd-color-text);
+    }
+    &__delta {
+        border-radius: var(--fd-radius-sm);
+        color: var(--energy-ink);
+        background: var(--fd-bg-brand-tint);
+        padding: var(--fd-space-xxs) var(--fd-space-xs);
+        white-space: nowrap;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .is-recorded {
+        animation: day-appear 0.25s ease-out both;
+        animation-delay: calc(var(--day) * 12ms);
+    }
+}
+@keyframes day-appear {
+    from {
+        opacity: 0.25;
+    }
+}

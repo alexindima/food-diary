@@ -53,21 +53,22 @@ Source: `Modules/Tdee/Presentation/Controllers/TdeeController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: not yet enumerated
-- Public contract files: 3
+- Public contract files: 4
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 3
+- Public contract types: 4
 - Interfaces: 0
-- DTO/read-model/projection types: 1
+- DTO/read-model/projection types: 2
 - Enums: 1
 - Exported repository-shaped contracts: 0
 - Contracts referencing domain entities: 0
 - `enum TdeeConfidence`
 - `record GetTdeeInsightQuery`
 - `record TdeeInsightModel`
+- `record TdeeTrackingModel`
 
 ## Focused Tests
 

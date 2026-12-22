@@ -1,0 +1,147 @@
+:host {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) var(--energy-footer);
+    align-items: center;
+    gap: var(--fd-space-xs);
+}
+.tdee-balance {
+    position: relative;
+    font-size: var(--fd-text-caption-size);
+    height: 6.5rem;
+    user-select: none;
+    &__ends {
+        position: absolute;
+        inset: 1.25rem 0 auto;
+        color: var(--fd-color-text-muted);
+        font-size: var(--fd-text-label-floating-size);
+    }
+    &__top,
+    &__goal {
+        position: absolute;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        font-weight: var(--fd-font-weight-semibold);
+    }
+    &__top {
+        left: clamp(3.1rem, var(--use), 100% - 3.1rem);
+        top: 0;
+        fd-ui-icon {
+            color: var(--energy-hot);
+        }
+    }
+    &__track {
+        position: absolute;
+        inset: 2.7rem 0.15rem auto;
+        height: 5px;
+        border-radius: var(--fd-radius-pill);
+        background: var(--energy-rail);
+        &::before,
+        &::after {
+            position: absolute;
+            content: '';
+            inset: -0.45rem 0;
+            background: repeating-linear-gradient(90deg, var(--fd-color-text-muted) 0 1px, transparent 1px calc(100% / var(--intervals)));
+            opacity: 0.42;
+            mask-image: linear-gradient(90deg, transparent, currentColor 6%, currentColor 94%, transparent);
+        }
+        &::after {
+            inset: -0.12rem 0;
+            background: repeating-linear-gradient(90deg, var(--fd-color-text-muted) 0 1px, transparent 1px calc(20% / var(--intervals)));
+            opacity: 0.18;
+        }
+    }
+    &__interval {
+        position: absolute;
+        inset: 0 calc(100% - max(var(--use), var(--aim))) 0 min(var(--use), var(--aim));
+        background: linear-gradient(to right, var(--energy-accent), var(--energy-hot));
+    }
+    &--reverse &__interval {
+        background: linear-gradient(to left, var(--energy-accent), var(--energy-hot));
+    }
+    &__pin {
+        position: absolute;
+        width: 2px;
+        height: 1.28rem;
+        transform: translateX(-50%);
+        background: currentColor;
+        z-index: 1;
+        &::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            width: 0.625rem;
+            height: 0.625rem;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: currentColor;
+        }
+        &--burn {
+            bottom: 50%;
+            left: var(--use);
+            color: var(--energy-hot);
+        }
+        &--burn::after {
+            top: 100%;
+        }
+        &--goal {
+            top: 50%;
+            left: var(--aim);
+            color: var(--energy-accent);
+        }
+        &--goal::after {
+            top: 0;
+            box-shadow: var(--fd-shadow-focus);
+        }
+    }
+    &--close &__pin--burn::after {
+        top: calc(100% - 0.35rem);
+    }
+    &--close &__pin--goal::after {
+        top: 0.35rem;
+    }
+    input {
+        position: absolute;
+        inset: 1.45rem 0 auto;
+        width: 100%;
+        height: var(--fd-size-control-touch);
+        margin: 0;
+        opacity: 0;
+        z-index: 2;
+        cursor: ew-resize;
+        touch-action: pan-y;
+    }
+    &:has(:where(input:focus-visible)) &__track {
+        box-shadow: var(--fd-shadow-focus);
+    }
+    &__goal {
+        --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
+        --fd-button-touch-min-size: var(--fd-size-control-sm);
+        --fd-button-font-weight: var(--fd-font-weight-semibold);
+        top: 4.3rem;
+        left: clamp(4rem, var(--aim), 100% - 4rem);
+    }
+    &__footer {
+        border-top: var(--fd-border-subtle);
+        padding-top: var(--fd-space-xs);
+        width: 100%;
+        height: 100%;
+    }
+    &__delta {
+        background: var(--fd-bg-brand-tint);
+        color: var(--energy-ink);
+        font-weight: var(--fd-font-weight-semibold);
+        padding: var(--fd-space-xxs) var(--fd-space-xs);
+        border-radius: var(--fd-radius-sm);
+        white-space: nowrap;
+    }
+}
+@container (max-width: 328px) {
+    .tdee-balance__footer {
+        font-size: var(--fd-text-caption-size);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .tdee-balance__pin::after {
+        transition: top 0.16s ease;
+    }
+}

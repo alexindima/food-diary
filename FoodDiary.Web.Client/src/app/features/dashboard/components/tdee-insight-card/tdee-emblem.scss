@@ -1,0 +1,37 @@
+:host {
+    display: block;
+    flex: none;
+    width: clamp(4rem, 25cqi, 6.25rem);
+}
+svg {
+    display: block;
+    width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .flame,
+    .spark {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+    .flame {
+        transform-origin: center bottom;
+        animation: burn 3.2s ease-in-out infinite;
+    }
+    .spark {
+        animation: twinkle 3s ease-in-out infinite;
+    }
+    .spark:last-child {
+        animation-delay: -1.5s;
+    }
+}
+@keyframes burn {
+    50% {
+        transform: rotate(2deg) scaleY(1.05);
+    }
+}
+@keyframes twinkle {
+    50% {
+        opacity: 0.45;
+        transform: scale(0.65);
+    }
+}

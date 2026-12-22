@@ -8831,7 +8831,7 @@
         "ERROR_ADD_MEAL": "Could not add this meal. The recipe may be unavailable. Try again."
     },
     "TDEE_CARD": {
-        "CURRENT_ESTIMATE_NOTICE": "Current expenditure estimate. Applying a goal updates your current settings.",
+        "CURRENT_ESTIMATE_NOTICE": "Applying a goal updates your current settings, even when viewing an earlier day.",
         "TITLE": "Energy expenditure",
         "LOADING": "Calculating your TDEE...",
         "EMPTY": "Fill in your profile and log meals to calculate TDEE.",
@@ -8858,49 +8858,57 @@
             "SURPLUS_MODERATE": "Moderate surplus — good for lean muscle gain.",
             "REVIEW_GOALS": "Review your calorie target based on your current goals."
         },
-        "ADAPTIVE_DESCRIPTION": "Estimated from your diary and weight changes",
-        "FORMULA_DESCRIPTION": "Formula-based estimate",
+        "ADAPTIVE_DESCRIPTION": "From your diary and weight",
+        "FORMULA_DESCRIPTION": "From your profile",
         "GOAL_TITLE": "Calorie goal",
         "CURRENT_GOAL": "Current goal",
         "CALCULATED_GOAL": "Calculated goal",
-        "HELP": "The formula estimate uses your profile and activity. The diary estimate uses logged calories and weight changes. Confidence depends on available data and does not guarantee accuracy."
-    },
-    "TDEE_DIALOG": {
-        "TITLE": "Energy expenditure",
-        "METRICS": "TDEE metrics",
-        "EMPTY_TITLE": "TDEE is not ready yet",
-        "ADAPTIVE": "Adaptive TDEE",
-        "DATA_DAYS": "{{ days }} days used",
-        "STATE": {
-            "EMPTY": "Setup required",
-            "ESTIMATED": "Formula estimate",
-            "ADAPTIVE": "Adaptive estimate"
+        "HELP": "The formula estimate uses your profile and activity. The diary estimate uses logged calories and weight changes. Confidence depends on available data and does not guarantee accuracy.",
+        "DETAILS": "Details",
+        "CLOSE": "Back to energy expenditure",
+        "DIARY_TITLE": "Diary estimate",
+        "FORMULA_TITLE": "Formula estimate",
+        "SETUP": "Complete profile",
+        "PROFILE": "Profile",
+        "GOALS": "Goals",
+        "FOOD": "Food",
+        "WEIGHT": "Weight",
+        "MEAL": "Meal",
+        "ADD_MEAL": "Add a meal",
+        "HISTORY": "History",
+        "GOAL": "Goal",
+        "PREVIEW": "Preview",
+        "TRY_GOAL": "Compare a different goal without saving, kcal",
+        "BURN": "Expenditure",
+        "GOAL_ABOVE": "Goal above expenditure",
+        "GOAL_BELOW": "Goal below expenditure",
+        "GOAL_EQUAL": "Goal matches expenditure",
+        "NO_GOAL": "Set a calorie goal to compare it with your energy expenditure.",
+        "SET_GOAL": "Set a goal",
+        "FORMULA_ABOVE": "Formula estimate higher",
+        "FORMULA_BELOW": "Formula estimate lower",
+        "FORMULA_EQUAL": "Estimates match",
+        "FOOD_RULE": "Log food on at least {{ days }} of the {{ period }} days.",
+        "WEIGHT_RULE": "Log {{ count }} or more weights spanning at least {{ span }} days.",
+        "DAYS": {
+            "ONE": "day",
+            "FEW": "days",
+            "MANY": "days",
+            "OTHER": "days"
         },
-        "SUMMARY": {
-            "EMPTY": "TDEE needs profile data plus logged food and body measurements before it can become useful.",
-            "ESTIMATED": "This is a formula-based estimate from your profile. Keep logging meals and weight to switch to adaptive TDEE.",
-            "ADAPTIVE": "This estimate uses your logged intake and body trend, so it should track your real maintenance level better than a formula alone."
+        "ENTRIES": {
+            "ONE": "weigh-in",
+            "FEW": "weigh-ins",
+            "MANY": "weigh-ins",
+            "OTHER": "weigh-ins"
         },
-        "CONFIDENCE": {
-            "NONE": "No confidence yet"
-        },
-        "SETUP": {
-            "TITLE": "What is needed",
-            "SUBTITLE": "Adaptive TDEE works best with a profile, consistent food logs, and regular weight entries.",
-            "PROFILE_TITLE": "Profile data",
-            "PROFILE_TEXT": "Sex, age, height, current weight, and activity level are used for the formula estimate.",
-            "MEALS_TITLE": "Food diary",
-            "MEALS_TEXT": "About two weeks of logged calories gives the model enough intake data.",
-            "WEIGHT_TITLE": "Weight trend",
-            "WEIGHT_TEXT": "Several weight entries let the app compare intake against body changes."
-        },
-        "SUGGESTED_TARGET": "Suggested calorie target: {{ value }} kcal.",
-        "ACTIONS": {
-            "PROFILE": "Profile",
-            "WEIGHT": "Weight",
-            "MEAL": "Add meal",
-            "GOALS": "Goals"
-        }
+        "PROGRESS": "{{ count }} of {{ total }}",
+        "MISSING_BOTH": "For a diary estimate, log {{ food }} more {{ days }} of food and {{ weight }} more {{ entries }}.",
+        "MISSING_FOOD": "For a diary estimate, log {{ food }} more {{ days }} of food.",
+        "MISSING_WEIGHT": "For a diary estimate, log {{ weight }} more {{ entries }}.",
+        "SPAN": "The first and last weigh-ins must be at least {{ span }} days apart.",
+        "ESTIMATE_ONLY": "Using your profile for now. Check your food and weight entries.",
+        "SOURCE_DETAILS": "The estimate uses food, activity and weight records."
     },
     "MICRONUTRIENTS": {
         "TITLE": "Micronutrients",

@@ -7,8 +7,8 @@ namespace FoodDiary.Modules.Tdee.Application.Services;
 
 public static class TdeeCalculator {
     private const double KcalPerKgBodyWeight = 7700.0;
-    private const int MinDaysForAdaptive = 14;
-    private const int MinWeightEntries = 3;
+    internal const int MinDaysForAdaptive = 14;
+    internal const int MinWeightEntries = 3;
     private const double MaxReasonableTdee = 6000.0;
     private const double MinReasonableTdee = 800.0;
     private const double EmaAlpha = 0.1;

@@ -2,7 +2,7 @@ import { registerLocaleData } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import localeRu from '@angular/common/locales/ru';
-import { ChangeDetectionStrategy, Component, DestroyRef, getDebugNode, type Provider, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, getDebugNode, type Provider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, type Routes, withComponentInputBinding } from '@angular/router';
@@ -80,10 +80,6 @@ const SUMMARY = 'fd-day-nutrition-summary';
 const CALORIES = `${SUMMARY} .day-summary__calories`;
 const INLINE_DETAILS = 'fd-day-summary-details';
 const CURRENT_MEAL = 'fd-day-summary-pulse .meal-heading';
-const TDEE_DIALOG = {
-    selector: 'fd-tdee-insight-dialog',
-    loadAsync: async (): Promise<unknown> => import('./dialogs/tdee-insight-dialog/tdee-insight-dialog'),
-};
 const TOOLBAR_DIALOGS = [
     {
         action: 'DASHBOARD.ACTIONS.OPEN_APPEARANCE',
@@ -1495,39 +1491,44 @@ function readHydrationHistory(history: Element): {
     };
 }
 
-async function findTdeeDialogAsync(harness: RouterTestingHarness): Promise<{ dialog: HTMLElement; dialogApply: HTMLButtonElement }> {
-    const dialog = await findLazyDialogAsync(harness, TDEE_DIALOG);
-    const dialogApply = [...dialog.querySelectorAll<HTMLButtonElement>('fd-tdee-insight-dialog-footer button')].find(control =>
-        control.textContent.trim().endsWith('TDEE_CARD.APPLY'),
-    );
-    if (dialogApply === undefined) {
-        throw new Error('Expected the TDEE suggestion action in the dialog footer');
-    }
-    return { dialog, dialogApply };
-}
-
-describe('Dashboard TDEE goal request ownership', () => {
+describe('Dashboard inline energy details and goal requests', () => {
     const target = 1950;
+    const energyBlock = 'fd-dashboard-tdee-block';
     const apply = 'TDEE_CARD.APPLY';
+    const expectedRevision = 'seen-on-dashboard';
+
+    it('shows details within the card without opening a dialog or writing the goal', async () => {
+        const { harness, dialogs, updateGoal, refreshSnapshot } = await renderDashboardAsync(dashboardSnapshotWithTdee(target));
+        const open = vi.spyOn(dialogs, 'open');
+        const card = element(harness, energyBlock);
+        const details = element(harness, `${energyBlock} .tdee-card__details button`);
+        expect(details.getAttribute('aria-expanded')).toBe('false');
+        details.click();
+        redraw(harness);
+        expect(card.querySelector('.tdee-card__details button[aria-expanded="true"]')).toBeInstanceOf(HTMLButtonElement);
+        expect(card.querySelector('.tdee-card__tracking')).toBeInstanceOf(HTMLElement);
+        expect(open).not.toHaveBeenCalled();
+        expect(updateGoal).not.toHaveBeenCalled();
+        expect(refreshSnapshot).not.toHaveBeenCalled();
+    });
 
     it('cancels the card request on route departure without showing its failure on the next page', async () => {
         const { harness, updateGoal, readSnapshot, refreshSnapshot } = await renderDashboardAsync(dashboardSnapshotWithTdee(target));
         const toastError = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
         const saving = new Subject<GoalsResponse | null>();
         updateGoal.mockReturnValueOnce(saving);
-        const card = element(harness, 'fd-dashboard-tdee-block');
+        const card = element(harness, energyBlock);
         const readsBefore = readSnapshot.mock.calls.length;
+        element(harness, `${energyBlock} .tdee-balance__goal button`).click();
+        redraw(harness);
         button(card, apply).click();
         redraw(harness);
-        expect(updateGoal).toHaveBeenCalledExactlyOnceWith({ dailyCalorieTarget: target });
+        expect(updateGoal).toHaveBeenCalledExactlyOnceWith({ dailyCalorieTarget: target, expectedRevision });
         expect(saving.observed).toBe(true);
         expect(button(card, apply).disabled).toBe(true);
 
         await harness.navigateByUrl(OTHER_URL, OtherPageComponent);
         await harness.fixture.whenStable();
-        await new Promise<void>(resolve => {
-            setTimeout(resolve, 0);
-        });
         expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Another page');
         expect(saving.observed).toBe(false);
         expect(readSnapshot).toHaveBeenCalledTimes(readsBefore);
@@ -1535,92 +1536,41 @@ describe('Dashboard TDEE goal request ownership', () => {
         expect(toastError).not.toHaveBeenCalled();
     });
 
-    it('completes the card and details Apply through a single pending goal update', async () => {
-        const { harness, updateGoal, refreshSnapshot } = await renderDashboardAsync(dashboardSnapshotWithTdee(target));
+    it('submits a recommendation once, then uses the refreshed goal in the overview', async () => {
+        const snapshot = dashboardSnapshotWithTdee(target);
+        const insight = snapshot.tdeeInsight;
+        if (insight === null || insight === undefined) {
+            throw new Error('Expected the initial TDEE recommendation');
+        }
+        const { harness, updateGoal, refreshSnapshot } = await renderDashboardAsync(snapshot);
         const saving = new Subject<GoalsResponse | null>();
         updateGoal.mockReturnValueOnce(saving);
-        const card = element(harness, 'fd-dashboard-tdee-block');
+        refreshSnapshot.mockReturnValueOnce(
+            of({ ...snapshot, dailyGoal: target, tdeeInsight: { ...insight, currentCalorieTarget: target } }),
+        );
+        const card = element(harness, energyBlock);
+        element(harness, `${energyBlock} .tdee-balance__goal button`).click();
+        redraw(harness);
         button(card, apply).click();
         redraw(harness);
         expect(saving.observed).toBe(true);
-
-        button(card, 'TDEE_CARD.TITLE').click();
-        const { dialogApply } = await findTdeeDialogAsync(harness);
-        expect(dialogApply.disabled).toBe(false);
-        dialogApply.click();
-        redraw(harness);
-        expect(dialogApply.disabled).toBe(true);
-        expect(updateGoal).toHaveBeenCalledExactlyOnceWith({ dailyCalorieTarget: target });
+        const pending = button(card, apply);
+        expect(pending.disabled).toBe(true);
+        pending.click();
+        expect(updateGoal).toHaveBeenCalledExactlyOnceWith({ dailyCalorieTarget: target, expectedRevision });
 
         saving.next({ dailyCalorieTarget: target, calorieCyclingEnabled: false });
         saving.complete();
         await vi.waitFor(() => {
             redraw(harness);
-            expect(document.querySelector(TDEE_DIALOG.selector)).toBeNull();
+            expect(refreshSnapshot).toHaveBeenCalledOnce();
+            expect(element(harness, `${energyBlock} .tdee-balance__goal button`).textContent).toContain(target.toLocaleString('en'));
         });
-        expect(refreshSnapshot).toHaveBeenCalledOnce();
+        expect(saving.observed).toBe(false);
+        element(harness, `${energyBlock} .tdee-balance__goal button`).click();
+        redraw(harness);
+        expect(card.querySelector('.tdee-card__calculated-goal')).toBeNull();
         expect(updateGoal).toHaveBeenCalledOnce();
-    });
-});
-
-it('does not open TDEE details after Dashboard destruction during its lazy import', async () => {
-    const target = 1950;
-    const { harness, dialogs, updateGoal, refreshSnapshot } = await renderDashboardAsync(dashboardSnapshotWithTdee(target));
-    const open = vi.spyOn(dialogs, 'open');
-    const routeOwner = harness.routeDebugElement?.injector.get(DestroyRef);
-    const card = element(harness, 'fd-dashboard-tdee-block');
-    expect(routeOwner?.destroyed).toBe(false);
-
-    button(card, 'TDEE_CARD.TITLE').click();
-    harness.fixture.destroy();
-    expect(routeOwner?.destroyed).toBe(true);
-    await TDEE_DIALOG.loadAsync();
-
-    expect(open).not.toHaveBeenCalled();
-    expect(document.querySelector(TDEE_DIALOG.selector)).toBeNull();
-    expect(updateGoal).not.toHaveBeenCalled();
-    expect(refreshSnapshot).not.toHaveBeenCalled();
-});
-
-it('closes the open TDEE dialog without writing a calorie goal already saved from the card', async () => {
-    const target = 1950;
-    const apply = 'TDEE_CARD.APPLY';
-    const snapshot = dashboardSnapshotWithTdee(target);
-    const insight = snapshot.tdeeInsight;
-    if (insight === null || insight === undefined) {
-        throw new Error('Expected the initial TDEE recommendation');
-    }
-    const { harness, updateGoal, refreshSnapshot } = await renderDashboardAsync(snapshot);
-    const saving = new Subject<GoalsResponse | null>();
-    updateGoal.mockReturnValueOnce(saving);
-    refreshSnapshot.mockReturnValueOnce(of({ ...snapshot, dailyGoal: target, tdeeInsight: { ...insight, currentCalorieTarget: target } }));
-
-    const card = element(harness, 'fd-dashboard-tdee-block');
-    button(card, apply).click();
-    redraw(harness);
-    expect(saving.observed).toBe(true);
-
-    button(card, 'TDEE_CARD.TITLE').click();
-    const { dialog, dialogApply } = await findTdeeDialogAsync(harness);
-
-    saving.next({ dailyCalorieTarget: target, calorieCyclingEnabled: false });
-    saving.complete();
-    await vi.waitFor(() => {
-        redraw(harness);
-        expect(refreshSnapshot).toHaveBeenCalledOnce();
-        expect(element(harness, 'fd-dashboard-tdee-block').querySelector('.tdee-card__suggestion')).toBeNull();
-        expect(document.querySelector(TDEE_DIALOG.selector)).toBe(dialog);
-        expect(dialogApply.disabled).toBe(false);
-    });
-    expect(saving.observed).toBe(false);
-    expect(updateGoal).toHaveBeenCalledExactlyOnceWith({ dailyCalorieTarget: target });
-
-    dialogApply.click();
-
-    expect(updateGoal).toHaveBeenCalledExactlyOnceWith({ dailyCalorieTarget: target });
-    await vi.waitFor(() => {
-        redraw(harness);
-        expect(document.querySelector(TDEE_DIALOG.selector)).toBeNull();
     });
 });
 
@@ -1630,6 +1580,7 @@ function dashboardSnapshotWithTdee(target: number): DashboardSnapshot {
         ...snapshot,
         dashboardLayout: { web: ['summary', 'tdee'], mobile: ['summary', 'tdee'] },
         tdeeInsight: {
+            goalsRevision: 'seen-on-dashboard',
             estimatedTdee: 2300,
             adaptiveTdee: null,
             bmr: null,

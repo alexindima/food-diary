@@ -31,11 +31,6 @@ import { HYDRATION_ACTIONS } from '../../hydration/contracts/hydration-actions';
 import { FAVORITE_MEAL_ACTIONS, MEAL_ACTIONS } from '../../meals/contracts/meal-actions';
 import type { MealDetailActionResult } from '../../meals/contracts/meal-detail-actions';
 import { DashboardService } from '../api/dashboard.service';
-import type { TdeeInsightDialogComponent as TdeeInsightDialogComponentType } from '../dialogs/tdee-insight-dialog/tdee-insight-dialog';
-import type {
-    TdeeInsightDialogAction,
-    TdeeInsightDialogData,
-} from '../dialogs/tdee-insight-dialog/tdee-insight-dialog-lib/tdee-insight-dialog.types';
 import { getDashboardDateUtc, getHydrationDateUtc, normalizeDate } from './dashboard-date.utils';
 import { DASHBOARD_TREND_DAYS, HYDRATION_UNDO_TOAST_DURATION_MS } from './dashboard-facade.config';
 import { DashboardLayoutService } from './dashboard-layout.service';
@@ -461,7 +456,7 @@ export class DashboardFacade {
         });
     }
 
-    public async applyTdeeGoalAsync(target: number, insight = this.tdeeInsight()): Promise<boolean> {
+    public async applyTdeeGoalAsync(target: number): Promise<boolean> {
         if (this.destroyRef.destroyed) {
             return false;
         }
@@ -471,9 +466,8 @@ export class DashboardFacade {
         if (!Number.isFinite(target) || target <= 0) {
             return false;
         }
-        // Another card can finish saving while the dialog is open. Only use the live
-        // snapshot to suppress a no-op. A new write still needs the displayed revision.
-        if (this.tdeeInsight()?.currentCalorieTarget === target) {
+        const insight = this.tdeeInsight();
+        if (insight?.currentCalorieTarget === target) {
             return true;
         }
         this.isApplyingTdeeGoal.set(true);
@@ -498,19 +492,6 @@ export class DashboardFacade {
         } catch {
             return false;
         }
-    }
-
-    public async openTdeeDetailsAsync(): Promise<TdeeInsightDialogAction | undefined> {
-        const { TdeeInsightDialogComponent } = await import('../dialogs/tdee-insight-dialog/tdee-insight-dialog');
-        if (this.destroyRef.destroyed) {
-            return;
-        }
-        const insight = this.tdeeInsight();
-        const dialog = this.dialogService.open<TdeeInsightDialogComponentType, TdeeInsightDialogData, TdeeInsightDialogAction>(
-            TdeeInsightDialogComponent,
-            { size: 'md', data: { insight, applyGoalAsync: async target => this.applyTdeeGoalAsync(target, insight) } },
-        );
-        return firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyRef), { defaultValue: undefined });
     }
 
     public reload(showLoader = true): void {

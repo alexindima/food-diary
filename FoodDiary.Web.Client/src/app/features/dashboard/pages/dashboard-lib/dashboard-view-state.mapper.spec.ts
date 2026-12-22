@@ -58,11 +58,11 @@ describe('dashboard view state mapper', () => {
 
         expect(
             buildDashboardBlockState({
-                blockId: 'tdee',
+                blockId: 'fasting',
                 editing: false,
                 isVisible: true,
                 canToggle: true,
-                ariaLabel: 'Open TDEE',
+                ariaLabel: 'Open fasting',
                 stateOptions: { alwaysInteractive: true },
             }),
         ).toMatchObject({
@@ -70,7 +70,7 @@ describe('dashboard view state mapper', () => {
             tabIndex: 0,
             ariaPressed: null,
             ariaDisabled: null,
-            ariaLabel: 'Open TDEE',
+            ariaLabel: 'Open fasting',
             inert: null,
         });
     });

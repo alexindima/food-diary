@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { TdeeTrackingHttpResponse } from './tdee-tracking-http-response';
 
 export interface TdeeInsightHttpResponse {
     adaptiveTdee?: number | null;
@@ -18,5 +19,6 @@ export interface TdeeInsightHttpResponse {
     goalAdjustmentHint?: string | null;
     goalsRevision?: string;
     suggestedCalorieTarget?: number | null;
+    tracking?: TdeeTrackingHttpResponse | null;
     weightTrendPerWeek?: number | null;
 }

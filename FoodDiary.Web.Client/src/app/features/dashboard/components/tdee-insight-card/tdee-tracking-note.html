@@ -1,0 +1,37 @@
+@let tracking = insight()?.tracking;
+@let stats = progress();
+@switch (active()) {
+    @case ('food') {
+        <span>{{
+            'TDEE_CARD.FOOD_RULE' | translate: { days: tracking?.requiredNutritionDays, period: tracking?.nutritionDays?.length }
+        }}</span>
+        <fd-ui-button size="xs" fill="text" icon="add" [ariaLabel]="'TDEE_CARD.ADD_MEAL' | translate" (click)="mealAction.emit()">{{
+            'TDEE_CARD.MEAL' | translate
+        }}</fd-ui-button>
+    }
+    @case ('weight') {
+        <span>{{
+            'TDEE_CARD.WEIGHT_RULE' | translate: { count: tracking?.requiredWeightEntries, span: tracking?.requiredWeightSpanDays }
+        }}</span>
+        <fd-ui-button size="xs" fill="text" icon="history" (click)="weightAction.emit()">{{
+            'TDEE_CARD.HISTORY' | translate
+        }}</fd-ui-button>
+    }
+    @default {
+        <fd-ui-icon name="auto_awesome" />
+        <span>{{
+            note()
+                | translate
+                    : {
+                          food: stats?.foodLeft,
+                          weight: stats?.weightLeft,
+                          days: foodUnit() | translate,
+                          entries: weightUnit() | translate,
+                          span: tracking?.requiredWeightSpanDays,
+                      }
+        }}</span>
+        @if (!stats) {
+            <fd-ui-button size="xs" fill="text" (click)="profileAction.emit()">{{ 'TDEE_CARD.PROFILE' | translate }}</fd-ui-button>
+        }
+    }
+}

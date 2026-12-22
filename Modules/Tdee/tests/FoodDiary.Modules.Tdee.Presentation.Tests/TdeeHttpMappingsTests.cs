@@ -20,10 +20,18 @@ public sealed class TdeeHttpMappingsTests {
 
     [Fact]
     public void TdeeInsightModel_ToHttpResponse_MapsAllFields() {
-        var model = new TdeeInsightModel(2200, 2150, 1600, 1800, 2000, -0.3, TdeeConfidence.High, 28, "Reduce by 200 kcal");
+        var tracking = new TdeeTrackingModel(new DateOnly(2026, 3, 29), [true, false, true], [0, 2, 1], 14, 3, 14);
+        var model = new TdeeInsightModel(2200, 2150, 1600, 1800, 2000, -0.3, TdeeConfidence.High, 28, "Reduce by 200 kcal", Tracking: tracking);
 
         TdeeInsightHttpResponse response = model.ToHttpResponse();
 
+        TdeeTrackingHttpResponse mapped = Assert.IsType<TdeeTrackingHttpResponse>(response.Tracking);
+        Assert.Equal(tracking.EndDate, mapped.EndDate);
+        Assert.Equal(tracking.NutritionDays, mapped.NutritionDays);
+        Assert.Equal(tracking.WeightCounts, mapped.WeightCounts);
+        Assert.Equal(tracking.RequiredNutritionDays, mapped.RequiredNutritionDays);
+        Assert.Equal(tracking.RequiredWeightEntries, mapped.RequiredWeightEntries);
+        Assert.Equal(tracking.RequiredWeightSpanDays, mapped.RequiredWeightSpanDays);
         Assert.Multiple(
             () => Assert.Equal(2200, response.EstimatedTdee),
             () => Assert.Equal(2150, response.AdaptiveTdee),
@@ -46,6 +54,7 @@ public sealed class TdeeHttpMappingsTests {
             () => Assert.Null(response.EstimatedTdee),
             () => Assert.Null(response.Bmr),
             () => Assert.Equal("none", response.Confidence),
+            () => Assert.Null(response.Tracking),
             () => Assert.Null(response.GoalAdjustmentHint));
     }
 }

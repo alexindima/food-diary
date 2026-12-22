@@ -10,4 +10,5 @@ public sealed record TdeeInsightModel(
     TdeeConfidence Confidence,
     int DataDaysUsed,
     string? GoalAdjustmentHint,
-    string GoalsRevision = "");
+    string GoalsRevision = "",
+    TdeeTrackingModel? Tracking = null);

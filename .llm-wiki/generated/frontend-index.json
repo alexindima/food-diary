@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3211,
-    "symbols": 985,
+    "typescriptFiles": 3210,
+    "symbols": 983,
     "routes": 120,
     "features": 47,
     "specs": 1027,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 577,
+      "Component": 575,
       "Directive": 23,
       "Facade": 97,
       "Other": 45,
@@ -706,15 +706,13 @@
         "NutritionDetailsFacade",
         "NutritionDetailsSourcesComponent",
         "PasskeyPromotionFacade",
+        "TdeeBalanceComponent",
+        "TdeeEmblemComponent",
         "TdeeInsightCardComponent",
         "TdeeInsightCardContentComponent",
         "TdeeInsightCardDetailsComponent",
-        "TdeeInsightDialogComponent",
-        "TdeeInsightDialogFooterComponent",
-        "TdeeInsightDialogHintComponent",
-        "TdeeInsightDialogMetricsComponent",
-        "TdeeInsightDialogSetupComponent",
-        "TdeeInsightDialogSummaryComponent",
+        "TdeeTrackingComponent",
+        "TdeeTrackingNoteComponent",
         "WeightTrendCardComponent"
       ],
       "routes": [
@@ -738,7 +736,6 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-calendar-timezone.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-date.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-layout.service.spec.ts",
@@ -755,6 +752,7 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/nutrition-insight.policy.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/passkey-promotion.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/tdee-insight-view.mapper.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/lib/tdee-tracking.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-lib/dashboard-block-host.directive.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-lib/dashboard-view-state.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-sections.spec.ts",
@@ -4810,6 +4808,20 @@
       "line": 25
     },
     {
+      "name": "TdeeBalanceComponent",
+      "role": "Component",
+      "selector": "fd-tdee-balance",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-balance.ts",
+      "line": 18
+    },
+    {
+      "name": "TdeeEmblemComponent",
+      "role": "Component",
+      "selector": "fd-tdee-emblem",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-emblem.ts",
+      "line": 10
+    },
+    {
       "name": "TdeeInsightCardContentComponent",
       "role": "Component",
       "selector": "fd-tdee-insight-card-content",
@@ -4828,7 +4840,21 @@
       "role": "Component",
       "selector": "fd-tdee-insight-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.ts",
+      "line": 45
+    },
+    {
+      "name": "TdeeTrackingNoteComponent",
+      "role": "Component",
+      "selector": "fd-tdee-tracking-note",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking-note.ts",
       "line": 17
+    },
+    {
+      "name": "TdeeTrackingComponent",
+      "role": "Component",
+      "selector": "fd-tdee-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking.ts",
+      "line": 26
     },
     {
       "name": "MeasurementChartComponent",
@@ -4887,48 +4913,6 @@
       "line": 27
     },
     {
-      "name": "TdeeInsightDialogFooterComponent",
-      "role": "Component",
-      "selector": "fd-tdee-insight-dialog-footer",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-footer/tdee-insight-dialog-footer.ts",
-      "line": 14
-    },
-    {
-      "name": "TdeeInsightDialogHintComponent",
-      "role": "Component",
-      "selector": "fd-tdee-insight-dialog-hint",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-hint/tdee-insight-dialog-hint.ts",
-      "line": 15
-    },
-    {
-      "name": "TdeeInsightDialogMetricsComponent",
-      "role": "Component",
-      "selector": "fd-tdee-insight-dialog-metrics",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-metrics/tdee-insight-dialog-metrics.ts",
-      "line": 15
-    },
-    {
-      "name": "TdeeInsightDialogSetupComponent",
-      "role": "Component",
-      "selector": "fd-tdee-insight-dialog-setup",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-setup/tdee-insight-dialog-setup.ts",
-      "line": 14
-    },
-    {
-      "name": "TdeeInsightDialogSummaryComponent",
-      "role": "Component",
-      "selector": "fd-tdee-insight-dialog-summary",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog-summary/tdee-insight-dialog-summary.ts",
-      "line": 15
-    },
-    {
-      "name": "TdeeInsightDialogComponent",
-      "role": "Component",
-      "selector": "fd-tdee-insight-dialog",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/tdee-insight-dialog/tdee-insight-dialog.ts",
-      "line": 41
-    },
-    {
       "name": "DashboardLayoutService",
       "role": "Service",
       "selector": null,
@@ -4968,7 +4952,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
-      "line": 63
+      "line": 58
     },
     {
       "name": "NutritionDetailsFacade",
@@ -5066,7 +5050,7 @@
       "role": "Component",
       "selector": "fd-dashboard-tdee-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-block.ts",
-      "line": 22
+      "line": 15
     },
     {
       "name": "DashboardTrendBlockComponent",
@@ -9330,8 +9314,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4353,
-      "russianProperties": 4353,
+      "englishProperties": 4365,
+      "russianProperties": 4365,
       "countsMatch": true
     },
     {

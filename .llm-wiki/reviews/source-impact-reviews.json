@@ -79,14 +79,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "bee2eb30bdcdf3c71b6dbaafee575be01370dfb03da63e968befbd6559c4f5ae",
-          "reviewReason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret."
+          "sha256": "c13ddba70e3449b0a46ccbf134974415bcdf3f92a25236722fee569b749cb72c",
+          "reviewReason": "The user OpenAPI document and generated dashboard SDK now expose the optional TDEE tracking window. The existing dashboard SDK mapper consumes it without changing transport boundaries, client generation, or the module guidance."
         }
       ],
-      "reason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret.",
+      "reason": "The user OpenAPI document and generated dashboard SDK now expose the optional TDEE tracking window. The existing dashboard SDK mapper consumes it without changing transport boundaries, client generation, or the module guidance.",
       "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:32:17.2705917Z"
+      "gitHead": "49c4ecd2a1d03fc00e972f57d88caa7072b07f98",
+      "reviewedAtUtc": "2026-12-22T18:30:58.9718177Z"
     },
     {
       "pageId": "module.mail-services",
@@ -592,14 +592,14 @@
       "sources": [
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "38ef8d4a701cbe7eedc804efe2d0443be7491e285bfe21e518716fa7ab7ac556",
-          "reviewReason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid."
+          "sha256": "8274a3c4a441a304dc4d792746b75ab960668b65c9d3992509fa7eeb96ea1b5a",
+          "reviewReason": "The full snapshot adds the optional TdeeInsightHttpResponse.tracking property and TdeeTrackingHttpResponse schema. The compatibility check reported only additions. Existing routes, required fields and compatibility policy are unchanged."
         }
       ],
-      "reason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid.",
+      "reason": "The full snapshot adds the optional TdeeInsightHttpResponse.tracking property and TdeeTrackingHttpResponse schema. The compatibility check reported only additions. Existing routes, required fields and compatibility policy are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:15:12.0839442Z"
+      "gitHead": "49c4ecd2a1d03fc00e972f57d88caa7072b07f98",
+      "reviewedAtUtc": "2026-12-22T18:30:59.4733680Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

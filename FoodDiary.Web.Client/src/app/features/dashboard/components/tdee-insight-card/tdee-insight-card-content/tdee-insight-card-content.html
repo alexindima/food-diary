@@ -1,60 +1,36 @@
-<div class="tdee-card__content fd-stack fd-gap-xs">
-    <div class="tdee-card__main-value fd-row fd-align-baseline fd-gap-xxs">
-        <span class="tdee-card__number fd-ui-metric-lg">{{ effectiveTdee() | number: '1.0-0' : locale() }}</span>
-        <span class="tdee-card__unit fd-ui-meta-text fd-ui-text-muted">{{ 'TDEE_CARD.KCAL_DAY' | translate }}</span>
+@let current = insight();
+@let unit = 'TDEE_CARD.KCAL' | translate;
+<div class="tdee-card__content fd-stack fd-gap-sm">
+    <div class="fd-row fd-justify-between fd-align-center fd-gap-xs">
+        <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'TDEE_CARD.CURRENT_GOAL' | translate }}</span>
+        <strong class="fd-ui-card-title">{{ (current?.currentCalorieTarget | number: '1.0-0' : locale()) ?? '—' }} {{ unit }}</strong>
     </div>
-
-    <div class="fd-ui-caption fd-ui-text-muted">
-        {{ (insight()?.adaptiveTdee ? 'TDEE_CARD.ADAPTIVE_DESCRIPTION' : 'TDEE_CARD.FORMULA_DESCRIPTION') | translate }}
-    </div>
-    @if (confidenceLabel(); as currentConfidenceLabel) {
-        <div class="tdee-card__confidence fd-ui-pill fd-ui-pill--compact fd-ui-caption">
-            <span>{{ currentConfidenceLabel | translate }}</span>
-        </div>
-    }
-    @if (insight(); as currentInsight) {
-        <fd-tdee-insight-card-details [insight]="currentInsight" [weightTrendKgPerWeek]="weightTrendKgPerWeek()" />
-    }
-    @if (hintKey() || showSuggestion()) {
-        <div class="tdee-card__suggestion fd-stack fd-gap-sm">
-            <div class="tdee-card__suggestion-title fd-row fd-gap-xs fd-ui-overline">
-                <span aria-hidden="true">✦</span>
-                <span>{{ 'TDEE_CARD.GOAL_TITLE' | translate }}</span>
+    @if (showSuggestion()) {
+        <div class="tdee-card__calculated-goal fd-row fd-wrap fd-align-center fd-justify-between fd-gap-xs">
+            <div class="fd-stack fd-gap-xxs">
+                <span class="fd-ui-caption fd-ui-text-muted">{{ 'TDEE_CARD.CALCULATED_GOAL' | translate }}</span>
+                <strong class="fd-ui-stat-value">{{ current?.suggestedCalorieTarget | number: '1.0-0' : locale() }} {{ unit }}</strong>
             </div>
-            @if (showSuggestion() && insight(); as currentInsight) {
-                <div class="fd-stack fd-gap-xs">
-                    <div
-                        class="fd-row fd-justify-between fd-gap-sm fd-ui-caption fd-ui-text-muted"
-                        [style.display]="currentInsight.currentCalorieTarget ? null : 'none'"
-                    >
-                        <span>{{ 'TDEE_CARD.CURRENT_GOAL' | translate }}</span>
-                        <span
-                            >{{ currentInsight.currentCalorieTarget | number: '1.0-0' : locale() }} {{ 'TDEE_CARD.KCAL' | translate }}</span
-                        >
-                    </div>
-                    <div class="tdee-card__calculated-goal fd-row fd-wrap fd-align-center fd-justify-between fd-gap-sm">
-                        <div class="fd-stack fd-gap-xs">
-                            <span class="fd-ui-caption fd-ui-text-muted">{{ 'TDEE_CARD.CALCULATED_GOAL' | translate }}</span>
-                            <span class="fd-ui-stat-value"
-                                >{{ currentInsight.suggestedCalorieTarget | number: '1.0-0' : locale() }}
-                                {{ 'TDEE_CARD.KCAL_DAY' | translate }}</span
-                            >
-                        </div>
-                        <fd-ui-button
-                            variant="secondary"
-                            fill="outline"
-                            size="sm"
-                            [loading]="isApplyingGoal()"
-                            (click)="applyGoal.emit($event)"
-                        >
-                            {{ 'TDEE_CARD.APPLY' | translate }}
-                        </fd-ui-button>
-                    </div>
-                </div>
-            }
-            @if (hintKey(); as currentHintKey) {
-                <div class="tdee-card__explanation fd-ui-caption fd-ui-text-muted">{{ currentHintKey | translate }}</div>
-            }
+            <fd-ui-button fill="outline" size="sm" [loading]="isApplyingGoal()" (click)="applyGoal.emit($event)">
+                {{ 'TDEE_CARD.APPLY' | translate }}
+            </fd-ui-button>
         </div>
+    }
+    <div class="fd-stack fd-gap-xxs">
+        <div class="fd-row fd-justify-between fd-align-center fd-gap-xs">
+            <span class="fd-ui-meta-text fd-ui-text-muted">{{ 'TDEE_CARD.TITLE' | translate }}</span>
+            <span class="fd-ui-stat-value"
+                ><span class="tdee-card__number">{{ effectiveTdee() | number: '1.0-0' : locale() }}</span> {{ unit }}</span
+            >
+        </div>
+        @if (current) {
+            <fd-tdee-insight-card-details [insight]="current" [weightTrendKgPerWeek]="weightTrendKgPerWeek()" />
+        }
+    </div>
+    @if (confidenceLabel(); as confidence) {
+        <div class="tdee-card__confidence fd-ui-caption fd-ui-text-muted">{{ confidence | translate }}</div>
+    }
+    @if (hintKey(); as hint) {
+        <p class="fd-ui-caption fd-ui-text-muted">{{ hint | translate }}</p>
     }
 </div>

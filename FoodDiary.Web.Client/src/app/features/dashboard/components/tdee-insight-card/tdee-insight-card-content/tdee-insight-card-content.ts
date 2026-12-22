@@ -12,7 +12,7 @@ import { TdeeInsightCardDetailsComponent } from '../tdee-insight-card-details/td
     selector: 'fd-tdee-insight-card-content',
     imports: [DecimalPipe, FdUiButtonComponent, TdeeInsightCardDetailsComponent, TranslatePipe],
     templateUrl: './tdee-insight-card-content.html',
-    styleUrl: '../tdee-insight-card.scss',
+    styleUrl: './tdee-insight-card-content.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TdeeInsightCardContentComponent {

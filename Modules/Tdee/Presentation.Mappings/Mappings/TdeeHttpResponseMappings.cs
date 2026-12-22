@@ -16,6 +16,15 @@ public static class TdeeHttpResponseMappings {
                     model.Confidence.ToString().ToLowerInvariant(),
                     model.DataDaysUsed,
                     model.GoalAdjustmentHint,
-                    model.GoalsRevision);
+                    model.GoalsRevision,
+                    model.Tracking is { } tracking
+                        ? new TdeeTrackingHttpResponse(
+                            tracking.EndDate,
+                            tracking.NutritionDays,
+                            tracking.WeightCounts,
+                            tracking.RequiredNutritionDays,
+                            tracking.RequiredWeightEntries,
+                            tracking.RequiredWeightSpanDays)
+                        : null);
     }
 }

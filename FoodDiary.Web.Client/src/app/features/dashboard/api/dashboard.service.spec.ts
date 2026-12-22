@@ -148,6 +148,7 @@ describe('DashboardService composed snapshot', () => {
         expect(snapshot.hydrationHistory).toEqual(wire.hydrationHistory);
         expect(snapshot.dashboardLayout).toStrictEqual({ web: ['hydration'], mobile: undefined, setupHintDismissed: undefined });
         expect(snapshot.tdeeInsight).toMatchObject({ confidence: 'medium', dataDaysUsed: 14, estimatedTdee: 2150, adaptiveTdee: null });
+        expect(snapshot.tdeeInsight?.tracking).toEqual(wire.tdeeInsight?.tracking);
     });
 
     it('preserves the saved mobile order when a user has no web layout', async () => {
@@ -214,7 +215,19 @@ function dashboardSnapshotFixture(): DashboardSnapshotHttpResponse {
             entries: [{ id: 'water', timestampUtc: '2026-03-15T22:15:00+03:00', amountMl: 300 }],
             hasMore: false,
         },
-        tdeeInsight: { confidence: 'medium', dataDaysUsed: 14, estimatedTdee: 2150 },
+        tdeeInsight: {
+            confidence: 'medium',
+            dataDaysUsed: 14,
+            estimatedTdee: 2150,
+            tracking: {
+                endDate: '2026-03-15',
+                nutritionDays: [true, false, true],
+                weightCounts: [1, 0, 2],
+                requiredNutritionDays: 14,
+                requiredWeightEntries: 3,
+                requiredWeightSpanDays: 14,
+            },
+        },
         dashboardLayout: { web: ['hydration'], mobile: null, setupHintDismissed: null },
     };
 }
