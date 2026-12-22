@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 574,
-    "componentsWithoutDirectSpecs": 164,
-    "inputs": 2039,
-    "outputs": 617,
+    "components": 575,
+    "componentsWithoutDirectSpecs": 165,
+    "inputs": 2047,
+    "outputs": 625,
     "apiCalls": 359,
-    "templatesWithTranslations": 428,
-    "translationKeys": 2567,
-    "consumerEdges": 1487,
-    "consumedComponents": 372,
-    "unconsumedComponents": 201
+    "templatesWithTranslations": 429,
+    "translationKeys": 2575,
+    "consumerEdges": 1495,
+    "consumedComponents": 374,
+    "unconsumedComponents": 200
   },
   "components": [
     {
@@ -4008,6 +4008,10 @@
           "type": "number"
         },
         {
+          "name": "deleteEntries",
+          "type": "readonly HydrationEntryId[]"
+        },
+        {
           "name": "goalAction",
           "type": ""
         }
@@ -4469,15 +4473,28 @@
           "required": true
         },
         {
-          "name": "addedAmount",
-          "type": "number | null",
+          "name": "amount",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "confirmed",
+          "type": "boolean",
           "required": true
         }
       ],
       "outputs": [
         {
           "name": "addClick",
-          "type": "number"
+          "type": ""
+        },
+        {
+          "name": "customClick",
+          "type": ""
+        },
+        {
+          "name": "previewChange",
+          "type": "boolean"
         }
       ],
       "specPath": null
@@ -4508,6 +4525,16 @@
           "required": false
         },
         {
+          "name": "day",
+          "type": "CalendarDate | null",
+          "required": false
+        },
+        {
+          "name": "ownerId",
+          "type": "UserId | null",
+          "required": false
+        },
+        {
           "name": "isLoading",
           "type": "boolean",
           "required": true
@@ -4531,22 +4558,98 @@
         {
           "name": "goalAction",
           "type": ""
+        },
+        {
+          "name": "deleteEntries",
+          "type": "readonly HydrationEntryId[]"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.spec.ts"
     },
     {
-      "class": "HydrationDetailsDialogComponent",
-      "selector": "fd-hydration-details-dialog",
+      "class": "HydrationHistoryComponent",
+      "selector": "fd-hydration-history",
       "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/hydration-details-dialog/hydration-details-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/hydration-details-dialog/hydration-details-dialog.html",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/hydration-details-dialog/hydration-details-dialog.scss"
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.scss"
       ],
-      "inputs": [],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/hydration-details-dialog/hydration-details-dialog.spec.ts"
+      "inputs": [
+        {
+          "name": "total",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "goal",
+          "type": "number | null",
+          "required": true
+        },
+        {
+          "name": "history",
+          "type": "DashboardHydrationHistory | null",
+          "required": true
+        },
+        {
+          "name": "canDelete",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "isLoading",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "dismiss",
+          "type": ""
+        },
+        {
+          "name": "confirm",
+          "type": "readonly HydrationEntryId[]"
+        },
+        {
+          "name": "goalAction",
+          "type": ""
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.spec.ts"
+    },
+    {
+      "class": "HydrationPortionComponent",
+      "selector": "fd-hydration-portion",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-portion/hydration-portion.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-portion/hydration-portion.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-portion/hydration-portion.scss"
+      ],
+      "inputs": [
+        {
+          "name": "initialAmount",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "isLoading",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "dismiss",
+          "type": ""
+        },
+        {
+          "name": "submitAmount",
+          "type": "number"
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "NutritionDetailsDialogComponent",
@@ -13818,11 +13921,6 @@
           "name": "hasWaistLoadError",
           "type": "",
           "required": false
-        },
-        {
-          "name": "securityExpanded",
-          "type": "",
-          "required": false
         }
       ],
       "outputs": [
@@ -13848,10 +13946,6 @@
         },
         {
           "name": "waistRetry",
-          "type": ""
-        },
-        {
-          "name": "securityExpandedChange",
           "type": ""
         }
       ],
@@ -14287,11 +14381,6 @@
           "name": "email",
           "type": "string",
           "required": true
-        },
-        {
-          "name": "expanded",
-          "type": "",
-          "required": false
         },
         {
           "name": "unsavedChanges",
@@ -26239,10 +26328,8 @@
       "feature": "auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.html",
       "keys": [
-        "AUTH.EMAIL_CODE.FORMAT",
         "AUTH.EMAIL_CODE.HINT",
         "AUTH.EMAIL_CODE.LABEL",
-        "AUTH.ENTRY.EXPIRES",
         "AUTH.ENTRY.OR",
         "AUTH.ENTRY.PASSWORD",
         "AUTH.ENTRY.TITLE",
@@ -26250,7 +26337,8 @@
         "AUTH.GOOGLE.LINK_REQUIRED_TITLE",
         "AUTH.LOGIN.EMAIL",
         "AUTH.LOGIN.EMAIL_PLACEHOLDER",
-        "COMMON.LOADING"
+        "COMMON.LOADING",
+        "ERRORS.RETRY"
       ]
     },
     {
@@ -26801,6 +26889,7 @@
         "DISABLED_HINTS.OPERATION_BUSY",
         "GENERAL.UNITS.ML",
         "HYDRATION_CARD.ADD_AMOUNT",
+        "HYDRATION_CARD.CUSTOM",
         "HYDRATION_CARD.QUICK_ADD_LABEL",
         "HYDRATION_CARD.SELECTED_DAY_HINT"
       ]
@@ -26813,13 +26902,43 @@
         "GENERAL.UNITS.ML",
         "HYDRATION_CARD.GOAL_ACTION",
         "HYDRATION_CARD.GOAL_BODY",
-        "HYDRATION_CARD.GOAL_REACHED",
         "HYDRATION_CARD.GOAL_TITLE",
+        "HYDRATION_CARD.HISTORY",
         "HYDRATION_CARD.OF_GOAL",
         "HYDRATION_CARD.OPEN_DETAILS",
         "HYDRATION_CARD.PROGRESS_LABEL",
-        "HYDRATION_CARD.REMAINING",
         "HYDRATION_CARD.TITLE"
+      ]
+    },
+    {
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.html",
+      "keys": [
+        "DISABLED_HINTS.OPERATION_BUSY",
+        "GENERAL.UNITS.ML",
+        "HYDRATION_CARD.EDIT_GOAL",
+        "HYDRATION_CARD.HISTORY_EARLIER",
+        "HYDRATION_CARD.HISTORY_EMPTY",
+        "HYDRATION_CARD.HISTORY_LATER",
+        "HYDRATION_CARD.HISTORY_PAGE",
+        "HYDRATION_CARD.HISTORY_RECENT",
+        "HYDRATION_CARD.HISTORY_REMOVE",
+        "HYDRATION_CARD.HISTORY_REMOVED",
+        "HYDRATION_CARD.HISTORY_RESTORE",
+        "HYDRATION_CARD.OF_GOAL"
+      ]
+    },
+    {
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-portion/hydration-portion.html",
+      "keys": [
+        "DISABLED_HINTS.OPERATION_BUSY",
+        "GENERAL.UNITS.ML",
+        "HYDRATION_CARD.HISTORY_BACK",
+        "HYDRATION_CARD.PORTION_ERROR",
+        "HYDRATION_CARD.PORTION_INPUT",
+        "HYDRATION_CARD.PORTION_SAVE",
+        "HYDRATION_CARD.PORTION_TITLE"
       ]
     },
     {
@@ -26884,20 +27003,6 @@
         "USER_MANAGE.PUSH_NOTIFICATIONS",
         "USER_MANAGE.PUSH_NOTIFICATIONS_LABEL",
         "USER_MANAGE.SOCIAL_NOTIFICATIONS"
-      ]
-    },
-    {
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/hydration-details-dialog/hydration-details-dialog.html",
-      "keys": [
-        "COMMON.CLOSE",
-        "GENERAL.UNITS.ML",
-        "HYDRATION_CARD.DETAILS_TITLE",
-        "HYDRATION_CARD.EDIT_GOAL",
-        "HYDRATION_CARD.HISTORY_EMPTY",
-        "HYDRATION_CARD.HISTORY_LIMIT",
-        "HYDRATION_CARD.HISTORY_TITLE",
-        "HYDRATION_CARD.RECORDED"
       ]
     },
     {
@@ -28604,7 +28709,6 @@
         "USER_MANAGE.NOTIFICATIONS_SECTION",
         "USER_MANAGE.PRIVACY_DESC",
         "USER_MANAGE.PRIVACY_SECTION",
-        "USER_MANAGE.SECURITY_DESC",
         "USER_MANAGE.SECURITY_SECTION",
         "USER_MANAGE.THEME",
         "USER_MANAGE.TIME_ZONE",
@@ -28711,20 +28815,25 @@
       "keys": [
         "AUTH.FACEBOOK.CONNECT",
         "AUTH.FACEBOOK.FAILED",
-        "AUTH.FACEBOOK.SAVE_FIRST"
+        "AUTH.FACEBOOK.SAVE_FIRST",
+        "USER_MANAGE.CONNECT",
+        "USER_MANAGE.METHOD_CONNECTED"
       ]
     },
     {
       "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.html",
       "keys": [
+        "COMMON.ADD",
+        "COMMON.CANCEL",
         "DISABLED_HINTS.OPERATION_BUSY",
         "USER_MANAGE.ACTIVE_SESSIONS_RELOAD",
         "USER_MANAGE.PASSKEYS.ADD",
-        "USER_MANAGE.PASSKEYS.DEFAULT_NAME",
+        "USER_MANAGE.PASSKEYS.CREATE",
         "USER_MANAGE.PASSKEYS.LOAD_FAILED",
         "USER_MANAGE.PASSKEYS.NAME",
         "USER_MANAGE.PASSKEYS.REMOVE",
+        "USER_MANAGE.PASSKEYS.SETUP_HINT",
         "USER_MANAGE.PASSKEYS.TITLE"
       ]
     },
@@ -28740,9 +28849,9 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.html",
       "keys": [
         "USER_MANAGE.GOOGLE_CONNECTED_AS",
-        "USER_MANAGE.GOOGLE_LOADING",
-        "USER_MANAGE.GOOGLE_NOT_CONNECTED",
-        "USER_MANAGE.GOOGLE_UNAVAILABLE"
+        "USER_MANAGE.METHOD_CONNECTED",
+        "USER_MANAGE.SIGN_IN_METHODS",
+        "USER_MANAGE.SIGN_IN_PROVIDERS"
       ]
     },
     {
@@ -28750,6 +28859,8 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-telegram-connection.html",
       "keys": [
         "AUTH.TELEGRAM.LINK",
+        "USER_MANAGE.CONNECT",
+        "USER_MANAGE.METHOD_CONNECTED",
         "USER_MANAGE.TELEGRAM_BACKUP_REQUIRED",
         "USER_MANAGE.TELEGRAM_OPEN_BOT",
         "USER_MANAGE.TELEGRAM_UNLINK"
@@ -32968,6 +33079,7 @@
       "outputsHandled": [
         "addClick",
         "blockToggle",
+        "deleteEntries",
         "goalAction"
       ]
     },
@@ -35952,7 +36064,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "auth",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.html",
-      "occurrences": 3,
+      "occurrences": 4,
       "inputsUsed": [
         "appearance",
         "disabled",
@@ -36458,14 +36570,15 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card-actions/hydration-card-actions.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
         "fullWidth",
-        "size",
+        "icon",
+        "iconSize",
         "variant"
       ],
       "outputsHandled": []
@@ -36476,13 +36589,53 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
-        "ariaHasPopup",
         "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
+        "icon",
+        "iconSize",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.html",
+      "occurrences": 5,
+      "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "iconSize",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-portion/hydration-portion.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "ariaLabel",
+        "ariaPressed",
+        "disabled",
+        "disabledReason",
+        "fullWidth",
+        "icon",
+        "loading",
+        "type",
         "variant"
       ],
       "outputsHandled": []
@@ -36527,19 +36680,6 @@
         "fill",
         "loading",
         "type",
-        "variant"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiButtonComponent",
-      "selector": "fd-ui-button",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/hydration-details-dialog/hydration-details-dialog.html",
-      "occurrences": 2,
-      "inputsUsed": [
-        "fill",
         "variant"
       ],
       "outputsHandled": []
@@ -38005,9 +38145,12 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-facebook.html",
       "occurrences": 1,
       "inputsUsed": [
+        "ariaLabel",
         "disabled",
         "disabledReason",
+        "fill",
         "loading",
+        "size",
         "type",
         "variant"
       ],
@@ -38019,12 +38162,12 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.html",
-      "occurrences": 3,
+      "occurrences": 5,
       "inputsUsed": [
+        "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
-        "icon",
         "loading",
         "size",
         "type",
@@ -38052,9 +38195,29 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaControls",
+        "ariaExpanded",
+        "ariaLabel",
+        "fill",
+        "loading",
+        "size",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-telegram-connection.html",
       "occurrences": 2,
       "inputsUsed": [
+        "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
@@ -40012,7 +40175,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
-      "occurrences": 3,
+      "occurrences": 4,
       "inputsUsed": [],
       "outputsHandled": []
     },
@@ -41215,19 +41378,6 @@
       "selector": "fd-ui-dialog",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
       "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/hydration-details-dialog/hydration-details-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "size",
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiDialogComponent",
-      "selector": "fd-ui-dialog",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
-      "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -42142,7 +42292,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "auth",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "error"
       ],
@@ -42251,6 +42401,18 @@
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
       "occurrences": 2,
+      "inputsUsed": [
+        "error"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiFormErrorComponent",
+      "selector": "fd-ui-form-error",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-portion/hydration-portion.html",
+      "occurrences": 1,
       "inputsUsed": [
         "error"
       ],
@@ -43018,6 +43180,32 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card-actions/hydration-card-actions.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -43457,7 +43645,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
-      "occurrences": 22,
+      "occurrences": 21,
       "inputsUsed": [
         "name",
         "size"
@@ -43470,7 +43658,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.html",
-      "occurrences": 1,
+      "occurrences": 3,
       "inputsUsed": [
         "ariaLabel",
         "decorative",
@@ -43484,10 +43672,24 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-backup-email.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-facebook.html",
       "occurrences": 1,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -43497,7 +43699,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "name"
       ],
@@ -43520,8 +43722,21 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-telegram-connection.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [
         "name"
       ],
@@ -45145,6 +45360,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "autocomplete",
+        "controlReadonly",
         "id",
         "label",
         "maximumLength",
@@ -48838,12 +49054,15 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.html",
       "occurrences": 1,
       "inputsUsed": [
-        "addedAmount",
+        "amount",
         "canAdd",
+        "confirmed",
         "isLoading"
       ],
       "outputsHandled": [
-        "addClick"
+        "addClick",
+        "customClick",
+        "previewChange"
       ]
     },
     {
@@ -48855,15 +49074,54 @@
       "occurrences": 1,
       "inputsUsed": [
         "canAdd",
+        "day",
         "goal",
         "history",
         "isLoading",
+        "ownerId",
         "total",
         "undoEntryId"
       ],
       "outputsHandled": [
         "addClick",
+        "deleteEntries",
         "goalAction"
+      ]
+    },
+    {
+      "component": "HydrationHistoryComponent",
+      "selector": "fd-hydration-history",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "canDelete",
+        "goal",
+        "history",
+        "isLoading",
+        "total"
+      ],
+      "outputsHandled": [
+        "confirm",
+        "dismiss",
+        "goalAction"
+      ]
+    },
+    {
+      "component": "HydrationPortionComponent",
+      "selector": "fd-hydration-portion",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-portion/hydration-portion.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "initialAmount",
+        "isLoading"
+      ],
+      "outputsHandled": [
+        "dismiss",
+        "submitAmount"
       ]
     },
     {
@@ -52471,7 +52729,6 @@
         "hasWaistLoadError",
         "hasWeightLoadError",
         "languageOptions",
-        "securityExpanded",
         "themeOptions",
         "uiStyleOptions",
         "userForm"
@@ -52480,7 +52737,6 @@
         "birthDateEdited",
         "birthDateInputInvalidChange",
         "heightInputInvalidChange",
-        "securityExpandedChange",
         "userFormPatch",
         "waistRetry",
         "weightRetry"
@@ -52648,7 +52904,6 @@
         "canUnlinkTelegram",
         "canUsePassword",
         "email",
-        "expanded",
         "hasGoogleIdentity",
         "hasTelegramIdentity",
         "isLinkingGoogle",

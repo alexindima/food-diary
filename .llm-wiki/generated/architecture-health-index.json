@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 123,
+    "selectorUnreferencedComponents": 122,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 164,
+    "componentsWithoutDirectSpecs": 165,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -1076,14 +1076,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.spec.ts"
-    },
-    {
-      "class": "HydrationDetailsDialogComponent",
-      "selector": "fd-hydration-details-dialog",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/hydration-details-dialog/hydration-details-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/hydration-details-dialog/hydration-details-dialog.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/hydration-details-dialog/hydration-details-dialog.spec.ts"
     },
     {
       "class": "NutritionDetailsDialogComponent",
@@ -3426,6 +3418,10 @@
           "type": "number"
         },
         {
+          "name": "deleteEntries",
+          "type": "readonly HydrationEntryId[]"
+        },
+        {
           "name": "goalAction",
           "type": ""
         }
@@ -3714,14 +3710,60 @@
           "required": true
         },
         {
-          "name": "addedAmount",
-          "type": "number | null",
+          "name": "amount",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "confirmed",
+          "type": "boolean",
           "required": true
         }
       ],
       "outputs": [
         {
           "name": "addClick",
+          "type": ""
+        },
+        {
+          "name": "customClick",
+          "type": ""
+        },
+        {
+          "name": "previewChange",
+          "type": "boolean"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "HydrationPortionComponent",
+      "selector": "fd-hydration-portion",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-portion/hydration-portion.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-portion/hydration-portion.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-portion/hydration-portion.scss"
+      ],
+      "inputs": [
+        {
+          "name": "initialAmount",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "isLoading",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "dismiss",
+          "type": ""
+        },
+        {
+          "name": "submitAmount",
           "type": "number"
         }
       ],

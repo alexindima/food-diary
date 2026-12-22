@@ -193,8 +193,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "4a7c28871a33a889d7cce50bf7b4fe7992c43494b946f51bcd09a0b746fe564d",
-          "reviewReason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply."
+          "sha256": "cc0c28ce95c62ab663b7639608034f54dee8e705533dc4b29e8cc39a327564b2",
+          "reviewReason": "Checked changes in the selector and direct-spec inventories. The hydration details dialog has been replaced by history and portion components. The dependency matrix and interpretation of missing direct tests remain current."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -207,10 +207,10 @@
           "reviewReason": "The dependency matrix tracks the new EmailTemplates and FeatureRollouts projects. The generated health index reports no enforced drift and now lists the sign-in child views. The index schema and its project-edge and Angular component queries remain the same."
         }
       ],
-      "reason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply.",
+      "reason": "Checked changes in the selector and direct-spec inventories. The hydration details dialog has been replaced by history and portion components. The dependency matrix and interpretation of missing direct tests remain current.",
       "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:15:06.7489473Z"
+      "gitHead": "5c237b711f36302f185de7181c09c84576e6932a",
+      "reviewedAtUtc": "2026-12-22T08:13:30.4878003Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -298,8 +298,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "c1d2ec55db068dabd7eb9db713ef50ab330642722de9bfb39f037561ff01ec97",
-          "reviewReason": "Checked the new error input binding on fd-ui-input in the email code form. The public input and selector already exist. Only the consumer entry changed, so the documented lookup and freshness checks remain accurate."
+          "sha256": "c80ff23483cb96a3823a331d9725e7cdc83b2a7255e29bbd51ffc46cf3624a5f",
+          "reviewReason": "Compared the email code status bindings, permanent profile security card, and hydration history and portion selectors with the templates. The inventory reflects their new consumers and translation references. The contract lookup and freshness instructions still apply."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -307,10 +307,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Checked the new error input binding on fd-ui-input in the email code form. The public input and selector already exist. Only the consumer entry changed, so the documented lookup and freshness checks remain accurate.",
-      "baseRef": "7e80f77974",
-      "gitHead": "7e80f77974b8ac268bc0cf5ec4b056d4e4e3625a",
-      "reviewedAtUtc": "2026-12-21T14:53:47.7491516Z"
+      "reason": "Compared the email code status bindings, permanent profile security card, and hydration history and portion selectors with the templates. The inventory reflects their new consumers and translation references. The contract lookup and freshness instructions still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "5c237b711f36302f185de7181c09c84576e6932a",
+      "reviewedAtUtc": "2026-12-22T08:13:31.8856784Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -386,14 +386,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "650bf2b37c4e889573472dd7bb6ea794b5030799be13643a0b91802558bfd371",
-          "reviewReason": "Compared generated hot spots after editing the Wiki writer, test planner and MCP readers. Structural counts and ranks moved. Metric definitions, product filtering and test-reference semantics are unchanged."
+          "sha256": "91761cbce32ce26b60087f8ad56fbe225bf93f3772ca0ca632b89d9886e2ecb6",
+          "reviewReason": "Checked the updated ranks for auth.ts and the dashboard facade, the new dialog assertion helper, and the replacement of the hydration dialog. The metric definitions, product filtering and test reference guidance remain accurate."
         }
       ],
-      "reason": "Compared generated hot spots after editing the Wiki writer, test planner and MCP readers. Structural counts and ranks moved. Metric definitions, product filtering and test-reference semantics are unchanged.",
-      "baseRef": "cfa99f763a",
-      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
-      "reviewedAtUtc": "2026-12-21T18:48:33.9433545Z"
+      "reason": "Checked the updated ranks for auth.ts and the dashboard facade, the new dialog assertion helper, and the replacement of the hydration dialog. The metric definitions, product filtering and test reference guidance remain accurate.",
+      "baseRef": "HEAD",
+      "gitHead": "5c237b711f36302f185de7181c09c84576e6932a",
+      "reviewedAtUtc": "2026-12-22T08:13:32.8439359Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -608,8 +608,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "4a7c28871a33a889d7cce50bf7b4fe7992c43494b946f51bcd09a0b746fe564d",
-          "reviewReason": "The provider order and left aligned icons are covered by rendered login checks. Identity, account-linking and architecture tests exercise the new exchange without changing the established test routing."
+          "sha256": "cc0c28ce95c62ab663b7639608034f54dee8e705533dc4b29e8cc39a327564b2",
+          "reviewReason": "Confirmed the hydration details dialog was removed and the portion editor is exercised in hydration-card.spec.ts. The workflow still correctly requires checking indirect tests and template usage before acting on candidates."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -622,10 +622,10 @@
           "reviewReason": "Checked the two added module boundaries in the manifest and project matrix, including FeatureRollouts consuming Users. The new sign-in components have template consumers. The workflow for reviewing dependency drift and investigating removal candidates is unchanged."
         }
       ],
-      "reason": "The provider order and left aligned icons are covered by rendered login checks. Identity, account-linking and architecture tests exercise the new exchange without changing the established test routing.",
+      "reason": "Confirmed the hydration details dialog was removed and the portion editor is exercised in hydration-card.spec.ts. The workflow still correctly requires checking indirect tests and template usage before acting on candidates.",
       "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:15:12.5760666Z"
+      "gitHead": "5c237b711f36302f185de7181c09c84576e6932a",
+      "reviewedAtUtc": "2026-12-22T08:13:31.1657069Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
