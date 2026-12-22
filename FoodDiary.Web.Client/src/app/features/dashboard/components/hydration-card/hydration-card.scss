@@ -19,6 +19,32 @@
         opacity: 0.78;
     }
 
+    // The overview keeps sizing the card while a panel occupies its content area.
+    :where(fd-dashboard-widget-frame[inert]) {
+        visibility: hidden;
+
+        .hydration-card__water {
+            display: none;
+        }
+    }
+
+    fd-hydration-portion,
+    fd-hydration-history {
+        position: absolute;
+        inset: 0;
+        padding: inherit;
+        overflow-y: auto;
+    }
+
+    @media (any-pointer: coarse) {
+        // Leave room for three touch rows, the header, total and pagination.
+        fd-dashboard-widget-frame {
+            display: grid;
+            align-content: center;
+            min-block-size: calc(6 * var(--fd-size-control-touch));
+        }
+    }
+
     &__history {
         --fd-button-padding-x: var(--fd-space-xs);
         --fd-button-font-size: var(--fd-text-caption-size);
@@ -131,7 +157,6 @@
 
     &__future {
         opacity: 0;
-        border-top: var(--fd-border-width) dashed var(--fd-color-text);
 
         &--visible {
             opacity: 0.48;
@@ -222,7 +247,7 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
-        // Saving a custom portion recreates the glass instead of updating an existing one.
+        // The water layer reappears after saving a custom portion.
         @starting-style {
             &--pouring &__water {
                 height: var(--hydration-from);

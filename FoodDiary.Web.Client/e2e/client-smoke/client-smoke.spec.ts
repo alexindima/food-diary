@@ -1723,7 +1723,7 @@ test.describe('dashboard regression interactions', () => {
     test('day summary keeps its height when enlarged help text needs scrolling', async ({ page }) => expectStableDaySummaryHelpAsync(page));
 
     test('mobile today has one water card before meals; historical dates disable quick additions', async ({ page }) => {
-        await page.setViewportSize({ width: 390, height: 844 });
+        await page.setViewportSize({ width: MINIMUM_MOBILE_WIDTH, height: 844 });
         await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route =>
             route.fulfill(jsonResponse(createDashboardRegressionSnapshot())),
         );
@@ -1732,6 +1732,7 @@ test.describe('dashboard regression interactions', () => {
         await expect(page.locator('fd-hydration-card')).toHaveCount(1);
         await expect(page.locator('.dashboard__column:not(.dashboard__column--aside) fd-hydration-card')).toBeVisible();
         await expect(page.locator('fd-hydration-card .hydration-card__quick-action')).toHaveCount(DASHBOARD_WATER_ACTIONS);
+        await expectStableHydrationPanelsAsync(page);
         await page.goto('/dashboard?date=2026-04-18');
         await expect(page.locator('fd-dashboard-quick-add')).toHaveCount(0);
         await page.locator('fd-dashboard-hydration-block').scrollIntoViewIfNeeded();
@@ -1788,6 +1789,27 @@ async function expectStableEmptyDayAsync(chart: Locator, day: Locator, original:
     expect(Math.abs(populatedPlot.width - emptyPlot.width)).toBeLessThanOrEqual(2);
     expect(Math.abs(original.width - empty.width)).toBeLessThanOrEqual(2);
     expect(Math.abs(original.height - empty.height)).toBeLessThanOrEqual(2);
+}
+
+async function expectStableHydrationPanelsAsync(page: Page): Promise<void> {
+    const card = page.locator('fd-hydration-card .hydration-card');
+    const back = card.getByRole('button', { name: 'Back to water card' });
+    await expect(card.locator('.hydration-card__total')).toBeVisible();
+    await page.evaluate(async () => {
+        await document.fonts.ready;
+    });
+    const { height } = await dashboardBoundsAsync(card);
+    for (const name of ['Custom', 'History']) {
+        const open = card.getByRole('button', { name, exact: true });
+        await open.click();
+        await expect(back).toBeVisible();
+        const opened = await dashboardBoundsAsync(card);
+        expect(opened.height, `Water card height in ${name}`).toBeCloseTo(height, 0);
+        await back.click();
+        await expect(open).toBeVisible();
+        const closed = await dashboardBoundsAsync(card);
+        expect(closed.height, `Water card height after closing ${name}`).toBeCloseTo(height, 0);
+    }
 }
 
 async function expectStableDaySummaryHelpAsync(page: Page): Promise<void> {
@@ -2710,6 +2732,7 @@ test.describe('dashboard regression writes', () => {
     });
 
     test('adding water sends the selected amount once and refreshes the displayed total', async ({ page }) => {
+        await page.setViewportSize({ width: DASHBOARD_DESKTOP_WIDTH, height: 900 });
         const snapshot = createDashboardRegressionSnapshot();
         const requests: unknown[] = [];
         await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
@@ -2722,6 +2745,7 @@ test.describe('dashboard regression writes', () => {
         await page.locator('fd-dashboard-hydration-block').scrollIntoViewIfNeeded();
         const card = page.locator('fd-hydration-card');
         await expect(card.locator('.hydration-card__total')).toHaveText('800');
+        await expectStableHydrationPanelsAsync(page);
         await card.getByRole('button', { name: /250/u }).click();
         await expect(card.locator('.hydration-card__total')).toHaveText('1,050');
         expect(requests).toEqual([expect.objectContaining({ amountMl: 250 })]);

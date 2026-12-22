@@ -8,7 +8,7 @@
     --fd-button-font-weight: var(--fd-font-weight-semibold);
     --fd-button-secondary-border-default: transparent;
     display: grid;
-    min-height: 230px;
+    min-block-size: 100%;
     align-content: space-between;
     gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
 
