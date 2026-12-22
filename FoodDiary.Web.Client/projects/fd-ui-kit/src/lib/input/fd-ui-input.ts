@@ -347,6 +347,10 @@ export class FdUiInputComponent implements FormValueControl<string | number | nu
                 this.syncValue(control);
                 this.scheduleAutofillSync(control);
             });
+        // CDK keeps the native element and its listener even after the observable is unsubscribed.
+        this.destroyRef.onDestroy(() => {
+            this.autofillMonitor.stopMonitoring(control);
+        });
     }
 
     private scheduleAutofillSync(control: HTMLInputElement, delay = 0): void {

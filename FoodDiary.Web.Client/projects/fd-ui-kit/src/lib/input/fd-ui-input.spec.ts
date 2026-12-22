@@ -786,16 +786,17 @@ describe('FdUiInputComponent delayed browser autofill', () => {
         expect(control.value).toBe('restored@example.test');
     });
 
-    it('captures late native values with both scheduled and CDK autofill checks, then tears down its subscription', async () => {
+    it('captures late native values and releases both the autofill subscription and the monitored input on destroy', async () => {
         vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
         onTestFinished(() => {
             vi.useRealTimers();
         });
         const autofill = new Subject<AutofillEvent>();
+        const stopMonitoring = vi.fn();
         const delay = 50;
         TestBed.configureTestingModule({
             providers: [
-                { provide: AutofillMonitor, useValue: { monitor: vi.fn(() => autofill) } },
+                { provide: AutofillMonitor, useValue: { monitor: vi.fn(() => autofill), stopMonitoring } },
                 { provide: FD_UI_INPUT_AUTOFILL_SYNC_DELAYS_MS, useValue: [delay] },
             ],
         });
@@ -817,7 +818,9 @@ describe('FdUiInputComponent delayed browser autofill', () => {
         expect(changed.mock.calls).toEqual([['initial native autofill'], ['late native autofill']]);
 
         autofill.next({ target: control, isAutofilled: true });
+        expect(stopMonitoring).not.toHaveBeenCalled();
         fixture.destroy();
+        expect(stopMonitoring).toHaveBeenCalledExactlyOnceWith(control);
         control.value = 'native update after disposal';
         await vi.advanceTimersByTimeAsync(delay);
         expect(autofill.observed).toBe(false);
