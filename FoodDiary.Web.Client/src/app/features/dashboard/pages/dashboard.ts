@@ -18,7 +18,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective, FdUiPreventUnloadDirective } from 'fd-ui-kit';
+import { FdUiFocusWhenDirective, FdUiHintDirective, FdUiPreventUnloadDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDatePickerButtonComponent } from 'fd-ui-kit/date-picker-button/fd-ui-date-picker-button';
 import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -88,6 +88,7 @@ import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-tre
         PageHeaderComponent,
         FdPageContainerDirective,
         TranslatePipe,
+        FdUiFocusWhenDirective,
         FdUiHintDirective,
         FdUiButtonComponent,
         FdUiDatePickerButtonComponent,
@@ -123,7 +124,7 @@ export class DashboardComponent {
     private readonly translateService = inject(TranslateService);
     private readonly unsavedChangesService = inject(UnsavedChangesService);
     private readonly themeService = inject(ThemeService);
-    private readonly viewportService = inject(ViewportService);
+    protected readonly isMobile = inject(ViewportService).isMobile;
     private readonly aiMealCreateFacade = inject(AiMealCreateFacade);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
@@ -242,8 +243,14 @@ export class DashboardComponent {
             this.layout.isEditingLayout() ||
             this.layout.visibleBlocks().some(block => isDashboardAsideBlock(block) && (block !== 'cycle' || !this.cycleHidden())),
     );
-    protected readonly editSaveActionLabelKey = computed(() => (this.layout.hasLayoutChanges() ? 'DASHBOARD.SETTINGS.SAVE' : null));
+    protected readonly editSaveActionLabelKey = computed(() => {
+        if (this.layout.hasLayoutChanges()) {
+            return 'DASHBOARD.SETTINGS.SAVE';
+        }
+        return this.isMobile() ? 'DASHBOARD.SETTINGS.DONE' : null;
+    });
     protected readonly editSaveActionLabel = computed(() => {
+        this.languageChange();
         const labelKey = this.editSaveActionLabelKey();
         return labelKey !== null ? this.translateService.instant(labelKey) : null;
     });
@@ -254,14 +261,14 @@ export class DashboardComponent {
 
         return buildDashboardHeaderState(isToday, selectedDateLabel);
     });
-    protected readonly mobileHydrationFirst = computed(() => this.viewportService.isMobile() && this.isTodaySelected());
+    protected readonly mobileHydrationFirst = computed(() => this.isMobile() && this.isTodaySelected());
     protected readonly calendarLocale = computed(() => {
         this.languageChange();
         return resolveTranslateLanguage(this.translateService);
     });
     protected readonly dashboardTitle = computed(() => {
         const headerState = this.dashboardHeaderState();
-        const titleKey = this.viewportService.isMobile() ? headerState.compactTitleKey : headerState.fullTitleKey;
+        const titleKey = this.isMobile() ? headerState.compactTitleKey : headerState.fullTitleKey;
 
         return this.translateService.instant(titleKey, headerState.titleParams ?? undefined);
     });

@@ -266,6 +266,27 @@ test.describe('dashboard cycle navigation', () => {
 });
 
 test.describe('authenticated client smoke', () => {
+    test('mobile dashboard customization starts below the cards and can close without changes', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await authenticateUserAsync(page);
+        await mockAuthenticatedClientApiAsync(page);
+        await page.goto('/dashboard');
+        const target = page.locator('[data-tour-id="dashboard-layout-settings"]');
+        const action = page.getByRole('button', { name: 'Customize home screen', exact: true });
+        await expect(action).toBeVisible();
+        await expect(target).toHaveCount(1);
+        await expect(page.locator('fd-page-header .dashboard__settings-action')).toHaveCount(0);
+        await action.scrollIntoViewIfNeeded();
+        await expect(action).toBeInViewport({ ratio: 1 });
+        await action.press('Enter');
+        const hint = page.locator('fd-dashboard-edit-hint');
+        await expect(hint).toBeFocused();
+        await expect(hint).toBeInViewport({ ratio: 1 });
+        await hint.getByRole('button', { name: 'Done', exact: true }).click();
+        await expect(hint).toHaveCount(0);
+        await expect(action).toBeVisible();
+    });
+
     for (const viewport of [
         { width: 1440, height: 900 },
         { width: 390, height: 844 },
@@ -2998,13 +3019,19 @@ async function mockAuthenticatedClientApiAsync(page: Page): ReturnType<typeof in
 }
 
 async function toggleDashboardSettingsAsync(page: Page): Promise<void> {
-    const action = page.getByRole('button', { name: 'Customize dashboard', exact: true });
+    const mobile = page.locator('.dashboard__mobile-settings');
+    if (await mobile.isVisible()) {
+        const name = (await page.locator('.dashboard--editing').isVisible()) ? 'Save changes' : 'Customize home screen';
+        await mobile.getByRole('button', { name, exact: true }).click();
+        return;
+    }
+    const action = page.getByRole('button', { name: 'Customize home screen', exact: true });
     if (await action.isVisible()) {
         await action.click();
         return;
     }
     await page.getByRole('button', { name: 'More actions', exact: true }).click();
-    await page.getByRole('menuitem', { name: 'Customize dashboard', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Customize home screen', exact: true }).click();
 }
 
 function jsonResponse(body: unknown): { status: number; contentType: string; body: string } {

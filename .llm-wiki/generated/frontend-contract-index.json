@@ -27590,6 +27590,7 @@
         "DASHBOARD.ACTIONS.OPEN_SETTINGS",
         "DASHBOARD.ACTIONS.START_TOUR",
         "DASHBOARD.LOADING",
+        "DASHBOARD.SETTINGS.TITLE",
         "DASHBOARD.SUBTITLE",
         "DASHBOARD.TITLE_SHORT",
         "DISABLED_HINTS.EDIT_LAYOUT_ACTIVE",
@@ -37463,7 +37464,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
-      "occurrences": 6,
+      "occurrences": 7,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
@@ -37473,6 +37474,7 @@
         "fill",
         "icon",
         "loading",
+        "type",
         "variant"
       ],
       "outputsHandled": []

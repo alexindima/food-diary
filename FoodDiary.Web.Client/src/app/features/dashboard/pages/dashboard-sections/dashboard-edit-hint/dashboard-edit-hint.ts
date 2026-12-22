@@ -8,9 +8,6 @@ import { NoticeBannerComponent } from '../../../../../components/shared/notice-b
     imports: [NoticeBannerComponent, TranslatePipe],
     templateUrl: './dashboard-edit-hint.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: {
-        style: 'display: contents',
-    },
 })
 export class DashboardEditHintComponent {
     public readonly actionLabel = input.required<string | null>();

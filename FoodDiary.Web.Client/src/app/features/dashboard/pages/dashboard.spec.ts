@@ -166,6 +166,40 @@ it('renders a zero-meal summary without a snapshot and updates it when the snaps
 });
 
 describe('Dashboard page actions', () => {
+    it('moves the single layout action between the header and the end of the mobile dashboard', async () => {
+        const { fixture, host, viewport, layout, child } = await setupAsync();
+        const action = '[data-tour-id="dashboard-layout-settings"]';
+        const label = 'DASHBOARD.ACTIONS.OPEN_SETTINGS';
+        expect(host.querySelectorAll(action)).toHaveLength(1);
+        expect(host.querySelector(`fd-page-header ${action}`)).toBeInstanceOf(HTMLElement);
+        expect(child(action).properties['fdUiHint']).toBe(label);
+        expect(child(action).properties['ariaLabel']).toBe(label);
+
+        viewport.isMobile.set(true);
+        fixture.detectChanges();
+        expect(host.querySelectorAll(action)).toHaveLength(1);
+        expect(host.querySelector(`fd-page-header ${action}`)).toBeNull();
+        const mobile = host.querySelector(`.dashboard__grid + .dashboard__mobile-settings ${action}`);
+        expect(mobile).toBeInstanceOf(HTMLElement);
+        expect(mobile?.textContent).toContain(label);
+        child(action).triggerEventHandler('click');
+        expect(layout.openSettings).toHaveBeenCalledOnce();
+
+        layout.isEditingLayout.set(true);
+        fixture.detectChanges();
+        expect(mobile?.textContent).toContain('DASHBOARD.SETTINGS.DONE');
+        expect(child('fd-dashboard-edit-hint').properties['actionLabel']).toBe('DASHBOARD.SETTINGS.DONE');
+        layout.hasLayoutChanges.set(true);
+        fixture.detectChanges();
+        expect(mobile?.textContent).toContain('DASHBOARD.SETTINGS.SAVE');
+
+        viewport.isMobile.set(false);
+        fixture.detectChanges();
+        expect(host.querySelectorAll(action)).toHaveLength(1);
+        expect(host.querySelector('.dashboard__mobile-settings')).toBeNull();
+        expect(child(`fd-page-header ${action}`).properties['ariaPressed']).toBe(true);
+    });
+
     it('disables date editing, hides quick add and toggles cards instead of navigating in layout mode', async () => {
         const { fixture, layout, host, child, navigation, facade } = await setupAsync();
         layout.isEditingLayout.set(true);

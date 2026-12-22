@@ -4982,7 +4982,7 @@
       "role": "Component",
       "selector": "fd-dashboard-edit-hint",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-edit-hint/dashboard-edit-hint.ts",
-      "line": 15
+      "line": 12
     },
     {
       "name": "DashboardFastingBlockComponent",
@@ -5045,7 +5045,7 @@
       "role": "Component",
       "selector": "fd-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "line": 117
+      "line": 118
     },
     {
       "name": "DietologistService",
@@ -9295,8 +9295,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4331,
-      "russianProperties": 4331,
+      "englishProperties": 4332,
+      "russianProperties": 4332,
       "countsMatch": true
     },
     {

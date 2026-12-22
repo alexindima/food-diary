@@ -298,8 +298,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "c80ff23483cb96a3823a331d9725e7cdc83b2a7255e29bbd51ffc46cf3624a5f",
-          "reviewReason": "Compared the email code status bindings, permanent profile security card, and hydration history and portion selectors with the templates. The inventory reflects their new consumers and translation references. The contract lookup and freshness instructions still apply."
+          "sha256": "1eb67c209d6ece2baa8dbb61a6a6e00abb0485274dc1756b8788b11cf3bec648",
+          "reviewReason": "Confirmed that both the desktop hint and the mobile action use DASHBOARD.ACTIONS.OPEN_SETTINGS. The edit hint now exposes the existing title as an accessible label. The additional button occurrence uses the existing type input without changing the UI kit contract or lookup rules."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -307,10 +307,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Compared the email code status bindings, permanent profile security card, and hydration history and portion selectors with the templates. The inventory reflects their new consumers and translation references. The contract lookup and freshness instructions still apply.",
-      "baseRef": "HEAD",
-      "gitHead": "5c237b711f36302f185de7181c09c84576e6932a",
-      "reviewedAtUtc": "2026-12-22T08:13:31.8856784Z"
+      "reason": "Confirmed that both the desktop hint and the mobile action use DASHBOARD.ACTIONS.OPEN_SETTINGS. The edit hint now exposes the existing title as an accessible label. The additional button occurrence uses the existing type input without changing the UI kit contract or lookup rules.",
+      "baseRef": "7e338c8b5c",
+      "gitHead": "7e338c8b5ccce31330a0cb1f020291fadba1035c",
+      "reviewedAtUtc": "2026-12-22T14:15:18.3732499Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -386,14 +386,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "91761cbce32ce26b60087f8ad56fbe225bf93f3772ca0ca632b89d9886e2ecb6",
-          "reviewReason": "Checked the updated ranks for auth.ts and the dashboard facade, the new dialog assertion helper, and the replacement of the hydration dialog. The metric definitions, product filtering and test reference guidance remain accurate."
+          "sha256": "972b1a09263abd994af36f6aa0520b296f8e7c81d51a93f52d0c4ddc5ccb6391",
+          "reviewReason": "Reviewed the changed dashboard component score and rank after adding its mobile Done label and reactive viewport handling. The structural metrics, product filters and test reference rules are unchanged."
         }
       ],
-      "reason": "Checked the updated ranks for auth.ts and the dashboard facade, the new dialog assertion helper, and the replacement of the hydration dialog. The metric definitions, product filtering and test reference guidance remain accurate.",
-      "baseRef": "HEAD",
-      "gitHead": "5c237b711f36302f185de7181c09c84576e6932a",
-      "reviewedAtUtc": "2026-12-22T08:13:32.8439359Z"
+      "reason": "Reviewed the changed dashboard component score and rank after adding its mobile Done label and reactive viewport handling. The structural metrics, product filters and test reference rules are unchanged.",
+      "baseRef": "7e338c8b5c",
+      "gitHead": "7e338c8b5ccce31330a0cb1f020291fadba1035c",
+      "reviewedAtUtc": "2026-12-22T14:10:26.2626777Z"
     },
     {
       "pageId": "system.repository-catalog",

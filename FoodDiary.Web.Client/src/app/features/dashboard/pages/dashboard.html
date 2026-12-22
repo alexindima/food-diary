@@ -91,21 +91,24 @@
             (click)="startDashboardWelcomeTour()"
         />
 
-        <fd-ui-button
-            class="dashboard__settings-action"
-            data-tour-id="dashboard-layout-settings"
-            appearance="toolbar"
-            variant="secondary"
-            fill="outline"
-            icon="tune"
-            [ariaLabel]="'DASHBOARD.ACTIONS.OPEN_SETTINGS' | translate"
-            [fdUiHint]="'DASHBOARD.ACTIONS.OPEN_SETTINGS' | translate"
-            [class.dashboard__settings-action--active]="layout.isEditingLayout()"
-            [disabled]="layout.isSaving() || setup.isSaving()"
-            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-            [ariaPressed]="layout.isEditingLayout()"
-            (click)="layout.openSettings()"
-        />
+        <ng-template #headerSettings>
+            <fd-ui-button
+                class="dashboard__settings-action"
+                data-tour-id="dashboard-layout-settings"
+                appearance="toolbar"
+                variant="secondary"
+                fill="outline"
+                icon="tune"
+                [ariaLabel]="'DASHBOARD.ACTIONS.OPEN_SETTINGS' | translate"
+                [fdUiHint]="'DASHBOARD.ACTIONS.OPEN_SETTINGS' | translate"
+                [class.dashboard__settings-action--active]="layout.isEditingLayout()"
+                [disabled]="layout.isSaving() || setup.isSaving()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                [ariaPressed]="layout.isEditingLayout()"
+                (click)="layout.openSettings()"
+            />
+        </ng-template>
+        <ng-container [ngTemplateOutlet]="isMobile() ? null : headerSettings" />
     </fd-page-header>
 
     <fd-page-body>
@@ -153,6 +156,11 @@
                     @let blockStates = dashboardBlockStates();
                     @if (layout.isEditingLayout()) {
                         <fd-dashboard-edit-hint
+                            class="dashboard__edit-hint"
+                            role="region"
+                            [attr.aria-label]="'DASHBOARD.SETTINGS.TITLE' | translate"
+                            [attr.tabindex]="isMobile() ? -1 : null"
+                            [fdUiFocusWhen]="isMobile()"
                             [actionLabel]="editSaveActionLabel()"
                             [isSaving]="layout.isSaving()"
                             [saveFailed]="layout.saveFailed()"
@@ -299,6 +307,24 @@
                         />
                     </div>
                 </section>
+                <ng-template #mobileSettings>
+                    <div class="dashboard__mobile-settings fd-row fd-justify-center">
+                        <fd-ui-button
+                            data-tour-id="dashboard-layout-settings"
+                            type="button"
+                            variant="primary"
+                            fill="outline"
+                            [icon]="layout.isEditingLayout() ? 'check' : 'tune'"
+                            [loading]="layout.isSaving()"
+                            [disabled]="setup.isSaving()"
+                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                            (click)="layout.openSettings()"
+                        >
+                            {{ layout.isEditingLayout() ? editSaveActionLabel() : ('DASHBOARD.ACTIONS.OPEN_SETTINGS' | translate) }}
+                        </fd-ui-button>
+                    </div>
+                </ng-template>
+                <ng-container [ngTemplateOutlet]="isMobile() ? mobileSettings : null" />
             }
         </div>
     </fd-page-body>

@@ -2054,7 +2054,7 @@
             "STATISTICS_TITLE": "Statistics",
             "STATISTICS_DESCRIPTION": "See detailed trends.",
             "STATISTICS_BUTTON": "Open statistics",
-            "OPEN_SETTINGS": "Customize dashboard",
+            "OPEN_SETTINGS": "Customize home screen",
             "START_TOUR": "Show dashboard tour"
         },
         "TOUR": {
@@ -2118,6 +2118,7 @@
             "TITLE": "Dashboard editing",
             "HINT": "Click a card to hide or show it. Summary is always visible.",
             "SAVE": "Save changes",
+            "DONE": "Done",
             "SAVING": "Saving changes…",
             "SAVE_ERROR": "Could not save the dashboard layout. Your changes are still here. Try saving again.",
             "VISIBLE": "Visible",

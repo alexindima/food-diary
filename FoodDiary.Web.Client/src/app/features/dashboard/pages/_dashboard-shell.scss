@@ -10,6 +10,10 @@
         z-index: 5;
     }
 
+    &__mobile-settings {
+        margin-top: var(--fd-space-dashboard-column-gap);
+    }
+
     &--editing {
         .dashboard__date-button,
         .dashboard__push-action {
