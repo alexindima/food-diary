@@ -1,4 +1,9 @@
-import { calculateCycleDayNumber, resolveCycleStartDateKey } from '../../../../shared/lib/cycle-calendar.utils';
+import {
+    calculateCycleDayNumber,
+    cycleDateKey,
+    resolveCyclePredictionRange,
+    resolveCycleStartDateKey,
+} from '../../../../shared/lib/cycle-calendar.utils';
 import { getCycleFactorLabelKey, getCycleModeLabelKey } from '../../../../shared/lib/cycle-labels';
 import { formatDateInputValue, formatDateValue } from '../../../../shared/lib/local-date.utils';
 import {
@@ -74,65 +79,89 @@ export function buildCycleCurrentView(cycle: CycleResponse | null, locale: strin
     };
 }
 
-export function buildCycleOverviewView(cycle: CycleResponse | null, locale: string, today = new Date()): CycleOverviewViewModel | null {
-    if (cycle === null) {
-        return null;
-    }
-
-    const normalizedToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    const todayDateKey = toLocalDateKey(normalizedToday);
-    const cycleStartDateKey = resolveCycleStartDateKey(cycle, todayDateKey);
-    const trackedDateKeys = new Set([
-        ...cycle.bleedingEntries.map(entry => toDateKey(entry.date)),
+export function buildCycleCalendarEntries(cycle: CycleResponse): {
+    bleeding: Set<string>;
+    records: Set<string>;
+    confirmed: Array<{ start: string; end: string }>;
+} {
+    const bleeding = new Set(cycle.bleedingEntries.map(entry => toDateKey(entry.date)));
+    const records = new Set([
         ...cycle.symptoms.map(entry => toDateKey(entry.date)),
         ...cycle.fertilitySignals.map(entry => toDateKey(entry.date)),
         ...(cycle.dayNotes ?? []).map(entry => toDateKey(entry.date)),
     ]);
-    const bleedingDateKeys = new Set(cycle.bleedingEntries.map(entry => toDateKey(entry.date)));
+    const confirmed: Array<{ start: string; end: string }> = [];
+    for (const episode of cycle.menstrualEpisodes ?? []) {
+        if (episode.status === MENSTRUAL_EPISODE_STATUS_CONFIRMED) {
+            const start = cycleDateKey(episode.startDate);
+            const end = cycleDateKey(episode.endDate) ?? start;
+            if (start !== null && end !== null && end >= start) {
+                confirmed.push({ start, end });
+            }
+        }
+    }
+    return { bleeding, records, confirmed };
+}
+
+export function buildCycleOverviewView(
+    cycle: CycleResponse | null,
+    locale: string,
+    today = new Date(),
+    selected = today,
+): CycleOverviewViewModel | null {
+    if (cycle === null) {
+        return null;
+    }
+
+    const todayDateKey = toLocalDateKey(today);
+    const selectedDateKey = toLocalDateKey(selected);
+    const prediction = resolveCyclePredictionRange(cycle.predictions);
+    const { bleeding, records, confirmed } = buildCycleCalendarEntries(cycle);
+    const hasEntry = (key: string): boolean =>
+        bleeding.has(key) || records.has(key) || confirmed.some(range => range.start <= key && key <= range.end);
     const days: CycleOverviewDayViewModel[] = [];
 
     for (let offset = -OVERVIEW_DAY_RADIUS; offset <= OVERVIEW_DAY_RADIUS; offset += 1) {
-        const date = new Date(normalizedToday);
+        const date = new Date(selected);
         date.setDate(date.getDate() + offset);
         const dateKey = toLocalDateKey(date);
         days.push({
             dateKey,
             weekdayLabel: new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date),
             dayLabel: new Intl.DateTimeFormat(locale, { day: 'numeric' }).format(date),
-            cycleDayNumber: calculateCycleDayNumber(cycleStartDateKey, dateKey, cycle.averageCycleLength),
-            isToday: offset === 0,
-            isFuture: offset > 0,
-            isBleeding: bleedingDateKeys.has(dateKey),
-            isPredictedPeriod: isDateInRange(dateKey, cycle.predictions?.nextPeriodStartFrom, cycle.predictions?.nextPeriodStartTo),
-            isTracked: trackedDateKeys.has(dateKey),
+            cycleDayNumber: dateKey > todayDateKey ? null : calculateCycleDayNumber(resolveCycleStartDateKey(cycle, dateKey), dateKey),
+            isToday: dateKey === todayDateKey,
+            isFuture: dateKey > todayDateKey,
+            isBleeding: bleeding.has(dateKey),
+            isPredictedPeriod:
+                prediction !== null && prediction.end >= todayDateKey && dateKey >= prediction.start && dateKey <= prediction.end,
+            isTracked: hasEntry(dateKey),
         });
     }
 
     return {
-        todayDateKey,
-        todayDateLabel: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(normalizedToday),
-        monthLabel: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(normalizedToday),
-        cycleDayNumber: calculateCycleDayNumber(cycleStartDateKey, todayDateKey, cycle.averageCycleLength),
-        hasTodayEntry: trackedDateKeys.has(todayDateKey),
+        dateKey: selectedDateKey,
+        isToday: selectedDateKey === todayDateKey,
+        dateLabel: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(selected),
+        monthLabel: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(selected),
+        cycleDayNumber: calculateCycleDayNumber(resolveCycleStartDateKey(cycle, selectedDateKey), selectedDateKey),
+        hasEntry: hasEntry(selectedDateKey),
         days,
     };
 }
 
-export function buildCyclePredictionView(prediction: CyclePredictions | null, locale: string): CyclePredictionViewModel | null {
+export function buildCyclePredictionView(
+    prediction: CyclePredictions | null,
+    locale: string,
+    today = new Date(),
+): CyclePredictionViewModel | null {
     if (prediction === null) {
         return null;
     }
 
-    const nextPeriodRangeLabel = formatRange(prediction.nextPeriodStartFrom, prediction.nextPeriodStartTo, locale);
-    const ovulationRangeLabel = formatRange(prediction.ovulationFrom, prediction.ovulationTo, locale);
-    const pmsRangeLabel = formatRange(prediction.pmsWindowStart, prediction.pmsWindowEnd, locale);
-    const hasPredictionRanges = [nextPeriodRangeLabel, ovulationRangeLabel, pmsRangeLabel].some(label => label.length > 0);
-
     return {
         prediction,
-        nextPeriodRangeLabel,
-        ovulationRangeLabel,
-        pmsRangeLabel,
+        ...buildPredictionRanges(prediction, locale, toLocalDateKey(today)),
         confidenceKey:
             prediction.dataSufficiency === undefined
                 ? getConfidenceKey(prediction.confidence)
@@ -142,19 +171,40 @@ export function buildCyclePredictionView(prediction: CyclePredictions | null, lo
         usedEpisodeCount: prediction.usedEpisodeCount ?? 0,
         excludedEpisodeCount: prediction.excludedEpisodeCount ?? 0,
         explanationKey: 'CYCLE_TRACKING.PREDICTION_EXPLANATION',
-        hasPredictionRanges,
-        limitedReasonKey: getLimitedReasonKey(prediction, hasPredictionRanges),
         calibrationSampleCount: prediction.calibrationSampleCount ?? 0,
         historicalCoveragePercent: prediction.historicalCoveragePercent ?? null,
         meanAbsoluteErrorDays: prediction.meanAbsoluteErrorDays ?? null,
     };
 }
 
-function getLimitedReasonKey(prediction: CyclePredictions, hasPredictionRanges: boolean): string | null {
-    if (hasPredictionRanges) {
-        return null;
+function buildPredictionRanges(
+    prediction: CyclePredictions,
+    locale: string,
+    todayKey: string,
+): Pick<
+    CyclePredictionViewModel,
+    'nextPeriodRangeLabel' | 'ovulationRangeLabel' | 'pmsRangeLabel' | 'hasPredictionRanges' | 'limitedReasonKey'
+> {
+    const period = resolveCyclePredictionRange(prediction);
+    if (period === null || period.end < todayKey) {
+        return {
+            nextPeriodRangeLabel: '',
+            ovulationRangeLabel: '',
+            pmsRangeLabel: '',
+            hasPredictionRanges: false,
+            limitedReasonKey: period === null ? getLimitedReasonKey(prediction) : 'CYCLE_TRACKING.PREDICTIONS_EXPIRED',
+        };
     }
+    return {
+        nextPeriodRangeLabel: formatRange(period.start, period.end, locale),
+        ovulationRangeLabel: formatRange(prediction.ovulationFrom, prediction.ovulationTo, locale),
+        pmsRangeLabel: formatRange(prediction.pmsWindowStart, prediction.pmsWindowEnd, locale),
+        hasPredictionRanges: true,
+        limitedReasonKey: null,
+    };
+}
 
+function getLimitedReasonKey(prediction: CyclePredictions): string {
     const reasons = prediction.reasonCodes ?? [];
     if (reasons.includes('prediction_paused_by_state')) {
         return 'CYCLE_TRACKING.PREDICTIONS_PAUSED';
@@ -586,16 +636,6 @@ function toLocalDateKey(value: Date): string {
     const month = String(value.getMonth() + 1).padStart(2, '0');
     const day = String(value.getDate()).padStart(2, '0');
     return `${value.getFullYear()}-${month}-${day}`;
-}
-
-function isDateInRange(dateKey: string, from: string | null | undefined, to: string | null | undefined): boolean {
-    if (from === null || from === undefined) {
-        return false;
-    }
-
-    const fromKey = toDateKey(from);
-    const toKey = to === null || to === undefined ? fromKey : toDateKey(to);
-    return dateKey >= fromKey && dateKey <= toKey;
 }
 
 function formatRange(from: string | null | undefined, to: string | null | undefined, locale: string): string {

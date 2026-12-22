@@ -44,12 +44,15 @@ public partial class CyclesFeatureTests {
             profile.ConfirmPeriodStart(start.AddDays(offset));
         }
         TimeProvider clock = Substitute.For<TimeProvider>();
+        profile.UpsertFactor(CycleFactorType.HormonalContraception, new DateOnly(2026, 4, 26), endDate: null, notes: null);
         clock.GetUtcNow().Returns(new DateTimeOffset(2026, 4, 25, 21, 0, 0, TimeSpan.Zero));
         var handler = new GetCurrentCycleQueryHandler(new InMemoryCycleRepository(profile), CreateCurrentUserAccessService(user), clock);
         CycleModel local = Assert.IsType<CycleModel>(ResultAssert.Success(await handler.Handle(new GetCurrentCycleQuery(user.Id.Value, new DateOnly(2026, 4, 26)), CancellationToken.None)));
         CycleModel utc = Assert.IsType<CycleModel>(ResultAssert.Success(await handler.Handle(new GetCurrentCycleQuery(user.Id.Value), CancellationToken.None)));
         Assert.Equal(new DateOnly(2026, 4, 25), Assert.IsType<CyclePredictionsModel>(utc.Predictions).NextPeriodStartTo);
-        Assert.Equal(new DateOnly(2026, 5, 23), Assert.IsType<CyclePredictionsModel>(local.Predictions).NextPeriodStartTo);
+        CyclePredictionsModel paused = Assert.IsType<CyclePredictionsModel>(local.Predictions);
+        Assert.Null(paused.NextPeriodStartTo);
+        Assert.Contains("prediction_paused_by_state", paused.ReasonCodes, StringComparer.Ordinal);
     }
 
     [Fact]

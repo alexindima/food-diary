@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 590,
+    "components": 591,
     "componentsWithoutDirectSpecs": 172,
-    "inputs": 2109,
-    "outputs": 656,
+    "inputs": 2114,
+    "outputs": 660,
     "apiCalls": 359,
-    "templatesWithTranslations": 439,
-    "translationKeys": 2632,
-    "consumerEdges": 1538,
-    "consumedComponents": 390,
+    "templatesWithTranslations": 440,
+    "translationKeys": 2639,
+    "consumerEdges": 1543,
+    "consumedComponents": 391,
     "unconsumedComponents": 199
   },
   "components": [
@@ -3056,6 +3056,11 @@
           "name": "locale",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "selectedDate",
+          "type": "Date | null",
+          "required": false
         }
       ],
       "outputs": [
@@ -3554,7 +3559,7 @@
           "type": "string"
         },
         {
-          "name": "logToday",
+          "name": "logDay",
           "type": ""
         }
       ],
@@ -3680,6 +3685,49 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.spec.ts"
     },
     {
+      "class": "CycleQuickCheckComponent",
+      "selector": "fd-cycle-quick-check",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.scss"
+      ],
+      "inputs": [
+        {
+          "name": "cycle",
+          "type": "CycleResponse",
+          "required": true
+        },
+        {
+          "name": "date",
+          "type": "CalendarDate",
+          "required": true
+        },
+        {
+          "name": "dateLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "canConfirm",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "dismissPanel",
+          "type": ""
+        },
+        {
+          "name": "saved",
+          "type": ""
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.spec.ts"
+    },
+    {
       "class": "CycleSummaryCardComponent",
       "selector": "fd-cycle-summary-card",
       "feature": "dashboard",
@@ -3713,6 +3761,10 @@
       "outputs": [
         {
           "name": "setupAction",
+          "type": ""
+        },
+        {
+          "name": "refresh",
           "type": ""
         }
       ],
@@ -3856,6 +3908,10 @@
         }
       ],
       "outputs": [
+        {
+          "name": "refresh",
+          "type": ""
+        },
         {
           "name": "blockToggle",
           "type": ""
@@ -27212,7 +27268,7 @@
       "feature": "cycle-tracking",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-calendar-card/cycle-calendar-card.html",
       "keys": [
-        "CYCLE_TRACKING.CALENDAR_CONFIRMED_PERIOD",
+        "CYCLE_TRACKING.BADGE_TRACKED",
         "CYCLE_TRACKING.CALENDAR_DESCRIPTION",
         "CYCLE_TRACKING.CALENDAR_LEGEND",
         "CYCLE_TRACKING.CALENDAR_LOGGED_BLEEDING",
@@ -27381,7 +27437,6 @@
         "CYCLE_TRACKING.CYCLE_DAY",
         "CYCLE_TRACKING.CYCLE_DAY_EXPLANATION",
         "CYCLE_TRACKING.CYCLE_DAY_UNKNOWN",
-        "CYCLE_TRACKING.TODAY",
         "CYCLE_TRACKING.TODAY_RECORDED"
       ]
     },
@@ -27483,13 +27538,29 @@
     },
     {
       "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.html",
+      "keys": [
+        "COMMON.CLOSE",
+        "CYCLE_CARD.EDIT_HINT",
+        "CYCLE_CARD.FEELING",
+        "CYCLE_CARD.SAVE_FIRST",
+        "CYCLE_CARD.START_PERIOD",
+        "DISABLED_HINTS.OPERATION_BUSY"
+      ]
+    },
+    {
+      "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.html",
       "keys": [
-        "CYCLE_CARD.DAY_LABEL",
+        "CYCLE_CARD.DAY",
+        "CYCLE_CARD.JOURNAL",
+        "CYCLE_CARD.LAST_START",
         "CYCLE_CARD.NO_DATA_ACTION",
         "CYCLE_CARD.NO_DATA_BODY",
         "CYCLE_CARD.NO_DATA_TITLE",
-        "CYCLE_CARD.TITLE"
+        "CYCLE_CARD.ORDINAL",
+        "CYCLE_CARD.TITLE",
+        "CYCLE_CARD.WEEK"
       ]
     },
     {
@@ -33398,7 +33469,8 @@
       "occurrences": 1,
       "inputsUsed": [
         "cycle",
-        "locale"
+        "locale",
+        "selectedDate"
       ],
       "outputsHandled": [
         "dateSelected"
@@ -33609,7 +33681,7 @@
       ],
       "outputsHandled": [
         "dateSelected",
-        "logToday"
+        "logDay"
       ]
     },
     {
@@ -33637,6 +33709,24 @@
       ],
       "outputsHandled": [
         "historyRequested"
+      ]
+    },
+    {
+      "component": "CycleQuickCheckComponent",
+      "selector": "fd-cycle-quick-check",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "canConfirm",
+        "cycle",
+        "date",
+        "dateLabel"
+      ],
+      "outputsHandled": [
+        "dismissPanel",
+        "saved"
       ]
     },
     {
@@ -33674,6 +33764,7 @@
         "referenceDate"
       ],
       "outputsHandled": [
+        "refresh",
         "setupAction"
       ]
     },
@@ -33815,6 +33906,7 @@
       ],
       "outputsHandled": [
         "blockToggle",
+        "refresh",
         "setupAction"
       ]
     },
@@ -34049,20 +34141,6 @@
       "outputsHandled": [
         "blockToggle"
       ]
-    },
-    {
-      "component": "DashboardWidgetFrameComponent",
-      "selector": "fd-dashboard-widget-frame",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-frame/dashboard-widget-frame.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "iconName",
-        "iconTone",
-        "title"
-      ],
-      "outputsHandled": []
     },
     {
       "component": "DashboardWidgetFrameComponent",
@@ -37492,10 +37570,39 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.html",
-      "occurrences": 1,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.html",
+      "occurrences": 3,
       "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "ariaPressed",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "fullWidth",
+        "icon",
         "loading",
+        "size",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "iconSize",
+        "loading",
+        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -40509,7 +40616,8 @@
         "appearance",
         "locale",
         "markers",
-        "max"
+        "max",
+        "value"
       ],
       "outputsHandled": [
         "dateSelected"
@@ -41810,6 +41918,23 @@
       ],
       "outputsHandled": [
         "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiChipSelectComponent",
+      "selector": "fd-ui-chip-select",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/chip-select/fd-ui-chip-select.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "options",
+        "selectedValues",
+        "size"
+      ],
+      "outputsHandled": [
+        "selectedValuesChange"
       ]
     },
     {
@@ -44329,6 +44454,31 @@
       "occurrences": 3,
       "inputsUsed": [
         "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -49876,6 +50026,22 @@
         "error",
         "label",
         "placeholder"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiTextareaComponent",
+      "selector": "fd-ui-textarea",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/textarea/fd-ui-textarea.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "autosize",
+        "label",
+        "maximumLength",
+        "rows",
+        "size"
       ],
       "outputsHandled": []
     },

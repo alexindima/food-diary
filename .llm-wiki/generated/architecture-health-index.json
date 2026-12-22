@@ -3278,6 +3278,10 @@
       ],
       "outputs": [
         {
+          "name": "refresh",
+          "type": ""
+        },
+        {
           "name": "blockToggle",
           "type": ""
         },

@@ -205,7 +205,7 @@ describe('cycle tracking overview mapper', () => {
             'en-US',
             new Date(OVERVIEW_YEAR, OVERVIEW_MONTH_INDEX, OVERVIEW_DAY),
         );
-        expect(view?.hasTodayEntry).toBe(true);
+        expect(view?.hasEntry).toBe(true);
         expect(view?.days.find(day => day.isToday)?.isTracked).toBe(true);
         expect(view?.days.find(day => day.dateKey === '2026-04-15')?.isTracked).toBe(false);
     });
@@ -236,9 +236,9 @@ describe('cycle tracking overview mapper', () => {
             new Date(OVERVIEW_YEAR, OVERVIEW_MONTH_INDEX, OVERVIEW_DAY),
         );
 
-        expect(view?.todayDateKey).toBe('2026-04-16');
+        expect(view?.dateKey).toBe('2026-04-16');
         expect(view?.cycleDayNumber).toBe(EXPECTED_CYCLE_DAY);
-        expect(view?.hasTodayEntry).toBe(true);
+        expect(view?.hasEntry).toBe(true);
         expect(view?.days).toHaveLength(OVERVIEW_DAY_COUNT);
         expect(view?.days.find(day => day.isToday)).toEqual(expect.objectContaining({ dateKey: '2026-04-16', isBleeding: true }));
         expect(view?.days.find(day => day.dateKey === '2026-04-19')?.isPredictedPeriod).toBe(true);
@@ -260,7 +260,77 @@ describe('cycle tracking overview mapper', () => {
             'en-US',
             new Date(OVERVIEW_YEAR, OVERVIEW_MONTH_INDEX, EPISODE_START_DAY),
         );
-        expect(viewFromEpisodeStart?.days.find(day => day.dateKey === '2026-04-09')?.cycleDayNumber).toBe(CYCLE.averageCycleLength);
+        expect(viewFromEpisodeStart?.days.find(day => day.dateKey === '2026-04-09')?.cycleDayNumber).toBeNull();
+    });
+});
+
+it('marks a confirmed episode without inventing daily bleeding or notes for the interval', () => {
+    const start = '2026-04-13';
+    const episode = {
+        id: entityId<'menstrual-episode'>('manual-start'),
+        cycleProfileId: CYCLE.id,
+        startDate: calendarDate(start),
+        status: 1,
+        excludedFromPredictions: false,
+    };
+    const today = new Date('2026-04-16T12:00:00');
+    const open = buildCycleOverviewView({ ...CYCLE, menstrualEpisodes: [episode] }, 'en-US', today, new Date('2026-04-13T00:00:00'));
+    expect(open?.hasEntry).toBe(true);
+    expect(open?.days.filter(day => day.isTracked).map(day => day.dateKey)).toEqual([start]);
+    const closed = buildCycleOverviewView(
+        { ...CYCLE, menstrualEpisodes: [{ ...episode, endDate: calendarDate('2026-04-15T00:00:00Z') }] },
+        'en-US',
+        today,
+    );
+    expect(closed?.hasEntry).toBe(false);
+    expect(closed?.days.filter(day => day.isTracked).map(day => day.dateKey)).toEqual([start, '2026-04-14', '2026-04-15']);
+    expect(closed?.days.some(day => day.isBleeding)).toBe(false);
+});
+
+describe('cycle diary calendar boundaries', () => {
+    it('uses each historical episode for its own days, including a longer than average cycle', () => {
+        const starts = ['2026-03-08', '2026-04-10'];
+        const menstrualEpisodes = starts.map(start => ({
+            id: entityId<'menstrual-episode'>(start),
+            cycleProfileId: CYCLE.id,
+            startDate: calendarDate(start),
+            status: 1,
+            excludedFromPredictions: false,
+        }));
+        const view = buildCycleOverviewView(
+            { ...CYCLE, menstrualEpisodes },
+            'en-US',
+            new Date('2026-04-12T00:10:00'),
+            new Date('2026-04-09T00:00:00'),
+        );
+        expect(view).toMatchObject({ dateKey: '2026-04-09', isToday: false, cycleDayNumber: 33 });
+        expect(view?.days.find(day => day.dateKey === '2026-04-10')).toMatchObject({ cycleDayNumber: 1, isFuture: false });
+        expect(view?.days.find(day => day.dateKey === '2026-04-12')).toMatchObject({ cycleDayNumber: 3, isToday: true });
+        expect(view?.days.find(day => day.dateKey === '2026-04-13')).toMatchObject({ cycleDayNumber: null, isFuture: true });
+    });
+
+    it('retires all markers and forecast dates only after the final calendar day of the range', () => {
+        const predictions = {
+            confidence: 'Moderate',
+            rationale: '',
+            nextPeriodStartFrom: calendarDate('2026-03-07T00:00:00Z'),
+            nextPeriodStartTo: calendarDate('2026-03-09T00:00:00Z'),
+        };
+        const cycle = { ...CYCLE, predictions };
+        const lastDay = new Date('2026-03-09T23:59:59');
+        const expired = new Date('2026-03-10T00:00:00');
+        expect(
+            buildCycleOverviewView(cycle, 'en-US', lastDay)
+                ?.days.filter(d => d.isPredictedPeriod)
+                .map(d => d.dateKey),
+        ).toEqual(['2026-03-07', '2026-03-08', '2026-03-09']);
+        expect(buildCyclePredictionView(predictions, 'en-US', lastDay)?.nextPeriodRangeLabel).toBe('Mar 7 - Mar 9');
+        expect(buildCycleOverviewView(cycle, 'en-US', expired)?.days.some(d => d.isPredictedPeriod)).toBe(false);
+        expect(buildCyclePredictionView(predictions, 'en-US', expired)).toMatchObject({
+            hasPredictionRanges: false,
+            nextPeriodRangeLabel: '',
+            limitedReasonKey: 'CYCLE_TRACKING.PREDICTIONS_EXPIRED',
+        });
     });
 });
 
@@ -268,7 +338,7 @@ it('marks a symptom-only day from a saved non-ISO date without marking it as ble
     const symptom = { ...SYMPTOM_ENTRY, date: calendarDate('Thu, 16 Apr 2026 12:30:00 GMT') };
     const view = buildCycleOverviewView({ ...CYCLE, symptoms: [symptom] }, 'en-US', new Date('2026-04-16T12:00:00'));
 
-    expect(view?.hasTodayEntry).toBe(true);
+    expect(view?.hasEntry).toBe(true);
     expect(view?.days.find(day => day.isToday)).toMatchObject({ dateKey: '2026-04-16', isTracked: true, isBleeding: false });
 });
 
@@ -276,7 +346,7 @@ it('does not mark any calendar day for a symptom with an unparseable saved date'
     const symptom = { ...SYMPTOM_ENTRY, date: calendarDate('invalid') };
     const view = buildCycleOverviewView({ ...CYCLE, symptoms: [symptom] }, 'en-US', new Date('2026-04-16T12:00:00'));
 
-    expect(view?.hasTodayEntry).toBe(false);
+    expect(view?.hasEntry).toBe(false);
     expect(view?.days.every(day => !day.isTracked)).toBe(true);
 });
 
@@ -366,6 +436,7 @@ describe('cycle tracking prediction mapper', () => {
                 rationale: 'Based on recent bleeding entries.',
             },
             'en-US',
+            new Date('2026-04-11T12:00:00'),
         );
 
         expect(view).toEqual({
@@ -395,8 +466,10 @@ describe('cycle tracking prediction mapper', () => {
             limitedReasonKey: null,
         });
     });
+});
 
-    it('preserves invalid date values for diagnostics', () => {
+describe('missing cycle forecasts', () => {
+    it('keeps invalid raw dates available for diagnostics without displaying them as forecasts', () => {
         const view = buildCyclePredictionView(
             {
                 nextPeriodStartFrom: calendarDate('not-a-date'),
@@ -411,7 +484,9 @@ describe('cycle tracking prediction mapper', () => {
             'en-US',
         );
 
-        expect(view?.nextPeriodRangeLabel).toBe('not-a-date');
+        expect(view?.prediction.nextPeriodStartFrom).toBe('not-a-date');
+        expect(view?.nextPeriodRangeLabel).toBe('');
+        expect(view?.hasPredictionRanges).toBe(false);
         expect(view?.ovulationRangeLabel).toBe('');
         expect(view?.pmsRangeLabel).toBe('');
     });

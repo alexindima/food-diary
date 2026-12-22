@@ -53,27 +53,44 @@ const CYCLE: CycleResponse = {
     },
 };
 
+let component: CycleCalendarCardComponent;
+let fixture: ComponentFixture<CycleCalendarCardComponent>;
+
+beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2025-04-12T12:00:00'));
+    await TestBed.configureTestingModule({
+        imports: [CycleCalendarCardComponent],
+        providers: [provideTranslateTesting()],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(CycleCalendarCardComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('cycle', CYCLE);
+    fixture.componentRef.setInput('locale', 'en');
+    fixture.detectChanges();
+});
+
+afterEach(() => vi.useRealTimers());
+
+it('gives a notes-only day a generic marker and keeps a single confirmed marker when both are present', () => {
+    const dayNotes = ['2025-03-14', '2025-04-02'].map(date => ({ date: calendarDate(date), notes: 'Private note' }));
+    fixture.componentRef.setInput('cycle', { ...CYCLE, dayNotes, bleedingEntries: [] });
+    fixture.detectChanges();
+    const markers = component['markers']();
+    expect(markers.filter(marker => marker.tone === 'brand').map(marker => marker.date)).toEqual([
+        '2025-03-14',
+        '2025-03-15',
+        '2025-03-16',
+        '2025-04-02',
+    ]);
+    const day = calendarDay(fixture, '2025-04-02');
+    expect(day.getAttribute('aria-label')).toContain('CYCLE_TRACKING.BADGE_TRACKED');
+    expect(day.getAttribute('aria-label')).not.toContain('Private note');
+    expect(markers.some(marker => marker.tone === 'danger')).toBe(false);
+});
+
 describe('CycleCalendarCardComponent', () => {
-    let component: CycleCalendarCardComponent;
-    let fixture: ComponentFixture<CycleCalendarCardComponent>;
-
-    beforeEach(async () => {
-        vi.useFakeTimers({ toFake: ['Date'] });
-        vi.setSystemTime(new Date('2025-04-12T12:00:00'));
-        await TestBed.configureTestingModule({
-            imports: [CycleCalendarCardComponent],
-            providers: [provideTranslateTesting()],
-        }).compileComponents();
-
-        fixture = TestBed.createComponent(CycleCalendarCardComponent);
-        component = fixture.componentInstance;
-        fixture.componentRef.setInput('cycle', CYCLE);
-        fixture.componentRef.setInput('locale', 'en');
-        fixture.detectChanges();
-    });
-
-    afterEach(() => vi.useRealTimers());
-
     it('maps logged, confirmed and predicted dates to calendar markers', () => {
         const markers = component['markers']();
 
@@ -96,6 +113,20 @@ describe('CycleCalendarCardComponent', () => {
 
         day.click();
         expect(selected.mock.calls).toEqual([['2025-04-11'], ['2025-04-11']]);
+    });
+
+    it('keeps recorded markers when a prediction has expired', () => {
+        fixture.componentRef.setInput('cycle', {
+            ...CYCLE,
+            predictions: {
+                ...CYCLE.predictions,
+                nextPeriodStartFrom: calendarDate('2025-04-09'),
+                nextPeriodStartTo: calendarDate('2025-04-11'),
+            },
+        });
+        fixture.detectChanges();
+        expect(component['markers']()).toContainEqual(expect.objectContaining({ date: '2025-03-14', tone: 'brand' }));
+        expect(component['markers']().some(marker => marker.tone === 'warning')).toBe(false);
     });
 
     it('keeps logged days in the calendar when an older profile has no separate episode list', () => {
@@ -147,8 +178,8 @@ describe('CycleCalendarCardComponent', () => {
     });
 });
 
-function calendarDay(fixture: ComponentFixture<CycleCalendarCardComponent>, date: string): HTMLButtonElement {
-    const host = fixture.nativeElement as HTMLElement;
+function calendarDay(calendar: ComponentFixture<CycleCalendarCardComponent>, date: string): HTMLButtonElement {
+    const host = calendar.nativeElement as HTMLElement;
     const day = host.querySelector<HTMLButtonElement>(`button[role="gridcell"][data-date="${date}"]`);
     if (day === null) {
         throw new Error(`Expected the calendar day ${date}`);

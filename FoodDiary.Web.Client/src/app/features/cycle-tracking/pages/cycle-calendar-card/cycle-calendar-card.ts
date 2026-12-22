@@ -3,9 +3,12 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiCalendarComponent, type FdUiCalendarMarker } from 'fd-ui-kit';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 
+import { resolveCyclePredictionRange } from '../../../../shared/lib/cycle-calendar.utils';
+import { formatDateInputValue } from '../../../../shared/lib/local-date.utils';
 import type { CycleResponse } from '../../../../shared/models/cycle.data';
 import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { toCycleDateKey } from '../../lib/cycle-tracking.mapper';
+import { buildCycleCalendarEntries } from '../cycle-tracking-page-lib/cycle-tracking-page.mapper';
 
 const DAY_MILLISECONDS = 86_400_000;
 const DATE_PART_LENGTH = 2;
@@ -29,6 +32,7 @@ export class CycleCalendarCardComponent {
 
     public readonly cycle = input.required<CycleResponse>();
     public readonly locale = input.required<string>();
+    public readonly selectedDate = input<Date | null>(null);
     public readonly dateSelected = output<string>();
     protected readonly markers = computed<readonly FdUiCalendarMarker[]>(() => {
         this.locale();
@@ -47,28 +51,31 @@ export class CycleCalendarCardComponent {
 
     private buildMarkers(): readonly FdUiCalendarMarker[] {
         const cycle = this.cycle();
-        const markers: FdUiCalendarMarker[] = cycle.bleedingEntries.map(entry => ({
-            date: toCycleDateKey(entry.date),
+        const { bleeding, records, confirmed } = buildCycleCalendarEntries(cycle);
+        const markers: FdUiCalendarMarker[] = Array.from(bleeding, date => ({
+            date,
             tone: 'danger',
             label: this.translateService.instant('CYCLE_TRACKING.CALENDAR_LOGGED_BLEEDING'),
         }));
 
-        for (const episode of cycle.menstrualEpisodes ?? []) {
-            if (episode.status === 1) {
-                this.addRangeMarkers(markers, {
-                    start: episode.startDate,
-                    end: episode.endDate ?? episode.startDate,
-                    tone: 'brand',
-                    labelKey: 'CYCLE_TRACKING.CALENDAR_CONFIRMED_PERIOD',
-                });
+        for (const range of confirmed) {
+            this.addRangeMarkers(markers, {
+                ...range,
+                tone: 'brand',
+                labelKey: 'CYCLE_TRACKING.CALENDAR_CONFIRMED_PERIOD',
+            });
+        }
+        const markedDates = new Set(markers.map(marker => marker.date));
+        for (const date of records) {
+            if (!markedDates.has(date)) {
+                markers.push({ date, tone: 'brand', label: this.translateService.instant('CYCLE_TRACKING.BADGE_TRACKED') });
             }
         }
 
-        const prediction = cycle.predictions;
-        if (prediction?.nextPeriodStartFrom !== null && prediction?.nextPeriodStartFrom !== undefined) {
+        const prediction = resolveCyclePredictionRange(cycle.predictions);
+        if (prediction !== null && prediction.end >= formatDateInputValue(this.today())) {
             this.addRangeMarkers(markers, {
-                start: prediction.nextPeriodStartFrom,
-                end: prediction.nextPeriodStartTo ?? prediction.nextPeriodStartFrom,
+                ...prediction,
                 tone: 'warning',
                 labelKey: 'CYCLE_TRACKING.CALENDAR_PREDICTED_PERIOD',
             });

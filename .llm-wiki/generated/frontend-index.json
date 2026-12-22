@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3218,
-    "symbols": 986,
+    "typescriptFiles": 3224,
+    "symbols": 987,
     "routes": 120,
     "features": 47,
-    "specs": 1030,
+    "specs": 1032,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 578,
+      "Component": 579,
       "Directive": 23,
       "Facade": 97,
       "Other": 45,
@@ -663,6 +663,7 @@
       "name": "dashboard",
       "root": "FoodDiary.Web.Client/src/app/features/dashboard",
       "symbols": [
+        "CycleQuickCheckComponent",
         "CycleSummaryCardComponent",
         "DailyAdviceCardComponent",
         "DashboardAdviceBlockComponent",
@@ -723,6 +724,7 @@
       ],
       "tests": [
         "FoodDiary.Web.Client/src/app/features/dashboard/api/dashboard.service.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/daily-advice-card/daily-advice-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.spec.ts",
@@ -4586,7 +4588,7 @@
       "role": "Component",
       "selector": "fd-cycle-calendar-card",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-calendar-card/cycle-calendar-card.ts",
-      "line": 26
+      "line": 29
     },
     {
       "name": "CycleCurrentCardComponent",
@@ -4712,7 +4714,7 @@
       "role": "Component",
       "selector": "fd-cycle-tracking-page",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.ts",
-      "line": 141
+      "line": 142
     },
     {
       "name": "DashboardService",
@@ -4722,11 +4724,18 @@
       "line": 25
     },
     {
+      "name": "CycleQuickCheckComponent",
+      "role": "Component",
+      "selector": "fd-cycle-quick-check",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.ts",
+      "line": 43
+    },
+    {
       "name": "CycleSummaryCardComponent",
       "role": "Component",
       "selector": "fd-cycle-summary-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.ts",
-      "line": 39
+      "line": 32
     },
     {
       "name": "DailyAdviceCardComponent",
@@ -9172,7 +9181,7 @@
     {
       "path": "",
       "source": "FoodDiary.Web.Client/src/app/features/dashboard/dashboard.routes.ts",
-      "line": 9
+      "line": 10
     },
     {
       "path": "",
@@ -9340,8 +9349,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4396,
-      "russianProperties": 4396,
+      "englishProperties": 4421,
+      "russianProperties": 4421,
       "countsMatch": true
     },
     {

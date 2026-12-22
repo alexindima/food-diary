@@ -1,0 +1,69 @@
+<form method="post" [formRoot]="form" (submit)="submit($event)">
+    <header class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+        <h3 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+            <fd-ui-icon name="favorite_border" />
+            {{ dateLabel() }}
+        </h3>
+        <fd-ui-button
+            fdUiFocusWhen
+            type="button"
+            variant="secondary"
+            appearance="muted-icon"
+            size="sm"
+            icon="close"
+            [ariaLabel]="'COMMON.CLOSE' | translate"
+            [disabled]="saving()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="dismiss()"
+        />
+    </header>
+    <div class="cycle-check__fields">
+        @if (canConfirm()) {
+            <fd-ui-button
+                type="button"
+                size="sm"
+                fill="outline"
+                [fullWidth]="true"
+                [variant]="confirming() ? 'primary' : 'secondary'"
+                [icon]="confirming() ? 'check' : 'calendar_today'"
+                [ariaPressed]="confirming()"
+                [disabled]="startDisabled()"
+                [disabledReason]="'CYCLE_CARD.SAVE_FIRST' | translate"
+                (click)="toggleStart()"
+            >
+                {{ 'CYCLE_CARD.START_PERIOD' | translate }}
+            </fd-ui-button>
+        }
+        <fd-ui-textarea
+            size="sm"
+            [autosize]="true"
+            [rows]="1"
+            [formField]="form.notes"
+            [maximumLength]="noteLimit"
+            [label]="'CYCLE_CARD.FEELING' | translate"
+        />
+        <fd-ui-chip-select
+            size="sm"
+            [ariaLabel]="'CYCLE_CARD.FEELING' | translate"
+            [options]="options()"
+            [selectedValues]="selected()"
+            (selectedValuesChange)="choose($event)"
+        />
+    </div>
+    <footer class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+        <span role="status">
+            @if (errorKey(); as error) {
+                {{ error | translate }}
+            }
+        </span>
+        <fd-ui-button
+            type="submit"
+            size="sm"
+            [loading]="saving()"
+            [disabled]="saveDisabled()"
+            [disabledReason]="'CYCLE_CARD.EDIT_HINT' | translate"
+        >
+            {{ (confirming() ? 'CYCLE_CARD.CONFIRM' : 'COMMON.SAVE') | translate }}
+        </fd-ui-button>
+    </footer>
+</form>

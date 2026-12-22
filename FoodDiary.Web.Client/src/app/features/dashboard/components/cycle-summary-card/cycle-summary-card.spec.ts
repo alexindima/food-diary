@@ -1,36 +1,26 @@
+import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
-import { firstValueFrom } from 'rxjs';
+import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import {
-    CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION,
-    CYCLE_FACTOR_TYPE_LACTATION,
-    CYCLE_FACTOR_TYPE_NO_PERIOD,
-    CYCLE_FACTOR_TYPE_NON_HORMONAL_CONTRACEPTION,
-    CYCLE_FACTOR_TYPE_PERIMENOPAUSE,
-    CYCLE_FACTOR_TYPE_POSTPARTUM,
-    CYCLE_FACTOR_TYPE_PREGNANCY,
     CYCLE_TRACKING_MODE_NO_PERIOD,
-    CYCLE_TRACKING_MODE_PERIMENOPAUSE,
-    CYCLE_TRACKING_MODE_PERIOD_TRACKING,
     CYCLE_TRACKING_MODE_POSTPARTUM_LACTATION,
     CYCLE_TRACKING_MODE_PREGNANCY,
     CYCLE_TRACKING_MODE_TRYING_TO_CONCEIVE,
-    type CycleFactor,
     type CyclePredictions,
     type CycleResponse,
     type MenstrualEpisode,
 } from '../../../../shared/models/cycle.data';
 import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
+import { CYCLE_CHECK_IN_ACTIONS } from '../../../cycle-tracking/contracts/cycle-check-in-actions';
 import { CycleSummaryCardComponent } from './cycle-summary-card';
+import { buildCycleWeek } from './cycle-week';
 
-const CYCLE_DAY = 5;
-const DAYS_TO_PERIOD = 24;
-const RECORDED_CYCLE_DAY = 3;
 const EPISODE: MenstrualEpisode = {
     id: entityId<'menstrual-episode'>('episode-1'),
     cycleProfileId: entityId<'cycle-profile'>('cycle-1'),
@@ -57,372 +47,198 @@ const CYCLE: CycleResponse = {
     discreetNotifications: true,
     bleedingEntries: [],
     symptoms: [],
-    factors: [
-        {
-            id: entityId<'cycle-factor'>('factor-1'),
-            cycleProfileId: entityId<'cycle-profile'>('cycle-1'),
-            type: CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION,
-            startDate: calendarDate('2026-05-02T00:00:00.000Z'),
-            endDate: null,
-            notes: null,
-        },
-    ],
+    factors: [],
     fertilitySignals: [],
     menstrualEpisodes: [EPISODE],
     predictions: null,
 };
 
-describe('CycleSummaryCard navigation', () => {
-    it('exposes the configured card as a keyboard-accessible link to the cycle journal', async () => {
-        const { fixture } = await setupComponentAsync();
-        fixture.detectChanges();
+const PREDICTIONS: CyclePredictions = {
+    confidence: 'Moderate',
+    rationale: '',
+    nextPeriodStartFrom: calendarDate('2026-05-28T00:00:00Z'),
+    nextPeriodStartTo: calendarDate('2026-05-31T00:00:00Z'),
+};
+const TODAY = '2026-05-27';
+const DAYS = 7;
+const CYCLE_DAY = 27;
+const WEEKEND_DAYS = 2;
+const FORECAST_DAYS = 4;
 
-        const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a[href="/cycle-tracking"]');
-        expect(link, 'Configured cycle card must link to its journal').not.toBeNull();
-        expect(link?.getAttribute('aria-label')).toBe('CYCLE_CARD.TITLE');
-        expect(link?.tabIndex).toBe(0);
+type CardFixture = {
+    fixture: ComponentFixture<CycleSummaryCardComponent>;
+    root: HTMLElement;
+    button: (selector: string) => HTMLButtonElement;
+    today: WritableSignal<Date>;
+    confirmPeriodStart: ReturnType<typeof vi.fn>;
+};
+
+async function renderAsync(cycle: CycleResponse | null = CYCLE): Promise<CardFixture> {
+    const today = signal(new Date(`${TODAY}T00:00:00`));
+    const confirmPeriodStart = vi.fn(() => of(CYCLE));
+    await TestBed.configureTestingModule({
+        imports: [CycleSummaryCardComponent],
+        providers: [
+            provideTranslateTesting(),
+            provideRouter([]),
+            { provide: CurrentLocalDayService, useValue: { today } },
+            { provide: CYCLE_CHECK_IN_ACTIONS, useValue: { confirmPeriodStart } },
+        ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(CycleSummaryCardComponent);
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('cycle', cycle);
+    fixture.componentRef.setInput('predictions', PREDICTIONS);
+    fixture.componentRef.setInput('referenceDate', today());
+    fixture.componentRef.setInput('isLoading', false);
+    fixture.detectChanges();
+    function button(selector: string): HTMLButtonElement {
+        const element = root.querySelector<HTMLButtonElement>(selector);
+        if (!(element instanceof HTMLButtonElement)) {
+            throw new Error(`Missing button ${selector}`);
+        }
+        return element;
+    }
+    return { fixture, root, button, today, confirmPeriodStart };
+}
+
+describe('Cycle summary week', () => {
+    it('shows the whole inclusive prediction interval, keeps the local day and opens the selected journal date', async () => {
+        const { root, button, fixture, today } = await renderAsync();
+        const days = root.querySelectorAll('.cycle-summary-card__day');
+        expect(days).toHaveLength(DAYS);
+        expect(button('[aria-pressed="true"]').textContent).toContain('27');
+        expect(root.querySelectorAll('.is-forecast')).toHaveLength(FORECAST_DAYS);
+        expect(root.querySelectorAll('.cycle-summary-card__day:disabled')).toHaveLength(FORECAST_DAYS);
+        expect(root.querySelector('.cycle-summary-card__forecast strong')?.textContent).toMatch(/28.*31/);
+        button('.cycle-summary-card__day').click();
+        fixture.detectChanges();
+        expect(root.querySelector('a')?.getAttribute('href')).toBe('/cycle-tracking?date=2026-05-25');
+        expect(button('[aria-pressed="true"]').textContent).toContain('25');
+        today.set(new Date('2026-05-29T00:00:00'));
+        fixture.detectChanges();
+        expect(root.querySelectorAll('.cycle-summary-card__day:disabled')).toHaveLength(WEEKEND_DAYS);
+        fixture.componentRef.setInput('referenceDate', '2026-05-28');
+        fixture.detectChanges();
+        expect(button('[aria-pressed="true"]').textContent).toContain('28');
+        expect(root.querySelector('a')?.getAttribute('href')).toBe('/cycle-tracking?date=2026-05-28');
     });
 
-    it.each([{ cycle: null }, { isLoading: true }])('does not cover setup or loading with a journal link: %j', async overrides => {
-        const { fixture } = await setupComponentAsync(overrides);
+    it('keeps setup actionable, removes private content after a profile is removed and disables actions while loading', async () => {
+        const { root, button, fixture } = await renderAsync();
+        const setup = vi.fn();
+        fixture.componentInstance.setupAction.subscribe(setup);
+        fixture.componentRef.setInput('isLoading', true);
         fixture.detectChanges();
-        expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/cycle-tracking"]')).toBeNull();
+        expect(button('.cycle-summary-card__footer button').disabled).toBe(true);
+        expect(root.querySelector('a')?.hidden).toBe(true);
+        fixture.componentRef.setInput('cycle', null);
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.detectChanges();
+        expect(root.querySelector('a')).toBeNull();
+        expect(root.querySelector('.cycle-summary-card__week')).toBeNull();
+        button('.cycle-summary-card__setup button').click();
+        expect(setup).toHaveBeenCalledOnce();
+    });
+
+    it('opens the note editor on the selected date and discards it when the dashboard date changes', async () => {
+        const { root, fixture, button } = await renderAsync({
+            ...CYCLE,
+            dayNotes: [{ date: calendarDate('2026-05-25T00:00:00Z'), notes: 'Sample' }],
+        });
+        button('.cycle-summary-card__day').click();
+        fixture.detectChanges();
+        expect(root.textContent).toContain('CYCLE_CARD.EDIT');
+        button('.cycle-summary-card__footer button').click();
+        fixture.detectChanges();
+        expect(root.querySelector('textarea')?.value).toBe('Sample');
+        fixture.componentRef.setInput('referenceDate', '2026-05-20');
+        fixture.detectChanges();
+        expect(root.querySelector('fd-cycle-quick-check')).toBeNull();
+        expect(root.querySelector('a')?.getAttribute('href')).toContain('2026-05-20');
+    });
+
+    it('confirms only by explicit submit and requests the updated snapshot', async () => {
+        const { fixture, button, confirmPeriodStart, root } = await renderAsync();
+        const refresh = vi.fn();
+        fixture.componentInstance.refresh.subscribe(refresh);
+        button('.cycle-summary-card__day').click();
+        fixture.detectChanges();
+        button('.cycle-summary-card__footer button').click();
+        fixture.detectChanges();
+        button('.cycle-check__fields fd-ui-button button').click();
+        fixture.detectChanges();
+        expect(confirmPeriodStart).not.toHaveBeenCalled();
+        button('button[type="submit"]').click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(confirmPeriodStart).toHaveBeenCalledWith(CYCLE.id, '2026-05-25');
+        expect(refresh).toHaveBeenCalledOnce();
+        expect(root.querySelector('fd-cycle-quick-check')).toBeNull();
     });
 });
 
-describe('CycleSummaryCardComponent', () => {
-    it('calculates cycle day and next period status from inputs', async () => {
-        const { component, fixture } = await setupComponentAsync({
-            referenceDate: '2026-05-05',
-            predictions: {
-                ovulationFrom: null,
-                ovulationTo: null,
-                nextPeriodStartFrom: calendarDate('2026-05-29'),
-                nextPeriodStartTo: calendarDate('2026-05-31'),
-                pmsWindowStart: null,
-                pmsWindowEnd: null,
-                confidence: 'Moderate',
-                rationale: 'Based on recent bleeding entries.',
-            },
-        });
+function week(selected: string, cycle = CYCLE, predictions: CyclePredictions | null = PREDICTIONS): ReturnType<typeof buildCycleWeek> {
+    return buildCycleWeek({ cycle, predictions, reference: selected, selected, today: TODAY, locale: 'ru' });
+}
 
-        const translate = TestBed.inject(TranslateService);
-        translate.setTranslation('en', { CYCLE_CARD: { NEXT_PERIOD_IN: 'Next period in {{days}} days' } });
-        await firstValueFrom(translate.use('en'));
-        fixture.detectChanges();
+describe('Calendar labels on the dashboard', () => {
+    it('anchors to the latest recorded start at UTC midnight and does not turn an expired forecast into today', () => {
+        expect(week(TODAY)?.number).toBe(CYCLE_DAY);
+        expect(week('2026-05-31')?.description).toBe('CYCLE_CARD.FORECAST');
+        const past = week('2026-06-02');
+        expect(past?.description).toBe('CYCLE_CARD.EXPIRED');
+        expect(past?.lastStart).toContain('1 мая');
+        expect(past?.value).toBe('');
+        expect(past?.number).toBeNull();
+        expect(past?.days.some(day => day.forecast)).toBe(false);
+    });
 
-        expect(component['cycleDay']()).toBe(CYCLE_DAY);
-        expect(getText(fixture)).toContain(`Next period in ${DAYS_TO_PERIOD} days`);
-        const card = fixture.nativeElement as HTMLElement;
-        expect(Array.from(card.querySelectorAll('.cycle-summary-card__pill'), pill => pill.textContent.trim())).toEqual([
-            'CYCLE_TRACKING.MODE_TRYING_TO_CONCEIVE',
-            'CYCLE_CARD.CONFIDENCE_MODERATE',
-            'CYCLE_TRACKING.FACTOR_HORMONAL_CONTRACEPTION',
+    it('keeps days across year and leap-month boundaries, including an active day inside a forecast', () => {
+        const range = { ...PREDICTIONS, nextPeriodStartFrom: calendarDate('2026-12-31'), nextPeriodStartTo: calendarDate('2027-01-02') };
+        const current = week('2026-12-31', CYCLE, range);
+        expect(current?.days.map(item => item.key)).toEqual([
+            '2026-12-28',
+            '2026-12-29',
+            '2026-12-30',
+            '2026-12-31',
+            '2027-01-01',
+            '2027-01-02',
+            '2027-01-03',
         ]);
+        expect(current?.value).toMatch(/2026.*2027/);
+        expect(week('2028-03-01')?.days.some(item => item.key === '2028-02-29')).toBe(true);
     });
 
-    it('replaces the configured journal with an actionable setup when the profile is removed', async () => {
-        const { component, fixture } = await setupComponentAsync();
-        const setupSpy = vi.fn();
-        component.setupAction.subscribe(setupSpy);
-        fixture.detectChanges();
-        const card = fixture.nativeElement as HTMLElement;
-        expect(card.querySelector('a[href="/cycle-tracking"]')).not.toBeNull();
-        expect(card.querySelector('.cycle-summary-card__meta')).not.toBeNull();
-
-        fixture.componentRef.setInput('cycle', null);
-        fixture.detectChanges();
-
-        expect(card.querySelector('a[href="/cycle-tracking"]')).toBeNull();
-        expect(card.querySelector('.cycle-summary-card__meta')).toBeNull();
-        const setup = card.querySelector<HTMLButtonElement>('.cycle-summary-card__setup button');
-        expect(setup?.textContent).toContain('CYCLE_CARD.NO_DATA_ACTION');
-        setup?.click();
-        expect(setupSpy).toHaveBeenCalledOnce();
-    });
-
-    it('counts from the recorded period instead of the observation start at local midnight', async () => {
-        const { component, fixture } = await setupComponentAsync({
-            cycle: {
-                ...CYCLE,
-                trackingStartDate: calendarDate('2026-08-01'),
-                menstrualEpisodes: [{ ...EPISODE, startDate: calendarDate('2026-10-16T00:00:00Z') }],
-            },
-            referenceDate: new Date('2026-10-18T00:00:00'),
+    it('never assumes days after an open episode are logged, or exposes notes and profile details on the overview', async () => {
+        const episode = { ...EPISODE, startDate: calendarDate('2026-05-26') };
+        const { root } = await renderAsync({
+            ...CYCLE,
+            menstrualEpisodes: [episode],
+            dayNotes: [{ date: calendarDate(TODAY), notes: 'Private text' }],
         });
-
-        fixture.detectChanges();
-
-        expect(component['cycleDay']()).toBe(RECORDED_CYCLE_DAY);
-        expect((fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.cycle-summary-card__day')?.hidden).toBe(false);
+        expect(root.querySelectorAll('.cycle-summary-card__day.is-period')).toHaveLength(1);
+        expect(root.querySelector('.has-entry[aria-pressed="true"]')).toBeInstanceOf(HTMLButtonElement);
+        expect(root.textContent).not.toContain('Private text');
+        expect(root.textContent).not.toContain('TRYING_TO_CONCEIVE');
+        expect(week('2026-05-26', { ...CYCLE, menstrualEpisodes: [episode] })?.canConfirm).toBe(false);
     });
 
-    it('keeps a configured journal without episodes without inventing a numeric cycle day', async () => {
-        const { component, fixture } = await setupComponentAsync({ cycle: { ...CYCLE, menstrualEpisodes: [] } });
-
-        fixture.detectChanges();
-
-        expect(component['cycleDay']()).toBeNull();
-        expect((fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.cycle-summary-card__day')?.hidden).toBe(true);
-        expect(getText(fixture)).toContain('CYCLE_TRACKING.MODE_TRYING_TO_CONCEIVE');
-        expect(getText(fixture)).not.toContain('CYCLE_CARD.NO_DATA_TITLE');
+    it('uses the configured profile without treating its tracking start as a recorded period', () => {
+        const result = week(TODAY, { ...CYCLE, menstrualEpisodes: [] }, null);
+        expect(result?.number).toBeNull();
+        expect(result?.title).toBe('CYCLE_CARD.LEARNING');
+        expect(result?.canConfirm).toBe(true);
     });
 
     it.each([CYCLE_TRACKING_MODE_PREGNANCY, CYCLE_TRACKING_MODE_POSTPARTUM_LACTATION, CYCLE_TRACKING_MODE_NO_PERIOD] as const)(
-        'keeps metadata without a numeric menstrual day for mode %s',
-        async mode => {
-            const { component, fixture } = await setupComponentAsync({ cycle: { ...CYCLE, mode } });
-
-            fixture.detectChanges();
-
-            expect(component['cycleDay']()).toBeNull();
-            expect((fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.cycle-summary-card__day')?.hidden).toBe(true);
+        'suppresses forecasts and start confirmation for mode %i',
+        mode => {
+            const view = week(TODAY, { ...CYCLE, mode });
+            expect(view?.title).toBe('CYCLE_CARD.PAUSED');
+            expect(view?.canConfirm).toBe(false);
+            expect(view?.value).toBe('');
+            expect(view?.number).toBeNull();
         },
     );
 });
-
-describe('CycleSummaryCard prediction presentation', () => {
-    it.each([
-        ['2026-05-08', '2026-05-18', 'Ovulation in 3 days'],
-        ['2026-05-05', '2026-05-18', 'Ovulation in 0 days'],
-        ['2026-05-04', '2026-05-05', 'Period expected today'],
-        ['2026-05-04', '2026-05-08', 'Next period in 3 days'],
-        ['2026-05-04', null, undefined],
-    ] as const)('presents the applicable prediction for ovulation=%s and period=%s', async (ovulation, period, text) => {
-        const { fixture } = await setupComponentAsync({
-            referenceDate: '2026-05-05',
-            predictions: {
-                ovulationFrom: calendarDate(ovulation),
-                nextPeriodStartFrom: period === null ? null : calendarDate(period),
-                confidence: 'Learning',
-                rationale: 'Based on journal data',
-            },
-        });
-        const translate = TestBed.inject(TranslateService);
-        translate.setTranslation('en', {
-            CYCLE_CARD: {
-                OVULATION_IN: 'Ovulation in {{days}} days',
-                NEXT_PERIOD_IN: 'Next period in {{days}} days',
-                NEXT_PERIOD_TODAY: 'Period expected today',
-            },
-        });
-        await firstValueFrom(translate.use('en'));
-        fixture.detectChanges();
-
-        const card = fixture.nativeElement as HTMLElement;
-        expect(card.querySelector('.cycle-summary-card__status')?.textContent.trim()).toBe(text);
-    });
-
-    it('omits the cycle day and prediction when the reference date is absent', async () => {
-        const { fixture } = await setupComponentAsync({
-            referenceDate: null,
-            predictions: { ovulationFrom: calendarDate('2026-05-08'), confidence: 'High', rationale: '' },
-        });
-        fixture.detectChanges();
-
-        const card = fixture.nativeElement as HTMLElement;
-        expect(card.querySelector<HTMLElement>('.cycle-summary-card__day')?.hidden).toBe(true);
-        expect(card.querySelector('.cycle-summary-card__status')).toBeNull();
-        expect(card.querySelector('a[href="/cycle-tracking"]')).not.toBeNull();
-    });
-});
-
-describe('CycleSummaryCard forecast across selected local days', () => {
-    it('switches from ovulation to period without shifting cycle dates encoded at UTC midnight', async () => {
-        const { fixture } = await setupComponentAsync({
-            cycle: { ...CYCLE, trackingStartDate: calendarDate('2026-03-01') },
-            referenceDate: new Date('2026-03-07T23:45:00'),
-            predictions: {
-                ovulationFrom: calendarDate('2026-03-09T00:00:00.000Z'),
-                nextPeriodStartFrom: calendarDate('2026-03-11T00:00:00.000Z'),
-                confidence: 'Learning',
-                rationale: 'Based on journal data',
-            },
-        });
-        const translate = TestBed.inject(TranslateService);
-        translate.setTranslation('en', {
-            CYCLE_CARD: {
-                OVULATION_IN: 'Ovulation in {{days}} days',
-                NEXT_PERIOD_IN: 'Next period in {{days}} days',
-                NEXT_PERIOD_TODAY: 'Period expected today',
-            },
-        });
-        await firstValueFrom(translate.use('en'));
-        fixture.detectChanges();
-        expect(getText(fixture)).toContain('Ovulation in 2 days');
-
-        for (const [localDate, headline] of [
-            ['2026-03-09T00:10:00', 'Ovulation in 0 days'],
-            ['2026-03-10T00:10:00', 'Next period in 1 days'],
-            ['2026-03-11T00:10:00', 'Period expected today'],
-        ] satisfies Array<[string, string]>) {
-            fixture.componentRef.setInput('referenceDate', new Date(localDate));
-            fixture.detectChanges();
-            const card = fixture.nativeElement as HTMLElement;
-            expect(card.querySelector('.cycle-summary-card__status')?.textContent.trim()).toBe(headline);
-        }
-    });
-});
-
-describe('CycleSummaryCard recent factors', () => {
-    it('shows the active mode and two newest open factors and omits completed factors', async () => {
-        const cycleProfileId = CYCLE.id;
-        const factors: CycleFactor[] = [
-            {
-                id: entityId<'cycle-factor'>('older'),
-                type: CYCLE_FACTOR_TYPE_NON_HORMONAL_CONTRACEPTION,
-                cycleProfileId,
-                startDate: calendarDate('2026-05-01'),
-            },
-            {
-                id: entityId<'cycle-factor'>('completed'),
-                type: CYCLE_FACTOR_TYPE_PREGNANCY,
-                cycleProfileId,
-                startDate: calendarDate('2026-05-04'),
-                endDate: calendarDate('2026-05-04'),
-            },
-            {
-                id: entityId<'cycle-factor'>('postpartum'),
-                type: CYCLE_FACTOR_TYPE_POSTPARTUM,
-                cycleProfileId,
-                startDate: calendarDate('2026-05-02'),
-                endDate: null,
-            },
-            {
-                id: entityId<'cycle-factor'>('lactation'),
-                type: CYCLE_FACTOR_TYPE_LACTATION,
-                cycleProfileId,
-                startDate: calendarDate('2026-05-03'),
-            },
-        ];
-        const { fixture } = await setupComponentAsync({
-            cycle: { ...CYCLE, mode: CYCLE_TRACKING_MODE_PERIOD_TRACKING, factors },
-            predictions: { confidence: 'Observed', rationale: '' },
-        });
-        fixture.detectChanges();
-
-        const card = fixture.nativeElement as HTMLElement;
-        expect(Array.from(card.querySelectorAll('.cycle-summary-card__pill'), pill => pill.textContent.trim())).toEqual([
-            'CYCLE_TRACKING.MODE_PERIOD_TRACKING',
-            'CYCLE_CARD.CONFIDENCE_UNKNOWN',
-            'CYCLE_TRACKING.FACTOR_LACTATION',
-            'CYCLE_TRACKING.FACTOR_POSTPARTUM',
-        ]);
-    });
-});
-
-describe('Cycle summary factors on the selected day', () => {
-    it('includes factors through their end date and shows planned factors once their start day arrives', async () => {
-        const factors: CycleFactor[] = [
-            {
-                id: entityId<'cycle-factor'>('ending-today'),
-                cycleProfileId: CYCLE.id,
-                type: CYCLE_FACTOR_TYPE_POSTPARTUM,
-                startDate: calendarDate('2026-05-03'),
-                endDate: calendarDate('2026-05-05T00:00:00.000Z'),
-            },
-            {
-                id: entityId<'cycle-factor'>('ending-later'),
-                cycleProfileId: CYCLE.id,
-                type: CYCLE_FACTOR_TYPE_LACTATION,
-                startDate: calendarDate('2026-05-02'),
-                endDate: calendarDate('2026-05-09'),
-            },
-            {
-                id: entityId<'cycle-factor'>('starts-later'),
-                cycleProfileId: CYCLE.id,
-                type: CYCLE_FACTOR_TYPE_NON_HORMONAL_CONTRACEPTION,
-                startDate: calendarDate('2026-05-07T00:00:00.000Z'),
-                endDate: null,
-            },
-            {
-                id: entityId<'cycle-factor'>('already-ended'),
-                cycleProfileId: CYCLE.id,
-                type: CYCLE_FACTOR_TYPE_PREGNANCY,
-                startDate: calendarDate('2026-05-01'),
-                endDate: calendarDate('2026-05-04'),
-            },
-        ];
-        const { fixture } = await setupComponentAsync({ cycle: { ...CYCLE, factors }, referenceDate: '2026-05-05' });
-        fixture.detectChanges();
-        const card = fixture.nativeElement as HTMLElement;
-        const visiblePills = (): string[] =>
-            Array.from(card.querySelectorAll('.cycle-summary-card__pill'), pill => pill.textContent.trim());
-        const mode = 'CYCLE_TRACKING.MODE_TRYING_TO_CONCEIVE';
-        expect(visiblePills()).toEqual([mode, 'CYCLE_TRACKING.FACTOR_POSTPARTUM', 'CYCLE_TRACKING.FACTOR_LACTATION']);
-
-        fixture.componentRef.setInput('referenceDate', '2026-05-07');
-        fixture.detectChanges();
-        expect(visiblePills()).toEqual([mode, 'CYCLE_TRACKING.FACTOR_NON_HORMONAL_CONTRACEPTION', 'CYCLE_TRACKING.FACTOR_LACTATION']);
-
-        fixture.componentRef.setInput('referenceDate', '2026-05-01');
-        fixture.detectChanges();
-        expect(visiblePills()).toEqual([mode, 'CYCLE_TRACKING.FACTOR_PREGNANCY']);
-
-        fixture.componentRef.setInput('referenceDate', null);
-        fixture.detectChanges();
-        expect(visiblePills()).toEqual([mode]);
-    });
-
-    it.each([
-        [CYCLE_TRACKING_MODE_PERIMENOPAUSE, CYCLE_FACTOR_TYPE_PERIMENOPAUSE, 'PERIMENOPAUSE'],
-        [CYCLE_TRACKING_MODE_NO_PERIOD, CYCLE_FACTOR_TYPE_NO_PERIOD, 'NO_PERIOD'],
-    ] as const)('shows the configured mode and scheduled factor ending today (%s)', async (mode, type, label) => {
-        const { fixture } = await setupComponentAsync({
-            cycle: {
-                ...CYCLE,
-                mode,
-                factors: [
-                    {
-                        id: entityId<'cycle-factor'>('ends-on-selected-day'),
-                        cycleProfileId: CYCLE.id,
-                        type,
-                        startDate: calendarDate('2026-05-02'),
-                        endDate: calendarDate('2026-05-05'),
-                    },
-                ],
-            },
-        });
-        fixture.detectChanges();
-
-        const host = fixture.nativeElement as HTMLElement;
-        expect(Array.from(host.querySelectorAll('.cycle-summary-card__pill'), pill => pill.textContent.trim())).toEqual([
-            `CYCLE_TRACKING.MODE_${label}`,
-            `CYCLE_TRACKING.FACTOR_${label}`,
-        ]);
-    });
-});
-
-async function setupComponentAsync(
-    overrides: Partial<{
-        cycle: CycleResponse | null;
-        predictions: CyclePredictions | null;
-        referenceDate: Date | string | null;
-        isLoading: boolean;
-    }> = {},
-): Promise<{
-    component: CycleSummaryCardComponent;
-    fixture: ComponentFixture<CycleSummaryCardComponent>;
-}> {
-    await TestBed.resetTestingModule()
-        .configureTestingModule({
-            imports: [CycleSummaryCardComponent],
-            providers: [provideTranslateTesting(), provideRouter([])],
-        })
-        .compileComponents();
-
-    const fixture = TestBed.createComponent(CycleSummaryCardComponent);
-    fixture.componentRef.setInput('cycle', 'cycle' in overrides ? overrides.cycle : CYCLE);
-    fixture.componentRef.setInput('predictions', 'predictions' in overrides ? overrides.predictions : null);
-    fixture.componentRef.setInput('referenceDate', 'referenceDate' in overrides ? overrides.referenceDate : '2026-05-05');
-    fixture.componentRef.setInput('isLoading', overrides.isLoading ?? false);
-
-    return {
-        component: fixture.componentInstance,
-        fixture,
-    };
-}
-
-function getText(fixture: ComponentFixture<CycleSummaryCardComponent>): string {
-    return (fixture.nativeElement as HTMLElement).textContent;
-}

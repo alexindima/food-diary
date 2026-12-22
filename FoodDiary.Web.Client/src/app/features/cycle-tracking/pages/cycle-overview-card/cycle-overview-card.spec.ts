@@ -6,11 +6,12 @@ import type { CycleOverviewViewModel } from '../cycle-tracking-page-lib/cycle-tr
 import { CycleOverviewCardComponent } from './cycle-overview-card';
 
 const OVERVIEW: CycleOverviewViewModel = {
-    todayDateKey: '2026-08-17',
-    todayDateLabel: 'Monday, August 17',
+    dateKey: '2026-08-17',
+    dateLabel: 'Monday, August 17',
+    isToday: true,
     monthLabel: 'August 2026',
     cycleDayNumber: 8,
-    hasTodayEntry: false,
+    hasEntry: false,
     days: [
         {
             dateKey: '2026-08-16',
@@ -53,7 +54,7 @@ describe('CycleOverviewCardComponent', () => {
     it('renders today and the compact day strip', () => {
         const host = fixture.nativeElement as HTMLElement;
 
-        expect(host.textContent).toContain(OVERVIEW.todayDateLabel);
+        expect(host.textContent).toContain(OVERVIEW.dateLabel);
         expect(host.querySelectorAll('.cycle-overview__day')).toHaveLength(OVERVIEW.days.length);
         expect(host.querySelector('.cycle-overview__day--today')?.getAttribute('aria-current')).toBe('date');
     });
@@ -68,12 +69,12 @@ describe('CycleOverviewCardComponent', () => {
     });
 
     it('emits the primary log action', () => {
-        const logToday = vi.fn();
-        fixture.componentInstance.logToday.subscribe(logToday);
+        const logDay = vi.fn();
+        fixture.componentInstance.logDay.subscribe(logDay);
 
         const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button');
         buttons.item(buttons.length - 1).click();
 
-        expect(logToday).toHaveBeenCalledOnce();
+        expect(logDay).toHaveBeenCalledOnce();
     });
 });

@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormField } from '@angular/forms/signals';
+import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiHintDirective } from 'fd-ui-kit';
@@ -33,7 +34,7 @@ import { filter, finalize, type Observable } from 'rxjs';
 import { PageBodyComponent } from '../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../components/shared/page-header/page-header';
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../shared/development/development-tools';
-import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
+import { formatDateInputValue, parseLocalDateInputValue } from '../../../shared/lib/local-date.utils';
 import { resolveAppLocale } from '../../../shared/lib/locale.constants';
 import {
     CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION,
@@ -141,6 +142,7 @@ const RECENT_DAY_LIMIT = 5;
 export class CycleTrackingPageComponent {
     private readonly facade = inject(CycleTrackingFacade);
     private readonly localDay = inject(CurrentLocalDayService);
+    private readonly route = inject(ActivatedRoute);
     private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly tourService = inject(FdTourService);
@@ -149,6 +151,7 @@ export class CycleTrackingPageComponent {
 
     private readonly episodeHistory = viewChild<ElementRef<HTMLDetailsElement>>('episodeHistory');
     private readonly languageChange = toSignal(this.translateService.onLangChange);
+    private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
     private readonly cycleProfileId = computed(() => this.facade.cycle()?.id);
     protected readonly isDayEditorOpen = linkedSignal({
         source: this.cycleProfileId,
@@ -214,8 +217,17 @@ export class CycleTrackingPageComponent {
         return resolveAppLocale(this.translateService.getCurrentLang());
     });
     protected readonly fertilityConsentGranted = this.facade.fertilityConsentGranted;
-    protected readonly overviewView = computed(() => buildCycleOverviewView(this.cycle(), this.appLocale(), this.localDay.today()));
-    protected readonly predictionView = computed(() => buildCyclePredictionView(this.predictions(), this.appLocale()));
+    protected readonly selectedDate = computed(() => {
+        const key = this.query().get('date');
+        const date = parseLocalDateInputValue(key);
+        return date !== null && formatDateInputValue(date) === key && date <= this.localDay.today() ? date : null;
+    });
+    protected readonly overviewView = computed(() =>
+        buildCycleOverviewView(this.cycle(), this.appLocale(), this.localDay.today(), this.selectedDate() ?? this.localDay.today()),
+    );
+    protected readonly predictionView = computed(() =>
+        buildCyclePredictionView(this.predictions(), this.appLocale(), this.localDay.today()),
+    );
     protected readonly nutritionSummaryView = computed(() => buildCycleNutritionSummaryView(this.nutritionSummary(), this.appLocale()));
     protected readonly dayItems = computed(() =>
         buildCycleDayItems(this.bleedingEntries(), this.symptoms(), this.fertilitySignals(), {
@@ -349,9 +361,9 @@ export class CycleTrackingPageComponent {
         if (!this.canOpenDayEditor(renderedProfileId)) {
             return;
         }
-        const today = new Date();
-        if (buildCycleOverviewView(this.cycle(), this.appLocale(), today)?.hasTodayEntry === true) {
-            this.editDay(formatDateInputValue(today), renderedProfileId);
+        const overview = this.overviewView();
+        if (overview !== null && (!overview.isToday || overview.hasEntry)) {
+            this.editDay(overview.dateKey, renderedProfileId);
             return;
         }
         this.facade.beginDayEntry(renderedProfileId);

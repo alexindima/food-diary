@@ -1,40 +1,128 @@
-<div class="cycle-summary-card fd-stack fd-gap-sm" [class.cycle-summary-card--loading]="isLoading()">
-    <fd-dashboard-widget-frame iconName="autorenew" iconTone="neutral" [title]="'CYCLE_CARD.TITLE' | translate">
-        <div class="cycle-summary-card__content fd-stack fd-gap-sm">
-            @if (metaPills(); as pills) {
-                <div class="cycle-summary-card__day fd-ui-metric-lg" [hidden]="cycleDay() === null">
-                    {{ 'CYCLE_CARD.DAY_LABEL' | translate: { day: cycleDay() } }}
+@let title = 'CYCLE_CARD.TITLE' | translate;
+<section class="cycle-summary-card fd-min-w-0" [attr.aria-label]="title" [attr.aria-busy]="isLoading()">
+    @if (week(); as view) {
+        @if (editing()) {
+            <fd-cycle-quick-check
+                [cycle]="view.cycle"
+                [date]="view.date"
+                [dateLabel]="view.dateLabel"
+                [canConfirm]="view.canConfirm"
+                (dismissPanel)="closeEditor()"
+                (saved)="closeEditor(true)"
+            />
+        }
+        <div class="cycle-summary-card__overview" [attr.inert]="editing() ? '' : null">
+            <header class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+                <h3 class="cycle-summary-card__heading fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+                    <fd-ui-icon name="spa" />
+                    {{ title }}
+                </h3>
+                <!-- Keep native link navigation and modified clicks. The UI kit text button renders a button. -->
+                <a
+                    class="cycle-summary-card__journal fd-row fd-align-center"
+                    routerLink="/cycle-tracking"
+                    [queryParams]="{ date: view.date }"
+                    [hidden]="isLoading()"
+                >
+                    {{ 'CYCLE_CARD.JOURNAL' | translate }}
+                    <fd-ui-icon name="arrow_forward" size="sm" />
+                </a>
+            </header>
+            <div class="cycle-summary-card__body">
+                <div class="fd-row fd-align-center fd-justify-between fd-gap-xs" aria-live="polite">
+                    @if (view.number !== null) {
+                        <div
+                            class="cycle-summary-card__number fd-row fd-align-baseline fd-gap-xxs"
+                            [class.cycle-summary-card__number--prefix]="language() === 'en'"
+                        >
+                            <span class="fd-ui-metric-hero">{{ 'CYCLE_CARD.ORDINAL' | translate: { day: view.number } }}</span>
+                            <span class="fd-ui-metric-unit fd-ui-text-muted">{{ 'CYCLE_CARD.DAY' | translate }}</span>
+                        </div>
+                    } @else {
+                        <strong class="cycle-summary-card__headline">{{ view.lastStart || (view.title | translate) }}</strong>
+                    }
+                    <span class="cycle-summary-card__date fd-ui-caption fd-ui-text-muted">{{
+                        view.lastStart ? ('CYCLE_CARD.LAST_START' | translate) : view.dateLabel
+                    }}</span>
                 </div>
-                @if (predictionStatus(); as status) {
-                    <div class="cycle-summary-card__status fd-ui-body-sm fd-ui-text-muted">
-                        {{ status.labelKey | translate: status.params }}
-                    </div>
-                }
-                <div class="cycle-summary-card__meta fd-row fd-gap-xs">
-                    @for (pill of pills; track pill.id) {
-                        <span class="cycle-summary-card__pill fd-ui-pill fd-ui-pill--compact fd-ui-pill--primary fd-ui-meta-text">
-                            {{ pill.labelKey | translate: pill.params }}
-                        </span>
+                <div class="cycle-summary-card__week" role="group" [attr.aria-label]="'CYCLE_CARD.WEEK' | translate">
+                    <!-- The UI kit calendar renders full months and cannot distinguish recorded dates from forecast days in a single week. -->
+                    @for (day of view.days; track day.key) {
+                        <button
+                            type="button"
+                            class="cycle-summary-card__day"
+                            [class.is-period]="day.period"
+                            [class.is-forecast]="day.forecast"
+                            [class.has-entry]="day.hasEntry && !day.period"
+                            [attr.aria-label]="`${day.label}, ${(day.status | translate)}`"
+                            [attr.aria-pressed]="day.current"
+                            [disabled]="day.disabled || isLoading()"
+                            (click)="selected.set(day.key)"
+                        >
+                            <span>{{ day.weekday }}</span>
+                            <strong>{{ day.day }}</strong>
+                        </button>
                     }
                 </div>
-            } @else {
-                <div class="cycle-summary-card__setup fd-row fd-align-center fd-justify-between fd-gap-sm">
-                    <div class="fd-stack fd-gap-xxs fd-min-w-0">
-                        <div class="fd-ui-body-sm">{{ 'CYCLE_CARD.NO_DATA_TITLE' | translate }}</div>
-                        <div class="fd-ui-caption fd-ui-text-muted">{{ 'CYCLE_CARD.NO_DATA_BODY' | translate }}</div>
-                    </div>
-                    <fd-ui-button variant="outline" [loading]="isLoading()" (click)="onSetup()">
-                        {{ 'CYCLE_CARD.NO_DATA_ACTION' | translate }}
-                    </fd-ui-button>
+                <div
+                    class="cycle-summary-card__forecast fd-row fd-align-center fd-gap-xs fd-ui-caption fd-ui-text-muted"
+                    aria-live="polite"
+                >
+                    <span
+                        aria-hidden="true"
+                        class="cycle-summary-card__mark"
+                        [class.is-period]="view.period"
+                        [hidden]="!view.value && !view.period"
+                    ></span>
+                    <span
+                        >{{ view.description | translate }}<strong [hidden]="!view.value"> · {{ view.value }}</strong></span
+                    >
                 </div>
-            }
+            </div>
+            <footer class="cycle-summary-card__footer fd-row fd-align-center fd-justify-between fd-gap-xs">
+                <span class="fd-ui-caption fd-ui-text-muted fd-row fd-align-center fd-gap-xxs" role="status">
+                    <fd-ui-icon name="check" [hidden]="!view.recorded" />
+                    {{ view.status | translate }}
+                </span>
+                <fd-ui-button
+                    #editButton
+                    size="sm"
+                    fill="text"
+                    iconSize="sm"
+                    [icon]="view.recorded ? 'edit' : 'add'"
+                    [disabled]="isLoading() || view.future"
+                    [disabledReason]="(view.future ? 'CYCLE_CARD.FUTURE' : 'DISABLED_HINTS.OPERATION_BUSY') | translate"
+                    (click)="openEditor()"
+                >
+                    {{ view.action | translate }}
+                </fd-ui-button>
+            </footer>
         </div>
-    </fd-dashboard-widget-frame>
-    <!-- The UI kit has no stretched card link; a native anchor preserves standard link and keyboard behavior. -->
-    <a
-        class="cycle-summary-card__link"
-        [routerLink]="journalLink()"
-        [hidden]="!journalLink()"
-        [attr.aria-label]="'CYCLE_CARD.TITLE' | translate"
-    ></a>
-</div>
+    } @else {
+        <div class="cycle-summary-card__setup fd-stack fd-gap-md">
+            <h3 class="cycle-summary-card__heading fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+                <fd-ui-icon name="spa" />
+                {{ title }}
+            </h3>
+            <div class="fd-row fd-align-center fd-gap-md">
+                <svg class="cycle-summary-card__flower" viewBox="0 0 84 84" aria-hidden="true">
+                    <g fill="currentColor" opacity=".24">
+                        <ellipse cx="42" cy="42" rx="15" ry="40" />
+                        <ellipse cx="42" cy="42" rx="15" ry="40" transform="rotate(45 42 42)" />
+                        <ellipse cx="42" cy="42" rx="15" ry="40" transform="rotate(90 42 42)" />
+                        <ellipse cx="42" cy="42" rx="15" ry="40" transform="rotate(135 42 42)" />
+                    </g>
+                    <circle cx="42" cy="42" r="19" fill="var(--fd-bg-surface)" />
+                    <path d="M42 52 33 43 C26 35 37 28 42 36 C47 28 58 35 51 43Z" stroke="currentColor" stroke-width="2" fill="none" />
+                </svg>
+                <div class="fd-stack fd-gap-xxs">
+                    <strong class="fd-ui-action-text">{{ 'CYCLE_CARD.NO_DATA_TITLE' | translate }}</strong>
+                    <span class="fd-ui-caption fd-ui-text-muted">{{ 'CYCLE_CARD.NO_DATA_BODY' | translate }}</span>
+                </div>
+            </div>
+            <fd-ui-button size="sm" variant="outline" [loading]="isLoading()" (click)="setupAction.emit()">{{
+                'CYCLE_CARD.NO_DATA_ACTION' | translate
+            }}</fd-ui-button>
+        </div>
+    }
+</section>

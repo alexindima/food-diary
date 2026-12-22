@@ -309,6 +309,43 @@ describe('Cycle diary', () => {
     });
 });
 
+describe('Cycle diary links from the dashboard', () => {
+    it('keeps the selected calendar day through loading without automatically opening or writing an entry', async () => {
+        const pending = new Subject<CycleResponse>();
+        getCurrent.mockReturnValueOnce(pending);
+        const key = '2026-08-15';
+        const harness = await RouterTestingHarness.create(`${CYCLE_ROUTE}?date=${key}`);
+        const host = cycleRouteHost(harness);
+        expect(host.querySelector('fd-cycle-overview-card')).toBeNull();
+        pending.next(cycleProfile({ dayNotes: [{ date: calendarDate(key), notes: 'Earlier entry' }] }));
+        pending.complete();
+        harness.detectChanges();
+        const overview = requiredElement(host, 'fd-cycle-overview-card');
+        expect(overview.textContent).toContain('CYCLE_TRACKING.SELECTED_DAY');
+        expect(requiredElement(overview, '.cycle-overview__day--today .cycle-overview__number').textContent).toBe('15');
+        expect(requiredElement(overview, '[aria-current="date"] .cycle-overview__number').textContent).toBe('17');
+        expect(document.body.querySelector('.cycle-drawer')).toBeNull();
+        click('CYCLE_TRACKING.EDIT_DAY', overview);
+        harness.detectChanges();
+        expect(requiredElementOfType(document.body, '.cycle-drawer textarea', HTMLTextAreaElement).value).toBe('Earlier entry');
+        expect(upsertDay).not.toHaveBeenCalled();
+        click('COMMON.CANCEL', requiredElement(document.body, '.cycle-drawer'));
+        harness.detectChanges();
+    });
+
+    it('updates a reused route and falls back to today for invalid or future query dates', async () => {
+        const harness = await RouterTestingHarness.create(`${CYCLE_ROUTE}?date=2026-07-30`);
+        const overview = requiredElement(cycleRouteHost(harness), 'fd-cycle-overview-card');
+        expect(overview.textContent).toContain('CYCLE_TRACKING.LOG_SELECTED_DAY');
+        for (const date of ['2026-02-30', '2026-08-18', '2026-08-15T00:00:00Z', 'invalid']) {
+            await harness.navigateByUrl(`${CYCLE_ROUTE}?date=${date}`, CycleTrackingPageComponent);
+            expect(overview.textContent).toContain('CYCLE_TRACKING.LOG_TODAY');
+            expect(requiredElement(overview, '.cycle-overview__day--today .cycle-overview__number').textContent).toBe('17');
+        }
+        expect(upsertDay).not.toHaveBeenCalled();
+    });
+});
+
 describe('Cycle diary history', () => {
     it('shows five recent days until expanded and removes only the confirmed day', async () => {
         const dates = ['2026-08-11', '2026-08-12', '2026-08-13', '2026-08-14', '2026-08-15', '2026-08-16'];

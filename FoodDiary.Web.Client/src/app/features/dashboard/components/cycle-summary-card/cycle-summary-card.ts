@@ -1,141 +1,86 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+    afterNextRender,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    Injector,
+    input,
+    linkedSignal,
+    output,
+    viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
 
-import { DashboardWidgetFrameComponent } from '../../../../components/shared/dashboard-widget-frame/dashboard-widget-frame';
-import { calculateCycleDayNumber, resolveCycleStartDateKey } from '../../../../shared/lib/cycle-calendar.utils';
-import { getCycleFactorLabelKey, getCycleModeLabelKey } from '../../../../shared/lib/cycle-labels';
-import { normalizeStartOfUtcDay, parseCalendarDateUtc, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
-import { MS_PER_DAY } from '../../../../shared/lib/time.constants';
-import type { CycleFactor, CyclePredictions, CycleResponse } from '../../../../shared/models/cycle.data';
-
-type CycleSummaryPill = {
-    id: string;
-    labelKey: string;
-    params?: Record<string, number | string>;
-};
-
-type CyclePredictionStatus = {
-    labelKey: string;
-    params?: { days: number };
-};
-
-const CONFIDENCE_LABELS: Readonly<Record<string, string>> = {
-    Learning: 'CYCLE_CARD.CONFIDENCE_LEARNING',
-    Low: 'CYCLE_CARD.CONFIDENCE_LOW',
-    Moderate: 'CYCLE_CARD.CONFIDENCE_MODERATE',
-    Medium: 'CYCLE_CARD.CONFIDENCE_MODERATE',
-    High: 'CYCLE_CARD.CONFIDENCE_HIGH',
-};
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
+import { cycleDateKey } from '../../../../shared/lib/cycle-calendar.utils';
+import { formatDateInputValue } from '../../../../shared/lib/local-date.utils';
+import type { CyclePredictions, CycleResponse } from '../../../../shared/models/cycle.data';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
+import { CycleQuickCheckComponent } from './cycle-quick-check';
+import { buildCycleWeek } from './cycle-week';
 
 @Component({
     selector: 'fd-cycle-summary-card',
-    imports: [RouterLink, TranslatePipe, FdUiButtonComponent, DashboardWidgetFrameComponent],
+    imports: [RouterLink, TranslatePipe, FdUiButtonComponent, FdUiIconComponent, CycleQuickCheckComponent],
     templateUrl: './cycle-summary-card.html',
     styleUrl: './cycle-summary-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CycleSummaryCardComponent {
+    private readonly localDay = inject(CurrentLocalDayService);
+    private readonly injector = inject(Injector);
+
     public readonly cycle = input.required<CycleResponse | null>();
     public readonly predictions = input.required<CyclePredictions | null>();
     public readonly referenceDate = input.required<Date | string | null>();
     public readonly isLoading = input.required<boolean>();
     public readonly setupAction = output();
+    public readonly refresh = output();
 
-    private readonly normalizedReference = computed(() => this.normalizeDate(this.referenceDate()));
-
-    protected readonly cycleDay = computed(() => {
+    private readonly editButton = viewChild<FdUiButtonComponent>('editButton');
+    protected readonly language = injectCurrentLanguage();
+    private readonly reference = computed(() => cycleDateKey(this.referenceDate()));
+    private readonly profileId = computed(() => this.cycle()?.id);
+    protected readonly selected = linkedSignal(() => {
+        this.profileId();
+        return this.reference();
+    });
+    protected readonly editing = linkedSignal(() => {
+        this.profileId();
+        this.selected();
+        return false;
+    });
+    protected readonly week = computed(() => {
         const cycle = this.cycle();
-        const reference = this.normalizedReference();
-        if (cycle === null || reference === null) {
+        const selected = this.selected();
+        const reference = this.reference();
+        if (cycle === null || selected === null || reference === null || cycleDateKey(cycle.trackingStartDate) === null) {
             return null;
         }
-        const iso = reference.toISOString();
-        const dateKey = iso.slice(0, iso.indexOf('T'));
-        return calculateCycleDayNumber(resolveCycleStartDateKey(cycle, dateKey), dateKey, cycle.averageCycleLength);
+        return buildCycleWeek({
+            cycle,
+            reference,
+            selected,
+            predictions: this.predictions(),
+            today: formatDateInputValue(this.localDay.today()),
+            locale: this.language(),
+        });
     });
 
-    protected readonly predictionStatus = computed<CyclePredictionStatus | null>(() => {
-        const reference = this.normalizedReference();
-        if (reference === null) {
-            return null;
+    protected openEditor(): void {
+        if (!this.isLoading() && this.week()?.future === false) {
+            this.editing.set(true);
         }
-
-        const predictions = this.predictions();
-        const ovulation = this.normalizeDate(predictions?.ovulationFrom);
-        if (ovulation !== null) {
-            const days = this.daysBetween(reference, ovulation);
-            if (days >= 0) {
-                return { labelKey: 'CYCLE_CARD.OVULATION_IN', params: { days } };
-            }
-        }
-
-        const nextPeriod = this.normalizeDate(predictions?.nextPeriodStartFrom);
-        if (nextPeriod === null) {
-            return null;
-        }
-
-        const days = this.daysBetween(reference, nextPeriod);
-        return days <= 0 ? { labelKey: 'CYCLE_CARD.NEXT_PERIOD_TODAY' } : { labelKey: 'CYCLE_CARD.NEXT_PERIOD_IN', params: { days } };
-    });
-
-    protected readonly metaPills = computed<CycleSummaryPill[] | null>(() => {
-        const cycle = this.cycle();
-        if (cycle === null || this.normalizeDate(cycle.trackingStartDate) === null) {
-            return null;
-        }
-
-        const pills: CycleSummaryPill[] = [{ id: 'mode', labelKey: getCycleModeLabelKey(cycle.mode) }];
-        const confidence = this.predictions()?.confidence ?? null;
-        if (confidence !== null) {
-            pills.push({ id: 'confidence', labelKey: CONFIDENCE_LABELS[confidence] ?? 'CYCLE_CARD.CONFIDENCE_UNKNOWN' });
-        }
-
-        return [...pills, ...this.buildActiveFactorPills(cycle)];
-    });
-    protected readonly journalLink = computed(() => (this.metaPills() !== null && !this.isLoading() ? '/cycle-tracking' : null));
-
-    protected onSetup(): void {
-        this.setupAction.emit();
     }
 
-    private normalizeDate(value: Date | string | null | undefined): Date | null {
-        const date = parseLocalDateInputValue(value);
-        return date !== null ? normalizeStartOfUtcDay(date) : null;
-    }
-
-    private daysBetween(from: Date, to: Date): number {
-        return Math.round((to.getTime() - from.getTime()) / MS_PER_DAY);
-    }
-
-    private buildActiveFactorPills(cycle: CycleResponse): CycleSummaryPill[] {
-        const reference = this.normalizedReference();
-        if (reference === null) {
-            return [];
+    protected closeEditor(saved = false): void {
+        this.editing.set(false);
+        if (saved) {
+            this.refresh.emit();
         }
-
-        return cycle.factors
-            .filter(factor => {
-                const start = parseCalendarDateUtc(factor.startDate);
-                if (start === null || start > reference) {
-                    return false;
-                }
-                if (factor.endDate === null || factor.endDate === undefined) {
-                    return true;
-                }
-                const end = parseCalendarDateUtc(factor.endDate);
-                return end !== null && end >= reference;
-            })
-            .sort((a, b) => b.startDate.localeCompare(a.startDate))
-            .slice(0, 2)
-            .map(factor => this.buildFactorPill(factor));
-    }
-
-    private buildFactorPill(factor: CycleFactor): CycleSummaryPill {
-        return {
-            id: `factor-${factor.id}`,
-            labelKey: getCycleFactorLabelKey(factor.type),
-        };
+        afterNextRender(() => this.editButton()?.focus(), { injector: this.injector });
     }
 }

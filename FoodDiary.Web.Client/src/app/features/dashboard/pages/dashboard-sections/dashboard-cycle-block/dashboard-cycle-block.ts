@@ -16,6 +16,7 @@ export class DashboardCycleBlockComponent {
     public readonly shouldRender = input.required<boolean>();
     public readonly state = input.required<DashboardBlockState>();
     public readonly cardState = input.required<DashboardCycleCardState>();
+    public readonly refresh = output();
     public readonly referenceDate = input.required<Date>();
     public readonly isLoading = input.required<boolean>();
 

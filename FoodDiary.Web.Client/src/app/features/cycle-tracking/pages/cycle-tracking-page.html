@@ -124,7 +124,7 @@
                 <fd-cycle-overview-card
                     [overview]="overview"
                     (dateSelected)="editDay($event, renderedCycle.id)"
-                    (logToday)="openDayEditor(renderedCycle.id)"
+                    (logDay)="openDayEditor(renderedCycle.id)"
                 />
             }
 
@@ -178,6 +178,7 @@
                     <fd-cycle-calendar-card
                         [cycle]="renderedCycle"
                         [locale]="appLocale()"
+                        [selectedDate]="selectedDate()"
                         (dateSelected)="editDay($event, renderedCycle.id)"
                     />
 

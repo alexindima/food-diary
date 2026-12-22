@@ -7,7 +7,7 @@ using FoodDiary.Modules.Cycles.Contracts.Models;
 namespace FoodDiary.Modules.Cycles.Application.Services;
 
 public static class CyclePredictionService {
-    private const string AlgorithmVersion = "period-v2.0";
+    private const string AlgorithmVersion = "period-v2.1";
     private const int DefaultPmsWindow = 5;
     private const int MinimumCompletedCycles = 3;
     private const int SparseHistoryMaximum = 5;
@@ -58,7 +58,8 @@ public static class CyclePredictionService {
         bool showFertilityEstimates,
         PredictionHistory history,
         DateOnly currentDate) {
-        DateOnly[] starts = history.UsedEpisodeStarts;
+        // A dashboard date can precede the latest entry in the profile.
+        DateOnly[] starts = [.. history.UsedEpisodeStarts.Where(start => start <= currentDate)];
         int[] cycleLengths = [.. starts.Zip(starts.Skip(1), static (from, to) => to.DayNumber - from.DayNumber)];
         if (cycleLengths.Any(static length => length < MinimumReliableCycleIntervalDays)) {
             return Limited(
@@ -66,7 +67,7 @@ public static class CyclePredictionService {
                 PredictionReasonCode.AmbiguousEpisodeHistory,
                 "Bleeding episodes are too close together to infer reliable cycle starts.",
                 dataSufficiency: PredictionDataSufficiency.Insufficient,
-                usedEpisodeCount: history.UsedEpisodeStarts.Length,
+                usedEpisodeCount: starts.Length,
                 excludedEpisodeCount: history.ExcludedEpisodeCount);
         }
 
@@ -77,7 +78,7 @@ public static class CyclePredictionService {
                 "At least three completed cycle intervals are needed.",
                 cycleLengths.Length,
                 PredictionDataSufficiency.Insufficient,
-                history.UsedEpisodeStarts.Length,
+                starts.Length,
                 history.ExcludedEpisodeCount);
         }
 
@@ -90,15 +91,10 @@ public static class CyclePredictionService {
         lowerDays = Math.Min(lowerDays, centerDays - SparseHistoryBufferDays);
         upperDays = Math.Max(upperDays, centerDays + SparseHistoryBufferDays);
 
+        // Keep the original interval visible as expired until a new episode is recorded.
         DateOnly anchor = starts[^1];
         DateOnly nextFrom = anchor.AddDays(lowerDays);
         DateOnly nextTo = anchor.AddDays(upperDays);
-        DateOnly today = currentDate;
-        while (nextTo < today) {
-            anchor = anchor.AddDays(centerDays);
-            nextFrom = anchor.AddDays(lowerDays);
-            nextTo = anchor.AddDays(upperDays);
-        }
 
         int spread = variabilityHistory[^1] - variabilityHistory[0];
         PredictionPatternConsistency consistency = spread > LimitedConsistencySpreadDays ? PredictionPatternConsistency.Limited : PredictionPatternConsistency.Consistent;
@@ -120,7 +116,7 @@ public static class CyclePredictionService {
             sufficiency.Code,
             consistency.Code,
             cycleLengths.Length,
-            history.UsedEpisodeStarts.Length,
+            starts.Length,
             history.ExcludedEpisodeCount,
             reasonCodes.Select(reason => reason.Code).ToArray(),
             AlgorithmVersion,

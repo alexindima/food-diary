@@ -16,11 +16,12 @@ export type CycleViewModel = {
 };
 
 export type CycleOverviewViewModel = {
-    todayDateKey: string;
-    todayDateLabel: string;
+    dateKey: string;
+    dateLabel: string;
+    isToday: boolean;
     monthLabel: string;
     cycleDayNumber: number | null;
-    hasTodayEntry: boolean;
+    hasEntry: boolean;
     days: CycleOverviewDayViewModel[];
 };
 

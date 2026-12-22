@@ -249,6 +249,7 @@
                             [referenceDate]="selectedDate()"
                             [isLoading]="isCycleLoading()"
                             (blockToggle)="layout.toggleBlock('cycle')"
+                            (refresh)="facade.reload(false)"
                             (setupAction)="openCycleTrackingAsync()"
                         />
 

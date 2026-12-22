@@ -2,8 +2,10 @@
     <div class="cycle-overview__content">
         <div class="cycle-overview__today fd-stack fd-gap-sm">
             <div>
-                <p class="cycle-overview__eyebrow fd-ui-meta-text">{{ 'CYCLE_TRACKING.TODAY' | translate }}</p>
-                <h2 class="cycle-overview__date fd-ui-title-lg">{{ overview().todayDateLabel }}</h2>
+                <p class="cycle-overview__eyebrow fd-ui-meta-text">
+                    {{ (overview().isToday ? 'CYCLE_TRACKING.TODAY' : 'CYCLE_TRACKING.SELECTED_DAY') | translate }}
+                </p>
+                <h2 class="cycle-overview__date fd-ui-title-lg">{{ overview().dateLabel }}</h2>
             </div>
             <div class="cycle-overview__cycle-day fd-row fd-gap-xs fd-align-center">
                 @if (overview().cycleDayNumber; as cycleDayNumber) {
@@ -11,7 +13,7 @@
                 } @else {
                     <strong class="fd-ui-title-md">{{ 'CYCLE_TRACKING.CYCLE_DAY_UNKNOWN' | translate }}</strong>
                 }
-                @if (overview().hasTodayEntry) {
+                @if (overview().hasEntry) {
                     <span class="cycle-overview__status fd-ui-pill fd-ui-pill--compact fd-ui-pill--primary fd-ui-meta-text">
                         {{ 'CYCLE_TRACKING.TODAY_RECORDED' | translate }}
                     </span>
@@ -27,7 +29,7 @@
                     <button
                         class="cycle-overview__day"
                         type="button"
-                        [class.cycle-overview__day--today]="day.isToday"
+                        [class.cycle-overview__day--today]="day.dateKey === overview().dateKey"
                         [class.cycle-overview__day--bleeding]="day.isBleeding"
                         [class.cycle-overview__day--predicted]="day.isPredictedPeriod"
                         [class.cycle-overview__day--tracked]="day.isTracked"
@@ -50,8 +52,8 @@
                     </button>
                 }
             </div>
-            <fd-ui-button appearance="brand-action" icon="add_circle_outline" [fullWidth]="true" (click)="logToday.emit()">
-                {{ (overview().hasTodayEntry ? 'CYCLE_TRACKING.EDIT_TODAY' : 'CYCLE_TRACKING.LOG_TODAY') | translate }}
+            <fd-ui-button appearance="brand-action" icon="add_circle_outline" [fullWidth]="true" (click)="logDay.emit()">
+                {{ actionKey() | translate }}
             </fd-ui-button>
         </div>
     </div>

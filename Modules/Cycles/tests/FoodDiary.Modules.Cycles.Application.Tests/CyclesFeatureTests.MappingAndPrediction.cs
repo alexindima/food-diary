@@ -138,7 +138,7 @@ public partial class CyclesFeatureTests {
         Assert.Equal("Insufficient", predictions.DataSufficiency);
         Assert.Equal(0, predictions.CompletedCycleCount);
         Assert.Contains("insufficient_completed_cycles", predictions.ReasonCodes, StringComparer.Ordinal);
-        Assert.Equal("period-v2.0", predictions.AlgorithmVersion);
+        Assert.Equal("period-v2.1", predictions.AlgorithmVersion);
     }
 
     [Fact]
@@ -274,7 +274,7 @@ public partial class CyclesFeatureTests {
     }
 
     [Fact]
-    public void CyclePredictionService_CalculatePredictions_RollsExpiredRangeForward() {
+    public void CyclePredictionService_KeepsExpiredRangeAnchoredUntilAnotherRecordedStart() {
         var profile = CycleProfile.Create(UserId.New(), new DateOnly(2026, 1, 1));
         AddBleedingEpisode(profile, new DateOnly(2026, 1, 1));
         AddBleedingEpisode(profile, new DateOnly(2026, 1, 29));
@@ -284,7 +284,15 @@ public partial class CyclesFeatureTests {
         DateOnly currentDate = new(2026, 8, 16);
         CyclePredictionsModel predictions = CyclePredictionService.CalculatePredictions(profile, currentDate);
 
-        Assert.True(predictions.NextPeriodStartTo >= currentDate);
+        Assert.Equal(new DateOnly(2026, 4, 21), predictions.NextPeriodStartFrom);
+        Assert.Equal(new DateOnly(2026, 4, 25), predictions.NextPeriodStartTo);
+
+        DateOnly next = new(2026, 4, 23);
+        AddBleedingEpisode(profile, next);
+        CyclePredictionsModel updated = CyclePredictionService.CalculatePredictions(profile, next);
+        Assert.Equal(new DateOnly(2026, 5, 19), updated.NextPeriodStartFrom);
+        Assert.Equal(new DateOnly(2026, 5, 23), updated.NextPeriodStartTo);
+        Assert.Equal(predictions.NextPeriodStartTo, CyclePredictionService.CalculatePredictions(profile, next.AddDays(-1)).NextPeriodStartTo);
     }
 
     [Fact]
@@ -433,7 +441,7 @@ public partial class CyclesFeatureTests {
         Assert.Equal(2, predictions.CalibrationSampleCount);
         Assert.NotNull(predictions.HistoricalCoveragePercent);
         Assert.NotNull(predictions.MeanAbsoluteErrorDays);
-        Assert.Equal("period-v2.0", Assert.Single(profile.PredictionRevisions).AlgorithmVersion);
+        Assert.Equal("period-v2.1", Assert.Single(profile.PredictionRevisions).AlgorithmVersion);
     }
 
     [Fact]
