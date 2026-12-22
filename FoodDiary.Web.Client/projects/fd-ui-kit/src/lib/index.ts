@@ -85,6 +85,7 @@ export * from './time-input/fd-ui-time-input';
 export * from './toast/fd-ui-toast.service';
 export * from './toast/fd-ui-toast-host';
 export * from './top-loader/fd-ui-top-loader';
+export * from './trend-chart/fd-ui-trend-chart';
 export type { FdUiEnterKeyHint } from './types/enter-key-hint.type';
 export type * from './types/field-size.type';
 export * from './week-picker/fd-ui-week-picker';

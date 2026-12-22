@@ -48,16 +48,18 @@ export const Default: Story = {
 
 export const Sparkline: Story = {
     args: {
+        density: 'sparkline',
         title: 'Calories',
         points: [
             { label: '1', value: 1450 },
             { label: '2', value: 1620 },
-            { label: '3', value: 1580 },
+            { label: '3', value: null },
             { label: '4', value: 1710 },
-            { label: '5', value: 1510 },
+            { label: '5', value: 1510, showMarker: true },
             { label: '6', value: 1880 },
         ],
         showArea: false,
+        connectNulls: false,
         showPoints: false,
     },
 };

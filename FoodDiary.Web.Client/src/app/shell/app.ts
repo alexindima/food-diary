@@ -190,15 +190,11 @@ export class AppComponent {
                 if (event.scrollBehavior === 'manual') {
                     return;
                 }
-                if (!this.usesPublicSiteChrome()) {
-                    this.pageViewport()?.nativeElement.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                    this.viewportScroller.scrollToPosition([0, 0], { behavior: 'instant' });
+                const isPublic = this.usesPublicSiteChrome();
+                if (isPublic && event.routerEvent.id !== this.publicScrollNavigationId) {
                     return;
                 }
-                if (event.routerEvent.id !== this.publicScrollNavigationId) {
-                    return;
-                }
-                const behavior = this.browserWindow.matchMedia('(prefers-reduced-motion: reduce)')?.matches === true ? 'instant' : 'smooth';
+                const behavior = this.navigationScrollBehavior(event.routerEvent.id, isPublic);
                 this.pageViewport()?.nativeElement.scrollTo({ top: 0, left: 0, behavior });
                 this.viewportScroller.scrollToPosition([0, 0], { behavior });
             });
@@ -218,6 +214,14 @@ export class AppComponent {
 
                 this.routeLoadingService.endLoad();
             });
+    }
+
+    private navigationScrollBehavior(id: number, isPublic: boolean): ScrollBehavior {
+        const navigation = this.router.lastSuccessfulNavigation();
+        if (!isPublic && (navigation?.id !== id || navigation.extras.info !== 'smooth-scroll-to-top')) {
+            return 'instant';
+        }
+        return this.browserWindow.matchMedia('(prefers-reduced-motion: reduce)')?.matches === true ? 'instant' : 'smooth';
     }
 
     private observeRouteSeo(): void {

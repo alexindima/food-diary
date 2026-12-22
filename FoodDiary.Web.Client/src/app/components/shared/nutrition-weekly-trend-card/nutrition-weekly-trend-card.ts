@@ -1,34 +1,43 @@
 import { formatDate } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
     type FdUiBarChartCategory,
     FdUiBarChartComponent,
     type FdUiBarChartReferenceLine,
+    FdUiButtonComponent,
     FdUiIconComponent,
     FdUiSegmentedToggleComponent,
     type FdUiSegmentedToggleOption,
+    FdUiTrendChartComponent,
 } from 'fd-ui-kit';
 import { merge, startWith } from 'rxjs';
 
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
-import { DashboardWidgetFrameComponent } from '../dashboard-widget-frame/dashboard-widget-frame';
+import { DashboardWidgetHeaderComponent } from '../dashboard-widget-header/dashboard-widget-header';
+import { NutritionTrendDayComponent } from './nutrition-trend-day';
+import {
+    METRIC_LABEL_KEYS,
+    nutrientColor,
+    type NutritionInsightMetric,
+    type NutritionTrendGoals,
+    type NutritionTrendPoint,
+    stackCalories,
+    trendDay,
+    type TrendNutrient,
+    type TrendPoint,
+    trendPoint,
+} from './nutrition-trend-view';
 
-const PROTEIN_CALORIES_PER_GRAM = 4;
-const CARB_CALORIES_PER_GRAM = 4;
-const FAT_CALORIES_PER_GRAM = 9;
-const FIBER_CALORIES_PER_GRAM = 2;
+export type { NutritionInsightMetric, NutritionTrendGoals, NutritionTrendPoint } from './nutrition-trend-view';
+
 const TREND_TICK_COUNT = 5;
 const SHORT_TREND_DAYS = 3;
 const DEFAULT_TREND_DAYS = 7;
 const CALORIE_SCALE_STEP = 500;
-const PERCENT_SCALE = 100;
-
 export type NutritionInsightKind =
     'empty' | 'calorie-excess' | 'carb-excess' | 'fat-excess' | 'protein-deficit' | 'fiber-deficit' | 'in-progress' | 'balanced';
-export type NutritionInsightMetric = 'calories' | 'proteins' | 'fats' | 'carbs' | 'fiber';
 export type NutritionTrendInsight = {
     kind: NutritionInsightKind;
     tone: 'neutral' | 'positive' | 'warning';
@@ -36,31 +45,7 @@ export type NutritionTrendInsight = {
     current?: number;
     goal?: number;
 };
-export type NutritionTrendPoint = {
-    date: string;
-    calories: number;
-    proteins?: number;
-    fats?: number;
-    carbs?: number;
-    fiber?: number;
-};
-
 type TrendRange = typeof SHORT_TREND_DAYS | typeof DEFAULT_TREND_DAYS;
-
-type TrendPoint = {
-    date: string;
-    label: string;
-    fullDateLabel: string;
-    dayLabel: string;
-    dateKey: string;
-    monthLabel: string;
-    calories: number;
-    proteins: number;
-    fats: number;
-    carbs: number;
-    fiber: number;
-    isLatest: boolean;
-};
 
 type InsightConfig = {
     titleKey: string;
@@ -79,23 +64,17 @@ const INSIGHT_CONFIG: Record<NutritionInsightKind, InsightConfig> = {
     balanced: { titleKey: 'BALANCED_TITLE', hintKey: 'BALANCED_HINT', icon: 'check' },
 };
 
-const METRIC_LABEL_KEYS: Record<NutritionInsightMetric, string> = {
-    calories: 'GENERAL.NUTRIENTS.CALORIES',
-    proteins: 'GENERAL.NUTRIENTS.PROTEIN',
-    fats: 'GENERAL.NUTRIENTS.FAT',
-    carbs: 'GENERAL.NUTRIENTS.CARB',
-    fiber: 'SHARED.NUTRIENTS_SUMMARY.FIBER',
-};
-
 @Component({
     selector: 'fd-nutrition-weekly-trend-card',
     imports: [
-        RouterLink,
+        NutritionTrendDayComponent,
+        FdUiButtonComponent,
+        FdUiTrendChartComponent,
         FdUiBarChartComponent,
         FdUiIconComponent,
         FdUiSegmentedToggleComponent,
         TranslatePipe,
-        DashboardWidgetFrameComponent,
+        DashboardWidgetHeaderComponent,
     ],
     templateUrl: './nutrition-weekly-trend-card.html',
     styleUrl: './nutrition-weekly-trend-card.scss',
@@ -119,34 +98,53 @@ export class NutritionWeeklyTrendCardComponent {
         const date = this.currentDate();
         return date === null ? null : formatDate(date, 'yyyy-MM-dd', 'en-US');
     });
-    protected readonly selectedDate = signal<string | null>(null);
-    protected readonly selectedPoint = computed(
-        () => this.trendPoints().find(point => point.date === this.selectedDate()) ?? this.trendPoints().at(-1),
-    );
+    public readonly nutrientGoals = input<NutritionTrendGoals>({});
+    protected readonly activeNutrient = signal<TrendNutrient | null>(null);
+    protected readonly titleKey = computed(() => {
+        const key = this.activeNutrient();
+        return key === null ? 'NUTRITION_TREND.TITLE' : METRIC_LABEL_KEYS[key];
+    });
+    protected readonly unitKey = computed(() => (this.activeNutrient() === null ? 'GENERAL.UNITS.KCAL' : 'GENERAL.UNITS.G'));
+    protected readonly target = computed(() => {
+        const key = this.activeNutrient();
+        const value = key === null ? this.dailyGoal() : this.nutrientGoals()[key];
+        return value !== null && value !== undefined && value > 0 ? value : null;
+    });
+    protected readonly targetLabel = computed(() => this.chartFormatter().format(this.target() ?? 0));
+    protected readonly average = computed(() => {
+        const key = this.activeNutrient() ?? 'calories';
+        const logged = this.trendPoints().filter(point => point.hasEntries);
+        const sum = logged.reduce((total, point) => total + point[key], 0);
+        return {
+            label: logged.length > 0 ? this.chartFormatter().format(sum / logged.length) : null,
+            count: logged.length,
+            total: this.trendPoints().length,
+        };
+    });
+    protected readonly selectedDate = linkedSignal(() => this.currentDateKey());
+    protected readonly selectedPoint = computed(() => {
+        const points = this.trendPoints();
+        return (
+            points.find(point => point.dateKey === this.selectedDate()) ??
+            points.find(point => point.dateKey === this.currentDateKey()) ??
+            points.at(-1)
+        );
+    });
     protected readonly chartFormatter = computed(() => {
         this.translationChange();
         return new Intl.NumberFormat(resolveTranslateLanguage(this.translateService), { maximumFractionDigits: 0 });
     });
     protected readonly selectedDay = computed(() => {
         const point = this.selectedPoint();
-        if (point === undefined) {
-            return;
-        }
-
-        const goal = this.dailyGoal();
-        return {
-            ...point,
-            calorieLabel: this.chartFormatter().format(point.calories),
-            goalPercentLabel: this.chartFormatter().format(goal > 0 ? (point.calories / goal) * PERCENT_SCALE : 0),
-            metrics: (['proteins', 'fats', 'carbs', 'fiber'] as const).map(key => ({
-                key,
-                label: METRIC_LABEL_KEYS[key],
-                value: this.chartFormatter().format(point[key]),
-            })),
-        };
+        return point === undefined
+            ? null
+            : trendDay(point, this.trendPoints(), { ...this.nutrientGoals(), calories: this.dailyGoal() }, this.chartFormatter());
     });
     protected selectDay(index: number): void {
-        this.selectedDate.set(this.trendPoints()[index]?.date ?? null);
+        this.selectedDate.set(this.trendPoints()[index]?.dateKey ?? this.currentDateKey());
+    }
+    protected toggleNutrient(key: TrendNutrient): void {
+        this.activeNutrient.update(active => (active === key ? null : key));
     }
     protected readonly visibleDays = signal<TrendRange>(DEFAULT_TREND_DAYS);
     protected readonly rangeOptions: FdUiSegmentedToggleOption[] = [
@@ -179,14 +177,17 @@ export class NutritionWeeklyTrendCardComponent {
             showDetails: insight.kind !== 'empty',
         };
     });
-    protected readonly hasChartData = computed(() => this.visibleSourcePoints().some(point => point.calories > 0));
-    private readonly visibleSourcePoints = computed(() => this.points().slice(-this.visibleDays()));
+    protected readonly trendPoints = computed(() => {
+        this.translationChange();
+        const locale = resolveTranslateLanguage(this.translateService);
+        return this.points()
+            .slice(-this.visibleDays())
+            .map(point => trendPoint(point, locale));
+    });
+    protected readonly hasChartData = computed(() => this.trendPoints().some(point => point.calories > 0));
+    // The public preview keeps its existing non-selectable chart and insight.
     protected readonly maxCalories = computed(() => {
-        const maxStack = Math.max(
-            0,
-            ...this.visibleSourcePoints().map(point => (this.interactive() ? point.calories : this.calculateStackCalories(point))),
-        );
-        const upperBound = Math.max(this.dailyGoal(), maxStack);
+        const upperBound = Math.max(this.dailyGoal(), ...this.trendPoints().map(stackCalories));
         return Math.max(CALORIE_SCALE_STEP, Math.ceil(upperBound / CALORIE_SCALE_STEP) * CALORIE_SCALE_STEP);
     });
     protected readonly ticks = computed(() =>
@@ -194,72 +195,42 @@ export class NutritionWeeklyTrendCardComponent {
             Math.round(this.maxCalories() * ((TREND_TICK_COUNT - 1 - index) / (TREND_TICK_COUNT - 1))),
         ),
     );
-    protected readonly trendPoints = computed<TrendPoint[]>(() => {
-        this.translationChange();
-        const locale = resolveTranslateLanguage(this.translateService);
-        const points = this.visibleSourcePoints();
-
-        return points.map((point, index) => {
-            const proteins = point.proteins ?? 0;
-            const fats = point.fats ?? 0;
-            const carbs = point.carbs ?? 0;
-            const fiber = point.fiber ?? 0;
-            const fullDateLabel = formatDate(point.date, 'EEE, d MMMM', locale);
+    protected readonly barChartCategories = computed<readonly FdUiBarChartCategory[]>(() => {
+        const interactive = this.interactive();
+        const metric = this.activeNutrient() ?? 'calories';
+        const unit = this.translateService.instant(this.unitKey());
+        return this.trendPoints().map((point, index, points) => {
+            const value = point.hasEntries
+                ? `${this.chartFormatter().format(point[metric])} ${unit}`
+                : this.translateService.instant('NUTRITION_TREND.NO_ENTRIES');
             return {
-                date: point.date,
-                dateKey: formatDate(point.date, 'yyyy-MM-dd', locale),
-                label: formatDate(point.date, 'd MMM', locale),
-                fullDateLabel: fullDateLabel.charAt(0).toLocaleUpperCase(locale) + fullDateLabel.slice(1),
-                dayLabel: formatDate(point.date, 'd', locale),
-                monthLabel: formatDate(point.date, this.interactive() ? 'EEE' : 'MMM', locale),
-                calories: point.calories,
-                proteins,
-                fats,
-                carbs,
-                fiber,
-                isLatest: index === points.length - 1,
+                label: interactive ? `${point.weekday}\n${point.dayLabel}` : `${point.dayLabel}\n${point.monthLabel}`,
+                ariaLabel: interactive ? `${point.label}: ${value}` : `${point.label}: ${point.calories}`,
+                highlighted: interactive ? point === this.selectedPoint() : index === points.length - 1,
+                values: this.categoryValues(point),
             };
         });
     });
-    protected readonly barChartCategories = computed<readonly FdUiBarChartCategory[]>(() => {
-        this.translationChange();
-        return this.trendPoints().map(point => ({
-            label: this.interactive() ? `${point.monthLabel}\n${point.dayLabel}` : `${point.dayLabel}\n${point.monthLabel}`,
-            ariaLabel: `${point.label}: ${point.calories}`,
-            highlighted: this.interactive() ? point.date === this.selectedPoint()?.date : point.isLatest,
-            values: [
-                ...(this.interactive() && this.calculateStackCalories(point) <= 0
-                    ? [
-                          {
-                              label: this.translateService.instant('GENERAL.NUTRIENTS.CALORIES'),
-                              value: Math.max(0, point.calories),
-                              color: 'var(--fd-color-text-muted)',
-                          },
-                      ]
-                    : []),
-                {
-                    label: this.translateService.instant('GENERAL.NUTRIENTS.PROTEIN'),
-                    value: this.segmentCalories(point, point.proteins * PROTEIN_CALORIES_PER_GRAM),
-                    color: 'var(--fd-color-nutrition-proteins)',
-                },
-                {
-                    label: this.translateService.instant('GENERAL.NUTRIENTS.FAT'),
-                    value: this.segmentCalories(point, point.fats * FAT_CALORIES_PER_GRAM),
-                    color: 'var(--fd-color-nutrition-fats)',
-                },
-                {
-                    label: this.translateService.instant('GENERAL.NUTRIENTS.CARB'),
-                    value: this.segmentCalories(point, point.carbs * CARB_CALORIES_PER_GRAM),
-                    color: 'var(--fd-color-nutrition-carbs)',
-                },
-                {
-                    label: this.translateService.instant('SHARED.NUTRIENTS_SUMMARY.FIBER'),
-                    value: this.segmentCalories(point, point.fiber * FIBER_CALORIES_PER_GRAM),
-                    color: 'var(--fd-color-nutrition-fiber)',
-                },
-            ],
+
+    private categoryValues(point: TrendPoint): FdUiBarChartCategory['values'] {
+        if (this.interactive() && !point.hasEntries) {
+            return [];
+        }
+        const key = this.activeNutrient();
+        const label = (metric: NutritionInsightMetric): string => this.translateService.instant(METRIC_LABEL_KEYS[metric]);
+        if (key !== null) {
+            return [{ label: label(key), value: point[key], color: nutrientColor(key) }];
+        }
+        const total = stackCalories(point);
+        if (this.interactive() && total <= 0) {
+            return [{ label: label('calories'), value: point.calories, color: 'var(--fd-color-text-muted)' }];
+        }
+        return point.contributions.map(item => ({
+            label: label(item.key),
+            value: this.interactive() ? (item.calories / total) * point.calories : item.calories,
+            color: this.interactive() ? nutrientColor(item.key) : `var(--fd-color-nutrition-${item.key})`,
         }));
-    });
+    }
     protected readonly barChartReferenceLines = computed<readonly FdUiBarChartReferenceLine[]>(() => {
         this.translationChange();
         if (this.dailyGoal() <= 0) {
@@ -275,20 +246,7 @@ export class NutritionWeeklyTrendCardComponent {
     });
     protected changeVisibleDays(value: string): void {
         this.visibleDays.set(value === String(SHORT_TREND_DAYS) ? SHORT_TREND_DAYS : DEFAULT_TREND_DAYS);
-    }
-
-    private segmentCalories(point: NutritionTrendPoint, contribution: number): number {
-        const total = this.calculateStackCalories(point);
-        return this.interactive() && total > 0 ? (contribution / total) * Math.max(0, point.calories) : contribution;
-    }
-
-    private calculateStackCalories(point: NutritionTrendPoint): number {
-        return (
-            (point.proteins ?? 0) * PROTEIN_CALORIES_PER_GRAM +
-            (point.carbs ?? 0) * CARB_CALORIES_PER_GRAM +
-            (point.fats ?? 0) * FAT_CALORIES_PER_GRAM +
-            (point.fiber ?? 0) * FIBER_CALORIES_PER_GRAM
-        );
+        this.selectedDate.set(this.selectedPoint()?.dateKey ?? this.currentDateKey());
     }
 
     private buildInsightComparison(insight: NutritionTrendInsight, keyPrefix: string): string | null {

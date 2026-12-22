@@ -346,14 +346,30 @@ test.describe('dashboard nutrient colors', () => {
                 root.setAttribute('data-theme', value);
             }, theme);
             for (const nutrient of [
-                { summary: 'protein', swatch: 'protein', segment: 0, color: theme === 'dark' ? 'rgb(20, 184, 166)' : 'rgb(15, 118, 110)' },
-                { summary: 'carbs', swatch: 'carbs', segment: 2, color: theme === 'dark' ? 'rgb(59, 130, 246)' : 'rgb(3, 105, 161)' },
+                {
+                    summary: 'protein',
+                    swatch: 'proteins',
+                    segment: 0,
+                    color: theme === 'dark' ? 'rgb(20, 184, 166)' : 'rgb(15, 118, 110)',
+                    plot: theme === 'dark' ? 'rgb(69, 205, 189)' : 'rgb(13, 150, 141)',
+                },
+                {
+                    summary: 'carbs',
+                    swatch: 'carbs',
+                    segment: 2,
+                    color: theme === 'dark' ? 'rgb(59, 130, 246)' : 'rgb(3, 105, 161)',
+                    plot: theme === 'dark' ? 'rgb(100, 187, 245)' : 'rgb(48, 150, 223)',
+                },
             ]) {
                 await expect(page.locator(`.day-summary__nutrient--${nutrient.summary} fd-ui-icon`)).toHaveCSS('color', nutrient.color);
-                await expect(page.locator(`.nutrition-trend__swatch--${nutrient.swatch}`)).toHaveCSS('background-color', nutrient.color);
-                await expect(
-                    page.locator('fd-nutrition-weekly-trend-card .fd-ui-bar-chart__categorical-segment').nth(nutrient.segment),
-                ).toHaveCSS('background-color', nutrient.color);
+                await expect(page.locator(`.nutrition-trend__metric--${nutrient.swatch} .nutrition-trend__marker`)).toHaveCSS(
+                    'background-color',
+                    nutrient.plot,
+                );
+                await expect(page.locator('fd-nutrition-weekly-trend-card .trend__bar > span').nth(nutrient.segment)).toHaveCSS(
+                    'background-color',
+                    nutrient.plot,
+                );
             }
             await page.screenshot({ path: testInfo.outputPath(`nutrients-${theme}.png`), fullPage: true });
         });
@@ -1056,7 +1072,8 @@ const DASHBOARD_TABLET_WIDTH = 1024;
 const DASHBOARD_TREND_SIDEBAR_BREAKPOINT = 720;
 const DASHBOARD_TREND_MAX_COLUMN_WIDTH = 56;
 const DASHBOARD_WEEK_START_DAY = 13;
-const DASHBOARD_RECORDED_CALORIES = 1800;
+const DASHBOARD_RECORDED_DAY = { calories: 1800, proteins: 100, fats: 60, carbs: 190, fiber: 20 };
+const DASHBOARD_EMPTY_DAY = { calories: 0, proteins: 0, fats: 0, carbs: 0, fiber: 0 };
 const DASHBOARD_PREVIOUS_DAY_INDEX = 5;
 const DASHBOARD_WEIGHT_START = 79.2;
 const DASHBOARD_WEIGHT_MIDDLE = 78.7;
@@ -1712,20 +1729,14 @@ test.describe('dashboard regression interactions', () => {
         await page.goto('/dashboard');
         const chart = page.locator('fd-nutrition-weekly-trend-card');
         await chart.scrollIntoViewIfNeeded();
-        const choices = chart.locator('[aria-pressed]');
+        const choices = chart.locator('fd-ui-trend-chart button[aria-pressed]');
         await expect(choices).toHaveCount(DASHBOARD_WEEK_DAYS);
         await expect(chart.locator('.nutrition-trend__open-day')).toBeHidden();
         const original = await dashboardBoundsAsync(chart);
         await choices.nth(DASHBOARD_PREVIOUS_DAY_INDEX).click();
         await expect(chart.locator('.nutrition-trend__day-calories')).toContainText('1,800');
-        const populatedPlot = await dashboardBoundsAsync(chart.locator('.nutrition-trend__chart'));
-        await choices.first().click();
-        await expect(chart.locator('.nutrition-trend__day-calories')).toContainText('0');
-        const empty = await dashboardBoundsAsync(chart);
-        const emptyPlot = await dashboardBoundsAsync(chart.locator('.nutrition-trend__chart'));
-        expect(Math.abs(populatedPlot.height - emptyPlot.height)).toBeLessThanOrEqual(2);
-        expect(Math.abs(populatedPlot.width - emptyPlot.width)).toBeLessThanOrEqual(2);
-        expect(Math.abs(original.width - empty.width)).toBeLessThanOrEqual(2);
+        await expectTrendMetricSwitchAsync(chart, choices.nth(DASHBOARD_PREVIOUS_DAY_INDEX));
+        await expectStableEmptyDayAsync(chart, choices.first(), original);
         await expectResponsiveDaySummaryAsync(chart);
         await chart.locator('.nutrition-trend__open-day').click();
         await expect(page).toHaveURL(/date=2026-04-13/);
@@ -1734,6 +1745,29 @@ test.describe('dashboard regression interactions', () => {
         await expect(page.locator('fd-dashboard-quick-add')).toBeVisible();
     });
 });
+
+async function expectTrendMetricSwitchAsync(chart: Locator, selectedDay: Locator): Promise<void> {
+    const axisUnit = chart.locator('.fd-ui-bar-chart__axis-unit');
+    await expect(axisUnit).toHaveText('kcal');
+    await expect(axisUnit).toHaveCSS('font-style', 'italic');
+    await chart.locator('.nutrition-trend__metric--proteins').click();
+    await expect(axisUnit).toHaveText('g');
+    await expect(selectedDay).toHaveAttribute('aria-pressed', 'true');
+    await chart.locator('.nutrition-trend__reset button').click();
+    await expect(axisUnit).toHaveText('kcal');
+}
+
+async function expectStableEmptyDayAsync(chart: Locator, day: Locator, original: { width: number; height: number }): Promise<void> {
+    const populatedPlot = await dashboardBoundsAsync(chart.locator('.nutrition-trend__chart'));
+    await day.click();
+    await expect(chart.locator('.nutrition-trend__no-entries')).toHaveText('No entries');
+    const empty = await dashboardBoundsAsync(chart);
+    const emptyPlot = await dashboardBoundsAsync(chart.locator('.nutrition-trend__chart'));
+    expect(Math.abs(populatedPlot.height - emptyPlot.height)).toBeLessThanOrEqual(2);
+    expect(Math.abs(populatedPlot.width - emptyPlot.width)).toBeLessThanOrEqual(2);
+    expect(Math.abs(original.width - empty.width)).toBeLessThanOrEqual(2);
+    expect(Math.abs(original.height - empty.height)).toBeLessThanOrEqual(2);
+}
 
 async function expectStableDaySummaryHelpAsync(page: Page): Promise<void> {
     await page.setViewportSize({ width: 1600, height: 1000 });
@@ -1814,8 +1848,8 @@ test.describe('dashboard nutrition trend geometry', () => {
             await chart.scrollIntoViewIfNeeded();
             for (const days of [DASHBOARD_WEEK_DAYS, DASHBOARD_SHORT_TREND_DAYS]) {
                 await chart.getByRole('radio', { name: `${days} days`, exact: true }).click();
-                const bars = chart.locator('.fd-ui-bar-chart__categorical-bar');
-                const labels = chart.locator('.fd-ui-bar-chart__categorical-labels span');
+                const bars = chart.locator('.trend__column');
+                const labels = chart.locator('.trend__date strong');
                 await expect(bars).toHaveCount(days);
                 for (let index = 0; index < days; index++) {
                     const bar = await dashboardBoundsAsync(bars.nth(index));
@@ -1824,8 +1858,16 @@ test.describe('dashboard nutrition trend geometry', () => {
                         Math.abs(bar.x + bar.width / 2 - label.x - label.width / 2),
                         'date label stays centered on its column',
                     ).toBeLessThanOrEqual(1);
-                    expect(bar.width, 'three-day columns retain a readable width').toBeLessThanOrEqual(DASHBOARD_TREND_MAX_COLUMN_WIDTH);
+                    const stack = bars.nth(index).locator('.trend__bar');
+                    if (await stack.isVisible()) {
+                        const visibleBar = await dashboardBoundsAsync(stack);
+                        expect(Math.abs(visibleBar.x + visibleBar.width / 2 - label.x - label.width / 2)).toBeLessThanOrEqual(1);
+                        expect(visibleBar.width, 'three-day columns retain a readable width').toBeLessThanOrEqual(
+                            DASHBOARD_TREND_MAX_COLUMN_WIDTH,
+                        );
+                    }
                 }
+                await expect(chart.locator('.trend__bar:visible')).toHaveCount(1);
                 await expectResponsiveDaySummaryAsync(chart);
                 await expectNoHorizontalOverflowAsync(page);
                 await chart.screenshot({ path: testInfo.outputPath(`trend-${days}-days.png`) });
@@ -2587,11 +2629,7 @@ function createDashboardRegressionSnapshot(): Record<string, unknown> {
         })),
         weeklyCalories: Array.from({ length: DASHBOARD_WEEK_DAYS }, (_, index) => ({
             date: `2026-04-${DASHBOARD_WEEK_START_DAY + index}`,
-            calories: index === DASHBOARD_PREVIOUS_DAY_INDEX ? DASHBOARD_RECORDED_CALORIES : 0,
-            proteins: 100,
-            fats: 60,
-            carbs: 190,
-            fiber: 20,
+            ...(index === DASHBOARD_PREVIOUS_DAY_INDEX ? DASHBOARD_RECORDED_DAY : DASHBOARD_EMPTY_DAY),
         })),
     };
 }

@@ -1,0 +1,76 @@
+import { computed, signal } from '@angular/core';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+
+import { FdUiTrendChartComponent } from './fd-ui-trend-chart';
+
+const week = [
+    { label: 'Wed\n16', energy: { Protein: 372, Fat: 540, Carbohydrates: 436, Fiber: 36 }, fiber: 18 },
+    { label: 'Thu\n17', energy: { Protein: 520, Fat: 936, Carbohydrates: 739, Fiber: 62 }, fiber: 31 },
+    { label: 'Fri\n18', energy: null, fiber: null },
+    { label: 'Sat\n19', energy: { Protein: 308, Fat: 360, Carbohydrates: 167, Fiber: 22 }, fiber: 11 },
+    { label: 'Sun\n20', energy: { Protein: 560, Fat: 1143, Carbohydrates: 941, Fiber: 74 }, fiber: 37 },
+    { label: 'Mon\n21', energy: { Protein: 584, Fat: 657, Carbohydrates: 508, Fiber: 42 }, fiber: 21 },
+    { label: 'Tue\n22', energy: { Protein: 500, Fat: 1071, Carbohydrates: 848, Fiber: 54 }, fiber: 27 },
+];
+
+const nutrients = ['Protein', 'Fat', 'Carbohydrates', 'Fiber'] as const;
+const tones = {
+    Protein: 'var(--fd-color-nutrition-plot-proteins)',
+    Fat: 'var(--fd-color-nutrition-plot-fats)',
+    Carbohydrates: 'var(--fd-color-nutrition-plot-carbs)',
+    Fiber: 'var(--fd-color-nutrition-plot-fiber)',
+};
+
+const meta: Meta<FdUiTrendChartComponent> = {
+    title: 'Components/Charts/Trend Chart',
+    component: FdUiTrendChartComponent,
+    tags: ['autodocs'],
+    render: args => {
+        const selected = signal(args.categories.length - 1);
+        return {
+            props: {
+                ...args,
+                selected,
+                data: computed(() => args.categories.map((item, index) => ({ ...item, highlighted: selected() === index }))),
+            },
+            template: `
+                <fd-ui-trend-chart
+                    [title]="title"
+                    [mode]="mode"
+                    [axisUnit]="axisUnit"
+                    [referenceValue]="referenceValue"
+                    [categories]="data()"
+                    (categorySelected)="selected.set($event)"
+                />
+            `,
+        };
+    },
+};
+export default meta;
+type Story = StoryObj<FdUiTrendChartComponent>;
+
+export const Composition: Story = {
+    args: {
+        title: 'Food energy by day',
+        mode: 'bars',
+        axisUnit: 'kcal',
+        referenceValue: 2258,
+        categories: week.map(day => ({
+            label: day.label,
+            values: nutrients.map(label => ({ label, value: day.energy?.[label] ?? null, color: tones[label] })),
+        })),
+    },
+};
+
+export const LineWithGap: Story = {
+    args: {
+        title: 'Fiber',
+        mode: 'line',
+        axisUnit: 'g',
+        referenceValue: 11,
+        categories: week.map(day => ({
+            label: day.label,
+            values: [{ label: 'Fiber', value: day.fiber, color: tones.Fiber }],
+        })),
+    },
+};

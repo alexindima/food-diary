@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 122,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 170,
+    "componentsWithoutDirectSpecs": 171,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -3535,6 +3535,11 @@
         {
           "name": "dailyGoal",
           "type": "number",
+          "required": true
+        },
+        {
+          "name": "nutrientGoals",
+          "type": "NutritionTrendGoals",
           "required": true
         },
         {
@@ -7234,6 +7239,40 @@
         }
       ],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "NutritionTrendDayComponent",
+      "selector": "fd-nutrition-trend-day",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.scss"
+      ],
+      "inputs": [
+        {
+          "name": "day",
+          "type": "TrendDay",
+          "required": true
+        },
+        {
+          "name": "currentDateKey",
+          "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "active",
+          "type": "TrendNutrient | null",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "nutrientSelected",
+          "type": "TrendNutrient"
+        }
+      ],
       "specPath": null
     },
     {

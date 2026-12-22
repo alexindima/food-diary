@@ -2,7 +2,7 @@ import { registerLocaleData } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import localeRu from '@angular/common/locales/ru';
-import { ChangeDetectionStrategy, Component, DestroyRef, type Provider, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, getDebugNode, type Provider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, type Routes, withComponentInputBinding } from '@angular/router';
@@ -20,6 +20,7 @@ import { nutritionMealFixture } from '../../../testing/nutrition-details.fixture
 import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import type { AiInputBarResult } from '../../components/shared/ai-input-bar/ai-input-bar.types';
+import { NutritionWeeklyTrendCardComponent } from '../../components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card';
 import { AuthService } from '../../services/auth.service';
 import { FrontendObservabilityService } from '../../services/frontend-observability.service';
 import type { HydrationEntryHttpResponse } from '../../shared/api/sdk/generated/model/hydration-entry-http-response';
@@ -744,6 +745,81 @@ describe('Dashboard hydration undo during snapshot retry', () => {
         expect(element(harness, `${HYDRATION_TILE} [role="progressbar"]`).getAttribute('aria-valuenow')).toBe('500');
         http.expectNone(deleteRequest);
         expect(toastRoot.querySelector('.fd-ui-toast-host__item:not(.is-leaving) .fd-ui-toast-host__action')).toBeNull();
+    });
+});
+
+describe('Dashboard nutrition trend', () => {
+    const yesterday = '2026-05-17';
+    const trendSelector = 'fd-nutrition-weekly-trend-card';
+
+    it('passes personal goals and distinguishes a recorded zero from a day without records', async () => {
+        useDashboardDay();
+        const snapshot = makeSnapshot();
+        snapshot.dashboardLayout = null;
+        const totals = { totalCalories: 0, averageProteins: 0, averageFats: 0, averageCarbs: 0, averageFiber: 0 };
+        snapshot.statistics = { ...totals, proteinGoal: 100, fatGoal: 60, carbGoal: 200, fiberGoal: 30 };
+        const date = new Date(`${DASHBOARD_DATE}T08:15:00`).toISOString();
+        const meal = nutritionMealFixture({ date, totalCalories: 0, totalProteins: 0 });
+        snapshot.meals = { items: [meal], total: 1 };
+        snapshot.weeklyCalories = [
+            { date: yesterday, calories: 0 },
+            { date: `${DASHBOARD_DATE}T00:00:00`, calories: 0 },
+        ];
+        const { harness } = await renderDashboardAsync(snapshot);
+        const card = getDebugNode(element(harness, trendSelector))?.injector.get(NutritionWeeklyTrendCardComponent);
+        expect(card?.nutrientGoals()).toEqual({ proteins: 100, fats: 60, carbs: 200, fiber: 30 });
+        expect(card?.points()).toEqual([
+            { date: yesterday, calories: 0 },
+            { date: `${DASHBOARD_DATE}T00:00:00`, calories: 0, hasEntries: true },
+        ]);
+    });
+
+    it('keeps the chosen nutrient, range and other query parameters when opening a day and returning to today', async () => {
+        useDashboardDay();
+        const snapshot = makeSnapshot();
+        snapshot.dashboardLayout = null;
+        snapshot.weeklyCalories = [
+            { date: yesterday, calories: 1200 },
+            { date: DASHBOARD_DATE, calories: 0 },
+        ];
+        const { harness, readSnapshot, router } = await renderDashboardAsync(snapshot, null, {
+            startUrl: `${DASHBOARD_URL}&campaign=diary`,
+        });
+        const trend = element(harness, trendSelector);
+        const today = element(harness, '.dashboard__today-action');
+        expect(today.hidden).toBe(true);
+        button(trend, 'NUTRITION_TREND.THREE_DAYS').click();
+        const proteinSelector = `${trendSelector} .nutrition-trend__metric--proteins`;
+        element(harness, proteinSelector).click();
+        redraw(harness);
+        element(harness, `${trendSelector} button[aria-label*="17 May"]`).click();
+        redraw(harness);
+        const link = element(harness, `${trendSelector} a[href*="date=${yesterday}"]`);
+        expect(link.getAttribute('href')).toContain('campaign=diary');
+        expect(router.parseUrl(router.url).queryParams['date']).toBe(DASHBOARD_DATE);
+
+        const pending = new Subject<DashboardSnapshot>();
+        readSnapshot.mockReturnValueOnce(pending);
+        link.click();
+        await vi.waitFor(() => {
+            redraw(harness);
+            expect(pending.observed).toBe(true);
+        });
+        expect(readSnapshot.mock.lastCall?.[0].date.toISOString()).toBe(`${yesterday}T00:00:00.000Z`);
+        expect(element(harness, trendSelector)).toBe(trend);
+        pending.next({ ...snapshot, date: yesterday, dateTo: yesterday, weeklyCalories: [{ date: yesterday, calories: 0 }] });
+        pending.complete();
+        redraw(harness);
+        expect(today.hidden).toBe(false);
+        button(today, 'DASHBOARD.TITLE_SHORT').click();
+        await vi.waitFor(() => {
+            redraw(harness);
+            expect(router.url).toBe('/dashboard?campaign=diary');
+        });
+        expect(readSnapshot.mock.lastCall?.[0].date.toISOString()).toBe(`${DASHBOARD_DATE}T00:00:00.000Z`);
+        expect(today.hidden).toBe(true);
+        expect(element(harness, proteinSelector).getAttribute('aria-pressed')).toBe('true');
+        expect(button(trend, 'NUTRITION_TREND.THREE_DAYS').getAttribute('aria-checked')).toBe('true');
     });
 });
 

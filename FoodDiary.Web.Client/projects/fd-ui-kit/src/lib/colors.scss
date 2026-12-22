@@ -324,6 +324,11 @@ html[data-theme='dark'],
     --fd-color-nutrition-fiber: var(--fd-color-purple-700);
     --fd-color-nutrition-alcohol: var(--fd-color-slate-500);
 
+    --fd-color-nutrition-plot-proteins: #0d968d;
+    --fd-color-nutrition-plot-fats: #ff883a;
+    --fd-color-nutrition-plot-carbs: #3096df;
+    --fd-color-nutrition-plot-fiber: #e94c91;
+
     --fd-color-nutrition-calories-text: color-mix(in srgb, var(--fd-color-nutrition-calories) 48%, var(--fd-color-text));
     --fd-color-nutrition-proteins-text: color-mix(in srgb, var(--fd-color-nutrition-proteins) 48%, var(--fd-color-text));
     --fd-color-nutrition-fats-text: color-mix(in srgb, var(--fd-color-nutrition-fats) 48%, var(--fd-color-text));
@@ -535,6 +540,10 @@ html[data-theme='dark'],
 }
 
 html[data-theme='dark'] {
+    --fd-color-nutrition-plot-proteins: #45cdbd;
+    --fd-color-nutrition-plot-fats: #ffa05a;
+    --fd-color-nutrition-plot-carbs: #64bbf5;
+    --fd-color-nutrition-plot-fiber: #f47eb4;
     --fd-color-chart-proteins: var(--fd-color-teal-500);
     --fd-color-chart-carbs: var(--fd-color-blue-500);
 }

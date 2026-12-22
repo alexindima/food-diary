@@ -183,7 +183,24 @@ export class DashboardComponent {
     );
     protected readonly meals = this.facade.meals;
     protected readonly weeklyConsumed = this.facade.weeklyConsumed;
-    protected readonly weeklyCalories = this.facade.weeklyCalories;
+    protected readonly weeklyCalories = computed(() => {
+        const snapshot = this.snapshot();
+        const points = this.facade.weeklyCalories();
+        if (snapshot === null || points.length === 0 || snapshot.meals.total === 0) {
+            return points;
+        }
+        const snapshotDay = formatDate(snapshot.date, 'yyyy-MM-dd', 'en');
+        return points.map(point => (formatDate(point.date, 'yyyy-MM-dd', 'en') === snapshotDay ? { ...point, hasEntries: true } : point));
+    });
+    protected readonly nutrientGoals = computed(() => {
+        const statistics = this.snapshot()?.statistics;
+        return {
+            proteins: statistics?.proteinGoal ?? null,
+            fats: statistics?.fatGoal ?? null,
+            carbs: statistics?.carbGoal ?? null,
+            fiber: statistics?.fiberGoal ?? null,
+        };
+    });
     protected readonly nutritionInsight = this.facade.nutritionInsight;
     protected readonly hydration = this.facade.hydration;
     protected readonly lastHydrationUndo = this.facade.lastHydrationUndo;
@@ -385,7 +402,7 @@ export class DashboardComponent {
         void this.navigateDashboardDateAsync(formatDate(value, 'yyyy-MM-dd', 'en'));
     }
 
-    private async navigateDashboardDateAsync(date: string): Promise<boolean> {
+    protected async navigateDashboardDateAsync(date: string | null): Promise<boolean> {
         return this.router.navigate([], {
             relativeTo: this.route,
             queryParams: { date },

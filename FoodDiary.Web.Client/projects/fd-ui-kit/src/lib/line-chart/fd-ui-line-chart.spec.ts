@@ -59,6 +59,24 @@ describe('FdUiLineChartComponent', () => {
         component = fixture.componentInstance;
     });
 
+    it('keeps just the selected marker on a sparkline with a gap', () => {
+        fixture.componentRef.setInput('density', 'sparkline');
+        fixture.componentRef.setInput('showPoints', false);
+        fixture.componentRef.setInput('connectNulls', false);
+        fixture.componentRef.setInput('points', [
+            { label: 'Mon', value: 80 },
+            { label: 'Tue', value: 79, showMarker: true },
+            { label: 'Wed', value: null, showMarker: true },
+            { label: 'Thu', value: 75 },
+            { label: 'Fri', value: 82 },
+        ]);
+        fixture.detectChanges();
+        expect(host().querySelectorAll('.fd-ui-line-chart__line')).toHaveLength(GAP_SEGMENT_COUNT);
+        const markers = host().querySelectorAll('.fd-ui-line-chart__point');
+        expect(markers).toHaveLength(1);
+        expect(requiredItem(markers, 0).getAttribute('title')).toBe('Tue: 79');
+    });
+
     it('renders line path and point titles', () => {
         fixture.componentRef.setInput('title', 'Weight');
         fixture.componentRef.setInput('points', [

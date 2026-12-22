@@ -86,7 +86,7 @@
 }
 
 .meal-entry__photo {
-    --meal-photo-radius: var(--fd-radius-lg);
+    --meal-photo-radius: min(var(--fd-radius-lg), var(--fd-radius-card));
     grid-area: photo;
     width: var(--photo);
     height: var(--photo);
@@ -184,7 +184,7 @@
     }
 
     .meal-entry__photo {
-        --meal-photo-radius: var(--fd-radius-md);
+        --meal-photo-radius: min(var(--fd-radius-md), var(--fd-radius-card));
     }
 
     .meal-entry__time {

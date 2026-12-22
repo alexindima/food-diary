@@ -1,0 +1,39 @@
+<section class="trend" role="group" [attr.aria-label]="title()" [class.trend--line]="mode() === 'line'" [style.--line-color]="lineColor()">
+    @if (showScale()) {
+        <fd-ui-bar-chart-axis class="trend__axis" aria-hidden="true" [axisUnit]="axisUnit()" [tickLabels]="tickLabels()" />
+    }
+    <fd-ui-bar-chart-surface class="trend__surface" [tickLabels]="tickLabels()" [referenceLineViews]="references()">
+        @if (curve(); as path) {
+            <svg class="trend__curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path class="trend__area" [attr.d]="path.area" />
+                <path fill="none" stroke="currentColor" stroke-width="2.4" vector-effect="non-scaling-stroke" [attr.d]="path.line" />
+            </svg>
+        }
+        <div class="trend__columns">
+            @for (column of columns(); track $index) {
+                <button
+                    type="button"
+                    class="trend__column"
+                    [class.trend__column--missing]="column.missing"
+                    [attr.aria-pressed]="column.highlighted"
+                    [attr.aria-label]="column.ariaLabel"
+                    [style.--level]="`${column.height}%`"
+                    (click)="categorySelected.emit($index)"
+                >
+                    <span class="trend__plot" aria-hidden="true">
+                        <span class="trend__bar">
+                            @for (segment of column.segments; track $index) {
+                                <span [style.height.%]="segment.share" [style.--tone]="segment.color"></span>
+                            }
+                        </span>
+                        <span class="trend__value">{{ column.value }}</span>
+                    </span>
+                    <span class="trend__date" aria-hidden="true">
+                        <span>{{ column.caption }}</span>
+                        <strong>{{ column.label }}</strong>
+                    </span>
+                </button>
+            }
+        </div>
+    </fd-ui-bar-chart-surface>
+</section>

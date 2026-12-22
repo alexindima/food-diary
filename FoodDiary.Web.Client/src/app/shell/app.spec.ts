@@ -603,6 +603,20 @@ describe('AppComponent public navigation', () => {
         expect(rootElement.querySelector('.fd-root')?.classList.contains('fd-root--public-site')).toBe(false);
     });
 
+    it.each([false, true])('animates an explicit workspace scroll request unless reduced motion is enabled (%s)', async reducedMotion => {
+        const { fixture, routerEvents, viewportScroll, viewportScroller } = await createComponentAsync({
+            reducedMotion,
+            navigationInfo: 'smooth-scroll-to-top',
+        });
+        const navigation = new NavigationEnd(NAVIGATION_ID, '/dashboard', '/dashboard?date=2026-05-19');
+        routerEvents.next(navigation);
+        fixture.detectChanges();
+        routerEvents.next(new Scroll(navigation, null, null));
+        const behavior = reducedMotion ? 'instant' : 'smooth';
+        expect(viewportScroll).toHaveBeenCalledExactlyOnceWith({ top: 0, left: 0, behavior });
+        expect(viewportScroller.scrollToPosition).toHaveBeenCalledExactlyOnceWith([0, 0], { behavior });
+    });
+
     it('honors navigation that explicitly owns its scroll position', async () => {
         const { fixture, routerEvents, viewportScroll, viewportScroller } = await createComponentAsync();
         const navigation = new NavigationEnd(NAVIGATION_ID, '/pricing', '/pricing');
@@ -797,7 +811,7 @@ function resetSessionShellFixture(): void {
 }
 
 async function createComponentAsync(
-    options: { isAuthenticated?: boolean; shell?: 'authenticated' | 'public'; reducedMotion?: boolean } = {},
+    options: { isAuthenticated?: boolean; shell?: 'authenticated' | 'public'; reducedMotion?: boolean; navigationInfo?: string } = {},
 ): Promise<{
     fixture: ComponentFixture<AppComponent>;
     rootElement: HTMLElement;
@@ -812,7 +826,11 @@ async function createComponentAsync(
     themeService: { applyThemeForRoute: ReturnType<typeof vi.fn> };
 }> {
     const routerEvents = new Subject<unknown>();
-    const router = { events: routerEvents, url: '/dashboard' };
+    const router = {
+        events: routerEvents,
+        url: '/dashboard',
+        lastSuccessfulNavigation: vi.fn().mockReturnValue({ id: NAVIGATION_ID, extras: { info: options.navigationInfo } }),
+    };
     const routeLoadingService = { isVisible: signal(false), beginLoad: vi.fn(), endLoad: vi.fn() };
     const localizationService = { loadTranslationsForRouteAsync: vi.fn().mockResolvedValue(void 0) };
     const seoService = { update: vi.fn() };

@@ -227,6 +227,24 @@ Categorical bars are keyboard-focusable and expose their category and values thr
 - `--fd-bar-chart-unit-style`, `--fd-bar-chart-unit-weight`, `--fd-bar-chart-unit-opacity` â€” categorical axis unit typography. Unit style defaults to `italic`; consumers do not need to repeat it.
 - `--fd-bar-chart-group-width` (defaults to `100%` of the category cell)
 
+#### `fd-ui-trend-chart`
+
+Use this controlled chart for short, evenly spaced periods such as three or seven days.
+It shares the categorical axis and reference surface with `fd-ui-bar-chart`.
+The existing bar chart supports grouped comparisons and dense datasets.
+
+- Set `title` to a localized group name and `categories` to a readonly array of `FdUiBarChartCategory`.
+- A newline in a category label separates the small caption from the main label, for example `Mon\n16`. Provide a localized `ariaLabel` for each date, especially a date with no records.
+- In `mode="bars"` each column stacks its nonnegative values in order and shows their sum. Supply parts in the same unit as the total. In `mode="line"` supply one value per date. The first available series color applies to the curve.
+- Empty arrays and all-null values mean missing data. They leave a selectable gap in the curve. Zero remains a recorded value.
+- `axisUnit` appears in italics above the automatic vertical scale. Both hide at container widths up to 350px or with no records and no target. `axisValueFormatter` formats the scale and totals. A positive `referenceValue` draws a dashed target and participates in scaling.
+- The native column buttons emit the zero-based index through `categorySelected`, including for dates without records. Set `highlighted` on the active category to keep the selection in sync with a detail panel.
+- `--fd-trend-chart-height` controls the entire chart including its dates and axis unit. The default is 280px.
+
+See Storybook `Components/Charts/Trend Chart` for interactive examples.
+
+For nutritional trend plots, `--fd-color-nutrition-plot-proteins`, `--fd-color-nutrition-plot-fats`, `--fd-color-nutrition-plot-carbs` and `--fd-color-nutrition-plot-fiber` provide the same colors for bars, lines, markers and sparklines. Use the regular text tokens for labels.
+
 #### `fd-ui-line-chart`
 
 Responsive line chart for compact trends and sparklines. With axes enabled, the plot starts next to the label column without extra horizontal inset. Units appear once above the Y axis by default; tooltips retain the unit. X labels become sparser in narrow containers without removing data points. Their rendered bounds are checked again after resizing, text changes or font loading to keep labels from colliding, including the final date. Axes reserve the measured height of visible labels, including rotated text and additional wrapping in localized multiline captions. With axes shown, out-of-range targets render a directional badge without a horizontal line at a false scale value.
@@ -236,7 +254,7 @@ Responsive line chart for compact trends and sparklines. With axes enabled, the 
 **Inputs**
 
 - `title?: string`
-- `points?: FdUiLineChartPoint[]` (`xPosition` optionally places a point proportionally from `0` to `1`)
+- `points?: FdUiLineChartPoint[]` (`xPosition` optionally places a point proportionally from `0` to `1`, `showMarker` overrides `showPoints` for a single recorded value)
 - `referenceLines?: FdUiLineChartReferenceLine[]` (horizontal solid/dashed markers; out-of-range values show a directional edge badge without a line, or can be hidden)
 - `emptyLabel?: string`
 - `lineColor?: string`
@@ -253,6 +271,7 @@ Responsive line chart for compact trends and sparklines. With axes enabled, the 
 **CSS variables**
 
 - `--fd-line-chart-height`
+- `--fd-line-chart-stroke-width`, `--fd-line-chart-stroke-opacity` and `--fd-line-chart-axis-opacity` tune the line and baseline for small sparklines.
 - `--fd-line-chart-point-size` (defaults to `10px`; use smaller markers for compact sparklines)
 - `--fd-line-chart-y-axis-gap` (defaults to `--fd-space-sm`, reserving room between Y labels and edge markers)
 - `--fd-line-chart-y-axis-label-right` (defaults to `0`; positive values inset labels inside the axis column)

@@ -32,6 +32,7 @@ export type FdUiLineChartPoint = {
     label: string;
     value: number | null;
     xPosition?: number;
+    showMarker?: boolean;
 };
 
 export type FdUiLineChartSeries = {
@@ -343,7 +344,7 @@ export class FdUiLineChartComponent {
     protected readonly inRangeReferenceLines = computed(() =>
         this.referenceLineViews().filter(line => !this.showAxisLabels() || !line.outsideRange),
     );
-    protected readonly visiblePoints = computed<readonly FdUiLineChartPointViewModel[]>(() => (this.showPoints() ? this.pointViews() : []));
+    protected readonly visiblePoints = computed(() => this.pointViews().filter(point => point.showMarker ?? this.showPoints()));
 
     private buildReferenceLineView(
         referenceLine: FdUiLineChartReferenceLine,
@@ -453,6 +454,7 @@ export class FdUiLineChartComponent {
 
             const view: FdUiLineChartPointViewModel = {
                 label,
+                showMarker: point.showMarker,
                 seriesLabel: series.label,
                 value,
                 x,

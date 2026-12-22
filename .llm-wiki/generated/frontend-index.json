@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3195,
-    "symbols": 979,
+    "typescriptFiles": 3201,
+    "symbols": 981,
     "routes": 120,
     "features": 47,
-    "specs": 1023,
+    "specs": 1024,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 572,
+      "Component": 574,
       "Directive": 23,
       "Facade": 96,
       "Other": 45,
@@ -2238,7 +2238,7 @@
       "role": "Component",
       "selector": "fd-ui-line-chart",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/line-chart/fd-ui-line-chart.ts",
-      "line": 101
+      "line": 102
     },
     {
       "name": "FdUiLoaderComponent",
@@ -2463,6 +2463,13 @@
       "selector": "fd-ui-top-loader",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/top-loader/fd-ui-top-loader.ts",
       "line": 9
+    },
+    {
+      "name": "FdUiTrendChartComponent",
+      "role": "Component",
+      "selector": "fd-ui-trend-chart",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.ts",
+      "line": 17
     },
     {
       "name": "FdUiWeekPickerComponent",
@@ -4138,11 +4145,18 @@
       "line": 56
     },
     {
+      "name": "NutritionTrendDayComponent",
+      "role": "Component",
+      "selector": "fd-nutrition-trend-day",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.ts",
+      "line": 15
+    },
+    {
       "name": "NutritionWeeklyTrendCardComponent",
       "role": "Component",
       "selector": "fd-nutrition-weekly-trend-card",
       "path": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.ts",
-      "line": 104
+      "line": 83
     },
     {
       "name": "PageBodyComponent",
@@ -4996,7 +5010,7 @@
       "role": "Component",
       "selector": "fd-dashboard-nutrition-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-nutrition-block/dashboard-nutrition-block.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "DashboardQuickAddComponent",
@@ -9289,8 +9303,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2137,
-      "russianProperties": 2137,
+      "englishProperties": 2147,
+      "russianProperties": 2147,
       "countsMatch": true
     },
     {

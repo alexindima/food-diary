@@ -1,0 +1,257 @@
+:host {
+    --fd-trend-chart-height: 280px;
+    --fd-bar-chart-axis-width: max(46px, calc(5ch + var(--fd-space-sm)));
+    --fd-bar-chart-unit-style: italic;
+    --fd-bar-chart-unit-weight: var(--fd-font-weight-medium);
+    --fd-bar-chart-unit-opacity: 1;
+    display: block;
+    min-width: 0;
+    container: trend-chart / inline-size;
+}
+
+.trend {
+    --footer: calc(var(--fd-size-control-xs) + 2rem);
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    height: var(--fd-trend-chart-height);
+    padding-block: var(--fd-size-control-xxs) var(--footer);
+    box-sizing: border-box;
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-helper-size);
+    line-height: var(--fd-text-helper-line-height);
+    font-variant-numeric: tabular-nums;
+}
+
+.trend__axis,
+.trend__surface {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+}
+
+.trend__surface {
+    grid-column: 2;
+    isolation: isolate;
+}
+
+.trend__curve {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    color: var(--line-color);
+    pointer-events: none;
+}
+
+.trend__area {
+    fill: currentColor;
+    opacity: 0.18;
+    mask-image: linear-gradient(to bottom, currentColor, transparent);
+}
+
+.trend__columns {
+    position: absolute;
+    inset: calc(-1 * var(--fd-size-control-xs)) 0 calc(-1 * var(--footer));
+    z-index: 3;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+}
+
+.trend__column {
+    position: relative;
+    min-width: 0;
+    border: 0;
+    border-radius: var(--fd-radius-md);
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    font-variant-numeric: inherit;
+    line-height: inherit;
+    text-align: center;
+    touch-action: manipulation;
+    container: trend-slot / inline-size;
+}
+
+.trend__column::before {
+    position: absolute;
+    inset: var(--fd-space-xxs) var(--fd-space-micro) 0;
+    border-radius: inherit;
+    content: '';
+    transition: background-color 160ms ease-out;
+}
+
+.trend__column:hover::before {
+    background: var(--fd-bg-brand-tint-subtle);
+}
+
+.trend__column[aria-pressed='true']::before {
+    background: var(--fd-bg-brand-tint);
+}
+
+.trend__column:focus-visible {
+    outline: var(--fd-outline-focus);
+    outline-offset: -2px;
+}
+
+.trend__plot {
+    position: absolute;
+    inset: var(--fd-size-control-xs) 0 var(--footer);
+}
+
+.trend__bar {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    display: flex;
+    width: min(57%, 42px);
+    height: var(--level);
+    flex-direction: column-reverse;
+    overflow: hidden;
+    border-radius: var(--fd-radius-sm) var(--fd-radius-sm) 2px 2px;
+    transform: translateX(-50%);
+}
+
+.trend__bar span {
+    background: var(--tone);
+}
+
+.trend__column:where([aria-pressed='false']) .trend__bar span {
+    background: color-mix(in srgb, var(--tone) 82%, var(--fd-bg-surface));
+}
+
+.trend--line .trend__bar,
+.trend__column--missing .trend__bar {
+    display: none;
+}
+
+.trend--line :where(.trend__column:not(.trend__column--missing)) .trend__plot::before {
+    position: absolute;
+    bottom: var(--level);
+    left: 50%;
+    width: var(--dot, 8px);
+    aspect-ratio: 1;
+    border: var(--fd-border-width-strong) solid var(--fd-bg-surface);
+    border-radius: var(--fd-radius-pill);
+    outline: var(--ring, 0) solid color-mix(in srgb, var(--line-color) 20%, transparent);
+    box-sizing: content-box;
+    background: var(--line-color);
+    content: '';
+    transform: translate(-50%, 50%);
+}
+
+.trend__value {
+    position: absolute;
+    bottom: calc(var(--level) + var(--clearance, 6px));
+    left: 50%;
+    border-radius: var(--fd-radius-xs);
+    padding-inline: var(--fd-space-micro);
+    background: var(--fd-bg-surface);
+    font-weight: var(--fd-font-weight-medium);
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+.trend--line .trend__value {
+    --clearance: 11px;
+    color: var(--fd-color-text);
+}
+
+.trend__date {
+    position: absolute;
+    inset: auto 0 var(--fd-space-xxs);
+    display: grid;
+    justify-items: center;
+    gap: var(--fd-space-micro);
+}
+
+.trend__date strong {
+    display: grid;
+    min-width: var(--fd-size-control-xs);
+    height: var(--fd-size-control-xs);
+    place-items: center;
+    border-radius: var(--fd-radius-md);
+    font-size: var(--fd-text-body-nano-size);
+    font-weight: var(--fd-font-weight-medium);
+}
+
+.trend__column[aria-pressed='true'] {
+    --dot: 11px;
+    --ring: 4px;
+    .trend__value {
+        background: color-mix(in srgb, var(--fd-bg-primary) 8%, var(--fd-bg-surface));
+        color: var(--fd-color-text);
+        font-weight: var(--fd-font-weight-bold);
+    }
+    .trend__date {
+        color: var(--fd-color-primary-600);
+        font-weight: var(--fd-font-weight-bold);
+    }
+    .trend__date :where(strong) {
+        background: var(--fd-bg-primary);
+        color: var(--fd-color-on-primary);
+        font-weight: var(--fd-font-weight-bold);
+    }
+}
+
+@container trend-chart (max-width: 350px) {
+    .trend__axis {
+        display: none;
+    }
+}
+
+@container trend-slot (max-width: 2.2rem) {
+    .trend__column[aria-pressed='false'] .trend__value {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .trend__curve {
+        animation: draw 380ms ease-out;
+    }
+    .trend__curve path {
+        transition: d 260ms ease-out;
+    }
+    .trend__bar {
+        transform-origin: 50% 100%;
+        animation: grow 280ms ease-out;
+    }
+    .trend--line .trend__axis {
+        animation: ticks 230ms ease-out;
+    }
+    .trend__value,
+    .trend__plot::before {
+        transition: bottom 260ms ease-out;
+    }
+}
+
+@keyframes ticks {
+    from {
+        opacity: 0;
+        transform: translateY(var(--fd-space-xxs));
+    }
+}
+
+@keyframes draw {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes grow {
+    from {
+        scale: 1 0.55;
+        opacity: 0.35;
+    }
+    to {
+        scale: 1;
+    }
+}

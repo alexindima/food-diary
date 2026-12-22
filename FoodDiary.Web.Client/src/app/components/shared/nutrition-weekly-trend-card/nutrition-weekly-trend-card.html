@@ -1,32 +1,88 @@
 <section class="nutrition-trend" [attr.aria-label]="'NUTRITION_TREND.TITLE' | translate">
-    <fd-dashboard-widget-frame
-        [title]="'NUTRITION_TREND.TITLE' | translate"
-        [helpText]="interactive() ? ('NUTRITION_TREND.STACK_NOTE' | translate) : null"
-    >
+    <div class="nutrition-trend__header fd-row fd-align-center fd-gap-xs">
+        <div class="nutrition-trend__back" [hidden]="!activeNutrient()">
+            <fd-ui-button
+                class="nutrition-trend__reset"
+                fill="text"
+                icon="arrow_back"
+                size="xs"
+                iconSize="sm"
+                [ariaLabel]="'NUTRITION_TREND.BACK' | translate"
+                (click)="activeNutrient.set(null)"
+            >
+                <span>{{ 'NUTRITION_TREND.COMPOSITION' | translate }}</span>
+            </fd-ui-button>
+        </div>
+        <fd-dashboard-widget-header
+            class="fd-min-w-0"
+            [title]="titleKey() | translate"
+            [headingLevel]="2"
+            [helpText]="
+                interactive() ? ((activeNutrient() ? 'NUTRITION_TREND.LINE_NOTE' : 'NUTRITION_TREND.STACK_NOTE') | translate) : null
+            "
+        />
         <fd-ui-segmented-toggle
-            fdDashboardWidgetHeaderEnd
             class="nutrition-trend__range"
             size="compact"
             appearance="soft"
-            [fitContent]="true"
+            [class.nutrition-trend__range--interactive]="interactive()"
+            [fullWidth]="interactive()"
+            [fitContent]="!interactive()"
             [stackOnNarrow]="false"
             [ariaLabel]="'NUTRITION_TREND.RANGE_LABEL' | translate"
             [options]="rangeOptions"
             [selectedValue]="visibleDays().toString()"
             (selectedValueChange)="changeVisibleDays($event)"
         />
+    </div>
 
-        <div
-            class="nutrition-trend__content"
-            [class.nutrition-trend__content--interactive]="interactive()"
-            [class.nutrition-trend__content--empty]="!hasChartData() && !interactive()"
-        >
-            <div class="nutrition-trend__chart" [hidden]="!hasChartData() && !interactive()">
+    @if (interactive()) {
+        @let mean = average();
+        @let unit = unitKey() | translate;
+        @let goal = target();
+        <div class="nutrition-trend__content nutrition-trend__content--interactive">
+            <div class="nutrition-trend__chart">
+                <div class="nutrition-trend__summary fd-row fd-justify-between fd-gap-xs">
+                    <div class="fd-stack fd-gap-micro">
+                        <div class="fd-ui-text-muted">
+                            {{ (mean.count ? 'NUTRITION_TREND.AVERAGE' : 'NUTRITION_TREND.NO_PERIOD') | translate: mean }}
+                        </div>
+                        <div class="nutrition-trend__average">
+                            <strong class="nutrition-trend__average-value">{{ mean.label ?? '—' }}</strong>
+                            <span [hidden]="!mean.count">{{ unit }}</span>
+                        </div>
+                    </div>
+                    <span class="nutrition-trend__target fd-ui-text-muted" [hidden]="goal === null">
+                        {{ 'NUTRITION_TREND.GOAL' | translate }} {{ targetLabel() }} {{ unit }}
+                    </span>
+                </div>
+                <fd-ui-trend-chart
+                    [title]="titleKey() | translate"
+                    [mode]="activeNutrient() ? 'line' : 'bars'"
+                    [categories]="barChartCategories()"
+                    [axisUnit]="unit"
+                    [axisValueFormatter]="chartFormatter().format"
+                    [referenceValue]="goal"
+                    (categorySelected)="selectDay($event)"
+                />
+            </div>
+            @if (selectedDay(); as day) {
+                <fd-nutrition-trend-day
+                    class="nutrition-trend__day"
+                    [day]="day"
+                    [currentDateKey]="currentDateKey()"
+                    [active]="activeNutrient()"
+                    (nutrientSelected)="toggleNutrient($event)"
+                />
+            }
+        </div>
+    } @else {
+        <div class="nutrition-trend__content" [class.nutrition-trend__content--empty]="!hasChartData()">
+            <div class="nutrition-trend__chart" [hidden]="!hasChartData()">
                 <fd-ui-bar-chart
                     class="nutrition-trend__bar-chart"
                     layout="stacked"
                     horizontalEdgeInset="default"
-                    [selectable]="interactive()"
                     [title]="'NUTRITION_TREND.TITLE' | translate"
                     [categories]="barChartCategories()"
                     [axisUnit]="'GENERAL.UNITS.KCAL' | translate"
@@ -34,7 +90,6 @@
                     [axisValueFormatter]="chartFormatter().format"
                     [scaleMaximum]="maxCalories()"
                     [referenceLines]="barChartReferenceLines()"
-                    (categorySelected)="selectDay($event)"
                 />
                 <div class="nutrition-trend__legend fd-row fd-ui-caption">
                     <span
@@ -56,73 +111,26 @@
                 </div>
             </div>
 
-            @if (interactive()) {
-                @if (selectedDay(); as day) {
-                    <aside class="nutrition-trend__day" aria-live="polite">
-                        <div class="nutrition-trend__day-header">
-                            <div class="nutrition-trend__day-date">
-                                <span class="nutrition-trend__day-icon fd-place-center" [hidden]="day.dateKey !== currentDateKey()"
-                                    ><fd-ui-icon name="calendar_today"
-                                /></span>
-                                <a
-                                    class="nutrition-trend__open-day nutrition-trend__day-icon fd-place-center"
-                                    routerLink="/dashboard"
-                                    [hidden]="day.dateKey === currentDateKey()"
-                                    [queryParams]="{ date: day.dateKey }"
-                                    [attr.aria-label]="`${('NUTRITION_TREND.OPEN_DAY' | translate)}: ${day.fullDateLabel}`"
-                                    ><fd-ui-icon name="calendar_today"
-                                /></a>
-                                <span class="nutrition-trend__day-label">{{ day.fullDateLabel }}</span>
-                            </div>
-                            <div class="nutrition-trend__day-calories">
-                                {{ day.calorieLabel }}
-                                <span class="fd-ui-caption">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
-                            </div>
-                        </div>
-
-                        <div class="nutrition-trend__day-goal" [hidden]="dailyGoal() <= 0">
-                            <progress
-                                class="nutrition-trend__day-progress"
-                                [value]="day.calories"
-                                [max]="dailyGoal()"
-                                [attr.aria-label]="'NUTRITION_TREND.GOAL' | translate"
-                            ></progress>
-                            <span class="fd-ui-body-sm fd-ui-text-muted">
-                                {{ 'NUTRITION_TREND.DAY_GOAL' | translate: { value: day.goalPercentLabel } }}
-                            </span>
-                        </div>
-                        <div class="nutrition-trend__day-metrics">
-                            @for (metric of day.metrics; track metric.key) {
-                                <div [class]="`nutrition-trend__metric nutrition-trend__metric--${metric.key}`">
-                                    <span class="fd-ui-caption">{{ metric.label | translate }}</span>
-                                    <strong>{{ metric.value }} {{ 'GENERAL.UNITS.G' | translate }}</strong>
-                                </div>
-                            }
-                        </div>
-                    </aside>
+            @let insight = insightView();
+            <aside
+                class="nutrition-trend__insight"
+                [class.nutrition-trend__insight--positive]="insight.tone === 'positive'"
+                [class.nutrition-trend__insight--neutral]="insight.tone === 'neutral'"
+            >
+                <div class="nutrition-trend__insight-heading fd-row fd-gap-sm">
+                    <span class="nutrition-trend__insight-icon fd-place-center"><fd-ui-icon [name]="insight.icon" /></span>
+                    <h3 class="fd-ui-action-text">{{ insight.title }}</h3>
+                </div>
+                @if (insight.comparison; as comparison) {
+                    <p class="fd-ui-body-sm fd-ui-text-muted">{{ comparison }}</p>
                 }
-            } @else {
-                @let insight = insightView();
-                <aside
-                    class="nutrition-trend__insight"
-                    [class.nutrition-trend__insight--positive]="insight.tone === 'positive'"
-                    [class.nutrition-trend__insight--neutral]="insight.tone === 'neutral'"
-                >
-                    <div class="nutrition-trend__insight-heading fd-row fd-gap-sm">
-                        <span class="nutrition-trend__insight-icon fd-place-center"><fd-ui-icon [name]="insight.icon" /></span>
-                        <h3 class="fd-ui-action-text">{{ insight.title }}</h3>
-                    </div>
-                    @if (insight.comparison; as comparison) {
-                        <p class="fd-ui-body-sm fd-ui-text-muted">{{ comparison }}</p>
-                    }
-                    <p class="fd-ui-body-sm fd-ui-text-muted">{{ insight.hint }}</p>
-                    @if (insight.showDetails) {
-                        <button type="button" class="nutrition-trend__details fd-ui-action-text" (click)="details.emit()">
-                            {{ 'NUTRITION_TREND.DETAILS' | translate }}
-                        </button>
-                    }
-                </aside>
-            }
+                <p class="fd-ui-body-sm fd-ui-text-muted">{{ insight.hint }}</p>
+                @if (insight.showDetails) {
+                    <button type="button" class="nutrition-trend__details fd-ui-action-text" (click)="details.emit()">
+                        {{ 'NUTRITION_TREND.DETAILS' | translate }}
+                    </button>
+                }
+            </aside>
         </div>
-    </fd-dashboard-widget-frame>
+    }
 </section>

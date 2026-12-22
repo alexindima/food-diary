@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 import {
+    type NutritionTrendGoals,
     type NutritionTrendInsight,
     type NutritionTrendPoint,
     NutritionWeeklyTrendCardComponent,
@@ -21,6 +22,7 @@ export class DashboardNutritionBlockComponent {
     public readonly currentDate = input.required<Date>();
     public readonly points = input.required<NutritionTrendPoint[]>();
     public readonly dailyGoal = input.required<number>();
+    public readonly nutrientGoals = input.required<NutritionTrendGoals>();
     public readonly insight = input.required<NutritionTrendInsight>();
     public readonly isToday = input.required<boolean>();
 

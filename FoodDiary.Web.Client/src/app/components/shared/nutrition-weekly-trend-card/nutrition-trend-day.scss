@@ -1,0 +1,245 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.nutrition-trend__details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fd-space-xs);
+    height: 100%;
+    padding-inline-start: var(--fd-space-md);
+    border-inline-start: var(--fd-border-default);
+    --fd-icon-size: var(--fd-size-icon-sm);
+}
+
+.nutrition-trend__day-date {
+    color: var(--fd-color-text);
+    font-size: var(--fd-text-body-xs-size);
+    font-weight: var(--fd-font-weight-semibold);
+
+    fd-ui-icon {
+        color: var(--fd-color-primary-600);
+    }
+}
+
+.nutrition-trend__values {
+    display: grid;
+    align-content: center;
+    gap: var(--fd-space-xxs);
+    min-height: calc(var(--fd-text-metric-lg-size) * 1.15 + var(--fd-space-xxs) + 1.25rem);
+}
+
+.nutrition-trend__day-calories {
+    font-size: var(--fd-text-metric-lg-size);
+    font-weight: var(--fd-font-weight-semibold);
+    line-height: var(--fd-text-metric-lg-line-height);
+    letter-spacing: var(--fd-text-metric-hero-tracking);
+    white-space: nowrap;
+
+    span {
+        font-weight: var(--fd-font-weight-regular);
+        letter-spacing: normal;
+    }
+}
+
+.nutrition-trend__day-goal {
+    font-size: var(--fd-text-helper-size);
+    span {
+        margin-inline-start: var(--fd-space-xxs);
+    }
+}
+
+.nutrition-trend__over {
+    color: var(--fd-color-nutrition-fats-text);
+    font-weight: var(--fd-font-weight-semibold);
+}
+
+.nutrition-trend__metrics {
+    display: grid;
+    gap: var(--fd-space-xxs);
+    padding-top: var(--fd-space-xs);
+    border-top: var(--fd-border-subtle);
+}
+
+.nutrition-trend__metric {
+    display: grid;
+    grid-template-columns: var(--fd-space-sm) 1fr minmax(0, 48px) minmax(3rem, auto);
+    align-items: center;
+    min-width: 0;
+    min-height: var(--fd-size-control-md);
+    padding: var(--fd-space-xxs) var(--fd-space-xs);
+    gap: var(--fd-space-xs);
+    background: transparent;
+    border: 0;
+    border-radius: var(--fd-radius-button);
+    color: var(--fd-color-text-muted);
+    font-family: inherit;
+    font-size: var(--fd-text-body-micro-size);
+    text-align: start;
+    cursor: pointer;
+
+    strong {
+        font-size: var(--fd-text-body-xs-size);
+        font-weight: var(--fd-font-weight-semibold);
+        text-align: end;
+        white-space: nowrap;
+        color: var(--fd-color-text);
+    }
+
+    &:hover {
+        background: color-mix(in srgb, var(--metric-color) 8%, transparent);
+        color: var(--fd-color-text);
+    }
+    &[aria-pressed='true'] {
+        background: color-mix(in srgb, var(--metric-color) 14%, transparent);
+        box-shadow: inset 0 0 0 var(--fd-border-width) color-mix(in srgb, var(--metric-color) 72%, transparent);
+        color: var(--fd-color-text);
+        font-weight: var(--fd-font-weight-semibold);
+    }
+}
+
+.nutrition-trend__marker {
+    --fd-icon-size: var(--fd-space-sm);
+    width: var(--fd-space-sm);
+    height: var(--fd-space-sm);
+    background-color: var(--metric-color);
+    border-radius: var(--fd-radius-xs);
+    color: var(--fd-bg-surface);
+
+    fd-ui-icon[hidden] {
+        display: none;
+    }
+
+    [aria-pressed='true'] & {
+        background-color: color-mix(in srgb, var(--metric-color) 70%, var(--fd-color-text));
+    }
+}
+
+.nutrition-trend__mini {
+    min-width: 0;
+    pointer-events: none;
+    text-align: center;
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-helper-size);
+    padding-inline: var(--fd-space-xxs);
+
+    fd-ui-line-chart {
+        --fd-line-chart-height: var(--fd-size-icon-sm);
+        --fd-line-chart-axis-opacity: 0;
+        --fd-line-chart-stroke-width: 1.65;
+        --fd-line-chart-stroke-opacity: 0.75;
+        --fd-line-chart-point-size: 5px;
+    }
+}
+
+.nutrition-trend__action {
+    margin-top: auto;
+    min-height: var(--fd-size-control-sm);
+}
+
+.nutrition-trend__open-day {
+    min-height: inherit;
+    color: var(--fd-color-primary-600);
+    font-weight: var(--fd-font-weight-semibold);
+    font-size: var(--fd-text-body-micro-size);
+    border-radius: var(--fd-radius-sm);
+    text-decoration: none;
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.nutrition-trend__open-day:focus-visible,
+.nutrition-trend__metric:focus-visible {
+    outline: var(--fd-outline-focus);
+    outline-offset: var(--fd-outline-offset);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .nutrition-trend__metric {
+        transition: background-color 180ms ease;
+    }
+    .nutrition-trend__open-day {
+        animation: trend-link-in 200ms ease-out;
+    }
+}
+@keyframes trend-link-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--fd-space-xxs));
+    }
+}
+
+@container (max-width: 720px) {
+    .nutrition-trend__details {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        height: auto;
+        padding: var(--fd-space-sm) 0 0;
+        border-inline-start: 0;
+        border-top: var(--fd-border-default);
+    }
+    .nutrition-trend__action {
+        grid-area: 1 / 2;
+        margin: 0;
+    }
+    .nutrition-trend__values {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: var(--fd-space-xs);
+        min-height: var(--fd-size-control-xxs);
+    }
+    .nutrition-trend__day-calories {
+        font-size: var(--fd-text-metric-md-size);
+    }
+    .nutrition-trend__metrics {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--fd-space-xs);
+    }
+    .nutrition-trend__metric:not(:hover, [aria-pressed='true']) {
+        background: var(--fd-bg-surface-muted);
+    }
+}
+
+@container (max-width: 464px) {
+    .nutrition-trend__mini {
+        display: none;
+    }
+    .nutrition-trend__metric {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        font-size: var(--fd-text-helper-size);
+        gap: var(--fd-space-xxs);
+        padding-inline: var(--fd-space-xxs);
+
+        strong {
+            font-size: inherit;
+        }
+    }
+    .nutrition-trend__day-date,
+    .nutrition-trend__open-day {
+        font-size: var(--fd-text-body-nano-size);
+        gap: var(--fd-space-xxs);
+    }
+}
+
+@container (max-width: 330px) {
+    .nutrition-trend__metric {
+        grid-template-columns: auto minmax(0, 1fr);
+        strong {
+            grid-column: 2;
+            text-align: start;
+        }
+    }
+}
+
+@media (pointer: coarse) {
+    .nutrition-trend__metric,
+    .nutrition-trend__action {
+        min-height: var(--fd-size-control-touch);
+    }
+}

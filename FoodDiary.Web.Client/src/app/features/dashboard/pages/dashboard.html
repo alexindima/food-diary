@@ -6,6 +6,21 @@
     [class.dashboard--editing]="layout.isEditingLayout()"
 >
     <fd-page-header [title]="dashboardTitle()" [subtitle]="'DASHBOARD.SUBTITLE' | translate" [compactActions]="true">
+        <fd-ui-button
+            class="dashboard__today-action"
+            data-fd-overflow-primary
+            variant="primary"
+            fill="outline"
+            icon="today"
+            [hidden]="isTodaySelected()"
+            [disabled]="layout.isEditingLayout()"
+            [disabledReason]="'DISABLED_HINTS.EDIT_LAYOUT_ACTIVE' | translate"
+            [ariaLabel]="'DASHBOARD.TITLE_SHORT' | translate"
+            (click)="navigateDashboardDateAsync(null)"
+        >
+            {{ 'DASHBOARD.TITLE_SHORT' | translate }}
+        </fd-ui-button>
+
         <div
             class="dashboard__date-group fd-inline-center"
             data-tour-id="dashboard-date-picker"
@@ -203,6 +218,7 @@
                             [currentDate]="selectedDate()"
                             [points]="weeklyCalories()"
                             [dailyGoal]="snapshot()?.dailyGoal ?? 0"
+                            [nutrientGoals]="nutrientGoals()"
                             [insight]="nutritionInsight()"
                             [isToday]="isTodaySelected()"
                             (blockToggle)="layout.toggleBlock('nutrition')"

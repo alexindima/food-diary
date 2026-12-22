@@ -1,0 +1,76 @@
+@let data = day();
+<aside class="nutrition-trend__details">
+    <div class="nutrition-trend__day-date fd-row fd-align-center fd-gap-xs">
+        <fd-ui-icon name="calendar_today" />
+        <span>{{ data.fullDateLabel }}</span>
+    </div>
+    <div class="nutrition-trend__values" aria-live="polite" aria-atomic="true">
+        <span class="fd-visually-hidden-focusable">{{ data.fullDateLabel }}</span>
+        @if (data.hasEntries) {
+            <div class="nutrition-trend__day-calories">
+                {{ data.calorieLabel }}
+                <span class="fd-ui-caption fd-ui-text-muted">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+            </div>
+            @if (data.goalPercent !== null) {
+                <div class="nutrition-trend__day-goal fd-ui-text-muted">
+                    {{ 'NUTRITION_TREND.DAY_GOAL' | translate: { value: data.goalPercent } }}
+                    <span aria-hidden="true">·</span>
+                    <span [class.nutrition-trend__over]="data.above">
+                        {{ data.balanceKey | translate: { value: data.difference } }}
+                    </span>
+                </div>
+            }
+        } @else {
+            <span class="nutrition-trend__no-entries fd-ui-text-muted">{{ 'NUTRITION_TREND.NO_ENTRIES' | translate }}</span>
+        }
+    </div>
+    <div class="nutrition-trend__metrics" role="group" [attr.aria-label]="'NUTRITION_TREND.CHOOSE_METRIC' | translate">
+        @for (metric of data.metrics; track metric.key) {
+            @let chosen = active() === metric.key;
+            <!-- Each toggle contains a plotted series and a value, beyond a text/icon button's slots. -->
+            <button
+                type="button"
+                [class]="`nutrition-trend__metric nutrition-trend__metric--${metric.key}`"
+                [style.--metric-color]="metric.color"
+                [attr.aria-pressed]="chosen"
+                (click)="nutrientSelected.emit(metric.key)"
+            >
+                <span class="nutrition-trend__marker fd-place-center" aria-hidden="true">
+                    <fd-ui-icon name="check" [hidden]="!chosen" />
+                </span>
+                <span>{{ metric.label | translate }}</span>
+                <span class="nutrition-trend__mini" aria-hidden="true">
+                    @if (chosen && metric.percent !== null) {
+                        {{ metric.percent }}%
+                    } @else {
+                        <fd-ui-line-chart
+                            density="sparkline"
+                            emptyLabel=""
+                            [points]="metric.series"
+                            [lineColor]="metric.color"
+                            [connectNulls]="false"
+                            [showPoints]="false"
+                            [minValue]="0"
+                        />
+                    }
+                </span>
+                <strong>{{ metric.value === null ? '—' : `${metric.value} ${('GENERAL.UNITS.G' | translate)}` }}</strong>
+            </button>
+        }
+    </div>
+    <div class="nutrition-trend__action">
+        @if (data.dateKey !== currentDateKey()) {
+            <a
+                class="nutrition-trend__open-day fd-inline-center fd-gap-xs"
+                routerLink="/dashboard"
+                queryParamsHandling="merge"
+                info="smooth-scroll-to-top"
+                [queryParams]="{ date: data.dateKey }"
+                [attr.aria-label]="`${('NUTRITION_TREND.OPEN_DAY' | translate)}, ${data.fullDateLabel}`"
+            >
+                {{ 'NUTRITION_TREND.OPEN_DAY' | translate }}
+                <fd-ui-icon name="arrow_forward" />
+            </a>
+        }
+    </div>
+</aside>

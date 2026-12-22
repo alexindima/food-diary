@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 584,
-    "componentsWithoutDirectSpecs": 170,
-    "inputs": 2081,
-    "outputs": 631,
+    "components": 586,
+    "componentsWithoutDirectSpecs": 171,
+    "inputs": 2092,
+    "outputs": 633,
     "apiCalls": 359,
-    "templatesWithTranslations": 438,
-    "translationKeys": 2607,
-    "consumerEdges": 1515,
-    "consumedComponents": 383,
+    "templatesWithTranslations": 439,
+    "translationKeys": 2611,
+    "consumerEdges": 1522,
+    "consumedComponents": 385,
     "unconsumedComponents": 200
   },
   "components": [
@@ -4138,6 +4138,11 @@
         {
           "name": "dailyGoal",
           "type": "number",
+          "required": true
+        },
+        {
+          "name": "nutrientGoals",
+          "type": "NutritionTrendGoals",
           "required": true
         },
         {
@@ -10376,6 +10381,55 @@
       ],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/top-loader/fd-ui-top-loader.spec.ts"
+    },
+    {
+      "class": "FdUiTrendChartComponent",
+      "selector": "fd-ui-trend-chart",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.scss"
+      ],
+      "inputs": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "categories",
+          "type": "readonly FdUiBarChartCategory[]",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "type": "'bars' | 'line'",
+          "required": false
+        },
+        {
+          "name": "axisUnit",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "axisValueFormatter",
+          "type": "(value: number) => string",
+          "required": false
+        },
+        {
+          "name": "referenceValue",
+          "type": "number | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "categorySelected",
+          "type": "number"
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.spec.ts"
     },
     {
       "class": "FdUiWeekPickerComponent",
@@ -18978,6 +19032,40 @@
       "specPath": null
     },
     {
+      "class": "NutritionTrendDayComponent",
+      "selector": "fd-nutrition-trend-day",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.scss"
+      ],
+      "inputs": [
+        {
+          "name": "day",
+          "type": "TrendDay",
+          "required": true
+        },
+        {
+          "name": "currentDateKey",
+          "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "active",
+          "type": "TrendNutrient | null",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "nutrientSelected",
+          "type": "TrendNutrient"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "NutritionWeeklyTrendCardComponent",
       "selector": "fd-nutrition-weekly-trend-card",
       "feature": "shared",
@@ -19015,6 +19103,11 @@
         {
           "name": "currentDate",
           "type": "Date | null",
+          "required": false
+        },
+        {
+          "name": "nutrientGoals",
+          "type": "NutritionTrendGoals",
           "required": false
         }
       ],
@@ -27498,6 +27591,7 @@
         "DASHBOARD.ACTIONS.START_TOUR",
         "DASHBOARD.LOADING",
         "DASHBOARD.SUBTITLE",
+        "DASHBOARD.TITLE_SHORT",
         "DISABLED_HINTS.EDIT_LAYOUT_ACTIVE",
         "DISABLED_HINTS.OPERATION_BUSY",
         "ERRORS.RETRY"
@@ -30387,19 +30481,29 @@
     },
     {
       "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.html",
+      "keys": [
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
+        "NUTRITION_TREND.CHOOSE_METRIC",
+        "NUTRITION_TREND.DAY_GOAL",
+        "NUTRITION_TREND.NO_ENTRIES",
+        "NUTRITION_TREND.OPEN_DAY"
+      ]
+    },
+    {
+      "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.html",
       "keys": [
         "GENERAL.NUTRIENTS.CARB",
         "GENERAL.NUTRIENTS.FAT",
         "GENERAL.NUTRIENTS.PROTEIN",
-        "GENERAL.UNITS.G",
         "GENERAL.UNITS.KCAL",
-        "NUTRITION_TREND.DAY_GOAL",
+        "NUTRITION_TREND.BACK",
+        "NUTRITION_TREND.COMPOSITION",
         "NUTRITION_TREND.DETAILS",
         "NUTRITION_TREND.GOAL",
-        "NUTRITION_TREND.OPEN_DAY",
         "NUTRITION_TREND.RANGE_LABEL",
-        "NUTRITION_TREND.STACK_NOTE",
         "NUTRITION_TREND.TITLE",
         "SHARED.NUTRIENTS_SUMMARY.FIBER"
       ]
@@ -33547,6 +33651,7 @@
         "dailyGoal",
         "insight",
         "isToday",
+        "nutrientGoals",
         "points",
         "shouldRender",
         "state"
@@ -33666,19 +33771,6 @@
       "outputsHandled": [
         "blockToggle"
       ]
-    },
-    {
-      "component": "DashboardWidgetFrameComponent",
-      "selector": "fd-dashboard-widget-frame",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-frame/dashboard-widget-frame.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "helpText",
-        "title"
-      ],
-      "outputsHandled": []
     },
     {
       "component": "DashboardWidgetFrameComponent",
@@ -33816,6 +33908,20 @@
         "iconLabel",
         "iconName",
         "iconTone",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "DashboardWidgetHeaderComponent",
+      "selector": "fd-dashboard-widget-header",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-header/dashboard-widget-header.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "headingLevel",
+        "helpText",
         "title"
       ],
       "outputsHandled": []
@@ -34913,6 +35019,19 @@
       "outputsHandled": []
     },
     {
+      "component": "FdUiBarChartAxisComponent",
+      "selector": "fd-ui-bar-chart-axis",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-axis.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "axisUnit",
+        "tickLabels"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "FdUiBarChartCategoriesComponent",
       "selector": "fd-ui-bar-chart-categories",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-categories.ts",
@@ -34957,12 +35076,9 @@
         "layout",
         "referenceLines",
         "scaleMaximum",
-        "selectable",
         "title"
       ],
-      "outputsHandled": [
-        "categorySelected"
-      ]
+      "outputsHandled": []
     },
     {
       "component": "FdUiBarChartComponent",
@@ -35005,6 +35121,19 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-surface.ts",
       "consumerFeature": "fd-ui-kit",
       "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "referenceLineViews",
+        "tickLabels"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiBarChartSurfaceComponent",
+      "selector": "fd-ui-bar-chart-surface",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-surface.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.html",
       "occurrences": 1,
       "inputsUsed": [
         "referenceLineViews",
@@ -36490,6 +36619,22 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "fill",
+        "icon",
+        "iconSize",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/page-header/page-header.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -37318,7 +37463,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
-      "occurrences": 5,
+      "occurrences": 6,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
@@ -43672,8 +43817,20 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.html",
       "occurrences": 3,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.html",
+      "occurrences": 1,
       "inputsUsed": [
         "name"
       ],
@@ -46406,6 +46563,24 @@
       "component": "FdUiLineChartComponent",
       "selector": "fd-ui-line-chart",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/line-chart/fd-ui-line-chart.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "connectNulls",
+        "density",
+        "emptyLabel",
+        "lineColor",
+        "minValue",
+        "points",
+        "showPoints"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiLineChartComponent",
+      "selector": "fd-ui-line-chart",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/line-chart/fd-ui-line-chart.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.html",
       "occurrences": 1,
@@ -47703,6 +47878,7 @@
         "appearance",
         "ariaLabel",
         "fitContent",
+        "fullWidth",
         "options",
         "selectedValue",
         "size",
@@ -49471,6 +49647,25 @@
       "outputsHandled": []
     },
     {
+      "component": "FdUiTrendChartComponent",
+      "selector": "fd-ui-trend-chart",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "axisUnit",
+        "axisValueFormatter",
+        "categories",
+        "mode",
+        "referenceValue",
+        "title"
+      ],
+      "outputsHandled": [
+        "categorySelected"
+      ]
+    },
+    {
       "component": "FdUiWeekPickerComponent",
       "selector": "fd-ui-week-picker",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/week-picker/fd-ui-week-picker.ts",
@@ -51061,6 +51256,22 @@
       "outputsHandled": []
     },
     {
+      "component": "NutritionTrendDayComponent",
+      "selector": "fd-nutrition-trend-day",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "active",
+        "currentDateKey",
+        "day"
+      ],
+      "outputsHandled": [
+        "nutrientSelected"
+      ]
+    },
+    {
       "component": "NutritionWeeklyTrendCardComponent",
       "selector": "fd-nutrition-weekly-trend-card",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.ts",
@@ -51073,6 +51284,7 @@
         "insight",
         "interactive",
         "isToday",
+        "nutrientGoals",
         "points"
       ],
       "outputsHandled": [

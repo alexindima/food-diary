@@ -13,6 +13,7 @@
 .fd-ui-line-chart__axis {
     stroke: var(--fd-color-border);
     stroke-width: 1;
+    opacity: var(--fd-line-chart-axis-opacity);
 }
 
 .fd-ui-line-chart__grid-line {
@@ -47,5 +48,6 @@
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
-    stroke-width: 2.4;
+    stroke-width: var(--fd-line-chart-stroke-width);
+    stroke-opacity: var(--fd-line-chart-stroke-opacity);
 }

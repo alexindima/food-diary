@@ -1,6 +1,9 @@
 @use '../chart/chart-size';
 
 :host {
+    --fd-line-chart-stroke-width: 2.4;
+    --fd-line-chart-stroke-opacity: 1;
+    --fd-line-chart-axis-opacity: 1;
     --fd-line-chart-point-size: 10px;
     --fd-line-chart-angled-axis-height: 40px;
     --fd-line-chart-stacked-axis-height: calc(1lh + var(--fd-line-chart-x-axis-label-offset));

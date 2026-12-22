@@ -11,6 +11,7 @@ export type FdUiLineChartReferenceLine = {
 
 export type FdUiLineChartPointViewModel = {
     label: string;
+    showMarker?: boolean;
     seriesLabel: string;
     value: number;
     x: number;
