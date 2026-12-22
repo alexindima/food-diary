@@ -75,6 +75,15 @@ export class FastingPanoramaComponent {
     public readonly minuteOfDay = input.required<number>();
     public readonly eating = input(false);
 
+    protected readonly sparks = [
+        { x: 314, y: 52 },
+        { x: 390, y: 85 },
+        { x: 482, y: 28 },
+        { x: 541, y: 67 },
+        { x: 633, y: 21 },
+        { x: 707, y: 83 },
+    ];
+
     protected readonly pines = [
         'translate(646 206) scale(.09)',
         'translate(652 206) scale(.12)',

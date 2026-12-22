@@ -27,11 +27,17 @@
         var(--fd-color-primary-300) 100%
     );
     box-shadow: var(--fd-shadow-accent-glow);
-    @media (prefers-reduced-motion: no-preference) {
-        animation: fd-ui-top-loader-slide 1.05s ease-in-out infinite;
-    }
     transform-origin: left center;
-    will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fd-ui-top-loader__bar {
+        animation: fd-ui-top-loader-slide 1.05s ease-in-out infinite paused;
+    }
+
+    .fd-ui-top-loader--visible .fd-ui-top-loader__bar {
+        animation-play-state: running;
+    }
 }
 
 @keyframes fd-ui-top-loader-slide {
@@ -55,7 +61,5 @@
 
     .fd-ui-top-loader__bar {
         width: 100%;
-        animation: none;
-        will-change: auto;
     }
 }

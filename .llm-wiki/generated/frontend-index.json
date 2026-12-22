@@ -5099,7 +5099,7 @@
       "role": "Component",
       "selector": "fd-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "line": 118
+      "line": 122
     },
     {
       "name": "DietologistService",

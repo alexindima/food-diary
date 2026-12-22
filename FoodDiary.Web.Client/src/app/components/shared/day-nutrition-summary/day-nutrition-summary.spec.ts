@@ -85,6 +85,8 @@ describe('Day summary', () => {
         const data = { ...DAY, dailyConsumed: 0, meals: [], nutrientBars: null };
         const { fixture, get, host } = render(data);
         expect(host.querySelectorAll('.twinkle')).toHaveLength(STARS);
+        // Keep the moving stars outside the SVG to avoid per-frame layout of the whole illustration.
+        expect(host.querySelector('svg .twinkle')).toBeNull();
         expect(host.querySelector('fd-day-summary-empty button')).toBeNull();
         expect(get('.control').hidden).toBe(true);
         fixture.componentRef.setInput('data', { ...data, meals: [{ ...requiredItem(MEALS, 0), calories: 0 }] });

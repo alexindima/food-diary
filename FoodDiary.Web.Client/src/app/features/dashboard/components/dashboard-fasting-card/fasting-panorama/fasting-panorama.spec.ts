@@ -20,6 +20,7 @@ describe('FastingPanoramaComponent', () => {
         expect(scene.querySelector('[id]')).toBeNull();
         expect(scene.style.getPropertyValue('--sun')).toBe('1');
         expect(scene.style.getPropertyValue('--stars')).toBe('0');
+        expect(scene.querySelector('.spark')).toBeNull();
         expect(scene.style.getPropertyValue('--birds')).toBe('1');
         const noonArc = scene.style.getPropertyValue('--arc');
         const noonSky = scene.style.getPropertyValue('--sky');
@@ -33,6 +34,7 @@ describe('FastingPanoramaComponent', () => {
         fixture.detectChanges();
         expect(scene.style.getPropertyValue('--sun')).toBe('0');
         expect(scene.style.getPropertyValue('--stars')).toBe('1');
+        expect(scene.querySelector('.spark')).not.toBeNull();
         expect(scene.style.getPropertyValue('--birds')).toBe('0');
     });
 

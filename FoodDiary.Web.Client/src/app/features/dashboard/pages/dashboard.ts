@@ -1,4 +1,4 @@
-import { formatDate, NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, formatDate, NgTemplateOutlet } from '@angular/common';
 import {
     afterNextRender,
     ChangeDetectionStrategy,
@@ -113,9 +113,14 @@ import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-tre
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'dashboard-host',
+        '[style.--dashboard-motion-state]': "motionActive() ? 'running' : 'paused'",
+        '(window:blur)': 'motionActive.set(false)',
+        '(window:focus)': 'syncMotion()',
+        '(document:visibilitychange)': 'syncMotion()',
     },
 })
 export class DashboardComponent {
+    private readonly document = inject(DOCUMENT);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly navigationService = inject(NavigationService);
@@ -133,6 +138,7 @@ export class DashboardComponent {
     protected readonly facade = inject(DashboardFacade);
     protected readonly layout = inject(DashboardLayoutService);
     protected readonly setup = inject(DashboardSetupFacade);
+    protected readonly motionActive = signal(false);
 
     public readonly date = input<string | null, string | string[] | undefined>(null, {
         transform: value => (Array.isArray(value) ? value[0] : value) ?? null,
@@ -387,6 +393,7 @@ export class DashboardComponent {
             });
         });
         afterNextRender(() => {
+            this.syncMotion();
             this.observeDashboardWidth();
         });
         const handler: UnsavedChangesHandler = {
@@ -547,6 +554,10 @@ export class DashboardComponent {
         }
 
         void this.navigationService.navigateToFastingAsync();
+    }
+
+    protected syncMotion(): void {
+        this.motionActive.set(this.document.visibilityState === 'visible' && this.document.hasFocus());
     }
 
     private observeDashboardWidth(): void {

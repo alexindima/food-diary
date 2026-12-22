@@ -1,4 +1,5 @@
 :host {
+    position: relative;
     display: block;
     flex: none;
     width: clamp(4rem, 25cqi, 6.25rem);
@@ -7,20 +8,27 @@ svg {
     display: block;
     width: 100%;
 }
+.flame,
+.spark {
+    position: absolute;
+    inset: 0;
+}
+.spark {
+    fill: var(--fd-color-amber-500);
+}
 @media (prefers-reduced-motion: no-preference) {
-    .flame,
-    .spark {
-        transform-box: fill-box;
-        transform-origin: center;
-    }
     .flame {
-        transform-origin: center bottom;
+        transform-origin: calc(70 / 104 * 100%) calc(57 / 82 * 100%);
         animation: burn 3.2s ease-in-out infinite;
+        animation-play-state: var(--dashboard-motion-state, running);
     }
     .spark {
+        transform-origin: calc(89 / 104 * 100%) calc(11 / 82 * 100%);
         animation: twinkle 3s ease-in-out infinite;
+        animation-play-state: var(--dashboard-motion-state, running);
     }
     .spark:last-child {
+        transform-origin: calc(46 / 104 * 100%) calc(64 / 82 * 100%);
         animation-delay: -1.5s;
     }
 }

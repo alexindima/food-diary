@@ -500,6 +500,37 @@ it('toggles fasting by keyboard in edit mode and navigates only from the plan in
     });
 });
 
+it('runs decorative motion only while the dashboard is visible and its window has focus', async () => {
+    const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    onTestFinished(() => {
+        focus.mockRestore();
+        visibility.mockRestore();
+    });
+    const { harness } = await renderDashboardAsync();
+    const motion = (): string | undefined => {
+        redraw(harness);
+        return harness.routeNativeElement?.style.getPropertyValue('--dashboard-motion-state');
+    };
+
+    expect(motion()).toBe('paused');
+    focus.mockReturnValue(true);
+    window.dispatchEvent(new Event('focus'));
+    expect(motion()).toBe('running');
+
+    focus.mockReturnValue(false);
+    window.dispatchEvent(new Event('blur'));
+    expect(motion()).toBe('paused');
+    visibility.mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    focus.mockReturnValue(true);
+    window.dispatchEvent(new Event('focus'));
+    expect(motion()).toBe('paused');
+    visibility.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(motion()).toBe('running');
+});
+
 describe('Dashboard layout initialization', () => {
     it('keeps the first customized layout visible when the save response omits the saved layout', async () => {
         const { harness, updateLayout } = await renderDashboardAsync({ ...makeSnapshot(), dashboardLayout: null });

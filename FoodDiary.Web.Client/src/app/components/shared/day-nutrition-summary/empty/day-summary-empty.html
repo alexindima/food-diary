@@ -1,110 +1,123 @@
-<svg class="welcome-art" viewBox="0 0 210 126" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-        <linearGradient x2="0" y2="1" [attr.id]="`${prefix}-halo`">
-            <stop stop-color="var(--accent)" stop-opacity=".12" />
-            <stop offset="1" stop-color="var(--accent)" stop-opacity="0" />
-        </linearGradient>
-        <linearGradient x2=".35" y2="1" [attr.id]="`${prefix}-dawn`">
-            <stop stop-color="var(--sun)" stop-opacity=".86" />
-            <stop offset="1" stop-color="var(--sun)" stop-opacity=".25" />
-        </linearGradient>
-        <linearGradient x1=".2" y1="0" x2=".76" y2=".95" [attr.id]="`${prefix}-glaze`">
-            <stop stop-color="var(--tip)" />
-            <stop offset=".52" stop-color="var(--accent)" />
-            <stop offset="1" stop-color="var(--deep)" />
-        </linearGradient>
-        <linearGradient x2=".9" y2=".2" [attr.id]="`${prefix}-berry`">
-            <stop stop-color="var(--fruit)" />
-            <stop offset=".98" stop-color="var(--fiber)" />
-        </linearGradient>
-        <g [attr.id]="`${prefix}-blueberry`">
-            <circle r="7.3" fill="var(--blueberry)" />
-            <path d="M-6 2C-4 6 4 5 6-4A7.25 7.25 0 1 1-6 2" fill="#15165b" opacity=".37" />
-            <path d="M-4.6-2.1q1.2-2.6 4-2.6" fill="none" stroke="var(--shine)" stroke-width="1.7" opacity=".72" stroke-linecap="round" />
-            <path d="m1.5-3 1.2 1.3 2-.5L4 0l1.1 1.4L3 1l-1.2 1.4L1 .7-.4 0l1.7-1z" fill="#202053" opacity=".68" />
+<div class="welcome-art" aria-hidden="true">
+    <svg viewBox="0 0 210 126" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient x2="0" y2="1" [attr.id]="`${prefix}-halo`">
+                <stop stop-color="var(--accent)" stop-opacity=".12" />
+                <stop offset="1" stop-color="var(--accent)" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient x2=".35" y2="1" [attr.id]="`${prefix}-dawn`">
+                <stop stop-color="var(--sun)" stop-opacity=".86" />
+                <stop offset="1" stop-color="var(--sun)" stop-opacity=".25" />
+            </linearGradient>
+            <linearGradient x1=".2" y1="0" x2=".76" y2=".95" [attr.id]="`${prefix}-glaze`">
+                <stop stop-color="var(--tip)" />
+                <stop offset=".52" stop-color="var(--accent)" />
+                <stop offset="1" stop-color="var(--deep)" />
+            </linearGradient>
+            <linearGradient x2=".9" y2=".2" [attr.id]="`${prefix}-berry`">
+                <stop stop-color="var(--fruit)" />
+                <stop offset=".98" stop-color="var(--fiber)" />
+            </linearGradient>
+            <g [attr.id]="`${prefix}-blueberry`">
+                <circle r="7.3" fill="var(--blueberry)" />
+                <path d="M-6 2C-4 6 4 5 6-4A7.25 7.25 0 1 1-6 2" fill="#15165b" opacity=".37" />
+                <path
+                    d="M-4.6-2.1q1.2-2.6 4-2.6"
+                    fill="none"
+                    stroke="var(--shine)"
+                    stroke-width="1.7"
+                    opacity=".72"
+                    stroke-linecap="round"
+                />
+                <path d="m1.5-3 1.2 1.3 2-.5L4 0l1.1 1.4L3 1l-1.2 1.4L1 .7-.4 0l1.7-1z" fill="#202053" opacity=".68" />
+            </g>
+            <g [attr.id]="`${prefix}-rasp`">
+                <path d="M-12 3C-11-4-7-10-2-12 1-14 8-7 11-1 14 6 9 12 2 11-7 11-13 9-12 3" [attr.fill]="`url(#${prefix}-berry)`" />
+                <path d="M-8 3Q-3-10-1-9 9 0 8 4 5 11-4 7T-8 3" fill="var(--shine)" opacity=".72" />
+                <path d="M-4 4Q-2-3 0-3T4 4Q1 8-4 4" fill="var(--fruit)" opacity=".48" />
+                <path
+                    d="M-8 0l1-1M-5-6l1-1M4-5l1 1M9 3v1M-5 9h1M4 9h1"
+                    fill="none"
+                    stroke="var(--shine)"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                />
+            </g>
+            <path d="M0-9C1.3-2 2-1.4 8.8 0 2 1.3 1.3 2 0 9-1.3 2-2 1.3-8.8 0-2-1.4-1.3-2 0-9" [attr.id]="`${prefix}-star`" />
+        </defs>
+        <ellipse cx="106" cy="109" rx="75" ry="7.3" fill="currentColor" opacity=".095" />
+        <ellipse cx="108" cy="109" rx="44" ry="4.3" fill="currentColor" opacity=".14" />
+        <path
+            d="M34 89C10 64 39 46 66 49 89 51 91 22 116 19 150 15 149 45 170 55 193 66 175 99 154 100L45 97Z"
+            [attr.fill]="`url(#${prefix}-halo)`"
+        />
+        <circle cx="77" cy="45" r="26" [attr.fill]="`url(#${prefix}-dawn)`" />
+        <g stroke="var(--sun)" stroke-linecap="round" stroke-width="2.85">
+            <path d="M77 10V5M60 15l-2.4-4.4M47 27l-4.5-2.6M41 44h-6M95 15l2.4-4.4" />
         </g>
-        <g [attr.id]="`${prefix}-rasp`">
-            <path d="M-12 3C-11-4-7-10-2-12 1-14 8-7 11-1 14 6 9 12 2 11-7 11-13 9-12 3" [attr.fill]="`url(#${prefix}-berry)`" />
-            <path d="M-8 3Q-3-10-1-9 9 0 8 4 5 11-4 7T-8 3" fill="var(--shine)" opacity=".72" />
-            <path d="M-4 4Q-2-3 0-3T4 4Q1 8-4 4" fill="var(--fruit)" opacity=".48" />
-            <path
-                d="M-8 0l1-1M-5-6l1-1M4-5l1 1M9 3v1M-5 9h1M4 9h1"
-                fill="none"
-                stroke="var(--shine)"
-                stroke-width="1.2"
-                stroke-linecap="round"
-            />
+        <g fill="none" stroke="currentColor" stroke-linecap="round" opacity=".34" stroke-width="1.6">
+            <path d="M39 39h20m-7-5h13M121 28h10" />
         </g>
-        <path d="M0-9C1.3-2 2-1.4 8.8 0 2 1.3 1.3 2 0 9-1.3 2-2 1.3-8.8 0-2-1.4-1.3-2 0-9" [attr.id]="`${prefix}-star`" />
-    </defs>
-    <ellipse cx="106" cy="109" rx="75" ry="7.3" fill="currentColor" opacity=".095" />
-    <ellipse cx="108" cy="109" rx="44" ry="4.3" fill="currentColor" opacity=".14" />
-    <path
-        d="M34 89C10 64 39 46 66 49 89 51 91 22 116 19 150 15 149 45 170 55 193 66 175 99 154 100L45 97Z"
-        [attr.fill]="`url(#${prefix}-halo)`"
-    />
-    <circle cx="77" cy="45" r="26" [attr.fill]="`url(#${prefix}-dawn)`" />
-    <g stroke="var(--sun)" stroke-linecap="round" stroke-width="2.85">
-        <path d="M77 10V5M60 15l-2.4-4.4M47 27l-4.5-2.6M41 44h-6M95 15l2.4-4.4" />
-    </g>
-    <g fill="none" stroke="currentColor" stroke-linecap="round" opacity=".34" stroke-width="1.6">
-        <path d="M39 39h20m-7-5h13M121 28h10" />
-    </g>
-    <g transform="translate(170 48)">
-        <g class="twinkle"><use fill="var(--morning)" [attr.href]="`#${prefix}-star`" /></g>
-    </g>
-    <g transform="translate(29 65) scale(.94)">
-        <g class="twinkle second"><use fill="currentColor" opacity=".85" [attr.href]="`#${prefix}-star`" /></g>
-    </g>
-    <g transform="translate(118 14) scale(.61)">
-        <g class="twinkle third"><use fill="var(--sprig)" [attr.href]="`#${prefix}-star`" /></g>
-    </g>
-    <circle cx="175" cy="73" r="2.4" fill="var(--sprig)" />
-    <circle cx="22" cy="50" r="1.9" fill="var(--morning)" />
-    <path d="M82 101h45v5c0 5-45 5-45 0Z" fill="var(--deep)" />
-    <path d="M47 58C50 88 73 106 104 106S157 89 161 58Z" [attr.fill]="`url(#${prefix}-glaze)`" />
-    <path d="M49 63c6 30 59 60 102 16-26 45-95 31-102-16" fill="#182773" opacity=".1" />
-    <path d="M61 77Q68 91 86 96" stroke="var(--shine)" opacity=".32" stroke-width="4.5" stroke-linecap="round" fill="none" />
-    <ellipse cx="104" cy="58" rx="57" ry="15" fill="var(--porcelain)" />
-    <ellipse cx="104" cy="58" rx="52" ry="12.5" fill="var(--deep)" opacity=".43" />
-    <path d="m111 56 35-42c7-8 14 1 8 7l-36 40Z" fill="var(--deep)" />
-    <path d="m111 55 35-42c6-7 13 0 7 6l-36 42Z" fill="var(--tip)" />
-    <path d="m132 33 16-18" stroke="var(--shine)" opacity=".78" fill="none" stroke-width="2.4" stroke-linecap="round" />
-    <path d="M52 59C56 49 79 45 91 45C103 41 130 45 136 49Q151 53 156 59C143 75 65 74 52 59" fill="var(--grain)" />
-    <path d="M51 58Q61 46 77 52Q87 41 102 49Q112 44 122 48C128 52 139 45 155 57Q128 70 101 65T51 58" fill="var(--shine)" opacity=".64" />
-    <g stroke="var(--seed)" stroke-width="2.1" stroke-linecap="round" opacity=".58">
-        <path d="m59 58 3-1m7-5 1 1m8 8 2 1m-10 0 3-1m24 4 2-1m18-8 2 1m12-1 2 1m-7 5 2-1m16-3 1-1m-6 6 2-1" />
-    </g>
-    <path d="M95 46C81 40 81 31 84 27Q101 29 100 45C102 31 110 27 119 28 119 39 111 47 95 46" fill="var(--sprig)" />
-    <path d="m87 31 11 14 16-13" fill="none" stroke="var(--shine)" opacity=".57" stroke-width="1.6" stroke-linecap="round" />
-    <use transform="translate(89 45) scale(.91)" [attr.href]="`#${prefix}-blueberry`" />
-    <use transform="translate(107 49) rotate(17) scale(1.18)" [attr.href]="`#${prefix}-rasp`" />
-    <use transform="translate(126 48) scale(.89)" [attr.href]="`#${prefix}-blueberry`" />
-    <use transform="translate(93 56) scale(1.14)" [attr.href]="`#${prefix}-blueberry`" />
-    <use transform="translate(77 53.5) rotate(-27) scale(.83)" [attr.href]="`#${prefix}-rasp`" />
-    <use transform="translate(116 60) scale(.83)" [attr.href]="`#${prefix}-blueberry`" />
-    <path d="M49 57C56 76 150 76 159 57" fill="none" stroke="var(--porcelain)" stroke-width="4.5" stroke-linecap="round" />
-    <path d="M50 57C58 72 121 75 150 63" fill="none" stroke="var(--shine)" stroke-width="2.2" stroke-linecap="round" />
-    <path
-        d="M93 86C98 93 106 93 113 85M103 82l.1 5"
-        fill="none"
-        stroke="var(--shine)"
-        stroke-linecap="round"
-        stroke-width="1.6"
-        opacity="0"
-    />
-    <path
-        d="M113 99C114 89 119 86 128 84 127 92 121 97 113 99M112 98C112 91 109 86 102 84 101 90 106 96 112 98"
-        fill="var(--shine)"
-        opacity=".82"
-    />
-    <path d="M113 90q-6-7 1-13 6 5-1 13" fill="var(--shine)" opacity=".82" />
-    <use transform="translate(158 102) scale(.98)" [attr.href]="`#${prefix}-blueberry`" />
-    <use transform="translate(145 106) scale(.79)" [attr.href]="`#${prefix}-blueberry`" />
-    <path d="M158 96q2-12 15-11-4 11-15 11M156 96q-8-3-6-12 7 2 6 12" fill="var(--sprig)" />
-    <ellipse cx="54" cy="106" rx="12" ry="3" fill="currentColor" opacity=".08" />
-    <use transform="translate(53 98) rotate(-13) scale(.83)" [attr.href]="`#${prefix}-rasp`" />
-</svg>
+        <circle cx="175" cy="73" r="2.4" fill="var(--sprig)" />
+        <circle cx="22" cy="50" r="1.9" fill="var(--morning)" />
+        <path d="M82 101h45v5c0 5-45 5-45 0Z" fill="var(--deep)" />
+        <path d="M47 58C50 88 73 106 104 106S157 89 161 58Z" [attr.fill]="`url(#${prefix}-glaze)`" />
+        <path d="M49 63c6 30 59 60 102 16-26 45-95 31-102-16" fill="#182773" opacity=".1" />
+        <path d="M61 77Q68 91 86 96" stroke="var(--shine)" opacity=".32" stroke-width="4.5" stroke-linecap="round" fill="none" />
+        <ellipse cx="104" cy="58" rx="57" ry="15" fill="var(--porcelain)" />
+        <ellipse cx="104" cy="58" rx="52" ry="12.5" fill="var(--deep)" opacity=".43" />
+        <path d="m111 56 35-42c7-8 14 1 8 7l-36 40Z" fill="var(--deep)" />
+        <path d="m111 55 35-42c6-7 13 0 7 6l-36 42Z" fill="var(--tip)" />
+        <path d="m132 33 16-18" stroke="var(--shine)" opacity=".78" fill="none" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M52 59C56 49 79 45 91 45C103 41 130 45 136 49Q151 53 156 59C143 75 65 74 52 59" fill="var(--grain)" />
+        <path
+            d="M51 58Q61 46 77 52Q87 41 102 49Q112 44 122 48C128 52 139 45 155 57Q128 70 101 65T51 58"
+            fill="var(--shine)"
+            opacity=".64"
+        />
+        <g stroke="var(--seed)" stroke-width="2.1" stroke-linecap="round" opacity=".58">
+            <path d="m59 58 3-1m7-5 1 1m8 8 2 1m-10 0 3-1m24 4 2-1m18-8 2 1m12-1 2 1m-7 5 2-1m16-3 1-1m-6 6 2-1" />
+        </g>
+        <path d="M95 46C81 40 81 31 84 27Q101 29 100 45C102 31 110 27 119 28 119 39 111 47 95 46" fill="var(--sprig)" />
+        <path d="m87 31 11 14 16-13" fill="none" stroke="var(--shine)" opacity=".57" stroke-width="1.6" stroke-linecap="round" />
+        <use transform="translate(89 45) scale(.91)" [attr.href]="`#${prefix}-blueberry`" />
+        <use transform="translate(107 49) rotate(17) scale(1.18)" [attr.href]="`#${prefix}-rasp`" />
+        <use transform="translate(126 48) scale(.89)" [attr.href]="`#${prefix}-blueberry`" />
+        <use transform="translate(93 56) scale(1.14)" [attr.href]="`#${prefix}-blueberry`" />
+        <use transform="translate(77 53.5) rotate(-27) scale(.83)" [attr.href]="`#${prefix}-rasp`" />
+        <use transform="translate(116 60) scale(.83)" [attr.href]="`#${prefix}-blueberry`" />
+        <path d="M49 57C56 76 150 76 159 57" fill="none" stroke="var(--porcelain)" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M50 57C58 72 121 75 150 63" fill="none" stroke="var(--shine)" stroke-width="2.2" stroke-linecap="round" />
+        <path
+            d="M93 86C98 93 106 93 113 85M103 82l.1 5"
+            fill="none"
+            stroke="var(--shine)"
+            stroke-linecap="round"
+            stroke-width="1.6"
+            opacity="0"
+        />
+        <path
+            d="M113 99C114 89 119 86 128 84 127 92 121 97 113 99M112 98C112 91 109 86 102 84 101 90 106 96 112 98"
+            fill="var(--shine)"
+            opacity=".82"
+        />
+        <path d="M113 90q-6-7 1-13 6 5-1 13" fill="var(--shine)" opacity=".82" />
+        <use transform="translate(158 102) scale(.98)" [attr.href]="`#${prefix}-blueberry`" />
+        <use transform="translate(145 106) scale(.79)" [attr.href]="`#${prefix}-blueberry`" />
+        <path d="M158 96q2-12 15-11-4 11-15 11M156 96q-8-3-6-12 7 2 6 12" fill="var(--sprig)" />
+        <ellipse cx="54" cy="106" rx="12" ry="3" fill="currentColor" opacity=".08" />
+        <use transform="translate(53 98) rotate(-13) scale(.83)" [attr.href]="`#${prefix}-rasp`" />
+    </svg>
+    <span class="twinkle">
+        <svg viewBox="-9 -9 18 18"><use fill="var(--morning)" [attr.href]="`#${prefix}-star`" /></svg>
+    </span>
+    <span class="twinkle second">
+        <svg viewBox="-9 -9 18 18"><use fill="currentColor" opacity=".85" [attr.href]="`#${prefix}-star`" /></svg>
+    </span>
+    <span class="twinkle third">
+        <svg viewBox="-9 -9 18 18"><use fill="var(--sprig)" [attr.href]="`#${prefix}-star`" /></svg>
+    </span>
+</div>
 <div class="copy">
     <strong>{{ 'DASHBOARD.DAY_SUMMARY.PULSE_EMPTY_TITLE' | translate }}</strong>
     <p>{{ 'DASHBOARD.DAY_SUMMARY.PULSE_EMPTY_TEXT' | translate }}</p>

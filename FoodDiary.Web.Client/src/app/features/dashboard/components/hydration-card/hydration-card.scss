@@ -177,6 +177,7 @@
         opacity: 0;
         @media (prefers-reduced-motion: no-preference) {
             animation: hydration-bubble 4.8s ease-in infinite;
+            animation-play-state: var(--dashboard-motion-state, running);
         }
     }
 
