@@ -2451,7 +2451,7 @@ test.describe('dashboard regression measurement charts', () => {
             id: 'advice-1',
             locale: 'ru',
             value: 'Держите овощи под рукой для быстрых перекусов.',
-            tag: 'prep',
+            tag: 'busy-days',
             weight: 1,
         };
         const errors: string[] = [];
@@ -2466,8 +2466,14 @@ test.describe('dashboard regression measurement charts', () => {
         await expect(page.locator('fd-weight-trend-card').last().getByRole('button', { name: 'Добавить замер талии' })).toBeVisible();
         const advice = page.locator('fd-daily-advice-card');
         await advice.scrollIntoViewIfNeeded();
-        await expect(advice.locator('[fdDashboardWidgetHeaderEnd]')).toContainText('Подготовка');
-        await expect(advice).toContainText('Держите овощи');
+        await expect(advice.getByRole('heading', { name: 'Совет дня' })).toBeVisible();
+        const category = advice.getByText('Питание в загруженные дни', { exact: true });
+        await expect(category).toBeVisible();
+        const body = await dashboardBoundsAsync(advice.getByText('Держите овощи', { exact: false }));
+        const label = await dashboardBoundsAsync(category);
+        const frame = await dashboardBoundsAsync(advice);
+        expect(label.y).toBeGreaterThanOrEqual(body.y + body.height);
+        expect(label.x + label.width).toBeLessThanOrEqual(frame.x + frame.width);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await page.screenshot({ path: '../.artifacts/card-review-20261029/dashboard-empty-ru-mobile.png', fullPage: true });
         await page.locator('.dashboard__column--aside').screenshot({ path: '../.artifacts/card-review-20261029/cards-ru-mobile.png' });

@@ -3,62 +3,36 @@
 }
 
 .daily-advice-card {
-    --fd-color-accent: color-mix(in srgb, var(--fd-color-amber-500) 70%, var(--fd-color-text-muted));
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
+    --fd-color-accent: var(--fd-color-amber-500);
     border-radius: var(--fd-radius-card);
     padding: var(--fd-space-card-profile-gap);
     border: var(--fd-border-strong);
-    background: var(--fd-bg-card-surface);
+    background:
+        radial-gradient(circle at top left, color-mix(in srgb, var(--fd-color-accent) 9%, transparent), transparent 7rem),
+        var(--fd-bg-card-surface);
     box-shadow: var(--fd-shadow-lg);
     color: var(--fd-color-text);
+    overflow-wrap: anywhere;
 
-    &--loading {
-        opacity: 0.75;
-        pointer-events: none;
-    }
-
-    &__content {
-        gap: var(--fd-space-xs);
+    &__text,
+    &__status {
+        margin: 0;
+        text-wrap: pretty;
     }
 
     &__text {
         --fd-text-body-weight: var(--fd-font-weight-regular);
         --fd-text-body-line-height: 1.5;
-        margin: 0;
-        color: color-mix(in srgb, var(--fd-color-text) 90%, var(--fd-color-text-muted));
     }
 
-    &__chip {
-        display: inline-block;
-        padding: var(--fd-space-xxs) var(--fd-space-xs);
-        border-radius: var(--fd-radius-panel);
-        background: color-mix(in srgb, var(--fd-color-text-muted) 8%, transparent);
-        color: var(--fd-color-text-muted);
-        overflow-wrap: anywhere;
-    }
-
-    &__loading,
-    &__empty {
-        padding: var(--fd-space-micro) 0;
+    &__category {
+        margin-block-start: var(--fd-space-sm);
+        padding-block-start: var(--fd-space-sm);
+        border-block-start: var(--fd-border-subtle);
 
         fd-ui-icon {
-            color: var(--fd-color-sky-500);
+            flex: none;
+            color: var(--fd-color-primary-600);
         }
     }
-}
-
-.daily-advice-card::before {
-    content: '';
-    position: absolute;
-    inset-inline-end: -18%;
-    bottom: -24%;
-    width: 65%;
-    height: 90%;
-    background: var(--fd-color-text);
-    mask: url('/assets/images/daily-advice-bulb.svg') right bottom / contain no-repeat;
-    opacity: 0.025;
-    pointer-events: none;
-    z-index: -1;
 }

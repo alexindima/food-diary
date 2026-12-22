@@ -1,26 +1,22 @@
-<div class="daily-advice-card fd-stack fd-gap-sm" [class.daily-advice-card--loading]="isLoading()">
-    <fd-dashboard-widget-frame iconName="tips_and_updates" iconTone="energy" [title]="'DASHBOARD.ADVICE_TITLE' | translate">
-        <div fdDashboardWidgetHeaderEnd class="daily-advice-card__category">
-            @if (!isLoading() && adviceState()?.tagKey; as tagKey) {
-                <span class="daily-advice-card__chip fd-ui-overline">{{ tagKey | translate }}</span>
+<section class="daily-advice-card" [attr.aria-busy]="isLoading()">
+    <fd-dashboard-widget-frame
+        iconName="tips_and_updates"
+        iconTone="energy"
+        [title]="'DASHBOARD.ADVICE_TITLE' | translate"
+        [headingLevel]="3"
+    >
+        @if (isLoading()) {
+            <p class="daily-advice-card__status fd-ui-body-sm fd-ui-text-muted">{{ 'DASHBOARD.ADVICE_LOADING' | translate }}</p>
+        } @else if (adviceState(); as advice) {
+            <p class="daily-advice-card__text fd-ui-body">{{ advice.value }}</p>
+            @if (advice.category; as category) {
+                <footer class="daily-advice-card__category fd-row fd-align-center fd-gap-xs fd-ui-caption fd-ui-text-muted">
+                    <fd-ui-icon size="sm" [name]="category.icon" />
+                    <span>{{ category.key | translate }}</span>
+                </footer>
             }
-        </div>
-        <div class="daily-advice-card__body">
-            @if (isLoading()) {
-                <div class="daily-advice-card__loading fd-row fd-gap-xs fd-ui-action-text fd-ui-text-muted">
-                    <fd-ui-icon name="hourglass_empty" />
-                    <span>{{ 'DASHBOARD.ADVICE_LOADING' | translate }}</span>
-                </div>
-            } @else if (adviceState(); as advice) {
-                <div class="daily-advice-card__content fd-stack fd-gap-xs">
-                    <p class="daily-advice-card__text fd-ui-body">{{ advice.value }}</p>
-                </div>
-            } @else {
-                <div class="daily-advice-card__empty fd-row fd-gap-xs fd-ui-action-text fd-ui-text-muted">
-                    <fd-ui-icon name="lightbulb" />
-                    <span>{{ 'DASHBOARD.ADVICE_EMPTY' | translate }}</span>
-                </div>
-            }
-        </div>
+        } @else {
+            <p class="daily-advice-card__status fd-ui-body-sm fd-ui-text-muted">{{ 'DASHBOARD.ADVICE_EMPTY' | translate }}</p>
+        }
     </fd-dashboard-widget-frame>
-</div>
+</section>
