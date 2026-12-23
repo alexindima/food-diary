@@ -1073,19 +1073,38 @@ Global top-edge loading bar for long-running background requests.
 
 #### `fd-ui-toast-host`
 
-Global toast host. Mount once near the app root.
-Pass a translated `closeLabel` for the dismiss button's accessible name.
+Mount one host near the app root and pass a translated `closeLabel` for the
+dismiss button. The compact surface follows the active palette and Classic or
+Modern corner radii. Short messages fit on one line and longer messages wrap.
+Toasts stack at the bottom end of a wide viewport by default. At 768 px or
+less they appear centered, one at a time in arrival order. Only the visible
+toast counts down. Pages with bottom navigation reserve space above it via
+`--fd-space-toast-viewport-bottom-tablet`. Other pages use the default inset.
+
+The ring around the close button shows the remaining display time. Hover,
+hold or focus a toast to pause the countdown. Swipe horizontally or use the
+close button to dismiss without invoking its action. Persistent messages
+have no countdown. Try the theme and style controls in Storybook
+`Feedback/Toast`. Use the Queue story at different widths to compare layouts.
 
 #### `fd-ui-toast` (service)
 
-Toast notifications service.
+Use `FdUiToastService` to show short, translated messages. The appearance
+determines the default icon. Pass `icon` for a specific context such as
+`water_drop` for water entries. A positive `duration` sets the display time
+in milliseconds. Set `duration: 0` for a persistent notification.
 
-For a temporary undo snackbar, pass a translated `action` and `duration` (for
+For a temporary undo action, pass a translated `action` and `duration` (for
 example, 8000 ms), then subscribe to the returned reference's `onAction()`.
 Bind the action to the completed operation's identity. Dismiss the old reference
 before replacing an actionable notification, and dismiss it when its owning
-screen or context changes. Action buttons support keyboard focus and touch;
-dismissed notifications cannot trigger actions during their exit animation.
+screen or context changes. Action buttons support keyboard focus and touch.
+Dismissed notifications cannot trigger actions during their exit animation.
+
+For a recoverable error, pass a short message to `error()` and optional
+translated `detail`. The message toggles the explanation without triggering
+the separate action. Errors with an action stay visible by default. Offer
+Retry only when repeating the operation is safe.
 
 Pass `progress: { value, max, label }` to add an accessible progress bar below
 the message. Keep the actual values in the message too, including values above
@@ -1104,10 +1123,10 @@ loaded progress so response order cannot hide it.
 
 **Usage guide**
 
-- Use `success()` for completed user actions that keep the user on the same screen: save, add, delete, toggle on/off.
-- Use `info()` for neutral background feedback: scheduled work, sync started/completed, capability status.
-- Use `error()` for short recoverable failures where the user may retry without extra context.
-- Keep toast copy to one short sentence. If the message needs explanation or field-level correction, use inline validation, a banner, or a dialog instead.
+- Use `success()` for completed actions such as saving or deleting an entry on the current screen.
+- Use `info()` for neutral feedback about scheduled work, synchronization or capability status.
+- Use `error()` for short recoverable failures. Keep optional details concise.
+- Use inline validation, a banner or a dialog for field corrections and complex recovery steps.
 - Do not show a toast when the updated UI already makes the result obvious.
 
 ---

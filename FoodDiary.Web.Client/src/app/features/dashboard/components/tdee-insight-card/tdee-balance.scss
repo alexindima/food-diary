@@ -1,6 +1,6 @@
 :host {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) var(--energy-footer);
+    grid-template-rows: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--fd-space-xs);
 }
@@ -124,15 +124,20 @@
         border-top: var(--fd-border-subtle);
         padding-top: var(--fd-space-xs);
         width: 100%;
-        height: 100%;
     }
     &__delta {
+        min-block-size: var(--fd-size-control-sm);
         background: var(--fd-bg-brand-tint);
         color: var(--energy-ink);
         font-weight: var(--fd-font-weight-semibold);
         padding: var(--fd-space-xxs) var(--fd-space-xs);
         border-radius: var(--fd-radius-sm);
         white-space: nowrap;
+    }
+}
+@media (any-pointer: coarse) {
+    .tdee-balance__delta {
+        min-block-size: var(--fd-size-control-touch);
     }
 }
 @container (max-width: 328px) {

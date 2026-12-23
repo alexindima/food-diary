@@ -1,0 +1,67 @@
+@let item = toast();
+<div
+    class="fd-ui-toast-host__surface"
+    [attr.data-appearance]="item.appearance"
+    [class.is-dragging]="dragging()"
+    [style.transform]="`translateX(${shift()}px)`"
+>
+    <div class="fd-ui-toast-host__content">
+        <span class="fd-ui-toast-host__symbol" [class.is-water]="icon() === 'water_drop'">
+            <fd-ui-icon size="sm" [name]="icon()" />
+        </span>
+        @if (item.detail) {
+            <button
+                class="fd-ui-toast-host__toggle"
+                type="button"
+                [attr.aria-expanded]="expanded()"
+                [attr.aria-controls]="`${item.id}-detail`"
+                (click)="toggleDetails()"
+            >
+                <span class="fd-ui-toast-host__face">
+                    <span class="fd-ui-toast-host__message">{{ item.message }}</span>
+                    <fd-ui-icon size="sm" [name]="expanded() ? 'expand_less' : 'expand_more'" />
+                </span>
+            </button>
+        } @else {
+            <span class="fd-ui-toast-host__message">{{ item.message }}</span>
+        }
+        <div class="fd-ui-toast-host__buttons">
+            @if (item.action) {
+                <button type="button" class="fd-ui-toast-host__action" [disabled]="item.leaving" (click)="act()">
+                    <span class="fd-ui-toast-host__face">{{ item.action }}</span>
+                </button>
+            }
+            <button
+                type="button"
+                class="fd-ui-toast-host__close"
+                [attr.aria-label]="closeLabel()"
+                [disabled]="item.leaving"
+                (click)="dismiss()"
+            >
+                @if (item.duration > 0) {
+                    <svg
+                        class="fd-ui-toast-host__dial"
+                        viewBox="0 0 32 32"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        aria-hidden="true"
+                    >
+                        <circle cx="16" cy="16" r="14" opacity=".15" />
+                        <circle #arc cx="16" cy="16" r="14" pathLength="100" stroke-linecap="round" stroke-dasharray="100 100" />
+                    </svg>
+                }
+                <fd-ui-icon name="close" size="sm" />
+            </button>
+        </div>
+    </div>
+    <div class="fd-ui-toast-host__detail" [id]="`${item.id}-detail`" [hidden]="!item.detail || !expanded()">{{ item.detail }}</div>
+    @if (item.progress; as progress) {
+        <progress
+            class="fd-ui-toast-host__progress"
+            [value]="progress.value"
+            [max]="progress.max"
+            [attr.aria-label]="progress.label"
+        ></progress>
+    }
+</div>

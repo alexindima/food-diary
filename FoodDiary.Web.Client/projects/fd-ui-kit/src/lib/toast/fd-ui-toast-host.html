@@ -7,40 +7,18 @@
         [class.fd-ui-toast-host__viewport--center]="viewport.horizontalPosition === 'center'"
         [class.fd-ui-toast-host__viewport--end]="viewport.horizontalPosition === 'end'"
     >
-        @for (toast of viewport.toasts; track toast.id) {
+        @for (entry of viewport.toasts; track entry.toast.id) {
+            @let toast = entry.toast;
             @let isAlert = toast.politeness === 'assertive' || toast.appearance === 'negative';
-            <section
+            <fd-ui-toast-item
                 class="fd-ui-toast-host__item"
-                [class.fd-ui-toast-host__item--default]="toast.appearance === 'default'"
-                [class.fd-ui-toast-host__item--positive]="toast.appearance === 'positive'"
-                [class.fd-ui-toast-host__item--negative]="toast.appearance === 'negative'"
-                [class.fd-ui-toast-host__item--warning]="toast.appearance === 'warning'"
-                [class.fd-ui-toast-host__item--info]="toast.appearance === 'info'"
+                aria-atomic="true"
                 [class.is-leaving]="toast.leaving"
-                [attr.aria-atomic]="true"
+                [entry]="entry"
+                [closeLabel]="closeLabel()"
                 [attr.aria-live]="toast.politeness"
                 [attr.role]="isAlert ? 'alert' : 'status'"
-            >
-                <div class="fd-ui-toast-host__content" [class.fd-ui-toast-host__content--actionable]="toast.action">
-                    <p class="fd-ui-toast-host__message">{{ toast.message }}</p>
-                    @if (toast.action) {
-                        <button type="button" class="fd-ui-toast-host__action" [disabled]="toast.leaving" (click)="triggerAction(toast.id)">
-                            {{ toast.action }}
-                        </button>
-                    }
-                    <button type="button" class="fd-ui-toast-host__close" [attr.aria-label]="closeLabel()" (click)="dismiss(toast.id)">
-                        ×
-                    </button>
-                </div>
-                @if (toast.progress; as progress) {
-                    <progress
-                        class="fd-ui-toast-host__progress"
-                        [value]="progress.value"
-                        [max]="progress.max"
-                        [attr.aria-label]="progress.label"
-                    ></progress>
-                }
-            </section>
+            />
         }
     </div>
 }

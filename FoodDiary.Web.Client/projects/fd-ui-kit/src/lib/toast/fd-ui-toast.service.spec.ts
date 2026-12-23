@@ -7,8 +7,8 @@ import { FdUiToastService } from './fd-ui-toast.service';
 const DEFAULT_DURATION_MS = 5000;
 const CUSTOM_DURATION_MS = 8000;
 const SHORT_DURATION_MS = 1000;
-const EXIT_START_DELAY_MS = 250;
-const EXIT_ANIMATION_MS = 200;
+const EXIT_START_DELAY_MS = 180;
+const EXIT_ANIMATION_MS = 150;
 const SUCCESS_DURATION_MS = 3500;
 const INFO_DURATION_MS = 1500;
 
@@ -19,6 +19,70 @@ function setupToastService(): FdUiToastService {
 
     return TestBed.inject(FdUiToastService);
 }
+
+describe('FdUiToastService visibility', () => {
+    const media = Object.assign(new EventTarget(), { matches: true });
+    const lifetime = EXIT_START_DELAY_MS + SHORT_DURATION_MS;
+    let service: FdUiToastService;
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        media.matches = true;
+        vi.stubGlobal('matchMedia', () => media);
+        service = setupToastService();
+    });
+
+    afterEach(() => {
+        service.dismissAll();
+        vi.runOnlyPendingTimers();
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+        vi.useRealTimers();
+    });
+
+    it('gives a queued action its full duration after a persistent notification leaves', () => {
+        const first = service.error('Not saved', { action: 'Retry' });
+        const second = service.open('Added', { duration: SHORT_DURATION_MS, action: 'Undo' });
+        vi.advanceTimersByTime(DEFAULT_DURATION_MS);
+        expect(service.visibleToasts().map(item => item.toast.message)).toEqual(['Not saved']);
+        expect(service.open('Added', { duration: SHORT_DURATION_MS, action: 'Undo' })).toBe(second);
+        first.dismiss();
+        vi.advanceTimersByTime(EXIT_ANIMATION_MS);
+        expect(service.visibleToasts().map(item => item.toast.message)).toEqual(['Added']);
+        vi.advanceTimersByTime(lifetime - 1);
+        expect(service.toasts()[0]?.leaving).toBe(false);
+        vi.advanceTimersByTime(1);
+        expect(service.toasts()[0]?.leaving).toBe(true);
+    });
+
+    it('only counts time spent visible when switching between wide and narrow viewports', () => {
+        service.open('First', { duration: 0 });
+        service.open('Second', { duration: SHORT_DURATION_MS });
+        media.matches = false;
+        media.dispatchEvent(new Event('change'));
+        expect(service.visibleToasts()).toHaveLength(2);
+        vi.advanceTimersByTime(SHORT_DURATION_MS);
+        media.matches = true;
+        media.dispatchEvent(new Event('change'));
+        vi.advanceTimersByTime(DEFAULT_DURATION_MS);
+        expect(service.toasts()[1]?.leaving).toBe(false);
+        media.matches = false;
+        media.dispatchEvent(new Event('change'));
+        vi.advanceTimersByTime(EXIT_START_DELAY_MS);
+        expect(service.toasts()[1]?.leaving).toBe(true);
+    });
+
+    it('does not spend the undo window in a hidden browser tab', () => {
+        const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+        service.open('Added', { duration: SHORT_DURATION_MS, action: 'Undo' });
+        vi.advanceTimersByTime(DEFAULT_DURATION_MS);
+        expect(service.toasts()[0]?.leaving).toBe(false);
+        hidden.mockReturnValue(false);
+        document.dispatchEvent(new Event('visibilitychange'));
+        vi.advanceTimersByTime(lifetime);
+        expect(service.toasts()[0]?.leaving).toBe(true);
+    });
+});
 
 describe('FdUiToastService creation', () => {
     let service: FdUiToastService;
@@ -86,10 +150,10 @@ describe('FdUiToastService options', () => {
         expect(service.toasts()[0]?.action).toBe('Undo');
     });
 
-    it('should use bottom center position by default', () => {
+    it('defaults to the bottom end on desktop', () => {
         service.open('Message');
 
-        expect(service.toasts()[0]?.horizontalPosition).toBe('center');
+        expect(service.toasts()[0]?.horizontalPosition).toBe('end');
         expect(service.toasts()[0]?.verticalPosition).toBe('bottom');
     });
 });

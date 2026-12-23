@@ -6,16 +6,39 @@ import { FdUiToastHostComponent } from './fd-ui-toast-host';
 
 const GOAL_KCAL = 2000;
 const UPDATED_KCAL = 800;
-const EXIT_ANIMATION_MS = 200;
+const EXIT_ANIMATION_MS = 150;
+const ENTER_ANIMATION_MS = 180;
+const MESSAGE_DURATION = 1000;
+const HALF_DURATION = MESSAGE_DURATION / 2;
+const FULL_LIFETIME = ENTER_ANIMATION_MS + MESSAGE_DURATION + EXIT_ANIMATION_MS;
+const MINUTE_MS = 60_000;
+const SHORT_DRAG_PX = 10;
+const SWIPE_PX = 80;
+
+function element(root: HTMLElement, selector: string): HTMLElement {
+    const found = root.querySelector(selector);
+    if (!(found instanceof HTMLElement)) {
+        throw new Error(`Missing toast element: ${selector}`);
+    }
+    return found;
+}
+
+let service: FdUiToastService;
+
+beforeEach(() => {
+    vi.useFakeTimers();
+    service = TestBed.inject(FdUiToastService);
+});
+
+afterEach(() => {
+    service.dismissAll();
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+});
 
 describe('toast progress', () => {
-    afterEach(() => {
-        TestBed.inject(FdUiToastService).dismissAll();
-    });
-
     it('renders accessible goal progress and preserves the actual total above the goal', () => {
         const fixture = TestBed.createComponent(FdUiToastHostComponent);
-        const service = TestBed.inject(FdUiToastService);
         service.success('Today: 2300 / 2000 kcal', { duration: 0, progress: { value: 2300, max: 2000, label: 'Daily calorie goal' } });
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
@@ -27,7 +50,6 @@ describe('toast progress', () => {
 
     it('updates progress when a matching notification is refreshed', () => {
         const fixture = TestBed.createComponent(FdUiToastHostComponent);
-        const service = TestBed.inject(FdUiToastService);
         service.open('Daily progress', { duration: 0, progress: { value: 500, max: 2000, label: 'Goal' } });
         service.open('Daily progress', { duration: 0, progress: { value: 800, max: 2000, label: 'Goal' } });
         fixture.detectChanges();
@@ -38,7 +60,6 @@ describe('toast progress', () => {
 
     it('merges save confirmation and progress in either response order', () => {
         const fixture = TestBed.createComponent(FdUiToastHostComponent);
-        const service = TestBed.inject(FdUiToastService);
         const confirmation = service.success('Meal saved', { key: 'meal-feedback', duration: 0 });
         const progress = service.success('Today: 800 / 2000 kcal', {
             key: 'meal-feedback',
@@ -56,20 +77,115 @@ describe('toast progress', () => {
     });
 });
 
+describe('toast details', () => {
+    it('keeps retry errors until acted on and exposes the detail without a countdown', () => {
+        const fixture = TestBed.createComponent(FdUiToastHostComponent);
+        const action = vi.fn();
+        service.error('Water not added', { action: 'Retry', detail: 'Check your connection.' }).onAction().subscribe(action);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const toast = element(host, '[role="alert"]');
+        expect(toast.querySelector('svg')).toBeNull();
+        const toggle = element(toast, 'button[aria-expanded="false"]');
+        const detail = element(toast, '.fd-ui-toast-host__detail');
+        expect(detail.hidden).toBe(true);
+        expect(toggle.getAttribute('aria-controls')).toBe(detail.id);
+        toggle.click();
+        fixture.detectChanges();
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        expect(detail.hidden).toBe(false);
+        expect(detail.textContent).toBe('Check your connection.');
+        toggle.click();
+        fixture.detectChanges();
+        expect(detail.hidden).toBe(true);
+        vi.advanceTimersByTime(MINUTE_MS);
+        fixture.detectChanges();
+        const retry = element(host, '.fd-ui-toast-host__action');
+        retry.click();
+        retry.click();
+        vi.advanceTimersByTime(EXIT_ANIMATION_MS);
+        expect(action).toHaveBeenCalledOnce();
+        expect(service.toasts()).toHaveLength(0);
+    });
+
+    it('keeps details open on duplicate messages and resumes the timer when a replacement removes them', () => {
+        const fixture = TestBed.createComponent(FdUiToastHostComponent);
+        const options = { key: 'connection', detail: 'Server unavailable', duration: MESSAGE_DURATION };
+        service.error('Offline', options);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const toggle = element(host, 'button[aria-expanded]');
+        toggle.click();
+        fixture.detectChanges();
+        service.error('Offline', options);
+        fixture.detectChanges();
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        vi.advanceTimersByTime(FULL_LIFETIME);
+        expect(service.toasts()).toHaveLength(1);
+        service.success('Online', { key: options.key, duration: MESSAGE_DURATION });
+        fixture.detectChanges();
+        expect(host.querySelector('button[aria-expanded]')).toBeNull();
+        vi.advanceTimersByTime(FULL_LIFETIME);
+        expect(service.toasts()).toHaveLength(0);
+    });
+});
+
+describe('toast countdown and gestures', () => {
+    it('pauses for overlapping focus and hover, resuming only the remaining time', () => {
+        const fixture = TestBed.createComponent(FdUiToastHostComponent);
+        service.success('Updated', { duration: MESSAGE_DURATION, action: 'Undo' });
+        fixture.detectChanges();
+        const item = element(fixture.nativeElement as HTMLElement, 'fd-ui-toast-item');
+        expect(item.querySelector('svg[aria-hidden="true"] circle[pathLength]')).toBeInstanceOf(SVGElement);
+        vi.advanceTimersByTime(ENTER_ANIMATION_MS + HALF_DURATION);
+        item.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+        const button = element(item, '.fd-ui-toast-host__action');
+        button.focus();
+        vi.advanceTimersByTime(FULL_LIFETIME);
+        item.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+        vi.advanceTimersByTime(FULL_LIFETIME);
+        expect(service.toasts()[0]?.leaving).toBe(false);
+        button.blur();
+        vi.advanceTimersByTime(HALF_DURATION - 1);
+        expect(service.toasts()[0]?.leaving).toBe(false);
+        vi.advanceTimersByTime(1);
+        expect(service.toasts()[0]?.leaving).toBe(true);
+    });
+
+    it('lets the user hold an undo button through its deadline without swiping it away', () => {
+        const fixture = TestBed.createComponent(FdUiToastHostComponent);
+        const action = vi.fn();
+        service.success('Saved', { duration: MESSAGE_DURATION, action: 'Undo' }).onAction().subscribe(action);
+        fixture.detectChanges();
+        const button = element(fixture.nativeElement as HTMLElement, '.fd-ui-toast-host__action');
+        button.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, bubbles: true, pointerType: 'touch' }));
+        vi.advanceTimersByTime(FULL_LIFETIME);
+        button.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, bubbles: true, pointerType: 'touch' }));
+        button.click();
+        expect(action).toHaveBeenCalledOnce();
+    });
+
+    it('allows horizontal swipes but ignores cancelled or short gestures', () => {
+        const fixture = TestBed.createComponent(FdUiToastHostComponent);
+        const dismissed = vi.fn();
+        service.info('Report ready', { duration: 0 }).afterDismissed().subscribe(dismissed);
+        fixture.detectChanges();
+        const item = element(fixture.nativeElement as HTMLElement, 'fd-ui-toast-item');
+        const swipe = (clientX: number, end: string): void => {
+            item.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, clientX: 0 }));
+            item.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX }));
+            item.dispatchEvent(new PointerEvent(end, { pointerId: 1, clientX }));
+        };
+        swipe(SWIPE_PX, 'pointercancel');
+        swipe(SHORT_DRAG_PX, 'pointerup');
+        expect(service.toasts()[0]?.leaving).toBe(false);
+        swipe(-SWIPE_PX, 'pointerup');
+        vi.advanceTimersByTime(EXIT_ANIMATION_MS);
+        expect(dismissed).toHaveBeenCalledExactlyOnceWith({ dismissedByAction: false });
+    });
+});
+
 describe('toast placement and actions', () => {
-    let service: FdUiToastService;
-
-    beforeEach(() => {
-        vi.useFakeTimers();
-        service = TestBed.inject(FdUiToastService);
-    });
-
-    afterEach(() => {
-        service.dismissAll();
-        vi.runOnlyPendingTimers();
-        vi.useRealTimers();
-    });
-
     it('groups messages in the same viewport and makes urgent or negative feedback an alert', () => {
         const fixture = TestBed.createComponent(FdUiToastHostComponent);
         service.info('Changes available', { duration: 0, horizontalPosition: 'end' });

@@ -745,7 +745,7 @@ describe('Dashboard hydration refresh recovery', () => {
         facade.initialize();
         TestBed.tick();
         const originalTotal = facade.hydration()?.totalMl;
-        const errorToast = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+        const toast = TestBed.inject(FdUiToastService);
         const initialLoads = dashboardService.getSnapshotSilentlyStrict.mock.calls.length;
         hydrationService.addEntry.mockReturnValueOnce(throwError(() => new Error('hydration failed')));
 
@@ -754,13 +754,21 @@ describe('Dashboard hydration refresh recovery', () => {
 
         expect(facade.isHydrationLoading()).toBe(false);
         expect(facade.hydration()?.totalMl).toBe(originalTotal);
-        expect(errorToast).toHaveBeenCalledWith('HYDRATION_CARD.ADD_ERROR');
+        const retry = requiredItem(toast.toasts(), 0);
+        expect(retry).toMatchObject({
+            message: 'HYDRATION_CARD.ADD_ERROR',
+            detail: 'HYDRATION_CARD.ADD_ERROR_DETAIL',
+            action: 'ERRORS.RETRY',
+            duration: 0,
+        });
         expect(dashboardService.getSnapshotSilentlyStrict).toHaveBeenCalledTimes(initialLoads);
 
-        facade.addHydration(HYDRATION_AMOUNT_ML);
+        toast.triggerAction(retry.id);
+        toast.triggerAction(retry.id);
         TestBed.tick();
 
         expect(hydrationService.addEntry).toHaveBeenCalledTimes(2);
+        expect(hydrationService.addEntry).toHaveBeenLastCalledWith(HYDRATION_AMOUNT_ML, expect.any(Date));
         expect(dashboardService.getSnapshotSilentlyStrict).toHaveBeenCalledTimes(initialLoads + 1);
     });
 });
@@ -1211,6 +1219,7 @@ describe('Dashboard water snackbar', () => {
         refresh.complete();
         expect(toast.toasts()[0]).toMatchObject({
             message: 'HYDRATION_CARD.ADDED_AMOUNT',
+            icon: 'water_drop',
             action: 'HYDRATION_CARD.UNDO',
             duration: HYDRATION_UNDO_TOAST_DURATION_MS,
             verticalPosition: 'bottom',
@@ -1240,7 +1249,7 @@ describe('Dashboard water snackbar', () => {
         expect(hydrationService.deleteEntry).toHaveBeenCalledExactlyOnceWith(second.id);
     });
 
-    it('keeps a failed undo retryable through the error action', () => {
+    it.each(['deleted', 'already deleted'])('resolves the failed undo via the retry action when the entry is %s', state => {
         const { facade, hydrationService } = setupFacade();
         facade.initialize();
         TestBed.tick();
@@ -1250,11 +1259,18 @@ describe('Dashboard water snackbar', () => {
         hydrationService.deleteEntry.mockReturnValueOnce(throwError(() => new Error('offline')));
         toast.triggerAction(requiredItem(toast.toasts(), 0).id);
         const retry = toast.toasts().find(item => !item.leaving);
-        expect(retry).toMatchObject({ message: 'HYDRATION_CARD.UNDO_ERROR', action: 'HYDRATION_CARD.UNDO' });
+        expect(retry).toMatchObject({
+            message: 'HYDRATION_CARD.UNDO_ERROR',
+            detail: 'HYDRATION_CARD.UNDO_ERROR_DETAIL',
+            action: 'ERRORS.RETRY',
+            duration: 0,
+        });
         expect(facade.lastHydrationUndo()).toEqual(CREATED_WATER_ENTRY);
-        expect(retry).toBeDefined();
         if (retry === undefined) {
-            return;
+            throw new Error('Expected a retry action for the failed undo');
+        }
+        if (state === 'already deleted') {
+            hydrationService.deleteEntry.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.NotFound })));
         }
         toast.triggerAction(retry.id);
         expect(hydrationService.deleteEntry).toHaveBeenCalledTimes(2);
@@ -1263,7 +1279,13 @@ describe('Dashboard water snackbar', () => {
 });
 
 describe('Dashboard water snackbar update failure', () => {
-    it('restores the last saved undo action when adding another serving fails', () => {
+    afterEach(() => {
+        TestBed.resetTestingModule();
+        vi.useRealTimers();
+    });
+
+    it('restores the last saved undo only after the second serving failure is dismissed', () => {
+        vi.useFakeTimers();
         const { facade, hydrationService } = setupFacade();
         facade.initialize();
         TestBed.tick();
@@ -1278,17 +1300,65 @@ describe('Dashboard water snackbar update failure', () => {
         hydrationService.addEntry.mockReturnValueOnce(throwError(() => new Error('Second serving rejected')));
         facade.addHydration(SECOND_HYDRATION_AMOUNT_ML);
         TestBed.tick();
+        const active = toast.toasts().filter(item => !item.leaving);
+        expect(active).toHaveLength(1);
+        const retry = requiredItem(active, 0);
+        expect(retry).toMatchObject({ message: 'HYDRATION_CARD.ADD_ERROR', action: 'ERRORS.RETRY' });
+        expect(toast.toasts().find(item => item.id === savedAction.id)?.leaving).toBe(true);
+        toast.dismiss(retry.id);
+        vi.advanceTimersByTime(TOAST_ANIMATION_BUFFER_MS);
         const restored = toast.toasts().find(item => !item.leaving && item.action === 'HYDRATION_CARD.UNDO');
         if (restored === undefined) {
             throw new Error('Expected the failed addition to restore the previous undo action');
         }
-        expect(toast.toasts().some(item => item.message === 'HYDRATION_CARD.ADD_ERROR')).toBe(true);
-        expect(toast.toasts().find(item => item.id === savedAction.id)?.leaving).toBe(true);
         expect(restored.id).not.toBe(savedAction.id);
         toast.triggerAction(savedAction.id);
         expect(hydrationService.deleteEntry).not.toHaveBeenCalled();
         toast.triggerAction(restored.id);
         expect(hydrationService.deleteEntry).toHaveBeenCalledExactlyOnceWith(CREATED_WATER_ENTRY.id);
+    });
+
+    it('does not retry or restore undo after leaving the original day', () => {
+        vi.useFakeTimers();
+        const { facade, hydrationService } = setupFacade();
+        facade.initialize();
+        TestBed.tick();
+        facade.addHydration(HYDRATION_AMOUNT_ML);
+        TestBed.tick();
+        hydrationService.addEntry.mockReturnValueOnce(throwError(() => new Error('Add failed')));
+        facade.addHydration(SECOND_HYDRATION_AMOUNT_ML);
+        TestBed.tick();
+        const toast = TestBed.inject(FdUiToastService);
+        const retry = requiredItem(
+            toast.toasts().filter(item => !item.leaving),
+            0,
+        );
+        const original = facade.selectedDate();
+        const previous = new Date(original);
+        previous.setDate(previous.getDate() - 1);
+        facade.setSelectedDate(previous);
+        facade.setSelectedDate(original);
+        TestBed.tick();
+        toast.triggerAction(retry.id);
+        vi.advanceTimersByTime(TOAST_ANIMATION_BUFFER_MS);
+        expect(hydrationService.addEntry).toHaveBeenCalledTimes(2);
+        expect(toast.toasts()).toHaveLength(0);
+    });
+
+    it('will not turn a late retry into an entry for the new day when the midnight timer is delayed', () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2026-10-02T23:59:59'));
+        const { facade, hydrationService } = setupFacade();
+        facade.initialize();
+        TestBed.tick();
+        hydrationService.addEntry.mockReturnValueOnce(throwError(() => new Error('Add failed')));
+        facade.addHydration(HYDRATION_AMOUNT_ML);
+        const toast = TestBed.inject(FdUiToastService);
+        const retry = requiredItem(toast.toasts(), 0);
+        vi.setSystemTime(new Date('2026-10-03T00:01:00'));
+        toast.triggerAction(retry.id);
+        expect(hydrationService.addEntry).toHaveBeenCalledOnce();
+        expect(facade.selectedDate()).toEqual(new Date('2026-10-03T00:00:00'));
     });
 });
 

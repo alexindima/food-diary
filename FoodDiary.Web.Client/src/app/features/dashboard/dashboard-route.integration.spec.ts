@@ -1,5 +1,5 @@
 import { registerLocaleData } from '@angular/common';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import localeRu from '@angular/common/locales/ru';
 import { ChangeDetectionStrategy, Component, getDebugNode, type Provider, signal } from '@angular/core';
@@ -723,6 +723,46 @@ describe('Dashboard snapshot recovery', () => {
         expect(dashboard.textContent).not.toContain('DASHBOARD.LOAD_ERROR');
         expect(readSnapshot).toHaveBeenCalledTimes(2);
         expect(requiredItem(readSnapshot.mock.calls, 0)[0].date).toEqual(requiredItem(readSnapshot.mock.calls, 1)[0].date);
+    });
+});
+
+describe('Dashboard hydration toast after an unconfirmed response', () => {
+    it('replays an unconfirmed water entry from the toast with the original key and timestamp', async () => {
+        useDashboardDay();
+        const { harness } = await renderDashboardAsync(makeSnapshot(), null, { realHydration: true });
+        const host = TestBed.createComponent(FdUiToastHostComponent);
+        const root = host.nativeElement as HTMLElement;
+        const http = TestBed.inject(HttpTestingController);
+        const request = { method: 'POST', url: environment.apiUrls.hydration };
+        const receipt = {
+            id: entityId<'hydration-entry'>('00000000-0000-4000-8000-000000000002'),
+            timestampUtc: utcInstant(new Date().toISOString()),
+            amountMl: 250,
+        } satisfies HydrationEntryHttpResponse;
+        button(element(harness, HYDRATION_TILE), 'HYDRATION_CARD.ADD_AMOUNT').click();
+        const adding = http.expectOne(request);
+        const key = adding.request.headers.get('Idempotency-Key');
+        expect(key).toBeTruthy();
+        adding.flush(null, { status: HttpStatusCode.InternalServerError, statusText: 'No confirmation' });
+        redraw(harness);
+        host.detectChanges();
+
+        expect(root.textContent).toContain('HYDRATION_CARD.ADD_UNCONFIRMED');
+        vi.setSystemTime(new Date(`${DASHBOARD_DATE}T12:01:00`));
+        const retry = button(root, 'ERRORS.RETRY');
+        retry.click();
+        retry.click();
+        const replay = http.expectOne(request);
+        expect(replay.request.headers.get('Idempotency-Key')).toBe(key);
+        expect(replay.request.body).toStrictEqual(adding.request.body);
+        replay.flush(receipt);
+        redraw(harness);
+        expect(
+            TestBed.inject(FdUiToastService)
+                .toasts()
+                .filter(item => !item.leaving),
+        ).toMatchObject([{ message: 'HYDRATION_CARD.ADDED_AMOUNT', action: 'HYDRATION_CARD.UNDO', icon: 'water_drop' }]);
+        http.verify();
     });
 });
 

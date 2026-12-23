@@ -8,18 +8,18 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3224,
-    "symbols": 987,
+    "typescriptFiles": 3226,
+    "symbols": 989,
     "routes": 120,
     "features": 47,
     "specs": 1032,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 579,
+      "Component": 580,
       "Directive": 23,
       "Facade": 97,
-      "Other": 45,
+      "Other": 46,
       "Pipe": 8,
       "Service": 234
     }
@@ -2453,21 +2453,35 @@
       "role": "Component",
       "selector": "fd-ui-toast-host",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-host.ts",
-      "line": 23
+      "line": 25
+    },
+    {
+      "name": "FdUiToastItemComponent",
+      "role": "Component",
+      "selector": "fd-ui-toast-item",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-item.ts",
+      "line": 48
     },
     {
       "name": "FdUiToastRef",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.service.ts",
-      "line": 55
+      "line": 60
     },
     {
       "name": "FdUiToastService",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.service.ts",
-      "line": 91
+      "line": 100
+    },
+    {
+      "name": "ToastTimer",
+      "role": "Other",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/toast-timer.ts",
+      "line": 9
     },
     {
       "name": "FdUiTopLoaderComponent",
@@ -4987,7 +5001,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
-      "line": 58
+      "line": 65
     },
     {
       "name": "NutritionDetailsFacade",
@@ -8683,7 +8697,7 @@
       "role": "Component",
       "selector": "fd-root",
       "path": "FoodDiary.Web.Client/src/app/shell/app.ts",
-      "line": 82
+      "line": 83
     },
     {
       "name": "AdminPanelLauncherService",
@@ -9349,8 +9363,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4420,
-      "russianProperties": 4420,
+      "englishProperties": 4423,
+      "russianProperties": 4423,
       "countsMatch": true
     },
     {

@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 172,
+    "componentsWithoutDirectSpecs": 173,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -1326,11 +1326,11 @@
       "specPath": null
     },
     {
-      "class": "ToastProgressExample",
-      "selector": "fd-toast-progress-example",
+      "class": "ToastExampleComponent",
+      "selector": "fd-toast-example",
       "feature": "fd-ui-kit",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.stories.ts",
-      "templatePath": null,
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.stories.html",
       "specPath": null
     },
     {
@@ -5839,6 +5839,30 @@
       "specPath": null
     },
     {
+      "class": "FdUiToastItemComponent",
+      "selector": "fd-ui-toast-item",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-item.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-item.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-item.scss"
+      ],
+      "inputs": [
+        {
+          "name": "entry",
+          "type": "ToastPresentation",
+          "required": true
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "FormValidationExample",
       "selector": "fd-form-validation-example",
       "feature": "fd-ui-kit",
@@ -5939,16 +5963,26 @@
       "specPath": null
     },
     {
-      "class": "ToastProgressExample",
-      "selector": "fd-toast-progress-example",
+      "class": "ToastExampleComponent",
+      "selector": "fd-toast-example",
       "feature": "fd-ui-kit",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.stories.ts",
-      "templatePath": null,
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.stories.html",
       "stylePaths": [],
       "inputs": [
         {
-          "name": "undo",
-          "type": "",
+          "name": "scenario",
+          "type": "keyof typeof labels",
+          "required": false
+        },
+        {
+          "name": "theme",
+          "type": "'ocean' | 'leaf' | 'dark'",
+          "required": false
+        },
+        {
+          "name": "uiStyle",
+          "type": "'classic' | 'modern'",
           "required": false
         }
       ],

@@ -2,20 +2,22 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 
 import {
     type FdUiToastHorizontalPosition,
-    type FdUiToastInstance,
     FdUiToastService,
     type FdUiToastVerticalPosition,
+    type ToastPresentation,
 } from './fd-ui-toast.service';
+import { FdUiToastItemComponent } from './fd-ui-toast-item';
 
 type FdUiToastViewport = {
     key: string;
     horizontalPosition: FdUiToastHorizontalPosition;
     verticalPosition: FdUiToastVerticalPosition;
-    toasts: FdUiToastInstance[];
+    toasts: ToastPresentation[];
 };
 
 @Component({
     selector: 'fd-ui-toast-host',
+    imports: [FdUiToastItemComponent],
     templateUrl: './fd-ui-toast-host.html',
     styleUrl: './fd-ui-toast-host.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,12 +30,13 @@ export class FdUiToastHostComponent {
     protected readonly viewports = computed<FdUiToastViewport[]>(() => {
         const grouped = new Map<string, FdUiToastViewport>();
 
-        for (const toast of this.toastService.toasts()) {
+        for (const entry of this.toastService.visibleToasts()) {
+            const toast = entry.toast;
             const key = `${toast.verticalPosition}:${toast.horizontalPosition}`;
             const existing = grouped.get(key);
 
             if (existing !== undefined) {
-                existing.toasts.push(toast);
+                existing.toasts.push(entry);
                 continue;
             }
 
@@ -41,18 +44,10 @@ export class FdUiToastHostComponent {
                 key,
                 horizontalPosition: toast.horizontalPosition,
                 verticalPosition: toast.verticalPosition,
-                toasts: [toast],
+                toasts: [entry],
             });
         }
 
         return Array.from(grouped.values());
     });
-
-    protected dismiss(id: string): void {
-        this.toastService.dismiss(id);
-    }
-
-    protected triggerAction(id: string): void {
-        this.toastService.triggerAction(id);
-    }
 }

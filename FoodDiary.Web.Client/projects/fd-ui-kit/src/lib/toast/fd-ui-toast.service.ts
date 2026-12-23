@@ -1,6 +1,8 @@
 import type { AriaLivePoliteness } from '@angular/cdk/a11y';
-import { computed, Service, signal } from '@angular/core';
+import { computed, DestroyRef, DOCUMENT, inject, Service, signal } from '@angular/core';
 import { type Observable, Subject } from 'rxjs';
+
+import { TOAST_EXIT_MS, ToastTimer } from './toast-timer';
 
 export type FdUiToastAppearance = 'default' | 'positive' | 'negative' | 'warning' | 'info';
 export type FdUiToastHorizontalPosition = 'start' | 'center' | 'end';
@@ -14,6 +16,8 @@ export type FdUiToastProgress = {
 
 export type FdUiToastOptions = {
     key?: string;
+    detail?: string;
+    icon?: string;
     action?: string;
     appearance?: FdUiToastAppearance;
     duration?: number;
@@ -25,8 +29,7 @@ export type FdUiToastOptions = {
 
 type FdUiToastSemanticKind = 'success' | 'error' | 'info';
 
-const ENTER_ANIMATION_MS = 250;
-const EXIT_ANIMATION_MS = 200;
+const MOBILE_QUERY = '(max-width: 768px)';
 const DEFAULT_DURATION_MS = 5_000;
 const SUCCESS_DURATION_MS = 3_500;
 const INFO_DURATION_MS = 4_000;
@@ -41,6 +44,8 @@ export type FdUiToastDismiss = {
 export type FdUiToastInstance = {
     id: string;
     key?: string;
+    detail?: string;
+    icon?: string;
     message: string;
     action?: string;
     appearance: FdUiToastAppearance;
@@ -82,28 +87,61 @@ export class FdUiToastRef {
     }
 }
 
-type ToastEntry = {
+export type ToastPresentation = {
     toast: FdUiToastInstance;
+    timer: ToastTimer;
+};
+
+type ToastEntry = ToastPresentation & {
     ref: FdUiToastRef;
 };
 
 @Service()
 export class FdUiToastService {
-    private readonly enterAnimationMs = ENTER_ANIMATION_MS;
-    private readonly exitAnimationMs = EXIT_ANIMATION_MS;
+    private readonly document = inject(DOCUMENT);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly mobile: Partial<MediaQueryList> | undefined =
+        typeof this.document.defaultView?.matchMedia === 'function' ? this.document.defaultView.matchMedia(MOBILE_QUERY) : undefined;
+    private readonly narrow = signal(this.mobile?.matches === true);
     private readonly entries = signal<ToastEntry[]>([]);
-    private readonly dismissTimers = new Map<string, ReturnType<typeof setTimeout>>();
+    private readonly exitTimers = new Set<ReturnType<typeof setTimeout>>();
 
     public readonly toasts = computed(() => this.entries().map(entry => entry.toast));
+    public readonly visibleToasts = computed<readonly ToastPresentation[]>(() =>
+        this.narrow() ? this.entries().slice(0, 1) : this.entries(),
+    );
+
+    public constructor() {
+        const updateViewport = (): void => {
+            this.narrow.set(this.mobile?.matches === true);
+            this.syncTimers();
+        };
+        const updateVisibility = (): void => {
+            this.syncTimers();
+        };
+        this.mobile?.addEventListener?.('change', updateViewport);
+        this.document.addEventListener('visibilitychange', updateVisibility);
+        this.destroyRef.onDestroy(() => {
+            this.mobile?.removeEventListener?.('change', updateViewport);
+            this.document.removeEventListener('visibilitychange', updateVisibility);
+            this.entries().forEach(entry => {
+                entry.timer.stop();
+            });
+            this.exitTimers.forEach(handle => {
+                clearTimeout(handle);
+            });
+        });
+    }
 
     public open(message: string, options: FdUiToastOptions = {}): FdUiToastRef {
         const existing = this.findDuplicate(message, options);
         if (existing !== undefined) {
-            this.clearDismissTimer(existing.toast.id);
-            this.entries.update(current =>
-                current.map(entry => (entry === existing ? { ...entry, toast: this.refreshToast(entry.toast, message, options) } : entry)),
-            );
-            this.scheduleDismiss(existing.toast.id, options.duration ?? DEFAULT_DURATION_MS);
+            const refreshed = this.refreshToast(existing.toast, message, options);
+            this.entries.update(current => current.map(entry => (entry === existing ? { ...entry, toast: refreshed } : entry)));
+            if (existing.toast.detail !== refreshed.detail) {
+                existing.timer.setPaused('details', false);
+            }
+            existing.timer.reset(refreshed.duration);
             return existing.ref;
         }
 
@@ -111,11 +149,13 @@ export class FdUiToastService {
         const toast: FdUiToastInstance = {
             id,
             key: options.key,
+            detail: options.detail,
+            icon: options.icon,
             message,
             action: options.action,
             appearance: options.appearance ?? 'default',
             duration: options.duration ?? DEFAULT_DURATION_MS,
-            horizontalPosition: options.horizontalPosition ?? 'center',
+            horizontalPosition: options.horizontalPosition ?? 'end',
             verticalPosition: options.verticalPosition ?? 'bottom',
             politeness: options.politeness ?? 'polite',
             leaving: false,
@@ -125,8 +165,12 @@ export class FdUiToastService {
         const ref = new FdUiToastRef(() => {
             this.dismiss(id);
         });
-        this.entries.update(current => [...current, { toast, ref }]);
-        this.scheduleDismiss(id, toast.duration);
+        const timer = new ToastTimer(() => {
+            this.dismiss(id);
+        });
+        this.entries.update(current => [...current, { toast, ref, timer }]);
+        this.syncTimers();
+        timer.reset(toast.duration);
         return ref;
     }
 
@@ -148,15 +192,18 @@ export class FdUiToastService {
             return;
         }
 
-        this.clearDismissTimer(id);
+        entry.timer.stop();
         this.entries.update(current =>
             current.map(item => (item === entry ? { ...entry, toast: { ...entry.toast, leaving: true } } : item)),
         );
 
-        setTimeout(() => {
+        const exit = setTimeout(() => {
+            this.exitTimers.delete(exit);
             this.entries.update(current => current.filter(item => item.ref !== entry.ref));
+            this.syncTimers();
             entry.ref.notifyDismiss(dismissedByAction);
-        }, this.exitAnimationMs);
+        }, TOAST_EXIT_MS);
+        this.exitTimers.add(exit);
     }
 
     public dismissAll(): void {
@@ -179,7 +226,7 @@ export class FdUiToastService {
             return this.entries().find(({ toast }) => !toast.leaving && toast.key === options.key);
         }
         const appearance = options.appearance ?? 'default';
-        const horizontalPosition = options.horizontalPosition ?? 'center';
+        const horizontalPosition = options.horizontalPosition ?? 'end';
         const verticalPosition = options.verticalPosition ?? 'bottom';
 
         return this.entries().find(
@@ -187,6 +234,8 @@ export class FdUiToastService {
                 !toast.leaving &&
                 toast.key === undefined &&
                 toast.message === message &&
+                toast.detail === options.detail &&
+                toast.icon === options.icon &&
                 toast.appearance === appearance &&
                 toast.action === options.action &&
                 toast.horizontalPosition === horizontalPosition &&
@@ -197,6 +246,8 @@ export class FdUiToastService {
     private refreshToast(toast: FdUiToastInstance, message: string, options: FdUiToastOptions): FdUiToastInstance {
         return {
             ...toast,
+            detail: options.detail,
+            icon: options.icon,
             message: toast.progress !== undefined && options.progress === undefined ? toast.message : message,
             appearance: options.appearance ?? toast.appearance,
             horizontalPosition: options.horizontalPosition ?? toast.horizontalPosition,
@@ -208,23 +259,12 @@ export class FdUiToastService {
         };
     }
 
-    private scheduleDismiss(id: string, duration: number): void {
-        if (duration <= 0) {
-            return;
-        }
-
-        const timer = setTimeout(() => {
-            this.dismiss(id);
-        }, duration + this.enterAnimationMs);
-        this.dismissTimers.set(id, timer);
-    }
-
-    private clearDismissTimer(id: string): void {
-        const timer = this.dismissTimers.get(id);
-        if (timer !== undefined) {
-            clearTimeout(timer);
-            this.dismissTimers.delete(id);
-        }
+    private syncTimers(): void {
+        const narrow = this.narrow();
+        this.entries().forEach(({ timer }, index) => {
+            timer.setPaused('queue', narrow && index > 0);
+            timer.setPaused('page', this.document.hidden);
+        });
     }
 
     private generateId(): string {
@@ -248,7 +288,7 @@ export class FdUiToastService {
             case 'error': {
                 return {
                     appearance: 'negative',
-                    duration: DEFAULT_DURATION_MS,
+                    duration: options.action === undefined ? DEFAULT_DURATION_MS : 0,
                     politeness: 'assertive',
                     ...options,
                 };

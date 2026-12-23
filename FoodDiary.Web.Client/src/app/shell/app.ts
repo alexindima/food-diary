@@ -28,8 +28,9 @@ import {
 } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourHostComponent } from 'fd-tour';
-import { FdUiToastHostComponent, FdUiTopLoaderComponent } from 'fd-ui-kit';
+import { FdUiTopLoaderComponent } from 'fd-ui-kit';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FdUiToastHostComponent } from 'fd-ui-kit/toast/fd-ui-toast-host';
 import { filter, from, map, merge, switchMap } from 'rxjs';
 
 import { AppUpdateNoticeComponent } from '../components/shared/app-update-notice/app-update-notice';

@@ -1,0 +1,219 @@
+@use 'variables' as variables;
+
+.fd-ui-toast-host__surface {
+    --tone: var(--fd-color-primary);
+    --action: var(--fd-color-primary);
+    --tint: color-mix(in srgb, var(--action) 10%, var(--fd-bg-surface-raised));
+    background: var(--fd-bg-surface-raised);
+    color: var(--fd-color-text);
+    border-radius: var(--fd-radius-card);
+    box-shadow:
+        inset 0 0 0 var(--fd-border-width) color-mix(in srgb, var(--tone) 10%, var(--fd-color-border)),
+        var(--fd-shadow-md);
+    font-size: var(--fd-text-body-xs-size);
+    font-weight: var(--fd-font-weight-medium);
+    line-height: var(--fd-text-body-xs-line-height);
+    overflow-wrap: anywhere;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+
+    &[data-appearance='positive'] {
+        --tone: var(--fd-color-success);
+    }
+
+    &[data-appearance='negative'] {
+        --tone: var(--fd-color-danger);
+    }
+
+    &[data-appearance='warning'] {
+        --tone: var(--fd-color-amber-500);
+    }
+
+    &:has(.is-water) {
+        --tone: var(--fd-color-primary);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        &:not(.is-dragging) {
+            transition: transform 150ms ease-out;
+        }
+    }
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        padding: 0;
+        appearance: none;
+        background: transparent;
+        font-family: inherit;
+        font-size: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+        color: inherit;
+        border-radius: var(--fd-radius-button);
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: var(--fd-outline-focus);
+            outline-offset: calc(-1 * var(--fd-space-micro));
+        }
+    }
+}
+
+.fd-ui-toast-host__content {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-xs);
+    padding-inline-start: calc(var(--fd-space-xs) + var(--fd-space-micro));
+    min-height: var(--fd-size-control-md);
+
+    &:has(.fd-ui-toast-host__toggle) {
+        gap: var(--fd-space-xxs);
+        padding-inline-start: var(--fd-space-xs);
+    }
+}
+
+.fd-ui-toast-host__symbol {
+    color: var(--tone);
+    background: color-mix(in srgb, currentColor 13%, transparent);
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--fd-size-control-xs);
+    height: var(--fd-size-control-xs);
+    border-radius: var(--fd-radius-pill);
+
+    &.is-water {
+        color: var(--fd-color-sky-500);
+    }
+}
+
+.fd-ui-toast-host__message {
+    min-width: 0;
+    text-wrap: pretty;
+}
+
+.fd-ui-toast-host__content > .fd-ui-toast-host__message {
+    padding-block: var(--fd-space-xs);
+}
+
+// The visible surface is 40px. Each action retains a 44px touch target.
+.fd-ui-toast-host__buttons {
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: var(--fd-size-control-md);
+
+    button {
+        height: var(--fd-size-control-touch);
+        min-width: var(--fd-size-control-touch);
+    }
+
+    .fd-ui-toast-host__action {
+        color: var(--action);
+        font-weight: var(--fd-font-weight-bold);
+
+        .fd-ui-toast-host__face {
+            background: var(--tint);
+        }
+
+        &:where(:hover, :focus-visible) .fd-ui-toast-host__face {
+            background: color-mix(in srgb, var(--action) 17%, var(--fd-bg-surface-raised));
+        }
+    }
+
+    .fd-ui-toast-host__close {
+        position: relative;
+        color: var(--fd-color-text-muted);
+        border-radius: var(--fd-radius-pill);
+
+        &:is(:hover, :focus-visible) {
+            color: var(--action);
+        }
+    }
+}
+
+.fd-ui-toast-host__dial {
+    position: absolute;
+    width: calc(var(--fd-size-control-xxs) - var(--fd-space-micro));
+    height: calc(var(--fd-size-control-xxs) - var(--fd-space-micro));
+    color: var(--tone);
+    transform: rotate(-90deg);
+    pointer-events: none;
+}
+
+:host(.is-leaving) .fd-ui-toast-host__dial {
+    visibility: hidden;
+}
+
+.fd-ui-toast-host__face {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    min-height: var(--fd-size-control-xxs);
+    padding: var(--fd-space-xxs) var(--fd-space-xs);
+    gap: var(--fd-space-xxs);
+    border-radius: var(--fd-radius-button);
+    line-height: 1.28;
+}
+
+.fd-ui-toast-host__content .fd-ui-toast-host__toggle {
+    min-height: var(--fd-size-control-touch);
+    min-width: 0;
+    padding-block: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+    text-align: start;
+
+    &:where(:hover, :focus-visible, :active) .fd-ui-toast-host__face {
+        background: var(--tint);
+        color: var(--action);
+    }
+}
+
+.fd-ui-toast-host__detail {
+    margin-inline: var(--fd-space-sm);
+    padding-block: var(--fd-space-xs) var(--fd-space-sm);
+    border-top: var(--fd-border-width) solid var(--fd-color-border);
+    max-height: 35dvh;
+    overflow-y: auto;
+    color: var(--fd-color-text-muted);
+    user-select: text;
+}
+
+.fd-ui-toast-host__progress {
+    appearance: none;
+    display: block;
+    width: calc(100% - 2 * var(--fd-space-sm));
+    height: var(--fd-space-xxs);
+    margin-inline: var(--fd-space-sm);
+    transform: translateY(calc(-1 * var(--fd-space-xxs)));
+    border: none;
+    border-radius: var(--fd-radius-pill);
+    overflow: hidden;
+    background: var(--tint);
+
+    &::-webkit-progress-bar {
+        background: var(--tint);
+    }
+
+    &::-webkit-progress-value {
+        background: var(--tone);
+        border-radius: var(--fd-radius-pill);
+    }
+
+    &::-moz-progress-bar {
+        background: var(--tone);
+    }
+}
+
+@media #{variables.$media-xs} {
+    .fd-ui-toast-host__content {
+        gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+        padding-inline-start: var(--fd-space-xs);
+    }
+
+    .fd-ui-toast-host__action .fd-ui-toast-host__face {
+        padding-inline: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+    }
+}

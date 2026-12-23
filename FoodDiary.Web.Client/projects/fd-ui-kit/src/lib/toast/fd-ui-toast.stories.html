@@ -1,0 +1,7 @@
+<div class="fd-row fd-gap-control fd-wrap">
+    <fd-ui-button (click)="showToast()">{{ labels[scenario()] }}</fd-ui-button>
+    @if (scenario() === 'undo' || scenario() === 'retry') {
+        <span>Water today {{ waterMl() }} ml</span>
+    }
+</div>
+<fd-ui-toast-host />

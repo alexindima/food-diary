@@ -7,7 +7,7 @@ import { isUncertainCreateFailure } from 'fd-api/replayable-create';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import type { Observable } from 'rxjs';
-import { catchError, finalize, firstValueFrom, forkJoin, map, of, switchMap } from 'rxjs';
+import { catchError, finalize, firstValueFrom, forkJoin, map, of, switchMap, throwError } from 'rxjs';
 
 import { NavigationService } from '../../../services/navigation.service';
 import { developmentRequestContext } from '../../../shared/development/development-request-context';
@@ -52,6 +52,13 @@ type DashboardSnapshotLoad = {
     query: Parameters<DashboardService['getSnapshot']>[0];
     refreshHydration: boolean;
     onHydrationRefreshed: (() => void) | undefined;
+};
+
+type HydrationToast = {
+    ref: FdUiToastRef;
+    day: string;
+    undo: HydrationEntry | null;
+    retryAmount?: number;
 };
 
 @Injectable()
@@ -172,7 +179,7 @@ export class DashboardFacade {
     private readonly isHydrationRefreshing = signal(false);
     private readonly isHydrationMutationPending = computed(() => this.isHydrationUpdating() || this.isHydrationRefreshing());
     private readonly hydrationUndoEntries = signal<Array<{ day: string; entry: HydrationEntry }>>([]);
-    private hydrationUndoToast: FdUiToastRef | null = null;
+    private hydrationToast: HydrationToast | null = null;
     public readonly lastHydrationUndo = computed<HydrationEntry | null>(() => {
         const entries = this.hydrationUndoEntries();
         const day = formatDateInputValue(this.selectedDate());
@@ -255,7 +262,7 @@ export class DashboardFacade {
 
     public constructor() {
         this.destroyRef.onDestroy(() => {
-            this.dismissHydrationUndoToast();
+            this.dismissHydrationToast();
         });
         effect(() => {
             const version = this.invalidation.dashboardVersion();
@@ -299,7 +306,7 @@ export class DashboardFacade {
             return;
         }
 
-        this.dismissHydrationUndoToast();
+        this.dismissHydrationToast();
         this.selectedDate.set(normalized);
         this.loadDashboardSnapshot();
     }
@@ -308,8 +315,13 @@ export class DashboardFacade {
         if (this.isHydrationLoading()) {
             return;
         }
-        this.dismissHydrationUndoToast();
         this.localDay.refresh();
+        this.submitHydration(amount);
+    }
+
+    private submitHydration(amount: number): void {
+        const previous = this.hydrationToast?.undo ?? null;
+        this.dismissHydrationToast();
         const day = formatDateInputValue(this.selectedDate());
         const portion = `${day}/${amount}`;
         const request =
@@ -326,17 +338,14 @@ export class DashboardFacade {
                 if (isUncertainCreateFailure(error)) {
                     this.unconfirmedHydration.set(portion, request);
                     if (day === formatDateInputValue(this.selectedDate())) {
-                        this.loadDashboardSnapshot(false, true);
-                        this.toastService.error(this.translateService.instant('HYDRATION_CARD.ADD_UNCONFIRMED', { amount }));
+                        this.loadDashboardSnapshot(false, true, () => {
+                            this.showHydrationAddFailure(day, amount, true, previous);
+                        });
                     }
                     return;
                 }
                 this.unconfirmedHydration.delete(portion);
-                this.toastService.error(this.translateService.instant('HYDRATION_CARD.ADD_ERROR'));
-                const previous = this.lastHydrationUndo();
-                if (previous !== null) {
-                    this.showHydrationUndoToast(previous, day);
-                }
+                this.showHydrationAddFailure(day, amount, false, previous);
             },
         });
     }
@@ -356,14 +365,9 @@ export class DashboardFacade {
             return;
         }
 
-        const restoreUndo = this.hydrationUndoToast !== null;
-        this.dismissHydrationUndoToast();
-        const requests = selected.map(id =>
-            this.hydrationService.deleteEntry(id).pipe(
-                map(() => id),
-                catchError((error: unknown) => of(error instanceof HttpErrorResponse && error.status === HTTP_STATUS.NotFound ? id : null)),
-            ),
-        );
+        const restoreUndo = this.hydrationToast !== null && this.hydrationToast.undo !== null;
+        this.dismissHydrationToast();
+        const requests = selected.map(id => this.deleteHydrationEntry(id).pipe(catchError(() => of(null))));
         runTrackedRequest(this.destroyRef, this.isHydrationUpdating, forkJoin(requests), {
             next: results => {
                 const removed = new Set(results.filter(id => id !== null));
@@ -382,15 +386,25 @@ export class DashboardFacade {
             return;
         }
         const day = formatDateInputValue(this.selectedDate());
-        this.dismissHydrationUndoToast();
-        runTrackedRequest(this.destroyRef, this.isHydrationUpdating, this.hydrationService.deleteEntry(entry.id), {
-            next: () => {
-                this.refreshAfterHydrationDeletion(day, new Set([entry.id]), true);
+        this.dismissHydrationToast();
+        runTrackedRequest(this.destroyRef, this.isHydrationUpdating, this.deleteHydrationEntry(entry.id), {
+            next: removed => {
+                this.refreshAfterHydrationDeletion(day, new Set([removed]), true);
             },
             error: () => {
-                this.showHydrationUndoToast(entry, day, 'HYDRATION_CARD.UNDO_ERROR');
+                this.showHydrationUndoToast(entry, day, true);
             },
         });
+    }
+
+    private deleteHydrationEntry(id: HydrationEntryId): Observable<HydrationEntryId> {
+        // A retry can return 404 when the first deletion succeeded but its response was lost.
+        return this.hydrationService.deleteEntry(id).pipe(
+            map(() => id),
+            catchError((error: unknown) =>
+                error instanceof HttpErrorResponse && error.status === HTTP_STATUS.NotFound ? of(id) : throwError(() => error),
+            ),
+        );
     }
 
     private refreshAfterHydrationDeletion(day: string, removed: ReadonlySet<HydrationEntryId>, restoreUndo: boolean): void {
@@ -411,38 +425,81 @@ export class DashboardFacade {
         });
     }
 
-    private showHydrationUndoToast(entry: HydrationEntry, day: string, errorKey?: string): void {
+    private showHydrationAddFailure(day: string, amount: number, unconfirmed: boolean, previous: HydrationEntry | null): void {
+        if (this.destroyRef.destroyed || formatDateInputValue(this.selectedDate()) !== day) {
+            return;
+        }
+        const title = unconfirmed ? 'HYDRATION_CARD.ADD_UNCONFIRMED' : 'HYDRATION_CARD.ADD_ERROR';
+        const detail = unconfirmed ? 'HYDRATION_CARD.ADD_UNCONFIRMED_DETAIL' : 'HYDRATION_CARD.ADD_ERROR_DETAIL';
+        const ref = this.toastService.error(this.translateService.instant(title), {
+            key: `hydration-add:${day}:${amount}`,
+            detail: this.translateService.instant(detail, { amount: new Intl.NumberFormat(this.getCurrentLocale()).format(amount) }),
+            action: this.translateService.instant('ERRORS.RETRY'),
+            duration: 0,
+        });
+        this.ownHydrationToast({ ref, day, undo: previous, retryAmount: amount });
+    }
+
+    private showHydrationUndoToast(entry: HydrationEntry, day: string, failed = false): void {
         if (this.destroyRef.destroyed || formatDateInputValue(this.selectedDate()) !== day || this.lastHydrationUndo()?.id !== entry.id) {
             return;
         }
-        this.dismissHydrationUndoToast();
-        const options = {
-            key: `hydration-undo:${entry.id}`,
-            action: this.translateService.instant('HYDRATION_CARD.UNDO'),
-            duration: HYDRATION_UNDO_TOAST_DURATION_MS,
-        };
-        const message = this.translateService.instant(errorKey ?? 'HYDRATION_CARD.ADDED_AMOUNT', {
-            value: new Intl.NumberFormat(this.getCurrentLocale()).format(entry.amountMl),
-        });
-        const ref = errorKey === undefined ? this.toastService.success(message, options) : this.toastService.error(message, options);
-        this.hydrationUndoToast = ref;
+        this.dismissHydrationToast();
+        const key = `hydration-undo:${entry.id}`;
+        const value = new Intl.NumberFormat(this.getCurrentLocale()).format(entry.amountMl);
+        const ref = failed
+            ? this.toastService.error(this.translateService.instant('HYDRATION_CARD.UNDO_ERROR'), {
+                  key,
+                  action: this.translateService.instant('ERRORS.RETRY'),
+                  detail: this.translateService.instant('HYDRATION_CARD.UNDO_ERROR_DETAIL', { value }),
+                  duration: 0,
+              })
+            : this.toastService.success(this.translateService.instant('HYDRATION_CARD.ADDED_AMOUNT', { value }), {
+                  key,
+                  icon: 'water_drop',
+                  action: this.translateService.instant('HYDRATION_CARD.UNDO'),
+                  duration: HYDRATION_UNDO_TOAST_DURATION_MS,
+              });
+        this.ownHydrationToast({ ref, day, undo: entry });
+    }
+
+    private ownHydrationToast(toast: HydrationToast): void {
+        this.hydrationToast = toast;
+        const { ref, day, undo, retryAmount } = toast;
         ref.afterDismissed()
             .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => {
-                if (this.hydrationUndoToast === ref) {
-                    this.hydrationUndoToast = null;
+            .subscribe(({ dismissedByAction }) => {
+                if (this.hydrationToast !== toast) {
+                    return;
+                }
+                this.hydrationToast = null;
+                if (retryAmount !== undefined && !dismissedByAction && undo !== null) {
+                    this.showHydrationUndoToast(undo, day);
                 }
             });
         ref.onAction()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(() => {
-                this.undoHydration();
+                this.localDay.refresh();
+                if (
+                    this.hydrationToast !== toast ||
+                    formatDateInputValue(this.selectedDate()) !== day ||
+                    this.isHydrationMutationPending()
+                ) {
+                    return;
+                }
+                if (retryAmount === undefined) {
+                    this.undoHydration();
+                } else if (this.isTodaySelected()) {
+                    this.submitHydration(retryAmount);
+                }
             });
     }
 
-    private dismissHydrationUndoToast(): void {
-        this.hydrationUndoToast?.dismiss();
-        this.hydrationUndoToast = null;
+    private dismissHydrationToast(): void {
+        const toast = this.hydrationToast;
+        this.hydrationToast = null;
+        toast?.ref.dismiss();
     }
 
     public applyTdeeGoal(target: number): void {

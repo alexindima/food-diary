@@ -17,6 +17,8 @@ import {
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourHostComponent, FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { FdUiToastHostComponent } from 'fd-ui-kit/toast/fd-ui-toast-host';
 import { firstValueFrom, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -46,7 +48,14 @@ import { AppComponent } from './app';
 const NAVIGATION_ID = 1;
 const BROWSER_NOTIFICATION_CLIENTS = [NotificationRealtimeService, PushNotificationService, PushNotificationReadSyncService] as const;
 const SHELL_TEST_TIMEOUT_MS = 15000;
-const SESSION_SHELL_IMPORTS = [RouterOutlet, TranslatePipe, MarketingConsentComponent, PublicSiteFooterComponent, FdTourHostComponent];
+const SESSION_SHELL_IMPORTS = [
+    RouterOutlet,
+    TranslatePipe,
+    MarketingConsentComponent,
+    PublicSiteFooterComponent,
+    FdTourHostComponent,
+    FdUiToastHostComponent,
+];
 const disposePrivateEditor = vi.fn();
 const createLatePrivateEditor = vi.fn();
 const disposeRootDialog = vi.fn();
@@ -175,6 +184,21 @@ it(
     },
     SHELL_TEST_TIMEOUT_MS,
 );
+
+it('delivers a notification queued before the deferred shell host is ready', async () => {
+    const { fixture, rootElement } = await createSessionShellAsync(undefined, false, { deferBlockBehavior: DeferBlockBehavior.Manual });
+    const service = TestBed.inject(FdUiToastService);
+    const retry = vi.fn();
+    service.error('Could not save', { action: 'Retry' }).onAction().subscribe(retry);
+    expect(rootElement.querySelector('fd-ui-toast-host')).toBeNull();
+    for (const block of await fixture.getDeferBlocks()) {
+        await block.render(DeferBlockState.Complete);
+    }
+    fixture.detectChanges();
+    expect(rootElement.querySelector('fd-ui-toast-host [role="alert"]')?.textContent).toContain('Could not save');
+    rootElement.querySelector<HTMLButtonElement>('.fd-ui-toast-host__action')?.click();
+    expect(retry).toHaveBeenCalledOnce();
+});
 
 it.each([
     { page: 'the same page', url: '/editor?filter=test#details', samePage: true },

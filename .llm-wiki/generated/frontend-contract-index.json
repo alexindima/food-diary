@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 591,
-    "componentsWithoutDirectSpecs": 172,
-    "inputs": 2115,
+    "components": 592,
+    "componentsWithoutDirectSpecs": 173,
+    "inputs": 2119,
     "outputs": 660,
     "apiCalls": 359,
     "templatesWithTranslations": 440,
     "translationKeys": 2639,
-    "consumerEdges": 1543,
-    "consumedComponents": 391,
+    "consumerEdges": 1547,
+    "consumedComponents": 392,
     "unconsumedComponents": 199
   },
   "components": [
@@ -10659,6 +10659,30 @@
       "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-host.spec.ts"
     },
     {
+      "class": "FdUiToastItemComponent",
+      "selector": "fd-ui-toast-item",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-item.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-item.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-item.scss"
+      ],
+      "inputs": [
+        {
+          "name": "entry",
+          "type": "ToastPresentation",
+          "required": true
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "FdUiTopLoaderComponent",
       "selector": "fd-ui-top-loader",
       "feature": "fd-ui-kit",
@@ -10901,16 +10925,26 @@
       "specPath": null
     },
     {
-      "class": "ToastProgressExample",
-      "selector": "fd-toast-progress-example",
+      "class": "ToastExampleComponent",
+      "selector": "fd-toast-example",
       "feature": "fd-ui-kit",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.stories.ts",
-      "templatePath": null,
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.stories.html",
       "stylePaths": [],
       "inputs": [
         {
-          "name": "undo",
-          "type": "",
+          "name": "scenario",
+          "type": "keyof typeof labels",
+          "required": false
+        },
+        {
+          "name": "theme",
+          "type": "'ocean' | 'leaf' | 'dark'",
+          "required": false
+        },
+        {
+          "name": "uiStyle",
+          "type": "'classic' | 'modern'",
           "required": false
         }
       ],
@@ -35652,6 +35686,16 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.stories.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "fd-ui-kit",
       "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/week-picker/fd-ui-week-picker.html",
       "occurrences": 4,
       "inputsUsed": [
@@ -44060,6 +44104,19 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-item.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "fd-ui-kit",
       "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/week-picker/fd-ui-week-picker.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -50285,11 +50342,34 @@
       "component": "FdUiToastHostComponent",
       "selector": "fd-ui-toast-host",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-host.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.stories.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiToastHostComponent",
+      "selector": "fd-ui-toast-host",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-host.ts",
       "consumerFeature": "shell",
       "consumerPath": "FoodDiary.Web.Client/src/app/shell/app.html",
       "occurrences": 1,
       "inputsUsed": [
         "closeLabel"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiToastItemComponent",
+      "selector": "fd-ui-toast-item",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-item.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-host.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "closeLabel",
+        "entry"
       ],
       "outputsHandled": []
     },
