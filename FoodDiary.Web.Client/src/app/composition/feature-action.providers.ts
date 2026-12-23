@@ -8,7 +8,8 @@ import {
 } from '../features/dietologist/contracts/relationship-actions';
 import type { DietologistFacade } from '../features/dietologist/lib/dietologist.facade';
 import type { GoalsService } from '../features/goals/api/goals.service';
-import { CALORIE_GOAL_ACTIONS, type CalorieGoalActions } from '../features/goals/contracts/calorie-goal-actions';
+import { CALORIE_GOAL_ACTIONS } from '../features/goals/contracts/calorie-goal-actions';
+import { PROFILE_GOAL_ACTIONS, type ProfileGoalActions } from '../features/goals/contracts/profile-goal-actions';
 import type { HydrationService } from '../features/hydration/api/hydration.service';
 import { HYDRATION_ACTIONS, type HydrationActions } from '../features/hydration/contracts/hydration-actions';
 import type { FavoriteMealService } from '../features/meals/api/favorite-meal.service';
@@ -97,8 +98,8 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
         },
     },
     {
-        provide: CALORIE_GOAL_ACTIONS,
-        useFactory: (): CalorieGoalActions => {
+        provide: PROFILE_GOAL_ACTIONS,
+        useFactory: (): ProfileGoalActions => {
             const injector = inject(Injector);
             const loadAsync = async (): Promise<Type<GoalsService>> => {
                 const { GoalsService } = await import('../features/goals/api/goals.service');
@@ -107,6 +108,7 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
             return { updateGoals: request => lazyFeatureAction(injector, loadAsync, service => service.updateGoals(request)) };
         },
     },
+    { provide: CALORIE_GOAL_ACTIONS, useExisting: PROFILE_GOAL_ACTIONS },
     {
         provide: USDA_PRODUCT_LINK,
         useFactory: (): UsdaProductLink => {

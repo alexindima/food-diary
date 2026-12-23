@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3226,
-    "symbols": 989,
+    "typescriptFiles": 3232,
+    "symbols": 991,
     "routes": 120,
     "features": 47,
-    "specs": 1032,
+    "specs": 1034,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 579,
+      "Component": 581,
       "Directive": 24,
       "Facade": 97,
       "Other": 46,
@@ -1328,9 +1328,11 @@
         "PasswordSuccessDialogComponent",
         "PrivacyMarketingSettingsComponent",
         "PrivacySettingsComponent",
+        "ProfileCoverComponent",
         "ProfileDietologistFacade",
         "ProfileManageFacade",
         "ProfileMeasurementsService",
+        "ProfileMetricsComponent",
         "TelegramDisconnectDialogComponent",
         "UpdateSuccessDialogComponent",
         "UserManageActiveSessionsComponent",
@@ -1362,6 +1364,7 @@
         "FoodDiary.Web.Client/src/app/features/profile/dialogs/update-success-dialog/update-success-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/lib/account-deletion.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/lib/active-sessions.facade.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/lib/profile-goals.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.spec.ts",
@@ -1371,6 +1374,7 @@
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-permissions/user-manage-dietologist-permissions.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-backup-email.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-facebook.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.spec.ts",
@@ -2271,7 +2275,7 @@
       "role": "Component",
       "selector": "fd-ui-menu-item",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-item.ts",
-      "line": 23
+      "line": 24
     },
     {
       "name": "FdUiMenuTriggerDirective",
@@ -4042,7 +4046,7 @@
       "role": "Component",
       "selector": "fd-image-upload-field",
       "path": "FoodDiary.Web.Client/src/app/components/shared/image-upload-field/image-upload-field.ts",
-      "line": 79
+      "line": 81
     },
     {
       "name": "MarketingConsentComponent",
@@ -6534,7 +6538,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.ts",
-      "line": 39
+      "line": 43
     },
     {
       "name": "PrivacySettingsComponent",
@@ -6544,11 +6548,18 @@
       "line": 39
     },
     {
+      "name": "ProfileMetricsComponent",
+      "role": "Component",
+      "selector": "fd-profile-metrics",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/profile-metrics.ts",
+      "line": 54
+    },
+    {
       "name": "UserManageComparisonWidgetsComponent",
       "role": "Component",
       "selector": "fd-user-manage-comparison-widgets",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.ts",
-      "line": 58
+      "line": 64
     },
     {
       "name": "UserManageConnectedDevicesComponent",
@@ -6584,6 +6595,13 @@
       "selector": "fd-user-manage-notifications-card",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.ts",
       "line": 33
+    },
+    {
+      "name": "ProfileCoverComponent",
+      "role": "Component",
+      "selector": "fd-profile-cover",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.ts",
+      "line": 44
     },
     {
       "name": "UserManageActiveSessionsComponent",
@@ -6646,7 +6664,7 @@
       "role": "Component",
       "selector": "fd-user-manage",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.ts",
-      "line": 103
+      "line": 112
     },
     {
       "name": "DietologistPromoComponent",
@@ -9363,8 +9381,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4423,
-      "russianProperties": 4423,
+      "englishProperties": 4467,
+      "russianProperties": 4467,
       "countsMatch": true
     },
     {

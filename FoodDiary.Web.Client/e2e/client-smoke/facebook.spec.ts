@@ -159,6 +159,7 @@ test('Facebook link returns to the existing security settings and preserves the 
     const status = page.waitForResponse(response => response.url().endsWith('/auth/facebook/status'));
     await page.goto(securitySettings);
     await status;
+    await expect(page.locator('details[data-profile-settings="security"]')).toHaveJSProperty('open', true);
     await expect(page.locator('fd-user-manage-facebook')).toBeAttached();
     await expect(page.getByTestId('facebook-link')).toHaveCount(0);
 

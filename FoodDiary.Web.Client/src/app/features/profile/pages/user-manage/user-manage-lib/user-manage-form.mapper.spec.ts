@@ -9,6 +9,7 @@ import {
     buildUserUpdateDto,
     createDietologistFormModel,
     createUserManageFormModel,
+    mapUserProfileImage,
     mapUserToForm,
     normalizeOptionalTextInput,
     parseOptionalNumberInput,
@@ -82,7 +83,7 @@ describe('user manage form mapper', () => {
 
         expect(model.email).toBe('');
         expect(model.username).toBeNull();
-        expect(model.profileImage).toBeNull();
+        expect(model).not.toHaveProperty('profileImage');
     });
 
     it('should create dietologist form with default shared permissions', () => {
@@ -109,8 +110,12 @@ describe('user manage form mapper', () => {
             heightCm: USER.heightCm,
             activityLevel: USER.activityLevel,
             stepGoal: USER.stepGoal,
-            profileImage: imageSelection(USER.profileImage, USER.profileImageAssetId),
         });
+    });
+
+    it('maps the saved image separately from the editable profile', () => {
+        expect(mapUserProfileImage(USER)).toEqual(imageSelection(USER.profileImage, USER.profileImageAssetId));
+        expect(mapUserProfileImage({ ...USER, profileImage: '', profileImageAssetId: undefined })).toBeNull();
     });
 
     it('should drop unsupported optional values', () => {
@@ -122,8 +127,6 @@ describe('user manage form mapper', () => {
                 theme: 'unsupported',
                 uiStyle: 'unsupported',
                 activityLevel: undefined,
-                profileImage: '',
-                profileImageAssetId: undefined,
             }),
         ).toMatchObject({
             gender: null,
@@ -131,7 +134,6 @@ describe('user manage form mapper', () => {
             theme: null,
             uiStyle: null,
             activityLevel: null,
-            profileImage: null,
         });
     });
 
@@ -162,19 +164,12 @@ describe('user manage DOM value mapper', () => {
         expect(parseOptionalNumberInput('not-a-number')).toBeNull();
     });
 
-    it('should map the complete form model to the update DTO', () => {
-        const form = {
-            ...createUserManageFormModel(),
-            email: USER.email,
-            username: USER.username ?? null,
-            profileImage: imageSelection(USER.profileImage ?? '', USER.profileImageAssetId ?? null),
-        };
-
-        expect(buildUserUpdateDto(form)).toMatchObject({
-            username: USER.username,
-            profileImage: USER.profileImage,
-            profileImageAssetId: USER.profileImageAssetId,
-        });
+    it('omits both avatar fields from an ordinary profile update', () => {
+        const form = { ...createUserManageFormModel(), ...mapUserToForm(USER) };
+        const patch = buildUserUpdateDto(form);
+        expect(patch.username).toBe(USER.username);
+        expect(patch.profileImage).toBeUndefined();
+        expect(patch.profileImageAssetId).toBeUndefined();
     });
 });
 describe('profile patch compatibility', () => {
@@ -208,15 +203,14 @@ describe('profile patch compatibility', () => {
 
     it('keeps an existing URL-only avatar when the profile name changes', () => {
         const avatar = 'https://example.test/legacy-avatar.png';
-        const form = {
-            ...createUserManageFormModel(),
-            ...mapUserToForm({ ...USER, profileImage: avatar, profileImageAssetId: undefined }),
-        };
-        expect(form.profileImage).toEqual(imageSelection(avatar, null));
+        const user = { ...USER, profileImage: avatar, profileImageAssetId: undefined };
+        const form = { ...createUserManageFormModel(), ...mapUserToForm(user) };
+        expect(mapUserProfileImage(user)).toEqual(imageSelection(avatar, null));
 
         const patch = buildUserUpdateDto({ ...form, firstName: 'Updated name' });
-        expect(JSON.parse(JSON.stringify(patch))).toMatchObject({ firstName: 'Updated name', profileImage: avatar });
-        expect(JSON.stringify(patch)).not.toContain('profileImageAssetId');
+        expect(patch.firstName).toBe('Updated name');
+        expect(patch.profileImage).toBeUndefined();
+        expect(patch.profileImageAssetId).toBeUndefined();
     });
 
     it.each([

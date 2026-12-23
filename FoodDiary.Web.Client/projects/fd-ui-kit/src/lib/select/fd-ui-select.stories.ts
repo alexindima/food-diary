@@ -9,7 +9,10 @@ const meta: Meta<FdUiSelectComponent<string>> = {
     argTypes: {
         appearance: { control: 'select', options: ['field', 'text'] },
         label: { control: 'text' },
+        floatLabel: { control: 'select', options: ['auto', 'always'] },
         placeholder: { control: 'text' },
+        prefixIcon: { control: 'text' },
+        prefixIconColor: { control: 'text' },
         error: { control: 'text' },
         required: { control: 'boolean' },
         size: { control: 'select', options: ['sm', 'md', 'lg'] },
@@ -47,6 +50,15 @@ export const WithHints: Story = {
             { value: 'active', label: 'Active', hint: '6-7 days/week' },
         ],
         size: 'md',
+    },
+};
+
+export const Activity: Story = {
+    args: {
+        ...WithHints.args,
+        floatLabel: 'always',
+        prefixIcon: 'monitor_heart',
+        prefixIconColor: 'var(--fd-color-teal-700)',
     },
 };
 

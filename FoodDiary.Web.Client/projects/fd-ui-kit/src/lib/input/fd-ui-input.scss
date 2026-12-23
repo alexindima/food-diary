@@ -31,7 +31,7 @@
     line-height: var(--fd-text-label-line-height);
     display: inline-flex;
     align-items: center;
-    max-width: calc(100% - 28px);
+    max-width: calc(100% - 2 * var(--fd-space-control-label-inset-inline));
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -92,7 +92,9 @@
     padding-right: var(--fd-space-control-date-padding-x);
 }
 
-.fd-ui-input__control-wrap--with-prefix .fd-ui-input__label {
+.fd-ui-input:where(:not(.fd-ui-input--floating))
+    .fd-ui-input__control-wrap--with-prefix:where(:not(:has(> .fd-ui-input__control:-webkit-autofill)))
+    .fd-ui-input__label {
     left: var(--fd-size-control-touch);
     max-width: calc(100% - 58px);
 }

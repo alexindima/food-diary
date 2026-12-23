@@ -6269,6 +6269,7 @@
         "PREVIEW_LOADING": "Wait for the image preview to load.",
         "ERRORS": {
             "TOO_MANY_FILES": "You can add {{count}} more photos. Select fewer files.",
+            "SUPPORTED_FORMATS": "Unsupported photo format. Choose {{formats}}.",
             "ONLY_IMAGES": "Only image files are allowed.",
             "FILE_TOO_LARGE": "File size exceeds {{maxSizeMb}} MB.",
             "READ_FAILED": "Could not read the image. Please try another file.",
@@ -6513,7 +6514,53 @@
         "SHARED_RECIPE_BADGE": "Shared"
     },
     "USER_MANAGE": {
+        "COVER": {
+            "PROMPT": "Complete your profile",
+            "LAST_STEP": "One step left",
+            "COMPLETE": "Profile complete",
+            "BIRTH_DATE": "Set date of birth",
+            "GENDER": "Set gender",
+            "HEIGHT": "Set height",
+            "ACTIVITY": "Set activity level",
+            "WEIGHT": "Add first weigh-in",
+            "GOALS": "Go to goals"
+        },
+        "METRICS": {
+            "TITLE": "Body and goals",
+            "HEIGHT": "Height",
+            "FEET": "Feet",
+            "INCHES": "Inches",
+            "WEIGHT": "Weight",
+            "WAIST": "Waist",
+            "GOAL": "Goal",
+            "WEIGHT_GOAL": "Weight goal",
+            "WAIST_GOAL": "Waist goal",
+            "CALORIES": "Daily calories",
+            "WATER": "Daily water",
+            "ACTIVITY": "Activity",
+            "MINIMAL": "Sedentary",
+            "NONE": "Not set",
+            "SET": "Set goal",
+            "CHOOSE": "Select",
+            "UNCHANGED": "No changes to save",
+            "INVALID": "Check this value",
+            "EDIT": "Edit",
+            "CANCEL": "Cancel",
+            "SAVE": "Save"
+        },
+        "SETTINGS": {
+            "ACCOUNT": "Account",
+            "APP": "App",
+            "PERSONAL": "Personal details",
+            "PRIVACY": "Privacy",
+            "LOCALE": "Language and units",
+            "ON": "On",
+            "OFF": "Off",
+            "FREE": "Free plan",
+            "PLAN": "Subscription"
+        },
         "GOOGLE_LINK_SUCCESS": "Google was linked successfully. You can use it to sign in next time.",
+        "AVATAR_SAVE_ERROR": "Could not save your profile photo. Please try again.",
         "GOOGLE_LINK_ERROR": "Google could not be linked. Check that you selected the Google account with the same email and try again.",
         "SECURITY_SECTION": "Security and sign-in",
         "PASSKEYS": {

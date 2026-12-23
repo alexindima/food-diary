@@ -12,6 +12,7 @@ import {
     isAppThemeName,
     isAppUiStyleName,
 } from '../../../theme/app-theme.config';
+import { profileGoals } from './profile-goals.mapper';
 import { ACTIVITY_LEVEL_OPTIONS, DEFAULT_DIETOLOGIST_PERMISSIONS, LANGUAGE_CODES } from './user-manage.config';
 import type { DietologistFormValues, UserFormValues } from './user-manage.types';
 
@@ -25,6 +26,7 @@ export type UserManageSelectOptions = {
 
 export function createUserManageFormModel(): UserFormValues {
     return {
+        ...profileGoals(null),
         timeZoneId: null,
         email: '',
         username: null,
@@ -38,7 +40,6 @@ export function createUserManageFormModel(): UserFormValues {
         heightCm: null,
         activityLevel: null,
         stepGoal: null,
-        profileImage: null,
     };
 }
 
@@ -89,15 +90,11 @@ export function mapUserToForm(user: User): Partial<UserFormValues> {
         heightCm: toNullable(user.heightCm),
         activityLevel: user.activityLevel ?? null,
         stepGoal: toNullable(user.stepGoal),
-        profileImage: mapUserProfileImage(user),
     };
 }
 
 export function buildUserUpdateDto(formData: UserFormValues): UpdateUserDto {
-    return new UpdateUserDto({
-        ...formData,
-        profileImage: formData.profileImage,
-    });
+    return new UpdateUserDto(formData);
 }
 
 export function normalizeOptionalTextInput(value: string): string | null {
@@ -177,7 +174,7 @@ function mapUserBirthDate(value: string | null | undefined): string | null {
     return parseCalendarDateUtc(value)?.toISOString().split('T')[0] ?? null;
 }
 
-function mapUserProfileImage(user: User): ImageSelection | null {
+export function mapUserProfileImage(user: User): ImageSelection | null {
     const profileImage = user.profileImage ?? '';
     return profileImage.length > 0 ? imageSelection(profileImage, toNullable(user.profileImageAssetId)) : null;
 }

@@ -15,12 +15,15 @@ import { SessionEventsService } from '../../../shared/auth/session-events.servic
 import { TelegramBackupEmailFlowService } from '../../../shared/auth/telegram-backup-email-flow.service';
 import { TelegramWebAppService } from '../../../shared/auth/telegram-web-app.service';
 import { LocalizationService } from '../../../shared/i18n/localization.service';
+import type { GoalsResponse } from '../../../shared/models/goals.data';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { UpdateUserDto, type User } from '../../../shared/models/user.data';
 import { NotificationService } from '../../../shared/notifications/notification.service';
 import { BrowserStorageService } from '../../../shared/platform/browser-storage.service';
 import { BrowserWindowService } from '../../../shared/platform/browser-window.service';
+import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { ThemeService } from '../../../shared/theme/theme.service';
+import { PROFILE_GOAL_ACTIONS, type ProfileGoalActions } from '../../goals/contracts/profile-goal-actions';
 import { ProfileMeasurementsService } from '../api/profile-measurements.service';
 import { TelegramDisconnectDialogComponent } from '../dialogs/telegram-disconnect-dialog/telegram-disconnect-dialog';
 import { ProfileManageFacade } from './profile-manage.facade';
@@ -87,6 +90,7 @@ const telegram = { initializeAsync: vi.fn(), getInitData: vi.fn() };
 const backupEmailFlow = { startAsync: vi.fn(), markSent: vi.fn(), read: vi.fn().mockReturnValue(null), clear: vi.fn() };
 const browser = { open: vi.fn() };
 const syncProfileTheme = vi.fn<ThemeService['syncWithUserPreferences']>();
+const updateGoals = vi.fn<ProfileGoalActions['updateGoals']>();
 const BACKUP_EMAIL_RECORD_TTL_MS = 900_000;
 
 function createStorageMock(session: Map<string, unknown>): Pick<BrowserStorageService, 'getJson' | 'setJson' | 'removeItem'> {
@@ -104,6 +108,7 @@ function createStorageMock(session: Map<string, unknown>): Pick<BrowserStorageSe
 beforeEach(() => {
     vi.useFakeTimers();
     syncProfileTheme.mockClear();
+    updateGoals.mockReset();
     const session = new Map<string, unknown>();
     userService = {
         getOverview: vi.fn().mockReturnValue(of(overview)),
@@ -150,6 +155,7 @@ beforeEach(() => {
                 useValue: createStorageMock(session),
             },
             ProfileManageFacade,
+            { provide: PROFILE_GOAL_ACTIONS, useValue: { updateGoals } },
             { provide: TelegramBackupEmailFlowService, useValue: backupEmailFlow },
             { provide: ThemeService, useValue: { syncWithUserPreferences: syncProfileTheme } },
             {
@@ -676,6 +682,89 @@ describe('ProfileManageFacade save session ownership', () => {
         expect(await saving).toBe(true);
         expect(localizationService.applyLanguagePreferenceAsync).toHaveBeenLastCalledWith('en');
         expect(syncProfileTheme).toHaveBeenLastCalledWith('dark', undefined, undefined);
+    });
+});
+
+describe('ProfileManageFacade profile goals', () => {
+    const patch = { expectedRevision: '1', desiredWeightKg: 68 };
+    const goals = { revision: '2', desiredWeightKg: 68, waterGoal: 2500, calorieCyclingEnabled: true };
+    const profile = new UpdateUserDto({ heightCm: 170 });
+
+    beforeEach(() => {
+        initializeFacade();
+        facade.user.set({ ...user, goalsRevision: '1', waterGoal: 2500 });
+    });
+
+    it('saves only goals and uses the new revision on the next edit', async () => {
+        const invalidation = TestBed.inject(NutritionDataInvalidationService);
+        updateGoals.mockReturnValueOnce(of(goals));
+        expect(await facade.saveProfileAsync(null, patch)).toBe(true);
+        expect(updateGoals).toHaveBeenCalledWith(patch);
+        expect(userService.update).not.toHaveBeenCalled();
+        expect(facade.user()).toMatchObject({ goalsRevision: '2', desiredWeightKg: 68, waterGoal: 2500 });
+        expect(facade.goalSavedVersion()).toBe(1);
+        expect(facade.profileSavedVersion()).toBe(1);
+        expect(invalidation.dashboardVersion()).toBe(1);
+        expect(invalidation.statisticsVersion()).toBe(1);
+
+        updateGoals.mockReturnValueOnce(of({ ...goals, revision: '3', desiredWeightKg: null }));
+        expect(await facade.saveProfileAsync(null, { expectedRevision: '2', desiredWeightKg: null })).toBe(true);
+        expect(facade.user()?.desiredWeightKg).toBeUndefined();
+        expect(facade.user()?.goalsRevision).toBe('3');
+    });
+
+    it('keeps a committed goal after a failed second write and retries only the profile', async () => {
+        updateGoals.mockReturnValueOnce(of(goals));
+        userService.update.mockReturnValueOnce(of(null));
+        expect(await facade.saveProfileAsync(profile, patch)).toBe(false);
+        expect(userService.update).toHaveBeenCalledWith(profile);
+        expect(facade.user()).toMatchObject({ goalsRevision: '2', desiredWeightKg: 68 });
+        expect(facade.goalSavedVersion()).toBe(1);
+        expect(facade.profileSavedVersion()).toBe(0);
+        expect(facade.globalError()).toBe('USER_MANAGE.UPDATE_ERROR');
+
+        userService.update.mockReturnValueOnce(of({ ...facade.user(), heightCm: 170 }));
+        expect(await facade.saveProfileAsync(profile)).toBe(true);
+        expect(facade.user()).toMatchObject({ heightCm: 170, goalsRevision: '2', desiredWeightKg: 68 });
+        expect(facade.profileSavedVersion()).toBe(1);
+        expect(facade.globalError()).toBeNull();
+        expect(updateGoals).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([undefined, '', ' ', '0'])('refuses missing or stale revision %s before either write', async expectedRevision => {
+        expect(await facade.saveProfileAsync(profile, { ...patch, expectedRevision })).toBe(false);
+        expect(updateGoals).not.toHaveBeenCalled();
+        expect(userService.update).not.toHaveBeenCalled();
+        expect(facade.globalError()).toBe('USER_MANAGE.UPDATE_ERROR');
+    });
+
+    it.each([of(null), of({ ...goals, revision: '' }), throwError(() => new Error('unavailable'))])(
+        'does not send profile changes following an unconfirmed goal update',
+        async result => {
+            updateGoals.mockReturnValueOnce(result);
+            expect(await facade.saveProfileAsync(profile, patch)).toBe(false);
+            expect(userService.update).not.toHaveBeenCalled();
+            expect(facade.globalError()).toBe('USER_MANAGE.UPDATE_ERROR');
+            expect(facade.goalSavedVersion()).toBe(0);
+            expect(facade.profileSavedVersion()).toBe(0);
+            expect(facade.user()?.goalsRevision).toBe('1');
+        },
+    );
+
+    it('cancels the in-flight goal action when ownership changes and skips the following profile patch', async () => {
+        const pending = new Subject<GoalsResponse>();
+        updateGoals.mockReturnValueOnce(pending);
+        const saving = facade.saveProfileAsync(profile, patch);
+        expect(pending.observed).toBe(true);
+        TestBed.inject(SessionEventsService).notifyAuthenticated();
+        expect(pending.observed).toBe(false);
+        pending.next(goals);
+
+        expect(await saving).toBe(false);
+        expect(userService.update).not.toHaveBeenCalled();
+        expect(facade.globalError()).toBeNull();
+        expect(facade.user()?.goalsRevision).toBe('1');
+        expect(TestBed.inject(NutritionDataInvalidationService).dashboardVersion()).toBe(0);
     });
 });
 

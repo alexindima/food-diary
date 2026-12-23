@@ -2022,19 +2022,28 @@ test('restores keyboard focus after dismissing the meal time picker', async ({ p
     await expect(field).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('keeps native menu focus and expanded state in sync with its overlay', async ({ page }, testInfo) => {
+const FREE_SUBSCRIPTION_LINK = 'Free plan · Manage subscription';
+const SAVED_PROFILE_PHOTO = { profileImage: '/assets/pwa/icon-192x192.png', profileImageAssetId: fixtureUuid('saved-profile-photo') };
+const UPLOADED_PROFILE_PHOTO_ID = fixtureUuid('profile-avatar-crop');
+
+test('keeps native menu focus and expanded state in sync with its overlay', async ({ page, baseURL }, testInfo) => {
     await authenticateUserAsync(page);
     await mockAuthenticatedClientApiAsync(page);
+    const { profileUpdates } = await mockProfileAvatarUploadAsync(page, baseURL, { ...createUser(), ...SAVED_PROFILE_PHOTO });
     await page.goto('/profile');
 
     const trigger = page.getByRole('button', { name: 'Change profile photo' });
     const menu = page.getByRole('menu');
-    const addPhoto = menu.getByRole('menuitem', { name: 'Add photo' });
+    const replace = menu.getByRole('menuitem', { name: 'Replace' });
+    const remove = menu.getByRole('menuitem', { name: 'Remove' });
+    await expect(trigger.locator('img')).toHaveAttribute('src', SAVED_PROFILE_PHOTO.profileImage);
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
     await trigger.press('ArrowDown');
     await expect(menu).toBeVisible();
-    await expect(addPhoto).toBeFocused();
+    await expect(replace).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(remove).toBeFocused();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await page.screenshot({ path: testInfo.outputPath('native-menu-keyboard-focus.png') });
 
@@ -2044,10 +2053,10 @@ test('keeps native menu focus and expanded state in sync with its overlay', asyn
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
     await trigger.press('Space');
-    await expect(addPhoto).toBeFocused();
+    await expect(replace).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(menu).toBeHidden();
-    await expect(page.getByRole('link', { name: 'Manage subscription', exact: true })).toBeFocused();
+    await expect(page.getByRole('link', { name: FREE_SUBSCRIPTION_LINK, exact: true })).toBeFocused();
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
     await trigger.click();
@@ -2056,7 +2065,122 @@ test('keeps native menu focus and expanded state in sync with its overlay', asyn
     await expect(menu).toBeHidden();
     await expect(trigger).toBeFocused();
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(profileUpdates).toEqual([]);
 });
+
+const PROFILE_GOALS = { desiredWeightKg: 60, desiredWaistCm: 70, dailyCalorieTarget: 1850, waterGoal: 2000 };
+const UPDATED_PROFILE_GOALS = { desiredWeightKg: 61.5, desiredWaistCm: 71, dailyCalorieTarget: 1900, waterGoal: 2100 };
+
+async function mockProfileGoalsAsync(page: Page): Promise<unknown[]> {
+    await authenticateUserAsync(page);
+    await mockAuthenticatedClientApiAsync(page);
+    const writes: unknown[] = [];
+    let user = { ...createUser(), ...PROFILE_GOALS, heightCm: 168, goalsRevision: 'goals-v1' };
+    await page.route('**/api/v1/users/info', async route => {
+        expect(route.request().method()).toBe('GET');
+        await route.fulfill(jsonFixture(fixtureContract, 'GET', route.request().url(), user));
+    });
+    await page.route('**/api/v1/users/overview', async route => {
+        await route.fulfill(jsonFixture(fixtureContract, 'GET', route.request().url(), { ...createUserOverview(), user }));
+    });
+    await page.route(/\/api\/v1\/goals(?:\?|$)/u, async route => {
+        const request = route.request();
+        expect(request.method()).toBe('PATCH');
+        const patch: unknown = request.postDataJSON();
+        writes.push({ revision: new URL(request.url()).searchParams.get('expectedRevision'), patch });
+        user = { ...user, ...UPDATED_PROFILE_GOALS, goalsRevision: 'goals-v2' };
+        await route.fulfill(
+            jsonFixture(fixtureContract, 'PATCH', request.url(), {
+                ...UPDATED_PROFILE_GOALS,
+                calorieCyclingEnabled: false,
+                revision: user.goalsRevision,
+            }),
+        );
+    });
+    return writes;
+}
+
+for (const viewport of [
+    { width: 320, height: 720 },
+    { width: 390, height: 844 },
+    { width: 1440, height: 1000 },
+]) {
+    test(`keeps the profile metrics card stable while cancelling and saving goals at ${viewport.width}px`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        const writes = await mockProfileGoalsAsync(page);
+        await page.goto('/profile');
+        const card = page.locator('[data-tour-id="user-manage-body"]');
+        const edit = card.locator('[data-profile-edit] button');
+        const save = card.locator('[data-profile-save] button');
+        const weight = card.locator('[data-profile-goal="desiredWeightKg"] input');
+        const readHeightAsync = async (): Promise<number> => card.evaluate(element => element.getBoundingClientRect().height);
+        await expect(edit).toBeEnabled();
+        await page.evaluate(async () => document.fonts.ready.then(() => undefined));
+        const initialHeight = await readHeightAsync();
+        await edit.click();
+        await expect(weight).toHaveValue(String(PROFILE_GOALS.desiredWeightKg));
+        await expect(save).toBeDisabled();
+        await expect(card.locator('[data-profile-goal] .fd-ui-input__unit')).toHaveText(['kg', 'cm', 'kcal', 'ml']);
+        await expect(card.locator('.fd-ui-select__prefix')).toBeVisible();
+        await expect(card.locator('[data-profile-goal] .fd-ui-input__prefix:visible')).toHaveCount(Object.keys(PROFILE_GOALS).length);
+        const inputs = card.locator('[data-profile-goal] input');
+        expect(await inputs.evaluateAll(fields => fields.every(field => field.scrollWidth <= field.clientWidth))).toBe(true);
+        const offsets = await card.locator('.fd-ui-input__control-wrap, .fd-ui-select__control-wrap').evaluateAll(fields => {
+            const center = (element: Element): number => {
+                const box = element.getBoundingClientRect();
+                return box.top + box.height / 2;
+            };
+            return fields.flatMap(field => {
+                const parts = field.querySelectorAll('input, .fd-ui-input__unit, .fd-ui-select__value');
+                return Array.from(parts, part => center(part) - center(field));
+            });
+        });
+        for (const offset of offsets) {
+            expect(offset).toBeCloseTo(0, 0);
+        }
+        const activitySelect = card.locator('fd-ui-select button[aria-haspopup="listbox"]');
+        await activitySelect.click();
+        const options = page.getByRole('listbox');
+        await expect(options).toBeInViewport({ ratio: 1 });
+        await page.keyboard.press('Escape');
+        await expect(options).toBeHidden();
+        await weight.fill('');
+        await weight.blur();
+        await expect(weight).toHaveAttribute('placeholder', '—');
+        await expect(weight).toHaveValue('');
+        await expect.poll(readHeightAsync).toBe(initialHeight);
+        await card.locator('[data-profile-cancel] button').click();
+        await expect(edit).toBeFocused();
+        expect(writes).toEqual([]);
+
+        await card.locator('button.metrics__activity').click();
+        await expect(options).toBeFocused();
+        await expect(options).toBeInViewport({ ratio: 1 });
+        await page.keyboard.press('Escape');
+        await expect(options).toBeHidden();
+        await expect(activitySelect).toBeFocused();
+        await card.locator('[data-profile-cancel] button').click();
+        await expect(edit).toBeVisible();
+        expect(writes).toEqual([]);
+
+        await edit.click();
+        await expect(weight).toHaveValue(String(PROFILE_GOALS.desiredWeightKg));
+        for (const [key, value] of Object.entries(UPDATED_PROFILE_GOALS)) {
+            await card.locator(`[data-profile-goal="${key}"] input`).fill(String(value).replace('.', ','));
+        }
+        await expect(page.locator('fd-unsaved-changes-bar')).toBeHidden();
+        await save.click();
+        await expect(edit).toBeVisible();
+        expect(writes).toEqual([{ revision: 'goals-v1', patch: UPDATED_PROFILE_GOALS }]);
+        await expect.poll(readHeightAsync).toBe(initialHeight);
+        await expectNoHorizontalOverflowAsync(page);
+        await page.reload();
+        await edit.click();
+        for (const [key, value] of Object.entries(UPDATED_PROFILE_GOALS)) {
+            await expect(card.locator(`[data-profile-goal="${key}"] input`)).toHaveValue(String(value));
+        }
+    });
+}
 
 test.describe('profile height native draft', () => {
     test.use({ serviceWorkers: 'block' });
@@ -2092,6 +2216,7 @@ test.describe('profile height native draft', () => {
         expect(writes).toEqual([{ heightCm: PROFILE_HEIGHT_CORRECTED_CM, firstName: PROFILE_HEIGHT_FIRST_NAME }]);
 
         await page.reload();
+        await openProfileFieldsAsync(page);
         await expect(height).toHaveValue(String(PROFILE_HEIGHT_CORRECTED_CM));
         await expect(firstName).toHaveValue(PROFILE_HEIGHT_FIRST_NAME);
         expect(errors).toEqual([]);
@@ -2144,12 +2269,18 @@ async function mockMetricHeightProfileAsync(page: Page, baseURL: string | undefi
     return writes;
 }
 
+async function openProfileFieldsAsync(page: Page): Promise<void> {
+    await page.locator('details[data-profile-settings="personal"] > summary').click();
+    await page.locator('[data-profile-edit] button').click();
+}
+
 async function openMetricHeightProfileAsync(page: Page): Promise<MetricHeightProfile> {
     await page.goto('/profile');
     const firstName = page.locator('[data-user-field="firstName"] input');
     const height = page.locator('[data-user-field="height"] input');
     const save = page.locator('fd-unsaved-changes-bar').getByRole('button', { name: 'Save changes', exact: true });
     await expect(page.getByRole('heading', { name: 'Profile', exact: true, level: 1 })).toBeVisible();
+    await openProfileFieldsAsync(page);
     await expect(height).toHaveValue(String(PROFILE_HEIGHT_ORIGINAL_CM));
     return { firstName, height, save };
 }
@@ -2170,7 +2301,7 @@ async function observeMetricHeightDraftAsync(height: Locator): Promise<void> {
     });
 }
 
-test('crops a profile photo in the browser and saves the resulting asset', async ({ page, baseURL }, testInfo) => {
+test('crops a profile photo and automatically saves both the upload and removal', async ({ page, baseURL }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const runtimeErrors: string[] = [];
     page.on('pageerror', error => runtimeErrors.push(error.message));
@@ -2192,7 +2323,9 @@ test('crops a profile photo in the browser and saves the resulting asset', async
 
     await page.goto('/profile');
     const avatar = page.getByRole('button', { name: 'Change profile photo' });
+    const unsaved = page.locator('fd-unsaved-changes-bar');
     await expect(avatar).toBeVisible();
+    await expect(avatar).not.toHaveAttribute('aria-haspopup', 'menu');
     const avatarPath = testInfo.outputPath('avatar.png');
     await saveTestAvatarAsync(page, avatarPath);
     await chooseTestAvatarAsync(page, avatar, avatarPath);
@@ -2204,6 +2337,7 @@ test('crops a profile photo in the browser and saves the resulting asset', async
     await expect(input).toHaveValue('');
     await page.keyboard.press('Escape');
     await expect(cropper).toBeHidden();
+    await expect(unsaved).toBeHidden();
     expect(uploadRequests.presigns).toBe(0);
     expect(uploads).toHaveLength(0);
     expect(profileUpdates).toHaveLength(0);
@@ -2225,39 +2359,124 @@ test('crops a profile photo in the browser and saves the resulting asset', async
     expect(uploads).toHaveLength(1);
     await expectCroppedAvatarAsync(renderedAvatar, uploads[0]);
 
-    const save = page.locator('fd-unsaved-changes-bar').getByRole('button', { name: 'Save changes', exact: true });
-    await save.click();
-    await expect(save).toBeHidden();
-    expect(profileUpdates).toHaveLength(1);
+    await expect.poll(() => profileUpdates).toEqual([{ profileImage: imageUrl, profileImageAssetId: UPLOADED_PROFILE_PHOTO_ID }]);
+    await expect(unsaved).toBeHidden();
+    await expect(avatar).toBeEnabled();
     await page.reload();
     await expect(avatar.locator('img')).toHaveAttribute('src', imageUrl);
+    await avatar.click();
+    await page.getByRole('menuitem', { name: 'Remove' }).click();
+    await expect.poll(() => profileUpdates.at(1)).toEqual({ profileImage: null, profileImageAssetId: null });
+    await expect(renderedAvatar).toHaveCount(0);
+    await expect(avatar).toBeEnabled();
+    await expect(unsaved).toBeHidden();
+    await page.reload();
+    await expect(avatar).toBeVisible();
+    await expect(renderedAvatar).toHaveCount(0);
+    await expect(avatar).not.toHaveAttribute('aria-haspopup', 'menu');
+    expect(profileUpdates).toHaveLength(2);
     expect(runtimeErrors).toEqual([]);
+});
+
+test('rejects a GIF profile photo with one toast and accepts a PNG retry on mobile', async ({ page, baseURL }, testInfo) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await authenticateUserAsync(page);
+    await mockAuthenticatedClientApiAsync(page);
+    const { imageUrl, uploads, profileUpdates, uploadRequests } = await mockProfileAvatarUploadAsync(page, baseURL);
+    await page.goto('/profile');
+
+    const cover = page.locator('fd-profile-cover');
+    const avatar = cover.getByRole('button', { name: 'Change profile photo' });
+    const input = cover.locator('input[type="file"]');
+    await expect(avatar).toBeEnabled();
+    await expect(input).toHaveAttribute('accept', 'image/png,image/jpeg,image/webp');
+    await page.evaluate(async () => document.fonts.ready.then(() => undefined));
+    const readHeightAsync = async (): Promise<number> => cover.evaluate(element => element.getBoundingClientRect().height);
+    const height = await readHeightAsync();
+    const choosePhoto = page.waitForEvent('filechooser');
+    await avatar.click();
+    const chooser = await choosePhoto;
+    await chooser.setFiles({
+        name: 'avatar.gif',
+        mimeType: 'image/gif',
+        buffer: Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64'),
+    });
+
+    const toast = page.locator('fd-ui-toast-item');
+    await expect(toast).toHaveCount(1);
+    await expect(toast).toContainText(/PNG.+JPEG.+WebP/u);
+    await expect(cover.locator('.image-upload-field__error, [role="alert"]')).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Crop image' })).toBeHidden();
+    await expect(input).toHaveValue('');
+    expect(await readHeightAsync()).toBe(height);
+    expect(uploadRequests.presigns).toBe(0);
+    expect(uploads).toHaveLength(0);
+    expect(profileUpdates).toHaveLength(0);
+
+    const path = testInfo.outputPath('retry.png');
+    await saveTestAvatarAsync(page, path);
+    await chooseTestAvatarAsync(page, avatar, path);
+    await page.getByRole('dialog', { name: 'Crop image' }).getByRole('button', { name: 'Apply' }).click();
+    await expect(avatar.locator('img')).toHaveAttribute('src', imageUrl);
+    await expect.poll(() => profileUpdates).toEqual([{ profileImage: imageUrl, profileImageAssetId: UPLOADED_PROFILE_PHOTO_ID }]);
+    expect(uploadRequests.presigns).toBe(1);
+    expect(uploads).toHaveLength(1);
+});
+
+test('replaces a profile photo without saving a pending name change', async ({ page, baseURL }, testInfo) => {
+    await authenticateUserAsync(page);
+    await mockAuthenticatedClientApiAsync(page);
+    const { imageUrl, profileUpdates } = await mockProfileAvatarUploadAsync(page, baseURL, { ...createUser(), ...SAVED_PROFILE_PHOTO });
+    await page.goto('/profile');
+    const avatar = page.getByRole('button', { name: 'Change profile photo' });
+    await expect(avatar.locator('img')).toHaveAttribute('src', SAVED_PROFILE_PHOTO.profileImage);
+    const name = page.locator('[data-user-field="firstName"] input');
+    await page.locator('details[data-profile-settings="personal"] > summary').click();
+    await name.fill('Draft');
+    const unsaved = page.locator('fd-unsaved-changes-bar');
+    await expect(unsaved).toBeVisible();
+    const avatarPath = testInfo.outputPath('replacement.png');
+    await saveTestAvatarAsync(page, avatarPath);
+    await avatar.click();
+    await chooseTestAvatarAsync(page, page.getByRole('menuitem', { name: 'Replace' }), avatarPath);
+    await page.getByRole('dialog', { name: 'Crop image' }).getByRole('button', { name: 'Apply' }).click();
+    await expect.poll(() => profileUpdates).toEqual([{ profileImage: imageUrl, profileImageAssetId: UPLOADED_PROFILE_PHOTO_ID }]);
+    await expect(avatar.locator('img')).toHaveAttribute('src', imageUrl);
+    await expect(avatar).toBeEnabled();
+    await expect(name).toHaveValue('Draft');
+    await expect(unsaved).toBeVisible();
 });
 
 async function mockProfileAvatarUploadAsync(
     page: Page,
     baseURL: string | undefined,
+    initialUser = createUser(),
 ): Promise<{
     imageUrl: string;
     uploads: Buffer[];
-    profileUpdates: Array<{ profileImageAssetId?: string }>;
+    profileUpdates: unknown[];
     uploadRequests: { presigns: number };
 }> {
-    const assetId = fixtureUuid('profile-avatar-crop');
+    const assetId = UPLOADED_PROFILE_PHOTO_ID;
     const imagePath = '/test-assets/profile-avatar.png';
     const imageUrl = new URL(imagePath, baseURL).href;
     const uploadPath = '/test-upload/profile-avatar';
     const uploads: Buffer[] = [];
-    const profileUpdates: Array<{ profileImageAssetId?: string }> = [];
+    const profileUpdates: unknown[] = [];
     const uploadRequests = { presigns: 0 };
-    let user = createUser();
+    let user = initialUser;
 
     await page.route('**/api/v1/users/info', async route => {
         if (route.request().method() === 'PATCH') {
-            const update = route.request().postDataJSON() as { profileImageAssetId?: string };
+            const update: unknown = route.request().postDataJSON();
             profileUpdates.push(update);
-            expect(update.profileImageAssetId).toBe(assetId);
-            user = { ...user, profileImage: imageUrl, profileImageAssetId: assetId };
+            if (typeof update !== 'object' || update === null || !('profileImageAssetId' in update)) {
+                throw new Error('Expected a profile photo update');
+            }
+            user =
+                update.profileImageAssetId === null
+                    ? { ...user, profileImage: null, profileImageAssetId: null }
+                    : { ...user, profileImage: imageUrl, profileImageAssetId: assetId };
         }
         await route.fulfill(jsonResponse(user));
     });
@@ -2311,10 +2530,9 @@ async function saveTestAvatarAsync(page: Page, filePath: string): Promise<void> 
     await download.saveAs(filePath);
 }
 
-async function chooseTestAvatarAsync(page: Page, avatar: Locator, filePath: string): Promise<void> {
-    await avatar.click();
+async function chooseTestAvatarAsync(page: Page, trigger: Locator, filePath: string): Promise<void> {
     const choosePhoto = page.waitForEvent('filechooser');
-    await page.getByRole('menuitem', { name: 'Add photo' }).click();
+    await trigger.click();
     const chooser = await choosePhoto;
     await chooser.setFiles(filePath);
 }
@@ -2466,6 +2684,7 @@ test('Telegram disconnection requires confirmation and keeps the profile open', 
     });
 
     await page.goto('/profile');
+    await page.locator('details[data-profile-settings="security"] > summary').click();
     const telegram = page.locator('fd-ui-card fd-user-manage-security-card fd-user-manage-telegram-connection');
     const disconnect = telegram.getByRole('button', { name: 'Отключить Telegram' });
     const dialog = page.getByRole('dialog', { name: 'Отключить Telegram' });
@@ -4500,8 +4719,10 @@ test.describe('scoped frontend owners', () => {
         await expect(page.getByRole('heading', { name: 'Profile', exact: true, level: 1 })).toBeVisible();
         const subscriptionLink = page
             .locator('.profile-comparison__summary')
-            .getByRole('link', { name: 'Manage subscription', exact: true });
+            .getByRole('link', { name: FREE_SUBSCRIPTION_LINK, exact: true });
         await expect(subscriptionLink).toBeVisible();
+        await expect(subscriptionLink).toHaveAttribute('href', '/premium');
+        await expect(page.locator('a[data-profile-settings="subscription"]')).toHaveAttribute('href', '/premium');
         await expect(page.locator('summary').filter({ hasText: 'Subscription' })).toHaveCount(0);
         expect(billingAttempts).toBe(0);
         await stabilizeAccessibilityPageAsync(page, '/profile');

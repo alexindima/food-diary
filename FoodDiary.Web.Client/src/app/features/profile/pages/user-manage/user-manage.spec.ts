@@ -68,15 +68,17 @@ describe('UserManageComponent measurement recovery', () => {
 });
 
 describe('UserManageComponent guided tour', () => {
-    it('keeps security visible before and after returning from a Facebook connection', async () => {
-        await createComponentAsync(null);
+    it('opens the existing security panel on return from a Facebook connection', async () => {
+        await createComponentAsync(null, false, profileSaveUser());
         const host = fixture.nativeElement as HTMLElement;
         const section = host.querySelector('fd-ui-card fd-user-manage-security-card');
         expect(section).toBeInstanceOf(HTMLElement);
-        expect(section?.closest('details')).toBeNull();
+        const details = section?.closest('details');
+        expect(details?.open).toBe(false);
         fixture.componentRef.setInput('section', 'security');
         fixture.detectChanges();
         expect(host.querySelector('fd-ui-card fd-user-manage-security-card')).toBe(section);
+        expect(details?.open).toBe(true);
     });
 
     it('renders Telegram callback feedback without opening sessions', async () => {
@@ -1327,6 +1329,78 @@ describe('UserManageComponent edits during profile saving', () => {
     });
 });
 
+describe('Profile body and goal editor', () => {
+    const initial = { ...profileSaveUser(), goalsRevision: 'v1', desiredWeightKg: 60, waterGoal: 2000 };
+
+    it('discards body and goal edits without discarding a personal draft', async () => {
+        await createComponentAsync(null, false, initial);
+        const host = fixture.nativeElement as HTMLElement;
+        const edit = host.querySelector('[data-profile-edit] button');
+        if (!(edit instanceof HTMLButtonElement)) {
+            throw new Error('Expected the profile editor action');
+        }
+        edit.click();
+        fixture.detectChanges();
+        component['onUserFormPatch']({
+            firstName: 'New name',
+            heightCm: INITIAL_PROFILE_HEIGHT,
+            desiredWeightKg: null,
+            activityLevel: 'LIGHT',
+        });
+        fixture.detectChanges();
+        const cancel = host.querySelector('[data-profile-cancel] button');
+        if (!(cancel instanceof HTMLButtonElement)) {
+            throw new Error('Expected cancel in the open editor');
+        }
+        cancel.click();
+        fixture.detectChanges();
+        expect(component['editingMetrics']()).toBe(false);
+        expect(component['userForm']().value()).toMatchObject({
+            firstName: 'New name',
+            heightCm: initial.heightCm,
+            desiredWeightKg: initial.desiredWeightKg,
+            activityLevel: null,
+        });
+        expect(component['hasUnsavedProfileChanges']()).toBe(true);
+        expect(facade.saveProfileAsync).not.toHaveBeenCalled();
+    });
+
+    it('retries only the profile if the goals were already saved', async () => {
+        await createComponentAsync(null, false, initial);
+        component['onUserFormPatch']({ heightCm: INITIAL_PROFILE_HEIGHT, desiredWeightKg: null });
+        facade.saveProfileAsync.mockResolvedValueOnce(false);
+        const saving = component['onSubmit']();
+        facade.user.set({ ...initial, goalsRevision: 'v2', desiredWeightKg: undefined });
+        facade.goalSavedVersion.set(1);
+        expect(await saving).toBe(false);
+        expect(facade.saveProfileAsync).toHaveBeenCalledWith(expect.objectContaining({ heightCm: INITIAL_PROFILE_HEIGHT }), {
+            expectedRevision: 'v1',
+            desiredWeightKg: null,
+        });
+        await component['onSubmit']();
+        expect(facade.saveProfileAsync).toHaveBeenLastCalledWith(expect.objectContaining({ heightCm: INITIAL_PROFILE_HEIGHT }));
+        component['discardUserFormChanges']();
+        expect(component['userForm'].desiredWeightKg().value()).toBeNull();
+        expect(component['userForm'].heightCm().value()).toBe(initial.heightCm);
+    });
+
+    it('retains the original goal revision on an unrelated refresh during an edit', async () => {
+        await createComponentAsync(null, false, initial);
+        component['onUserFormPatch']({ waterGoal: null });
+        facade.user.set({ ...initial, goalsRevision: 'v2' });
+        fixture.detectChanges();
+        await component['onSubmit']();
+        expect(facade.saveProfileAsync).toHaveBeenCalledWith(null, { expectedRevision: 'v1', waterGoal: 0 });
+    });
+
+    it('rejects invalid goal drafts before either request', async () => {
+        await createComponentAsync(null, false, initial);
+        component['onUserFormPatch']({ desiredWeightKg: Number.NaN, activityLevel: 'LIGHT' });
+        expect(await component['onSubmit']()).toBe(false);
+        expect(facade.saveProfileAsync).not.toHaveBeenCalled();
+    });
+});
+
 function profileSaveUser(): User {
     return {
         id: entityId<'user'>('u1'),
@@ -1644,8 +1718,15 @@ describe('Profile draft and security actions after account updates', () => {
 function securityButton(label: string): HTMLButtonElement {
     const host = fixture.nativeElement as HTMLElement;
     const section = host.querySelector('fd-ui-card fd-user-manage-security-card');
-    const button = [...(section?.querySelectorAll('button') ?? [])].find(candidate => candidate.textContent.trim() === label);
-    if (button === undefined || section?.closest('details') !== null) {
+    if (section === null) {
+        throw new Error('Expected the security section');
+    }
+    const button = [...section.querySelectorAll('button')].find(candidate => candidate.textContent.trim() === label);
+    const details = section.closest('details');
+    if (details !== null && !details.open) {
+        details.querySelector('summary')?.click();
+    }
+    if (button === undefined || details?.open !== true) {
         throw new Error('Expected an action in the open security section');
     }
     return button;
@@ -1700,6 +1781,8 @@ type ProfileManageFacadeMock = {
     globalError: ReturnType<typeof signal<string | null>>;
     isSavingProfile: ReturnType<typeof signal<boolean>>;
     profileSavedVersion: ReturnType<typeof signal<number>>;
+    goalSavedVersion: WritableSignal<number>;
+    isPremium: WritableSignal<boolean>;
     isLinkingGoogle: ReturnType<typeof signal<boolean>>;
     isUnlinkingTelegram: ReturnType<typeof signal<boolean>>;
     telegramUnlinkError: ReturnType<typeof signal<string | null>>;
@@ -1913,6 +1996,8 @@ function createFacadeMock(relationship: DietologistRelationship | null, user: Us
         globalError: signal<string | null>(null),
         isSavingProfile: signal(false),
         profileSavedVersion: signal(0),
+        goalSavedVersion: signal(0),
+        isPremium: signal(false),
         isLinkingGoogle: signal(false),
         isUnlinkingTelegram: signal(false),
         telegramUnlinkError: signal<string | null>(null),

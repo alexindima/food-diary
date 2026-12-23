@@ -34,11 +34,13 @@ import { PwaInstallCardComponent } from '../../../../components/shared/pwa-insta
 import { UnsavedChangesBarComponent } from '../../../../components/shared/unsaved-changes-bar/unsaved-changes-bar';
 import { type UnsavedChangesHandler, UnsavedChangesService } from '../../../../services/unsaved-changes.service';
 import { ImageUploadFacade } from '../../../../shared/lib/image-upload.facade';
+import type { ImageSelection } from '../../../../shared/models/image-upload.data';
 import type { ActivityLevelOption, Gender, User } from '../../../../shared/models/user.data';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import type { AppThemeName, AppUiStyleName } from '../../../../theme/app-theme.config';
 import { ProfileDietologistFacade } from '../../lib/profile-dietologist.facade';
+import { profileGoals, profileGoalUpdate, type ProfileGoalValues } from '../../lib/profile-goals.mapper';
 import { hasProfilePassword, ProfileManageFacade } from '../../lib/profile-manage.facade';
 import type {
     DietologistPermissionChange,
@@ -52,6 +54,7 @@ import {
     buildUserManageSelectOptions,
     buildUserUpdateDto,
     createUserManageFormModel,
+    mapUserProfileImage,
     mapUserToForm,
     normalizeOptionalTextInput,
 } from '../../lib/user-manage-form.mapper';
@@ -69,6 +72,12 @@ type ProfileSaveSnapshot = {
     hasNewerEdits: boolean | null;
 };
 const MAX_PROFILE_HEIGHT_CM = 300;
+const MAX_GOAL_WEIGHT_KG = 500;
+const MAX_GOAL_WAIST_CM = 300;
+
+function validateTarget(value: number | null, maximum = Number.POSITIVE_INFINITY): { kind: string } | undefined {
+    return value !== null && (!Number.isFinite(value) || value <= 0 || value > maximum) ? { kind: 'goalRange' } : undefined;
+}
 
 function firstQueryValue(value: string | string[] | undefined): string | undefined {
     return Array.isArray(value) ? value[0] : value;
@@ -124,6 +133,10 @@ export class UserManageComponent {
     private readonly userFormElement = viewChild<ElementRef<HTMLFormElement>>('userFormElement');
     private readonly comparisonWidgets = viewChild(UserManageComparisonWidgetsComponent);
     private lastProfileSavedVersion = 0;
+    private lastGoalSavedVersion = 0;
+    private goalsRevision: string | undefined;
+    protected readonly editingMetrics = signal(false);
+    protected readonly planKey = computed(() => (this.facade.isPremium() ? 'SIDEBAR.PLAN_PRO' : 'USER_MANAGE.SETTINGS.FREE'));
     private pendingProfileSave: ProfileSaveSnapshot | null = null;
     private activeProfileSave: Promise<boolean> | null = null;
     private readonly pendingPasswordSetupIntent = linkedSignal(() => this.intent() === 'set-password');
@@ -139,6 +152,10 @@ export class UserManageComponent {
     private readonly lastSyncedUserFormData = signal<UserFormValues>(createUserManageFormModel());
     private readonly userFormInputVersion = signal(0);
     protected readonly userForm = form(this.userFormModel, path => {
+        validate(path.desiredWeightKg, ({ value }) => validateTarget(value(), MAX_GOAL_WEIGHT_KG));
+        validate(path.desiredWaistCm, ({ value }) => validateTarget(value(), MAX_GOAL_WAIST_CM));
+        validate(path.dailyCalorieTarget, ({ value }) => validateTarget(value()));
+        validate(path.waterGoal, ({ value }) => validateTarget(value()));
         validate(path.birthDate, () => (this.birthDateInputInvalid() ? { kind: 'birthDateInput' } : undefined));
         validate(path.heightCm, ({ value }) => {
             if (this.heightInputInvalid()) {
@@ -161,6 +178,10 @@ export class UserManageComponent {
     protected readonly isSavingDietologistRelationshipAction = this.dietologist.isSavingDietologistRelationshipAction;
     protected readonly isSavingDietologist = this.dietologist.isSavingDietologist;
     protected readonly hasLoadedProfile = computed(() => this.facade.user() !== null);
+    protected readonly avatar = computed(() => {
+        const user = this.facade.user();
+        return user === null ? null : mapUserProfileImage(user);
+    });
     protected readonly isSavingProfile = this.facade.isSavingProfile;
     protected readonly isSurfaceBusy = computed(() => this.surfaceBusySignals().includes(true));
     protected readonly focusSecurity = computed(
@@ -206,6 +227,31 @@ export class UserManageComponent {
         this.userFormInputVersion();
         return this.birthDateInputInvalid() || this.heightInputInvalid() || this.hasUserFormChanges();
     });
+
+    protected readonly hasOtherChanges = computed(() => {
+        const data = this.readUserFormValues();
+        const baseline = this.lastSyncedUserFormData();
+        return (
+            this.birthDateInputInvalid() ||
+            !this.sameProfile({ ...data, heightCm: baseline.heightCm, activityLevel: baseline.activityLevel }, baseline)
+        );
+    });
+
+    protected cancelMetrics(): void {
+        const baseline = this.lastSyncedUserFormData();
+        this.userFormModel.update(current => ({
+            ...current,
+            heightCm: baseline.heightCm,
+            activityLevel: baseline.activityLevel,
+            desiredWeightKg: baseline.desiredWeightKg,
+            desiredWaistCm: baseline.desiredWaistCm,
+            dailyCalorieTarget: baseline.dailyCalorieTarget,
+            waterGoal: baseline.waterGoal,
+        }));
+        this.comparisonWidgets()?.resetHeightInputDrafts();
+        this.editingMetrics.set(false);
+        this.markUserFormChanged();
+    }
 
     protected retryWeight(): void {
         this.facade.retryWeight();
@@ -272,24 +318,34 @@ export class UserManageComponent {
         effect(() => {
             const user = this.facade.user();
             const profileSavedVersion = this.facade.profileSavedVersion();
+            const goalVersion = this.facade.goalSavedVersion();
             if (user === null) {
                 return;
             }
 
             untracked(() => {
-                this.syncUserProfileForm(user, profileSavedVersion);
+                this.syncUserProfileForm(user, profileSavedVersion, goalVersion);
             });
             this.notifications.syncFromUser(user);
         });
     }
 
-    private syncUserProfileForm(user: User, profileSavedVersion: number): void {
+    private syncUserProfileForm(user: User, profileSavedVersion: number, goalVersion: number): void {
+        if (this.lastGoalSavedVersion !== goalVersion) {
+            this.lastGoalSavedVersion = goalVersion;
+            this.goalsRevision = user.goalsRevision;
+            this.lastSyncedUserFormData.update(previous => ({ ...previous, ...profileGoals(user) }));
+        }
         const userData = {
             ...createUserManageFormModel(),
             ...mapUserToForm(user),
+            ...profileGoals(user),
         };
         const wasProfileSaved = profileSavedVersion !== this.lastProfileSavedVersion;
         this.lastProfileSavedVersion = profileSavedVersion;
+        if (wasProfileSaved) {
+            this.goalsRevision = user.goalsRevision;
+        }
         const currentFormData = this.readUserFormValues();
         const submission = this.pendingProfileSave;
         if (wasProfileSaved && submission !== null) {
@@ -302,6 +358,7 @@ export class UserManageComponent {
         }
 
         if (wasProfileSaved || !this.hasUserFormChanges(currentFormData) || this.areUserFormValuesEqual(userData, currentFormData)) {
+            this.goalsRevision = user.goalsRevision;
             this.applyUserData(userData);
         }
     }
@@ -347,26 +404,42 @@ export class UserManageComponent {
             }
             return false;
         }
-        const user = this.facade.user();
-        const profileSavedVersion = this.facade.profileSavedVersion();
-        if (user !== null && profileSavedVersion !== this.lastProfileSavedVersion) {
-            // The previous save can finish before the profile effect reconciles its form snapshot.
-            this.syncUserProfileForm(user, profileSavedVersion);
-        }
+        this.syncCompletedSave();
         const submission: ProfileSaveSnapshot = { values: this.readUserFormValues(), hasNewerEdits: null };
         this.pendingProfileSave = submission;
-        this.activeProfileSave = this.facade.saveProfileAsync(buildUserUpdateDto(submission.values)).then(saved => {
+        const baseline = this.lastSyncedUserFormData();
+        const targets = profileGoalUpdate(submission.values, baseline, this.goalsRevision);
+        const dto = buildUserUpdateDto(submission.values);
+        const save =
+            targets === undefined
+                ? this.facade.saveProfileAsync(dto)
+                : this.facade.saveProfileAsync(this.sameProfile(submission.values, baseline) ? null : dto, targets);
+        this.activeProfileSave = save.then(saved => {
             try {
                 if (!saved) {
                     this.pendingProfileSave = null;
                     return false;
                 }
-                return !(submission.hasNewerEdits ?? this.hasProfileDraftChanged(submission.values, this.readUserFormValues()));
+                const changed = submission.hasNewerEdits ?? this.hasProfileDraftChanged(submission.values, this.readUserFormValues());
+                if (!changed) {
+                    this.editingMetrics.set(false);
+                }
+                return !changed;
             } finally {
                 this.activeProfileSave = null;
             }
         });
         return this.activeProfileSave;
+    }
+
+    private syncCompletedSave(): void {
+        const user = this.facade.user();
+        const profileSavedVersion = this.facade.profileSavedVersion();
+        const goalVersion = this.facade.goalSavedVersion();
+        if (user !== null && (profileSavedVersion !== this.lastProfileSavedVersion || goalVersion !== this.lastGoalSavedVersion)) {
+            // The previous save can finish before the profile effect reconciles its form snapshot.
+            this.syncUserProfileForm(user, profileSavedVersion, goalVersion);
+        }
     }
 
     protected onUserFormSubmit(event: SubmitEvent): void {
@@ -375,6 +448,7 @@ export class UserManageComponent {
     }
 
     private focusInvalidProfileField(): void {
+        this.comparisonWidgets()?.revealInvalidFields();
         focusFirstInvalidField(this.userForm);
         if (this.userForm.heightCm().invalid() && !this.userForm.birthDate().invalid()) {
             this.userFormElement()
@@ -453,23 +527,7 @@ export class UserManageComponent {
     }
 
     private readUserFormValues(): UserFormValues {
-        const userFormFields = this.userForm;
-        return {
-            username: userFormFields.username().value(),
-            firstName: userFormFields.firstName().value(),
-            lastName: userFormFields.lastName().value(),
-            email: userFormFields.email().value(),
-            birthDate: userFormFields.birthDate().value(),
-            gender: userFormFields.gender().value(),
-            language: userFormFields.language().value(),
-            timeZoneId: userFormFields.timeZoneId().value(),
-            theme: userFormFields.theme().value(),
-            uiStyle: userFormFields.uiStyle().value(),
-            heightCm: userFormFields.heightCm().value(),
-            activityLevel: userFormFields.activityLevel().value(),
-            stepGoal: userFormFields.stepGoal().value(),
-            profileImage: userFormFields.profileImage().value(),
-        };
+        return this.userForm().value();
     }
 
     private syncUserFormInputEvent(event: Event): boolean {
@@ -512,21 +570,35 @@ export class UserManageComponent {
         this.userFormInputVersion.update(version => version + 1);
     }
 
-    protected discardUserFormChanges(): void {
-        const currentImage = this.readUserFormValues().profileImage;
-        const syncedFormData = this.lastSyncedUserFormData();
-        const syncedImage = syncedFormData.profileImage;
-        if (currentImage?.assetId !== null && currentImage?.assetId !== undefined && currentImage.assetId !== syncedImage?.assetId) {
+    protected async saveAvatarAsync(image: ImageSelection | null): Promise<void> {
+        const ownerId = this.facade.user()?.id;
+        if (this.activeProfileSave !== null) {
+            await this.activeProfileSave;
+            if (this.destroyRef.destroyed || this.facade.user()?.id !== ownerId) {
+                return;
+            }
+        }
+        const saved = await this.facade.saveAvatarAsync(image);
+        if (saved === false) {
+            this.releaseFailedAvatar(image);
+        }
+    }
+
+    private releaseFailedAvatar(image: ImageSelection | null): void {
+        if (image?.kind === 'uploaded' && image.assetId !== this.avatar()?.assetId && !this.destroyRef.destroyed) {
             this.imageUploadFacade
-                .deleteAsset(currentImage.assetId)
+                .deleteAsset(image.assetId)
                 .pipe(
                     catchError(() => EMPTY),
                     takeUntilDestroyed(this.destroyRef),
                 )
                 .subscribe();
         }
+    }
 
-        this.userForm().reset(syncedFormData);
+    protected discardUserFormChanges(): void {
+        this.userForm().reset(this.lastSyncedUserFormData());
+        this.editingMetrics.set(false);
         this.comparisonWidgets()?.resetHeightInputDrafts();
         this.facade.clearGlobalError();
         this.userFormInputVersion.update(version => version + 1);
@@ -541,6 +613,11 @@ export class UserManageComponent {
     }
 
     private areUserFormValuesEqual(formData: UserFormValues, synced: UserFormValues): boolean {
+        const goals: Array<keyof ProfileGoalValues> = ['desiredWeightKg', 'desiredWaistCm', 'dailyCalorieTarget', 'waterGoal'];
+        return this.sameProfile(formData, synced) && goals.every(key => Object.is(formData[key], synced[key]));
+    }
+
+    private sameProfile(formData: UserFormValues, synced: UserFormValues): boolean {
         const comparableFields = [
             'username',
             'firstName',
@@ -557,11 +634,7 @@ export class UserManageComponent {
             'stepGoal',
         ] as const;
 
-        return (
-            comparableFields.every(field => formData[field] === synced[field]) &&
-            formData.profileImage?.url === synced.profileImage?.url &&
-            formData.profileImage?.assetId === synced.profileImage?.assetId
-        );
+        return comparableFields.every(field => formData[field] === synced[field]);
     }
 
     private loadDietologistRelationship(): void {

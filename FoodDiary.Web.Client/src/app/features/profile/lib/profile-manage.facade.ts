@@ -5,7 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { HTTP_STATUS } from 'fd-api/http-status';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { finalize, firstValueFrom, merge, type Subscription, take, tap } from 'rxjs';
+import { finalize, firstValueFrom, merge, type Subscription, take, takeUntil, tap } from 'rxjs';
 
 import { AuthService } from '../../../services/auth.service';
 import { type UserProfileOverview, UserService } from '../../../shared/api/user.service';
@@ -17,14 +17,17 @@ import { LocalizationService } from '../../../shared/i18n/localization.service';
 import { translatedMessage } from '../../../shared/i18n/translated-message';
 import { getStringProperty } from '../../../shared/lib/unknown-value.utils';
 import type { DietologistRelationship } from '../../../shared/models/dietologist.data';
-import type { UpdateUserDto, User } from '../../../shared/models/user.data';
+import type { ImageSelection } from '../../../shared/models/image-upload.data';
+import { UpdateUserDto, type User } from '../../../shared/models/user.data';
 import {
     type NotificationPreferences,
     NotificationService,
     type WebPushSubscriptionItem,
 } from '../../../shared/notifications/notification.service';
+import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { ThemeService } from '../../../shared/theme/theme.service';
 import { afterOwnedDialogClosed } from '../../../shared/ui/after-owned-dialog-closed';
+import { PROFILE_GOAL_ACTIONS } from '../../goals/contracts/profile-goal-actions';
 import { ProfileMeasurementsService } from '../api/profile-measurements.service';
 import { ChangePasswordDialogComponent } from '../dialogs/change-password-dialog/change-password-dialog';
 import { PasswordSuccessDialogComponent } from '../dialogs/password-success-dialog/password-success-dialog';
@@ -32,6 +35,7 @@ import {
     TelegramDisconnectDialogComponent,
     type TelegramDisconnectDialogData,
 } from '../dialogs/telegram-disconnect-dialog/telegram-disconnect-dialog';
+import { type ProfileGoalUpdate, withSavedProfileGoals } from './profile-goals.mapper';
 
 const BACKUP_EMAIL_RESEND_MS = 60_000;
 
@@ -44,6 +48,8 @@ export class ProfileManageFacade {
     private readonly toastService = inject(FdUiToastService);
     private readonly authService = inject(AuthService);
     private readonly sessionEvents = inject(SessionEventsService);
+    private readonly goalActions = inject(PROFILE_GOAL_ACTIONS, { optional: true });
+    private readonly invalidation = inject(NutritionDataInvalidationService);
     private readonly localizationService = inject(LocalizationService);
     private readonly notificationService = inject(NotificationService);
     private readonly themeService = inject(ThemeService);
@@ -54,10 +60,17 @@ export class ProfileManageFacade {
     private lastNotificationPreferenceSave: NotificationPreferences | null = null;
 
     public readonly user = signal<User | null>(null);
+    public readonly isPremium = this.authService.isPremium;
+    private readonly saveSessionChanges = merge(
+        this.sessionEvents.authenticated$,
+        this.sessionEvents.sessionEnded$,
+        this.sessionEvents.localSessionInvalidating$,
+    );
     private readonly globalErrorKey = signal<string | null>(null);
     public readonly globalError = translatedMessage(this.translateService, this.globalErrorKey);
     public readonly isSavingProfile = signal(false);
     public readonly profileSavedVersion = signal(0);
+    public readonly goalSavedVersion = signal(0);
     public readonly isLinkingGoogle = signal(false);
     public readonly isUnlinkingTelegram = signal(false);
     public readonly telegramUnlinkError = signal<string | null>(null);
@@ -329,8 +342,53 @@ export class ProfileManageFacade {
         this.globalErrorKey.set(null);
     }
 
-    public async saveProfileAsync(updateData: UpdateUserDto): Promise<boolean> {
-        if (this.user() === null || this.isSavingProfile()) {
+    public async saveAvatarAsync(image: ImageSelection | null): Promise<boolean | undefined> {
+        const owner = this.user();
+        if (owner === null || this.isSavingProfile()) {
+            return;
+        }
+        this.isSavingProfile.set(true);
+        const sessionChange = this.saveSessionChanges.pipe(take(1)).subscribe();
+        const ownsSave = (): boolean => !sessionChange.closed && this.user()?.id === owner.id;
+        try {
+            const updated = await firstValueFrom(this.userService.update(new UpdateUserDto({ profileImage: image })));
+            if (!ownsSave()) {
+                return;
+            }
+            if (updated?.id === owner.id) {
+                // Only acknowledge the avatar. Other fields may still have unsaved edits.
+                this.user.update(current =>
+                    current === null
+                        ? null
+                        : {
+                              ...current,
+                              profileImage: updated.profileImage,
+                              profileImageAssetId: updated.profileImageAssetId,
+                          },
+                );
+                return true;
+            }
+        } catch {
+            if (!ownsSave()) {
+                return;
+            }
+        } finally {
+            sessionChange.unsubscribe();
+            this.isSavingProfile.set(false);
+        }
+        if (!this.destroyRef.destroyed) {
+            this.toastService.error(this.translateService.instant('USER_MANAGE.AVATAR_SAVE_ERROR'));
+        }
+        return false;
+    }
+
+    private profileSaveOwner(updateData: UpdateUserDto | null, goals?: ProfileGoalUpdate): User | null {
+        return this.isSavingProfile() || (updateData === null && goals === undefined) ? null : this.user();
+    }
+
+    public async saveProfileAsync(updateData: UpdateUserDto | null, goals?: ProfileGoalUpdate): Promise<boolean> {
+        const owner = this.profileSaveOwner(updateData, goals);
+        if (owner === null) {
             return false;
         }
 
@@ -339,25 +397,26 @@ export class ProfileManageFacade {
         this.isSavingProfile.set(true);
         const preferencesAtRequest = this.lastNotificationPreferenceSave;
         // A submitted update and its session check outlive ordinary Profile navigation.
-        const sessionChange = merge(this.sessionEvents.authenticated$, this.sessionEvents.sessionEnded$).pipe(take(1)).subscribe();
+        const sessionChange = this.saveSessionChanges.pipe(take(1)).subscribe();
+        const ownsSave = (): boolean => !sessionChange.closed && this.user()?.id === owner.id;
         try {
-            const user = await firstValueFrom(this.userService.update(updateData));
-            if (sessionChange.closed) {
-                return false;
+            if (goals !== undefined) {
+                const saved = await this.saveGoalsAsync(goals, ownsSave);
+                if (!saved || !ownsSave()) {
+                    return false;
+                }
             }
-            if (user === null) {
-                this.setGlobalError('USER_MANAGE.UPDATE_ERROR');
-                return false;
+            if (updateData !== null) {
+                const user = await firstValueFrom(this.userService.update(updateData));
+                if (!ownsSave() || !this.applySavedDetails(user, preferencesAtRequest)) {
+                    return false;
+                }
             }
-
-            this.user.set(this.mergeNotificationChangesDuringSave(user, preferencesAtRequest));
             this.profileSavedVersion.update(version => version + 1);
-            void this.localizationService.applyLanguagePreferenceAsync(user.language ?? null);
-            this.themeService.syncWithUserPreferences(user.theme, user.uiStyle, user.surfaceStyle);
             this.clearGlobalError();
             return true;
         } catch {
-            if (!sessionChange.closed) {
+            if (ownsSave()) {
                 this.setGlobalError('USER_MANAGE.UPDATE_ERROR');
             }
             return false;
@@ -365,6 +424,40 @@ export class ProfileManageFacade {
             sessionChange.unsubscribe();
             this.isSavingProfile.set(false);
         }
+    }
+
+    private async saveGoalsAsync(goals: ProfileGoalUpdate, ownsSave: () => boolean): Promise<boolean> {
+        const revision = goals.expectedRevision;
+        if (this.goalActions === null || !hasGoalRevision(revision) || revision !== this.user()?.goalsRevision) {
+            this.setGlobalError('USER_MANAGE.UPDATE_ERROR');
+            return false;
+        }
+        const saved = await firstValueFrom(this.goalActions.updateGoals(goals).pipe(takeUntil(this.saveSessionChanges)));
+        const current = this.user();
+        if (current === null || !ownsSave()) {
+            return false;
+        }
+        if (saved === null || !hasGoalRevision(saved.revision)) {
+            this.setGlobalError('USER_MANAGE.UPDATE_ERROR');
+            return false;
+        }
+        // The goal update is committed even if the subsequent profile write fails.
+        this.user.set(withSavedProfileGoals(current, saved));
+        this.goalSavedVersion.update(version => version + 1);
+        this.invalidation.reportGoalMutation();
+        return true;
+    }
+
+    private applySavedDetails(user: User | null, preferencesAtRequest: NotificationPreferences | null): boolean {
+        if (user === null || user.id !== this.user()?.id) {
+            this.setGlobalError('USER_MANAGE.UPDATE_ERROR');
+            return false;
+        }
+
+        this.user.set(this.mergeNotificationChangesDuringSave(user, preferencesAtRequest));
+        void this.localizationService.applyLanguagePreferenceAsync(user.language ?? null);
+        this.themeService.syncWithUserPreferences(user.theme, user.uiStyle, user.surfaceStyle);
+        return true;
     }
 
     public setDietologistRelationship(relationship: DietologistRelationship | null): void {
@@ -452,6 +545,10 @@ export class ProfileManageFacade {
             this.removingWebPushSubscriptionEndpoint.set(null);
         }
     }
+}
+
+function hasGoalRevision(value: string | undefined): boolean {
+    return value !== undefined && value.trim() !== '';
 }
 
 function requiresFreshTelegramProof(error: unknown): boolean {

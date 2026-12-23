@@ -1,4 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, signal, viewChildren } from '@angular/core';
+import {
+    afterNextRender,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    ElementRef,
+    inject,
+    Injector,
+    input,
+    linkedSignal,
+    model,
+    output,
+    signal,
+    viewChild,
+    viewChildren,
+} from '@angular/core';
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -8,20 +23,15 @@ import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiInlineAlertComponent } from 'fd-ui-kit/inline-alert/fd-ui-inline-alert';
 import { fdUiCoerceInputTextValue, FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
-import { FdUiMenuComponent } from 'fd-ui-kit/menu/fd-ui-menu';
-import { FdUiMenuDividerComponent } from 'fd-ui-kit/menu/fd-ui-menu-divider';
-import { FdUiMenuItemComponent } from 'fd-ui-kit/menu/fd-ui-menu-item';
-import { FdUiMenuTriggerDirective } from 'fd-ui-kit/menu/fd-ui-menu-trigger.directive';
 import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
 
-import { ImageUploadFieldComponent } from '../../../../../components/shared/image-upload-field/image-upload-field';
-import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
-import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number.pipe';
 import { MeasurementSystemService } from '../../../../../shared/measurements/measurement-system.service';
+import type { ImageSelection } from '../../../../../shared/models/image-upload.data';
 import type { ActivityLevelOption, Gender } from '../../../../../shared/models/user.data';
 import type { AppThemeName, AppUiStyleName } from '../../../../../theme/app-theme.config';
 import type { UserFormValues, UserManageAccountFormPatch, UserManageBodyFormPatch } from '../../../lib/user-manage.types';
-import { calculateProfileCompleteness } from '../../user-manage/user-manage-lib/user-profile-completeness.mapper';
+import { ProfileCoverComponent } from '../profile-cover/profile-cover';
+import { ProfileMetricsComponent } from './profile-metrics';
 
 type HeightField = 'metric' | 'feet' | 'inches';
 
@@ -37,19 +47,15 @@ type ImperialHeightDraft = {
         FormField,
         RouterLink,
         TranslatePipe,
-        LocalizedNumberPipe,
+        ProfileCoverComponent,
+        ProfileMetricsComponent,
         FdUiAutocompleteComponent,
         FdUiCardComponent,
         FdUiDateInputComponent,
         FdUiIconComponent,
         FdUiInlineAlertComponent,
         FdUiInputComponent,
-        FdUiMenuComponent,
-        FdUiMenuDividerComponent,
-        FdUiMenuItemComponent,
-        FdUiMenuTriggerDirective,
         FdUiSelectComponent,
-        ImageUploadFieldComponent,
     ],
     templateUrl: './user-manage-comparison-widgets.html',
     styleUrl: './user-manage-comparison-widgets.scss',
@@ -58,9 +64,24 @@ type ImperialHeightDraft = {
 export class UserManageComparisonWidgetsComponent {
     protected readonly measurements = inject(MeasurementSystemService);
 
-    protected readonly locale = injectCurrentLanguage();
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly injector = inject(Injector);
+    private readonly metrics = viewChild.required(ProfileMetricsComponent);
+    private readonly personal = viewChild.required<ElementRef<HTMLDetailsElement>>('personal');
+    public readonly editing = model(false);
+    public readonly planLabel = input('');
+    public readonly avatar = input<ImageSelection | null>(null);
+    public readonly avatarSelected = output<ImageSelection | null>();
+
+    public readonly notificationsEnabled = input(false);
+    public readonly securityRequested = input(false);
+    public readonly saving = input(false);
+    public readonly hasChanges = input(false);
+    public readonly hasOtherChanges = input(false);
+    public readonly saveMetrics = output();
+    public readonly cancelMetrics = output();
     protected readonly latestBirthDate = new Date();
-    protected readonly avatarClearRequest = signal(0);
+
     private readonly heightFields = viewChildren<FdUiInputComponent>('heightField');
     private readonly invalidHeightDrafts = signal<readonly HeightField[]>([]);
     public readonly userForm = input.required<FieldTree<UserFormValues>>();
@@ -114,17 +135,36 @@ export class UserManageComparisonWidgetsComponent {
 
     protected readonly measurementSystem = this.measurements.system;
 
-    protected requestAvatarClear(): void {
-        this.avatarClearRequest.update(request => request + 1);
+    protected readonly selectedTheme = computed(
+        () => this.themeOptions().find(option => option.value === this.userForm().theme().value())?.label,
+    );
+    protected readonly selectedLanguage = computed(
+        () => this.languageOptions().find(option => option.value === this.userForm().language().value())?.label,
+    );
+
+    protected complete(field: 'birthDate' | 'gender' | 'height' | 'activity'): void {
+        if (field === 'height' || field === 'activity') {
+            this.metrics().edit(field);
+            return;
+        }
+        this.personal().nativeElement.open = true;
+        const selector = field === 'gender' ? '[data-profile-gender] button' : 'fd-ui-date-input input';
+        afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus(), { injector: this.injector });
     }
-    protected readonly displayedWeight = computed(() => {
-        const weightKg = this.currentWeight();
-        return weightKg === null ? null : this.measurements.displayWeight(weightKg);
-    });
-    protected readonly displayedWaist = computed(() => {
-        const waistCm = this.currentWaist();
-        return waistCm === null ? null : this.measurements.displayLength(waistCm);
-    });
+
+    // eslint-disable-next-line local/prefer-protected-template-members -- Also used by the route guard when saving a pending form.
+    public revealInvalidFields(): void {
+        if (this.userForm().birthDate().invalid()) {
+            this.personal().nativeElement.open = true;
+        } else {
+            this.editing.set(true);
+            afterNextRender(
+                () => this.host.nativeElement.querySelector<HTMLInputElement>('fd-profile-metrics input[aria-invalid="true"]')?.focus(),
+                { injector: this.injector },
+            );
+        }
+    }
+
     protected readonly imperialHeight = linkedSignal<number | null, ImperialHeightDraft>({
         source: () => this.userForm().heightCm().value(),
         computation: (heightCm, previous) => {
@@ -135,23 +175,6 @@ export class UserManageComparisonWidgetsComponent {
             const parts = heightCm === null ? { feet: null, inches: null } : this.measurements.displayHeight(heightCm);
             return { canonicalCm: heightCm, ...parts };
         },
-    });
-
-    protected readonly completeness = computed(() => {
-        const form = this.userForm();
-        return calculateProfileCompleteness({
-            birthDate: form.birthDate().value(),
-            gender: form.gender().value(),
-            heightCm: form.heightCm().value(),
-            activityLevel: form.activityLevel().value(),
-        });
-    });
-
-    protected readonly profileImageUrl = computed(() => this.userForm().profileImage().value()?.url ?? null);
-    protected readonly identityTitle = computed(() => {
-        const form = this.userForm();
-        const fullName = [form.firstName().value(), form.lastName().value()].filter(Boolean).join(' ').trim();
-        return fullName.length > 0 ? fullName : (form.email().value() ?? '');
     });
 
     protected onTextFieldChange(field: 'username' | 'firstName' | 'lastName', value: string | number | null): void {

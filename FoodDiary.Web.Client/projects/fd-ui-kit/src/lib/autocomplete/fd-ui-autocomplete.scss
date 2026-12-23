@@ -152,14 +152,16 @@
     background: var(--fd-surface-popover-background);
     backdrop-filter: var(--fd-surface-backdrop-filter);
     -webkit-backdrop-filter: var(--fd-surface-backdrop-filter);
-    border: var(--fd-border-subtle);
-    box-shadow: var(--fd-shadow-xl);
+    border: var(--fd-surface-popover-border);
+    box-shadow: var(--fd-surface-popover-shadow);
 }
 
 .fd-ui-autocomplete__menu-item {
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    justify-content: center;
+    flex-shrink: 0;
     width: 100%;
     border: none;
     background: transparent;

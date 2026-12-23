@@ -18,6 +18,7 @@ import { FD_UI_MENU, FD_UI_MENU_ITEM } from './fd-ui-menu.tokens';
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[attr.title]': 'effectiveDisabledReason()',
+        '[class.fd-ui-menu-item--danger]': 'variant() === "danger" ? true : undefined',
     },
 })
 export class FdUiMenuItemComponent {
@@ -27,6 +28,7 @@ export class FdUiMenuItemComponent {
     private readonly controlRef = viewChild.required<ElementRef<HTMLButtonElement>>('control');
 
     public readonly type = input<'button' | 'submit' | 'reset'>('button');
+    public readonly variant = input<'default' | 'danger'>('default');
     public readonly routerLink = input<string | unknown[] | null>();
     public readonly queryParams = input<Record<string, unknown>>();
     public readonly fragment = input<string>();

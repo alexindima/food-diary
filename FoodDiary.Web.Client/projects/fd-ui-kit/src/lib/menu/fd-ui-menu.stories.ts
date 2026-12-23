@@ -42,7 +42,7 @@ export const Default: Story = {
                 <fd-ui-menu-item>Edit</fd-ui-menu-item>
                 <fd-ui-menu-item>Duplicate</fd-ui-menu-item>
                 <fd-ui-menu-divider></fd-ui-menu-divider>
-                <fd-ui-menu-item>Delete</fd-ui-menu-item>
+                <fd-ui-menu-item variant="danger">Delete</fd-ui-menu-item>
             </fd-ui-menu>
         `,
     }),
@@ -57,7 +57,7 @@ export const WithIcons: Story = {
                 <fd-ui-menu-item><fd-ui-icon name="content_copy" /> Duplicate</fd-ui-menu-item>
                 <fd-ui-menu-item><fd-ui-icon name="share" /> Share</fd-ui-menu-item>
                 <fd-ui-menu-divider></fd-ui-menu-divider>
-                <fd-ui-menu-item><fd-ui-icon name="delete" /> Delete</fd-ui-menu-item>
+                <fd-ui-menu-item variant="danger"><fd-ui-icon name="delete" /> Delete</fd-ui-menu-item>
             </fd-ui-menu>
         `,
     }),

@@ -1,4 +1,14 @@
 <div [class]="`image-upload-field fd-stack fd-gap-xs ${appearanceClass()}`" [class.image-upload-field--disabled]="disabled()">
+    <input
+        #fileInput
+        type="file"
+        hidden
+        [accept]="acceptedTypes()"
+        [multiple]="multiple() && !cropEnabled()"
+        [disabled]="disabled() || isUploading()"
+        (change)="onFileSelected(fileInput)"
+    />
+
     <div
         class="image-upload-field__dropzone fd-place-center"
         [attr.role]="appearance() === 'hidden' ? null : 'button'"
@@ -16,16 +26,6 @@
         (keydown.space)="onZoneKeydown($event, fileInput, true)"
         (drop)="onDrop($event)"
     >
-        <input
-            #fileInput
-            type="file"
-            hidden
-            [accept]="acceptedTypes()"
-            [multiple]="multiple() && !cropEnabled()"
-            [disabled]="disabled() || isUploading()"
-            (change)="onFileSelected(fileInput)"
-        />
-
         @if (hasSelection()) {
             <img
                 class="image-upload-field__preview"

@@ -97,6 +97,7 @@ export class FdUiInputComponent implements FormValueControl<string | number | nu
     public readonly suffixButtonIcon = input<string>();
     public readonly suffixButtonAriaLabel = input<string>();
     public readonly prefixIcon = input<string>();
+    public readonly prefixIconColor = input<string | null>(null);
     public readonly step = input<string | number>();
     public readonly size = input<FdUiFieldSize>('md');
     public readonly fillColor = input<string | null>(null);

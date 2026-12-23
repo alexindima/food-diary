@@ -9,7 +9,7 @@ import { provideFdUiDialogNavigation } from 'fd-ui-kit';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastHostComponent } from 'fd-ui-kit/toast/fd-ui-toast-host';
 import { defer, firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { afterEach, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
+import { afterEach, describe, expect, it, type Mock, type MockInstance, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { requiredItem } from '../../../testing/required-item';
@@ -48,17 +48,19 @@ const PROFILE_URL = '/profile';
 const OTHER_URL = '/other';
 const SAVED_AVATAR_URL = 'https://images.example.test/saved-avatar.png';
 const NEW_AVATAR_URL = 'https://images.example.test/new-avatar.png';
+const AVATAR_PREVIEW_URL = 'blob:avatar-preview';
 const SAVED_AVATAR_ASSET = entityId<'image-asset'>('saved-avatar-asset');
 const NEW_AVATAR_ASSET = entityId<'image-asset'>('new-avatar-asset');
 const SYSTEM_PREFERENCE = 'fd_measurement_system';
 const WEIGHT_KG = 70;
 const WAIST_CM = 80;
-const EXPECTED_WEIGHT_LB = '154.3';
-const EXPECTED_WAIST_IN = '31.5';
+const EXPECTED_WEIGHT_LB = 154.32;
+const EXPECTED_WAIST_IN = 31.5;
 const CROP_SURFACE_WIDTH = 400;
 const CROP_SURFACE_HEIGHT = 300;
 const PROFILE_ZONE = 'UTC';
 const REPLACEMENT_ZONE = 'America/New_York';
+const profileRoleChecks = { isAdmin: (): boolean => false, isPremium: (): boolean => false };
 const INITIAL_PREFERENCES: NotificationPreferences = {
     pushNotificationsEnabled: false,
     fastingPushNotificationsEnabled: true,
@@ -100,6 +102,14 @@ async function renderProfileAsync(reads: ProfileReads = {}): Promise<ProfileFixt
     vi.stubGlobal(
         'matchMedia',
         vi.fn(() => ({ matches: false })),
+    );
+    vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+            public readonly observe = vi.fn();
+            public readonly unobserve = vi.fn();
+            public readonly disconnect = vi.fn();
+        },
     );
     const readAccount = vi.fn<UserService['getOverview']>().mockReturnValue(reads.account ?? of(profileOverview()));
     const update = vi.fn<UserService['update']>();
@@ -159,7 +169,7 @@ async function renderProfileAsync(reads: ProfileReads = {}): Promise<ProfileFixt
 function profileBoundaryProviders(): Provider[] {
     return [
         { provide: DIETOLOGIST_RELATIONSHIP_ACTIONS, useValue: { getRelationship: () => of(null) } },
-        { provide: AuthService, useValue: { isAdmin: () => false } },
+        { provide: AuthService, useValue: profileRoleChecks },
         { provide: FacebookAuthorizationService, useValue: { status: () => of(false) } },
         { provide: PasskeyBrowserService, useValue: { canManage: (): boolean => false, isSupported: (): boolean => false } },
         { provide: TelegramWebAppService, useValue: {} },
@@ -213,6 +223,37 @@ function profilePage(router: RouterTestingHarness): HTMLElement {
     return host;
 }
 
+function openSettings(router: RouterTestingHarness, section: 'personal' | 'security' | 'appearance' | 'locale'): HTMLDetailsElement {
+    const details = profilePage(router).querySelector(`details[data-profile-settings="${section}"]`);
+    const summary = details?.querySelector('summary');
+    if (!(details instanceof HTMLDetailsElement) || !(summary instanceof HTMLElement)) {
+        throw new Error(`Expected the profile ${section} settings`);
+    }
+    if (!details.open) {
+        summary.click();
+        router.detectChanges();
+    }
+    expect(details.open).toBe(true);
+    return details;
+}
+
+function editMeasurements(router: RouterTestingHarness): void {
+    const profile = profilePage(router);
+    getButton(profile, 'USER_MANAGE.METRICS.EDIT').click();
+    router.detectChanges();
+    expect(profile.querySelector('fd-profile-metrics [data-profile-save] button')).toBeInstanceOf(HTMLButtonElement);
+}
+
+function expectEmptyMeasurement(measurement: HTMLElement): void {
+    expect(measurement.firstChild?.textContent?.trim()).toBe('—');
+    expect(measurement.querySelector('small')?.hidden).toBe(true);
+}
+
+function expectMeasurement(measurement: HTMLElement, value: number, unit: string): void {
+    expect(measurement.querySelector('small')?.hidden).toBe(false);
+    expect(measurement.textContent.trim().replaceAll(/\s+/gu, ' ')).toBe(`${value} GENERAL.UNITS.${unit}`);
+}
+
 function getButton(root: ParentNode, label: string): HTMLButtonElement {
     const found = Array.from(root.querySelectorAll('button')).find(
         button => button.getAttribute('aria-label') === label || button.textContent.trim() === label,
@@ -237,6 +278,19 @@ function chooseAvatarAction(router: RouterTestingHarness, action: string): void 
     }
     button.click();
     router.detectChanges();
+}
+
+function withoutAvatar(): UserProfileOverview {
+    const overview = profileOverview();
+    delete overview.user.profileImage;
+    delete overview.user.profileImageAssetId;
+    return overview;
+}
+
+function expectAvatarPatch(update: ProfileFixture['update'], profileImage: string | null, profileImageAssetId: string | null): void {
+    expect(update).toHaveBeenCalledOnce();
+    const [patch] = requiredItem(update.mock.calls, 0);
+    expect(JSON.parse(JSON.stringify(patch))).toEqual({ profileImage, profileImageAssetId });
 }
 
 function installCropper(): void {
@@ -274,8 +328,10 @@ function installCropper(): void {
     });
 }
 
-async function uploadReplacementAsync(router: RouterTestingHarness): Promise<void> {
+async function uploadReplacementAsync(router: RouterTestingHarness): Promise<MockInstance<typeof URL.revokeObjectURL>> {
     installCropper();
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue(AVATAR_PREVIEW_URL);
+    const revokePreview = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     const host = profilePage(router);
     const input = host.querySelector<HTMLInputElement>('fd-image-upload-field input[type="file"]');
     if (input === null) {
@@ -302,6 +358,7 @@ async function uploadReplacementAsync(router: RouterTestingHarness): Promise<voi
     router.detectChanges();
     expect(submit.disabled).toBe(false);
     submit.click();
+    return revokePreview;
 }
 
 function installOptionScrolling(): void {
@@ -324,81 +381,115 @@ function measurementValue(profile: HTMLElement, kind: 'weight' | 'waist'): HTMLE
     return value;
 }
 
-describe('Profile avatar ownership', () => {
-    it('can discard removal of a saved avatar without deleting it or writing the profile', async () => {
-        const { router, update, deleteAsset } = await renderProfileAsync();
+describe('Profile avatar autosave', () => {
+    it('opens the file picker directly for an empty avatar and leaves the profile unchanged on cancellation', async () => {
+        const { router, upload, update } = await renderProfileAsync({ account: of(withoutAvatar()) });
         const profile = profilePage(router);
-        expect(avatarUrl(router)).toBe(SAVED_AVATAR_URL);
-        chooseAvatarAction(router, 'IMAGE_UPLOAD_FIELD.REMOVE');
-        expect(avatarUrl(router)).toBeUndefined();
-        expect(deleteAsset).not.toHaveBeenCalled();
-        expect(update).not.toHaveBeenCalled();
-
-        getButton(profile, 'UNSAVED_CHANGES.DISCARD').click();
+        const input = accountField(profile, 'fd-image-upload-field input[type="file"]');
+        expect(input.accept).toBe('image/png,image/jpeg,image/webp');
+        expect(input.hasAttribute('capture')).toBe(false);
+        const chooser = vi.spyOn(input, 'click');
+        getButton(profile, 'USER_MANAGE.COMPARISON.AVATAR_ACTIONS').click();
         router.detectChanges();
-
-        expect(avatarUrl(router)).toBe(SAVED_AVATAR_URL);
+        expect(chooser).toHaveBeenCalledOnce();
+        expect(document.querySelector('[role="menu"]')).toBeNull();
+        input.dispatchEvent(new Event('cancel', { bubbles: true }));
+        router.detectChanges();
+        expect(upload).not.toHaveBeenCalled();
+        expect(update).not.toHaveBeenCalled();
         expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
-        expect(deleteAsset).not.toHaveBeenCalled();
     });
 
-    it('persists explicit avatar removal only when the user saves', async () => {
+    it('immediately patches both avatar fields to null and waits for confirmation before clearing the image', async () => {
         const { router, update, deleteAsset } = await renderProfileAsync();
         const pending = new Subject<User | null>();
         update.mockReturnValueOnce(pending);
         chooseAvatarAction(router, 'IMAGE_UPLOAD_FIELD.REMOVE');
-        getButton(profilePage(router), 'UNSAVED_CHANGES.SAVE').click();
-        router.detectChanges();
 
-        expect(update).toHaveBeenCalledOnce();
-        expect(requiredItem(update.mock.calls, 0)[0].profileImage).toBeNull();
-        expect(requiredItem(update.mock.calls, 0)[0].profileImageAssetId).toBeNull();
-        expect(pending.observed).toBe(true);
-        const saved = profileOverview().user;
-        delete saved.profileImage;
-        delete saved.profileImageAssetId;
-        pending.next(saved);
+        expectAvatarPatch(update, null, null);
+        expect(avatarUrl(router)).toBe(SAVED_AVATAR_URL);
+        expect(profilePage(router).querySelector('fd-unsaved-changes-bar')).toBeNull();
+        pending.next(withoutAvatar().user);
         await vi.waitFor(() => {
             router.detectChanges();
-            expect(profilePage(router).querySelector('fd-unsaved-changes-bar')).toBeNull();
+            expect(avatarUrl(router)).toBeUndefined();
         });
-        expect(avatarUrl(router)).toBeUndefined();
+        expect(profilePage(router).querySelector('fd-unsaved-changes-bar')).toBeNull();
+        expect(deleteAsset).not.toHaveBeenCalled();
+    });
+
+    it('keeps the saved avatar when removal fails and allows retrying', async () => {
+        const { router, update, deleteAsset } = await renderProfileAsync();
+        update.mockReturnValueOnce(of(null));
+        chooseAvatarAction(router, 'IMAGE_UPLOAD_FIELD.REMOVE');
+        expectAvatarPatch(update, null, null);
+        await vi.waitFor(() => {
+            router.detectChanges();
+            expect(getButton(profilePage(router), 'USER_MANAGE.COMPARISON.AVATAR_ACTIONS').disabled).toBe(false);
+        });
+        expect(avatarUrl(router)).toBe(SAVED_AVATAR_URL);
+        expect(profilePage(router).querySelector('fd-unsaved-changes-bar')).toBeNull();
         expect(deleteAsset).not.toHaveBeenCalled();
     });
 });
 
-describe('Profile replacement draft cleanup', () => {
-    it.each([false, true])('cleans up only the discarded upload and restores the saved avatar (delete fails=%s)', async fail => {
+describe('Profile avatar replacement', () => {
+    it.each([false, true])('saves only the replacement and preserves unrelated edits (name draft=%s)', async hasDraft => {
         const { router, upload, update, deleteAsset } = await renderProfileAsync();
-        const previewUrl = 'blob:avatar-preview';
-        vi.spyOn(URL, 'createObjectURL').mockReturnValue(previewUrl);
-        const revokePreview = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
-        upload.mockReturnValueOnce(of(imageSelection(NEW_AVATAR_URL, NEW_AVATAR_ASSET)));
-        if (fail) {
-            deleteAsset.mockReturnValueOnce(throwError(() => new Error('Cleanup unavailable')));
+        const profile = profilePage(router);
+        const pending = new Subject<User | null>();
+        const nameSelector = '[data-user-field="firstName"] input';
+        if (hasDraft) {
+            typeIntoProfile(accountField(openSettings(router, 'personal'), nameSelector), 'Unsaved name', router);
         }
+        upload.mockReturnValueOnce(of(imageSelection(NEW_AVATAR_URL, NEW_AVATAR_ASSET)));
+        update.mockReturnValueOnce(pending);
         await uploadReplacementAsync(router);
+        await vi.waitFor(() => {
+            router.detectChanges();
+            expectAvatarPatch(update, NEW_AVATAR_URL, NEW_AVATAR_ASSET);
+        });
+        expect(avatarUrl(router)).toBe(SAVED_AVATAR_URL);
+        expect(profile.querySelector('fd-unsaved-changes-bar') !== null).toBe(hasDraft);
+        pending.next(profileOverview({ profileImage: NEW_AVATAR_URL, profileImageAssetId: NEW_AVATAR_ASSET }).user);
         await vi.waitFor(() => {
             router.detectChanges();
             expect(avatarUrl(router)).toBe(NEW_AVATAR_URL);
         });
-        expect(upload).toHaveBeenCalledOnce();
-        expect(revokePreview).toHaveBeenCalledWith(previewUrl);
-        expect(update).not.toHaveBeenCalled();
+        expect(profile.querySelector('fd-unsaved-changes-bar') !== null).toBe(hasDraft);
+        if (hasDraft) {
+            expect(accountField(profile, nameSelector).value).toBe('Unsaved name');
+            getButton(profile, 'UNSAVED_CHANGES.DISCARD').click();
+            router.detectChanges();
+            expect(accountField(profile, nameSelector).value).toBe('Alex');
+            expect(avatarUrl(router)).toBe(NEW_AVATAR_URL);
+        }
+        expect(update).toHaveBeenCalledOnce();
         expect(deleteAsset).not.toHaveBeenCalled();
+    });
 
-        getButton(profilePage(router), 'UNSAVED_CHANGES.DISCARD').click();
-        router.detectChanges();
-
-        expect(deleteAsset).toHaveBeenCalledExactlyOnceWith(NEW_AVATAR_ASSET);
+    it.each([false, true])('keeps the original and cleans up only the failed replacement (cleanup fails=%s)', async fail => {
+        const { router, upload, update, deleteAsset } = await renderProfileAsync();
+        upload.mockReturnValueOnce(of(imageSelection(NEW_AVATAR_URL, NEW_AVATAR_ASSET)));
+        update.mockReturnValueOnce(of(null));
+        if (fail) {
+            deleteAsset.mockReturnValueOnce(throwError(() => new Error('Cleanup unavailable')));
+        }
+        const revokePreview = await uploadReplacementAsync(router);
+        await vi.waitFor(() => {
+            router.detectChanges();
+            expect(deleteAsset).toHaveBeenCalledExactlyOnceWith(NEW_AVATAR_ASSET);
+        });
+        expectAvatarPatch(update, NEW_AVATAR_URL, NEW_AVATAR_ASSET);
+        expect(upload).toHaveBeenCalledOnce();
+        expect(revokePreview).toHaveBeenCalledWith(AVATAR_PREVIEW_URL);
         expect(avatarUrl(router)).toBe(SAVED_AVATAR_URL);
         expect(profilePage(router).querySelector('fd-unsaved-changes-bar')).toBeNull();
-        expect(profilePage(router).querySelector('.user-manage__form > .user-manage__error')).toBeNull();
     });
 });
 
 describe('Profile measurements and route ownership', () => {
-    it('updates both comparison cards and the height input when units change without dirtying the profile', async () => {
+    it('updates the weight, waist and height input when units change without dirtying the profile', async () => {
         installOptionScrolling();
         const weightResponse = new Subject<number | null>();
         const waistResponse = new Subject<number | null>();
@@ -406,26 +497,26 @@ describe('Profile measurements and route ownership', () => {
         const profile = profilePage(router);
         const weight = measurementValue(profile, 'weight');
         const waist = measurementValue(profile, 'waist');
-        expect(weight.textContent.trim()).toBe('—');
-        expect(waist.textContent.trim()).toBe('—');
+        expectEmptyMeasurement(weight);
+        expectEmptyMeasurement(waist);
         weightResponse.next(WEIGHT_KG);
         waistResponse.next(WAIST_CM);
         await vi.waitFor(() => {
             router.detectChanges();
-            expect(weight.textContent).toContain('GENERAL.UNITS.KG');
-            expect(waist.textContent).toContain('GENERAL.UNITS.CM');
+            expectMeasurement(weight, WEIGHT_KG, 'KG');
+            expectMeasurement(waist, WAIST_CM, 'CM');
         });
 
-        getButton(profile, 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_METRIC').click();
+        getButton(openSettings(router, 'locale'), 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_METRIC').click();
         router.detectChanges();
         getButton(document, 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_IMPERIAL').click();
         router.detectChanges();
 
-        expect(weight.textContent).toContain(EXPECTED_WEIGHT_LB);
-        expect(weight.textContent).toContain('GENERAL.UNITS.LB');
-        expect(waist.textContent).toContain(EXPECTED_WAIST_IN);
-        expect(waist.textContent).toContain('GENERAL.UNITS.IN');
-        expect(profile.querySelector('.profile-comparison__imperial-height')).not.toBeNull();
+        expectMeasurement(weight, EXPECTED_WEIGHT_LB, 'LB');
+        expectMeasurement(waist, EXPECTED_WAIST_IN, 'IN');
+        editMeasurements(router);
+        expect(profile.querySelectorAll('.profile-comparison__imperial-height input')).toHaveLength(2);
+        expect(getButton(profile, 'USER_MANAGE.METRICS.SAVE').disabled).toBe(true);
         expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
         expect(update).not.toHaveBeenCalled();
         expect(savedPreferences.get(SYSTEM_PREFERENCE)).toBe('imperial');
@@ -473,22 +564,26 @@ describe('Profile measurement retry', () => {
         const profile = profilePage(router);
         await vi.waitFor(() => {
             router.detectChanges();
-            expect(measurementValue(profile, 'weight').textContent).toContain('GENERAL.UNITS.KG');
-            expect(profile.querySelectorAll('fd-ui-inline-alert[role="alert"]')).toHaveLength(1);
+            expectMeasurement(measurementValue(profile, 'weight'), WEIGHT_KG, 'KG');
+            expect(profile.querySelectorAll('fd-ui-inline-alert[role="alert"]:not([hidden])')).toHaveLength(1);
         });
-        expect(measurementValue(profile, 'waist').textContent.trim()).toBe('—');
-        getButton(profile, 'ERRORS.RETRY').click();
+        expectEmptyMeasurement(measurementValue(profile, 'waist'));
+        const alert = profile.querySelector('fd-ui-inline-alert[role="alert"]:not([hidden])');
+        if (!(alert instanceof HTMLElement)) {
+            throw new Error('Expected a visible measurement error');
+        }
+        getButton(alert, 'ERRORS.RETRY').click();
         router.detectChanges();
 
         http.expectNone({ method: 'GET', url: latestWeightUrl });
         http.expectOne({ method: 'GET', url: latestWaistUrl }).flush({ circumferenceCm: WAIST_CM });
         await vi.waitFor(() => {
             router.detectChanges();
-            expect(measurementValue(profile, 'waist').textContent).toContain('GENERAL.UNITS.CM');
+            expectMeasurement(measurementValue(profile, 'waist'), WAIST_CM, 'CM');
         });
 
-        expect(measurementValue(profile, 'weight').textContent).toContain('GENERAL.UNITS.KG');
-        expect(profile.querySelector('fd-ui-inline-alert[role="alert"]')).toBeNull();
+        expectMeasurement(measurementValue(profile, 'weight'), WEIGHT_KG, 'KG');
+        expect(profile.querySelector('fd-ui-inline-alert[role="alert"]:not([hidden])')).toBeNull();
     });
 });
 
@@ -513,6 +608,7 @@ describe('Profile measurement recovery', () => {
             waist: defer(getWaist),
         });
         const profile = profilePage(router);
+        openSettings(router, 'personal');
         const usernameSelector = '[data-user-field="username"] input';
         const username = accountField(profile, usernameSelector);
         expect(username.value).toBe(firstAccount.user.username);
@@ -523,8 +619,8 @@ describe('Profile measurement recovery', () => {
 
         expect(accountField(profile, '[data-user-field="firstName"] input').value).toBe('Alex');
         expect(username.value).toBe(savedAccount.user.username);
-        expect(measurementValue(profile, 'weight').textContent.trim()).toBe('—');
-        expect(measurementValue(profile, 'waist').textContent.trim()).toBe('—');
+        expectEmptyMeasurement(measurementValue(profile, 'weight'));
+        expectEmptyMeasurement(measurementValue(profile, 'waist'));
         expect(profile.querySelector('.user-manage__form > .user-manage__error')).toBeNull();
         expect(update).not.toHaveBeenCalled();
 
@@ -547,9 +643,10 @@ describe('Profile measurement recovery', () => {
         await router.navigateByUrl(OTHER_URL, OtherPageComponent);
         await router.navigateByUrl(PROFILE_URL);
         const reopened = profilePage(router);
+        openSettings(router, 'personal');
         expect(accountField(reopened, usernameSelector).value).toBe(savedAccount.user.username);
-        expect(measurementValue(reopened, 'weight').textContent.trim().replaceAll(/\s+/gu, ' ')).toBe(`${WEIGHT_KG} GENERAL.UNITS.KG`);
-        expect(measurementValue(reopened, 'waist').textContent.trim().replaceAll(/\s+/gu, ' ')).toBe(`${WAIST_CM} GENERAL.UNITS.CM`);
+        expectMeasurement(measurementValue(reopened, 'weight'), WEIGHT_KG, 'KG');
+        expectMeasurement(measurementValue(reopened, 'waist'), WAIST_CM, 'CM');
         expect(getAccount).toHaveBeenCalledTimes(2);
         expect(getWeight).toHaveBeenCalledTimes(2);
         expect(getWaist).toHaveBeenCalledTimes(2);
@@ -577,6 +674,8 @@ describe('Profile before the application translation bundle loads', () => {
         const app = http.expectOne(request => request.url.startsWith('./assets/i18n/ru/app.json?'));
         http.expectOne(request => request.method === 'GET' && request.url === `${environment.apiUrls.auth}/sessions`).flush([]);
         const profile = profilePage(router);
+        openSettings(router, 'personal');
+        openSettings(router, 'locale');
         expect(TestBed.inject(TranslateService).getCurrentLang()).toBe('ru');
         expect(profile.textContent).toContain('USER_MANAGE.GENDER_OPTIONS.F');
         expect(profile.textContent).toContain('USER_MANAGE.LANGUAGE_OPTIONS.RU');
@@ -608,6 +707,7 @@ describe('Profile time zone editor', () => {
         installOptionScrolling();
         const { router, update } = await renderProfileAsync({ account: of(profileOverview({ timeZoneId: PROFILE_ZONE })) });
         const profile = profilePage(router);
+        openSettings(router, 'locale');
         const field = accountField(profile, 'fd-ui-autocomplete input');
         expect(field.value).toBe(PROFILE_ZONE);
 
@@ -664,6 +764,7 @@ describe('Profile pending account save and leave', () => {
         router.detectChanges();
 
         const profile = profilePage(router);
+        openSettings(router, 'personal');
         const firstName = accountField(profile, '[data-user-field="firstName"] input');
         const draft = 'Pending profile name';
         typeIntoProfile(firstName, draft, router);
@@ -719,6 +820,7 @@ describe('Profile account save and leave', () => {
         const { router, readAccount, update } = await renderProfileAsync();
         const angularRouter = TestBed.inject(Router);
         const profile = profilePage(router);
+        openSettings(router, 'personal');
         const lastName = accountField(profile, '[data-user-field="lastName"] input');
         expect(lastName.value).toBe('Example');
         typeIntoProfile(lastName, '', router);
@@ -749,7 +851,7 @@ describe('Profile account save and leave', () => {
 
         readAccount.mockReturnValue(of(saved));
         await router.navigateByUrl(PROFILE_URL);
-        expect(accountField(profilePage(router), '[data-user-field="lastName"] input').value).toBe('');
+        expect(accountField(openSettings(router, 'personal'), '[data-user-field="lastName"] input').value).toBe('');
         expect(profilePage(router).querySelector('fd-unsaved-changes-bar')).toBeNull();
     });
 });
@@ -789,6 +891,7 @@ describe('Profile overview HTTP recovery', () => {
         router.detectChanges();
 
         const profile = profilePage(router);
+        openSettings(router, 'personal');
         const firstName = accountField(profile, '[data-user-field="firstName"] input');
         expect(profile.querySelector('.user-manage__form > .user-manage__error')).toBeNull();
         expect(profile.querySelector('fd-user-manage-comparison-widgets[inert]')).toBeNull();
@@ -832,7 +935,7 @@ it('keeps a newer dietologist acceptance when the initial profile overview finis
             {
                 provide: AuthService,
                 useValue: {
-                    isAdmin: (): boolean => false,
+                    ...profileRoleChecks,
                     isAuthenticated: (): boolean => true,
                     isImpersonating: (): boolean => false,
                     getUserId: (): User['id'] => overview.user.id,
@@ -886,6 +989,7 @@ it('persists a cleared birthday when reopening the profile', async () => {
     router.detectChanges();
 
     const profile = profilePage(router);
+    openSettings(router, 'personal');
     const birthdaySelector = 'fd-ui-date-input input';
     const birthday = accountField(profile, birthdaySelector);
     expect(birthday.value).not.toBe('');
@@ -913,6 +1017,7 @@ it('persists a cleared birthday when reopening the profile', async () => {
     router.detectChanges();
 
     const reopened = profilePage(router);
+    openSettings(router, 'personal');
     expect(accountField(reopened, birthdaySelector).value).toBe('');
     expect(reopened.querySelector('fd-unsaved-changes-bar')).toBeNull();
     http.verify();
@@ -943,7 +1048,7 @@ describe('Profile overview ownership', () => {
         account.next(loaded);
         account.complete();
         router.detectChanges();
-        const name = accountField(profile, firstNameSelector);
+        const name = accountField(openSettings(router, 'personal'), firstNameSelector);
         expect(name.value).toBe('Loaded name');
         expect(accountField(profile, '[data-user-field="height"] input').value).toBe('170');
         expect(avatarUrl(router)).toBe(SAVED_AVATAR_URL);
@@ -956,7 +1061,8 @@ describe('Profile overview ownership', () => {
                 firstName: 'Saved name',
                 lastName: 'Example',
                 heightCm: 170,
-                profileImageAssetId: SAVED_AVATAR_ASSET,
+                profileImage: undefined,
+                profileImageAssetId: undefined,
             }),
         );
         pendingWrite.next({ ...loaded.user, firstName: 'Saved name' });
@@ -976,14 +1082,7 @@ describe('Profile appearance settings', () => {
         });
         applyAppearance.mockClear();
         const profile = profilePage(router);
-        const appearance = profile.querySelector('.profile-comparison__appearance');
-        const summary = appearance?.querySelector('summary');
-        if (!(appearance instanceof HTMLDetailsElement) || !(summary instanceof HTMLElement)) {
-            throw new Error('Expected the appearance settings');
-        }
-        summary.click();
-        router.detectChanges();
-        expect(appearance.open).toBe(true);
+        const appearance = openSettings(router, 'appearance');
 
         const ocean = 'USER_MANAGE.THEME_OPTIONS.OCEAN';
         const leaf = 'USER_MANAGE.THEME_OPTIONS.LEAF';
@@ -1021,6 +1120,8 @@ describe('Profile height editing', () => {
         installOptionScrolling();
         const { router, update } = await renderProfileAsync();
         const profile = profilePage(router);
+        editMeasurements(router);
+        openSettings(router, 'locale');
         const height = accountField(profile, '[data-user-field="height"] input');
         expect(height.value).toBe('170');
         typeIntoProfile(height, '', router);
@@ -1036,9 +1137,10 @@ describe('Profile height editing', () => {
         const saved = profileOverview();
         delete saved.user.heightCm;
         update.mockReturnValueOnce(of(saved.user));
-        getButton(profile, 'UNSAVED_CHANGES.SAVE').click();
+        getButton(profile, 'USER_MANAGE.METRICS.SAVE').click();
         await vi.waitFor(() => {
             router.detectChanges();
+            expect(profile.querySelector('[data-profile-edit] button')).toBeInstanceOf(HTMLButtonElement);
             expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
         });
         expect(update).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ heightCm: null }));
@@ -1049,21 +1151,23 @@ describe('Profile unfinished metric height drafts', () => {
     it('restores the saved height on discard and treats a later intentional clear as empty', async () => {
         const { router, update } = await renderProfileAsync();
         const profile = profilePage(router);
+        editMeasurements(router);
         const height = accountField(profile, '[data-user-field="height"] input');
         expect(height.value).toBe('170');
         typeIntoProfile(height, '180', router);
 
         typeUnfinishedProfileHeight(height, router);
         expect(height.getAttribute('aria-invalid')).toBe('true');
-        getButton(profile, 'UNSAVED_CHANGES.SAVE').click();
+        getButton(profile, 'USER_MANAGE.METRICS.SAVE').click();
         router.detectChanges();
         expect(update).not.toHaveBeenCalled();
 
-        getButton(profile, 'UNSAVED_CHANGES.DISCARD').click();
+        getButton(profile, 'USER_MANAGE.METRICS.CANCEL').click();
         router.detectChanges();
         expect(height.value).toBe('170');
         expect(height.getAttribute('aria-invalid')).toBeNull();
         expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
+        editMeasurements(router);
 
         typeUnfinishedProfileHeight(height, router);
         typeIntoProfile(height, '', router);
@@ -1071,9 +1175,10 @@ describe('Profile unfinished metric height drafts', () => {
         const saved = profileOverview();
         delete saved.user.heightCm;
         update.mockReturnValueOnce(of(saved.user));
-        getButton(profile, 'UNSAVED_CHANGES.SAVE').click();
+        getButton(profile, 'USER_MANAGE.METRICS.SAVE').click();
         await vi.waitFor(() => {
             router.detectChanges();
+            expect(profile.querySelector('[data-profile-edit] button')).toBeInstanceOf(HTMLButtonElement);
             expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
         });
         expect(update).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ heightCm: null }));
@@ -1083,6 +1188,8 @@ describe('Profile unfinished metric height drafts', () => {
         installOptionScrolling();
         const { router, update } = await renderProfileAsync();
         const profile = profilePage(router);
+        editMeasurements(router);
+        openSettings(router, 'locale');
         const metric = 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_METRIC';
         const imperial = 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_IMPERIAL';
         const height = accountField(profile, '[data-user-field="height"] input');
@@ -1090,14 +1197,14 @@ describe('Profile unfinished metric height drafts', () => {
 
         chooseProfileSelect(router, profile, metric, metric);
         expect(height.getAttribute('aria-invalid')).toBe('true');
-        expect(profile.querySelector('fd-unsaved-changes-bar')).not.toBeNull();
+        expect(getButton(profile, 'USER_MANAGE.METRICS.SAVE').disabled).toBe(false);
 
         chooseProfileSelect(router, profile, metric, imperial);
         const feet = accountField(profile, '.profile-comparison__imperial-height fd-ui-input:first-child input');
         const inches = accountField(profile, '.profile-comparison__imperial-height fd-ui-input:last-child input');
         expect([feet.value, inches.value]).toEqual(['5', '6.9']);
         expect(inches.getAttribute('aria-invalid')).toBeNull();
-        expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
+        expect(getButton(profile, 'USER_MANAGE.METRICS.SAVE').disabled).toBe(true);
         chooseProfileSelect(router, profile, imperial, metric);
         expect(accountField(profile, '[data-user-field="height"] input').value).toBe('170');
         expect(update).not.toHaveBeenCalled();
@@ -1109,6 +1216,8 @@ describe('Profile unfinished imperial height drafts', () => {
         installOptionScrolling();
         const { router, update } = await renderProfileAsync();
         const profile = profilePage(router);
+        editMeasurements(router);
+        openSettings(router, 'locale');
         chooseProfileSelect(router, profile, 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_METRIC', 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_IMPERIAL');
         const feet = accountField(profile, '.profile-comparison__imperial-height fd-ui-input:first-child input');
         const inches = accountField(profile, '.profile-comparison__imperial-height fd-ui-input:last-child input');
@@ -1120,7 +1229,7 @@ describe('Profile unfinished imperial height drafts', () => {
         typeIntoProfile(feet, '5', router);
         expect(feet.getAttribute('aria-invalid')).toBeNull();
         expect(inches.getAttribute('aria-invalid')).toBe('true');
-        const save = getButton(profile, 'UNSAVED_CHANGES.SAVE');
+        const save = getButton(profile, 'USER_MANAGE.METRICS.SAVE');
         save.click();
         router.detectChanges();
         expect(update).not.toHaveBeenCalled();
@@ -1133,6 +1242,7 @@ describe('Profile unfinished imperial height drafts', () => {
         save.click();
         await vi.waitFor(() => {
             router.detectChanges();
+            expect(profile.querySelector('[data-profile-edit] button')).toBeInstanceOf(HTMLButtonElement);
             expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
         });
         expect(update).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ heightCm: canonicalHeight }));
@@ -1161,7 +1271,9 @@ describe('Profile height error focus', () => {
         installOptionScrolling();
         const { router, update } = await renderProfileAsync();
         const profile = profilePage(router);
+        editMeasurements(router);
         if (options.system === 'imperial') {
+            openSettings(router, 'locale');
             chooseProfileSelect(
                 router,
                 profile,
@@ -1173,9 +1285,10 @@ describe('Profile height error focus', () => {
         typeIntoProfile(height, options.invalid, router);
         expect(height.getAttribute('aria-invalid')).toBe('true');
         const description = height.getAttribute('aria-describedby');
-        expect(document.getElementById(description ?? '')?.textContent).toContain('USER_MANAGE.HEIGHT_INVALID');
+        const descriptions = description?.split(/\s+/u).map(id => document.getElementById(id)?.textContent) ?? [];
+        expect(descriptions).toContainEqual(expect.stringContaining('USER_MANAGE.HEIGHT_INVALID'));
 
-        const save = getButton(profile, 'UNSAVED_CHANGES.SAVE');
+        const save = getButton(profile, 'USER_MANAGE.METRICS.SAVE');
         save.focus();
         expect(document.activeElement).toBe(save);
         save.click();
@@ -1194,6 +1307,7 @@ describe('Profile height error focus', () => {
         save.click();
         await vi.waitFor(() => {
             router.detectChanges();
+            expect(profile.querySelector('[data-profile-edit] button')).toBeInstanceOf(HTMLButtonElement);
             expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
         });
         expect(update).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ heightCm: options.canonical }));
@@ -1229,7 +1343,7 @@ describe('Profile password setup and replacement', () => {
                 account: of(profileOverview({ hasPassword })),
                 providers: [
                     { provide: UserFacade, useValue: { changePassword: change, setPassword: set } },
-                    { provide: AuthService, useValue: { isAdmin: (): boolean => false, onLogoutAsync: logout } },
+                    { provide: AuthService, useValue: { ...profileRoleChecks, onLogoutAsync: logout } },
                 ],
             });
             const dialog = openProfilePasswordDialog(router, action);
@@ -1278,7 +1392,7 @@ describe('Profile password draft ownership', () => {
         const { router } = await renderProfileAsync({
             providers: [
                 { provide: UserFacade, useValue: { changePassword: change } },
-                { provide: AuthService, useValue: { isAdmin: (): boolean => false, onLogoutAsync: logout } },
+                { provide: AuthService, useValue: { ...profileRoleChecks, onLogoutAsync: logout } },
             ],
         });
         const action = 'USER_MANAGE.CHANGE_PASSWORD';
@@ -1315,7 +1429,7 @@ describe('Profile password submission after leaving', () => {
         const { router } = await renderProfileAsync({
             providers: [
                 { provide: UserFacade, useValue: { changePassword: change } },
-                { provide: AuthService, useValue: { isAdmin: (): boolean => false, onLogoutAsync: logout } },
+                { provide: AuthService, useValue: { ...profileRoleChecks, onLogoutAsync: logout } },
             ],
         });
         const dialog = openProfilePasswordDialog(router, 'USER_MANAGE.CHANGE_PASSWORD');
@@ -1404,13 +1518,13 @@ async function setupProfileGoogleLinkAsync(): Promise<ProfileGoogleLinkFixture> 
             provideHttpClient(),
             provideHttpClientTesting(),
             { provide: GoogleIdentityService, useValue: { initializeAsync, renderButton } },
-            { provide: AuthService, useValue: { isAdmin: (): boolean => false, linkGoogle: connect } },
+            { provide: AuthService, useValue: { ...profileRoleChecks, linkGoogle: connect } },
         ],
     });
     const http = TestBed.inject(HttpTestingController);
     http.expectOne(request => request.method === 'GET' && request.url === `${environment.apiUrls.auth}/sessions`).flush([]);
     const profile = profilePage(router);
-    const security = profile.querySelector('fd-user-manage-security-card');
+    const security = openSettings(router, 'security').querySelector('fd-user-manage-security-card');
     const connectButton = security?.querySelector('[data-testid="google-link"] button');
     if (security === null || !(connectButton instanceof HTMLButtonElement)) {
         throw new Error('Expected the rendered profile Google connection action');
@@ -1486,9 +1600,9 @@ describe('Profile Google connection', () => {
 });
 
 function openProfilePasswordDialog(router: RouterTestingHarness, action: string): HTMLElement {
-    const method = profilePage(router).querySelector('fd-user-manage-password-method');
-    if (!(method instanceof HTMLElement) || method.closest('details') !== null) {
-        throw new Error('Expected the password controls in a permanent card');
+    const method = openSettings(router, 'security').querySelector('fd-user-manage-password-method');
+    if (!(method instanceof HTMLElement)) {
+        throw new Error('Expected the password controls in the security settings');
     }
     getButton(method, action).click();
     TestBed.tick();
@@ -1517,7 +1631,7 @@ describe('Profile Telegram disconnect with unavailable browser history', () => {
         const disconnect = vi.fn<AuthService['disconnectTelegram']>().mockReturnValue(result);
         const { router } = await renderProfileAsync({
             account: of(account),
-            providers: [{ provide: AuthService, useValue: { isAdmin: (): boolean => false, disconnectTelegram: disconnect } }],
+            providers: [{ provide: AuthService, useValue: { ...profileRoleChecks, disconnectTelegram: disconnect } }],
         });
         const { connection, trigger } = revealProfileTelegramControls(router);
         expect(trigger.disabled).toBe(false);
@@ -1570,9 +1684,9 @@ describe('Profile Telegram disconnect with unavailable browser history', () => {
 });
 
 function revealProfileTelegramControls(router: RouterTestingHarness): { connection: Element; trigger: HTMLButtonElement } {
-    const connection = profilePage(router).querySelector('fd-user-manage-telegram-connection');
-    if (!(connection instanceof HTMLElement) || connection.closest('details') !== null) {
-        throw new Error('Expected the Telegram controls in a permanent card');
+    const connection = openSettings(router, 'security').querySelector('fd-user-manage-telegram-connection');
+    if (!(connection instanceof HTMLElement)) {
+        throw new Error('Expected the Telegram controls in the security settings');
     }
     return { connection, trigger: getButton(connection, 'USER_MANAGE.TELEGRAM_UNLINK') };
 }
@@ -1607,7 +1721,7 @@ describe('Profile while a legacy Telegram disconnect is pending', () => {
                 {
                     provide: AuthService,
                     useValue: {
-                        isAdmin: (): boolean => false,
+                        ...profileRoleChecks,
                         getUserId: (): User['id'] => account.user.id,
                         completeTelegramUnlink: complete,
                     },
@@ -1617,7 +1731,7 @@ describe('Profile while a legacy Telegram disconnect is pending', () => {
             ],
         });
 
-        const connection = profilePage(router).querySelector('fd-user-manage-telegram-connection');
+        const connection = openSettings(router, 'security').querySelector('fd-user-manage-telegram-connection');
         expect(connection?.textContent).toContain('USER_MANAGE.METHOD_CONNECTED');
         expect(connection?.querySelector('.user-manage__method-feedback')).toBeNull();
         expect(window.sessionStorage.getItem(key)).toBe(attempt);
@@ -1643,7 +1757,7 @@ describe('Profile backup email handoff', () => {
         const { router, update } = await renderProfileAsync({
             account: of(profileOverview({ email: null, isEmailConfirmed: false, hasPassword: false, hasTelegramIdentity: true })),
             providers: [
-                { provide: AuthService, useValue: { isAdmin: (): boolean => false, requestTelegramBackupEmail: send } },
+                { provide: AuthService, useValue: { ...profileRoleChecks, requestTelegramBackupEmail: send } },
                 { provide: TelegramWebAppService, useValue: { initializeAsync: initialize, getInitData: (): string | null => proof } },
                 {
                     provide: TelegramBackupEmailFlowService,
@@ -1769,7 +1883,7 @@ describe('Profile Mini App backup email ownership', () => {
 
         await router.navigateByUrl(PROFILE_URL);
         http.expectOne({ method: 'GET', url: `${environment.apiUrls.auth}/sessions?page=1&limit=100` }).flush([]);
-        const widget = profilePage(router).querySelector<HTMLElement>('fd-user-manage-backup-email');
+        const widget = openSettings(router, 'security').querySelector<HTMLElement>('fd-user-manage-backup-email');
         if (widget === null) {
             throw new Error('Expected the returned backup email settings');
         }
@@ -1874,7 +1988,7 @@ describe('Profile backup email when browser session storage is unavailable', () 
                 {
                     provide: AuthService,
                     useValue: {
-                        isAdmin: (): boolean => false,
+                        ...profileRoleChecks,
                         getUserId: (): User['id'] => account.user.id,
                         startTelegramBackupEmail: start,
                     },
@@ -1921,9 +2035,9 @@ describe('Profile backup email when browser session storage is unavailable', () 
 });
 
 function requestBackupEmail(router: RouterTestingHarness, email: string): void {
-    const widget = profilePage(router).querySelector<HTMLElement>('fd-user-manage-backup-email');
-    if (!(widget instanceof HTMLElement) || widget.closest('details') !== null) {
-        throw new Error('Expected backup email settings in a permanent card');
+    const widget = openSettings(router, 'security').querySelector<HTMLElement>('fd-user-manage-backup-email');
+    if (!(widget instanceof HTMLElement)) {
+        throw new Error('Expected backup email settings in the security settings');
     }
     typeIntoProfile(accountField(widget, 'input[type="email"]'), email, router);
     getButton(widget, 'USER_MANAGE.BACKUP_EMAIL_SEND').click();

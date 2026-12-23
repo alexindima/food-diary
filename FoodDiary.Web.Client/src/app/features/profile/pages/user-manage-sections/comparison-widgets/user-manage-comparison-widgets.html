@@ -1,354 +1,281 @@
-<div class="profile-comparison fd-stack fd-gap-page-card">
-    <fd-ui-card class="profile-comparison__summary">
-        <div class="profile-comparison__summary-layout">
-            <div class="profile-comparison__identity fd-row fd-gap-md">
-                <div class="profile-comparison__avatar-control">
-                    <button
-                        type="button"
-                        class="profile-comparison__avatar"
-                        [fdUiMenuTrigger]="avatarMenu"
-                        [attr.aria-label]="'USER_MANAGE.COMPARISON.AVATAR_ACTIONS' | translate"
-                    >
-                        @if (profileImageUrl(); as imageUrl) {
-                            <img width="80" height="80" alt="" [src]="imageUrl" />
-                        } @else {
-                            <fd-ui-icon name="person" size="xl" />
-                        }
-                        <span class="profile-comparison__avatar-overlay" aria-hidden="true">
-                            <fd-ui-icon name="photo_camera" size="sm" />
-                        </span>
-                    </button>
-                    <fd-ui-menu #avatarMenu="fdUiMenu">
-                        <fd-ui-menu-item (itemClick)="avatarUploader.openFilePicker()">
-                            <fd-ui-icon name="photo_camera" />
-                            {{ (profileImageUrl() ? 'IMAGE_UPLOAD_FIELD.REPLACE' : 'IMAGE_UPLOAD_FIELD.SELECT_FILE') | translate }}
-                        </fd-ui-menu-item>
-                        @if (profileImageUrl()) {
-                            <fd-ui-menu-divider />
-                            <fd-ui-menu-item (itemClick)="requestAvatarClear()">
-                                <fd-ui-icon name="delete" />
-                                {{ 'IMAGE_UPLOAD_FIELD.REMOVE' | translate }}
-                            </fd-ui-menu-item>
-                        }
-                    </fd-ui-menu>
-                    <fd-image-upload-field
-                        #avatarUploader
-                        appearance="hidden"
-                        label="Avatar"
-                        recommendedSize="512 x 512"
-                        acceptedTypes="image/png,image/jpeg,image/webp"
-                        [value]="userForm().profileImage().value()"
-                        [maxSizeMb]="5"
-                        [cropEnabled]="true"
-                        [cropSize]="512"
-                        [cropAspectRatio]="1"
-                        [clearRequest]="avatarClearRequest()"
-                        (valueChange)="userFormPatch.emit({ profileImage: $event })"
-                    />
-                </div>
-                <div class="profile-comparison__identity-copy fd-stack fd-gap-xxs">
-                    <strong>{{ identityTitle() }}</strong>
-                    <span>{{ userForm().email().value() }}</span>
-                    <a
-                        class="profile-comparison__subscription-link fd-row fd-gap-xs"
-                        routerLink="/premium"
-                        data-tour-id="user-manage-billing"
-                    >
-                        <fd-ui-icon name="credit_card" size="sm" />
-                        {{ 'USER_MANAGE.BILLING_MANAGE' | translate }}
-                        <fd-ui-icon name="arrow_forward" size="sm" />
-                    </a>
-                </div>
-            </div>
-
-            <div class="profile-comparison__completion fd-stack fd-gap-xs">
-                <div class="profile-comparison__completion-heading fd-row">
-                    <span>{{ 'USER_MANAGE.COMPARISON.COMPLETENESS' | translate }}</span>
-                    <strong>{{ completeness() }}%</strong>
-                </div>
-                <div
-                    class="profile-comparison__progress"
-                    role="progressbar"
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                    [attr.aria-label]="'USER_MANAGE.COMPARISON.COMPLETENESS' | translate"
-                    [attr.aria-valuenow]="completeness()"
-                >
-                    <span [style.width.%]="completeness()"></span>
-                </div>
-                <span>{{ 'USER_MANAGE.COMPARISON.COMPLETENESS_HINT' | translate }}</span>
-            </div>
-        </div>
-    </fd-ui-card>
-
-    <div class="profile-comparison__editor fd-grid fd-gap-md">
-        <fd-ui-card class="profile-comparison__widget fd-stack fd-gap-md" data-tour-id="user-manage-account">
-            <div class="profile-comparison__widget-title fd-row fd-gap-xs">
-                <fd-ui-icon name="badge" />
-                <strong>{{ 'USER_MANAGE.ACCOUNT_SECTION' | translate }}</strong>
-            </div>
-            <div class="profile-comparison__fields fd-grid fd-gap-sm">
+<div class="profile-comparison fd-stack fd-gap-md">
+    <fd-profile-cover
+        [userForm]="userForm()"
+        [currentWeight]="currentWeight()"
+        [planLabel]="planLabel()"
+        [avatar]="avatar()"
+        [saving]="saving()"
+        (complete)="complete($event)"
+        (avatarSelected)="avatarSelected.emit($event)"
+    />
+    <fd-profile-metrics
+        [userForm]="userForm()"
+        [currentWeight]="currentWeight()"
+        [currentWaist]="currentWaist()"
+        [hasChanges]="hasChanges()"
+        [hasOtherChanges]="hasOtherChanges()"
+        [saving]="saving()"
+        [(editing)]="editing"
+        (cancelled)="cancelMetrics.emit()"
+        (save)="saveMetrics.emit()"
+        (patch)="userFormPatch.emit($event)"
+    >
+        <div profileHeight>
+            @if (measurementSystem() === 'metric') {
                 <fd-ui-input
-                    type="email"
-                    [value]="userForm().email().value()"
-                    [label]="'USER_MANAGE.EMAIL' | translate"
-                    [readonly]="true"
+                    #heightField
+                    data-profile-height-field
+                    floatLabel="always"
+                    placeholder="—"
+                    data-user-field="height"
+                    prefixIcon="height"
+                    prefixIconColor="var(--fd-color-primary-500)"
+                    type="number"
+                    [suffixText]="'GENERAL.UNITS.CM' | translate"
+                    [preserveInvalidNumberDraft]="true"
+                    [formField]="userForm().heightCm"
+                    [label]="'USER_MANAGE.METRICS.HEIGHT' | translate"
+                    [error]="heightErrors().metric ? ('USER_MANAGE.HEIGHT_INVALID' | translate) : null"
+                    (nativeNumberDraftInvalidChange)="onHeightDraftInvalidChange('metric', $event)"
+                    (valueChange)="onHeightChange($event)"
                 />
-                <fd-ui-input
-                    data-user-field="username"
-                    [formField]="userForm().username"
-                    [label]="'USER_MANAGE.USERNAME' | translate"
-                    (valueChange)="onTextFieldChange('username', $event)"
-                />
-                <fd-ui-input
-                    data-user-field="firstName"
-                    [formField]="userForm().firstName"
-                    [label]="'USER_MANAGE.FIRST_NAME' | translate"
-                    (valueChange)="onTextFieldChange('firstName', $event)"
-                />
-                <fd-ui-input
-                    data-user-field="lastName"
-                    [formField]="userForm().lastName"
-                    [label]="'USER_MANAGE.LAST_NAME' | translate"
-                    (valueChange)="onTextFieldChange('lastName', $event)"
-                />
-                <fd-ui-date-input
-                    manualInputFormat="localized"
-                    [formField]="userForm().birthDate"
-                    [allowManualInput]="true"
-                    [allowYearSelection]="true"
-                    [latestDate]="latestBirthDate"
-                    [invalidDateLabel]="'USER_MANAGE.BIRTH_DATE_INVALID' | translate"
-                    [label]="'USER_MANAGE.BIRTH_DATE' | translate"
-                    (valueChange)="birthDateEdited.emit()"
-                    (manualInputInvalidChange)="birthDateInputInvalidChange.emit($event)"
-                />
-                <fd-ui-select
-                    size="sm"
-                    [formField]="userForm().gender"
-                    [label]="'USER_MANAGE.GENDER' | translate"
-                    [options]="genderOptions()"
-                    (valueChange)="userFormPatch.emit({ gender: $event })"
-                />
-                <fd-ui-select
-                    size="sm"
-                    [formField]="userForm().language"
-                    [label]="'USER_MANAGE.LANGUAGE' | translate"
-                    [options]="languageOptions()"
-                    (valueChange)="userFormPatch.emit({ language: $event })"
-                />
-                <fd-ui-autocomplete
-                    size="sm"
-                    suffixIcon="expand_more"
-                    [showClear]="false"
-                    [value]="timeZoneValue()"
-                    [disabled]="userForm().timeZoneId().disabled()"
-                    [label]="'USER_MANAGE.TIME_ZONE' | translate"
-                    [placeholder]="'USER_MANAGE.TIME_ZONE_SEARCH' | translate"
-                    [emptyText]="'USER_MANAGE.TIME_ZONE_NO_RESULTS' | translate"
-                    [options]="filteredTimeZoneOptions()"
-                    (queryChange)="timeZoneQuery.set($event)"
-                    (optionSelected)="onTimeZoneSelected($event)"
-                    (touch)="onTimeZoneTouch()"
-                    (keydown.escape)="resetTimeZoneSearch()"
-                />
-                <p>{{ 'USER_MANAGE.TIME_ZONE_HINT' | translate }}</p>
-                <fd-ui-select
-                    size="sm"
-                    [value]="measurementSystem()"
-                    [label]="'USER_MANAGE.COMPARISON.UNIT_SYSTEM' | translate"
-                    [options]="[
-                        { value: 'metric', label: 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_METRIC' | translate },
-                        { value: 'imperial', label: 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_IMPERIAL' | translate },
-                    ]"
-                    (valueChange)="onMeasurementSystemChange($event)"
-                />
-            </div>
-        </fd-ui-card>
-
-        <fd-ui-card class="profile-comparison__widget fd-stack fd-gap-md" data-tour-id="user-manage-body">
-            <div class="profile-comparison__widget-title fd-row fd-gap-xs">
-                <fd-ui-icon name="accessibility_new" />
-                <strong>{{ 'USER_MANAGE.BODY_SECTION' | translate }}</strong>
-            </div>
-            <div class="profile-comparison__fields fd-grid fd-gap-sm">
-                @if (measurementSystem() === 'metric') {
+            } @else {
+                <div class="profile-comparison__imperial-height fd-grid fd-gap-sm">
                     <fd-ui-input
                         #heightField
                         data-profile-height-field
-                        size="sm"
-                        data-user-field="height"
+                        data-profile-imperial-height-feet
+                        floatLabel="always"
+                        placeholder="—"
                         type="number"
                         [preserveInvalidNumberDraft]="true"
-                        [formField]="userForm().heightCm"
-                        [label]="'USER_MANAGE.COMPARISON.HEIGHT_CM' | translate"
-                        [error]="heightErrors().metric ? ('USER_MANAGE.HEIGHT_INVALID' | translate) : null"
-                        (nativeNumberDraftInvalidChange)="onHeightDraftInvalidChange('metric', $event)"
-                        (valueChange)="onHeightChange($event)"
+                        [value]="imperialHeight().feet"
+                        [label]="'USER_MANAGE.METRICS.FEET' | translate"
+                        [error]="heightErrors().feet ? ('USER_MANAGE.HEIGHT_INVALID' | translate) : null"
+                        (nativeNumberDraftInvalidChange)="onHeightDraftInvalidChange('feet', $event)"
+                        (valueChange)="onImperialHeightChange('feet', $event)"
                     />
-                } @else {
-                    <div class="profile-comparison__imperial-height fd-grid fd-grid-cols-2 fd-gap-sm">
-                        <fd-ui-input
-                            #heightField
-                            data-profile-height-field
-                            data-profile-imperial-height-feet
-                            size="sm"
-                            type="number"
-                            [preserveInvalidNumberDraft]="true"
-                            [value]="imperialHeight().feet"
-                            [label]="'USER_MANAGE.COMPARISON.HEIGHT_FT' | translate"
-                            [error]="heightErrors().feet ? ('USER_MANAGE.HEIGHT_INVALID' | translate) : null"
-                            (nativeNumberDraftInvalidChange)="onHeightDraftInvalidChange('feet', $event)"
-                            (valueChange)="onImperialHeightChange('feet', $event)"
-                        />
-                        <fd-ui-input
-                            #heightField
-                            data-profile-height-field
-                            size="sm"
-                            type="number"
-                            [preserveInvalidNumberDraft]="true"
-                            [value]="imperialHeight().inches"
-                            [label]="'USER_MANAGE.COMPARISON.HEIGHT_IN' | translate"
-                            [error]="heightErrors().inches ? ('USER_MANAGE.HEIGHT_INVALID' | translate) : null"
-                            (nativeNumberDraftInvalidChange)="onHeightDraftInvalidChange('inches', $event)"
-                            (valueChange)="onImperialHeightChange('inches', $event)"
-                        />
-                    </div>
-                }
-                <fd-ui-select
-                    class="profile-comparison__activity"
-                    size="sm"
-                    [class.profile-comparison__activity--wide]="measurementSystem() === 'imperial'"
-                    [formField]="userForm().activityLevel"
-                    [label]="'USER_MANAGE.ACTIVITY_LEVEL' | translate"
-                    [options]="activityLevelOptions()"
-                    (valueChange)="userFormPatch.emit({ activityLevel: $event })"
-                />
-                <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'USER_MANAGE.ACTIVITY_DEFAULT_HINT' | translate }}</p>
-            </div>
-            <div class="profile-comparison__measurements fd-grid fd-gap-sm">
-                <div class="fd-stack fd-gap-xs">
-                    <a class="profile-comparison__measurement" routerLink="/weight-history">
-                        <span class="profile-comparison__measurement-title fd-row fd-gap-xs">
-                            <fd-ui-icon name="monitor_weight" />
-                            <span>{{ 'USER_MANAGE.COMPARISON.CURRENT_WEIGHT' | translate }}</span>
-                        </span>
-                        @let weight = displayedWeight();
-                        <strong>
-                            {{ (weight | localizedNumber: locale() : 0 : 2) || '—' }}
-                            {{ (weight === null ? '' : measurements.weightUnitKey()) | translate }}
-                        </strong>
-                        <span class="profile-comparison__measurement-action fd-row fd-gap-xs">
-                            <small>{{ 'USER_MANAGE.COMPARISON.OPEN_WEIGHT_HISTORY' | translate }}</small>
-                            <fd-ui-icon name="arrow_forward" size="sm" />
-                        </span>
-                    </a>
-                    @if (hasWeightLoadError()) {
-                        <fd-ui-inline-alert
-                            role="alert"
-                            severity="danger"
-                            [message]="'ERRORS.LOAD_FAILED_TITLE' | translate"
-                            [primaryActionLabel]="'ERRORS.RETRY' | translate"
-                            (primaryAction)="weightRetry.emit()"
-                        />
-                    }
+                    <fd-ui-input
+                        #heightField
+                        data-profile-height-field
+                        floatLabel="always"
+                        placeholder="—"
+                        type="number"
+                        [preserveInvalidNumberDraft]="true"
+                        [value]="imperialHeight().inches"
+                        [label]="'USER_MANAGE.METRICS.INCHES' | translate"
+                        [error]="heightErrors().inches ? ('USER_MANAGE.HEIGHT_INVALID' | translate) : null"
+                        (nativeNumberDraftInvalidChange)="onHeightDraftInvalidChange('inches', $event)"
+                        (valueChange)="onImperialHeightChange('inches', $event)"
+                    />
                 </div>
-                <div class="fd-stack fd-gap-xs">
-                    <a class="profile-comparison__measurement" routerLink="/waist-history">
-                        <span class="profile-comparison__measurement-title fd-row fd-gap-xs">
-                            <fd-ui-icon name="straighten" />
-                            <span>{{ 'USER_MANAGE.COMPARISON.CURRENT_WAIST' | translate }}</span>
-                        </span>
-                        @let waist = displayedWaist();
-                        <strong>
-                            {{ (waist | localizedNumber: locale() : 0 : 2) || '—' }}
-                            {{ (waist === null ? '' : measurements.lengthUnitKey()) | translate }}
-                        </strong>
-                        <span class="profile-comparison__measurement-action fd-row fd-gap-xs">
-                            <small>{{ 'USER_MANAGE.COMPARISON.OPEN_WAIST_HISTORY' | translate }}</small>
-                            <fd-ui-icon name="arrow_forward" size="sm" />
-                        </span>
-                    </a>
-                    @if (hasWaistLoadError()) {
-                        <fd-ui-inline-alert
-                            role="alert"
-                            severity="danger"
-                            [message]="'ERRORS.LOAD_FAILED_TITLE' | translate"
-                            [primaryActionLabel]="'ERRORS.RETRY' | translate"
-                            (primaryAction)="waistRetry.emit()"
-                        />
-                    }
-                </div>
-            </div>
-            <p class="profile-comparison__body-hint">{{ 'USER_MANAGE.COMPARISON.BODY_HINT' | translate }}</p>
-        </fd-ui-card>
-    </div>
-
-    <fd-ui-card class="profile-comparison__widget fd-stack fd-gap-md" role="region" aria-labelledby="profile-security-title">
-        <div class="profile-comparison__widget-title fd-row fd-gap-xs">
-            <fd-ui-icon name="lock" />
-            <strong id="profile-security-title">{{ 'USER_MANAGE.SECURITY_SECTION' | translate }}</strong>
+            }
         </div>
-        <ng-content select="[profileSecurity]" />
-    </fd-ui-card>
-
-    <section class="profile-comparison__section-links fd-stack" [attr.aria-label]="'USER_MANAGE.COMPARISON.OTHER_SECTIONS' | translate">
-        <details class="profile-comparison__accordion profile-comparison__appearance">
-            <summary>
-                <fd-ui-icon name="palette" />
-                <strong>{{ 'USER_MANAGE.COMPARISON.APPEARANCE' | translate }}</strong>
-                <span>{{ 'USER_MANAGE.COMPARISON.APPEARANCE_HINT' | translate }}</span>
-                <fd-ui-icon class="profile-comparison__accordion-chevron" name="expand_more" />
-            </summary>
-            <div class="profile-comparison__appearance-fields fd-grid fd-gap-sm">
-                <fd-ui-select
-                    size="sm"
-                    [formField]="userForm().theme"
-                    [label]="'USER_MANAGE.THEME' | translate"
-                    [options]="themeOptions()"
-                    (valueChange)="userFormPatch.emit({ theme: $event })"
-                />
-                <fd-ui-select
-                    size="sm"
-                    [formField]="userForm().uiStyle"
-                    [label]="'USER_MANAGE.UI_STYLE' | translate"
-                    [options]="uiStyleOptions()"
-                    (valueChange)="userFormPatch.emit({ uiStyle: $event })"
-                />
-            </div>
-        </details>
-        <details class="profile-comparison__accordion">
-            <summary>
-                <fd-ui-icon name="notifications" />
-                <strong>{{ 'USER_MANAGE.NOTIFICATIONS_SECTION' | translate }}</strong>
-                <span>{{ 'USER_MANAGE.NOTIFICATIONS_DESC' | translate }}</span>
-                <fd-ui-icon class="profile-comparison__accordion-chevron" name="expand_more" />
-            </summary>
-            <div class="profile-comparison__accordion-content">
-                <ng-content select="[profileNotifications]" />
-            </div>
-        </details>
-        <details class="profile-comparison__accordion">
-            <summary>
-                <fd-ui-icon name="group" />
-                <strong>{{ 'USER_MANAGE.DIETOLOGIST_SECTION' | translate }}</strong>
-                <span>{{ 'USER_MANAGE.DIETOLOGIST_DESC' | translate }}</span>
-                <fd-ui-icon class="profile-comparison__accordion-chevron" name="expand_more" />
-            </summary>
-            <div class="profile-comparison__accordion-content">
-                <ng-content select="[profileDietologist]" />
-            </div>
-        </details>
-    </section>
-
-    <a
-        class="profile-comparison__privacy-link fd-row fd-gap-sm"
-        routerLink="/privacy-settings"
-        data-tour-id="user-manage-privacy"
-        [attr.aria-description]="'USER_MANAGE.PRIVACY_DESC' | translate"
-    >
-        <fd-ui-icon name="shield" size="sm" />
-        <span>{{ 'USER_MANAGE.PRIVACY_SECTION' | translate }}</span>
-        <fd-ui-icon name="arrow_forward" size="sm" />
-    </a>
+        <fd-ui-select
+            profileActivity
+            class="profile-comparison__activity"
+            prefixIcon="monitor_heart"
+            prefixIconColor="var(--fd-color-teal-500)"
+            floatLabel="always"
+            [formField]="userForm().activityLevel"
+            [label]="'USER_MANAGE.METRICS.ACTIVITY' | translate"
+            [placeholder]="'USER_MANAGE.METRICS.CHOOSE' | translate"
+            [options]="activityLevelOptions()"
+            (valueChange)="userFormPatch.emit({ activityLevel: $event })"
+        />
+        <fd-ui-inline-alert
+            role="alert"
+            severity="danger"
+            [hidden]="!hasWeightLoadError()"
+            [message]="'ERRORS.LOAD_FAILED_TITLE' | translate"
+            [primaryActionLabel]="'ERRORS.RETRY' | translate"
+            (primaryAction)="weightRetry.emit()"
+        />
+        <fd-ui-inline-alert
+            role="alert"
+            severity="danger"
+            [hidden]="!hasWaistLoadError()"
+            [message]="'ERRORS.LOAD_FAILED_TITLE' | translate"
+            [primaryActionLabel]="'ERRORS.RETRY' | translate"
+            (primaryAction)="waistRetry.emit()"
+        />
+    </fd-profile-metrics>
+    <ng-content select="fd-ui-form-error" />
+    <div class="settings fd-grid fd-gap-md">
+        <section>
+            <h2>{{ 'USER_MANAGE.SETTINGS.ACCOUNT' | translate }}</h2>
+            <fd-ui-card>
+                <details #personal class="settings__details" data-profile-settings="personal" data-tour-id="user-manage-account">
+                    <summary>
+                        <fd-ui-icon class="settings__icon" name="person_outline" /><strong>{{
+                            'USER_MANAGE.SETTINGS.PERSONAL' | translate
+                        }}</strong
+                        ><span></span><fd-ui-icon class="settings__arrow" name="expand_more" />
+                    </summary>
+                    <div class="settings__content">
+                        <div class="settings__fields">
+                            <fd-ui-input
+                                type="email"
+                                [value]="userForm().email().value()"
+                                [label]="'USER_MANAGE.EMAIL' | translate"
+                                [readonly]="true"
+                            />
+                            <fd-ui-input
+                                data-user-field="username"
+                                [formField]="userForm().username"
+                                [label]="'USER_MANAGE.USERNAME' | translate"
+                                (valueChange)="onTextFieldChange('username', $event)"
+                            />
+                            <fd-ui-input
+                                data-user-field="firstName"
+                                [formField]="userForm().firstName"
+                                [label]="'USER_MANAGE.FIRST_NAME' | translate"
+                                (valueChange)="onTextFieldChange('firstName', $event)"
+                            />
+                            <fd-ui-input
+                                data-user-field="lastName"
+                                [formField]="userForm().lastName"
+                                [label]="'USER_MANAGE.LAST_NAME' | translate"
+                                (valueChange)="onTextFieldChange('lastName', $event)"
+                            />
+                            <fd-ui-date-input
+                                manualInputFormat="localized"
+                                [formField]="userForm().birthDate"
+                                [allowManualInput]="true"
+                                [allowYearSelection]="true"
+                                [latestDate]="latestBirthDate"
+                                [invalidDateLabel]="'USER_MANAGE.BIRTH_DATE_INVALID' | translate"
+                                [label]="'USER_MANAGE.BIRTH_DATE' | translate"
+                                (valueChange)="birthDateEdited.emit()"
+                                (manualInputInvalidChange)="birthDateInputInvalidChange.emit($event)"
+                            />
+                            <fd-ui-select
+                                data-profile-gender
+                                size="sm"
+                                [formField]="userForm().gender"
+                                [label]="'USER_MANAGE.GENDER' | translate"
+                                [options]="genderOptions()"
+                                (valueChange)="userFormPatch.emit({ gender: $event })"
+                            />
+                        </div>
+                    </div>
+                </details>
+                <details class="settings__details" data-profile-settings="security" [open]="securityRequested()">
+                    <summary>
+                        <fd-ui-icon class="settings__icon" name="lock_outline" /><strong>{{
+                            'USER_MANAGE.SECURITY_SECTION' | translate
+                        }}</strong
+                        ><span></span><fd-ui-icon class="settings__arrow" name="expand_more" />
+                    </summary>
+                    <div class="settings__content"><ng-content select="[profileSecurity]" /></div>
+                </details>
+                <a class="settings__link" data-profile-settings="privacy" routerLink="/privacy-settings" data-tour-id="user-manage-privacy"
+                    ><fd-ui-icon class="settings__icon" name="verified_user" /><strong>{{
+                        'USER_MANAGE.SETTINGS.PRIVACY' | translate
+                    }}</strong
+                    ><span></span><fd-ui-icon class="settings__arrow" name="arrow_forward"
+                /></a>
+                <details class="settings__details" data-profile-settings="coach">
+                    <summary>
+                        <fd-ui-icon class="settings__icon" name="group" /><strong>{{
+                            'USER_MANAGE.DIETOLOGIST_SECTION' | translate
+                        }}</strong
+                        ><span></span><fd-ui-icon class="settings__arrow" name="expand_more" />
+                    </summary>
+                    <div class="settings__content"><ng-content select="[profileDietologist]" /></div>
+                </details>
+            </fd-ui-card>
+        </section>
+        <section>
+            <h2>{{ 'USER_MANAGE.SETTINGS.APP' | translate }}</h2>
+            <fd-ui-card>
+                <details class="settings__details" data-profile-settings="appearance">
+                    <summary>
+                        <fd-ui-icon class="settings__icon" name="palette" /><strong>{{
+                            'USER_MANAGE.COMPARISON.APPEARANCE' | translate
+                        }}</strong
+                        ><span>{{ selectedTheme() }}</span
+                        ><fd-ui-icon class="settings__arrow" name="expand_more" />
+                    </summary>
+                    <div class="settings__content">
+                        <div class="settings__fields">
+                            <fd-ui-select
+                                size="sm"
+                                [formField]="userForm().theme"
+                                [label]="'USER_MANAGE.THEME' | translate"
+                                [options]="themeOptions()"
+                                (valueChange)="userFormPatch.emit({ theme: $event })"
+                            />
+                            <fd-ui-select
+                                size="sm"
+                                [formField]="userForm().uiStyle"
+                                [label]="'USER_MANAGE.UI_STYLE' | translate"
+                                [options]="uiStyleOptions()"
+                                (valueChange)="userFormPatch.emit({ uiStyle: $event })"
+                            />
+                        </div>
+                    </div>
+                </details>
+                <details class="settings__details" data-profile-settings="locale">
+                    <summary>
+                        <fd-ui-icon class="settings__icon" name="language" /><strong>{{ 'USER_MANAGE.SETTINGS.LOCALE' | translate }}</strong
+                        ><span>{{ selectedLanguage() }}</span
+                        ><fd-ui-icon class="settings__arrow" name="expand_more" />
+                    </summary>
+                    <div class="settings__content">
+                        <div class="settings__fields">
+                            <fd-ui-select
+                                size="sm"
+                                [formField]="userForm().language"
+                                [label]="'USER_MANAGE.LANGUAGE' | translate"
+                                [options]="languageOptions()"
+                                (valueChange)="userFormPatch.emit({ language: $event })"
+                            />
+                            <fd-ui-autocomplete
+                                size="sm"
+                                suffixIcon="expand_more"
+                                [showClear]="false"
+                                [value]="timeZoneValue()"
+                                [disabled]="userForm().timeZoneId().disabled()"
+                                [label]="'USER_MANAGE.TIME_ZONE' | translate"
+                                [placeholder]="'USER_MANAGE.TIME_ZONE_SEARCH' | translate"
+                                [emptyText]="'USER_MANAGE.TIME_ZONE_NO_RESULTS' | translate"
+                                [options]="filteredTimeZoneOptions()"
+                                (queryChange)="timeZoneQuery.set($event)"
+                                (optionSelected)="onTimeZoneSelected($event)"
+                                (touch)="onTimeZoneTouch()"
+                                (keydown.escape)="resetTimeZoneSearch()"
+                            />
+                            <p>{{ 'USER_MANAGE.TIME_ZONE_HINT' | translate }}</p>
+                            <fd-ui-select
+                                size="sm"
+                                [value]="measurementSystem()"
+                                [label]="'USER_MANAGE.COMPARISON.UNIT_SYSTEM' | translate"
+                                [options]="[
+                                    { value: 'metric', label: 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_METRIC' | translate },
+                                    { value: 'imperial', label: 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_IMPERIAL' | translate },
+                                ]"
+                                (valueChange)="onMeasurementSystemChange($event)"
+                            />
+                        </div>
+                    </div>
+                </details>
+                <details class="settings__details" data-profile-settings="notifications">
+                    <summary>
+                        <fd-ui-icon class="settings__icon" name="notifications_none" /><strong>{{
+                            'USER_MANAGE.NOTIFICATIONS_SECTION' | translate
+                        }}</strong
+                        ><span>{{ (notificationsEnabled() ? 'USER_MANAGE.SETTINGS.ON' : 'USER_MANAGE.SETTINGS.OFF') | translate }}</span
+                        ><fd-ui-icon class="settings__arrow" name="expand_more" />
+                    </summary>
+                    <div class="settings__content"><ng-content select="[profileNotifications]" /></div>
+                </details>
+                <a class="settings__link" data-profile-settings="subscription" routerLink="/premium"
+                    ><fd-ui-icon class="settings__icon" name="credit_card" /><strong>{{ 'USER_MANAGE.SETTINGS.PLAN' | translate }}</strong
+                    ><span>{{ planLabel() }}</span
+                    ><fd-ui-icon class="settings__arrow" name="arrow_forward"
+                /></a>
+            </fd-ui-card>
+        </section>
+    </div>
 </div>

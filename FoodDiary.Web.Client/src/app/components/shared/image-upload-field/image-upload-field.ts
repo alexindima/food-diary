@@ -22,12 +22,14 @@ import type { FormValueControl } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { finalize, firstValueFrom, Subject, takeUntil } from 'rxjs';
 
 import { FrontendLoggerService } from '../../../services/frontend-logger.service';
 import { type MessageWithParams, translatedMessage } from '../../../shared/i18n/translated-message';
 import { injectImagePreviews } from '../../../shared/lib/image-owner-preview';
 import { ImageUploadFacade } from '../../../shared/lib/image-upload.facade';
+import { resolveAppLocale } from '../../../shared/lib/locale.constants';
 import { requiredAt } from '../../../shared/lib/required-at';
 import type { ImageSelection } from '../../../shared/models/image-upload.data';
 import { imageSelection } from '../../../shared/models/image-upload.data';
@@ -97,6 +99,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
     public readonly showRecommendation = input(true);
     public readonly recommendedSize = input<string>('2160 x 1080');
     public readonly maxSizeMb = input<number>(DEFAULT_MAX_SIZE_MB);
+    public readonly errorDisplay = input<'inline' | 'toast'>('inline');
     public readonly acceptedTypes = input<string>('image/jpeg,image/png,image/webp,image/gif');
     public readonly cropEnabled = input<boolean>(false);
     public readonly cropSize = input<number | null>(DEFAULT_CROP_SIZE);
@@ -142,7 +145,9 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
         computation: () => false,
     });
     private readonly errorSource = signal<string | MessageWithParams | null>(null);
-    protected readonly error = translatedMessage(this.translateService, this.errorSource);
+    private readonly errorMessage = translatedMessage(this.translateService, this.errorSource);
+    private errorToast?: FdUiToastRef;
+    protected readonly error = computed(() => (this.errorDisplay() === 'inline' ? this.errorMessage() : null));
     protected readonly isCropping = signal(false);
     protected readonly isProcessingCrop = signal(false);
     protected readonly cropPreviewUrl = signal<string | null>(null);
@@ -242,7 +247,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
             return;
         }
         if (files.length > this.maxFiles()) {
-            this.errorSource.set({ key: 'IMAGE_UPLOAD_FIELD.ERRORS.TOO_MANY_FILES', params: { count: this.maxFiles() } });
+            this.reportError({ key: 'IMAGE_UPLOAD_FIELD.ERRORS.TOO_MANY_FILES', params: { count: this.maxFiles() } });
             return;
         }
         void this.uploadBatchAsync(files);
@@ -250,7 +255,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
 
     private reportUploadConsentFailure(privacy: PrivacyConsentFacade): void {
         if (privacy.failed()) {
-            this.errorSource.set(privacy.needsReload() ? 'PRIVACY_CHOICES.RELOAD' : 'PRIVACY_CHOICES.ERROR');
+            this.reportError(privacy.needsReload() ? 'PRIVACY_CHOICES.RELOAD' : 'PRIVACY_CHOICES.ERROR');
         }
     }
 
@@ -284,7 +289,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
             }
         } catch {
             if (this.isCurrentUpload(revision)) {
-                this.errorSource.set('IMAGE_UPLOAD_FIELD.ERRORS.UPLOAD_FAILED');
+                this.reportError('IMAGE_UPLOAD_FIELD.ERRORS.UPLOAD_FAILED');
             }
         } finally {
             this.completeBatch(uploaded, revision);
@@ -300,17 +305,35 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
         }
     }
 
-    private validateUploadType(file: File): boolean {
-        if (!this.acceptedTypes().split(',').includes(file.type)) {
-            this.errorSource.set('IMAGE_UPLOAD_FIELD.ERRORS.ONLY_IMAGES');
-            return false;
+    private reportError(error: string | MessageWithParams): void {
+        this.errorSource.set(error);
+        if (this.errorDisplay() === 'toast') {
+            const message = this.errorMessage();
+            if (message !== null) {
+                this.errorToast = this.injector.get(FdUiToastService).error(message, { key: this.errorId });
+            }
         }
-        return true;
     }
 
-    private validateUploadSize(file: File): boolean {
-        if (file.size > getMaxImageUploadBytes(this.maxSizeMb())) {
-            this.errorSource.set({ key: 'IMAGE_UPLOAD_FIELD.ERRORS.FILE_TOO_LARGE', params: { maxSizeMb: this.maxSizeMb() } });
+    private validateUploadType(file: File): boolean {
+        const types = this.acceptedTypes().split(',');
+        if (types.includes(file.type)) {
+            return true;
+        }
+        if (this.errorDisplay() === 'toast') {
+            const names = types.map(type => (type === 'image/webp' ? 'WebP' : type.replace('image/', '').toUpperCase()));
+            const locale = resolveAppLocale(this.translateService.getCurrentLang());
+            const formats = new Intl.ListFormat(locale, { type: 'disjunction' }).format(names);
+            this.reportError({ key: 'IMAGE_UPLOAD_FIELD.ERRORS.SUPPORTED_FORMATS', params: { formats } });
+        } else {
+            this.reportError('IMAGE_UPLOAD_FIELD.ERRORS.ONLY_IMAGES');
+        }
+        return false;
+    }
+
+    private validateUploadSize(file: File, maxSizeMb = this.maxSizeMb()): boolean {
+        if (file.size > getMaxImageUploadBytes(maxSizeMb)) {
+            this.reportError({ key: 'IMAGE_UPLOAD_FIELD.ERRORS.FILE_TOO_LARGE', params: { maxSizeMb } });
             return false;
         }
         return true;
@@ -330,6 +353,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
     }
 
     protected clearImage(): void {
+        this.errorToast?.dismiss();
         this.cancelUpload();
         const assetId = this.selection().assetId;
         const selection: ImageSelection = imageSelection(null, null);
@@ -514,10 +538,12 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
 
     private async handleIncomingFileAsync(file: File): Promise<void> {
         this.errorSource.set(null);
-        if (!this.validateUploadType(file)) {
+        // A cropped upload can be smaller than the original. Limit the source before reading it.
+        if (!this.validateUploadType(file) || (this.cropEnabled() && !this.validateUploadSize(file, DEFAULT_MAX_SIZE_MB))) {
             return;
         }
 
+        this.errorToast?.dismiss();
         const revision = ++this.uploadRevision;
         this.emitPreparationPreview(file);
 
@@ -599,7 +625,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
             .subscribe({
                 next: this.applyUploadedSelection.bind(this),
                 error: () => {
-                    this.errorSource.set('IMAGE_UPLOAD_FIELD.ERRORS.UPLOAD_FAILED');
+                    this.reportError('IMAGE_UPLOAD_FIELD.ERRORS.UPLOAD_FAILED');
                     this.imagePreparationFailed.emit();
                     this.clearPreparationPreview();
                 },
@@ -688,7 +714,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
 
     private failCrop(errorKey: 'READ_FAILED' | 'PROCESSING_FAILED'): void {
         this.cancelCrop();
-        this.errorSource.set(`IMAGE_UPLOAD_FIELD.ERRORS.${errorKey}`);
+        this.reportError(`IMAGE_UPLOAD_FIELD.ERRORS.${errorKey}`);
     }
 
     private observeCropSurface(): void {

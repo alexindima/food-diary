@@ -1,5 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { afterEach, assert, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
@@ -11,6 +12,7 @@ import { ImageUploadFacade } from '../../../shared/lib/image-upload.facade';
 import { type ImageSelection, imageSelection } from '../../../shared/models/image-upload.data';
 import { PrivacyConsentFacade } from '../../../shared/privacy/privacy-consent.facade';
 import { ImageUploadFieldComponent } from './image-upload-field';
+import { getMaxImageUploadBytes } from './image-upload-field.utils';
 
 type ImageUploadFieldTestContext = {
     component: ImageUploadFieldComponent;
@@ -248,6 +250,75 @@ describe('ImageUploadFieldComponent upload', () => {
 
         expect(component['error']()).toBe('Upload failed');
         expect(component['isUploading']()).toBe(false);
+    });
+});
+
+describe('ImageUploadFieldComponent toast errors', () => {
+    const sourceLimitMb = 20;
+    const croppedLimitMb = 5;
+
+    it('uses the allowed types in the picker and replaces repeated errors in a single toast', async () => {
+        const { fixture, imageUploadService, translateService } = await setupImageUploadFieldAsync();
+        translateService.setTranslation('en', { IMAGE_UPLOAD_FIELD: { ERRORS: { SUPPORTED_FORMATS: 'Choose {{formats}}' } } });
+        await firstValueFrom(translateService.use('en'));
+        const toasts = TestBed.inject(FdUiToastService).toasts;
+        fixture.componentRef.setInput('errorDisplay', 'toast');
+        fixture.componentRef.setInput('acceptedTypes', 'image/png,image/jpeg,image/webp');
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(requireElement(host, 'input[type="file"]', HTMLInputElement).accept).toBe('image/png,image/jpeg,image/webp');
+        const file = new File(['GIF89a'], 'animated.gif', { type: 'image/gif' });
+        selectFiles(host, file);
+        dropFiles(host, file);
+        fixture.detectChanges();
+        expect(toasts()).toMatchObject([{ appearance: 'negative', message: 'Choose PNG, JPEG, or WebP' }]);
+        expect(host.querySelector('[role="alert"]')).toBeNull();
+        expect(host.querySelector('.image-upload-field__dropzone')?.hasAttribute('aria-describedby')).toBe(false);
+        expect(imageUploadService.upload).not.toHaveBeenCalled();
+    });
+
+    it('checks original size before preview but allows the full input limit before cropping to a smaller upload', async () => {
+        const { fixture, imageUploadService, translateService } = await setupImageUploadFieldAsync();
+        translateService.setTranslation('en', { IMAGE_UPLOAD_FIELD: { ERRORS: { FILE_TOO_LARGE: 'Limit {{maxSizeMb}} MB' } } });
+        await firstValueFrom(translateService.use('en'));
+        const toasts = TestBed.inject(FdUiToastService).toasts;
+        fixture.componentRef.setInput('maxSizeMb', croppedLimitMb);
+        fixture.componentRef.setInput('errorDisplay', 'toast');
+        const { host, readers } = captureCropReads(fixture);
+        const file = new File(['photo'], 'album.jpg', { type: 'image/jpeg' });
+        const createPreview = vi.spyOn(URL, 'createObjectURL');
+        const limit = getMaxImageUploadBytes(sourceLimitMb);
+        const size = vi.spyOn(file, 'size', 'get').mockReturnValue(limit + 1);
+        selectFiles(host, file);
+        fixture.detectChanges();
+        expect(toasts()).toMatchObject([{ appearance: 'negative', message: 'Limit 20 MB' }]);
+        expect(host.querySelector('[role="alert"]')).toBeNull();
+        expect(createPreview).not.toHaveBeenCalled();
+        expect(readers).toHaveLength(0);
+
+        size.mockReturnValue(limit);
+        selectFiles(host, file);
+        expect(readers).toHaveLength(1);
+        expect(toasts().some(toast => !toast.leaving)).toBe(false);
+        requiredItem(readers, 0).dispatchEvent(new ProgressEvent('error'));
+        fixture.detectChanges();
+        expect(toasts().filter(toast => !toast.leaving)).toMatchObject([{ message: 'IMAGE_UPLOAD_FIELD.ERRORS.READ_FAILED' }]);
+        expect(host.querySelector('[role="alert"]')).toBeNull();
+        expect(imageUploadService.upload).not.toHaveBeenCalled();
+    });
+
+    it('reports an upload failure without adding an inline alert', async () => {
+        const { fixture, imageUploadService } = await setupImageUploadFieldAsync();
+        const toasts = TestBed.inject(FdUiToastService).toasts;
+        fixture.componentRef.setInput('errorDisplay', 'toast');
+        imageUploadService.upload.mockReturnValueOnce(throwError(() => new Error('upload failed')));
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        selectFiles(host, new File(['photo'], 'file.webp', { type: 'image/webp' }));
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(toasts()).toMatchObject([{ appearance: 'negative', message: 'IMAGE_UPLOAD_FIELD.ERRORS.UPLOAD_FAILED' }]);
+        expect(host.querySelector('[role="alert"]')).toBeNull();
     });
 });
 

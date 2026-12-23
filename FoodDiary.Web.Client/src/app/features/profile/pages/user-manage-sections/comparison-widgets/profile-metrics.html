@@ -1,0 +1,149 @@
+<fd-ui-card class="metrics" data-tour-id="user-manage-body">
+    <div class="metrics__bar fd-row fd-gap-xs">
+        <h2 class="fd-row fd-gap-xs">
+            <svg class="metrics__target" focusable="false" aria-hidden="true" viewBox="0 0 120 90" fill="none">
+                <path d="M10 49C10 25 35 9 61 13C93 15 112 36 106 58C98 85 68 76 50 76C30 76 10 73 10 49Z" fill="var(--fd-bg-brand-tint)" />
+                <ellipse cx="60" cy="80" rx="37" ry="3" fill="var(--fd-color-primary-700)" opacity=".12" />
+                <g transform="rotate(-9 55 46)">
+                    <circle cx="56" cy="48" r="31" fill="var(--fd-color-primary-700)" />
+                    <circle cx="52" cy="47" r="31" fill="var(--fd-color-primary-500)" />
+                    <circle cx="52" cy="47" r="23.5" stroke="var(--fd-bg-surface-raised)" stroke-width="6" />
+                    <circle cx="52" cy="47" r="12" stroke="var(--fd-bg-surface-raised)" stroke-width="6" />
+                    <circle cx="52" cy="47" r="4.5" fill="var(--fd-bg-surface-raised)" />
+                </g>
+                <path d="M52 48L92 17" stroke="var(--fd-color-text)" opacity=".21" stroke-width="6" stroke-linecap="round" />
+                <path d="M52 47L93 14" stroke="var(--fd-color-teal-500)" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M81 24L81 14L97 3L95 14L107 16L91 27Z" fill="var(--fd-color-teal-500)" />
+                <path d="M81 24L95 14L107 16L91 27Z" fill="var(--fd-color-emerald-300)" />
+                <path
+                    d="M16 14Q16 22 23 22Q16 22 16 31Q16 22 9 22Q16 22 16 14M102 45Q102 52 108 52Q102 52 102 59Q102 52 96 52Q102 52 102 45"
+                    fill="var(--fd-color-amber-300)"
+                />
+                <circle cx="14" cy="62" r="2" fill="var(--fd-color-teal-500)" />
+                <circle cx="95" cy="67" r="2.3" fill="var(--fd-color-primary-500)" /></svg
+            >{{ 'USER_MANAGE.METRICS.TITLE' | translate }}
+        </h2>
+        @if (editing()) {
+            <fd-ui-button
+                data-profile-cancel
+                size="sm"
+                fill="text"
+                icon="close"
+                [disabled]="saving()"
+                [disabledReason]="'USER_MANAGE.PROFILE_STATUS_SAVING' | translate"
+                [ariaLabel]="'USER_MANAGE.METRICS.CANCEL' | translate"
+                (click)="discard()"
+            >
+                <span class="metrics__caption">{{ 'USER_MANAGE.METRICS.CANCEL' | translate }}</span>
+            </fd-ui-button>
+            <fd-ui-button
+                data-profile-save
+                size="sm"
+                icon="check"
+                [hidden]="hasOtherChanges()"
+                [disabled]="!hasChanges()"
+                [disabledReason]="'USER_MANAGE.METRICS.UNCHANGED' | translate"
+                [loading]="saving()"
+                [ariaLabel]="'USER_MANAGE.METRICS.SAVE' | translate"
+                (click)="save.emit()"
+            >
+                <span class="metrics__caption">{{ 'USER_MANAGE.METRICS.SAVE' | translate }}</span>
+            </fd-ui-button>
+        } @else {
+            <fd-ui-button
+                data-profile-edit
+                size="sm"
+                fill="text"
+                icon="edit"
+                [ariaLabel]="'USER_MANAGE.METRICS.EDIT' | translate"
+                (click)="edit()"
+            >
+                <span class="metrics__caption">{{ 'USER_MANAGE.METRICS.EDIT' | translate }}</span>
+            </fd-ui-button>
+        }
+    </div>
+    <div class="metrics__views">
+        <div class="metrics__grid metrics__overview" [attr.inert]="editing() ? '' : null">
+            <button type="button" class="metrics__item metrics__height" (click)="edit('height')">
+                <span class="metrics__label"><fd-ui-icon name="height" />{{ 'USER_MANAGE.METRICS.HEIGHT' | translate }}</span>
+                <strong>
+                    @for (part of height(); track part.unit) {
+                        <span
+                            >{{ part.value | localizedNumber: locale() : 0 : 2 }} <small>{{ part.unit | translate }}</small></span
+                        >
+                    } @empty {
+                        —
+                    }
+                </strong>
+            </button>
+            @for (measure of measures(); track measure.key) {
+                <div class="metrics__pair" [attr.data-kind]="measure.key" [style.--metric-tone]="measure.color">
+                    <a class="metrics__item" [routerLink]="measure.route">
+                        <span class="metrics__label"
+                            ><fd-ui-icon [name]="measure.icon" />{{ `USER_MANAGE.METRICS.${measure.name}` | translate }}</span
+                        >
+                        <strong
+                            >{{ (measure.current | localizedNumber: locale() : 0 : 2) || '—' }}
+                            <small [hidden]="measure.current === null">{{ measure.unit | translate }}</small></strong
+                        >
+                    </a>
+                    <fd-ui-icon name="arrow_forward" size="sm" />
+                    <button
+                        class="metrics__item metrics__goal"
+                        type="button"
+                        [attr.aria-label]="`${(measure.title | translate)} ${(measure.value | localizedNumber: locale() : 0 : 2) || ('USER_MANAGE.METRICS.SET' | translate)}`"
+                        (click)="edit(measure.key)"
+                    >
+                        <span class="metrics__label">{{ 'USER_MANAGE.METRICS.GOAL' | translate }}</span>
+                        <strong [class.metrics__unset]="measure.value === null">
+                            {{ (measure.value | localizedNumber: locale() : 0 : 2) || ('USER_MANAGE.METRICS.SET' | translate) }}
+                            <small [hidden]="measure.value === null">{{ measure.unit | translate }}</small>
+                        </strong>
+                    </button>
+                </div>
+            }
+            <div class="metrics__divider"></div>
+            <button type="button" class="metrics__item metrics__activity" aria-haspopup="listbox" (click)="edit('activity')">
+                <span class="metrics__label"><fd-ui-icon name="monitor_heart" />{{ 'USER_MANAGE.METRICS.ACTIVITY' | translate }}</span>
+                <b [class.metrics__empty]="!userForm().activityLevel().value()">{{ activity() | translate }}</b>
+            </button>
+            @for (target of daily(); track target.key) {
+                <button
+                    type="button"
+                    class="metrics__item"
+                    [attr.data-kind]="target.key"
+                    [style.--metric-tone]="target.color"
+                    (click)="edit(target.key)"
+                >
+                    <span class="metrics__label"><fd-ui-icon [name]="target.icon" />{{ target.title | translate }}</span>
+                    <b [class.metrics__unset]="target.value === null"
+                        >{{ (target.value | localizedNumber: locale() : 0 : 2) || ('USER_MANAGE.METRICS.SET' | translate) }}
+                        <small [hidden]="target.value === null">{{ target.unit | translate }}</small>
+                    </b>
+                </button>
+            }
+        </div>
+        <div class="metrics__grid metrics__editor" [attr.inert]="editing() ? null : ''">
+            <div class="metrics__height"><ng-content select="[profileHeight]" /></div>
+            @for (target of goals(); track target.key) {
+                <fd-ui-input
+                    type="number"
+                    floatLabel="always"
+                    placeholder="—"
+                    [localizedNumber]="true"
+                    [attr.data-profile-goal]="target.key"
+                    [attr.data-kind]="target.key"
+                    [prefixIcon]="target.icon"
+                    [prefixIconColor]="target.color"
+                    [label]="target.title | translate"
+                    [suffixText]="target.unit | translate"
+                    [value]="target.value"
+                    [error]="userForm()[target.key]().invalid() ? ('USER_MANAGE.METRICS.INVALID' | translate) : null"
+                    (valueChange)="updateGoal(target.key, $event)"
+                />
+            }
+            <div class="metrics__activity"><ng-content select="[profileActivity]" /></div>
+        </div>
+    </div>
+    <ng-content select="fd-ui-inline-alert" />
+</fd-ui-card>

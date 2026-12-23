@@ -316,6 +316,9 @@ Project an additional action with `fdInputSuffix` to place it inside the field b
 - `size?: 'sm' | 'md' | 'lg'`
 - `fillColor?: string | null` (custom background)
 - `prefixIcon?: string` (icon name)
+- `prefixIconColor?: string | null` (CSS color for the decorative icon, e.g. `var(--fd-color-teal-500)`. Omit or reset to `null` for the theme default.)
+- `floatLabel?: 'auto' | 'always'` (default `auto`). Use `always` to keep the label on the border and the empty placeholder visible after blur.
+- `suffixText?: string` (unit on the right, announced through `aria-describedby`). See the MeasurementTarget story for a numeric field that shows a dash when empty and emits `null`.
 - `suffixButtonIcon?: string` (icon name)
 - `suffixButtonAriaLabel?: string`
 
@@ -369,6 +372,7 @@ Multi-line input.
 #### `fd-ui-select`
 
 Dropdown select based on the design-system menu/overlay primitives.
+Call `openMenu()` after the field is visible to open the list from a shortcut. Disabled or already open fields ignore the call.
 The open listbox receives keyboard focus, uses `ariaLabel` or `label` as its accessible name, and exposes the active option through `aria-activedescendant` as keyboard navigation moves it.
 Selecting an option with Enter, Space, or a pointer closes the menu and returns focus to the trigger so keyboard navigation can continue.
 When the listbox is open, arrow keys, Home, End, and typing the first letter of an option move the active option without changing the value.
@@ -388,6 +392,9 @@ Use `appearance="text"` with `ariaLabel` and no visible `label` for compact tool
 - `size?: 'sm' | 'md' | 'lg'`
 - `fillColor?: string | null`
 - `options?: FdUiSelectOption<T>[]`
+- `prefixIcon?: string` (decorative icon before the value)
+- `prefixIconColor?: string | null` (CSS color for the icon, defaults to the theme's muted color)
+- `floatLabel?: 'auto' | 'always'` (default `auto`). Use `always` to pin the label to the border and keep the placeholder visible until the user selects an option.
 
 **Outputs**
 
@@ -1051,7 +1058,9 @@ Route items can supply `activeMatchOptions` for Angular's active-link comparison
 
 Tab and Shift+Tab dismiss the portal and let the browser continue from the native trigger in document order. Escape and item selection return focus to that trigger. A projected search field can use `fdUiFocusWhen` to focus after attachment on each opening; see **Components/Menu/WithSearch**.
 
-Context menu components.
+Use `<fd-ui-menu-item variant="danger">` for destructive actions such as deleting a photo. Its text and projected icon share the themed danger color. The default variant uses the standard text color.
+
+Menu, select, autocomplete, calendar, time and week popups use `--fd-surface-popover-border` and `--fd-surface-popover-shadow` to separate the panel from the underlying card. Menu items retain full touch targets on coarse pointers.
 
 Triggers support native buttons and `fd-ui-button`. Escape and item selection restore focus to the trigger's native button. Tab closes the menu without restoring focus. Arrow keys, Home, and End focus enabled menu items and skip disabled items.
 

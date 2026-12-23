@@ -1,0 +1,252 @@
+:host {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.metrics {
+    --metric-tone: var(--fd-color-primary-500);
+    --fd-card-content-justify: start;
+    --fd-space-card-content-gap: var(--fd-space-xxs);
+
+    &__bar {
+        min-block-size: var(--fd-size-control-md);
+        margin-bottom: var(--fd-space-xs);
+        align-items: center;
+        h2 {
+            margin: 0 auto 0 0;
+            align-items: center;
+            color: var(--fd-color-text);
+            font-size: var(--fd-text-section-title-size);
+        }
+        .metrics__target {
+            flex-shrink: 0;
+            width: var(--fd-size-control-md);
+            height: var(--fd-size-control-sm);
+        }
+        [hidden] {
+            display: none;
+        }
+    }
+
+    &__views {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    &__grid {
+        grid-area: 1 / 1;
+        display: grid;
+        grid-template-columns: 0.82fr 1fr 1fr;
+        grid-template-areas: 'height desiredWeightKg desiredWaistCm' 'rule rule rule' 'activity dailyCalorieTarget waterGoal';
+        align-items: center;
+        gap: var(--fd-space-sm) var(--fd-space-md);
+        > :is([data-kind], .metrics__height, .metrics__activity) {
+            min-width: 0;
+        }
+        &[inert] {
+            visibility: hidden;
+        }
+    }
+    &__height {
+        grid-area: height;
+    }
+    &__activity {
+        grid-area: activity;
+    }
+    [data-kind='desiredWeightKg'] {
+        grid-area: desiredWeightKg;
+    }
+    [data-kind='desiredWaistCm'] {
+        grid-area: desiredWaistCm;
+    }
+    [data-kind='dailyCalorieTarget'] {
+        grid-area: dailyCalorieTarget;
+    }
+    [data-kind='waterGoal'] {
+        grid-area: waterGoal;
+    }
+    &__divider {
+        grid-area: rule;
+        border-top: var(--fd-border-default);
+    }
+
+    &__editor {
+        padding-block: var(--fd-space-xs);
+        align-content: center;
+        align-items: start;
+        grid-template-rows: auto 0 auto;
+    }
+    &__overview {
+        --metric-item-padding: var(--fd-space-sm);
+        grid-template-rows: 1fr auto 1fr;
+    }
+    &__pair,
+    &__item strong,
+    &__label {
+        display: flex;
+        align-items: center;
+        gap: var(--fd-space-xs);
+    }
+    &__pair {
+        justify-content: space-between;
+        padding-inline: var(--fd-space-sm);
+        border-inline-start: var(--fd-border-default);
+        > fd-ui-icon {
+            color: var(--fd-color-text-muted);
+        }
+    }
+    &__item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--fd-space-xxs);
+        width: fit-content;
+        border: 0;
+        border-radius: var(--fd-radius-button);
+
+        /* Extend the hit area without moving values away from their column guides. */
+        padding: var(--fd-space-xxs) var(--metric-item-padding);
+        margin-inline: calc(var(--fd-space-xxs) - var(--metric-item-padding));
+        font-family: inherit;
+        font-size: inherit;
+        color: var(--fd-color-text);
+        line-height: var(--fd-text-body-line-height);
+        text-align: start;
+        background: transparent;
+        text-decoration: none;
+        strong {
+            font-size: var(--fd-text-title-md-size);
+            flex-wrap: wrap;
+            line-height: 1.2;
+        }
+        small {
+            font-size: var(--fd-text-body-sm-size);
+            font-weight: var(--fd-font-weight-medium);
+        }
+        &:where(a, button) {
+            cursor: pointer;
+            &:hover {
+                background: color-mix(in srgb, var(--metric-tone) 8%, transparent);
+                text-decoration: none;
+            }
+            &:focus-visible {
+                outline: var(--fd-outline-focus);
+                outline-offset: var(--fd-outline-offset);
+            }
+        }
+        .metrics__unset {
+            font-size: var(--fd-text-body-size);
+            color: var(--fd-color-primary-600);
+        }
+    }
+    &__label,
+    &__empty {
+        font-size: var(--fd-text-body-sm-size);
+        color: var(--fd-color-text-muted);
+        font-weight: var(--fd-font-weight-regular);
+    }
+    &__label fd-ui-icon {
+        color: var(--metric-tone);
+    }
+    &__goal strong {
+        color: color-mix(in srgb, var(--metric-tone) 76%, var(--fd-color-text));
+    }
+}
+@container (width > 760px) {
+    .metrics__item[data-kind] {
+        margin-inline-start: var(--fd-space-xxs);
+    }
+}
+
+@container (max-width: 760px) {
+    .metrics__overview {
+        --metric-item-padding: var(--fd-space-xs);
+    }
+    .metrics__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas: 'desiredWeightKg desiredWaistCm' 'rule rule' 'height activity' 'dailyCalorieTarget waterGoal';
+        gap: var(--fd-space-xs) var(--fd-space-sm);
+        grid-template-rows: auto auto auto auto;
+    }
+    .metrics__editor {
+        row-gap: var(--fd-space-lg);
+        grid-template-areas: 'desiredWeightKg desiredWaistCm' 'height activity' 'dailyCalorieTarget waterGoal';
+        grid-template-rows: repeat(3, auto);
+    }
+    .metrics__pair {
+        border: none;
+        padding: 0;
+        justify-content: flex-start;
+    }
+    .metrics__item strong {
+        font-size: var(--fd-text-section-title-size);
+    }
+}
+@container (max-width: 550px) {
+    .metrics__target {
+        width: var(--fd-size-control-sm);
+        height: var(--fd-size-control-xxs);
+    }
+    .metrics__editor {
+        align-content: space-evenly;
+        &:has([data-profile-imperial-height-feet]) {
+            grid-template-areas: 'desiredWeightKg desiredWaistCm' 'height height' 'activity activity' 'dailyCalorieTarget waterGoal';
+            grid-template-rows: repeat(4, auto);
+            row-gap: var(--fd-space-md);
+        }
+    }
+    .metrics__caption {
+        display: none;
+    }
+    .metrics__pair {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-content: start;
+        gap: 0;
+        > fd-ui-icon {
+            display: none;
+        }
+        .metrics__item {
+            margin-inline: calc(-1 * var(--metric-item-padding));
+            grid-column: 1 / -1;
+        }
+        .metrics__goal {
+            flex-flow: row wrap;
+            align-items: baseline;
+            gap: var(--fd-space-xs);
+            strong {
+                font-size: var(--fd-text-body-sm-size);
+            }
+        }
+    }
+    .metrics__bar h2 {
+        font-size: var(--fd-text-body-size);
+    }
+    .metrics__label {
+        gap: var(--fd-space-xxs);
+    }
+    .metrics__label,
+    .metrics__empty {
+        font-size: var(--fd-text-label-floating-size);
+    }
+    .metrics__item strong {
+        font-size: var(--fd-text-section-title-size);
+    }
+}
+@container (max-width: 410px) {
+    .metrics__editor {
+        --fd-space-control-affix-padding-x: var(--fd-size-control-xxs);
+        --fd-space-control-prefix-inset-inline: 0;
+        --fd-space-control-suffix-inset-inline: 0;
+        --fd-space-control-padding-x: var(--fd-space-xs);
+        --fd-space-control-label-inset-inline: var(--fd-space-xxs);
+    }
+}
+@container (max-width: 340px) {
+    .metrics__bar h2 .metrics__target {
+        display: none;
+    }
+    .metrics__grid {
+        column-gap: var(--fd-space-xs);
+    }
+}

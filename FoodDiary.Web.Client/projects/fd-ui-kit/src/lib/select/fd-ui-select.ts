@@ -51,8 +51,11 @@ export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | nu
     public readonly id = input(`fd-ui-select-${uniqueId++}`);
     public readonly appearance = input<'field' | 'text'>('field');
     public readonly label = input<string>();
+    public readonly floatLabel = input<'auto' | 'always'>('auto');
     public readonly ariaLabel = input<string>();
     public readonly placeholder = input<string>();
+    public readonly prefixIcon = input<string>();
+    public readonly prefixIconColor = input<string | null>(null);
     public readonly error = input<string | null>();
     public readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
     public readonly required = input(false);
@@ -109,15 +112,17 @@ export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | nu
         return { index, option: index === NO_ACTIVE_OPTION_INDEX ? undefined : options[index] };
     });
 
+    private readonly showEmptyPrompt = computed(() => this.floatLabel() === 'always' || this.isFocused());
+
     protected readonly shouldFloatLabel = computed(() => {
         const label = this.label();
 
-        return label !== undefined && label.trim().length > 0 && (this.isFocused() || this.selection().index >= 0);
+        return label !== undefined && label.trim().length > 0 && (this.showEmptyPrompt() || this.hasValue());
     });
 
     protected readonly selectedLabel = computed(() => {
         const label = this.selection().option?.label;
-        return label ?? (this.isFocused() ? (this.placeholder() ?? '') : '');
+        return label ?? (this.showEmptyPrompt() ? (this.placeholder() ?? '') : '');
     });
 
     protected readonly hasValue = computed(() => this.selection().index >= 0);
@@ -154,7 +159,8 @@ export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | nu
         }
     }
 
-    protected openMenu(event?: Event): void {
+    // eslint-disable-next-line local/prefer-protected-template-members -- Public shortcut for opening a select after revealing its editor.
+    public openMenu(event?: Event): void {
         event?.preventDefault();
 
         if (this.disabled() || this.isOpen()) {

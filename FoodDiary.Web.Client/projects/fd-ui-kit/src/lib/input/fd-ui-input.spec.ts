@@ -204,6 +204,44 @@ describe('FdUiInputComponent', () => {
     });
 });
 
+it('keeps a tinted icon, unit and empty hint when a measurement is cleared and blurred', async () => {
+    const { el, fixture, input, component } = await setupInputAsync();
+    fixture.componentRef.setInput('label', 'Weight');
+    fixture.componentRef.setInput('floatLabel', 'always');
+    fixture.componentRef.setInput('prefixIcon', 'monitor_weight');
+    fixture.componentRef.setInput('prefixIconColor', 'var(--fd-color-teal-500)');
+    fixture.componentRef.setInput('suffixText', 'kg');
+    fixture.componentRef.setInput('placeholder', '—');
+    fixture.componentRef.setInput('type', 'number');
+    fixture.componentRef.setInput('localizedNumber', true);
+    fixture.detectChanges();
+
+    const control = input();
+    control.focus();
+    control.value = '64,2';
+    control.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(control.getAttribute('placeholder')).toBeNull();
+    control.value = '';
+    control.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(control.placeholder).toBe('—');
+    control.blur();
+    fixture.detectChanges();
+
+    expect(component.value()).toBeNull();
+    expect(control.value).toBe('');
+    expect(control.placeholder).toBe('—');
+    expect(el.querySelector('.fd-ui-input--floating')).toBeInstanceOf(HTMLElement);
+    expect(el.querySelector('.fd-ui-input__unit')?.textContent).toBe('kg');
+    expect(control.getAttribute('aria-describedby')).toBe(`${control.id}-unit`);
+    const prefix = el.querySelector<HTMLElement>('.fd-ui-input__prefix');
+    expect(prefix?.style.color).toBe('var(--fd-color-teal-500)');
+    fixture.componentRef.setInput('prefixIconColor', null);
+    fixture.detectChanges();
+    expect(prefix?.style.color).toBe('');
+});
+
 describe('FdUiInputComponent rendering', () => {
     it('applies an opt-in minimum to native numeric validity and removes it when unset', async () => {
         const { fixture, input } = await setupInputAsync();
@@ -262,8 +300,9 @@ describe('FdUiInputComponent rendering', () => {
         fixture.componentRef.setInput('prefixIcon', 'search');
         fixture.detectChanges();
 
-        const prefix = el.querySelector('.fd-ui-input__prefix');
-        expect(prefix).toBeTruthy();
+        const prefix = el.querySelector<HTMLElement>('.fd-ui-input__prefix');
+        expect(prefix?.style.color).toBe('');
+        expect(prefix?.getAttribute('aria-hidden')).toBe('true');
     });
 
     it('should display error message', async () => {

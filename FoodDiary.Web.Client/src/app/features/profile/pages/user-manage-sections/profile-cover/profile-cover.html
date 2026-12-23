@@ -1,0 +1,133 @@
+@let avatarLabel = 'USER_MANAGE.COMPARISON.AVATAR_ACTIONS' | translate;
+<fd-ui-card class="profile-comparison__summary">
+    <div class="cover">
+        <div class="cover__scenery" aria-hidden="true">
+            <svg focusable="false" viewBox="0 0 520 160" preserveAspectRatio="xMaxYMax slice">
+                <circle cx="430" cy="55" r="38" fill="var(--fd-color-amber-300)" opacity=".13" />
+                <circle cx="430" cy="55" r="28" fill="var(--fd-color-amber-300)" opacity=".25" />
+                <circle cx="430" cy="55" r="21" fill="var(--fd-color-amber-300)" />
+                <path
+                    d="M0 150L127 120L189 133L266 90L281 92L330 56L363 77L379 72L423 96L468 52L478 47L520 69V165H0Z"
+                    fill="var(--fd-color-primary-500)"
+                    opacity=".17"
+                />
+                <path d="M274 111L330 56L356 74L341 70L334 74L330 64L312 84L315 76Z" fill="var(--fd-bg-surface-raised)" opacity=".72" />
+                <path
+                    d="M68 160L162 144L294 112L354 88L398 103L441 83L470 89L520 62V165H68Z"
+                    fill="var(--fd-color-primary-500)"
+                    opacity=".29"
+                />
+                <path d="M191 162Q280 140 342 134L407 111L420 114L520 80V165Z" fill="var(--fd-color-primary-600)" opacity=".48" />
+                <path d="M261 162L362 125L411 136L482 111L520 103V165Z" fill="var(--fd-color-teal-500)" opacity=".52" />
+                <path d="M300 163L373 141L443 132L520 119V165Z" fill="var(--fd-color-primary-600)" opacity=".55" />
+                <g fill="none" stroke="var(--fd-color-primary-600)" stroke-width="1.6" stroke-linecap="round" opacity=".7">
+                    <path d="M362 41q5-3 10 0q2-6 8-6M386 27q4-2 7 1q1-4 6-5M380 49q4-2 7 1q1-4 6-5" />
+                </g>
+                <g fill="var(--fd-color-text)" opacity=".48">
+                    <path
+                        d="M502 76l-7 20h4l-8 14h5l-10 17h32l-10-17h5l-8-14h4zM476 98l-5 13h3l-6 11h3l-7 10h23l-7-10h3l-6-11h3zM449 112l-4 10h2l-5 8h3l-6 8h19l-6-8h3l-5-8h2z"
+                    />
+                </g>
+            </svg>
+        </div>
+        <div class="profile-comparison__identity fd-row">
+            <div class="profile-comparison__avatar-control" [attr.aria-busy]="busy()">
+                @if (avatar()?.url; as imageUrl) {
+                    <button
+                        type="button"
+                        class="profile-comparison__avatar"
+                        [fdUiMenuTrigger]="avatarMenu"
+                        [disabled]="busy()"
+                        [attr.aria-label]="avatarLabel"
+                    >
+                        <img width="80" height="80" alt="" [src]="imageUrl" />
+                        <span class="profile-comparison__avatar-overlay" aria-hidden="true">
+                            <fd-ui-icon name="edit" size="sm" />
+                        </span>
+                    </button>
+                    <fd-ui-menu #avatarMenu="fdUiMenu">
+                        <fd-ui-menu-item (itemClick)="avatarUploader.openFilePicker()">
+                            <fd-ui-icon name="photo_camera" />
+                            {{ 'IMAGE_UPLOAD_FIELD.REPLACE' | translate }}
+                        </fd-ui-menu-item>
+                        <fd-ui-menu-item variant="danger" (itemClick)="requestAvatarClear()">
+                            <fd-ui-icon name="delete" />
+                            {{ 'IMAGE_UPLOAD_FIELD.REMOVE' | translate }}
+                        </fd-ui-menu-item>
+                    </fd-ui-menu>
+                } @else {
+                    <button
+                        type="button"
+                        class="profile-comparison__avatar"
+                        [disabled]="busy()"
+                        [attr.aria-label]="avatarLabel"
+                        (click)="avatarUploader.openFilePicker()"
+                    >
+                        @if (initials()) {
+                            {{ initials() }}
+                        } @else {
+                            <fd-ui-icon name="person" size="xl" />
+                        }
+                        <span class="profile-comparison__avatar-overlay" aria-hidden="true">
+                            <fd-ui-icon name="photo_camera" size="sm" />
+                        </span>
+                    </button>
+                }
+            </div>
+            <div class="profile-comparison__identity-copy fd-stack fd-gap-micro">
+                <strong>{{ identityTitle() }}</strong>
+                <span class="fd-ui-text-muted" [hidden]="!fullName()">{{ email() }}</span>
+                @let manageSubscription = 'USER_MANAGE.BILLING_MANAGE' | translate;
+                <a
+                    class="cover__link profile-comparison__subscription-link fd-row fd-gap-xxs"
+                    routerLink="/premium"
+                    data-tour-id="user-manage-billing"
+                    [attr.aria-label]="planLabel() ? `${planLabel()} · ${manageSubscription}` : manageSubscription"
+                >
+                    {{ planLabel() || manageSubscription }}
+                    <fd-ui-icon name="chevron_right" size="sm" />
+                </a>
+            </div>
+        </div>
+        <div class="cover__completion fd-row">
+            <fd-ui-progress-ring
+                class="cover__ring"
+                [class.cover__ring--complete]="!nextStep()"
+                [ariaLabel]="'USER_MANAGE.COMPARISON.COMPLETENESS' | translate"
+                [value]="completeness()"
+            >
+                <strong>{{ completeness() }}%</strong>
+            </fd-ui-progress-ring>
+            <div class="cover__action fd-stack fd-gap-micro">
+                <strong>{{ heading() | translate }}</strong>
+                @if (nextStep(); as step) {
+                    <fd-ui-button type="button" size="sm" fill="text" (click)="complete.emit(step.target)">
+                        <span class="fd-row fd-gap-xs">{{ step.label | translate }} <fd-ui-icon name="arrow_forward" size="sm" /></span>
+                    </fd-ui-button>
+                } @else {
+                    <a class="cover__link fd-row fd-gap-xs" [routerLink]="destination().path">
+                        {{ destination().label | translate }}
+                        <fd-ui-icon name="arrow_forward" size="sm" />
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</fd-ui-card>
+<fd-image-upload-field
+    #avatarUploader
+    appearance="hidden"
+    recommendedSize="512 x 512"
+    errorDisplay="toast"
+    acceptedTypes="image/png,image/jpeg,image/webp"
+    [label]="avatarLabel"
+    [value]="avatar()"
+    [clearRequest]="avatarClearRequest()"
+    [maxSizeMb]="5"
+    [cropEnabled]="true"
+    [cropSize]="512"
+    [cropAspectRatio]="1"
+    (imagePreparationStarted)="preparing.set(true)"
+    (imagePreparationFailed)="preparing.set(false)"
+    (valueChange)="onAvatarChange($event)"
+/>

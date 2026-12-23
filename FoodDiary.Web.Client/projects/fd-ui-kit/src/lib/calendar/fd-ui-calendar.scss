@@ -7,10 +7,10 @@
     gap: var(--fd-space-calendar-gap);
     min-width: 18rem;
     padding: var(--fd-space-calendar-padding);
-    border: var(--fd-border-strong);
+    border: var(--fd-surface-popover-border);
     border-radius: var(--fd-radius-panel);
     background: var(--fd-bg-surface-raised);
-    box-shadow: var(--fd-shadow-xl);
+    box-shadow: var(--fd-surface-popover-shadow);
 }
 
 .fd-ui-calendar--embedded {

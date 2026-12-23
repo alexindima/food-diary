@@ -232,7 +232,7 @@ function createProfileProviders(
             useValue: { getLatestWeight: (): Observable<null> => of(null), getLatestWaist: (): Observable<null> => of(null) },
         },
         { provide: DIETOLOGIST_RELATIONSHIP_ACTIONS, useValue: { getRelationship: () => of(null) } },
-        { provide: AuthService, useValue: { isAdmin: () => false } },
+        { provide: AuthService, useValue: { isAdmin: () => false, isPremium: () => false } },
         {
             provide: LocalizationService,
             useValue: { getCurrentLanguage: (): string => 'en', applyLanguagePreferenceAsync: vi.fn().mockResolvedValue(undefined) },
@@ -701,8 +701,9 @@ function createDiscoveryWorker(
         notificationClicks: new Subject(),
         requestSubscription: vi.fn<SwPush['requestSubscription']>(),
     };
-    const auth: Pick<AuthService, 'isAdmin' | 'isAuthenticated' | 'isImpersonating' | 'getUserId' | 'getSessionKey'> = {
+    const auth: Pick<AuthService, 'isAdmin' | 'isPremium' | 'isAuthenticated' | 'isImpersonating' | 'getUserId' | 'getSessionKey'> = {
         isAdmin: signal(false),
+        isPremium: signal(false),
         isAuthenticated: signal(true),
         isImpersonating: signal(false),
         getUserId: () => 'profile-user',

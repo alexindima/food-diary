@@ -130,7 +130,7 @@ describe('FdUiSelectComponent selection focus', () => {
         const { fixture, component } = await setupSelectAsync();
         fixture.componentRef.setInput('options', TEST_OPTIONS);
         fixture.detectChanges();
-        component['openMenu']();
+        component.openMenu();
         fixture.detectChanges();
         pressListboxKey(fixture, 'End');
         fixture.componentRef.setInput('options', [TEST_OPTIONS[0]]);
@@ -138,7 +138,7 @@ describe('FdUiSelectComponent selection focus', () => {
         expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-0`);
         pressListboxKey(fixture, 'Enter');
         expect(component.value()).toBe('apple');
-        component['openMenu']();
+        component.openMenu();
         fixture.componentRef.setInput('options', []);
         fixture.detectChanges();
         expect(requireListbox().getAttribute('aria-activedescendant')).toBeNull();
@@ -152,7 +152,7 @@ describe('FdUiSelectComponent selection focus', () => {
 
     it('can dismiss an empty list with Escape', async () => {
         const { component, fixture } = await setupSelectAsync();
-        component['openMenu']();
+        component.openMenu();
         fixture.detectChanges();
         pressListboxKey(fixture, 'Escape');
         expect(component['isOpen']()).toBe(false);
@@ -162,7 +162,7 @@ describe('FdUiSelectComponent selection focus', () => {
         const { fixture, component } = await setupSelectAsync();
         fixture.componentRef.setInput('options', TEST_OPTIONS);
         fixture.detectChanges();
-        component['openMenu']();
+        component.openMenu();
         fixture.detectChanges();
         pressListboxKey(fixture, 'End');
         fixture.componentRef.setInput('options', [...TEST_OPTIONS].reverse());
@@ -412,6 +412,75 @@ describe('FdUiSelectComponent signal form control', () => {
     });
 });
 
+describe('FdUiSelectComponent label and prefix', () => {
+    it('keeps an empty prompt visible after blur with an anchored label and restores it on clear', async () => {
+        const { component, fixture, requireElement } = await setupSelectAsync();
+        fixture.componentRef.setInput('options', TEST_OPTIONS);
+        fixture.componentRef.setInput('label', 'Fruit');
+        fixture.componentRef.setInput('floatLabel', 'always');
+        fixture.componentRef.setInput('placeholder', 'Choose fruit');
+        fixture.detectChanges();
+        const field = requireElement('.fd-ui-select');
+        const control = requireElement('.fd-ui-select__control');
+        expect(field.classList).toContain('fd-ui-select--floating');
+        expect(control.textContent.trim()).toBe('Choose fruit');
+        expect(component.value()).toBeNull();
+
+        control.focus();
+        control.blur();
+        fixture.detectChanges();
+        expect(field.classList).toContain('fd-ui-select--floating');
+        expect(control.textContent.trim()).toBe('Choose fruit');
+
+        component.value.set('apple');
+        fixture.detectChanges();
+        expect(control.textContent.trim()).toBe('Apple');
+        component.value.set(null);
+        fixture.detectChanges();
+        expect(control.textContent.trim()).toBe('Choose fruit');
+
+        fixture.componentRef.setInput('floatLabel', 'auto');
+        fixture.detectChanges();
+        expect(field.classList).not.toContain('fd-ui-select--floating');
+        expect(control.textContent.trim()).toBe('');
+    });
+
+    it('keeps a decorative prefix independent of the label, value and keyboard selection', async () => {
+        const { component, fixture, host, requireElement } = await setupSelectAsync();
+        fixture.componentRef.setInput('options', TEST_OPTIONS);
+        fixture.componentRef.setInput('label', 'Fruit');
+        fixture.componentRef.setInput('prefixIcon', 'restaurant');
+        fixture.componentRef.setInput('prefixIconColor', 'var(--fd-color-teal-700)');
+        fixture.detectChanges();
+        const field = requireElement('.fd-ui-select');
+        const wrapper = requireElement('.fd-ui-select__control-wrap');
+        const prefix = requireElement('.fd-ui-select__prefix');
+        expect(wrapper.classList).toContain('fd-ui-select__control-wrap--with-prefix');
+        expect(prefix.getAttribute('aria-hidden')).toBe('true');
+        expect(prefix.textContent.trim()).toBe('restaurant');
+        expect(prefix.style.color).toBe('var(--fd-color-teal-700)');
+        expect(field.classList).not.toContain('fd-ui-select--floating');
+
+        const control = requireElement('.fd-ui-select__control');
+        control.focus();
+        control.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+        fixture.detectChanges();
+        expect(requireListbox().getAttribute('aria-label')).toBe('Fruit');
+        pressListboxKey(fixture, 'Enter');
+        expect(component.value()).toBe('apple');
+        expect(field.classList).toContain('fd-ui-select--floating');
+        expect(control.textContent.trim()).toBe('Apple');
+
+        fixture.componentRef.setInput('prefixIconColor', null);
+        fixture.detectChanges();
+        expect(prefix.style.color).toBe('');
+        fixture.componentRef.setInput('prefixIcon', undefined);
+        fixture.detectChanges();
+        expect(host().querySelector('.fd-ui-select__prefix')).toBeNull();
+        expect(wrapper.classList).not.toContain('fd-ui-select__control-wrap--with-prefix');
+    });
+});
+
 describe('FdUiSelectComponent computed state', () => {
     it('should show selected label', async () => {
         const { component, fixture } = await setupSelectAsync();
@@ -443,7 +512,7 @@ describe('FdUiSelectComponent computed state', () => {
         fixture.componentRef.setInput('options', TEST_OPTIONS);
         fixture.detectChanges();
 
-        component['openMenu']();
+        component.openMenu();
         fixture.detectChanges();
 
         expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-0`);
@@ -512,7 +581,7 @@ describe('FdUiSelectComponent classes', () => {
 describe('FdUiSelectComponent overlay', () => {
     it('should focus listbox when overlay attaches', async () => {
         const { component, fixture } = await setupSelectAsync();
-        component['openMenu']();
+        component.openMenu();
         fixture.detectChanges();
         await fixture.whenStable();
         expect(document.activeElement).toBe(requireListbox());
@@ -542,7 +611,7 @@ describe('FdUiSelectComponent overlay', () => {
         const { component, fixture } = await setupSelectAsync();
         fixture.componentRef.setInput('options', TEST_OPTIONS);
         fixture.detectChanges();
-        component['openMenu']();
+        component.openMenu();
         component['onBlur']();
 
         expect(component['isFocused']()).toBe(true);
@@ -559,7 +628,7 @@ describe('FdUiSelectComponent overlay', () => {
         const { component, fixture } = await setupSelectAsync();
         fixture.componentRef.setInput('options', TEST_OPTIONS);
         fixture.detectChanges();
-        component['openMenu']();
+        component.openMenu();
         fixture.detectChanges();
         pressListboxKey(fixture, 'ArrowDown');
         expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-1`);
@@ -578,7 +647,7 @@ describe('FdUiSelectComponent overlay', () => {
 
     it('should ignore listbox keyboard navigation when options are empty', async () => {
         const { component, fixture } = await setupSelectAsync();
-        component['openMenu']();
+        component.openMenu();
         fixture.detectChanges();
         pressListboxKey(fixture, 'ArrowDown');
         expect(requireListbox().getAttribute('aria-activedescendant')).toBeNull();
@@ -610,7 +679,7 @@ describe('FdUiSelectComponent keyboard and wrapper interactions', () => {
         const { component, fixture } = await setupSelectAsync();
         fixture.componentRef.setInput('options', TEST_OPTIONS);
         fixture.detectChanges();
-        component['openMenu']();
+        component.openMenu();
         fixture.detectChanges();
         pressListboxKey(fixture, 'ArrowUp');
         expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-2`);
@@ -645,7 +714,7 @@ describe('FdUiSelectComponent keyboard and wrapper interactions', () => {
         const event = new KeyboardEvent('keydown', { key: 'F2' });
         const preventDefaultSpy = vi.spyOn(event, 'preventDefault');
 
-        component['openMenu']();
+        component.openMenu();
         fixture.detectChanges();
         requireListbox().dispatchEvent(event);
 

@@ -1,9 +1,5 @@
 <div class="user-manage fd-stack fd-gap-md" fdPageContainer [fdUiPreventUnload]="hasUnsavedProfileChanges()">
-    <fd-page-header
-        class="user-manage__header"
-        [title]="'USER_MANAGE.EDIT_TITLE' | translate"
-        [subtitle]="'USER_MANAGE.EDIT_SUBTITLE' | translate"
-    >
+    <fd-page-header class="user-manage__header" [title]="'USER_MANAGE.EDIT_TITLE' | translate">
         <fd-ui-button
             data-tour-id="user-manage-tour-help"
             appearance="toolbar"
@@ -17,6 +13,7 @@
     </fd-page-header>
 
     <fd-page-body>
+        @let inlineMetrics = editingMetrics() && !hasOtherChanges();
         <form
             #userFormElement
             method="post"
@@ -31,6 +28,13 @@
                 <fd-user-manage-comparison-widgets
                     [attr.inert]="hasLoadedProfile() ? null : ''"
                     [userForm]="userForm"
+                    [planLabel]="planKey() | translate"
+                    [avatar]="avatar()"
+                    [securityRequested]="focusSecurity() || !!telegramUnlinkError() || !!googleLink()"
+                    [notificationsEnabled]="notifications.pushNotificationsEnabled()"
+                    [saving]="isSavingProfile()"
+                    [hasChanges]="hasUnsavedProfileChanges()"
+                    [hasOtherChanges]="hasOtherChanges()"
                     [genderOptions]="genderOptions"
                     [languageOptions]="languageOptions"
                     [themeOptions]="themeOptions"
@@ -40,6 +44,10 @@
                     [currentWaist]="currentWaist()"
                     [hasWeightLoadError]="hasWeightLoadError()"
                     [hasWaistLoadError]="hasWaistLoadError()"
+                    [(editing)]="editingMetrics"
+                    (avatarSelected)="saveAvatarAsync($event)"
+                    (cancelMetrics)="cancelMetrics()"
+                    (saveMetrics)="onSubmit()"
                     (userFormPatch)="onUserFormPatch($event)"
                     (birthDateEdited)="markUserFormChanged()"
                     (birthDateInputInvalidChange)="birthDateInputInvalid.set($event)"
@@ -47,6 +55,9 @@
                     (weightRetry)="retryWeight()"
                     (waistRetry)="retryWaist()"
                 >
+                    @if (inlineMetrics && globalError(); as error) {
+                        <fd-ui-form-error class="user-manage__error" [error]="error" />
+                    }
                     <fd-user-manage-security-card
                         profileSecurity
                         data-tour-id="user-manage-security"
@@ -118,15 +129,14 @@
                     />
                 </fd-user-manage-comparison-widgets>
             </div>
-
-            @if (globalError(); as error) {
+            @if (!inlineMetrics && globalError(); as error) {
                 <fd-ui-form-error class="user-manage__error" [error]="error" />
             }
         </form>
 
         <fd-pwa-install-card />
 
-        @if (hasUnsavedProfileChanges()) {
+        @if (hasUnsavedProfileChanges() && !inlineMetrics) {
             <fd-unsaved-changes-bar
                 [message]="'UNSAVED_CHANGES.TITLE' | translate"
                 [discardLabel]="'UNSAVED_CHANGES.DISCARD' | translate"

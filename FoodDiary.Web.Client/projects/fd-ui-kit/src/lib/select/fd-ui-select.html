@@ -5,6 +5,7 @@
         cdkOverlayOrigin
         class="fd-ui-select__control-wrap"
         role="presentation"
+        [class.fd-ui-select__control-wrap--with-prefix]="prefixIcon()"
         [style.background]="fillColor() || null"
         (click)="onControlWrapClick($event, control)"
     >
@@ -15,6 +16,11 @@
                     <span class="fd-ui-select__required">*</span>
                 }
             </label>
+        }
+        @if (prefixIcon(); as prefixIconName) {
+            <span class="fd-ui-select__prefix" aria-hidden="true" [style.color]="prefixIconColor()">
+                <fd-ui-icon [name]="prefixIconName" />
+            </span>
         }
 
         <button
@@ -45,10 +51,14 @@
             [cdkConnectedOverlayOrigin]="origin"
             [cdkConnectedOverlayOpen]="isOpen()"
             [cdkConnectedOverlayHasBackdrop]="true"
+            [cdkConnectedOverlayPush]="true"
+            [cdkConnectedOverlayViewportMargin]="8"
             [cdkConnectedOverlayMinWidth]="overlayMinWidth()"
             [cdkConnectedOverlayPositions]="[
                 { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 8 },
+                { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 8 },
                 { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -8 },
+                { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -8 },
             ]"
             (attach)="onMenuAttached()"
             (backdropClick)="closeMenu()"

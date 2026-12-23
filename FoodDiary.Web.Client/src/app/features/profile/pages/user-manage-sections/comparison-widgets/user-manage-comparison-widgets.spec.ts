@@ -45,6 +45,9 @@ beforeEach(() => {
         if ('timeZoneId' in patch && patch.timeZoneId !== undefined) {
             userForm.timeZoneId().value.set(patch.timeZoneId);
         }
+        if ('desiredWeightKg' in patch && patch.desiredWeightKg !== undefined) {
+            userForm.desiredWeightKg().value.set(patch.desiredWeightKg);
+        }
         if ('heightCm' in patch && patch.heightCm !== undefined) {
             userForm.heightCm().value.set(patch.heightCm);
         }
@@ -303,6 +306,27 @@ describe('Profile account and measurement defaults', () => {
         expect(userForm.heightCm().value()).toBeNull();
         expect(heightInput.value).toBe('');
     });
+});
+
+it('keeps each digit in the imperial weight draft while emitting kilograms', () => {
+    const measurements = TestBed.inject(MeasurementSystemService);
+    measurements.setSystem('imperial');
+    fixture.componentRef.setInput('editing', true);
+    fixture.detectChanges();
+    const goal = (fixture.nativeElement as HTMLElement).querySelector('[data-profile-goal="desiredWeightKg"] input');
+    if (!(goal instanceof HTMLInputElement)) {
+        throw new Error('Expected the weight goal field');
+    }
+    for (const digits of ['1', '15', '150', '150,', '150,3']) {
+        goal.value = digits;
+        goal.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+        expect(goal.value).toBe(digits);
+        expect(userForm.desiredWeightKg().value()).toBe(measurements.canonicalWeight(Number(digits.replace(',', '.'))));
+    }
+    measurements.setSystem('metric');
+    fixture.detectChanges();
+    expect(goal.value).toBe(String(userForm.desiredWeightKg().value()));
 });
 
 function imperialInputs(): HTMLInputElement[] {

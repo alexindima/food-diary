@@ -715,8 +715,8 @@ $fd-theme-design-tokens: (
         classic: (
             control-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
             control-padding-x: fd-token(spacing, sm),
-            control-floating-padding-top: fd-token(spacing, xs),
-            control-floating-padding-bottom: fd-token(spacing, micro),
+            control-floating-padding-top: 5px,
+            control-floating-padding-bottom: 5px,
             control-label-inset-inline: 14px,
             control-prefix-inset-inline: 10px,
             control-suffix-inset-inline: fd-token(spacing, xs),
@@ -750,9 +750,9 @@ $fd-theme-design-tokens: (
             menu-gap: fd-token(spacing, micro),
             menu-padding: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
             menu-item-gap: calc(fd-token(spacing, xs) + fd-token(spacing, micro)),
-            menu-item-padding: calc(fd-token(spacing, xs) + fd-token(spacing, micro)) fd-token(spacing, sm),
-            menu-item-min-height: 38px,
-            menu-divider-margin: fd-token(spacing, xs) 0,
+            menu-item-padding: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)) fd-token(spacing, sm),
+            menu-item-min-height: fd-token(size, control-compact),
+            menu-divider-margin: fd-token(spacing, micro) fd-token(spacing, xs),
             sidebar-shell-gap: fd-token(spacing, md),
             sidebar-brand-gap: fd-token(spacing, xs),
             sidebar-section-padding-top: fd-token(spacing, sm),
@@ -866,8 +866,8 @@ $fd-theme-design-tokens: (
         modern: (
             control-gap: fd-token(spacing, xxs),
             control-padding-x: calc(fd-token(spacing, xs) + fd-token(spacing, micro)),
-            control-floating-padding-top: 7px,
-            control-floating-padding-bottom: 1px,
+            control-floating-padding-top: fd-token(spacing, xxs),
+            control-floating-padding-bottom: fd-token(spacing, xxs),
             control-label-inset-inline: 14px,
             control-prefix-inset-inline: 10px,
             control-suffix-inset-inline: fd-token(spacing, xs),
@@ -902,9 +902,9 @@ $fd-theme-design-tokens: (
             menu-gap: fd-token(spacing, micro),
             menu-padding: fd-token(spacing, xxs),
             menu-item-gap: fd-token(spacing, xs),
-            menu-item-padding: fd-token(spacing, xs) calc(fd-token(spacing, xs) + fd-token(spacing, micro)),
+            menu-item-padding: fd-token(spacing, xxs) calc(fd-token(spacing, xs) + fd-token(spacing, micro)),
             menu-item-min-height: 34px,
-            menu-divider-margin: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)) 0,
+            menu-divider-margin: fd-token(spacing, micro) fd-token(spacing, xs),
             sidebar-shell-gap: fd-token(spacing, sm),
             sidebar-brand-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
             sidebar-section-padding-top: calc(fd-token(spacing, xs) + fd-token(spacing, micro)),
@@ -1142,6 +1142,8 @@ $fd-theme-design-tokens: (
         --fd-surface-dialog-shadow: var(--fd-shadow-xl);
         --fd-surface-navigation-background: var(--fd-bg-surface);
         --fd-surface-popover-background: var(--fd-bg-surface-raised);
+        --fd-surface-popover-border: var(--fd-border-width) solid color-mix(in srgb, var(--fd-color-text-muted) 18%, var(--fd-color-border));
+        --fd-surface-popover-shadow: var(--fd-shadow-sm), 0 8px 24px var(--fd-color-shadow);
         --fd-surface-highlight: inset 0 0 0 transparent;
         --fd-bg-dialog: var(--fd-color-dialog-surface);
         --fd-bg-dialog-muted: var(--fd-color-dialog-surface-muted);

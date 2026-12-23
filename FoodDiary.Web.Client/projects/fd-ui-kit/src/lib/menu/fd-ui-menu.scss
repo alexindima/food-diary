@@ -1,5 +1,6 @@
 .fd-ui-menu {
-    min-width: 200px;
+    min-width: 10rem;
+    max-width: calc(100vw - 2 * var(--fd-space-xs));
     display: flex;
     flex-direction: column;
     gap: var(--fd-space-menu-gap);
@@ -8,8 +9,8 @@
     background: var(--fd-surface-popover-background);
     backdrop-filter: var(--fd-surface-backdrop-filter);
     -webkit-backdrop-filter: var(--fd-surface-backdrop-filter);
-    border: var(--fd-border-default);
-    box-shadow: var(--fd-shadow-xl);
+    border: var(--fd-surface-popover-border);
+    box-shadow: var(--fd-surface-popover-shadow);
 }
 
 .fd-ui-menu-panel {
@@ -17,7 +18,7 @@
 }
 
 .fd-ui-menu__item {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: var(--fd-space-menu-item-gap);
     width: 100%;
@@ -30,8 +31,8 @@
     font-family: inherit;
     font-size: inherit;
     font-weight: inherit;
-    line-height: inherit;
     line-height: var(--fd-text-body-sm-line-height);
+    overflow-wrap: anywhere;
     text-align: left;
     cursor: pointer;
     text-decoration: none;
@@ -51,9 +52,9 @@
     box-shadow: inset 0 0 0 var(--fd-border-width) color-mix(in srgb, var(--fd-color-danger) 34%, transparent);
 }
 
-.fd-ui-menu__item:where(:focus-visible) {
+.fd-ui-menu__item:focus-visible {
     outline: var(--fd-outline-focus);
-    outline-offset: -2px;
+    outline-offset: calc(-1 * var(--fd-border-width-strong));
 }
 
 .fd-ui-menu__item--disabled,

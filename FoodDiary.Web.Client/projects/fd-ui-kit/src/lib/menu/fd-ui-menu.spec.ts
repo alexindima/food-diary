@@ -27,7 +27,7 @@ class RecipeCommandScopeDirective {
             </fd-ui-menu-item>
             <div role="group" aria-label="Publication">
                 <fd-ui-menu-item [disabled]="true">Publish recipe</fd-ui-menu-item>
-                <fd-ui-menu-item recipeCommandScope #archive="recipeCommandScope" (itemClick)="archive.commands.archive()">
+                <fd-ui-menu-item variant="danger" recipeCommandScope #archive="recipeCommandScope" (itemClick)="archive.commands.archive()">
                     Archive recipe
                 </fd-ui-menu-item>
             </div>
@@ -57,6 +57,8 @@ it('preserves scoped commands, projected item navigation and trigger focus in a 
     expect(overlayRoot.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Publication');
     const rename = requireButton(overlayRoot, 'Rename recipe');
     const archive = requireButton(overlayRoot, 'Archive recipe');
+    expect(rename.closest('.fd-ui-menu-item--danger')).toBeNull();
+    expect(archive.closest('.fd-ui-menu-item--danger')).toBeInstanceOf(HTMLElement);
     expect(document.activeElement).toBe(rename);
     expect(requireButton(overlayRoot, 'Publish recipe').disabled).toBe(true);
 

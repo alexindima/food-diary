@@ -61,8 +61,12 @@ for (const language of ['ru', 'en'] as const) {
         });
 
         await page.goto('/profile');
-        const security = page.locator('fd-ui-card fd-user-manage-security-card');
-        await expect(page.getByText(ru ? 'Безопасность и вход' : 'Security and sign-in', { exact: true })).toBeVisible();
+        const security = page.locator('details[data-profile-settings="security"]');
+        const securitySummary = security.locator(':scope > summary');
+        await expect(securitySummary).toContainText(ru ? 'Безопасность и вход' : 'Security and sign-in');
+        await expect(security).toHaveJSProperty('open', false);
+        await securitySummary.click();
+        await expect(security).toHaveJSProperty('open', true);
         const panel = security.locator('details.user-manage__sessions');
         const summary = panel.locator('summary');
         await expect(summary).toContainText(ru ? 'Активные сессии' : 'Active sessions');

@@ -44,10 +44,10 @@
     gap: var(--fd-space-sm);
     width: min(26rem, calc(100vw - var(--fd-space-lg)));
     padding: var(--fd-space-md);
-    border: var(--fd-border-strong);
+    border: var(--fd-surface-popover-border);
     border-radius: var(--fd-radius-panel);
     background: var(--fd-bg-surface-raised);
-    box-shadow: var(--fd-shadow-xl);
+    box-shadow: var(--fd-surface-popover-shadow);
 }
 
 .fd-ui-week-picker__panel-title {

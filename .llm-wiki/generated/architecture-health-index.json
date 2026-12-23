@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 173,
+    "componentsWithoutDirectSpecs": 174,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -5576,6 +5576,11 @@
           "required": false
         },
         {
+          "name": "variant",
+          "type": "'default' | 'danger'",
+          "required": false
+        },
+        {
           "name": "routerLink",
           "type": "string | unknown[] | null",
           "required": false
@@ -6627,6 +6632,72 @@
       ],
       "inputs": [],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ProfileMetricsComponent",
+      "selector": "fd-profile-metrics",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/profile-metrics.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/profile-metrics.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/profile-metrics.scss"
+      ],
+      "inputs": [
+        {
+          "name": "userForm",
+          "type": "FieldTree<UserFormValues>",
+          "required": true
+        },
+        {
+          "name": "currentWeight",
+          "type": "number | null",
+          "required": true
+        },
+        {
+          "name": "currentWaist",
+          "type": "number | null",
+          "required": true
+        },
+        {
+          "name": "saving",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "hasChanges",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "hasOtherChanges",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "editing",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "cancelled",
+          "type": ""
+        },
+        {
+          "name": "save",
+          "type": ""
+        },
+        {
+          "name": "patch",
+          "type": "Partial<ProfileGoalValues>"
+        },
+        {
+          "name": "editingChange",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {

@@ -21,6 +21,7 @@ const meta: Meta<FdUiInputComponent> = {
         maxLength: { control: 'number' },
         size: { control: 'select', options: ['sm', 'md', 'lg'] },
         prefixIcon: { control: 'text' },
+        prefixIconColor: { control: 'text' },
         suffixButtonIcon: { control: 'text' },
         fillColor: { control: 'color' },
     },
@@ -169,6 +170,19 @@ export const Measurement: Story = {
         required: true,
         showRequiredIndicator: false,
         selectOnFocus: true,
+    },
+};
+
+export const MeasurementTarget: Story = {
+    args: {
+        label: 'Target weight',
+        floatLabel: 'always',
+        type: 'number',
+        localizedNumber: true,
+        prefixIcon: 'monitor_weight',
+        prefixIconColor: 'var(--fd-color-teal-500)',
+        placeholder: '—',
+        suffixText: 'kg',
     },
 };
 
