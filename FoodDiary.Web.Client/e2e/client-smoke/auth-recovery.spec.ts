@@ -8,6 +8,7 @@ const contract = new OpenApiFixtures();
 const MAX_RESTORATION_REQUESTS = 3;
 const HTTP_NO_CONTENT = 204;
 const HTTP_SERVICE_UNAVAILABLE = 503;
+const ACTIVE_TOAST = 'fd-ui-toast-host fd-ui-toast-item:not(.is-leaving)';
 
 test.beforeEach(async ({ page, baseURL }) => {
     await page.route('**/*', async route => {
@@ -35,10 +36,40 @@ test('a cookie-free guest opens the landing and login without browser errors', a
     await expect(page.locator('h1')).toBeVisible();
     await page.goto('/?auth=login');
     await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
-    await expect(page.locator('fd-auth-recovery-notice')).toBeEmpty();
+    await expect(page.locator(ACTIVE_TOAST)).toHaveCount(0);
     expect(state.authenticated).toBe(false);
     expect(state.unexpectedRequests).toEqual([]);
     expect(errors).toEqual([]);
+});
+
+test('a session warning leaves the landing page in place and can be expanded or dismissed', async ({ page }) => {
+    await installClientAuthApiAsync(page);
+    await page.route('**/api/v1/logs', async route => route.fulfill({ status: 204 }));
+    await page.goto('/');
+    const heading = page.locator('h1');
+    await expect(heading).toBeVisible();
+    const headingTopAsync = async (): Promise<number> =>
+        heading.evaluate(async element => {
+            await document.fonts.ready;
+            return element.getBoundingClientRect().top;
+        });
+    const top = await headingTopAsync();
+
+    await page.route('**/api/v1/auth/session', async route => route.fulfill({ status: HTTP_SERVICE_UNAVAILABLE, json: {} }));
+    await page.reload();
+    await expect(page.getByText('Connection needed', { exact: true })).toBeVisible();
+    await expect(heading).toBeVisible();
+    expect(await headingTopAsync(), 'Session warning must not shift the page').toBeCloseTo(top);
+
+    const toast = page.locator(ACTIVE_TOAST);
+    const details = toast.getByRole('button', { name: 'Connection needed' });
+    await expect(details).toHaveAttribute('aria-expanded', 'false');
+    await details.click();
+    await expect(toast.getByText(/We could not check your sign-in session/u)).toBeVisible();
+    expect(await headingTopAsync()).toBeCloseTo(top);
+    await toast.getByRole('button', { name: 'Close notification' }).click();
+    await expect(page.locator('fd-ui-toast-item')).toHaveCount(0);
+    expect(await headingTopAsync()).toBeCloseTo(top);
 });
 
 test('an existing browser session restores the dashboard after reload', async ({ page }) => {
@@ -48,7 +79,7 @@ test('an existing browser session restores the dashboard after reload', async ({
     await expect(page.locator('fd-dashboard')).toBeVisible();
     await page.reload();
     await expect(page.locator('fd-dashboard')).toBeVisible();
-    await expect(page.locator('fd-auth-recovery-notice')).toBeEmpty();
+    await expect(page.locator(ACTIVE_TOAST)).toHaveCount(0);
     expect(state.unexpectedRequests).toEqual([]);
 });
 
@@ -73,7 +104,7 @@ test('a Russian narrow-screen session outage preserves the requested route and r
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/dashboard');
-    const notice = page.locator('fd-auth-recovery-notice');
+    const notice = page.locator(ACTIVE_TOAST).filter({ hasText: 'Нужно подключение' });
     await expect(notice.getByText('Нужно подключение', { exact: true })).toBeVisible();
     await expect(page.locator('fd-dashboard')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -83,7 +114,7 @@ test('a Russian narrow-screen session outage preserves the requested route and r
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/dashboard$/u);
     await expect(page.locator('fd-dashboard')).toBeVisible();
-    await expect(notice).toBeEmpty();
+    await expect(notice).toHaveCount(0);
     expect(restorations).toBeGreaterThanOrEqual(2);
     expect(restorations).toBeLessThanOrEqual(MAX_RESTORATION_REQUESTS);
     expect(state.unexpectedRequests).toEqual([]);
@@ -98,7 +129,7 @@ test('failed sign-out remains visibly pending across reload and retries the orig
     await seedClientSessionAsync(page, user);
     const originalSession = '00000000-0000-4000-8000-000000000002';
     const logoutPath = '/api/v1/auth/logout';
-    const notice = page.locator('fd-auth-recovery-notice');
+    const notice = page.locator(ACTIVE_TOAST).filter({ hasText: 'Sign-out not confirmed' });
     const accessDialog = page.getByRole('dialog', { name: 'Account access' });
     const retry = notice.getByRole('button', { name: 'Try again', exact: true });
     let unavailable = true;
@@ -150,7 +181,7 @@ test('failed sign-out remains visibly pending across reload and retries the orig
     const attemptsBeforeRetry = selectors.length;
     unavailable = false;
     await Promise.all([waitForLogoutAsync(HTTP_NO_CONTENT), retry.click()]);
-    await expect(notice).toBeEmpty();
+    await expect(notice).toHaveCount(0);
     await expect(accessDialog.getByLabel('Email', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('pendingBrowserLogout'))).toBeNull();
     expect(selectors).toHaveLength(attemptsBeforeRetry + 1);
@@ -190,7 +221,9 @@ test('signing in to a replacement account in another tab clears the old pending 
     await page.goto('/verify-pending');
     await expect(page.getByRole('heading', { name: 'Check your email', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Sign out and use another email', exact: true }).click();
-    await expect(page.locator('fd-auth-recovery-notice')).toContainText('server has not confirmed sign-out');
+    await expect(page.locator(ACTIVE_TOAST).filter({ hasText: 'Sign-out not confirmed' })).toContainText(
+        'server has not confirmed sign-out',
+    );
     await other.route('**/api/v1/auth/login', async route => {
         replaced = true;
         firstState.user = replacement;

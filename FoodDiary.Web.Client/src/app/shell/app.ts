@@ -34,7 +34,7 @@ import { FdUiToastHostComponent } from 'fd-ui-kit/toast/fd-ui-toast-host';
 import { filter, from, map, merge, switchMap } from 'rxjs';
 
 import { AppUpdateNoticeComponent } from '../components/shared/app-update-notice/app-update-notice';
-import { AuthRecoveryNoticeComponent } from '../components/shared/auth-recovery-notice/auth-recovery-notice';
+import { AuthRecoveryNoticeDirective } from '../components/shared/auth-recovery-notice/auth-recovery-notice.directive';
 import { MarketingConsentComponent } from '../components/shared/marketing-consent/marketing-consent';
 import { PwaInstallBannerComponent } from '../components/shared/pwa-install-banner/pwa-install-banner';
 import { stripQueryAndFragment, usesPublicSiteChrome } from '../config/public-site-paths';
@@ -72,7 +72,7 @@ type AppShellMode = 'authenticated' | 'public';
         PublicSiteHeaderComponent,
         PublicSiteFooterComponent,
         AppUpdateNoticeComponent,
-        AuthRecoveryNoticeComponent,
+        AuthRecoveryNoticeDirective,
         PwaInstallBannerComponent,
         MarketingConsentComponent,
     ],

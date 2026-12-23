@@ -17,7 +17,6 @@
         }
     }
     <main class="fd-root__main" id="main-content" tabindex="-1">
-        <fd-auth-recovery-notice />
         @defer (when usesAuthenticatedShell()) {
             <fd-app-update-notice [visible]="usesAuthenticatedShell()" [confirmReload]="confirmAppReloadAsync" />
         }
@@ -55,7 +54,7 @@
         </div>
     </main>
     @defer (on immediate) {
-        <fd-ui-toast-host [closeLabel]="'COMMON.CLOSE_NOTIFICATION' | translate" />
+        <fd-ui-toast-host fdAuthRecoveryNotice [closeLabel]="'COMMON.CLOSE_NOTIFICATION' | translate" />
     }
 </div>
 @defer (when usesAuthenticatedShell()) {

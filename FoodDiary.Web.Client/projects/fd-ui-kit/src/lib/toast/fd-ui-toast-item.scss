@@ -216,4 +216,9 @@
     .fd-ui-toast-host__action .fd-ui-toast-host__face {
         padding-inline: calc(var(--fd-space-xxs) + var(--fd-space-micro));
     }
+
+    .fd-ui-toast-host__toggle .fd-ui-toast-host__face {
+        padding-inline: 0;
+        gap: var(--fd-space-micro);
+    }
 }

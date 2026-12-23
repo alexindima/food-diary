@@ -16,8 +16,8 @@
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 580,
-      "Directive": 23,
+      "Component": 579,
+      "Directive": 24,
       "Facade": 97,
       "Other": 46,
       "Pipe": 8,
@@ -3828,11 +3828,11 @@
       "line": 29
     },
     {
-      "name": "AuthRecoveryNoticeComponent",
-      "role": "Component",
-      "selector": "fd-auth-recovery-notice",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/auth-recovery-notice/auth-recovery-notice.ts",
-      "line": 17
+      "name": "AuthRecoveryNoticeDirective",
+      "role": "Directive",
+      "selector": "[fdAuthRecoveryNotice]",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/auth-recovery-notice/auth-recovery-notice.directive.ts",
+      "line": 11
     },
     {
       "name": "BadgeComponent",
@@ -9371,8 +9371,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2147,
-      "russianProperties": 2147,
+      "englishProperties": 2148,
+      "russianProperties": 2148,
       "countsMatch": true
     },
     {

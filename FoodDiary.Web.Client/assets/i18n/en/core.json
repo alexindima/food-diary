@@ -50,7 +50,8 @@
     },
     "SESSION_RECOVERY": {
         "TITLE": "Connection needed",
-        "RESTORE_UNAVAILABLE": "We could not check your sign-in session. Your session has not been rejected. Check your connection and try again; if you have made several attempts, wait a moment.",
+        "RESTORE_UNAVAILABLE": "We could not check your sign-in session. Check your internet connection and try again.",
+        "LOGOUT_TITLE": "Sign-out not confirmed",
         "LOGOUT_PENDING": "You have left this app, but the server has not confirmed sign-out. Reconnect and retry to finish signing out. This device will not automatically sign back into that session.",
         "RETRY": "Try again"
     },

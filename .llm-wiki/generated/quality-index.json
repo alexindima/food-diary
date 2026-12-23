@@ -11625,12 +11625,12 @@
       "structuralRiskScore": 24.14
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/components/shared/auth-recovery-notice/auth-recovery-notice.ts",
-      "nonBlankLines": 49,
-      "decisionPoints": 9,
+      "path": "FoodDiary.Web.Client/src/app/components/shared/auth-recovery-notice/auth-recovery-notice.directive.ts",
+      "nonBlankLines": 86,
+      "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 14.48
+      "structuralRiskScore": 21.22
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/badge/badge.ts",

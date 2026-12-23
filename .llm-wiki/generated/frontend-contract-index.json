@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 592,
+    "components": 591,
     "componentsWithoutDirectSpecs": 173,
     "inputs": 2119,
     "outputs": 660,
     "apiCalls": 359,
-    "templatesWithTranslations": 440,
-    "translationKeys": 2639,
-    "consumerEdges": 1547,
-    "consumedComponents": 392,
+    "templatesWithTranslations": 439,
+    "translationKeys": 2638,
+    "consumerEdges": 1545,
+    "consumedComponents": 391,
     "unconsumedComponents": 199
   },
   "components": [
@@ -17290,19 +17290,6 @@
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/appearance-dialog/appearance-dialog.spec.ts"
     },
     {
-      "class": "AuthRecoveryNoticeComponent",
-      "selector": "fd-auth-recovery-notice",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/auth-recovery-notice/auth-recovery-notice.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/auth-recovery-notice/auth-recovery-notice.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/auth-recovery-notice/auth-recovery-notice.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/auth-recovery-notice/auth-recovery-notice.spec.ts"
-    },
-    {
       "class": "BadgeComponent",
       "selector": "fd-badge",
       "feature": "shared",
@@ -30534,14 +30521,6 @@
     },
     {
       "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/auth-recovery-notice/auth-recovery-notice.html",
-      "keys": [
-        "SESSION_RECOVERY.RETRY",
-        "SESSION_RECOVERY.TITLE"
-      ]
-    },
-    {
-      "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/barcode-scanner/barcode-scanner.html",
       "keys": [
         "BARCODE_SCANNER.CAMERA_ERROR",
@@ -33315,16 +33294,6 @@
         "passkeySelected",
         "telegramSelected"
       ]
-    },
-    {
-      "component": "AuthRecoveryNoticeComponent",
-      "selector": "fd-auth-recovery-notice",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/auth-recovery-notice/auth-recovery-notice.ts",
-      "consumerFeature": "shell",
-      "consumerPath": "FoodDiary.Web.Client/src/app/shell/app.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
     },
     {
       "component": "ClientDashboardFastingCardComponent",
@@ -45662,24 +45631,6 @@
       "outputsHandled": [
         "primaryAction",
         "secondaryAction"
-      ]
-    },
-    {
-      "component": "FdUiInlineAlertComponent",
-      "selector": "fd-ui-inline-alert",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/auth-recovery-notice/auth-recovery-notice.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "appearance",
-        "message",
-        "primaryActionLabel",
-        "severity",
-        "title"
-      ],
-      "outputsHandled": [
-        "primaryAction"
       ]
     },
     {
