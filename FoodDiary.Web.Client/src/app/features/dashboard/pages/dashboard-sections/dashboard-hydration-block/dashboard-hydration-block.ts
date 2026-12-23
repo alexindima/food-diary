@@ -3,12 +3,13 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import type { HydrationEntryId } from '../../../../../shared/models/semantics/entity-id';
 import { DashboardCardShellComponent } from '../../../components/dashboard-card-shell/dashboard-card-shell';
 import { HydrationCardComponent } from '../../../components/hydration-card/hydration-card';
-import { DashboardBlockContentDirective, DashboardBlockHostDirective } from '../../dashboard-lib/dashboard-block-host.directive';
+import { DashboardBlockContentDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState, DashboardHydrationCardState } from '../../dashboard-lib/dashboard-view.types';
+import { DashboardBlockComponent } from '../dashboard-block/dashboard-block';
 
 @Component({
     selector: 'fd-dashboard-hydration-block',
-    imports: [DashboardBlockContentDirective, DashboardBlockHostDirective, DashboardCardShellComponent, HydrationCardComponent],
+    imports: [DashboardBlockContentDirective, DashboardBlockComponent, DashboardCardShellComponent, HydrationCardComponent],
     templateUrl: './dashboard-hydration-block.html',
     styleUrl: '../../dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

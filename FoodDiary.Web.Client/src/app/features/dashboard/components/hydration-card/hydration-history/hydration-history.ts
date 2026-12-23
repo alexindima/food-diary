@@ -47,8 +47,9 @@ export class HydrationHistoryComponent {
     protected readonly busy = computed(() => this.isLoading() || this.draft().submitted);
     protected readonly hasChanges = computed(() => this.draft().removed.length > 0);
     protected readonly closeLabel = computed(() => (this.hasChanges() ? 'HYDRATION_CARD.HISTORY_DISCARD' : 'HYDRATION_CARD.HISTORY_BACK'));
-    protected readonly page = computed(() => this.draft().page + 1);
     protected readonly pages = computed(() => Math.max(1, Math.ceil(this.entries().length / PAGE_SIZE)));
+    // Entries arrive newest first, so the initial offset represents the last page.
+    protected readonly page = computed(() => this.pages() - this.draft().page);
     protected readonly rows = computed(() => {
         const { page, removed } = this.draft();
         const start = page * PAGE_SIZE;

@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 
 import { CycleSummaryCardComponent } from '../../../components/cycle-summary-card/cycle-summary-card';
 import { DashboardCardShellComponent } from '../../../components/dashboard-card-shell/dashboard-card-shell';
-import { DashboardBlockContentDirective, DashboardBlockHostDirective } from '../../dashboard-lib/dashboard-block-host.directive';
+import { DashboardBlockContentDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState, DashboardCycleCardState } from '../../dashboard-lib/dashboard-view.types';
+import { DashboardBlockComponent } from '../dashboard-block/dashboard-block';
 
 @Component({
     selector: 'fd-dashboard-cycle-block',
-    imports: [DashboardBlockContentDirective, DashboardBlockHostDirective, DashboardCardShellComponent, CycleSummaryCardComponent],
+    imports: [DashboardBlockContentDirective, DashboardBlockComponent, DashboardCardShellComponent, CycleSummaryCardComponent],
     templateUrl: './dashboard-cycle-block.html',
     styleUrl: '../../dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

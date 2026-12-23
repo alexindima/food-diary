@@ -1,19 +1,20 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
 
 import { DashboardCardShellComponent } from '../../../components/dashboard-card-shell/dashboard-card-shell';
 import { DashboardFastingCardComponent } from '../../../components/dashboard-fasting-card/dashboard-fasting-card';
-import { DashboardBlockContentDirective, DashboardBlockHostDirective } from '../../dashboard-lib/dashboard-block-host.directive';
+import { FastingPanoramaComponent } from '../../../components/dashboard-fasting-card/fasting-panorama/fasting-panorama';
+import { DashboardBlockContentDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState, DashboardFastingSession } from '../../dashboard-lib/dashboard-view.types';
+import { DashboardBlockComponent } from '../dashboard-block/dashboard-block';
 
 @Component({
     selector: 'fd-dashboard-fasting-block',
     imports: [
-        TranslatePipe,
         DashboardBlockContentDirective,
-        DashboardBlockHostDirective,
+        DashboardBlockComponent,
         DashboardCardShellComponent,
         DashboardFastingCardComponent,
+        FastingPanoramaComponent,
     ],
     templateUrl: './dashboard-fasting-block.html',
     styleUrl: '../../dashboard.scss',

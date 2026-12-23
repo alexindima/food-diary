@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3232,
-    "symbols": 991,
+    "typescriptFiles": 3233,
+    "symbols": 992,
     "routes": 120,
     "features": 47,
     "specs": 1034,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 581,
+      "Component": 582,
       "Directive": 24,
       "Facade": 97,
       "Other": 46,
@@ -667,6 +667,7 @@
         "CycleSummaryCardComponent",
         "DailyAdviceCardComponent",
         "DashboardAdviceBlockComponent",
+        "DashboardBlockComponent",
         "DashboardBlockContentDirective",
         "DashboardBlockHostDirective",
         "DashboardCardShellComponent",
@@ -5026,63 +5027,70 @@
       "role": "Directive",
       "selector": "[fdDashboardBlockHost]",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-lib/dashboard-block-host.directive.ts",
-      "line": 19
+      "line": 20
     },
     {
       "name": "DashboardBlockContentDirective",
       "role": "Directive",
       "selector": "[fdDashboardBlockHost]",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-lib/dashboard-block-host.directive.ts",
-      "line": 44
+      "line": 48
     },
     {
       "name": "DashboardAdviceBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-advice-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-advice-block/dashboard-advice-block.ts",
-      "line": 15
+      "line": 16
+    },
+    {
+      "name": "DashboardBlockComponent",
+      "role": "Component",
+      "selector": "fd-dashboard-block",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.ts",
+      "line": 32
     },
     {
       "name": "DashboardCycleBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-cycle-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-block.ts",
-      "line": 15
+      "line": 16
     },
     {
       "name": "DashboardEditHintComponent",
       "role": "Component",
       "selector": "fd-dashboard-edit-hint",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-edit-hint/dashboard-edit-hint.ts",
-      "line": 12
+      "line": 13
     },
     {
       "name": "DashboardFastingBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-fasting-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-fasting-block/dashboard-fasting-block.ts",
-      "line": 22
+      "line": 23
     },
     {
       "name": "DashboardHydrationBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-hydration-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-hydration-block/dashboard-hydration-block.ts",
-      "line": 16
+      "line": 17
     },
     {
       "name": "DashboardMealsBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-meals-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-meals-block/dashboard-meals-block.ts",
-      "line": 15
+      "line": 16
     },
     {
       "name": "DashboardNutritionBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-nutrition-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-nutrition-block/dashboard-nutrition-block.ts",
-      "line": 19
+      "line": 20
     },
     {
       "name": "DashboardQuickAddComponent",
@@ -5096,21 +5104,21 @@
       "role": "Component",
       "selector": "fd-dashboard-summary-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-block.ts",
-      "line": 22
+      "line": 16
     },
     {
       "name": "DashboardTdeeBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-tdee-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-block.ts",
-      "line": 15
+      "line": 16
     },
     {
       "name": "DashboardTrendBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-trend-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-trend-block.ts",
-      "line": 15
+      "line": 16
     },
     {
       "name": "DashboardComponent",

@@ -6,12 +6,13 @@ import {
     type NutritionTrendPoint,
     NutritionWeeklyTrendCardComponent,
 } from '../../../../../components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card';
-import { DashboardBlockContentDirective, DashboardBlockHostDirective } from '../../dashboard-lib/dashboard-block-host.directive';
+import { DashboardBlockContentDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState } from '../../dashboard-lib/dashboard-view.types';
+import { DashboardBlockComponent } from '../dashboard-block/dashboard-block';
 
 @Component({
     selector: 'fd-dashboard-nutrition-block',
-    imports: [NutritionWeeklyTrendCardComponent, DashboardBlockHostDirective, DashboardBlockContentDirective],
+    imports: [NutritionWeeklyTrendCardComponent, DashboardBlockComponent, DashboardBlockContentDirective],
     templateUrl: './dashboard-nutrition-block.html',
     styleUrl: '../../dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

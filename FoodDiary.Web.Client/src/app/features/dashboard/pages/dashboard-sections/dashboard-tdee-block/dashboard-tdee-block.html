@@ -1,5 +1,5 @@
 @if (shouldRender()) {
-    <div fdDashboardBlockHost class="dashboard__block" [state]="state()" (blockActivated)="activate()">
+    <fd-dashboard-block class="dashboard__block" [state]="state()" (blockActivated)="activate()">
         <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()" [hoverable]="false">
             <fd-tdee-insight-card
                 class="dashboard__card dashboard__card--tdee"
@@ -15,5 +15,5 @@
                 (applyGoal)="applyGoal.emit($event)"
             />
         </fd-dashboard-card-shell>
-    </div>
+    </fd-dashboard-block>
 }

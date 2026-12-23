@@ -1,5 +1,5 @@
 @if (shouldRender()) {
-    <div fdDashboardBlockHost class="dashboard__block" [state]="state()" (blockActivated)="blockToggle.emit()">
+    <fd-dashboard-block class="dashboard__block" [state]="state()" (blockActivated)="blockToggle.emit()">
         <fd-nutrition-weekly-trend-card
             fdDashboardBlockContent
             [state]="state()"
@@ -12,5 +12,5 @@
             [isToday]="isToday()"
             (details)="details.emit()"
         />
-    </div>
+    </fd-dashboard-block>
 }

@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 174,
+    "componentsWithoutDirectSpecs": 175,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -3222,6 +3222,19 @@
       "specPath": null
     },
     {
+      "class": "DashboardBlockComponent",
+      "selector": "fd-dashboard-block",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "DashboardCardShellComponent",
       "selector": "fd-dashboard-card-shell",
       "feature": "dashboard",
@@ -3302,7 +3315,12 @@
       "inputs": [
         {
           "name": "actionLabel",
-          "type": "string | null",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
           "required": true
         },
         {

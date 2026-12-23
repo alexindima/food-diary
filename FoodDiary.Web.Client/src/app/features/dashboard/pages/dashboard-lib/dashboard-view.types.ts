@@ -19,6 +19,9 @@ export type DashboardBlockId =
     'fasting' | 'summary' | 'meals' | 'nutrition' | 'hydration' | 'cycle' | 'weight' | 'waist' | 'tdee' | 'advice';
 
 export type DashboardBlockState = {
+    blockId: DashboardBlockId;
+    compact: boolean;
+    ariaDescription: string | null;
     hidden: boolean;
     role: 'button' | null;
     tabIndex: number;
@@ -32,6 +35,7 @@ export type DashboardBlockStateOptions = {
     alwaysInteractive?: boolean;
     locked?: boolean;
     editingLabelKey: string;
+    editingHintKey?: string;
     defaultLabelKey?: string;
 };
 

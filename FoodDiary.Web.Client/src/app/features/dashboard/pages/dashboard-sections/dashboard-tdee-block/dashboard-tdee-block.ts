@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 
 import { DashboardCardShellComponent } from '../../../components/dashboard-card-shell/dashboard-card-shell';
 import { TdeeInsightCardComponent } from '../../../components/tdee-insight-card/tdee-insight-card';
-import { DashboardBlockContentDirective, DashboardBlockHostDirective } from '../../dashboard-lib/dashboard-block-host.directive';
+import { DashboardBlockContentDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState, DashboardTdeeInsight } from '../../dashboard-lib/dashboard-view.types';
+import { DashboardBlockComponent } from '../dashboard-block/dashboard-block';
 
 @Component({
     selector: 'fd-dashboard-tdee-block',
-    imports: [DashboardBlockContentDirective, DashboardBlockHostDirective, DashboardCardShellComponent, TdeeInsightCardComponent],
+    imports: [DashboardBlockContentDirective, DashboardBlockComponent, DashboardCardShellComponent, TdeeInsightCardComponent],
     templateUrl: './dashboard-tdee-block.html',
     styleUrl: '../../dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

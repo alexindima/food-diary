@@ -54,39 +54,11 @@ $color-text-secondary: var(--fd-color-text-muted);
         display: none;
     }
 
-    &__block--fasting {
+    &__fasting-preview {
         position: relative;
-        min-width: 0;
+        min-block-size: 12rem;
+        overflow: hidden;
         border-radius: var(--fd-radius-card);
-        outline: none;
-
-        &:where(:focus-visible) {
-            box-shadow: var(--fd-shadow-focus);
-        }
-    }
-
-    &__fasting-overlay {
-        position: absolute;
-        inset: var(--fd-space-md);
-        padding: var(--fd-space-card-profile-gap);
-        border-radius: var(--fd-radius-panel);
-        background: linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--fd-color-surface-muted) 22%, transparent),
-            color-mix(in srgb, var(--fd-color-surface-raised) 92%, transparent)
-        );
-        backdrop-filter: blur(3px);
-        pointer-events: none;
-        z-index: 2;
-    }
-
-    &__fasting-overlay-title {
-        color: var(--fd-color-text);
-    }
-
-    &__fasting-overlay-text {
-        color: var(--fd-color-text-muted);
-        max-width: 26ch;
     }
 
     &__column--aside {
@@ -159,48 +131,6 @@ $color-text-secondary: var(--fd-color-text-muted);
         --fd-card-hover-shadow: var(--fd-shadow-lg);
     }
 
-    &__block--hidden {
-        opacity: 1;
-        filter: grayscale(0.35);
-    }
-
-    &__block--hidden::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: var(--fd-radius-card);
-        background-image: repeating-linear-gradient(
-            -45deg,
-            color-mix(in srgb, var(--fd-color-slate-500) 32%, transparent),
-            color-mix(in srgb, var(--fd-color-slate-500) 32%, transparent) 10px,
-            color-mix(in srgb, var(--fd-color-surface-raised) 0%, transparent) 10px,
-            color-mix(in srgb, var(--fd-color-surface-raised) 0%, transparent) 20px
-        );
-        pointer-events: none;
-        z-index: 3;
-    }
-
-    &__block-label {
-        position: absolute;
-        top: var(--fd-space-sm);
-        right: var(--fd-space-sm);
-        --fd-pill-bg: var(--fd-bg-status-muted);
-        --fd-pill-border: transparent;
-        --fd-pill-color: var(--fd-color-text);
-        pointer-events: none;
-        z-index: 3;
-    }
-
-    &__block-label--hidden {
-        --fd-pill-bg: var(--fd-bg-status-muted);
-        --fd-pill-color: var(--fd-color-slate-700);
-    }
-
-    &__block-label--locked {
-        --fd-pill-bg: var(--fd-bg-status-info);
-        --fd-pill-color: var(--fd-color-primary-700);
-    }
-
     &__loader,
     &__empty {
         border: var(--fd-border-dashed);
@@ -234,8 +164,7 @@ $color-text-secondary: var(--fd-color-text-muted);
         }
 
         &__column,
-        &__column--aside,
-        &__block--fasting {
+        &__column--aside {
             grid-column: 1;
             grid-row: auto;
             order: -1;
@@ -269,8 +198,7 @@ $color-text-secondary: var(--fd-color-text-muted);
         }
 
         &__column,
-        &__column--aside,
-        &__block--fasting {
+        &__column--aside {
             grid-column: 1;
             grid-row: auto;
             order: -1;

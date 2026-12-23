@@ -610,6 +610,7 @@ class DashboardTestState {
         isSaving: signal(false),
         saveFailed: signal(false),
         hasLayoutChanges: signal(false),
+        layoutKey: signal<'web' | 'mobile'>('web'),
         visibleBlocks: signal(['summary', 'meals', 'hydration', 'tdee']),
         hasAsideBlocks: signal(true),
         shouldRenderBlock: vi.fn(() => true),

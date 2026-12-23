@@ -94,7 +94,7 @@
         fill="text"
         icon="chevron_left"
         [ariaLabel]="'HYDRATION_CARD.HISTORY_EARLIER' | translate"
-        [disabled]="page() === pages()"
+        [disabled]="page() === 1"
         [disabledReason]="pageLabel"
         (click)="changePage(1)"
     />
@@ -105,7 +105,7 @@
         fill="text"
         icon="chevron_right"
         [ariaLabel]="'HYDRATION_CARD.HISTORY_LATER' | translate"
-        [disabled]="page() === 1"
+        [disabled]="page() === pages()"
         [disabledReason]="pageLabel"
         (click)="changePage(-1)"
     />

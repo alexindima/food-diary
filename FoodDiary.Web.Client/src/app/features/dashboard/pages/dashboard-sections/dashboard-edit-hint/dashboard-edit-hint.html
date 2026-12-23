@@ -1,11 +1,22 @@
-<fd-notice-banner
-    type="info"
-    [title]="'DASHBOARD.SETTINGS.TITLE' | translate"
-    [message]="'DASHBOARD.SETTINGS.HINT' | translate"
-    [actionLabel]="isSaving() ? ('DASHBOARD.SETTINGS.SAVING' | translate) : actionLabel()"
-    [actionLoading]="isSaving()"
-    (action)="save.emit()"
-/>
+@let label = isSaving() ? ('DASHBOARD.SETTINGS.SAVING' | translate) : actionLabel();
+@if (compact()) {
+    <div class="fd-stack fd-gap-xs">
+        <strong class="fd-ui-card-title">{{ 'DASHBOARD.SETTINGS.TITLE' | translate }}</strong>
+        <span class="fd-ui-caption fd-ui-text-muted">{{ 'DASHBOARD.SETTINGS.MOBILE_HINT' | translate }}</span>
+        <fd-ui-button type="button" icon="check" [fullWidth]="true" [loading]="isSaving()" (click)="save.emit()">
+            {{ label }}
+        </fd-ui-button>
+    </div>
+} @else {
+    <fd-notice-banner
+        type="info"
+        [title]="'DASHBOARD.SETTINGS.TITLE' | translate"
+        [message]="'DASHBOARD.SETTINGS.HINT' | translate"
+        [actionLabel]="label"
+        [actionLoading]="isSaving()"
+        (action)="save.emit()"
+    />
+}
 @if (saveFailed()) {
     <p role="alert" class="fd-ui-body-sm">{{ 'DASHBOARD.SETTINGS.SAVE_ERROR' | translate }}</p>
 }

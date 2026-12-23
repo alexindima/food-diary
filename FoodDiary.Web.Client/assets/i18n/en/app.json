@@ -2161,15 +2161,16 @@
             "LOAD_ERROR": "Couldn't load notification settings."
         },
         "SETTINGS": {
-            "TITLE": "Dashboard editing",
-            "HINT": "Click a card to hide or show it. Summary is always visible.",
+            "TITLE": "Edit home screen",
+            "HINT": "Click a card to hide or show it on your computer.",
+            "MOBILE_HINT": "Choose which cards appear on your phone.",
             "SAVE": "Save changes",
             "DONE": "Done",
             "SAVING": "Saving changes…",
             "SAVE_ERROR": "Could not save the dashboard layout. Your changes are still here. Try saving again.",
             "VISIBLE": "Visible",
             "HIDDEN": "Hidden",
-            "LOCKED": "Required"
+            "LOCKED": "Always on your home screen"
         },
         "FASTING_CARD": {
             "PLAN": "Plan",
@@ -2203,8 +2204,7 @@
             "REACHED": "{{duration}} target reached",
             "PROGRESS": "Current phase progress"
         },
-        "FASTING_EDIT_TITLE": "Fasting widget",
-        "FASTING_EDIT_HINT": "Shown only while a fasting session is active.",
+        "FASTING_EDIT_HINT": "Only during an active fast",
         "MOTIVATION": {
             "EARLY": "You have logged only {{ percent }}% of your goal — keep it up!",
             "MID": "Great progress! You're already at {{ percent }}% of the plan.",

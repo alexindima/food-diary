@@ -1,7 +1,7 @@
 @if (shouldRender()) {
-    <div fdDashboardBlockHost class="dashboard__block" [state]="state()" (blockActivated)="blockToggle.emit()">
+    <fd-dashboard-block class="dashboard__block" [state]="state()" (blockActivated)="blockToggle.emit()">
         <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()">
             <fd-daily-advice-card class="dashboard__card dashboard__card--advice" [advice]="advice()" [isLoading]="isLoading()" />
         </fd-dashboard-card-shell>
-    </div>
+    </fd-dashboard-block>
 }

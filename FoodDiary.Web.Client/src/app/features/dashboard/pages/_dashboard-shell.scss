@@ -40,28 +40,13 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    &__grid--editing {
-        .dashboard__block {
-            cursor: pointer;
-        }
+    &__grid--compact-editor {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--fd-space-xs);
 
-        .dashboard__block > :where(:not(template)) {
-            pointer-events: none;
-        }
-
-        .dashboard__block--locked {
-            cursor: not-allowed;
-        }
-
-        .dashboard__block--meals {
-            background: var(--fd-bg-surface-raised);
-            border-radius: var(--fd-radius-card);
-            padding: var(--fd-space-md);
-            box-shadow: var(--fd-shadow-lg);
-        }
-
-        .dashboard__block--fasting > .dashboard__card {
-            pointer-events: none;
+        .dashboard__column {
+            grid-column: 1;
+            gap: var(--fd-space-xs);
         }
     }
 
@@ -85,16 +70,5 @@
         grid-row: 1;
         position: relative;
         z-index: 2;
-    }
-
-    &__edit-overlay {
-        position: fixed;
-        top: 0;
-        left: var(--fd-layout-sidebar-width);
-        width: calc(100dvw - var(--fd-layout-sidebar-width));
-        height: 100dvh;
-        background: var(--fd-bg-overlay-muted);
-        pointer-events: none;
-        z-index: 1;
     }
 }

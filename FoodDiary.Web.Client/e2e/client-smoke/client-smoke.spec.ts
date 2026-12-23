@@ -304,11 +304,61 @@ test.describe('authenticated client smoke', () => {
     });
 });
 
+async function checkDashboardEditorAsync(page: Page): Promise<void> {
+    const summary = page.locator('[data-tour-id="dashboard-summary"]');
+    const settings = page.locator('[data-tour-id="dashboard-layout-settings"] button');
+    const fasting = page.locator('.dashboard__block--fasting');
+    await expect(summary).toBeVisible();
+    await expect(fasting).toHaveCount(0);
+    const writes: string[] = [];
+    page.on('request', request => {
+        if (request.method() === 'PATCH' && new URL(request.url()).pathname.endsWith('/users/info')) {
+            writes.push(request.url());
+        }
+    });
+
+    await settings.click();
+    await expect(summary).toBeDisabled();
+    await expect(summary).toHaveAttribute('aria-pressed', 'true');
+    await expect(summary).toHaveAttribute('aria-description', /^(?!DASHBOARD\.)\S/u);
+    const locked = await summary.getAttribute('aria-description');
+    await expect(summary.getByText(locked ?? '', { exact: true })).toBeVisible();
+    await summary.press('Enter');
+    await expect(summary).toHaveAttribute('aria-pressed', 'true');
+
+    const hydration = page.locator('[data-tour-id="dashboard-hydration"]');
+    await expect(hydration.locator('[inert][aria-hidden="true"] button').first()).toBeAttached();
+    await expect(hydration.getByRole('button')).toHaveCount(0);
+    await expect(fasting).toHaveRole('button');
+    await expect(fasting).toHaveAttribute('aria-pressed', 'true');
+    await expect(fasting).toHaveCSS('cursor', 'pointer');
+    await expect(fasting.locator('.dashboard-edit-choice')).toBeVisible();
+    await fasting.press('Space');
+    await expect(fasting).toHaveAttribute('aria-pressed', 'false');
+    await expect(fasting).toBeFocused();
+    await expect(fasting).toHaveCSS('cursor', 'pointer');
+    await fasting.click();
+    await expect(fasting).toHaveAttribute('aria-pressed', 'true');
+    await settings.click();
+    await expect(page.locator('.dashboard--editing')).toHaveCount(0);
+    await expect(fasting).toHaveCount(0);
+    await expect(summary).not.toHaveAttribute('aria-pressed');
+    expect(writes).toEqual([]);
+}
+
 test.describe('authenticated dashboard smoke', () => {
     for (const viewport of [
         { width: 1440, height: 900 },
         { width: 390, height: 844 },
     ]) {
+        test(`keeps dashboard edit choices accessible at ${viewport.width}px`, async ({ page }) => {
+            await page.setViewportSize(viewport);
+            await authenticateUserAsync(page);
+            await mockAuthenticatedClientApiAsync(page);
+            await page.goto('/dashboard');
+            await checkDashboardEditorAsync(page);
+        });
+
         test(`persists Dynamics visibility during dashboard customization at ${viewport.width}px`, async ({ page }) => {
             await page.setViewportSize(viewport);
             await authenticateUserAsync(page);

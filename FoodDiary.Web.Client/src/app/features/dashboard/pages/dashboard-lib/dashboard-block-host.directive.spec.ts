@@ -38,6 +38,23 @@ describe('DashboardBlockHostDirective', () => {
         expect(fixture.componentInstance['activated']).toHaveBeenCalledTimes(2);
     });
 
+    it('explains a required block and ignores pointer and keyboard attempts to hide it', () => {
+        const fixture = setupFixture();
+        fixture.componentInstance.state.update(state => ({
+            ...state,
+            blockId: 'summary',
+            ariaDisabled: true,
+            ariaDescription: 'Always on your home screen',
+        }));
+        fixture.detectChanges();
+        const host = (fixture.nativeElement as HTMLElement).querySelector('[fdDashboardBlockHost]') as HTMLElement;
+        expect(host.getAttribute('aria-description')).toBe('Always on your home screen');
+        host.click();
+        host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        host.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+        expect(fixture.componentInstance.activated).not.toHaveBeenCalled();
+    });
+
     it('marks nested dashboard content inert and hidden while the block is editable', () => {
         const fixture = setupFixture();
         const hostElement = fixture.nativeElement as HTMLElement;
@@ -76,6 +93,9 @@ function setupFixture(): ComponentFixture<DirectiveHostComponent> {
 class DirectiveHostComponent {
     public readonly activated = vi.fn();
     public readonly state = signal<DashboardBlockState>({
+        blockId: 'hydration',
+        compact: false,
+        ariaDescription: null,
         hidden: false,
         role: 'button',
         tabIndex: 0,

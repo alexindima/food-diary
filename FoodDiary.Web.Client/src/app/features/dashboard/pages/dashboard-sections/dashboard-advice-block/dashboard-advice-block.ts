@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 
 import { DailyAdviceCardComponent } from '../../../components/daily-advice-card/daily-advice-card';
 import { DashboardCardShellComponent } from '../../../components/dashboard-card-shell/dashboard-card-shell';
-import { DashboardBlockContentDirective, DashboardBlockHostDirective } from '../../dashboard-lib/dashboard-block-host.directive';
+import { DashboardBlockContentDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState, DashboardDailyAdvice } from '../../dashboard-lib/dashboard-view.types';
+import { DashboardBlockComponent } from '../dashboard-block/dashboard-block';
 
 @Component({
     selector: 'fd-dashboard-advice-block',
-    imports: [DashboardBlockContentDirective, DashboardBlockHostDirective, DashboardCardShellComponent, DailyAdviceCardComponent],
+    imports: [DashboardBlockContentDirective, DashboardBlockComponent, DashboardCardShellComponent, DailyAdviceCardComponent],
     templateUrl: './dashboard-advice-block.html',
     styleUrl: '../../dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

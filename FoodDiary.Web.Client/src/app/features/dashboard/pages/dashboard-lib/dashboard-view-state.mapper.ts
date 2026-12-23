@@ -25,23 +25,39 @@ export function buildDashboardMealsPreviewState(isToday: boolean): DashboardMeal
     };
 }
 
-export function buildDashboardBlockState(options: {
+type BlockOptions = {
     blockId: DashboardBlockId;
     editing: boolean;
+    compact?: boolean;
+    ariaDescription?: string | null;
     isVisible: boolean;
     canToggle: boolean;
     ariaLabel: string | null;
     stateOptions?: Pick<DashboardBlockStateOptions, 'alwaysInteractive' | 'locked'>;
-}): DashboardBlockState {
+};
+
+function editAttributes(options: BlockOptions): Pick<DashboardBlockState, 'compact' | 'ariaDescription' | 'ariaDisabled'> {
+    if (!options.editing) {
+        return { compact: false, ariaDescription: null, ariaDisabled: null };
+    }
+    return {
+        compact: options.compact === true,
+        ariaDescription: options.ariaDescription ?? null,
+        ariaDisabled: options.stateOptions?.locked === true || !options.canToggle || null,
+    };
+}
+
+export function buildDashboardBlockState(options: BlockOptions): DashboardBlockState {
     const stateOptions = options.stateOptions ?? {};
     const isInteractive = options.editing || stateOptions.alwaysInteractive === true;
 
     return {
+        blockId: options.blockId,
+        ...editAttributes(options),
         hidden: options.editing && !options.isVisible,
         role: isInteractive ? 'button' : null,
         tabIndex: isInteractive ? 0 : EMPTY_INDEX,
         ariaPressed: options.editing ? options.isVisible : null,
-        ariaDisabled: (options.editing && !options.canToggle) || null,
         ariaLabel: options.ariaLabel,
         inert: options.editing ? '' : null,
     };

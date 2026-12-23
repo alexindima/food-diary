@@ -1,6 +1,5 @@
 @if (shouldRender()) {
-    <div
-        fdDashboardBlockHost
+    <fd-dashboard-block
         class="dashboard__block dashboard__block--meals"
         data-tour-id="dashboard-meals"
         [state]="state()"
@@ -22,5 +21,5 @@
             (aiMealCreateRequested)="aiMealCreateRequested.emit($event)"
             (open)="open.emit($event)"
         />
-    </div>
+    </fd-dashboard-block>
 }

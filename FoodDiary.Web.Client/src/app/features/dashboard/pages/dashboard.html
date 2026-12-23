@@ -91,10 +91,7 @@
             (click)="startDashboardWelcomeTour()"
         />
 
-        @let settingsLabel =
-            layout.isEditingLayout()
-                ? (editSaveActionLabel() ?? ('DASHBOARD.SETTINGS.DONE' | translate))
-                : ('DASHBOARD.ACTIONS.OPEN_SETTINGS' | translate);
+        @let settingsLabel = layout.isEditingLayout() ? editSaveActionLabel() : ('DASHBOARD.ACTIONS.OPEN_SETTINGS' | translate);
         <fd-ui-button
             class="dashboard__settings-action"
             appearance="toolbar"
@@ -120,7 +117,6 @@
                 (goalsAction)="openGoalsAsync()"
             />
         </div>
-        <div class="dashboard__edit-overlay" [hidden]="!layout.isEditingLayout()"></div>
 
         <div class="dashboard__body">
             <div role="alert" [hidden]="!loadError()">
@@ -146,7 +142,7 @@
 
                 <section
                     class="dashboard__grid fd-grid fd-align-start"
-                    [class.dashboard__grid--editing]="layout.isEditingLayout()"
+                    [class.dashboard__grid--compact-editor]="layout.isEditingLayout() && compactEditor()"
                     [class.dashboard__grid--single]="!showDashboardAside()"
                 >
                     @if (isLoading()) {
@@ -163,6 +159,7 @@
                             [attr.tabindex]="isMobile() ? -1 : null"
                             [fdUiFocusWhen]="isMobile()"
                             [actionLabel]="editSaveActionLabel()"
+                            [compact]="compactEditor()"
                             [isSaving]="layout.isSaving()"
                             [saveFailed]="layout.saveFailed()"
                             (save)="layout.saveAsync()"

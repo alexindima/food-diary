@@ -1,0 +1,23 @@
+<div class="preview">
+    <ng-content />
+</div>
+@let block = state();
+@if (block.ariaPressed !== null) {
+    <div class="dashboard-edit-choice" aria-hidden="true">
+        <div class="choice fd-row fd-align-center fd-gap-sm">
+            <span class="choice__symbol fd-place-center"><fd-ui-icon [name]="icon()" /></span>
+            <div class="choice__copy fd-stack fd-gap-micro">
+                <strong class="fd-ui-body-sm">{{ block.ariaLabel }}</strong>
+                @if (block.ariaDescription) {
+                    <span class="fd-ui-caption fd-ui-text-muted">{{ block.ariaDescription }}</span>
+                }
+            </div>
+            @if (block.blockId === 'summary') {
+                <fd-ui-icon class="choice__lock" name="lock" />
+            } @else {
+                <!-- The entire card is the accessible toggle. This track is decorative. -->
+                <span class="choice__track"></span>
+            }
+        </div>
+    </div>
+}

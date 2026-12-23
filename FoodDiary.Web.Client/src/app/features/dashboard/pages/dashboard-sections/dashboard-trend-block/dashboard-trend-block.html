@@ -1,5 +1,5 @@
 @if (shouldRender()) {
-    <div fdDashboardBlockHost class="dashboard__block" [state]="state()" (blockActivated)="activate()">
+    <fd-dashboard-block class="dashboard__block" [state]="state()" (blockActivated)="activate()">
         <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()" [hoverable]="false">
             <fd-weight-trend-card
                 [class]="cardClass()"
@@ -20,5 +20,5 @@
                 [isLoading]="isLoading()"
             />
         </fd-dashboard-card-shell>
-    </div>
+    </fd-dashboard-block>
 }

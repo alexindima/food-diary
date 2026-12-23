@@ -11,6 +11,7 @@ import type { DashboardBlockState } from './dashboard-view.types';
         '[attr.aria-pressed]': 'state().ariaPressed',
         '[attr.aria-disabled]': 'state().ariaDisabled',
         '[attr.aria-label]': 'state().ariaLabel',
+        '[attr.aria-description]': 'state().ariaDescription',
         '(click)': 'activate($event)',
         '(keydown.enter)': 'activate($event)',
         '(keydown.space)': 'activateWithSpace($event)',
@@ -22,6 +23,9 @@ export class DashboardBlockHostDirective {
     public readonly blockActivated = output<Event>();
 
     protected activate(event: Event): void {
+        if (this.state().role !== 'button' || this.state().ariaDisabled === true || (event instanceof KeyboardEvent && event.repeat)) {
+            return;
+        }
         this.blockActivated.emit(event);
     }
 

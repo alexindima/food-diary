@@ -66,10 +66,6 @@
     --fd-button-transform-disabled: none;
     flex: 0 0 auto;
     text-decoration: none;
-
-    &:hover {
-        text-decoration: underline;
-    }
 }
 
 .fd-ui-notice-surface--warning.fd-notice {

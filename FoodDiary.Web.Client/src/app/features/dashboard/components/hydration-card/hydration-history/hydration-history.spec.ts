@@ -1,4 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../testing/required-item';
@@ -52,6 +54,31 @@ async function setupAsync(
 }
 
 describe('HydrationHistoryComponent selected day', () => {
+    it('numbers the newest entries as the last page and counts down towards earlier entries', async () => {
+        const { fixture, host, button } = await setupAsync(historyFixture(2 * PAGE_SIZE + 1));
+        const translations = TestBed.inject(TranslateService);
+        translations.setTranslation('ru', { HYDRATION_CARD: { HISTORY_PAGE: '{{page}} из {{pages}}' } });
+        await firstValueFrom(translations.use('ru'));
+        fixture.detectChanges();
+        const label = (): string | undefined => host.querySelector('.hydration-history__pager [aria-live]')?.textContent.trim();
+        expect(label()).toBe('3 из 3');
+        expect(button('pager', 1).disabled).toBe(true);
+        button('pager').click();
+        fixture.detectChanges();
+        expect(label()).toBe('2 из 3');
+        button('pager').click();
+        fixture.detectChanges();
+        expect(label()).toBe('1 из 3');
+        expect(button('pager').disabled).toBe(true);
+        expect(host.querySelectorAll('time')).toHaveLength(1);
+        button('pager', 1).click();
+        fixture.detectChanges();
+        expect(label()).toBe('2 из 3');
+        button('pager', 1).click();
+        fixture.detectChanges();
+        expect(label()).toBe('3 из 3');
+    });
+
     it('focuses the back control, keeps the complete total and paginates the latest timed entries', async () => {
         const { fixture, host, button } = await setupAsync(historyFixture(LIMIT, true));
         await fixture.whenStable();

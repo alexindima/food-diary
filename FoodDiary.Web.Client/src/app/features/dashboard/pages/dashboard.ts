@@ -251,16 +251,10 @@ export class DashboardComponent {
             this.layout.isEditingLayout() ||
             this.layout.visibleBlocks().some(block => isDashboardAsideBlock(block) && (block !== 'cycle' || !this.cycleHidden())),
     );
-    protected readonly editSaveActionLabelKey = computed(() => {
-        if (this.layout.hasLayoutChanges()) {
-            return 'DASHBOARD.SETTINGS.SAVE';
-        }
-        return this.isMobile() ? 'DASHBOARD.SETTINGS.DONE' : null;
-    });
+    protected readonly compactEditor = computed(() => this.layout.layoutKey() === 'mobile');
     protected readonly editSaveActionLabel = computed(() => {
         this.languageChange();
-        const labelKey = this.editSaveActionLabelKey();
-        return labelKey !== null ? this.translateService.instant(labelKey) : null;
+        return this.translateService.instant(this.layout.hasLayoutChanges() ? 'DASHBOARD.SETTINGS.SAVE' : 'DASHBOARD.SETTINGS.DONE');
     });
     protected readonly dashboardHeaderState = computed<DashboardHeaderState>(() => {
         this.languageChange();
@@ -343,10 +337,15 @@ export class DashboardComponent {
 
         return {
             fasting: stateFor('fasting', {
-                editingLabelKey: 'DASHBOARD.FASTING_EDIT_TITLE',
+                editingLabelKey: 'FASTING.TITLE',
+                editingHintKey: 'DASHBOARD.FASTING_EDIT_HINT',
                 defaultLabelKey: 'FASTING.TITLE',
             }),
-            summary: stateFor('summary', { locked: true, editingLabelKey: 'DASHBOARD.DAY_SUMMARY.TITLE' }),
+            summary: stateFor('summary', {
+                locked: true,
+                editingLabelKey: 'DASHBOARD.DAY_SUMMARY.TITLE',
+                editingHintKey: 'DASHBOARD.SETTINGS.LOCKED',
+            }),
             meals: stateFor('meals', { editingLabelKey: 'DASHBOARD.MEALS_TITLE' }),
             nutrition: stateFor('nutrition', { editingLabelKey: 'NUTRITION_TREND.TITLE' }),
             hydration: stateFor('hydration', { editingLabelKey: 'HYDRATION_CARD.TITLE' }),
@@ -614,6 +613,8 @@ export class DashboardComponent {
         return buildDashboardBlockState({
             blockId,
             editing,
+            compact: editing && this.compactEditor(),
+            ariaDescription: editing && options.editingHintKey !== undefined ? this.translateService.instant(options.editingHintKey) : null,
             isVisible: this.layout.isBlockVisible(blockId),
             canToggle: this.layout.canToggleBlock(blockId),
             ariaLabel: this.resolveDashboardBlockAriaLabel(editing, options),
