@@ -8,17 +8,17 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3242,
+    "typescriptFiles": 3240,
     "symbols": 997,
     "routes": 120,
     "features": 47,
-    "specs": 1036,
+    "specs": 1034,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 586,
+      "Component": 587,
       "Directive": 24,
-      "Facade": 97,
+      "Facade": 96,
       "Other": 46,
       "Pipe": 8,
       "Service": 235
@@ -682,8 +682,6 @@
         "DashboardLocalDayFacade",
         "DashboardMealsBlockComponent",
         "DashboardMeasurementFacade",
-        "DashboardNotificationSettingsDialogComponent",
-        "DashboardNotificationSettingsFacade",
         "DashboardNutritionBlockComponent",
         "DashboardNutritionDialogFacade",
         "DashboardPasskeyPromotionComponent",
@@ -741,8 +739,6 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/dashboard-route.integration.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-calendar-timezone.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-date.utils.spec.ts",
@@ -1324,6 +1320,8 @@
         "AccountDeletionOfferComponent",
         "ActiveSessionsFacade",
         "ActiveSessionsService",
+        "AppearanceLandscapeComponent",
+        "AppearanceSamplesComponent",
         "ChangePasswordDialogComponent",
         "PasskeysFacade",
         "PasswordSuccessDialogComponent",
@@ -4943,20 +4941,6 @@
       "line": 41
     },
     {
-      "name": "DashboardNotificationSettingsDialogComponent",
-      "role": "Component",
-      "selector": "fd-dashboard-notification-settings-dialog",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.ts",
-      "line": 19
-    },
-    {
-      "name": "DashboardNotificationSettingsFacade",
-      "role": "Facade",
-      "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings.facade.ts",
-      "line": 20
-    },
-    {
       "name": "NutritionDetailsDialogComponent",
       "role": "Component",
       "selector": "fd-nutrition-details-dialog",
@@ -5129,7 +5113,7 @@
       "role": "Component",
       "selector": "fd-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "line": 123
+      "line": 119
     },
     {
       "name": "DietologistService",
@@ -6564,7 +6548,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.ts",
-      "line": 44
+      "line": 48
     },
     {
       "name": "PrivacySettingsComponent",
@@ -6572,6 +6556,20 @@
       "selector": "fd-privacy-settings",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.ts",
       "line": 35
+    },
+    {
+      "name": "AppearanceLandscapeComponent",
+      "role": "Component",
+      "selector": "fd-appearance-landscape",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-landscape.ts",
+      "line": 15
+    },
+    {
+      "name": "AppearanceSamplesComponent",
+      "role": "Component",
+      "selector": "fd-appearance-samples",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-samples.ts",
+      "line": 24
     },
     {
       "name": "ProfileMetricsComponent",
@@ -6585,7 +6583,7 @@
       "role": "Component",
       "selector": "fd-user-manage-comparison-widgets",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.ts",
-      "line": 66
+      "line": 68
     },
     {
       "name": "UserManageConnectedDevicesComponent",
@@ -9428,8 +9426,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4489,
-      "russianProperties": 4489,
+      "englishProperties": 4477,
+      "russianProperties": 4477,
       "countsMatch": true
     },
     {

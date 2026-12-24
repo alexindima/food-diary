@@ -23,7 +23,6 @@ import { calendarDate, utcInstant } from '../../../shared/models/semantics/date-
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { User } from '../../../shared/models/user.data';
 import { ViewportService } from '../../../shared/platform/viewport.service';
-import { ThemeService } from '../../../shared/theme/theme.service';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
 import { AiMealCreateFacade } from '../../meals/contracts/ai-meal-create';
 import { DashboardFacade } from '../lib/dashboard.facade';
@@ -181,6 +180,17 @@ it('renders a zero-meal summary without a snapshot and updates it when the snaps
 });
 
 describe('Dashboard header', () => {
+    it('limits the header to day navigation, help and layout editing', async () => {
+        const { host } = await setupAsync();
+        const actions = host.querySelectorAll('fd-page-header > *');
+        expect(Array.from(actions, action => action.classList[0])).toEqual([
+            'dashboard__today-action',
+            'dashboard__date-group',
+            'dashboard__tour-action',
+            'dashboard__settings-action',
+        ]);
+    });
+
     it('shows the local weekday and adds the date only when it is absent from the title', async () => {
         const { fixture, facade, child } = await setupAsync();
         facade.selectedDate.set(new Date('2026-09-03T00:00:00'));
@@ -658,7 +668,6 @@ async function setupAsync(fasting = false, initiallyLoading = false, options?: {
             { provide: NavigationService, useValue: navigation },
             { provide: UnsavedChangesService, useValue: unsaved },
             { provide: ViewportService, useValue: viewport },
-            { provide: ThemeService, useValue: {} },
             { provide: FdUiDialogService, useValue: dialog },
             { provide: FdTourService, useValue: { start: vi.fn(), activeTour } },
             { provide: PasskeyOfferService, useValue: { candidate: passkeyCandidate } },

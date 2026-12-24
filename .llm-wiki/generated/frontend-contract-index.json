@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 598,
-    "componentsWithoutDirectSpecs": 178,
-    "inputs": 2157,
-    "outputs": 675,
+    "components": 599,
+    "componentsWithoutDirectSpecs": 180,
+    "inputs": 2159,
+    "outputs": 678,
     "apiCalls": 359,
     "templatesWithTranslations": 442,
-    "translationKeys": 2647,
+    "translationKeys": 2639,
     "consumerEdges": 1579,
-    "consumedComponents": 397,
-    "unconsumedComponents": 200
+    "consumedComponents": 399,
+    "unconsumedComponents": 199
   },
   "components": [
     {
@@ -4178,19 +4178,6 @@
         }
       ],
       "specPath": null
-    },
-    {
-      "class": "DashboardNotificationSettingsDialogComponent",
-      "selector": "fd-dashboard-notification-settings-dialog",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.spec.ts"
     },
     {
       "class": "DashboardNutritionBlockComponent",
@@ -14329,6 +14316,67 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/components/account-deletion-offer/account-deletion-offer.spec.ts"
     },
     {
+      "class": "AppearanceLandscapeComponent",
+      "selector": "fd-appearance-landscape",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-landscape.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-landscape.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-landscape.scss"
+      ],
+      "inputs": [
+        {
+          "name": "theme",
+          "type": "AppThemeName",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AppearanceSamplesComponent",
+      "selector": "fd-appearance-samples",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-samples.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-samples.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-samples.scss"
+      ],
+      "inputs": [
+        {
+          "name": "theme",
+          "type": "AppThemeName | null",
+          "required": true
+        },
+        {
+          "name": "uiStyle",
+          "type": "AppUiStyleName | null",
+          "required": true
+        },
+        {
+          "name": "surfaceStyle",
+          "type": "AppSurfaceStyleName",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "surfaceStyleSelected",
+          "type": "AppSurfaceStyleName"
+        },
+        {
+          "name": "themeSelected",
+          "type": "AppThemeName"
+        },
+        {
+          "name": "uiStyleSelected",
+          "type": "AppUiStyleName"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "ChangePasswordDialogComponent",
       "selector": "fd-change-password-dialog",
       "feature": "profile",
@@ -14682,16 +14730,6 @@
         {
           "name": "languageOptions",
           "type": "Array<FdUiSelectOption<string | null>>",
-          "required": true
-        },
-        {
-          "name": "themeOptions",
-          "type": "Array<FdUiSelectOption<AppThemeName | null>>",
-          "required": true
-        },
-        {
-          "name": "uiStyleOptions",
-          "type": "Array<FdUiSelectOption<AppUiStyleName | null>>",
           "required": true
         },
         {
@@ -28215,27 +28253,6 @@
     },
     {
       "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.html",
-      "keys": [
-        "DASHBOARD.NOTIFICATIONS.OPEN_PROFILE",
-        "DASHBOARD.NOTIFICATIONS.SUBTITLE",
-        "DASHBOARD.NOTIFICATIONS.TITLE",
-        "USER_MANAGE.FASTING_NOTIFICATIONS",
-        "USER_MANAGE.NOTIFICATIONS_DESC",
-        "USER_MANAGE.NOTIFICATIONS_DEVICE_NOTE",
-        "USER_MANAGE.NOTIFICATIONS_FASTING_HINT",
-        "USER_MANAGE.NOTIFICATIONS_FASTING_LABEL",
-        "USER_MANAGE.NOTIFICATIONS_SOCIAL_HINT",
-        "USER_MANAGE.NOTIFICATIONS_SOCIAL_LABEL",
-        "USER_MANAGE.NOTIFICATIONS_SWITCH_OFF",
-        "USER_MANAGE.NOTIFICATIONS_SWITCH_ON",
-        "USER_MANAGE.PUSH_NOTIFICATIONS",
-        "USER_MANAGE.PUSH_NOTIFICATIONS_LABEL",
-        "USER_MANAGE.SOCIAL_NOTIFICATIONS"
-      ]
-    },
-    {
-      "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.html",
       "keys": [
         "COMMON.CLOSE",
@@ -28285,9 +28302,7 @@
       "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
       "keys": [
-        "DASHBOARD.ACTIONS.OPEN_APPEARANCE",
         "DASHBOARD.ACTIONS.OPEN_DATE_PICKER",
-        "DASHBOARD.ACTIONS.OPEN_NOTIFICATION_SETTINGS",
         "DASHBOARD.ACTIONS.OPEN_SETTINGS",
         "DASHBOARD.ACTIONS.START_TOUR",
         "DASHBOARD.LOADING",
@@ -29821,6 +29836,15 @@
     },
     {
       "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-samples.html",
+      "keys": [
+        "DASHBOARD.APPEARANCE.SURFACE_LABEL",
+        "USER_MANAGE.THEME",
+        "USER_MANAGE.UI_STYLE"
+      ]
+    },
+    {
+      "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/profile-metrics.html",
       "keys": [
         "USER_MANAGE.METRICS.ACTIVITY",
@@ -29867,12 +29891,10 @@
         "USER_MANAGE.SETTINGS.APP",
         "USER_MANAGE.SETTINGS.LOCALE",
         "USER_MANAGE.SETTINGS.PERSONAL",
-        "USER_MANAGE.THEME",
         "USER_MANAGE.TIME_ZONE",
         "USER_MANAGE.TIME_ZONE_HINT",
         "USER_MANAGE.TIME_ZONE_NO_RESULTS",
-        "USER_MANAGE.TIME_ZONE_SEARCH",
-        "USER_MANAGE.UI_STYLE"
+        "USER_MANAGE.TIME_ZONE_SEARCH"
       ]
     },
     {
@@ -33457,6 +33479,36 @@
         "visible"
       ],
       "outputsHandled": []
+    },
+    {
+      "component": "AppearanceLandscapeComponent",
+      "selector": "fd-appearance-landscape",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-landscape.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-samples.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "theme"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "AppearanceSamplesComponent",
+      "selector": "fd-appearance-samples",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-samples.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "surfaceStyle",
+        "theme",
+        "uiStyle"
+      ],
+      "outputsHandled": [
+        "surfaceStyleSelected",
+        "themeSelected",
+        "uiStyleSelected"
+      ]
     },
     {
       "component": "AuthAddressComponent",
@@ -38432,21 +38484,6 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "fill",
-        "loading",
-        "type",
-        "variant"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiButtonComponent",
-      "selector": "fd-ui-button",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.html",
       "occurrences": 3,
       "inputsUsed": [
@@ -38496,7 +38533,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
-      "occurrences": 7,
+      "occurrences": 5,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
@@ -43230,20 +43267,6 @@
       "selector": "fd-ui-dialog",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
       "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "bodyScrollInset",
-        "size",
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiDialogComponent",
-      "selector": "fd-ui-dialog",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
-      "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -45730,6 +45753,18 @@
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
       "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-samples.html",
+      "occurrences": 4,
       "inputsUsed": [
         "name"
       ],
@@ -50066,7 +50101,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
-      "occurrences": 6,
+      "occurrences": 4,
       "inputsUsed": [
         "floatLabel",
         "label",
@@ -50397,25 +50432,6 @@
       "consumerFeature": "admin-users",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.html",
       "occurrences": 1,
-      "inputsUsed": [
-        "ariaLabel",
-        "checked",
-        "disabled",
-        "offLabel",
-        "onLabel",
-        "showStateLabel"
-      ],
-      "outputsHandled": [
-        "checkedChange"
-      ]
-    },
-    {
-      "component": "FdUiSwitchComponent",
-      "selector": "fd-ui-switch",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/switch/fd-ui-switch.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.html",
-      "occurrences": 3,
       "inputsUsed": [
         "ariaLabel",
         "checked",
@@ -55279,8 +55295,6 @@
         "planLabel",
         "saving",
         "securityRequested",
-        "themeOptions",
-        "uiStyleOptions",
         "userForm"
       ],
       "outputsHandled": [

@@ -40,6 +40,7 @@ import { BrowserStorageService } from '../../shared/platform/browser-storage.ser
 import { ViewportService } from '../../shared/platform/viewport.service';
 import { PrivacyConsentFacade } from '../../shared/privacy/privacy-consent.facade';
 import { ThemeService } from '../../shared/theme/theme.service';
+import type { AppSurfaceStyleName, AppThemeName, AppUiStyleName } from '../../theme/app-theme.config';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../dietologist/contracts/relationship-actions';
 import { ProfileMeasurementsService } from './api/profile-measurements.service';
 import { DEFAULT_DIETOLOGIST_PERMISSIONS } from './lib/user-manage.config';
@@ -77,6 +78,7 @@ type ProfileFixture = {
     router: RouterTestingHarness;
     readAccount: Mock<UserService['getOverview']>;
     update: Mock<UserService['update']>;
+    updateAppearance: Mock<UserService['updateAppearance']>;
     upload: Mock<ImageUploadFacade['upload']>;
     deleteAsset: Mock<ImageUploadFacade['deleteAsset']>;
     savedPreferences: Map<string, string>;
@@ -114,6 +116,7 @@ async function renderProfileAsync(reads: ProfileReads = {}): Promise<ProfileFixt
     );
     const readAccount = vi.fn<UserService['getOverview']>().mockReturnValue(reads.account ?? of(profileOverview()));
     const update = vi.fn<UserService['update']>();
+    const updateAppearance = vi.fn<UserService['updateAppearance']>();
     const upload = vi.fn<ImageUploadFacade['upload']>();
     const deleteAsset = vi.fn<ImageUploadFacade['deleteAsset']>().mockReturnValue(of(void 0));
     const savedPreferences = new Map<string, string>();
@@ -131,7 +134,7 @@ async function renderProfileAsync(reads: ProfileReads = {}): Promise<ProfileFixt
             { provide: ThemeService, useValue: { syncWithUserPreferences: applyAppearance } },
             {
                 provide: UserService,
-                useValue: { getOverview: readAccount, update },
+                useValue: { getOverview: readAccount, update, updateAppearance },
             },
             {
                 provide: ProfileMeasurementsService,
@@ -164,7 +167,7 @@ async function renderProfileAsync(reads: ProfileReads = {}): Promise<ProfileFixt
     translate.setFallbackLang('en');
     translate.use(reads.locale ?? 'en');
     const router = await RouterTestingHarness.create(PROFILE_URL);
-    return { router, readAccount, update, upload, deleteAsset, savedPreferences, applyLanguage, applyAppearance };
+    return { router, readAccount, update, updateAppearance, upload, deleteAsset, savedPreferences, applyLanguage, applyAppearance };
 }
 
 function profileBoundaryProviders(): Provider[] {
@@ -238,6 +241,14 @@ function openSettings(router: RouterTestingHarness, section: 'personal' | 'secur
     return details;
 }
 
+function appearanceChoice(appearance: HTMLDetailsElement, value: AppThemeName | AppUiStyleName | AppSurfaceStyleName): HTMLButtonElement {
+    const button = appearance.querySelector(`[data-appearance-choice="${value}"]`);
+    if (!(button instanceof HTMLButtonElement)) {
+        throw new Error(`Expected the profile appearance sample for ${value}`);
+    }
+    return button;
+}
+
 function editMeasurements(router: RouterTestingHarness): void {
     const profile = profilePage(router);
     getButton(profile, 'USER_MANAGE.METRICS.EDIT').click();
@@ -292,8 +303,9 @@ function expectAvatarPatch(update: ProfileFixture['update'], profileImage: strin
     expect(profilePatches(update)).toEqual([{ profileImage, profileImageAssetId }]);
 }
 
-function profilePatches(update: ProfileFixture['update']): unknown[] {
-    return update.mock.calls.map(([patch]): unknown => JSON.parse(JSON.stringify(patch)));
+function profilePatches(update: ProfileFixture['update'] | ProfileFixture['updateAppearance']): unknown[] {
+    const calls: Array<[unknown]> = update.mock.calls;
+    return calls.map(([patch]): unknown => JSON.parse(JSON.stringify(patch)));
 }
 
 async function expectAutosaveSettledAsync(router: RouterTestingHarness): Promise<void> {
@@ -809,26 +821,27 @@ describe('Profile personal details autosave', () => {
     it('queues a gender change separately while a theme selection is saving', async () => {
         installOptionScrolling();
         const loaded = profileOverview({ gender: Gender.Male, theme: 'ocean' });
-        const { router, update } = await renderProfileAsync({ account: of(loaded) });
+        const { router, update, updateAppearance } = await renderProfileAsync({ account: of(loaded) });
         const profile = profilePage(router);
         const appearance = openSettings(router, 'appearance');
         const personal = openSettings(router, 'personal');
-        const ocean = 'USER_MANAGE.THEME_OPTIONS.OCEAN';
-        const leaf = 'USER_MANAGE.THEME_OPTIONS.LEAF';
         const female = 'USER_MANAGE.GENDER_OPTIONS.F';
         const pending = new Subject<User | null>();
         const themed = { ...loaded.user, theme: 'leaf' };
-        update.mockReturnValueOnce(pending).mockReturnValueOnce(of({ ...themed, gender: Gender.Female }));
-        chooseProfileSelect(router, appearance, ocean, leaf);
+        updateAppearance.mockReturnValueOnce(pending);
+        update.mockReturnValueOnce(of({ ...themed, gender: Gender.Female }));
+        appearanceChoice(appearance, 'leaf').click();
+        router.detectChanges();
         chooseProfileSelect(router, personal, 'USER_MANAGE.GENDER_OPTIONS.M', female);
-        expect(profilePatches(update)).toEqual([{ theme: 'leaf' }]);
+        expect(profilePatches(updateAppearance)).toEqual([{ theme: 'leaf' }]);
+        expect(update).not.toHaveBeenCalled();
         expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
         pending.next(themed);
         await vi.waitFor(() => {
-            expect(profilePatches(update)).toEqual([{ theme: 'leaf' }, { gender: Gender.Female }]);
+            expect(profilePatches(update)).toEqual([{ gender: Gender.Female }]);
         });
         await expectAutosaveSettledAsync(router);
-        expect(getButton(appearance, leaf).textContent).toContain(leaf);
+        expect(appearanceChoice(appearance, 'leaf').getAttribute('aria-pressed')).toBe('true');
         expect(getButton(personal, female).textContent).toContain(female);
         expect(TestBed.inject(UnsavedChangesService).getHandler()?.hasChanges()).toBe(false);
     });
@@ -1198,37 +1211,105 @@ describe('Profile overview ownership', () => {
     });
 });
 
-describe('Profile app preferences autosave', () => {
-    it('saves theme and style independently and applies each server-confirmed appearance', async () => {
-        installOptionScrolling();
-        const { router, update, applyAppearance } = await renderProfileAsync({
-            account: of(profileOverview({ theme: 'ocean', uiStyle: 'classic' })),
-        });
-        applyAppearance.mockClear();
-        const profile = profilePage(router);
+describe('Profile appearance samples', () => {
+    it('shows the default samples without saving them on account load or repeated selection', async () => {
+        const { router, update, updateAppearance } = await renderProfileAsync();
         const appearance = openSettings(router, 'appearance');
+        for (const name of ['ocean', 'classic', 'normal'] as const) {
+            const choice = appearanceChoice(appearance, name);
+            expect(choice.getAttribute('aria-pressed')).toBe('true');
+            choice.click();
+            router.detectChanges();
+        }
+        await expectAutosaveSettledAsync(router);
+        expect(updateAppearance).not.toHaveBeenCalled();
+        expect(update).not.toHaveBeenCalled();
+    });
 
-        const ocean = 'USER_MANAGE.THEME_OPTIONS.OCEAN';
-        const dark = 'USER_MANAGE.THEME_OPTIONS.DARK';
-        const classic = 'USER_MANAGE.UI_STYLE_OPTIONS.CLASSIC';
-        const modern = 'USER_MANAGE.UI_STYLE_OPTIONS.MODERN';
+    it('previews every sample immediately while saving theme, interface and surface in order', async () => {
+        const { router, update, updateAppearance, applyAppearance } = await renderProfileAsync();
+        const appearance = openSettings(router, 'appearance');
         const pending = new Subject<User | null>();
-        update.mockReturnValueOnce(pending).mockReturnValueOnce(of(profileOverview({ theme: 'dark', uiStyle: 'modern' }).user));
+        const styled = profileOverview({ theme: 'dark', uiStyle: 'modern' }).user;
+        updateAppearance
+            .mockReturnValueOnce(pending)
+            .mockReturnValueOnce(of(styled))
+            .mockReturnValueOnce(of({ ...styled, surfaceStyle: 'glass' }));
 
-        chooseProfileSelect(router, appearance, ocean, dark);
-        expect(profilePatches(update)).toEqual([{ theme: 'dark' }]);
-        expect(applyAppearance).not.toHaveBeenCalled();
-        expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
-        pending.next(profileOverview({ theme: 'dark', uiStyle: 'classic' }).user);
+        appearanceChoice(appearance, 'dark').click();
+        router.detectChanges();
+        expect(applyAppearance).toHaveBeenLastCalledWith('dark', 'classic', 'normal');
+        appearanceChoice(appearance, 'modern').click();
+        router.detectChanges();
+        expect(applyAppearance).toHaveBeenLastCalledWith('dark', 'modern', 'normal');
+        appearanceChoice(appearance, 'glass').click();
+        router.detectChanges();
+        expect(applyAppearance).toHaveBeenLastCalledWith('dark', 'modern', 'glass');
+        expect(profilePatches(updateAppearance)).toEqual([{ theme: 'dark' }]);
+        expect(profilePage(router).querySelector('fd-unsaved-changes-bar')).toBeNull();
+        pending.next(profileOverview({ theme: 'dark' }).user);
         await expectAutosaveSettledAsync(router);
-        expect(applyAppearance).toHaveBeenCalledExactlyOnceWith('dark', 'classic', undefined);
+        expect(profilePatches(updateAppearance)).toEqual([{ theme: 'dark' }, { uiStyle: 'modern' }, { surfaceStyle: 'glass' }]);
+        expect(update).not.toHaveBeenCalled();
+        expect(applyAppearance).toHaveBeenLastCalledWith('dark', 'modern', 'glass');
+        for (const name of ['dark', 'modern', 'glass'] as const) {
+            expect(appearanceChoice(appearance, name).getAttribute('aria-pressed')).toBe('true');
+        }
+        expect(TestBed.inject(UnsavedChangesService).getHandler()?.hasChanges()).toBe(false);
+    });
 
-        chooseProfileSelect(router, appearance, classic, modern);
+    it('keeps a newer theme selected when the previous request finishes', async () => {
+        const { router, updateAppearance, applyAppearance } = await renderProfileAsync();
+        const appearance = openSettings(router, 'appearance');
+        const first = new Subject<User | null>();
+        const second = new Subject<User | null>();
+        updateAppearance.mockReturnValueOnce(first).mockReturnValueOnce(second);
+        appearanceChoice(appearance, 'dark').click();
+        router.detectChanges();
+        appearanceChoice(appearance, 'leaf').click();
+        router.detectChanges();
+        expect(applyAppearance).toHaveBeenLastCalledWith('leaf', 'classic', 'normal');
+        expect(profilePatches(updateAppearance)).toEqual([{ theme: 'dark' }]);
+        first.next(profileOverview({ theme: 'dark' }).user);
+        await vi.waitFor(() => {
+            router.detectChanges();
+            expect(profilePatches(updateAppearance)).toEqual([{ theme: 'dark' }, { theme: 'leaf' }]);
+        });
+        expect(applyAppearance).toHaveBeenLastCalledWith('leaf', 'classic', 'normal');
+        expect(appearanceChoice(appearance, 'leaf').getAttribute('aria-pressed')).toBe('true');
+        second.next(profileOverview({ theme: 'leaf' }).user);
         await expectAutosaveSettledAsync(router);
-        expect(profilePatches(update)).toEqual([{ theme: 'dark' }, { uiStyle: 'modern' }]);
-        expect(applyAppearance).toHaveBeenLastCalledWith('dark', 'modern', undefined);
-        expect(getButton(appearance, dark).textContent).toContain(dark);
-        expect(getButton(appearance, modern).textContent).toContain(modern);
+        expect(appearanceChoice(appearance, 'dark').getAttribute('aria-pressed')).toBe('false');
+    });
+});
+
+describe('Profile app preferences autosave', () => {
+    it('restores the saved surface on failure and retries only that choice from the toast', async () => {
+        const saved = profileOverview({ theme: 'leaf', uiStyle: 'modern', surfaceStyle: 'matte' });
+        const { router, update, updateAppearance, applyAppearance } = await renderProfileAsync({ account: of(saved) });
+        const toast = TestBed.createComponent(FdUiToastHostComponent);
+        const appearance = openSettings(router, 'appearance');
+        expect(appearanceChoice(appearance, 'matte').getAttribute('aria-pressed')).toBe('true');
+        expect(updateAppearance).not.toHaveBeenCalled();
+        const pending = new Subject<User | null>();
+        updateAppearance.mockReturnValueOnce(pending).mockReturnValueOnce(of({ ...saved.user, surfaceStyle: 'glass' }));
+        appearanceChoice(appearance, 'glass').click();
+        router.detectChanges();
+        expect(applyAppearance).toHaveBeenLastCalledWith('leaf', 'modern', 'glass');
+        pending.error(new Error('Appearance update unavailable'));
+        await expectAutosaveSettledAsync(router);
+        expect(appearanceChoice(appearance, 'glass').getAttribute('aria-pressed')).toBe('false');
+        expect(appearanceChoice(appearance, 'matte').getAttribute('aria-pressed')).toBe('true');
+        expect(applyAppearance).toHaveBeenLastCalledWith('leaf', 'modern', 'matte');
+        expect(TestBed.inject(UnsavedChangesService).getHandler()?.hasChanges()).toBe(false);
+
+        toast.detectChanges();
+        getButton(toast.nativeElement as HTMLElement, 'ERRORS.RETRY').click();
+        await expectAutosaveSettledAsync(router);
+        expect(profilePatches(updateAppearance)).toEqual([{ surfaceStyle: 'glass' }, { surfaceStyle: 'glass' }]);
+        expect(update).not.toHaveBeenCalled();
+        expect(appearanceChoice(appearance, 'glass').getAttribute('aria-pressed')).toBe('true');
+        expect(applyAppearance).toHaveBeenLastCalledWith('leaf', 'modern', 'glass');
         expect(TestBed.inject(UnsavedChangesService).getHandler()?.hasChanges()).toBe(false);
     });
 

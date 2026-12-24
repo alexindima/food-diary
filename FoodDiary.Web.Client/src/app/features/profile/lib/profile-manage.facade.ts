@@ -19,7 +19,7 @@ import { translatedMessage } from '../../../shared/i18n/translated-message';
 import { getStringProperty } from '../../../shared/lib/unknown-value.utils';
 import type { DietologistRelationship } from '../../../shared/models/dietologist.data';
 import type { ImageSelection } from '../../../shared/models/image-upload.data';
-import { UpdateUserDto, type User } from '../../../shared/models/user.data';
+import { UpdateUserAppearanceDto, UpdateUserDto, type User } from '../../../shared/models/user.data';
 import {
     type NotificationPreferences,
     NotificationService,
@@ -28,6 +28,7 @@ import {
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { ThemeService } from '../../../shared/theme/theme.service';
 import { afterOwnedDialogClosed } from '../../../shared/ui/after-owned-dialog-closed';
+import { DEFAULT_APP_THEME, DEFAULT_APP_UI_STYLE } from '../../../theme/app-theme.config';
 import { PROFILE_GOAL_ACTIONS } from '../../goals/contracts/profile-goal-actions';
 import { ProfileMeasurementsService } from '../api/profile-measurements.service';
 import { ChangePasswordDialogComponent } from '../dialogs/change-password-dialog/change-password-dialog';
@@ -37,6 +38,9 @@ import {
     type TelegramDisconnectDialogData,
 } from '../dialogs/telegram-disconnect-dialog/telegram-disconnect-dialog';
 import { type ProfileGoalUpdate, withSavedProfileGoals } from './profile-goals.mapper';
+import type { UserFormValues } from './user-manage.types';
+
+type ProfileUpdate = UpdateUserDto | UpdateUserAppearanceDto;
 
 const BACKUP_EMAIL_RESEND_MS = 60_000;
 
@@ -384,11 +388,19 @@ export class ProfileManageFacade {
         return false;
     }
 
-    private profileSaveOwner(updateData: UpdateUserDto | null, goals?: ProfileGoalUpdate): User | null {
+    public previewAppearance(values: Pick<UserFormValues, 'theme' | 'uiStyle' | 'surfaceStyle'>): void {
+        this.themeService.syncWithUserPreferences(
+            values.theme ?? DEFAULT_APP_THEME,
+            values.uiStyle ?? DEFAULT_APP_UI_STYLE,
+            values.surfaceStyle,
+        );
+    }
+
+    private profileSaveOwner(updateData: ProfileUpdate | null, goals?: ProfileGoalUpdate): User | null {
         return this.isSavingProfile() || (updateData === null && goals === undefined) ? null : this.user();
     }
 
-    public async saveProfileAsync(updateData: UpdateUserDto | null, goals?: ProfileGoalUpdate): Promise<boolean> {
+    public async saveProfileAsync(updateData: ProfileUpdate | null, goals?: ProfileGoalUpdate): Promise<boolean> {
         const owner = this.profileSaveOwner(updateData, goals);
         if (owner === null) {
             return false;
@@ -409,8 +421,8 @@ export class ProfileManageFacade {
                 }
             }
             if (updateData !== null) {
-                const user = await firstValueFrom(this.userService.update(updateData));
-                if (!ownsSave() || !this.applySavedDetails(user, preferencesAtRequest)) {
+                const user = await this.updateProfileAsync(updateData);
+                if (!ownsSave() || !this.applySavedDetails(user, preferencesAtRequest, updateData)) {
                     return false;
                 }
             }
@@ -426,6 +438,11 @@ export class ProfileManageFacade {
             sessionChange.unsubscribe();
             this.isSavingProfile.set(false);
         }
+    }
+
+    private async updateProfileAsync(data: ProfileUpdate): Promise<User | null> {
+        const request = data instanceof UpdateUserAppearanceDto ? this.userService.updateAppearance(data) : this.userService.update(data);
+        return firstValueFrom(request);
     }
 
     private async saveGoalsAsync(goals: ProfileGoalUpdate, ownsSave: () => boolean): Promise<boolean> {
@@ -450,7 +467,7 @@ export class ProfileManageFacade {
         return true;
     }
 
-    private applySavedDetails(user: User | null, preferencesAtRequest: NotificationPreferences | null): boolean {
+    private applySavedDetails(user: User | null, preferencesAtRequest: NotificationPreferences | null, updateData: ProfileUpdate): boolean {
         if (user === null || user.id !== this.user()?.id) {
             this.setGlobalError('USER_MANAGE.UPDATE_ERROR');
             return false;
@@ -458,7 +475,10 @@ export class ProfileManageFacade {
 
         this.user.set(this.mergeNotificationChangesDuringSave(user, preferencesAtRequest));
         void this.localizationService.applyLanguagePreferenceAsync(user.language ?? null);
-        this.themeService.syncWithUserPreferences(user.theme, user.uiStyle, user.surfaceStyle);
+        // Profile samples already preview the most recent choice, even while earlier writes finish.
+        if (updateData instanceof UpdateUserDto && (updateData.theme !== undefined || updateData.uiStyle !== undefined)) {
+            this.themeService.syncWithUserPreferences(user.theme, user.uiStyle, user.surfaceStyle);
+        }
         return true;
     }
 

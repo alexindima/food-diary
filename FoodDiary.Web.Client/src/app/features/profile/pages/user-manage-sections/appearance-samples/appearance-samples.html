@@ -1,0 +1,47 @@
+<!-- Each sample needs a custom illustration inside its focusable control. -->
+<div class="samples" role="group" [attr.aria-label]="'USER_MANAGE.THEME' | translate">
+    <strong>{{ 'USER_MANAGE.THEME' | translate }}</strong>
+    @for (option of themes; track option.name) {
+        <button
+            type="button"
+            [attr.data-appearance-choice]="option.name"
+            [attr.aria-pressed]="activeTheme() === option.name"
+            (click)="activeTheme() !== option.name && themeSelected.emit(option.name)"
+        >
+            <fd-appearance-landscape aria-hidden="true" [theme]="option.name" />
+            {{ option.labelKey | translate }}
+            <fd-ui-icon name="check" aria-hidden="true" />
+        </button>
+    }
+</div>
+<div class="samples samples--styles" role="group" [attr.aria-label]="'USER_MANAGE.UI_STYLE' | translate">
+    <strong>{{ 'USER_MANAGE.UI_STYLE' | translate }}</strong>
+    @for (option of styles; track option.name) {
+        <button
+            type="button"
+            [attr.data-appearance-choice]="option.name"
+            [attr.aria-pressed]="activeStyle() === option.name"
+            (click)="activeStyle() !== option.name && uiStyleSelected.emit(option.name)"
+        >
+            <span class="window" aria-hidden="true"><span></span></span>
+            {{ option.labelKey | translate }}
+            <fd-ui-icon name="check" aria-hidden="true" />
+        </button>
+    }
+</div>
+<div class="samples" role="group" [attr.aria-label]="'DASHBOARD.APPEARANCE.SURFACE_LABEL' | translate">
+    <strong>{{ 'DASHBOARD.APPEARANCE.SURFACE_LABEL' | translate }}</strong>
+    @for (option of surfaces; track option.name) {
+        <button
+            type="button"
+            [attr.data-appearance-choice]="option.name"
+            [attr.aria-pressed]="surfaceStyle() === option.name"
+            (click)="surfaceStyle() !== option.name && surfaceStyleSelected.emit(option.name)"
+        >
+            <span class="surface" aria-hidden="true"><span></span></span>
+            {{ option.labelKey | translate }}
+            <fd-ui-icon name="check" aria-hidden="true" />
+        </button>
+    }
+</div>
+<p aria-live="polite"><fd-ui-icon name="info_outline" aria-hidden="true" />{{ hint() | translate }}</p>

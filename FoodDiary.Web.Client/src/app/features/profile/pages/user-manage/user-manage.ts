@@ -35,10 +35,9 @@ import { type UnsavedChangesHandler, UnsavedChangesService } from '../../../../s
 import { SessionEventsService } from '../../../../shared/auth/session-events.service';
 import { ImageUploadFacade } from '../../../../shared/lib/image-upload.facade';
 import type { ImageSelection } from '../../../../shared/models/image-upload.data';
-import type { ActivityLevelOption, Gender, User } from '../../../../shared/models/user.data';
+import { type ActivityLevelOption, type Gender, UpdateUserAppearanceDto, type User } from '../../../../shared/models/user.data';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
-import type { AppThemeName, AppUiStyleName } from '../../../../theme/app-theme.config';
 import { ProfileDietologistFacade } from '../../lib/profile-dietologist.facade';
 import { profileGoals, profileGoalUpdate } from '../../lib/profile-goals.mapper';
 import { hasProfilePassword, ProfileManageFacade } from '../../lib/profile-manage.facade';
@@ -55,6 +54,7 @@ import {
     buildUserManageSelectOptions,
     buildUserUpdateDto,
     createUserManageFormModel,
+    isAppearanceField,
     mapUserProfileImage,
     mapUserToForm,
     normalizeOptionalTextInput,
@@ -155,8 +155,6 @@ export class UserManageComponent {
     protected genderOptions: Array<FdUiSelectOption<Gender | null>> = [];
     protected activityLevelOptions: Array<FdUiSelectOption<ActivityLevelOption | null>> = [];
     protected languageOptions: Array<FdUiSelectOption<string | null>> = [];
-    protected themeOptions: Array<FdUiSelectOption<AppThemeName | null>> = [];
-    protected uiStyleOptions: Array<FdUiSelectOption<AppUiStyleName | null>> = [];
     protected readonly userFormModel = signal<UserFormValues>(createUserManageFormModel());
     protected readonly birthDateInputInvalid = signal(false);
     protected readonly heightInputInvalid = signal(false);
@@ -415,7 +413,11 @@ export class UserManageComponent {
     }
 
     protected commitField(field: AutosaveField): void {
-        const value = this.readUserFormValues()[field];
+        const values = this.readUserFormValues();
+        const value = values[field];
+        if (isAppearanceField(field)) {
+            this.facade.previewAppearance(values);
+        }
         if (field === 'birthDate' && this.birthDateInputInvalid()) {
             return;
         }
@@ -428,6 +430,10 @@ export class UserManageComponent {
             return;
         }
 
+        this.queueAutosave(field, value);
+    }
+
+    private queueAutosave(field: AutosaveField, value: UserFormValues[AutosaveField]): void {
         // Queue only confirmed values. Text typed while a request is pending is still a draft.
         this.autosaveQueue.set(field, value);
         if (this.pendingAutosave() === null) {
@@ -472,7 +478,10 @@ export class UserManageComponent {
 
     private async saveFieldAsync(field: AutosaveField, values: UserFormValues, ownsSave: () => boolean): Promise<void> {
         this.pendingProfileSave = { values, autosaveField: field, hasNewerEdits: null };
-        const saved = await this.facade.saveProfileAsync(buildUserUpdateDto({ [field]: values[field] }));
+        const patch = { [field]: values[field] };
+        const saved = await this.facade.saveProfileAsync(
+            isAppearanceField(field) ? new UpdateUserAppearanceDto(patch) : buildUserUpdateDto(patch),
+        );
         if (!ownsSave()) {
             this.pendingProfileSave = null;
             return;
@@ -481,7 +490,7 @@ export class UserManageComponent {
             this.syncCompletedSave();
         } else {
             this.facade.clearGlobalError();
-            this.showAutosaveError(field, values);
+            this.handleAutosaveFailure(field, values);
         }
         this.pendingProfileSave = null;
     }
@@ -490,10 +499,22 @@ export class UserManageComponent {
         this.lastSyncedUserFormData.update(baseline => ({ ...baseline, [field]: saved[field] }));
         if (this.readUserFormValues()[field] === submitted[field]) {
             this.userFormModel.update(current => ({ ...current, [field]: saved[field] }));
+            if (isAppearanceField(field) && saved[field] !== submitted[field]) {
+                this.facade.previewAppearance(this.readUserFormValues());
+            }
         }
     }
 
-    private showAutosaveError(field: AutosaveField, submitted: UserFormValues): void {
+    private handleAutosaveFailure(field: AutosaveField, submitted: UserFormValues): void {
+        if (isAppearanceField(field)) {
+            if (this.readUserFormValues()[field] !== submitted[field]) {
+                return;
+            }
+            const previous = this.lastSyncedUserFormData()[field];
+            this.userFormModel.update(current => ({ ...current, [field]: previous }));
+            this.facade.previewAppearance(this.readUserFormValues());
+        }
+        const retryFrom = isAppearanceField(field) ? this.lastSyncedUserFormData()[field] : submitted[field];
         this.autosaveError?.dismiss();
         this.autosaveError = this.toastService.error(this.translateService.instant('USER_MANAGE.UPDATE_ERROR'), {
             action: this.translateService.instant('ERRORS.RETRY'),
@@ -502,9 +523,13 @@ export class UserManageComponent {
             .onAction()
             .pipe(takeUntil(this.autosaveSessionChanges), takeUntilDestroyed(this.destroyRef))
             .subscribe(() => {
-                if (this.readUserFormValues()[field] === submitted[field]) {
-                    this.commitField(field);
+                if (this.readUserFormValues()[field] !== retryFrom) {
+                    return;
                 }
+                if (isAppearanceField(field)) {
+                    this.userFormModel.update(current => ({ ...current, [field]: submitted[field] }));
+                }
+                this.commitField(field);
             });
     }
 
@@ -772,8 +797,6 @@ export class UserManageComponent {
         this.genderOptions = options.genderOptions;
         this.activityLevelOptions = options.activityLevelOptions;
         this.languageOptions = options.languageOptions;
-        this.themeOptions = options.themeOptions;
-        this.uiStyleOptions = options.uiStyleOptions;
     }
 
     private async clearProfileIntentQueryParamAsync(): Promise<void> {

@@ -1195,8 +1195,6 @@
             "ADD_MEAL_TITLE": "Add meal",
             "ADD_MEAL_DESCRIPTION": "Log a meal in a few taps.",
             "ADD_MEAL_BUTTON": "Add meal",
-            "OPEN_APPEARANCE": "Appearance",
-            "OPEN_NOTIFICATION_SETTINGS": "Notifications",
             "OPEN_DATE_PICKER": "Choose date",
             "ENABLE_PUSH_BUTTON": "Enable push",
             "DISABLE_PUSH_BUTTON": "Disable push",
@@ -1238,8 +1236,6 @@
             "MEALS_TEXT": "Open, edit, or add breakfast, lunch, dinner, and other meals from this list.",
             "HYDRATION_TITLE": "Log water quickly",
             "HYDRATION_TEXT": "Use the hydration card to add water and compare intake with your daily goal.",
-            "APPEARANCE_TITLE": "Change the interface theme",
-            "APPEARANCE_TEXT": "This button opens appearance settings where you can choose the dashboard theme and interface style.",
             "SETTINGS_TITLE": "Customize the dashboard",
             "SETTINGS_TEXT": "Use this control to choose which dashboard cards stay visible.",
             "BALANCE_LEFT": "remaining",
@@ -1271,13 +1267,6 @@
             "SAVE": "Save appearance",
             "ERROR": "Couldn't save the new appearance. Restored your previous look.",
             "LOCAL_DEVICE_HINT": "Styles cards, panels and navigation. Saved in this browser."
-        },
-        "NOTIFICATIONS": {
-            "TITLE": "Notification settings",
-            "SUBTITLE": "Control the most important dashboard reminders here. Detailed timing and device management remain available in your profile.",
-            "OPEN_PROFILE": "Open full settings",
-            "ERROR": "Couldn't update notification settings right now.",
-            "LOAD_ERROR": "Couldn't load notification settings."
         },
         "SETTINGS": {
             "TITLE": "Edit home screen",
@@ -6666,9 +6655,12 @@
         "LANGUAGE": "Language",
         "LANGUAGE_PLACEHOLDER": "Select language",
         "THEME": "Theme",
-        "THEME_PLACEHOLDER": "Select theme",
         "UI_STYLE": "Interface style",
-        "UI_STYLE_PLACEHOLDER": "Select style",
+        "SURFACE_HINT": {
+            "NORMAL": "Menus and panels have a solid background and soft shadows.",
+            "MATTE": "Menus and panels have a muted background and subtle shadows.",
+            "GLASS": "A blurred background shows through menus and panels."
+        },
         "NEW_PASSWORD": "New Password",
         "NEW_PASSWORD_PLACEHOLDER": "Enter a new password",
         "CONFIRM_NEW_PASSWORD": "Confirm New Password",
@@ -6749,11 +6741,6 @@
         "LANGUAGE_OPTIONS": {
             "EN": "English",
             "RU": "Russian"
-        },
-        "THEME_OPTIONS": {
-            "OCEAN": "Blue",
-            "LEAF": "Green",
-            "DARK": "Dark"
         },
         "UI_STYLE_OPTIONS": {
             "CLASSIC": "Classic",

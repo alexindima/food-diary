@@ -1,0 +1,225 @@
+:host {
+    --sample-height: 32px;
+    display: block;
+    container-type: inline-size;
+    padding-block-end: var(--fd-space-md);
+    border-block-start: var(--fd-border-default);
+    color: var(--fd-color-text);
+    font-size: var(--fd-text-body-sm-size);
+}
+.samples {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--fd-space-xs);
+    margin-block-start: var(--fd-space-md);
+    strong {
+        grid-column: 1 / -1;
+        font-weight: var(--fd-font-weight-semibold);
+    }
+}
+button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fd-space-xxs);
+    padding: var(--fd-space-xxs) var(--fd-space-xxs) var(--fd-space-xs);
+    background: transparent;
+    border: var(--fd-border-width) solid var(--fd-color-border-strong);
+    border-radius: var(--fd-radius-button);
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: var(--fd-font-weight-medium);
+    cursor: pointer;
+    text-decoration: none;
+
+    &:hover,
+    &[aria-pressed='true'] {
+        background: var(--fd-bg-brand-tint-subtle);
+        border-color: var(--fd-color-primary-600);
+        color: var(--fd-color-primary-700);
+        text-decoration: none;
+    }
+    &[aria-pressed='true'] {
+        background: var(--fd-bg-brand-tint);
+        box-shadow: inset 0 0 0 var(--fd-border-width) var(--fd-color-primary-600);
+    }
+    &:focus-visible {
+        outline: var(--fd-outline-focus);
+        outline-offset: var(--fd-outline-offset);
+    }
+    fd-ui-icon {
+        position: absolute;
+        inset-block-start: var(--fd-space-xs);
+        inset-inline-end: var(--fd-space-xs);
+        display: grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        background: var(--fd-color-primary-600);
+        color: var(--fd-color-on-primary);
+        border-radius: 50%;
+        outline: 2px solid var(--fd-bg-surface-raised);
+        font-size: var(--fd-text-body-sm-size);
+    }
+    &[aria-pressed='false'] fd-ui-icon {
+        display: none;
+    }
+}
+fd-appearance-landscape,
+.surface {
+    width: 100%;
+    height: 60px;
+    overflow: hidden;
+    border-radius: max(var(--fd-radius-button) - var(--fd-space-xxs), var(--fd-radius-sm));
+}
+.samples--styles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    button {
+        padding: var(--fd-space-sm);
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: var(--fd-space-sm);
+    }
+    fd-ui-icon {
+        inset-block-start: calc(50% - 10px);
+        inset-inline-end: var(--fd-space-sm);
+    }
+}
+
+// These corners illustrate both styles regardless of the current selection.
+.window {
+    --corner: 10px;
+    width: 54px;
+    height: calc(var(--sample-height) + 6px);
+    flex: none;
+    display: grid;
+    grid-template-columns: 12px 1fr;
+    align-items: center;
+    gap: var(--fd-space-xxs);
+    padding: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+    background: var(--fd-bg-surface-raised);
+    color: var(--fd-color-primary-600);
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    box-shadow: var(--fd-shadow-xs);
+    border-radius: var(--corner);
+
+    &::before,
+    &::after,
+    span {
+        content: '';
+        background: currentColor;
+        border-radius: var(--corner);
+    }
+    &::before {
+        height: 12px;
+        opacity: 0.3;
+    }
+    span {
+        height: 4px;
+        opacity: 0.45;
+    }
+    &::after {
+        grid-column: 1 / -1;
+        height: 6px;
+    }
+}
+[data-appearance-choice='modern'] .window {
+    --corner: 2px;
+}
+.surface {
+    height: 50px;
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(
+            circle 19px at 31% 46%,
+            var(--fd-color-primary-500),
+            color-mix(in srgb, var(--fd-color-primary-500) 55%, var(--fd-color-white)) 95%,
+            transparent
+        ),
+        radial-gradient(circle 17px at 65% 76%, var(--fd-color-orange-500), var(--fd-color-amber-300) 95%, transparent),
+        linear-gradient(120deg, var(--fd-bg-surface-muted), var(--fd-bg-brand-tint-strong));
+
+    span {
+        width: min(72px, 56%);
+        height: var(--sample-height);
+        display: grid;
+        align-content: center;
+        gap: var(--fd-space-xxs);
+        padding-inline: var(--fd-space-xs);
+        border-radius: var(--fd-radius-sm);
+        border: var(--fd-border-default);
+        background: var(--fd-bg-surface-raised);
+        box-shadow: var(--fd-shadow-sm);
+
+        &::before,
+        &::after {
+            content: '';
+            height: 3px;
+            background: var(--fd-color-text-muted);
+            opacity: 0.6;
+            border-radius: var(--fd-radius-pill);
+        }
+        &::after {
+            width: 65%;
+            opacity: 0.4;
+        }
+    }
+}
+[data-appearance-choice='matte'] .surface span {
+    background: color-mix(in srgb, var(--fd-bg-surface-raised) 88%, var(--fd-color-text-muted));
+    box-shadow: none;
+}
+[data-appearance-choice='glass'] .surface span {
+    background: color-mix(in srgb, var(--fd-bg-surface-raised) 55%, transparent);
+    border-color: color-mix(in srgb, var(--fd-color-white) 64%, transparent);
+    backdrop-filter: blur(5px);
+}
+p {
+    display: flex;
+    gap: var(--fd-space-xxs);
+    margin: var(--fd-space-sm) 0 0;
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-caption-size);
+    line-height: var(--fd-text-caption-line-height);
+}
+@container (max-width: 455px) {
+    .samples {
+        gap: var(--fd-space-xxs);
+    }
+    button {
+        font-size: var(--fd-text-caption-size);
+    }
+    .samples button fd-ui-icon {
+        inset-inline-end: 6px;
+        inset-block-start: 6px;
+        width: 17px;
+        height: 17px;
+    }
+    fd-appearance-landscape {
+        height: 50px;
+    }
+    .samples--styles button {
+        flex-direction: column;
+        gap: var(--fd-space-xxs);
+        padding: var(--fd-space-xs) var(--fd-space-xxs);
+    }
+    .window {
+        width: 46px;
+        height: var(--sample-height);
+        padding: var(--fd-space-xxs);
+    }
+}
+@container (max-width: 280px) {
+    button {
+        font-size: var(--fd-text-helper-size);
+        padding-inline: var(--fd-space-micro);
+    }
+    .samples--styles .window {
+        margin-inline-end: var(--fd-space-sm);
+    }
+}

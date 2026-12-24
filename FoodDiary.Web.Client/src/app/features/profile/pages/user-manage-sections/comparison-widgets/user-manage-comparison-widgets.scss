@@ -76,6 +76,15 @@
             text-overflow: ellipsis;
         }
     }
+    &__theme::before {
+        content: '';
+        display: inline-block;
+        width: 0.75em;
+        height: 0.75em;
+        margin-inline-end: var(--fd-space-xs);
+        border-radius: 50%;
+        background: var(--fd-color-primary-600);
+    }
     &__icon {
         display: inline-flex;
         place-content: center;
@@ -152,10 +161,10 @@
     }
 }
 @container (max-width: 355px) {
-    .settings [data-profile-settings='coach'] summary > span {
+    .settings :is([data-profile-settings='coach'], [data-profile-settings='appearance']) summary > span {
         font-size: var(--fd-text-caption-size);
     }
-    .settings :not([data-profile-settings='coach']) > summary {
+    .settings :not([data-profile-settings='coach'], [data-profile-settings='appearance']) > summary {
         grid-template-columns: auto minmax(0, 1fr) auto;
         > span {
             display: none;

@@ -43,7 +43,7 @@ beforeEach(() => {
         invalidBirthDate.set(invalid);
     });
     fixture.componentRef.setInput('userForm', userForm);
-    for (const name of ['genderOptions', 'languageOptions', 'themeOptions', 'uiStyleOptions', 'activityLevelOptions']) {
+    for (const name of ['genderOptions', 'languageOptions', 'activityLevelOptions']) {
         fixture.componentRef.setInput(name, []);
     }
     fixture.componentRef.setInput('currentWeight', null);

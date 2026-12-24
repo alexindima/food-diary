@@ -43,40 +43,6 @@
         </div>
 
         <fd-ui-button
-            class="dashboard__appearance-action"
-            data-tour-id="dashboard-appearance"
-            appearance="toolbar"
-            variant="secondary"
-            fill="outline"
-            icon="palette"
-            [disabled]="layout.isEditingLayout()"
-            [ariaLabel]="'DASHBOARD.ACTIONS.OPEN_APPEARANCE' | translate"
-            [fdUiHint]="
-                layout.isEditingLayout()
-                    ? ('DISABLED_HINTS.EDIT_LAYOUT_ACTIVE' | translate)
-                    : ('DASHBOARD.ACTIONS.OPEN_APPEARANCE' | translate)
-            "
-            (click)="openAppearanceDialogAsync()"
-        />
-
-        <fd-ui-button
-            class="dashboard__push-action"
-            data-tour-id="dashboard-notifications"
-            appearance="toolbar"
-            variant="secondary"
-            fill="outline"
-            icon="notifications"
-            [disabled]="layout.isEditingLayout()"
-            [ariaLabel]="'DASHBOARD.ACTIONS.OPEN_NOTIFICATION_SETTINGS' | translate"
-            [fdUiHint]="
-                layout.isEditingLayout()
-                    ? ('DISABLED_HINTS.EDIT_LAYOUT_ACTIVE' | translate)
-                    : ('DASHBOARD.ACTIONS.OPEN_NOTIFICATION_SETTINGS' | translate)
-            "
-            (click)="openNotificationSettingsAsync()"
-        />
-
-        <fd-ui-button
             class="dashboard__tour-action"
             data-tour-id="dashboard-tour-help"
             appearance="toolbar"

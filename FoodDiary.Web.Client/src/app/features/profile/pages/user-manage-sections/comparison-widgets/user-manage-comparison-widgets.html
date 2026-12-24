@@ -193,27 +193,17 @@
                         <fd-ui-icon class="settings__icon" name="palette" /><strong>{{
                             'USER_MANAGE.COMPARISON.APPEARANCE' | translate
                         }}</strong
-                        ><span>{{ selectedTheme() }}</span
+                        ><span class="settings__theme">{{ selectedTheme() | translate }}</span
                         ><fd-ui-icon class="settings__arrow" name="expand_more" />
                     </summary>
-                    <div class="settings__content">
-                        <div class="settings__fields">
-                            <fd-ui-select
-                                size="sm"
-                                [formField]="userForm().theme"
-                                [label]="'USER_MANAGE.THEME' | translate"
-                                [options]="themeOptions()"
-                                (valueChange)="commitSelection('theme', $event)"
-                            />
-                            <fd-ui-select
-                                size="sm"
-                                [formField]="userForm().uiStyle"
-                                [label]="'USER_MANAGE.UI_STYLE' | translate"
-                                [options]="uiStyleOptions()"
-                                (valueChange)="commitSelection('uiStyle', $event)"
-                            />
-                        </div>
-                    </div>
+                    <fd-appearance-samples
+                        [theme]="userForm().theme().value()"
+                        [uiStyle]="userForm().uiStyle().value()"
+                        [surfaceStyle]="userForm().surfaceStyle().value()"
+                        (themeSelected)="commitSelection('theme', $event)"
+                        (uiStyleSelected)="commitSelection('uiStyle', $event)"
+                        (surfaceStyleSelected)="commitSelection('surfaceStyle', $event)"
+                    />
                 </details>
                 <details class="settings__details" name="profile-application" data-profile-settings="locale">
                     <summary>

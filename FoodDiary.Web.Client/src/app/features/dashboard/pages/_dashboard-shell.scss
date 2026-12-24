@@ -15,8 +15,7 @@
     }
 
     &--editing {
-        .dashboard__date-button,
-        .dashboard__push-action {
+        .dashboard__date-button {
             pointer-events: none;
         }
     }

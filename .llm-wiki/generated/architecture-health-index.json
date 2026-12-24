@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 122,
+    "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 178,
+    "componentsWithoutDirectSpecs": 180,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -1068,14 +1068,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-export-dialog/cycle-export-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-export-dialog/cycle-export-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-export-dialog/cycle-export-dialog.spec.ts"
-    },
-    {
-      "class": "DashboardNotificationSettingsDialogComponent",
-      "selector": "fd-dashboard-notification-settings-dialog",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog.spec.ts"
     },
     {
       "class": "NutritionDetailsDialogComponent",
@@ -6632,6 +6624,67 @@
         }
       ],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AppearanceLandscapeComponent",
+      "selector": "fd-appearance-landscape",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-landscape.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-landscape.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-landscape.scss"
+      ],
+      "inputs": [
+        {
+          "name": "theme",
+          "type": "AppThemeName",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AppearanceSamplesComponent",
+      "selector": "fd-appearance-samples",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-samples.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-samples.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-samples.scss"
+      ],
+      "inputs": [
+        {
+          "name": "theme",
+          "type": "AppThemeName | null",
+          "required": true
+        },
+        {
+          "name": "uiStyle",
+          "type": "AppUiStyleName | null",
+          "required": true
+        },
+        {
+          "name": "surfaceStyle",
+          "type": "AppSurfaceStyleName",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "surfaceStyleSelected",
+          "type": "AppSurfaceStyleName"
+        },
+        {
+          "name": "themeSelected",
+          "type": "AppThemeName"
+        },
+        {
+          "name": "uiStyleSelected",
+          "type": "AppUiStyleName"
+        }
+      ],
       "specPath": null
     },
     {

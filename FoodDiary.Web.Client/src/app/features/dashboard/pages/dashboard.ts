@@ -10,7 +10,6 @@ import {
     inject,
     input,
     signal,
-    type Type,
     untracked,
     viewChild,
 } from '@angular/core';
@@ -21,8 +20,6 @@ import { FdTourService } from 'fd-tour';
 import { FdUiFocusWhenDirective, FdUiHintDirective, FdUiPreventUnloadDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDatePickerButtonComponent } from 'fd-ui-kit/date-picker-button/fd-ui-date-picker-button';
-import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
 
 import type { AiInputBarResult } from '../../../components/shared/ai-input-bar/ai-input-bar.types';
@@ -40,7 +37,6 @@ import { UserFacade } from '../../../shared/lib/user.facade';
 import { calendarDate } from '../../../shared/models/semantics/date-value';
 import { entityId, type HydrationEntryId } from '../../../shared/models/semantics/entity-id';
 import { ViewportService } from '../../../shared/platform/viewport.service';
-import { ThemeService } from '../../../shared/theme/theme.service';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../shared/ui/layout/page-container.directive';
 import { AiMealCreateFacade } from '../../meals/contracts/ai-meal-create';
@@ -126,10 +122,8 @@ export class DashboardComponent {
     private readonly router = inject(Router);
     private readonly navigationService = inject(NavigationService);
     private readonly destroyRef = inject(DestroyRef);
-    private readonly dialogService = inject(FdUiDialogService);
     private readonly translateService = inject(TranslateService);
     private readonly unsavedChangesService = inject(UnsavedChangesService);
-    private readonly themeService = inject(ThemeService);
     protected readonly isMobile = inject(ViewportService).isMobile;
     private readonly aiMealCreateFacade = inject(AiMealCreateFacade);
     private readonly tourService = inject(FdTourService);
@@ -167,7 +161,6 @@ export class DashboardComponent {
     });
     private readonly languageChange = toSignal(this.translateService.onLangChange);
     private readonly fastingPriorityOnOpen = signal<boolean | null>(null);
-    private toolbarDialogOpening = false;
 
     private readonly dashboardRoot = viewChild.required<ElementRef<HTMLElement>>('dashboardRoot');
     private resizeObserver: ResizeObserver | null = null;
@@ -462,56 +455,6 @@ export class DashboardComponent {
 
     protected async openProfileAsync(): Promise<void> {
         await this.navigationService.navigateToProfileAsync();
-    }
-
-    protected async openNotificationSettingsAsync(): Promise<void> {
-        await this.openToolbarDialogAsync(
-            async () => {
-                const { DashboardNotificationSettingsDialogComponent } =
-                    await import('../dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog');
-                return DashboardNotificationSettingsDialogComponent;
-            },
-            () => ({ preset: 'form' }),
-        );
-    }
-
-    protected async openAppearanceDialogAsync(): Promise<void> {
-        await this.openToolbarDialogAsync(
-            async () => {
-                const { AppearanceDialogComponent } = await import('../../../components/shared/appearance-dialog/appearance-dialog');
-                return AppearanceDialogComponent;
-            },
-            () => ({
-                size: 'md',
-                data: {
-                    theme: this.themeService.theme(),
-                    uiStyle: this.themeService.uiStyle(),
-                },
-            }),
-        );
-    }
-
-    private async openToolbarDialogAsync<T, D>(load: () => Promise<Type<T>>, getConfig: () => FdUiDialogConfig<D>): Promise<void> {
-        if (this.toolbarDialogOpening) {
-            return;
-        }
-
-        this.toolbarDialogOpening = true;
-        try {
-            const component = await load();
-            if (!this.destroyRef.destroyed) {
-                this.closeDialogOnDestroy(this.dialogService.open(component, getConfig()));
-            }
-        } finally {
-            this.toolbarDialogOpening = false;
-        }
-    }
-
-    private closeDialogOnDestroy<T, R>(dialog: FdUiDialogRef<T, R>): void {
-        const unregisterClose = this.destroyRef.onDestroy(() => {
-            dialog.close();
-        });
-        dialog.afterClosed().subscribe({ complete: unregisterClose });
     }
 
     protected startDashboardWelcomeTour(force = true): void {

@@ -105,6 +105,7 @@ describe('user manage form mapper', () => {
             language: 'ru',
             theme: 'ocean',
             uiStyle: 'classic',
+            surfaceStyle: 'normal',
             birthDate: '1990-05-10',
             heightCm: USER.heightCm,
             activityLevel: USER.activityLevel,
@@ -125,6 +126,7 @@ describe('user manage form mapper', () => {
                 language: '',
                 theme: 'unsupported',
                 uiStyle: 'unsupported',
+                surfaceStyle: 'unsupported',
                 activityLevel: undefined,
             }),
         ).toMatchObject({
@@ -132,6 +134,7 @@ describe('user manage form mapper', () => {
             language: null,
             theme: null,
             uiStyle: null,
+            surfaceStyle: 'normal',
             activityLevel: null,
         });
     });

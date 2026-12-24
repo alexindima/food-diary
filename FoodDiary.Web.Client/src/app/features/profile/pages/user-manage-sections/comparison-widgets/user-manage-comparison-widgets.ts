@@ -29,9 +29,10 @@ import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-
 import { MeasurementSystemService } from '../../../../../shared/measurements/measurement-system.service';
 import type { ImageSelection } from '../../../../../shared/models/image-upload.data';
 import type { ActivityLevelOption, Gender } from '../../../../../shared/models/user.data';
-import type { AppThemeName, AppUiStyleName } from '../../../../../theme/app-theme.config';
+import { APP_THEMES_BY_NAME, DEFAULT_APP_THEME } from '../../../../../theme/app-theme.config';
 import type { UserFormValues, UserManageAccountFormPatch, UserManageBodyFormPatch } from '../../../lib/user-manage.types';
 import type { AutosaveField } from '../../../lib/user-manage-form.mapper';
+import { AppearanceSamplesComponent } from '../appearance-samples/appearance-samples';
 import { ProfileCoverComponent } from '../profile-cover/profile-cover';
 import { ProfileMetricsComponent } from './profile-metrics';
 
@@ -48,6 +49,7 @@ type ImperialHeightDraft = {
     imports: [
         FormField,
         TranslatePipe,
+        AppearanceSamplesComponent,
         ProfileCoverComponent,
         ProfileMetricsComponent,
         FdUiAutocompleteComponent,
@@ -90,8 +92,6 @@ export class UserManageComparisonWidgetsComponent {
     public readonly userForm = input.required<FieldTree<UserFormValues>>();
     public readonly genderOptions = input.required<Array<FdUiSelectOption<Gender | null>>>();
     public readonly languageOptions = input.required<Array<FdUiSelectOption<string | null>>>();
-    public readonly themeOptions = input.required<Array<FdUiSelectOption<AppThemeName | null>>>();
-    public readonly uiStyleOptions = input.required<Array<FdUiSelectOption<AppUiStyleName | null>>>();
     public readonly activityLevelOptions = input.required<Array<FdUiSelectOption<ActivityLevelOption | null>>>();
     public readonly currentWeight = input.required<number | null | undefined>();
     public readonly currentWaist = input.required<number | null>();
@@ -150,9 +150,7 @@ export class UserManageComparisonWidgetsComponent {
 
     protected readonly measurementSystem = this.measurements.system;
 
-    protected readonly selectedTheme = computed(
-        () => this.themeOptions().find(option => option.value === this.userForm().theme().value())?.label,
-    );
+    protected readonly selectedTheme = computed(() => APP_THEMES_BY_NAME[this.userForm().theme().value() ?? DEFAULT_APP_THEME].labelKey);
     protected readonly selectedLanguage = computed(
         () => this.languageOptions().find(option => option.value === this.userForm().language().value())?.label,
     );
@@ -264,7 +262,7 @@ export class UserManageComparisonWidgetsComponent {
         }
     }
 
-    protected commitSelection<K extends 'gender' | 'theme' | 'uiStyle' | 'language' | 'timeZoneId'>(
+    protected commitSelection<K extends 'gender' | 'theme' | 'uiStyle' | 'surfaceStyle' | 'language' | 'timeZoneId'>(
         field: K,
         value: UserFormValues[K],
     ): void {

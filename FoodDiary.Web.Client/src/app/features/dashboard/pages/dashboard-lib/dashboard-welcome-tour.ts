@@ -33,13 +33,6 @@ export const DASHBOARD_WELCOME_TOUR: LocalizedTourConfig = {
             placement: 'left',
         },
         {
-            id: 'appearance',
-            target: 'dashboard-appearance',
-            titleKey: 'APPEARANCE_TITLE',
-            descriptionKey: 'APPEARANCE_TEXT',
-            placement: 'bottom',
-        },
-        {
             id: 'header-actions',
             target: 'dashboard-layout-settings',
             titleKey: 'SETTINGS_TITLE',

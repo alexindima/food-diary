@@ -1,0 +1,44 @@
+<svg width="100%" height="100%" focusable="false" aria-hidden="true">
+    @if (theme() === 'dark') {
+        <g fill="var(--sun)">
+            <circle cx="11%" cy="27%" r=".85" />
+            <circle cx="23%" cy="17%" r=".7" />
+            <circle cx="40%" cy="26%" r=".6" />
+            <circle cx="48%" cy="10%" r=".8" />
+            <circle cx="91%" cy="17%" r=".85" />
+            <svg x="34%" y="13%" overflow="visible">
+                <path d="M0-3 1-1 3 0 1 1 0 3-1 1-3 0-1-1Z" />
+            </svg>
+            <svg x="80%" y="22%" overflow="visible">
+                <path d="M0-2.5 .7-.7 2.5 0 .7 .7 0 2.5-.7 .7-2.5 0-.7-.7Z" />
+            </svg>
+        </g>
+    }
+    <svg x="11%" viewBox="0 0 70 70" fill="var(--sun)">
+        <circle cx="35" cy="22" r="20" opacity=".13" />
+        <circle cx="35" cy="22" r="15" opacity=".22" />
+        @if (theme() === 'dark') {
+            <path d="M38 11A11.4 11.4 0 1 0 46 26A10.5 10.5 0 0 1 38 11Z" />
+        } @else {
+            <circle cx="35" cy="22" r="11" />
+        }
+    </svg>
+    <svg viewBox="0 0 180 70" preserveAspectRatio="none">
+        <path fill="var(--far)" d="M0 38 20 23 42 37 60 29 89 44 116 34 138 26 151 32 168 21 180 31V70H0Z" />
+        <path fill="var(--mid)" d="M0 54 22 44 52 21 81 43 100 49 130 36 147 44 180 28V70H0Z" />
+        <path fill="var(--fd-color-white)" opacity=".55" d="m32 36 20-15 14 11-11-5-3 4-3-3Z" />
+        <path fill="var(--near)" d="M0 30 21 37 48 48 79 54 101 50 124 45 146 49 180 36V70H0Z" />
+        <path fill="var(--horizon)" opacity=".56" d="M42 56H143L106 70H51Z" />
+        <path fill="var(--mid)" d="M64 59H125L103 60 85 61 116 62 91 64H67Z" />
+        <path fill="var(--land)" d="M0 40Q23 49 52 56L78 60 49 62 80 65 94 70H0Z M180 42Q149 50 116 59L127 61 110 64 101 70H180Z" />
+        <path fill="var(--tree)" d="M0 54 25 58 52 70H0ZM180 52 153 56 129 64 116 70H180Z" />
+    </svg>
+    <svg width="42%" viewBox="0 0 48 70" preserveAspectRatio="xMinYMax meet" fill="var(--tree)">
+        <path d="M0 54 23 57 48 70H0Z" />
+        <path d="M16 29l-5 13h2L8 51h3L5 60h22l-6-9h3l-5-9h2Z M32 45l-4 9h2l-5 10h14l-5-10h2Z" />
+    </svg>
+    <svg x="58%" width="42%" viewBox="132 0 48 70" preserveAspectRatio="xMaxYMax meet" fill="var(--tree)">
+        <path d="M180 52 153 56 132 70H180Z" />
+        <path d="M158 31l-5 13h2l-6 15h18l-6-15h2Z M173 25l-6 15h3l-7 12h3l-6 9h23l-6-9h4l-8-12h4Z M142 43l-4 9h2l-5 12h14l-5-12h2Z" />
+    </svg>
+</svg>

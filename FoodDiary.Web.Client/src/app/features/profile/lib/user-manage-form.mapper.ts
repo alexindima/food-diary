@@ -5,10 +5,10 @@ import type { ImageSelection } from '../../../shared/models/image-upload.data';
 import { imageSelection } from '../../../shared/models/image-upload.data';
 import { type ActivityLevelOption, Gender, UpdateUserDto, type User } from '../../../shared/models/user.data';
 import {
-    APP_THEMES,
-    APP_UI_STYLES,
     type AppThemeName,
     type AppUiStyleName,
+    DEFAULT_APP_SURFACE_STYLE,
+    isAppSurfaceStyleName,
     isAppThemeName,
     isAppUiStyleName,
 } from '../../../theme/app-theme.config';
@@ -20,8 +20,6 @@ export type UserManageSelectOptions = {
     genderOptions: Array<FdUiSelectOption<Gender | null>>;
     activityLevelOptions: Array<FdUiSelectOption<ActivityLevelOption | null>>;
     languageOptions: Array<FdUiSelectOption<string | null>>;
-    themeOptions: Array<FdUiSelectOption<AppThemeName | null>>;
-    uiStyleOptions: Array<FdUiSelectOption<AppUiStyleName | null>>;
 };
 
 export function createUserManageFormModel(): UserFormValues {
@@ -36,6 +34,7 @@ export function createUserManageFormModel(): UserFormValues {
         language: null,
         theme: null,
         uiStyle: null,
+        surfaceStyle: DEFAULT_APP_SURFACE_STYLE,
         heightCm: null,
         activityLevel: null,
         stepGoal: null,
@@ -63,14 +62,6 @@ export function buildUserManageSelectOptions(translate: (key: string) => string)
             label: translate(`USER_MANAGE.LANGUAGE_OPTIONS.${code.toUpperCase()}`),
             value: code,
         })),
-        themeOptions: APP_THEMES.map(theme => ({
-            label: translate(`USER_MANAGE.THEME_OPTIONS.${theme.name.toUpperCase()}`),
-            value: theme.name,
-        })),
-        uiStyleOptions: APP_UI_STYLES.map(style => ({
-            label: translate(`USER_MANAGE.UI_STYLE_OPTIONS.${style.name.toUpperCase()}`),
-            value: style.name,
-        })),
     };
 }
 
@@ -84,6 +75,7 @@ export function mapUserToForm(user: User): Partial<UserFormValues> {
         language: normalizeLanguage(user.language),
         theme: normalizeTheme(user.theme),
         uiStyle: normalizeUiStyle(user.uiStyle),
+        surfaceStyle: isAppSurfaceStyleName(user.surfaceStyle) ? user.surfaceStyle : DEFAULT_APP_SURFACE_STYLE,
         birthDate: mapUserBirthDate(user.birthDate),
         heightCm: toNullable(user.heightCm),
         activityLevel: user.activityLevel ?? null,
@@ -91,13 +83,19 @@ export function mapUserToForm(user: User): Partial<UserFormValues> {
     };
 }
 
-export const autosaveFields = ['firstName', 'lastName', 'birthDate', 'gender', 'theme', 'uiStyle', 'language', 'timeZoneId'] as const;
+const profileFields = ['firstName', 'lastName', 'birthDate', 'gender', 'language', 'timeZoneId'] as const;
+export const autosaveFields = [...profileFields, 'theme', 'uiStyle', 'surfaceStyle'] as const;
 export type AutosaveField = (typeof autosaveFields)[number];
 
+export function isAppearanceField(field: AutosaveField): field is 'theme' | 'uiStyle' | 'surfaceStyle' {
+    return field === 'theme' || field === 'uiStyle' || field === 'surfaceStyle';
+}
+
 export function buildUserUpdateDto(formData: Partial<UserFormValues>, baseline?: UserFormValues): UpdateUserDto {
-    const dto = new UpdateUserDto(formData);
+    // Appearance has its own partial update endpoint, including during a metrics save.
+    const dto = new UpdateUserDto({ ...formData, theme: undefined, uiStyle: undefined });
     if (baseline !== undefined) {
-        for (const field of autosaveFields) {
+        for (const field of profileFields) {
             if (formData[field] === baseline[field]) {
                 dto[field] = undefined;
             }

@@ -22,7 +22,6 @@ import { provideTranslateTesting } from '../../../testing/translate-testing.modu
 import type { AiInputBarResult } from '../../components/shared/ai-input-bar/ai-input-bar.types';
 import { NutritionWeeklyTrendCardComponent } from '../../components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card';
 import { AuthService } from '../../services/auth.service';
-import { FrontendObservabilityService } from '../../services/frontend-observability.service';
 import type { HydrationEntryHttpResponse } from '../../shared/api/sdk/generated/model/hydration-entry-http-response';
 import type { MealHttpResponse } from '../../shared/api/sdk/generated/model/meal-http-response';
 import { UserService } from '../../shared/api/user.service';
@@ -34,9 +33,6 @@ import type { Meal } from '../../shared/models/meal.data';
 import { calendarDate, utcInstant } from '../../shared/models/semantics/date-value';
 import { entityId } from '../../shared/models/semantics/entity-id';
 import type { DashboardLayoutSettings, User } from '../../shared/models/user.data';
-import { BrowserNotificationCapabilityService } from '../../shared/notifications/browser-notification-capability.service';
-import { NotificationService } from '../../shared/notifications/notification.service';
-import { PushNotificationService } from '../../shared/notifications/push-notification.service';
 import { ViewportService } from '../../shared/platform/viewport.service';
 import { PrivacyConsentFacade } from '../../shared/privacy/privacy-consent.facade';
 import { CALORIE_GOAL_ACTIONS, type CalorieGoalActions } from '../goals/contracts/calorie-goal-actions';
@@ -80,19 +76,6 @@ const SUMMARY = 'fd-day-nutrition-summary';
 const CALORIES = `${SUMMARY} .day-summary__calories`;
 const INLINE_DETAILS = 'fd-day-summary-details';
 const CURRENT_MEAL = 'fd-day-summary-pulse .meal-heading';
-const TOOLBAR_DIALOGS = [
-    {
-        action: 'DASHBOARD.ACTIONS.OPEN_APPEARANCE',
-        selector: 'fd-appearance-dialog',
-        loadAsync: async (): Promise<unknown> => import('../../components/shared/appearance-dialog/appearance-dialog'),
-    },
-    {
-        action: 'DASHBOARD.ACTIONS.OPEN_NOTIFICATION_SETTINGS',
-        selector: 'fd-dashboard-notification-settings-dialog',
-        loadAsync: async (): Promise<unknown> =>
-            import('./dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog'),
-    },
-];
 
 type DashboardFixture = {
     harness: RouterTestingHarness;
@@ -144,7 +127,6 @@ async function renderDashboardAsync(
             provideHttpClientTesting(),
             ...dashboardBoundaryProviders(options.realMealComposer),
             ...(options.realHydration === true ? [{ provide: HYDRATION_ACTIONS, useExisting: HydrationService }] : []),
-            ...notificationBoundaryProviders(),
             { provide: CALORIE_GOAL_ACTIONS, useValue: { updateGoals: updateGoal } },
             {
                 provide: DEVELOPMENT_SCREENS,
@@ -208,28 +190,6 @@ function dashboardBoundaryProviders(isPremium = false): Provider[] {
         { provide: AuthService, useValue: { isAuthenticated: signal(true), isPremium: signal(isPremium), getUserId: (): null => null } },
         { provide: LocalizationService, useValue: { getCurrentLanguage: (): string => 'en' } },
         { provide: ViewportService, useValue: { isMobile: signal(false) } },
-    ];
-}
-
-function notificationBoundaryProviders(): Provider[] {
-    return [
-        {
-            provide: NotificationService,
-            useValue: {
-                getNotificationPreferences: vi.fn<NotificationService['getNotificationPreferences']>().mockReturnValue(
-                    of({
-                        pushNotificationsEnabled: false,
-                        fastingPushNotificationsEnabled: true,
-                        socialPushNotificationsEnabled: true,
-                        fastingCheckInReminderHours: 12,
-                        fastingCheckInFollowUpReminderHours: 20,
-                    }),
-                ),
-            },
-        },
-        { provide: BrowserNotificationCapabilityService, useValue: { getPermission: (): NotificationPermission => 'default' } },
-        { provide: PushNotificationService, useValue: { isSupported: signal(false), isSubscribed: signal(false), isBusy: signal(false) } },
-        { provide: FrontendObservabilityService, useValue: { recordNotificationSettingsViewed: vi.fn() } },
     ];
 }
 
@@ -1289,44 +1249,6 @@ async function findLazyDialogAsync(
     });
 }
 
-describe('Dashboard lazy toolbar dialogs', () => {
-    it.each(TOOLBAR_DIALOGS)('renders the dialog for $action while the dashboard still owns the action', async toolbar => {
-        const { harness, dialogs } = await renderDashboardAsync();
-        button(element(harness, '.dashboard'), toolbar.action).click();
-        await findLazyDialogAsync(harness, toolbar);
-        dialogs.closeAll();
-        expect(document.querySelector(toolbar.selector)).toBeNull();
-    });
-
-    it.each(TOOLBAR_DIALOGS)('ignores $action when its owner closes before the imported dialog is ready', async toolbar => {
-        const { harness, dialogs } = await renderDashboardAsync();
-        const open = vi.spyOn(dialogs, 'open');
-        button(element(harness, '.dashboard'), toolbar.action).click();
-        harness.fixture.destroy();
-        await toolbar.loadAsync();
-
-        expect(open).not.toHaveBeenCalled();
-        expect(document.querySelector(toolbar.selector)).toBeNull();
-    });
-});
-
-describe('Dashboard repeated toolbar activation', () => {
-    it.each(TOOLBAR_DIALOGS)('opens one dialog for repeated $action clicks and allows reopening after close', async toolbar => {
-        const { harness } = await renderDashboardAsync();
-        const trigger = button(element(harness, '.dashboard'), toolbar.action);
-        trigger.click();
-        trigger.click();
-        const opened = await findLazyDialogAsync(harness, toolbar);
-
-        button(opened, 'COMMON.CLOSE').click();
-        redraw(harness);
-        expect(document.querySelector(toolbar.selector)).toBeNull();
-
-        trigger.click();
-        await findLazyDialogAsync(harness, toolbar);
-    });
-});
-
 function nutritionSnapshot(day = DASHBOARD_DATE): DashboardSnapshot {
     const breakfast = nutritionMealFixture({
         id: 'breakfast',
@@ -1698,25 +1620,8 @@ function dashboardSnapshotWithTdee(target: number): DashboardSnapshot {
     };
 }
 
-describe('Mounted Dashboard dialog ownership', () => {
+describe('Mounted Dashboard route changes', () => {
     const anotherDashboardDay = '/dashboard?date=2026-05-17';
-
-    it.each(TOOLBAR_DIALOGS)('keeps $action while changing the Dashboard date and closes it on route departure', async toolbar => {
-        const { harness } = await renderDashboardAsync();
-        const dashboard = element(harness, '.dashboard');
-        button(dashboard, toolbar.action).click();
-        const dialog = await findLazyDialogAsync(harness, toolbar);
-
-        await harness.navigateByUrl(anotherDashboardDay, DashboardComponent);
-        redraw(harness);
-        expect(element(harness, '.dashboard')).toBe(dashboard);
-        expect(document.querySelector(toolbar.selector)).toBe(dialog);
-
-        await harness.navigateByUrl(OTHER_URL, OtherPageComponent);
-        redraw(harness);
-        expect(harness.routeNativeElement?.textContent).toContain('Another page');
-        expect(document.querySelector(toolbar.selector)).toBeNull();
-    });
 
     it('resets summary selection on day changes and cancels an unfinished dashboard read on departure', async () => {
         const { harness, router, readSnapshot, refreshSnapshot } = await renderDashboardAsync(nutritionSnapshot());
@@ -1769,12 +1674,17 @@ describe('Dashboard controls with partial data', () => {
     });
 
     it('launches the welcome tour from the toolbar and disables it while arranging cards', async () => {
+        useDashboardDay();
         const { harness } = await renderDashboardAsync();
         const dashboard = element(harness, '.dashboard');
         const launch = button(dashboard, 'DASHBOARD.ACTIONS.START_TOUR');
         const start = vi.spyOn(TestBed.inject(FdTourService), 'start').mockReturnValue(true);
         launch.click();
         expect(start).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'dashboard-welcome' }), { force: true });
+        const steps = requiredItem(start.mock.calls, 0)[0].steps;
+        for (const step of steps) {
+            expect(dashboard.querySelector(step.target), step.id).toBeInstanceOf(HTMLElement);
+        }
 
         button(dashboard, EDIT_ACTION).click();
         expect(launch.disabled).toBe(false);
