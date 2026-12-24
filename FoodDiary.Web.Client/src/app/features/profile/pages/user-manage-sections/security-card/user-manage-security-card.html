@@ -1,19 +1,41 @@
-<section class="user-manage__security-group" aria-labelledby="login-methods-title">
+@if (panel(); as activePanel) {
+    <div class="user-manage__security-heading">
+        <fd-ui-button
+            data-testid="security-back"
+            type="button"
+            fill="text"
+            size="sm"
+            icon="chevron_left"
+            iconSize="sm"
+            ariaDescribedBy="security-panel-title"
+            [fdUiFocusWhen]="true"
+            (click)="showOverview()"
+        >
+            {{ 'USER_MANAGE.SECURITY_BACK' | translate }}
+        </fd-ui-button>
+        <h3 id="security-panel-title">
+            {{ (activePanel === 'passkeys' ? 'USER_MANAGE.PASSKEYS.TITLE' : 'USER_MANAGE.ACTIVE_SESSIONS_TITLE') | translate }}
+        </h3>
+    </div>
+}
+<section class="user-manage__security-group" aria-labelledby="login-methods-title" [hidden]="panel() !== null">
     <h3 id="login-methods-title">{{ 'USER_MANAGE.SIGN_IN_METHODS' | translate }}</h3>
     <ng-content />
-    <fd-user-manage-password-method
-        [available]="canUsePassword()"
-        [actionState]="passwordActionState()"
-        (passwordChange)="passwordChange.emit()"
-    />
+    <fd-user-manage-password-method [available]="canUsePassword()" [hasPassword]="hasPassword()" (passwordChange)="passwordChange.emit()" />
+</section>
+<div data-security-panel="passkeys" [hidden]="panel() === 'sessions'">
     @defer (on viewport; when focused()) {
-        <fd-user-manage-passkeys />
+        <fd-user-manage-passkeys [expanded]="panel() === 'passkeys'" (openDetails)="showPanel('passkeys')" />
     } @placeholder {
         <div class="user-manage__security-placeholder" aria-hidden="true"></div>
     }
-</section>
+</div>
 
-<section class="user-manage__security-group" aria-labelledby="login-providers-title">
+<section
+    class="user-manage__security-group user-manage__security-group--providers"
+    aria-labelledby="login-providers-title"
+    [hidden]="panel() !== null"
+>
     <h3 id="login-providers-title">{{ 'USER_MANAGE.SIGN_IN_PROVIDERS' | translate }}</h3>
     <div class="user-manage__security-row">
         <span class="user-manage__security-icon"
@@ -51,9 +73,9 @@
         } @else {
             <fd-ui-button
                 data-testid="google-link"
+                class="user-manage__security-action"
                 type="button"
-                variant="secondary"
-                fill="outline"
+                fill="text"
                 size="sm"
                 [ariaLabel]="(googleExpanded() ? 'COMMON.CANCEL' : 'USER_MANAGE.GOOGLE_CONNECT') | translate"
                 [ariaExpanded]="googleExpanded()"
@@ -61,7 +83,7 @@
                 [loading]="isLinkingGoogle()"
                 (click)="toggleGoogle()"
             >
-                {{ (googleExpanded() ? 'COMMON.CANCEL' : 'USER_MANAGE.CONNECT') | translate }}
+                <span>{{ (googleExpanded() ? 'COMMON.CANCEL' : 'USER_MANAGE.CONNECT') | translate }}</span>
             </fd-ui-button>
         }
     </div>
@@ -93,4 +115,6 @@
         (telegramUnlink)="telegramUnlink.emit()"
     />
 </section>
-<fd-user-manage-active-sessions />
+<div data-security-panel="sessions" [hidden]="panel() === 'passkeys'">
+    <fd-user-manage-active-sessions [expanded]="panel() === 'sessions'" (openDetails)="showPanel('sessions')" />
+</div>

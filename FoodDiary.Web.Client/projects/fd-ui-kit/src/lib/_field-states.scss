@@ -15,10 +15,5 @@
         .#{$field}__label {
             background: inherit;
         }
-
-        // The floating label straddles the surface outside the field and the fill inside.
-        .#{$field}--floating & .#{$field}__label {
-            background-image: linear-gradient(var(--fd-bg-surface-raised) 50%, transparent 50%);
-        }
     }
 }

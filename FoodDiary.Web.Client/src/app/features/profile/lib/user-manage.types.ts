@@ -52,8 +52,3 @@ export type ConnectedDeviceViewModel = {
 };
 
 export type ConnectedDevicesSectionState = 'loading' | 'content' | 'empty';
-
-export type PasswordActionState = {
-    buttonLabelKey: string;
-    descriptionKey: string;
-};

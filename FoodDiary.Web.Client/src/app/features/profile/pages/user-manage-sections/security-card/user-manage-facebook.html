@@ -21,8 +21,8 @@
         } @else {
             <fd-ui-button
                 type="button"
-                variant="secondary"
-                fill="outline"
+                class="user-manage__security-action"
+                fill="text"
                 size="sm"
                 data-testid="facebook-link"
                 [ariaLabel]="'AUTH.FACEBOOK.CONNECT' | translate"
@@ -31,7 +31,7 @@
                 [disabledReason]="'AUTH.FACEBOOK.SAVE_FIRST' | translate"
                 (click)="link()"
             >
-                {{ 'USER_MANAGE.CONNECT' | translate }}
+                <span>{{ 'USER_MANAGE.CONNECT' | translate }}</span>
             </fd-ui-button>
         }
     </div>

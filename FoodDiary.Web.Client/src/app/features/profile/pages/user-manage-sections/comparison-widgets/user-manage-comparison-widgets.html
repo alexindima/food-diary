@@ -15,7 +15,6 @@
         [currentWeight]="currentWeight() ?? null"
         [currentWaist]="currentWaist()"
         [hasChanges]="hasChanges()"
-        [hasOtherChanges]="hasOtherChanges()"
         [saving]="saving()"
         [(editing)]="editing"
         (cancelled)="cancelMetrics.emit()"
@@ -99,7 +98,13 @@
         <section>
             <h2>{{ 'USER_MANAGE.SETTINGS.ACCOUNT' | translate }}</h2>
             <fd-ui-card>
-                <details #personal class="settings__details" data-profile-settings="personal" data-tour-id="user-manage-account">
+                <details
+                    #personal
+                    class="settings__details"
+                    name="profile-account"
+                    data-profile-settings="personal"
+                    data-tour-id="user-manage-account"
+                >
                     <summary>
                         <fd-ui-icon class="settings__icon" name="person_outline" /><strong>{{
                             'USER_MANAGE.SETTINGS.PERSONAL' | translate
@@ -119,12 +124,16 @@
                                 [formField]="userForm().firstName"
                                 [label]="'USER_MANAGE.FIRST_NAME' | translate"
                                 (valueChange)="onTextFieldChange('firstName', $event)"
+                                (focusout)="commitPersonalInput('firstName', $event)"
+                                (keydown.enter)="commitPersonalInput('firstName', $event)"
                             />
                             <fd-ui-input
                                 data-user-field="lastName"
                                 [formField]="userForm().lastName"
                                 [label]="'USER_MANAGE.LAST_NAME' | translate"
                                 (valueChange)="onTextFieldChange('lastName', $event)"
+                                (focusout)="commitPersonalInput('lastName', $event)"
+                                (keydown.enter)="commitPersonalInput('lastName', $event)"
                             />
                             <fd-ui-date-input
                                 manualInputFormat="localized"
@@ -134,7 +143,9 @@
                                 [latestDate]="latestBirthDate"
                                 [invalidDateLabel]="'USER_MANAGE.BIRTH_DATE_INVALID' | translate"
                                 [label]="'USER_MANAGE.BIRTH_DATE' | translate"
-                                (valueChange)="birthDateEdited.emit()"
+                                (valueChange)="onBirthDateChange()"
+                                (focusout)="commitPersonalInput('birthDate', $event)"
+                                (keydown.enter)="commitPersonalInput('birthDate', $event)"
                                 (manualInputInvalidChange)="birthDateInputInvalidChange.emit($event)"
                             />
                             <fd-ui-select
@@ -143,12 +154,12 @@
                                 [formField]="userForm().gender"
                                 [label]="'USER_MANAGE.GENDER' | translate"
                                 [options]="genderOptions()"
-                                (valueChange)="userFormPatch.emit({ gender: $event })"
+                                (valueChange)="commitSelection('gender', $event)"
                             />
                         </div>
                     </div>
                 </details>
-                <details class="settings__details" data-profile-settings="security" [open]="securityRequested()">
+                <details class="settings__details" name="profile-account" data-profile-settings="security" [open]="securityRequested()">
                     <summary>
                         <fd-ui-icon class="settings__icon" name="lock_outline" /><strong>{{
                             'USER_MANAGE.SECURITY_SECTION' | translate
@@ -157,7 +168,12 @@
                     </summary>
                     <div class="settings__content"><ng-content select="[profileSecurity]" /></div>
                 </details>
-                <details class="settings__details" data-profile-settings="coach">
+                <details
+                    class="settings__details"
+                    name="profile-account"
+                    data-profile-settings="coach"
+                    data-tour-id="user-manage-dietologist"
+                >
                     <summary>
                         <fd-ui-icon class="settings__icon" name="group" /><strong>{{
                             'USER_MANAGE.DIETOLOGIST_SECTION' | translate
@@ -171,7 +187,7 @@
         <section>
             <h2>{{ 'USER_MANAGE.SETTINGS.APP' | translate }}</h2>
             <fd-ui-card>
-                <details class="settings__details" data-profile-settings="appearance">
+                <details class="settings__details" name="profile-application" data-profile-settings="appearance">
                     <summary>
                         <fd-ui-icon class="settings__icon" name="palette" /><strong>{{
                             'USER_MANAGE.COMPARISON.APPEARANCE' | translate
@@ -186,19 +202,19 @@
                                 [formField]="userForm().theme"
                                 [label]="'USER_MANAGE.THEME' | translate"
                                 [options]="themeOptions()"
-                                (valueChange)="userFormPatch.emit({ theme: $event })"
+                                (valueChange)="commitSelection('theme', $event)"
                             />
                             <fd-ui-select
                                 size="sm"
                                 [formField]="userForm().uiStyle"
                                 [label]="'USER_MANAGE.UI_STYLE' | translate"
                                 [options]="uiStyleOptions()"
-                                (valueChange)="userFormPatch.emit({ uiStyle: $event })"
+                                (valueChange)="commitSelection('uiStyle', $event)"
                             />
                         </div>
                     </div>
                 </details>
-                <details class="settings__details" data-profile-settings="locale">
+                <details class="settings__details" name="profile-application" data-profile-settings="locale">
                     <summary>
                         <fd-ui-icon class="settings__icon" name="language" /><strong>{{ 'USER_MANAGE.SETTINGS.LOCALE' | translate }}</strong
                         ><span>{{ selectedLanguage() }}</span
@@ -211,7 +227,7 @@
                                 [formField]="userForm().language"
                                 [label]="'USER_MANAGE.LANGUAGE' | translate"
                                 [options]="languageOptions()"
-                                (valueChange)="userFormPatch.emit({ language: $event })"
+                                (valueChange)="commitSelection('language', $event)"
                             />
                             <fd-ui-autocomplete
                                 size="sm"
@@ -242,7 +258,12 @@
                         </div>
                     </div>
                 </details>
-                <details class="settings__details" data-profile-settings="notifications">
+                <details
+                    class="settings__details"
+                    name="profile-application"
+                    data-profile-settings="notifications"
+                    data-tour-id="user-manage-notifications"
+                >
                     <summary>
                         <fd-ui-icon class="settings__icon" name="notifications_none" /><strong>{{
                             'USER_MANAGE.NOTIFICATIONS_SECTION' | translate

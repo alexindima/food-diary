@@ -3,6 +3,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    DestroyRef,
     ElementRef,
     inject,
     Injector,
@@ -16,6 +17,7 @@ import {
 } from '@angular/core';
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
+import { fdUiIsComposing } from 'fd-ui-kit';
 import { FdUiAutocompleteComponent, type FdUiAutocompleteOption } from 'fd-ui-kit/autocomplete/fd-ui-autocomplete';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
@@ -29,6 +31,7 @@ import type { ImageSelection } from '../../../../../shared/models/image-upload.d
 import type { ActivityLevelOption, Gender } from '../../../../../shared/models/user.data';
 import type { AppThemeName, AppUiStyleName } from '../../../../../theme/app-theme.config';
 import type { UserFormValues, UserManageAccountFormPatch, UserManageBodyFormPatch } from '../../../lib/user-manage.types';
+import type { AutosaveField } from '../../../lib/user-manage-form.mapper';
 import { ProfileCoverComponent } from '../profile-cover/profile-cover';
 import { ProfileMetricsComponent } from './profile-metrics';
 
@@ -58,11 +61,13 @@ type ImperialHeightDraft = {
     templateUrl: './user-manage-comparison-widgets.html',
     styleUrl: './user-manage-comparison-widgets.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '(click)': 'onSectionClick($event)' },
 })
 export class UserManageComparisonWidgetsComponent {
     protected readonly measurements = inject(MeasurementSystemService);
 
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly destroyRef = inject(DestroyRef);
     private readonly injector = inject(Injector);
     private readonly metrics = viewChild.required(ProfileMetricsComponent);
     private readonly personal = viewChild.required<ElementRef<HTMLDetailsElement>>('personal');
@@ -75,7 +80,6 @@ export class UserManageComparisonWidgetsComponent {
     public readonly securityRequested = input(false);
     public readonly saving = input(false);
     public readonly hasChanges = input(false);
-    public readonly hasOtherChanges = input(false);
     public readonly saveMetrics = output();
     public readonly cancelMetrics = output();
     protected readonly latestBirthDate = new Date();
@@ -94,6 +98,7 @@ export class UserManageComparisonWidgetsComponent {
     public readonly hasWaistLoadError = input(false);
 
     public readonly userFormPatch = output<UserManageAccountFormPatch | UserManageBodyFormPatch>();
+    public readonly fieldCommit = output<AutosaveField>();
     public readonly birthDateEdited = output();
     public readonly birthDateInputInvalidChange = output<boolean>();
     public readonly heightInputInvalidChange = output<boolean>();
@@ -127,7 +132,7 @@ export class UserManageComparisonWidgetsComponent {
     protected onTimeZoneSelected(option: FdUiAutocompleteOption<string>): void {
         this.resetTimeZoneSearch();
         if (option.value !== this.userForm().timeZoneId().value()) {
-            this.userFormPatch.emit({ timeZoneId: option.value });
+            this.commitSelection('timeZoneId', option.value);
         }
     }
 
@@ -139,6 +144,43 @@ export class UserManageComparisonWidgetsComponent {
     protected readonly selectedLanguage = computed(
         () => this.languageOptions().find(option => option.value === this.userForm().language().value())?.label,
     );
+
+    protected onSectionClick(event: MouseEvent): void {
+        if (typeof ResizeObserver === 'undefined' || !(event.target instanceof Element)) {
+            return;
+        }
+
+        const summary = event.target.closest('details[open] ~ details[data-profile-settings] > summary');
+        if (summary === null) {
+            return;
+        }
+        const section = summary.closest('details');
+        const previous = section?.parentElement?.querySelector<HTMLDetailsElement>(':scope > details[open]');
+        if (section !== null && previous instanceof HTMLDetailsElement) {
+            this.keepHeadingVisible(section, previous, summary);
+        }
+    }
+
+    private keepHeadingVisible(section: HTMLDetailsElement, previous: HTMLDetailsElement, summary: Element): void {
+        const heading = previous.querySelector('summary');
+        if (heading === null) {
+            return;
+        }
+        // The closing section above can move the selected heading past the top of the viewport.
+        const observer = new ResizeObserver(() => {
+            if (section.open && !previous.open && summary.getBoundingClientRect().top < 0) {
+                summary.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+            }
+            if (!section.open || previous.open || previous.clientHeight <= heading.offsetHeight) {
+                observer.disconnect();
+                unregister();
+            }
+        });
+        const unregister = this.destroyRef.onDestroy(() => {
+            observer.disconnect();
+        });
+        observer.observe(previous);
+    }
 
     protected complete(field: 'birthDate' | 'gender' | 'height' | 'activity'): void {
         if (field === 'height' || field === 'activity') {
@@ -178,6 +220,44 @@ export class UserManageComparisonWidgetsComponent {
     protected onTextFieldChange(field: 'firstName' | 'lastName', value: string | number | null): void {
         const nextValue = fdUiCoerceInputTextValue(value);
         this.userFormPatch.emit({ [field]: nextValue.length > 0 ? nextValue : null });
+    }
+
+    protected commitPersonalInput(field: 'firstName' | 'lastName' | 'birthDate', event: Event): void {
+        if (!(event.target instanceof HTMLInputElement)) {
+            return;
+        }
+        if (event instanceof KeyboardEvent) {
+            if (fdUiIsComposing(event)) {
+                return;
+            }
+            event.preventDefault();
+        }
+
+        if (field === 'birthDate') {
+            if (this.userForm().birthDate().invalid()) {
+                return;
+            }
+        } else if (event.target.value !== (this.userForm()[field]().value() ?? '')) {
+            // Browser autofill can change the native text without dispatching input.
+            this.onTextFieldChange(field, event.target.value);
+        }
+        this.fieldCommit.emit(field);
+    }
+
+    protected onBirthDateChange(): void {
+        this.birthDateEdited.emit();
+        // Both typing and picking emit valueChange. The picker stays open until selection is emitted.
+        if (this.personal().nativeElement.querySelector('fd-ui-date-input [aria-expanded="true"]') !== null) {
+            this.fieldCommit.emit('birthDate');
+        }
+    }
+
+    protected commitSelection<K extends 'gender' | 'theme' | 'uiStyle' | 'language' | 'timeZoneId'>(
+        field: K,
+        value: UserFormValues[K],
+    ): void {
+        this.userFormPatch.emit({ [field]: value });
+        this.fieldCommit.emit(field);
     }
 
     protected onHeightChange(value: string | number | null): void {

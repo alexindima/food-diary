@@ -1,109 +1,147 @@
-<details class="user-manage__sessions">
-    <summary class="fd-row fd-gap-sm">
-        <fd-ui-icon class="user-manage__security-icon" name="devices" />
-        <strong>{{ 'USER_MANAGE.ACTIVE_SESSIONS_TITLE' | translate }}</strong>
-        <span class="fd-ui-body-sm fd-ui-text-muted">{{ sessionCount() }}</span>
-        <fd-ui-icon class="user-manage__sessions-chevron" name="expand_more" />
-    </summary>
-    <div class="fd-stack fd-gap-sm">
-        <div class="user-manage__sessions-header fd-row fd-gap-sm">
-            <div class="fd-stack fd-gap-xxs">
-                <p class="fd-ui-body-sm">{{ 'USER_MANAGE.ACTIVE_SESSIONS_DESCRIPTION' | translate }}</p>
-            </div>
-            @if (activeSessions.sessions().length > 1) {
-                <fd-ui-button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    fill="outline"
-                    [loading]="activeSessions.isRevokingOthers()"
-                    [disabled]="activeSessions.isBusy()"
-                    [disabledReason]="sessionBusyReason()"
-                    (click)="activeSessions.revokeOthers()"
-                >
-                    {{ 'USER_MANAGE.REVOKE_OTHER_SESSIONS' | translate }}
-                </fd-ui-button>
-            }
-        </div>
+@if (!expanded()) {
+    <fd-user-manage-security-link
+        icon="devices"
+        [label]="'USER_MANAGE.ACTIVE_SESSIONS_TITLE' | translate"
+        [description]="description()"
+        (activate)="openDetails.emit()"
+    />
+} @else {
+    <section
+        #sessionList
+        class="user-manage__sessions"
+        tabindex="-1"
+        [attr.aria-label]="'USER_MANAGE.ACTIVE_SESSIONS_TITLE' | translate"
+        [attr.aria-busy]="activeSessions.isBusy()"
+    >
         @if (activeSessions.isLoading()) {
             <p role="status">{{ 'USER_MANAGE.ACTIVE_SESSIONS_LOADING' | translate }}</p>
         } @else if (activeSessions.error()) {
-            <p role="alert">
-                {{ sessionErrorKey() | translate }}
-            </p>
-            <fd-ui-button
-                type="button"
-                size="sm"
-                variant="secondary"
-                fill="outline"
-                [disabled]="activeSessions.isBusy()"
-                [disabledReason]="sessionBusyReason()"
-                (click)="activeSessions.load()"
-            >
+            <p role="alert">{{ sessionErrorKey() | translate }}</p>
+            <fd-ui-button type="button" size="sm" variant="secondary" fill="outline" (click)="activeSessions.load()">
                 {{ 'USER_MANAGE.ACTIVE_SESSIONS_RELOAD' | translate }}
             </fd-ui-button>
+        } @else if (!activeSessions.sessions().length) {
+            <p role="status">{{ 'USER_MANAGE.ACTIVE_SESSIONS_EMPTY' | translate }}</p>
         }
         @for (session of activeSessions.sessions(); track session.id) {
             @let descriptionId = `active-session-${$index}`;
             @let device = devices[session.deviceType ?? 'Other'];
             @let deviceLabel = device.labelKey | translate;
-            <div class="user-manage__login-method user-manage__session fd-row fd-gap-sm">
-                <div class="user-manage__login-method-info fd-stack fd-gap-xxs" [id]="descriptionId">
-                    <div class="user-manage__login-method-title user-manage__method-heading">
-                        <span class="fd-row fd-gap-xs fd-min-w-0">
-                            <fd-ui-icon
-                                class="user-manage__session-icon"
-                                size="md"
-                                [name]="device.icon"
-                                [decorative]="false"
-                                [ariaLabel]="deviceLabel"
-                                [attr.title]="deviceLabel"
-                            />
-                            <span>
-                                {{ session.browser || ('USER_MANAGE.UNKNOWN_BROWSER' | translate) }} ·
-                                {{ session.operatingSystem || ('USER_MANAGE.UNKNOWN_DEVICE' | translate) }}
+            @let kind = sessionKindKeys[session.sessionKind] | translate;
+            <div class="user-manage__session fd-grid fd-gap-xs">
+                <details [id]="descriptionId">
+                    <summary class="user-manage__session-heading fd-row fd-gap-sm">
+                        <fd-ui-icon
+                            class="user-manage__security-icon"
+                            [name]="device.icon"
+                            [decorative]="false"
+                            [ariaLabel]="deviceLabel"
+                            [attr.title]="deviceLabel"
+                        />
+                        <span class="user-manage__security-copy">
+                            <strong class="fd-row fd-gap-xxs">
+                                <span>
+                                    {{ session.browser || ('USER_MANAGE.UNKNOWN_BROWSER' | translate) }} ·
+                                    {{ session.operatingSystem || ('USER_MANAGE.UNKNOWN_DEVICE' | translate) }}
+                                </span>
+                                <fd-ui-icon class="user-manage__session-chevron fd-ui-text-muted" name="expand_more" size="sm" />
+                            </strong>
+                            <span class="user-manage__login-method-description fd-ui-body-sm">
+                                {{
+                                    session.isCurrent
+                                        ? ('USER_MANAGE.SESSION_THIS_DEVICE' | translate)
+                                        : (session.lastActiveAtUtc | userDateTime: 'short' : locale())
+                                }}
+                                {{ session.sessionKind === 'browser' ? '' : ` · ${kind}` }}
                             </span>
                         </span>
-                        @if (session.isCurrent) {
-                            <span class="user-manage__connection-status user-manage__connection-status--connected">
-                                {{ 'USER_MANAGE.CURRENT_SESSION' | translate }}
-                            </span>
-                        }
+                    </summary>
+                    <div class="user-manage__session-details fd-ui-body-sm fd-stack fd-gap-xs">
+                        <span class="fd-ui-text-muted" [hidden]="session.sessionKind !== 'browser'">{{ kind }}</span>
+                        <span class="fd-stack">
+                            <span class="fd-ui-text-muted">{{ 'USER_MANAGE.SESSION_SIGNED_IN' | translate }}</span>
+                            <time [attr.datetime]="session.createdAtUtc">{{
+                                session.createdAtUtc | userDateTime: 'medium' : locale()
+                            }}</time>
+                        </span>
+                        <span class="fd-stack">
+                            <span class="fd-ui-text-muted">{{ 'USER_MANAGE.SESSION_LAST_ACTIVE' | translate }}</span>
+                            <time [attr.datetime]="session.lastActiveAtUtc">{{
+                                session.lastActiveAtUtc | userDateTime: 'medium' : locale()
+                            }}</time>
+                        </span>
                     </div>
-                    <div class="fd-ui-body-sm fd-stack fd-gap-xs">
-                        <span class="fd-ui-text-muted">{{ sessionKindKeys[session.sessionKind] | translate }}</span>
-                        <div class="fd-row fd-wrap fd-gap-md">
-                            <span class="fd-stack">
-                                <span class="fd-ui-text-muted">{{ 'USER_MANAGE.SESSION_SIGNED_IN' | translate }}</span>
-                                <time [attr.datetime]="session.createdAtUtc">{{
-                                    session.createdAtUtc | userDateTime: 'medium' : locale()
-                                }}</time>
-                            </span>
-                            <span class="fd-stack">
-                                <span class="fd-ui-text-muted">{{ 'USER_MANAGE.SESSION_LAST_ACTIVE' | translate }}</span>
-                                <time [attr.datetime]="session.lastActiveAtUtc">{{
-                                    session.lastActiveAtUtc | userDateTime: 'medium' : locale()
-                                }}</time>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                @if (!session.isCurrent) {
+                </details>
+                @if (session.isCurrent) {
+                    <span class="user-manage__connection-status--connected fd-row fd-gap-xxs fd-ui-body-sm">
+                        <fd-ui-icon name="check_circle" size="sm" />
+                        {{ 'USER_MANAGE.CURRENT_SESSION' | translate }}
+                    </span>
+                } @else {
                     <fd-ui-button
                         type="button"
                         size="sm"
-                        variant="secondary"
-                        fill="outline"
+                        fill="text"
                         [ariaDescribedBy]="descriptionId"
                         [loading]="activeSessions.revokingSessionId() === session.id"
-                        [disabled]="activeSessions.isBusy()"
-                        [disabledReason]="sessionBusyReason()"
-                        (click)="activeSessions.revoke(session.id)"
+                        [disabled]="activeSessions.isBusy() || pending() !== null"
+                        [disabledReason]="pending() ? confirmation() : sessionBusyReason()"
+                        [fdUiFocusWhen]="restoreFocus() === session"
+                        (fdUiFocused)="restoreFocus.set(null)"
+                        (click)="pending.set(session)"
                     >
                         {{ 'USER_MANAGE.REVOKE_SESSION' | translate }}
                     </fd-ui-button>
                 }
             </div>
         }
-    </div>
-</details>
+        @if (pending(); as target) {
+            <div
+                class="user-manage__session-confirm fd-stack fd-gap-xs"
+                role="group"
+                aria-labelledby="session-confirm-title"
+                aria-describedby="session-confirm-hint"
+                tabindex="-1"
+                [fdUiFocusWhen]="true"
+                (keydown.escape)="cancel()"
+            >
+                <strong id="session-confirm-title">{{ confirmation() }}</strong>
+                @let lastActive = target === 'others' ? null : target.lastActiveAtUtc;
+                <span class="fd-ui-text-muted fd-ui-body-sm" id="session-confirm-hint">
+                    {{ (lastActive ? 'USER_MANAGE.SESSION_LAST_ACTIVE' : 'USER_MANAGE.REVOKE_SESSIONS_HINT') | translate }}
+                    <time [hidden]="!lastActive" [attr.datetime]="lastActive">{{ lastActive | userDateTime: 'medium' : locale() }}</time>
+                </span>
+                <div class="fd-row fd-wrap fd-justify-end fd-gap-xs">
+                    <fd-ui-button type="button" size="sm" fill="text" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</fd-ui-button>
+                    <fd-ui-button
+                        type="button"
+                        size="sm"
+                        variant="danger"
+                        fill="text"
+                        data-testid="session-confirm"
+                        ariaDescribedBy="session-confirm-title session-confirm-hint"
+                        (click)="confirm(); sessionList.focus()"
+                        >{{ 'USER_MANAGE.REVOKE_SESSION' | translate }}</fd-ui-button
+                    >
+                </div>
+            </div>
+        } @else if (activeSessions.sessions().length > 1) {
+            <div class="user-manage__session-footer fd-row fd-justify-end">
+                <fd-ui-button
+                    type="button"
+                    size="sm"
+                    variant="danger"
+                    fill="text"
+                    [loading]="activeSessions.isRevokingOthers()"
+                    [disabled]="activeSessions.isBusy()"
+                    [disabledReason]="sessionBusyReason()"
+                    [fdUiFocusWhen]="restoreFocus() === 'others'"
+                    (fdUiFocused)="restoreFocus.set(null)"
+                    (click)="pending.set('others')"
+                >
+                    {{ 'USER_MANAGE.REVOKE_OTHER_SESSIONS' | translate }}
+                </fd-ui-button>
+            </div>
+        }
+    </section>
+}

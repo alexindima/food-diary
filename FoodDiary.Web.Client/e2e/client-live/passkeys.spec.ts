@@ -40,16 +40,15 @@ async function addAuthenticatorAsync(page: Page): Promise<{ session: CDPSession;
     return { session, authenticatorId };
 }
 
-async function openSecurityAsync(page: Page): Promise<void> {
-    await page.goto('/profile');
-    const security = page.locator('fd-ui-card fd-user-manage-security-card');
-    await security.scrollIntoViewIfNeeded();
-    const passkeys = security.locator('fd-user-manage-passkeys');
+async function openPasskeysAsync(page: Page): Promise<void> {
+    await page.goto('/profile?section=security');
+    const passkeys = page.locator('fd-user-manage-passkeys');
+    await passkeys.getByTestId('passkey-overview').getByRole('button').click();
     await expect(passkeys.getByRole('button', { name: 'Add passkey', exact: true })).toBeVisible();
 }
 
 async function registerPasskeyAsync(browser: Page): Promise<void> {
-    await openSecurityAsync(browser);
+    await openPasskeysAsync(browser);
     const add = browser.getByTestId('passkey-add').getByRole('button');
     const name = browser.getByLabel('Passkey name');
     await expect(name).toBeHidden();
@@ -66,6 +65,9 @@ async function registerPasskeyAsync(browser: Page): Promise<void> {
     await checkOriginAsync(savedResponse);
     await expect(name).toBeHidden();
     await expect(browser.getByText(PASSKEY_NAME, { exact: true })).toBeVisible();
+    await browser.getByTestId('security-back').getByRole('button').click();
+    await expect(browser.getByTestId('passkey-overview')).toContainText('1');
+    await expect(add).toBeHidden();
 }
 
 async function signOutAsync(page: Page): Promise<void> {
@@ -114,7 +116,7 @@ async function signInAsync(page: Page, userId: string, standalone: boolean): Pro
 }
 
 async function revokeAndVerifyAsync(app: Page): Promise<void> {
-    await openSecurityAsync(app);
+    await openPasskeysAsync(app);
     await expect(app.getByText(PASSKEY_NAME, { exact: true })).toBeVisible();
     await app.locator('fd-user-manage-passkeys').getByRole('button', { name: 'Remove' }).click();
     const removed = app.waitForResponse(

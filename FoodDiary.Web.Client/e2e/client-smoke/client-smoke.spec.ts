@@ -2242,7 +2242,12 @@ test.describe('profile height native draft', () => {
         const { firstName, height, save } = await openMetricHeightProfileAsync(page);
 
         await firstName.fill(PROFILE_HEIGHT_FIRST_NAME);
-        await expect(save).toBeVisible();
+        await expect(page.locator('fd-unsaved-changes-bar')).toHaveCount(0);
+        expect(writes).toEqual([]);
+        await firstName.press('Enter');
+        const namePatch = { firstName: PROFILE_HEIGHT_FIRST_NAME };
+        await expect.poll(() => writes).toEqual([namePatch]);
+        await expect(save).toBeDisabled();
         await observeMetricHeightDraftAsync(height);
         await height.selectText();
         await height.pressSequentially('-');
@@ -2251,19 +2256,22 @@ test.describe('profile height native draft', () => {
         if (await save.isEnabled()) {
             await save.click();
         }
-        await expect.poll(async () => writes.length > 0 || (await height.getAttribute('aria-invalid')) === 'true').toBe(true);
+        await expect(height).toHaveAttribute('aria-invalid', 'true');
         await testInfo.attach('native-height-draft-and-patches', {
             body: JSON.stringify({ draft: await height.getAttribute('data-profile-height-native-draft'), writes }),
             contentType: 'application/json',
         });
-        expect(writes).toEqual([]);
-        await expect(height).toHaveAttribute('aria-invalid', 'true');
+        expect(writes).toEqual([namePatch]);
 
         await height.fill(String(PROFILE_HEIGHT_CORRECTED_CM));
         await expect(height).not.toHaveAttribute('aria-invalid', 'true');
         await save.click();
         await expect(save).toBeHidden();
-        expect(writes).toEqual([{ heightCm: PROFILE_HEIGHT_CORRECTED_CM, firstName: PROFILE_HEIGHT_FIRST_NAME }]);
+        expect(writes).toEqual([namePatch, expect.objectContaining({ heightCm: PROFILE_HEIGHT_CORRECTED_CM })]);
+        for (const key of ['firstName', 'lastName', 'gender', 'birthDate']) {
+            expect(writes.at(-1)).not.toHaveProperty(key);
+        }
+        await expect(page.locator('fd-unsaved-changes-bar')).toHaveCount(0);
 
         await page.reload();
         await openProfileFieldsAsync(page);
@@ -2308,8 +2316,8 @@ async function mockMetricHeightProfileAsync(page: Page, baseURL: string | undefi
         const request = route.request();
         if (request.method() === 'PATCH') {
             const patch = request.postDataJSON() as MetricHeightPatch;
-            writes.push({ heightCm: patch.heightCm, firstName: patch.firstName });
-            user = { ...user, heightCm: patch.heightCm, firstName: patch.firstName };
+            writes.push(patch);
+            user = { ...user, ...patch };
         }
         await route.fulfill(jsonFixture(fixtureContract, request.method(), request.url(), user));
     });
@@ -2328,7 +2336,7 @@ async function openMetricHeightProfileAsync(page: Page): Promise<MetricHeightPro
     await page.goto('/profile');
     const firstName = page.locator('[data-user-field="firstName"] input');
     const height = page.locator('[data-user-field="height"] input');
-    const save = page.locator('fd-unsaved-changes-bar').getByRole('button', { name: 'Save changes', exact: true });
+    const save = page.locator('[data-profile-save] button');
     await expect(page.getByRole('heading', { name: 'Profile', exact: true, level: 1 })).toBeVisible();
     await openProfileFieldsAsync(page);
     await expect(height).toHaveValue(String(PROFILE_HEIGHT_ORIGINAL_CM));
@@ -2473,28 +2481,34 @@ test('rejects a GIF profile photo with one toast and accepts a PNG retry on mobi
     expect(uploads).toHaveLength(1);
 });
 
-test('replaces a profile photo without saving a pending name change', async ({ page, baseURL }, testInfo) => {
+test('replaces a profile photo on the first click while saving a name separately on blur', async ({ page, baseURL }, testInfo) => {
     await authenticateUserAsync(page);
     await mockAuthenticatedClientApiAsync(page);
     const { imageUrl, profileUpdates } = await mockProfileAvatarUploadAsync(page, baseURL, { ...createUser(), ...SAVED_PROFILE_PHOTO });
     await page.goto('/profile');
     const avatar = page.getByRole('button', { name: 'Change profile photo' });
     await expect(avatar.locator('img')).toHaveAttribute('src', SAVED_PROFILE_PHOTO.profileImage);
+    const avatarPath = testInfo.outputPath('replacement.png');
+    await saveTestAvatarAsync(page, avatarPath);
     const name = page.locator('[data-user-field="firstName"] input');
     await page.locator('details[data-profile-settings="personal"] > summary').click();
     await name.fill('Draft');
     const unsaved = page.locator('fd-unsaved-changes-bar');
-    await expect(unsaved).toBeVisible();
-    const avatarPath = testInfo.outputPath('replacement.png');
-    await saveTestAvatarAsync(page, avatarPath);
+    await expect(unsaved).toHaveCount(0);
+    await expect(name).toBeFocused();
+    expect(profileUpdates).toEqual([]);
     await avatar.click();
+    const namePatch = { firstName: 'Draft' };
+    await expect.poll(() => profileUpdates).toEqual([namePatch]);
     await chooseTestAvatarAsync(page, page.getByRole('menuitem', { name: 'Replace' }), avatarPath);
     await page.getByRole('dialog', { name: 'Crop image' }).getByRole('button', { name: 'Apply' }).click();
-    await expect.poll(() => profileUpdates).toEqual([{ profileImage: imageUrl, profileImageAssetId: UPLOADED_PROFILE_PHOTO_ID }]);
+    await expect
+        .poll(() => profileUpdates)
+        .toEqual([namePatch, { profileImage: imageUrl, profileImageAssetId: UPLOADED_PROFILE_PHOTO_ID }]);
     await expect(avatar.locator('img')).toHaveAttribute('src', imageUrl);
     await expect(avatar).toBeEnabled();
     await expect(name).toHaveValue('Draft');
-    await expect(unsaved).toBeVisible();
+    await expect(unsaved).toHaveCount(0);
 });
 
 async function mockProfileAvatarUploadAsync(
@@ -2520,13 +2534,19 @@ async function mockProfileAvatarUploadAsync(
         if (route.request().method() === 'PATCH') {
             const update: unknown = route.request().postDataJSON();
             profileUpdates.push(update);
-            if (typeof update !== 'object' || update === null || !('profileImageAssetId' in update)) {
-                throw new Error('Expected a profile photo update');
+            if (typeof update !== 'object' || update === null) {
+                throw new Error('Expected a profile update');
             }
-            user =
-                update.profileImageAssetId === null
-                    ? { ...user, profileImage: null, profileImageAssetId: null }
-                    : { ...user, profileImage: imageUrl, profileImageAssetId: assetId };
+            if ('profileImageAssetId' in update) {
+                user =
+                    update.profileImageAssetId === null
+                        ? { ...user, profileImage: null, profileImageAssetId: null }
+                        : { ...user, profileImage: imageUrl, profileImageAssetId: assetId };
+            } else if ('firstName' in update && typeof update.firstName === 'string') {
+                user = { ...user, firstName: update.firstName };
+            } else {
+                throw new Error('Expected a profile photo or name update');
+            }
         }
         await route.fulfill(jsonResponse(user));
     });
@@ -2757,7 +2777,7 @@ test('Telegram disconnection requires confirmation and keeps the profile open', 
     await submit.click();
     await expect(dialog).toBeHidden();
     await expect(telegram.getByRole('button', { name: 'Подключить Telegram', exact: true })).toBeVisible();
-    await expect(telegram).toContainText('Дневник будет доступен и в боте.');
+    await expect(telegram).toContainText('Дневник в боте');
     await expect(page.getByText('Telegram отключён. Вы остались в профиле.')).toBeVisible();
     await expect(page).toHaveURL(/\/profile$/u);
     expect(attempts).toBe(2);

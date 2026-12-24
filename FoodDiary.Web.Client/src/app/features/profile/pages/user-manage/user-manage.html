@@ -8,12 +8,11 @@
             icon="help_outline"
             [fdUiHint]="'USER_MANAGE.TOUR.START_TOUR' | translate"
             [ariaLabel]="'USER_MANAGE.TOUR.START_TOUR' | translate"
-            (click)="startUserManageTour(userFormElement)"
+            (click)="startUserManageTour()"
         />
     </fd-page-header>
 
     <fd-page-body>
-        @let inlineMetrics = editingMetrics() && !hasOtherChanges();
         <form
             #userFormElement
             method="post"
@@ -33,8 +32,7 @@
                     [securityRequested]="focusSecurity() || !!telegramUnlinkError() || !!googleLink()"
                     [notificationsEnabled]="notifications.pushNotificationsEnabled()"
                     [saving]="isSavingProfile()"
-                    [hasChanges]="hasUnsavedProfileChanges()"
-                    [hasOtherChanges]="hasOtherChanges()"
+                    [hasChanges]="hasMetricChanges()"
                     [genderOptions]="genderOptions"
                     [languageOptions]="languageOptions"
                     [themeOptions]="themeOptions"
@@ -49,13 +47,14 @@
                     (cancelMetrics)="cancelMetrics()"
                     (saveMetrics)="onSubmit()"
                     (userFormPatch)="onUserFormPatch($event)"
+                    (fieldCommit)="commitField($event)"
                     (birthDateEdited)="markUserFormChanged()"
                     (birthDateInputInvalidChange)="birthDateInputInvalid.set($event)"
                     (heightInputInvalidChange)="heightInputInvalid.set($event)"
                     (weightRetry)="retryWeight()"
                     (waistRetry)="retryWaist()"
                 >
-                    @if (inlineMetrics && globalError(); as error) {
+                    @if (editingMetrics() && globalError(); as error) {
                         <fd-ui-form-error class="user-manage__error" [error]="error" />
                     }
                     <fd-user-manage-security-card
@@ -71,7 +70,7 @@
                         [isUnlinkingTelegram]="isUnlinkingTelegram()"
                         [telegramUnlinkError]="telegramUnlinkError()"
                         [isLinkingGoogle]="isLinkingGoogle()"
-                        [passwordActionState]="passwordActionState()"
+                        [hasPassword]="hasPassword()"
                         [canUsePassword]="canUsePassword()"
                         (telegramUnlink)="unlinkTelegram()"
                         (googleCredential)="linkGoogle($event)"
@@ -82,7 +81,6 @@
 
                     <fd-user-manage-notifications-card
                         profileNotifications
-                        data-tour-id="user-manage-notifications"
                         [pushNotificationsEnabled]="notifications.pushNotificationsEnabled()"
                         [isUpdatingNotifications]="notifications.isUpdatingNotifications()"
                         [pushNotificationsBusy]="notifications.pushNotificationsBusy()"
@@ -113,7 +111,6 @@
 
                     <fd-user-manage-dietologist-card
                         profileDietologist
-                        data-tour-id="user-manage-dietologist"
                         [dietologistForm]="dietologistForm"
                         [dietologistRelationship]="dietologistRelationship()"
                         [dietologistPermissions]="dietologistPermissions()"
@@ -129,22 +126,11 @@
                     />
                 </fd-user-manage-comparison-widgets>
             </div>
-            @if (!inlineMetrics && globalError(); as error) {
+            @if (!editingMetrics() && globalError(); as error) {
                 <fd-ui-form-error class="user-manage__error" [error]="error" />
             }
         </form>
 
         <fd-pwa-install-card />
-
-        @if (hasUnsavedProfileChanges() && !inlineMetrics) {
-            <fd-unsaved-changes-bar
-                [message]="'UNSAVED_CHANGES.TITLE' | translate"
-                [discardLabel]="'UNSAVED_CHANGES.DISCARD' | translate"
-                [saveLabel]="(isSavingProfile() ? 'USER_MANAGE.PROFILE_STATUS_SAVING' : 'UNSAVED_CHANGES.SAVE') | translate"
-                [saving]="isSavingProfile()"
-                (discard)="discardUserFormChanges()"
-                (save)="onSubmit()"
-            />
-        }
     </fd-page-body>
 </div>

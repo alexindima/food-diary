@@ -1,7 +1,7 @@
 import { formatDate, registerLocaleData } from '@angular/common';
 import localeRu from '@angular/common/locales/ru';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, of, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -70,19 +70,52 @@ describe('UserManageSecurityCardComponent', () => {
         const emitted = vi.fn();
         fixture.componentInstance.passwordChange.subscribe(emitted);
 
-        const button = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find(candidate =>
-            candidate.textContent.includes('USER_MANAGE.CHANGE_PASSWORD'),
-        );
+        const method = (fixture.nativeElement as HTMLElement).querySelector('fd-user-manage-password-method');
+        const button = method?.querySelector('button');
+        expect(button?.textContent).toContain('USER_MANAGE.CHANGE_PASSWORD_ACTION');
+        expect(button?.getAttribute('aria-label')).toBe('USER_MANAGE.CHANGE_PASSWORD');
+        expect(method?.querySelector('p')).toBeNull();
         button?.click();
 
         expect(emitted).toHaveBeenCalledOnce();
     });
 
+    it('shows the unset status and switches to change after the first password is saved', async () => {
+        const fixture = await createFixtureAsync(false);
+        fixture.componentRef.setInput('hasPassword', false);
+        fixture.detectChanges();
+        const method = (fixture.nativeElement as HTMLElement).querySelector('fd-user-manage-password-method');
+        expect(method?.querySelector('p')?.textContent).toContain('USER_MANAGE.SET_PASSWORD_DESCRIPTION');
+        expect(method?.querySelector('button')?.textContent).toContain('USER_MANAGE.SET_PASSWORD_ACTION');
+        expect(method?.querySelector('button')?.getAttribute('aria-label')).toBe('USER_MANAGE.SET_PASSWORD');
+        fixture.componentRef.setInput('hasPassword', true);
+        fixture.detectChanges();
+        expect(method?.querySelector('p')).toBeNull();
+        expect(method?.querySelector('button')?.textContent).toContain('USER_MANAGE.CHANGE_PASSWORD_ACTION');
+    });
+
     it('does not offer password setup before a confirmed email exists', async () => {
         const fixture = await createFixtureAsync(false);
+        fixture.componentRef.setInput('hasPassword', false);
         fixture.componentRef.setInput('canUsePassword', false);
         fixture.detectChanges();
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('USER_MANAGE.PASSWORD_EMAIL_REQUIRED');
         expect((fixture.nativeElement as HTMLElement).querySelector('fd-user-manage-password-method button')).toBeNull();
+    });
+});
+
+describe('Telegram connection', () => {
+    it('opens the Telegram linking page immediately from Connect', async () => {
+        const fixture = await createFixtureAsync(false);
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+        const connect = (fixture.nativeElement as HTMLElement).querySelector('fd-user-manage-telegram-connection button');
+        if (!(connect instanceof HTMLButtonElement)) {
+            throw new Error('Expected a Telegram connection button');
+        }
+        connect.click();
+        expect(navigate).toHaveBeenCalledOnce();
+        expect(navigate.mock.calls[0]?.[0].toString()).toBe('/auth/telegram');
     });
 
     it('offers the configured bot link and emits disconnect from the Telegram card', async () => {
@@ -129,23 +162,20 @@ describe('Active sessions', () => {
         }));
         const fixture = await createFixtureAsync(true, { getAll: () => of(rows), revoke: () => of(undefined) });
         const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.user-manage__sessions')).toBeNull();
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { USER_MANAGE: { ACTIVE_SESSIONS_MORE: '{{device}} and {{count}} more' } });
+        await firstValueFrom(translate.use('en'));
+        fixture.detectChanges();
+        expect(host.querySelector('fd-user-manage-active-sessions')?.textContent).toContain('Chrome · Android and 3 more');
+        openSessions(fixture);
         const sessions = Array.from(host.querySelectorAll('.user-manage__session'));
         const labels = ['BROWSER', 'TELEGRAM_MINI_APP', 'ADMIN', 'OTHER'];
-        const details = host.querySelector('details.user-manage__sessions');
-        expect(details).toBeInstanceOf(HTMLDetailsElement);
-        const summary = host.querySelector('details.user-manage__sessions > summary');
-        if (!(summary instanceof HTMLElement) || !(details instanceof HTMLDetailsElement)) {
-            throw new Error('Expected sessions disclosure');
-        }
-        expect(details.open).toBe(false);
-        expect(summary.textContent).toContain(String(rows.length));
-        summary.click();
-        expect(details.open).toBe(true);
         expect(sessions).toHaveLength(rows.length);
         expect(host.querySelectorAll('.user-manage__session button')).toHaveLength(rows.filter(row => !row.isCurrent).length);
         for (const [index, session] of sessions.entries()) {
             expect(session.textContent).toContain(`USER_MANAGE.SESSION_${requiredItem(labels, index)}`);
-            const icon = session.querySelector('.user-manage__method-heading [role="img"]');
+            const icon = session.querySelector('summary [role="img"]');
             expect(icon?.getAttribute('aria-label')).toBe('USER_MANAGE.SESSION_MOBILE');
             expect(session.textContent).not.toContain('USER_MANAGE.SESSION_MOBILE');
             expect(session.textContent).not.toContain('Mobile');
@@ -154,8 +184,8 @@ describe('Active sessions', () => {
                 expect(session.querySelector('button')).toBeNull();
                 continue;
             }
-            const description = session.querySelector('.user-manage__login-method-info');
-            expect(description).toBeInstanceOf(HTMLElement);
+            const description = session.querySelector('details');
+            expect(description?.open).toBe(false);
             const button = session.querySelector('button');
             expect(button).toBeInstanceOf(HTMLButtonElement);
             expect(button?.getAttribute('aria-describedby')).toBe(description?.id);
@@ -169,18 +199,10 @@ describe('Active sessions', () => {
         ['Other', 'devices', 'UNKNOWN_DEVICE'],
         [null, 'devices', 'UNKNOWN_DEVICE'],
     ] as const)('shows the correct accessible icon for device type %s', async (deviceType, glyph, label) => {
-        const session: ActiveSession = {
-            id: entityId<'refresh-token-session'>('current'),
-            isCurrent: true,
-            sessionKind: 'browser',
-            authProvider: 'password',
-            browser: 'Chrome',
-            operatingSystem: 'Android',
-            deviceType,
-            createdAtUtc: utcInstant('2026-12-10T10:34:21Z'),
-            lastActiveAtUtc: utcInstant('2026-12-20T05:01:57Z'),
-        };
+        const [current] = sessionPair();
+        const session: ActiveSession = { ...current, deviceType };
         const fixture = await createFixtureAsync(true, { getAll: () => of([session]), revoke: () => of(undefined) });
+        openSessions(fixture);
         const row = (fixture.nativeElement as HTMLElement).querySelector('.user-manage__session');
         const icon = row?.querySelector('[role="img"]');
         expect(icon?.textContent.trim()).toBe(glyph);
@@ -188,9 +210,47 @@ describe('Active sessions', () => {
         expect(icon?.getAttribute('title')).toBe(`USER_MANAGE.${label}`);
         expect(row?.textContent).not.toContain(`USER_MANAGE.${label}`);
     });
+});
 
+describe('Session revocation', () => {
     it('keeps known sessions after a failed revoke and recovers through a scoped retry', async () => {
         await verifySessionRecoveryUiAsync();
+    });
+
+    it('confirms ending other sessions and returns to an up-to-date overview without refetching', async () => {
+        const [current, other] = sessionPair();
+        const api = {
+            getAll: vi.fn(() => of([other, current])),
+            revoke: vi.fn(() => of(undefined)),
+            revokeOthers: vi.fn(() => of(undefined)),
+        };
+        const fixture = await createFixtureAsync(true, api);
+        const host = fixture.nativeElement as HTMLElement;
+        const section = openSessions(fixture);
+        sessionButton(section, 'USER_MANAGE.REVOKE_OTHER_SESSIONS').click();
+        fixture.detectChanges();
+        expect(section.textContent).toContain('USER_MANAGE.REVOKE_OTHER_SESSIONS_CONFIRM');
+        sessionButton(section, 'COMMON.CANCEL').click();
+        fixture.detectChanges();
+        expect(section.querySelector('[data-testid="session-confirm"]')).toBeNull();
+        expect(api.revokeOthers).not.toHaveBeenCalled();
+
+        sessionButton(section, 'USER_MANAGE.REVOKE_OTHER_SESSIONS').click();
+        fixture.detectChanges();
+        confirmSessionAction(section);
+        fixture.detectChanges();
+        expect(api.revokeOthers).toHaveBeenCalledOnce();
+        expect(api.revoke).not.toHaveBeenCalled();
+        expect(section.querySelectorAll('.user-manage__session')).toHaveLength(1);
+        expect(section.textContent).not.toContain('USER_MANAGE.REVOKE_OTHER_SESSIONS');
+        const back = host.querySelector('[data-testid="security-back"] button');
+        if (!(back instanceof HTMLButtonElement)) {
+            throw new Error('Missing security back button');
+        }
+        back.click();
+        fixture.detectChanges();
+        expect(host.querySelector('fd-user-manage-active-sessions')?.textContent).toContain('Edge · Windows');
+        expect(api.getAll).toHaveBeenCalledOnce();
     });
 });
 
@@ -291,6 +351,14 @@ async function verifySessionDateLocalesAsync(): Promise<void> {
         lastActiveAtUtc: timestamp,
     };
     const fixture = await createFixtureAsync(true, { getAll: () => of([session]), revoke: () => of(undefined) });
+    const panel = openSessions(fixture);
+    const summary = panel.querySelector('summary');
+    if (!(summary instanceof HTMLElement)) {
+        throw new Error('Missing session details control');
+    }
+    expect(panel.querySelector('details')?.open).toBe(false);
+    summary.click();
+    expect(panel.querySelector('details')?.open).toBe(true);
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', { USER_MANAGE: { SESSION_DESKTOP: 'Computer' } });
     translate.setTranslation('ru', { USER_MANAGE: { SESSION_DESKTOP: 'Компьютер' } });
@@ -298,12 +366,14 @@ async function verifySessionDateLocalesAsync(): Promise<void> {
     for (const language of ['ru', 'en', 'ru']) {
         await firstValueFrom(translate.use(language));
         fixture.detectChanges();
-        const row = (fixture.nativeElement as HTMLElement).querySelector('.user-manage__session');
-        const description = row?.querySelector('.user-manage__login-method-info');
-        expect(row?.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(language === 'ru' ? 'Компьютер' : 'Computer');
-        expect(description?.textContent).toContain('USER_MANAGE.SESSION_SIGNED_IN');
-        expect(description?.textContent).toContain('USER_MANAGE.SESSION_LAST_ACTIVE');
-        const times = Array.from(description?.querySelectorAll('time') ?? []);
+        const description = panel.querySelector('.user-manage__session-details');
+        if (!(description instanceof HTMLElement)) {
+            throw new Error('Missing session metadata');
+        }
+        expect(panel.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(language === 'ru' ? 'Компьютер' : 'Computer');
+        expect(description.textContent).toContain('USER_MANAGE.SESSION_SIGNED_IN');
+        expect(description.textContent).toContain('USER_MANAGE.SESSION_LAST_ACTIVE');
+        const times = Array.from(description.querySelectorAll('time'));
         expect(times.map(time => time.dateTime)).toEqual([signIn, timestamp]);
         expect(times.map(time => time.textContent.trim())).toEqual([
             formatDate(signIn, 'medium', language),
@@ -312,7 +382,7 @@ async function verifySessionDateLocalesAsync(): Promise<void> {
     }
 }
 
-async function verifySessionRecoveryUiAsync(): Promise<void> {
+function sessionPair(): [ActiveSession, ActiveSession] {
     const timestamp = utcInstant('2026-10-02T19:37:23Z');
     const currentSession: ActiveSession = {
         id: entityId<'refresh-token-session'>('current'),
@@ -331,6 +401,11 @@ async function verifySessionRecoveryUiAsync(): Promise<void> {
         browser: 'Firefox',
         isCurrent: false,
     };
+    return [currentSession, otherSession];
+}
+
+async function verifySessionRecoveryUiAsync(): Promise<void> {
+    const [currentSession, otherSession] = sessionPair();
     const retry = new Subject<ActiveSession[]>();
     const revocation = new Subject<void>();
     const api = {
@@ -341,13 +416,14 @@ async function verifySessionRecoveryUiAsync(): Promise<void> {
         revoke: vi.fn<ActiveSessionsService['revoke']>().mockReturnValueOnce(revocation),
     };
     const fixture = await createFixtureAsync(true, api);
-    const section = (fixture.nativeElement as HTMLElement).querySelector('.user-manage__sessions');
-    if (section === null) {
-        throw new Error('Expected the rendered active sessions');
-    }
+    const section = openSessions(fixture);
 
     const revoke = sessionButton(section, 'USER_MANAGE.REVOKE_SESSION');
     revoke.click();
+    fixture.detectChanges();
+    expect(api.revoke).not.toHaveBeenCalled();
+    expect(section.textContent).toContain('USER_MANAGE.REVOKE_SESSION_CONFIRM');
+    confirmSessionAction(section);
     fixture.detectChanges();
     expect(revoke.disabled).toBe(true);
     revoke.click();
@@ -355,13 +431,13 @@ async function verifySessionRecoveryUiAsync(): Promise<void> {
     revocation.error(new Error('Session revoke failed'));
     fixture.detectChanges();
 
-    expect(section.querySelectorAll('.user-manage__login-method')).toHaveLength(2);
+    expect(section.querySelectorAll('.user-manage__session')).toHaveLength(2);
     expect(section.querySelector('[role="alert"]')?.textContent).toContain('USER_MANAGE.ACTIVE_SESSIONS_REVOKE_ERROR');
     sessionButton(section, 'USER_MANAGE.ACTIVE_SESSIONS_RELOAD').click();
     fixture.detectChanges();
 
     expect(api.getAll).toHaveBeenCalledTimes(2);
-    expect(section.querySelectorAll('.user-manage__login-method')).toHaveLength(2);
+    expect(section.querySelectorAll('.user-manage__session')).toHaveLength(2);
     expect(section.querySelector('[role="status"]')?.textContent).toContain('USER_MANAGE.ACTIVE_SESSIONS_LOADING');
     const buttons = Array.from(section.querySelectorAll('button'));
     expect(buttons).toHaveLength(2);
@@ -372,11 +448,34 @@ async function verifySessionRecoveryUiAsync(): Promise<void> {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(section.querySelectorAll('.user-manage__login-method')).toHaveLength(1);
+    expect(section.querySelectorAll('.user-manage__session')).toHaveLength(1);
     expect(section.textContent).toContain('Edge');
     expect(section.textContent).not.toContain('Firefox');
     expect(section.querySelector('[role="alert"]')).toBeNull();
     expect(api.revoke).toHaveBeenCalledOnce();
+}
+
+function openSessions(fixture: ComponentFixture<UserManageSecurityCardComponent>): HTMLElement {
+    const host = fixture.nativeElement as HTMLElement;
+    const trigger = host.querySelector('fd-user-manage-active-sessions fd-user-manage-security-link button');
+    if (!(trigger instanceof HTMLButtonElement)) {
+        throw new Error('Missing active sessions link');
+    }
+    trigger.click();
+    fixture.detectChanges();
+    const section = host.querySelector('.user-manage__sessions');
+    if (!(section instanceof HTMLElement)) {
+        throw new Error('Expected the rendered active sessions');
+    }
+    return section;
+}
+
+function confirmSessionAction(section: Element): void {
+    const confirm = section.querySelector('[data-testid="session-confirm"] button');
+    if (!(confirm instanceof HTMLButtonElement)) {
+        throw new Error('Missing session confirmation action');
+    }
+    confirm.click();
 }
 
 function sessionButton(section: Element, label: string): HTMLButtonElement {
@@ -410,10 +509,7 @@ async function createFixtureAsync(
     fixture.componentRef.setInput('email', 'alex@example.com');
     fixture.componentRef.setInput('hasGoogleIdentity', hasGoogleIdentity);
     fixture.componentRef.setInput('isLinkingGoogle', false);
-    fixture.componentRef.setInput('passwordActionState', {
-        buttonLabelKey: 'USER_MANAGE.CHANGE_PASSWORD',
-        descriptionKey: 'USER_MANAGE.CHANGE_PASSWORD_DESCRIPTION',
-    });
+    fixture.componentRef.setInput('hasPassword', true);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();

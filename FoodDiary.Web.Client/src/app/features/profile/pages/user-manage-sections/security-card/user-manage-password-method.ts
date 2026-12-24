@@ -3,8 +3,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
-import type { PasswordActionState } from '../../../lib/user-manage.types';
-
 @Component({
     selector: 'fd-user-manage-password-method',
     imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent],
@@ -14,6 +12,6 @@ import type { PasswordActionState } from '../../../lib/user-manage.types';
 })
 export class UserManagePasswordMethodComponent {
     public readonly available = input.required<boolean>();
-    public readonly actionState = input.required<PasswordActionState>();
+    public readonly hasPassword = input.required<boolean>();
     public readonly passwordChange = output();
 }

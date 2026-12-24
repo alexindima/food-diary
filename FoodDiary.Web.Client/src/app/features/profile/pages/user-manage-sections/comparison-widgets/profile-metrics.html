@@ -40,7 +40,6 @@
                 data-profile-save
                 size="sm"
                 icon="check"
-                [hidden]="hasOtherChanges()"
                 [disabled]="!hasChanges()"
                 [disabledReason]="'USER_MANAGE.METRICS.UNCHANGED' | translate"
                 [loading]="saving()"

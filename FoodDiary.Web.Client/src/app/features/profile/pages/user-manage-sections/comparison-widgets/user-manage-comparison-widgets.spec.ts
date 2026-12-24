@@ -1,12 +1,13 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { type FieldTree, form } from '@angular/forms/signals';
+import { type FieldTree, form, validate } from '@angular/forms/signals';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { ImageUploadFacade } from '../../../../../shared/lib/image-upload.facade';
 import { MeasurementSystemService } from '../../../../../shared/measurements/measurement-system.service';
+import { Gender } from '../../../../../shared/models/user.data';
 import type { UserFormValues } from '../../../lib/user-manage.types';
 import { createUserManageFormModel } from '../../../lib/user-manage-form.mapper';
 import { UserManageComparisonWidgetsComponent } from './user-manage-comparison-widgets';
@@ -31,8 +32,16 @@ beforeEach(() => {
         imports: [UserManageComparisonWidgetsComponent],
         providers: [provideTranslateTesting(), provideRouter([]), { provide: ImageUploadFacade, useValue: {} }],
     });
-    userForm = TestBed.runInInjectionContext(() => form(signal({ ...createUserManageFormModel(), timeZoneId: 'Asia/Tbilisi' })));
+    const invalidBirthDate = signal(false);
+    userForm = TestBed.runInInjectionContext(() =>
+        form(signal({ ...createUserManageFormModel(), timeZoneId: 'Asia/Tbilisi' }), path => {
+            validate(path.birthDate, () => (invalidBirthDate() ? { kind: 'birthDateInput' } : undefined));
+        }),
+    );
     fixture = TestBed.createComponent(UserManageComparisonWidgetsComponent);
+    fixture.componentInstance.birthDateInputInvalidChange.subscribe(invalid => {
+        invalidBirthDate.set(invalid);
+    });
     fixture.componentRef.setInput('userForm', userForm);
     for (const name of ['genderOptions', 'languageOptions', 'themeOptions', 'uiStyleOptions', 'activityLevelOptions']) {
         fixture.componentRef.setInput(name, []);
@@ -90,6 +99,174 @@ describe('Profile navigation', () => {
         expect(host.querySelectorAll('a[href="/privacy-settings"]')).toHaveLength(1);
         expect(host.querySelector('.settings a[href="/privacy-settings"]')).toBeNull();
         expect(host.querySelector('[profileBilling]')).toBeNull();
+    });
+});
+
+describe('Profile settings accordions', () => {
+    function toggle(section: string): void {
+        const host = fixture.nativeElement as HTMLElement;
+        const summary = host.querySelector(`details[data-profile-settings="${section}"] > summary`);
+        if (!(summary instanceof HTMLElement)) {
+            throw new Error(`Missing summary for ${section}`);
+        }
+        summary.click();
+        fixture.detectChanges();
+    }
+
+    function openSections(): string[] {
+        const host = fixture.nativeElement as HTMLElement;
+        return Array.from(
+            host.querySelectorAll('details[data-profile-settings][open]'),
+            section => section.getAttribute('data-profile-settings') ?? '',
+        );
+    }
+
+    it('allows one open section per group and collapses the active section on a second click', () => {
+        expect(openSections()).toEqual([]);
+        toggle('personal');
+        toggle('appearance');
+        expect(openSections()).toEqual(['personal', 'appearance']);
+        toggle('security');
+        expect(openSections()).toEqual(['security', 'appearance']);
+        toggle('locale');
+        expect(openSections()).toEqual(['security', 'locale']);
+        toggle('coach');
+        toggle('notifications');
+        expect(openSections()).toEqual(['coach', 'notifications']);
+        toggle('coach');
+        expect(openSections()).toEqual(['notifications']);
+        toggle('notifications');
+        expect(openSections()).toEqual([]);
+    });
+
+    it('keeps unsaved personal details when returning from a requested security section', () => {
+        toggle('personal');
+        const host = fixture.nativeElement as HTMLElement;
+        const selector = '[data-user-field="firstName"] input';
+        const firstName = host.querySelector(selector);
+        if (!(firstName instanceof HTMLInputElement)) {
+            throw new Error('Expected the first name field');
+        }
+        firstName.value = 'Mira';
+        firstName.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+
+        fixture.componentRef.setInput('securityRequested', true);
+        fixture.detectChanges();
+        expect(openSections()).toEqual(['security']);
+        toggle('personal');
+
+        expect(openSections()).toEqual(['personal']);
+        expect(host.querySelector<HTMLInputElement>(selector)?.value).toBe('Mira');
+        expect(userForm.firstName().value()).toBe('Mira');
+        expect(userForm.firstName().dirty()).toBe(true);
+    });
+});
+
+function personalInput(selector: string): HTMLInputElement {
+    const field = (fixture.nativeElement as HTMLElement).querySelector(`[data-profile-settings="personal"] ${selector} input`);
+    if (!(field instanceof HTMLInputElement)) {
+        throw new Error(`Expected the profile input for ${selector}`);
+    }
+    return field;
+}
+
+function type(field: HTMLInputElement, text: string): void {
+    field.value = text;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+}
+
+function enter(field: HTMLElement, isComposing = false): boolean {
+    return field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, isComposing }));
+}
+
+describe('Personal text input commits', () => {
+    it('commits names on an intentional Enter or focusout, including native autofill', () => {
+        const commit = vi.fn();
+        fixture.componentInstance.fieldCommit.subscribe(commit);
+        const firstName = personalInput('[data-user-field="firstName"]');
+        type(firstName, 'Mi');
+        expect(enter(firstName, true)).toBe(true);
+        expect(commit).not.toHaveBeenCalled();
+        type(firstName, 'Mira');
+        expect(enter(firstName)).toBe(false);
+        expect(commit).toHaveBeenCalledExactlyOnceWith('firstName');
+        const lastName = personalInput('[data-user-field="lastName"]');
+        lastName.value = 'Stone';
+        lastName.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+        expect(patched).toHaveBeenLastCalledWith({ lastName: 'Stone' });
+        expect(commit).toHaveBeenLastCalledWith('lastName');
+    });
+
+    it('keeps incomplete manual dates local and commits valid dates and explicit clears', () => {
+        const commit = vi.fn();
+        fixture.componentInstance.fieldCommit.subscribe(key => {
+            commit(key, userForm.birthDate().value());
+        });
+        const date = personalInput('fd-ui-date-input');
+        type(date, '02/28/2000');
+        type(date, '02/29/2');
+        expect(enter(date)).toBe(false);
+        date.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+        expect(commit).not.toHaveBeenCalled();
+        type(date, '02/29/2000');
+        expect(commit).not.toHaveBeenCalled();
+        expect(enter(date)).toBe(false);
+        expect(commit).toHaveBeenCalledExactlyOnceWith('birthDate', '2000-02-29');
+        type(date, '');
+        expect(commit).toHaveBeenCalledOnce();
+        date.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+        expect(commit).toHaveBeenLastCalledWith('birthDate', null);
+    });
+});
+
+describe('Personal picker commits', () => {
+    it('leaves Enter available on the calendar button and commits the chosen day immediately', async () => {
+        const commit = vi.fn();
+        userForm.birthDate().value.set('2000-02-28');
+        fixture.detectChanges();
+        fixture.componentInstance.fieldCommit.subscribe(key => {
+            commit(key, userForm.birthDate().value());
+        });
+        const button = personalInput('fd-ui-date-input').closest('fd-ui-date-input')?.querySelector('button[aria-haspopup="dialog"]');
+        if (!(button instanceof HTMLButtonElement)) {
+            throw new Error('Expected a calendar button');
+        }
+        expect(enter(button)).toBe(true);
+        button.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const day = document.querySelector('fd-ui-calendar [data-date="2000-02-29"]');
+        if (!(day instanceof HTMLButtonElement)) {
+            throw new Error('Expected leap day in the calendar');
+        }
+        expect(commit).not.toHaveBeenCalled();
+        day.click();
+        expect(commit).toHaveBeenCalledExactlyOnceWith('birthDate', '2000-02-29');
+    });
+
+    it('commits the selected gender without waiting for a blur', async () => {
+        const commit = vi.fn();
+        fixture.componentInstance.fieldCommit.subscribe(key => {
+            commit(key, userForm.gender().value());
+        });
+        fixture.componentRef.setInput('genderOptions', [{ label: 'Female', value: Gender.Female }]);
+        fixture.detectChanges();
+        const button = (fixture.nativeElement as HTMLElement).querySelector('[data-profile-gender] button');
+        if (!(button instanceof HTMLButtonElement)) {
+            throw new Error('Expected a gender select trigger');
+        }
+        button.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const option = document.querySelector('[role="option"]');
+        if (!(option instanceof HTMLButtonElement)) {
+            throw new Error('Expected a gender option');
+        }
+        option.click();
+        expect(patched).toHaveBeenCalledExactlyOnceWith({ gender: Gender.Female });
+        expect(commit).toHaveBeenCalledExactlyOnceWith('gender', Gender.Female);
     });
 });
 

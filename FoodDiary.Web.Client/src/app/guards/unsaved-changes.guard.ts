@@ -28,10 +28,23 @@ export const unsavedChangesGuard: CanDeactivateFn<unknown> = () => {
     const dialogService = inject(FdUiDialogService);
     const handler = unsavedChangesService.getHandler();
 
-    if (handler?.hasChanges() !== true) {
+    if (handler === null) {
         return true;
     }
 
+    // Clicking a navigation link can commit the focused input before the guard runs.
+    const pending = handler.pendingAutosave?.();
+    if (pending !== undefined && pending !== null) {
+        return from(pending).pipe(
+            switchMap(() =>
+                handler === unsavedChangesService.getHandler() && handler.hasChanges() ? confirmChanges(handler, dialogService) : of(true),
+            ),
+        );
+    }
+    return handler.hasChanges() ? confirmChanges(handler, dialogService) : true;
+};
+
+function confirmChanges(handler: UnsavedChangesHandler, dialogService: FdUiDialogService): Observable<boolean> {
     return dialogService
         .open<UnsavedChangesDialogComponent, null, UnsavedChangesDialogResult>(UnsavedChangesDialogComponent, {
             preset: 'confirm',
@@ -49,4 +62,4 @@ export const unsavedChangesGuard: CanDeactivateFn<unknown> = () => {
                 return of(false);
             }),
         );
-};
+}

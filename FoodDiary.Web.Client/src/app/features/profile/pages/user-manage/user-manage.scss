@@ -1,5 +1,12 @@
 @use 'variables' as variables;
 
+fd-user-manage-security-card {
+    display: block;
+    container-type: inline-size;
+    padding-block-start: var(--fd-space-sm);
+    border-block-start: var(--fd-border-muted);
+}
+
 .user-manage {
     margin: 0 auto;
     box-sizing: border-box;
@@ -270,29 +277,36 @@
     }
 
     &__security-group {
-        container-type: inline-size;
-        display: flex;
-        flex-direction: column;
         min-width: 0;
 
         h3 {
             margin: 0;
-            font-size: var(--fd-text-body-size);
-            font-weight: var(--fd-font-weight-semibold);
-            color: var(--fd-color-text-strong);
+            font-size: var(--fd-text-caption-size);
+            font-weight: var(--fd-font-weight-medium);
+            color: var(--fd-color-text-muted);
         }
 
-        > fd-user-manage-password-method:not(:empty),
-        > fd-user-manage-passkeys:not(:empty),
+        &--providers {
+            margin-block: var(--fd-space-xs);
+            padding-block-start: var(--fd-space-sm);
+            border-block-start: var(--fd-border-muted);
+        }
+
+        > fd-user-manage-password-method,
         > fd-user-manage-facebook:not([hidden]),
         > fd-user-manage-telegram-connection {
-            border-top: var(--fd-border-muted);
+            display: block;
+            border-block-start: var(--fd-border-muted);
         }
+    }
 
-        + .user-manage__security-group {
-            margin-top: var(--fd-space-xs);
-            padding-top: var(--fd-space-md);
-            border-top: var(--fd-border-muted);
+    &__security-heading {
+        --fd-button-font-size: var(--fd-text-body-sm-size);
+
+        h3 {
+            margin: var(--fd-space-xs) 0;
+            font-size: var(--fd-text-section-title-size);
+            color: var(--fd-color-text-strong);
         }
     }
 
@@ -305,12 +319,17 @@
         align-items: center;
         grid-template-columns: var(--fd-size-icon-md) minmax(0, 1fr) auto;
         gap: var(--fd-space-xs) var(--fd-space-sm);
-        padding-block: var(--fd-space-sm);
+        padding-block: var(--fd-space-xs);
+        min-block-size: calc(var(--fd-size-control-touch) + var(--fd-space-sm));
+        box-sizing: border-box;
     }
 
-    &__security-icon,
-    &__session-icon {
-        color: var(--fd-color-emerald-300);
+    &__security-icon {
+        color: var(--fd-color-primary-700);
+    }
+
+    &__security-row + &__security-row {
+        border-block-start: var(--fd-border-muted);
     }
 
     &__security-icon svg {
@@ -321,94 +340,54 @@
 
     &__security-copy {
         min-width: 0;
+        display: grid;
+        gap: var(--fd-space-xxs);
         overflow-wrap: anywhere;
-    }
+        text-align: start;
+        line-height: var(--fd-text-body-sm-line-height);
+        font-weight: var(--fd-font-weight-regular);
 
-    &__security-copy strong,
-    &__sessions strong {
-        font-weight: var(--fd-font-weight-semibold);
-        color: var(--fd-color-text-strong);
-    }
+        strong {
+            font-size: var(--fd-text-body-sm-size);
+            font-weight: var(--fd-font-weight-semibold);
+            color: var(--fd-color-text-strong);
+        }
 
-    &__security-copy p {
-        margin: var(--fd-space-xxs) 0 0;
+        p {
+            margin: 0;
+        }
     }
 
     &__security-action {
+        --fd-button-font-size: var(--fd-text-caption-size);
+        --fd-button-font-weight: var(--fd-font-weight-semibold);
+        --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
+        --fd-button-ghost-background-hover: var(--fd-bg-brand-tint-strong);
         max-width: 100%;
         justify-self: end;
     }
 
-    @container (max-width: 520px) {
-        &__security-row:has(> .user-manage__security-action) {
-            grid-template-columns: var(--fd-size-icon-md) minmax(0, 1fr);
-            align-items: start;
-        }
-
-        &__security-action {
-            grid-column: 2;
-            justify-self: start;
-        }
+    &__security-action:where(fd-ui-button) span {
+        padding-inline: var(--fd-space-xs);
     }
 
-    &__sessions {
-        margin-top: var(--fd-space-xs);
-        border-top: var(--fd-border-muted);
-
-        summary {
-            align-items: center;
-            min-height: var(--fd-size-control-touch);
-            padding-top: var(--fd-space-sm);
-            list-style: none;
-            cursor: pointer;
-            &::-webkit-details-marker {
-                display: none;
-            }
-            &:focus-visible {
-                outline: var(--fd-outline-focus);
-                outline-offset: var(--fd-outline-offset);
-            }
-        }
-
-        strong {
-            margin-inline-end: auto;
-        }
-
-        &[open] summary {
-            margin-bottom: var(--fd-space-sm);
-        }
+    &__security-link {
+        --fd-button-text-padding-x: 0;
+        --fd-button-border-width: 0;
+        --fd-button-font-weight: var(--fd-font-weight-regular);
+        --fd-button-ghost-background-hover: var(--fd-bg-brand-tint-subtle);
+        display: flex;
+        border-block-start: var(--fd-border-muted);
     }
 
-    &__sessions:where([open]) &__sessions-chevron {
-        transform: rotate(180deg);
+    &__security-count {
+        padding: var(--fd-space-xxs) var(--fd-space-sm);
+        border-radius: var(--fd-radius-sm);
+        background: var(--fd-bg-brand-tint);
+        color: var(--fd-color-primary-700);
+        font-size: var(--fd-text-caption-size);
     }
 
-    &__sessions-header {
-        align-items: flex-start;
-
-        h3,
-        p {
-            margin: 0;
-        }
-
-        > .fd-stack {
-            flex: 1;
-            min-width: 0;
-        }
-
-        > fd-ui-button {
-            flex: 0 0 auto;
-        }
-    }
-
-    &__login-method {
-        align-items: center;
-        padding: var(--fd-space-sm);
-        border: 1px solid var(--fd-bg-border);
-        border-radius: var(--fd-radius-md);
-    }
-
-    &__method-heading,
     &__method-actions {
         display: flex;
         align-items: center;
@@ -416,9 +395,14 @@
         gap: var(--fd-space-xs) var(--fd-space-sm);
     }
 
-    &__login-method-info p,
-    &__email p,
-    &__email h3 {
+    &__telegram-actions {
+        grid-column: 2 / -1;
+        justify-content: space-between;
+        font-size: var(--fd-text-caption-size);
+        --fd-button-font-size: var(--fd-text-caption-size);
+    }
+
+    &__email p {
         margin: 0;
     }
 
@@ -453,23 +437,69 @@
         color: var(--fd-color-danger);
     }
 
-    &__login-method-info {
-        flex: 1;
-        min-width: 0;
-    }
-
-    &__login-method-title {
-        color: var(--fd-color-text-strong);
-        font-weight: var(--fd-font-weight-semibold);
-    }
-
     &__login-method-description,
     &__connection-status {
         color: var(--fd-color-text-muted);
+        font-size: var(--fd-text-caption-size);
     }
 
     &__connection-status--connected {
-        color: var(--fd-color-primary-700);
+        padding: var(--fd-space-xxs) var(--fd-space-sm);
+        border-radius: var(--fd-radius-pill);
+        background: var(--fd-bg-status-success);
+        color: color-mix(in srgb, var(--fd-color-success) 42%, var(--fd-color-text-strong));
+        font-size: var(--fd-text-caption-size);
+        font-weight: var(--fd-font-weight-medium);
+
+        .user-manage__connection-status {
+            color: inherit;
+        }
+    }
+
+    &__email-status--short {
+        display: none;
+    }
+
+    @container (max-width: 410px) {
+        &__email-status {
+            display: none;
+        }
+
+        &__email-status--short {
+            display: inline;
+        }
+
+        &__security-row {
+            column-gap: var(--fd-space-xs);
+        }
+
+        &__connection-status--connected {
+            padding-inline: var(--fd-space-xs);
+        }
+    }
+
+    @container (max-width: 305px) {
+        &__email &__security-copy,
+        &__security-group--providers &__security-copy,
+        &__security-row--telegram &__security-copy {
+            display: contents;
+        }
+
+        &__email &__login-method-description,
+        &__security-group--providers &__login-method-description,
+        &__security-row--telegram &__login-method-description {
+            grid-area: 2 / 2 / auto / -1;
+            overflow-wrap: anywhere;
+        }
+
+        &__email &__connection-status--connected {
+            padding-inline: 0;
+            background: transparent;
+
+            fd-ui-icon {
+                display: none;
+            }
+        }
     }
 
     &__google-button {
@@ -488,16 +518,6 @@
     }
 
     @media #{variables.$media-mobile} {
-        &__sessions-header {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        &__session {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
         &__gender-options {
             gap: var(--fd-space-xs);
         }

@@ -102,6 +102,20 @@ describe('unsavedChangesGuard', () => {
     });
 });
 
+describe('Navigation during autosave', () => {
+    it.each([false, true])('checks remaining drafts after autosave (dirty=%s)', async dirty => {
+        const handler = createHandler({ hasChanges: dirty });
+        handler.pendingAutosave = vi.fn().mockResolvedValue(undefined);
+        setupGuard(handler);
+        const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+        const leaving = runGuard();
+        expect(handler.hasChanges).not.toHaveBeenCalled();
+        expect(await leaving).toBe(!dirty);
+        expect(open).toHaveBeenCalledTimes(dirty ? 1 : 0);
+        expect(handler.save).not.toHaveBeenCalled();
+    });
+});
+
 function setupGuard(handler: UnsavedChangesHandler | null, dialogResult?: 'save' | 'discard'): void {
     TestBed.configureTestingModule({
         providers: [

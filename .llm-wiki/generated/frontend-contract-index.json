@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 597,
-    "componentsWithoutDirectSpecs": 177,
-    "inputs": 2150,
-    "outputs": 673,
+    "components": 598,
+    "componentsWithoutDirectSpecs": 178,
+    "inputs": 2154,
+    "outputs": 677,
     "apiCalls": 359,
     "templatesWithTranslations": 441,
-    "translationKeys": 2637,
-    "consumerEdges": 1573,
-    "consumedComponents": 396,
+    "translationKeys": 2645,
+    "consumerEdges": 1576,
+    "consumedComponents": 397,
     "unconsumedComponents": 200
   },
   "components": [
@@ -14534,11 +14534,6 @@
           "required": false
         },
         {
-          "name": "hasOtherChanges",
-          "type": "",
-          "required": false
-        },
-        {
           "name": "editing",
           "type": "",
           "required": false
@@ -14593,10 +14588,22 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.html",
       "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.scss",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.scss"
       ],
-      "inputs": [],
-      "outputs": [],
+      "inputs": [
+        {
+          "name": "expanded",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "openDetails",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {
@@ -14654,11 +14661,6 @@
         },
         {
           "name": "hasChanges",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "hasOtherChanges",
           "type": "",
           "required": false
         },
@@ -14729,6 +14731,10 @@
         {
           "name": "userFormPatch",
           "type": "UserManageAccountFormPatch | UserManageBodyFormPatch"
+        },
+        {
+          "name": "fieldCommit",
+          "type": "AutosaveField"
         },
         {
           "name": "birthDateEdited",
@@ -15140,8 +15146,19 @@
       "stylePaths": [
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.scss"
       ],
-      "inputs": [],
-      "outputs": [],
+      "inputs": [
+        {
+          "name": "expanded",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "openDetails",
+          "type": ""
+        }
+      ],
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.spec.ts"
     },
     {
@@ -15160,8 +15177,8 @@
           "required": true
         },
         {
-          "name": "actionState",
-          "type": "PasswordActionState",
+          "name": "hasPassword",
+          "type": "boolean",
           "required": true
         }
       ],
@@ -15224,8 +15241,8 @@
           "required": true
         },
         {
-          "name": "passwordActionState",
-          "type": "PasswordActionState",
+          "name": "hasPassword",
+          "type": "boolean",
           "required": true
         },
         {
@@ -15249,6 +15266,45 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.spec.ts"
+    },
+    {
+      "class": "UserManageSecurityLinkComponent",
+      "selector": "fd-user-manage-security-link",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-link.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-link.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.scss"
+      ],
+      "inputs": [
+        {
+          "name": "icon",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "count",
+          "type": "number | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "activate",
+          "type": ""
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "UserManageTelegramConnectionComponent",
@@ -29903,7 +29959,8 @@
       "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.html",
       "keys": [
-        "USER_MANAGE.ACTIVE_SESSIONS_DESCRIPTION",
+        "COMMON.CANCEL",
+        "USER_MANAGE.ACTIVE_SESSIONS_EMPTY",
         "USER_MANAGE.ACTIVE_SESSIONS_LOADING",
         "USER_MANAGE.ACTIVE_SESSIONS_RELOAD",
         "USER_MANAGE.ACTIVE_SESSIONS_TITLE",
@@ -29912,6 +29969,7 @@
         "USER_MANAGE.REVOKE_SESSION",
         "USER_MANAGE.SESSION_LAST_ACTIVE",
         "USER_MANAGE.SESSION_SIGNED_IN",
+        "USER_MANAGE.SESSION_THIS_DEVICE",
         "USER_MANAGE.UNKNOWN_BROWSER",
         "USER_MANAGE.UNKNOWN_DEVICE"
       ]
@@ -29925,7 +29983,10 @@
         "USER_MANAGE.BACKUP_EMAIL_HINT",
         "USER_MANAGE.BACKUP_EMAIL_LABEL",
         "USER_MANAGE.BACKUP_EMAIL_SENT",
-        "USER_MANAGE.BACKUP_EMAIL_TITLE"
+        "USER_MANAGE.BACKUP_EMAIL_TITLE",
+        "USER_MANAGE.EMAIL_CONFIRMED",
+        "USER_MANAGE.EMAIL_CONFIRMED_SHORT",
+        "USER_MANAGE.EMAIL_UNCONFIRMED"
       ]
     },
     {
@@ -29943,17 +30004,19 @@
       "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.html",
       "keys": [
-        "COMMON.ADD",
         "COMMON.CANCEL",
         "DISABLED_HINTS.OPERATION_BUSY",
         "USER_MANAGE.ACTIVE_SESSIONS_RELOAD",
         "USER_MANAGE.PASSKEYS.ADD",
         "USER_MANAGE.PASSKEYS.CREATE",
+        "USER_MANAGE.PASSKEYS.EMPTY",
         "USER_MANAGE.PASSKEYS.LOAD_FAILED",
         "USER_MANAGE.PASSKEYS.NAME",
         "USER_MANAGE.PASSKEYS.REMOVE",
+        "USER_MANAGE.PASSKEYS.REMOVE_LABEL",
         "USER_MANAGE.PASSKEYS.SETUP_HINT",
-        "USER_MANAGE.PASSKEYS.TITLE"
+        "USER_MANAGE.PASSKEYS.TITLE",
+        "USER_MANAGE.PASSKEYS.UNSUPPORTED"
       ]
     },
     {
@@ -29969,6 +30032,7 @@
       "keys": [
         "USER_MANAGE.GOOGLE_CONNECTED_AS",
         "USER_MANAGE.METHOD_CONNECTED",
+        "USER_MANAGE.SECURITY_BACK",
         "USER_MANAGE.SIGN_IN_METHODS",
         "USER_MANAGE.SIGN_IN_PROVIDERS"
       ]
@@ -29989,8 +30053,6 @@
       "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.html",
       "keys": [
-        "UNSAVED_CHANGES.DISCARD",
-        "UNSAVED_CHANGES.TITLE",
         "USER_MANAGE.EDIT_TITLE",
         "USER_MANAGE.TOUR.START_TOUR"
       ]
@@ -39842,7 +39904,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.html",
-      "occurrences": 3,
+      "occurrences": 5,
       "inputsUsed": [
         "ariaDescribedBy",
         "disabled",
@@ -39884,8 +39946,7 @@
         "fill",
         "loading",
         "size",
-        "type",
-        "variant"
+        "type"
       ],
       "outputsHandled": []
     },
@@ -39916,10 +39977,10 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-password-method.html",
       "occurrences": 1,
       "inputsUsed": [
+        "ariaLabel",
         "fill",
         "size",
-        "type",
-        "variant"
+        "type"
       ],
       "outputsHandled": []
     },
@@ -39929,16 +39990,33 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "ariaControls",
+        "ariaDescribedBy",
         "ariaExpanded",
         "ariaLabel",
         "fill",
+        "icon",
+        "iconSize",
         "loading",
         "size",
-        "type",
-        "variant"
+        "type"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-link.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "fullWidth",
+        "stretchContent",
+        "type"
       ],
       "outputsHandled": []
     },
@@ -45738,7 +45816,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [
         "name"
       ],
@@ -45774,10 +45852,24 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-telegram-connection.html",
-      "occurrences": 1,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-link.html",
+      "occurrences": 2,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-telegram-connection.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -53909,7 +54001,6 @@
         "currentWeight",
         "editing",
         "hasChanges",
-        "hasOtherChanges",
         "saving",
         "userForm"
       ],
@@ -55084,32 +55175,18 @@
       ]
     },
     {
-      "component": "UnsavedChangesBarComponent",
-      "selector": "fd-unsaved-changes-bar",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-bar/unsaved-changes-bar.ts",
-      "consumerFeature": "profile",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "discardLabel",
-        "message",
-        "saveLabel",
-        "saving"
-      ],
-      "outputsHandled": [
-        "discard",
-        "save"
-      ]
-    },
-    {
       "component": "UserManageActiveSessionsComponent",
       "selector": "fd-user-manage-active-sessions",
       "componentPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.html",
       "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
+      "inputsUsed": [
+        "expanded"
+      ],
+      "outputsHandled": [
+        "openDetails"
+      ]
     },
     {
       "component": "UserManageBackupEmailComponent",
@@ -55136,7 +55213,6 @@
         "editing",
         "genderOptions",
         "hasChanges",
-        "hasOtherChanges",
         "hasWaistLoadError",
         "hasWeightLoadError",
         "languageOptions",
@@ -55154,6 +55230,7 @@
         "birthDateInputInvalidChange",
         "cancelMetrics",
         "editingChange",
+        "fieldCommit",
         "heightInputInvalidChange",
         "saveMetrics",
         "userFormPatch",
@@ -55294,8 +55371,12 @@
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.html",
       "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
+      "inputsUsed": [
+        "expanded"
+      ],
+      "outputsHandled": [
+        "openDetails"
+      ]
     },
     {
       "component": "UserManagePasswordMethodComponent",
@@ -55305,8 +55386,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.html",
       "occurrences": 1,
       "inputsUsed": [
-        "actionState",
-        "available"
+        "available",
+        "hasPassword"
       ],
       "outputsHandled": [
         "passwordChange"
@@ -55324,10 +55405,10 @@
         "canUsePassword",
         "email",
         "hasGoogleIdentity",
+        "hasPassword",
         "hasTelegramIdentity",
         "isLinkingGoogle",
         "isUnlinkingTelegram",
-        "passwordActionState",
         "telegramUnlinkError",
         "unsavedChanges"
       ],
@@ -55335,6 +55416,39 @@
         "googleCredential",
         "passwordChange",
         "telegramUnlink"
+      ]
+    },
+    {
+      "component": "UserManageSecurityLinkComponent",
+      "selector": "fd-user-manage-security-link",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-link.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "description",
+        "icon",
+        "label"
+      ],
+      "outputsHandled": [
+        "activate"
+      ]
+    },
+    {
+      "component": "UserManageSecurityLinkComponent",
+      "selector": "fd-user-manage-security-link",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-link.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "count",
+        "description",
+        "icon",
+        "label"
+      ],
+      "outputsHandled": [
+        "activate"
       ]
     },
     {

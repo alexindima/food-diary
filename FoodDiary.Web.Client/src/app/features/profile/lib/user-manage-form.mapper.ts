@@ -91,8 +91,19 @@ export function mapUserToForm(user: User): Partial<UserFormValues> {
     };
 }
 
-export function buildUserUpdateDto(formData: UserFormValues): UpdateUserDto {
-    return new UpdateUserDto(formData);
+export const autosaveFields = ['firstName', 'lastName', 'birthDate', 'gender', 'theme', 'uiStyle', 'language', 'timeZoneId'] as const;
+export type AutosaveField = (typeof autosaveFields)[number];
+
+export function buildUserUpdateDto(formData: Partial<UserFormValues>, baseline?: UserFormValues): UpdateUserDto {
+    const dto = new UpdateUserDto(formData);
+    if (baseline !== undefined) {
+        for (const field of autosaveFields) {
+            if (formData[field] === baseline[field]) {
+                dto[field] = undefined;
+            }
+        }
+    }
+    return dto;
 }
 
 export function normalizeOptionalTextInput(value: string): string | null {

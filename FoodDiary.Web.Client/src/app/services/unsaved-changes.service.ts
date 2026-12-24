@@ -2,6 +2,7 @@ import { Service } from '@angular/core';
 
 export type UnsavedChangesHandler = {
     hasChanges: () => boolean;
+    pendingAutosave?: () => Promise<void> | null;
     save: () => void | boolean | Promise<boolean>;
     discard: () => void;
 };

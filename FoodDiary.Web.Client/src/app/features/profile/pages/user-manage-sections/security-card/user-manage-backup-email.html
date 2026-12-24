@@ -15,7 +15,12 @@
                     [class.user-manage__connection-status--connected]="confirmed()"
                 >
                     <fd-ui-icon size="sm" [name]="confirmed() ? 'check_circle' : 'info'" />
-                    {{ (confirmed() ? 'USER_MANAGE.EMAIL_CONFIRMED' : 'USER_MANAGE.EMAIL_UNCONFIRMED') | translate }}
+                    @if (confirmed()) {
+                        <span class="user-manage__email-status">{{ 'USER_MANAGE.EMAIL_CONFIRMED' | translate }}</span>
+                        <span class="user-manage__email-status--short">{{ 'USER_MANAGE.EMAIL_CONFIRMED_SHORT' | translate }}</span>
+                    } @else {
+                        {{ 'USER_MANAGE.EMAIL_UNCONFIRMED' | translate }}
+                    }
                 </span>
             </div>
         } @else {

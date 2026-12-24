@@ -364,7 +364,7 @@ describe('Profile and notification saves', () => {
         firstName.value = 'New profile name';
         firstName.dispatchEvent(new Event('input', { bubbles: true }));
         fixture.detectChanges();
-        notificationButton(fixture, 'fd-unsaved-changes-bar fd-ui-button:last-child button').click();
+        firstName.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
         expect(updateProfile).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ firstName: 'New profile name' }));
 
         const fasting = categorySwitch(fixture, 'FASTING');
@@ -411,20 +411,20 @@ describe('Profile save ownership during route departure', () => {
         firstName.value = 'First submitted profile name';
         firstName.dispatchEvent(new Event('input', { bubbles: true }));
         harness.detectChanges();
-        const save = profile.querySelector<HTMLButtonElement>('fd-unsaved-changes-bar fd-ui-button:last-child button');
-        if (save === null) {
-            throw new Error('Expected the first profile Save action');
-        }
-        save.click();
+        firstName.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
         expect(firstSave.observed).toBe(true);
         expect(updateProfile).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ firstName: 'First submitted profile name' }));
 
         firstName.value = 'Second submitted profile name';
         firstName.dispatchEvent(new Event('input', { bubbles: true }));
         harness.detectChanges();
-        expect(save.disabled).toBe(true);
+        expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
         const router = TestBed.inject(Router);
         const departure = router.navigateByUrl('/diary');
+        await waitForAsyncTasksAsync();
+        expect(profile.ownerDocument.querySelector('.unsaved-changes-dialog__action--primary button')).toBeNull();
+        firstSave.next({ ...overview.user, firstName: 'First submitted profile name' });
+        firstSave.complete();
         const guardSave = await vi.waitFor(() => {
             const button = profile.ownerDocument.querySelector<HTMLButtonElement>('.unsaved-changes-dialog__action--primary button');
             if (button === null || button.disabled) {
@@ -433,11 +433,7 @@ describe('Profile save ownership during route departure', () => {
             return button;
         });
 
-        firstSave.next({ ...overview.user, firstName: 'First submitted profile name' });
-        firstSave.complete();
-        // The HTTP promise can settle before the view tick while the separate guard button remains available.
-        await waitForAsyncTasksAsync();
-        expect(save.disabled).toBe(true);
+        expect(firstName.value).toBe('Second submitted profile name');
         guardSave.click();
         expect(secondSave.observed).toBe(true);
         expect(updateProfile).toHaveBeenNthCalledWith(2, expect.objectContaining({ firstName: 'Second submitted profile name' }));
@@ -453,7 +449,7 @@ describe('Profile save ownership during route departure', () => {
         expect(router.url).toBe('/profile');
         expect(harness.routeNativeElement).toBe(profile);
         expect(updateProfile).toHaveBeenCalledTimes(2);
-        expect(profile.querySelector('fd-unsaved-changes-bar')).not.toBeNull();
+        expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
 
         await harness.fixture.whenStable();
         harness.detectChanges();

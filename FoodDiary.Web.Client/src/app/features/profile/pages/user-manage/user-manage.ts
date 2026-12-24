@@ -25,14 +25,14 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiFormDirective, focusFirstInvalidField } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import type { FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { catchError, EMPTY, merge } from 'rxjs';
+import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { catchError, EMPTY, merge, take, takeUntil } from 'rxjs';
 
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
 import { PwaInstallCardComponent } from '../../../../components/shared/pwa-install-card/pwa-install-card';
-import { UnsavedChangesBarComponent } from '../../../../components/shared/unsaved-changes-bar/unsaved-changes-bar';
 import { type UnsavedChangesHandler, UnsavedChangesService } from '../../../../services/unsaved-changes.service';
+import { SessionEventsService } from '../../../../shared/auth/session-events.service';
 import { ImageUploadFacade } from '../../../../shared/lib/image-upload.facade';
 import type { ImageSelection } from '../../../../shared/models/image-upload.data';
 import type { ActivityLevelOption, Gender, User } from '../../../../shared/models/user.data';
@@ -40,17 +40,18 @@ import { LocalizedTourDefinitionService } from '../../../../shared/tours/localiz
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import type { AppThemeName, AppUiStyleName } from '../../../../theme/app-theme.config';
 import { ProfileDietologistFacade } from '../../lib/profile-dietologist.facade';
-import { profileGoals, profileGoalUpdate, type ProfileGoalValues } from '../../lib/profile-goals.mapper';
+import { profileGoals, profileGoalUpdate } from '../../lib/profile-goals.mapper';
 import { hasProfilePassword, ProfileManageFacade } from '../../lib/profile-manage.facade';
 import type {
     DietologistPermissionChange,
     DietologistPermissionControlName,
-    PasswordActionState,
     UserFormValues,
     UserManageAccountFormPatch,
     UserManageBodyFormPatch,
 } from '../../lib/user-manage.types';
 import {
+    type AutosaveField,
+    autosaveFields,
     buildUserManageSelectOptions,
     buildUserUpdateDto,
     createUserManageFormModel,
@@ -69,6 +70,7 @@ import { USER_MANAGE_TOUR } from './user-manage-tour';
 type UserManageFormPatch = UserManageAccountFormPatch | UserManageBodyFormPatch;
 type ProfileSaveSnapshot = {
     readonly values: UserFormValues;
+    readonly autosaveField?: AutosaveField;
     hasNewerEdits: boolean | null;
 };
 const MAX_PROFILE_HEIGHT_CM = 300;
@@ -95,7 +97,6 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
         PageHeaderComponent,
         PwaInstallCardComponent,
         PageBodyComponent,
-        UnsavedChangesBarComponent,
         FdPageContainerDirective,
         UserManageDietologistCardComponent,
         UserManageNotificationsCardComponent,
@@ -118,6 +119,7 @@ export class UserManageComponent {
     private readonly facade = inject(ProfileManageFacade);
     private readonly imageUploadFacade = inject(ImageUploadFacade);
     private readonly unsavedChangesService = inject(UnsavedChangesService);
+    private readonly sessions = inject(SessionEventsService);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     protected readonly notifications = inject(UserManageNotificationsFacade);
@@ -139,6 +141,15 @@ export class UserManageComponent {
     protected readonly planKey = this.facade.planKey;
     private pendingProfileSave: ProfileSaveSnapshot | null = null;
     private activeProfileSave: Promise<boolean> | null = null;
+    private activeAvatarSave: Promise<boolean | undefined> | null = null;
+    private readonly pendingAutosave = signal<Promise<void> | null>(null);
+    private readonly autosaveSessionChanges = merge(
+        this.sessions.authenticated$,
+        this.sessions.sessionEnded$,
+        this.sessions.localSessionInvalidating$,
+    );
+    private readonly autosaveQueue = new Map<AutosaveField, string | null>();
+    private autosaveError: FdUiToastRef | null = null;
     private readonly pendingPasswordSetupIntent = linkedSignal(() => this.intent() === 'set-password');
 
     protected genderOptions: Array<FdUiSelectOption<Gender | null>> = [];
@@ -182,7 +193,7 @@ export class UserManageComponent {
         const user = this.facade.user();
         return user === null ? null : mapUserProfileImage(user);
     });
-    protected readonly isSavingProfile = this.facade.isSavingProfile;
+    protected readonly isSavingProfile = computed(() => this.facade.isSavingProfile() && this.pendingAutosave() === null);
     protected readonly isSurfaceBusy = computed(() => this.surfaceBusySignals().includes(true));
     protected readonly focusSecurity = computed(
         () => this.section() === 'security' && this.hasLoadedProfile() && this.intent() !== 'set-password',
@@ -207,14 +218,6 @@ export class UserManageComponent {
             (this.hasPassword() || (Boolean(this.facade.user()?.email) && this.facade.user()?.isEmailConfirmed === true)),
     );
     protected readonly isLinkingGoogle = this.facade.isLinkingGoogle;
-    protected readonly passwordActionState = computed<PasswordActionState>(() => {
-        const hasPassword = this.hasPassword();
-
-        return {
-            buttonLabelKey: hasPassword ? 'USER_MANAGE.CHANGE_PASSWORD' : 'USER_MANAGE.SET_PASSWORD',
-            descriptionKey: hasPassword ? 'USER_MANAGE.CHANGE_PASSWORD_DESCRIPTION' : 'USER_MANAGE.SET_PASSWORD_DESCRIPTION',
-        };
-    });
     protected readonly hasDietologistRelationship = this.dietologist.hasDietologistRelationship;
     protected readonly isDietologistPending = this.dietologist.isDietologistPending;
     protected readonly isDietologistConnected = this.dietologist.isDietologistConnected;
@@ -225,16 +228,13 @@ export class UserManageComponent {
     protected readonly dietologistInviteEmailError = this.dietologist.dietologistInviteEmailError;
     protected readonly hasUnsavedProfileChanges = computed(() => {
         this.userFormInputVersion();
-        return this.birthDateInputInvalid() || this.heightInputInvalid() || this.hasUserFormChanges();
+        return this.pendingAutosave() !== null || this.birthDateInputInvalid() || this.heightInputInvalid() || this.hasUserFormChanges();
     });
 
-    protected readonly hasOtherChanges = computed(() => {
+    protected readonly hasMetricChanges = computed(() => {
         const data = this.readUserFormValues();
         const baseline = this.lastSyncedUserFormData();
-        return (
-            this.birthDateInputInvalid() ||
-            !this.sameProfile({ ...data, heightCm: baseline.heightCm, activityLevel: baseline.activityLevel }, baseline)
-        );
+        return this.heightInputInvalid() || !this.areMetricsEqual(data, baseline);
     });
 
     protected cancelMetrics(): void {
@@ -267,6 +267,7 @@ export class UserManageComponent {
         this.watchGoogleLinkResult();
         this.watchUserProfile();
         this.watchPasswordSetupDialog();
+        this.watchTourSection();
 
         this.watchNotificationRelationshipRefresh();
         this.watchUserFormChanges();
@@ -275,6 +276,7 @@ export class UserManageComponent {
 
         const unsavedChangesHandler: UnsavedChangesHandler = {
             hasChanges: () => this.hasUnsavedProfileChanges(),
+            pendingAutosave: this.pendingAutosave.asReadonly(),
             save: (): boolean | Promise<boolean> => this.activeProfileSave ?? this.onSubmit(),
             discard: () => {
                 this.discardUserFormChanges();
@@ -282,6 +284,7 @@ export class UserManageComponent {
         };
         this.unsavedChangesService.register(unsavedChangesHandler);
         this.destroyRef.onDestroy(() => {
+            this.autosaveError?.dismiss();
             this.unsavedChangesService.clear(unsavedChangesHandler);
         });
 
@@ -350,6 +353,10 @@ export class UserManageComponent {
         const submission = this.pendingProfileSave;
         if (wasProfileSaved && submission !== null) {
             this.pendingProfileSave = null;
+            if (submission.autosaveField !== undefined) {
+                this.acknowledgeField(submission.autosaveField, submission.values, userData);
+                return;
+            }
             submission.hasNewerEdits = this.hasProfileDraftChanged(submission.values, currentFormData);
             if (submission.hasNewerEdits) {
                 this.lastSyncedUserFormData.set(userData);
@@ -396,7 +403,105 @@ export class UserManageComponent {
         });
     }
 
+    protected commitField(field: AutosaveField): void {
+        const value = this.readUserFormValues()[field];
+        if (field === 'birthDate' && this.birthDateInputInvalid()) {
+            return;
+        }
+        const pending = this.pendingProfileSave;
+        if (pending?.autosaveField === field && pending.values[field] === value) {
+            this.autosaveQueue.delete(field);
+            return;
+        }
+        if (this.pendingAutosave() === null && this.activeProfileSave === null && value === this.lastSyncedUserFormData()[field]) {
+            return;
+        }
+
+        // Queue only confirmed values. Text typed while a request is pending is still a draft.
+        this.autosaveQueue.set(field, value);
+        if (this.pendingAutosave() === null) {
+            this.pendingAutosave.set(
+                this.drainAutosaveQueueAsync().finally(() => {
+                    this.pendingAutosave.set(null);
+                }),
+            );
+        }
+    }
+
+    private async drainAutosaveQueueAsync(): Promise<void> {
+        const owner = this.facade.user()?.id;
+        if (owner === undefined) {
+            this.autosaveQueue.clear();
+            return;
+        }
+        const sessionChange = this.autosaveSessionChanges.pipe(take(1)).subscribe();
+        const ownsSave = (): boolean => !sessionChange.closed && !this.destroyRef.destroyed && this.facade.user()?.id === owner;
+        try {
+            const earlier = this.activeProfileSave ?? this.activeAvatarSave;
+            if (earlier !== null) {
+                await earlier;
+            }
+            for (const [field, value] of this.autosaveQueue) {
+                this.autosaveQueue.delete(field);
+                if (!ownsSave()) {
+                    break;
+                }
+                this.syncCompletedSave();
+                const values = this.readUserFormValues();
+                if (values[field] !== value || this.lastSyncedUserFormData()[field] === value) {
+                    continue;
+                }
+                await this.saveFieldAsync(field, values, ownsSave);
+            }
+        } finally {
+            sessionChange.unsubscribe();
+            this.autosaveQueue.clear();
+        }
+    }
+
+    private async saveFieldAsync(field: AutosaveField, values: UserFormValues, ownsSave: () => boolean): Promise<void> {
+        this.pendingProfileSave = { values, autosaveField: field, hasNewerEdits: null };
+        const saved = await this.facade.saveProfileAsync(buildUserUpdateDto({ [field]: values[field] }));
+        if (!ownsSave()) {
+            this.pendingProfileSave = null;
+            return;
+        }
+        if (saved) {
+            this.syncCompletedSave();
+        } else {
+            this.facade.clearGlobalError();
+            this.showAutosaveError(field, values);
+        }
+        this.pendingProfileSave = null;
+    }
+
+    private acknowledgeField(field: AutosaveField, submitted: UserFormValues, saved: UserFormValues): void {
+        this.lastSyncedUserFormData.update(baseline => ({ ...baseline, [field]: saved[field] }));
+        if (this.readUserFormValues()[field] === submitted[field]) {
+            this.userFormModel.update(current => ({ ...current, [field]: saved[field] }));
+        }
+    }
+
+    private showAutosaveError(field: AutosaveField, submitted: UserFormValues): void {
+        this.autosaveError?.dismiss();
+        this.autosaveError = this.toastService.error(this.translateService.instant('USER_MANAGE.UPDATE_ERROR'), {
+            action: this.translateService.instant('ERRORS.RETRY'),
+        });
+        this.autosaveError
+            .onAction()
+            .pipe(takeUntil(this.autosaveSessionChanges), takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => {
+                if (this.readUserFormValues()[field] === submitted[field]) {
+                    this.commitField(field);
+                }
+            });
+    }
+
     protected onSubmit(): boolean | Promise<boolean> {
+        const pending = this.pendingAutosave();
+        if (pending !== null) {
+            return pending.then((): boolean | Promise<boolean> => !this.destroyRef.destroyed && this.onSubmit());
+        }
         this.userForm().markAsTouched();
         if (this.userForm().invalid() || this.facade.isSavingProfile() || this.activeProfileSave !== null) {
             if (this.userForm().invalid()) {
@@ -409,7 +514,7 @@ export class UserManageComponent {
         this.pendingProfileSave = submission;
         const baseline = this.lastSyncedUserFormData();
         const targets = profileGoalUpdate(submission.values, baseline, this.goalsRevision);
-        const dto = buildUserUpdateDto(submission.values);
+        const dto = buildUserUpdateDto(submission.values, baseline);
         const save =
             targets === undefined
                 ? this.facade.saveProfileAsync(dto)
@@ -457,15 +562,32 @@ export class UserManageComponent {
         }
     }
 
-    protected startUserManageTour(formElement: HTMLFormElement): void {
-        const tour = this.localizedTour.build(USER_MANAGE_TOUR);
-        for (const step of tour.steps) {
-            const section = formElement.querySelector(step.target)?.closest('details');
-            if (section !== null && section !== undefined) {
-                this.renderer.setProperty(section, 'open', true);
+    protected startUserManageTour(): void {
+        this.tourService.start(this.localizedTour.build(USER_MANAGE_TOUR), { force: true });
+    }
+
+    private watchTourSection(): void {
+        effect(onCleanup => {
+            if (this.tourService.activeTour()?.id !== USER_MANAGE_TOUR.id) {
+                return;
             }
-        }
-        this.tourService.start(tour, { force: true });
+
+            const section = this.tourService.target()?.closest('details') ?? null;
+            if (section === null || section.open) {
+                return;
+            }
+
+            const previous = section.parentElement?.querySelector<HTMLDetailsElement>(':scope > details[open]') ?? null;
+            this.renderer.setProperty(section, 'open', true);
+            onCleanup(() => {
+                if (section.open) {
+                    this.renderer.setProperty(section, 'open', false);
+                    if (previous !== null) {
+                        this.renderer.setProperty(previous, 'open', true);
+                    }
+                }
+            });
+        });
     }
 
     protected onUserFormInput(event: Event): void {
@@ -568,13 +690,16 @@ export class UserManageComponent {
 
     protected async saveAvatarAsync(image: ImageSelection | null): Promise<void> {
         const ownerId = this.facade.user()?.id;
-        if (this.activeProfileSave !== null) {
-            await this.activeProfileSave;
+        const pending = this.pendingAutosave() ?? this.activeProfileSave;
+        if (pending !== null) {
+            await pending;
             if (this.destroyRef.destroyed || this.facade.user()?.id !== ownerId) {
                 return;
             }
         }
-        const saved = await this.facade.saveAvatarAsync(image);
+        this.activeAvatarSave = this.facade.saveAvatarAsync(image);
+        const saved = await this.activeAvatarSave;
+        this.activeAvatarSave = null;
         if (saved === false) {
             this.releaseFailedAvatar(image);
         }
@@ -609,27 +734,26 @@ export class UserManageComponent {
     }
 
     private areUserFormValuesEqual(formData: UserFormValues, synced: UserFormValues): boolean {
-        const goals: Array<keyof ProfileGoalValues> = ['desiredWeightKg', 'desiredWaistCm', 'dailyCalorieTarget', 'waterGoal'];
-        return this.sameProfile(formData, synced) && goals.every(key => Object.is(formData[key], synced[key]));
+        return this.areMetricsEqual(formData, synced) && this.sameSettings(formData, synced);
+    }
+
+    private areMetricsEqual(formData: UserFormValues, synced: UserFormValues): boolean {
+        const fields = ['heightCm', 'activityLevel', 'desiredWeightKg', 'desiredWaistCm', 'dailyCalorieTarget', 'waterGoal'] as const;
+        return fields.every(field => Object.is(formData[field], synced[field]));
+    }
+
+    private sameSettings(formData: UserFormValues, synced: UserFormValues): boolean {
+        return (
+            formData.email === synced.email &&
+            formData.stepGoal === synced.stepGoal &&
+            autosaveFields.every(field => formData[field] === synced[field])
+        );
     }
 
     private sameProfile(formData: UserFormValues, synced: UserFormValues): boolean {
-        const comparableFields = [
-            'firstName',
-            'lastName',
-            'email',
-            'birthDate',
-            'gender',
-            'language',
-            'timeZoneId',
-            'theme',
-            'uiStyle',
-            'heightCm',
-            'activityLevel',
-            'stepGoal',
-        ] as const;
-
-        return comparableFields.every(field => formData[field] === synced[field]);
+        return (
+            formData.heightCm === synced.heightCm && formData.activityLevel === synced.activityLevel && this.sameSettings(formData, synced)
+        );
     }
 
     private loadDietologistRelationship(): void {
@@ -665,7 +789,7 @@ export class UserManageComponent {
 
     private surfaceBusySignals(): boolean[] {
         return [
-            this.isSavingProfile(),
+            this.facade.isSavingProfile(),
             this.notifications.isUpdatingNotifications(),
             this.notifications.isSchedulingTestNotification(),
             this.isSavingDietologist(),

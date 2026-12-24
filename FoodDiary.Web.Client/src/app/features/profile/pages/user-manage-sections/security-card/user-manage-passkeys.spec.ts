@@ -1,7 +1,7 @@
 import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { of, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -48,12 +48,85 @@ afterEach(() => {
     http.verify();
 });
 
+function createDetails(): ComponentFixture<UserManagePasskeysComponent> {
+    const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+    fixture.componentRef.setInput('expanded', true);
+    return fixture;
+}
+
+describe('UserManagePasskeysComponent overview', () => {
+    it('shows the count after loading and reveals passkeys only in the details panel', () => {
+        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        const requested = vi.fn();
+        fixture.componentInstance.openDetails.subscribe(requested);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        expect(root.querySelector('.user-manage__security-count')).toBeNull();
+        http.expectOne(url).flush([key, { ...key, id: 'other', name: 'Phone' }]);
+        fixture.detectChanges();
+        expect(root.querySelector('.user-manage__security-count')?.textContent).toBe('2');
+        expect(root.textContent).toContain('USER_MANAGE.PASSKEYS.HINT');
+        expect(root.textContent).not.toContain(key.name);
+        expect(root.querySelector('[data-testid="passkey-add"]')).toBeNull();
+        button(root, 'overview').click();
+        expect(requested).toHaveBeenCalledOnce();
+        fixture.componentRef.setInput('expanded', true);
+        fixture.detectChanges();
+        expect(root.querySelector('[data-testid="passkey-overview"]')).toBeNull();
+        expect(root.querySelectorAll('[data-testid="passkey-remove"]')).toHaveLength(2);
+        expect(root.textContent).toContain(key.name);
+        expect(registerAsync).not.toHaveBeenCalled();
+    });
+
+    it('discards setup on return without registering or reloading the empty list', () => {
+        const fixture = createDetails();
+        http.expectOne(url).flush([]);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        expect(root.textContent).toContain('USER_MANAGE.PASSKEYS.EMPTY');
+        button(root, 'add').click();
+        fixture.detectChanges();
+        expect(nameInput(root)).toBeInstanceOf(HTMLInputElement);
+        fixture.componentRef.setInput('expanded', false);
+        fixture.detectChanges();
+        expect(root.querySelector('.user-manage__security-count')?.textContent).toBe('0');
+        fixture.componentRef.setInput('expanded', true);
+        fixture.detectChanges();
+        expect(root.querySelector('#passkey-name')).toBeNull();
+        expect(button(root, 'add').disabled).toBe(false);
+        expect(registerAsync).not.toHaveBeenCalled();
+    });
+
+    it('allows removal of existing keys but no registration in an unsupported browser', () => {
+        vi.spyOn(TestBed.inject(PasskeyBrowserService), 'isSupported').mockReturnValue(false);
+        const fixture = createDetails();
+        http.expectOne(url).flush([key]);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        expect(root.textContent).toContain('USER_MANAGE.PASSKEYS.UNSUPPORTED');
+        expect(root.querySelector('[data-testid="passkey-add"]')).toBeNull();
+        expect(button(root, 'remove').disabled).toBe(false);
+    });
+
+    it('omits the overview and skips the request in an embedded context', () => {
+        vi.spyOn(TestBed.inject(PasskeyBrowserService), 'canManage').mockReturnValue(false);
+        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        fixture.detectChanges();
+        expect((fixture.nativeElement as HTMLElement).querySelector('button')).toBeNull();
+        http.expectNone(url);
+    });
+});
+
 describe('UserManagePasskeysComponent error recovery', () => {
     it('requires a successful list retry before offering registration', () => {
         const fixture = TestBed.createComponent(UserManagePasskeysComponent);
         http.expectOne(url).flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' });
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
+        expect(root.querySelector('.user-manage__security-count')).toBeNull();
+        expect(root.textContent).toContain('USER_MANAGE.PASSKEYS.LOAD_FAILED');
+        fixture.componentRef.setInput('expanded', true);
+        fixture.detectChanges();
         expect(root.querySelector('[role="alert"]')?.textContent).toContain('USER_MANAGE.PASSKEYS.LOAD_FAILED');
         expect(root.querySelector('[data-testid="passkey-add"]')).toBeNull();
         const retry = root.querySelector('button');
@@ -70,7 +143,7 @@ describe('UserManagePasskeysComponent error recovery', () => {
     });
 
     it('ignores duplicate actions and a late removal confirmation during registration', () => {
-        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        const fixture = createDetails();
         http.expectOne(url).flush([key]);
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
@@ -104,7 +177,7 @@ describe('UserManagePasskeysComponent error recovery', () => {
         ['UnknownError', 'USER_MANAGE.PASSKEYS.CREATE_FAILED'],
     ])('keeps registration available after the authenticator returns %s', async (name, message) => {
         registerAsync.mockRejectedValueOnce(new DOMException('Registration interrupted', name));
-        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        const fixture = createDetails();
         http.expectOne(url).flush([key]);
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
@@ -128,7 +201,7 @@ describe('UserManagePasskeysComponent passkey name', () => {
             { isCurrent: false, browser: 'Safari', operatingSystem: 'iOS' },
             { isCurrent: true, browser: ' Chrome ', operatingSystem: 'Windows' },
         ]);
-        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        const fixture = createDetails();
         http.expectOne(url).flush([]);
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
@@ -156,7 +229,7 @@ describe('UserManagePasskeysComponent passkey name', () => {
 
     it('falls back to the localized name instead of naming the key after another device', () => {
         sessions.set([{ isCurrent: false, browser: 'Safari', operatingSystem: 'iOS' }]);
-        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        const fixture = createDetails();
         http.expectOne(url).flush([]);
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
@@ -168,7 +241,7 @@ describe('UserManagePasskeysComponent passkey name', () => {
 
 describe('UserManagePasskeysComponent', () => {
     it('registers only after an explicit action and reloads the authoritative list', async () => {
-        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        const fixture = createDetails();
         http.expectOne({ url, method: 'GET' }).flush([]);
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
@@ -194,7 +267,7 @@ describe('UserManagePasskeysComponent', () => {
     });
 
     it('requires confirmation and keeps the key after denied removal', () => {
-        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        const fixture = createDetails();
         http.expectOne(url).flush([{ ...key, lastUsedAtUtc: '2026-10-12T13:00:00Z' }]);
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
@@ -221,7 +294,7 @@ describe('UserManagePasskeysComponent', () => {
     });
 
     it('does not prompt when a fresh login is required', () => {
-        const fixture = TestBed.createComponent(UserManagePasskeysComponent);
+        const fixture = createDetails();
         http.expectOne(url).flush([]);
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;

@@ -193,8 +193,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "cc0c28ce95c62ab663b7639608034f54dee8e705533dc4b29e8cc39a327564b2",
-          "reviewReason": "Checked changes in the selector and direct-spec inventories. The hydration details dialog has been replaced by history and portion components. The dependency matrix and interpretation of missing direct tests remain current."
+          "sha256": "43bc1de84813d34e4409222ed71eb926b9bb0ded049f757f5f423f6558a51a40",
+          "reviewReason": "The new profile security link is used by the passkey and session views. Its behavior is exercised by both owner specs. The additional direct-spec candidate, panel signals and stylesheet leave health categories and the project matrix intact."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -207,10 +207,10 @@
           "reviewReason": "The dependency matrix tracks the new EmailTemplates and FeatureRollouts projects. The generated health index reports no enforced drift and now lists the sign-in child views. The index schema and its project-edge and Angular component queries remain the same."
         }
       ],
-      "reason": "Checked changes in the selector and direct-spec inventories. The hydration details dialog has been replaced by history and portion components. The dependency matrix and interpretation of missing direct tests remain current.",
+      "reason": "The new profile security link is used by the passkey and session views. Its behavior is exercised by both owner specs. The additional direct-spec candidate, panel signals and stylesheet leave health categories and the project matrix intact.",
       "baseRef": "HEAD",
-      "gitHead": "5c237b711f36302f185de7181c09c84576e6932a",
-      "reviewedAtUtc": "2026-12-22T08:13:30.4878003Z"
+      "gitHead": "93866eaa34e996a28aa4b73b8ac55f9ca7a0fda8",
+      "reviewedAtUtc": "2026-12-24T10:56:37.8060420Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -298,8 +298,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "1eb67c209d6ece2baa8dbb61a6a6e00abb0485274dc1756b8788b11cf3bec648",
-          "reviewReason": "Confirmed that both the desktop hint and the mobile action use DASHBOARD.ACTIONS.OPEN_SETTINGS. The edit hint now exposes the existing title as an accessible label. The additional button occurrence uses the existing type input without changing the UI kit contract or lookup rules."
+          "sha256": "69ff94fdc3f055936d3c0316f32bed359efe19b53aa7ca4a6600be37d182bf85",
+          "reviewReason": "Inspected hasPassword wiring in the profile and password row, the new shared security link, expanded/openDetails for key and device panels, and their updated template translations. The contract schema and query commands stay current."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -307,10 +307,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Confirmed that both the desktop hint and the mobile action use DASHBOARD.ACTIONS.OPEN_SETTINGS. The edit hint now exposes the existing title as an accessible label. The additional button occurrence uses the existing type input without changing the UI kit contract or lookup rules.",
-      "baseRef": "7e338c8b5c",
-      "gitHead": "7e338c8b5ccce31330a0cb1f020291fadba1035c",
-      "reviewedAtUtc": "2026-12-22T14:15:18.3732499Z"
+      "reason": "Inspected hasPassword wiring in the profile and password row, the new shared security link, expanded/openDetails for key and device panels, and their updated template translations. The contract schema and query commands stay current.",
+      "baseRef": "HEAD",
+      "gitHead": "93866eaa34e996a28aa4b73b8ac55f9ca7a0fda8",
+      "reviewedAtUtc": "2026-12-24T10:56:38.4367320Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -380,20 +380,15 @@
       "pageSha256": "3267886afdde55adba6dc5f88a736d87b332315e7229ce0fa40dcc8d11a8614f",
       "sources": [
         {
-          "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "a123045d20e8a85651ef303707984415dcf1ef8644f6db92e31650b73bbe8914",
-          "reviewReason": "New AuthGoogleManager test covers Telegram Mini App transport. Native ID tokens and normal browser flow remain separately covered."
-        },
-        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "972b1a09263abd994af36f6aa0520b296f8e7c81d51a93f52d0c4ddc5ccb6391",
-          "reviewReason": "Reviewed the changed dashboard component score and rank after adding its mobile Done label and reactive viewport handling. The structural metrics, product filters and test reference rules are unchanged."
+          "sha256": "8454bbe20a26f35f15c9b9112a1c3c322ea6f8b2552af96c16d1401f24c5629d",
+          "reviewReason": "The profile removes PasswordActionState, adds a row component and centralizes session confirmation. Updated file totals and scores still use the documented source inventory and decision-point calculation."
         }
       ],
-      "reason": "Reviewed the changed dashboard component score and rank after adding its mobile Done label and reactive viewport handling. The structural metrics, product filters and test reference rules are unchanged.",
-      "baseRef": "7e338c8b5c",
-      "gitHead": "7e338c8b5ccce31330a0cb1f020291fadba1035c",
-      "reviewedAtUtc": "2026-12-22T14:10:26.2626777Z"
+      "reason": "The profile removes PasswordActionState, adds a row component and centralizes session confirmation. Updated file totals and scores still use the documented source inventory and decision-point calculation.",
+      "baseRef": "HEAD",
+      "gitHead": "93866eaa34e996a28aa4b73b8ac55f9ca7a0fda8",
+      "reviewedAtUtc": "2026-12-24T10:56:39.1144289Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -613,8 +608,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "cc0c28ce95c62ab663b7639608034f54dee8e705533dc4b29e8cc39a327564b2",
-          "reviewReason": "Confirmed the hydration details dialog was removed and the portion editor is exercised in hydration-card.spec.ts. The workflow still correctly requires checking indirect tests and template usage before acting on candidates."
+          "sha256": "43bc1de84813d34e4409222ed71eb926b9bb0ded049f757f5f423f6558a51a40",
+          "reviewReason": "Checked both consumers of the new security link and their component tests. The missing standalone spec is an investigation lead with exercised owners. No routing, dependency, cycle or health-review rule changed."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -627,10 +622,10 @@
           "reviewReason": "Checked the two added module boundaries in the manifest and project matrix, including FeatureRollouts consuming Users. The new sign-in components have template consumers. The workflow for reviewing dependency drift and investigating removal candidates is unchanged."
         }
       ],
-      "reason": "Confirmed the hydration details dialog was removed and the portion editor is exercised in hydration-card.spec.ts. The workflow still correctly requires checking indirect tests and template usage before acting on candidates.",
+      "reason": "Checked both consumers of the new security link and their component tests. The missing standalone spec is an investigation lead with exercised owners. No routing, dependency, cycle or health-review rule changed.",
       "baseRef": "HEAD",
-      "gitHead": "5c237b711f36302f185de7181c09c84576e6932a",
-      "reviewedAtUtc": "2026-12-22T08:13:31.1657069Z"
+      "gitHead": "93866eaa34e996a28aa4b73b8ac55f9ca7a0fda8",
+      "reviewedAtUtc": "2026-12-24T10:56:39.5735016Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import type { ActiveSessionHttpResponse } from '../../src/app/shared/api/sdk/generated/model/active-session-http-response';
 import { userFixture } from '../../src/testing/api-fixtures';
@@ -32,11 +32,26 @@ const sessions: ActiveSessionHttpResponse[] = [
     },
 ];
 
+async function installSessionRoutesAsync(page: Page): Promise<string[]> {
+    await page.route('**/api/v1/auth/sessions?*', async route => {
+        await route.fulfill(jsonFixture(contract, 'GET', route.request().url(), sessions));
+    });
+    const deletions: string[] = [];
+    await page.route('**/api/v1/auth/sessions/*', async route => {
+        expect(route.request().method()).toBe('DELETE');
+        deletions.push(new URL(route.request().url()).pathname);
+        await route.fulfill({ status: 204 });
+    });
+    return deletions;
+}
+
 for (const language of ['ru', 'en'] as const) {
     const ru = language === 'ru';
     const mobile = ru ? 'Мобильное устройство' : 'Mobile device';
     const computer = ru ? 'Компьютер' : 'Computer';
     const deviceDescription = ru ? /Мобильное устройство/u : /Mobile device/u;
+    const deviceSummary = (count: number): string => (ru ? `Chrome · Android и ещё ${count}` : `Chrome · Android and ${count} more`);
+    const adminLabel = ru ? /Панель администратора/u : /Admin panel/u;
     test(`distinguishes identical browser labels and ends only the selected session (${language})`, async ({ page }, testInfo) => {
         await page.setViewportSize(ru ? { width: 390, height: 844 } : { width: 1440, height: 1000 });
         await page.addInitScript(locale => {
@@ -50,15 +65,7 @@ for (const language of ['ru', 'en'] as const) {
         await page.route('**/api/v1/auth/passkeys', async route => {
             await route.fulfill({ json: [] });
         });
-        await page.route('**/api/v1/auth/sessions?*', async route => {
-            await route.fulfill(jsonFixture(contract, 'GET', route.request().url(), sessions));
-        });
-        const deletions: string[] = [];
-        await page.route('**/api/v1/auth/sessions/*', async route => {
-            expect(route.request().method()).toBe('DELETE');
-            deletions.push(new URL(route.request().url()).pathname);
-            await route.fulfill({ status: 204 });
-        });
+        const deletions = await installSessionRoutesAsync(page);
 
         await page.goto('/profile');
         const security = page.locator('details[data-profile-settings="security"]');
@@ -67,31 +74,33 @@ for (const language of ['ru', 'en'] as const) {
         await expect(security).toHaveJSProperty('open', false);
         await securitySummary.click();
         await expect(security).toHaveJSProperty('open', true);
-        const panel = security.locator('details.user-manage__sessions');
-        const summary = panel.locator('summary');
+        const panel = security.locator('.user-manage__sessions');
+        const summary = security.locator('fd-user-manage-active-sessions fd-user-manage-security-link button');
         await expect(summary).toContainText(ru ? 'Активные сессии' : 'Active sessions');
-        await expect(panel).toHaveJSProperty('open', false);
+        await expect(summary).toContainText(deviceSummary(sessions.length - 1));
+        await expect(panel).toHaveCount(0);
         await summary.click();
-        await expect(panel).toHaveJSProperty('open', true);
+        await expect(panel).toBeVisible();
         const rows = panel.locator('.user-manage__session');
         await expect(rows).toHaveCount(sessions.length);
-        const heading = rows.first().locator('.user-manage__method-heading');
+        const heading = rows.first().locator('summary');
         await expect(heading.getByRole('img', { name: mobile })).toBeVisible();
         await expect(heading).toContainText('Chrome · Android');
         await expect(rows.first()).not.toContainText(mobile);
-        await expect(
-            panel.locator('.user-manage__method-heading').filter({ hasText: 'Opera · Windows' }).getByRole('img', { name: computer }),
-        ).toBeVisible();
-        await expect(rows.first()).toContainText(ru ? 'Сайт или приложение' : 'Website or app');
-        await expect(rows.first().getByRole('button')).toHaveCount(0);
+        await expect(panel.locator('summary').filter({ hasText: 'Opera · Windows' }).getByRole('img', { name: computer })).toBeVisible();
+        await expect(rows.first().locator('button')).toHaveCount(0);
+        await expect(rows.first().locator('time').first()).toBeHidden();
+        await heading.click();
+        await expect(rows.first().getByText(ru ? 'Сайт или приложение' : 'Website or app')).toBeVisible();
+        await expect(rows.first().locator('time').first()).toBeVisible();
         await expect(rows.first().locator('time').first()).toHaveAttribute('datetime', started);
         await expect(rows.first().locator('time').last()).toHaveAttribute('datetime', active);
         await expect(rows.first()).toContainText(ru ? 'Последняя активность' : 'Last active');
         const miniApp = rows.filter({ hasText: ru ? 'Мини-приложение Telegram' : 'Telegram Mini App' });
-        const admin = rows.filter({ hasText: ru ? 'Панель администратора' : 'Admin panel' });
+        const admin = rows.filter({ hasText: adminLabel });
         await expect(miniApp).toBeVisible();
         await expect(admin).toBeVisible();
-        await expect(admin.getByRole('button')).toHaveAccessibleDescription(deviceDescription);
+        await expect(admin.locator('button')).toHaveAccessibleDescription(deviceDescription);
         await expect(panel.locator('time')).toHaveCount(sessions.length * 2);
         expect(await panel.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
         await rows.first().screenshot({ path: testInfo.outputPath('current-session.png') });
@@ -99,11 +108,24 @@ for (const language of ['ru', 'en'] as const) {
             await panel.screenshot({ path: testInfo.outputPath('sessions.png') });
         }
 
-        await admin.getByRole('button').click();
+        await admin.locator('button').click();
+        const confirm = panel.getByTestId('session-confirm').getByRole('button');
+        await expect(confirm).toBeVisible();
+        await expect(confirm).toHaveAccessibleDescription(adminLabel);
+        await expect(panel.locator('#session-confirm-hint time')).toHaveAttribute('datetime', active);
+        await expect(miniApp.locator('button')).toBeDisabled();
+        await page.keyboard.press('Escape');
+        await expect(admin.locator('button')).toBeFocused();
+        await expect(miniApp.locator('button')).toBeEnabled();
+        await admin.locator('button').click();
+        expect(deletions).toEqual([]);
+        await confirm.click();
         await expect(admin).toHaveCount(0);
         await expect(miniApp).toBeVisible();
         await expect(rows).toHaveCount(sessions.length - 1);
         expect(deletions).toEqual([`/api/v1/auth/sessions/${adminId}`]);
+        await security.getByTestId('security-back').getByRole('button').click();
+        await expect(summary).toContainText(deviceSummary(2));
         expect(state.unexpectedRequests).toEqual([]);
     });
 }

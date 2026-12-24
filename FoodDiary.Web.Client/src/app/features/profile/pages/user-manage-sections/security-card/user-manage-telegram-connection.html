@@ -1,4 +1,4 @@
-<div class="user-manage__security-row">
+<div class="user-manage__security-row user-manage__security-row--telegram">
     <span class="user-manage__security-icon"
         ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path
@@ -7,14 +7,7 @@
             /></svg
     ></span>
     <div class="user-manage__security-copy">
-        <div class="user-manage__method-heading">
-            <strong>Telegram</strong>
-            @if (hasTelegramIdentity()) {
-                <span class="user-manage__connection-status user-manage__connection-status--connected fd-ui-body-sm">{{
-                    'USER_MANAGE.METHOD_CONNECTED' | translate
-                }}</span>
-            }
-        </div>
+        <strong>Telegram</strong>
         <p class="user-manage__login-method-description fd-ui-body-sm">
             {{ (hasTelegramIdentity() ? 'USER_MANAGE.TELEGRAM_CONNECTED_HINT' : 'USER_MANAGE.TELEGRAM_DIARY_HINT') | translate }}
         </p>
@@ -23,15 +16,19 @@
         <fd-ui-button
             type="button"
             size="sm"
-            variant="secondary"
-            fill="outline"
+            class="user-manage__security-action"
+            fill="text"
             routerLink="/auth/telegram"
             [ariaLabel]="'AUTH.TELEGRAM.LINK' | translate"
         >
-            {{ 'USER_MANAGE.CONNECT' | translate }}
+            <span>{{ 'USER_MANAGE.CONNECT' | translate }}</span>
         </fd-ui-button>
     } @else {
-        <div class="user-manage__security-action user-manage__method-actions">
+        <span class="user-manage__connection-status--connected fd-row fd-gap-xxs fd-ui-body-sm">
+            <fd-ui-icon name="check_circle" size="sm" />
+            <span class="user-manage__connection-status">{{ 'USER_MANAGE.METHOD_CONNECTED' | translate }}</span>
+        </span>
+        <div class="user-manage__method-actions user-manage__telegram-actions">
             @if (botUrl; as url) {
                 <a class="user-manage__bot-link" target="_blank" rel="noopener noreferrer" [href]="url">
                     {{ 'USER_MANAGE.TELEGRAM_OPEN_BOT' | translate }}
@@ -41,8 +38,8 @@
             <fd-ui-button
                 type="button"
                 size="sm"
-                variant="secondary"
-                fill="outline"
+                variant="danger"
+                fill="text"
                 [loading]="isUnlinkingTelegram()"
                 [disabled]="!canUnlinkTelegram() || isUnlinkingTelegram()"
                 [disabledReason]="

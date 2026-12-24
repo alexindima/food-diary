@@ -7,7 +7,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -16,6 +16,7 @@ import { AuthService } from '../../../../services/auth.service';
 import { FrontendObservabilityService } from '../../../../services/frontend-observability.service';
 import { UnsavedChangesService } from '../../../../services/unsaved-changes.service';
 import { FacebookAuthorizationService } from '../../../../shared/auth/facebook-authorization.service';
+import { SessionEventsService } from '../../../../shared/auth/session-events.service';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
 import { FASTING_REMINDER_PRESETS } from '../../../../shared/lib/fasting-reminder-presets';
 import type { DietologistRelationship } from '../../../../shared/models/dietologist.data';
@@ -89,47 +90,51 @@ describe('UserManageComponent guided tour', () => {
         expect(host.querySelector('fd-user-manage-telegram-connection [role="alert"]')?.textContent).toContain(
             'USER_MANAGE.TELEGRAM_UNLINK_ERROR',
         );
-        expect(host.querySelector<HTMLDetailsElement>('details.user-manage__sessions')?.open).toBe(false);
+        expect(host.querySelector('fd-user-manage-active-sessions fd-user-manage-security-link')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('.user-manage__sessions')).toBeNull();
         facade.telegramUnlinkError.set(null);
         fixture.detectChanges();
         expect(host.querySelector('fd-user-manage-telegram-connection [role="alert"]')).toBeNull();
     });
 
-    it('reveals every tour section before starting without opening unrelated accordions', async () => {
+    it('reveals only the current tour section and restores each group after leaving that step', async () => {
         await createComponentAsync(null);
         const host = fixture.nativeElement as HTMLElement;
-        const targets = [
-            'user-manage-account',
-            'user-manage-billing',
-            'user-manage-body',
-            'user-manage-notifications',
-            'user-manage-dietologist',
-            'user-manage-privacy',
-            'user-manage-tour-help',
-        ];
-        const hiddenSections = targets
-            .map(target => {
-                const element = host.querySelector(`[data-tour-id="${target}"]`);
-                expect(element).not.toBeNull();
-                return element?.closest('details') ?? null;
-            })
-            .filter((section): section is HTMLDetailsElement => section !== null);
-        expect(hiddenSections.length).toBeGreaterThan(0);
-        expect(hiddenSections.every(section => !section.open)).toBe(true);
-        const unrelated = Array.from(host.querySelectorAll('details')).filter(section => !hiddenSections.includes(section));
-        const start = vi.spyOn(TestBed.inject(FdTourService), 'start').mockImplementation(() => {
-            expect(hiddenSections.every(section => section.open)).toBe(true);
-            expect(unrelated.every(section => !section.open)).toBe(true);
-            return true;
-        });
+        const tour = TestBed.inject(FdTourService);
+        const start = vi.spyOn(tour, 'start');
+        const openSections = (): string[] =>
+            Array.from(host.querySelectorAll('details[open]'), section => section.getAttribute('data-profile-settings') ?? '');
+        for (const name of ['security', 'locale']) {
+            const summary = host.querySelector(`[data-profile-settings="${name}"] > summary`);
+            if (!(summary instanceof HTMLElement)) {
+                throw new Error(`Expected the ${name} summary`);
+            }
+            summary.click();
+        }
 
         const help = host.querySelector('[data-tour-id="user-manage-tour-help"] button');
         if (!(help instanceof HTMLButtonElement)) {
             throw new Error('Expected the native Profile Help button');
         }
         help.click();
-
         expect(start).toHaveBeenCalledWith(expect.objectContaining({ id: 'user-manage' }), { force: true });
+        for (const [step, account, application] of [
+            ['account', 'personal', 'locale'],
+            ['billing', 'security', 'locale'],
+            ['privacy', 'security', 'locale'],
+            ['body', 'security', 'locale'],
+            ['notifications', 'security', 'notifications'],
+            ['dietologist', 'coach', 'locale'],
+        ]) {
+            fixture.detectChanges();
+            expect(tour.activeStep()?.id).toBe(step);
+            expect(openSections()).toEqual([account, application]);
+            tour.next();
+        }
+        fixture.detectChanges();
+        expect(tour.activeStep()?.id).toBe('help');
+        expect(openSections()).toEqual(['security', 'locale']);
+        tour.close();
     });
 });
 
@@ -1044,8 +1049,8 @@ describe('UserManageComponent profile height validation', () => {
 
         expect(component['userForm']().invalid()).toBe(true);
         expect(facade.saveProfileAsync).not.toHaveBeenCalled();
-        const button = (fixture.nativeElement as HTMLElement).querySelector('fd-unsaved-changes-bar fd-ui-button:last-child button');
-        expect(button?.hasAttribute('disabled')).toBe(false);
+        expect(profileSaveButton()).toBeNull();
+        expect(component['hasMetricChanges']()).toBe(true);
     });
 
     it.each([null, FRACTIONAL_PROFILE_HEIGHT, MAX_PROFILE_HEIGHT])('allows saving optional or valid height %s', async heightCm => {
@@ -1100,7 +1105,7 @@ describe('UserManageComponent invalid birthday drafts', () => {
 
         expect(component['userForm']().invalid()).toBe(true);
         expect(facade.saveProfileAsync).not.toHaveBeenCalled();
-        expect(profileSaveButton()?.disabled).toBe(false);
+        expect(profileSaveButton()).toBeNull();
     });
 
     it('guards an invalid birthday draft even when no other field changes', async () => {
@@ -1108,7 +1113,7 @@ describe('UserManageComponent invalid birthday drafts', () => {
         editProfileBirthDate(FUTURE_PROFILE_BIRTH_DATE);
 
         expect(component['hasUnsavedProfileChanges']()).toBe(true);
-        expect(profileSaveButton()?.disabled).toBe(false);
+        expect(profileSaveButton()).toBeNull();
     });
 
     it('discards the invalid manual draft and its error', async () => {
@@ -1181,11 +1186,7 @@ describe('UserManageComponent birthday calendar', () => {
         expect(document.activeElement).toBe(picker);
         expect(input.getAttribute('aria-invalid')).toBeNull();
         expect(input.value).toBe('02/29/2000');
-        const save = profileSaveButton();
-        if (save === null) {
-            throw new Error('Expected profile save after choosing a birthday');
-        }
-        save.click();
+        expect(profileSaveButton()).toBeNull();
         await fixture.whenStable();
 
         expect(facade.saveProfileAsync).toHaveBeenCalledExactlyOnceWith(
@@ -1436,8 +1437,67 @@ function deferProfileSave(savedFields: Partial<User>): (saved: boolean) => void 
     return saved => finishSave?.(saved);
 }
 
+describe('UserManageComponent profile autosave', () => {
+    it('serializes edits and saves a return to the original value without duplicating Enter and blur', async () => {
+        await createComponentAsync(null, false, profileSaveUser());
+        const first = deferProfileSave({ firstName: 'Edited' });
+        const second = deferProfileSave({ firstName: 'Before' });
+        component['onUserFormPatch']({ firstName: 'Edited' });
+        component['commitField']('firstName');
+        component['commitField']('firstName');
+        component['onUserFormPatch']({ firstName: 'Before' });
+        component['commitField']('firstName');
+        expect(facade.saveProfileAsync).toHaveBeenCalledOnce();
+
+        first(true);
+        await vi.waitFor(() => {
+            expect(facade.saveProfileAsync).toHaveBeenCalledTimes(2);
+        });
+        expect(component['userForm'].firstName().value()).toBe('Before');
+        second(true);
+        await TestBed.inject(UnsavedChangesService).getHandler()?.pendingAutosave?.();
+        expect(component['hasUnsavedProfileChanges']()).toBe(false);
+    });
+
+    it('keeps failed edits for a retry from the toast without the global save bar', async () => {
+        await createComponentAsync(null, false, profileSaveUser());
+        const handler = TestBed.inject(UnsavedChangesService).getHandler();
+        const retry = new FdUiToastRef(vi.fn());
+        toastService.error.mockReturnValueOnce(retry);
+        facade.saveProfileAsync.mockResolvedValueOnce(false);
+        component['onUserFormPatch']({ lastName: 'River' });
+        component['commitField']('lastName');
+        await handler?.pendingAutosave?.();
+        fixture.detectChanges();
+        expect(handler?.hasChanges()).toBe(true);
+        expect(profileSaveButton()).toBeNull();
+        expect(component['userForm'].lastName().value()).toBe('River');
+
+        const finish = deferProfileSave({ lastName: 'River' });
+        retry.notifyAction();
+        finish(true);
+        await handler?.pendingAutosave?.();
+        expect(facade.saveProfileAsync).toHaveBeenCalledTimes(2);
+        expect(handler?.hasChanges()).toBe(false);
+    });
+
+    it('drops queued edits and suppresses retries when the session changes', async () => {
+        await createComponentAsync(null, false, profileSaveUser());
+        const finish = deferProfileSave({ firstName: 'Edited' });
+        component['onUserFormPatch']({ firstName: 'Edited' });
+        component['commitField']('firstName');
+        component['onUserFormPatch']({ lastName: 'River' });
+        component['commitField']('lastName');
+        TestBed.inject(SessionEventsService).notifySessionEnded();
+        finish(false);
+        await TestBed.inject(UnsavedChangesService).getHandler()?.pendingAutosave?.();
+        expect(facade.saveProfileAsync).toHaveBeenCalledOnce();
+        expect(toastService.error).not.toHaveBeenCalled();
+    });
+});
+
 describe('UserManageComponent native profile draft input', () => {
-    it('keeps a name filled without an input event as a draft after blur', async () => {
+    it('saves a name filled without an input event on blur', async () => {
         await createComponentAsync(null, false, profileSaveUser());
         const host = fixture.nativeElement as HTMLElement;
         const firstName = host.querySelector<HTMLInputElement>('[data-user-field="firstName"] input');
@@ -1453,15 +1513,8 @@ describe('UserManageComponent native profile draft input', () => {
         firstName.blur();
         fixture.detectChanges();
 
-        const save = profileSaveButton();
-        if (save === null) {
-            throw new Error('Expected the profile save action after native blur');
-        }
+        expect(profileSaveButton()).toBeNull();
         expect(firstName.value).toBe('Autofilled name');
-        expect(facade.saveProfileAsync).not.toHaveBeenCalled();
-        expect(save.disabled).toBe(false);
-
-        save.click();
         await fixture.whenStable();
 
         expect(facade.saveProfileAsync).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ firstName: 'Autofilled name' }));
@@ -1537,7 +1590,7 @@ describe('UserManageComponent explicit profile save feedback', () => {
         expect(facade.saveProfileAsync).not.toHaveBeenCalled();
     });
 
-    it('keeps select changes local until save', async () => {
+    it('stages an account patch until the widget confirms the selection', async () => {
         await createComponentAsync(null, false, {
             id: entityId<'user'>('u1'),
             email: 'user@example.com',
@@ -1676,7 +1729,7 @@ describe('Profile draft and security actions after account updates', () => {
         fixture.detectChanges();
         expect(notificationsFacade.syncFromUser).toHaveBeenLastCalledWith(expect.objectContaining({ pushNotificationsEnabled: true }));
         expect(surname.value).toBe('Edited surname');
-        expect(profileSaveButton()).not.toBeNull();
+        expect(profileSaveButton()).toBeNull();
 
         navigationHandler.discard();
         fixture.detectChanges();
@@ -1698,7 +1751,7 @@ describe('Profile draft and security actions after account updates', () => {
         );
         expect(facade.openChangePasswordDialog).not.toHaveBeenCalled();
 
-        securityButton('USER_MANAGE.CHANGE_PASSWORD').click();
+        securityButton('USER_MANAGE.CHANGE_PASSWORD_ACTION').click();
         expect(facade.openChangePasswordDialog).toHaveBeenCalledOnce();
     });
 

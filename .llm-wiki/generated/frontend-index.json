@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3241,
-    "symbols": 996,
+    "typescriptFiles": 3242,
+    "symbols": 997,
     "routes": 120,
     "features": 47,
     "specs": 1036,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 585,
+      "Component": 586,
       "Directive": 24,
       "Facade": 97,
       "Other": 46,
@@ -1353,6 +1353,7 @@
         "UserManagePasskeysComponent",
         "UserManagePasswordMethodComponent",
         "UserManageSecurityCardComponent",
+        "UserManageSecurityLinkComponent",
         "UserManageTelegramConnectionComponent"
       ],
       "routes": [
@@ -6584,7 +6585,7 @@
       "role": "Component",
       "selector": "fd-user-manage-comparison-widgets",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.ts",
-      "line": 62
+      "line": 66
     },
     {
       "name": "UserManageConnectedDevicesComponent",
@@ -6640,7 +6641,7 @@
       "role": "Component",
       "selector": "fd-user-manage-active-sessions",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.ts",
-      "line": 19
+      "line": 29
     },
     {
       "name": "UserManageBackupEmailComponent",
@@ -6661,21 +6662,28 @@
       "role": "Component",
       "selector": "fd-user-manage-passkeys",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.ts",
-      "line": 35
+      "line": 37
     },
     {
       "name": "UserManagePasswordMethodComponent",
       "role": "Component",
       "selector": "fd-user-manage-password-method",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-password-method.ts",
-      "line": 15
+      "line": 13
     },
     {
       "name": "UserManageSecurityCardComponent",
       "role": "Component",
       "selector": "fd-user-manage-security-card",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.ts",
-      "line": 46
+      "line": 51
+    },
+    {
+      "name": "UserManageSecurityLinkComponent",
+      "role": "Component",
+      "selector": "fd-user-manage-security-link",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-link.ts",
+      "line": 12
     },
     {
       "name": "UserManageTelegramConnectionComponent",
@@ -6696,7 +6704,7 @@
       "role": "Component",
       "selector": "fd-user-manage",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.ts",
-      "line": 112
+      "line": 113
     },
     {
       "name": "DietologistPromoComponent",
@@ -7767,7 +7775,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/services/unsaved-changes.service.ts",
-      "line": 10
+      "line": 11
     },
     {
       "name": "AiFoodService",
@@ -9420,8 +9428,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4469,
-      "russianProperties": 4469,
+      "englishProperties": 4481,
+      "russianProperties": 4481,
       "countsMatch": true
     },
     {

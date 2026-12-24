@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 122,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 177,
+    "componentsWithoutDirectSpecs": 178,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -6746,11 +6746,6 @@
           "required": false
         },
         {
-          "name": "hasOtherChanges",
-          "type": "",
-          "required": false
-        },
-        {
           "name": "editing",
           "type": "",
           "required": false
@@ -6794,10 +6789,22 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.html",
       "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.scss",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.scss"
       ],
-      "inputs": [],
-      "outputs": [],
+      "inputs": [
+        {
+          "name": "expanded",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "openDetails",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {
@@ -6816,14 +6823,53 @@
           "required": true
         },
         {
-          "name": "actionState",
-          "type": "PasswordActionState",
+          "name": "hasPassword",
+          "type": "boolean",
           "required": true
         }
       ],
       "outputs": [
         {
           "name": "passwordChange",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "UserManageSecurityLinkComponent",
+      "selector": "fd-user-manage-security-link",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-link.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-link.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.scss"
+      ],
+      "inputs": [
+        {
+          "name": "icon",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "count",
+          "type": "number | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "activate",
           "type": ""
         }
       ],

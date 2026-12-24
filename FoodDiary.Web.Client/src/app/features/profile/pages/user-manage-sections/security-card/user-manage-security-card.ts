@@ -1,16 +1,19 @@
 import {
+    afterNextRender,
     ChangeDetectionStrategy,
     Component,
     DestroyRef,
     effect,
-    type ElementRef,
+    ElementRef,
     inject,
+    Injector,
     input,
     output,
     signal,
     viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiFocusWhenDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
@@ -18,16 +21,18 @@ import { environment } from '../../../../../../environments/environment';
 import { GoogleIdentityService } from '../../../../../shared/auth/google-identity.service';
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { ActiveSessionsFacade } from '../../../lib/active-sessions.facade';
-import type { PasswordActionState } from '../../../lib/user-manage.types';
 import { UserManageActiveSessionsComponent } from './user-manage-active-sessions';
 import { UserManageFacebookComponent } from './user-manage-facebook';
 import { UserManagePasskeysComponent } from './user-manage-passkeys';
 import { UserManagePasswordMethodComponent } from './user-manage-password-method';
 import { UserManageTelegramConnectionComponent } from './user-manage-telegram-connection';
 
+type SecurityPanel = 'passkeys' | 'sessions';
+
 @Component({
     selector: 'fd-user-manage-security-card',
     imports: [
+        FdUiFocusWhenDirective,
         FdUiIconComponent,
         FdUiButtonComponent,
         UserManageActiveSessionsComponent,
@@ -45,11 +50,14 @@ import { UserManageTelegramConnectionComponent } from './user-manage-telegram-co
 })
 export class UserManageSecurityCardComponent {
     private readonly destroyRef = inject(DestroyRef);
+    private readonly injector = inject(Injector);
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly googleIdentityService = inject(GoogleIdentityService);
 
     private readonly googleButton = viewChild<ElementRef<HTMLDivElement>>('googleButton');
     protected readonly locale = injectCurrentLanguage();
     protected readonly focused = signal(false);
+    protected readonly panel = signal<SecurityPanel | null>(null);
     protected readonly googleExpanded = signal(false);
     private initializing = false;
     public readonly email = input.required<string>();
@@ -61,7 +69,7 @@ export class UserManageSecurityCardComponent {
     public readonly telegramUnlinkError = input<string | null>(null);
     public readonly telegramUnlink = output();
     public readonly isLinkingGoogle = input.required<boolean>();
-    public readonly passwordActionState = input.required<PasswordActionState>();
+    public readonly hasPassword = input.required<boolean>();
     public readonly canUsePassword = input(true);
     public readonly googleCredential = output<string>();
     public readonly passwordChange = output();
@@ -75,6 +83,24 @@ export class UserManageSecurityCardComponent {
                 this.googleIdentityService.renderButton(target, 'filled_blue', this.locale() === 'ru' ? 'ru' : 'en');
             }
         });
+    }
+
+    protected showPanel(panel: SecurityPanel): void {
+        this.googleExpanded.set(false);
+        this.panel.set(panel);
+    }
+
+    protected showOverview(): void {
+        const previous = this.panel();
+        this.panel.set(null);
+        afterNextRender(
+            () => {
+                this.host.nativeElement
+                    .querySelector<HTMLButtonElement>(`[data-security-panel="${previous}"] fd-user-manage-security-link button`)
+                    ?.focus();
+            },
+            { injector: this.injector },
+        );
     }
 
     protected toggleGoogle(): void {

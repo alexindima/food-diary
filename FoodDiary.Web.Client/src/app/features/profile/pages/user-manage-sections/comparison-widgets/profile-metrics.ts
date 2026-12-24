@@ -62,7 +62,6 @@ export class ProfileMetricsComponent {
     public readonly currentWaist = input.required<number | null>();
     public readonly saving = input(false);
     public readonly hasChanges = input(false);
-    public readonly hasOtherChanges = input(false);
     public readonly editing = model(false);
     public readonly cancelled = output();
     public readonly save = output();

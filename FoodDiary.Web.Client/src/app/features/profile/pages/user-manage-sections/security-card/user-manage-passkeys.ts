@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -14,6 +14,7 @@ import { UserDateTimePipe } from '../../../../../shared/i18n/user-date-time.pipe
 import type { Passkey } from '../../../../../shared/models/passkey.model';
 import { ActiveSessionsFacade } from '../../../lib/active-sessions.facade';
 import { PasskeysFacade } from '../../../lib/passkeys.facade';
+import { UserManageSecurityLinkComponent } from './user-manage-security-link';
 
 @Component({
     selector: 'fd-user-manage-passkeys',
@@ -26,6 +27,7 @@ import { PasskeysFacade } from '../../../lib/passkeys.facade';
         FdUiIconComponent,
         FdUiInputComponent,
         UserDateTimePipe,
+        UserManageSecurityLinkComponent,
     ],
     templateUrl: './user-manage-passkeys.html',
     styleUrl: '../../user-manage/user-manage.scss',
@@ -38,11 +40,20 @@ export class UserManagePasskeysComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly activeSessions = inject(ActiveSessionsFacade);
     protected readonly passkeys = inject(PasskeysFacade);
+    public readonly expanded = input(false);
+    public readonly openDetails = output();
     protected readonly locale = injectCurrentLanguage();
     protected readonly maxNameLength = 100;
     protected readonly name = form(signal({ name: '' })).name;
-    protected readonly editing = signal(false);
-    protected readonly restoreAddFocus = signal(false);
+    protected readonly editing = linkedSignal({ source: this.expanded, computation: () => false });
+    protected readonly restoreAddFocus = linkedSignal({ source: this.expanded, computation: () => false });
+    protected readonly count = computed(() => (this.passkeys.busy() || this.passkeys.loadFailed() ? null : this.passkeys.keys().length));
+    protected readonly hintKey = computed(() => {
+        if (this.passkeys.loadFailed()) {
+            return 'USER_MANAGE.PASSKEYS.LOAD_FAILED';
+        }
+        return this.passkeys.supported ? 'USER_MANAGE.PASSKEYS.HINT' : 'USER_MANAGE.PASSKEYS.UNSUPPORTED';
+    });
     protected readonly suggestedName = computed(() => {
         const current = this.activeSessions.sessions().find(session => session.isCurrent);
         const label = [current?.browser?.trim(), current?.operatingSystem?.trim()].filter(Boolean).join(' · ');

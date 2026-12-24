@@ -1,0 +1,22 @@
+<fd-ui-button
+    class="user-manage__security-link"
+    type="button"
+    fill="text"
+    [fullWidth]="true"
+    [stretchContent]="true"
+    (click)="activate.emit()"
+>
+    <span class="user-manage__security-row">
+        <fd-ui-icon class="user-manage__security-icon" [name]="icon()" />
+        <span class="user-manage__security-copy">
+            <strong>{{ label() }}</strong>
+            <span class="user-manage__login-method-description fd-ui-body-sm">{{ description() }}</span>
+        </span>
+        <span class="fd-row fd-gap-xs">
+            @if (count() !== null) {
+                <span class="user-manage__security-count">{{ count() }}</span>
+            }
+            <fd-ui-icon class="fd-ui-text-muted" name="chevron_right" size="sm" />
+        </span>
+    </span>
+</fd-ui-button>
