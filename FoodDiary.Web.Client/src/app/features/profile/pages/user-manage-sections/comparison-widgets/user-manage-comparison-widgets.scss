@@ -93,6 +93,12 @@
     [data-profile-settings='coach'] {
         --settings-tone: var(--fd-color-purple-500);
     }
+    summary [data-coach-status='pending'] {
+        color: color-mix(in srgb, var(--fd-color-amber-500) 50%, var(--fd-color-text-strong));
+    }
+    summary [data-coach-status='connected'] {
+        color: color-mix(in srgb, var(--fd-color-teal-500) 55%, var(--fd-color-text-strong));
+    }
     [data-profile-settings='locale'] {
         --settings-tone: var(--fd-color-teal-500);
     }
@@ -146,7 +152,10 @@
     }
 }
 @container (max-width: 355px) {
-    .settings summary {
+    .settings [data-profile-settings='coach'] summary > span {
+        font-size: var(--fd-text-caption-size);
+    }
+    .settings :not([data-profile-settings='coach']) > summary {
         grid-template-columns: auto minmax(0, 1fr) auto;
         > span {
             display: none;

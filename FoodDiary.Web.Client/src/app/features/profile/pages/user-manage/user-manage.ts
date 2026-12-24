@@ -182,6 +182,17 @@ export class UserManageComponent {
     protected readonly dietologistForm = this.dietologist.dietologistForm;
     protected readonly globalError = this.facade.globalError;
     protected readonly dietologistRelationship = this.dietologist.dietologistRelationship;
+    protected readonly dietologistLoadFailed = this.dietologist.loadFailed;
+    protected readonly dietologistPermissionsSaved = this.dietologist.permissionsSaved;
+    protected readonly dietologistStatus = computed(() => {
+        if (!this.hasLoadedProfile() || this.isLoadingDietologist() || this.dietologistLoadFailed()) {
+            return null;
+        }
+        if (this.isDietologistConnected()) {
+            return 'connected';
+        }
+        return this.isDietologistPending() ? 'pending' : 'none';
+    });
     protected readonly dietologistError = this.dietologist.dietologistError;
     protected readonly dietologistPermissions = this.dietologist.dietologistPermissions;
     protected readonly isLoadingDietologist = this.dietologist.isLoadingDietologist;
@@ -631,10 +642,6 @@ export class UserManageComponent {
         this.dietologist.revokeDietologistRelationship();
     }
 
-    protected onDietologistProfileToggle(nextValue: boolean): void {
-        this.dietologist.onDietologistProfileToggle(nextValue);
-    }
-
     private updateDietologistInviteEmailError(): void {
         this.dietologist.updateDietologistInviteEmailError();
     }
@@ -756,7 +763,7 @@ export class UserManageComponent {
         );
     }
 
-    private loadDietologistRelationship(): void {
+    protected loadDietologistRelationship(): void {
         this.dietologist.loadDietologistRelationship();
     }
 

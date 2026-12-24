@@ -4,6 +4,8 @@ import type { ActivityLevelOption } from '../../../shared/models/user.data';
 export type DietologistPermissionOption = {
     controlName: keyof DietologistPermissions;
     labelKey: string;
+    icon: string;
+    tone: 'primary' | 'teal' | 'orange' | 'purple';
 };
 
 export const DEFAULT_FASTING_CHECK_IN_REMINDER_HOURS = 12;
@@ -26,12 +28,12 @@ export const DEFAULT_DIETOLOGIST_PERMISSIONS: DietologistPermissions = {
 };
 
 export const DIETOLOGIST_PERMISSION_OPTIONS: DietologistPermissionOption[] = [
-    { controlName: 'shareProfile', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_PROFILE' },
-    { controlName: 'shareMeals', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_MEALS' },
-    { controlName: 'shareStatistics', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_STATISTICS' },
-    { controlName: 'shareWeight', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_WEIGHT' },
-    { controlName: 'shareWaist', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_WAIST' },
-    { controlName: 'shareGoals', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_GOALS' },
-    { controlName: 'shareHydration', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_HYDRATION' },
-    { controlName: 'shareFasting', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_FASTING' },
+    { controlName: 'shareProfile', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_PROFILE', icon: 'person', tone: 'primary' },
+    { controlName: 'shareMeals', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_MEALS', icon: 'restaurant', tone: 'teal' },
+    { controlName: 'shareStatistics', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_STATISTICS', icon: 'bar_chart', tone: 'orange' },
+    { controlName: 'shareWeight', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_WEIGHT', icon: 'monitor_weight', tone: 'primary' },
+    { controlName: 'shareWaist', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_WAIST', icon: 'straighten', tone: 'purple' },
+    { controlName: 'shareGoals', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_GOALS', icon: 'track_changes', tone: 'primary' },
+    { controlName: 'shareHydration', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_HYDRATION', icon: 'water_drop', tone: 'primary' },
+    { controlName: 'shareFasting', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_FASTING', icon: 'bedtime', tone: 'purple' },
 ];

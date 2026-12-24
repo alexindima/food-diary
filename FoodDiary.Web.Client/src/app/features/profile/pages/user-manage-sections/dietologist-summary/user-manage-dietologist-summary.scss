@@ -1,0 +1,41 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.copy {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--fd-color-text-strong);
+}
+
+.letter {
+    flex: none;
+    width: clamp(var(--fd-size-control-lg), 14%, var(--fd-size-control-xxl));
+    color: var(--fd-color-primary-600);
+}
+
+.avatar {
+    flex: none;
+    width: var(--fd-size-control-lg);
+    aspect-ratio: 1;
+    border-radius: var(--fd-radius-pill);
+    color: var(--fd-color-primary-600);
+    background: var(--fd-bg-brand-tint);
+    font-weight: var(--fd-font-weight-semibold);
+}
+
+.avatar--connected {
+    color: color-mix(in srgb, var(--fd-color-success) 42%, var(--fd-color-text-strong));
+    background: var(--fd-bg-success-soft);
+}
+
+@container (max-width: 300px) {
+    .avatar {
+        width: var(--fd-size-control-sm);
+    }
+
+    .copy {
+        text-wrap: pretty;
+    }
+}

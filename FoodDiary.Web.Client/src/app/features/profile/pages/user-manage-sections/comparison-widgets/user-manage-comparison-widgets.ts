@@ -77,6 +77,7 @@ export class UserManageComparisonWidgetsComponent {
     public readonly avatarSelected = output<ImageSelection | null>();
 
     public readonly notificationsEnabled = input(false);
+    public readonly dietologistStatus = input<'pending' | 'connected' | 'none' | null>(null);
     public readonly securityRequested = input(false);
     public readonly saving = input(false);
     public readonly hasChanges = input(false);
@@ -105,6 +106,17 @@ export class UserManageComparisonWidgetsComponent {
     public readonly weightRetry = output();
     public readonly waistRetry = output();
     protected readonly timeZoneQuery = signal<string | null>(null);
+    protected readonly dietologistStatusKey = computed(() => {
+        const status = this.dietologistStatus();
+        if (status === null) {
+            return '';
+        }
+        return {
+            none: 'USER_MANAGE.DIETOLOGIST_STATUS_NONE',
+            pending: 'USER_MANAGE.DIETOLOGIST_STATUS_PENDING',
+            connected: 'USER_MANAGE.DIETOLOGIST_STATUS_CONNECTED',
+        }[status];
+    });
     protected readonly timeZoneValue = computed(() => this.timeZoneQuery() ?? this.userForm().timeZoneId().value());
     protected readonly timeZoneOptions = computed<Array<FdUiAutocompleteOption<string>>>(() => {
         const selected = this.userForm().timeZoneId().value();

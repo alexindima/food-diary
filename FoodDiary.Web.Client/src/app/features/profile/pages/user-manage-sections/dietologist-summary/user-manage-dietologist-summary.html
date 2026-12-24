@@ -1,64 +1,70 @@
-<div class="user-manage__dietologist-summary fd-row fd-wrap fd-gap-md fd-justify-between fd-ui-surface fd-ui-surface--warning">
-    <div class="user-manage__dietologist-copy fd-stack fd-gap-xxs">
-        @let label = labelView();
-        <div class="user-manage__dietologist-label">{{ label.key | translate: label.params }}</div>
-        @if (isDietologistConnected()) {
-            <div class="user-manage__dietologist-info-list fd-stack fd-gap-xxs">
-                @if (acceptedDate(); as acceptedDateLabel) {
-                    <div class="user-manage__dietologist-info-row">
-                        {{ 'USER_MANAGE.DIETOLOGIST_CONNECTED_DATE' | translate: { date: acceptedDateLabel } }}
-                    </div>
-                }
-                <div class="user-manage__dietologist-hint">{{ 'USER_MANAGE.DIETOLOGIST_CONNECTED_HINT' | translate }}</div>
-            </div>
-        } @else {
-            @let hint = hintView();
-            <div class="user-manage__dietologist-hint">{{ hint.key | translate: hint.params }}</div>
-        }
+@if (identity(); as person) {
+    <div class="fd-row fd-gap-sm">
+        <span class="avatar fd-place-center" aria-hidden="true" [class.avatar--connected]="person.connected">
+            @if (person.initials) {
+                {{ person.initials }}
+            } @else {
+                <fd-ui-icon size="lg" [name]="person.icon" />
+            }
+        </span>
+        <div class="copy fd-stack fd-gap-xxs">
+            <strong>{{ person.title ?? (person.titleKey | translate) }}</strong>
+            @if (person.email) {
+                <span class="fd-ui-body-xs fd-ui-text-muted">{{ person.email }}</span>
+            }
+            @if (person.dateLabel; as dateLabel) {
+                <span class="fd-ui-caption fd-ui-text-muted">{{ person.dateKey | translate: { date: dateLabel } }}</span>
+            }
+        </div>
     </div>
-    @if (!isDietologistConnected()) {
-        <div class="user-manage__dietologist-summary-form fd-grid fd-gap-md">
-            <div class="user-manage__dietologist-email user-manage__dietologist-email--summary">
-                <fd-ui-input
-                    type="email"
-                    size="lg"
-                    [formField]="dietologistForm().email"
-                    [label]="'USER_MANAGE.DIETOLOGIST_EMAIL' | translate"
-                    [placeholder]="'USER_MANAGE.DIETOLOGIST_EMAIL_PLACEHOLDER' | translate"
-                    [error]="dietologistInviteEmailError()"
+} @else {
+    <div class="fd-stack fd-gap-md">
+        <div class="fd-row fd-gap-sm">
+            <svg class="letter" viewBox="0 0 72 60" fill="none" aria-hidden="true" focusable="false">
+                <ellipse cx="34" cy="55" rx="27" ry="3" fill="currentColor" opacity=".09" />
+                <path d="M10 26 31 10q3-2 6 0l19 16v22q0 4-4 4H14q-4 0-4-4Z" fill="currentColor" opacity=".26" />
+                <rect
+                    x="16"
+                    y="15"
+                    width="34"
+                    height="29"
+                    rx="4"
+                    fill="var(--fd-bg-surface-raised)"
+                    stroke="currentColor"
+                    stroke-width="1.5"
                 />
+                <path d="M23 23h14m-14 6h10" stroke="currentColor" opacity=".56" stroke-linecap="round" stroke-width="2" />
+                <path d="M10 26 33 40 56 26V48Q56 52 52 52H14Q10 52 10 48Z" fill="var(--fd-bg-surface-raised)" />
+                <path d="M10 26 33 40 56 26V48Q56 52 52 52H14Q10 52 10 48Z" fill="currentColor" opacity=".28" />
+                <path
+                    d="m10 26 23 14 23-14v22q0 4-4 4H14q-4 0-4-4Zm2 24 16-13m26 13L38 37"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linejoin="round"
+                />
+                <path
+                    d="m51 5 12 4v8q0 9-12 15-12-6-12-15V9Z"
+                    fill="var(--fd-color-teal-700)"
+                    stroke="var(--fd-bg-surface-raised)"
+                    stroke-width="2"
+                />
+                <path d="m46 17 4 4 6-7" stroke="var(--fd-color-white)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M7 7v9M3 11h8m54 23v7m-3-4h6" stroke="var(--fd-color-amber-500)" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <div class="copy fd-stack fd-gap-xxs">
+                <strong>{{ 'USER_MANAGE.DIETOLOGIST_EMPTY_TITLE' | translate }}</strong>
+                <span class="fd-ui-caption fd-ui-text-muted">{{ 'USER_MANAGE.DIETOLOGIST_EMPTY_HINT' | translate }}</span>
             </div>
         </div>
-    }
-    @let action = summaryAction();
-    <div class="user-manage__dietologist-summary-actions fd-row fd-justify-end fd-align-start">
-        <fd-ui-button
-            class="user-manage__dietologist-summary-button"
-            type="button"
-            [fill]="action.fill"
-            [variant]="action.variant"
-            [icon]="action.icon"
-            [disabled]="action.disabled"
-            [disabledReason]="action.disabled && !isSavingDietologist() ? ('DISABLED_HINTS.FORM_INVALID' | translate) : null"
-            [loading]="isSavingDietologist()"
-            (click)="executeSummaryAction(action.action)"
-        >
-            {{ action.labelKey | translate }}
-        </fd-ui-button>
+        <fd-ui-input
+            type="email"
+            size="lg"
+            autocomplete="off"
+            prefixIcon="email"
+            [formField]="dietologistForm().email"
+            [label]="'USER_MANAGE.DIETOLOGIST_EMAIL' | translate"
+            [placeholder]="'USER_MANAGE.DIETOLOGIST_EMAIL_PLACEHOLDER' | translate"
+            [error]="dietologistInviteEmailError()"
+        />
     </div>
-
-    @if (showPendingStatus()) {
-        <div class="user-manage__notifications-meta fd-row fd-wrap fd-gap-xs">
-            <span
-                class="user-manage__notifications-badge user-manage__notifications-badge--account fd-ui-pill fd-ui-pill--warning fd-ui-caption"
-            >
-                {{ 'USER_MANAGE.DIETOLOGIST_STATUS_PENDING' | translate }}
-            </span>
-        </div>
-    }
-    @if (isDietologistPending() && expiresDate(); as expiresDateLabel) {
-        <div class="user-manage__dietologist-meta">
-            {{ 'USER_MANAGE.DIETOLOGIST_PENDING_EXPIRES' | translate: { date: expiresDateLabel } }}
-        </div>
-    }
-</div>
+}

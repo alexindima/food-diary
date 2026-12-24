@@ -1,24 +1,64 @@
-<div class="user-manage__dietologist fd-stack fd-gap-md">
-    @if (isLoadingDietologist()) {
-        <div class="user-manage__dietologist-empty fd-ui-surface fd-ui-surface--dashed">
-            {{ 'USER_MANAGE.DIETOLOGIST_LOADING' | translate }}
-        </div>
-    } @else {
+@if (isLoadingDietologist()) {
+    <div role="status" class="fd-ui-body-sm fd-ui-text-muted">{{ 'USER_MANAGE.DIETOLOGIST_LOADING' | translate }}</div>
+} @else {
+    @if (showDetails()) {
         <fd-user-manage-dietologist-summary
             [dietologistForm]="dietologistForm()"
             [dietologistRelationship]="dietologistRelationship()"
             [dietologistInviteEmailError]="dietologistInviteEmailError()"
-            [isSavingDietologist]="isSavingDietologistRelationshipAction()"
-            (dietologistInvite)="dietologistInvite.emit()"
-            (dietologistRevoke)="dietologistRevoke.emit()"
         />
-
         <fd-user-manage-dietologist-permissions
             [permissions]="dietologistPermissions()"
-            [isSavingDietologist]="isSavingDietologistPermissions() || isSavingDietologistRelationshipAction()"
+            [isSavingDietologist]="busy() || confirmation() !== null"
+            [saved]="permissionsSaved()"
             (permissionChange)="changeDietologistPermission($event)"
         />
-
-        <fd-ui-form-error class="user-manage__error user-manage__error--dietologist" [error]="dietologistError()" />
     }
-</div>
+
+    <fd-ui-form-error class="user-manage__error user-manage__error--dietologist" [error]="dietologistError()" />
+    @if (loadFailed()) {
+        <fd-ui-button data-coach-retry size="sm" fill="outline" (click)="retry.emit()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
+    } @else if (confirmation(); as prompt) {
+        <div class="confirmation fd-stack fd-gap-xs" role="group" [attr.aria-label]="prompt.title | translate">
+            <strong>{{ prompt.title | translate }}</strong>
+            <span id="coach-confirmation-message" class="fd-ui-body-sm fd-ui-text-muted">{{ prompt.message | translate }}</span>
+            <div class="confirmation__actions fd-row fd-gap-xs">
+                <fd-ui-button
+                    data-coach-cancel
+                    size="sm"
+                    fill="text"
+                    ariaDescribedBy="coach-confirmation-message"
+                    [fdUiFocusWhen]="true"
+                    (click)="cancelConfirmation()"
+                >
+                    {{ 'COMMON.CANCEL' | translate }}
+                </fd-ui-button>
+                <fd-ui-button data-coach-confirm size="sm" variant="danger" (click)="confirm(prompt)">
+                    {{ prompt.confirm | translate }}
+                </fd-ui-button>
+            </div>
+        </div>
+    } @else {
+        <div class="actions fd-grid fd-align-center fd-gap-sm">
+            <div class="actions__hint fd-ui-caption fd-ui-text-muted">
+                <fd-ui-icon name="info_outline" size="sm" />
+                <span>{{ action().hint | translate }}</span>
+            </div>
+            <fd-ui-button
+                class="user-manage__dietologist-summary-button"
+                [class.actions__danger]="action().variant === 'danger'"
+                [variant]="action().variant"
+                [fill]="action().fill"
+                [icon]="action().icon"
+                [fullWidth]="true"
+                [loading]="isSavingDietologistRelationshipAction()"
+                [disabled]="isSavingDietologistPermissions()"
+                [disabledReason]="'USER_MANAGE.DIETOLOGIST_SAVING' | translate"
+                [fdUiFocusWhen]="restoreActionFocus()"
+                (fdUiFocused)="restoreActionFocus.set(false)"
+                (click)="executeAction()"
+                >{{ action().label | translate }}</fd-ui-button
+            >
+        </div>
+    }
+}

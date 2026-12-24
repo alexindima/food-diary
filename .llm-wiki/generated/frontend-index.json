@@ -6599,7 +6599,7 @@
       "role": "Component",
       "selector": "fd-user-manage-dietologist-card",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.ts",
-      "line": 18
+      "line": 50
     },
     {
       "name": "UserManageDietologistPermissionsComponent",
@@ -6613,7 +6613,7 @@
       "role": "Component",
       "selector": "fd-user-manage-dietologist-summary",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.ts",
-      "line": 30
+      "line": 20
     },
     {
       "name": "UserManageNotificationsCardComponent",
@@ -9428,8 +9428,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4481,
-      "russianProperties": 4481,
+      "englishProperties": 4489,
+      "russianProperties": 4489,
       "countsMatch": true
     },
     {

@@ -1,0 +1,44 @@
+:host {
+    display: block;
+    container-type: inline-size;
+    border-block-start: var(--fd-border-default);
+    padding-block-start: var(--fd-space-md);
+    min-inline-size: 0;
+}
+
+fd-user-manage-dietologist-permissions,
+.actions,
+.confirmation {
+    margin-block-start: var(--fd-space-sm);
+}
+
+.user-manage__error:not(:empty) {
+    display: block;
+    margin-block: var(--fd-space-sm);
+}
+
+.actions {
+    grid-template-columns: minmax(0, 1fr) auto;
+    &__hint {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--fd-space-xs);
+    }
+    &__danger {
+        --fd-button-text-padding-x: var(--fd-space-sm);
+        background: color-mix(in srgb, var(--fd-color-danger) 8%, transparent);
+        border-radius: var(--fd-radius-button);
+    }
+}
+
+.confirmation__actions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    padding-block-start: var(--fd-space-xxs);
+}
+
+@container (max-width: 445px) {
+    .actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

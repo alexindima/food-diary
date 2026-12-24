@@ -25,6 +25,7 @@
         >
             <div class="user-manage__stack fd-stack fd-gap-page-card">
                 <fd-user-manage-comparison-widgets
+                    [dietologistStatus]="dietologistStatus()"
                     [attr.inert]="hasLoadedProfile() ? null : ''"
                     [userForm]="userForm"
                     [planLabel]="planKey() | translate"
@@ -119,9 +120,11 @@
                         [isLoadingDietologist]="isLoadingDietologist()"
                         [isSavingDietologistPermissions]="isSavingDietologistPermissions()"
                         [isSavingDietologistRelationshipAction]="isSavingDietologistRelationshipAction()"
+                        [permissionsSaved]="dietologistPermissionsSaved()"
+                        [loadFailed]="dietologistLoadFailed()"
+                        (retry)="loadDietologistRelationship()"
                         (dietologistInvite)="inviteDietologist()"
                         (dietologistRevoke)="revokeDietologistRelationship()"
-                        (dietologistProfileToggle)="onDietologistProfileToggle($event)"
                         (dietologistPermissionChange)="onDietologistPermissionChangeRequest($event)"
                     />
                 </fd-user-manage-comparison-widgets>

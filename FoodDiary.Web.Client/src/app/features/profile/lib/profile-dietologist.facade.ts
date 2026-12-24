@@ -3,11 +3,9 @@ import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angul
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, email, form, required } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
-import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
-import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FD_VALIDATION_ERRORS, type FdValidationErrors, resolveSignalFormFieldError } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { finalize, tap } from 'rxjs';
+import { finalize, tap, timer } from 'rxjs';
 
 import { translatedMessage } from '../../../shared/i18n/translated-message';
 import { getRecordProperty } from '../../../shared/lib/unknown-value.utils';
@@ -20,6 +18,8 @@ import type { DietologistFormValues, DietologistPermissionChange, DietologistPer
 import { getDietologistPermissions, mapDietologistRelationshipToForm } from './user-manage-dietologist-form.mapper';
 import { createDietologistFormModel } from './user-manage-form.mapper';
 
+const SAVED_FEEDBACK_MS = 1800;
+
 function isRelationshipConflict(error: unknown): boolean {
     return error instanceof HttpErrorResponse && getRecordProperty(error, 'status') === HttpStatusCode.Conflict;
 }
@@ -30,7 +30,6 @@ export class ProfileDietologistFacade {
     private readonly destroyRef = inject(DestroyRef);
     private readonly toastService = inject(FdUiToastService);
     private readonly facade = inject(ProfileManageFacade);
-    private readonly dialogService = inject(FdUiDialogService);
     private readonly dietologistFacade = inject(DIETOLOGIST_RELATIONSHIP_ACTIONS);
     private readonly validationErrors = inject<FdValidationErrors>(FD_VALIDATION_ERRORS, { optional: true });
     public readonly dietologistFormModel = signal<DietologistFormValues>(createDietologistFormModel());
@@ -38,13 +37,19 @@ export class ProfileDietologistFacade {
     public readonly dietologistForm = form(this.dietologistFormModel, path => {
         required(path.email);
         email(path.email);
-        disabled(path.email, { when: () => this.hasDietologistRelationship() });
+        disabled(path.email, { when: () => this.hasDietologistRelationship() || this.isSavingDietologistRelationshipAction() });
     });
 
     public readonly dietologistRelationship = this.facade.dietologistRelationship;
 
     private readonly dietologistErrorKey = signal<string | null>(null);
     public readonly dietologistError = translatedMessage(this.translateService, this.dietologistErrorKey);
+
+    public readonly loadFailed = computed(() => this.dietologistErrorKey() === 'USER_MANAGE.DIETOLOGIST_LOAD_ERROR');
+    private readonly savedRelationship = signal<DietologistRelationship | null>(null);
+    public readonly permissionsSaved = computed(
+        () => this.savedRelationship() !== null && this.savedRelationship() === this.dietologistRelationship(),
+    );
 
     public readonly dietologistPermissions = signal<DietologistPermissions>(DEFAULT_DIETOLOGIST_PERMISSIONS);
 
@@ -100,7 +105,7 @@ export class ProfileDietologistFacade {
     }
 
     public inviteDietologist(): void {
-        if (this.isSavingDietologistRelationshipAction()) {
+        if (this.isSavingDietologist() || this.hasDietologistRelationship() || this.loadFailed() || this.dietologistForm().invalid()) {
             return;
         }
 
@@ -129,7 +134,7 @@ export class ProfileDietologistFacade {
     }
 
     public updateDietologistPermission(controlName: DietologistPermissionControlName, nextValue: boolean): void {
-        if (this.isSavingDietologist()) {
+        if (this.isSavingDietologist() || this.loadFailed()) {
             return;
         }
 
@@ -150,6 +155,7 @@ export class ProfileDietologistFacade {
         const nextPermissions = getDietologistPermissions(this.dietologistFormModel());
         this.dietologistErrorKey.set(null);
         this.cancelRelationshipRead();
+        this.savedRelationship.set(null);
         this.isSavingDietologistPermissions.set(true);
         this.dietologistFacade
             .updatePermissions(invitationId, previous.permissions, nextPermissions)
@@ -167,7 +173,9 @@ export class ProfileDietologistFacade {
                     }
 
                     this.dietologistErrorKey.set(null);
-                    this.facade.setDietologistRelationship({ ...relationship, permissions: nextPermissions });
+                    const updated = { ...relationship, permissions: nextPermissions };
+                    this.facade.setDietologistRelationship(updated);
+                    this.savedRelationship.set(updated);
                     this.refreshPendingRelationshipRead();
                 },
                 error: (error: unknown) => {
@@ -186,70 +194,11 @@ export class ProfileDietologistFacade {
     }
 
     public revokeDietologistRelationship(): void {
-        const invitationId = this.dietologistRelationship()?.invitationId;
-        if (invitationId === undefined || this.isSavingDietologistRelationshipAction()) {
+        const relationship = this.dietologistRelationship();
+        if (relationship === null || this.isSavingDietologist() || this.loadFailed()) {
             return;
         }
-
-        if (this.isDietologistConnected()) {
-            this.dialogService
-                .open(FdUiConfirmDialogComponent, {
-                    preset: 'confirm',
-                    data: {
-                        title: this.translateService.instant('USER_MANAGE.DIETOLOGIST_DISCONNECT_TITLE'),
-                        message: this.translateService.instant('USER_MANAGE.DIETOLOGIST_DISCONNECT_MESSAGE'),
-                        confirmLabel: this.translateService.instant('USER_MANAGE.DIETOLOGIST_DISCONNECT_CONFIRM'),
-                        cancelLabel: this.translateService.instant('COMMON.CANCEL'),
-                    },
-                })
-                .afterClosed()
-                .pipe(takeUntilDestroyed(this.destroyRef))
-                .subscribe(confirmed => {
-                    if (confirmed === true && this.dietologistRelationship()?.invitationId === invitationId) {
-                        this.executeDietologistRevoke(invitationId);
-                    }
-                });
-            return;
-        }
-
-        this.executeDietologistRevoke(invitationId);
-    }
-
-    public onDietologistProfileToggle(nextValue: boolean): void {
-        if (this.isSavingDietologistPermissions()) {
-            return;
-        }
-
-        const previous = this.dietologistRelationship();
-        const invitationId = previous?.invitationId;
-        if (nextValue) {
-            this.dietologistForm.shareProfile().value.set(nextValue);
-            if (previous !== null) {
-                this.persistDietologistPermissions(previous);
-            }
-            return;
-        }
-
-        this.dialogService
-            .open(FdUiConfirmDialogComponent, {
-                preset: 'confirm',
-                data: {
-                    title: this.translateService.instant('USER_MANAGE.DIETOLOGIST_PROFILE_DISABLE_TITLE'),
-                    message: this.translateService.instant('USER_MANAGE.DIETOLOGIST_PROFILE_DISABLE_MESSAGE'),
-                    confirmLabel: this.translateService.instant('USER_MANAGE.DIETOLOGIST_PROFILE_DISABLE_CONFIRM'),
-                    cancelLabel: this.translateService.instant('USER_MANAGE.DIETOLOGIST_PROFILE_DISABLE_CANCEL'),
-                },
-            })
-            .afterClosed()
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(confirmed => {
-                if (confirmed === true && this.dietologistRelationship()?.invitationId === invitationId) {
-                    this.dietologistForm.shareProfile().value.set(false);
-                    if (previous !== null && !this.isSavingDietologistPermissions()) {
-                        this.persistDietologistPermissions(previous);
-                    }
-                }
-            });
+        this.executeDietologistRevoke(relationship);
     }
 
     public updateDietologistInviteEmailError(): void {
@@ -289,7 +238,8 @@ export class ProfileDietologistFacade {
         this.dietologistErrorKey.set(errorKey);
     }
 
-    private executeDietologistRevoke(invitationId: DietologistRelationship['invitationId']): void {
+    private executeDietologistRevoke({ invitationId, status }: DietologistRelationship): void {
+        const pending = status === 'Pending';
         this.cancelRelationshipRead();
         this.isSavingDietologistRelationshipAction.set(true);
         this.dietologistFacade
@@ -306,14 +256,20 @@ export class ProfileDietologistFacade {
                         return;
                     }
 
-                    this.toastService.info(this.translateService.instant('USER_MANAGE.DIETOLOGIST_DISCONNECTED'));
+                    this.toastService.info(
+                        this.translateService.instant(
+                            pending ? 'USER_MANAGE.DIETOLOGIST_CANCELLED' : 'USER_MANAGE.DIETOLOGIST_DISCONNECTED',
+                        ),
+                    );
                     this.facade.setDietologistRelationship(null);
                     this.dietologistErrorKey.set(null);
                     this.refreshPendingRelationshipRead();
                 },
                 error: (error: unknown) => {
                     if (this.dietologistRelationship()?.invitationId === invitationId) {
-                        this.setDietologistError('USER_MANAGE.DIETOLOGIST_DISCONNECT_ERROR');
+                        this.setDietologistError(
+                            pending ? 'USER_MANAGE.DIETOLOGIST_CANCEL_ERROR' : 'USER_MANAGE.DIETOLOGIST_DISCONNECT_ERROR',
+                        );
                         if (isRelationshipConflict(error)) {
                             this.loadDietologistRelationship();
                         }
@@ -321,7 +277,18 @@ export class ProfileDietologistFacade {
                 },
             });
     }
+
     public constructor() {
+        effect(onCleanup => {
+            if (this.savedRelationship() !== null) {
+                const expiry = timer(SAVED_FEEDBACK_MS).subscribe(() => {
+                    this.savedRelationship.set(null);
+                });
+                onCleanup(() => {
+                    expiry.unsubscribe();
+                });
+            }
+        });
         this.watchDietologistRelationship();
         this.watchDietologistFormChanges();
         this.updateDietologistInviteEmailError();

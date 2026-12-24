@@ -1,133 +1,106 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { email, form, required } from '@angular/forms/signals';
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
-import { LocalizationService } from '../../../../../shared/i18n/localization.service';
 import type { DietologistRelationship } from '../../../../../shared/models/dietologist.data';
 import { optionalUtcInstant, utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId, optionalEntityId } from '../../../../../shared/models/semantics/entity-id';
 import { createDietologistFormModel } from '../../../lib/user-manage-form.mapper';
+import { formatUserManageDate } from '../../user-manage/user-manage-lib/user-manage-date.mapper';
 import { UserManageDietologistSummaryComponent } from './user-manage-dietologist-summary';
 
 describe('UserManageDietologistSummaryComponent', () => {
-    it('builds invite action for empty relationship', async () => {
+    it('renders the invitation field and its error without a relationship', async () => {
         const fixture = await createComponentAsync(null);
-        const view = getProtectedView(fixture.componentInstance);
-
-        expect(view.labelView()).toEqual({ key: 'USER_MANAGE.DIETOLOGIST_EMPTY_TITLE', params: null });
-        expect(view.hintView()).toEqual({ key: 'USER_MANAGE.DIETOLOGIST_EMPTY_HINT', params: null });
-        expect(view.summaryAction()).toEqual({
-            fill: 'solid',
-            variant: 'primary',
-            icon: 'person_add',
-            labelKey: 'USER_MANAGE.DIETOLOGIST_INVITE_ACTION',
-            disabled: false,
-            action: 'invite',
-        });
-        expect(view.showPendingStatus()).toBe(false);
-    });
-
-    it('builds pending relationship labels and revoke action', async () => {
-        const relationship = createRelationship('Pending');
-        const fixture = await createComponentAsync(relationship);
-        const view = getProtectedView(fixture.componentInstance);
-
-        expect(view.labelView()).toEqual({ key: 'USER_MANAGE.DIETOLOGIST_PENDING_TITLE', params: null });
-        expect(view.hintView()).toEqual({
-            key: 'USER_MANAGE.DIETOLOGIST_PENDING_HINT',
-            params: { email: relationship.email },
-        });
-        expect(view.summaryAction().labelKey).toBe('USER_MANAGE.DIETOLOGIST_CANCEL_INVITE');
-        expect(view.summaryAction().action).toBe('revoke');
-        expect(view.showPendingStatus()).toBe(true);
-    });
-
-    it('builds connected relationship label and disconnect action', async () => {
-        const relationship = createRelationship('Accepted');
-        const fixture = await createComponentAsync(relationship);
-        const view = getProtectedView(fixture.componentInstance);
-
-        expect(view.labelView()).toEqual({
-            key: 'USER_MANAGE.DIETOLOGIST_CONNECTED_INFO',
-            params: { email: relationship.email },
-        });
-        expect(view.summaryAction().labelKey).toBe('USER_MANAGE.DIETOLOGIST_DISCONNECT_ACTION');
-        expect(view.summaryAction().action).toBe('revoke');
-        expect(view.showPendingStatus()).toBe(false);
-    });
-
-    it.each(['Pending', 'Accepted'] as const)(
-        'clears the %s relationship date and returns to the invite form after removal',
-        async status => {
-            const fixture = await createComponentAsync(createRelationship(status));
-            const host = fixture.nativeElement as HTMLElement;
-            const summary = fixture.componentInstance;
-            const date = status === 'Accepted' ? summary['acceptedDate'] : summary['expiresDate'];
-            const label = status === 'Accepted' ? 'USER_MANAGE.DIETOLOGIST_CONNECTED_DATE' : 'USER_MANAGE.DIETOLOGIST_PENDING_EXPIRES';
-            expect(date()).toContain('2026');
-            expect(host.textContent).toContain(label);
-
-            fixture.componentRef.setInput('dietologistRelationship', null);
-            fixture.detectChanges();
-
-            expect(date()).toBeNull();
-            expect(host.textContent).not.toContain(label);
-            expect(host.textContent).toContain('USER_MANAGE.DIETOLOGIST_EMPTY_TITLE');
-            expect(host.querySelector('.user-manage__dietologist-summary-button button')?.textContent).toContain(
-                'USER_MANAGE.DIETOLOGIST_INVITE_ACTION',
-            );
-            expect(host.querySelector('input[type="email"]')).not.toBeNull();
-        },
-    );
-
-    it('shows loading only for relationship actions', async () => {
-        const fixture = await createComponentAsync(createRelationship('Accepted'), true);
-        const view = getProtectedView(fixture.componentInstance);
         const host = fixture.nativeElement as HTMLElement;
-        const button = host.querySelector('button');
 
-        expect(view.summaryAction().disabled).toBe(true);
-        expect(button?.getAttribute('aria-busy')).toBe('true');
+        expect(host.textContent).toContain('USER_MANAGE.DIETOLOGIST_EMPTY_TITLE');
+        expect(host.textContent).toContain('USER_MANAGE.DIETOLOGIST_EMPTY_HINT');
+        expect(host.querySelector('input[type="email"]')).toBeInstanceOf(HTMLInputElement);
+
+        fixture.componentRef.setInput('dietologistInviteEmailError', 'Invalid email');
+        fixture.detectChanges();
+
+        expect(host.textContent).toContain('Invalid email');
+    });
+
+    it('shows the pending email and expiration without an editable address or name', async () => {
+        const fixture = await createComponentAsync(createRelationship('Pending'));
+        const host = fixture.nativeElement as HTMLElement;
+
+        expect(host.textContent).toContain('USER_MANAGE.DIETOLOGIST_PENDING_TITLE');
+        expect(host.textContent).toContain('diet@example.com');
+        expect(host.textContent).not.toContain('Diet Doctor');
+        expect(host.textContent).toContain('USER_MANAGE.DIETOLOGIST_PENDING_EXPIRES');
+        expect(host.querySelector('input')).toBeNull();
+    });
+
+    it('replaces the pending invitation with the connected name and initials, then restores the form on removal', async () => {
+        const fixture = await createComponentAsync(createRelationship('Pending'));
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('dietologistRelationship', {
+            ...createRelationship('Accepted'),
+            firstName: ' Марина ',
+            lastName: 'иванова ',
+        });
+        fixture.detectChanges();
+
+        expect(host.querySelector('.avatar')?.textContent.trim()).toBe('МИ');
+        expect(host.textContent).toContain('Марина иванова');
+        expect(host.textContent).toContain('diet@example.com');
+        expect(host.textContent).toContain('USER_MANAGE.DIETOLOGIST_CONNECTED_SINCE');
+        expect(host.textContent).not.toContain('USER_MANAGE.DIETOLOGIST_PENDING_EXPIRES');
+        expect(host.querySelector('input')).toBeNull();
+
+        fixture.componentRef.setInput('dietologistRelationship', null);
+        fixture.detectChanges();
+
+        expect(host.textContent).not.toContain('diet@example.com');
+        expect(host.textContent).not.toContain('USER_MANAGE.DIETOLOGIST_CONNECTED_SINCE');
+        expect(host.querySelector('input[type="email"]')).toBeInstanceOf(HTMLInputElement);
+    });
+
+    it('falls back to a single email or the connected status when the name is missing', async () => {
+        const relationship = { ...createRelationship('Accepted'), firstName: ' ', lastName: null, acceptedAtUtc: null };
+        const fixture = await createComponentAsync(relationship);
+        const host = fixture.nativeElement as HTMLElement;
+
+        expect(host.textContent.match(/diet@example\.com/g)).toHaveLength(1);
+        expect(host.textContent).not.toContain('USER_MANAGE.DIETOLOGIST_CONNECTED_SINCE');
+
+        fixture.componentRef.setInput('dietologistRelationship', { ...relationship, email: null });
+        fixture.detectChanges();
+
+        expect(host.textContent).toContain('USER_MANAGE.DIETOLOGIST_STATUS_CONNECTED');
+    });
+
+    it.each(['Pending', 'Accepted'] as const)('updates the %s date when switching language', async status => {
+        const relationship = createRelationship(status);
+        const fixture = await createComponentAsync(relationship);
+        const host = fixture.nativeElement as HTMLElement;
+        const translate = TestBed.inject(TranslateService);
+        const date = status === 'Accepted' ? relationship.acceptedAtUtc : relationship.expiresAtUtc;
+        const key = status === 'Accepted' ? 'DIETOLOGIST_CONNECTED_SINCE' : 'DIETOLOGIST_PENDING_EXPIRES';
+
+        for (const language of ['en', 'ru']) {
+            translate.setTranslation(language, { USER_MANAGE: { [key]: '{{date}}' } });
+            await firstValueFrom(translate.use(language));
+            fixture.detectChanges();
+            expect(host.textContent).toContain(formatUserManageDate(date, language));
+        }
     });
 });
 
-type DietologistSummaryActionView = {
-    fill: 'outline' | 'solid';
-    variant: 'primary' | 'secondary';
-    icon: string;
-    labelKey: string;
-    disabled: boolean;
-    action: 'invite' | 'revoke';
-};
-
-type DietologistLabelView = {
-    key: string;
-    params: Record<string, string | null | undefined> | null;
-};
-
-function getProtectedView(component: UserManageDietologistSummaryComponent): {
-    labelView: () => DietologistLabelView;
-    hintView: () => DietologistLabelView;
-    summaryAction: () => DietologistSummaryActionView;
-    showPendingStatus: () => boolean;
-} {
-    return component as unknown as {
-        labelView: () => DietologistLabelView;
-        hintView: () => DietologistLabelView;
-        summaryAction: () => DietologistSummaryActionView;
-        showPendingStatus: () => boolean;
-    };
-}
-
 async function createComponentAsync(
     relationship: DietologistRelationship | null,
-    isSavingDietologist = false,
 ): Promise<ComponentFixture<UserManageDietologistSummaryComponent>> {
     await TestBed.configureTestingModule({
         imports: [UserManageDietologistSummaryComponent],
-        providers: [provideTranslateTesting(), { provide: LocalizationService, useValue: { getCurrentLanguage: (): string => 'en' } }],
+        providers: [provideTranslateTesting()],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(UserManageDietologistSummaryComponent);
@@ -142,7 +115,6 @@ async function createComponentAsync(
     );
     fixture.componentRef.setInput('dietologistRelationship', relationship);
     fixture.componentRef.setInput('dietologistInviteEmailError', null);
-    fixture.componentRef.setInput('isSavingDietologist', isSavingDietologist);
     fixture.detectChanges();
     return fixture;
 }

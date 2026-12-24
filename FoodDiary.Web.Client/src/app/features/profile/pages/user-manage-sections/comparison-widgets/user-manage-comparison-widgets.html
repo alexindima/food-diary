@@ -178,7 +178,8 @@
                         <fd-ui-icon class="settings__icon" name="group" /><strong>{{
                             'USER_MANAGE.DIETOLOGIST_SECTION' | translate
                         }}</strong
-                        ><span></span><fd-ui-icon class="settings__arrow" name="expand_more" />
+                        ><span [attr.data-coach-status]="dietologistStatus()">{{ dietologistStatusKey() | translate }}</span
+                        ><fd-ui-icon class="settings__arrow" name="expand_more" />
                     </summary>
                     <div class="settings__content"><ng-content select="[profileDietologist]" /></div>
                 </details>

@@ -1076,7 +1076,7 @@ it('keeps a newer dietologist acceptance when the initial profile overview finis
     http.expectOne({ method: 'GET', url: `${environment.apiUrls.auth}/sessions?page=1&limit=100` }).flush([]);
     const older = http.expectOne({ method: 'GET', url: `${environment.apiUrls.users}/overview` });
     const relationshipRequest = { method: 'GET', url: `${environment.apiUrls.dietologist}/relationship` };
-    const connected = 'USER_MANAGE.DIETOLOGIST_CONNECTED_INFO';
+    const connected = 'USER_MANAGE.DIETOLOGIST_CONNECTED_SINCE';
 
     // The current notification connection emits this service event when a dietologist accepts.
     TestBed.inject(NotificationService).notifyNotificationsChanged();
@@ -1098,6 +1098,7 @@ it('keeps a newer dietologist acceptance when the initial profile overview finis
     router.detectChanges();
     summary.click();
     expect(details.open).toBe(true);
+    expect(summary.textContent).toContain('USER_MANAGE.DIETOLOGIST_STATUS_CONNECTED');
     expect(card.textContent).toContain(connected);
     expect(card.textContent).not.toContain('USER_MANAGE.DIETOLOGIST_PENDING_TITLE');
     http.expectNone(relationshipRequest);

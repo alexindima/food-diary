@@ -3,12 +3,12 @@
   "summary": {
     "components": 598,
     "componentsWithoutDirectSpecs": 178,
-    "inputs": 2154,
-    "outputs": 677,
+    "inputs": 2157,
+    "outputs": 675,
     "apiCalls": 359,
-    "templatesWithTranslations": 441,
-    "translationKeys": 2645,
-    "consumerEdges": 1576,
+    "templatesWithTranslations": 442,
+    "translationKeys": 2647,
+    "consumerEdges": 1579,
     "consumedComponents": 397,
     "unconsumedComponents": 200
   },
@@ -14650,6 +14650,11 @@
           "required": false
         },
         {
+          "name": "dietologistStatus",
+          "type": "'pending' | 'connected' | 'none' | null",
+          "required": false
+        },
+        {
           "name": "securityRequested",
           "type": "",
           "required": false
@@ -14847,7 +14852,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.scss"
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.scss"
       ],
       "inputs": [
         {
@@ -14889,9 +14894,23 @@
           "name": "isSavingDietologistRelationshipAction",
           "type": "boolean",
           "required": true
+        },
+        {
+          "name": "permissionsSaved",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "loadFailed",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [
+        {
+          "name": "retry",
+          "type": ""
+        },
         {
           "name": "dietologistInvite",
           "type": ""
@@ -14899,10 +14918,6 @@
         {
           "name": "dietologistRevoke",
           "type": ""
-        },
-        {
-          "name": "dietologistProfileToggle",
-          "type": "boolean"
         },
         {
           "name": "dietologistPermissionChange",
@@ -14918,7 +14933,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-permissions/user-manage-dietologist-permissions.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-permissions/user-manage-dietologist-permissions.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.scss"
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-permissions/user-manage-dietologist-permissions.scss"
       ],
       "inputs": [
         {
@@ -14930,6 +14945,11 @@
           "name": "isSavingDietologist",
           "type": "boolean",
           "required": true
+        },
+        {
+          "name": "saved",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [
@@ -14947,7 +14967,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.scss"
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.scss"
       ],
       "inputs": [
         {
@@ -14964,23 +14984,9 @@
           "name": "dietologistInviteEmailError",
           "type": "string | null",
           "required": true
-        },
-        {
-          "name": "isSavingDietologist",
-          "type": "boolean",
-          "required": true
         }
       ],
-      "outputs": [
-        {
-          "name": "dietologistInvite",
-          "type": ""
-        },
-        {
-          "name": "dietologistRevoke",
-          "type": ""
-        }
-      ],
+      "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.spec.ts"
     },
     {
@@ -29888,20 +29894,29 @@
       "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.html",
       "keys": [
-        "USER_MANAGE.DIETOLOGIST_LOADING"
+        "COMMON.CANCEL",
+        "ERRORS.RETRY",
+        "USER_MANAGE.DIETOLOGIST_LOADING",
+        "USER_MANAGE.DIETOLOGIST_SAVING"
+      ]
+    },
+    {
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-permissions/user-manage-dietologist-permissions.html",
+      "keys": [
+        "USER_MANAGE.DIETOLOGIST_PERMISSIONS_TITLE",
+        "USER_MANAGE.DIETOLOGIST_PERMISSION_COUNT",
+        "USER_MANAGE.DIETOLOGIST_SAVED"
       ]
     },
     {
       "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.html",
       "keys": [
-        "DISABLED_HINTS.FORM_INVALID",
-        "USER_MANAGE.DIETOLOGIST_CONNECTED_DATE",
-        "USER_MANAGE.DIETOLOGIST_CONNECTED_HINT",
         "USER_MANAGE.DIETOLOGIST_EMAIL",
         "USER_MANAGE.DIETOLOGIST_EMAIL_PLACEHOLDER",
-        "USER_MANAGE.DIETOLOGIST_PENDING_EXPIRES",
-        "USER_MANAGE.DIETOLOGIST_STATUS_PENDING"
+        "USER_MANAGE.DIETOLOGIST_EMPTY_HINT",
+        "USER_MANAGE.DIETOLOGIST_EMPTY_TITLE"
       ]
     },
     {
@@ -39852,15 +39867,17 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "profile",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.html",
-      "occurrences": 1,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.html",
+      "occurrences": 4,
       "inputsUsed": [
+        "ariaDescribedBy",
         "disabled",
         "disabledReason",
         "fill",
+        "fullWidth",
         "icon",
         "loading",
-        "type",
+        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -45748,6 +45765,45 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-permissions/user-manage-dietologist-permissions.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.html",
       "occurrences": 3,
       "inputsUsed": [
@@ -47447,9 +47503,11 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.html",
       "occurrences": 1,
       "inputsUsed": [
+        "autocomplete",
         "error",
         "label",
         "placeholder",
+        "prefixIcon",
         "size",
         "type"
       ],
@@ -55210,6 +55268,7 @@
         "avatar",
         "currentWaist",
         "currentWeight",
+        "dietologistStatus",
         "editing",
         "genderOptions",
         "hasChanges",
@@ -55272,13 +55331,15 @@
         "dietologistRelationship",
         "isLoadingDietologist",
         "isSavingDietologistPermissions",
-        "isSavingDietologistRelationshipAction"
+        "isSavingDietologistRelationshipAction",
+        "loadFailed",
+        "permissionsSaved"
       ],
       "outputsHandled": [
         "dietologistInvite",
         "dietologistPermissionChange",
-        "dietologistProfileToggle",
-        "dietologistRevoke"
+        "dietologistRevoke",
+        "retry"
       ]
     },
     {
@@ -55290,7 +55351,8 @@
       "occurrences": 1,
       "inputsUsed": [
         "isSavingDietologist",
-        "permissions"
+        "permissions",
+        "saved"
       ],
       "outputsHandled": [
         "permissionChange"
@@ -55306,13 +55368,9 @@
       "inputsUsed": [
         "dietologistForm",
         "dietologistInviteEmailError",
-        "dietologistRelationship",
-        "isSavingDietologist"
+        "dietologistRelationship"
       ],
-      "outputsHandled": [
-        "dietologistInvite",
-        "dietologistRevoke"
-      ]
+      "outputsHandled": []
     },
     {
       "component": "UserManageFacebookComponent",

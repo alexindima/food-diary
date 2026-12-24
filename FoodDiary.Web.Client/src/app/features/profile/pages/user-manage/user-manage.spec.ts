@@ -5,7 +5,6 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
@@ -70,7 +69,7 @@ describe('UserManageComponent measurement recovery', () => {
 
 describe('UserManageComponent guided tour', () => {
     it('opens the existing security panel on return from a Facebook connection', async () => {
-        await createComponentAsync(null, false, profileSaveUser());
+        await createComponentAsync(null, profileSaveUser());
         const host = fixture.nativeElement as HTMLElement;
         const section = host.querySelector('fd-ui-card fd-user-manage-security-card');
         expect(section).toBeInstanceOf(HTMLElement);
@@ -138,9 +137,14 @@ describe('UserManageComponent guided tour', () => {
     });
 });
 
+const dietologistAction = '.user-manage__dietologist-summary-button button';
+const profileSharingSwitch = 'button[role="switch"][aria-label="USER_MANAGE.DIETOLOGIST_PERMISSION_PROFILE"]';
+const confirmCoachAction = '[data-coach-confirm] button';
+const cancelCoachAction = '[data-coach-cancel] button';
+
 describe('UserManageComponent dietologist invite state', () => {
     it('keeps invite mode when no dietologist relationship exists', async () => {
-        await createComponentAsync(null);
+        await createComponentAsync(null, profileSaveUser());
 
         expect(dietologistService.getRelationship).not.toHaveBeenCalled();
         expect(component['hasDietologistRelationship']()).toBe(false);
@@ -148,32 +152,36 @@ describe('UserManageComponent dietologist invite state', () => {
         expect(component['dietologistFormModel']().shareProfile).toBe(true);
         expect(component['dietologistFormModel']().shareMeals).toBe(true);
         expect(component['dietologistFormModel']().shareFasting).toBe(true);
-        const host = fixture.nativeElement as HTMLElement;
-        expect(host.textContent).toContain('USER_MANAGE.DIETOLOGIST_INVITE_ACTION');
+        const card = openDietologistCard();
+        expect(card.closest('details')?.querySelector('summary')?.textContent).toContain('USER_MANAGE.DIETOLOGIST_STATUS_NONE');
+        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_INVITE_ACTION');
     });
 
-    it('applies pending relationship state and disables email editing', async () => {
-        await createComponentAsync({
-            invitationId: entityId<'dietologist-invitation'>('inv-1'),
-            status: 'Pending',
-            email: 'diet@example.com',
-            firstName: null,
-            lastName: null,
-            dietologistUserId: null,
-            permissions: {
-                shareProfile: true,
-                shareMeals: true,
-                shareStatistics: false,
-                shareWeight: true,
-                shareWaist: false,
-                shareGoals: true,
-                shareHydration: false,
-                shareFasting: true,
+    it('shows the pending invitation email once as text and keeps the invitation permissions', async () => {
+        await createComponentAsync(
+            {
+                invitationId: entityId<'dietologist-invitation'>('inv-1'),
+                status: 'Pending',
+                email: 'diet@example.com',
+                firstName: null,
+                lastName: null,
+                dietologistUserId: null,
+                permissions: {
+                    shareProfile: true,
+                    shareMeals: true,
+                    shareStatistics: false,
+                    shareWeight: true,
+                    shareWaist: false,
+                    shareGoals: true,
+                    shareHydration: false,
+                    shareFasting: true,
+                },
+                createdAtUtc: utcInstant('2026-04-15T00:00:00Z'),
+                expiresAtUtc: utcInstant('2026-04-22T00:00:00Z'),
+                acceptedAtUtc: null,
             },
-            createdAtUtc: utcInstant('2026-04-15T00:00:00Z'),
-            expiresAtUtc: utcInstant('2026-04-22T00:00:00Z'),
-            acceptedAtUtc: null,
-        });
+            profileSaveUser(),
+        );
 
         expect(component['hasDietologistRelationship']()).toBe(true);
         expect(component['isDietologistPending']()).toBe(true);
@@ -183,19 +191,23 @@ describe('UserManageComponent dietologist invite state', () => {
         expect(component['dietologistFormModel']().shareStatistics).toBe(false);
         expect(component['dietologistFormModel']().shareHydration).toBe(false);
         expect(component['dietologistFormModel']().shareFasting).toBe(true);
-        const host = fixture.nativeElement as HTMLElement;
-        expect(host.textContent).toContain('USER_MANAGE.DIETOLOGIST_CANCEL_INVITE');
-        expect(host.textContent).not.toContain('USER_MANAGE.DIETOLOGIST_SAVE_PERMISSIONS');
+        const card = openDietologistCard();
+        expect(card.closest('details')?.querySelector('summary')?.textContent).toContain('USER_MANAGE.DIETOLOGIST_STATUS_PENDING');
+        expect(card.querySelector('input[type="email"]')).toBeNull();
+        expect(card.textContent.match(/diet@example\.com/g)).toHaveLength(1);
+        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_PENDING_HINT');
+        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_CANCEL_INVITE');
+        expect(card.textContent).not.toContain('USER_MANAGE.DIETOLOGIST_SAVE_PERMISSIONS');
     });
 });
 
 describe('Profile dietologist invitation submission', () => {
     it('keeps the invitation draft after a rejected send and renders the pending invitation once retried', async () => {
-        await createComponentAsync(null);
+        await createComponentAsync(null, profileSaveUser());
         const host = fixture.nativeElement as HTMLElement;
         const summary = host.querySelector('details:has(fd-user-manage-dietologist-card) > summary');
         const email = host.querySelector<HTMLInputElement>('fd-user-manage-dietologist-summary input[type="email"]');
-        const send = host.querySelector<HTMLButtonElement>('.user-manage__dietologist-summary-button button');
+        const send = host.querySelector<HTMLButtonElement>(dietologistAction);
         const permission = host.querySelector<HTMLButtonElement>('fd-user-manage-dietologist-permissions button[role="switch"]');
         if (email === null || send === null || permission === null || !(summary instanceof HTMLElement)) {
             throw new Error('Expected the profile invitation controls');
@@ -262,28 +274,29 @@ describe('Profile dietologist invitation submission', () => {
         send.click();
         fixture.detectChanges();
         expect(dietologistService.getRelationship).toHaveBeenCalledOnce();
-        expect(host.textContent).toContain('USER_MANAGE.DIETOLOGIST_STATUS_PENDING');
+        expect(summary.textContent).toContain('USER_MANAGE.DIETOLOGIST_STATUS_PENDING');
         expect(host.querySelector('.user-manage__error--dietologist [role="alert"]')).toBeNull();
     });
 });
 
 describe('UserManageComponent dietologist profile sharing', () => {
-    it('asks for confirmation before disabling profile sharing', async () => {
-        await createComponentAsync(null, false);
-
-        component['onDietologistProfileToggle'](false);
-
-        expect(dialogService.open).toHaveBeenCalledTimes(1);
-        expect(component['dietologistFormModel']().shareProfile).toBe(true);
-    });
-
-    it('disables profile sharing after confirmation', async () => {
-        await createComponentAsync(null, true);
-
-        component['onDietologistProfileToggle'](false);
+    it('keeps profile sharing enabled when the inline prompt is cancelled before inviting', async () => {
+        await createComponentAsync(null);
+        const card = openDietologistCard();
+        dietologistButton(card, profileSharingSwitch).click();
         fixture.detectChanges();
 
-        expect(component['dietologistFormModel']().shareProfile).toBe(false);
+        expect(dialogService.open).not.toHaveBeenCalled();
+        expect(card.querySelector(dietologistAction)).toBeNull();
+        expect(component['dietologistFormModel']().shareProfile).toBe(true);
+
+        dietologistButton(card, cancelCoachAction).click();
+        fixture.detectChanges();
+
+        expect(card.querySelector(confirmCoachAction)).toBeNull();
+        expect(dietologistButton(card, dietologistAction).textContent).toContain('USER_MANAGE.DIETOLOGIST_INVITE_ACTION');
+        expect(component['dietologistFormModel']().shareProfile).toBe(true);
+        expect(dietologistService.invite).not.toHaveBeenCalled();
     });
 });
 
@@ -329,41 +342,21 @@ describe('UserManageComponent dietologist permission failure recovery', () => {
 });
 
 describe('UserManageComponent dietologist permissions', () => {
-    it('autosaves permissions when a relationship toggle changes', async () => {
-        await createComponentAsync({
-            invitationId: entityId<'dietologist-invitation'>('inv-1'),
-            status: 'Accepted',
-            email: 'diet@example.com',
-            firstName: null,
-            lastName: null,
-            dietologistUserId: entityId<'user'>('diet-1'),
-            permissions: {
-                shareProfile: true,
-                shareMeals: true,
-                shareStatistics: true,
-                shareWeight: true,
-                shareWaist: true,
-                shareGoals: true,
-                shareHydration: true,
-                shareFasting: true,
-            },
-            createdAtUtc: utcInstant('2026-04-15T00:00:00Z'),
-            expiresAtUtc: utcInstant('2026-04-22T00:00:00Z'),
-            acceptedAtUtc: utcInstant('2026-04-15T01:00:00Z'),
-        });
+    it.each(['Pending', 'Accepted'] as const)('autosaves permission changes on a %s invitation', async status => {
+        const relationship = dietologistRelationship(status);
+        await createComponentAsync(relationship);
+        const card = openDietologistCard();
+        const fasting = dietologistButton(card, 'button[role="switch"][aria-label="USER_MANAGE.DIETOLOGIST_PERMISSION_FASTING"]');
 
-        component['updateDietologistPermission']('shareFasting', false);
+        fasting.click();
+        fixture.detectChanges();
 
-        expect(dietologistService.updatePermissions).toHaveBeenCalledWith('inv-1', expect.objectContaining({ shareFasting: true }), {
-            shareProfile: true,
-            shareMeals: true,
-            shareStatistics: true,
-            shareWeight: true,
-            shareWaist: true,
-            shareGoals: true,
-            shareHydration: true,
+        expect(dietologistService.updatePermissions).toHaveBeenCalledExactlyOnceWith(relationship.invitationId, relationship.permissions, {
+            ...relationship.permissions,
             shareFasting: false,
         });
+        expect(fasting.getAttribute('aria-checked')).toBe('false');
+        expect(card.querySelector(confirmCoachAction)).toBeNull();
     });
 
     it('updates relationship permissions without reloading the dietologist section', async () => {
@@ -393,72 +386,61 @@ describe('UserManageComponent dietologist permissions', () => {
 
         expect(dietologistService.getRelationship).not.toHaveBeenCalled();
         expect(facade.dietologistRelationship()?.permissions.shareMeals).toBe(false);
+        fixture.detectChanges();
+        expect(openDietologistCard().textContent).toContain('USER_MANAGE.DIETOLOGIST_SAVED');
         expect(component['isLoadingDietologist']()).toBe(false);
     });
 });
 
 describe('UserManageComponent dietologist disconnect', () => {
-    it('asks for confirmation before disconnecting an accepted dietologist relationship', async () => {
-        await createComponentAsync(
-            {
-                invitationId: entityId<'dietologist-invitation'>('inv-1'),
-                status: 'Accepted',
-                email: 'diet@example.com',
-                firstName: null,
-                lastName: null,
-                dietologistUserId: entityId<'user'>('diet-1'),
-                permissions: {
-                    shareProfile: true,
-                    shareMeals: true,
-                    shareStatistics: true,
-                    shareWeight: true,
-                    shareWaist: true,
-                    shareGoals: true,
-                    shareHydration: true,
-                    shareFasting: true,
-                },
-                createdAtUtc: utcInstant('2026-04-15T00:00:00Z'),
-                expiresAtUtc: utcInstant('2026-04-22T00:00:00Z'),
-                acceptedAtUtc: utcInstant('2026-04-15T01:00:00Z'),
-            },
-            false,
-        );
+    it('allows cancelling an inline disconnect without revoking access', async () => {
+        await createComponentAsync(dietologistRelationship('Accepted'));
+        const card = openDietologistCard();
+        dietologistButton(card, dietologistAction).click();
+        fixture.detectChanges();
 
-        component['revokeDietologistRelationship']();
+        expect(dialogService.open).not.toHaveBeenCalled();
+        expect(card.querySelector(dietologistAction)).toBeNull();
+        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_DISCONNECT_TITLE');
+        expect(dietologistService.revokeRelationship).not.toHaveBeenCalled();
 
-        expect(dialogService.open).toHaveBeenCalledTimes(1);
+        dietologistButton(card, cancelCoachAction).click();
+        fixture.detectChanges();
+
+        expect(card.querySelector(confirmCoachAction)).toBeNull();
+        expect(dietologistButton(card, dietologistAction).textContent).toContain('USER_MANAGE.DIETOLOGIST_DISCONNECT_ACTION');
         expect(dietologistService.revokeRelationship).not.toHaveBeenCalled();
     });
 
-    it('disconnects after confirmation for an accepted relationship', async () => {
-        await createComponentAsync(
-            {
-                invitationId: entityId<'dietologist-invitation'>('inv-1'),
-                status: 'Accepted',
-                email: 'diet@example.com',
-                firstName: null,
-                lastName: null,
-                dietologistUserId: entityId<'user'>('diet-1'),
-                permissions: {
-                    shareProfile: true,
-                    shareMeals: true,
-                    shareStatistics: true,
-                    shareWeight: true,
-                    shareWaist: true,
-                    shareGoals: true,
-                    shareHydration: true,
-                    shareFasting: true,
-                },
-                createdAtUtc: utcInstant('2026-04-15T00:00:00Z'),
-                expiresAtUtc: utcInstant('2026-04-22T00:00:00Z'),
-                acceptedAtUtc: utcInstant('2026-04-15T01:00:00Z'),
-            },
-            true,
-        );
+    it('disconnects only the accepted invitation after confirmation', async () => {
+        const relationship = dietologistRelationship('Accepted');
+        await createComponentAsync(relationship, profileSaveUser());
+        const card = openDietologistCard();
 
-        component['revokeDietologistRelationship']();
+        confirmDietologistAction(card, dietologistAction);
+        fixture.detectChanges();
 
-        expect(dietologistService.revokeRelationship).toHaveBeenCalledTimes(1);
+        expect(dietologistService.revokeRelationship).toHaveBeenCalledExactlyOnceWith(relationship.invitationId);
+        expect(card.closest('details')?.querySelector('summary')?.textContent).toContain('USER_MANAGE.DIETOLOGIST_STATUS_NONE');
+        expect(card.querySelector(confirmCoachAction)).toBeNull();
+    });
+
+    it('keeps the dietologist connected and requires a new confirmation after a failed disconnect', async () => {
+        const relationship = dietologistRelationship('Accepted');
+        await createComponentAsync(relationship);
+        const card = openDietologistCard();
+        dietologistService.revokeRelationship.mockReturnValueOnce(throwError(() => new Error('Disconnect unavailable')));
+
+        confirmDietologistAction(card, dietologistAction);
+        fixture.detectChanges();
+
+        expect(facade.dietologistRelationship()).toEqual(relationship);
+        expect(dietologistError(card)).toBe('USER_MANAGE.DIETOLOGIST_DISCONNECT_ERROR');
+        expect(card.querySelector(confirmCoachAction)).toBeNull();
+        dietologistButton(card, dietologistAction).click();
+        fixture.detectChanges();
+        expect(dietologistButton(card, confirmCoachAction).disabled).toBe(false);
+        expect(dietologistService.revokeRelationship).toHaveBeenCalledOnce();
     });
 });
 
@@ -517,14 +499,13 @@ describe('Profile dietologist writes during notification refresh', () => {
 
     it('keeps the invitation form visible when an older notification refresh completes after disconnect', async () => {
         const original = dietologistRelationship('Accepted');
-        await createComponentAsync(original, true);
+        await createComponentAsync(original);
         const card = openDietologistCard();
-        const action = '.user-manage__dietologist-summary-button button';
         const disconnect = new Subject<void>();
         const stale = new Subject<DietologistRelationship | null>();
         dietologistService.revokeRelationship.mockReturnValueOnce(disconnect);
 
-        dietologistButton(card, action).click();
+        confirmDietologistAction(card, dietologistAction);
         expect(dietologistService.revokeRelationship).toHaveBeenCalledOnce();
         startDietologistRelationshipRefresh(stale);
         dietologistService.getRelationship.mockReturnValueOnce(of(null));
@@ -536,7 +517,7 @@ describe('Profile dietologist writes during notification refresh', () => {
         stale.complete();
         fixture.detectChanges();
 
-        expect(dietologistButton(card, action).textContent).toContain('USER_MANAGE.DIETOLOGIST_INVITE_ACTION');
+        expect(dietologistButton(card, dietologistAction).textContent).toContain('USER_MANAGE.DIETOLOGIST_INVITE_ACTION');
         expect(card.querySelector<HTMLInputElement>('input[type="email"]')?.disabled).toBe(false);
         expect(dietologistError(card)).toBeNull();
     });
@@ -545,7 +526,7 @@ describe('Profile dietologist writes during notification refresh', () => {
 describe('Profile dietologist conflict recovery', () => {
     it('reloads the replacement invitation after a stale disconnect without revoking it', async () => {
         const original = dietologistRelationship('Accepted');
-        await createComponentAsync(original, true);
+        await createComponentAsync(original);
         const card = openDietologistCard();
         const replacement = replacementDietologistRelationship();
         dietologistService.getRelationship.mockReturnValueOnce(of(replacement));
@@ -553,7 +534,7 @@ describe('Profile dietologist conflict recovery', () => {
             throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })),
         );
 
-        dietologistButton(card, '.user-manage__dietologist-summary-button button').click();
+        confirmDietologistAction(card, dietologistAction);
         fixture.detectChanges();
         await fixture.whenStable();
         fixture.detectChanges();
@@ -619,40 +600,34 @@ describe('Profile dietologist requests after the relationship changes', () => {
     });
 
     it.each([
-        { action: 'disconnect', selector: '.user-manage__dietologist-summary-button button' },
-        { action: 'disable profile sharing', selector: 'button[role="switch"][aria-label="USER_MANAGE.DIETOLOGIST_PERMISSION_PROFILE"]' },
-    ])('keeps the replacement dietologist settings when confirming an old prompt to $action', async ({ selector }) => {
+        { action: 'disconnect', selector: dietologistAction },
+        { action: 'disable profile sharing', selector: profileSharingSwitch },
+    ])('clears a stale prompt to $action when the connected dietologist changes', async ({ selector }) => {
         await createComponentAsync(dietologistRelationship('Accepted'));
         const card = openDietologistCard();
-        const confirmation = new Subject<boolean>();
-        dialogService.open.mockReturnValueOnce({ afterClosed: (): Observable<boolean> => confirmation.asObservable() });
 
         dietologistButton(card, selector).click();
-        expect(dialogService.open).toHaveBeenCalledOnce();
-        expect(dietologistService.revokeRelationship).not.toHaveBeenCalled();
+        fixture.detectChanges();
+        const staleConfirm = dietologistButton(card, confirmCoachAction);
         const replacement = replacementDietologistRelationship();
         await refreshDietologistRelationshipAsync(replacement);
-        confirmation.next(true);
-        confirmation.complete();
+        expect(card.querySelector(confirmCoachAction)).toBeNull();
+        staleConfirm.click();
         fixture.detectChanges();
 
         expect(facade.dietologistRelationship()).toEqual(replacement);
         expect(dietologistService.revokeRelationship).not.toHaveBeenCalled();
         expect(dietologistService.updatePermissions).not.toHaveBeenCalled();
-        expect(
-            dietologistButton(card, 'button[role="switch"][aria-label="USER_MANAGE.DIETOLOGIST_PERMISSION_PROFILE"]').getAttribute(
-                'aria-checked',
-            ),
-        ).toBe('true');
+        expect(dietologistButton(card, profileSharingSwitch).getAttribute('aria-checked')).toBe('true');
     });
 
     it.each(['success', 'error'] as const)('keeps the current relationship after the previous disconnect returns %s', async outcome => {
-        await createComponentAsync(dietologistRelationship('Accepted'), true);
+        await createComponentAsync(dietologistRelationship('Accepted'));
         const card = openDietologistCard();
         const pending = new Subject<void>();
         dietologistService.revokeRelationship.mockReturnValueOnce(pending);
 
-        dietologistButton(card, '.user-manage__dietologist-summary-button button').click();
+        confirmDietologistAction(card, dietologistAction);
         expect(dietologistService.revokeRelationship).toHaveBeenCalledOnce();
         const replacement = replacementDietologistRelationship();
         await refreshDietologistRelationshipAsync(replacement);
@@ -667,9 +642,7 @@ describe('Profile dietologist requests after the relationship changes', () => {
 
         expect(facade.dietologistRelationship()).toEqual(replacement);
         expect(dietologistError(card)).toBeNull();
-        expect(dietologistButton(card, '.user-manage__dietologist-summary-button button').textContent).toContain(
-            'USER_MANAGE.DIETOLOGIST_DISCONNECT_ACTION',
-        );
+        expect(dietologistButton(card, dietologistAction).textContent).toContain('USER_MANAGE.DIETOLOGIST_DISCONNECT_ACTION');
     });
 });
 
@@ -698,14 +671,44 @@ function startDietologistRelationshipRefresh(response: Observable<DietologistRel
 }
 
 describe('Profile pending dietologist invitation recovery', () => {
+    it('retries a failed lookup after inviting without offering to send a second invitation', async () => {
+        await createComponentAsync(null);
+        const card = openDietologistCard();
+        const email = card.querySelector<HTMLInputElement>('input[type="email"]');
+        if (email === null) {
+            throw new Error('Expected the dietologist invitation email field');
+        }
+        email.value = 'diet@example.com';
+        email.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+        dietologistService.getRelationship
+            .mockReturnValueOnce(throwError(() => new Error('Relationship temporarily unavailable')))
+            .mockReturnValueOnce(of(dietologistRelationship('Pending')));
+
+        dietologistButton(card, dietologistAction).click();
+        fixture.detectChanges();
+        expect(dietologistError(card)).toBe('USER_MANAGE.DIETOLOGIST_LOAD_ERROR');
+        expect(card.querySelector('input[type="email"]')).toBeNull();
+        expect(card.querySelector(dietologistAction)).toBeNull();
+
+        dietologistButton(card, '[data-coach-retry] button').click();
+        fixture.detectChanges();
+
+        expect(dietologistService.invite).toHaveBeenCalledOnce();
+        expect(dietologistService.getRelationship).toHaveBeenCalledTimes(2);
+        expect(dietologistError(card)).toBeNull();
+        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_PENDING_TITLE');
+        expect(card.querySelector('[data-coach-retry]')).toBeNull();
+    });
+
     it('keeps the invitation after cancellation fails, then returns to a clean invitation form on retry', async () => {
         await createComponentAsync(dietologistRelationship('Pending'));
         const card = openDietologistCard();
-        const revoke = dietologistButton(card, '.user-manage__dietologist-summary-button button');
+        const revoke = dietologistButton(card, dietologistAction);
         const pendingCancel = new Subject<void>();
         dietologistService.revokeRelationship.mockReturnValueOnce(pendingCancel);
         expect(revoke.textContent).toContain('USER_MANAGE.DIETOLOGIST_CANCEL_INVITE');
-        expect(card.querySelector<HTMLInputElement>('input[type="email"]')?.disabled).toBe(true);
+        expect(card.querySelector('input[type="email"]')).toBeNull();
 
         revoke.click();
         expect(revoke.disabled).toBe(false);
@@ -714,17 +717,18 @@ describe('Profile pending dietologist invitation recovery', () => {
 
         fixture.detectChanges();
         expect(dialogService.open).not.toHaveBeenCalled();
+        expect(card.querySelector(confirmCoachAction)).toBeNull();
         expect(revoke.disabled).toBe(true);
         pendingCancel.error(new Error('Cancellation temporarily unavailable'));
         fixture.detectChanges();
-        expect(dietologistError(card)).toBe('USER_MANAGE.DIETOLOGIST_DISCONNECT_ERROR');
-        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_STATUS_PENDING');
+        expect(dietologistError(card)).toBe('USER_MANAGE.DIETOLOGIST_CANCEL_ERROR');
+        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_PENDING_TITLE');
         expect(revoke.disabled).toBe(false);
 
         revoke.click();
         fixture.detectChanges();
         expect(dietologistService.revokeRelationship).toHaveBeenCalledTimes(2);
-        expect(revoke.textContent).toContain('USER_MANAGE.DIETOLOGIST_INVITE_ACTION');
+        expect(dietologistButton(card, dietologistAction).textContent).toContain('USER_MANAGE.DIETOLOGIST_INVITE_ACTION');
         expect(card.querySelector<HTMLInputElement>('input[type="email"]')?.disabled).toBe(false);
         expect(dietologistError(card)).toBeNull();
     });
@@ -739,18 +743,18 @@ describe('Profile pending dietologist invitation recovery', () => {
         notificationService.notificationsChangedVersion.update(version => version + 1);
         fixture.detectChanges();
         expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_LOADING');
-        expect(card.querySelector('.user-manage__dietologist-summary-button button')).toBeNull();
+        expect(card.querySelector(dietologistAction)).toBeNull();
         pendingRefresh.error(new Error('Relationship temporarily unavailable'));
         fixture.detectChanges();
         expect(dietologistError(card)).toBe('USER_MANAGE.DIETOLOGIST_LOAD_ERROR');
-        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_STATUS_PENDING');
+        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_PENDING_TITLE');
 
         notificationService.notificationsChangedVersion.update(version => version + 1);
         fixture.detectChanges();
         expect(dietologistService.getRelationship).toHaveBeenCalledTimes(2);
         expect(dietologistError(card)).toBeNull();
         expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_CONNECTED_HINT');
-        expect(card.textContent).not.toContain('USER_MANAGE.DIETOLOGIST_STATUS_PENDING');
+        expect(card.textContent).not.toContain('USER_MANAGE.DIETOLOGIST_PENDING_TITLE');
     });
 });
 
@@ -759,34 +763,28 @@ describe('Profile dietologist client profile sharing', () => {
         const relationship = dietologistRelationship('Accepted');
         await createComponentAsync(relationship);
         const card = openDietologistCard();
-        const share = dietologistButton(card, 'button[role="switch"][aria-label="USER_MANAGE.DIETOLOGIST_PERMISSION_PROFILE"]');
+        const share = dietologistButton(card, profileSharingSwitch);
         expect(share.getAttribute('aria-checked')).toBe('true');
 
         share.click();
         fixture.detectChanges();
-        expect(dialogService.open).toHaveBeenCalledExactlyOnceWith(FdUiConfirmDialogComponent, {
-            preset: 'confirm',
-            data: {
-                title: 'USER_MANAGE.DIETOLOGIST_PROFILE_DISABLE_TITLE',
-                message: 'USER_MANAGE.DIETOLOGIST_PROFILE_DISABLE_MESSAGE',
-                confirmLabel: 'USER_MANAGE.DIETOLOGIST_PROFILE_DISABLE_CONFIRM',
-                cancelLabel: 'USER_MANAGE.DIETOLOGIST_PROFILE_DISABLE_CANCEL',
-            },
-        });
+        expect(dialogService.open).not.toHaveBeenCalled();
+        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_PROFILE_DISABLE_TITLE');
+        expect(share.getAttribute('aria-checked')).toBe('true');
+        expect(dietologistService.updatePermissions).not.toHaveBeenCalled();
+        dietologistButton(card, cancelCoachAction).click();
+        fixture.detectChanges();
+        expect(card.querySelector(confirmCoachAction)).toBeNull();
         expect(share.getAttribute('aria-checked')).toBe('true');
         expect(dietologistService.updatePermissions).not.toHaveBeenCalled();
 
-        const confirmation = new Subject<boolean>();
         const save = new Subject<void>();
-        dialogService.open.mockReturnValueOnce({ afterClosed: (): Observable<boolean> => confirmation.asObservable() });
         dietologistService.updatePermissions.mockReturnValueOnce(save);
         share.click();
-        expect(dietologistService.updatePermissions).not.toHaveBeenCalled();
-        confirmation.next(true);
-        confirmation.complete();
-        expect(share.disabled).toBe(false);
-        share.click();
-        expect(dialogService.open).toHaveBeenCalledTimes(2);
+        fixture.detectChanges();
+        const confirm = dietologistButton(card, confirmCoachAction);
+        confirm.click();
+        confirm.click();
 
         fixture.detectChanges();
         expect(dietologistService.updatePermissions).toHaveBeenCalledExactlyOnceWith(relationship.invitationId, relationship.permissions, {
@@ -801,9 +799,9 @@ describe('Profile dietologist client profile sharing', () => {
         expect(share.getAttribute('aria-checked')).toBe('true');
         expect(share.disabled).toBe(false);
         expect(dietologistError(card)).toBe('USER_MANAGE.DIETOLOGIST_PERMISSIONS_ERROR');
+        expect(card.textContent).not.toContain('USER_MANAGE.DIETOLOGIST_SAVED');
 
-        dialogService.open.mockReturnValueOnce({ afterClosed: (): Observable<boolean> => of(true) });
-        share.click();
+        confirmDietologistAction(card, profileSharingSwitch);
         fixture.detectChanges();
         expect(share.getAttribute('aria-checked')).toBe('false');
         expect(dietologistError(card)).toBeNull();
@@ -818,11 +816,12 @@ describe('Profile dietologist client profile sharing', () => {
     });
 
     it('changes invitation draft permissions without contacting an existing dietologist', async () => {
-        await createComponentAsync(null, true);
+        await createComponentAsync(null);
         const card = openDietologistCard();
-        const share = dietologistButton(card, 'button[role="switch"][aria-label="USER_MANAGE.DIETOLOGIST_PERMISSION_PROFILE"]');
+        const share = dietologistButton(card, profileSharingSwitch);
         const meals = dietologistButton(card, 'button[role="switch"][aria-label="USER_MANAGE.DIETOLOGIST_PERMISSION_MEALS"]');
-        share.click();
+        confirmDietologistAction(card, profileSharingSwitch);
+        fixture.detectChanges();
         meals.click();
         fixture.detectChanges();
         expect(share.getAttribute('aria-checked')).toBe('false');
@@ -831,7 +830,7 @@ describe('Profile dietologist client profile sharing', () => {
         share.click();
         fixture.detectChanges();
         expect(share.getAttribute('aria-checked')).toBe('true');
-        expect(dialogService.open).toHaveBeenCalledOnce();
+        expect(dialogService.open).not.toHaveBeenCalled();
         expect(dietologistService.updatePermissions).not.toHaveBeenCalled();
     });
 });
@@ -848,7 +847,7 @@ describe('Profile dietologist invitation draft controls', () => {
         email.dispatchEvent(new Event('input', { bubbles: true }));
         fixture.detectChanges();
         const shareMeals = dietologistButton(card, 'button[role="switch"][aria-label="USER_MANAGE.DIETOLOGIST_PERMISSION_MEALS"]');
-        const invite = dietologistButton(card, '.user-manage__dietologist-summary-button button');
+        const invite = dietologistButton(card, dietologistAction);
         const permissions = dietologistRelationship('Pending').permissions;
         const pending = new Subject<void>();
         dietologistService.invite.mockReturnValueOnce(pending);
@@ -888,7 +887,7 @@ describe('Profile dietologist invitation draft controls', () => {
         email.value = 'invalid-address';
         email.dispatchEvent(new Event('input', { bubbles: true }));
         fixture.detectChanges();
-        const invite = dietologistButton(card, '.user-manage__dietologist-summary-button button');
+        const invite = dietologistButton(card, dietologistAction);
         invite.focus();
         expect(document.activeElement).toBe(invite);
         invite.click();
@@ -913,9 +912,7 @@ describe('Profile dietologist relationship without contact details', () => {
         const card = openDietologistCard();
         const shareMeals = dietologistButton(card, 'button[role="switch"][aria-label="USER_MANAGE.DIETOLOGIST_PERMISSION_MEALS"]');
         expect(card.querySelector('input[type="email"]')).toBeNull();
-        expect(dietologistButton(card, '.user-manage__dietologist-summary-button button').textContent).toContain(
-            'USER_MANAGE.DIETOLOGIST_DISCONNECT_ACTION',
-        );
+        expect(dietologistButton(card, dietologistAction).textContent).toContain('USER_MANAGE.DIETOLOGIST_DISCONNECT_ACTION');
 
         shareMeals.click();
         fixture.detectChanges();
@@ -970,6 +967,12 @@ function dietologistButton(card: HTMLElement, selector: string): HTMLButtonEleme
         throw new Error(`Expected the dietologist control ${selector}`);
     }
     return button;
+}
+
+function confirmDietologistAction(card: HTMLElement, selector: string): void {
+    dietologistButton(card, selector).click();
+    fixture.detectChanges();
+    dietologistButton(card, confirmCoachAction).click();
 }
 
 function dietologistError(card: HTMLElement): string | null {
@@ -1160,7 +1163,7 @@ describe('UserManageComponent birthday calendar', () => {
     it('recovers invalid birthday text by selecting leap day and saves that calendar date', async () => {
         const savedBirthday = calendarDate('2000-02-28');
         const leapDay = calendarDate('2000-02-29');
-        await createComponentAsync(null, false, { ...profileSaveUser(), birthDate: savedBirthday });
+        await createComponentAsync(null, { ...profileSaveUser(), birthDate: savedBirthday });
         editProfileBirthDate(FUTURE_PROFILE_BIRTH_DATE);
         const input = profileBirthDateInput();
         expect(input.getAttribute('aria-invalid')).toBe('true');
@@ -1255,7 +1258,7 @@ describe('UserManageComponent save-and-leave completion', () => {
 
 describe('UserManageComponent edits during profile saving', () => {
     it('preserves newer edits and discards them to the last successful save', async () => {
-        await createComponentAsync(null, false, profileSaveUser());
+        await createComponentAsync(null, profileSaveUser());
         const finishSave = deferProfileSave({ heightCm: SUBMITTED_SAVE_HEIGHT });
         component['onUserFormPatch']({ heightCm: SUBMITTED_SAVE_HEIGHT });
 
@@ -1275,7 +1278,7 @@ describe('UserManageComponent edits during profile saving', () => {
     });
 
     it('rejects a duplicate submit without replacing the active save snapshot', async () => {
-        await createComponentAsync(null, false, profileSaveUser());
+        await createComponentAsync(null, profileSaveUser());
         const finishSave = deferProfileSave({ firstName: 'Saved' });
         component['onUserFormPatch']({ firstName: 'Saved' });
 
@@ -1293,7 +1296,7 @@ describe('UserManageComponent edits during profile saving', () => {
     });
 
     it('applies authoritative normalization when no newer edits exist', async () => {
-        await createComponentAsync(null, false, profileSaveUser());
+        await createComponentAsync(null, profileSaveUser());
         const finishSave = deferProfileSave({ firstName: 'Saved' });
         component['onUserFormPatch']({ firstName: '  Saved  ' });
 
@@ -1310,7 +1313,7 @@ describe('UserManageComponent edits during profile saving', () => {
     });
 
     it('keeps the newer draft and original discard baseline when saving fails', async () => {
-        await createComponentAsync(null, false, profileSaveUser());
+        await createComponentAsync(null, profileSaveUser());
         const finishSave = deferProfileSave({ firstName: 'Saved' });
         component['onUserFormPatch']({ firstName: 'Saved' });
 
@@ -1334,7 +1337,7 @@ describe('Profile body and goal editor', () => {
     const initial = { ...profileSaveUser(), goalsRevision: 'v1', desiredWeightKg: 60, waterGoal: 2000 };
 
     it('discards body and goal edits without discarding a personal draft', async () => {
-        await createComponentAsync(null, false, initial);
+        await createComponentAsync(null, initial);
         const host = fixture.nativeElement as HTMLElement;
         const edit = host.querySelector('[data-profile-edit] button');
         if (!(edit instanceof HTMLButtonElement)) {
@@ -1367,7 +1370,7 @@ describe('Profile body and goal editor', () => {
     });
 
     it('retries only the profile if the goals were already saved', async () => {
-        await createComponentAsync(null, false, initial);
+        await createComponentAsync(null, initial);
         component['onUserFormPatch']({ heightCm: INITIAL_PROFILE_HEIGHT, desiredWeightKg: null });
         facade.saveProfileAsync.mockResolvedValueOnce(false);
         const saving = component['onSubmit']();
@@ -1386,7 +1389,7 @@ describe('Profile body and goal editor', () => {
     });
 
     it('retains the original goal revision on an unrelated refresh during an edit', async () => {
-        await createComponentAsync(null, false, initial);
+        await createComponentAsync(null, initial);
         component['onUserFormPatch']({ waterGoal: null });
         facade.user.set({ ...initial, goalsRevision: 'v2' });
         fixture.detectChanges();
@@ -1395,7 +1398,7 @@ describe('Profile body and goal editor', () => {
     });
 
     it('rejects invalid goal drafts before either request', async () => {
-        await createComponentAsync(null, false, initial);
+        await createComponentAsync(null, initial);
         component['onUserFormPatch']({ desiredWeightKg: Number.NaN, activityLevel: 'LIGHT' });
         expect(await component['onSubmit']()).toBe(false);
         expect(facade.saveProfileAsync).not.toHaveBeenCalled();
@@ -1439,7 +1442,7 @@ function deferProfileSave(savedFields: Partial<User>): (saved: boolean) => void 
 
 describe('UserManageComponent profile autosave', () => {
     it('serializes edits and saves a return to the original value without duplicating Enter and blur', async () => {
-        await createComponentAsync(null, false, profileSaveUser());
+        await createComponentAsync(null, profileSaveUser());
         const first = deferProfileSave({ firstName: 'Edited' });
         const second = deferProfileSave({ firstName: 'Before' });
         component['onUserFormPatch']({ firstName: 'Edited' });
@@ -1460,7 +1463,7 @@ describe('UserManageComponent profile autosave', () => {
     });
 
     it('keeps failed edits for a retry from the toast without the global save bar', async () => {
-        await createComponentAsync(null, false, profileSaveUser());
+        await createComponentAsync(null, profileSaveUser());
         const handler = TestBed.inject(UnsavedChangesService).getHandler();
         const retry = new FdUiToastRef(vi.fn());
         toastService.error.mockReturnValueOnce(retry);
@@ -1482,7 +1485,7 @@ describe('UserManageComponent profile autosave', () => {
     });
 
     it('drops queued edits and suppresses retries when the session changes', async () => {
-        await createComponentAsync(null, false, profileSaveUser());
+        await createComponentAsync(null, profileSaveUser());
         const finish = deferProfileSave({ firstName: 'Edited' });
         component['onUserFormPatch']({ firstName: 'Edited' });
         component['commitField']('firstName');
@@ -1498,7 +1501,7 @@ describe('UserManageComponent profile autosave', () => {
 
 describe('UserManageComponent native profile draft input', () => {
     it('saves a name filled without an input event on blur', async () => {
-        await createComponentAsync(null, false, profileSaveUser());
+        await createComponentAsync(null, profileSaveUser());
         const host = fixture.nativeElement as HTMLElement;
         const firstName = host.querySelector<HTMLInputElement>('[data-user-field="firstName"] input');
         if (firstName === null) {
@@ -1549,7 +1552,7 @@ describe('UserManageComponent explicit profile save feedback', () => {
     });
 
     it('clears unsaved state after the profile save succeeds', async () => {
-        await createComponentAsync(null, false, {
+        await createComponentAsync(null, {
             id: entityId<'user'>('u1'),
             email: 'user@example.com',
             hasPassword: true,
@@ -1591,7 +1594,7 @@ describe('UserManageComponent explicit profile save feedback', () => {
     });
 
     it('stages an account patch until the widget confirms the selection', async () => {
-        await createComponentAsync(null, false, {
+        await createComponentAsync(null, {
             id: entityId<'user'>('u1'),
             email: 'user@example.com',
             hasPassword: true,
@@ -1617,7 +1620,7 @@ describe('UserManageComponent explicit profile save feedback', () => {
 
 describe('UserManageComponent profile normalization and intents', () => {
     it('shows Google linking success and clears the transient query parameter', async () => {
-        await createComponentAsync(null, false, null, { googleLink: 'success' });
+        await createComponentAsync(null, null, { googleLink: 'success' });
 
         expect(toastService.success).toHaveBeenCalledWith('USER_MANAGE.GOOGLE_LINK_SUCCESS');
         expect(router.navigate).toHaveBeenCalledOnce();
@@ -1630,13 +1633,13 @@ describe('UserManageComponent profile normalization and intents', () => {
     });
 
     it('shows Google linking failure and clears the transient query parameter', async () => {
-        await createComponentAsync(null, false, null, { googleLink: 'failed' });
+        await createComponentAsync(null, null, { googleLink: 'failed' });
 
         expect(toastService.error).toHaveBeenCalledWith('USER_MANAGE.GOOGLE_LINK_ERROR');
     });
 
     it('normalizes legacy profile select values from user overview', async () => {
-        await createComponentAsync(null, false, {
+        await createComponentAsync(null, {
             id: entityId<'user'>('u1'),
             email: 'user@example.com',
             hasPassword: true,
@@ -1664,7 +1667,6 @@ describe('UserManageComponent profile normalization and intents', () => {
     it('opens set password dialog from notifications intent for google-only account', async () => {
         await createComponentAsync(
             null,
-            false,
             {
                 id: entityId<'user'>('u1'),
                 email: 'user@example.com',
@@ -1712,7 +1714,7 @@ describe('Profile draft and security actions after account updates', () => {
     };
 
     it('keeps manual edits through a notification preference update and lets navigation discard them', async () => {
-        await createComponentAsync(null, false, profile);
+        await createComponentAsync(null, profile);
         const host = fixture.nativeElement as HTMLElement;
         const surname = host.querySelector<HTMLInputElement>('[data-user-field="lastName"] input');
         const navigationHandler = TestBed.inject(UnsavedChangesService).getHandler();
@@ -1740,7 +1742,7 @@ describe('Profile draft and security actions after account updates', () => {
     });
 
     it('clears an old set-password intent when the account already has a password and keeps the explicit action available', async () => {
-        await createComponentAsync(null, false, null, { intent: 'set-password', section: 'security' });
+        await createComponentAsync(null, null, { intent: 'set-password', section: 'security' });
         expect(router.navigate).not.toHaveBeenCalled();
 
         facade.user.set(profile);
@@ -1756,7 +1758,7 @@ describe('Profile draft and security actions after account updates', () => {
     });
 
     it('forwards the enabled Telegram disconnect button to the profile account flow', async () => {
-        await createComponentAsync(null, false, profile);
+        await createComponentAsync(null, profile);
         const disconnect = securityButton('USER_MANAGE.TELEGRAM_UNLINK');
         expect(disconnect.disabled).toBe(false);
 
@@ -1868,13 +1870,12 @@ type ProfileManageFacadeMock = {
 
 async function createComponentAsync(
     relationship: DietologistRelationship | null,
-    dialogResult = false,
     user: User | null = null,
     queryParams: Record<string, string | string[]> = {},
 ): Promise<void> {
     facade = createFacadeMock(relationship, user);
     dietologistService = createDietologistServiceMock(relationship);
-    dialogService = createDialogServiceMock(dialogResult);
+    dialogService = { open: vi.fn() };
     router = {
         navigate: vi.fn().mockResolvedValue(true),
     };
@@ -1931,14 +1932,6 @@ function createDietologistServiceMock(relationship: DietologistRelationship | nu
         invite: vi.fn().mockReturnValue(of(void 0)),
         updatePermissions: vi.fn().mockReturnValue(of(void 0)),
         revokeRelationship: vi.fn().mockReturnValue(of(void 0)),
-    };
-}
-
-function createDialogServiceMock(dialogResult: boolean): { open: ReturnType<typeof vi.fn> } {
-    return {
-        open: vi.fn().mockReturnValue({
-            afterClosed: () => of(dialogResult),
-        }),
     };
 }
 

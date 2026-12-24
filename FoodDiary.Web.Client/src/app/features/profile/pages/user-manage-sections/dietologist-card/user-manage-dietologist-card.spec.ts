@@ -5,27 +5,42 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import type { DietologistPermissions } from '../../../../../shared/models/dietologist.data';
-import type { DietologistPermissionChange } from '../../../lib/user-manage.types';
 import { createDietologistFormModel } from '../../../lib/user-manage-form.mapper';
 import { UserManageDietologistCardComponent } from './user-manage-dietologist-card';
 
 describe('UserManageDietologistCardComponent', () => {
-    it('routes profile permission toggle to profile event and other permissions to generic event', async () => {
+    it('leaves profile access unchanged on Escape and restores keyboard focus', async () => {
         const fixture = await createComponentAsync();
-        const component = fixture.componentInstance;
-        const profileToggle = vi.fn();
-        const permissionChange = vi.fn();
-        component['dietologistProfileToggle'].subscribe(profileToggle);
-        component['dietologistPermissionChange'].subscribe(permissionChange);
-        const protectedComponent = component as unknown as {
-            changeDietologistPermission: (change: DietologistPermissionChange) => void;
-        };
+        const change = vi.fn();
+        fixture.componentInstance.dietologistPermissionChange.subscribe(change);
+        const host = fixture.nativeElement as HTMLElement;
+        const toggle = host.querySelector<HTMLButtonElement>('[data-permission="shareProfile"] button');
+        toggle?.click();
+        fixture.detectChanges();
+        const cancel = host.querySelector<HTMLButtonElement>('[data-coach-cancel] button');
+        expect(cancel).not.toBeNull();
+        cancel?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        fixture.detectChanges();
+        expect(host.querySelector('[data-coach-confirm]')).toBeNull();
+        expect(toggle?.getAttribute('aria-checked')).toBe('true');
+        expect(host.ownerDocument.activeElement).toBe(toggle);
+        expect(change).not.toHaveBeenCalled();
+    });
 
-        protectedComponent['changeDietologistPermission']({ controlName: 'shareProfile', value: false });
-        protectedComponent['changeDietologistPermission']({ controlName: 'shareMeals', value: false });
-
-        expect(profileToggle).toHaveBeenCalledWith(false);
-        expect(permissionChange).toHaveBeenCalledWith({ controlName: 'shareMeals', value: false });
+    it('clears a pending decision when the relationship is refreshed', async () => {
+        const fixture = await createComponentAsync();
+        const change = vi.fn();
+        fixture.componentInstance.dietologistPermissionChange.subscribe(change);
+        const host = fixture.nativeElement as HTMLElement;
+        host.querySelector<HTMLButtonElement>('[data-permission="shareProfile"] button')?.click();
+        fixture.detectChanges();
+        expect(host.querySelector('[data-coach-confirm]')).not.toBeNull();
+        fixture.componentRef.setInput('isLoadingDietologist', true);
+        fixture.detectChanges();
+        fixture.componentRef.setInput('isLoadingDietologist', false);
+        fixture.detectChanges();
+        expect(host.querySelector('[data-coach-confirm]')).toBeNull();
+        expect(change).not.toHaveBeenCalled();
     });
 });
 
